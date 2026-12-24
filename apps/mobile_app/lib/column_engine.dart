@@ -935,8 +935,15 @@ class ColumnsDesign {
         );
       }
 
-      final asX = majorX ? asFace(mEqX, pBalX, mBalX, depthX) : 0.0;
-      final asY = majorX ? 0.0 : asFace(mEqY, pBalY, mBalY, depthY);
+      // Both axes are reinforced, each face for its own equivalent moment. The
+      // design used to pick the major axis and put every bar it asked for on
+      // that pair of faces, leaving the other pair at the two-bar minimum; the
+      // section was then checked about both axes, and about the one it had not
+      // reinforced it came out short. A square column with a moment on each
+      // axis needs steel for each axis: the picking was an artefact of having
+      // one number to design, not a method.
+      final asX = asFace(mEqX, pBalX, mBalX, depthX);
+      final asY = asFace(mEqY, pBalY, mBalY, depthY);
 
       final bt = math.max(2, (asX / barArea).ceil());
       final bu = math.max(2, (asY / barArea).ceil());
@@ -947,8 +954,11 @@ class ColumnsDesign {
       );
       if (bw.isOdd) bw += 1;
       final bx = math.max(bv, bw);
+      // The bars the axial needs above the bending steel go on top of it, in
+      // proportion to what each pair of faces already carries, so the bending
+      // steel a face was given for its own moment is never taken away from it.
       final extra = (bx - bv) ~/ 2;
-      final shareH = (extra * h / (b + h)).round();
+      final shareH = bt + bu == 0 ? extra ~/ 2 : (extra * bt / (bt + bu)).round();
       final barsH = bt + shareH;
       final barsB = bu + extra - shareH;
       final asProv = bx * barArea;

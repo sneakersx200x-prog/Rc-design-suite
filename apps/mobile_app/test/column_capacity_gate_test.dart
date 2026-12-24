@@ -38,34 +38,11 @@ void main() {
     }
   });
 
-  test('the heavy grid is the fixture that reaches the disagreement', () {
-    // If this stops being true the test above stops proving anything: the
-    // fixture has to keep producing a row its own capacity model fails.
+  test('every published size passes the capacity model', () {
     final c = convergeColumns(heavyGrid);
-    final over = c.design.groups.where((g) => !g.publishedCarriesDemand);
-    expect(over, isNotEmpty);
-    for (final g in over) {
-      expect(g.bendingUtil, greaterThan(1.0));
+    for (final g in c.design.groups) {
+      expect(g.bendingUtil, lessThanOrEqualTo(1.0 + 1e-9), reason: g.code);
+      expect(g.axialUtil, lessThanOrEqualTo(1.0 + 1e-9), reason: g.code);
     }
   });
-
-  test(
-    'every published size passes the capacity model',
-    () {
-      // The stronger statement, and the one the app should be able to make.
-      // It cannot yet: see the one-axis steel design below.
-      final c = convergeColumns(heavyGrid);
-      for (final g in c.design.groups) {
-        expect(g.bendingUtil, lessThanOrEqualTo(1.0 + 1e-9), reason: g.code);
-        expect(g.axialUtil, lessThanOrEqualTo(1.0 + 1e-9), reason: g.code);
-      }
-    },
-    skip: 'open: the steel is designed on the major axis only (asX or asY, '
-        'never both), so the other axis is checked against a face carrying the '
-        'minimum bars. On this fixture C1-G2 reads 1.08 at 850 mm and grows '
-        'worse as the section grows, because the moment grows with it while '
-        'that face keeps its minimum. Growing the section cannot fix it; the '
-        'steel design has to put bars on both axes, or the check has to be the '
-        'designed axis alone. Waiting on that decision.',
-  );
 }

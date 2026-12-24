@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 
 // The loop settles, or it says why it cannot.
@@ -24,25 +25,32 @@ void main() {
     expect(c.heldMm, isEmpty);
   });
 
-  test('a heavier building settles instead of running out of passes', () {
-    final c = convergeColumns(BuildingModel(designLoadKnm2: 25));
+  test('a building that alternates settles at the larger of its pair', () {
+    // This used to be driven by the loads alone: the q=25 building alternated
+    // C2-G2 and C11-G2 between 350 and 400. After the frame was given the
+    // beam's design load it settles in three passes with no cycle, and a sweep
+    // of twenty-five span and load combinations found no building that cycles
+    // through the loads any more. The branch still guards the failure that
+    // matters - a loop that cannot reach a fixed point and would otherwise
+    // publish whichever size it happened to stop on - so the alternation is
+    // forced here through the storey grouping instead, which the sweep did
+    // find: 6 m spans at 20 kN/m2 in four-floor groups.
+    final c = convergeColumns(
+      BuildingModel(xSpans: [6, 6], ySpans: [6, 6], designLoadKnm2: 20),
+      config: const ColumnsConfig(floorsPerGroup: 4),
+    );
     expect(
       c.converged,
       isTrue,
       reason: 'the loop must not refuse a design it can hold',
     );
     expect(c.passCount, lessThanOrEqualTo(6));
-    expect(c.cycles.keys.toSet(), {'C2-G2', 'C11-G2'});
-    for (final e in c.cycles.entries) {
-      expect(
-        e.value.$1,
-        350,
-        reason: '${e.key} alternates between 350 and 400',
-      );
-      expect(e.value.$2, 400);
-      expect(c.heldMm[e.key], 400, reason: 'the larger of the pair is held');
-      expect(c.sectionsMm[e.key], 400);
-    }
+    expect(c.cycles.keys.toSet(), {'C5-G2'});
+    final e = c.cycles['C5-G2']!;
+    expect(e.$1, 300, reason: 'C5-G2 alternates between 300 and 350');
+    expect(e.$2, 350);
+    expect(c.heldMm['C5-G2'], 350, reason: 'the larger of the pair is held');
+    expect(c.sectionsMm['C5-G2'], 350);
   });
 
   test('a light building settles too, and holds nothing short', () {
@@ -113,7 +121,16 @@ void cardTests() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: ColumnScreen(model: BuildingModel(designLoadKnm2: 25))),
+      MaterialApp(
+        home: ColumnScreen(
+          model: BuildingModel(
+            xSpans: [6, 6],
+            ySpans: [6, 6],
+            designLoadKnm2: 20,
+          ),
+          floorsPerGroup: 4,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -123,9 +140,9 @@ void cardTests() {
       reason: 'the card does not say which groups alternate',
     );
     expect(
-      find.textContaining('C2-G2 (350 / 400 mm)'),
+      find.textContaining('C5-G2 (300 / 350 mm)'),
       findsWidgets,
-      reason: 'the card does not name the pair for C2-G2',
+      reason: 'the card does not name the pair for C5-G2',
     );
     expect(find.textContaining('held at the larger of its pair'), findsWidgets);
   });
