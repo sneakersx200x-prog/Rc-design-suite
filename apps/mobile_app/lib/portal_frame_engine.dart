@@ -735,7 +735,7 @@ PortalJointDesign _designJoint(
   final bj = math.min(bjFromColumn, bjFromOffset);
   final aj = bj * c2;
 
-  final kj = _kj(input.columnContinuous, input.confinement);
+  final kj = _kj(input.columnContinuous, input.confinement, input.jointType);
   final qUjmax = kj * aj * math.sqrt(input.fcu / gammaC) / 1000;
 
   final beamArea = input.beamWidthMm * input.beamDepthMm;
@@ -764,19 +764,35 @@ PortalJointDesign _designJoint(
   );
 }
 
-/// Table (6-15) on printed 6-67: the joint's confinement factor.
-double _kj(bool continuous, PortalConfinement faces) {
+/// Table (6-15) on printed 6-67 (PDF 258): the joint's confinement factor.
+///
+/// The table has TWO columns - وصلة نوع (I) and نوع (II) - and the engine read
+/// only the first one. It selected by continuity and by how many faces the
+/// beams enclose and never by the joint type, so a type (II) joint took the
+/// type (I) factor: 2.0 where the table gives 1.6 on four faces, 1.6 for 1.2 on
+/// three, 1.2 for 0.9 on the rest. A k_j that is too large is the
+/// non-conservative direction - it enlarges the joint's shear capacity.
+///
+/// The joint type is the same [PortalJointType] the steel stress factor λ comes
+/// from, so nothing new had to be asked for: the input was already there and
+/// unused for this.
+double _kj(
+  bool continuous,
+  PortalConfinement faces,
+  PortalJointType type,
+) {
+  final typeI = type == PortalJointType.type1;
   if (continuous) {
     return switch (faces) {
-      PortalConfinement.fourFaces => 2.0,
-      PortalConfinement.threeFaces => 1.6,
-      PortalConfinement.other => 1.2,
+      PortalConfinement.fourFaces => typeI ? 2.0 : 1.6,
+      PortalConfinement.threeFaces => typeI ? 1.6 : 1.2,
+      PortalConfinement.other => typeI ? 1.2 : 0.9,
     };
   }
   return switch (faces) {
-    PortalConfinement.fourFaces => 1.6,
-    PortalConfinement.threeFaces => 1.2,
-    PortalConfinement.other => 0.9,
+    PortalConfinement.fourFaces => typeI ? 1.6 : 1.2,
+    PortalConfinement.threeFaces => typeI ? 1.2 : 0.9,
+    PortalConfinement.other => typeI ? 0.9 : 0.6,
   };
 }
 
