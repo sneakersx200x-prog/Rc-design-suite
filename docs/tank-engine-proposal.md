@@ -85,12 +85,42 @@ wall and base showing the same; a corner detail at a scale that makes a 20 mm
 cover readable; a bar schedule with marks, lengths and weights; and notes that
 name the clause behind every check.
 
-## 7. Open decisions for the user
+## 7. The decisions, taken here, with the reason
 
-1. Rectangular single-cell only, or cells and a dividing wall?
-2. Buried, on grade, or both, chosen per project?
-3. Crack width limit and its clause: which edition does the project cite?
-4. Corner assumption: fixed, pinned, or designed both ways and the governing
-   one printed?
-5. Roof: none, slab, or beams — and if none, the top edge is free and the wall
-   is a cantilever.
+The five questions this document first left open are engineering questions and
+they are decided here. None of them is a number on a drawing; each is a shape
+the engine takes, and each can be revisited if a project needs otherwise.
+
+1. **One cell, no dividing wall, in v1.** A dividing wall changes the load path
+   on all four walls and turns the corner detail into a tee. The engine designs
+   the single cell first; a divided tank is a second engine, not a flag.
+
+2. **On grade and buried are both cases, and which one is an input, not a
+   default.** The wall is designed for the governing of water inside and soil
+   plus water table outside, and the sheet prints which one governed. A buried
+   tank without soil parameters is refused rather than assumed: the app already
+   holds founding depth and allowable bearing, so the data is there when the
+   project has it.
+
+3. **No roof slab. The wall is a cantilever from the base with a free top
+   edge**, and a top ring beam is the optional case that pins the top. Reason: a
+   roof is a slab design the app already does, and joining it to a water-
+   retaining wall is its own detail; the cantilever with a free edge is the case
+   that governs when there is no roof, and it must be right before anything is
+   added above it. A project that has a roof gets the pinned-top case and the
+   engine prints which case it used.
+
+4. **Corners are fixed.** The walls are cast monolithic with the base and with
+   each other, so the corner takes moment; designing it as pinned would put the
+   crack exactly where a tank leaks. The corner steel is a U-bar or a lap
+   between the two walls' bars, and the engine states the assumption on the
+   sheet so nobody measures off it as if it were pinned.
+
+5. **Crack width: the clause and the page are not yet cited, and the engine
+   will not print a limit it has not read.** The code the app designs to is ECP
+   203/2025, and the repo carries its clause map (`tool/clause-pages-203-2025.txt`,
+   chapter 4 at printed 4-N = PDF N+80) but not the code itself, for copyright.
+   The water-retaining crack limit has to be read out of the code and cited with
+   its printed page before the check exists. Until then the check prints `—` and
+   the sheet says the clause is not established, which is the same rule the
+   rest of the app follows for a value the engine does not have.

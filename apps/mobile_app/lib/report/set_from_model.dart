@@ -612,7 +612,9 @@ SetPdfReport setForModel(
             // The sample cap, with the reference grades it was drawn at: the
             // BOQ's cap line is the engine's sample, not this project's cap.
             pileCap: PileCapDesign.tryFrom(
-              const PileCapInput(fcu: 30, fy: 400),
+              // The sample names its aggregate: the engine has no default for
+              // it, so a sample without one is a cap that refuses to design.
+              const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
             )!,
             // The sample footing, with the reference soil and grades it was
             // drawn at: the BOQ's line is the engine's sample.
