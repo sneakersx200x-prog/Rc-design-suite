@@ -40,6 +40,16 @@ class HeroPlates {
   static const String sketch = 'assets/brand/hero_banner.webp';
 
   static const List<String> all = [board, night, sketch];
+
+  /// The ground each plate sits on. The two renders are black pictures, so
+  /// their ground is black and they have no edge; the sketch is a white
+  /// sheet, so its ground is that sheet's own paper. The ground changes with
+  /// the plate, in the same crossfade, which is why no band ever shows.
+  static const List<Color> grounds = [
+    Color(0xFF070707),
+    Color(0xFF070707),
+    Color(0xFFF8F8F8),
+  ];
 }
 
 /// The hero slot: the plates on a slow rotation, one at a time.
@@ -137,7 +147,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     if (!_ready) {
       // Nothing is shown until every plate is in memory: a ground, not a
       // half-drawn picture.
-      return const ColoredBox(color: Color(0xFF070707));
+      return ColoredBox(color: HeroPlates.grounds[_i]);
     }
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return AnimatedSwitcher(
@@ -148,12 +158,17 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [...previous, if (current != null) current],
       ),
-      child: Image.asset(
-        HeroPlates.all[_i],
+      // The ground travels with the plate, so the two crossfade as one
+      // surface rather than a picture sliding over a colour.
+      child: ColoredBox(
         key: ValueKey<int>(_i),
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (context, error, stack) => widget.fallback,
+        color: HeroPlates.grounds[_i],
+        child: Image.asset(
+          HeroPlates.all[_i],
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+          errorBuilder: (context, error, stack) => widget.fallback,
+        ),
       ),
     );
   }
