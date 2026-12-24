@@ -1,8 +1,21 @@
-// The first screen: the plate, then his name, the one action and his credit.
+// The first screen: the picture, his name, one word to start, his credit.
 //
-// The plate is a drawing that is read — a plan, an elevation and a signature
-// live in it — so it is never covered: no scrim, no gradient, no type over it.
-// The name and the action sit in their own bar underneath, on the surface.
+// The picture is drawn whole and nothing is laid over the drawing. The type
+// sits in the black the pictures already carry — above the roof and below the
+// building — which is why there is no scrim, no shadow and no plate behind it.
+//
+// His name is not pinned to the top of the screen. It sits a fixed distance
+// above the roof, measured from the picture, so it is in the same place
+// relative to the building on every plate: the three of them carry different
+// amounts of black above the roof, and a name placed by a fraction of the
+// screen would drift from one to the next.
+//
+// The ground is the plate's own edge colour, and the ink follows it: light ink
+// on a dark edge, dark ink on a light one. Both move with the plate, over the
+// same crossfade, so the ground cannot jump from black to white in one frame
+// while the picture is still dissolving.
+
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,14 +23,22 @@ import '../app_identity.dart';
 import '../l10n.dart';
 import '../ownership.dart';
 import 'hero_asset.dart';
-import 'system/tokens.dart';
+
+/// The ink on a plate with a dark edge.
+const Color _inkLight = Color(0xFFF2F2F2);
+
+/// The ink on a plate with a light edge.
+const Color _inkDark = Color(0xFF0E0E0E);
+
+/// The gap between his name and the roof, in logical pixels.
+const double _nameGap = 28;
 
 class SplashVector extends StatefulWidget {
   const SplashVector({super.key, this.onStart, this.withPhoto = false});
 
   final VoidCallback? onStart;
 
-  /// Kept so callers do not break; the plate now carries the photography.
+  /// Kept so callers do not break; the plate carries the photography now.
   final bool withPhoto;
 
   @override
@@ -31,6 +52,19 @@ class _SplashVectorState extends State<SplashVector>
     duration: const Duration(milliseconds: 600),
   )..forward();
 
+  /// The plate the rotator is on. Fixed once here and handed to the rotator,
+  /// so the ink and the ground can never disagree about which plate is up.
+  late final int _start = heroStartIndex(DateTime.now());
+  late int _i = _start;
+
+  /// False while a plate is turning. The type goes with the picture: the turn
+  /// passes through black, and type left hanging over an empty black card
+  /// would be the only thing on screen that did not turn.
+  bool _typeOn = true;
+
+  static const Duration _fadeOut = Duration(milliseconds: 200);
+  static const Duration _fadeIn = Duration(milliseconds: 300);
+
   @override
   void dispose() {
     _settle.dispose();
@@ -40,107 +74,169 @@ class _SplashVectorState extends State<SplashVector>
   @override
   Widget build(BuildContext context) {
     final settle = CurvedAnimation(parent: _settle, curve: Curves.easeOutCubic);
-    final p = Palette.of(Theme.of(context).brightness);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final plate = HeroPlates.all[_i % HeroPlates.all.length];
+    final target = plate.light ? _inkLight : _inkDark;
     return Scaffold(
-      backgroundColor: p.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The plate, whole and uncovered.
-            const Expanded(child: HeroRotator()),
-            // Everything that is read as text lives down here, on its own
-            // surface, and never over the drawing.
-            FadeTransition(
-              opacity: settle,
-              child: _EntryBar(palette: p, dark: dark, onStart: widget.onStart),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EntryBar extends StatelessWidget {
-  const _EntryBar({required this.palette, required this.dark, this.onStart});
-
-  final Palette palette;
-  final bool dark;
-  final VoidCallback? onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    return Container(
-      color: p.surface,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: HeroPlates.fallbackGround,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Row(
-            children: [
-              Container(width: 16, height: 2, color: p.accent),
-              const SizedBox(width: 8),
-              Text(
-                tr('STRUCTURAL DESIGN'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontSize: 9,
-                  letterSpacing: 2.2,
-                  fontWeight: FontWeight.w700,
-                  color: p.textSecondary,
+          // The picture, whole, on its own ground, and nothing over the
+          // drawing.
+          HeroRotator(
+            startIndex: _start,
+            onPlateChanged: (i) => setState(() => _i = i),
+            onTurn: (on) => setState(() => _typeOn = on),
+          ),
+          Positioned.fill(
+            child: FadeTransition(
+              opacity: settle,
+              child: AnimatedOpacity(
+                opacity: _typeOn ? 1 : 0,
+                duration: _typeOn ? _fadeIn : _fadeOut,
+                curve: _typeOn ? Curves.easeOut : Curves.easeIn,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: target),
+                  duration: _fadeIn,
+                  curve: Curves.easeInOut,
+                  builder: (context, ink, _) => _Type(
+                    ink: ink ?? target,
+                    plate: plate,
+                    onStart: widget.onStart,
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            kAppName,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 34,
-              height: 1.0,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w800,
-              color: p.textPrimary,
             ),
           ),
-          const SizedBox(height: 14),
-          _StartAction(onStart: onStart),
-          const SizedBox(height: 12),
-          _Credit(dark: dark),
         ],
       ),
     );
   }
 }
 
-/// His line, once: the Arabic as he wrote it, the Latin under it in a smaller
-/// size. Two lines, one block. The developer line and the build stamp are not
-/// repeated here — the credit is one statement, and a screen that says the
-/// same thing three times reads as clutter rather than as authorship.
-class _Credit extends StatelessWidget {
-  const _Credit({required this.dark});
+/// His name over the roof, one word to start and his credit under the
+/// building — all in one ink, no second tone.
+class _Type extends StatelessWidget {
+  const _Type({required this.ink, required this.plate, this.onStart});
 
-  final bool dark;
+  final Color ink;
+  final HeroPlate plate;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
-    final p = Palette.of(Theme.of(context).brightness);
-    final primary = dark ? const Color(0xFFE8EFF8) : p.textPrimary;
-    final secondary = dark ? const Color(0xFF9FB3C8) : p.textSecondary;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Where the picture actually is, under `contain`.
+        final drawnHeight =
+            math.min(box.maxHeight, box.maxWidth * HeroPlates.aspect);
+        final drawnTop = (box.maxHeight - drawnHeight) / 2;
+        final roofTop = drawnTop + plate.contentTop * drawnHeight;
+        return Stack(
+          children: [
+            // His name, a fixed distance above the roof. Anchored by its own
+            // bottom edge so the text's height cannot move it.
+            AnimatedPositioned(
+              duration: _SplashVectorState._fadeIn,
+              curve: Curves.easeInOut,
+              left: 26,
+              bottom: box.maxHeight - roofTop + _nameGap,
+              // The wordmark as it was drawn on the first entry designs: set
+              // solid at 34, tracked a hair, in the heaviest weight the family
+              // has. `fontVariations` is not decoration — Manrope is one
+              // variable file whose default instance is 200, so without it
+              // Flutter draws the lightest weight and the word comes out thin.
+              child: Text(
+                kAppName,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 34,
+                  height: 1,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w800,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  color: ink,
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 22),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _StartWord(ink: ink, onStart: onStart),
+                        const SizedBox(height: 12),
+                        _Credit(ink: ink),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _StartWord extends StatelessWidget {
+  const _StartWord({required this.ink, this.onStart});
+
+  final Color ink;
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tr('Get started'),
+      child: InkWell(
+        onTap: onStart ?? () {},
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Text(
+            tr('Get started'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2,
+              color: ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// His line, once: the Arabic as he wrote it, the Latin under it in a smaller
+/// size. Each line is a FittedBox with maxLines 1, so it shrinks rather than
+/// wrapping and the build number cannot fall off the end.
+///
+/// Both lines are set in the same ink as his name — no second, dimmer tone.
+class _Credit extends StatelessWidget {
+  const _Credit({required this.ink});
+
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Each credit line is one line at any width: it shrinks to fit rather
-        // than wrapping, so the block stays two lines on a 320 and on a 430.
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
+          alignment: Alignment.center,
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Text(
@@ -152,7 +248,7 @@ class _Credit extends StatelessWidget {
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 height: 1.5,
-                color: primary,
+                color: ink,
               ),
             ),
           ),
@@ -160,7 +256,7 @@ class _Credit extends StatelessWidget {
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
+          alignment: Alignment.center,
           child: Text(
             Ownership.creditEn,
             maxLines: 1,
@@ -170,58 +266,11 @@ class _Credit extends StatelessWidget {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               height: 1.35,
-              color: secondary,
+              color: ink,
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StartAction extends StatelessWidget {
-  const _StartAction({this.onStart});
-
-  final VoidCallback? onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(Theme.of(context).brightness);
-    final ink = p.brightness == Brightness.dark ? p.background : Colors.white;
-    // "forward" is left in Arabic: an arrow that points the wrong way is an
-    // instruction to walk the other way, not a style choice.
-    final forward = Directionality.of(context) == TextDirection.rtl
-        ? Icons.arrow_back
-        : Icons.arrow_forward;
-    return SizedBox(
-      height: 54,
-      child: Material(
-        color: p.accent,
-        borderRadius: BorderRadius.circular(14),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onStart ?? () {},
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  tr('Get started'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: ink,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Icon(forward, size: 18, color: ink),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
