@@ -48,18 +48,17 @@
 #   file that cites them is registered 201, and the code is written here so
 #   the register cannot move one into the concrete book.
 201 7-1-3
-201 7-4-2
 201 7-5-3
 201 7-5-4
 201 7-5-5
 201 7-5-6
 201 7-6-5
 201 7-6-6
-201 7-6-7
-201 7-6-8
-201 7-6-9
-201 7-6-10
-201 7-6-11
+#   read ٢٤ ديسمبر: chapter 3 has no clause 3-5 in either book. p.3-5 of the
+#   2025 print (PDF 79) prints 3-2-1-2, the strength-reduction factor gamma;
+#   the chapter-3 index (PDF 9-11) ends at 3-3 internal forces p.3-6, and the
+#   2012 index ends at 3-3 as well. Neither 3-5-3 nor 3-5-3-10 nor table (3-16)
+#   exists, so the citation itself is wrong, not just its number.
 3-5-3
 3-5-3-10
 6-1-3-6
@@ -72,6 +71,28 @@
 #
 # To move a number from PENDING to VERIFIED: read the clause, then move the line.
 #
+# verified - ECP 201 (2012) chapter 7, read ٢٤ ديسمبر on the printed pages. Offset
+#   +24 confirmed from the footers: PDF 123 = p.99, 124 = 100, 125 = 101,
+#   126 = 102, 127 = 103, 110 = 86. Page, printed form and text are recorded in
+#   docs/app-clause-scan.md. Four of the six print the groups reversed, so the
+#   number is the reverse of what the page shows.
+#   p.86 (PDF 110) printed 2-4-7: V is taken from table (7-1) by building site,
+#     nearest listed site for unlisted areas; table (7-1) basic wind speed V is
+#     on the same page (Cairo 33, coastal 36, Marsa Matruh 42).
+#   p.99 (PDF 123) printed 7-6-7: Ce on surfaces with contracts, table (7-8),
+#     figure (7-9-a).
+#   p.100 (PDF 124) printed 8-6-7: Ce on domes, table (7-8), figure (7-9-b).
+#   p.101 (PDF 125) printed 9-6-7: Cf on canopies, table (7-9), figure (7-10).
+#   p.102 (PDF 126) printed 10-6-7: Cf on lattice towers, table (7-10), with
+#     items 2-10-6-7 (triangular section) and 3-10-6-7 (square section,
+#     diagonal direction 1 + 0.75e, capped at 1.20).
+#   p.103 (PDF 127) printed 11-6-7: Cf on lattice frames, table (7-11).
+201 7-4-2
+201 7-6-7
+201 7-6-8
+201 7-6-9
+201 7-6-10
+201 7-6-11
 # verified
 # verified - read on printed p.6-3: 6-2-1-1-1 is the slab's effective span, the
 #   greater of the clear span plus the slab thickness and 1.05 times the clear
@@ -607,4 +628,9 @@
 #   read that page in this repository, so the number stays pending - a branch's
 #   note is not a reading, and the note that keeps the two values is what stops
 #   the next person simplifying them into one.
+#   read ٢٤ ديسمبر: p.8-4 (PDF 335) prints 8-4-1 with items 1, 2 and 3 only and
+#   then 8-4-2 cement on the same page; p.8-5 (PDF 336) runs 8-4-3 aggregate to
+#   8-4-6 mixing water, admixtures and curing compounds. The chapter-8 index
+#   lists 8-4-1-1, 8-4-1-2 and 8-4-1-3 and nothing more, so 8-4-1-4 does not
+#   exist on any page. Nearest clause is 8-4-1-3 concrete core test, p.8-17.
 8-4-1-4
