@@ -204,6 +204,15 @@ List<Offset> columnBarOffsets(Rect tie, int bars) {
   return corners;
 }
 
+/// The bar callout, generated from the same list the painter draws.
+///
+/// A callout typed beside a drawing is a second source of truth: change the
+/// count and the picture and the text disagree, and the picture is the one a
+/// reader trusts. Here the count is the number of bars actually drawn, so the
+/// text cannot claim a bar the section does not show.
+String columnBarCallout(int drawn, double barDiaMm) =>
+    '${drawn}T${barDiaMm == barDiaMm.roundToDouble() ? barDiaMm.toStringAsFixed(0) : barDiaMm.toStringAsFixed(1)}';
+
 class _ColumnPainter extends CustomPainter {
   _ColumnPainter(
     this.b,
@@ -270,7 +279,8 @@ class _ColumnPainter extends CustomPainter {
 
     // Corner bars, plus a bar per intermediate position on the long faces.
     final rad = math.max(2.2, barDia / 2 * s);
-    for (final p in columnBarOffsets(t, bars)) {
+    final offsets = columnBarOffsets(t, bars);
+    for (final p in offsets) {
       canvas.drawCircle(p, rad, bar);
     }
 
@@ -291,6 +301,18 @@ class _ColumnPainter extends CustomPainter {
       Offset(hx - 11, r.center.dy),
       rotate: -math.pi / 2,
     );
+
+    // The bar call, from the list that was drawn, and the cover from the face
+    // to the tie. Both are text a site reads, and both come from the numbers
+    // the picture was built from rather than from a string beside it.
+    _label(
+      canvas,
+      columnBarCallout(offsets.length, barDia),
+      Offset(r.center.dx, by + 24),
+    );
+    final cx = r.left + (t.left - r.left) / 2;
+    canvas.drawLine(Offset(cx, r.top), Offset(cx, t.top), dim);
+    _label(canvas, 'c = ${_n(cover)}', Offset(cx + 16, r.top - 6));
   }
 
   String _n(double v) =>
