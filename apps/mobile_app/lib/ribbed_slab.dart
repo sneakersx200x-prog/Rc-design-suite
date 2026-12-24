@@ -396,8 +396,14 @@ class HollowBlockSubSlab {
 }
 
 /// The sub-slab between two ribs.
+///
+/// It spans the CLEAR space between two ribs, e - the slab between the blocks -
+/// so this takes e and does not subtract the rib width again. It used to be
+/// handed the spacing field and subtract b from it, which on a ribbed panel at
+/// e = 500 gave 380 mm: a sub-slab designed for a span 120 mm shorter than the
+/// one it has, in the unconservative direction.
 HollowBlockSubSlab? hollowBlockSubSlabFor({
-  required double ribSpacingMm,
+  required double clearSpaceMm,
   required double ribWidthMm,
   required double toppingMm,
   required double wuKnm2,
@@ -406,7 +412,7 @@ HollowBlockSubSlab? hollowBlockSubSlabFor({
   required double fcu,
   required double fy,
 }) {
-  final clearMm = ribSpacingMm - ribWidthMm;
+  final clearMm = clearSpaceMm;
   if (clearMm <= 0 || toppingMm <= 0 || wuKnm2 <= 0) return null;
   final clearM = clearMm / 1000;
   final moment = wuKnm2 * clearM * clearM / 8;
@@ -1360,7 +1366,7 @@ RibbedPanelDesign ribbedPanelDesign({
           continuous: support == RibbedSupportState.continuous,
         );
   final subSlab = hollowBlockSubSlabFor(
-    ribSpacingMm: dimensions.clearSpaceMm,
+    clearSpaceMm: dimensions.clearSpaceMm,
     ribWidthMm: dimensions.ribWidthMm,
     toppingMm: toppingMm,
     wuKnm2: wuKnm2,

@@ -7,12 +7,12 @@ import 'package:astruct/ribbed_slab.dart';
 // as sub-slabs is not read in this app, and the record says so.
 void main() {
   HollowBlockSubSlab? slab({
-    double spacingMm = 500,
+    double clearSpaceMm = 500,
     double ribWidthMm = 120,
     double toppingMm = 70,
     double wu = 12.85,
   }) => hollowBlockSubSlabFor(
-    ribSpacingMm: spacingMm,
+    clearSpaceMm: clearSpaceMm,
     ribWidthMm: ribWidthMm,
     toppingMm: toppingMm,
     wuKnm2: wu,
@@ -22,18 +22,22 @@ void main() {
     fy: 400,
   );
 
-  test('the sub-slab spans the clear width, not the rib spacing', () {
+  test('the sub-slab spans the clear space, and nothing is subtracted twice', () {
     final s = slab()!;
-    expect(s.clearSpanMm, 380);
-    expect(s.momentKNmPerM, closeTo(12.85 * 0.38 * 0.38 / 8, 1e-9));
+    // The clear space is the span: 500 mm between two ribs whose faces are
+    // 500 apart. This read 380 - the rib width taken off a number that was
+    // already the clear space - so the sub-slab was designed for a span 120 mm
+    // shorter than the one it has, and its steel was 1.73x lighter for it.
+    expect(s.clearSpanMm, 500);
+    expect(s.momentKNmPerM, closeTo(12.85 * 0.50 * 0.50 / 8, 1e-9));
     expect(s.steelMm2PerM, greaterThan(0));
   });
 
   test(
     'a wider clear span takes more moment, and the block carries nothing',
     () {
-      final narrow = slab(spacingMm: 400)!;
-      final wide = slab(spacingMm: 700)!;
+      final narrow = slab(clearSpaceMm: 400)!;
+      final wide = slab(clearSpaceMm: 700)!;
       expect(wide.momentKNmPerM, greaterThan(narrow.momentKNmPerM));
       expect(wide.caveat, contains('6-2-2-1'));
       expect(wide.caveat, contains('not effective statically'));
