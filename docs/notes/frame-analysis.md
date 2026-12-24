@@ -79,3 +79,35 @@ The app's C8 is not 600 mm. Its upper group is one 50 mm step above the sheet's
 moment: the moment the frame gives it is smaller than the sheet's, because the
 sheet uses ECP table 11-6's stiffness distribution and the app uses the frame.
 Both routes are permitted by the code and each has to be used whole.
+
+## The column reaction: what the sheet does and what the app does
+
+Read from b501m (sha256 3d493528...) cell by cell, Dec 24.
+
+- **The same building.** Layout B19:B21 = 5, 5, 5 and D19:D20 = 6, 6 with nx = 3,
+  ny = 2; Loads C34 = 12.853 kN/m2. That is the app's default model exactly, so
+  every percentage in this note is between two models of the same geometry and
+  the same load.
+- **The interior slab share is right.** Beams P14 (line 1, span 1) = 42.8433 and
+  P8 (line 0, span 1) = 21.4217, so the interior line's share is exactly twice
+  the edge panel's. The app's 42.84 matches it.
+- **The line load differs only by the beam's self weight.** AC14 + AD14 = 46.4309
+  against the app's 45.99; the 0.44 is AB14 = 2.5625 for his 500 deep section
+  against the app's 2.25, times 1.4.
+- **His pattern envelope is sound.** A case is ten rows; each span's load is
+  either the dead 35.7642 or the dead plus live 46.4308, all 64 combinations are
+  present including the all-loaded one, and the reaction is the standard
+  wL/2 +- (M_left - M_right)/L. Row 1363+10k holds each span's right reaction and
+  row 1364+10k its left reaction.
+- **His column reaction carries no reaction factor.** Calc D101 = C97 + D96 and
+  C501 = B497 + C496 are sums of MAX-over-patterns reaction rows; nothing on the
+  path to Columns O131 multiplies by Beams AE. The app multiplies its envelope by
+  the factor before the column sees it (0.767 on the interior X line, 0.890 on
+  the Y line).
+
+**Unexplained, and left open on purpose:** the app's envelope at C8's X support
+is 276.0 against his 200.563, before either side's factor. Which column of his
+Calc block belongs to which span cannot be settled on this model, because all
+three spans carry the same load and the row semantics only name a span's left and
+right reaction, not the span. Until that is settled, nothing here says his sheet
+is wrong.
