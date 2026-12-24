@@ -186,7 +186,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       text: 'عرض الكمرة ≥ 0.30 من عمقها وبحد أدنى 250 مم',
       state: DetailingState.missing,
       note:
-          'الـ300 مم اللي على شيت الكمرة بتاعة العمود في 6-8-2-4 (أ)؛ '
+          'الـ300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
           'الكمرة بتطلب 250 مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
     ),
     DetailingItem(
@@ -226,12 +226,13 @@ const DetailingClause adequateBeamClause = DetailingClause(
 
 /// 6-8-2-3-2, printed 6-87: the columns of a frame of adequate ductility.
 ///
-/// The number is written 6-8-2-3-2 in the print, whose Arabic-Indic digits run
-/// right to left on the line: read in visual order the heading looks like
-/// 2-3-2-8-6, and the first transcription of it came out as 6-8-2-4, a clause
-/// the chapter does not have. 6-8-2-3 runs from printed 6-86 to 6-89, and 6-8-3
-/// (shear walls) starts on 6-90. The items below are the ones read on 6-87;
-/// the clause carries more on p.6-88, which are not transcribed yet.
+/// The number is printed with its digit groups in the reverse order: read in
+/// visual order the heading comes out backwards, and a first transcription of
+/// it named a clause of the neighbouring sub-section that the chapter does not
+/// contain at all. The clause read here runs from printed p.6-86 to p.6-89, and
+/// the shear walls' sub-section starts on p.6-90. The items below are the ones
+/// read on p.6-87; the clause carries more on p.6-88, which are not transcribed
+/// yet.
 const DetailingClause adequateColumnClause = DetailingClause(
   clause: '6-8-2-3-2',
   page: 'p.6-87',
