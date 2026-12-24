@@ -185,3 +185,106 @@ absent, not zero - and the consumer leaves out every combination that would have
 needed it only if the whole case is missing. An absent key inside a present case
 is a contribution of nothing, which is the honest answer for an effect that load
 does not produce.
+
+## 8. The wind-to-case adapter
+
+The wind module works in pressures; the contract carries forces and moments. The
+adapter is the small mechanical piece between them, and this section is its
+specification so that it is built once, not argued at merge time.
+
+### 8.1 What it takes from the wind module
+
+| input | shape | unit | where it comes from |
+| --- | --- | --- | --- |
+| surface pressure per face per level | a value for each face of each storey band: windward, leeward, and the two side faces | kN/m2 | `q Ce Cs` (ECP 201 7-6-2 p.90 and the reference coefficients) |
+| the sign of each pressure | positive = pressure onto the surface, negative = suction | - | the reference data's own note: "الإشارة السالبة = سحب، والموجبة = ضغط على السطح" |
+| the level each pressure belongs to | storey index, or the height band it applies over | - | the wind module's own level model |
+| the wind speed and the terrain inputs it used | for the report line, not for the arithmetic | m/s, - | the wind module's inputs |
+
+If the wind module hands over a single net pressure per level instead of per
+face, the adapter is simpler but must still say which faces that net covers, so
+the report can print it.
+
+### 8.2 The area it multiplies by, and where that area comes from
+
+The tributary area is a property of the building, not of the wind, and the
+adapter reads it from the building model:
+
+- **per face, per storey:** `width of that face in plan` x `tributary height`,
+  where the tributary height is the storey height, except that the top storey
+  takes the half-storey above its floor and the bottom storey the half below
+  it - the same convention the frame loads already use for the storey masses.
+- **the width comes from the plan geometry** (the same dimensions the seismic
+  module takes for `e_ai = 0.05 L`), not from the wind module and not from a
+  typed number on the wind screen.
+- **a face whose area is zero** (a closed face, a parapet not modelled) produces
+  no term and no zero pressure: the face is absent, and the report says which
+  faces were used.
+
+### 8.3 How windward and leeward become one force
+
+For one direction and one storey:
+
+```
+F = ( p_windward x A_windward ) + ( p_leeward x A_leeward ) + ( p_side x A_side )
+```
+
+with every pressure carrying its printed sign. Because the leeward pressure is
+suction (negative) and acts on the far face, its contribution is **added**, not
+subtracted, once the sign and the face normal are both taken into account: the
+two faces push the building the same way. The side faces cancel on a symmetric
+building and are carried when they do not - they are where the cross-wind and
+torsional components come from.
+
+The result enters the contract as:
+
+| effect | meaning | sign |
+| --- | --- | --- |
+| `Vx` or `Vy` | the storey force along the global axis of the wind direction | positive along the axis |
+| `My` or `Mx` | the overturning moment of that force about the other axis, at the foundation level | right-hand rule |
+| `T` | the torsional moment, when the resultant is eccentric to the shear centre | right-hand rule; absent when no eccentricity was computed |
+
+The adapter does not apply a load factor, does not combine, and does not design
+an element. It converts one module's units into the contract's units and stops.
+
+### 8.4 When the wind result is incomplete
+
+Per section 4, the adapter produces **no case at all** and passes the module's
+own reason through. The three known reasons:
+
+| reason | source |
+| --- | --- |
+| internal pressure coefficient `C_i` not read | table (7-4) and figure (7-2-b) p.90 |
+| `C_s` for a building 60 m or taller | annex 7-A eq (A-1) p.104; below 60 m `C_s = 1.00` |
+| the design wind speed not entered | the wind module's own input |
+
+A partially converted case - windward filled, leeward missing - is not an
+incomplete case, it is a wrong one, and the adapter does not produce it.
+
+## 9. Unfactored effects: the factor belongs to the consumer
+
+**Rule.** A producer emits **unfactored** (characteristic) effects. Every load
+factor in this system lives in the consumer, in `lib/combination_engine.dart`,
+next to the equation that states it. A producer that multiplies by 1.40 has
+already chosen a combination, and the consumer will then multiply again or miss
+the case entirely.
+
+**The engines that currently violate it** - the merge checklist, not a surprise:
+
+| file | what it carries | what the merge does |
+| --- | --- | --- |
+| `lib/column_engine.dart` | `ColumnsConfig.deadFactor = 1.4`, and `pu` is built with it - the design axial force is already factored | expose the unfactored D and L reactions beside `pu`; the case takes those |
+| `lib/beam_loads.dart` | `model.deadFactor` on the wall and self weight inside the moments and shears | same: the unfactored moment and shear per load type |
+| `lib/frame_loads.dart` | `deadFactor` and `liveFactor` applied to the joint loads | the frame must be solved under D and under L separately for the cases to exist |
+| `lib/line_frame.dart` | `deadFactor` on the line's dead load | follows `frame_loads` |
+| `lib/load_model.dart` | carries `deadFactor` and `liveFactor` as model fields | the fields stay for the existing screens; the case path does not read them |
+| `lib/loads_engine.dart` | produces `ultimateFloor` and `ultimate`, a combination already | the case path takes the characteristic `deadFloor` and `liveFloor` |
+| `lib/building_model.dart` | `deadFactor` getter, hard-coded 1.4 | the case path does not read it |
+
+None of these is a defect in what those engines compute today: they design an
+element on one combination, and that is what the screens show. It becomes a
+defect only when one of them is used as a producer, and the fix is to expose the
+unfactored pair rather than to change the design path. The seismic module
+already follows the rule: it emits `designForces`, which carry the P-Delta
+factor the code states (8-8-2-2 p.151) and no load factor, because that factor
+is part of the action and not part of the combination.
