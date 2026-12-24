@@ -172,4 +172,63 @@ void main() {
           '${known.where((k) => !offenders.contains(k)).join('\n')}',
     );
   });
+
+  test('every ColumnsConfig is built with the grades it designs on', () {
+    // The same miss three times: the report set, the DXF set and the building
+    // frame each built a ColumnsConfig without the project's grades, the
+    // design refused, and the caller fell back to a placeholder section that
+    // looked like a design. The constructor cannot catch this - it takes the
+    // grades as optional - so the call sites are read here.
+    final offenders = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      final src = f.readAsStringSync();
+      var i = src.indexOf('ColumnsConfig(');
+      while (i >= 0) {
+        final line = '\n'.allMatches(src.substring(0, i)).length + 1;
+        // The declaration itself is not a call site, and neither is a default
+        // parameter value: `ColumnsConfig config = const ColumnsConfig()` is
+        // the signature saying «the caller supplies one».
+        final before = src.substring(i < 60 ? 0 : i - 60, i);
+        final isDeclaration = before.contains('class ');
+        final trimmed = before.trimRight();
+        // A parameter default is `... = const ColumnsConfig()`; an assignment
+        // `final config = ColumnsConfig(` is a call and is judged.
+        final isDefaultValue = trimmed.endsWith('= const');
+        if (!isDeclaration && !isDefaultValue) {
+          // The argument list, by matching parens: a config spans lines.
+          var depth = 0;
+          var end = i + 'ColumnsConfig'.length;
+          for (var k = i + 'ColumnsConfig'.length; k < src.length; k++) {
+            if (src[k] == '(') depth++;
+            if (src[k] == ')') {
+              depth--;
+              if (depth == 0) {
+                end = k;
+                break;
+              }
+            }
+          }
+          final args = src.substring(i, end);
+          // The brace checklist is not a design: its config carries the four
+          // answers about the wall and nothing that is designed.
+          final isBraceChecklist = args.contains('brace');
+          if (!isBraceChecklist &&
+              (!args.contains('fcu:') || !args.contains('fy:'))) {
+            offenders.add('${f.path}:$line');
+          }
+        }
+        i = src.indexOf('ColumnsConfig(', i + 1);
+      }
+    }
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'A ColumnsConfig was built without the two grades. The column '
+          'design refuses without them and the caller falls back to a '
+          'placeholder section - the defect that reached the report set, the '
+          'DXF set and the building frame.\n${offenders.join('\n')}',
+    );
+  });
 }

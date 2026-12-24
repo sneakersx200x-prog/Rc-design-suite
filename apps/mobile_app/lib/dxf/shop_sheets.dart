@@ -931,7 +931,13 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         sheet: columnStoreySheet(
           model: model,
           columns: columns,
-          config: ColumnsConfig(coverMm: columnCoverMm),
+          // The grades the columns were designed with: a shop sheet drawn on a
+          // config without them prints bars for a section nobody designed.
+          config: ColumnsConfig(
+            fcu: columns.config.fcu,
+            fy: columns.config.fy,
+            coverMm: columnCoverMm,
+          ),
           projectName: projectName,
           levelNote: levelFor('FFL floor $floor', levels?.storeyLevelM(floor)),
           coverNote: coverFor('column'),
