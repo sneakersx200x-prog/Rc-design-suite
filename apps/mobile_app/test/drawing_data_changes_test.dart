@@ -16,10 +16,12 @@ import 'package:astruct/design/bar_layer.dart';
 import 'package:astruct/design/beam_drawings.dart';
 import 'package:astruct/design/combined_footing_drawing.dart';
 import 'package:astruct/design/footing_drawings.dart';
+import 'package:astruct/design/pile_cap_drawing.dart';
 import 'package:astruct/design/slab_drawings.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/design/tokens.dart' show SheetPalette;
 import 'package:astruct/painters.dart' as painters;
+import 'package:astruct/pile_cap_engine.dart';
 
 Future<Uint8List> _render(WidgetTester tester, Widget child) async {
   final key = GlobalKey();
@@ -190,6 +192,48 @@ void main() {
     final short = await _render(tester, combined(6000));
     final long = await _render(tester, combined(9000));
     expect(short, isNot(equals(long)));
+  });
+
+  testWidgets('two pile caps are two drawings, and their steel is on them', (
+    tester,
+  ) async {
+    Widget cap(double lengthMm, double widthMm, double puKn) {
+      const base = PileCapInput(
+        fcu: 30,
+        fy: 400,
+        thicknessMm: 1400,
+        coverMm: 75,
+      );
+      final input = PileCapInput(
+        fcu: base.fcu,
+        fy: base.fy,
+        lengthMm: lengthMm,
+        widthMm: widthMm,
+        thicknessMm: base.thicknessMm,
+        coverMm: base.coverMm,
+        puKn: puKn,
+        mxKnm: 0,
+        myKnm: 0,
+      );
+      final d = PileCapDesign.tryFrom(input)!;
+      return PileCapPlanDrawing(
+        input: input,
+        bottomX: BarLayer(count: d.barsX, diaMm: input.bottomBarMm),
+        bottomY: BarLayer(count: d.barsY, diaMm: input.bottomBarMm),
+        spacingXMm: d.spacingX,
+        spacingYMm: d.spacingY,
+      );
+    }
+
+    final short = await _render(tester, cap(6000, 2400, 4000));
+    final long = await _render(tester, cap(9000, 2400, 4000));
+    expect(short, isNot(equals(long)));
+
+    // The same cap with heavier steel is a different drawing: the bars and the
+    // call come from the design, not from the frame.
+    final light = await _render(tester, cap(6000, 2400, 2000));
+    final heavy = await _render(tester, cap(6000, 2400, 8000));
+    expect(light, isNot(equals(heavy)));
   });
 
   testWidgets('the workbook painters draw their data, not a frame', (

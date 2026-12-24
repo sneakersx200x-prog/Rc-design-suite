@@ -167,7 +167,11 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
     canvas.drawLine(Offset(r.left, by - 4), Offset(r.left, by + 4), dim);
     canvas.drawLine(Offset(r.right, by - 4), Offset(r.right, by + 4), dim);
-    _label(canvas, 'b = ${_n(i.b)}', Offset(r.center.dx, by + 11));
+    // The engine's own getters name the sides the other way round from a sheet:
+    // `b` is lengthMm and `l` is widthMm. The drawing prints what the numbers
+    // are, not what the fields are called, so the long side reads L and the
+    // short side B - the same letters the other drawings use.
+    _label(canvas, 'L = ${_n(i.b)}', Offset(r.center.dx, by + 11));
 
     final lx = r.left - 14;
     canvas.drawLine(Offset(lx, r.top), Offset(lx, r.bottom), dim);
@@ -175,7 +179,7 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(lx - 4, r.bottom), Offset(lx + 4, r.bottom), dim);
     _label(
       canvas,
-      'l = ${_n(i.l)}',
+      'B = ${_n(i.l)}',
       Offset(lx - 12, r.center.dy),
       rotate: -math.pi / 2,
     );
