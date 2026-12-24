@@ -332,7 +332,7 @@ class SheetPalette {
     inkSoft: Color(0xFF9C9C9C),
     muted: Color(0xFF9C9C9C),
     mutedDeep: Color(0xFF6E6E6E),
-    hairline: Color(0xFF2A2A26),
+    hairline: Color(0xFF1B1B19),
     card: Color(0xFF141413),
     fill: Color(0xFF0D0D0C),
     brand: MColors.selection,

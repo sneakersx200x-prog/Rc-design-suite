@@ -694,7 +694,8 @@ class PileCapDesign {
       asProvidedMm2: provided,
       wkMm: wk,
       ldMm: ld,
-      clearSpacingOk: spacing - dia >=
+      clearSpacingOk:
+          spacing - dia >=
           math.max(25.0, math.max(dia, 1.5 * i.maxAggregateMm)),
       anchorageOk: ldAdopted <= availableAnchorage,
     );
