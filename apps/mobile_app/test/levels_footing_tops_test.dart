@@ -70,8 +70,17 @@ void main() {
 
     // The schedule's single line is the deepest footing's level, which is the
     // one the project holds today.
-    // The schedule's line follows the deepest footing the project holds, which
-    // is now his sheet's 714 mm: 10.515 + 0.714 = 11.229.
+    // The schedule's line follows the deepest footing the project holds. The
+    // thickness is the footing engine's, and it is 500 mm: max(300, the
+    // column's least dimension, 400, d + cover + bar) - the 300 and the least
+    // dimension from cl 6-7-1 (printed p.6-69), the 400 the app's own floor.
+    // 10.515 + 0.500 = 11.015.
+    //
+    // It was 714 mm, and that was the defect: 4-2-5-1 (ج) on printed p.4-51
+    // bounds the ANCHORAGE of the dowel, not the concrete's thickness, and the
+    // 40 phi of that item was being spent as a slab of concrete. The anchorage
+    // is a detailing output; the thickness is a design input, and 6-7-1 is the
+    // clause that sets it.
     final deepest = AppState.instance.deepestFootingThicknessM;
     expect(
       deepest,
@@ -79,7 +88,7 @@ void main() {
       reason: 'the footings are designed at 250 kN/m2',
     );
     expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(deepest!)));
-    expect(t(levels.topOfFootingM), '+11.229');
+    expect(t(levels.topOfFootingM), '+11.015');
   });
 
   testWidgets(

@@ -617,6 +617,26 @@ def report_index_coverage(docs, seen, code_of):
     return len(missing), len(partial)
 
 
+def _scan_path(allow_file: pathlib.Path) -> pathlib.Path:
+    """The clause-reading register, next to the tree the allow file belongs to.
+
+    It used to be `Path(args.allow).resolve().parents[3] / "docs" / ...`, which
+    assumes the allow file sits exactly three levels under a repository root. A
+    test - or any run pointed at a temporary tree - puts the file one level deep,
+    and `parents[3]` raised IndexError before a single citation was checked, so
+    the checker printed nothing and the test read an empty list.
+
+    Walk up from the allow file to the first ancestor that holds docs/, and fall
+    back to the allow file's own directory: a register that is not there reads as
+    no readings, which is what the checker already means by an empty one.
+    """
+    for parent in [allow_file.resolve(), *allow_file.resolve().parents]:
+        candidate = parent / "docs" / "clause-readings.md"
+        if candidate.exists():
+            return candidate
+    return allow_file.resolve().parent / "docs" / "clause-readings.md"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="lib")
@@ -638,11 +658,7 @@ def main():
     (verified, pending, workbook, printed, absent,
      allow_code) = read_allow(pathlib.Path(args.allow))
     allow = verified | pending | set(workbook) | printed | absent
-    scan = read_scan_rows(
-        pathlib.Path(args.allow).resolve().parents[3]
-        / "docs"
-        / "clause-readings.md"
-    )
+    scan = read_scan_rows(_scan_path(pathlib.Path(args.allow)))
     scan_unregistered = [r for r in scan if r[0] not in verified]
     codes = read_codes(pathlib.Path(args.codes))
     # The generated mark file is a copy of the register, not a citation site: a
