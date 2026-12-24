@@ -63,7 +63,10 @@ class FootingsConfig {
     // report; the screen refuses without it.
     this.qAllow,
     this.soilDensity = 18,
-    this.foundingDepth = 1.5,
+    // No default. The founding depth sets the overburden the net pressure is
+    // taken with and the excavation the quantities are counted on; 1.5 m stood
+    // in for it and made both look like this project's numbers.
+    this.foundingDepth,
     this.assumedThicknessM = 0.6,
     this.minThicknessMm = 400,
     this.leanThicknessMm = 100,
@@ -117,7 +120,11 @@ class FootingsConfig {
   /// table the register refuses.
   final double? qAllow;
   final double soilDensity;
-  final double foundingDepth;
+
+  /// The founding depth below ground, m. Null until the project enters it from
+  /// its own drawings or its engineer's decision: there is no default, because
+  /// the overburden and the excavation both scale with it.
+  final double? foundingDepth;
   final double assumedThicknessM;
   final double minThicknessMm;
   final double leanThicknessMm;
@@ -505,6 +512,7 @@ class FootingsDesign {
   List<String> get missing => [
     if (config.qAllow == null)
       'the allowable bearing pressure from the soil report',
+    if (config.foundingDepth == null) 'the founding depth below ground',
     if (config.fcu == null) 'the concrete grade f_cu',
     if (config.fy == null) 'the steel grade f_y',
     if (config.serviceRatio == null)
@@ -519,6 +527,10 @@ class FootingsDesign {
         'the allowable bearing pressure is not entered: table (3-16) of '
             'cl. 3-5-3-10 is refused by the number register, so there is no '
             'default to fall back on',
+      if (config.foundingDepth == null)
+        'the founding depth is not entered: it is the overburden the net '
+            'pressure is taken with, and the excavation the quantities are '
+            'counted on',
       if (config.fcu == null) 'the concrete grade f_cu is not entered',
       if (config.fy == null) 'the steel grade f_y is not entered',
       if (config.serviceRatio == null)
@@ -580,12 +592,12 @@ class FootingsDesign {
 
     final netAllowable =
         c.qAllow! -
-        c.soilDensity * c.foundingDepth -
+        c.soilDensity * c.foundingDepth! -
         (c.concreteDensity - c.soilDensity) * thicknessM;
 
     final netAllowableSheet =
         c.qAllow! -
-        c.soilDensity * c.foundingDepth -
+        c.soilDensity * c.foundingDepth! -
         (c.concreteDensity - c.soilDensity) * c.assumedThicknessM;
 
     final ratio = hM == 0 ? 1.0 : hM / bM;
@@ -777,7 +789,7 @@ class FootingsDesign {
     final excavation =
         (sizeB + 2 * c.workingSpaceM) *
         (sizeL + 2 * c.workingSpaceM) *
-        c.foundingDepth;
+        c.foundingDepth!;
     final backfill = math.max(
       0.0,
       excavation -
@@ -787,13 +799,13 @@ class FootingsDesign {
               hM *
               math.max(
                 0,
-                c.foundingDepth - thickness / 1000 - c.leanThicknessM,
+                c.foundingDepth! - thickness / 1000 - c.leanThicknessM,
               ),
     );
 
     final selfWeight =
         c.concreteDensity * thickness / 1000 +
-        c.soilDensity * (c.foundingDepth - thickness / 1000);
+        c.soilDensity * (c.foundingDepth! - thickness / 1000);
     final pressureFactor = 6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL;
     final minGross =
         service / (sizeB * sizeL) * (1 - pressureFactor) + selfWeight;
@@ -931,6 +943,10 @@ double _punchDepth(
 /// parity sample's, and it says so.
 const FootingsConfig sampleFootingsConfig = FootingsConfig(
   qAllow: 250,
+  // The sheet's own founding depth, named here as the sample's: the parity
+  // numbers (F1 at 714) are computed at it, and it is not a default the app
+  // falls back to.
+  foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.44496908375492,

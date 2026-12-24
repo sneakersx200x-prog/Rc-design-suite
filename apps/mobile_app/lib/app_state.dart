@@ -1240,6 +1240,9 @@ FootingsConfig footingsConfigFromAppState() {
   final ratio = serviceRatioFromAppState();
   return FootingsConfig(
     qAllow: c.qAllow,
+    // The founding depth is the project's too: it is the overburden the net
+    // pressure is taken with and the excavation the quantities are counted on.
+    foundingDepth: c.foundingDepth,
     fcu: m.fcu,
     fy: m.fy,
     serviceRatio: ratio?.ratio ?? c.serviceRatio,

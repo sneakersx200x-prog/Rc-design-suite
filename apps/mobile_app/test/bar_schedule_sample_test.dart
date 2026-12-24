@@ -29,7 +29,9 @@ void main() {
   setUp(() {
     FootingsProject.resetShared();
     // A footing is sized on the soil report's capacity, so a project without one has no footings.
-    FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
   });
   setUp(() {
     PileCapProject.shared.update(

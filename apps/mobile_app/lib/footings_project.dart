@@ -154,6 +154,12 @@ class FootingsProject {
     config = _copyConfig(assumedThicknessM: metres);
   }
 
+  /// The founding depth below ground, m. An input, not a default: the
+  /// overburden and the excavation both scale with it.
+  void setFoundingDepth(double? metres) {
+    config = _copyConfig(foundingDepth: metres);
+  }
+
   void setAllowableBearing(double? kpa) {
     config = FootingsConfig(
       qAllow: kpa,
@@ -234,11 +240,12 @@ class FootingsProject {
     double? assumedThicknessM,
     double? leanThicknessMm,
     double? workingSpaceM,
+    double? foundingDepth,
   }) {
     return FootingsConfig(
       qAllow: config.qAllow,
       soilDensity: config.soilDensity,
-      foundingDepth: config.foundingDepth,
+      foundingDepth: foundingDepth ?? config.foundingDepth,
       assumedThicknessM: assumedThicknessM ?? config.assumedThicknessM,
       minThicknessMm: config.minThicknessMm,
       leanThicknessMm: leanThicknessMm ?? config.leanThicknessMm,
@@ -306,6 +313,7 @@ class FootingsProject {
   /// because the value was gone.
   Map<String, dynamic> configJson() => {
     'qAllow': config.qAllow,
+    'foundingDepth': config.foundingDepth,
     'exposureClass': config.exposureClass,
     'coverOverrideMm': config.coverOverrideMm,
     'correctedCover': config.correctedCover,
@@ -325,6 +333,7 @@ class FootingsProject {
     if (raw is! Map) return base;
     return FootingsConfig(
       qAllow: (raw['qAllow'] as num?)?.toDouble(),
+      foundingDepth: (raw['foundingDepth'] as num?)?.toDouble(),
       exposureClass:
           (raw['exposureClass'] as num?)?.toInt() ?? base.exposureClass,
       coverOverrideMm: (raw['coverOverrideMm'] as num?)?.toDouble(),

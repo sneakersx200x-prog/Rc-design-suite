@@ -20,6 +20,7 @@ void main() {
     final d = hisFootings(
       FootingsConfig(
         qAllow: sampleFootingsConfig.qAllow,
+        foundingDepth: 1.5,
         fy: fy,
         fcu: fcu,
         serviceRatio: sampleFootingsConfig.serviceRatio,
@@ -63,6 +64,7 @@ void main() {
     final d = hisFootings(
       FootingsConfig(
         qAllow: sampleFootingsConfig.qAllow,
+        foundingDepth: 1.5,
         fy: 400,
         fcu: 30,
         serviceRatio: sampleFootingsConfig.serviceRatio,

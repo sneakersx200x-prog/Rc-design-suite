@@ -328,7 +328,9 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'Founding depth',
-            _f(footings.foundingDepth, 2),
+            footings.foundingDepth == null
+                ? 'not entered'
+                : _f(footings.foundingDepth!, 2),
             'm',
             'used by the footing sheets',
             'ARITHMETIC',

@@ -20,7 +20,9 @@ void enterProjectValues() {
   project.setValue('slab', 'fcu', 30.0);
   project.setValue('slab', 'fy', 400.0);
   AppState.instance.reseedFootingsFromChain();
-  FootingsProject.shared.setAllowableBearing(250);
+  FootingsProject.shared
+    ..setAllowableBearing(250)
+    ..setFoundingDepth(1.5);
   FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
   FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
   AppState.instance.saveFootings();
