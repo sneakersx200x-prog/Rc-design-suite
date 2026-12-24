@@ -235,6 +235,9 @@ class BeamLineScreen extends StatelessWidget {
     // judged against one hour, and the verdict says the row is not transcribed
     // rather than passing it on a number he never entered.
     firePeriodHours: AppState.instance.beamFirePeriodHours,
+    // cl 6-8-2-2-3: the frame the project says this beam is in. Not stated is
+    // null, and then no critical-region spacing is claimed for the line.
+    seismicBeam: AppState.instance.beamSeismic,
   );
 
   BeamDesign get design => lineDesign.design;
@@ -319,6 +322,7 @@ class BeamLineScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
         children: [
+          const _SeismicControl(),
           Row(
             children: [
               Expanded(
@@ -545,6 +549,11 @@ class BeamLineScreen extends StatelessWidget {
                             '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm centres is what the minimum shear '
                             'reinforcement would allow, and the design above is closer')
                 : 'not sized',
+          ),
+          _line(
+            context.palette,
+            'Seismic stirrups, cl 6-8-2-2-3',
+            markClauses(d.seismicLine),
           ),
           _line(
             context.palette,
@@ -839,4 +848,69 @@ class BeamReviewBlock extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// cl 6-8-2-2-3 needs to know whether the beam is in a seismic frame, and the
+/// app had no way to say. Three answers, and the third is the default: not
+/// stated is not "not seismic" - one is nobody having answered, the other is an
+/// answer - and the row prints which one it got.
+class _SeismicControl extends StatefulWidget {
+  const _SeismicControl();
+
+  @override
+  State<_SeismicControl> createState() => _SeismicControlState();
+}
+
+class _SeismicControlState extends State<_SeismicControl> {
+  @override
+  Widget build(BuildContext context) {
+    final state = AppState.instance.beamSeismicState;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Seismic frame? cl 6-8-2-2-3'),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          SegmentedButton<String>(
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: [
+              ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
+              ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
+              ButtonSegment(value: 'not stated', label: Text(tr('not stated'))),
+            ],
+            selected: {state},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) {
+              AppState.instance.setBeamSeismic(v.first);
+              setState(() {});
+            },
+          ),
+          const SizedBox(height: 2),
+          Text(
+            state == 'not stated'
+                ? tr(
+                    'Nobody said, so the critical-region spacing is not '
+                    'claimed. This is not the same as "not seismic".',
+                  )
+                : state == 'gravity'
+                ? tr(
+                    'Stated as not seismic: the critical-region spacing does '
+                    'not apply, and the ordinary shear spacing is the one on '
+                    'the row.',
+                  )
+                : tr(
+                    'Stated as seismic: the first link 50 mm from the support '
+                    'face, and the critical-region spacing is the least of '
+                    'h/4, 8 d_b, 24 d_s and 200 mm.',
+                  ),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
 }

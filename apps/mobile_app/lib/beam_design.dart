@@ -30,6 +30,7 @@ class BeamDesignInputs {
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
     this.supportWidthMm = 0,
+    this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
     this.headroomM = 2.1,
@@ -42,6 +43,7 @@ class BeamDesignInputs {
     this.torsionType,
     this.torsionWallMm = 0,
     this.torsionLongBarMm = 16,
+    this.seismicBeam,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
@@ -68,6 +70,11 @@ class BeamDesignInputs {
   /// face bears on 300, and taking 500 there makes the capacity larger than the
   /// real one.
   final double supportWidthMm;
+
+  /// cl 6-3-1-7: the distance between the points that restrain the compression
+  /// zone. 0 means it was not held, and the longest span stands in for it with
+  /// a sentence on the row saying so.
+  final double unbracedLengthMm;
 
   /// The fire period. He set it at two hours, so two is the app's default now;
   /// null still means unset, and an unset period is not evaluated rather than
@@ -108,6 +115,12 @@ class BeamDesignInputs {
 
   /// The diameter of the additional longitudinal torsion bars.
   final double torsionLongBarMm;
+
+  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is
+  /// nobody having said, and it is not false: false is someone having said it
+  /// is not seismic, and the row prints the difference. A beam whose frame
+  /// nobody stated gets no critical-region spacing claimed for it.
+  final bool? seismicBeam;
 }
 
 class BeamDesign {
@@ -143,6 +156,7 @@ class BeamDesign {
     this.lateralOk = false,
     this.bearingOk = false,
     this.review,
+    this.seismicStirrups,
   });
 
   final double depthMm;
@@ -210,6 +224,17 @@ class BeamDesign {
   final String bearingLine;
 
   final bool lateralOk, bearingOk;
+
+  /// cl 6-8-2-2-3: the critical-region stirrup limits, or null when the beam's
+  /// frame was not stated or a dimension they need was not held. The row prints
+  /// [SeismicStirrupLimits.note] either way, so "nobody said" and "not seismic"
+  /// and "no links needed" never look alike.
+  final SeismicStirrupLimits? seismicStirrups;
+
+  /// The clause's own sentence for this row, never empty.
+  String get seismicLine =>
+      seismicStirrups?.note ??
+      'cl 6-8-2-2-3: no seismic stirrup limits were computed for this row.';
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
@@ -318,7 +343,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final longestSpanM = result.spans.isEmpty
       ? 0.0
       : result.spans.map((e) => e.lengthM).reduce(math.max);
-  final unbracedMm = longestSpanM * 1000;
+  final unbracedHeld = inp.unbracedLengthMm > 0;
+  final unbracedMm = unbracedHeld
+      ? inp.unbracedLengthMm
+      : longestSpanM * 1000;
   // Bearing is the reaction at the support, which is every span pushing in
   // together. That is not the one-sided shear at the face the stirrups are
   // sized for, and the two must not be swapped.
@@ -387,6 +415,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           muNegLeft: asNegLeft.abs(),
           muNegRight: asNegRight.abs(),
           qSupport: q,
+          seismicBeam: inp.seismicBeam,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -399,10 +428,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           hollowWallMm: inp.torsionWallMm,
           clearSpanM: torsionRegionM,
           unbracedLengthMm: unbracedMm,
+          unbracedAssumed: !unbracedHeld,
           supportWidthMm: inp.supportWidthMm,
           bearingReactionKN: bearingKN,
         );
-        final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
+        // A row with no designed spacing has nothing to check against the
+        // buildable minimum: it is skipped here, not given the maximum.
+        final spacing = (r.sSupport ?? 0) > 0 ? r.sSupport! : r.sMax;
         // When the concrete alone cannot carry the shear, the stirrups are
         // doing structural work, and two T8 legs at 200 mm sit within one per
         // cent of the requirement at this size of beam. A margin that thin is
@@ -442,6 +474,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         bottomBar: inp.bottomBarMm,
         topBar: inp.topBarMm,
         stirrup: inp.stirrupMm,
+        seismicBeam: inp.seismicBeam,
         muPos: result.maxSagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),
@@ -528,7 +561,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   final chosen = best;
-  final spacing = chosen.sSupport > 0 ? chosen.sSupport : chosen.sMax;
+  final spacing = (chosen.sSupport ?? 0) > 0 ? chosen.sSupport! : chosen.sMax;
   final headroom = inp.maxDepthMm > 0
       ? inp.headroomM + (inp.maxDepthMm - bestDepth) / 1000
       : inp.headroomM;
@@ -598,6 +631,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     bearingLine: chosen.bearingLine,
     lateralOk: chosen.lateralOk,
     bearingOk: chosen.bearingOk,
+    seismicStirrups: chosen.seismicStirrups,
     assumptions: [
       'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
           'from his 250 mm width.',

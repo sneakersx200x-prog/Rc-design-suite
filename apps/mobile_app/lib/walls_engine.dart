@@ -32,6 +32,102 @@ class StepValue {
 /// (eq 6-54, distance Lf2) or by a single support wall (eq 6-55, distance Lf1).
 enum Support { multiple, single }
 
+/// The two thickness numbers a wall carries, and they are not one number.
+///
+/// **cl 6-5-2-1-2-ج (printed p.6-60)** is a gate on the simplified method: the
+/// wall may use it only if its thickness is at least 0.04 of the lesser of the
+/// effective height and the wall length, and never below 120 mm. That is a
+/// condition on a method, not a floor on the dimension.
+///
+/// **cl 6-8-3-2 (printed p.6-99, with figure 6-42)** is a floor on the
+/// dimension: in the critical region the thickness may not be below one tenth
+/// of the clear storey height. The workbook states the same rule and computes
+/// it (Inputs!B496 hu/10, 280 mm for hu = 2800).
+///
+/// The two are nested, not side by side: cl 6-8-3-1(ب) says the provisions of 6-5
+/// may be used only within the limits of 6-8, so a wall in the seismic system
+/// has to satisfy both and the larger governs - while the gate keeps its own
+/// meaning for a wall that is not seismic.
+class WallThickness {
+  const WallThickness({
+    required this.gateMm,
+    required this.floorMm,
+    required this.seismic,
+    required this.stated,
+    required this.governing,
+    required this.governingClause,
+    required this.note,
+  });
+
+  /// 6-5-2-1-2-ج: the number the simplified method needs.
+  final double gateMm;
+
+  /// 6-8-3-2: the seismic floor on the critical-region thickness, or null when
+  /// the wall was stated as not seismic and the floor does not apply.
+  final double? floorMm;
+
+  final bool seismic;
+
+  /// False when nobody said whether the wall is part of the seismic system, so
+  /// the floor was taken as a stand-in and the row has to say so.
+  final bool stated;
+
+  /// The thickness the wall has to reach, and which clause produced it.
+  final double governing;
+  final String governingClause;
+
+  final String note;
+
+  bool ok(double tMm) => tMm >= governing;
+}
+
+WallThickness wallThickness({
+  required double tMm,
+  required double clearHeightMm,
+  required double effectiveHeightMm,
+  required double lengthMm,
+  required bool? seismic,
+  double minThicknessMm = WallsEngine.minThickness,
+}) {
+  final gate = math.max(minThicknessMm, 0.04 * math.min(effectiveHeightMm, lengthMm));
+  final floor = 0.1 * clearHeightMm;
+  final applies = seismic != false;
+  final governing = applies && floor > gate ? floor : gate;
+  final governingClause = applies && floor > gate
+      ? '6-8-3-2 (hu/10)'
+      : '6-5-2-1-2-ج';
+  final stated = seismic != null;
+  final String note;
+  if (seismic == false) {
+    note =
+        'بند ٦-٨-٣-٢ مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم '
+        'للزلازل (٦-٨-١)، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
+        '٦-٥-٢-١-٢-ج: ${ar(gate.toStringAsFixed(0))} مم.';
+  } else if (!stated) {
+    note =
+        'بند ٦-٨-٣-٢ مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
+        'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (٠٫١ × الارتفاع '
+        'الصافي ${ar(clearHeightMm.toStringAsFixed(0))}) بيتطبّق بدل البوابة '
+        'الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة ٦-٥-٢-١-٢-ج '
+        '(${ar(gate.toStringAsFixed(0))} مم).';
+  } else {
+    note =
+        'بند ٦-٨-٣-٢ واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
+        'ما يقلش عن ٠٫١ × الارتفاع الصافي = ${ar(floor.toStringAsFixed(0))} مم، '
+        'والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
+        '(٦-٥-٢-١-٢-ج).';
+  }
+  return WallThickness(
+    gateMm: gate,
+    floorMm: applies ? floor : null,
+    seismic: applies,
+    stated: stated,
+    governing: governing,
+    governingClause: governingClause,
+    note: note,
+  );
+}
+
 class WallInput {
   final double t; // thickness, mm
   final double hw; // clear height, mm
@@ -48,6 +144,14 @@ class WallInput {
   // The three inputs the walls sheet never had. All optional: absent means the
   // step says what it needs, never a default.
   final double? qU; // design shear, kN — from the analysis, no sheet column
+
+  /// cl 6-8-3-1(ب), printed p.6-99: whether this wall is part of the
+  /// seismic-resisting system. The clause says the provisions of 6-5 may be
+  /// used only within the limits of 6-8.
+  /// Null is nobody having said, and it is not false: false is someone having
+  /// said the wall is not seismic. The two must not be told apart by the
+  /// arithmetic, so null takes the seismic floor and the row says it did.
+  final bool? seismicWall;
   final int? exposureClass; // 1..4, Table 4-13 p.4-72
   final int? fireMin; // minutes, Table 2-29 p.2-41
   const WallInput({
@@ -65,6 +169,7 @@ class WallInput {
     this.qU,
     this.exposureClass,
     this.fireMin,
+    this.seismicWall,
   });
 }
 
@@ -91,6 +196,51 @@ class WallsEngine {
 
   /// k from eq 6-54-a/b/c (more than one horizontal support) or 6-55-a/b/c
   /// (a single support wall), pages 6-59 and 6-60.
+  /// The amplification a ductile wall's design shear takes.
+  ///
+  /// **It was 1.5, and 1.5 had no source.** The printed operation on p.6-102 is
+  /// one and a quarter: for ductile shear walls the design shear forces are
+  /// determined on the basis that the tensile stress in the reinforcement
+  /// equals 1.25 times the yield stress. The workbook's note carries the same
+  /// 1.25 (Inputs!I500). Two independent sources, one number, and the code was
+  /// the outlier - which is why it was lowered even though lowering it takes
+  /// 17 percent off the demand on every ductile wall.
+  ///
+  /// The citation that came with the old constant was wrong as well: printed
+  /// p.6-92 carries 6-6-8-2-3, a hoop-spacing clause for limited-ductility
+  /// frame columns, with no wall shear equation on it. The 1.25 elsewhere in
+  /// the chapter is three different operations - lambda = 1.25 for beam-column
+  /// joints of adequate ductility (6-8-2-3-6(أ), p.6-97), M_pr = 1.25 times the
+  /// section's maximum moment (figure 6-40, p.6-96), and the 1.25 on the
+  /// reinforcement stress here (p.6-102) - and only the last is this one.
+  ///
+  /// **What this constant is not.** The clause does not say "multiply the
+  /// elastic shear by 1.25". It says the design shear is determined on the
+  /// basis that the tensile stress in the reinforcement equals 1.25 times the
+  /// yield stress - a capacity-based design shear computed from the section,
+  /// not scaled from Vu. The flat multiplier is an approximation of that, and
+  /// it is the approximation his sheet uses, so it is the right behaviour for
+  /// this product now. The capacity-based computation from 1.25 f_y in the
+  /// steel is the exact method, and it is a refinement this engine has not
+  /// built. Saying so here stops the next reader taking the multiplier for the
+  /// code's method.
+  static const ductileAmplification = 1.25;
+
+  /// The printed factor, named beside the one the engine takes so the two are
+  /// one line apart. They are equal today; the constant stays so a future
+  /// change to the engine's number cannot quietly pass for the printed one.
+  static const ductileAmplificationPrinted = 1.25;
+
+  static String get amplificationConflict =>
+      ' · معامل تضخيم القص للحائط المطيل = '
+      '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '٫')} — '
+      'مطابق للمطبوع على ص.٦-١٠٢ (إجهاد الشد في التسليح = ١٫٢٥ × إجهاد '
+      'الخضوع) وللورقة (شيت المدخلات I500). الكود مش بيقول «اضرب القص '
+      'المرن في ١٫٢٥»: بيقول القص التصميمي بيتحدد على أساس إن شد التسليح '
+      '١٫٢٥ f_y، وده قص قائم على السعة بيتحسب من المقطع. المعامل الثابت تقريب '
+      'لده، وهو نفس اللي الورقة بتعمله؛ الحساب من ١٫٢٥ f_y في التسليح هو '
+      'الطريقة التامة ولسه مش مبني. (الرقم كان ١٫٥ بلا صفحة، واتغيّر)';
+
   static double kFactor(WallInput i) {
     final r = i.hw / i.lf;
     if (i.support == Support.multiple) {
@@ -101,6 +251,41 @@ class WallsEngine {
     if (r < 1.0) return 1.0;
     if (r <= 2.0) return 1.0 - 0.423 * (r - 1.0);
     return 1.0 / (1.0 + 0.5 * r * r);
+  }
+
+  /// Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear
+  /// a wall resists is the lesser of the concrete-plus-steel term and the cap
+  /// 0.55 √(fcu/γc). The cap carries no αc - a wall with a large αc is limited
+  /// by the cap, not by its own first term, and a version that multiplied the
+  /// cap by αc would let every squat wall through at a resistance above the
+  /// clause's ceiling, on the unsafe side.
+  ///
+  /// αc = 0.18 up to hw/lw = 1.5, 0.133 from 2.0, linear between (p.6-93).
+  static ({
+    double alphaC,
+    double steelTerm,
+    double firstTerm,
+    double cap,
+    double qMax,
+    bool capped,
+  })
+  shear65(WallInput i, double aspect) {
+    final alphaC = aspect <= 1.5
+        ? 0.18
+        : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
+    final sq = math.sqrt(i.fcu / gamC);
+    final steelTerm = i.rho / 100.0 * i.fy / gamS; // μst · fy/γs
+    final firstTerm = 0.9 * alphaC * sq + steelTerm;
+    final cap = 0.55 * sq; // the cap is the plain concrete number, no αc
+    final capped = firstTerm > cap;
+    return (
+      alphaC: alphaC,
+      steelTerm: steelTerm,
+      firstTerm: firstTerm,
+      cap: cap,
+      qMax: capped ? cap : firstTerm,
+      capped: capped,
+    );
   }
 
   static List<StepValue> run(WallInput i) {
@@ -248,8 +433,18 @@ class WallsEngine {
     // must not present numbers from it.
     final e = i.n > 0 ? i.m / i.n * 1000.0 : double.infinity; // mm
     final inCore = e <= i.t / 6.0;
-    final tNeeded = 0.04 * math.min(he, i.lw);
-    final thickOk = i.t >= math.max(minThickness, tNeeded);
+    // The gate is cl 6-5-2-1-2-ج and it stays a gate: the simplified method is
+    // allowed from this thickness. The seismic floor is its own row below,
+    // because it is a floor on the dimension and not a condition on a method.
+    final thickness = wallThickness(
+      tMm: i.t,
+      clearHeightMm: i.hw,
+      effectiveHeightMm: he,
+      lengthMm: i.lw,
+      seismic: i.seismicWall,
+    );
+    final tNeeded = thickness.gateMm;
+    final thickOk = i.t >= thickness.gateMm;
     final steelOk = asProvided >= asMinTotalMm2;
     final simplifiedOk = inCore && thickOk && steelOk;
     out.add(
@@ -260,6 +455,25 @@ class WallsEngine {
                   : !thickOk
                   ? "ج (السمك)"
                   : "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام ٦-٥-٢-١-١ (ص.٦-٥٨) طبقاً للبنود ٦-٤-٤ إلى ٦-٤-٦، وسعة ٦-٥٦ مش منطبقة"}',
+        StepBasis.code,
+      ),
+    );
+
+    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-99 with
+    // figure 6-42: in the critical region the thickness may not be below one
+    // tenth of the clear storey height. It is a floor on the dimension, and the
+    // gate above is a condition on the method, so they are two rows and each
+    // names its clause. cl 6-8-1 nests them: the provisions of 6-5 may be used
+    // only within the limits of 6-8.
+    out.add(
+      StepValue.computed(
+        'thickness_6812',
+        '${thickness.governingClause}: t = ${fmt(i.t, 0)} مم مقابل '
+        '${fmt(thickness.governing, 0)} مم — '
+        '${thickness.ok(i.t) ? "مقبول" : "مرفوض: أقل من الحد"}'
+        '${thickness.floorMm == null ? "" : " · ٦-٨-٣-٢: ٠٫١ × الارتفاع الصافي ${fmt(i.hw, 0)} = ${fmt(thickness.floorMm!, 0)} مم"}'
+        ' · ٦-٥-٢-١-٢-ج (بوابة الطريقة المبسطة): ${fmt(thickness.gateMm, 0)} مم'
+        ' · ${thickness.note}',
         StepBasis.code,
       ),
     );
@@ -372,33 +586,30 @@ class WallsEngine {
         ),
       );
     } else {
-      // αc = 0.18 up to hw/lw = 1.5, 0.133 from 2.0, linear between (p.6-93).
-      final alphaC = aspect <= 1.5
-          ? 0.18
-          : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
-      final sq = math.sqrt(i.fcu / gamC);
-      final steelTerm = i.rho / 100.0 * i.fy / gamS; // μst · fy/γs
-      final cap = 0.55 * sq;
-      var qMax = 0.9 * alphaC * sq + steelTerm;
-      final capped = qMax > cap;
-      if (capped) qMax = cap;
+      final s65 = shear65(i, aspect);
+      final alphaC = s65.alphaC;
+      final steelTerm = s65.steelTerm;
+      final qMax = s65.qMax;
+      final capped = s65.capped;
       final area = i.t * i.lw; // gross wall section, mm2
       final qAct = qU * 1000.0 / area; // MPa
       // cl 6-8-3-5-b on printed 6-93: a wall with the required ductility is
       // designed for one and a half times the shear computed from the seismic
       // loads, and ignores the concrete in its critical region (ب و ج there).
       // It was 1.25, which left every ductile wall 16.7 percent under the
-      // clause's demand, on the unsafe side.
-      final demand = ductile ? 1.5 * qAct : qAct;
+      // clause's demand, on the unsafe side. The workbook's note says 1.25, so
+      // the two disagree and the row says so; see [ductileAmplification].
+      final demand = ductile ? ductileAmplification * qAct : qAct;
       final capacity = ductile ? steelTerm : qMax;
       final ok = demand <= capacity;
       out.add(
         StepValue.computed(
           'shear',
-          'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (١٫٢٥ × ${fmt(qAct, 3)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
+          'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (× ${fmt(qAct, 3)} بمعامل ${fmt(ductileAmplification, 1)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
+              '$amplificationConflict'
               ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند ٠٫٥٥ √(fcu/γc))" : ""}'
               ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند ٦-٨-٣-٥ بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
-              '${ductile ? " · ذو مطاولة: القص التصميمي ١٫٢٥ × Q_u والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش ١٫٢٥ ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
+              '${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)} والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
           StepBasis.code,
         ),
       );
@@ -506,7 +717,7 @@ class WallsEngine {
             ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، وبسقف ٢ × الطول = ${fmt(2.0 * i.lw, 0)} مم · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥'
             : 'حائط قصير (خطوة ٢): الكود بيصنّفه ص.٦-٧٨ ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
                   ' · تسليح ٦-٨-٣-٣ العام ينطبق (رأسي وأفقي ≥ ٠٫٢٥٪ وتباعد ≤ ٢٠٠، وتركيز عند النهايات ≥ ١٢ مم)'
-                  ' · المنطقة الحرجة و١٫٢٥× للقص للحوائط ذات المطاولة بس (ص.٦-٨٠ وص.٦-٩٣)'
+                  ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (ص.٦-٨٠ وص.٦-٩٣)'
                   ' · مفيش بند تفصيلي للحوائط القصيرة بعد ص.٦-٨٠'
                   ' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥',
         StepBasis.code,

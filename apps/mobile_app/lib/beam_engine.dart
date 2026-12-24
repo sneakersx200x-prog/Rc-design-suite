@@ -155,11 +155,21 @@ class BeamResult {
     this.sideBarsPerFace = 0,
     this.sideBarDiaMm = 0,
     this.flangeSteelLine,
+    this.unbracedNote,
+    this.seismicStirrups,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
-  final double sSupport, sCalc, sMax, asv, asvReq, count, stirrupKg;
+  final double sCalc, sMax, asv, stirrupKg;
+
+  /// The stirrup spacing at the support, the shear steel it needs and the
+  /// number of links. Null when the section could not be designed. A zero here
+  /// reads as a designed section - "0 links at the support" - and a number that
+  /// is not a design must not be printable as one.
+  final double? sSupport;
+  final double? asvReq;
+  final double? count;
 
   /// The developed length of ONE stirrup bar: the perimeter of the link plus
   /// its two hooks, in metres. It is not a development length and it has no
@@ -202,6 +212,14 @@ class BeamResult {
   /// cl 6-3-1-9 (2): the top steel across the flange, as a schedule line. It is
   /// not part of the beam's longitudinal steel and carries its own mark.
   final String? flangeSteelLine;
+
+  /// cl 6-8-2-2-3: the critical-region spacing limits, or null when the engine
+  /// was not told the beam is seismic or was not given a dimension they need.
+  final SeismicStirrupLimits? seismicStirrups;
+
+  /// The sentence that says the unbraced length was a stand-in, or null when it
+  /// was held.
+  final String? unbracedNote;
 
   /// The torsion design for this section, when the beam carries torsion. Null
   /// for a beam with none, and then every number above is the shear-only one.
@@ -302,6 +320,113 @@ class FlangeCondition {
   final String text;
 }
 
+/// cl 6-8-2-2-3, printed p.6-84: in a seismic beam the first link sits 50 mm
+/// from the face of the support, and the links in the critical region are no
+/// further apart than the least of h/4, 8 × the smallest longitudinal bar, 24 ×
+/// the link diameter and 200 mm; over the rest of the span, no more than the
+/// lesser of h/2 and 200 mm.
+///
+/// A null here is a number the engine does not have - a dimension it was not
+/// given, or a beam whose frame nobody stated. A zero would read as "no links
+/// needed", which is the opposite of what the clause asks, and a guessed
+/// dimension is a spacing nobody can check.
+class SeismicStirrupLimits {
+  const SeismicStirrupLimits({
+    required this.endMm,
+    required this.midMm,
+    required this.governing,
+    required this.note,
+  });
+
+  /// The first link's distance from the face of the support, mm. The clause
+  /// prints it as a number, not as a limit: 50 mm.
+  static const double firstFromFaceMm = 50;
+
+  final double? endMm;
+  final double? midMm;
+
+  /// Which of the four terms set [endMm], by the clause's own names.
+  final String? governing;
+
+  /// Why the numbers are absent, or what they are. Never empty.
+  final String note;
+
+  bool get computed => endMm != null && midMm != null;
+}
+
+SeismicStirrupLimits seismicStirrupLimits({
+  required bool? seismic,
+  required double depthMm,
+  required double smallestLongitudinalMm,
+  required double stirrupMm,
+}) {
+  if (seismic == null) {
+    return const SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'cl 6-8-2-2-3: the beam is not stated as part of a seismic frame, so '
+          'the critical-region spacing is not claimed. Stating it is what '
+          'brings the check in.',
+    );
+  }
+  if (!seismic) {
+    return const SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'cl 6-8-2-2-3: not a seismic beam, so the critical-region spacing '
+          'does not apply. The ordinary shear spacing is the one on the row.',
+    );
+  }
+  if (depthMm <= 0 || smallestLongitudinalMm <= 0 || stirrupMm <= 0) {
+    final missing = <String>[
+      if (depthMm <= 0) 'h',
+      if (smallestLongitudinalMm <= 0) 'smallest longitudinal diameter',
+      if (stirrupMm <= 0) 'link diameter',
+    ].join(', ');
+    return SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'cl 6-8-2-2-3: needs $missing, which the section did not hold. No '
+          'spacing is printed rather than a spacing with a guessed term in it.',
+    );
+  }
+  final quarter = depthMm / 4;
+  final eightBars = 8 * smallestLongitudinalMm;
+  final twentyFourLinks = 24 * stirrupMm;
+  const twoHundred = 200.0;
+  final terms = <String, double>{
+    'h/4': quarter,
+    '8 d_b': eightBars,
+    '24 d_s': twentyFourLinks,
+    '200 mm': twoHundred,
+  };
+  var governing = 'h/4';
+  var end = quarter;
+  for (final e in terms.entries) {
+    if (e.value < end) {
+      end = e.value;
+      governing = e.key;
+    }
+  }
+  final mid = depthMm / 2 < twoHundred ? depthMm / 2 : twoHundred;
+  return SeismicStirrupLimits(
+    endMm: end,
+    midMm: mid,
+    governing: governing,
+    note:
+        'cl 6-8-2-2-3: first link 50 mm from the face of the support; '
+        'critical region <= ${end.toStringAsFixed(0)} mm (set by $governing, '
+        'the least of h/4, 8 d_b, 24 d_s and 200); rest of the span '
+        '<= ${mid.toStringAsFixed(0)} mm (the lesser of h/2 and 200).',
+  );
+}
+
 BeamResult designBeam({
   required double width,
   required double depth,
@@ -340,6 +465,12 @@ BeamResult designBeam({
   // so instead of passing. The slab a beam carries is NOT credited here: the
   // caller passes what it can defend.
   double unbracedLengthMm = 0,
+  /// True when the caller could not hold the unbraced length and passed the
+  /// longest span instead. The check still runs - a longer length is the safe
+  /// direction - but the row says it is a stand-in, because a beam braced at
+  /// mid-span is designed heavier than it needs to be and the reader is
+  /// entitled to know why.
+  bool unbracedAssumed = false,
   bool cantilever = false,
   // cl 4-2-4-1: the length of the support the beam bears on, and the force it
   // delivers. 0 for either means not held. resistingAreaMm2 is A2 below the
@@ -347,6 +478,12 @@ BeamResult designBeam({
   double supportWidthMm = 0,
   double bearingReactionKN = 0,
   double resistingAreaMm2 = 0,
+
+  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is the
+  /// caller not having said, and then the critical-region spacing is not
+  /// claimed - the clause's limits are not applied to a beam nobody said was
+  /// seismic, and not hidden from one that is.
+  bool? seismicBeam,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
@@ -502,6 +639,12 @@ BeamResult designBeam({
   // The two checks that are not shear: lateral slenderness and bearing. They
   // depend on the section and the support, not on the shear path, so they are
   // computed here and carried on every result, including the refusal below.
+  final String? unbracedNote = unbracedAssumed && unbracedLengthMm > 0
+      ? 'assumed: the unbraced length was not held, so the longest span '
+            '(${unbracedLengthMm.toStringAsFixed(0)} mm) stands in for it. A '
+            'beam braced between its ends is designed for a length it does not '
+            'have (cl 6-3-1-7)'
+      : null;
   final lateral = unbracedLengthMm > 0
       ? lateralSlendernessCheck(
           webWidthMm: width,
@@ -630,20 +773,27 @@ BeamResult designBeam({
     torsionKnm: torsionKnm,
     torsion: torsion,
   );
-  final sSupport = torsionKnm > 0
+  // A torsion design with no steel is a section this engine could not design,
+  // so the spacing is null and not zero: a zero is a number a person reads as
+  // "no links needed here", which is the opposite of the truth.
+  final double? sSupport = torsionKnm > 0
       ? (torsion?.steel == null
-            ? 0.0
+            ? null
             : maxOf2(
                 50,
                 shearSpacing < torsionSpacing ? shearSpacing : torsionSpacing,
               ))
       : shearSpacing;
-  final asvReq = sSupport > 0 ? (q - qcu) * width * sSupport / fyds : 0.0;
+  final double? asvReq = (sSupport ?? 0) > 0
+      ? (q - qcu) * width * sSupport! / fyds
+      : (sSupport == null ? null : 0.0);
   // BU8/BV8/CF8: count, link bar length, weight. BT8's shear-driven term needs
   // BQ8, which is not migrated; for the span here BT = MIN(M/2, 2t/1000), which
   // is what the workbook resolves to at this row.
   final bt = clearSpanM > 0 ? minOf2(clearSpanM / 2, 2 * depth / 1000) : 0.0;
-  final count = clearSpanM > 0 && sSupport > 0
+  final double? count = sSupport == null
+      ? null
+      : clearSpanM > 0 && sSupport > 0
       ? (2 * (bt * 1000 / sSupport).ceil() +
                 ((clearSpanM - 2 * bt) * 1000 / sMax).ceil() +
                 1)
@@ -660,8 +810,8 @@ BeamResult designBeam({
     diaMm: stirrupBar,
     barDiaMm: bottomBar,
     spacingMidMm: sMax,
-    spacingEndMm: sSupport,
-    count: count.round(),
+    spacingEndMm: sSupport ?? 0,
+    count: (count ?? 0).round(),
     innerTieCount: 0,
   );
   final linkBarLength = tie.cutLengthM;
@@ -680,7 +830,8 @@ BeamResult designBeam({
     torsionKnm > 0
         ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
               '${torsion.reason}'
-        : 's عند الركيزة | s at support ${sSupport.toStringAsFixed(0)} mm, '
+        : 's عند الركيزة | s at support '
+              '${(sSupport ?? 0).toStringAsFixed(0)} mm, '
               'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
     sSupport,
     sReq,
@@ -704,5 +855,12 @@ BeamResult designBeam({
     sideBarsPerFace,
     sideBarDiaMm,
     flangeSteelLine,
+    unbracedNote,
+    seismicStirrupLimits(
+      seismic: seismicBeam,
+      depthMm: depth,
+      smallestLongitudinalMm: bottomBar < topBar ? bottomBar : topBar,
+      stirrupMm: stirrupBar,
+    ),
   );
 }

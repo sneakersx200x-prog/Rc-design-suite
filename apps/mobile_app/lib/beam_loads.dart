@@ -189,6 +189,9 @@ BeamLineDesign designBeamLineWithLoads(
   double columnWidthM = 0.5,
   double? fcu,
   double? fy,
+  /// cl 6-8-2-2-3: whether this line is part of a seismic frame. Null is not
+  /// stated, which is not the same as "not seismic" - see BeamDesignInputs.
+  bool? seismicBeam,
 }) {
   // A caller that does not name the grades means the project's, not the
   // engine's 30/400. Two screens design a beam line and neither passed them,
@@ -295,6 +298,7 @@ BeamLineDesign designBeamLineWithLoads(
       // column, the engine says so with a review instead of assuming one.
       supportWidthMm: columnWidthM > 0 ? columnWidthM * 1000 : 0,
       firePeriodHours: firePeriodHours,
+      seismicBeam: seismicBeam,
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
       momentOverrideKNm: envelope.maxAbsMomentKNm,
       hoggingOverrideKNm: envelope.maxHoggingKNm,

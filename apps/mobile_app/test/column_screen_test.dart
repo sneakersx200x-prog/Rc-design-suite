@@ -16,7 +16,18 @@ import 'package:astruct/design/slab_drawings.dart';
 
 /// The group the DETAIL tab says it is showing, read from its section label
 /// rather than from the list behind it.
-String _detailCode(WidgetTester tester) {
+///
+/// Scrolled to first: the detail tab is a lazy list, so a section label only
+/// exists once the list has built that far. The cl 6-4-2 checklist at the top
+/// of the tab pushed "THE DETAIL" past the built window, and reading the labels
+/// without scrolling made this test depend on how tall the blocks above it are
+/// rather than on what the label says.
+Future<String> _detailCode(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text('THE DETAIL'),
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
   final label = tester
       .widgetList<SectionLabel>(find.byType(SectionLabel))
       .firstWhere((l) => l.text == 'THE DETAIL');
@@ -62,7 +73,7 @@ void main() {
 
     await tester.tap(find.text(worst.code));
     await tester.pumpAndSettle();
-    expect(_detailCode(tester), '${worst.code} · group ${worst.group}');
+    expect(await _detailCode(tester), '${worst.code} · group ${worst.group}');
     expect(_drawnBars(tester), worst.barCount);
 
     final other = design.groups.firstWhere((g) => g.code != worst.code);
@@ -71,7 +82,7 @@ void main() {
     await tester.tap(find.text(other.code));
     await tester.pumpAndSettle();
 
-    expect(_detailCode(tester), '${other.code} · group ${other.group}');
+    expect(await _detailCode(tester), '${other.code} · group ${other.group}');
     expect(_drawnBars(tester), other.barCount);
   });
 
@@ -88,7 +99,7 @@ void main() {
     await tester.tap(find.text(target.code));
     await tester.pumpAndSettle();
 
-    expect(_detailCode(tester), '${target.code} · group ${target.group}');
+    expect(await _detailCode(tester), '${target.code} · group ${target.group}');
     await tester.scrollUntilVisible(
       find.text('THE DETAIL'),
       300,

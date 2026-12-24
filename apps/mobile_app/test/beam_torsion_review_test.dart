@@ -47,8 +47,9 @@ void main() {
     expect(r.review, contains('no torsion steel'));
     // What the old row printed: a spacing of zero and no links, with no word
     // saying it was not a design.
-    expect(r.sSupport, 0);
-    expect(r.count, 0);
+    // Null, not zero: a zero is a number a person can read as a design.
+    expect(r.sSupport, isNull);
+    expect(r.count, isNull);
   });
 }
 

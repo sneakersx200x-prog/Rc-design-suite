@@ -1403,6 +1403,32 @@ const Map<String, String> _ar = {
   'The chain now gives {0} a load of {1} kN, and this footing was designed on {2} kN. {3} of {4} rows are designed on less than the chain gives them.': 'السلسلة بقت بتدي {0} حمل {1} كN، والقاعدة دي متصممة على {2} كN. {3} من {4} صفوف متصممة على أقل من اللي السلسلة بتديه.',
   'That is {0} kN/m on every exterior beam line, and the beams, the frame and the load chain all read this one number.': 'ده {0} كN/م على كل خط كمرة خارجي، والكمرات والإطار وسلسلة الأحمال كلهم بيقرأوا الرقم الواحد ده.',
   "On, the load chain carries every footing through this many piles at this capacity and shows each pile's share. Off, the footings bear on the soil directly.": 'لما يكون مفعّل، سلسلة الأحمال بتعدّي كل قاعدة على العدد ده من الخوازيق بالقدرة دي وبتعرض نصيب كل خازوق. ولما يكون مقفول، القواعد بتستند على التربة مباشرة.',
+  'BRACED OR NOT - cl 6-4-2': 'مقيد ولا غير مقيد - بند ٦-٤-٢',
+  'braced': 'مقيد',
+  'not braced': 'غير مقيد',
+  "The clause asks for these five. The code cannot check any of them from the model, so each is yours to confirm, and the wording is the clause's own. Until all five are confirmed the column is designed on the unbraced limits (the longer of the two).":
+      'البند بيطلب الخمسة دول. الكود مش قادر يتحقق من ولا واحد فيهم من الموديل، '
+          'فكل واحد تأكيدك انت، والنص هو نص البند نفسه. ولحد ما الخمسة يتأكدوا، '
+          'العمود بيتصمم على حدود غير المقيد (الأطول).',
+  'no condition confirmed - unbraced limits':
+      'مفيش شرط متأكد - حدود غير المقيد',
+  'still open: {0}': 'لسه مفتوح: {0}',
+  'all five confirmed - braced limits': 'الخمسة متأكدين - حدود المقيد',
+  'Seismic frame? cl 6-8-2-2-3': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٣',
+  'seismic': 'زلزالي',
+  'not seismic': 'مش زلزالي',
+  'not stated': 'مش متقال',
+  "Nobody said, so the critical-region spacing is not claimed. This is not the same as \"not seismic\".":
+      'محدش قال، فالتباعد في المنطقة الحرجة مش مدّعى. وده مش زي «مش زلزالي»: '
+          'التانية إجابة والأولى سؤال محدش جاوبه.',
+  "Stated as not seismic: the critical-region spacing does not apply, and the ordinary shear spacing is the one on the row.":
+      'متقال إنها مش زلزالية: تباعد المنطقة الحرجة مش واجب، وتباعد القص العادي هو اللي في الصف.',
+  "Stated as seismic: the first link 50 mm from the support face, and the critical-region spacing is the least of h/4, 8 d_b, 24 d_s and 200 mm.":
+      'متقال إنها زلزالية: أول كناة ٥٠ مم من وجه الركيزة، وتباعد المنطقة الحرجة أقل من '
+          'h/4 و8d_b و24d_s و٢٠٠ مم.',
+  'Seismic system': 'النظام الزلزالي',
+  '1 seismic · 2 not · empty = not stated': '١ زلزالي · ٢ مش زلزالي · فاضي = مش متقال',
+  'No walls yet': 'لسه مفيش حوائط',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

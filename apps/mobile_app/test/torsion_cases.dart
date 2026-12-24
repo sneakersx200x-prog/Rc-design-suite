@@ -930,7 +930,7 @@ List<TorsionCase> torsionCases() {
             _close('As,min', r.asMinTotalMm2, 353.537794539663, 1e-9) ??
             _close('Mu,lim', r.muLimTop, 143.7938966272, 1e-6) ??
             _close('qu', r.q, 0.83318411509484, 1e-12) ??
-            _close('stirrup spacing', r.sSupport, 200, 1e-9);
+            _close('stirrup spacing', r.sSupport ?? 0, 200, 1e-9);
       },
     ),
     TorsionCase('beam with torsion: the stirrup spacing is the closer of shear and torsion', () {
@@ -942,7 +942,9 @@ List<TorsionCase> torsionCases() {
       final t = r.torsion;
       if (t == null) return 'no torsion design';
       if (t.steel == null) return 'no torsion steel: ${t.reason}';
-      if (!(r.sSupport <= t.steel!.spacingMm + 1e-9)) {
+      final sSupport = r.sSupport;
+      if (sSupport == null) return 'no stirrup spacing designed';
+      if (!(sSupport <= t.steel!.spacingMm + 1e-9)) {
         return 'the spacing ${r.sSupport} is wider than the torsion spacing ${t.steel!.spacingMm}';
       }
       if (!r.asBoundary.contains('torsion'))

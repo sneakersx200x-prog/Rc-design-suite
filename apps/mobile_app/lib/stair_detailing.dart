@@ -699,7 +699,7 @@ class StairDetailer {
         momentKnm: mu,
         shearKn: q,
         asMm2: r.asPos,
-        stirrupSpacingMm: r.sSupport,
+        stirrupSpacingMm: r.sSupport ?? 0,
         passes: r.sectionOk && r.flexureOk,
       );
     }
