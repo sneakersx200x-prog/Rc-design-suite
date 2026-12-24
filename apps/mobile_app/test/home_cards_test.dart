@@ -19,20 +19,37 @@ import 'app_frame.dart';
 // The numbers are the test: two cards to a row, each half the page less the gap,
 // and no title taller than two lines.
 
+// Every tile on the page, tools first: the two tools, then the modules. The
+// ids are the same ones the reachability walk presses.
+const List<String> _tools = ['analysis', 'influence'];
+
 const List<String> _ids = [
-  'tools',
+  'beams',
+  'slabs',
+  'punching',
+  'columns',
+  'rigid-frame',
+  'walls',
+  'footings',
+  'pile-cap',
+  'stairs',
+  'levels',
+  'load-chain',
+  'schedules',
+  'reports',
+  'models',
   'loads',
   'wind',
   'seismic',
-  'slabs',
   'bars',
   'inputs',
-  'model',
+  'plan',
   'charts',
   'geotech',
   'aggregate',
   'building',
   'combined-footing',
+  'ribbed',
 ];
 
 Future<void> _fonts() async {
@@ -77,55 +94,57 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('two cards to a row, each half the page less the gap', (
+  testWidgets('four tiles to a row, each a quarter of the page less the gaps', (
     tester,
   ) async {
     await open(tester);
-    // The page's own padding is 22 a side and the gap between cards is 12.
+    // The page's own padding is 22 a side and the gap between tiles is 6.3,
+    // measured off the approved sheet. Four to a row.
+    const gap = 6.3;
     final content =
         tester.view.physicalSize.width / tester.view.devicePixelRatio - 44;
-    final half = (content - 12) / 2;
-    expect(half, closeTo(152, 1e-9));
+    final quarter = (content - gap * 3) / 4;
 
-    for (final id in _ids) {
-      final card = find.byKey(ValueKey('home-page-$id'));
-      expect(card, findsOneWidget, reason: 'the $id card is on the page');
+    for (final id in [..._tools, ..._ids]) {
+      final tile = find.byKey(ValueKey('home-module-$id'));
+      expect(tile, findsOneWidget, reason: 'the $id tile is on the page');
       expect(
-        tester.getSize(card).width,
-        closeTo(half, 0.5),
-        reason: '$id is half the page less the gap',
+        tester.getSize(tile).width,
+        closeTo(quarter, 0.5),
+        reason: '$id is a quarter of the page less the gaps',
       );
     }
 
-    // Two to a row: the cards pair up on the same top edge, and the pair covers
-    // the page between them.
+    // Four to a row: tiles pair up on the same top edge in fours, and the row
+    // covers the page between the two margins.
     final boxes = [
       for (final id in _ids)
-        tester.getRect(find.byKey(ValueKey('home-page-$id'))),
+        tester.getRect(find.byKey(ValueKey('home-module-$id'))),
     ];
     final rows = <double, List<Rect>>{};
     for (final b in boxes) {
-      rows.putIfAbsent(b.top, () => []).add(b);
+      // Rounded: two tiles on one line can differ in the last float digit.
+      rows.putIfAbsent(b.top.roundToDouble(), () => []).add(b);
     }
     for (final row in rows.values) {
-      // Two to a row, and the last row holds one when the count is odd: an
-      // eleventh card is a card, not a reason to stop measuring the grid.
       expect(
         row.length,
-        lessThanOrEqualTo(2),
-        reason: 'a row of ${row.length} cards',
+        lessThanOrEqualTo(4),
+        reason: 'a row of ${row.length} tiles',
       );
       row.sort((a, b) => a.left.compareTo(b.left));
       expect(row.first.left, closeTo(22, 0.5));
-      if (row.length == 2) {
-        expect(row[1].left - row[0].right, closeTo(12, 0.5));
+      for (var i = 1; i < row.length; i++) {
+        expect(row[i].left - row[i - 1].right, closeTo(gap, 0.5));
+      }
+      if (row.length == 4) {
         expect(row.last.right, closeTo(content + 22, 0.5));
       }
     }
     expect(
       rows,
-      hasLength((_ids.length / 2).ceil()),
-      reason: '${_ids.length} cards, two to a row',
+      hasLength((_ids.length / 4).ceil()),
+      reason: '${_ids.length} tiles, four to a row',
     );
   });
 
@@ -134,8 +153,8 @@ void main() {
     // 15 px Manrope at the card's own height: a line is 22, two lines are 44,
     // and the four-line break this test was written for ("Com bine d foo ting")
     // was 88.
-    for (final id in _ids) {
-      final card = find.byKey(ValueKey('home-page-$id'));
+    for (final id in [..._tools, ..._ids]) {
+      final card = find.byKey(ValueKey('home-module-$id'));
       final title = find
           .descendant(of: card, matching: find.byType(Text))
           .first;

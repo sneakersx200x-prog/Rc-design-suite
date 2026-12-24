@@ -267,36 +267,36 @@ void main() {
     ]),
 
     // ---- the design pages: the cards he asked for ----------------------
-    _Walk(LoadsScreen, 'the Loads page', [const _Step.key('home-page-loads')]),
-    _Walk(WindScreen, 'the Wind page', [const _Step.key('home-page-wind')]),
+    _Walk(LoadsScreen, 'the Loads page', [const _Step.key('home-module-loads')]),
+    _Walk(WindScreen, 'the Wind page', [const _Step.key('home-module-wind')]),
     _Walk(SeismicScreen, 'the Seismic page', [
-      const _Step.key('home-page-seismic'),
+      const _Step.key('home-module-seismic'),
     ]),
-    _Walk(SlabScreen, 'the Slabs page', [const _Step.key('home-page-slabs')]),
+    _Walk(SlabScreen, 'the Slabs page', [const _Step.key('home-module-slabs')]),
     _Walk(BarSchedulesScreen, 'the Bars page', [
-      const _Step.key('home-page-bars'),
+      const _Step.key('home-module-bars'),
     ]),
     _Walk(InputsScreen, 'the Inputs page', [
-      const _Step.key('home-page-inputs'),
+      const _Step.key('home-module-inputs'),
     ]),
-    _Walk(PlanScreen, 'the Model page', [const _Step.key('home-page-model')]),
+    _Walk(PlanScreen, 'the Model page', [const _Step.key('home-module-plan')]),
     _Walk(ChartsScreen, 'the Charts page', [
-      const _Step.key('home-page-charts'),
+      const _Step.key('home-module-charts'),
     ]),
     _Walk(GeotechScreen, 'the Geotech page', [
-      const _Step.key('home-page-geotech'),
+      const _Step.key('home-module-geotech'),
     ]),
     _Walk(AggregateScreen, 'the Aggregate page', [
-      const _Step.key('home-page-aggregate'),
+      const _Step.key('home-module-aggregate'),
     ]),
     _Walk(BuildingScreen, 'the Building page', [
-      const _Step.key('home-page-building'),
+      const _Step.key('home-module-building'),
     ]),
     _Walk(CombinedFootingScreen, 'the Combined footing page', [
-      const _Step.key('home-page-combined-footing'),
+      const _Step.key('home-module-combined-footing'),
     ]),
     _Walk(RibbedScreen, 'the Hollow block page', [
-      const _Step.key('home-page-ribbed'),
+      const _Step.key('home-module-ribbed'),
     ]),
 
     // ---- the bar, and one tap further ---------------------------------
@@ -310,8 +310,12 @@ void main() {
       const _Step.text('Settings'),
       const _Step.text('Reports you have made', settle: false),
     ]),
+    // The home page no longer carries a "Create a project" card: a project is
+    // made from the Projects list, which is the tab in the bottom bar.
     _Walk(NewProjectScreen, 'the project card', [
-      const _Step.text('Create a project'),
+      const _Step.text('Projects'),
+      // With nothing saved the list's empty state offers its own button.
+      const _Step.text('CREATE A PROJECT'),
     ], project: false),
 
     // ---- inside the element sheets ------------------------------------
@@ -337,12 +341,12 @@ void main() {
     // walk taps the tab and then the button, which is what a man does: it
     // proves the gate opens, not that a control is present.
     _Walk(PanelScreen, 'the slab panel table', [
-      const _Step.key('home-page-slabs'),
+      const _Step.key('home-module-slabs'),
       const _Step.text('RESULTS'),
       const _Step.text('Panel table'),
     ]),
     _Walk(LayoutScreen, 'the empty model', [
-      const _Step.key('home-page-model'),
+      const _Step.key('home-module-plan'),
       const _Step.text('Suggest a grid from the plot'),
     ]),
     // The guide row is dead until a wall exists with every number the guide

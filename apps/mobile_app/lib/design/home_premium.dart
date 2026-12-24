@@ -19,6 +19,7 @@ import '../app_route.dart';
 import '../project_verdict.dart';
 import '../guide_steps.dart';
 import '../app_state.dart';
+import '../tools_screen.dart';
 import '../model_3d_screen.dart';
 import '../l10n.dart';
 import '../beams_screen.dart';
@@ -1291,7 +1292,10 @@ class _Tile extends StatelessWidget {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11.0,
                   height: 0.95,
-                  fontWeight: FontWeight.w500,
+                  // The reference's tile names are heavy. Manrope.ttf is a
+                  // variable font, so w700 is a real weight on its wght axis,
+                  // not a stroke faked over a 500.
+                  fontWeight: FontWeight.w700,
                   color: built ? p.ink : p.muted,
                 ),
               ),
@@ -1332,9 +1336,15 @@ class _Bar extends StatelessWidget {
                     Navigator.of(context)
                         .push(appRoute<void>((_) => const ProjectsScreen())),
               ),
-              // No screen sits behind Tools yet, so the item stays inert
-              // rather than pretending to go somewhere.
-              _BarItem(icon: Icons.build_outlined, label: tr('Tools')),
+              // The tools page exists, so the tab opens it. An inert tab is a
+              // door painted on a wall.
+              _BarItem(
+                icon: Icons.build_outlined,
+                label: tr('Tools'),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const ToolsScreen())),
+              ),
               _BarItem(
                 icon: Icons.settings_outlined,
                 label: tr('Settings'),
