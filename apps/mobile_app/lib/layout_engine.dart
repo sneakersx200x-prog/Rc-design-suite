@@ -275,24 +275,25 @@ const List<double> kMinThicknessDivisor = [35, 40, 45];
 /// vibration or traffic, and it is not inferred from a residential live load.
 const double kAbsoluteMinThicknessMm = 80;
 
-/// The longest cantilever table (4-10) covers, cl. 4-3-1-5 para (c): 2 m. A
+/// The longest cantilever table (4-10) covers, cl. 4-3-1-3 para (c): 2 m. A
 /// longer one is outside the table and its deflection is calculated.
 const double kCodeCantileverLimitM = 2.0;
 const double kAbsoluteMinThicknessLiveMm = 120;
 
 /// Table (4-10), p. 4-65: the L/t ratio at which a solid slab needs no
-/// deflection calculation, under cl. 4-3-1-5. The fy correction of para (b) is
+/// deflection calculation, under cl. 4-3-1-3-1. The fy correction of para (b) is
 /// Eq [4-81], 0.40 + fy/700, printed on the same page; Eq 4-82 of
-/// cl. 4-3-1-5-2 on the next page is the two-way route this file does not take.
+/// cl. 4-3-1-3-2 on the next page is the two-way route this file does not take.
 /// The ratios are the table's own, at the fy = 420 the table is stated for.
 ///
-/// Para (b) prints 'divide by Eq (4-81), 0.40 + fy/700'. Applied as printed it
-/// reverses the physics: at fy 240 it allows a slab 35% thinner than at 420, and
-/// at fy 500 one 10% thicker, so weaker steel would buy a thinner slab and
-/// stronger steel a thicker one. This applies the factor as a MULTIPLIER, which
-/// moves the right way in both cases, and reports [fyCorrectionPending] so the
-/// screen can say that the printed direction and the one used disagree. At
-/// fy = 420 the factor is 1.000 and nothing changes.
+/// Para (b) prints 'divide the table's values by Eq (4-81), 0.40 + fy/700', and
+/// that is what this does. It used to multiply, on the argument that dividing
+/// lets weaker steel buy a thinner slab; the printed direction is the safe one
+/// for the case that matters, because above fy = 420 dividing shrinks the ratio
+/// and so asks for a thicker slab, where multiplying allowed a thinner one than
+/// the code does. At fy = 420 the factor is 1.000 and nothing changes.
+/// [fyCorrectionPending] marks a project whose fy is not 420, so the screen can
+/// say which way the table was corrected.
 const Map<String, double> kDeflectionWaiverRatio = {
   'simply supported': 25,
   'one end continuous': 28,
@@ -302,7 +303,7 @@ const Map<String, double> kDeflectionWaiverRatio = {
 
 /// What table (4-10) asks of one solid slab, and whether it applies at all.
 ///
-/// The conditions of cl. 4-3-1-5 have to hold together: ordinary buildings,
+/// The conditions of cl. 4-3-1-3 have to hold together: ordinary buildings,
 /// uniform loads that are not heavy, a live load up to 5 kN/m2, spans up to 6 m
 /// and cantilevers up to 2 m. Where one fails the table does not apply and the
 /// deflection is calculated: the effective moment of inertia of cl. 4-3-4
@@ -335,14 +336,13 @@ deflectionWaiver({
       ? 'simply supported'
       : (shortContinuity == 1 ? 'one end continuous' : 'both ends continuous');
   var ratio = kDeflectionWaiverRatio[key]!;
-  // Para (b): the factor is applied as a multiplier, not as the division the
-  // print states, because the division reverses the direction. At 420 it is
-  // 1.000, so the table stands exactly as printed.
+  // Para (b): divide the table's values by Eq [4-81], as the page prints it.
+  // At 420 the factor is 1.000, so the table stands exactly as printed.
   final fyCorrectionPending = (fyMpa - 420).abs() > 1e-6;
   // The correction applies to every fy the table covers, 500 included: the
   // table stops above 500, not at it. Skipping 500 left one value where the
   // sheet printed the raw ratio and the warning said a correction was pending.
-  if (fyMpa <= 500) ratio = ratio * (0.40 + fyMpa / 700);
+  if (fyMpa <= 500) ratio = ratio / (0.40 + fyMpa / 700);
   // Para (e): a T section takes a factor between 0.80 and 1.00 by its flange
   // width; 1.00 is the rectangular case and is what a solid slab is.
   ratio = ratio * teeFactor;
@@ -412,7 +412,7 @@ deflectionWaiver({
   );
 }
 
-/// What one panel needs: Eq 4-82 (cl. 4-3-1-5-2, p. 4-66) where the clause
+/// What one panel needs: Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) where the clause
 /// covers the panel at all, the unconditional a/divisor minimum of 6-2-1-3-2,
 /// and the absolute floor of 6-2-1-2-2, whichever is largest.
 ///
@@ -737,12 +737,12 @@ class LayoutPanel {
   final int shortContinuity, longContinuity;
 
   /// The two limits this panel was held to, and which of them set the number:
-  /// Eq 4-82 (cl. 4-3-1-5-2) and a/divisor (cl. 6-2-1-3-4 (p.6-9)).
+  /// Eq 4-82 (cl. 4-3-1-3-2) and a/divisor (cl. 6-2-1-3-4 (p.6-9)).
   final double eqThicknessMm, ratioThicknessMm;
 
-  /// Table (4-10) of cl. 4-3-1-5: the L/t thickness at which no deflection
+  /// Table (4-10) of cl. 4-3-1-3: the L/t thickness at which no deflection
   /// calculation is needed at all, and whether that table applies here. It is a
-  /// third condition, not a substitute: cl. 4-3-1-5(d) sends the minimum
+  /// third condition, not a substitute: cl. 4-3-1-3(d) sends the minimum
   /// thickness back to chapter six, so both have to hold.
   final double waiverThicknessMm;
   final double waiverRatio;
@@ -1665,7 +1665,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   reasons.add(
     LayoutReason(
       'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab '
-          'meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-5-2, p. 4-66) and the a/divisor minimum of '
+          'meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of '
           'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity), and never below the 80 mm of cl. 6-2-1-2-2. The conditions are spans under 6 m, '
           'a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module '
           'reads the first two from your inputs, declares the third, and does not check the fourth. The span it is '
@@ -1677,7 +1677,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         gridRatio.toStringAsFixed(2),
         governingBetaP.toStringAsFixed(2),
       ],
-      'cl. 4-3-1-5-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)',
+      'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)',
     ),
   );
   if (spanLimit != null) {
@@ -1696,7 +1696,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
           '${spanLimitAcrossU ? frame.baysU.length : frame.baysV.length}',
           '${spanLimit.fewerBays}',
         ],
-        'cl. 4-3-1-5-2, p. 4-66: spans under 6 m',
+        'cl. 4-3-1-3-2, p. 4-66: spans under 6 m',
       ),
     );
   }
@@ -1906,9 +1906,9 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   if (panels.any((p) => p.waiverFyCorrectionPending)) {
     warnings.add(
       LayoutWarning(
-        'cl 4-3-1-5(b) prints "divide by Eq (4-81)"; applied as a multiplier because division reverses the direction '
-        '(weaker steel would give a thinner slab). Conservative reading - REVIEW. The table is stated for fy = 420 and '
-        'this project is at fy = {0} MPa, so the L/t ratios here are corrected by 0.40 + fy/700 = {1}.',
+        'cl 4-3-1-3-1(b) prints "divide by Eq (4-81)", and the table is divided by it here. The table is stated for '
+        'fy = 420 and this project is at fy = {0} MPa, so the L/t ratios here are divided by 0.40 + fy/700 = {1}: '
+        'above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner.',
         [fy.toStringAsFixed(0), (0.40 + fy / 700).toStringAsFixed(3)],
       ),
     );

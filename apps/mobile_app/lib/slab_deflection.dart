@@ -1,7 +1,7 @@
 // Slab deflection: the check that stands in when the thickness exemption does
 // not apply.
 //
-// Eq 4-82 is cl. 4-3-1-5-2 (p. 4-66), "the case of two-way slabs supported on
+// Eq 4-82 is cl. 4-3-1-3-2 (p. 4-66), "the case of two-way slabs supported on
 // stiff beams", and it is an exemption from computing deflection that holds
 // only while its five conditions do. A panel outside them has no exemption, and
 // this is the calculation it then needs: the effective moment of inertia of

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/layout_engine.dart';
 
-// Table (4-10) of cl. 4-3-1-5 carries conditions, and a condition that is only
+// Table (4-10) of cl. 4-3-1-3 carries conditions, and a condition that is only
 // stated is not checked. Each one here is fed a case that fails it and a case
 // that sits inside it.
 
@@ -73,8 +73,8 @@ void main() {
   });
 
   test('the fy correction is Eq [4-81] and it is flagged when it bites', () {
-    // At 420 the table stands as printed; at 500 the ratio moves by
-    // 0.40 + 500/700 = 1.114 and the sheet has to say so.
+    // At 420 the table stands as printed; at 500 the page divides by
+    // 0.40 + 500/700 = 1.1142857, so the ratio shrinks and the slab is thicker.
     expect(inside.fyCorrectionPending, isFalse);
     final at500 = deflectionWaiver(
       shortSpanM: 5,
@@ -82,7 +82,10 @@ void main() {
       shortContinuity: 2,
     );
     expect(at500.fyCorrectionPending, isTrue);
-    expect(at500.ratio, closeTo(31 * (0.40 + 500 / 700), 1e-9));
+    // Divided, not multiplied: 31 / 1.1142857 = 27.82, against 34.54 the
+    // multiplication gave. The smaller ratio is the thicker slab.
+    expect(at500.ratio, closeTo(31 / (0.40 + 500 / 700), 1e-9));
+    expect(at500.ratio, lessThan(31));
   });
 
   test('a T section carries its factor, and a solid slab carries 1.00', () {

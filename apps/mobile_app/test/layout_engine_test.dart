@@ -395,19 +395,16 @@ void main() {
       },
     );
 
-    test('says why, and warns only about the fy correction it did not make', () {
+    test('says why, and names the fy correction it made', () {
       expect(s.reasons, isNotEmpty);
-      expect(s.reasons.any((r) => r.source.contains('4-3-1-5-2')), isTrue);
+      expect(s.reasons.any((r) => r.source.contains('4-3-1-3-2')), isTrue);
       expect(s.hasSevereWarning, isFalse);
       // The project is at fy 400, not the 420 the table is stated for, so the
-      // one warning is the correction that has not been applied - not a defect
-      // in the grid.
+      // one warning is the correction the page prints, applied as printed - not
+      // a defect in the grid.
       expect(s.warnings.length, 1);
       expect(s.warnings.single.text, contains('prints "divide by Eq (4-81)"'));
-      expect(
-        s.warnings.single.text,
-        contains('division reverses the direction'),
-      );
+      expect(s.warnings.single.text, contains('divided by 0.40 + fy/700'));
       expect(s.warnings.single.text, contains('400'));
     });
 
@@ -988,18 +985,17 @@ void main() {
       expect(w.atSixMetreBoundary, isFalse);
     });
 
-    test('para (b): at fy 400 the table is shown as printed, and the correction is flagged', () {
-      // Eq 4-81's direction is unresolved, so nothing is applied: the ratio is
-      // the table's 25 at the fy = 420 it is stated for, and the reader is told
-      // that a correction exists and has not been made.
-      // Applied as a multiplier: 25 x (0.40 + 400/700) = 24.29, thicker than at
-      // 420, which is the direction physics asks for.
+    test('para (b): at fy 400 the table is divided by Eq [4-81], and the correction is flagged', () {
+      // The page prints a division: 25 / (0.40 + 400/700) = 34.31, a larger
+      // ratio and so a thinner slab than at 420, because weaker steel means
+      // more of it for the same moment. The reader is told the correction was
+      // made and which way it went.
       final w = deflectionWaiver(
         shortSpanM: 4.0,
         fyMpa: 400,
         shortContinuity: 0,
       );
-      expect(w.ratio, closeTo(25 * (0.40 + 400 / 700), 1e-9));
+      expect(w.ratio, closeTo(25 / (0.40 + 400 / 700), 1e-9));
       expect(w.fyCorrectionPending, isTrue);
       final at420 = deflectionWaiver(
         shortSpanM: 4.0,

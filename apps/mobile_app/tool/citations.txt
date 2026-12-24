@@ -15,8 +15,9 @@
 6-6-1
 6-8-3-4
 6-3-1-8
-4-3-1-5
-4-3-1-5-2
+4-3-1-3
+4-3-1-3-1
+4-3-1-3-2
 
 # workbook - copied from a cell in his workbook, not read from the code
 #   number | cell. A number here is the workbook's claim, not this
