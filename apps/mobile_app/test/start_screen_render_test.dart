@@ -53,7 +53,16 @@ void main() {
     addTearDown(tester.view.reset);
     StartIntro.playedThisRun = true;
     await tester.pumpWidget(_app(playIntro: false));
-    await tester.pumpAndSettle();
+    // The mark turns over for as long as the screen is open, so there is no
+    // settled frame to wait for. The pictures are decoded off the test's fake
+    // clock, so each round gives the decode a real turn and then draws the
+    // frame after it; without that the mark is a blank where its file should be.
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     await expectLater(
       find.byType(StartScreen),
       matchesGoldenFile('goldens/start_screen.png'),

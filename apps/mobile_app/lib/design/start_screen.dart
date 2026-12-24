@@ -307,6 +307,12 @@ class _Content extends StatelessWidget {
             right: 16,
             child: _Build(palette: p, installed: installed),
           ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 46,
+            child: _OfflineLine(palette: p),
+          ),
           Positioned(left: 16, right: 16, bottom: 18, child: _Foot(palette: p)),
         ],
       ),
@@ -383,6 +389,48 @@ class _Build extends StatelessWidget {
           color: palette.muted,
         ),
       ),
+    );
+  }
+}
+
+/// The one line under the button: it works with no connection, and the sums are
+/// done in the app. The dot is a state - the app is usable on its own - and it
+/// is the only green on the screen.
+class _OfflineLine extends StatelessWidget {
+  const _OfflineLine({required this.palette});
+
+  final SheetPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            color: palette.online,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            tr('بيشتغل أوفلاين · الحسابات جوه البرنامج'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              height: 1.4,
+              fontWeight: FontWeight.w500,
+              color: palette.label,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -168,6 +168,8 @@ class SheetPalette {
     required this.fail,
     required this.pass,
     required this.open,
+    required this.label,
+    required this.online,
     required this.brightness,
   });
 
@@ -201,6 +203,15 @@ class SheetPalette {
   /// decided yet" appearing in three screens in three greys is the reader
   /// being told three different things about the same state.
   final Color open;
+
+  /// The small print on the sheet: the line under the button on the first
+  /// screen. One step above [mutedDeep] and one below [muted], so a caption is
+  /// readable without competing with the name above it.
+  final Color label;
+
+  /// The dot that says the app works with no connection. It is the one green on
+  /// the first screen, and it is a state, not decoration.
+  final Color online;
 
   /// Which theme this palette is. A block drawn inside a sheet needs it to
   /// hand the design-system [Palette] the brightness it is actually painted
@@ -271,6 +282,8 @@ class SheetPalette {
     fail: MColors.fail,
     pass: MColors.pass,
     open: Color(0xFF8C93A8),
+    label: Color(0xFF9C9C98),
+    online: Color(0xFF43B072),
     rebar: rebarInk,
     brightness: Brightness.dark,
   );
@@ -296,6 +309,8 @@ class SheetPalette {
     fail: Color(0xFFA62B1D),
     pass: Color(0xFF0F6B41),
     open: Color(0xFF5C6675),
+    label: Color(0xFF5F5F5C),
+    online: Color(0xFF2E8A56),
     brightness: Brightness.light,
   );
 }
