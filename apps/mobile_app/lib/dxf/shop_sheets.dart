@@ -617,6 +617,15 @@ DxfDocument beamFramePlanSheet({
 /// each sheet writes as it is built, so this table cannot list a bar no sheet
 /// carries or miss one that a sheet does. The SHEET column is the point of it -
 /// a row a fixer cannot trace back to a drawing is a row he cannot build.
+/// How many rows the whole set's schedule holds: the caller pages by it.
+int barScheduleRowCount(List<({String number, String title})> sheets) {
+  var n = 0;
+  for (final s in sheets) {
+    n += (sheetBarRows[s.number] ?? const <BarRow>[]).length;
+  }
+  return n;
+}
+
 DxfDocument barBendingScheduleSheet({
   required List<({String number, String title})> sheets,
   required String projectName,
@@ -625,11 +634,16 @@ DxfDocument barBendingScheduleSheet({
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
+  int page = 0,
+  int pages = 1,
+  int perPage = 48,
 }) {
   final sheet = ShopSheet(
     projectName: projectName,
-    number: 'S-11',
-    title: 'BAR BENDING SCHEDULE',
+    number: page == 0 ? 'S-11' : 'S-11${String.fromCharCode(96 + page)}',
+    title: pages == 1
+        ? 'BAR BENDING SCHEDULE'
+        : 'BAR BENDING SCHEDULE (SHEET ${page + 1} OF $pages)',
     scale: 100,
     // A table, not a drawing.
     notToScale: true,
@@ -648,12 +662,13 @@ DxfDocument barBendingScheduleSheet({
     ],
   );
 
-  final entries = <({String sheet, BarRow row})>[];
+  final all = <({String sheet, BarRow row})>[];
   for (final s in sheets) {
     for (final r in sheetBarRows[s.number] ?? const <BarRow>[]) {
-      entries.add((sheet: s.number, row: r));
+      all.add((sheet: s.number, row: r));
     }
   }
+  final entries = all.skip(page * perPage).take(perPage).toList();
 
   final area = sheet.drawnArea;
   final small = sheet.smallMm;
@@ -1010,21 +1025,32 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
 
   // The bar schedule is built after every other sheet, because it is their
   // rows: a schedule built first would have nothing to list.
-  body.add((
-    number: 'S-11',
-    title: 'BAR BENDING SCHEDULE',
-    sheet: barBendingScheduleSheet(
-      sheets: [for (final s in body) (number: s.number, title: s.title)],
-      projectName: projectName,
-      // The datum the whole set is measured from, and no single cover: a
-      // schedule over every member has no member's cover to print.
-      levelNote: levelFor('FFL', levels?.groundFloorM),
-      coverNote: 'per member - see each sheet',
-      revision: revision,
-      date: date,
-      isDemo: isDemo,
-    ),
-  ));
+  final scheduleSources = [
+    for (final s in body) (number: s.number, title: s.title),
+  ];
+  final scheduleRows = barScheduleRowCount(scheduleSources);
+  const perSchedulePage = 48;
+  final schedulePages = scheduleRows == 0
+      ? 1
+      : (scheduleRows / perSchedulePage).ceil();
+  for (var page = 0; page < schedulePages; page++) {
+    body.add((
+      number: page == 0 ? 'S-11' : 'S-11${String.fromCharCode(96 + page)}',
+      title: 'BAR BENDING SCHEDULE',
+      sheet: barBendingScheduleSheet(
+        sheets: scheduleSources,
+        page: page,
+        pages: schedulePages,
+        perPage: perSchedulePage,
+        projectName: projectName,
+        levelNote: levelFor('FFL', levels?.groundFloorM),
+        coverNote: 'per member - see each sheet',
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ));
+  }
 
   final index = [for (final s in body) (number: s.number, title: s.title)];
   sheets.add((
