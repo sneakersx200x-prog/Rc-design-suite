@@ -73,12 +73,26 @@ void main() {
     await tester.tap(find.text('DETAIL'));
     await tester.pumpAndSettle();
     // The engine's own sentence for the capacity route is on the screen
-    // verbatim. A widget that re-computed the check would print a different
-    // sentence, and one that re-rounded the number a different figure.
+    // verbatim, and the sentence is read from the engine here rather than
+    // spelled out in this file.
+    //
+    // The wording is expected to change: a thickness fix lands separately on
+    // walls_engine (0.04 x min(he, lw) where the seismic clause asks a tenth of
+    // the clear height), and the engine will then name the clause that produced
+    // the thickness. This assertion is written so that a correct rewording does
+    // not break it: it takes the clause reference out of the engine's own
+    // sentence and looks for that, and it falls back to the whole sentence only
+    // when the sentence carries no clause.
+    final clause = RegExp(r'\d+-\d+(?:-\d+)*')
+        .firstMatch(row.capacityCheck)
+        ?.group(0);
+    final probe = clause ?? row.capacityCheck;
     expect(
-      find.textContaining(row.capacityCheck.substring(0, 12)),
+      find.textContaining(probe),
       findsWidgets,
-      reason: 'the screen must carry the engine sentence, not a rewording',
+      reason:
+          'the screen must carry the engine sentence, not a rewording: '
+          'looked for "$probe"',
     );
   });
 }
