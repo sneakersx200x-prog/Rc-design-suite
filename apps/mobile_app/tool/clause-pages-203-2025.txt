@@ -68,7 +68,8 @@
 6-9-5 | 6-97 | 290 | clause | تصميم الوصلات ومناطق الارتكاز
 6-65 | 6-92 | 285 | equation | Eq [6-65]: q_umax = 0.9 αc √(fcu/γc) + μ_st fy/γs ≤ 0.55 √(fcu/γc)
 6-8-2-3 | 6-86 | 279 | clause | اشتراطات الإطارات ذات المطاولية الكافية: flat slabs may not be used as part of an adequate-ductility frame
-6-8-2-2-4 | 6-85 | 278 | clause | وصلات الكمرات والأعمدة ذات المطاولية المحدودة: λ = 1.00, splice type (1) of table 6-15, column links continue through the joint
+6-8-2-2-4 | 6-85 | 278 | clause | وصلات الكمرات والأعمدة ذات المطاولية المحدودة: λ = 1.00 - the print calls it معامل تكبير الاجهاد in the steel - splice type (1) of table 6-15, column links continue through the joint
+6-8-2-3-3 | 6-89 | 282 | clause | وصلات الكمرات والأعمدة ذات المطاولية الكافية: λ = 1.25, splice type (II) of table 6-15, and A_st at least the larger of Eqs [6-63a] and [6-63b]
 6-2-1-2 | 6-4 | 195 | clause | البلاطات المصمتة ذات الاتجاه الواحد: definition in two items, the second covers l_a/l_b > 2
 6-2-1-2-1 | 6-4 | 195 | clause | السمك الأدنى: t_min = L/30, L/35, L/40; 80 mm static and 120 mm dynamic loads; table (١٠-٤)
 6-2-1-2-2 | 6-4 | 195 | clause | عزوم الانحناء: continuous-beam analysis on rigid freely-rotating supports, M1 parabolic reduction of negative moments, figure 6-1

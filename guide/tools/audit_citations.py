@@ -17,6 +17,14 @@ What it does, and what it does not do
     cited for a subject its page does not carry (6-6-1). The tool sorts, the
     page decides.
 
+    There is a fourth pile that this script can only carry, not compute: PARTLY.
+    A citation can be right for one half of a clause and wrong for the other -
+    6-6-1 classifies joints into type (1) and type (2), which is what the code
+    cites it for, and carries no lambda at all, which is the other thing the
+    same line attributes to it. That is invisible to any number comparison: the
+    clause exists, the page is right, and half the sentence is still wrong. The
+    PARTLY set below is read by hand and lives here so it is not lost.
+
     Order of work: neighbours before unaccounted. A neighbour is one step from
     a clause we have read, which is the shape of the 6-2-1-2-1 / 6-2-1-2-2
     mistake and the likeliest place for a citation that points at a real clause
@@ -32,6 +40,17 @@ import re
 import sys
 
 ARABIC = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+# Read by hand, on the page. A clause whose citation is right for part of what
+# the code says and wrong for the rest. Not computable: two clauses can be one
+# step apart, both exist, and the citation still points at the wrong half.
+PARTLY = {
+    '6-6-1': 'ص.٦-٦٤ «أنواع الوصلات» تصنّف الوصلات نوع (١) ونوع (٢) بطبيعة '
+             'الأحمال — والتصنيف هو اللي الكود بيستشهد بيه، وده صح. ومفيش في '
+             'البند أي λ. الـλ = ١٫٠٠ على ص.٦-٨٥ (٦-٨-٢-٢-٤) و١٫٢٥ على ص.٦-٨٩ '
+             '(٦-٨-٢-٣-٣). فالسطر اللي بيقول «type (1) or (2) of 6-6-1 sets '
+             'lambda» صح في نصفه وغلط في نصفه.',
+}
+
 TOKEN = re.compile(r'(?<![\d\-.])([2-8](?:-\d{1,2}){1,4})(?![\d\-.])')
 
 
@@ -116,6 +135,8 @@ def main():
             # Two groups is an equation or a table far more often than a clause:
             # 4-82, 4-66, 6-56, 2-25. Kept apart so the clause pile stays useful.
             pile = 'eq-or-table'
+        elif t in PARTLY:
+            pile = 'partly'
         elif t in v:
             pile = 'read'
         elif t in m:
@@ -126,12 +147,13 @@ def main():
             # the right page and the next clause along.
             pile = 'neighbour' if neighbour(t, v) else 'unaccounted'
         rows.append((pile, len(where), t, where[0]))
-    order = {'neighbour': 0, 'unaccounted': 1, 'mapped': 2, 'read': 3,
-             'eq-or-table': 4}
+    order = {'partly': 0, 'neighbour': 1, 'unaccounted': 2, 'mapped': 3,
+             'read': 4, 'eq-or-table': 5}
     rows.sort(key=lambda r: (order[r[0]], -r[1], r[2]))
     counts = {k: sum(1 for r in rows if r[0] == k) for k in order}
     print('distinct clause-shaped tokens in lib/: %d' % len(rows))
-    for k in ('read', 'mapped', 'neighbour', 'unaccounted', 'eq-or-table'):
+    for k in ('partly', 'neighbour', 'unaccounted', 'mapped', 'read',
+              'eq-or-table'):
         print('  %-12s %3d' % (k, counts[k]))
     print()
     print('neighbour and unaccounted, with 3+ groups, are the clause pile.')
@@ -141,6 +163,8 @@ def main():
         if pile in ('read', 'eq-or-table'):
             continue
         print('%-11s %4d uses  %-14s %s' % (pile, n, t, first))
+        if pile == 'partly':
+            print('            %s' % PARTLY[t])
     if tsv:
         with open(tsv, 'w', encoding='utf-8') as fh:
             fh.write('pile\tuses\tclause\tfirst site\n')
