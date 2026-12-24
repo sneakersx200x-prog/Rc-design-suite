@@ -250,6 +250,17 @@ enum GapKind {
   /// the element cannot be designed at all. The row names the load that is
   /// missing instead of designing the building on the app's own number.
   noLoads,
+
+  /// The element is designed from an input the project does not hold, and it is
+  /// neither a grade nor a load: the soil report's bearing pressure, the
+  /// dead/live split the footing divides by. The row names which one.
+  ///
+  /// This state exists because the two above were the only ones the page had,
+  /// and a footing with no soil report was labelled NO MATERIALS. A man reads
+  /// that label to find out what to type: he would go and check his grades, find
+  /// them right, and conclude the app was broken - and he would be right, just
+  /// not about the grades.
+  noProjectInput,
 }
 
 extension GapKindLabel on GapKind {
@@ -260,6 +271,7 @@ extension GapKindLabel on GapKind {
     GapKind.sampleInput => 'SAMPLE INPUT',
     GapKind.noMaterials => 'NO MATERIALS',
     GapKind.noLoads => 'NO LOADS',
+    GapKind.noProjectInput => 'NOT ENTERED',
   };
 
   /// What the label means, in one clause. The page's legend is built from these
@@ -281,6 +293,9 @@ extension GapKindLabel on GapKind {
     GapKind.noLoads =>
       'the project carries no design load, so no steel is printed for that '
           'element until the loads are entered',
+    GapKind.noProjectInput =>
+      'an input the element is designed from is not entered in the project, '
+          'and the row names which one',
   };
 }
 

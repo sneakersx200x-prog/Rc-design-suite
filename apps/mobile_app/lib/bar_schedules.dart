@@ -665,13 +665,13 @@ ElementSchedule footingsRefusedSchedule(
   return ElementSchedule(
     code: 'F—0',
     kind: 'Footing',
-    gap: GapKind.noMaterials,
+    gap: GapKind.noProjectInput,
     basis: tr('per footing'),
     rows: [
       BarScheduleRow.uncounted(
         mark: 'F—01',
         role: 'all footing bars',
-        gap: GapKind.noMaterials,
+        gap: GapKind.noProjectInput,
         cannotCount: trf(
           'مش مدخلة: {0}. No footing is scheduled, because a footing is sized '
           'on a number the project does not hold: {1}. The bearing pressure '
