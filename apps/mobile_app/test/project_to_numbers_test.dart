@@ -4,6 +4,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'full_project_fixture.dart';
+
 import 'loads_fixture.dart';
 
 // A fresh install has to reach a number. These hold the two halves of that:
@@ -11,6 +13,10 @@ import 'loads_fixture.dart';
 // from it with no workbook anywhere.
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   setUp(() {
     final p = Project(
       name: 'his building',
@@ -27,6 +33,10 @@ void main() {
     // own factored result, and the screen refuses to design on a number it was
     // handed instead. 12 kN/m2 is what these inputs produce.
     putLoadsFor(p, 12.0);
+    // And the grades, because the beams screen designs on them now: without
+    // them the rows are a refusal and this file is about the numbers.
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
     AppState.instance.project = p;
   });
 
@@ -54,6 +64,10 @@ void main() {
     (tester) async {
       final empty = Project(name: 'empty');
       putLoadsFor(empty, 10.0);
+      // The grades, because a screen that prints a beam designs on them: this
+      // test is about the geometry a project with none still opens on.
+      empty.setValue('slab', 'fcu', 30.0);
+      empty.setValue('slab', 'fy', 400.0);
       AppState.instance.project = empty;
       tester.view.physicalSize = const Size(900, 3000);
       tester.view.devicePixelRatio = 1.0;

@@ -29,7 +29,6 @@ import 'slab_engine.dart';
 import 'slab_panel_continuity.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
-import 'walls_screen.dart';
 import 'walls_store.dart';
 import 'torsion_input.dart';
 
@@ -823,7 +822,7 @@ _ScheduleSet _buildScheduleSet(
     model,
     config: ColumnsConfig(fcu: fcu, fy: fy),
   ).design.groups) {
-    columns.add(columnElementSchedule(g));
+    columns.add(columnElementSchedule(g, fcu: materialsFromAppState().fcu, fy: materialsFromAppState().fy));
   }
 
   // The footings are the model's own: one per active column location, from
@@ -879,7 +878,7 @@ _ScheduleSet _buildScheduleSet(
     if (wallInputs == null)
       noWallsInProjectSchedule()
     else
-      for (final w in designWalls(wallInputs, demoWallConfig))
+      for (final w in designWalls(wallInputs, wallConfigFromAppState()))
         wallElementSchedule(w),
   ];
 

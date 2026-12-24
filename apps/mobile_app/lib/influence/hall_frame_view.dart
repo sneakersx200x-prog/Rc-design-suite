@@ -1125,6 +1125,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                       p.textSecondary,
                       p.accent,
                       p.warning,
+                      palette: p,
                     ),
                     background: p.surface,
                   ),

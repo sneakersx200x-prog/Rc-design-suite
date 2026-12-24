@@ -13,6 +13,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'wall_fixture.dart';
+
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
   if (!file.existsSync()) return;

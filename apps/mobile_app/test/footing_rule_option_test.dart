@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/footing_engine.dart';
 
+
 // The cover rule is a choice, and this is the option measured on its own.
 //
 // The default is his workbook's rule - a 50 mm cover and one and a half bar

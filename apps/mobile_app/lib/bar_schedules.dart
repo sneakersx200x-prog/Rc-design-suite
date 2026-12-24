@@ -35,29 +35,25 @@ import 'torsion_engine.dart';
 const double columnLapMm = 1040;
 
 /// The splice the code asks of a column bar in tension: 1.3 L_d, item ج on
-/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك"). L_d for
-/// the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the splice is
-/// 1011 mm, and the engine's own 1040 mm lap clears it.
-final double columnTensionSpliceMm =
-    1.3 *
-    developmentLengthMm(
-      phiMm: hisColumnBarMm,
-      fy: 400,
-      fcu: 30,
-      surface: BarSurface.deformed,
-    );
-
-/// The same splice at any diameter. L_d moves with the bar, so the splice does:
-/// a column's bars are not all φ16, and a fixed 1040 mm would be the sheet's
-/// defect carried over rather than the code's answer.
-double columnSpliceMm(double barMm) =>
-    1.3 *
-    developmentLengthMm(
-      phiMm: barMm,
-      fy: 400,
-      fcu: 30,
-      surface: BarSurface.deformed,
-    );
+/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك").
+///
+/// L_d moves with the bar and with both grades, so all three are arguments: a
+/// splice computed on the app's own 30/400 is a splice for another building, and
+/// the schedule used to print exactly that. No grades, no splice.
+double? columnSpliceMm(
+  double barMm, {
+  required double? fcu,
+  required double? fy,
+}) {
+  if (fcu == null || fy == null) return null;
+  return 1.3 *
+      developmentLengthMm(
+        phiMm: barMm,
+        fy: fy,
+        fcu: fcu,
+        surface: BarSurface.deformed,
+      );
+}
 
 /// The bend diameter the hook table gives, printed 4-52: 4 phi for steel 240,
 /// 6 phi for high-grade steel from 6 to 25 mm, 8 phi at 25 mm and above. All the
@@ -445,7 +441,11 @@ int crosstiesPerPosition(ColumnGroupResult g) =>
     (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);
 
 /// One column group: its main bars and its links, per column of the group.
-ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
+ElementSchedule columnElementSchedule(
+  ColumnGroupResult g, {
+  double? fcu,
+  double? fy,
+}) => ElementSchedule(
   code: g.code,
   kind: 'Column',
   basis: trf('per column, {0} × {1} mm, {2} m of height', [
@@ -494,11 +494,14 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
     // item ج on printed 4-58. The sheet carries one 1040 mm for every diameter,
     // which is the code's answer at φ16 and wrong at every other size, so the
     // row computes it per group instead of copying the cell.
+    // No grades, no splice: the row is left out rather than printed at a grade
+    // the project never entered.
+    if (columnSpliceMm(g.barDiaMm, fcu: fcu, fy: fy) case final splice?)
     BarScheduleRow(
       mark: '${g.code}-LP',
       role: 'column splice',
       diameterMm: g.barDiaMm,
-      cutMm: 2 * columnSpliceMm(g.barDiaMm),
+      cutMm: 2 * splice,
       count: g.barCount,
       shape: ScheduleShape.straight,
       rule: trf(
@@ -508,9 +511,9 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
         'one 1040 mm for every diameter, which is this same rule at φ16 only',
         [
           sym(g.barDiaMm.toStringAsFixed(0)),
-          sym((columnSpliceMm(g.barDiaMm) / 1.3).toStringAsFixed(0)),
-          sym(columnSpliceMm(g.barDiaMm).toStringAsFixed(0)),
-          sym((2 * columnSpliceMm(g.barDiaMm)).toStringAsFixed(0)),
+          sym((splice / 1.3).toStringAsFixed(0)),
+          sym(splice.toStringAsFixed(0)),
+          sym((2 * splice).toStringAsFixed(0)),
         ],
       ),
     ),

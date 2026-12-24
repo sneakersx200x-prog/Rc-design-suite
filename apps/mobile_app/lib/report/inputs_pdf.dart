@@ -56,7 +56,10 @@ class InputsPdfReport {
   final ColumnsConfig columns;
   final BeamDesignInputs beam;
   final FootingsConfig footings;
-  final WallConfig wall;
+  /// The walls' config, or null when the project has not entered the grades it
+  /// is built from. Null prints the refusal on the row: a bar size on a page
+  /// that names no building is a number the reader will use.
+  final WallConfig? wall;
   final CoverInputs covers;
 
   /// The slab inputs as the project holds them. A null is printed as "not set":
@@ -323,10 +326,12 @@ class InputsPdfReport {
             f,
             lang,
             'Walls',
-            '${_f(wall.dc, 0)} / ${_f(wall.dcs, 0)}',
+            wall == null ? '—' : '${_f(wall!.dc, 0)} / ${_f(wall!.dcs, 0)}',
             'mm',
-            'main / stirrup, the ones the wall sheets were designed with',
-            'ARITHMETIC',
+            wall == null
+                ? 'not designed: the project has not entered f_cu and f_y'
+                : 'main / stirrup, the ones the wall sheets were designed with',
+            wall == null ? 'REFUSED' : 'ARITHMETIC',
           ),
           ReportShell.row(
             f,

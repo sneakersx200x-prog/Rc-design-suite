@@ -12,6 +12,8 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/footing_engine.dart';
 
+import 'wall_fixture.dart';
+
 import 'fixtures/his_project.dart';
 
 import 'package:astruct/report/doc_l10n.dart';

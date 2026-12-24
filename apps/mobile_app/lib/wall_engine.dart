@@ -930,6 +930,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
 }
 
 /// Every wall in a project, in order, the way the sheet lists them.
-List<WallDesign> designWalls(List<WallInput> walls, WallConfig config) => [
-  for (final w in walls) designWall(w, config),
+/// Design every wall, or none.
+///
+/// A null config is the project's answer when it has not entered its grades: a
+/// wall designed on the app's own 30/400 is a wall for another building, so the
+/// call returns no rows and the caller says which input is missing.
+List<WallDesign> designWalls(List<WallInput> walls, WallConfig? config) => [
+  if (config != null) for (final w in walls) designWall(w, config),
 ];

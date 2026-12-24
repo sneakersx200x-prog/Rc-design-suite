@@ -18,7 +18,6 @@ import '../pile_cap_project.dart';
 import '../stairs_project.dart';
 import '../wall_engine.dart';
 import '../walls_store.dart';
-import '../walls_screen.dart';
 import '../bar_schedules.dart';
 import 'beam_dxf.dart';
 import 'combined_footing_dxf.dart';
@@ -104,7 +103,7 @@ DxfSet appDxfSet({DateTime? date}) {
 
   final walls = designWalls(
     projectWalls() ?? const <WallInput>[],
-    demoWallConfig,
+    wallConfigFromAppState(),
   );
   for (final w in walls) {
     set.add(
@@ -247,7 +246,7 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
     levels: AppState.instance.levels,
     stairSheet: stair,
     slabSettings: slabSettingsFromAppState(),
-    walls: designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig),
+    walls: designWalls(projectWalls() ?? const <WallInput>[], wallConfigFromAppState()),
     date: stamp,
     isDemo: isDemo,
   );

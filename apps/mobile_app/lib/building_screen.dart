@@ -23,7 +23,6 @@ import 'report/report_action.dart';
 import 'report/set_from_model.dart';
 import 'schedule_engine.dart';
 import 'wall_engine.dart';
-import 'walls_screen.dart';
 import 'punching_screen.dart';
 import 'walls_store.dart';
 import 'beam_loads.dart';
@@ -134,8 +133,8 @@ class _SetReportButtonState extends State<_SetReportButton> {
           isDemo: project == null,
           // The project's own walls, designed by the same engine the walls
           // screen uses, so the sheet in the set prints what the screen shows.
-          walls: designWalls(projectWalls() ?? const [], demoWallConfig),
-          wallConfig: demoWallConfig,
+          walls: designWalls(projectWalls() ?? const [], wallConfigFromAppState()),
+          wallConfig: wallConfigFromAppState(),
           covers: coverInputsFromAppState(),
           // What the screens say now against what the designs were built with.
           // A page that printed the screen's value as if it had been used is

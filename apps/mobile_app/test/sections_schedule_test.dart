@@ -11,6 +11,8 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
+import 'wall_fixture.dart';
+
 // The section schedule, checked where it can be checked: one row per member the
 // set designs, no row invented, and the numbers on a row are the design's own.
 

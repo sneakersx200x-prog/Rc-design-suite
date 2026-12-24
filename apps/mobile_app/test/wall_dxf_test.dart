@@ -6,6 +6,8 @@ import 'package:astruct/dxf/wall_dxf.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'wall_fixture.dart';
+
 // The wall DXF against the design: the wall's own thickness, length and height,
 // and the steel it needs, with the sheet saying that the bar call is not the
 // engine's to make.

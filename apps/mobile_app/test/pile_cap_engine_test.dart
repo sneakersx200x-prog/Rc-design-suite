@@ -7,8 +7,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/pile_cap_engine.dart';
 
+import 'pile_cap_fixture.dart';
+
 void main() {
-  final input = PileCapInput.sampleCap();
+  final input = samplePileCapInput();
   final r = designPileCap(input)!;
 
   test('reactions are rigid and sum to Pu (cells C64..C70)', () {

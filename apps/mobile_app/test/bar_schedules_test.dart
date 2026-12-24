@@ -17,6 +17,13 @@ import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+
+import 'pile_cap_fixture.dart';
+
+import 'schedule_materials_fixture.dart';
+
+import 'wall_fixture.dart';
+
 TwoWayDesign _panel() => designTwoWaySolid(
   shortSpan: 5.0,
   longSpan: 6.0,
@@ -51,6 +58,10 @@ void expectRowIsHonest(BarScheduleRow r) {
 }
 
 void main() {
+  // The project's grades and loads: a schedule with no grades prints no steel,
+  // which is the refusal working, so a test that wants rows supplies them.
+  setUp(projectWithMaterials);
+
   test('the slab panel keeps its four marks, prefixed by the element', () {
     final s = slabElementSchedule(_panel(), code: 'S1');
     expect(s.rows.map((r) => r.mark).toList(), [
@@ -105,7 +116,7 @@ void main() {
       BuildingModel(),
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.first;
-    final s = columnElementSchedule(g);
+    final s = columnElementSchedule(g, fcu: 30, fy: 400);
     final main = s.rows[0];
     final links = s.rows[1];
     expect(main.count, g.barCount);
@@ -116,7 +127,7 @@ void main() {
     // where the reader cannot see which of the two it is.
     expect(main.cutMm, closeTo(g.groupHeightM * 1000, 1e-9));
     final splice = s.rows.firstWhere((r) => r.mark.endsWith('-LP'));
-    expect(splice.cutMm, closeTo(2 * columnSpliceMm(g.barDiaMm), 1e-9));
+    expect(splice.cutMm, closeTo(2 * columnSpliceMm(g.barDiaMm, fcu: 30, fy: 400)!, 1e-9));
     expect(splice.count, g.barCount);
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));
@@ -141,7 +152,7 @@ void main() {
   test(
     'the pile cap counts its bottom bars and says the top mesh has no count',
     () {
-      final input = PileCapInput.sampleCap();
+      final input = samplePileCapInput();
       final r = designPileCap(input)!;
       final s = pileCapElementSchedule(input, r);
       expect(s.rows[0].count, r.barCount);
@@ -253,8 +264,8 @@ void main() {
         sampleFootings().results.first,
       ),
       pileCapElementSchedule(
-        PileCapInput.sampleCap(),
-        designPileCap(PileCapInput.sampleCap())!,
+        samplePileCapInput(),
+        designPileCap(samplePileCapInput())!,
       ),
     ];
     for (final s in set) {

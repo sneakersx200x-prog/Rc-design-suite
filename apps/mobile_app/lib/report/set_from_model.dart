@@ -151,18 +151,10 @@ SetPdfReport setForModel(
               model,
               config: footingsConfigFromAppState(),
             ).config,
-            wall:
-                wallConfig ??
-                const WallConfig(
-                  fcu: 30,
-                  fy: 400,
-                  fcd: 15,
-                  dc: 16,
-                  dcs: 8,
-                  ka: 0.8,
-                  cbd: 0.85,
-                  cover: 25,
-                ),
+            // The walls' grades are the project's. The report used to carry its
+            // own 30/400 here, so the inputs page printed a wall that was
+            // designed on a building nobody had entered.
+            wall: wallConfig ?? wallConfigFromAppState(),
             covers: covers,
             slab: slab,
             loads: model.loads,
@@ -186,18 +178,10 @@ SetPdfReport setForModel(
               model,
               config: footingsConfigFromAppState(),
             ).config,
-            wall:
-                wallConfig ??
-                const WallConfig(
-                  fcu: 30,
-                  fy: 400,
-                  fcd: 15,
-                  dc: 16,
-                  dcs: 8,
-                  ka: 0.8,
-                  cbd: 0.85,
-                  cover: 25,
-                ),
+            // The walls' grades are the project's. The report used to carry its
+            // own 30/400 here, so the inputs page printed a wall that was
+            // designed on a building nobody had entered.
+            wall: wallConfig ?? wallConfigFromAppState(),
             covers: covers,
             slab: slab,
             loads: model.loads,

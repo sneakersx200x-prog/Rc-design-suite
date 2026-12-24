@@ -61,6 +61,8 @@ import 'package:astruct/wall_guide_screen.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/wind_screen.dart';
 
+import 'full_project_fixture.dart';
+
 import 'app_frame.dart';
 import 'support/memory_store.dart';
 
@@ -216,6 +218,10 @@ Future<void> _press(WidgetTester t, _Step step) async {
 }
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   setUp(() {
     AppState.instance.store = MemoryStore();
     AppState.instance.project = null;

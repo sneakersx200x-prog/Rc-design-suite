@@ -1,7 +1,6 @@
 import '../app_state.dart';
 import '../punching_screen.dart';
 import '../schedule_engine.dart';
-import '../walls_screen.dart';
 import '../wall_engine.dart';
 import 'set_from_model.dart';
 import 'set_pdf.dart';
@@ -26,8 +25,8 @@ SetPdfReport appSet({DateTime? date}) {
     isDemo: AppState.instance.project == null,
     // His walls, or none: a set that prints the demo rows is a set for a
     // building nobody designed.
-    walls: designWalls(walls ?? const <WallInput>[], demoWallConfig),
-    wallConfig: demoWallConfig,
+    walls: designWalls(walls ?? const <WallInput>[], wallConfigFromAppState()),
+    wallConfig: wallConfigFromAppState(),
     schedule: scheduleForModel(model),
     // The punching sheet was never in the app's own set: appSet() did not pass
     // a design, and setForModel dropped the member when it was null. So the

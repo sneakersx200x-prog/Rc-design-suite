@@ -1432,7 +1432,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
       const SizedBox(height: 18),
       // The same six columns every other element prints. The counts here are the
       // group's own: the bars per column, and the links over its height.
-      ScheduleBlock(schedule: columnElementSchedule(g)),
+      ScheduleBlock(
+        schedule: columnElementSchedule(
+          g,
+          fcu: materialsFromAppState().fcu,
+          fy: materialsFromAppState().fy,
+        ),
+      ),
     ];
   }
 

@@ -13,6 +13,8 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'wall_fixture.dart';
+
 // The same floor, made twice: once for a reader of English and once for a reader
 // of Arabic. Both are written to /tmp so the pages can be read back and looked
 // at; the checks on what leaked are the next test, not this one.

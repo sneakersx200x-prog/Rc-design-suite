@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/footing_engine.dart';
 
+
 // His twelve footings through the app's engine, and his own summary block.
 //
 // THIS IS NO LONGER A REPRODUCTION TEST, and the change is the finding.

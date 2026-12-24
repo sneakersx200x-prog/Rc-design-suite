@@ -184,6 +184,9 @@ class SheetPalette {
     required this.open,
     required this.label,
     required this.online,
+    required this.diagramMoment,
+    required this.diagramShear,
+    required this.diagramAxial,
     required this.brightness,
   });
 
@@ -226,6 +229,17 @@ class SheetPalette {
   /// The dot that says the app works with no connection. It is the one green on
   /// the first screen, and it is a state, not decoration.
   final Color online;
+  /// The three diagram colours: bending moment, shear and axial force. They are
+  /// one set for every drawing in the app - the frame, the influence line, the
+  /// continuous beam and the internal-forces screen - so a reader learns the
+  /// code once.
+  ///
+  /// Chosen to stay apart from the status colours on purpose: a green moment
+  /// diagram reads as a passing check, and a red one as a failing one. None of
+  /// the three is green, red or amber, and each carries a different stroke as
+  /// well as a different hue, because colour alone is not enough for every
+  /// reader: the moment is a solid line, the shear dashed, the axial dotted.
+  final Color diagramMoment, diagramShear, diagramAxial;
 
   /// Which theme this palette is. A block drawn inside a sheet needs it to
   /// hand the design-system [Palette] the brightness it is actually painted
@@ -255,6 +269,9 @@ class SheetPalette {
     open: Color(0xFF8C93A8),
     label: Color(0xFF9C9C98),
     online: Color(0xFF4CD97B),
+    diagramMoment: Color(0xFF7CB0FF),
+    diagramShear: Color(0xFFD96FAD),
+    diagramAxial: Color(0xFFEFCB55),
     brightness: Brightness.dark,
   );
 
@@ -325,6 +342,9 @@ class SheetPalette {
     label: Color(0xFF9C9C98),
     online: Color(0xFF43B072),
     rebar: rebarInk,
+    diagramMoment: Color(0xFF7CB0FF),
+    diagramShear: Color(0xFFD96FAD),
+    diagramAxial: Color(0xFFEFCB55),
     brightness: Brightness.dark,
   );
 
@@ -351,6 +371,9 @@ class SheetPalette {
     open: Color(0xFF5C6675),
     label: Color(0xFF5F5F5C),
     online: Color(0xFF2E8A56),
+    diagramMoment: Color(0xFF1F5FBF),
+    diagramShear: Color(0xFFA63A78),
+    diagramAxial: Color(0xFF7A5E00),
     brightness: Brightness.light,
   );
 }

@@ -3,10 +3,11 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/set_for_app.dart';
 
-import 'schedule_materials_fixture.dart';
+import 'full_project_fixture.dart';
 
 /// The two fields the pdf writer takes from the clock, and nothing else.
 ///
@@ -90,23 +91,15 @@ void _expectSame(List<int> a, List<int> b, String why) {
 }
 
 void main() {
-  // The grades and the loads the schedule designs from: the engines refuse a
-  // building whose grade is not entered rather than designing it on their own
-  // 30/400, so a test that walks the rows hands the project what the app hands
-  // it. Without this every row is a refusal and the schedule is empty.
-  setUp(projectWithMaterials);
-
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
     'the same fixed-date set builds the same twice on the main isolate',
     () async {
-      // The project stays. It used to be cleared here so the set was the demo
-      // one, which was deterministic - and empty, once the engines stopped
-      // falling back to 30/400: every member printed its refusal page and the
-      // set came to 56848 bytes. What the comparison needs is a fixed date, not
-      // an empty project, and a set with the project's own grades in it is the
-      // set the button makes.
       await ReportFonts.load();
       final fixed = DateTime(2026, 1, 1, 9, 30);
       final a = await appSet(date: fixed).build();
@@ -120,12 +113,6 @@ void main() {
   test(
     'the set built on an isolate is the set built on the main isolate',
     () async {
-      // The project stays. It used to be cleared here so the set was the demo
-      // one, which was deterministic - and empty, once the engines stopped
-      // falling back to 30/400: every member printed its refusal page and the
-      // set came to 56848 bytes. What the comparison needs is a fixed date, not
-      // an empty project, and a set with the project's own grades in it is the
-      // set the button makes.
       final fixed = DateTime(2026, 1, 1, 9, 30);
 
       // The faces are read on the main isolate, the only one with an asset
@@ -136,12 +123,10 @@ void main() {
 
       final onMain = await appSet(date: fixed).build();
       final onIsolate = await Isolate.run(() {
-        // A fresh isolate has its own AppState, so the project the set is built
-        // for has to be handed to it: the same fixture the main isolate holds.
-        // Without this the isolate built the no-project set and the two files
-        // were a real set against a page of refusals.
-        projectWithMaterials();
         ReportFonts.preload(man, ar);
+        // The isolate starts with no project: the set it builds has to be the
+        // same building's set, or the comparison measures the missing project.
+        installFullProject();
         return appSet(date: fixed).build();
       });
       _expectSame(onMain, onIsolate, 'main against isolate');

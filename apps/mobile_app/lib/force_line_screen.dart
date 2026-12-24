@@ -363,12 +363,15 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     final q = _alongPath(shape, solved, (s, m) => s.shear[m]);
     final mm = _alongPath(shape, solved, (s, m) => s.moment[m]);
     return [
+      _legend(),
+      const SizedBox(height: 12),
       _panel(
         key: 'nfd',
         title: tr('Axial force N'),
         unit: 'kN',
         points: n,
-        color: context.palette.muted,
+        color: context.palette.diagramAxial,
+        stroke: DiagramStroke.dotted,
       ),
       const SizedBox(height: 16),
       _panel(
@@ -376,7 +379,8 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: tr('Shear Q'),
         unit: 'kN',
         points: q,
-        color: context.palette.brand,
+        color: context.palette.diagramShear,
+        stroke: DiagramStroke.dashed,
       ),
       const SizedBox(height: 16),
       _panel(
@@ -384,7 +388,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: tr('Bending moment M'),
         unit: 'kN·m',
         points: mm,
-        color: context.palette.pass,
+        color: context.palette.diagramMoment,
       ),
       const SizedBox(height: 14),
       Text(
@@ -398,6 +402,34 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
       const SizedBox(height: 14),
       _verificationBlock(shape, load, solved),
     ];
+  }
+
+  /// Which curve is which, in the colours and strokes the three panels use.
+  Widget _legend() {
+    final p = context.palette;
+    final t = MTypeSheet.of(context);
+    Widget entry(String label, Color colour, DiagramStroke stroke) => Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(
+              width: 22,
+              height: 8,
+              child: CustomPaint(
+                painter: _LegendStroke(colour: colour, stroke: stroke),
+              ),
+            ),
+            const SizedBox(width: 5),
+            Text(label, style: t.unit.copyWith(color: p.inkSoft, fontWeight: FontWeight.w700)),
+          ]),
+        );
+    return Row(
+      key: const ValueKey('diagram-legend'),
+      children: [
+        entry('M', p.diagramMoment, DiagramStroke.solid),
+        entry('Q', p.diagramShear, DiagramStroke.dashed),
+        entry('N', p.diagramAxial, DiagramStroke.dotted),
+      ],
+    );
   }
 
   /// The diagram of one action along the whole path, its chainage counted from
@@ -426,6 +458,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     required List<DiagramPoint> points,
     required Color color,
     bool labelEveryPoint = true,
+    DiagramStroke stroke = DiagramStroke.solid,
   }) {
     var maxV = 0.0, minV = 0.0;
     for (final p in points) {
@@ -472,6 +505,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
                 unit: unit,
                 fill: color,
                 labelEveryPoint: labelEveryPoint,
+                stroke: stroke,
                 palette: context.palette,
               ),
             ),
@@ -743,7 +777,20 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: trf('Influence line · {0}', [_influenceName(_influenceOf)]),
         unit: unit,
         points: points,
-        color: context.palette.review,
+        // The line carries the colour of the action it belongs to, so the same
+        // curve is the same colour here and in the diagrams beside it.
+        color: switch (_influenceOf) {
+          _InfluenceOf.moment => context.palette.diagramMoment,
+          _InfluenceOf.shear => context.palette.diagramShear,
+          _InfluenceOf.axial => context.palette.diagramAxial,
+          _InfluenceOf.reactionA || _InfluenceOf.reactionB => context.palette.brand,
+        },
+        stroke: switch (_influenceOf) {
+          _InfluenceOf.moment => DiagramStroke.solid,
+          _InfluenceOf.shear => DiagramStroke.dashed,
+          _InfluenceOf.axial => DiagramStroke.dotted,
+          _InfluenceOf.reactionA || _InfluenceOf.reactionB => DiagramStroke.solid,
+        },
         labelEveryPoint: false,
       ),
       const SizedBox(height: 12),
@@ -858,4 +905,35 @@ class _Badge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A short sample of one curve's stroke, for the legend.
+class _LegendStroke extends CustomPainter {
+  const _LegendStroke({required this.colour, required this.stroke});
+  final Color colour;
+  final DiagramStroke stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = colour
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final y = size.height / 2;
+    switch (stroke) {
+      case DiagramStroke.solid:
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      case DiagramStroke.dashed:
+        for (var x = 0.0; x < size.width; x += 9) {
+          canvas.drawLine(Offset(x, y), Offset(math.min(x + 5, size.width), y), paint);
+        }
+      case DiagramStroke.dotted:
+        for (var x = 1.0; x < size.width; x += 5) {
+          canvas.drawCircle(Offset(x, y), 1.2, Paint()..color = colour);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LegendStroke old) => old.colour != colour || old.stroke != stroke;
 }

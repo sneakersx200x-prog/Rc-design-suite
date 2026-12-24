@@ -17,21 +17,11 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
+import 'schedule_materials_fixture.dart';
 
 void main() {
-  // The project's grades, set once: the app has no fallback for f_cu and f_y,
-  // because a design on grades nobody entered belongs to another building.
-  setUp(() {
-    AppState.instance.project = Project(
-      name: 'grades',
-      modules: <String, Map<String, dynamic>>{
-        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
-      },
-    );
-  });
-  tearDown(() => AppState.instance.project = null);
+  // The project's grades: a beam with none has no design to count.
+  setUp(projectWithMaterials);
 
   test('slab S1, bottom bar B1: bars across the long span at the design spacing', () {
     final d = designTwoWaySolid(
@@ -192,7 +182,7 @@ void main() {
       BuildingModel(),
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.firstWhere((g) => g.barCount >= 12);
-    final s = columnElementSchedule(g);
+    final s = columnElementSchedule(g, fcu: 30, fy: 400);
     final links = s.rows.firstWhere((r) => r.mark.endsWith('-S'));
     final cross = s.rows.firstWhere((r) => r.mark.endsWith('-C'));
     final per = crosstiesPerPosition(g);
@@ -293,7 +283,7 @@ void main() {
       model,
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.firstWhere((g) => g.code == 'C5-G1');
-    final row = columnElementSchedule(g).rows
+    final row = columnElementSchedule(g, fcu: 30, fy: 400).rows
         .firstWhere((r) => r.mark.endsWith('-S'));
     // The engine's own rule, written out: the band is a whole number of storeys,
     // each carrying two confinement lengths at the end spacing and the rest at

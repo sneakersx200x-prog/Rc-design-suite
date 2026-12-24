@@ -8,6 +8,7 @@ import 'package:astruct/app_theme.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
 
+
 /// The app, as the app builds it, for a golden.
 ///
 /// A golden that pumps a bare `MaterialApp` renders Material's default light

@@ -9,9 +9,9 @@ import 'package:astruct/bar_schedules.dart';
 
 void main() {
   test('the splice is not one number: it moves with the bar', () {
-    final s12 = columnSpliceMm(12);
-    final s16 = columnSpliceMm(16);
-    final s20 = columnSpliceMm(20);
+    final s12 = columnSpliceMm(12, fcu: 30, fy: 400)!;
+    final s16 = columnSpliceMm(16, fcu: 30, fy: 400)!;
+    final s20 = columnSpliceMm(20, fcu: 30, fy: 400)!;
     // ignore: avoid_print
     print(
       'φ12 ${s12.toStringAsFixed(0)} mm, φ16 ${s16.toStringAsFixed(0)} mm, '

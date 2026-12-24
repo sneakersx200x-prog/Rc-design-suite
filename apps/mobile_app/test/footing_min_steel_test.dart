@@ -13,6 +13,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/footing_engine.dart';
 
+
 void main() {
   /// The minimum percentage the engine asks, over the thickness it adopted.
   // A footing is sized on the soil report's capacity, so a project without one has no footings.

@@ -701,11 +701,14 @@ class InfluencePainter extends CustomPainter {
       );
     }
 
-    const palette = [
-      Color(0xFF6D9FEA),
-      Color(0xFF40C5B5),
-      Color(0xFFE0A44A),
-      Color(0xFFB98BE0),
+    // The four series colours are the app's element colours, not hex written
+    // here: a hand-picked blue and teal stayed on the sheet after the palette
+    // moved, and two blues that came from two places drift apart.
+    final palette = [
+      colors.palette.accent,
+      colors.palette.success,
+      colors.palette.warning,
+      colors.palette.info,
     ];
     for (var i = 0; i < lines.length; i++) {
       final l = lines[i];
@@ -770,12 +773,30 @@ class InfluencePainter extends CustomPainter {
 
 /// The colours the painters use, read once from the app palette.
 class InfluenceColors {
-  InfluenceColors(this.line, this.dim, this.accent, this.load);
+  InfluenceColors(
+    this.line,
+    this.dim,
+    this.accent,
+    this.load, {
+    Palette? palette,
+  }) : palette = palette ?? Palette.of(Brightness.dark);
+
   final Color line, dim, accent, load;
+
+  /// The theme the four series colours come from. A painter that writes its own
+  /// hex picks a blue the palette has never seen, and the two blues then drift
+  /// apart the next time the palette moves.
+  final Palette palette;
 
   factory InfluenceColors.of(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return InfluenceColors(p.textPrimary, p.textSecondary, p.accent, p.warning);
+    return InfluenceColors(
+      p.textPrimary,
+      p.textSecondary,
+      p.accent,
+      p.warning,
+      palette: p,
+    );
   }
 }
 
@@ -874,7 +895,7 @@ class TrussPainter extends CustomPainter {
       final tension = f >= 0;
       final color = m.label == selected
           ? colors.accent
-          : (tension ? const Color(0xFF6D9FEA) : const Color(0xFFE0A44A));
+          : (tension ? colors.palette.accent : colors.palette.warning);
       final thick = 2.0 + 2.0 * (f.abs() / peak);
       final a = px(model.joints[m.i]), b = px(model.joints[m.j]);
       canvas.drawLine(

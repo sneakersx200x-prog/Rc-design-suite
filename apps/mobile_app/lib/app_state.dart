@@ -21,6 +21,7 @@ import 'cover_inputs.dart';
 import 'stairs_project.dart';
 import 'app_settings.dart';
 import 'beams_store.dart';
+import 'wall_engine.dart';
 import 'plan_columns.dart';
 import 'columns_store.dart';
 import 'project_store.dart';
@@ -1425,6 +1426,33 @@ ColumnsConfig columnsConfigFromAppState({
     braceNoLargeOpenings: braceNoLargeOpenings,
     braceNoSuddenStiffness: braceNoSuddenStiffness,
     braceUniformLoads: braceUniformLoads,
+  );
+}
+
+/// The walls' config, from the project's own numbers, or null when the project
+/// has no grades to design them on.
+///
+/// The walls used to take `demoWallConfig` - 30/400 written into the screen -
+/// from the walls screen, the building view, the charts, the DXF set and the
+/// report. Five callers, one set of grades that belonged to none of them: a wall
+/// designed on the app's 30/400 is a wall for another building, and the drawing
+/// it produced looked finished. Null is the answer when the grades are absent,
+/// and every caller names the missing input instead of designing.
+WallConfig? wallConfigFromAppState() {
+  final m = materialsFromAppState();
+  if (m.fcu == null || m.fy == null) return null;
+  final covers = coverInputsFromAppState();
+  return WallConfig(
+    fcu: m.fcu!,
+    fy: m.fy!,
+    // 0.67 fcu / 1.5 and fy / 1.15, the sheet's own two relations (Loads!C5,
+    // Loads!C6): the design stress is not a constant of the engine.
+    fcd: 0.67 * m.fcu! / 1.5,
+    dc: 16,
+    dcs: 8,
+    ka: 0.8,
+    cbd: 0.85,
+    cover: covers.columnMm,
   );
 }
 

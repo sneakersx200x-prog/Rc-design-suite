@@ -24,6 +24,13 @@ import 'package:astruct/stair_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+
+import 'schedule_materials_fixture.dart';
+
+import 'pile_cap_fixture.dart';
+
+import 'wall_fixture.dart';
+
 import 'dxf_guard.dart';
 import 'engine_fixtures.dart';
 import 'fixtures/his_project.dart';
@@ -85,7 +92,7 @@ Map<String, String> _sheets() {
   ).build().toDxf();
 
   out['pilecap-PC1'] = PileCapDxf(
-    design: PileCapDesign.tryFrom(PileCapInput.sampleCap())!,
+    design: PileCapDesign.tryFrom(samplePileCapInput())!,
     name: 'PC1',
     projectName: 'Guard',
     date: DateTime(2026, 12, 23),
@@ -168,16 +175,11 @@ Map<String, String> _sheets() {
 /// A text with no margin at all: the guard is meant to catch a number printed
 /// through another number, so the boxes are compared as they are.
 void main() {
-  // His project carries his grid and his loads but the grades are the project's
-  // and the app has no fallback for them: the beam sheet designs nothing
-  // without f_cu and f_y, and `designBeamLineWithLoads` comes back null.
+  // His project carries his grid and his loads, and the grades are the
+  // project's too: the beam sheet designs nothing without f_cu and f_y, so the
+  // fixture project goes in first and this file's own grades with it.
   installFixtureProject();
-  // Every test, not only the first: tearDown clears the project, so a one-time
-  // install at the top of main leaves the second test designing on nothing.
-  setUp(installFixtureProject);
-  tearDown(clearFixtureProject);
-
-  final sheets = _sheets();
+  projectWithMaterials();  final sheets = _sheets();
 
   test('every sheet was built', () {
     expect(sheets.keys, hasLength(10));
