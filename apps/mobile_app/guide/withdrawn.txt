@@ -6,3 +6,7 @@
 ١٢٩٦|FIXES-ANCHORAGE.md,RISKS.md
 ١٥٧٥|FIXES-ANCHORAGE.md
 ١٠٤٠|FIXES-ANCHORAGE.md,FIXES-LITERALS.md,RISKS.md
+# ادعاءات نصية مسحوبة — «نص:» قبل النمط، والمطابقة حرفية على نص الملف.
+# السبب: رقم زي ١٫٥ مش ممكن يتسجل لوحده (γc = ١٫٥ وعروض α_c فيها ١٫٥)، فالوحدة اللي بتتسحب هي **الجملة**.
+# READINGS.md مسموح: «١٫٥ L_d» فيه رقم البند نفسه لشبكات الأسياخ الملحومة الملساء (ص.٤-٥٩)، مش ادعاء عن المحرك.
+نص:١٫٥ L_d|BEAM17-CLAUSES.md,FIXES-ANCHORAGE.md,RISKS.md,READINGS.md

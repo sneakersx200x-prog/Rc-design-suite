@@ -303,6 +303,9 @@ def check_withdrawn(bad):
         allowed = {a.strip() for a in allow.split(',') if a.strip()}
         if not num:
             continue
+        phrase = num.startswith('نص:')
+        if phrase:
+            num = num[3:].strip()
         for f in files:
             if _osp.basename(f) in allowed:
                 continue
