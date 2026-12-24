@@ -71,6 +71,11 @@ ModelFrame3 frame3ForModel(
   /// 0 on the rest, which is the only way an interior joint sees a moment at
   /// all under gravity: with every span loaded the two hogging moments cancel.
   double Function(String lineName, int span)? spanLiveFactor,
+  /// The beam's grades. Left null, they are the project's, which is what a
+  /// running app wants; a test with no project passes them so the beam can be
+  /// designed at all, since a beam without grades has no section and no load.
+  double? fcuForBeams,
+  double? fyForBeams,
 }) {
   final columns = model.columns;
   final levels = model.floors + 1;
@@ -163,7 +168,12 @@ ModelFrame3 frame3ForModel(
   // above the base.
   var totalLoad = 0.0;
   for (final line in lines) {
-    final design = designBeamLineWithLoads(model, line);
+    final design = designBeamLineWithLoads(
+      model,
+      line,
+      fcu: fcuForBeams,
+      fy: fyForBeams,
+    );
     // A line with no design has no load to give the frame. It is skipped rather
     // than given zero: a beam carrying nothing is a beam that is not there, and
     // the column design refuses the whole model on that input anyway.
@@ -396,6 +406,8 @@ Frame3Envelope frame3Envelope(
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
   Map<String, String> extraMissingCases = const {},
+  double? fcuForBeams,
+  double? fyForBeams,
 }) {
   final spans = <(String, int)>[
     for (final l in model.beamLines)
@@ -418,6 +430,8 @@ Frame3Envelope frame3Envelope(
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: floorsPerGroup,
       spanLiveFactor: entry.value,
+      fcuForBeams: fcuForBeams,
+      fyForBeams: fyForBeams,
     );
     final r = mf.frame.solve();
     solved.add(entry.key);
