@@ -96,7 +96,7 @@ class DetailingClause {
   final String clause;
 
   /// The printed page, as the print numbers it. A clause that runs over two
-  /// pages carries both: "6-83, 6-84".
+  /// pages carries both: p.6-83 and p.6-84.
   final String page;
 
   final String title;
@@ -107,8 +107,8 @@ class DetailingClause {
   bool get met => items.every((i) => i.state == DetailingState.applied);
 }
 
-/// 6-8-2-2, printed 6-83 and 6-84: the beams of a frame of limited ductility.
-/// The clause runs across the two pages; أ and ب are on 6-83, ج to هـ on 6-84.
+/// 6-8-2-2, printed p.6-83 and p.6-84: the beams of a frame of limited ductility.
+/// The clause runs across the two pages; أ and ب are on p.6-83, ج to هـ on p.6-84.
 const DetailingClause limitedBeamClause = DetailingClause(
   clause: '6-8-2-2',
   page: 'p.6-83, p.6-84',

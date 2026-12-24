@@ -28,13 +28,17 @@ BuildingModel alternatingBuilding() =>
     BuildingModel(loads: loadsFor(23), floors: 12);
 
 void main() {
-  test('the demo building settles in three passes with no cycle', () {
+  test('the demo building settles in two passes with no cycle', () {
     final c = convergeColumns(
       BuildingModel(),
       config: const ColumnsConfig(fcu: 30, fy: 400),
     );
     expect(c.converged, isTrue);
-    expect(c.passCount, 3);
+    // Two passes since the frame was put on his Beams!Q instead of the full
+    // tributary: the first pass sizes on the line load without the beam's own
+    // weight, the second on the weight of the section the first one produced,
+    // and it has settled by then. It was three on the heavier load.
+    expect(c.passCount, 2);
     expect(c.cycles, isEmpty);
     expect(c.heldMm, isEmpty);
   });
@@ -210,10 +214,16 @@ void cardTests() {
           model: BuildingModel(
             xSpans: [3, 5],
             ySpans: [5, 5],
-            loads: loadsFor(35),
+            loads: loadsFor(40),
             // Six storeys: the storey count is the building's now, and the
             // property guard prints six as the one that alternates. The
             // sentence on the card is reachable with a real building.
+            //
+            // The load is 40, not 35: on his share of the slab this fixture
+            // settles at 35 and there is no cycle to name. 40 is the nearest
+            // load that still alternates, so the sentence the test is about
+            // stays reachable. The fixture is synthetic and its only job is to
+            // produce the cycle; the load is not a job number.
             floors: 6,
           ),
           floorsPerGroup: 4,
@@ -227,9 +237,12 @@ void cardTests() {
       reason: 'the card does not say which column alternates',
     );
     expect(
-      find.textContaining('C5-G2 alternates between 400 mm and 450 mm'),
+      // C8-G2, not C5-G2: the group that alternates on this building moved
+      // when the line loads came down to his share. What the test is for is
+      // that the card names the pair, not which column it turns out to be.
+      find.textContaining('C8-G2 alternates between 400 mm and 450 mm'),
       findsWidgets,
-      reason: 'the card does not name the pair for C5-G2',
+      reason: 'the card does not name the pair for C8-G2',
     );
     // The pair itself, in the one line: both sizes named, and the fact that the
     // design did not settle on one of them.

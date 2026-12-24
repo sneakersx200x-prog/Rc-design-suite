@@ -162,6 +162,10 @@ void main() {
           maxDepthMm: 700,
         ),
         designLoadKNm: 100,
+        // The frame side of the same composition. Equal to the moment side
+        // here because the fixture's slab share is zero: with no panel load
+        // there is no P/Q difference to carry.
+        frameLoadKNm: 100,
         slabLoadKNm: 0,
         shearLoadKNm: 0,
         wallKNm: 0,
@@ -253,6 +257,7 @@ void main() {
         result: result,
         inputs: inputs,
         designLoadKNm: 100,
+        frameLoadKNm: 100,
         slabLoadKNm: 0,
         shearLoadKNm: 0,
         wallKNm: 0,

@@ -38,7 +38,7 @@ void main() {
     },
   );
 
-  test('the footings land 3.07 per cent over his total, and the axial says why', () {
+  test('the footings land 0.29 per cent over his total, and the axial says why', () {
     final d = footingsForModel(BuildingModel(), config: sampleFootingsConfig);
     var area = 0.0;
     var pu = 0.0;
@@ -46,21 +46,20 @@ void main() {
       area += r.sizeBM * r.sizeLM;
       pu += r.puKN;
     }
-    // His Footings sheet, row 6: twelve footings, 79.56 m2. His twelve ground
-    // axial loads (E11:E34) sum to 20,268.7 kN; the app's sum to 21,032.9, which
-    // is +3.77 per cent. That is not one number applied everywhere: the corners
-    // carry 1026.6 against his 954.0 (+7.6 per cent), the edges 1754.9 against
-    // 1673.2 (+4.9), the interiors 2935.7 against 2899.3 (+1.3). The app
-    // envelopes the beam's pattern cases at the beam's design load; his sheet
-    // takes one case, and the corners are where a pattern differs most.
+    // His Footings sheet, row 6: twelve footings, 79.56 m2, and his twelve
+    // ground axial loads (E11:E34) sum to 20,268.7 kN.
     //
-    // So the area is right for the axial the app designs the columns on, and it
-    // is over his because the axial is over his. The pads sit on a 100 mm grid,
-    // which is why an area tracking a 3.77 per cent load rise lands at +3.07:
-    // 82.00 m2 against 79.56, and one pad step is 1.9 m2 on this building.
-    expect(area, closeTo(82.00, 0.005));
-    expect(pu, closeTo(21032.9, 0.5));
-    expect(area / 79.56 - 1, closeTo(0.0307, 0.0005));
-    expect(pu / 20268.7 - 1, closeTo(0.0377, 0.0005));
+    // These were 82.00 m2 and 21,032.9 kN - +3.07 and +3.77 per cent - while
+    // the frame was loaded on the full tributary width, which carried the floor
+    // twice and put 1.847 times its load into the columns. On his Beams!Q the
+    // axial comes down to 20,924.9 (+3.24) and the pads land at 79.79 m2, +0.29
+    // per cent on his total. The residual is the pattern envelope the app runs
+    // and his sheet does not: the corners carry the most of it, and the pads
+    // sit on a 100 mm grid, which is why 3.24 per cent of axial lands as 0.29
+    // per cent of area.
+    expect(area, closeTo(79.79, 0.005));
+    expect(pu, closeTo(20924.9, 0.5));
+    expect(area / 79.56 - 1, closeTo(0.0029, 0.0005));
+    expect(pu / 20268.7 - 1, closeTo(0.0324, 0.0005));
   });
 }

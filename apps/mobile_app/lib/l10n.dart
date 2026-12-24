@@ -575,6 +575,8 @@ const Map<String, String> _ar = {
   'Slab on the frame': 'البلاطة على الإطار',
   '{0} of {1}': '{0} من {1}',
   '{0} vs {1}': '{0} مقابل {1}',
+  'The lines add up to the floor exactly: on these panels the trapezoid branch of his Beams!Q is the larger of its two, and that branch divides a panel out exactly.': 'الخطوط تجمع حمل الدور بالضبط: على هذه البلاطات فرع شبه المنحرف في Beams!Q هو الأكبر من الاثنين، وهذا الفرع يقسم البلاطة قسمة تامة.',
+  'The lines add up to {0} times the floor, and that is his rule rather than a leak: Beams!Q is the larger of the trapezoid and the r^4 branch, and the r^4 branch is the larger whenever a panel is more than about 1.06 times as long as it is wide. So a panel\'s four edges carry {1} kN against its {2} kN, and the surplus is in the sheet.': 'الخطوط تجمع {0} ضعف حمل الدور، وهذا حكم شيتِه لا تسريب: Beams!Q هو الأكبر من شبه المنحرف وفرع r^4، وفرع r^4 هو الأكبر كلما زاد طول البلاطة على عرضها عن ١٫٠٦ مرة تقريباً. فأضلاع البلاطة الأربعة تحمل {1} ك.ن مقابل {2} ك.ن لها، والزيادة في الشيت.',
   'The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, or the slab is not being shared out correctly.': 'الدور فيه {0} kN حمل بلاطة مضروب؛ والخطوط تحمل {1} kN. والفرق يجب أن يكون صفراً، وإلا فالبلاطة لا تُوزَّع توزيعاً صحيحاً.',
   'm': 'م',
   'along X, on grid line {0} m': 'على X، على خط {0} م',
@@ -985,6 +987,7 @@ const Map<String, String> _ar = {
       'عزم العمود عند العقدة، أعلى {0} ك.ن.م، وأسفل {1} ك.ن.م',
   'beam end moment, worst {0} kNm': 'عزم نهاية الكمرة، الأقصى {0} ك.ن.م',
   'column axial, worst {0} kN': 'المحوري في العمود، الأقصى {0} ك.ن',
+  'the same joint in the 3D frame: top {0} kNm, base {1} kNm, against the plane frame\'s {2} kNm': 'نفس الوصلة في الإطار ثلاثي الأبعاد: أعلى {0} ك.ن.م، أسفل {1} ك.ن.م، مقابل {2} ك.ن.م في الإطار المستوي',
   'The shear and side-steel checks, as his sheet states them':
       'فحوص القص وحديد الجانب كما يذكرها الشيت',
   'DESIGN': 'التصميم',
@@ -1686,8 +1689,10 @@ const Map<String, String> _ar = {
   'partly implemented': 'جزئي',
   'THE DETAILING THE GRADE ASKS FOR': 'التفصيل اللي الدرجة بتطلبه',
   'the grade and its detailing agree': 'الدرجة وتفصيلها متفقين',
-  '{0} selected, and its detailing is not in the build': '«{0}» مختارة، وتفصيلها مش موجود في البرنامج',
-  '{0}: {1} of {2} requirements met': '«{0}»: {1} من {2} اشتراط مطبّق — 7.0 مش متاح لحد ما الاشتراطات تتطبق',
+  '{0} selected, and its detailing is not in the build':
+      '«{0}» مختارة، وتفصيلها مش موجود في البرنامج',
+  '{0}: {1} of {2} requirements met':
+      '«{0}»: {1} من {2} اشتراط مطبّق — 7.0 مش متاح لحد ما الاشتراطات تتطبق',
   'R, and why it is this number': 'R وليه الرقم ده',
   'Where the period comes from': 'مصدر الزمن الدوري',
   'The period is either the code formula (B-1) or one from an analysis, and the two give different T₁: 5.0 and 7.0 on R are not the only place a wrong T₁ hides. Nothing is computed until the source is chosen.': 'الزمن الدوري يا من معادلة الكود (B-1) يا من تحليل، والاتنين بيدّوا T₁ مختلف. مفيش رقم بيتحسب لحد ما المصدر يتحدد.',
@@ -1733,8 +1738,8 @@ const Map<String, String> _ar = {
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',
   'Foundations, footings and piles are not designed for this: no seismic case '
-      'reaches them, so their design carries gravity alone. The detail is in '
-      'the list below.':
+          'reaches them, so their design carries gravity alone. The detail is in '
+          'the list below.':
       'الأساسات والقواعد والخوازيق مش واخدة زلزال: مفيش حالة زلزالية واصلة لهم، '
       'فتصميمهم على الجاذبية بس. التفصيل في القائمة اللي تحت.',
   'A flat slab inside the system': 'بلاطة مسطحة داخل النظام',

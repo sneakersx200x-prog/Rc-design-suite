@@ -1,0 +1,87 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/building_model.dart';
+import 'package:astruct/frame3_for_model.dart';
+import 'package:astruct/line_frame.dart';
+
+import 'loads_fixture.dart';
+
+// The plane frame's column moment, compared with the space frame's, over the
+// storeys. This is the test that would have caught the comparison that cost a
+// day: the two numbers were printed side by side and one of them was the
+// bottom storey's row while the other was a maximum over every level.
+//
+// The hand solve of the same one-bay frame (direct stiffness, fixed bases, the
+// app's own sections and line load) gives, at two storeys: roof 57.79, lower
+// column top 19.34. The plane frame's envelope is 57.26 and the space frame's
+// is 58.00 - the same structural answer from two solvers. Its bottom storey
+// row alone is 21.19, which is what the screen used to print.
+void main() {
+  test('the plane frame envelope holds the roof joint, and the bottom row does '
+      'not', () {
+    final model = BuildingModel(
+      xSpans: const [6.0],
+      ySpans: const [6.0],
+      floors: 2,
+      loads: loadsFor(2.0),
+    );
+    final line = model.beamLines.first;
+    final f = solveLineFrameEnveloped(model, line)!;
+
+    expect(f.columnTopMomentEnvelopeKNm, closeTo(57.26, 0.5));
+    // The bottom storey alone is a quarter of it. A screen that prints this
+    // beside the space frame's 58.00 is comparing a row with a maximum.
+    final bottom = f.columnTopMomentsKNm
+        .map((v) => v.abs())
+        .reduce((a, b) => a > b ? a : b);
+    expect(bottom, closeTo(21.19, 0.5));
+    expect(f.columnTopMomentEnvelopeKNm, greaterThan(2 * bottom));
+  });
+
+  test(
+    'one storey is the case where the row and the envelope are the same',
+    () {
+      final model = BuildingModel(
+        xSpans: const [6.0],
+        ySpans: const [6.0],
+        floors: 1,
+        loads: loadsFor(2.0),
+      );
+      final f = solveLineFrameEnveloped(model, model.beamLines.first)!;
+      // Which is exactly why nothing showed until a second storey existed.
+      expect(f.columnTopMomentEnvelopeKNm, closeTo(56.09, 0.5));
+      expect(
+        f.columnTopMomentEnvelopeKNm,
+        closeTo(
+          f.columnTopMomentsKNm
+              .map((v) => v.abs())
+              .reduce((a, b) => a > b ? a : b),
+          1e-9,
+        ),
+      );
+    },
+  );
+
+  test(
+    'the two solvers agree on the demo building once both are envelopes',
+    () {
+      final model = BuildingModel();
+      final line = model.beamLines.first; // X1
+      final f = solveLineFrameEnveloped(model, line)!;
+      final mf = frame3ForModel(model);
+      final r = mf.frame.solve();
+      final space = spaceColumnMoments(mf, r, model)
+          .where((e) => e.columnId == model.columns.first.id)
+          .map((e) => e.momentXKNm)
+          .reduce((a, b) => a > b ? a : b);
+
+      // 62.89 against 66.62: 5.9 per cent, which is the perpendicular beams in
+      // the space frame's joint and the plane frame's single line, not a defect
+      // in either. The ratio that used to be reported was 2.26, and it was the
+      // bottom storey's row against the space frame's maximum.
+      expect(f.columnTopMomentEnvelopeKNm, closeTo(62.89, 0.5));
+      expect(space, closeTo(66.62, 0.5));
+      expect(space / f.columnTopMomentEnvelopeKNm, lessThan(1.1));
+    },
+  );
+}

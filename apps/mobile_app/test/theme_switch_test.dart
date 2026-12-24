@@ -15,6 +15,17 @@ import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/main.dart';
 import 'package:astruct/project_store.dart';
 
+/// The app keeps a motion running - the logo's own, since the start screen
+/// turns his A over into it - so `pumpAndSettle` never returns on a screen that
+/// carries it. A fixed number of frames is enough for the splash to hand over
+/// and for a rebuild to land, and it makes no promise about a quiet frame that
+/// never comes.
+Future<void> settleFrames(WidgetTester tester, [int frames = 24]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
 void main() {
   testWidgets('a theme switch reaches the screen he is standing on, without a '
       'restart', (t) async {
@@ -33,11 +44,11 @@ void main() {
     AppState.instance.revision.value++;
 
     await t.pumpWidget(const RcDesignSuiteApp());
-    await t.pumpAndSettle();
+    await settleFrames(t);
     // The app opens on the splash; the home screen is a pushed route, which is
     // where the palette has to follow a switch.
-    await t.tap(find.textContaining('Get started'));
-    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Start a design'));
+    await settleFrames(t);
     expect(
       SheetPalette.of(t.element(find.byType(HomePremium))),
       same(SheetPalette.dark),
@@ -45,7 +56,7 @@ void main() {
 
     // The switch, through the same call the settings screen makes.
     AppState.instance.setThemeMode('light');
-    await t.pumpAndSettle();
+    await settleFrames(t);
 
     // The same screen is still up - nothing navigated, nothing restarted - and
     // it is now painted in the light palette.
@@ -58,7 +69,7 @@ void main() {
     expect(app.themeMode, ThemeMode.light);
 
     AppState.instance.setThemeMode('dark');
-    await t.pumpAndSettle();
+    await settleFrames(t);
     expect(find.byType(HomePremium), findsOneWidget);
     expect(
       SheetPalette.of(t.element(find.byType(HomePremium))),

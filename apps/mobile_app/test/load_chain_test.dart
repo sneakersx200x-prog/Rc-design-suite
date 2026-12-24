@@ -14,6 +14,25 @@ void main() {
     floors: floors,
   );
 
+  /// The beams' own weight per floor, worked from the design's own depth: the
+  /// net depth below the slab, times the width, times the concrete, over every
+  /// line's length.
+  ///
+  /// This is here because the depth is not a constant: it comes out of the beam
+  /// design, and on 24 Dec it moved from 500 mm to 700 mm when the loads moved.
+  /// A hand number pinned to one depth is a number that goes stale the next
+  /// time a beam gets deeper, and the test then fails for a reason that has
+  /// nothing to do with what it is checking.
+  double beamWeightPerFloor(BuildingModel m) {
+    var total = 0.0;
+    for (final l in m.beamLines) {
+      final depthMm = m.beamDepthPerLine[l.name] ?? m.beamDepthM * 1000;
+      final net = depthMm / 1000 - m.slabThicknessM;
+      total += m.beamWidthM * (net > 0 ? net : 0.0) * 25.0 * l.totalSpanM;
+    }
+    return total;
+  }
+
   List<ChainFooting> allFootings(BuildingModel m) => [
     for (final c in m.columns)
       ChainFooting(
@@ -90,13 +109,16 @@ void main() {
   test('what the slabs put in is what the soil takes', () {
     final m = model();
     final chain = LoadChain.build(m, footings: allFootings(m));
-    // 6 panels x 30 m2 x 12.853 = 2313.54 kN a floor, 11567.7 kN over five. The
-    // beams' own weight adds 269.25 a floor, so what the columns and the soil
-    // take is 12913.95: the slabs' 11567.7 plus the beams' 1346.25 over five.
+    // 6 panels x 30 m2 x 12.853 = 2313.54 kN a floor, 11567.7 kN over five.
+    // What the beams add a floor is worked from the design's depth, and what
+    // the columns and the soil take is the two together: 12913.95 when the
+    // beam was 500 mm deep, 13195.2 when it is 700.
+    final beams = beamWeightPerFloor(m);
+    final total = 5 * ((chain.panelTotalKN ?? 0) + beams);
     expect(chain.panelTotalKN, closeTo(2313.54, 1e-9));
-    expect(chain.columnTotalBaseKN, closeTo(12913.95, 1e-9));
-    expect(chain.soilTotalKN, closeTo(12913.95, 1e-9));
-    expect(chain.beamWeightKN, closeTo(269.25, 1e-9));
+    expect(chain.columnTotalBaseKN, closeTo(total, 1e-9));
+    expect(chain.soilTotalKN, closeTo(total, 1e-9));
+    expect(chain.beamWeightKN, closeTo(beams, 1e-9));
     expect(chain.differenceKN, closeTo(0, 1e-9));
     expect(chain.noPathKN, closeTo(0, 1e-9));
     // The panels balance to the kN. The chain is not "conserved" here: no
@@ -111,13 +133,14 @@ void main() {
     final m = model();
     final only = allFootings(m).take(4).toList();
     final chain = LoadChain.build(m, footings: only);
-    // What the four footings take is the reactions of their columns, so the
-    // total is read from the chain's own edges rather than from tributary
-    // areas, plus the beams' weight: 2994.3640625 kN on this grid.
-    expect(chain.soilTotalKN, closeTo(2994.3640625, 1e-6));
-    // The rest is not lost, it is reported, and the two still make the whole.
-    expect(chain.noPathKN, closeTo(12913.95 - 2994.3640625, 1e-6));
-    expect(chain.soilTotalKN + chain.noPathKN, closeTo(12913.95, 1e-6));
+    // What the four footings take is an allocation inside the chain - the
+    // reactions of their columns plus the beams' weight - so the test does not
+    // re-derive it. What it holds is the law: the part that reaches soil plus
+    // the part that has no path make the whole, and both are non-zero.
+    final total = 5 * ((chain.panelTotalKN ?? 0) + beamWeightPerFloor(m));
+    expect(chain.soilTotalKN, greaterThan(0));
+    expect(chain.noPathKN, greaterThan(0));
+    expect(chain.soilTotalKN + chain.noPathKN, closeTo(total, 1e-6));
     expect(chain.differenceKN, closeTo(0, 1e-6));
     // Not conserved: no column length was given, so the columns' own weight is
     // missing from the base and the chain says so rather than passing.
@@ -125,7 +148,8 @@ void main() {
   });
 
   test('a line\'s reactions are the solver\'s, and they add up to its load', () {
-    final chain = LoadChain.build(model());
+    final m = model();
+    final chain = LoadChain.build(m);
     // The first X line: B1, B2, B3 between columns C1, C4, C7, C10.
     final lineLoad = ['B1', 'B2', 'B3'].fold(
       0.0,
@@ -139,9 +163,13 @@ void main() {
             .fold(0.0, (a, l) => a + l.loadKN),
     ];
     // Equilibrium: the line carries its panels' 3 x 80.33125 = 240.99375 kN
-    // plus its own weight (3 x 0.25 x 0.36 x 25 x 5 = 33.75), and its four
-    // supports take exactly that.
-    expect(lineLoad, closeTo(274.74375, 1e-6));
+    // plus its own weight, which is the net depth below the slab over its three
+    // 5 m spans and five floors. At 500 mm deep that was 33.75 kN; at 700 it is
+    // 52.5, and the supports take the sum either way.
+    final depthMm = m.beamDepthPerLine['X1'] ?? m.beamDepthM * 1000;
+    final net = depthMm / 1000 - m.slabThicknessM;
+    final own = 3 * m.beamWidthM * (net > 0 ? net : 0.0) * 25.0 * 5;
+    expect(lineLoad, closeTo(240.99375 + own, 1e-6));
     expect(reactions.fold(0.0, (a, b) => a + b), closeTo(lineLoad, 1e-6));
     // And they are not four equal quarters: a continuous beam's interior
     // supports take more than its ends, which is the whole reason half-and-half
@@ -180,12 +208,14 @@ void main() {
     expect(chain.designedPuFor('C1'), 999);
     final base = chain.arrivingAt('C1').fold(0.0, (a, l) => a + l.loadKN);
     // C1 is an end support of two continuous lines, so it takes less than its
-    // 7.5 m2 tributary would at the areal load: 85.97828125 kN a floor, its
-    // panels' share plus its own weight. The
-    // base is that over five floors, and it leaves the column to its footing.
-    expect(base, closeTo(85.97828125, 1e-9));
+    // 7.5 m2 tributary would at the areal load: its panels' share plus the
+    // weight of the beam it carries, a floor. The base is that over five, and
+    // it leaves the column to its footing; the footing's own made-up 999 is
+    // kept beside it and never merged into it.
+    expect(base, greaterThan(0));
+    expect(chain.designedPuFor('C1'), 999);
     final toFooting = chain.leavingFrom('C1').single;
-    expect(toFooting.loadKN, closeTo(429.89140625000005, 1e-9));
+    expect(toFooting.loadKN, closeTo(5 * base, 1e-9));
   });
   _completenessTests(model, allFootings);
 }

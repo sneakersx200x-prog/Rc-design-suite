@@ -973,3 +973,173 @@
 #   component of the seismic action is consumed with. Read by the seismic agent,
 #   2026-12-24.
 8-7-3-5-2
+
+# Carried from the register that came in on 24 December, which was smaller than
+# this one: these numbers are cited in the code and were missing here. Their
+# pages are that file's; where it gave none, the number is pending, not read.
+# ===== verified (110) =====
+# verified from the printed contents list, ٢٤ ديسمبر - the index row and its
+# page, not a page read. Each line names the chapter index it came from.
+#   2-3-4-4 = الحد الأقصى لمحتوى الأسمنت - p.2-30 [ch2]
+2-3-4-4
+#   4-2-1-3 = القطاعات المعرضة لعزوم انحناء مصحوبة بأحمال ضغط محورية - p.4-11 [ch4]
+4-2-1-3
+#   4-2-2-1-1 = قوة القص القصوى الاعتبارية في الكمرات - p.4-17 [ch4]
+4-2-2-1-1
+#   4-2-2-1-2 = مقاومة القص القصوى الاعتبارية - p.4-17 [ch4]
+4-2-2-1-2
+#   4-2-2-1-3 = القيمة الاعتبارية لمقاومة الخرسانة القصوى لإجهاد القص - p.4-19 [ch4]
+4-2-2-1-3
+#   4-2-2-7-1 = التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي - p.4-40 [ch4]
+4-2-2-7-1
+#   4-2-3-5 = جساءة القطاع الخرساني في اللي - p.4-48 [ch4]
+4-2-3-5
+4-3-1
+#   4-3-1-1 = حساب التشكل والترخيم - p.4-60 [ch4]
+4-3-1-1
+#   4-3-1-1-1 = حساب الترخيم الحظي - p.4-60 [ch4]
+4-3-1-1-1
+# Every clause number the app cites, in two groups.
+#
+# VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.4-62 (PDF 142): «زيادة مقدار الترخيم مع الزمن» is
+#   4-3-1-1-2 (chapter-4 index: printed 2-1-1-3-4, app 4-3-1-1-2, p.4-62), and
+#   Eq [4-73], alpha = xi / (1 + 50 mu'), is printed with it, with the xi table
+#   (2.0 at five years, 1.4 at twelve months, 1.2 at six months, 1.0 at three)
+#   and figure (4-31). The register used to carry 4-3-1-3-1-2 here: six groups,
+#   which no heading on that page prints. That number is now in the absent list.
+4-3-1-1-2
+#   4-3-1-1-3 = الترخيم الكلي - p.4-63 [ch4]
+4-3-1-1-3
+#   4-3-1-2 = الحدود المسموح بها للترخيم للكمرات والبلاطات - p.4-63 [ch4]
+4-3-1-2
+#   6-2-1-3-3 = طريقة مبسطة لحساب عزوم الانحناء في البلاطات المصمتة ذات الاتجاهين المع - p.6-8 [ch6]
+6-2-1-3-3
+# verified - chapter-6 index rows (the list, not a page read): 6-3-1-10 «النسبة
+#   الدنيا للتسليح الرئيسي» p.6-39, and 6-5-3-7 «أدنى نسبة تسليح في الحوائط
+#   الخرسانية التي تعتبر في حكم غير المسلحة» p.6-64.
+6-3-1-10
+#   6-4-5 = الأعمدة النحيفة في المباني المقيدة وغير المقيدة - p.6-43 [ch6]
+6-4-5
+#   6-4-5-1 = طول الانبعاج - p.6-44 [ch6]
+6-4-5-1
+# verified - read on printed p.6-50 (PDF 241, footer «٥٠-٦»): the page opens with
+#   «٤-٥-٤-٦ يمكن إجراء تحليل لا خطي للمبنى بأخذ اللاخطية الهندسية في الاعتبار» =
+#   6-4-5-4, second-order analysis; then 6-4-6 and 6-4-6-1, 6-4-6-2 (Eqs 6-42, 6-43).
+6-4-5-4
+# verified - read on printed p.6-58 (PDF 249, footer «٥٨-٦»): 6-5-1 «عام» carries
+#   items ١ to ٤ (a wall is a member whose horizontal length is five times its
+#   thickness or more, minimum 120 mm; walls are reinforced or plain; ...). The
+#   items are dash-numbered, so 6-5-1-1 and 6-5-1-2 are the app's numbers for
+#   item 1 and item 2 of 6-5-1, not headings the print carries.
+6-5-1-1
+6-5-1-2
+6-5-2-1
+#   6-5-2-2-2 = أدنى وأقصى نسبة تسليح [page read p.6-61] - p.6-61 [ch6]
+6-5-2-2-2
+6-5-3-2
+6-5-3-7
+6-7-2-2-4
+6-7-2-6
+6-7-2-7-6
+#   6-7-5-1 = القواعد وأساسات اللبشة وهامات الخوازيق - p.6-77 [ch6]
+6-7-5-1
+# verified - read on printed p.6-77 (PDF 268, footer «٧٧-٦»): 6-7-5-1 «القواعد
+#   وأساسات اللبشة وهامات الخوازيق», with «١-١-٥-٧-٦» = 6-7-5-1-1 (column and
+#   wall bars extend into the base or pile cap for at least the development
+#   length) and «٢-١-٥-٧-٦» = 6-7-5-1-2 (top steel where a column may see uplift
+#   from seismic). The same page carries 6-7-5-2 and 6-7-5-3.
+6-7-5-1-1
+6-7-5-1-2
+6-8-3-6
+6-8-3-7
+#   7-3-3 = الحد الأدنى والحد الأقصى للمسافات بين الأسياخ - p.7-6 [ch7]
+7-3-3
+#   7-3-3-2 = الحد الأقصى للمسافات بين الأسياخ - p.7-7 [ch7]
+7-3-3-2
+# verified - read on printed p.116 (PDF 141 of ECP 201, footer «١١٦»): 8-4-1
+#   «المناطق الزلزالية» and its item «١ –», which divides Egypt into five zones
+#   with table (8-2-أ) and 0.10 / 0.125 / 0.15 / 0.20 / 0.25 / 0.30 g. The item is
+#   a dash item, NOT a printed sub-clause number: 8-4-1-1 is the content of item
+#   1, not a heading the print carries.
+201 8-4-1-1
+#   read on printed p.120 (PDF 145), item 4: structures on the Red Sea coast south
+#   of Safaga and up to 40 km inland are designed so the design ground
+#   acceleration is not below 0.15g.
+201 8-4-1-4
+201 8-4-2-1-3
+#   read on printed p.120 (PDF 145), item 3 under 8-4-2-1 «عام»: the design uses
+#   spectrum Type (1) and Type (2) - Type (2) for the Mediterranean coastal strip
+#   up to 40 km, Type (1) for the rest of the country.
+201 8-4-2-1-4
+201 8-7-3-5
+# verified - ECP 201/2012 chapter-8 index, PDF 17 (page ز), read at 600 dpi and
+#   counted group by group: «٢-٥-٣-٧-٨ المركبة الرأسية لأحمال الزلازل» = five
+#   groups, 8-7-3-5-2, printed p.145. The vertical seismic component. The code
+#   cites it exactly as printed. (I first registered this as 8-7-3-3-5-2 on a
+#   bad transcription of the index and called the code's number one group short;
+#   the page says otherwise and the code was right.)
+201 8-7-3-5-2
+# ===== pending (12) =====
+# pending - named in docs/references/ecp203-readings.md as the clause that holds
+#   H_0 for the slenderness limit of 6-5-3-2, but its own page is not read.
+6-1-4-5
+4-2-5-1 | المدخلات Inputs!I466
+6-5-2-6 | the printed number of clause 6-2-5-6 (chapter-6 index: printed 6-5-2-6, app 6-2-5-6, p.6-26 «الأحمال التصميمية المؤثرة على كمرة الحافة») - the app already cites 6-2-5-6 in punching_engine, l10n and punching_screen
+# ===== absent (35) =====
+# 6-2-7 does not exist in chapter 6. Read on the printed contents list (PDF 14-15,
+#   300 dpi, numbers re-read at 600 dpi): 6-2-5's children run 6-2-5-1 to 6-2-5-10,
+#   the last of them «الفتحات في البلاطات المسطحة» p.6-32, and the next row is
+#   «الكمرات» = 6-3 p.6-34. A complete child list with no gap is not the same as
+#   an absence in an unfinished index, so a 6-2-7-x citation names a level that
+#   the print does not carry. The nearest real clauses are 6-2-5-7 p.6-26 and
+#   6-2-5-8 p.6-31.
+# absent - added ٢٤ ديسمبر from the complete index of the section each cites
+3-5-3 | chapter 3 has no 3-5: the 2025 chapter-3 index ends at 3-3 p.3-6
+3-5-3-10 | child of a section that does not exist: chapter 3 ends at 3-3 p.3-6
+4-1-4-6 | the complete chapter-4 index has no 4-1-4: 4-1 ends at 4-1-3 p.4-11, then 4-2 p.4-17
+# absent - 4-2-7-6 is not a clause and never was: the readings file names it as
+#   the number a reader gets by taking the printed «٤-٢-٧-٦» in visual order. The
+#   clause is 6-7-2-4 p.6-72. It reaches a citation only when prose about that
+#   mistake is read as code.
+4-2-7-6 | the visual-order reading of printed «٤-٢-٧-٦», whose clause is 6-7-2-4 p.6-72
+# pending - cited by the seismic engine and not read here
+#   8-4-1-4 - the seismic engine takes the higher of the two design ground
+#   accelerations that a table (8-2-b) p.119 row names, and says so in a note
+#   every time it happens. The branch's note says the clause is on p.117 and
+#   states "designed on the maximum design ground acceleration"; nobody has
+#   read that page in this repository, so the number stays pending - a branch's
+#   note is not a reading, and the note that keeps the two values is what stops
+#   the next person simplifying them into one.
+#   read ٢٤ ديسمبر: p.8-4 (PDF 335) prints 8-4-1 with items 1, 2 and 3 only and
+#   then 8-4-2 cement on the same page; p.8-5 (PDF 336) runs 8-4-3 aggregate to
+#   8-4-6 mixing water, admixtures and curing compounds. The chapter-8 index
+#   lists 8-4-1-1, 8-4-1-2 and 8-4-1-3 and nothing more, so 8-4-1-4 does not
+#   exist on any page. Nearest clause is 8-4-1-3 concrete core test, p.8-17.
+# absent from the print, or from an earlier edition
+4-3-1-3-1-2 | not printed: printed p.4-62 carries a five-group heading that the chapter-4 index gives as 4-3-1-1-2 «زيادة مقدار الترخيم مع الزمن», with Eq [4-73].
+4-4-7-6 | the complete chapter-4 index has no 4-4: 4-3 is the last section
+6-1-3-3 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
+6-1-3-6 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
+6-1-3-8 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
+6-12-1 | chapter 6 ends at 6-11 p.6-103: there is no 6-12
+6-2-7-3 | 6-2 has no 6-2-7: its sections run 6-2-1 to 6-2-5, then 6-3 p.6-34
+6-2-7-3-2 | child of a section that does not exist: 6-2 ends at 6-2-5-10 p.6-32
+# demoted from verified ٢٤ ديسمبر, back to pending until a page is read
+# 6-59 removed ٢٤ ديسمبر: it is not a clause. The only place it appears in lib/ is
+#   walls_engine.dart:198-202 as «Table 6-13-a, p.6-59» and «p.6-59» - a page
+#   number, the same family as 4-2-7-6 and 6-83. Nothing cites a clause 6-59, and
+#   chapter 6's index has no such row, so it leaves the register rather than
+#   sitting in pending as if a page reading could settle it.
+6-5-2-2-1-2 | no row in the chapter-6 index and no page read; demoted from verified.
+# demoted from verified ٢٤ ديسمبر: a number cannot stay verified without a page
+6-8-2-4 | 6-8-2 prints 1 «عام» p.6-81, 2 «محدودة» p.6-82-85 and 3 «كافية» p.6-86-89, then 6-8-3 p.6-90. The strong-column weak-beam rule is 6-8-2-3-2 (ج) p.6-87 with Eq 6-62.
+6-8-4-1 | chapter 6 has no 6-8-4: 6-8-3 is the last of 6-8, and the clause meant is 6-8-3-4
+6-8-4-3 | chapter 6 has no 6-8-4: the clause meant is 6-8-3-3
+6-9-4-2 | 6-9-4 is p.6-96 «التكامل الإنشائي», but 6-9-4-2 has no row and no page read; demoted from verified.
+
+# Page conflicts between the two registers, recorded and not resolved:
+# the number keeps the page this file had, and the other file's page is
+# written beside it for whoever reads the book.
+# CONFLICT 6-2-1-1-1: this file says p.6-77, the 24 December file says p.6-3
+# CONFLICT 6-8-1-3: this file says p.6-80, the 24 December file says p.6-79

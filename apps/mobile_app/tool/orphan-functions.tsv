@@ -2,9 +2,9 @@
 # A computed function nothing calls. The gate fails when a new one appears, when
 # a row here gains a caller and stays, or when a row outlives a release. The
 # list may only shrink. Rule: work-rules.md; the scan: tool/number_guard.py.
-_plain	lib/seismic_screen.dart:168	Called at seismic_screen.dart:103-142 (the six seeded fields). The scan counts identifiers of eight characters or more, and this name is six, so the scan cannot see a caller and lists it. A name the scan cannot see is a hole in the scan, not a dead function. 2026-12-24	1.17
-_rMax	lib/pile_cap_engine.dart:745	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed. 2026-12-24	1.17
-_roman	lib/seismic_screen.dart:650	Called at seismic_screen.dart:489 (labelOf on the importance group). Six characters, below the scan threshold, so the scan cannot see the caller. 2026-12-24	1.17
+service	lib/combination_engine.dart:274	Called at combination_engine.dart:426 (...LoadCombinations.service(alpha: alpha)). Seven characters, below the eight the scan counts, so the scan cannot see the caller: a hole in the scan, not a dead function. 2026-12-24	1.17
 kFactor	lib/walls_engine.dart:274	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed. 2026-12-24	1.17
 run	lib/walls_engine.dart:321	No caller in lib/ or test/ as of 2026-12-24. A whole wall step list with nothing calling it: if the walls screen builds its own steps, this is a second route to the same numbers. 2026-12-24	1.17
-service	lib/combination_engine.dart:274	Called at combination_engine.dart:426 (...LoadCombinations.service(alpha: alpha)). Seven characters, below the scan threshold of eight, so the scan cannot see the caller. Not a dead function: a name the scan cannot see. 2026-12-24	1.17
+_rMax	lib/pile_cap_engine.dart:745	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed. 2026-12-24	1.17
+_plain	lib/seismic_screen.dart:168	Called at seismic_screen.dart:103-142, the six seeded fields. Six characters, below the eight the scan counts, so the scan cannot see the caller. 2026-12-24	1.17
+_roman	lib/seismic_screen.dart:650	Called at seismic_screen.dart:489 (labelOf on the importance group). Six characters, below the eight the scan counts. 2026-12-24	1.17
