@@ -825,6 +825,10 @@ TransverseRib? transverseRibFor({
 class RibbedPanelDesign {
   const RibbedPanelDesign({
     required this.dimensions,
+    required this.shortSpanM,
+    required this.longSpanM,
+    required this.barMm,
+    required this.coverMm,
     required this.limitFailures,
     required this.branch,
     required this.moments,
@@ -837,6 +841,17 @@ class RibbedPanelDesign {
   });
 
   final RibbedDimensions dimensions;
+
+  /// The spans the panel was designed on, and the bar diameter and cover its
+  /// steel was chosen with, carried here because the schedule counts ribs,
+  /// measures bars and picks its own bars from the area this design reports.
+  /// A design result carries the inputs its consumers need: a schedule that
+  /// reached anywhere else for a span could disagree with the design it came
+  /// from, which is the defect this file's siblings were fixed for.
+  final double shortSpanM;
+  final double longSpanM;
+  final double barMm;
+  final double coverMm;
 
   /// The dimensional limits this panel does not meet. Empty means it meets all
   /// of them; the panel is still designed, because a limit is a code question
@@ -1000,6 +1015,10 @@ RibbedPanelDesign ribbedPanelDesign({
   );
   return RibbedPanelDesign(
     dimensions: dimensions,
+    shortSpanM: shortSpanM,
+    longSpanM: longSpanM,
+    barMm: barMm,
+    coverMm: coverMm,
     limitFailures: dimensions.failures(),
     branch: branch,
     moments: moments,
