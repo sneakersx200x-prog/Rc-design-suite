@@ -15,6 +15,8 @@ import '../load_chain_screen.dart';
 
 import '../app_route.dart';
 import '../app_state.dart';
+import '../model_3d_screen.dart';
+import 'building_3d.dart';
 import '../l10n.dart';
 import '../beams_screen.dart';
 import '../new_project_screen.dart';
@@ -881,13 +883,70 @@ class _ProjectCard extends StatelessWidget {
               ],
             ),
           ),
+          // The picture is the project, not a decoration. With a project open
+          // it is that project's own massing, drawn by the same renderer the
+          // 3D screen uses, so opening another project changes it. Tapping it
+          // opens the model itself: he asked for that five times, and a picture
+          // that cannot be entered is a dead end on the first screen.
           SizedBox(
             width: 92,
             height: 96,
-            child: Opacity(
-              opacity: open ? 0.95 : 0.55,
-              child: const IsoFrame(showDimensions: false, compact: true),
-            ),
+            child: open
+                ? Semantics(
+                    button: true,
+                    label: tr('Open the 3D model'),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(context).push(
+                        appRoute<void>((_) => const Model3DScreen()),
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Building3D(
+                                model: AppState.instance.model,
+                                showGround: false,
+                                ground: context.palette.ground,
+                                soft: context.palette.muted,
+                                ink: context.palette.ink,
+                              ),
+                            ),
+                          ),
+                          // The mark that says the picture opens: a frame and a
+                          // cube, the same glyph the tiles use for a model.
+                          Positioned(
+                            left: 4,
+                            bottom: 4,
+                            child: Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                color: context.palette.card,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: context.palette.hairline,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.view_in_ar_outlined,
+                                size: 14,
+                                color: context.palette.ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : Opacity(
+                    opacity: 0.55,
+                    child: const IsoFrame(
+                      showDimensions: false,
+                      compact: true,
+                    ),
+                  ),
           ),
         ],
       ),
