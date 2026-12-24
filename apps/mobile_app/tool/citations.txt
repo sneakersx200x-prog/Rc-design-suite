@@ -42,6 +42,17 @@
 #   6-5-2-6-4 (transverse supports) and 6-5-2-6-5 (concentrated loads). Read as
 #   images.
 6-5-2-6
+#   ECP 203/2025 printed p.6-14 (PDF 205): «6-2-2 البلاطات ذات الأعصاب والقوالب
+#   المفرغة Hollow Block Slabs», «6-2-2-1 عام» (e not more than 700 mm, b not
+#   less than 100 mm or t/3, ts not less than 50 mm or e/10, figure 6-4) and
+#   «6-2-2-2» for the one-way case with its 3 phi 6 a metre mesh. Read as an
+#   image.
+6-2-2-1
+#   ECP 203/2025 printed p.6-15 (PDF 206): «6-2-3 البلاطات ذات الأعصاب والفراغات
+#   Waffle Slabs» - rib-centre spacing up to 1.50 m (figure 6-5) and the topping
+#   not less than e/12 or 50 mm - with «6-2-2-3» and table (6-2) above it. Read
+#   as an image.
+6-2-3
 #   ECP 203/2025 printed p.4-57 (PDF 137): «4-2-5-4-4 وصل أسياخ التسليح»
 #   (Reinforcement Splices) and «4-2-5-4-1 الوصلات بالتراكب» (Lap Splices) with
 #   figure (4-28); printed p.4-56 (PDF 136) carries 4-2-5-4-3, 4-2-5-4-2 and
