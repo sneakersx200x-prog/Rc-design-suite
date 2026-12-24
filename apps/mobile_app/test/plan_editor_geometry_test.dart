@@ -174,9 +174,13 @@ void main() {
       expect(segmentAngleDeg(Offset.zero, const Offset(3, 3)), 45);
     });
 
-    test('a length is written with two decimals, as a dimension is', () {
-      expect(lengthText(5), '5.00');
-      expect(lengthText(4.756), '4.76');
+    test('a length is written as the sheet writes it: bare millimetres', () {
+      // One formatter, not two: drawing_units.dart says why - the sheet prints
+      // whole millimetres with the unit stated once, and the screen that draws
+      // the line is a picture of that sheet, so 5 m is '5000', not '5.00 m'.
+      // This test still expected the old metres spelling.
+      expect(lengthText(5), '5000');
+      expect(lengthText(4.756), '4756');
     });
 
     test('an angle is written without a pointless decimal', () {
