@@ -18,6 +18,8 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/project_store.dart';
 
+import 'fixtures/beam_inputs.dart';
+
 void main() {
   test('Table 4-13, general column: the class sets it and weaker concrete adds '
       'one step', () {
@@ -114,7 +116,7 @@ void _deflectionDepthGroup() {
     final empty = ContinuousBeam(const []).solve();
     final d = designBeamLine(
       empty,
-      const BeamDesignInputs(mildSteel: false, exposureClass: 1),
+      beamInputs(mildSteel: false, exposureClass: 1),
     );
     expect(d.depthMm, 0);
     expect(d.governing, 'not resolved');

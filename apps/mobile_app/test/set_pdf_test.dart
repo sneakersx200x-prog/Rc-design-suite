@@ -15,6 +15,7 @@ import 'package:astruct/slab_two_way.dart';
 
 import 'report_position.dart';
 import 'fixtures/beam_calls.dart';
+import 'fixtures/beam_inputs.dart';
 
 Directory sampleDirectory() {
   final downloads = Directory('/downloads');
@@ -90,8 +91,8 @@ void main() {
         const BeamSpan(lengthM: 5, wKnm: 38.6),
         const BeamSpan(lengthM: 5, wKnm: 38.6),
       ]).solve();
-      const beamInputs = BeamDesignInputs(exposureClass: 1, mildSteel: false);
-      final beam = designBeamLine(line, beamInputs);
+      final inputs = beamInputs(exposureClass: 1, mildSteel: false);
+      final beam = designBeamLine(line, inputs);
 
       final set = SetPdfReport(
         projectName: 'Villa Maadi / Block A',
@@ -137,9 +138,9 @@ void main() {
                 projectName: 'Villa Maadi / Block A',
                 revision: 'A',
                 date: DateTime(2026, 12, 21),
-                inputs: beamInputs,
+                inputs: inputs,
                 design: beam,
-                calls: drawnBeamCallsForDesign(beam, beamInputs),
+                calls: drawnBeamCallsForDesign(beam, inputs),
                 member: 'Beam X1',
                 isDemo: false,
               ).page(f, doc, sheetNumber: first, sheetCount: total),

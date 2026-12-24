@@ -16,6 +16,8 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
+import 'fixtures/beam_inputs.dart';
+
 void main() {
   test('slab S1, bottom bar B1: bars across the long span at the design spacing', () {
     final d = designTwoWaySolid(
@@ -106,7 +108,7 @@ void main() {
     final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
     final design = designBeamLine(
       result,
-      BeamDesignInputs(
+      beamInputs(
         exposureClass: 1,
         mildSteel: false,
         widthMm: 250,
@@ -136,7 +138,7 @@ void main() {
       BeamLineDesign(
         design: design,
         result: result,
-        inputs: BeamDesignInputs(
+        inputs: beamInputs(
           exposureClass: 1,
           mildSteel: false,
           widthMm: 250,
@@ -203,7 +205,7 @@ void main() {
     // The width search starts at 250 and climbs; the row must read the section
     // the design ended on, not the one it started from.
     final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
-    final inputs = BeamDesignInputs(
+    final inputs = beamInputs(
       exposureClass: 1,
       mildSteel: false,
       widthMm: 250,

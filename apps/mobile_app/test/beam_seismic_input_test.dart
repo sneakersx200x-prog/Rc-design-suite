@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
-import 'package:astruct/beam_design.dart';
 import 'package:astruct/project_store.dart';
+
+import 'fixtures/beam_inputs.dart';
 
 // cl 6-8-2-2-2 needs to know whether the beam is in a seismic frame, and the
 // app had no way to say. The answer is a tri-state stored as a word in the
@@ -40,7 +41,7 @@ void main() {
   });
 
   test('the default input carries null through to the engine', () {
-    const inputs = BeamDesignInputs(exposureClass: 1, mildSteel: false);
+    final inputs = beamInputs(exposureClass: 1, mildSteel: false);
     expect(inputs.seismicBeam, isNull);
   });
 

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/continuous_beam.dart';
 
+import 'fixtures/beam_inputs.dart';
+
 // The design shear is what arrives at the section from one side, not the
 // support reaction, which is both spans pushing into the column together.
 void main() {
@@ -37,7 +39,7 @@ void main() {
         ]).solve();
         final d = designBeamLine(
           r,
-          const BeamDesignInputs(exposureClass: 1, mildSteel: false),
+          beamInputs(exposureClass: 1, mildSteel: false),
         );
         if (d.depthMm == 0) continue;
         final provided =
@@ -67,7 +69,7 @@ void main() {
       ]).solve();
       final d = designBeamLine(
         r,
-        const BeamDesignInputs(exposureClass: 1, mildSteel: false),
+        beamInputs(exposureClass: 1, mildSteel: false),
       );
       expect(d.muLimKNm, greaterThanOrEqualTo(d.muKNm - 1e-6), reason: 'w=$w');
     }

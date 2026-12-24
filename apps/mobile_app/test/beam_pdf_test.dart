@@ -9,6 +9,7 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/report/beam_pdf.dart';
 
 import 'report_position.dart';
+import 'fixtures/beam_inputs.dart';
 
 // The beam sheet: it builds, every word is drawn inside the page, and the
 // numbers on it are the engine's own.
@@ -29,7 +30,7 @@ void main() {
       const BeamSpan(lengthM: 5, wKnm: 38.6),
       const BeamSpan(lengthM: 5, wKnm: 38.6),
     ]).solve();
-    const inputs = BeamDesignInputs(exposureClass: 1, mildSteel: false);
+    final inputs = beamInputs(exposureClass: 1, mildSteel: false);
     final d = designBeamLine(line, inputs);
     // ignore: avoid_print
     print(

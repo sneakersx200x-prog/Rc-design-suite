@@ -11,6 +11,8 @@ import 'package:astruct/report/slab_pdf.dart';
 import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
+import 'fixtures/beam_inputs.dart';
+
 // A page that prints one number in the strip, another in a note and a third in
 // the drawing has lost the reader's trust before he has read a single row. Each
 // sheet exposes every string that states a cover, a bar diameter or a section,
@@ -29,7 +31,7 @@ void main() {
       const BeamSpan(lengthM: 5, wKnm: 38.6),
       const BeamSpan(lengthM: 5, wKnm: 38.6),
     ]).solve();
-    const inputs = BeamDesignInputs(exposureClass: 1, mildSteel: false);
+    final inputs = beamInputs(exposureClass: 1, mildSteel: false);
     final r = BeamPdfReport(
       projectName: 'Default model (demo)',
       revision: 'A',
