@@ -713,17 +713,18 @@ class _FootingScreenState extends State<FootingScreen> {
   /// names the soil report is an instruction. The list is the engine's own
   /// [FootingsDesign.missing], so the sentence on the screen cannot drift from
   /// the reason the design came back empty.
-  List<String> get _missingInArabic => [
-    if (design.config.qAllow == null) 'قدرة التحمّل من تقرير الجسات',
-    if (design.config.fcu == null) 'رتبة الخرسانة f_cu',
-    if (design.config.fy == null) 'رتبة الحديد f_y',
+  List<String> get _missingLabels => [
+    if (design.config.qAllow == null)
+      tr('the bearing pressure from the soil report'),
+    if (design.config.fcu == null) tr('the concrete grade f_cu'),
+    if (design.config.fy == null) tr('the steel grade f_y'),
     if (design.config.serviceRatio == null)
-      'نسبة الأحمال الميتة إلى الحية (من صفحة الأحمال)',
-    // The tab's own visible label, not the key: the strip reads «المدخلات» in
-    // Arabic because it is built with tr(), so a refusal that says INPUTS names
-    // something he cannot point at on the screen.
+      tr('the dead to live load ratio, from the loads screen'),
+    // The tab's own visible label, not the key: the strip is built with tr(),
+    // so in Arabic it reads «المدخلات» and a refusal that said INPUTS would
+    // name something he cannot point at on the screen.
     if (haunchFromAppState().singleFootingMm == null)
-      'سماكة القاعدة (تبويب ${tr('INPUTS')})',
+      tr('the footing haunch thickness'),
   ];
 
   Widget _haunchRefusal() {
@@ -735,12 +736,16 @@ class _FootingScreenState extends State<FootingScreen> {
         border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
       ),
       child: Text(
+        // One sentence, written as one sentence, with two placeholders: the
+        // inputs he has to enter, and the tab he enters them on. The Arabic for
+        // it is in the dictionary beside this English, written whole rather
+        // than assembled from fragments - the fragments are how «الحوش», a
+        // courtyard, came to stand for a haunch.
         trf(
-          'مش مدخلة: {0}.\n'
-          'No footing is designed yet: the depth, the steel and the pressure all '
-          'come from these values. Enter them and the design appears; the haunch '
-          'thickness is on the INPUTS tab.',
-          [_missingInArabic.join(' · ')],
+          'Not entered: {0}. No footing is designed until you enter them, '
+          'because the depth, the steel and the pressure all come from these '
+          'values. Enter them on the {1} tab.',
+          [_missingLabels.join(isArabic ? ' · ' : ', '), tr('INPUTS')],
         ),
         style: TextStyle(
           fontFamily: 'Manrope',

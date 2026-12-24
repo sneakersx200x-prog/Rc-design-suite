@@ -109,7 +109,10 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.textContaining('No footing is designed yet'), findsOneWidget);
+    expect(
+      find.textContaining('No footing is designed until you enter them'),
+      findsOneWidget,
+    );
     await t.tap(find.text('INPUTS'));
     await t.pumpAndSettle();
     expect(find.text('Haunch mm'), findsOneWidget);

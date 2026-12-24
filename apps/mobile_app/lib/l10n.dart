@@ -260,6 +260,13 @@ const Map<String, String> _ar = {
   'the project is missing {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'المشروع يفتقد \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يُطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'the concrete grade (fcu)': 'رتبة الخرسانة (fcu)',
   'the steel grade (fy)': 'رتبة الحديد (fy)',
+  'Not entered: {0}. No footing is designed until you enter them, because the depth, the steel and the pressure all come from these values. Enter them on the {1} tab.': 'مش مدخلة: \u2068{0}\u2069. القاعدة مش هتتصمم قبل ما تدخلها، العمق والحديد والضغط كلهم خارجين من القيم دي. تدخلها من تبويب \u2068{1}\u2069.',
+  'the bearing pressure from the soil report': 'قدرة التحمّل من تقرير الجسات',
+  'the concrete grade f_cu': 'رتبة الخرسانة f_cu',
+  'the steel grade f_y': 'رتبة الحديد f_y',
+  'the dead to live load ratio, from the loads screen':
+      'نسبة الأحمال الميتة إلى الحية، من صفحة الأحمال',
+  'the footing haunch thickness': 'شطفة القاعدة',
   'The concrete grade is the project\'s, entered once and read by every element: it is on the slab screen with f_y. The cover is the cover module\'s, on the inputs screen. Enter the grade and the flight is designed; nothing here is designed on a default.': 'رتبة الخرسانة هي رتبة المشروع، تُدخل مرة ويقرأها كل عنصر: هي على شاشة البلاطة مع f_y، والغطاء غطاء وحدة الغطاء على شاشة المدخلات. أدخل الرتبة فيُصمَّم القلبة؛ ولا شيء هنا يُصمَّم على قيمة افتراضية.',
   'مش مدخلة: {0}.\nNo footing is designed yet: the depth, the steel and the pressure all come from these values. Enter them and the design appears; the haunch thickness is on the INPUTS tab.': 'مش مدخلة: \u2068{0}\u2069.\nلا تُصمَّم قاعدة بعد: العمق والحديد والضغط كلها تأتي من هذه القيم. أدخلها فيظهر التصميم؛ وسُمك الحوش على تبويب المدخلات.',
   'This stair is not detailed: {0} is not entered. The grade is the project\'s and the cover is the cover module\'s, so the stair waits for them rather than designing on a number of its own.': 'هذا السلم غير مُفصَّل: \u2068{0}\u2069 غير مدخل. الرتبة رتبة المشروع والغطاء غطاء وحدة الغطاء، فالسلم ينتظرهما بدل أن يُصمَّم على رقم من عنده.',
@@ -1391,6 +1398,11 @@ const Map<String, String> _ar = {
   'Largest bar that works': 'أكبر قطر يشتغل',
   'WORKING': 'شغال',
   'f_cu': 'f_cu',
+  'Nothing on this sheet is a design until these are entered.':
+      'مفيش حاجة على الشيت ده تعتبر تصميم قبل ما تدخل القيم دي.',
+  'footing haunch thickness': 'شطفة القاعدة',
+  'allowable bearing pressure (table 3-16 is refused)':
+      'ضغط التحمّل المسموح، وجدول ٣-١٦ مرفوض',
   'f_y': 'f_y',
   'Cover': 'الغطا',
   'Beam bottom bar': 'سيخ الكمرة السفلي',
