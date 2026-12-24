@@ -18,7 +18,7 @@ import 'package:astruct/portal_frame_influence.dart';
 // same portal under a single point load at midspan, derived here from the
 // member stiffnesses rather than read out of the app.
 
-const _input = PortalFrameInput();
+const _input = PortalFrameInput(fcu: 30, fy: 400);
 
 double _inertia(double widthMm, double depthMm) {
   final b = widthMm / 1000, d = depthMm / 1000;

@@ -36,8 +36,6 @@ const Set<String> projectOwned = {
 /// fixed yet - they are the next three modules of this job - and naming them
 /// here is what stops a fourth appearing while they wait.
 const Set<String> knownDefaults = {
-  'lib/portal_frame_engine.dart fcu',
-  'lib/portal_frame_engine.dart fy',
   'lib/stair_engine.dart fy',
   // Not a grade: a soil layer's entered pressure, where 0 is the engine's own
   // word for «not entered» and the screen refuses on it.

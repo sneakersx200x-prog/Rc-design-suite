@@ -29,6 +29,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
@@ -56,8 +57,18 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   final _columnC = TextEditingController(text: '500');
   final _dead = TextEditingController(text: '20');
   final _live = TextEditingController(text: '10');
-  final _fcu = TextEditingController(text: '30');
-  final _fy = TextEditingController(text: '400');
+
+  /// The two grades are the project's, not the frame's. The field shows what
+  /// the project holds and starts empty when it holds nothing, so the screen
+  /// refuses instead of designing a frame for another building.
+  late final _fcu = TextEditingController(
+    text: _gradeText(materialsFromAppState().fcu),
+  );
+  late final _fy = TextEditingController(
+    text: _gradeText(materialsFromAppState().fy),
+  );
+
+  static String _gradeText(double? v) => v == null || v <= 0 ? '' : '$v';
   final _cover = TextEditingController(text: '50');
   final _topBar = TextEditingController(text: '16');
   final _bottomBar = TextEditingController(text: '16');
@@ -129,8 +140,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     check(tr('Column c2'), _columnC);
     check(tr('Dead'), _dead);
     check(tr('Live'), _live);
-    check(tr('f_cu'), _fcu);
-    check(tr('f_y'), _fy);
+    // Named with where it comes from: a missing grade is entered in the
+    // project's materials, not here.
+    if (!_ok(_fcu.text)) {
+      out.add('${tr('f_cu')} (${tr('from project materials')})');
+    }
+    if (!_ok(_fy.text)) {
+      out.add('${tr('f_y')} (${tr('from project materials')})');
+    }
     check(tr('Cover'), _cover);
     check(tr('Beam top bar'), _topBar);
     check(tr('Beam bottom bar'), _bottomBar);
@@ -150,8 +167,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     columnDepthMm: _n(_columnC.text, 500),
     deadKNm: _n(_dead.text, 20),
     liveKNm: _n(_live.text, 10),
-    fcu: _n(_fcu.text, 30),
-    fy: _n(_fy.text, 400),
+    fcu: _n(_fcu.text, 0),
+    fy: _n(_fy.text, 0),
     coverMm: _n(_cover.text, 50),
     topBarMm: _n(_topBar.text, 16),
     bottomBarMm: _n(_bottomBar.text, 16),

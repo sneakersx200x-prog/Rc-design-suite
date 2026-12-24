@@ -15,7 +15,7 @@ import 'package:astruct/portal_frame_engine.dart';
 // / gamma_c) with every number written out, so the test says what it expects
 // rather than repeating the engine's expression.
 
-const _input = PortalFrameInput();
+const _input = PortalFrameInput(fcu: 30, fy: 400);
 
 /// A rectangular section's second moment of area, m4, from millimetres.
 double _inertia(double widthMm, double depthMm) {

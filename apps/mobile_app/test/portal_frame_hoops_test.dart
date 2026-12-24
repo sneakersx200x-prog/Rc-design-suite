@@ -13,7 +13,7 @@ import 'package:astruct/portal_frame_engine.dart';
 
 void main() {
   test('the hoops are the column tie at the end-zone spacing', () {
-    const input = PortalFrameInput();
+    const input = PortalFrameInput(fcu: 30, fy: 400);
     final d = designPortalFrame(input);
     final byFactor = 15 * input.columnBarMm; // 240 for a 16 mm bar
     final expectedSpacing = math.min(math.min(byFactor, 200.0), 100.0);
@@ -25,7 +25,7 @@ void main() {
   });
 
   test('a joint that passes asks for no enlargement', () {
-    const input = PortalFrameInput();
+    const input = PortalFrameInput(fcu: 30, fy: 400);
     final d = designPortalFrame(input);
     expect(d.joint.passes, isTrue);
     expect(d.hoops.ajNeededMm2, 0);
@@ -38,7 +38,7 @@ void main() {
     // frame picked to fail: what the block prints when the check fails is the
     // inverse of the check, so the check at that area has to come back to the
     // demand exactly.
-    const input = PortalFrameInput();
+    const input = PortalFrameInput(fcu: 30, fy: 400);
     final d = designPortalFrame(input);
     const gammaC = 1.5;
     final root = math.sqrt(input.fcu / gammaC);
@@ -54,7 +54,7 @@ void main() {
   });
 
   test('a joint that fails asks for an area larger than the one it has', () {
-    const input = PortalFrameInput();
+    const input = PortalFrameInput(fcu: 30, fy: 400);
     final d = designPortalFrame(input);
     if (d.joint.passes) {
       // The default frame passes: the block asks for nothing, which is the
