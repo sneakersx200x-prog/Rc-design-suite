@@ -910,13 +910,12 @@ class PlanScreenState extends State<PlanScreen> {
           OutlinedButton(
             onPressed: () => setState(() => _markingStair = !_markingStair),
             style: OutlinedButton.styleFrom(
-              foregroundColor: _markingStair
-                  ? MColors.accent
-                  : const Color(0xFF9FB2C7),
+              // A blue-grey pair written into the screen: the second source of
+              // colour again, this time as literals. The button is the accent
+              // when it is armed and the muted ink when it is not.
+              foregroundColor: _markingStair ? MColors.accent : MColors.mutedSheet,
               side: BorderSide(
-                color: _markingStair
-                    ? MColors.accent
-                    : const Color(0xFF2E4257),
+                color: _markingStair ? MColors.accent : MColors.borderDeep,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               minimumSize: const Size(0, 30),

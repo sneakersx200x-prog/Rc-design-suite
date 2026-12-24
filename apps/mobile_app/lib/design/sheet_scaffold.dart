@@ -405,7 +405,7 @@ class SheetTabs extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: index == i ? MColors.blue500 : Colors.transparent,
+              color: index == i ? MColors.accent : Colors.transparent,
               width: 2,
             ),
           ),
@@ -504,7 +504,7 @@ class SectionLabel extends StatelessWidget {
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
       letterSpacing: 1.1,
-      color: ours ? MColors.blue500 : context.palette.mutedDeep,
+      color: ours ? MColors.accent : context.palette.mutedDeep,
     );
 
     // The name and the note beside it are both measured before the row is laid
@@ -721,7 +721,7 @@ class SheetField extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(color: MColors.blue500, width: 1.4),
+                    borderSide: BorderSide(color: MColors.accent, width: 1.4),
                   ),
                 ),
                 onChanged: onChanged,

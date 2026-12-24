@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens.dart';
+
 // Astruct's design system: the single source of colour, type, spacing, radius
 // and elevation for every screen.
 //
@@ -51,19 +53,23 @@ class Palette {
     brightness: Brightness.light,
   );
 
+  /// The dark palette is the black sheet, and it names its values through
+  /// [MColors] rather than repeating them: the same screen read two palettes
+  /// and came out navy in one and black in the other. This one is the alias -
+  /// black ground, one step up for surfaces, and the accent for what is chosen.
   static const dark = Palette(
-    background: Color(0xFF111827),
-    surface: Color(0xFF1B2636),
-    surfaceAlt: Color(0xFF243246),
-    textPrimary: Color(0xFFF1F5F9),
-    textSecondary: Color(0xFFA6B3C4),
-    brand: Color(0xFF6D9FEA),
-    accent: Color(0xFF40C5B5),
-    border: Color(0xFF344256),
+    background: MColors.black,
+    surface: MColors.surfaceDeepAlt,
+    surfaceAlt: MColors.surfaceDeep,
+    textPrimary: Color(0xFFFFFFFF),
+    textSecondary: MColors.mutedSheet,
+    brand: MColors.accent,
+    accent: MColors.accent,
+    border: MColors.borderDeep,
     success: Color(0xFF4CAF87),
     warning: Color(0xFFE0A44A),
     error: Color(0xFFE5645B),
-    info: Color(0xFF6D9FEA),
+    info: MColors.accent,
     brightness: Brightness.dark,
   );
 
