@@ -5,7 +5,6 @@ import 'app_version.dart';
 import 'design/tokens.dart';
 
 import 'design/system/tokens.dart';
-import 'l10n.dart';
 import 'app_identity.dart';
 
 // The ownership notice, exactly as he wrote it, in one place so no surface can
@@ -34,9 +33,11 @@ class Ownership {
   static const String developedByEnLatin =
       'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085';
 
-  // The English line is a sentence, not a name, so on a screen it follows the
-  // reader's language: in Arabic it prints his Arabic line with his code.
-  static String get developedByEn => tr(developedByEnLatin);
+  // The English line stays Latin and is not translated. Routing it through the
+  // Arabic dictionary printed a second ownership line under the first one,
+  // with his code word written differently: two credits that disagreed. His
+  // line is in one place, [copyrightAr], and nothing restates it.
+  static String get developedByEn => developedByEnLatin;
 
   /// The running build, so he can read the version off the screen and say
   /// which build a defect came from.
