@@ -20,6 +20,9 @@ import 'package:astruct/design/pile_cap_drawing.dart';
 import 'package:astruct/design/pile_cap_section_drawing.dart';
 import 'package:astruct/design/slab_drawings.dart';
 import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/slab_drawing.dart';
+import 'package:astruct/slab_schedule.dart';
+import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/design/tokens.dart' show SheetPalette;
 import 'package:astruct/painters.dart' as painters;
 import 'package:astruct/pile_cap_engine.dart';
@@ -300,6 +303,52 @@ void main() {
 
     final long = await _render(tester, section(9000, 1400, 4000));
     expect(short, isNot(equals(long)));
+  });
+
+  testWidgets('a 5.0 x 6.0 slab and a 4.0 x 7.5 slab are two plans', (
+    tester,
+  ) async {
+    Widget plan(double shortSpan, double longSpan, double t) {
+      final d = designTwoWaySolid(
+        shortSpan: shortSpan,
+        longSpan: longSpan,
+        wuKnm2: 12.85,
+        wDeadKnm2: 6.4,
+        wLiveKnm2: 2.0,
+        fcu: 30,
+        fy: 400,
+        coverMm: 20,
+        barMm: 10,
+        shortContinuity: 1,
+        longContinuity: 1,
+        thicknessOverrideMm: t,
+      )!;
+      final b = d.bars;
+      final rows = slabBarSchedule(d);
+      return CustomPaint(
+        painter: SlabPlanPainter(
+          longSpan: d.longSpan,
+          shortSpan: d.shortSpan,
+          bottomShort: b[0],
+          topShort: b[1],
+          bottomLong: b[2],
+          topLong: b[3],
+          topShortLengthMm: rows[1].cutMm,
+          topLongLengthMm: rows[3].cutMm,
+          coverMm: 20,
+          thicknessMm: d.thickness,
+          ink: SheetPalette.dark.ink,
+          soft: SheetPalette.dark.muted,
+          bar: SheetPalette.dark.brand,
+          top: SheetPalette.dark.review,
+        ),
+        size: const Size(340, 260),
+      );
+    }
+
+    final square = await _render(tester, plan(5.0, 6.0, 140));
+    final long = await _render(tester, plan(4.0, 7.5, 180));
+    expect(square, isNot(equals(long)));
   });
 
   testWidgets('the workbook painters draw their data, not a frame', (

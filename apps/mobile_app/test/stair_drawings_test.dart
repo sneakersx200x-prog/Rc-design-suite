@@ -96,8 +96,10 @@ void main() {
       ...s.section.texts.map((t) => t.text),
       ...s.section.dims.map((d) => d.text),
     ].join(' | ');
-    // The waist is written inside the section, as a value with a sign: 't = 150'.
-    expect(text, contains('t = 150'));
+    // The waist is a drawn dimension now, not a text inside the section: a
+    // thickness a site builds from is dimensioned, and the sheet that goes out
+    // is the one that has to carry it drawn.
+    expect(text, contains('t 150'));
     expect(text, contains('c 20'));
     expect(text, contains('S1'));
     expect(text, contains('S3'));

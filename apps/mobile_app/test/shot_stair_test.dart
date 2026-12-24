@@ -17,7 +17,7 @@ import 'package:astruct/stair_space.dart';
 
 void main() {
   testWidgets('the stair section, from the sheet model', (tester) async {
-    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
@@ -27,7 +27,6 @@ void main() {
       base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
       space: StairSpaceSolver.solve(space),
     );
-    final sheets = StairDrawing.sheets(detail);
 
     final ground = SheetPalette.dark.ground;
     await tester.pumpWidget(
@@ -45,8 +44,13 @@ void main() {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final v in sheets.all)
-                      StairViewBox(view: v, height: 260),
+                    StairViewBox(
+                      view: StairDrawing.sectionForFlight(
+                        detail,
+                        detail.flights.first,
+                      ),
+                      height: 460,
+                    ),
                   ],
                 ),
               ),

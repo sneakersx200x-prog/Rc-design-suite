@@ -1256,14 +1256,16 @@ class StairDrawing {
         ),
       );
     }
-    // The waist inside the section, not on a dimension line outside it: the
-    // line's text landed on the box edge on the left and fell outside the view
-    // on the right. Inside, it is clear of the dashed diagonal.
-    texts.add(
-      SheetText(
-        SheetPoint(30, waist * 0.35),
-        't = ${waist.round()}',
-        heightMm: 45,
+    // The waist as a dimension, the way every other drawing dimensions a
+    // thickness: a line from the soffit to the top face with the number on it.
+    // It used to be a text inside the section, which is a note, not a dimension,
+    // and the sheet that goes to site is the one that has to carry it drawn.
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(0, waist),
+        't ${waist.round()}',
+        offset: -80,
       ),
     );
     texts.add(
@@ -1298,7 +1300,7 @@ class StairDrawing {
         const SheetPoint(0, 0),
         SheetPoint(0, cover),
         'c ${cover.round()}',
-        offset: -80,
+        offset: -190,
       ),
     );
     dims.add(
@@ -1471,12 +1473,22 @@ class StairDrawing {
         ? 0
         : (s1.count / math.max(detail.flights.length, 1)).round();
     if (s1 != null) {
+      // The call in the form a bar bender reads: the mark, the count, the
+      // diameter and the spacing, with the area under it. Centred, it started
+      // left of the view's own edge and the card cut the count and the diameter
+      // off, leaving a bare '@ 150' on the drawing.
       texts.add(
         SheetText(
-          SheetPoint(w * 0.5, -wv - 70),
-          'S1 $bars phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
+          SheetPoint(w * 0.02, -wv - 70),
+          'S1 $bars phi${phi.round()} @ ${spacing.round()}',
           heightMm: 60,
-          align: SheetAlign.centre,
+        ),
+      );
+      texts.add(
+        SheetText(
+          SheetPoint(w * 0.02, -wv - 140),
+          'As ${area.round()} mm2/m',
+          heightMm: 50,
         ),
       );
     }
@@ -1488,7 +1500,7 @@ class StairDrawing {
       arrows: const [],
       dims: dims,
       widthMm: w,
-      heightMm: h + wv + rise + 200,
+      heightMm: h + wv + rise + 280,
       direction: 0,
       note:
           'Flight ${flight.index}: $bars bars of phi ${phi.round()} at '
