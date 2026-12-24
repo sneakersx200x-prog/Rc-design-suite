@@ -62,6 +62,7 @@ step commit-matches-tree message_matches_tree
 step conflicts python3 tool/conflict_guard.py
 step format "$DART" format --output=none --set-exit-if-changed .
 step generated-pending-clauses python3 tool/gen_pending_clauses.py --check
+step generated-read-clauses python3 tool/gen_read_clauses.py --check
 step generated-app-version python3 tool/gen_app_version.py --check
 step analyze "$FLUTTER" analyze --no-fatal-infos
 # 'live' is the socket test: it measures this machine's network, not the tree

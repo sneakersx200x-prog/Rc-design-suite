@@ -1682,6 +1682,13 @@ const Map<String, String> _ar = {
   'not entered yet': 'لسه مدخلتش',
   'computed': 'محسوب',
   'not implemented': 'مش منفّذ',
+  'applied': 'مطبّق',
+  'partly implemented': 'جزئي',
+  'THE DETAILING THE GRADE ASKS FOR': 'التفصيل اللي الدرجة بتطلبه',
+  'the grade and its detailing agree': 'الدرجة وتفصيلها متفقين',
+  '{0} selected, and its detailing is not in the build': '«{0}» مختارة، وتفصيلها مش موجود في البرنامج',
+  '{0}: {1} of {2} requirements met': '«{0}»: {1} من {2} اشتراط مطبّق — 7.0 مش متاح لحد ما الاشتراطات تتطبق',
+  'R, and why it is this number': 'R وليه الرقم ده',
   'Where the period comes from': 'مصدر الزمن الدوري',
   'The period is either the code formula (B-1) or one from an analysis, and the two give different T₁: 5.0 and 7.0 on R are not the only place a wrong T₁ hides. Nothing is computed until the source is chosen.': 'الزمن الدوري يا من معادلة الكود (B-1) يا من تحليل، والاتنين بيدّوا T₁ مختلف. مفيش رقم بيتحسب لحد ما المصدر يتحدد.',
   'the height': 'الارتفاع',
@@ -1705,26 +1712,34 @@ const Map<String, String> _ar = {
   'The chain is complete and a check below does not pass':
       'المسار كامل والفحص اللي تحت مش ناجح',
   'The chain is complete: zone, spectrum, period, shear':
-      'المسار كامل: المنطقة، الطيف، الزمن، القص',
+      'المسار كامل من المنطقة للقص',
   'The place, table (8-2-b)': 'المكان',
-  'a_g from the map, figure 8-1': 'a_g من الخريطة، شكل (٨-١)',
+  'a_g from the map, figure 8-1': 'a_g من الخريطة، شكل (8-1)',
   'The spectrum type': 'نوع الطيف',
-  'The soil class, table (8-3)': 'فئة التربة، جدول (٨-٣)',
+  'The soil class, table (8-3)': 'فئة التربة، جدول (8-3)',
   'Within 40 km of the Mediterranean': 'داخل 40 كم من البحر المتوسط',
   'South of Safaga, within 40 km': 'جنوب سفاجا، داخل 40 كم',
-  'Importance group, table (8-9)': 'مجموعة الأهمية، جدول (٨-٩)',
-  'The use, table (8-7)': 'نوع المنشأ، جدول (٨-٧)',
+  'Importance group, table (8-9)': 'مجموعة الأهمية، جدول (8-9)',
+  'The use, table (8-7)': 'نوع المنشأ، جدول (8-7)',
   'Residential': 'سكني',
   'General': 'عام',
   'Long-term loads': 'أحمال طويلة المدى',
-  'The system, table (8-8)': 'النظام الإنشائي، جدول (٨-٨)',
-  'Ductility, 6-8-2-1': 'المطاولة، ٦-٨-٢-١',
+  'The system, table (8-8)': 'النظام الإنشائي، جدول (8-8)',
+  'Ductility, 6-8-2-1': 'المطاولة، 6-8-2-1',
+  'Every item of this grade is applied in this build.':
+      'كل بنود المطاولة دي مطبّقة في النسخة دي.',
+  '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
   'Adequate': 'كافية',
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',
+  'Foundations, footings and piles are not designed for this: no seismic case '
+      'reaches them, so their design carries gravity alone. The detail is in '
+      'the list below.':
+      'الأساسات والقواعد والخوازيق مش واخدة زلزال: مفيش حالة زلزالية واصلة لهم، '
+      'فتصميمهم على الجاذبية بس. التفصيل في القائمة اللي تحت.',
   'A flat slab inside the system': 'بلاطة مسطحة داخل النظام',
-  'Regular in plan, 8-6-3-2': 'منتظم في المسقط الأفقي، ٨-٦-٣-٢',
-  'Regular in elevation, 8-6-3-3': 'منتظم في المسقط الرأسي، ٨-٦-٣-٣',
+  'Regular in plan, 8-6-3-2': 'منتظم في المسقط الأفقي، 8-6-3-2',
+  'Regular in elevation, 8-6-3-3': 'منتظم في المسقط الرأسي، 8-6-3-3',
   'Plan length, L, along the force': 'طول المسقط L في اتجاه القوة',
   'Plan width, B, the resisting lever': 'عرض المسقط B، ذراع المقاومة',
   'The code formula (B-1)': 'معادلة الكود (B-1)',
@@ -1791,7 +1806,7 @@ const Map<String, String> _ar = {
   'Change': 'تغيير',
   'Clear': 'مسح',
   'Table (8-2-b) p.119: the zone of each place':
-      'جدول (٨-٢-ب) p.119: منطقة كل مكان',
+      'جدول (8-2-ب) p.119: منطقة كل مكان',
   'Search a governorate or a city': 'دوّر على محافظة أو مدينة',
   'not entered': 'مش مدخل',
   'Regular': 'منتظم',
@@ -1842,15 +1857,15 @@ const Map<String, String> _ar = {
   'Stopped here: {0} — {1}': 'وقفت هنا: {0} — {1}',
   'WHAT THE CODE REFUSES': 'اللي الكود بيرفضه',
   'a_g': '‏a_g',
-  'Table (8-2-b) p.119': 'جدول (٨-٢-ب) p.119',
-  'Table (8-2-a) p.116': 'جدول (٨-٢-أ) p.116',
+  'Table (8-2-b) p.119': 'جدول (8-2-ب) p.119',
+  'Table (8-2-a) p.116': 'جدول (8-2-أ) p.116',
   'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}':
       'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}',
   'The storey drift': 'الحركة النسبية للدور',
   'Overturning': 'الانقلاب',
   'Sliding': 'الانزلاق',
   '{0}: the floor of clause 8-4-2-1-4, a_g is not below it':
-      '{0}: أرضية البند ٨-٤-٢-١-٤، وa_g مش أقل منها',
+      '{0}: أرضية البند 8-4-2-1-4، وa_g مش أقل منها',
   '{0} {1} · {2}{3}': '{0} {1} · {2}{3}',
   '{0} · the top storey carries {1}': '{0} · والدور الأخير عليه {1}',
   '{0} · the limit is {1}': '{0} · والحد {1}',
@@ -1865,8 +1880,8 @@ const Map<String, String> _ar = {
       'θ ≤ 0.10 فمفيش 1/(1−θ): القص التصميمي هو F_b',
   'Every seismic force multiplied by 1/(1-θ) = {0}':
       'كل قوة زلزالية مضروبة في 1/(1−θ) = {0}',
-  'Type 1, the whole country': 'نوع ١ — البلد كله',
-  'Type 2, the coast': 'نوع ٢ — الساحل',
+  'Type 1, the whole country': 'نوع 1 — البلد كله',
+  'Type 2, the coast': 'نوع 2 — الساحل',
   'The numbers the project already holds': 'الأرقام اللي المشروع شايلها',
   'The storey heights, the plan and the loads are typed here, not read from the project. The model carries the floors and their heights, and the loads are areal, so a storey weight is not in it: reading a half-built model would put a number on the page that nobody chose.': 'ارتفاعات الأدوار والمسقط والأحمال بتتكتب هنا، مش بتتقرأ من المشروع. الموديل شايل عدد الأدوار وارتفاعاتها، والأحمال مساحية، فوزن الدور مش موجود فيه: القراءة من موديل نصّه مبني بتحط رقم محدش اختاره.',
   // Table (7-1) is a list of Egyptian sites, and the picker draws it on a
@@ -2500,7 +2515,19 @@ bool get isArabic => AppState.instance.language == 'ar';
 /// hook that makes the drift catchable.
 const Map<String, String> translations = _ar;
 
-String tr(String en) => isArabic ? (_ar[en] ?? en) : en;
+String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
+
+/// A hyphenated number inside an Arabic line, kept in one left-to-right run.
+///
+/// Bidi resolves the hyphen between two digit groups to the paragraph's own
+/// direction, so a clause reference in an Arabic sentence comes out with its
+/// groups in the wrong order: the render printed 6-2-8-6 for 6-8-2-1. The
+/// isolate fixes it, and it is applied to every Arabic string on the way out so
+/// a reference cannot come out backwards on any page.
+String ltrRefs(String s) => s.replaceAllMapped(
+  RegExp(r'[0-9\u0660-\u0669]+(?:-[0-9\u0660-\u0669]+)+'),
+  (m) => '\u2066${m.group(0)}\u2069',
+);
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
@@ -2510,7 +2537,9 @@ String trf(String en, List<String> args) {
   for (var i = 0; i < args.length; i++) {
     s = s.replaceAll('{$i}', args[i]);
   }
-  return s;
+  // The slots are filled after the lookup, so the numbers a caller passes in
+  // are covered here rather than at every call site.
+  return isArabic ? ltrRefs(s) : s;
 }
 
 /// An Arabic name inside a Latin sentence: wrapped as a right-to-left run, so

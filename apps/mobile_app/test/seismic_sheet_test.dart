@@ -116,7 +116,8 @@ void main() {
         '-',
       ]).stdout.toString();
       // The number the chapter's example prints, and the clause it came from.
-      expect(text, contains('257.47'));
+      // R = 4.25 by 6-8-2-1 while the detailing is not in the build.
+      expect(text, contains('302.91'));
       expect(text, contains('8-16'));
       expect(text, contains('p.136'));
       // The chain, the checks and what the sheet does not do.
@@ -126,7 +127,7 @@ void main() {
       // number, is what the extraction keeps in order.
       expect(text, contains('p.124'));
       // The storeys, one line each.
-      expect(text, contains('73.56'));
+      expect(text, contains('86.54'));
     },
   );
 }

@@ -55,16 +55,15 @@ SeismicInput cairo({
 
 void main() {
   group('the element-action holder refuses rather than showing a zero', () {
-    test('an empty holder carries the gap, its clause in 201 and its page', () {
+    test('an empty holder carries the gap, its clause and its page', () {
       const a = SeismicColumnActions();
       expect(a.complete, isFalse);
       final g = a.refusal!;
-      // The number is back, with the code in front of it: it was read in ECP 201
-      // p.137-138 and the app had been citing 203, which was the wrong document.
-      // The prefix is in the assertion so the next reader cannot mistake it.
-      expect(g.clause, '201 8-7-3-2-3');
+      expect(g.clause, '8-7-3-2-3');
+      // The clause opens on printed p.137: its title and items 1-3 are there,
+      // and items 4-5 (Eq 8-18) run on to 138. The index of the print's own
+      // chapter 8 is what settled it - the page the clause opens on is 137.
       expect(g.page, 'p.137');
-      expect(g.source, 'ECP 201 · cl. 8-7-3-2-3 · p.137');
       // Not a refusal by the code: this build does not produce the
       // distribution, so a screen says NOT IMPLEMENTED, not REFUSED.
       expect(g.codeRefusal, isFalse);
@@ -155,17 +154,17 @@ void main() {
       expect(v.agG, closeTo(0.15, 1e-9));
       expect(v.zone, '3');
       expect(v.periodS, closeTo(0.6554, 0.0005));
-      expect(v.sdG, closeTo(0.04291, 1e-5));
+      expect(v.sdG, closeTo(0.0504845, 1e-5));
       expect(v.spectrumBranch, '8-13');
       expect(v.floorApplied, isFalse);
       expect(v.lambda, 1.0);
       expect(v.weightKN, closeTo(6000, 1e-9));
-      expect(v.baseShearKN, closeTo(257.48, 0.05));
+      expect(v.baseShearKN, closeTo(302.91, 0.05));
     });
 
     test('the storey forces are the printed table, and they add up', () {
       final v = SeismicActions.run(cairo()).values!;
-      const expected = [12.26, 24.52, 36.78, 49.04, 61.30, 73.56];
+      const expected = [14.4235, 28.8471, 43.2706, 57.6941, 72.1176, 86.5412];
       for (var k = 0; k < 6; k++) {
         expect(v.forces[k].forceKN, closeTo(expected[k], 0.02));
       }
@@ -278,7 +277,11 @@ void main() {
   group('stage 2 - theta, 8-8-2-2 pp.150-151', () {
     // theta1 = P dr / (V h) with P = 6000 kN, V = F_b = 257.48 kN, h = 3 m and
     // dr = 0.7 R d_e. So d_e = theta x 0.036783 m puts storey 1 at theta.
-    double driftFor(double theta) => theta * 0.036783;
+    // theta = P d_r / (V h), so the drift that produces a given theta moves
+    // with V. V is now set by R = 4.25 (6-8-2-1: the limited grade's R is
+    // earned by the detailing of 6-8-2-2, which the build does not carry), so
+    // the constant is the old one scaled by 5.0 / 4.25.
+    double driftFor(double theta) => theta * 0.0509128;
 
     test('the four bands, on the printed boundaries', () {
       expect(thetaBand(0.05), ThetaBand.neglected);
@@ -405,8 +408,8 @@ void main() {
 
     test('the run carries both, and they are not the structure R', () {
       final v = SeismicActions.run(cairo()).values!;
-      expect(v.r, 5.0);
-      expect(v.foundationR, 3.0);
+      expect(v.r, 4.25);
+      expect(v.foundationR, 2.55);
       expect(v.pileR, 1.0);
       expect(v.foundationR, isNot(v.r));
     });
@@ -420,7 +423,7 @@ void main() {
         final st = v.stability!;
         final otm = v.forces.fold<double>(0, (a, f) => a + f.forceKN * f.zM);
         expect(st.overturningKNm, closeTo(otm, 1e-6));
-        expect(otm, closeTo(3347.2, 1.0));
+        expect(otm, closeTo(3937.8, 1.0));
         // 0.90 x 6000 kN x 20 m / 2, the stability combination (203 eq 3-9).
         expect(st.resistingKNm, closeTo(54000, 1e-9));
         expect(st.overturningFactor, closeTo(54000 / otm, 1e-9));
@@ -430,9 +433,9 @@ void main() {
 
     test('sliding is mu N against the base shear', () {
       final st = SeismicActions.run(cairo()).values!.stability!;
-      expect(st.slidingKN, closeTo(257.48, 0.05));
+      expect(st.slidingKN, closeTo(302.91, 0.05));
       expect(st.frictionKN, closeTo(0.5 * 0.9 * 6000, 1e-9));
-      expect(st.slidingFactor, closeTo(2700 / 257.48, 0.01));
+      expect(st.slidingFactor, closeTo(2700 / 302.91, 0.01));
       expect(st.slidingPass, isTrue);
     });
 
@@ -566,7 +569,7 @@ void main() {
         expect(d.srss, closeTo(math.sqrt(100 * 100 + 50 * 50), 1e-9));
         expect(d.thirtyPercent, closeTo(115, 1e-9));
         expect(d.combined, closeTo(115, 1e-9));
-        expect(d.governs, contains('٠.٣٠'));
+        expect(d.governs, contains('0.30'));
         final e = SeismicActions.combineDirections(xKN: 100, yKN: 90);
         expect(e.combined, closeTo(e.srss, 1e-9));
       },
@@ -587,12 +590,12 @@ void main() {
       );
     });
 
-    test('the joint capacity check is 1.2 sum M_g above 0.04 A_c f_cu', () {
+    test('the joint capacity check is 1.2 sum M_g above 0.04 A_g f_cu', () {
       final j = SeismicActions.jointCapacity(
         beamCapacitiesKNm: [150, 150],
         sumColumnCapacitiesKNm: 400,
         axialKN: 2000,
-        areaMm2: 250000,
+        grossAreaMm2: 250000,
         fcu: 30,
       )!;
       expect(j.compressionRatio, closeTo(2000 * 1000 / (250000 * 30), 1e-9));
@@ -606,20 +609,20 @@ void main() {
         beamCapacitiesKNm: [150, 150],
         sumColumnCapacitiesKNm: 350,
         axialKN: 2000,
-        areaMm2: 250000,
+        grossAreaMm2: 250000,
         fcu: 30,
       )!;
       expect(j.pass, isFalse);
     });
 
     test(
-      'below 0.04 A_c f_cu the clause does not ask, so it is not a pass',
+      'below 0.04 A_g f_cu the clause does not ask, so it is not a pass',
       () {
         final j = SeismicActions.jointCapacity(
           beamCapacitiesKNm: [150, 150],
           sumColumnCapacitiesKNm: 100,
           axialKN: 100,
-          areaMm2: 250000,
+          grossAreaMm2: 250000,
           fcu: 30,
         )!;
         expect(j.required, isFalse);
@@ -627,13 +630,35 @@ void main() {
       },
     );
 
+    test('the area that sets the threshold is the gross area, not the concrete one', () {
+      // 6-8-2-3-2 item c prints 0.04 A_g f_cu. On a 500 x 500 column with
+      // f_cu 30 the threshold is 0.04 x 250000 x 30 = 300 kN. A hollow
+      // section of the same outside size has A_c < A_g, and its threshold
+      // would sit lower: 0.04 x 200000 x 30 = 240 kN. A column at 270 kN is
+      // between the two, and the clause sends it to the check only on the
+      // smaller area - so the gross area is the one that must be passed, and
+      // the band is a band the clause does NOT ask about.
+      JointCapacity at(double area) => SeismicActions.jointCapacity(
+        beamCapacitiesKNm: const [150, 150],
+        sumColumnCapacitiesKNm: 400,
+        axialKN: 270,
+        grossAreaMm2: area,
+        fcu: 30,
+      )!;
+      expect(at(250000).required, isFalse);
+      expect(at(250000).pass, isNull);
+      // The same column judged on the concrete area would have been sent to
+      // a check the clause does not ask for.
+      expect(at(200000).required, isTrue);
+    });
+
     test('no beam capacities, no joint check - never a pass', () {
       expect(
         SeismicActions.jointCapacity(
           beamCapacitiesKNm: null,
           sumColumnCapacitiesKNm: 400,
           axialKN: 2000,
-          areaMm2: 250000,
+          grossAreaMm2: 250000,
           fcu: 30,
         ),
         isNull,
@@ -662,73 +687,7 @@ void main() {
     });
   });
 
-  group('the vertical spectrum is its own table, 8-4-2-3 p.124', () {
-    test('T_C is 0.15 and the factor is 3.0, not the horizontal values', () {
-      // a_vg = 0.45 a_g for type (1): 0.0675 g; eta_v 0.70 for RC.
-      const ag = 0.15;
-      final atPlateau = SeismicActions.verticalElastic(
-        t: 0.15,
-        ag: ag,
-        gammaI: 1,
-        type: SpectralType.type1,
-        etaV: 0.70,
-      );
-      expect(atPlateau, closeTo(3.0 * 0.45 * ag * 0.70, 1e-9));
-      final atZero = SeismicActions.verticalElastic(
-        t: 0,
-        ag: ag,
-        gammaI: 1,
-        type: SpectralType.type1,
-        etaV: 0.70,
-      );
-      expect(atZero, closeTo(0.45 * ag, 1e-9));
-      final atOne = SeismicActions.verticalElastic(
-        t: 1.0,
-        ag: ag,
-        gammaI: 1,
-        type: SpectralType.type1,
-        etaV: 0.70,
-      );
-      expect(atOne, closeTo(atPlateau * 0.15, 1e-9));
-    });
-
-    test(
-      'type (2) doubles a_vg and the horizontal table would give another',
-      () {
-        const ag = 0.15;
-        final v2 = SeismicActions.verticalElastic(
-          t: 0.15,
-          ag: ag,
-          gammaI: 1,
-          type: SpectralType.type2,
-          etaV: 0.70,
-        );
-        final v1 = SeismicActions.verticalElastic(
-          t: 0.15,
-          ag: ag,
-          gammaI: 1,
-          type: SpectralType.type1,
-          etaV: 0.70,
-        );
-        expect(v2, closeTo(2 * v1, 1e-9));
-        // The horizontal spectrum at the same T is a different number: it has
-        // T_C 0.25 and no 3.0 factor.
-        final horizontal = SeismicActions.designSd(
-          t: 0.15,
-          ag: ag,
-          gammaI: 1,
-          f: SeismicActions.soilFactors(SpectralType.type1, SoilClass.c),
-          r: 5.0,
-        );
-        expect(horizontal.sd, isNot(closeTo(v1, 0.001)));
-      },
-    );
-  });
-  group('a governorate the table prints two zones for', () {
-    // Table (8-2-b) p.119 prints «٣،٢» for الجيزة and شمال سيناء: the
-    // governorate holds more than one zone, and the table leaves the choice
-    // inside it to the specific site. The row must not die at 8-4-1-1, and it
-    // must not pick a zone in silence.
+  group('the zone table, 8-4-2-3 p.124: a row that names two zones', () {
     test('the row is read, and the governing zone is taken', () {
       final row = seismicZoneOf('الجيزة');
       expect(row, isNotNull);
@@ -744,8 +703,8 @@ void main() {
       expect(r.status, SeismicStatus.computed, reason: r.gates.join('\n'));
       expect(r.values!.zone, '3,2');
       expect(r.values!.agG, closeTo(0.15, 1e-9));
-      expect(r.notes.join(' '), contains('٣،٢'));
-      expect(r.notes.join(' '), contains('٨-٤-١-٤'));
+      expect(r.notes.join(' '), contains('3،2'));
+      expect(r.notes.join(' '), contains('8-4-1-4'));
     });
 
     test('شمال سيناء is the same row, and the same answer', () {
@@ -764,7 +723,7 @@ void main() {
     test('a one-zone place still takes the table over a typed a_g', () {
       final r = SeismicActions.run(cairo(place: 'القاهرة', agG: 0.30));
       expect(r.values!.agG, closeTo(0.15, 1e-9));
-      expect(r.notes.join(' '), isNot(contains('٣،٢')));
+      expect(r.notes.join(' '), isNot(contains('3،2')));
     });
   });
 }

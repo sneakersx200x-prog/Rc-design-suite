@@ -21,6 +21,7 @@ import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
 import 'seismic_card.dart';
+import 'seismic_detailing.dart';
 import 'seismic_engine.dart';
 import 'seismic_project.dart';
 import 'seismic_zones.dart';
@@ -29,6 +30,12 @@ import 'seismic_zones.dart';
 /// reference the UI pass set: a section reads as a section, and the gap under
 /// its name is the same on every one.
 const double kSeismicHeaderToField = 28.0;
+
+/// The palette's red: the colour a caveat's mark wears. The olive is not this
+/// colour and must not become it - the reader has set the olive to mean "this
+/// is what I have selected", so a warning painted olive would say the opposite
+/// of what it means. The box stays grey and quiet; the mark is the red.
+const Color kCaveatMark = Color(0xFFE25348);
 
 /// The blank between one section's last row and the next section's header.
 /// Tuned against the measured row height so that a section holding one field
@@ -283,8 +290,11 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final failed = report.status == SeismicStatus.failed;
     final values = blocked ? null : report.values;
     final word = _stateWord(blocked, refused, failed);
+    // Only a refusal is red. A page waiting for an input is not a verdict, so it
+    // does not wear the review's amber either: the word says «not entered yet»
+    // and the colour says «nothing to see here yet».
     final colour = blocked
-        ? (refused ? p.fail : p.review)
+        ? (refused ? p.fail : p.muted)
         : (failed ? p.fail : p.pass);
 
     return SheetScaffold(
@@ -299,7 +309,11 @@ class _SeismicScreenState extends State<SeismicScreen> {
           : (failed
                 ? tr('A check the chapter requires does not pass')
                 : tr('Every number below names its clause and its page')),
-      tabs: [tr('SEISMIC')],
+      // One tab is not a tab: the sheet's own title already says SEISMIC, and a
+      // strip with one tab prints the word twice under an indicator that is not
+      // in the palette. The strip is for choosing between tabs; there is
+      // nothing to choose here.
+      tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
       // The caveat is not the sheet's footer. The strongest warning on the
@@ -313,7 +327,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
         const _CaveatRow(),
         const SizedBox(height: 10),
         _AnswerStrip(values: values, colour: colour, word: word),
-        const SizedBox(height: 12),
+        const _FoundationGapRow(),
+        const SizedBox(height: 6),
         _Line(
           text: blocked
               ? (refused
@@ -352,6 +367,20 @@ class _SeismicScreenState extends State<SeismicScreen> {
             trailing: 'ECP 201 · 8',
             children: [
               for (final row in seismicChainRows(report)) _Row(row: row),
+            ],
+          ),
+          SizedBox(height: kSeismicSectionGap),
+          _Section(
+            id: 'detailing',
+            name: tr('THE DETAILING THE GRADE ASKS FOR'),
+            trailing: _ductility == DuctilityLevel.adequate
+                ? '6-8-2-3-1 · 6-8-2-3-2'
+                : '6-8-2-2 · 6-8-2-2-3',
+            children: [
+              if (_system != null && _ductility != null)
+                _RWarning(system: _system!, level: _ductility!),
+              if (_ductility != null) _OpenItemsLine(level: _ductility!),
+              for (final r in seismicDetailingRows(_ductility)) _Row(row: r),
             ],
           ),
           SizedBox(height: kSeismicSectionGap),
@@ -515,7 +544,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         _Section(
           id: 'storeyInputs',
           name: tr('THE STOREYS AND THE PLAN'),
-          trailing: '8-7-1',
+          trailing: '8-7-1 · p.134',
           children: [
             for (var k = 0; k < _storeys.length; k++)
               _StoreyFields(
@@ -652,13 +681,16 @@ class _AnswerStrip extends StatelessWidget {
     // engineer chose (table 8-8) and the foundation's share of it (8-8-2-6)
     // are two different numbers, and a tile labelled only 'R' shows the one
     // nobody expects. Each gets its own name and its own symbol.
-    final cells = <(String, String, String)>[
-      (tr('Base shear'), 'F_b', cell(v?.baseShearKN, 1)),
-      (tr('Spectrum'), 'S_d', cell(v?.sdG, 4)),
-      (tr('Period'), 'T₁', cell(v?.periodS, 3)),
-      (tr('Stability'), 'θ', cell(v?.thetaMax, 3)),
-      (tr('Response factor'), 'R', cell(v?.r, 2)),
-      (tr('Foundation factor'), 'R_f', cell(v?.foundationR, 2)),
+    // A number without its unit is not a number: F_b in kN, S_d as a fraction
+    // of g, T in seconds, and θ, R and R_f are ratios with no unit at all - an
+    // empty unit prints nothing rather than a dash that could be read as one.
+    final cells = <(String, String, String, String)>[
+      (tr('Base shear'), 'F_b', cell(v?.baseShearKN, 1), 'kN'),
+      (tr('Spectrum'), 'S_d', cell(v?.sdG, 4), 'g'),
+      (tr('Period'), 'T₁', cell(v?.periodS, 3), 's'),
+      (tr('Stability'), 'θ', cell(v?.thetaMax, 3), ''),
+      (tr('Response factor'), 'R', cell(v?.r, 2), ''),
+      (tr('Foundation factor'), 'R_f', cell(v?.foundationR, 2), ''),
     ];
 
     return Container(
@@ -710,6 +742,7 @@ class _AnswerStrip extends StatelessWidget {
                         label: cells[row * 3 + col].$1,
                         symbol: cells[row * 3 + col].$2,
                         value: cells[row * 3 + col].$3,
+                        unit: cells[row * 3 + col].$4,
                         colour: v == null ? p.mutedDeep : p.ink,
                       ),
                     ),
@@ -727,10 +760,11 @@ class _Cell extends StatelessWidget {
     required this.label,
     required this.symbol,
     required this.value,
+    required this.unit,
     required this.colour,
   });
 
-  final String label, symbol, value;
+  final String label, symbol, value, unit;
   final Color colour;
 
   @override
@@ -770,6 +804,19 @@ class _Cell extends StatelessWidget {
                 ),
               ),
             ),
+            if (unit.isNotEmpty) ...[
+              const SizedBox(width: 3),
+              Text(
+                unit,
+                style: MTypeSheet.of(context).unit.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: colour.withValues(alpha: 0.75),
+                ),
+              ),
+            ],
             const SizedBox(width: 7),
             Text(
               sym(symbol),
@@ -796,22 +843,23 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No bar at the head of the line. It was a 3 px rule, and in a right-to-left
+    // sentence it sits where a letter would: a reader takes it for a glyph cut
+    // off the end of the sentence. The colour already says what the line is.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 3,
-          height: 13,
-          margin: const EdgeInsets.only(top: 2, right: 8),
-          color: colour.withValues(alpha: 0.7),
-        ),
         Expanded(
           child: Text(
             text,
+            // Two lines, not one with an ellipsis: a sentence cut in the middle
+            // of an Arabic clause reads as a defect, not as an abbreviation.
+            maxLines: 2,
             style: MTypeSheet.of(context).item.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
+              height: 1.4,
               color: colour,
             ),
           ),
@@ -865,8 +913,6 @@ class _CaveatRow extends StatefulWidget {
 class _CaveatRowState extends State<_CaveatRow> {
   bool _open = false;
 
-  static const _warn = Color(0xFFC77700);
-
   TextStyle _style(SheetPalette p, {bool strong = false}) => TextStyle(
     fontFamily: 'Manrope',
     fontFamilyFallback: const ['NotoSansArabic'],
@@ -874,6 +920,28 @@ class _CaveatRowState extends State<_CaveatRow> {
     fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
     height: 1.5,
     color: strong ? p.inkSoft : p.mutedDeep,
+  );
+
+  /// The tag the mark carries. Red words on a red wash, small: it says what
+  /// the triangle means without shouting the sentence twice.
+  Widget _tag() => Container(
+    key: const ValueKey('caveat-tag'),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    decoration: BoxDecoration(
+      color: kCaveatMark.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Text(
+      tr('NOT VERIFIED'),
+      style: const TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: ['NotoSansArabic'],
+        fontSize: 9,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.4,
+        color: kCaveatMark,
+      ),
+    ),
   );
 
   @override
@@ -895,14 +963,13 @@ class _CaveatRowState extends State<_CaveatRow> {
           children: [
             Row(
               children: [
-                const Icon(Icons.info_outline, size: 15, color: _warn),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    tr('NOT VERIFIED'),
-                    style: _style(p, strong: true),
-                  ),
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 15,
+                  color: kCaveatMark,
                 ),
+                const SizedBox(width: 8),
+                Expanded(child: Align(alignment: Alignment.centerRight, child: _tag())),
                 Icon(
                   _open ? Icons.expand_less : Icons.expand_more,
                   size: 16,
@@ -938,15 +1005,17 @@ class _Row extends StatelessWidget {
     final p = context.palette;
     final tone = switch (row.kind) {
       SeismicRowKind.value => p.ink,
-      SeismicRowKind.unset => p.review,
+      SeismicRowKind.unset => p.muted,
       SeismicRowKind.refused => p.fail,
       SeismicRowKind.notBuilt => p.mutedDeep,
+      SeismicRowKind.partial => p.review,
     };
     final word = switch (row.kind) {
       SeismicRowKind.value => row.value,
       SeismicRowKind.unset => tr('not entered yet'),
       SeismicRowKind.refused => tr('the code refuses'),
       SeismicRowKind.notBuilt => tr('not implemented'),
+      SeismicRowKind.partial => tr('partly implemented'),
     };
     final style = MTypeSheet.of(context);
     // A sentence in the value slot takes its own line under the label. Pushed
@@ -959,7 +1028,10 @@ class _Row extends StatelessWidget {
       style: style.item.copyWith(
         fontFamily: 'Manrope',
         fontFamilyFallback: const ['NotoSansArabic'],
-        color: row.kind == SeismicRowKind.value ? p.inkSoft : tone,
+        // The label is never the state. It used to take the row's tone, and a
+        // partial row then turned four lines of prose amber: the mark grew until
+        // it was the content, and the page was yellow instead of marked.
+        color: p.inkSoft,
       ),
     );
     final value = Text(
@@ -1013,7 +1085,7 @@ class _Row extends StatelessWidget {
                   fontSize: 9,
                   height: 1.45,
                   letterSpacing: 0,
-                  color: row.kind == SeismicRowKind.value ? p.mutedDeep : tone,
+                  color: p.mutedDeep,
                 ),
               ),
             ),
@@ -1033,7 +1105,9 @@ class _GateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final tone = gate.codeRefusal ? p.fail : p.review;
+    // A gate is an open question, not a review: it is grey. Only a clause that
+    // forbids the building is red.
+    final tone = gate.codeRefusal ? p.fail : p.muted;
     final style = MTypeSheet.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
@@ -1077,14 +1151,14 @@ class _GateRow extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            gate.message,
+            ltrRefs(gate.message),
             style: style.meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9,
               height: 1.5,
               letterSpacing: 0,
-              color: tone,
+              color: p.mutedDeep,
             ),
           ),
         ],
@@ -1237,7 +1311,7 @@ class _PlaceField extends StatelessWidget {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9,
               letterSpacing: 0,
-              color: place == null ? p.review : p.mutedDeep,
+              color: p.mutedDeep,
             ),
           ),
           const SizedBox(height: 6),
@@ -1483,7 +1557,7 @@ class _Num extends StatelessWidget {
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    color: empty ? p.review : p.mutedDeep,
+                    color: p.mutedDeep,
                   ),
                 ),
               ],
@@ -1520,7 +1594,7 @@ class _Num extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
                     color: empty
-                        ? p.review.withValues(alpha: 0.45)
+                        ? p.muted.withValues(alpha: 0.35)
                         : p.fill.withValues(alpha: 0.12),
                   ),
                 ),
@@ -1574,7 +1648,7 @@ class _Pick<T> extends StatelessWidget {
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    color: p.review,
+                    color: p.mutedDeep,
                   ),
                 ),
             ],
@@ -1659,7 +1733,7 @@ class _Regular extends StatelessWidget {
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    color: p.review,
+                    color: p.mutedDeep,
                   ),
                 ),
             ],
@@ -1902,4 +1976,182 @@ class _StoreyEdit {
     liveKN: liveKN!,
     elasticDriftM: driftM,
   );
+}
+
+/// The one line the detailing block exists for: the R on the page, and why it
+/// is that number rather than the grade's own.
+///
+/// 6-8-2-1 (printed p.6-81) ties R to compliance with the requirements, and the
+/// footnote of table (8-8) on 201 p.155 makes the adequate values conditional
+/// on a detailing that lets plastic hinges form at the joints. So a grade whose
+/// detailing is not in the build does not get the grade's R: it gets 85 % of
+/// the limited value. Printing 7.0 beside a warning would be a page that says
+/// two things and lets the reader walk away with the larger one.
+class _RWarning extends StatelessWidget {
+  const _RWarning({required this.system, required this.level});
+
+  final StructuralSystem system;
+  final DuctilityLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final style = MTypeSheet.of(context);
+    final r = SeismicActions.responseFactor(system, level);
+    final reason = SeismicActions.responseFactorReason(system, level);
+    final held = reason.isEmpty;
+    final tone = held ? p.mutedDeep : p.fail;
+    final gradeWord = switch (level) {
+      DuctilityLevel.adequate => tr('Adequate'),
+      DuctilityLevel.limited => tr('Limited'),
+      DuctilityLevel.belowLimited => tr('Below the limited rules'),
+    };
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: tone.withValues(alpha: 0.45), width: 1),
+        color: tone.withValues(alpha: 0.06),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                sym('R = ${(r ?? 0).toStringAsFixed(2)}'),
+                style: style.value.copyWith(
+                  fontFamily: 'Manrope',
+                  fontSize: 20,
+                  color: tone,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  held
+                      ? tr('the grade and its detailing agree')
+                      : tr('{0}: {1} of {2} requirements met')
+                          .replaceAll('{0}', gradeWord)
+                          .replaceAll(
+                            '{1}',
+                            sym('${detailingCount(level).applied}'),
+                          )
+                          .replaceAll('{2}', sym('${detailingCount(level).all}')),
+                  style: style.meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: tone,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (reason.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              ltrRefs(reason),
+              style: style.meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.6,
+                color: p.ink,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The line that keeps the number above it honest. The base shear on this page
+/// is a real number, and the footings, the caps and the combined footings are
+/// designed without it: a reader who carries F_b to the footing screen and
+/// finds no seismic case there has been told two different things by one app.
+/// This row sits in the same view as the number, in the warning colour, and
+/// points at the list below that says the same thing in full.
+class _FoundationGapRow extends StatelessWidget {
+  const _FoundationGapRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('foundation-gap'),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+      decoration: BoxDecoration(
+        color: context.palette.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            size: 14,
+            color: kCaveatMark,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              tr(
+                'Foundations, footings and piles are not designed for this: no '
+                'seismic case reaches them, so their design carries gravity '
+                'alone. The detail is in the list below.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.45,
+                color: context.palette.inkSoft,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How many of the grade's requirements this build carries, and how many it
+/// does not. `detailingOpen` was written with the detailing block and read by
+/// nothing: the page showed every item one by one and never answered the
+/// question the list is asked - how much is left. One line, no new number: the
+/// count of the rows under it.
+class _OpenItemsLine extends StatelessWidget {
+  const _OpenItemsLine({required this.level});
+
+  final DuctilityLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final open = detailingOpen(level).length;
+    final all = detailingCount(level).all;
+    return Padding(
+      key: const ValueKey('detailing-open'),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        open == 0
+            ? tr('Every item of this grade is applied in this build.')
+            : trf('{0} of {1} items are still open.', [
+                sym('$open'),
+                sym('$all'),
+              ]),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          height: 1.45,
+          fontWeight: FontWeight.w700,
+          color: open == 0 ? p.pass : p.muted,
+        ),
+      ),
+    );
+  }
 }

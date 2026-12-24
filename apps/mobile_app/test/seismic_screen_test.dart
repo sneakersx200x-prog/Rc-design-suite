@@ -25,7 +25,9 @@ void _project({String language = 'ar'}) {
 }
 
 /// The worked building of the chapter, as the engine's own test states it:
-/// Cairo, zone 3, type (1), soil C, R = 5.0, six storeys of 3 m, W = 6000 kN.
+/// Cairo, zone 3, type (1), soil C, six storeys of 3 m, W = 6000 kN. R is
+/// 4.25, not the limited grade's 5.0: 6-8-2-1 earns the grade's R from the
+/// detailing, and the detailing of 6-8-2-2 is not in the build.
 SeismicInput cairo({
   bool? regularInPlan = true,
   bool? regularInElevation = true,
@@ -105,7 +107,7 @@ void main() {
     // The strip is there from the first frame, with a dash where a number is
     // not computed yet, and the base shear is not one of them.
     expect(find.byKey(const ValueKey('answer-strip')), findsOneWidget);
-    expect(find.text('257.48'), findsNothing);
+    expect(find.text('302.91'), findsNothing);
     // No verdict word for a form nobody filled.
     expect(find.text('FAIL'), findsNothing);
     expect(find.text('راسب'), findsNothing);
@@ -120,20 +122,20 @@ void main() {
     await pump(tester, initial: cairo());
 
     expect(find.text('محسوب'), findsWidgets);
-    // F_b = S_d lambda W = 257.47 kN on this engine's arithmetic (the printed
-    // example rounds to 257.48, which the engine's own test allows within
-    // 0.05), to the first decimal in the strip and the second in the chain.
-    expect(find.textContaining('257.5'), findsWidgets);
-    expect(find.textContaining('257.47'), findsWidgets);
-    // T1 and S_d from the printed example.
+    // F_b = S_d lambda W with R = 4.25 (6-8-2-1: the grade's R is earned by
+    // the detailing, and the detailing of 6-8-2-2 is not in the build), to the
+    // first decimal in the strip and the second in the chain.
+    expect(find.textContaining('302.9'), findsWidgets);
+    expect(find.textContaining('302.91'), findsWidgets);
+    // T1 and S_d: the period is the printed example's, S_d carries the new R.
     expect(find.textContaining('0.6554'), findsWidgets);
-    expect(find.textContaining('0.0429'), findsWidgets);
+    expect(find.textContaining('0.050'), findsWidgets);
     // The chain carries the chapter, not only the numbers.
     expect(find.textContaining('8-16'), findsWidgets);
     expect(find.textContaining('p.136'), findsWidgets);
     // The storey table is the printed table.
     expect(find.byKey(const ValueKey('storey-table')), findsOneWidget);
-    expect(find.textContaining('73.56'), findsWidgets);
+    expect(find.textContaining('86.54'), findsWidgets);
   });
 
   testWidgets('an irregular building is refused by name, with its clause', (
@@ -145,7 +147,7 @@ void main() {
     expect(find.text('الكود بيرفض'), findsWidgets);
     expect(find.textContaining('8-7-3-2-1'), findsWidgets);
     // A refusal is not a form: no base shear is printed beside it.
-    expect(find.textContaining('257.4'), findsNothing);
+    expect(find.textContaining('302.9'), findsNothing);
   });
 
   testWidgets('a frame with no ductility answer asks for it', (tester) async {

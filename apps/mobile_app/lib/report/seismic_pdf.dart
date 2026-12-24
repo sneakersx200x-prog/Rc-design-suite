@@ -153,6 +153,11 @@ class SeismicPdfReport {
     int sheetCount = 2,
   }) {
     final v = report.values;
+    // The sheet prints the R the engine used, which is 4.25 while the
+    // detailing of the grade is not in the build (6-8-2-1). The detailing list
+    // itself is on the screen and not on this sheet yet: the sheet has two
+    // pages and its second one is already full, and a page that silently drops
+    // its last rows is worse than a page that does not claim them.
     final limits = seismicLimitRows(t: (s) => s);
 
     // The screen wraps every Latin run in an isolate pair so the bidi
