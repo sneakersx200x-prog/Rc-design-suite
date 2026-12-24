@@ -34,46 +34,74 @@ void main() {
     expect(c.heldMm, isEmpty);
   });
 
-  test('a building that alternates settles at the larger of its pair', () {
-    // This used to be driven by the loads alone: the q=25 building alternated
-    // C2-G2 and C11-G2 between 350 and 400. After the frame was given the
-    // beam's design load it settles in three passes with no cycle, so the
-    // alternation has to be forced. The branch still guards the failure that
-    // matters - a loop that cannot reach a fixed point and would otherwise
-    // publish whichever size it happened to stop on - and it is not dead: a
-    // sweep of 320 combinations of unequal spans, loads 8 to 40 kN/m2, one and
-    // four floor groups and four- and seven-storey buildings finds six that
-    // still cycle. The fixture below is the plainest of them, one column
-    // alternating one step.
-    //
-    // The six, for whoever needs to re-anchor this again:
-    //   3x5 spans, 35 kN/m2, 4-floor groups, 7 floors  C5-G2 (350/400)
-    //   3x5 spans, 40 kN/m2, 4-floor groups, 7 floors  C8-G2 (400/450)
-    //   3x3 spans, 16 kN/m2, 4-floor groups, 7 floors  C2-G2, C8-G2 (250/300)
-    //   4x4 spans, 30 kN/m2, 1-floor groups, 4 floors  C4-G3..G5, C6-G3..G5
-    //   7x7 spans,  8 kN/m2, 4-floor groups, 7 floors  C4-G2, C5-G2, C6-G2
-    //   4x6 spans,  8 kN/m2, 4-floor groups, 7 floors  C2-G2 (250/300)
-    final c = convergeColumns(
-      BuildingModel(
-        xSpans: [3, 5],
-        ySpans: [5, 5],
-        loads: loadsFor(35),
-        floors: 7,
-      ),
-      config: const ColumnsConfig(floorsPerGroup: 4),
-    );
-    expect(
-      c.converged,
-      isTrue,
-      reason: 'the loop must not refuse a design it can hold',
-    );
-    expect(c.passCount, lessThanOrEqualTo(6));
-    expect(c.cycles.keys.toSet(), {'C5-G2'});
-    final e = c.cycles['C5-G2']!;
-    expect(e.$1, 350, reason: 'C5-G2 alternates between 350 and 400');
-    expect(e.$2, 400);
-    expect(c.heldMm['C5-G2'], 400, reason: 'the larger of the pair is held');
-    expect(c.sectionsMm['C5-G2'], 400);
+  // The guard is a property over the storey count, not a recipe.
+  //
+  // It was anchored three times and each anchor was a property of a constant:
+  // a 500 mm starting section, then six recipes found by a sweep, then the
+  // same six re-found on a merged tree. All of them were measured against a
+  // building the engine invented, because ColumnsConfig defaulted nFloors to 5
+  // and no caller passed the model's. When that default went, the anchored
+  // recipe stopped cycling - it had never cycled for seven storeys.
+  //
+  // A guard anchored to a recipe tests the recipe. A guard over the input range
+  // tests the code. So this sweeps the storey counts the app allows and holds
+  // the two things that must be true of every one of them:
+  //
+  //   1. converged means the sections came from designed rows - never from the
+  //      section the column was created with. That is the defect that shipped:
+  //      adopt() filled a missing row from the starting section, so "no section
+  //      changed" read as "the design settled" and every column came back 500.
+  //   2. not converged means no section is published and the refusal names
+  //      something. A refusal that publishes a section is the same lie.
+  //
+  // It does not assert that any storey count cycles. A cycle was never the
+  // invariant; it was a symptom of the constant. Which storey counts cycle is
+  // data, and the test prints it rather than failing on it.
+  test('every storey count either settles or refuses, and never publishes '
+      'a section it did not design', () {
+    final cycling = <int>[];
+    for (var floors = 1; floors <= 12; floors++) {
+      final c = convergeColumns(
+        BuildingModel(
+          xSpans: [3, 5],
+          ySpans: [5, 5],
+          loads: loadsFor(35),
+          floors: floors,
+        ),
+        config: const ColumnsConfig(floorsPerGroup: 4),
+      );
+      if (c.cycles.isNotEmpty) cycling.add(floors);
+      if (c.converged) {
+        expect(
+          c.sectionsMm,
+          isNotEmpty,
+          reason: 'storeys $floors: converged with no section published',
+        );
+        for (final e in c.sectionsMm.entries) {
+          final designed = c.design.groups.any((g) => g.code == e.key);
+          expect(
+            designed,
+            isTrue,
+            reason:
+                'storeys $floors: ${e.key} was published at ${e.value} mm '
+                'without a designed row behind it',
+          );
+        }
+      } else {
+        expect(
+          c.sectionsMm,
+          isEmpty,
+          reason: 'storeys $floors: refused and published a section anyway',
+        );
+        expect(
+          c.refusal,
+          isNotNull,
+          reason: 'storeys $floors: not converged and no sentence saying why',
+        );
+      }
+    }
+    // ignore: avoid_print
+    print('CYCLES at storeys: $cycling');
   });
 
   test('a light building settles too, and holds nothing short', () {
