@@ -16,7 +16,10 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/building_3d.dart';
 import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/plan_screen.dart';
+
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -33,6 +36,11 @@ Future<void> _loadFonts() async {
 }
 
 Future<void> _pumpModelScreen(WidgetTester tester) async {
+  // The columns the 3D draws are designed from the design load, and a project
+  // with no loads has none: the picture these goldens record is the building
+  // his loads design, so the loads are entered first.
+  AppState.instance.startProjectIfNone('3d camera');
+  enterLoads();
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);

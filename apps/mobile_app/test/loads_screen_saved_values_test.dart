@@ -8,10 +8,9 @@ import 'package:astruct/loads_engine.dart';
 import 'package:astruct/loads_screen.dart';
 import 'package:astruct/project_store.dart';
 
-// The Loads screen took numbers and kept none of them: it opened on the
-// workbook's values every time and wrote nothing back. His slab thickness and
-// his loads are the inputs every design downstream uses, so they have to
-// survive leaving the screen and reopening the app.
+// The Loads screen keeps what he types, and it no longer opens on the app's own
+// numbers: the seven loads are his, they open empty, and the slab's thickness
+// is printed from the model rather than typed here a second time.
 void main() {
   late Directory tmp;
 
@@ -53,26 +52,36 @@ void main() {
         storeyHeightM: 3.1,
         designLoadKnm2: 12.853,
       );
-      // A slab thickness that is not the workbook's, so nothing passes by
-      // coincidence.
-      AppState.instance.setLoad('tSlab', 250);
+      // A slab thickness that is not the workbook's, on the model where it now
+      // lives, and one load he typed. The other six stay empty.
+      AppState.instance.touch('model', 'slabThicknessM', 0.25);
       AppState.instance.setLoad('live', 3.5);
       await AppState.instance.flush();
     });
 
     await openLoads(tester);
 
+    // The slab's thickness is printed, not a box: the model owns it.
+    expect(find.text('250'), findsOneWidget);
+    expect(
+      fieldWithText('250'),
+      findsNothing,
+      reason: 'the thickness is not a second input on this screen',
+    );
+    // His live load is in its box.
+    expect(fieldWithText('3.5'), findsOneWidget);
+    // And the six he has not entered are empty boxes, not the workbook's
+    // values: the screen says which are missing above them.
     final texts = tester
         .widgetList<TextField>(find.byType(TextField))
         .map((f) => f.controller?.text ?? '')
         .toList();
-    expect(texts, contains('250'), reason: 'his slab thickness: $texts');
-    expect(texts, contains('3.5'), reason: 'his live load: $texts');
     expect(
-      texts,
-      isNot(contains(referenceInputs['tSlab']!.toStringAsFixed(0))),
-      reason: 'the workbook value must not stand where his is',
+      texts.where((t) => t.isEmpty).length,
+      6,
+      reason: 'six of the seven are his to enter and are not entered: $texts',
     );
+    expect(find.textContaining('No design load yet'), findsOneWidget);
   });
 
   testWidgets('a load he types survives the screen being closed and reopened', (
@@ -88,14 +97,14 @@ void main() {
         storeyHeightM: 3.1,
         designLoadKnm2: 12.853,
       );
-      AppState.instance.setLoad('tSlab', 250);
+      AppState.instance.setLoad('live', 3.5);
       await AppState.instance.flush();
     });
 
     await openLoads(tester);
-    await tester.enterText(fieldWithText('250'), '275');
+    await tester.enterText(fieldWithText('3.5'), '3.75');
     await tester.pump();
-    expect(AppState.instance.number('loads', 'tSlab', 0), 275);
+    expect(AppState.instance.number('loads', 'live', 0), 3.75);
 
     // Close and reopen the screen: a new State, controllers rebuilt from the
     // project.
@@ -105,7 +114,7 @@ void main() {
     await openLoads(tester);
 
     expect(
-      fieldWithText('275'),
+      fieldWithText('3.75'),
       findsOneWidget,
       reason: 'the typed value must be on the reopened screen',
     );
@@ -121,7 +130,7 @@ void main() {
       stored = await tester.runAsync(() => AppState.instance.store.list());
       final hit = stored!
           .where((p) => p.name == 'أحمال ٢')
-          .where((p) => p.number('loads', 'tSlab', 0) == 275)
+          .where((p) => p.number('loads', 'live', 0) == 3.75)
           .toList();
       if (hit.isNotEmpty) break;
       await tester.runAsync(
@@ -130,6 +139,33 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     final p = stored!.firstWhere((p) => p.name == 'أحمال ٢');
-    expect(p.number('loads', 'tSlab', 0), 275);
+    expect(p.number('loads', 'live', 0), 3.75);
+  });
+
+  testWidgets('the seven are his: an empty box leaves no design load', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await AppState.instance.ensureLoaded();
+      await AppState.instance.createProject(
+        name: 'أحمال ٣',
+        xSpans: const [5],
+        ySpans: const [6],
+        floors: 5,
+        storeyHeightM: 3.1,
+        designLoadKnm2: 12.853,
+      );
+      await AppState.instance.flush();
+    });
+    expect(AppState.instance.loadsResult, isNull);
+    expect(
+      AppState.instance.loadsInputs.missing.length,
+      7,
+      reason: 'none of the seven has been entered',
+    );
+
+    await openLoads(tester);
+    expect(find.text('No design load yet'), findsOneWidget);
+    expect(find.textContaining('Floor finishes'), findsWidgets);
   });
 }

@@ -258,7 +258,7 @@ class AppState {
     required List<double> ySpans,
     required int floors,
     required double storeyHeightM,
-    required double designLoadKnm2,
+    double? designLoadKnm2,
     List<double>? storeyHeights,
     List<double>? stair,
     double? columnSideM,
@@ -286,7 +286,11 @@ class AppState {
     if (slabThicknessM != null) {
       p.setValue('model', 'slabThicknessM', slabThicknessM);
     }
-    p.setValue('model', 'designLoadKnm2', designLoadKnm2);
+    // Written only when the loads gave one: a project with no loads keeps no
+    // design load rather than an old one.
+    if (designLoadKnm2 != null) {
+      p.setValue('model', 'designLoadKnm2', designLoadKnm2);
+    }
     store.saveSoon(p);
     _bump();
   }
@@ -591,20 +595,33 @@ class AppState {
   /// was typed on.
   LoadsInputs get loadsInputs {
     final r = referenceLoadsInputs();
+    // Each of the seven is his or it is nothing: a project opens with no
+    // loads, so a field is read only when the project holds it. The factors
+    // and the slab's thickness are not read here at all - the factors are the
+    // code's constants, and the thickness is the model's one number.
+    double? entered(String key) =>
+        hasInput('loads', key) ? number('loads', key, 0) : null;
     return LoadsInputs(
       gConc: number('loads', 'gConc', r.gConc),
-      tSlab: number('loads', 'tSlab', r.tSlab),
-      finishes: number('loads', 'finishes', r.finishes),
-      plaster: number('loads', 'plaster', r.plaster),
-      partitions: number('loads', 'partitions', r.partitions),
-      extra: number('loads', 'extra', r.extra),
-      roofFinishes: number('loads', 'roofFinishes', r.roofFinishes),
-      live: number('loads', 'live', r.live),
-      roofLive: number('loads', 'roofLive', r.roofLive),
-      gammaD: number('loads', 'gammaD', r.gammaD),
-      gammaL: number('loads', 'gammaL', r.gammaL),
+      tSlab: number('model', 'slabThicknessM', 0.14) * 1000,
+      finishes: entered('finishes'),
+      plaster: entered('plaster'),
+      partitions: entered('partitions'),
+      extra: entered('extra'),
+      roofFinishes: entered('roofFinishes'),
+      live: entered('live'),
+      roofLive: entered('roofLive'),
     );
   }
+
+  /// The slab's thickness in millimetres, from the model's one number. The
+  /// loads screen used to hold a second copy of it, in mm, which is the same
+  /// thickness with two homes and two answers.
+  double get slabThicknessMm => number('model', 'slabThicknessM', 0.14) * 1000;
+
+  /// The loads the engine computed, or null while one of his seven inputs is
+  /// missing. Everything that prints a design load asks this first.
+  LoadsResult? get loadsResult => computeLoads(loadsInputs);
 
   /// The sections and loads he typed on the column cards, as the engine takes
   /// them: `C8-G1:b`, `C8-G1:h`, `C8-G1:pu`.

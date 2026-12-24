@@ -68,7 +68,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
       ),
       shortSpanM: short,
       longSpanM: long,
-      wuKnm2: computeLoads(referenceLoadsInputs()).ultimate,
+      wuKnm2: computeLoads(referenceLoadsInputs())!.ultimate,
       liveLoadKnm2: _in('liveKnm2')!,
       flangeComplete: _flangeComplete,
       toppingMm: _in('toppingMm')!,

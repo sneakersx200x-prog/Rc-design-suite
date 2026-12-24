@@ -660,7 +660,7 @@ _ScheduleSet _buildScheduleSet(
   final fcu = materials.fcu!;
   final fy = materials.fy!;
 
-  final loads = computeLoads(referenceLoadsInputs());
+  final loads = computeLoads(referenceLoadsInputs())!;
   // The project's building, not the default one: every other screen designs the
   // model the project holds, and a schedule that counted the default three-bay
   // building for a two-panel project was counting someone else's steel.

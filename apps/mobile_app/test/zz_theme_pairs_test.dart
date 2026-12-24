@@ -109,6 +109,7 @@ void main() {
         storeyHeightM: 3.2,
         designLoadKnm2: 12.853,
       );
+      enterLoads();
       list = await AppState.instance.store.list();
     });
     // The row prints when the project was last saved, so a list read off the

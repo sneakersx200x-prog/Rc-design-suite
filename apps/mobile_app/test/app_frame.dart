@@ -86,3 +86,30 @@ void enterSurvey({
   AppState.instance.touch('levels', 'slopeX', slopeX);
   AppState.instance.touch('levels', 'slopeY', slopeY);
 }
+
+/// The seven loads he enters, at his file's values.
+///
+/// A project opens with no loads now: the seven are his facts, so until he
+/// types them there is no design load and the slabs and beams refuse with a
+/// reason instead of designing on the app's own numbers. A test that needs a
+/// building designed enters them here. These are the numbers his workbook
+/// holds, so the figures the suite already holds do not move.
+void enterLoads({
+  double gConc = 25,
+  double finishes = 1.995,
+  double plaster = 0.4,
+  double partitions = 1,
+  double extra = 0,
+  double roofFinishes = 2,
+  double live = 2,
+  double roofLive = 2,
+}) {
+  AppState.instance.touch('loads', 'gConc', gConc);
+  AppState.instance.touch('loads', 'finishes', finishes);
+  AppState.instance.touch('loads', 'plaster', plaster);
+  AppState.instance.touch('loads', 'partitions', partitions);
+  AppState.instance.touch('loads', 'extra', extra);
+  AppState.instance.touch('loads', 'roofFinishes', roofFinishes);
+  AppState.instance.touch('loads', 'live', live);
+  AppState.instance.touch('loads', 'roofLive', roofLive);
+}

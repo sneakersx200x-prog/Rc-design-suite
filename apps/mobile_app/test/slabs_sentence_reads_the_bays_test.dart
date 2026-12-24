@@ -106,7 +106,10 @@ void main() {
     }
     // The clause's limit is 5 kN/m2; his building carries 3. The prose used to
     // say "2", which is the default building's live load and not this one's.
-    AppState.instance.setLoad('live', 3.0);
+    // The other six loads are entered too: a project with an empty load box has
+    // no design load now, and a panel with no design is not a panel with a
+    // sentence.
+    enterLoads(live: 3.0);
     t.view.physicalSize = const Size(1080, 2400);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
