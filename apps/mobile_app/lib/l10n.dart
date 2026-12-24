@@ -2340,18 +2340,12 @@ const Map<String, String> _ar = {
   'Not entered: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: {0}.\nمفيش كاب متصمم: المقاومة q_cup ~ sqrt(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. دخّلهم في شاشة البلاطة مع f_y، والفحوصات تتملي.',
 
   // The plan drawing sheet
-  'Plan':
-      'المسقط',
-  'Back':
-      'رجوع',
-  'Undo':
-      'تراجع',
-  'Redo':
-      'إعادة',
-  'SELECT':
-      'تحديد',
-  'WALL':
-      'حيطة',
+  'Plan': 'المسقط',
+  'Back': 'رجوع',
+  'Undo': 'تراجع',
+  'Redo': 'إعادة',
+  'SELECT': 'تحديد',
+  'WALL': 'حيطة',
   'BEAM': 'كمرة',
   'Copy': 'نسخ',
   'Move 0.25 m down': 'تحريك ٠٫٢٥ م لتحت',
@@ -2367,66 +2361,42 @@ const Map<String, String> _ar = {
   'Tap for what this screen does not do yet.':
       'اضغط تشوف اللي الشاشة دي لسه مش بتعمله.',
   'that layer is locked': 'الطبقة دي مقفولة',
-  'a column or a hole stays on its own layer': 'العمود والفتحة بيفضلوا على طبقتهم',
+  'a column or a hole stays on its own layer':
+      'العمود والفتحة بيفضلوا على طبقتهم',
   'a hole that size is a slip of the finger': 'فتحة بالمقاس ده غلطة صباع',
   'moved to {0}': 'اتنقلت على {0}',
-  'ALL DIMENSIONS IN mm · every wall, beam and hole is written to the project as it is drawn. ':
-      'كل الأبعاد بالمليمتر · كل حيطة وكمرة وفتحة بتتكتب في المشروع وهي بتترسم. ',
-  'NOT IN THIS BUILD: slabs · stairs · chained and angular dimensions · properties · DXF and PDF out of this drawing':
-      'مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة وزوايا · خصائص · DXF و PDF من الرسمة دي',
+  'ALL DIMENSIONS IN mm · every wall, beam and hole is written to the project as it is drawn. ': 'كل الأبعاد بالمليمتر · كل حيطة وكمرة وفتحة بتتكتب في المشروع وهي بتترسم. ',
+  'NOT IN THIS BUILD: slabs · stairs · chained and angular dimensions · properties · DXF and PDF out of this drawing': 'مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة وزوايا · خصائص · DXF و PDF من الرسمة دي',
   'W': 'ح',
   'B': 'ك',
   'C': 'ع',
   'O': 'ف',
   'BEAM above slab': 'كمرة فوق البلاطة',
   'OPENING': 'فتحة',
-  'ERASE':
-      'مسح',
-  'GRID':
-      'شبكة',
-  'END':
-      'طرف',
-  'MID':
-      'منتصف',
-  'PERP':
-      'عمودي',
-  'ORTHO':
-      'قائم',
-  'FREE':
-      'حر',
-  'DONE':
-      'تم',
-  'Fit':
-      'ملء الشاشة',
-  'Zoom in':
-      'تكبير',
-  'Zoom out':
-      'تصغير',
-  'DRAWING SHEET · METRES':
-      'لوحة الرسم · بالمتر',
-  'Two taps draw a wall.':
-      'ضغطتان ترسمان حيطة.',
-  'One tap places a column.':
-      'ضغطة واحدة تحط عمود.',
-  'Tap a wall or a column to pick it.':
-      'اضغط حيطة أو عمود لتحديده.',
-  'Tap what should go.':
-      'اضغط اللي عايز تشيله.',
+  'ERASE': 'مسح',
+  'GRID': 'شبكة',
+  'END': 'طرف',
+  'MID': 'منتصف',
+  'PERP': 'عمودي',
+  'ORTHO': 'قائم',
+  'FREE': 'حر',
+  'DONE': 'تم',
+  'Fit': 'ملء الشاشة',
+  'Zoom in': 'تكبير',
+  'Zoom out': 'تصغير',
+  'DRAWING SHEET · METRES': 'لوحة الرسم · بالمتر',
+  'Two taps draw a wall.': 'ضغطتان ترسمان حيطة.',
+  'One tap places a column.': 'ضغطة واحدة تحط عمود.',
+  'Tap a wall or a column to pick it.': 'اضغط حيطة أو عمود لتحديده.',
+  'Tap what should go.': 'اضغط اللي عايز تشيله.',
   'Next point, or DONE to end the wall.':
       'النقطة اللي بعدها، أو «تم» لإنهاء الحيطة.',
-  'Tap once for the start of a wall and once for its end. A column is one tap. The grid, the wall ends and the right angle catch the point for you.':
-      'اضغط مرة لبداية الحيطة ومرة لنهايتها. والعمود ضغطة واحدة. والشبكة وأطراف الحيطان والزاوية القائمة بيمسكوا النقطة بدالك.',
-  'DRAW THE PLAN':
-      'ارسم المسقط',
-  'walls':
-      'حيطة',
-  'columns':
-      'عمود',
-  'USE THE DRAWN COLUMNS':
-      'استخدم أعمدة الرسم',
-  'The drawn columns are not a complete grid':
-      'أعمدة الرسم مش شبكة كاملة',
-
+  'Tap once for the start of a wall and once for its end. A column is one tap. The grid, the wall ends and the right angle catch the point for you.': 'اضغط مرة لبداية الحيطة ومرة لنهايتها. والعمود ضغطة واحدة. والشبكة وأطراف الحيطان والزاوية القائمة بيمسكوا النقطة بدالك.',
+  'DRAW THE PLAN': 'ارسم المسقط',
+  'walls': 'حيطة',
+  'columns': 'عمود',
+  'USE THE DRAWN COLUMNS': 'استخدم أعمدة الرسم',
+  'The drawn columns are not a complete grid': 'أعمدة الرسم مش شبكة كاملة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

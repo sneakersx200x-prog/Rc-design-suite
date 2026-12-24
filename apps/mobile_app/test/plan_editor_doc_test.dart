@@ -11,7 +11,11 @@ void main() {
 
   group('the drawing', () {
     test('a wall is added with its own id and its length', () {
-      final d = PlanDoc.empty.addWall(Offset.zero, const Offset(5, 0), thicknessM: 0.25);
+      final d = PlanDoc.empty.addWall(
+        Offset.zero,
+        const Offset(5, 0),
+        thicknessM: 0.25,
+      );
       expect(d.walls, hasLength(1));
       expect(d.walls.single.id, 'W1');
       expect(d.walls.single.lengthM, 5);
@@ -20,7 +24,13 @@ void main() {
 
     test('a wall of no length is not a wall', () {
       final d = PlanDoc.empty;
-      expect(identical(d.addWall(Offset.zero, const Offset(0.001, 0), thicknessM: 0.25), d), isTrue);
+      expect(
+        identical(
+          d.addWall(Offset.zero, const Offset(0.001, 0), thicknessM: 0.25),
+          d,
+        ),
+        isTrue,
+      );
     });
 
     test('a column is one to a point', () {
@@ -36,15 +46,18 @@ void main() {
       expect(identical(d.remove('nope'), d), isTrue);
     });
 
-    test('the drawing knows the rectangle it occupies, wall thickness included', () {
-      final b = rectangle().bounds!;
-      expect(b.minX, closeTo(-0.125, 1e-9));
-      expect(b.minY, closeTo(-0.125, 1e-9));
-      expect(b.maxX, closeTo(6.125, 1e-9));
-      expect(b.maxY, closeTo(4.125, 1e-9));
-      expect(b.width, closeTo(6.25, 1e-9));
-      expect(b.height, closeTo(4.25, 1e-9));
-    });
+    test(
+      'the drawing knows the rectangle it occupies, wall thickness included',
+      () {
+        final b = rectangle().bounds!;
+        expect(b.minX, closeTo(-0.125, 1e-9));
+        expect(b.minY, closeTo(-0.125, 1e-9));
+        expect(b.maxX, closeTo(6.125, 1e-9));
+        expect(b.maxY, closeTo(4.125, 1e-9));
+        expect(b.width, closeTo(6.25, 1e-9));
+        expect(b.height, closeTo(4.25, 1e-9));
+      },
+    );
 
     test('a tap near a wall picks the wall', () {
       final d = rectangle();
@@ -71,7 +84,11 @@ void main() {
   group('undo', () {
     test('takes the drawing back one edit at a time', () {
       final h = PlanHistory();
-      final one = h.doc.addWall(Offset.zero, const Offset(5, 0), thicknessM: 0.25);
+      final one = h.doc.addWall(
+        Offset.zero,
+        const Offset(5, 0),
+        thicknessM: 0.25,
+      );
       h.push(one);
       final two = one.addColumn(const Offset(5, 0), sizeM: 0.5);
       h.push(two);
@@ -92,7 +109,11 @@ void main() {
 
     test('an edit that changed nothing is not an undo step', () {
       final h = PlanHistory();
-      final one = h.doc.addWall(Offset.zero, const Offset(5, 0), thicknessM: 0.25);
+      final one = h.doc.addWall(
+        Offset.zero,
+        const Offset(5, 0),
+        thicknessM: 0.25,
+      );
       h.push(one);
       h.push(one);
       expect(h.undoDepth, 1);
@@ -100,7 +121,11 @@ void main() {
 
     test('a new edit after an undo drops the redo', () {
       final h = PlanHistory();
-      final one = h.doc.addWall(Offset.zero, const Offset(5, 0), thicknessM: 0.25);
+      final one = h.doc.addWall(
+        Offset.zero,
+        const Offset(5, 0),
+        thicknessM: 0.25,
+      );
       h.push(one);
       h.undo();
       expect(h.canRedo, isTrue);
@@ -112,7 +137,12 @@ void main() {
   group('the drawing as a grid', () {
     test('four columns on a rectangle are a complete grid', () {
       var d = PlanDoc.empty;
-      for (final p in const [Offset(0, 0), Offset(6, 0), Offset(0, 4), Offset(6, 4)]) {
+      for (final p in const [
+        Offset(0, 0),
+        Offset(6, 0),
+        Offset(0, 4),
+        Offset(6, 4),
+      ]) {
         d = d.addColumn(p, sizeM: 0.5);
       }
       final g = DrawnGrid.of(d)!;
@@ -138,7 +168,12 @@ void main() {
 
     test('columns a millimetre apart are one grid line', () {
       var d = PlanDoc.empty;
-      for (final p in const [Offset(0, 0), Offset(6, 0), Offset(0, 4), Offset(6.01, 4)]) {
+      for (final p in const [
+        Offset(0, 0),
+        Offset(6, 0),
+        Offset(0, 4),
+        Offset(6.01, 4),
+      ]) {
         d = d.addColumn(p, sizeM: 0.5);
       }
       final g = DrawnGrid.of(d)!;

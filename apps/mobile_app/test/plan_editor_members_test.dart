@@ -51,7 +51,11 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: PlanEditorScreen(key: UniqueKey(), initial: initial))),
+      MaterialApp(
+        home: Scaffold(
+          body: PlanEditorScreen(key: UniqueKey(), initial: initial),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -89,17 +93,31 @@ void main() {
     expect(moved.walls, hasLength(1));
 
     final turned = d.rotate(d.beams.single.id, 90);
-    expect(turned.openings, hasLength(1), reason: 'turning a beam keeps the hole');
+    expect(
+      turned.openings,
+      hasLength(1),
+      reason: 'turning a beam keeps the hole',
+    );
 
     final copied = d.duplicate(d.openings.single.id, const Offset(1, 1));
     expect(copied.openings, hasLength(2));
     expect(copied.openings.last.id, isNot(d.openings.single.id));
-    expect(copied.openings.last.storeIndex, isNull, reason: 'a copy is its own hole');
+    expect(
+      copied.openings.last.storeIndex,
+      isNull,
+      reason: 'a copy is its own hole',
+    );
   });
 
   test('a hole is the same hole whichever corner it is drawn from', () {
-    final a = PlanDoc.empty.addOpening(const Offset(1, 1), const Offset(3, 2.5));
-    final b = PlanDoc.empty.addOpening(const Offset(3, 2.5), const Offset(1, 1));
+    final a = PlanDoc.empty.addOpening(
+      const Offset(1, 1),
+      const Offset(3, 2.5),
+    );
+    final b = PlanDoc.empty.addOpening(
+      const Offset(3, 2.5),
+      const Offset(1, 1),
+    );
     expect(a.openings.single.box.minX, b.openings.single.box.minX);
     expect(a.openings.single.box.maxY, b.openings.single.box.maxY);
     expect(a.totalOpeningAreaM2, closeTo(3.0, 1e-9));
@@ -111,7 +129,11 @@ void main() {
   });
 
   test('a run moved to the beams layer is a member, and its wall row goes', () {
-    var d = PlanDoc.empty.addWall(Offset.zero, const Offset(6, 0), thicknessM: 0.25);
+    var d = PlanDoc.empty.addWall(
+      Offset.zero,
+      const Offset(6, 0),
+      thicknessM: 0.25,
+    );
     final id = d.walls.single.id;
     saveWallRow(const WallInput(id: 'W1', x0: 0, y0: 0, x1: 6, y1: 0, t: 250));
     d = d.withStoreId(id, 'W1');
@@ -138,7 +160,9 @@ void main() {
     expect(back.openings.single.box.width, closeTo(1, 1e-9));
   });
 
-  testWidgets('a beam drawn on the screen is a member row, not a wall', (tester) async {
+  testWidgets('a beam drawn on the screen is a member row, not a wall', (
+    tester,
+  ) async {
     await pumpEditor(tester, PlanDoc.empty);
     await tester.tap(find.text('BEAM'));
     await tester.pumpAndSettle();
@@ -150,7 +174,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final members = projectBeams() ?? const <BeamInput>[];
-    expect(members, hasLength(1), reason: 'the member is written as it is drawn');
+    expect(
+      members,
+      hasLength(1),
+      reason: 'the member is written as it is drawn',
+    );
     expect(members.single.id, 'D1');
     expect(members.single.lengthM, greaterThan(0.5));
     expect(projectWalls(), isNull, reason: 'a beam is not a wall row');
@@ -160,7 +188,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the counter follows the drawing, it is not read once', (tester) async {
+  testWidgets('the counter follows the drawing, it is not read once', (
+    tester,
+  ) async {
     // The numbers over the sheet are read from the drawing on every build. A
     // count taken when the screen opened says 0W while two walls are on the
     // sheet, and a count that lags is a count nobody trusts.
@@ -188,7 +218,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a hole deleted outside the drawing stays deleted', (tester) async {
+  testWidgets('a hole deleted outside the drawing stays deleted', (
+    tester,
+  ) async {
     // The drawing does not keep its own copy of the holes and write the list
     // back. A user who deletes a hole on the slabs screen and finds it on the
     // plan again has deleted nothing, which is worse than not being able to
@@ -201,7 +233,9 @@ void main() {
     expect(AppState.instance.openings, hasLength(2));
 
     // Somebody else's screen deletes the first hole while this one is open.
-    AppState.instance.setOpenings(const [SlabOpening(x0: 5, y0: 5, x1: 7, y1: 6)]);
+    AppState.instance.setOpenings(const [
+      SlabOpening(x0: 5, y0: 5, x1: 7, y1: 6),
+    ]);
 
     // The drawing draws: a wall, which writes the walls' list and nothing else.
     final box = tester.getRect(find.byType(CustomPaint).first);
@@ -221,8 +255,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final holes = AppState.instance.openings;
-    expect(holes, hasLength(2),
-        reason: 'the deleted hole did not come back, and the new one is there');
+    expect(
+      holes,
+      hasLength(2),
+      reason: 'the deleted hole did not come back, and the new one is there',
+    );
     expect(holes.first.x0, 5, reason: 'the other hole is untouched and first');
     expect(holes.last.x0, isNot(1), reason: 'the hole that went is not back');
 
@@ -231,7 +268,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a hole drawn on the screen is a hole in the floor', (tester) async {
+  testWidgets('a hole drawn on the screen is a hole in the floor', (
+    tester,
+  ) async {
     await pumpEditor(tester, PlanDoc.empty);
     await tester.tap(find.text('HOLE'));
     await tester.pumpAndSettle();

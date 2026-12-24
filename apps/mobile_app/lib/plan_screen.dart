@@ -551,8 +551,12 @@ class PlanScreenState extends State<PlanScreen> {
       });
       return;
     }
-    final sameX = _sameSpans(g.xSpans, [for (final c in _x) parseNumber(c.text) ?? 0]);
-    final sameY = _sameSpans(g.ySpans, [for (final c in _y) parseNumber(c.text) ?? 0]);
+    final sameX = _sameSpans(g.xSpans, [
+      for (final c in _x) parseNumber(c.text) ?? 0,
+    ]);
+    final sameY = _sameSpans(g.ySpans, [
+      for (final c in _y) parseNumber(c.text) ?? 0,
+    ]);
     if (sameX && sameY) {
       setState(() {
         _gridNotice = null;
@@ -560,16 +564,23 @@ class PlanScreenState extends State<PlanScreen> {
       });
       return;
     }
-    final before = (x: [for (final c in _x) parseNumber(c.text) ?? 0], y: [for (final c in _y) parseNumber(c.text) ?? 0]);
+    final before = (
+      x: [for (final c in _x) parseNumber(c.text) ?? 0],
+      y: [for (final c in _y) parseNumber(c.text) ?? 0],
+    );
     final old = [..._x, ..._y];
     setState(() {
       _spansBeforeDrawing = before;
       _x
         ..clear()
-        ..addAll([for (final v in g.xSpans) TextEditingController(text: _fmt(v))]);
+        ..addAll([
+          for (final v in g.xSpans) TextEditingController(text: _fmt(v)),
+        ]);
       _y
         ..clear()
-        ..addAll([for (final v in g.ySpans) TextEditingController(text: _fmt(v))]);
+        ..addAll([
+          for (final v in g.ySpans) TextEditingController(text: _fmt(v)),
+        ]);
       _off.clear();
       _stair = null;
       _gridRefusal = null;
@@ -598,10 +609,15 @@ class PlanScreenState extends State<PlanScreen> {
   /// column that shares no line with any other, or the intersections that are
   /// missing.
   String? _whyNotAGrid(PlanDoc d, DrawnGrid? g) {
-    if (d.columns.length < 2) return tr('Two columns at least are needed for a grid');
+    if (d.columns.length < 2)
+      return tr('Two columns at least are needed for a grid');
     for (final c in d.columns) {
-      final sharesX = d.columns.any((o) => o.id != c.id && (o.at.dx - c.at.dx).abs() <= 0.03);
-      final sharesY = d.columns.any((o) => o.id != c.id && (o.at.dy - c.at.dy).abs() <= 0.03);
+      final sharesX = d.columns.any(
+        (o) => o.id != c.id && (o.at.dx - c.at.dx).abs() <= 0.03,
+      );
+      final sharesY = d.columns.any(
+        (o) => o.id != c.id && (o.at.dy - c.at.dy).abs() <= 0.03,
+      );
       if (!sharesX && !sharesY) {
         return trf('{0} is not on a line with any other column', [c.id]);
       }
@@ -625,10 +641,14 @@ class PlanScreenState extends State<PlanScreen> {
       _gridNotice = null;
       _x
         ..clear()
-        ..addAll([for (final v in before.x) TextEditingController(text: _fmt(v))]);
+        ..addAll([
+          for (final v in before.x) TextEditingController(text: _fmt(v)),
+        ]);
       _y
         ..clear()
-        ..addAll([for (final v in before.y) TextEditingController(text: _fmt(v))]);
+        ..addAll([
+          for (final v in before.y) TextEditingController(text: _fmt(v)),
+        ]);
       _off.clear();
     });
     _record();
@@ -684,11 +704,17 @@ class PlanScreenState extends State<PlanScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: MColors.selection.withValues(alpha: 0.12),
-            border: Border.all(color: MColors.selection.withValues(alpha: 0.55)),
+            border: Border.all(
+              color: MColors.selection.withValues(alpha: 0.55),
+            ),
           ),
           child: Row(
             children: [
-              const Icon(Icons.architecture, size: 18, color: MColors.selection),
+              const Icon(
+                Icons.architecture,
+                size: 18,
+                color: MColors.selection,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -713,7 +739,11 @@ class PlanScreenState extends State<PlanScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 18, color: MColors.selection),
+              const Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: MColors.selection,
+              ),
             ],
           ),
         ),
@@ -734,30 +764,44 @@ class PlanScreenState extends State<PlanScreen> {
               border: Border.all(color: _accent.withValues(alpha: 0.55)),
               color: _accent.withValues(alpha: 0.10),
             ),
-            child: Row(children: [
-              Icon(Icons.grid_on_outlined, size: 15, color: _accent),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(_gridNotice!,
-                    style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.35, color: _accent)),
-              ),
-              const SizedBox(width: 6),
-              TextButton(
-                onPressed: _restoreSpans,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  minimumSize: const Size(0, 28),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            child: Row(
+              children: [
+                Icon(Icons.grid_on_outlined, size: 15, color: _accent),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    _gridNotice!,
+                    style: t.meta.copyWith(
+                      fontFamily: 'Manrope',
+                      height: 1.35,
+                      color: _accent,
+                    ),
+                  ),
                 ),
-                child: Text(tr('رجّع بحوري'),
+                const SizedBox(width: 6),
+                TextButton(
+                  onPressed: _restoreSpans,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    minimumSize: const Size(0, 28),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    tr('رجّع بحوري'),
                     style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        color: _accent)),
-              ),
-            ]),
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      color: _accent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
         if (complete && _gridNotice == null) ...[
@@ -769,12 +813,18 @@ class PlanScreenState extends State<PlanScreen> {
               padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: MColors.selection.withValues(alpha: 0.45)),
+                border: Border.all(
+                  color: MColors.selection.withValues(alpha: 0.45),
+                ),
                 color: MColors.selection.withValues(alpha: 0.07),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.grid_on_outlined, size: 16, color: MColors.selection),
+                  const Icon(
+                    Icons.grid_on_outlined,
+                    size: 16,
+                    color: MColors.selection,
+                  ),
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
@@ -796,7 +846,11 @@ class PlanScreenState extends State<PlanScreen> {
                       color: MColors.selection,
                     ),
                   ),
-                  const Icon(Icons.chevron_right, size: 16, color: MColors.selection),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 16,
+                    color: MColors.selection,
+                  ),
                 ],
               ),
             ),
@@ -804,7 +858,11 @@ class PlanScreenState extends State<PlanScreen> {
         ] else if (_gridRefusal != null || g != null)
           Text(
             _gridRefusal ?? tr('The drawn columns are not a complete grid'),
-            style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.4, color: MColors.review),
+            style: t.meta.copyWith(
+              fontFamily: 'Manrope',
+              height: 1.4,
+              color: MColors.review,
+            ),
           ),
       ],
     ];
@@ -913,7 +971,9 @@ class PlanScreenState extends State<PlanScreen> {
               // A blue-grey pair written into the screen: the second source of
               // colour again, this time as literals. The button is the accent
               // when it is armed and the muted ink when it is not.
-              foregroundColor: _markingStair ? MColors.selection : MColors.mutedSheet,
+              foregroundColor: _markingStair
+                  ? MColors.selection
+                  : MColors.mutedSheet,
               side: BorderSide(
                 color: _markingStair ? MColors.selection : MColors.borderDeep,
               ),

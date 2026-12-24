@@ -356,18 +356,18 @@ class StateChip extends StatelessWidget {
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
-          statusText(word),
-          maxLines: 1,
-          softWrap: false,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 9.5,
-            letterSpacing: 1.3,
-            fontWeight: FontWeight.w800,
-            color: color,
+            statusText(word),
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 9.5,
+              letterSpacing: 1.3,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -721,7 +721,10 @@ class SheetField extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(color: MColors.selection, width: 1.4),
+                    borderSide: BorderSide(
+                      color: MColors.selection,
+                      width: 1.4,
+                    ),
                   ),
                 ),
                 onChanged: onChanged,

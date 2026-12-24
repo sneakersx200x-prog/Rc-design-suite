@@ -25,10 +25,15 @@ class DrawnGrid {
   final int present;
   final int expected;
 
-  bool get isComplete => present == expected && xs.length >= 2 && ys.length >= 2;
+  bool get isComplete =>
+      present == expected && xs.length >= 2 && ys.length >= 2;
 
-  List<double> get xSpans => [for (var i = 1; i < xs.length; i++) xs[i] - xs[i - 1]];
-  List<double> get ySpans => [for (var i = 1; i < ys.length; i++) ys[i] - ys[i - 1]];
+  List<double> get xSpans => [
+    for (var i = 1; i < xs.length; i++) xs[i] - xs[i - 1],
+  ];
+  List<double> get ySpans => [
+    for (var i = 1; i < ys.length; i++) ys[i] - ys[i - 1],
+  ];
 
   double get widthM => xs.isEmpty ? 0 : xs.last - xs.first;
   double get depthM => ys.isEmpty ? 0 : ys.last - ys.first;
@@ -59,10 +64,17 @@ class DrawnGrid {
     var present = 0;
     for (final x in xs) {
       for (final y in ys) {
-        final has = doc.columns.any((c) => (c.at.dx - x).abs() <= tolM && (c.at.dy - y).abs() <= tolM);
+        final has = doc.columns.any(
+          (c) => (c.at.dx - x).abs() <= tolM && (c.at.dy - y).abs() <= tolM,
+        );
         if (has) present++;
       }
     }
-    return DrawnGrid(xs: xs, ys: ys, present: present, expected: xs.length * ys.length);
+    return DrawnGrid(
+      xs: xs,
+      ys: ys,
+      present: present,
+      expected: xs.length * ys.length,
+    );
   }
 }

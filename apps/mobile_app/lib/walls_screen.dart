@@ -576,9 +576,8 @@ class _WallsScreenState extends State<WallsScreen> {
         fromDesignScreen: true,
       );
       if (refusal != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr(refusal))),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr(refusal))));
         return;
       }
     } else {

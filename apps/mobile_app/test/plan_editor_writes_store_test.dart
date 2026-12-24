@@ -78,7 +78,10 @@ void main() {
     expect(moved.walls.single.storeId, 'W1', reason: 'the row moves with it');
     expect(moved.walls.single.a, const Offset(1, 2));
 
-    final copied = moved.duplicate(moved.walls.single.id, const Offset(0.5, 0.5));
+    final copied = moved.duplicate(
+      moved.walls.single.id,
+      const Offset(0.5, 0.5),
+    );
     expect(copied.walls, hasLength(2));
     expect(copied.walls.last.id, isNot(moved.walls.single.id));
     expect(copied.walls.last.storeId, isNull, reason: 'a copy is its own row');
@@ -94,7 +97,11 @@ void main() {
     // wall that is still on the drawing.
     var d = PlanDoc.empty;
     for (var i = 0; i < 3; i++) {
-      d = d.addWall(Offset(i.toDouble(), 0), Offset(i + 1.0, 0), thicknessM: 0.25);
+      d = d.addWall(
+        Offset(i.toDouble(), 0),
+        Offset(i + 1.0, 0),
+        thicknessM: 0.25,
+      );
     }
     expect(d.walls.map((w) => w.id), ['W1', 'W2', 'W3']);
     d = d.remove('W2');
@@ -114,7 +121,11 @@ void main() {
 
     final id = d.walls.single.id;
     final row = wallFromLine(
-      PlanDrawnLine(a: const Offset(0, 0), b: const Offset(5, 0), kind: PlanLineKind.wall),
+      PlanDrawnLine(
+        a: const Offset(0, 0),
+        b: const Offset(5, 0),
+        kind: PlanLineKind.wall,
+      ),
       'W1',
       layer: d.walls.single.layer.label,
     );
@@ -122,11 +133,17 @@ void main() {
     expect(projectWalls()!.single.layer, 'WALLS');
 
     d = d.withLayer(id, PlanLayer.columns);
-    saveWallRow(wallFromLine(
-      PlanDrawnLine(a: const Offset(0, 0), b: const Offset(5, 0), kind: PlanLineKind.wall),
-      'W1',
-      layer: d.walls.single.layer.label,
-    ));
+    saveWallRow(
+      wallFromLine(
+        PlanDrawnLine(
+          a: const Offset(0, 0),
+          b: const Offset(5, 0),
+          kind: PlanLineKind.wall,
+        ),
+        'W1',
+        layer: d.walls.single.layer.label,
+      ),
+    );
     final back = projectWalls()!.single;
     expect(back.layer, 'COLUMNS', reason: 'the row moved layer with the wall');
     expect(back.id, 'W1', reason: 'and it is still the same wall');

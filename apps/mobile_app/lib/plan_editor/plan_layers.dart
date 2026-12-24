@@ -25,9 +25,9 @@ enum PlanLayer {
   /// The layer an element of this kind is drawn on. Beams, slabs and openings
   /// have no element yet, so nothing is drawn on them.
   static PlanLayer ofId(String id) => switch (id) {
-        'C' => PlanLayer.columns,
-        _ => PlanLayer.walls,
-      };
+    'C' => PlanLayer.columns,
+    _ => PlanLayer.walls,
+  };
 
   static PlanLayer? byLabel(String label) {
     for (final l in PlanLayer.values) {

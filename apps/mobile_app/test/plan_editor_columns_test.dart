@@ -47,12 +47,18 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: PlanEditorScreen(key: UniqueKey(), initial: initial))),
+      MaterialApp(
+        home: Scaffold(
+          body: PlanEditorScreen(key: UniqueKey(), initial: initial),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a column drawn on the screen is a row, and survives a restart', (tester) async {
+  testWidgets('a column drawn on the screen is a row, and survives a restart', (
+    tester,
+  ) async {
     await pumpEditor(tester, PlanDoc.empty);
     await tester.tap(find.text('COLUMN'));
     await tester.pumpAndSettle();
@@ -81,41 +87,62 @@ void main() {
 
     expect(projectColumns(), hasLength(1), reason: 'the column is in the file');
     await pumpEditor(tester, PlanDoc.empty);
-    final doc = tester
-        .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .firstWhere((c) => c.painter is PlanPainter)
-        .painter as PlanPainter;
-    expect(doc.doc.columns, hasLength(1), reason: 'and on the sheet it opened on');
-    expect(doc.doc.columns.single.storeId, 'C1', reason: 'with the name the list gave it');
+    final doc =
+        tester
+                .widgetList<CustomPaint>(find.byType(CustomPaint))
+                .firstWhere((c) => c.painter is PlanPainter)
+                .painter
+            as PlanPainter;
+    expect(
+      doc.doc.columns,
+      hasLength(1),
+      reason: 'and on the sheet it opened on',
+    );
+    expect(
+      doc.doc.columns.single.storeId,
+      'C1',
+      reason: 'with the name the list gave it',
+    );
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a column placed before the drawing keeps its name and its place', (tester) async {
-    // The trap this closes: the drawing numbers its own C1, C2 ... If a drawn
-    // column took C1 from the drawing's counter it would replace the column
-    // that already carries that name, and that column's design with it.
-    saveColumnRow(const ColumnInput(id: 'C1', x: 3, y: 2));
+  testWidgets(
+    'a column placed before the drawing keeps its name and its place',
+    (tester) async {
+      // The trap this closes: the drawing numbers its own C1, C2 ... If a drawn
+      // column took C1 from the drawing's counter it would replace the column
+      // that already carries that name, and that column's design with it.
+      saveColumnRow(const ColumnInput(id: 'C1', x: 3, y: 2));
 
-    await pumpEditor(tester, PlanDoc.empty);
-    await tester.tap(find.text('COLUMN'));
-    await tester.pumpAndSettle();
-    final box = tester.getRect(find.byType(CustomPaint).first);
-    await tester.tapAt(box.center + const Offset(60, 30));
-    await tester.pumpAndSettle();
+      await pumpEditor(tester, PlanDoc.empty);
+      await tester.tap(find.text('COLUMN'));
+      await tester.pumpAndSettle();
+      final box = tester.getRect(find.byType(CustomPaint).first);
+      await tester.tapAt(box.center + const Offset(60, 30));
+      await tester.pumpAndSettle();
 
-    final rows = projectColumns() ?? const <ColumnInput>[];
-    expect(rows, hasLength(2), reason: 'the drawn column is a second row, not a replacement');
-    expect(rows.first.id, 'C1');
-    expect(rows.first.x, 3, reason: 'the placed column did not move');
-    expect(rows.last.id, 'C2', reason: 'the new name comes from the list, not the drawing');
+      final rows = projectColumns() ?? const <ColumnInput>[];
+      expect(
+        rows,
+        hasLength(2),
+        reason: 'the drawn column is a second row, not a replacement',
+      );
+      expect(rows.first.id, 'C1');
+      expect(rows.first.x, 3, reason: 'the placed column did not move');
+      expect(
+        rows.last.id,
+        'C2',
+        reason: 'the new name comes from the list, not the drawing',
+      );
 
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
-  });
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
 
   test('the name comes from the list at the moment of the write', () {
     saveColumnRow(const ColumnInput(id: 'C1', x: 1, y: 1));

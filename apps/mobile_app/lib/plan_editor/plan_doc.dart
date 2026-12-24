@@ -59,24 +59,23 @@ class PlanRun {
     double? thicknessM,
     String? storeId,
     PlanLayer? layer,
-  }) =>
-      PlanRun(
-        id: id,
-        a: a ?? this.a,
-        b: b ?? this.b,
-        thicknessM: thicknessM ?? this.thicknessM,
-        storeId: storeId ?? this.storeId,
-        layer: layer ?? this.layer,
-      );
+  }) => PlanRun(
+    id: id,
+    a: a ?? this.a,
+    b: b ?? this.b,
+    thicknessM: thicknessM ?? this.thicknessM,
+    storeId: storeId ?? this.storeId,
+    layer: layer ?? this.layer,
+  );
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'a': [a.dx, a.dy],
-        'b': [b.dx, b.dy],
-        't': thicknessM,
-        if (storeId != null) 'storeId': storeId,
-        'layer': layer.label,
-      };
+    'id': id,
+    'a': [a.dx, a.dy],
+    'b': [b.dx, b.dy],
+    't': thicknessM,
+    if (storeId != null) 'storeId': storeId,
+    'layer': layer.label,
+  };
 
   static PlanRun fromJson(Map<String, Object?> j) {
     final a = (j['a'] as List).cast<num>();
@@ -116,11 +115,11 @@ class PlanColumn {
   final String? storeId;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'at': [at.dx, at.dy],
-        's': sizeM,
-        if (storeId != null) 'storeId': storeId,
-      };
+    'id': id,
+    'at': [at.dx, at.dy],
+    's': sizeM,
+    if (storeId != null) 'storeId': storeId,
+  };
 
   static PlanColumn fromJson(Map<String, Object?> j) {
     final at = (j['at'] as List).cast<num>();
@@ -157,29 +156,29 @@ class PlanOpening {
   final int? storeIndex;
 
   PlanBox get box => PlanBox(
-        minX: math.min(a.dx, b.dx),
-        minY: math.min(a.dy, b.dy),
-        maxX: math.max(a.dx, b.dx),
-        maxY: math.max(a.dy, b.dy),
-      );
+    minX: math.min(a.dx, b.dx),
+    minY: math.min(a.dy, b.dy),
+    maxX: math.max(a.dx, b.dx),
+    maxY: math.max(a.dy, b.dy),
+  );
 
   double get areaM2 => box.width * box.height;
 
   PlanOpening copyWith({Offset? a, Offset? b, int? storeIndex}) => PlanOpening(
-        id: id,
-        a: a ?? this.a,
-        b: b ?? this.b,
-        storeIndex: storeIndex ?? this.storeIndex,
-      );
+    id: id,
+    a: a ?? this.a,
+    b: b ?? this.b,
+    storeIndex: storeIndex ?? this.storeIndex,
+  );
 
   PlanOpening shifted(Offset d) => copyWith(a: a + d, b: b + d);
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'a': [a.dx, a.dy],
-        'b': [b.dx, b.dy],
-        if (storeIndex != null) 'i': storeIndex,
-      };
+    'id': id,
+    'a': [a.dx, a.dy],
+    'b': [b.dx, b.dy],
+    if (storeIndex != null) 'i': storeIndex,
+  };
 
   static PlanOpening fromJson(Map<String, Object?> j) {
     final a = (j['a'] as List).cast<num>();
@@ -195,7 +194,12 @@ class PlanOpening {
 
 /// A box on the drawing sheet, in metres, with Y up.
 class PlanBox {
-  const PlanBox({required this.minX, required this.minY, required this.maxX, required this.maxY});
+  const PlanBox({
+    required this.minX,
+    required this.minY,
+    required this.maxX,
+    required this.maxY,
+  });
 
   final double minX, minY, maxX, maxY;
 
@@ -238,14 +242,14 @@ class PlanDoc {
   final int seq;
 
   List<PlanRun> get walls => [
-        for (final r in runs)
-          if (!r.isBeam) r,
-      ];
+    for (final r in runs)
+      if (!r.isBeam) r,
+  ];
 
   List<PlanRun> get beams => [
-        for (final r in runs)
-          if (r.isBeam) r,
-      ];
+    for (final r in runs)
+      if (r.isBeam) r,
+  ];
 
   bool get isEmpty => runs.isEmpty && columns.isEmpty && openings.isEmpty;
   bool get isNotEmpty => !isEmpty;
@@ -259,23 +263,22 @@ class PlanDoc {
     List<PlanColumn>? columns,
     List<PlanOpening>? openings,
     int? seq,
-  }) =>
-      PlanDoc(
-        runs: runs ?? this.runs,
-        columns: columns ?? this.columns,
-        openings: openings ?? this.openings,
-        seq: seq ?? this.seq,
-      );
+  }) => PlanDoc(
+    runs: runs ?? this.runs,
+    columns: columns ?? this.columns,
+    openings: openings ?? this.openings,
+    seq: seq ?? this.seq,
+  );
 
   /// The segments and points the snap engine works from: a beam is a run, and a
   /// point on it is as good a place to start a wall as a point on a wall.
   List<(Offset, Offset)> get segments => [for (final r in runs) (r.a, r.b)];
 
   List<Offset> get snapPoints => [
-        for (final r in runs) ...[r.a, r.b],
-        for (final c in columns) c.at,
-        for (final o in openings) ...[o.box.bottomLeft, o.box.topRight],
-      ];
+    for (final r in runs) ...[r.a, r.b],
+    for (final c in columns) c.at,
+    for (final o in openings) ...[o.box.bottomLeft, o.box.topRight],
+  ];
 
   double get totalWallLengthM => walls.fold(0.0, (a, w) => a + w.lengthM);
   double get totalBeamLengthM => beams.fold(0.0, (a, b) => a + b.lengthM);
@@ -301,7 +304,9 @@ class PlanDoc {
       final half = r.thicknessM / 2;
       final d = r.b - r.a;
       final len = d.distance;
-      final n = len < 1e-9 ? Offset.zero : Offset(-d.dy / len, d.dx / len) * half;
+      final n = len < 1e-9
+          ? Offset.zero
+          : Offset(-d.dy / len, d.dx / len) * half;
       for (final p in [r.a + n, r.b + n, r.b - n, r.a - n]) {
         take(p);
       }
@@ -336,8 +341,12 @@ class PlanDoc {
   PlanDoc addBeam(Offset a, Offset b, {required double widthM}) =>
       _addRun(a, b, thicknessM: widthM, layer: PlanLayer.beams);
 
-  PlanDoc _addRun(Offset a, Offset b,
-      {required double thicknessM, required PlanLayer layer}) {
+  PlanDoc _addRun(
+    Offset a,
+    Offset b, {
+    required double thicknessM,
+    required PlanLayer layer,
+  }) {
     if (segmentLength(a, b) < 0.02) return this;
     // From the highest name in the drawing, never from how many there are:
     // delete W3, draw again, and the count hands the new wall W3.
@@ -366,7 +375,10 @@ class PlanDoc {
     }
     final n = math.max(seq, _highestName()) + 1;
     return _copy(
-      columns: [...columns, PlanColumn(id: 'C$n', at: at, sizeM: sizeM)],
+      columns: [
+        ...columns,
+        PlanColumn(id: 'C$n', at: at, sizeM: sizeM),
+      ],
       seq: n,
     );
   }
@@ -383,7 +395,10 @@ class PlanDoc {
     if (box.width < 0.10 || box.height < 0.10) return this;
     final n = math.max(seq, _highestName()) + 1;
     return _copy(
-      openings: [...openings, PlanOpening(id: 'O$n', a: a, b: b)],
+      openings: [
+        ...openings,
+        PlanOpening(id: 'O$n', a: a, b: b),
+      ],
       seq: n,
     );
   }
@@ -407,33 +422,33 @@ class PlanDoc {
   /// the name it carried in the other store goes with the old kind: the row is
   /// written again where it now belongs.
   PlanDoc withLayer(String id, PlanLayer layer) => _copy(
-        runs: [
-          for (final r in runs)
-            if (r.id == id)
-              PlanRun(
-                id: r.id,
-                a: r.a,
-                b: r.b,
-                thicknessM: r.thicknessM,
-                layer: layer,
-                // copyWith keeps the name it already has when it is handed
-                // none, and here none is the answer: the row belongs to the
-                // kind the run was, so a run that changes kind has no name in
-                // the other list until it is written there.
-                storeId: layer == r.layer ? r.storeId : null,
-              )
-            else
-              r,
-        ],
-      );
+    runs: [
+      for (final r in runs)
+        if (r.id == id)
+          PlanRun(
+            id: r.id,
+            a: r.a,
+            b: r.b,
+            thicknessM: r.thicknessM,
+            layer: layer,
+            // copyWith keeps the name it already has when it is handed
+            // none, and here none is the answer: the row belongs to the
+            // kind the run was, so a run that changes kind has no name in
+            // the other list until it is written there.
+            storeId: layer == r.layer ? r.storeId : null,
+          )
+        else
+          r,
+    ],
+  );
 
   /// The same drawing with one run's name in the project recorded.
   PlanDoc withStoreId(String id, String storeId) => _copy(
-        runs: [
-          for (final r in runs)
-            if (r.id == id) r.copyWith(storeId: storeId) else r,
-        ],
-      );
+    runs: [
+      for (final r in runs)
+        if (r.id == id) r.copyWith(storeId: storeId) else r,
+    ],
+  );
 
   /// The same drawing with its holes taken from the list that holds them, each
   /// carrying its place in that list. The holes are the project's, not the
@@ -442,61 +457,60 @@ class PlanDoc {
 
   /// The same drawing with one column's name in the project recorded.
   PlanDoc withColumnStoreId(String id, String storeId) => _copy(
-        columns: [
-          for (final c in columns)
-            if (c.id == id)
-              PlanColumn(
-                id: c.id,
-                at: c.at,
-                sizeM: c.sizeM,
-                storeId: storeId,
-              )
-            else
-              c,
-        ],
-      );
+    columns: [
+      for (final c in columns)
+        if (c.id == id)
+          PlanColumn(id: c.id, at: c.at, sizeM: c.sizeM, storeId: storeId)
+        else
+          c,
+    ],
+  );
 
   /// The same drawing with one hole's place in the project's list recorded.
   PlanDoc withOpeningIndex(String id, int index) => _copy(
-        openings: [
-          for (final o in openings)
-            if (o.id == id) o.copyWith(storeIndex: index) else o,
-        ],
-      );
+    openings: [
+      for (final o in openings)
+        if (o.id == id) o.copyWith(storeIndex: index) else o,
+    ],
+  );
 
   /// The same drawing with one element moved by [delta], keeping its name in
   /// the project: a wall that moves is the same wall, not a new one, and the
   /// row it carries is updated where it stands.
   PlanDoc move(String id, Offset delta) => _copy(
-        runs: [
-          for (final r in runs)
-            if (r.id == id) r.copyWith(a: r.a + delta, b: r.b + delta) else r,
-        ],
-        columns: [
-          for (final c in columns)
-            if (c.id == id)
-              PlanColumn(
-                id: c.id,
-                at: c.at + delta,
-                sizeM: c.sizeM,
-                storeId: c.storeId,
-              )
-            else
-              c,
-        ],
-        openings: [
-          for (final o in openings)
-            if (o.id == id) o.shifted(delta) else o,
-        ],
-      );
+    runs: [
+      for (final r in runs)
+        if (r.id == id) r.copyWith(a: r.a + delta, b: r.b + delta) else r,
+    ],
+    columns: [
+      for (final c in columns)
+        if (c.id == id)
+          PlanColumn(
+            id: c.id,
+            at: c.at + delta,
+            sizeM: c.sizeM,
+            storeId: c.storeId,
+          )
+        else
+          c,
+    ],
+    openings: [
+      for (final o in openings)
+        if (o.id == id) o.shifted(delta) else o,
+    ],
+  );
 
   /// One copy of an element, offset by [delta]. The copy is a new element with
   /// a new name and no name in the project: it is written as its own row.
   PlanDoc duplicate(String id, Offset delta) {
     final run = runById(id);
     if (run != null) {
-      return _addRun(run.a + delta, run.b + delta,
-          thicknessM: run.thicknessM, layer: run.layer);
+      return _addRun(
+        run.a + delta,
+        run.b + delta,
+        thicknessM: run.thicknessM,
+        layer: run.layer,
+      );
     }
     final column = columnById(id);
     if (column != null) {
@@ -531,9 +545,18 @@ class PlanDoc {
   }
 
   PlanDoc remove(String id) {
-    final runs2 = [for (final r in runs) if (r.id != id) r];
-    final columns2 = [for (final c in columns) if (c.id != id) c];
-    final openings2 = [for (final o in openings) if (o.id != id) o];
+    final runs2 = [
+      for (final r in runs)
+        if (r.id != id) r,
+    ];
+    final columns2 = [
+      for (final c in columns)
+        if (c.id != id) c,
+    ];
+    final openings2 = [
+      for (final o in openings)
+        if (o.id != id) o,
+    ];
     if (runs2.length == runs.length &&
         columns2.length == columns.length &&
         openings2.length == openings.length) {
@@ -605,34 +628,34 @@ class PlanDoc {
   }
 
   Map<String, Object?> toJson() => {
-        // 'walls' is the key earlier drawings wrote, and it holds every run:
-        // renaming it would leave a saved drawing that opens with its beams
-        // missing, which is a worse thing than a key that says less than it
-        // means.
-        'walls': [for (final r in runs) r.toJson()],
-        'columns': [for (final c in columns) c.toJson()],
-        'openings': [for (final o in openings) o.toJson()],
-        'seq': seq,
-      };
+    // 'walls' is the key earlier drawings wrote, and it holds every run:
+    // renaming it would leave a saved drawing that opens with its beams
+    // missing, which is a worse thing than a key that says less than it
+    // means.
+    'walls': [for (final r in runs) r.toJson()],
+    'columns': [for (final c in columns) c.toJson()],
+    'openings': [for (final o in openings) o.toJson()],
+    'seq': seq,
+  };
 
   static PlanDoc fromJson(Map<String, Object?> j) => PlanDoc(
-        runs: [
-          for (final r in (j['walls'] as List? ?? const []))
-            PlanRun.fromJson((r as Map).cast<String, Object?>()),
-        ],
-        columns: [
-          for (final c in (j['columns'] as List? ?? const []))
-            PlanColumn.fromJson((c as Map).cast<String, Object?>()),
-        ],
-        openings: [
-          for (final o in (j['openings'] as List? ?? const []))
-            PlanOpening.fromJson((o as Map).cast<String, Object?>()),
-        ],
-        // The counter starts above the highest name in the file, not at the
-        // number it was saved with: a drawing that lost a wall and was saved
-        // would otherwise hand the next wall the name of the one that went.
-        seq: _highestIn(j) ?? (j['seq'] as num?)?.toInt() ?? 0,
-      );
+    runs: [
+      for (final r in (j['walls'] as List? ?? const []))
+        PlanRun.fromJson((r as Map).cast<String, Object?>()),
+    ],
+    columns: [
+      for (final c in (j['columns'] as List? ?? const []))
+        PlanColumn.fromJson((c as Map).cast<String, Object?>()),
+    ],
+    openings: [
+      for (final o in (j['openings'] as List? ?? const []))
+        PlanOpening.fromJson((o as Map).cast<String, Object?>()),
+    ],
+    // The counter starts above the highest name in the file, not at the
+    // number it was saved with: a drawing that lost a wall and was saved
+    // would otherwise hand the next wall the name of the one that went.
+    seq: _highestIn(j) ?? (j['seq'] as num?)?.toInt() ?? 0,
+  );
 
   static int? _highestIn(Map<String, Object?> j) {
     var highest = 0;
@@ -655,8 +678,8 @@ class PlanDoc {
 /// the old ones is cheaper than proving a partial undo is correct.
 class PlanHistory {
   PlanHistory([PlanDoc? initial])
-      : _stack = [initial ?? PlanDoc.empty],
-        _index = 0;
+    : _stack = [initial ?? PlanDoc.empty],
+      _index = 0;
 
   static const int _limit = 80;
 

@@ -195,26 +195,10 @@ class ColumnDrawingPdfReport {
       ..strokePath();
 
     // The width dimension, under the section.
-    _dimensionH(
-      canvas,
-      font,
-      left,
-      right,
-      bottom - 16,
-      dimText(d.bMm),
-      fs,
-    );
+    _dimensionH(canvas, font, left, right, bottom - 16, dimText(d.bMm), fs);
 
     // The depth dimension, at the left.
-    _dimensionV(
-      canvas,
-      font,
-      bottom,
-      top,
-      left - 22,
-      dimText(d.hMm),
-      fs,
-    );
+    _dimensionV(canvas, font, bottom, top, left - 22, dimText(d.hMm), fs);
 
     // The bar callout: the text is the schedule's own bar string, and a leader
     // runs from it to the nearest bar so the words and the circles are one

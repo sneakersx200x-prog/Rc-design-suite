@@ -75,7 +75,9 @@ void main() {
     expect(find.text('4 COLUMNS'), findsOneWidget);
   });
 
-  testWidgets('a drawing that is not a grid is reported, not rounded onto one', (tester) async {
+  testWidgets('a drawing that is not a grid is reported, not rounded onto one', (
+    tester,
+  ) async {
     await _pumpModel(tester);
     await _openSheet(tester);
 
@@ -90,7 +92,10 @@ void main() {
 
     await _scrollTo(tester, 'The drawn columns are not a complete grid');
     await tester.pumpAndSettle();
-    expect(find.text('The drawn columns are not a complete grid'), findsOneWidget);
+    expect(
+      find.text('The drawn columns are not a complete grid'),
+      findsOneWidget,
+    );
     expect(find.text('USE THE DRAWN COLUMNS'), findsNothing);
   });
 }

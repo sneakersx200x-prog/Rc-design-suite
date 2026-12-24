@@ -65,16 +65,15 @@ class SnapSettings {
     bool? ortho,
     double? gridStepM,
     double? tolerancePx,
-  }) =>
-      SnapSettings(
-        grid: grid ?? this.grid,
-        endpoint: endpoint ?? this.endpoint,
-        midpoint: midpoint ?? this.midpoint,
-        perpendicular: perpendicular ?? this.perpendicular,
-        ortho: ortho ?? this.ortho,
-        gridStepM: gridStepM ?? this.gridStepM,
-        tolerancePx: tolerancePx ?? this.tolerancePx,
-      );
+  }) => SnapSettings(
+    grid: grid ?? this.grid,
+    endpoint: endpoint ?? this.endpoint,
+    midpoint: midpoint ?? this.midpoint,
+    perpendicular: perpendicular ?? this.perpendicular,
+    ortho: ortho ?? this.ortho,
+    gridStepM: gridStepM ?? this.gridStepM,
+    tolerancePx: tolerancePx ?? this.tolerancePx,
+  );
 }
 
 /// Where the drawing put the point, and what it landed on.
@@ -89,13 +88,13 @@ class SnapHit {
   /// CAD snap, not a sentence, and it is the same word in every language a
   /// draughtsman reads.
   String get label => switch (kind) {
-        SnapKind.endpoint => 'ENDPOINT',
-        SnapKind.midpoint => 'MIDPOINT',
-        SnapKind.perpendicular => 'PERPENDICULAR',
-        SnapKind.onWall => 'ON WALL',
-        SnapKind.grid => 'GRID',
-        SnapKind.free => 'FREE',
-      };
+    SnapKind.endpoint => 'ENDPOINT',
+    SnapKind.midpoint => 'MIDPOINT',
+    SnapKind.perpendicular => 'PERPENDICULAR',
+    SnapKind.onWall => 'ON WALL',
+    SnapKind.grid => 'GRID',
+    SnapKind.free => 'FREE',
+  };
 }
 
 double segmentLength(Offset a, Offset b) => (b - a).distance;
@@ -136,10 +135,12 @@ Offset nearestOnSegment(Offset p, Offset a, Offset b) {
   return a + ab * t;
 }
 
-double snapToStep(double v, double step) => step <= 0 ? v : (v / step).roundToDouble() * step;
+double snapToStep(double v, double step) =>
+    step <= 0 ? v : (v / step).roundToDouble() * step;
 
 /// Round a model point onto the grid.
-Offset snapToGrid(Offset p, double step) => Offset(snapToStep(p.dx, step), snapToStep(p.dy, step));
+Offset snapToGrid(Offset p, double step) =>
+    Offset(snapToStep(p.dx, step), snapToStep(p.dy, step));
 
 /// Resolve where a finger at [raw] wants the drawing to put the point.
 ///
@@ -207,7 +208,9 @@ SnapHit resolveSnap({
   var p = raw;
   if (settings.ortho && anchor != null) {
     final d = p - anchor;
-    p = d.dx.abs() >= d.dy.abs() ? Offset(raw.dx, anchor.dy) : Offset(anchor.dx, raw.dy);
+    p = d.dx.abs() >= d.dy.abs()
+        ? Offset(raw.dx, anchor.dy)
+        : Offset(anchor.dx, raw.dy);
   }
   if (settings.grid) {
     p = snapToGrid(p, settings.gridStepM);
@@ -224,5 +227,7 @@ String lengthText(double metres) => dimTextOfMetres(metres);
 /// The angle as a drawing writes it, without a trailing ".0".
 String angleText(double degrees) {
   final d = degrees.roundToDouble();
-  return (degrees - d).abs() < 0.05 ? d.toStringAsFixed(0) : degrees.toStringAsFixed(1);
+  return (degrees - d).abs() < 0.05
+      ? d.toStringAsFixed(0)
+      : degrees.toStringAsFixed(1);
 }

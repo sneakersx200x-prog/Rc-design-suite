@@ -37,9 +37,11 @@ class PlanViewport {
   static const double minPxPerM = 5;
   static const double maxPxPerM = 300;
 
-  Offset toScreen(Offset m) => Offset(origin.dx + m.dx * pxPerM, origin.dy - m.dy * pxPerM);
+  Offset toScreen(Offset m) =>
+      Offset(origin.dx + m.dx * pxPerM, origin.dy - m.dy * pxPerM);
 
-  Offset toModel(Offset s) => Offset((s.dx - origin.dx) / pxPerM, (origin.dy - s.dy) / pxPerM);
+  Offset toModel(Offset s) =>
+      Offset((s.dx - origin.dx) / pxPerM, (origin.dy - s.dy) / pxPerM);
 
   /// Zoom to [next] while keeping the model point under [focalScreen] where it
   /// is. A zoom that walks the drawing off the screen is a zoom nobody uses.
@@ -52,7 +54,8 @@ class PlanViewport {
     );
   }
 
-  PlanViewport panned(Offset d) => PlanViewport(pxPerM: pxPerM, origin: origin + d);
+  PlanViewport panned(Offset d) =>
+      PlanViewport(pxPerM: pxPerM, origin: origin + d);
 
   /// The view that shows [model] whole, with room around it for the dimension
   /// lines that sit outside the plan.
@@ -129,7 +132,8 @@ class _PlanCanvasState extends State<PlanCanvas> {
   Offset _pinchFocal = Offset.zero;
   PlanViewport? _pinchFrom;
 
-  bool get _drawingCursor => widget.tool == PlanTool.wall && widget.anchor != null;
+  bool get _drawingCursor =>
+      widget.tool == PlanTool.wall && widget.anchor != null;
 
   void _report(Offset local) {
     if (_lastCursorReported == local) return;
@@ -168,13 +172,17 @@ class _PlanCanvasState extends State<PlanCanvas> {
       final focal = (pts[0] + pts[1]) / 2;
       final from = _pinchFrom;
       if (from != null && _pinchDist > 1) {
-        final zoomed = from.withScale(from.pxPerM * (d / _pinchDist), _pinchFocal);
+        final zoomed = from.withScale(
+          from.pxPerM * (d / _pinchDist),
+          _pinchFocal,
+        );
         widget.onViewport(zoomed.panned(focal - _pinchFocal));
       }
       return;
     }
 
-    if (_downPos != null && (e.localPosition - _downPos!).distance > 5) _dragged = true;
+    if (_downPos != null && (e.localPosition - _downPos!).distance > 5)
+      _dragged = true;
 
     if (_drawingCursor) {
       // The finger is the cursor: the rubber band follows it and the next tap
@@ -225,57 +233,64 @@ class _PlanCanvasState extends State<PlanCanvas> {
   void _onSignal(PointerSignalEvent e) {
     if (e is PointerScrollEvent) {
       final factor = math.exp(-e.scrollDelta.dy / 320);
-      widget.onViewport(widget.viewport.withScale(widget.viewport.pxPerM * factor, e.localPosition));
+      widget.onViewport(
+        widget.viewport.withScale(
+          widget.viewport.pxPerM * factor,
+          e.localPosition,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final size = Size(constraints.maxWidth, constraints.maxHeight);
-      if (size.width > 0 && size.height > 0) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) widget.onSize(size);
-        });
-      }
-      return Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: _onDown,
-        onPointerMove: _onMove,
-        onPointerUp: _onUp,
-        onPointerCancel: _onCancel,
-        onPointerSignal: _onSignal,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.precise,
-          onHover: (e) => _report(e.localPosition),
-          onExit: (_) {
-            _lastCursorReported = null;
-            widget.onCursor(null);
-          },
-          child: CustomPaint(
-            size: Size.infinite,
-            painter: PlanPainter(
-              doc: widget.doc,
-              viewport: widget.viewport,
-              settings: widget.settings,
-              anchor: widget.anchor,
-              cursor: widget.cursor,
-              snap: widget.snap,
-              selectedId: widget.selectedId,
-              wallThicknessM: widget.wallThicknessM,
-              columnSizeM: widget.columnSizeM,
-              tool: widget.tool,
-              // The plan is drawn on the CAD ground, not on the app's paper:
-              // the same palette on every theme, so a line that is visible in
-              // one build is visible in all of them.
-              palette: SheetPalette.cad,
-              hidden: widget.hidden,
-              showGrid: widget.showGrid,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(constraints.maxWidth, constraints.maxHeight);
+        if (size.width > 0 && size.height > 0) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) widget.onSize(size);
+          });
+        }
+        return Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _onDown,
+          onPointerMove: _onMove,
+          onPointerUp: _onUp,
+          onPointerCancel: _onCancel,
+          onPointerSignal: _onSignal,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.precise,
+            onHover: (e) => _report(e.localPosition),
+            onExit: (_) {
+              _lastCursorReported = null;
+              widget.onCursor(null);
+            },
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: PlanPainter(
+                doc: widget.doc,
+                viewport: widget.viewport,
+                settings: widget.settings,
+                anchor: widget.anchor,
+                cursor: widget.cursor,
+                snap: widget.snap,
+                selectedId: widget.selectedId,
+                wallThicknessM: widget.wallThicknessM,
+                columnSizeM: widget.columnSizeM,
+                tool: widget.tool,
+                // The plan is drawn on the CAD ground, not on the app's paper:
+                // the same palette on every theme, so a line that is visible in
+                // one build is visible in all of them.
+                palette: SheetPalette.cad,
+                hidden: widget.hidden,
+                showGrid: widget.showGrid,
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
@@ -320,10 +335,7 @@ class PlanPainter extends CustomPainter {
     // The drawing ground, painted by the drawing and not by the card behind it:
     // the sheet is black whatever theme the rest of the app is in, and every
     // line on it is drawn to be read against black.
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = palette.ground,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = palette.ground);
     if (showGrid) _grid(canvas, size);
     _axes(canvas, size);
     _beams(canvas);
@@ -369,13 +381,21 @@ class PlanPainter extends CustomPainter {
     final i1 = (right / step).ceil();
     for (var i = i0; i <= i1; i++) {
       final sx = viewport.toScreen(Offset(i * step, 0)).dx;
-      canvas.drawLine(Offset(sx, 0), Offset(sx, size.height), i % 4 == 0 ? major : minor);
+      canvas.drawLine(
+        Offset(sx, 0),
+        Offset(sx, size.height),
+        i % 4 == 0 ? major : minor,
+      );
     }
     final j0 = (bottom / step).floor();
     final j1 = (top / step).ceil();
     for (var j = j0; j <= j1; j++) {
       final sy = viewport.toScreen(Offset(0, j * step)).dy;
-      canvas.drawLine(Offset(0, sy), Offset(size.width, sy), j % 4 == 0 ? major : minor);
+      canvas.drawLine(
+        Offset(0, sy),
+        Offset(size.width, sy),
+        j % 4 == 0 ? major : minor,
+      );
     }
   }
 
@@ -410,7 +430,9 @@ class PlanPainter extends CustomPainter {
     if (hidden.contains(PlanLayer.beams)) return;
     for (final b in doc.beams) {
       final selected = b.id == selectedId;
-      final colour = selected ? MColors.selection : palette.ink.withValues(alpha: 0.75);
+      final colour = selected
+          ? MColors.selection
+          : palette.ink.withValues(alpha: 0.75);
       final edge = Paint()
         ..color = colour
         ..strokeWidth = selected ? 1.8 : 1.0
@@ -424,11 +446,16 @@ class PlanPainter extends CustomPainter {
       final n = Offset(-d.dy / len, d.dx / len) * half;
       _dashed(canvas, a + n, c + n, edge, dash: 7, gap: 3.5);
       _dashed(canvas, a - n, c - n, edge, dash: 7, gap: 3.5);
-      _dashed(canvas, a, c,
-          Paint()
-            ..color = colour.withValues(alpha: 0.45)
-            ..strokeWidth = 1,
-          dash: 2, gap: 5);
+      _dashed(
+        canvas,
+        a,
+        c,
+        Paint()
+          ..color = colour.withValues(alpha: 0.45)
+          ..strokeWidth = 1,
+        dash: 2,
+        gap: 5,
+      );
     }
   }
 
@@ -438,7 +465,9 @@ class PlanPainter extends CustomPainter {
     if (hidden.contains(PlanLayer.openings)) return;
     for (final o in doc.openings) {
       final selected = o.id == selectedId;
-      final colour = selected ? MColors.selection : palette.ink.withValues(alpha: 0.65);
+      final colour = selected
+          ? MColors.selection
+          : palette.ink.withValues(alpha: 0.65);
       final r = Rect.fromPoints(
         viewport.toScreen(o.box.bottomLeft),
         viewport.toScreen(o.box.topRight),
@@ -473,14 +502,18 @@ class PlanPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = (selected ? MColors.selection : palette.ink).withValues(alpha: selected ? 0.20 : 0.12),
+          ..color = (selected ? MColors.selection : palette.ink).withValues(
+            alpha: selected ? 0.20 : 0.12,
+          ),
       );
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = selected ? 2.0 : 1.1
-          ..color = selected ? MColors.selection : palette.ink.withValues(alpha: 0.80),
+          ..color = selected
+              ? MColors.selection
+              : palette.ink.withValues(alpha: 0.80),
       );
     }
   }
@@ -496,7 +529,9 @@ class PlanPainter extends CustomPainter {
         r,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = (selected ? MColors.selection : palette.ink).withValues(alpha: selected ? 0.85 : 0.78),
+          ..color = (selected ? MColors.selection : palette.ink).withValues(
+            alpha: selected ? 0.85 : 0.78,
+          ),
       );
       canvas.drawRect(
         r,
@@ -526,8 +561,16 @@ class PlanPainter extends CustomPainter {
         if ((mid + n * 8 - cs).distance < (mid - n * 8 - cs).distance) n = -n;
       }
       final off = n * (w.thicknessM * viewport.pxPerM / 2 + 12);
-      _dimension(canvas, a, b, off, lengthText(w.lengthM),
-          color: w.id == selectedId ? MColors.selection : palette.ink.withValues(alpha: 0.62));
+      _dimension(
+        canvas,
+        a,
+        b,
+        off,
+        lengthText(w.lengthM),
+        color: w.id == selectedId
+            ? MColors.selection
+            : palette.ink.withValues(alpha: 0.62),
+      );
     }
 
     final bounds = doc.bounds;
@@ -536,10 +579,26 @@ class PlanPainter extends CustomPainter {
     final tr = viewport.toScreen(bounds.topRight);
     // Overall width along the bottom, overall depth up the left, in the accent
     // colour so the two numbers that set the building out read first.
-    _dimension(canvas, bl, Offset(tr.dx, bl.dy), const Offset(0, 26),
-        lengthText(bounds.width), color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5, tick: true);
-    _dimension(canvas, bl, Offset(bl.dx, tr.dy), const Offset(-26, 0),
-        lengthText(bounds.height), color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5, tick: true);
+    _dimension(
+      canvas,
+      bl,
+      Offset(tr.dx, bl.dy),
+      const Offset(0, 26),
+      lengthText(bounds.width),
+      color: palette.ink.withValues(alpha: 0.78),
+      fontSize: 9.5,
+      tick: true,
+    );
+    _dimension(
+      canvas,
+      bl,
+      Offset(bl.dx, tr.dy),
+      const Offset(-26, 0),
+      lengthText(bounds.height),
+      color: palette.ink.withValues(alpha: 0.78),
+      fontSize: 9.5,
+      tick: true,
+    );
   }
 
   void _dimension(
@@ -580,7 +639,8 @@ class PlanPainter extends CustomPainter {
     // from the drawing: below a bottom dimension, left of a left one. Reading
     // it never means looking through a wall.
     var angle = math.atan2(dir.dy, dir.dx);
-    if (angle > math.pi / 2 + 1e-6 || angle < -math.pi / 2 - 1e-6) angle += math.pi;
+    if (angle > math.pi / 2 + 1e-6 || angle < -math.pi / 2 - 1e-6)
+      angle += math.pi;
     final mid = (pa + pb) / 2;
     final offLen = off.distance;
     final outward = offLen < 1e-6 ? nrm : off / offLen;
@@ -595,7 +655,14 @@ class PlanPainter extends CustomPainter {
 
   /// A string on the drawing with its own background, so a dimension stays
   /// readable where it crosses a wall.
-  void _text(Canvas canvas, String s, Color color, double size, {Color? mask, FontWeight weight = FontWeight.w600}) {
+  void _text(
+    Canvas canvas,
+    String s,
+    Color color,
+    double size, {
+    Color? mask,
+    FontWeight weight = FontWeight.w600,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
@@ -611,7 +678,11 @@ class PlanPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final r = Rect.fromCenter(center: Offset.zero, width: tp.width + 5, height: tp.height + 1.5);
+    final r = Rect.fromCenter(
+      center: Offset.zero,
+      width: tp.width + 5,
+      height: tp.height + 1.5,
+    );
     if (mask != null) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(r, const Radius.circular(2.5)),
@@ -631,7 +702,12 @@ class PlanPainter extends CustomPainter {
     if ((b - a).distance < 0.5) return;
 
     if (tool == PlanTool.wall) {
-      final preview = PlanRun(id: '_', a: a0, b: c0, thicknessM: wallThicknessM);
+      final preview = PlanRun(
+        id: '_',
+        a: a0,
+        b: c0,
+        thicknessM: wallThicknessM,
+      );
       final path = _wallPath(preview);
       canvas.drawPath(
         path,
@@ -639,22 +715,40 @@ class PlanPainter extends CustomPainter {
           ..style = PaintingStyle.fill
           ..color = MColors.selection.withValues(alpha: 0.10),
       );
-      _dashed(canvas, a, b, Paint()
-        ..color = MColors.selection
-        ..strokeWidth = 1.5
-        ..style = PaintingStyle.stroke);
+      _dashed(
+        canvas,
+        a,
+        b,
+        Paint()
+          ..color = MColors.selection
+          ..strokeWidth = 1.5
+          ..style = PaintingStyle.stroke,
+      );
 
       // The dimension he is drawing to, on the drawing, before it exists.
       final d = b - a;
       final len = d.distance;
       final n = Offset(-d.dy / len, d.dx / len);
-      final label = '${lengthText(segmentLength(a0, c0))}  ·  ${angleText(segmentAngleDeg(a0, c0))}°';
+      final label =
+          '${lengthText(segmentLength(a0, c0))}  ·  ${angleText(segmentAngleDeg(a0, c0))}°';
       final off = n * 20;
-      _dimension(canvas, a, b, off, label,
-          color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5);
+      _dimension(
+        canvas,
+        a,
+        b,
+        off,
+        label,
+        color: palette.ink.withValues(alpha: 0.78),
+        fontSize: 9.5,
+      );
     } else if (tool == PlanTool.beam) {
-      final preview =
-          PlanRun(id: '_', a: a0, b: c0, thicknessM: wallThicknessM, layer: PlanLayer.beams);
+      final preview = PlanRun(
+        id: '_',
+        a: a0,
+        b: c0,
+        thicknessM: wallThicknessM,
+        layer: PlanLayer.beams,
+      );
       final path = _wallPath(preview);
       canvas.drawPath(
         path,
@@ -662,17 +756,29 @@ class PlanPainter extends CustomPainter {
           ..style = PaintingStyle.fill
           ..color = MColors.selection.withValues(alpha: 0.08),
       );
-      _dashed(canvas, a, b,
-          Paint()
-            ..color = MColors.selection
-            ..strokeWidth = 1.4
-            ..style = PaintingStyle.stroke,
-          dash: 7, gap: 3.5);
+      _dashed(
+        canvas,
+        a,
+        b,
+        Paint()
+          ..color = MColors.selection
+          ..strokeWidth = 1.4
+          ..style = PaintingStyle.stroke,
+        dash: 7,
+        gap: 3.5,
+      );
       final d = b - a;
       final len = d.distance;
       final n = Offset(-d.dy / len, d.dx / len);
-      _dimension(canvas, a, b, n * 20, lengthText(segmentLength(a0, c0)),
-          color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5);
+      _dimension(
+        canvas,
+        a,
+        b,
+        n * 20,
+        lengthText(segmentLength(a0, c0)),
+        color: palette.ink.withValues(alpha: 0.78),
+        fontSize: 9.5,
+      );
     } else if (tool == PlanTool.opening) {
       final r = Rect.fromPoints(a, b);
       canvas.drawRect(
@@ -682,15 +788,33 @@ class PlanPainter extends CustomPainter {
           ..strokeWidth = 1.3
           ..color = MColors.selection,
       );
-      canvas.drawLine(r.topLeft, r.bottomRight, Paint()..color = MColors.selection.withValues(alpha: 0.7));
-      canvas.drawLine(r.topRight, r.bottomLeft, Paint()..color = MColors.selection.withValues(alpha: 0.7));
-      _text(canvas, lengthText(segmentLength(a0, c0)),
-          MColors.selection, 9, mask: palette.ground);
+      canvas.drawLine(
+        r.topLeft,
+        r.bottomRight,
+        Paint()..color = MColors.selection.withValues(alpha: 0.7),
+      );
+      canvas.drawLine(
+        r.topRight,
+        r.bottomLeft,
+        Paint()..color = MColors.selection.withValues(alpha: 0.7),
+      );
+      _text(
+        canvas,
+        lengthText(segmentLength(a0, c0)),
+        MColors.selection,
+        9,
+        mask: palette.ground,
+      );
     } else {
-      _dashed(canvas, a, b, Paint()
-        ..color = MColors.selection.withValues(alpha: 0.6)
-        ..strokeWidth = 1
-        ..style = PaintingStyle.stroke);
+      _dashed(
+        canvas,
+        a,
+        b,
+        Paint()
+          ..color = MColors.selection.withValues(alpha: 0.6)
+          ..strokeWidth = 1
+          ..style = PaintingStyle.stroke,
+      );
     }
 
     // The point the wall starts from.
@@ -705,7 +829,14 @@ class PlanPainter extends CustomPainter {
     );
   }
 
-  void _dashed(Canvas canvas, Offset a, Offset b, Paint paint, {double dash = 6, double gap = 4}) {
+  void _dashed(
+    Canvas canvas,
+    Offset a,
+    Offset b,
+    Paint paint, {
+    double dash = 6,
+    double gap = 4,
+  }) {
     final total = (b - a).distance;
     if (total < 0.5) return;
     final dir = (b - a) / total;
@@ -742,7 +873,9 @@ class PlanPainter extends CustomPainter {
 
     final tp = TextPainter(
       text: TextSpan(
-        text: metres == metres.roundToDouble() ? '${metres.toStringAsFixed(0)} m' : '${metres.toStringAsFixed(2)} m',
+        text: metres == metres.roundToDouble()
+            ? '${metres.toStringAsFixed(0)} m'
+            : '${metres.toStringAsFixed(2)} m',
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
@@ -778,14 +911,40 @@ class PlanPainter extends CustomPainter {
       final mid = y + rowH / 2;
       switch (e.symbol) {
         case PlanLegendSymbol.wall:
-          canvas.drawLine(Offset(left, mid - 2.5), Offset(right, mid - 2.5), paint);
-          canvas.drawLine(Offset(left, mid + 2.5), Offset(right, mid + 2.5), paint);
+          canvas.drawLine(
+            Offset(left, mid - 2.5),
+            Offset(right, mid - 2.5),
+            paint,
+          );
+          canvas.drawLine(
+            Offset(left, mid + 2.5),
+            Offset(right, mid + 2.5),
+            paint,
+          );
         case PlanLegendSymbol.column:
-          canvas.drawRect(Rect.fromCenter(center: Offset((left + right) / 2, mid), width: 7, height: 7), paint);
+          canvas.drawRect(
+            Rect.fromCenter(
+              center: Offset((left + right) / 2, mid),
+              width: 7,
+              height: 7,
+            ),
+            paint,
+          );
         case PlanLegendSymbol.beam:
-          _dashed(canvas, Offset(left, mid), Offset(right, mid), paint, dash: 4, gap: 2.5);
+          _dashed(
+            canvas,
+            Offset(left, mid),
+            Offset(right, mid),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
         case PlanLegendSymbol.opening:
-          final r = Rect.fromCenter(center: Offset((left + right) / 2, mid), width: 12, height: 8);
+          final r = Rect.fromCenter(
+            center: Offset((left + right) / 2, mid),
+            width: 12,
+            height: 8,
+          );
           canvas.drawRect(r, paint);
           canvas.drawLine(r.topLeft, r.bottomRight, paint);
           canvas.drawLine(r.topRight, r.bottomLeft, paint);
@@ -829,7 +988,10 @@ class PlanPainter extends CustomPainter {
 
     switch (kind) {
       case SnapKind.endpoint:
-        canvas.drawRect(Rect.fromCenter(center: at, width: 9, height: 9), paint);
+        canvas.drawRect(
+          Rect.fromCenter(center: at, width: 9, height: 9),
+          paint,
+        );
       case SnapKind.midpoint:
         final path = Path()
           ..moveTo(at.dx, at.dy - 5.5)
@@ -838,14 +1000,30 @@ class PlanPainter extends CustomPainter {
           ..close();
         canvas.drawPath(path, paint);
       case SnapKind.perpendicular:
-        canvas.drawLine(at + const Offset(-4, 4), at + const Offset(4, 4), paint);
-        canvas.drawLine(at + const Offset(-4, 4), at + const Offset(-4, -4), paint);
+        canvas.drawLine(
+          at + const Offset(-4, 4),
+          at + const Offset(4, 4),
+          paint,
+        );
+        canvas.drawLine(
+          at + const Offset(-4, 4),
+          at + const Offset(-4, -4),
+          paint,
+        );
         canvas.drawLine(at + const Offset(-4, 4), at, paint);
       case SnapKind.onWall:
         canvas.drawCircle(at, 4.5, paint);
       case SnapKind.grid:
-        canvas.drawLine(at + const Offset(-4, 0), at + const Offset(4, 0), paint);
-        canvas.drawLine(at + const Offset(0, -4), at + const Offset(0, 4), paint);
+        canvas.drawLine(
+          at + const Offset(-4, 0),
+          at + const Offset(4, 0),
+          paint,
+        );
+        canvas.drawLine(
+          at + const Offset(0, -4),
+          at + const Offset(0, 4),
+          paint,
+        );
       case SnapKind.free:
         break;
     }

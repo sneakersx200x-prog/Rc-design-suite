@@ -12,15 +12,14 @@ void main() {
     List<Offset> points = noPoints,
     SnapSettings settings = const SnapSettings(),
     double pxPerM = 40,
-  }) =>
-      resolveSnap(
-        raw: raw,
-        anchor: anchor,
-        segments: segments,
-        points: points,
-        settings: settings,
-        pxPerM: pxPerM,
-      );
+  }) => resolveSnap(
+    raw: raw,
+    anchor: anchor,
+    segments: segments,
+    points: points,
+    settings: settings,
+    pxPerM: pxPerM,
+  );
 
   group('the grid', () {
     test('rounds a point to the nearest grid node', () {
@@ -30,13 +29,18 @@ void main() {
     });
 
     test('follows the step the drawing is set to', () {
-      final hit = resolve(const Offset(1.13, 2.62), settings: const SnapSettings(gridStepM: 1.0));
+      final hit = resolve(
+        const Offset(1.13, 2.62),
+        settings: const SnapSettings(gridStepM: 1.0),
+      );
       expect(hit.point, const Offset(1.0, 3.0));
     });
 
     test('is off when the grid is off', () {
-      final hit = resolve(const Offset(1.13, 2.62),
-          settings: const SnapSettings(grid: false, ortho: false));
+      final hit = resolve(
+        const Offset(1.13, 2.62),
+        settings: const SnapSettings(grid: false, ortho: false),
+      );
       expect(hit.kind, SnapKind.free);
       expect(hit.point, const Offset(1.13, 2.62));
     });
@@ -44,58 +48,87 @@ void main() {
 
   group('the snaps', () {
     test('an endpoint is taken exactly, not rounded to the grid', () {
-      final hit = resolve(const Offset(2.06, 1.96), points: const [Offset(2, 2)]);
+      final hit = resolve(
+        const Offset(2.06, 1.96),
+        points: const [Offset(2, 2)],
+      );
       expect(hit.kind, SnapKind.endpoint);
       expect(hit.point, const Offset(2, 2));
     });
 
     test('a midpoint is taken exactly', () {
-      final hit = resolve(const Offset(2.1, 0.06),
-          segments: const [(Offset(0, 0), Offset(4, 0))]);
+      final hit = resolve(
+        const Offset(2.1, 0.06),
+        segments: const [(Offset(0, 0), Offset(4, 0))],
+      );
       expect(hit.kind, SnapKind.midpoint);
       expect(hit.point, const Offset(2, 0));
     });
 
     test('a perpendicular foot is taken from the point being drawn', () {
-      final hit = resolve(const Offset(1.08, 0.09),
-          anchor: const Offset(1, 3), segments: const [(Offset(0, 0), Offset(4, 0))]);
+      final hit = resolve(
+        const Offset(1.08, 0.09),
+        anchor: const Offset(1, 3),
+        segments: const [(Offset(0, 0), Offset(4, 0))],
+      );
       expect(hit.kind, SnapKind.perpendicular);
       expect(hit.point.dx, closeTo(1, 1e-9));
       expect(hit.point.dy, closeTo(0, 1e-9));
     });
 
     test('standing on a wall snaps onto the wall', () {
-      final hit = resolve(const Offset(2.7, 0.08),
-          segments: const [(Offset(0, 0), Offset(4, 0))]);
+      final hit = resolve(
+        const Offset(2.7, 0.08),
+        segments: const [(Offset(0, 0), Offset(4, 0))],
+      );
       expect(hit.kind, SnapKind.onWall);
       expect(hit.point.dx, closeTo(2.7, 1e-9));
       expect(hit.point.dy, closeTo(0, 1e-9));
     });
 
-    test('an endpoint beats the right angle it would otherwise be locked to', () {
-      final hit = resolve(const Offset(2.04, 2.03),
-          anchor: Offset.zero, points: const [Offset(2, 2)]);
-      expect(hit.kind, SnapKind.endpoint);
-      expect(hit.point, const Offset(2, 2));
-    });
+    test(
+      'an endpoint beats the right angle it would otherwise be locked to',
+      () {
+        final hit = resolve(
+          const Offset(2.04, 2.03),
+          anchor: Offset.zero,
+          points: const [Offset(2, 2)],
+        );
+        expect(hit.kind, SnapKind.endpoint);
+        expect(hit.point, const Offset(2, 2));
+      },
+    );
 
     test('nothing within reach leaves the point where the finger is', () {
-      final hit = resolve(const Offset(9.9, 9.9),
-          settings: const SnapSettings(grid: false, endpoint: false, midpoint: false, perpendicular: false));
+      final hit = resolve(
+        const Offset(9.9, 9.9),
+        settings: const SnapSettings(
+          grid: false,
+          endpoint: false,
+          midpoint: false,
+          perpendicular: false,
+        ),
+      );
       expect(hit.kind, SnapKind.free);
     });
   });
 
   group('the right angle', () {
     test('a wall drawn mostly across stays horizontal', () {
-      final hit = resolve(const Offset(3.0, 0.4),
-          anchor: Offset.zero, settings: const SnapSettings(grid: false));
+      final hit = resolve(
+        const Offset(3.0, 0.4),
+        anchor: Offset.zero,
+        settings: const SnapSettings(grid: false),
+      );
       expect(hit.point, const Offset(3.0, 0));
     });
 
     test('a wall drawn mostly up stays vertical', () {
-      final hit = resolve(const Offset(0.4, 3.0),
-          anchor: Offset.zero, settings: const SnapSettings(grid: false));
+      final hit = resolve(
+        const Offset(0.4, 3.0),
+        anchor: Offset.zero,
+        settings: const SnapSettings(grid: false),
+      );
       expect(hit.point, const Offset(0, 3.0));
     });
 
@@ -105,8 +138,11 @@ void main() {
     });
 
     test('is off when ortho is off', () {
-      final hit = resolve(const Offset(3.0, 0.4),
-          anchor: Offset.zero, settings: const SnapSettings(grid: false, ortho: false));
+      final hit = resolve(
+        const Offset(3.0, 0.4),
+        anchor: Offset.zero,
+        settings: const SnapSettings(grid: false, ortho: false),
+      );
       expect(hit.kind, SnapKind.free);
       expect(hit.point, const Offset(3.0, 0.4));
     });
@@ -114,11 +150,21 @@ void main() {
 
   group('geometry', () {
     test('a perpendicular that falls outside the wall is not a snap', () {
-      expect(footOfPerpendicular(const Offset(6, 3), Offset.zero, const Offset(4, 0)), isNull);
+      expect(
+        footOfPerpendicular(
+          const Offset(6, 3),
+          Offset.zero,
+          const Offset(4, 0),
+        ),
+        isNull,
+      );
     });
 
     test('the nearest point on a wall is clamped to its ends', () {
-      expect(nearestOnSegment(const Offset(-3, 1), Offset.zero, const Offset(4, 0)), Offset.zero);
+      expect(
+        nearestOnSegment(const Offset(-3, 1), Offset.zero, const Offset(4, 0)),
+        Offset.zero,
+      );
     });
 
     test('angles are read anticlockwise from east', () {

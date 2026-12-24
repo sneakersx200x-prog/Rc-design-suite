@@ -81,6 +81,7 @@ class WallInput {
     /// steel the detail carries.
     this.endBarCount,
     this.endBarDiaMm,
+
     /// The drawing's layer this row sits on. Null on a row typed on the walls
     /// screen, which has no drawing to put it on.
     this.layer,
@@ -194,6 +195,7 @@ class WallInput {
     if (n == null || d == null || n <= 0 || d <= 0) return null;
     return 2 * n * math.pi * d * d / 4.0;
   }
+
   /// The drawing's layer this wall is on, by the drawing's own name.
   final String? layer;
 }

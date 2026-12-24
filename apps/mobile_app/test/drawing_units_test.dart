@@ -40,8 +40,11 @@ void main() {
         );
       final printed = _texts(doc.toDxf());
 
-      expect(printed, contains(screen),
-          reason: 'the DXF dimension prints "$printed", the screen "$screen"');
+      expect(
+        printed,
+        contains(screen),
+        reason: 'the DXF dimension prints "$printed", the screen "$screen"',
+      );
       expect(screen, dimTextOfMetres(metres));
       // The drawing's unit is stated once, so the number carries none.
       expect(screen, isNot(contains('m')));
@@ -54,9 +57,11 @@ void main() {
     // formatting one of its own.
     final src = File('lib/report/column_drawing_pdf.dart').readAsStringSync();
     expect(src, contains('dimText('));
-    expect(RegExp(r'bMm\.toStringAsFixed|hMm\.toStringAsFixed').hasMatch(src),
-        isFalse,
-        reason: 'a second spelling of the section size is a second number');
+    expect(
+      RegExp(r'bMm\.toStringAsFixed|hMm\.toStringAsFixed').hasMatch(src),
+      isFalse,
+      reason: 'a second spelling of the section size is a second number',
+    );
     expect(dimText(500), '500');
     expect(dimText(499.96), '500');
     expect(dimText(499.4), '499.4');

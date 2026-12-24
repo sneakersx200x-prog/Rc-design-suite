@@ -16,7 +16,10 @@ import 'package:astruct/plan_editor/plan_editor_screen.dart';
 // drawn, where the dimension has to be legible before the wall exists.
 
 Future<void> _loadFonts() async {
-  const fonts = {'Manrope': 'Manrope.ttf', 'NotoSansArabic': 'NotoSansArabic-Regular.ttf'};
+  const fonts = {
+    'Manrope': 'Manrope.ttf',
+    'NotoSansArabic': 'NotoSansArabic-Regular.ttf',
+  };
   for (final e in fonts.entries) {
     final file = File('assets/fonts/${e.value}');
     if (!file.existsSync()) continue;
@@ -67,14 +70,20 @@ void main() {
 
   testWidgets('the drawing sheet, empty', (tester) async {
     await _pump(tester, PlanDoc.empty);
-    await expectLater(find.byType(PlanEditorScreen),
-        matchesGoldenFile('goldens/plan_editor_empty.png'));
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_empty.png'),
+    );
   });
 
-  testWidgets('a plan drawn with walls, columns and dimensions', (tester) async {
+  testWidgets('a plan drawn with walls, columns and dimensions', (
+    tester,
+  ) async {
     await _pump(tester, _plan());
-    await expectLater(find.byType(PlanEditorScreen),
-        matchesGoldenFile('goldens/plan_editor_drawn.png'));
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_drawn.png'),
+    );
   });
 
   testWidgets('a plan with a beam and a hole in the floor', (tester) async {
@@ -86,11 +95,15 @@ void main() {
         .addBeam(const Offset(9, 0), const Offset(9, 4), widthM: 0.25)
         .addOpening(const Offset(6.4, 4.4), const Offset(8.6, 7.4));
     await _pump(tester, d);
-    await expectLater(find.byType(PlanEditorScreen),
-        matchesGoldenFile('goldens/plan_editor_members.png'));
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_members.png'),
+    );
   });
 
-  testWidgets('a wall being drawn, with its dimension on the sheet', (tester) async {
+  testWidgets('a wall being drawn, with its dimension on the sheet', (
+    tester,
+  ) async {
     await _pump(tester, _plan());
     final rect = tester.getRect(find.byType(PlanCanvas));
     final vp = tester.widget<PlanCanvas>(find.byType(PlanCanvas)).viewport;
@@ -107,28 +120,37 @@ void main() {
     await g.moveTo(at(const Offset(12.4, 12.6)));
     await tester.pump();
 
-    await expectLater(find.byType(PlanEditorScreen),
-        matchesGoldenFile('goldens/plan_editor_drawing.png'));
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_drawing.png'),
+    );
     await g.up();
   });
 
-  testWidgets('mirrored for a right-to-left layout, the drawing stays left to right', (tester) async {
-    // Arabic runs the interface right to left. A drawing does not: X still
-    // grows to the right, so the sheet is the one thing on the screen that
-    // keeps its direction while the chrome around it turns around.
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Directionality(
-        textDirection: TextDirection.rtl,
-        child: PlanEditorScreen(initial: _plan()),
-      ),
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 40));
-    await tester.pump(const Duration(milliseconds: 40));
-    await expectLater(find.byType(PlanEditorScreen),
-        matchesGoldenFile('goldens/plan_editor_rtl.png'));
-  });
+  testWidgets(
+    'mirrored for a right-to-left layout, the drawing stays left to right',
+    (tester) async {
+      // Arabic runs the interface right to left. A drawing does not: X still
+      // grows to the right, so the sheet is the one thing on the screen that
+      // keeps its direction while the chrome around it turns around.
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: PlanEditorScreen(initial: _plan()),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pump(const Duration(milliseconds: 40));
+      await expectLater(
+        find.byType(PlanEditorScreen),
+        matchesGoldenFile('goldens/plan_editor_rtl.png'),
+      );
+    },
+  );
 }

@@ -58,7 +58,6 @@ void main() {
   /// What the plan editor writes: the list as it stands at that moment, with the
   /// drawn line appended - the same call `_writeWall` makes.
   void planDraws(PlanDrawnLine line) {
-    final walls = projectWalls() ?? const <WallInput>[];
     saveWallRow(wallFromLine(line, nextWallId()));
   }
 
@@ -107,8 +106,7 @@ void main() {
           },
         ]),
       );
-      final designedBefore =
-          projectWalls()!.firstWhere((w) => w.id == 'W1');
+      final designedBefore = projectWalls()!.firstWhere((w) => w.id == 'W1');
 
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
@@ -133,8 +131,7 @@ void main() {
       final editor = find.byType(PlanEditor);
       expect(editor, findsOneWidget, reason: 'the surface is on the screen');
       final state = tester.state<PlanEditorState>(editor);
-      final origin =
-          tester.getTopLeft(editor) + state.toScreen(Offset.zero);
+      final origin = tester.getTopLeft(editor) + state.toScreen(Offset.zero);
       final ppm = state.pixelsPerMetre;
 
       // A hand: hold until the surface answers, drag five metres, let go.
@@ -264,60 +261,57 @@ void main() {
 // the store.
 void _seedTrap() {
   AppState.instance.touch(
-      'walls',
-      'list',
-      jsonEncode([
-        for (final id in ['W1', 'W2', 'W3', 'W4'])
-          {'id': id, 't': 200, 'L': 5000, 'H': 3000, 'Lf': 3000, 'qU': 0, 'Pu': 0, 'M2': 0, 'M1': 0, 'k': 0.8},
+    'walls',
+    'list',
+    jsonEncode([
+      for (final id in ['W1', 'W2', 'W3', 'W4'])
         {
-          'id': 'W6',
+          'id': id,
           't': 200,
           'L': 5000,
           'H': 3000,
           'Lf': 3000,
-          'qU': 30,
-          'Pu': 250,
-          'M2': 40,
-          'M1': 20,
+          'qU': 0,
+          'Pu': 0,
+          'M2': 0,
+          'M1': 0,
           'k': 0.8,
         },
-      ]),
-    );
+      {
+        'id': 'W6',
+        't': 200,
+        'L': 5000,
+        'H': 3000,
+        'Lf': 3000,
+        'qU': 30,
+        'Pu': 250,
+        'M2': 40,
+        'M1': 20,
+        'k': 0.8,
+      },
+    ]),
+  );
 }
 
 void _idTrapTests() {
   test('a drawn wall is named from the store, not from the row count', () {
     // W5 was deleted and W6 designed: five rows, and the next free name is W7.
     _seedTrap();
-    if (false) AppState.instance.touch(
-      'walls',
-      'list',
-      jsonEncode([
-        for (final id in ['W1', 'W2', 'W3', 'W4'])
-          {'id': id, 't': 200, 'L': 5000, 'H': 3000, 'Lf': 3000, 'qU': 0, 'Pu': 0, 'M2': 0, 'M1': 0, 'k': 0.8},
-        {
-          'id': 'W6',
-          't': 200,
-          'L': 5000,
-          'H': 3000,
-          'Lf': 3000,
-          'qU': 30,
-          'Pu': 250,
-          'M2': 40,
-          'M1': 20,
-          'k': 0.8,
-        },
-      ]),
-    );
     expect(nextWallId(), 'W7');
     final before = projectWalls()!.firstWhere((w) => w.id == 'W6');
     expect(before.carriesDesign, isTrue);
 
     // The plan editor's own write.
-    saveWallRow(wallFromLine(
-      const PlanDrawnLine(a: Offset(0, 0), b: Offset(4, 0), kind: PlanLineKind.wall),
-      nextWallId(),
-    ));
+    saveWallRow(
+      wallFromLine(
+        const PlanDrawnLine(
+          a: Offset(0, 0),
+          b: Offset(4, 0),
+          kind: PlanLineKind.wall,
+        ),
+        nextWallId(),
+      ),
+    );
 
     final after = projectWalls()!;
     expect(after.map((w) => w.id), contains('W7'));

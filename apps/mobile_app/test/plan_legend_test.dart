@@ -16,23 +16,45 @@ void main() {
   });
 
   test('the key holds exactly the kinds the drawing holds', () {
-    final walls = PlanDoc.empty.addWall(Offset.zero, const Offset(6, 0), thicknessM: 0.25);
+    final walls = PlanDoc.empty.addWall(
+      Offset.zero,
+      const Offset(6, 0),
+      thicknessM: 0.25,
+    );
     expect(planLegend(walls).map((e) => e.symbol), [PlanLegendSymbol.wall]);
 
-    final withBeam = walls.addBeam(const Offset(0, 3), const Offset(6, 3), widthM: 0.3);
-    expect(planLegend(withBeam).map((e) => e.symbol),
-        [PlanLegendSymbol.wall, PlanLegendSymbol.beam]);
+    final withBeam = walls.addBeam(
+      const Offset(0, 3),
+      const Offset(6, 3),
+      widthM: 0.3,
+    );
+    expect(planLegend(withBeam).map((e) => e.symbol), [
+      PlanLegendSymbol.wall,
+      PlanLegendSymbol.beam,
+    ]);
 
     final withColumn = withBeam.addColumn(const Offset(0, 0), sizeM: 0.5);
-    expect(planLegend(withColumn).map((e) => e.symbol),
-        [PlanLegendSymbol.wall, PlanLegendSymbol.column, PlanLegendSymbol.beam]);
+    expect(planLegend(withColumn).map((e) => e.symbol), [
+      PlanLegendSymbol.wall,
+      PlanLegendSymbol.column,
+      PlanLegendSymbol.beam,
+    ]);
 
     // A hole appears when one is drawn, and goes when it is erased: the key
     // follows the drawing, it is not a fixed list.
-    final withHole = withColumn.addOpening(const Offset(1, 1), const Offset(2, 2));
-    expect(planLegend(withHole).map((e) => e.symbol).last, PlanLegendSymbol.opening);
+    final withHole = withColumn.addOpening(
+      const Offset(1, 1),
+      const Offset(2, 2),
+    );
+    expect(
+      planLegend(withHole).map((e) => e.symbol).last,
+      PlanLegendSymbol.opening,
+    );
     final erased = withHole.remove(withHole.openings.single.id);
-    expect(planLegend(erased).map((e) => e.symbol), isNot(contains(PlanLegendSymbol.opening)));
+    expect(
+      planLegend(erased).map((e) => e.symbol),
+      isNot(contains(PlanLegendSymbol.opening)),
+    );
   });
 
   test('the screen reads the key through the dictionary, the sheet prints it', () {
@@ -45,8 +67,11 @@ void main() {
         .addOpening(const Offset(1, 1), const Offset(2, 2));
     for (final e in planLegend(d)) {
       expect(tr(e.label), isNotEmpty);
-      expect(e.label, matches(RegExp(r'^[A-Za-z ]+$')),
-          reason: 'the sheet prints the drawing word, so it is Latin');
+      expect(
+        e.label,
+        matches(RegExp(r'^[A-Za-z ]+$')),
+        reason: 'the sheet prints the drawing word, so it is Latin',
+      );
     }
   });
 

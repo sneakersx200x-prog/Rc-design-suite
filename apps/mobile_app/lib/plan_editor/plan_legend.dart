@@ -26,15 +26,15 @@ class PlanLegendEntry {
 /// The key for this drawing, in the order the elements were built: the walls,
 /// the columns, the members above the slab, the holes in it.
 List<PlanLegendEntry> planLegend(PlanDoc doc) => [
-      if (doc.walls.isNotEmpty)
-        const PlanLegendEntry(PlanLegendSymbol.wall, 'WALL'),
-      if (doc.columns.isNotEmpty)
-        const PlanLegendEntry(PlanLegendSymbol.column, 'COLUMN'),
-      if (doc.beams.isNotEmpty)
-        const PlanLegendEntry(PlanLegendSymbol.beam, 'BEAM above slab'),
-      if (doc.openings.isNotEmpty)
-        const PlanLegendEntry(PlanLegendSymbol.opening, 'OPENING'),
-    ];
+  if (doc.walls.isNotEmpty)
+    const PlanLegendEntry(PlanLegendSymbol.wall, 'WALL'),
+  if (doc.columns.isNotEmpty)
+    const PlanLegendEntry(PlanLegendSymbol.column, 'COLUMN'),
+  if (doc.beams.isNotEmpty)
+    const PlanLegendEntry(PlanLegendSymbol.beam, 'BEAM above slab'),
+  if (doc.openings.isNotEmpty)
+    const PlanLegendEntry(PlanLegendSymbol.opening, 'OPENING'),
+];
 
 /// The count over the sheet: one letter per kind, from one place.
 ///
@@ -56,8 +56,8 @@ class PlanCount {
 }
 
 List<PlanCount> planCounts(PlanDoc doc) => [
-      PlanCount(doc.walls.length, 'W', always: true),
-      PlanCount(doc.beams.length, 'B'),
-      PlanCount(doc.columns.length, 'C', always: true),
-      PlanCount(doc.openings.length, 'O'),
-    ];
+  PlanCount(doc.walls.length, 'W', always: true),
+  PlanCount(doc.beams.length, 'B'),
+  PlanCount(doc.columns.length, 'C', always: true),
+  PlanCount(doc.openings.length, 'O'),
+];
