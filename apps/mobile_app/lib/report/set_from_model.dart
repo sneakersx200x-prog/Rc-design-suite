@@ -5,7 +5,12 @@ import '../column_convergence.dart';
 import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import '../bar_schedules.dart';
+import '../stairs_project.dart';
+import '../combined_footing_project.dart';
+import '../pile_cap_project.dart';
+import '../dxf/dxf_set_sources.dart';
 import 'beam_pdf.dart';
+import 'stair_pdf.dart';
 import 'boq_pdf.dart';
 import 'sections_pdf.dart';
 import 'inputs_pdf.dart';
@@ -75,6 +80,10 @@ SetPdfReport setForModel(
         ),
       ),
   ];
+
+  // The stair's detail once, so the two questions below - is there a stair, and
+  // does it fit the room it has - are asked of the same object.
+  final stairDetail = StairsProject.shared.detail;
 
   return SetPdfReport(
     projectName: projectName,
@@ -281,63 +290,114 @@ SetPdfReport setForModel(
         date: date,
         isDemo: isDemo,
       ),
-      ReportMember(
-        title: 'Combined footing',
-        count: 2,
-        verdicts: const [
-          'REVIEW: his own sheet prints REVIEW, and the transverse arm and the top steel are the '
-              'app\'s reading of the code rather than his cells',
-          'REVIEW: the top steel is the app own design and the transverse arm is the app reading',
-        ],
-        page: (f, doc, first, total) => [
-          CombinedFootingPdfReport(
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            design: CombinedFootingDesign(const CombinedFootingInput()),
-            isDemo: isDemo,
-          ).page(f, doc, sheetNumber: first, sheetCount: total),
-          CombinedFootingPdfReport(
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            design: CombinedFootingDesign(const CombinedFootingInput()),
-            isDemo: isDemo,
-          ).flexurePage(f, doc, sheetNumber: first + 1, sheetCount: total),
-        ],
-      ),
-      ReportMember(
-        title: 'Pile cap',
-        count: 3,
-        verdicts: const [
-          'REVIEW: the strut-and-tie stress limit is not in this print of the code, so the tie is sized and not checked',
-          'REVIEW: the crack check governs the bar size and the loop that lands on it is printed',
-          'REVIEW: seven open items are named one row each, not counted',
-        ],
-        page: (f, doc, first, total) => [
-          PileCapPdfReport(
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            design: PileCapDesign(const PileCapInput()),
-            isDemo: isDemo,
-          ).page(f, doc, sheetNumber: first, sheetCount: total),
-          PileCapPdfReport(
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            design: PileCapDesign(const PileCapInput()),
-            isDemo: isDemo,
-          ).steelPage(f, doc, sheetNumber: first + 1, sheetCount: total),
-          PileCapPdfReport(
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            design: PileCapDesign(const PileCapInput()),
-            isDemo: isDemo,
-          ).statusPage(f, doc, sheetNumber: first + 2, sheetCount: total),
-        ],
-      ),
+      // Only when the engineer has set it: an untouched starter footing is
+      // numbers nobody entered, and a sheet of them beside his real columns is
+      // a plausible number that belongs to nothing. The set asks the same
+      // question the DXF set asks (dxf_set_sources.dart). When it is not in the
+      // project the member stays on the index and says so, and carries no page:
+      // a set that silently has fewer sheets cannot be told from a set that
+      // lost one.
+      if (!combinedFootingIsSet())
+        const ReportMember(
+          title: 'Combined footing',
+          count: 0,
+          absentReason: 'no combined footing in this project',
+        ),
+      if (combinedFootingIsSet())
+        ReportMember(
+          title: 'Combined footing',
+          count: 2,
+          verdicts: const [
+            'REVIEW: his own sheet prints REVIEW, and the transverse arm and the top steel are the '
+                'app\'s reading of the code rather than his cells',
+            'REVIEW: the top steel is the app own design and the transverse arm is the app reading',
+          ],
+          page: (f, doc, first, total) => [
+            CombinedFootingPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              design: CombinedFootingProject.shared.design(),
+              isDemo: isDemo,
+            ).page(f, doc, sheetNumber: first, sheetCount: total),
+            CombinedFootingPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              design: CombinedFootingProject.shared.design(),
+              isDemo: isDemo,
+            ).flexurePage(f, doc, sheetNumber: first + 1, sheetCount: total),
+          ],
+        ),
+      if (!pileCapIsSet())
+        const ReportMember(
+          title: 'Pile cap',
+          count: 0,
+          absentReason: 'no pile cap in this project',
+        ),
+      if (pileCapIsSet())
+        ReportMember(
+          title: 'Pile cap',
+          count: 3,
+          verdicts: const [
+            'REVIEW: the strut-and-tie stress limit is not in this print of the code, so the tie is sized and not checked',
+            'REVIEW: the crack check governs the bar size and the loop that lands on it is printed',
+            'REVIEW: seven open items are named one row each, not counted',
+          ],
+          page: (f, doc, first, total) => [
+            PileCapPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              design: PileCapDesign(PileCapProject.shared.input),
+              isDemo: isDemo,
+            ).page(f, doc, sheetNumber: first, sheetCount: total),
+            PileCapPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              design: PileCapDesign(PileCapProject.shared.input),
+              isDemo: isDemo,
+            ).steelPage(f, doc, sheetNumber: first + 1, sheetCount: total),
+            PileCapPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              design: PileCapDesign(PileCapProject.shared.input),
+              isDemo: isDemo,
+            ).statusPage(f, doc, sheetNumber: first + 2, sheetCount: total),
+          ],
+        ),
+      // The stair the app designs and schedules was missing from the document
+      // altogether: the app had it on the screen and in the schedule page, and
+      // the set a man prints never carried it. Same rule as the cap and the
+      // combined footing: the project's own stair, or a line on the index that
+      // says there is none.
+      if (!stairIsSet() || stairDetail.flights.isEmpty)
+        ReportMember(
+          title: 'Stair',
+          count: 0,
+          absentReason: stairIsSet()
+              ? 'the stair does not fit the room it has, so there is no flight to draw'
+              : 'no stair in this project',
+        ),
+      if (stairIsSet() && stairDetail.flights.isNotEmpty)
+        ReportMember(
+          title: 'Stair',
+          count: 1,
+          verdicts: const [
+            'the flight, the waist and its steel are the stair engine\'s own numbers, '
+                'from the stair the project holds; no code clause is claimed for them',
+          ],
+          page: (f, doc, first, total) => [
+            StairPdfReport(
+              detail: stairDetail,
+              projectName: projectName,
+              date: date,
+              revision: revision,
+            ).sheetPage(f, doc, sheetNumber: first, sheetCount: total),
+          ],
+        ),
       ReportMember(
         title: 'Beam lines',
         count: beams.length,

@@ -216,20 +216,20 @@ List<ElementSchedule> beamElementSchedules(
       );
     }
 
-    final bottom = chooseBars(
+    // The call comes from the one function that works out its own rows, with
+    // the diameters his sheet lists for this layer.
+    final bottom = beamBarLayout(
       requiredMm2: d.asPosMm2,
-      lengthM: span,
-      position: 'bottom',
-      mark: '$code-B1',
+      widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
+      coverMm: coverMm,
+      sheetMm: hisBeamBottomMm,
     );
     rows.add(
-      bottom.count == 0
+      !bottom.counted
           ? BarScheduleRow.uncounted(
               mark: '$code-B1',
               role: 'bottom',
-              cannotCount:
-                  'no bar count up to 8 carries the design\'s '
-                  '${d.asPosMm2.toStringAsFixed(0)} mm², so there is no layout to schedule',
+              cannotCount: bottom.cannotCount!,
             )
           : () {
               final a = anchored(
@@ -245,26 +245,23 @@ List<ElementSchedule> beamElementSchedules(
                 cutMm: a.cut,
                 count: bottom.count,
                 shape: ScheduleShape.straight,
-                rule: a.note,
+                rule: '${a.note} ${_layoutNote(bottom)}',
               );
             }(),
     );
 
-    final top = chooseBars(
+    final top = beamBarLayout(
       requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
-      lengthM: span,
-      position: 'top over the support',
-      mark: '$code-T1',
+      widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
+      coverMm: coverMm,
+      sheetMm: hisBeamTopMm,
     );
     rows.add(
-      top.count == 0
+      !top.counted
           ? BarScheduleRow.uncounted(
               mark: '$code-T1',
               role: 'top over the support',
-              cannotCount:
-                  'no bar count up to 8 carries the design\'s '
-                  '${(d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2).toStringAsFixed(0)} mm², '
-                  'so there is no layout to schedule',
+              cannotCount: top.cannotCount!,
             )
           : () {
               final a = anchored(
@@ -283,7 +280,7 @@ List<ElementSchedule> beamElementSchedules(
                 cutMm: a.cut,
                 count: top.count,
                 shape: ScheduleShape.straight,
-                rule: a.note,
+                rule: '${a.note} ${_layoutNote(top)}',
               );
             }(),
     );
@@ -1527,4 +1524,16 @@ DrawnCalls drawnColumnCalls(ElementSchedule e) {
     linkDiaMm: links?.diameterMm ?? 0,
     linkSpacingMm: links?.spacingMm ?? 0,
   );
+}
+
+/// The rows a call stands in, and the reason a larger diameter was used when
+/// the sheet's own could not be laid out. Printed on the row, so the sheet says
+/// what it did instead of leaving a number to be discovered.
+String _layoutNote(BeamBarLayout l) {
+  final rows = l.rows == 1
+      ? 'one row of ${l.perRow}'
+      : '${l.rows} rows of ${l.perRow}';
+  final at =
+      'the ${l.stirrupMm.toStringAsFixed(0)} mm link leaves room for $rows';
+  return l.escalated == null ? '$at.' : '$at. ${l.escalated}.';
 }
