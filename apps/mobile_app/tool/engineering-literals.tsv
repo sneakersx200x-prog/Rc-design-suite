@@ -190,6 +190,14 @@ frame3d.dart	1.0	2	bare
 frame_actions_screen.dart	0.06	2	bare
 frame_actions_screen.dart	1.0	2	bare
 frame_diagrams.dart	9	1	bare
+frame_joint_checks.dart	0.40	1	code:ECP 203 6-8-2-3-2 (أ), printed p.6-87: the least side over the largest is not less than 0.40, so the limit is the shape of the section and not its area
+frame_joint_checks.dart	20	2	code:ECP 203 6-8-2-3-2 (ب), printed p.6-87: the column depth along the beam is not less than 20 bar diameters, 20 x the largest bar passing through the joint
+frame_joint_checks.dart	200	1	code:ECP 203 6-8-2-2-3, printed p.6-84: over the rest of the height the spacing is twice s_o and never more than 200 mm
+frame_joint_checks.dart	200.0	1	code:ECP 203 6-8-2-2-3, printed p.6-84: the same 200 mm ceiling, taken as the governing limit where 2 s_o is the larger of the two
+frame_joint_checks.dart	300.0	1	code:ECP 203 6-8-2-3-2 (أ), printed p.6-87: the least side of the column section is not less than 300 mm
+frame_joint_checks.dart	420	1	code:ECP 203 6-8-2-2-3, printed p.6-84: the page prints 8 d_b for steel of f_y = 420 N/mm2; this is the discriminator that picks that row, and any other grade gets no row
+frame_joint_checks.dart	500	1	code:ECP 203 6-8-2-2-3, printed p.6-84: the page prints 6 d_b for steel of f_y = 500 N/mm2; this is the discriminator that picks that row, and any other grade gets no row
+frame_joint_checks.dart	9	1	unit:the exponent of the 1e-9 tolerance on an entered spacing against a computed limit: a spacing equal to the limit must not fail on the last digit
 frame_loads.dart	0.0	2	bare
 frame_loads.dart	9	6	bare
 frame_loads_screen.dart	0.005	1	bare
