@@ -86,10 +86,17 @@ void _momentsAndRibs() {
   });
 
   group('the transverse ribs of 6-2-2-2', () {
-    test('light live load: one rib, and the caveat always travels', () {
+    test('light live load: one rib, and the clause line travels', () {
       final t = transverseRibsFor(liveLoadKnm2: 2.0, spanM: 9);
       expect(t.count, 1);
-      expect(t.caveat, contains('inference'));
+      // The clause prints its spans in metres («٥٫٠٠ م», «٤٫٠٠ م و٧٫٠٠ م»), so
+      // the count is the code's own sentence. This used to carry a caveat
+      // calling it an inference from a millimetre print; that caveat was wrong
+      // and is gone, and what travels now is the clause and its pages.
+      expect(t.basis, startsWith('CODE |'));
+      expect(t.basis, contains('6-2-2-2'));
+      expect(t.basis, contains('6-14'));
+      expect(t.basis, isNot(contains('inference')));
     });
 
     test('heavy live load: one rib to 7 m, three above it', () {
@@ -373,7 +380,7 @@ void _transverseRib() {
     });
 
     test(
-      'the count comes from the live load and the span, with its caveat',
+      'the count comes from the live load and the span, with its clause line',
       () {
         final t = transverseRibFor(
           mainRib: main(),
@@ -383,7 +390,7 @@ void _transverseRib() {
           spanM: 8,
         )!;
         expect(t.count, 3);
-        expect(t.caveat, contains('inference'));
+        expect(t.caveat, startsWith('CODE |'));
       },
     );
   });
@@ -410,7 +417,7 @@ void _panel() {
   );
 
   group('what the sheet must say above the numbers', () {
-    test('the caveats carry the missing clause and the metres inference', () {
+    test('the caveats carry the missing clause, and no metres inference', () {
       final d = ribbedPanelDesign(
         dimensions: _dims(e: 500, b: 120, ts: 70, t: 300),
         shortSpanM: 5,
@@ -429,7 +436,9 @@ void _panel() {
         d.caveats.any((c) => c.contains('distribution-steel rule of 6-1')),
         isTrue,
       );
-      expect(d.caveats.any((c) => c.contains('inference')), isTrue);
+      // The metres reading is not a caveat any more: the clause prints its
+      // spans in metres, so a warning that it might be millimetres was wrong.
+      expect(d.caveats.any((c) => c.contains('inference')), isFalse);
     });
 
     test(

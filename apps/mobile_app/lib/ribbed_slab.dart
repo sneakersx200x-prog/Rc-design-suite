@@ -711,39 +711,44 @@ RibbedSpanCheck? ribbedSpanCheck({
   );
 }
 
-/// A transverse rib requirement and the caveat that goes with it.
+/// A transverse rib requirement and the clause line that goes with it.
 class TransverseRibs {
-  const TransverseRibs({required this.count, required this.caveat});
+  const TransverseRibs({required this.count, required this.basis});
 
   /// How many transverse ribs the clause asks for at mid-span.
   final int count;
 
-  /// What the sheet must say beside the count. Never empty: the clause prints
-  /// its spans in millimetres where it means metres, so the thresholds below are
-  /// read as metres, and that reading is an inference, not a printed number.
-  final String caveat;
+  /// The clause and page the count comes from. The clause prints its spans in
+  /// METRES - «٥٫٠٠ م», and «٤٫٠٠ م و٧٫٠٠ م» - so there is no reading to warn
+  /// about here: this is the code's own sentence, printed as it prints it.
+  final String basis;
 }
 
-/// The transverse ribs of 6-2-2-2 p.6-15, from the live load and the span.
+/// The transverse ribs of 6-2-2-2, printed pp.6-14 and 6-15, from the live load
+/// and the span.
 ///
 /// One rib at mid-span when the live load is 3 kN/m² or less. Above it, one rib
 /// for a span of 4.00 to 7.00 m and three for a span over 7.00 m.
+///
+/// CODE, not an inference: the clause prints ٣ كيلو نيوتن/م٢ and the spans
+/// ٥٫٠٠ م / ٤٫٠٠ م و٧٫٠٠ م, and these thresholds are that sentence. An earlier
+/// version carried a caveat saying the print was in millimetres and that
+/// reading it as metres was an inference; the print is in metres, so the caveat
+/// was wrong and it is gone.
 TransverseRibs transverseRibsFor({
   required double liveLoadKnm2,
   required double spanM,
 }) {
-  const caveat =
-      '6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
-      'spans, so they are read here as 5.00 m, 4.00 m and 7.00 m. That reading '
-      'is an inference from the clause, not a printed number: confirm it against '
-      'a clearer copy before the count goes on a sheet.';
+  const basis =
+      'CODE | 6-2-2-2 pp.6-14, 6-15: live load 3 kN/m² or less, one transverse '
+      'rib at mid-span; above it, one rib for 4.00-7.00 m and three over 7.00 m.';
   if (liveLoadKnm2 <= 3.0) {
-    return const TransverseRibs(count: 1, caveat: caveat);
+    return const TransverseRibs(count: 1, basis: basis);
   }
   if (spanM > 7.0) {
-    return const TransverseRibs(count: 3, caveat: caveat);
+    return const TransverseRibs(count: 3, basis: basis);
   }
-  return const TransverseRibs(count: 1, caveat: caveat);
+  return const TransverseRibs(count: 1, basis: basis);
 }
 
 /// The steel of one rib, and whether the minimum governs it.
@@ -1084,7 +1089,7 @@ TransverseRib? transverseRibFor({
     topSteelMm2: mainRib.asRequiredMm2 / 2,
     widthMm: mainRibWidthMm,
     depthMm: mainRibDepthMm,
-    caveat: ribs.caveat,
+    caveat: ribs.basis,
   );
 }
 
