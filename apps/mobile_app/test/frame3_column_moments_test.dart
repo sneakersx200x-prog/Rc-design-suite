@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/frame3_for_model.dart';
 import 'package:astruct/frame3d.dart';
+import 'package:astruct/line_frame.dart';
 
 import 'loads_fixture.dart';
 
@@ -27,6 +28,7 @@ import 'loads_fixture.dart';
 // are on the space frame, and they are the ones that would have caught it.
 void main() {
   sectionMapTests();
+  interiorJointTests();
 
   SpaceColumnMoment at(List<SpaceColumnMoment> m, int storey) =>
       m.firstWhere((e) => e.storey == storey);
@@ -144,5 +146,53 @@ void sectionMapTests() {
         ),
       ),
     );
+  });
+}
+
+// The interior joint under symmetric gravity, which is the case that decides
+// whether a column is designed on a real moment or on a beam's hogging.
+//
+// A continuous beam over two equal spans carries -wL^2/8 at the interior
+// support from each side, and the two are opposite on the joint: they cancel.
+// So the interior column's gravity moment is ZERO, not small - it is zero by
+// definition. Whatever an interior column is designed on has to come from the
+// cases that break the symmetry: live load on some spans and not others, and
+// the lateral cases.
+void interiorJointTests() {
+  test('the interior column carries no moment under full symmetric gravity', () {
+    final model = BuildingModel(
+      xSpans: const [5.0, 5.0],
+      ySpans: const [6.0],
+      floors: 1,
+      loads: loadsFor(2.0),
+    );
+    final map = <String, int>{
+      for (final c in model.columns) '${c.id}-G1': 400,
+    };
+    final mf = frame3ForModel(model, columnSideMmByCode: map, floorsPerGroup: 3);
+    final r = mf.frame.solve();
+    final moments = spaceColumnMoments(mf, r, model);
+
+    // The middle column of the X1 line: x = 5.0, y = 0.0.
+    final middle = model.columns.where((c) => c.xM == 5.0 && c.yM == 0.0);
+    expect(middle, hasLength(1));
+    final m = moments.firstWhere((e) => e.columnId == middle.first.id);
+    expect(m.momentXKNm, closeTo(0, 0.5), reason: 'the two hogging moments cancel');
+
+    // And the end column takes the real one: the beam ends there, so nothing
+    // balances it but the column.
+    final end = model.columns.firstWhere((c) => c.xM == 0.0 && c.yM == 0.0);
+    final e = moments.firstWhere((x) => x.columnId == end.id);
+    expect(e.momentXKNm, greaterThan(20));
+
+    // The plane frame gives the interior column 7.06 on the same frame: not the
+    // 62.9 the demo building's interior columns get, but not zero either. It is
+    // the smaller of the two errors and it is still an error, which is why the
+    // design has to read the space frame.
+    final plane = solveLineFrameEnveloped(
+      model,
+      model.beamLines.firstWhere((l) => l.name == 'X1'),
+    )!;
+    expect(plane.columnTopMomentsKNm[1], closeTo(7.06, 0.05));
   });
 }
