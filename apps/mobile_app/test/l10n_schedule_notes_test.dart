@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/l10n.dart';
+
 import 'schedule_materials_fixture.dart';
 
 import 'schedule_materials_fixture.dart';

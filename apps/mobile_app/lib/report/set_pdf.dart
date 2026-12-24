@@ -97,7 +97,12 @@ class SetPdfReport {
     var next = 2;
     for (final m in members) {
       if (m.absent) continue;
-      for (final page in (m.page ?? (_, __, ___, ____) => const [])(f, doc, next, total)) {
+      for (final page in (m.page ?? (_, __, ___, ____) => const [])(
+        f,
+        doc,
+        next,
+        total,
+      )) {
         doc.addPage(page);
         next++;
       }
