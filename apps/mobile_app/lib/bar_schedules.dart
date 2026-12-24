@@ -1279,7 +1279,7 @@ ElementSchedule stairScheduleForBuilding({
           role: 'all bars',
           gap: GapKind.notBuiltYet,
           cannotCount: trf(
-            'the stair has no design to count because its space refuses it: {0}. The floor to floor is this building\'s own {1} m; the opening is the stair module\'s own {2} m, and no stair opening is read from the project yet, so the missing input is the opening, not the steel',
+            'the stair has no design to count because its space refuses it: {0}. The floor to floor is this building\'s own {1} m and the opening is the stair\'s own {2} m, both held in the project file; the missing input is a room the stair fits, not the steel',
             [
               sym(solved.verdict),
               sym((floorHeightMm / 1000).toStringAsFixed(2)),

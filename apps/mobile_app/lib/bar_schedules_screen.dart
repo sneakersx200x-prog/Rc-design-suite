@@ -728,8 +728,8 @@ _ScheduleSet _buildScheduleSet(
           'slab panel',
           p.id,
           note: trf(
-            'the app has no slab panel design yet for this panel, so there is nothing to '
-            'count; his workbook designs slab systems on {0}, so this is a gap in the app',
+            'this panel was refused by the two-way design, so there is nothing to count; '
+            'the design says why, and the same screen designs slab systems on {0}',
             ['البلاطات Slabs'],
           ),
         ),
