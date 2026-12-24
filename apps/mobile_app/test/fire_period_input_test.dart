@@ -43,6 +43,11 @@ void main() {
         floors: 5,
         storeyHeightM: 3.1,
       );
+      // The two grades are the project's, and a line with none is not designed
+      // at all: without them every verdict below is a null, not an INPUT
+      // BLOCKED about the fire period. 30/420 is his workbook's pair.
+      AppState.instance.project!.setValue('slab', 'fcu', 30);
+      AppState.instance.project!.setValue('slab', 'fy', 420);
       await AppState.instance.flush();
     });
   }
