@@ -95,9 +95,19 @@ class CombinationResult {
     required this.combination,
     required this.values,
     required this.floorGoverns,
+    this.cases = const {},
   });
 
   final DesignCombination combination;
+
+  /// Which case of each type this combination used, so a result built on the
+  /// wind along x is never read as the one along y.
+  final Map<LoadCaseType, String> cases;
+
+  /// The equation and the cases it used, as the report prints them.
+  String get label => cases.isEmpty
+      ? combination.id
+      : '${combination.id} [${cases.values.join(", ")}]';
 
   /// Effect key to the combination's value.
   final Map<String, double> values;
@@ -323,7 +333,11 @@ CombinationReport runCombinations({
 }) {
   final gates = <CombinationGate>[];
   final notes = <String>[];
-  final byType = <LoadCaseType, LoadCase>{};
+  // One case per type, unless the cases of that type are alternatives. A dead
+  // load split over two cases would add, and adding it would double the load;
+  // wind along x and wind along y never act together, so the consumer
+  // enumerates those and sums nothing.
+  final byType = <LoadCaseType, List<LoadCase>>{};
   for (final c in cases) {
     // The contract's first obligation on this side: an incomplete case never
     // enters an envelope. It is named, with the producer's own reason, and the
@@ -350,20 +364,33 @@ CombinationReport runCombinations({
       );
       continue;
     }
-    if (byType.containsKey(c.type)) {
+    byType.putIfAbsent(c.type, () => <LoadCase>[]).add(c);
+  }
+
+  // A type with more than one case is allowed only when every one of them says
+  // it is an alternative. A mixed pair - one marked, one not - is neither a sum
+  // nor a set of alternatives, so the type is dropped with the reason.
+  final ambiguous = <LoadCaseType>[];
+  byType.forEach((type, list) {
+    if (list.length > 1 && list.any((c) => !c.alternative)) {
+      ambiguous.add(type);
       gates.add(
         CombinationGate(
           clause: LoadCombinations.clause,
           page: LoadCombinations.page,
           message:
-              'أكثر من حالة من نوع ${c.type.symbol}: '
-              '«${byType[c.type]!.name}» و«${c.name}». '
-              'التركيبة بتاخد حالة واحدة لكل نوع، فمش واضح أي واحدة.',
+              'أكثر من حالة من نوع ${type.symbol}: '
+              '«${list.map((c) => c.name).join("» و«")}». '
+              'التركيبة بتاخد حالة واحدة لكل نوع، ومش واضح أي واحدة — '
+              'لو الحالات بديلة لازم كلها تتعلّم alternative.',
         ),
       );
     }
-    byType[c.type] = c;
+  });
+  for (final t in ambiguous) {
+    byType.remove(t);
   }
+
   if (!byType.containsKey(LoadCaseType.dead)) {
     gates.add(
       const CombinationGate(
@@ -405,15 +432,40 @@ CombinationReport runCombinations({
   }
   final effectList = effects.toList()..sort();
 
+  // Every way of choosing one case per type. One assignment per type when
+  // nothing is an alternative, which is the ordinary case and the one every
+  // existing test exercises.
+  var assignments = <Map<LoadCaseType, LoadCase>>[<LoadCaseType, LoadCase>{}];
+  for (final entry in byType.entries) {
+    final next = <Map<LoadCaseType, LoadCase>>[];
+    for (final base in assignments) {
+      for (final c in entry.value) {
+        next.add({...base, entry.key: c});
+      }
+    }
+    assignments = next;
+  }
+  final alternatives = byType.entries.where((e) => e.value.length > 1).toList();
+  if (alternatives.isNotEmpty) {
+    notes.add(
+      '${alternatives.map((e) => "${e.key.symbol}: ${e.value.map((c) => c.name).join(" / ")}").join(" · ")} '
+      '— حالات بديلة، مش مجموعة: كل اتجاه بياخد تركيباته لوحده، '
+      'والظرف بيسجل الأعلى، ومفيش جمع بينهم.',
+    );
+  }
+
   final results = <CombinationResult>[];
   final skipped = <String>[];
 
-  Map<String, double> evaluate(DesignCombination rule) {
+  Map<String, double> evaluate(
+    DesignCombination rule,
+    Map<LoadCaseType, LoadCase> a,
+  ) {
     final out = <String, double>{};
     for (final e in effectList) {
       var sum = 0.0;
       rule.factors.forEach((type, factor) {
-        final c = byType[type];
+        final c = a[type];
         if (c == null) return;
         sum += factor * (c.effects[e] ?? 0);
       });
@@ -422,9 +474,9 @@ CombinationReport runCombinations({
     return out;
   }
 
-  bool eligible(DesignCombination rule) {
+  bool eligible(DesignCombination rule, Map<LoadCaseType, LoadCase> a) {
     for (final t in rule.types) {
-      if (!byType.containsKey(t)) return false;
+      if (!a.containsKey(t)) return false;
     }
     // (3-2), U = 1.50 (D + L), applies only where the live load is at most 75%
     // of the dead. Without the two totals the condition cannot be read, and the
@@ -438,83 +490,64 @@ CombinationReport runCombinations({
     return true;
   }
 
-  // (3-11) is a floor on (3-10), never a combination of its own.
-  final floors = <DesignCombination, Map<String, double>>{};
-  for (final rule in rules) {
-    if (!eligible(rule)) {
-      skipped.add(rule.id);
-      continue;
-    }
-    final values = evaluate(rule);
-    if (rule.isFloor) {
-      floors[rule] = values;
-      continue;
-    }
-    results.add(
-      CombinationResult(combination: rule, values: values, floorGoverns: false),
-    );
-  }
+  Map<LoadCaseType, String> namesOf(Map<LoadCaseType, LoadCase> a) => {
+    for (final e in a.entries) e.key: e.value.name,
+  };
 
-  // (3-1)'s floor, in the clause's own words: "U is not allowed below the value
-  // given by (3-1)". It applies to the maximum-load combinations, the ones
-  // that carry the dead load at 1.12 or above. It does not apply to (3-6) to
-  // (3-9): those are the alternatives the clause writes for the case where the
-  // permanent load increases stability, and their 0.90 D is the whole point of
-  // them - a floor of (3-1) would delete the equation.
-  final base = results
-      .where((r) => r.combination.id == '3-1')
-      .map((r) => r.values)
-      .firstOrNull;
-  final floored = <CombinationResult>[];
-  for (final r in results) {
-    // (3-6) to (3-9) are the clause's alternatives for the case where the
-    // permanent load increases stability - their 0.90 D is the point of them.
-    // The floor belongs to the maximum-load combinations only; applying it here
-    // would delete four equations of the clause. Do not "fix" this by making
-    // the floor universal.
-    final deadFactor = r.combination.factors[LoadCaseType.dead] ?? 0;
-    if (!r.combination.ultimate ||
-        r.combination.id == '3-1' ||
-        base == null ||
-        deadFactor < 1.0) {
-      floored.add(r);
-      continue;
-    }
-    var raised = false;
-    final values = <String, double>{};
-    for (final e in effectList) {
-      final own = r.values[e] ?? 0;
-      final floor = base[e] ?? 0;
-      if (floor > own) {
-        values[e] = floor;
-        raised = true;
-      } else {
-        values[e] = own;
+  List<CombinationResult> runAssignment(Map<LoadCaseType, LoadCase> a) {
+    final out = <CombinationResult>[];
+    // (3-11) is a floor on (3-10), never a combination of its own.
+    final floors = <String, Map<String, double>>{};
+    for (final rule in rules) {
+      if (!eligible(rule, a)) {
+        if (!skipped.contains(rule.id)) skipped.add(rule.id);
+        continue;
       }
+      final values = evaluate(rule, a);
+      if (rule.isFloor) {
+        floors[rule.id] = values;
+        continue;
+      }
+      out.add(
+        CombinationResult(
+          combination: rule,
+          values: values,
+          floorGoverns: false,
+          cases: namesOf(a),
+        ),
+      );
     }
-    floored.add(
-      CombinationResult(
-        combination: r.combination,
-        values: values,
-        floorGoverns: raised,
-      ),
-    );
-  }
 
-  // (3-11) over (3-10).
-  final thermalFloor = floors.entries
-      .where((e) => e.key.id == '3-11')
-      .map((e) => e.value)
-      .firstOrNull;
-  if (thermalFloor != null) {
-    for (var k = 0; k < floored.length; k++) {
-      final r = floored[k];
-      if (r.combination.id != '3-10') continue;
+    // (3-1)'s floor, in the clause's own words: "U is not allowed below the
+    // value given by (3-1)". It applies to the maximum-load combinations, the
+    // ones that carry the dead load at 1.12 or above. It does not apply to
+    // (3-6) to (3-9): those are the alternatives the clause writes for the case
+    // where the permanent load increases stability, and their 0.90 D is the
+    // whole point of them - a floor of (3-1) would delete the equation.
+    final base = out
+        .where((r) => r.combination.id == '3-1')
+        .map((r) => r.values)
+        .firstOrNull;
+    final floored = <CombinationResult>[];
+    for (final r in out) {
+      // (3-6) to (3-9) are the clause's alternatives for the case where the
+      // permanent load increases stability - their 0.90 D is the point of them.
+      // The floor belongs to the maximum-load combinations only; applying it
+      // here would delete four equations of the clause. Do not "fix" this by
+      // making the floor universal.
+      final deadFactor = r.combination.factors[LoadCaseType.dead] ?? 0;
+      if (!r.combination.ultimate ||
+          r.combination.id == '3-1' ||
+          base == null ||
+          deadFactor < 1.0) {
+        floored.add(r);
+        continue;
+      }
       var raised = false;
       final values = <String, double>{};
       for (final e in effectList) {
         final own = r.values[e] ?? 0;
-        final floor = thermalFloor[e] ?? 0;
+        final floor = base[e] ?? 0;
         if (floor > own) {
           values[e] = floor;
           raised = true;
@@ -522,17 +555,52 @@ CombinationReport runCombinations({
           values[e] = own;
         }
       }
-      floored[k] = CombinationResult(
-        combination: r.combination,
-        values: values,
-        floorGoverns: raised || r.floorGoverns,
+      floored.add(
+        CombinationResult(
+          combination: r.combination,
+          values: values,
+          floorGoverns: raised,
+          cases: r.cases,
+        ),
       );
     }
+
+    // (3-11) over (3-10).
+    final thermalFloor = floors['3-11'];
+    if (thermalFloor != null) {
+      for (var k = 0; k < floored.length; k++) {
+        final r = floored[k];
+        if (r.combination.id != '3-10') continue;
+        var raised = false;
+        final values = <String, double>{};
+        for (final e in effectList) {
+          final own = r.values[e] ?? 0;
+          final floor = thermalFloor[e] ?? 0;
+          if (floor > own) {
+            values[e] = floor;
+            raised = true;
+          } else {
+            values[e] = own;
+          }
+        }
+        floored[k] = CombinationResult(
+          combination: r.combination,
+          values: values,
+          floorGoverns: raised || r.floorGoverns,
+          cases: r.cases,
+        );
+      }
+    }
+    return floored;
+  }
+
+  for (final a in assignments) {
+    results.addAll(runAssignment(a));
   }
 
   final max = <String, CombinationValue>{};
   final min = <String, CombinationValue>{};
-  for (final r in floored.where((r) => r.combination.ultimate)) {
+  for (final r in results.where((r) => r.combination.ultimate)) {
     for (final e in effectList) {
       final v = r.values[e] ?? 0;
       final best = max[e];
@@ -568,7 +636,7 @@ CombinationReport runCombinations({
       '(٣-٢) مااتحسبتش: شرطها L ≤ ٧٥٪ من D محتاج مجموع الحملين، ومش مدخل.',
     );
   }
-  if (base != null && floored.any((r) => r.floorGoverns)) {
+  if (results.any((r) => r.floorGoverns)) {
     notes.add(
       'أرضية (٣-١) رفعت تركيبة أو أكثر: «وبشرط ألا تقل قيمة U عن القيمة '
       'المعطاة بالمعادلة (٣-١)» — الحاكم هو الأعلى.',
@@ -576,7 +644,7 @@ CombinationReport runCombinations({
   }
 
   return CombinationReport(
-    results: floored,
+    results: results,
     envelopeMax: max,
     envelopeMin: min,
     gates: gates,

@@ -84,6 +84,7 @@ class LoadCase {
     required this.effects,
     this.complete = true,
     this.reason,
+    this.alternative = false,
   });
 
   /// A name the report can print, e.g. 'D', 'S', 'W-east'.
@@ -104,13 +105,20 @@ class LoadCase {
   /// forbidden when it is true.
   final String? reason;
 
+  /// True when this case is one of several alternatives of the same type: wind
+  /// along x and wind along y, a building designed for each and for neither
+  /// sum. The consumer enumerates across alternatives and sums across types; an
+  /// unmarked pair of one type is refused exactly as before.
+  final bool alternative;
+
   /// The unit of one effect, or null when the key is outside the core
   /// vocabulary (the producer then owes its own declaration).
   String? unitOf(String effect) => EffectKeys.units[effect];
 
   @override
   String toString() =>
-      '$name (${type.symbol})${complete ? '' : ' — INCOMPLETE: $reason'}';
+      '$name (${type.symbol})${alternative ? ' ALT' : ''}'
+      '${complete ? '' : ' — INCOMPLETE: $reason'}';
 }
 
 /// What a consumer must check before it combines, in one call, so a producer

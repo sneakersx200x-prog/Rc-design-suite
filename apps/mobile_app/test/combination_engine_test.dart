@@ -181,6 +181,68 @@ void main() {
       expect(valueOf(r, '3-8', 'N'), isNull);
     });
 
+    test('two alternatives of one type are enumerated, never summed', () {
+      final r = runCombinations(
+        cases: [
+          dead(100),
+          live(40),
+          const LoadCase(
+            name: 'W-x',
+            type: LoadCaseType.wind,
+            effects: {'N': 30},
+            alternative: true,
+          ),
+          const LoadCase(
+            name: 'W-y',
+            type: LoadCaseType.wind,
+            effects: {'N': 90},
+            alternative: true,
+          ),
+        ],
+        use: BuildingUse.residential,
+        deadTotalKN: 100,
+        liveTotalKN: 40,
+      );
+      expect(r.gates, isEmpty, reason: r.gates.join('\n'));
+      final windCombos = r.results.where((c) => c.combination.id == '3-4');
+      expect(windCombos, hasLength(2));
+      expect(windCombos.map((c) => c.label).join(' '), contains('W-x'));
+      expect(windCombos.map((c) => c.label).join(' '), contains('W-y'));
+      // 3-4 with W-x: 1.12x100 + 1.28x40 + 1.28x30 = 201.6, lifted by the
+      // (3-1) floor to 204. With W-y: 278.4, and that is the one that governs.
+      expect(r.envelopeMax['N']!.value, closeTo(278.4, 1e-9));
+      expect(r.envelopeMax['N']!.combinationId, '3-4');
+      // The sum of the two directions appears nowhere.
+      expect(
+        r.results.any((c) => (c.values['N']! - 480).abs() < 1e-6),
+        isFalse,
+      );
+    });
+
+    test('a mixed pair - one alternative, one not - is refused', () {
+      final r = runCombinations(
+        cases: [
+          dead(100),
+          live(40),
+          const LoadCase(
+            name: 'W-x',
+            type: LoadCaseType.wind,
+            effects: {'N': 30},
+            alternative: true,
+          ),
+          const LoadCase(
+            name: 'W-y',
+            type: LoadCaseType.wind,
+            effects: {'N': 90},
+          ),
+        ],
+        use: BuildingUse.residential,
+      );
+      expect(r.complete, isFalse);
+      expect(r.gates.first.message, contains('alternative'));
+      expect(valueOf(r, '3-4', 'N'), isNull);
+    });
+
     test('the envelope carries the combination that produced each value', () {
       final r = runCombinations(
         cases: [dead(100), live(40), seismic(50)],

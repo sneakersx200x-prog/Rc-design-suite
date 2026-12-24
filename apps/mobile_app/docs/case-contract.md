@@ -35,8 +35,25 @@ axial force in every module, or the envelope adds two different things.
 
 ## 2. What a producer owes
 
-1. **One case per load type it produces.** Two cases of one type are ambiguous,
-   not a sum, and the consumer refuses the pair.
+1. **One case per load type it produces, unless the cases are alternatives.**
+   Two cases of one type are ambiguous, not a sum, and the consumer refuses the
+   pair. The exception is a load that acts along one axis or another and never
+   along both at once. A case marks it with `alternative: true`; the consumer
+   **enumerates** across alternatives and **sums** across types, and an
+   unmarked pair of one type is still refused.
+
+   **Amendment from the wind branch, for the seismic and frame agents to read.**
+   Section 7.2 asks wind for `W-x`, `W-y` and `W-base`, which is three cases of
+   one type, and the rule above refuses them. The rule is right for a pair that
+   would be summed - a dead load split across two cases adds, and a consumer
+   that added it would double the load - and it cannot see the case where the
+   two are alternatives. Wind along x and wind along y are that second case: a
+   building is designed for each direction and for neither sum. So wind
+   produces **`W-x` and `W-y` only**, both carrying `alternative: true`, and
+   **`W-base` is dropped**: its base shear is already `Vx` and `Vy` inside the
+   directional cases, so a third case carrying the same number is a duplicate
+   that becomes a double count the moment anything enumerates cases without
+   reading them.
 2. **The published keys and units.** A module that works in N or in mm converts
    before it hands the case over.
 3. **A value it computed.** A case is not a place for a default: if the wind
@@ -144,7 +161,7 @@ something better.
 | case | type | effects filled | unit | source |
 | --- | --- | --- | --- | --- |
 | `W-x`, `W-y` | wind | `Vx` or `Vy` = storey force in that direction; `My` or `Mx` = overturning above that level | kN, kNm | storey forces from the surface pressures |
-| `W-base` | wind | `Vx` or `Vy` = base shear | kN | sum of the storey forces |
+| ~~`W-base`~~ | - | dropped, see 2.1: the base shear is `Vx` and `Vy` in the two directional cases, and a third case carrying it is a duplicate | - | - |
 
 **The conversion step.** The wind module works in pressures - `q Ce Cs` per
 surface, kN/m2 - and the contract carries forces and moments. Somebody has to
