@@ -31,6 +31,7 @@ import 'wall_engine.dart';
 import 'walls_screen.dart';
 import 'walls_store.dart';
 import 'ribbed_project.dart';
+import 'slab_panel_continuity.dart';
 
 class BarSchedulesScreen extends StatefulWidget {
   const BarSchedulesScreen({super.key});
@@ -737,6 +738,13 @@ _ScheduleSet _buildScheduleSet(
       );
       continue;
     }
+    // The panel's support condition, read the way the slabs screen and the
+    // panel screen read it: the edges the grid actually shares with its
+    // neighbours. It used to be the literal 1 in both branches below, which is
+    // a design decision made by a constant - a/40 on a simply supported panel is
+    // thinner than the a/35 of 6-2-1-3-2, and a/40 on a panel continuous both
+    // ends is 11 per cent of concrete that a/45 does not ask for.
+    final continuity = panelContinuity(p, model.panels);
     if (long / short >= 2) {
       // A one-way panel: the one-way engine designs it, and its steel per metre
       // becomes a bar call through the app's own slab chooser.
@@ -749,7 +757,7 @@ _ScheduleSet _buildScheduleSet(
         thickness: thicknessMm,
         cover: covers.covers.slabMm,
         barDiameter: 10,
-        continuity: 1,
+        continuity: continuity.shortSide,
       );
       slabs.add(
         oneWayPanelSchedule(
@@ -771,8 +779,8 @@ _ScheduleSet _buildScheduleSet(
       fy: materials.fy ?? 400,
       coverMm: covers.covers.slabMm,
       barMm: 10,
-      shortContinuity: 1,
-      longContinuity: 1,
+      shortContinuity: continuity.shortSide,
+      longContinuity: continuity.longSide,
       thicknessOverrideMm: thicknessMm,
     );
     // A panel the engine will not design has no schedule row: a row of numbers
