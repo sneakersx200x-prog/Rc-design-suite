@@ -2,10 +2,24 @@
 
 Source `/tmp/ecp203.pdf`. Page numbers are printed footers read on the page itself, not arithmetic.
 
-## Offset correction
-**p.4-1 = PDF 80, so the chapter 4 offset is +79, not +80.** Verified footers: PDF 80 = 4-1,
-PDF 84 = 4-5, PDF 88 = 4-8, PDF 91 = 4-12, PDF 92 = 4-13, PDF 94 = 4-15, PDF 95 = 4-16,
-PDF 96 = 4-17, PDF 125 = 4-46, PDF 126 = 4-47.
+## Offset
+
+**p.4-1 = PDF 81, so the chapter 4 offset is +80.** Read from the footer printed on the page
+itself, 900 dpi, band 0.79-0.855 of page height (the footer sits above the rule; a 0.90-1.00
+crop returns blank). Fifteen footers, monotonic, no missing page and no step:
+
+PDF 81 = 4-1 · 84 = 4-4 · 85 = 4-5 · 90 = 4-10 · 93 = 4-13 · 103 = 4-23 · 104 = 4-24 ·
+105 = 4-25 · 106 = 4-26 · 110 = 4-30 · 115 = 4-35 · 120 = 4-40 · 124 = 4-44 · 125 = 4-45 ·
+126 = 4-46 · 127 = 4-47.
+
+The +79 recorded here earlier was a misread of mine, not a second offset: at 180-250 dpi «4»
+reads as «3» or «2», and because the error repeated on several pages a constant offset looked
+like a stepped one. Every page number in the table below was read from the footer of its own
+page, so the table is unchanged; only this offset statement was wrong.
+
+The footer prints the chapter first and the page after it: «4-47» is page 47 of chapter 4.
+Arabic RTL rendering can show the two parts in the opposite visual order («47-4»); that is a
+rendering of 4-47, not page 4 of chapter 47.
 
 ## What each page prints (pp.4-2 .. 4-24)
 | page | printed | app number | title on the page |
