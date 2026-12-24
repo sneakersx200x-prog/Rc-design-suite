@@ -7,8 +7,6 @@
 
 import 'package:astruct/footing_engine.dart';
 
-import 'footing_fixture.dart';
-
 /// The reference case's own config, named so nothing can mistake it for a
 /// default: 250 kPa and 30/400 are what his workbook's project carried, and the
 /// ratio is the division its loads gave. A project reads its own; this is the
