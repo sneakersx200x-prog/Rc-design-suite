@@ -86,6 +86,11 @@ class _BeamsScreenState extends State<BeamsScreen> {
     return SheetScaffold(
       title: 'Beams',
       subtitle: 'BEAMS / BY LINE',
+      // The cover is not the beam engine's to guess: a project that has not set
+      // its cover card gets no beam design, and the strip names what is missing.
+      // Every other design screen passes this; the beams screen was the one that
+      // did not, so it designed on the app's own cover values.
+      unsetInputs: coverReadinessFromAppState().unset,
       stateWord: worst?.verdict.en,
       stateColor: worst == null
           ? null

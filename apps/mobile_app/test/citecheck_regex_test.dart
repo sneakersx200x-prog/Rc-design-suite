@@ -23,7 +23,21 @@ void main() {
     File('${dir.path}/lib/x.dart').writeAsStringSync(code);
     final allow = File('${dir.path}/citations.txt')
       ..writeAsStringSync('# verified\n4-2-2-3\n');
-    final r = _run(['--root', '${dir.path}/lib', '--allow', allow.path]);
+    // The tool asks every file that cites to declare which code it cites, and
+    // a file it does not know is an error rather than a default. This tree is
+    // one file, so it declares it: ECP 203.
+    final codes = File('${dir.path}/codes.txt')
+      ..writeAsStringSync('${dir.path}/lib/x.dart 203\n');
+    final r = _run([
+      '--root',
+      '${dir.path}/lib',
+      '--allow',
+      allow.path,
+      '--codes',
+      codes.path,
+      '--baseline',
+      '${dir.path}/baseline.txt',
+    ]);
     return r.stdout
         .toString()
         .split('\n')
