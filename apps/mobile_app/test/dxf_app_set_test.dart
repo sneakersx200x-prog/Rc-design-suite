@@ -106,10 +106,12 @@ void main() {
   });
 
   test('the cap, the footing and the stair join the set once they are set', () {
-    enterProjectValues();
     // A shared project carries the previous test's footing: this test opens on
     // the starter one, or its first expectation is about another test's state.
+    // The reset comes first, because enterProjectValues reseeds the footings
+    // chain and writes into whichever instance `shared` points at.
     CombinedFootingProject.resetShared();
+    enterProjectValues();
     List<String> names() =>
         appDxfSet(date: DateTime(2026, 12, 23)).members
             .map((m) => m.name)
@@ -122,8 +124,10 @@ void main() {
     expect(names().where((n) => n.startsWith('Stair')), isEmpty);
 
     // The moment a screen sets a value, the element is his and joins the set.
+    // The cap needs its two grades before it is a design, the same as the
+    // footing: a thickness on its own is a cap the set leaves out.
     PileCapProject.shared.update(
-      PileCapProject.shared.input.copyWith(thicknessMm: 900),
+      PileCapProject.shared.input.copyWith(thicknessMm: 900, fcu: 30, fy: 400),
     );
     // The set adds the footing once its design can be built. It used to unwrap
     // the design's null here, so a footing set without its values crashed the
