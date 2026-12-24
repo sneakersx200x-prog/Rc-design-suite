@@ -219,6 +219,32 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // No design, no chart. A project with no loads has no column design, and
+    // this screen indexes the group list: it used to throw a RangeError on the
+    // first frame of a project he had just made. It names the missing input
+    // instead.
+    if (design.groups.isEmpty) {
+      final model = widget.model ?? AppState.instance.model;
+      return Scaffold(
+        backgroundColor: context.palette.ground,
+        appBar: AppBar(
+          backgroundColor: context.palette.ground,
+          elevation: 0,
+          foregroundColor: context.palette.ink,
+          title: Text(tr('Charts')),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'No column is designed: '
+            '${model.designLoadMissing ?? "the design has no groups"}. '
+            'Enter the loads on the Loads screen and the chart draws the '
+            'column it designs.',
+            style: TextStyle(color: context.palette.review, height: 1.5),
+          ),
+        ),
+      );
+    }
     final g = _group;
     final c = curve;
     // One demand, two readings of it, both computed here so the header and the

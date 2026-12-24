@@ -15,6 +15,8 @@ import 'package:astruct/column_convergence.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 
+import 'schedule_materials_fixture.dart';
+
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
   if (!file.existsSync()) return;
@@ -34,6 +36,9 @@ void main() {
     AppState.instance.store.dispose();
     AppState.instance.store = ProjectStore(root: tmp);
     AppState.instance.project = await AppState.instance.store.create('charts');
+    // The seven loads his workbook holds: the chart draws the column the
+    // project designs, and a project with no loads designs nothing.
+    putHisLoads(AppState.instance.project!);
   });
 
   testWidgets('opens on the governing column and draws its curve', (
