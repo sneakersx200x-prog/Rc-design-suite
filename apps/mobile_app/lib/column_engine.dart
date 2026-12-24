@@ -970,10 +970,6 @@ class ColumnsDesign {
         pu[i] > 0 ? share * loc.myKNm * 1000 / pu[i] : 0.0,
         lamMm,
       );
-      final carries =
-          requiredAtSize.$1 <= b + 1e-9 &&
-          requiredAtSize.$2 <= h + 1e-9 &&
-          pd <= pCap + 1e-9;
       final p0Actual = (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
 
       double mCap(double pBal, double mBal, int bars, double depth) {
@@ -991,6 +987,16 @@ class ColumnsDesign {
         mEqX / math.max(mCapX, 0.001),
         mEqY / math.max(mCapY, 0.001),
       );
+      // The row's own statement that it carries. Two halves: the size the
+      // demand asks for fits inside the published size, and the capacity model
+      // passes at it. The second half is not optional - the first alone is a
+      // sizing rule's opinion, and a rule can pass a section the capacity
+      // fails. sizeFrom never looks at where the bars go; mCap does.
+      final carries =
+          requiredAtSize.$1 <= b + 1e-9 &&
+          requiredAtSize.$2 <= h + 1e-9 &&
+          pd <= pCap + 1e-9 &&
+          bendingUtil <= 1.0 + 1e-9;
 
       final sMid = _floorTo(
         math.min(
