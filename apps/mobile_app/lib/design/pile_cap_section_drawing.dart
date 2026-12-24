@@ -107,8 +107,16 @@ class _SectionPainter extends CustomPainter {
     canvas.drawRect(pad, Paint()..color = ink.hatch.withValues(alpha: 0.10));
     canvas.save();
     canvas.clipRect(pad);
-    for (var x = pad.left - pad.height; x < pad.right + pad.height; x += DrawingInk.hatchPitch) {
-      canvas.drawLine(Offset(x, pad.bottom), Offset(x + pad.height, pad.top), hatch);
+    for (
+      var x = pad.left - pad.height;
+      x < pad.right + pad.height;
+      x += DrawingInk.hatchPitch
+    ) {
+      canvas.drawLine(
+        Offset(x, pad.bottom),
+        Offset(x + pad.height, pad.top),
+        hatch,
+      );
     }
     canvas.restore();
     canvas.drawRect(pad, face);
@@ -120,7 +128,9 @@ class _SectionPainter extends CustomPainter {
     final ys = i.pileY;
     if (xs.isNotEmpty && ys.isNotEmpty) {
       final midY = ys.reduce((a, b) => a + b) / ys.length;
-      final rowY = ys.reduce((a, b) => (a - midY).abs() < (b - midY).abs() ? a : b);
+      final rowY = ys.reduce(
+        (a, b) => (a - midY).abs() < (b - midY).abs() ? a : b,
+      );
       final rad = math.max(4.0, pileDia / 2 * s);
       for (var k = 0; k < xs.length; k++) {
         if ((ys[k] - rowY).abs() > 1) continue;
@@ -150,7 +160,11 @@ class _SectionPainter extends CustomPainter {
     // The cover face along the bottom, and the steel that sits on it.
     final c = i.coverMm;
     final coverY = pad.bottom - c * s;
-    canvas.drawLine(Offset(pad.left, coverY), Offset(pad.right, coverY), coverInk);
+    canvas.drawLine(
+      Offset(pad.left, coverY),
+      Offset(pad.right, coverY),
+      coverInk,
+    );
     final barY = pad.bottom - (c + i.bottomBarMm / 2) * s;
     final rad = math.max(2.4, i.bottomBarMm / 2 * s);
     final sp = spacing;
@@ -171,7 +185,12 @@ class _SectionPainter extends CustomPainter {
     for (final y in [pad.top, pad.bottom]) {
       canvas.drawLine(Offset(tx - 4, y), Offset(tx + 4, y), dim);
     }
-    _text(canvas, 't = ${_n(t)}', Offset(tx + 16, pad.center.dy), rotate: -math.pi / 2);
+    _text(
+      canvas,
+      't = ${_n(t)}',
+      Offset(tx + 16, pad.center.dy),
+      rotate: -math.pi / 2,
+    );
 
     final by = pad.bottom + pileDia * s + 12;
     canvas.drawLine(Offset(pad.left, by), Offset(pad.right, by), dim);
@@ -186,7 +205,12 @@ class _SectionPainter extends CustomPainter {
     for (final y in [coverY, pad.bottom]) {
       canvas.drawLine(Offset(cx - 4, y), Offset(cx + 4, y), dim);
     }
-    _text(canvas, 'c = ${_n(c)}', Offset(cx - 10, coverY + 2), rotate: -math.pi / 2);
+    _text(
+      canvas,
+      'c = ${_n(c)}',
+      Offset(cx - 10, coverY + 2),
+      rotate: -math.pi / 2,
+    );
 
     // The pile, named with its diameter: the number the pile driver works to.
     if (xs.isNotEmpty && ys.isNotEmpty) {
@@ -201,7 +225,9 @@ class _SectionPainter extends CustomPainter {
     // The call, with the same clear-distance check the plan carries: a spacing
     // the bars cannot be built at is printed in the fail colour with the reason.
     final limit = math.max(25.0, 1.5 * i.maxAggregateMm);
-    final clear = (sp != null && bottomBar.diaMm != null) ? sp - bottomBar.diaMm! : null;
+    final clear = (sp != null && bottomBar.diaMm != null)
+        ? sp - bottomBar.diaMm!
+        : null;
     final bad = clear != null && clear < limit;
     final call = bottomBar.callAt(sp);
     _text(
@@ -246,10 +272,7 @@ class _SectionPainter extends CustomPainter {
     canvas.save();
     canvas.translate(at.dx, at.dy);
     if (rotate != 0) canvas.rotate(rotate);
-    tp.paint(
-      canvas,
-      Offset(alignLeft ? 0 : -tp.width / 2, -tp.height / 2),
-    );
+    tp.paint(canvas, Offset(alignLeft ? 0 : -tp.width / 2, -tp.height / 2));
     canvas.restore();
   }
 

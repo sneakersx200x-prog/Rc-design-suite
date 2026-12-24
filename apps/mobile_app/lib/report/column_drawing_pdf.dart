@@ -60,7 +60,7 @@ class ColumnDrawingPdfReport {
           ReportShell.sayf(
             lang,
             "Bars, links, section and cover are the section schedule's own row "
-                'for {0}. The bar mark on this drawing is the mark on that row.',
+            'for {0}. The bar mark on this drawing is the mark on that row.',
             [d.mark],
           ),
           style: f.t(7.6, color: ReportShell.muted),

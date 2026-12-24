@@ -88,15 +88,21 @@ class SchedulePdfReport {
 
   pw.Widget _header(ReportFonts f) => pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 2),
-    child: ReportShell.cells(f, lang, [
-      ('Mark', 34),
-      ('Member', 130),
-      ('Section', 62),
-      ('Bottom', 54),
-      ('Top', 54),
-      ('Stirrups end / max', 90),
-      ('kg', 40),
-    ], bold: true, vertical: 0),
+    child: ReportShell.cells(
+      f,
+      lang,
+      [
+        ('Mark', 34),
+        ('Member', 130),
+        ('Section', 62),
+        ('Bottom', 54),
+        ('Top', 54),
+        ('Stirrups end / max', 90),
+        ('kg', 40),
+      ],
+      bold: true,
+      vertical: 0,
+    ),
   );
 
   /// The row itself: mark, member, section, bars, stirrups, steel. The cells
@@ -121,15 +127,12 @@ class SchedulePdfReport {
       ReportShell.sayf(
         lang,
         'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has '
-            '1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm',
+        '1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm',
         [
           r.ldCodeMm.toStringAsFixed(0),
           r.ldRequiredMm.toStringAsFixed(0),
           r.ldLeftMm.toStringAsFixed(0),
-          ReportShell.say(
-            lang,
-            r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below',
-          ),
+          ReportShell.say(lang, r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below'),
           r.ldBottomMm.toStringAsFixed(0),
           r.ldTopMm.toStringAsFixed(0),
         ],
@@ -185,17 +188,23 @@ class SchedulePdfReport {
     );
   }
 
-  pw.Widget _slabHeader(ReportFonts f) => ReportShell.cells(f, lang, [
-    ('Sheet', 40),
-    ('Mark', 28),
-    ('Description', 104),
-    ('Bar', 44),
-    ('Shape', 56),
-    ('No.', 26),
-    ('Cut m', 34),
-    ('Total m', 38),
-    ('kg', 34),
-  ], bold: true, vertical: 0);
+  pw.Widget _slabHeader(ReportFonts f) => ReportShell.cells(
+    f,
+    lang,
+    [
+      ('Sheet', 40),
+      ('Mark', 28),
+      ('Description', 104),
+      ('Bar', 44),
+      ('Shape', 56),
+      ('No.', 26),
+      ('Cut m', 34),
+      ('Total m', 38),
+      ('kg', 34),
+    ],
+    bold: true,
+    vertical: 0,
+  );
 
   pw.Widget _slabRow(ReportFonts f, SlabMark m) => ReportShell.cells(f, lang, [
     (m.panel, 40),
@@ -264,5 +273,4 @@ class SchedulePdfReport {
       ),
     ],
   );
-
 }

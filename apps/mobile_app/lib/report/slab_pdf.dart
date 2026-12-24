@@ -322,9 +322,9 @@ class SlabPdfReport {
                 ReportShell.say(
                   lang,
                   'Both bar directions at the bar diameter above, drawn '
-                      'schematically; this design does not state a spacing, so '
-                      'none is printed. Hatched sides are the two continuous '
-                      '(supported) edges; the other two are free.',
+                  'schematically; this design does not state a spacing, so '
+                  'none is printed. Hatched sides are the two continuous '
+                  '(supported) edges; the other two are free.',
                 ),
                 style: f.t(6.8, color: _muted),
               ),
@@ -386,6 +386,7 @@ class SlabPdfReport {
     String source,
     String tag,
   ) => ReportShell.row(f, lang, label, value, unit, source, tag);
+
   /// The panel in plan, drawn with the page's own lines.
   void _plan(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
     const pad = 26.0;
@@ -507,7 +508,7 @@ class SlabPdfReport {
             ReportShell.sayf(
               lang,
               'Thickness {0} the required {1} mm; flexure {2}, shear {3}, '
-                  'deflection {4} on the span/depth rule that set the thickness.{5}{6}',
+              'deflection {4} on the span/depth rule that set the thickness.{5}{6}',
               [
                 ReportShell.say(
                   lang,

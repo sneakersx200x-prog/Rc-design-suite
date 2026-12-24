@@ -135,6 +135,8 @@ cover_inputs.dart	250	1	code:The beam width bands of جدول ٢-٢٦, no interp
 cover_inputs.dart	40	1	bare
 design/bar_schedule_table.dart	0.05	1	bare
 design/home_premium.dart	0.6	1	bare
+design/pile_cap_section_drawing.dart	1.5	1	unresolved: a clear-spacing multiple of the largest aggregate in the pile cap section; no clause for it has been read here, so it is counted and printed, not claimed
+design/pile_cap_section_drawing.dart	25.0	1	unresolved: the floor under that clear-spacing limit, 25 mm; a construction tolerance rather than a code figure, and no clause for it has been read here
 design/start_screen.dart	0.0	1	bare
 design/start_screen.dart	0.008	1	spec:00_intro_motion.md sx = max(cos theta, 0.008), the letter edge on is a line and not a zero-width nothing
 design/start_screen.dart	1.0	3	bare

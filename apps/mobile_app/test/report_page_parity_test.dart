@@ -112,7 +112,8 @@ void main() {
       expect(
         _sheetNumber(en[i], arabic: false),
         page,
-        reason: 'English page $page carries sheet '
+        reason:
+            'English page $page carries sheet '
             '${_sheetNumber(en[i], arabic: false)}',
       );
     }

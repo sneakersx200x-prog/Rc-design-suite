@@ -125,7 +125,7 @@ class EquationsTable {
         ReportShell.say(
           lang,
           'Every law on this sheet is a printed clause of ECP 203/2025, cited to '
-              'its page. Nothing here is an office rule.',
+          'its page. Nothing here is an office rule.',
         ),
         style: f.t(6.8, color: ReportShell.muted),
       );
@@ -148,7 +148,7 @@ class EquationsTable {
               ReportShell.sayf(
                 lang,
                 '{0}: {1}. The number is computed on a rule of this office, not '
-                    'on a printed clause, and it is not to be cited as one.',
+                'on a printed clause, and it is not to be cited as one.',
                 [r.symbol, r.source],
               ),
               style: f.t(6.6, color: ReportShell.muted),
