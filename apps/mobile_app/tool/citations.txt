@@ -818,3 +818,18 @@ The rest of the family, from the contents list: 4-2-3-3 p.4-45 صلب التسل
 لمقاومة اللي, 4-2-3-4 p.4-47 إعادة توزيع عزوم اللي, 4-2-3-5 p.4-48 جساءة القطاع في اللي.
 So beam_engine.dart:294's «cl 4-3-4, torsion» is wrong: the number is 4-2-3.
 4-2-4 is NOT torsion - it is bearing (الارتكاز) p.4-49, with 4-2-4-1 and no 4-2-4-2.
+PAGE READS 24 Dec 14:00 EET - two more numbers do not exist, and one of them hid a
+second error on the same line.
+6-3-1-2-6: p.6-34 (PDF 225) prints 2-1-3-6 = 6-3-1-2 «البحر الفعال» with exactly three
+items - 1 simply supported (a,b,c), 2 continuous (a,b), 3 cantilever - so there is no
+6-3-1-2-6. The app uses that number for Table 6-1, and the real clauses are on p.6-8
+(PDF 199): 3-3-1-2-6 = 6-2-1-3-3 «طريقة مبسطة لحساب عزوم الانحناء في البلاطات
+المصمتة ذات الاتجاهين المعرضة لأحمال منتظمة التوزيع», Eqs [6-7a], [6-7b], [6-7c].
+Table 6-1 itself is printed on p.6-9 (PDF 200) under 6-2-1-3-5, eleven r values
+1.0 to 2.0, alpha 0.396 to 0.849 and beta 0.396 to 0.053 - the eleven pairs the app
+claims are all there. So "cl 6-3-1-2-6 ... printed page 6-8" is wrong twice: the
+clause is 6-2-1-3-3 and the table is on 6-9.
+4-2-5-2-4-1: p.4-53 (PDF 133) prints 2-5-2-4 = 4-2-5-2 «تثبيت صلب تسليح القص» with
+item أ only; p.4-54 opens with its item ب, then starts 3-5-2-4 = 4-2-5-3 «توقف
+أسياخ التسليح بالعناصر المعرضة لعزوم انحناء» / "Development of Flexural Reinforcement".
+4-2-5-2 has two children, so 4-2-5-2-4-1 does not exist; the citation is 4-2-5-2 p.4-53.
