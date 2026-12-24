@@ -1355,10 +1355,10 @@ const Map<String, String> _ar = {
   'Opening width': 'عرض الفتحة',
   'Opening depth': 'عمق الفتحة',
   'Rigid frame': 'إطار جاسئ',
-  'One bay, monolithic joint': 'بحر واحد، وصلة مونوليث',
+  'One bay, monolithic joint': 'باكية واحدة، وصلة مونوليث',
   'Standalone rigid frame': 'الإطار الجاسئ المستقل',
   'ONE BAY / ONE STOREY / MONOLITHIC JOINT':
-      'بحر واحد / دور واحد / وصلة مونوليث',
+      'باكية واحدة / دور واحد / وصلة مونوليث',
   'FRAME': 'الإطار',
   'Bay L': 'البحر L',
   'Height h': 'الارتفاع h',
@@ -1741,7 +1741,8 @@ const Map<String, String> _ar = {
   'The frame, line by line, storey by storey': 'الإطار خط بخط، ودور بدور',
   'M, Q and N on the frame, enveloped over the live patterns':
       'عزوم وقص ومحوري على الإطار، مغلَّفة على حالات الحمل الحي',
-  'One bay, one storey, monolithic joint': 'بحر واحد، دور واحد، وصلة صبّ واحدة',
+  'One bay, one storey, monolithic joint':
+      'باكية واحدة، دور واحد، وصلة مونوليث',
   'Influence lines': 'خطوط التأثير',
   'Influence': 'خطوط التأثير',
   'N, Q and M at a section, and the unit-load line for each':
@@ -1754,7 +1755,7 @@ const Map<String, String> _ar = {
       'الأحمال المسطّحة: الوزن الذاتي، والتشطيبات، والقواطيع، والحي',
   'Wind': 'الرياح',
   'ECP 201-2012 ch. 7: V, q, k, the pressure': 'الكود ٢٠١-٢٠١٢ باب ٧: \u2068V\u2069 و\u2068q\u2069 و\u2068k\u2069 والضغط',
-  'The zone to the base shear': 'من المنطقة الزلزالية لقوة القاعدة',
+  'The zone to the base shear': 'من المنطقة الزلزالية لقوة القص عند القاعدة',
   'Load chain': 'سلسلة الحمل',
   'Slab to beam to column to soil, one graph read from two ends':
       'من البلاطة للكمرة للعمود للتربة، رسم واحد يتقري من الطرفين',
@@ -1780,7 +1781,7 @@ const Map<String, String> _ar = {
       'كل اللي بيساعد في الحساب، ومش تصميم عنصر.',
   'M, Q and N on the frame': 'عزوم وقص ومحوري على الإطار',
   'N, Q, M at a section, and the unit-load line':
-      'محوري وقص وعزم عند قطاع، وخط حمل الوحدة',
+      'محوري وقص وعزم عند مقطع، وخط حمل الوحدة',
   'Every load, and the joint it lands on': 'كل حمل، والوصلة اللي بينزل عليها',
   'Self weight, finishes, live': 'الوزن الذاتي والتشطيبات والحي',
   'ECP 201-2012 ch. 7: V, q, k, pressure':
@@ -1798,7 +1799,7 @@ const Map<String, String> _ar = {
   "the project's loads": 'أحمال المشروع',
   'densities x depth': 'الكثافات × العمق',
   'the load path sum': 'مجموع مسار الحمل',
-  'the design section': 'قطاع التصميم',
+  'the design section': 'مقطع التصميم',
   'survey arithmetic': 'حساب المناسيب',
   'the boreholes': 'الجسات',
 };
