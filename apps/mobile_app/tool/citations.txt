@@ -6,6 +6,24 @@
 # is no duplicated family. The real 4-2-5 (طول التماسك والرباط ووصل التسليح)
 # starts at p.4-50 (printed 5-2-4) and runs to p.4-59. The old note is kept in
 # git history, not repeated here.
+# RULE 0 (parent, 24 Dec 13:47 EET, verbatim): «الترتيب المطبوع مش حجة. الرقم يتحقق من الفهرس الرسمي. العكس أداة بتوصل للفهرس، مش قانون. ولو الرقم مش في الفهرس، يبقى غير محدد — مش صح ولا غلط.»
+# This replaces the earlier wording ("the reversal is mandatory"), which was too
+# strong: the beam agent reports that numbers inside Arabic text reverse while
+# printed headings came out in natural order for him. Both readings are real, and
+# the script's own tally shows it (36 numbers reversed, 96 already in app order,
+# 0 unexplained). The reversal is one route to the index, not a law about print.
+# RULE 0b, open point: for chapter 4 the contents list is complete through the
+# chapter's last clause (74 entries, 4-1 p.4-1 to 4-3-2-7 p.4-73), so absence
+# from it was reported as a wrong citation rather than undetermined. If a chapter's
+# list is not complete, absence means undetermined only.
+# # NOTE (corrected 24 Dec 13:50 EET) - the note that stood here said chapter 4
+# had a duplicated 4-2-5 family on pp.4-33..4-42 and again on pp.4-56..4-58.
+# That was a misreading caused by the reversal (RULE 0): pp.4-33..4-42 print
+# 5-2-2-4, 1-5-2-2-4, 6-2-2-4 ... which are 4-2-2-5 (short corbels),
+# 4-2-2-5-1 (hinged bearing connections), 4-2-2-6 (composite elements). There
+# is no duplicated family. The real 4-2-5 (طول التماسك والرباط ووصل التسليح)
+# starts at p.4-50 (printed 5-2-4) and runs to p.4-59. The old note is kept in
+# git history, not repeated here.
 # RULE 0 (parent, 24 Dec 13:44 EET, verbatim): «الرقم المطبوع في الكود معكوس
 # المجموعات. `١-٥-٢-٢-٤` يُقرأ `4-2-2-5-1`. العكس إلزامي قبل أي استخدام،
 # والفهرس الرسمي هو اللي يحكم.»
