@@ -404,6 +404,79 @@ def load_index(docs):
     return rows, status
 
 
+# A number in the VERIFIED group is a claim this repository stands behind: the
+# clause was read, and the number is the one the text prints. That claim is
+# only as good as the note beside it, and until now nothing asked for the note.
+# A bare line in the verified group counted exactly like one carrying its page,
+# so a number could be moved up by deleting a comment - which is the same
+# defect as a limit with no check behind it, one level up.
+#
+# The evidence a verified number needs is one of: a page in its own note
+# (p.4-62, pp.4-62, PDF 268, ص.٤-٦٢), or a row in the readings file, which
+# carries the page and the text. A group header that names the number and its
+# page counts for that number, because that is how the chapter 7 wind clauses
+# are recorded: one page per clause, in one note.
+#
+# The count is measured, not asserted: VERIFIED_WITHOUT_PAGE is what this tree
+# holds today, and the gate fails when the number grows. It comes down by
+# reading a clause or by moving it back to pending, never by raising the number.
+VERIFIED_WITHOUT_PAGE = 44
+
+PAGE_REF = re.compile(r"(?:\bp\.\s*\d|\bpp\.\s*\d|PDF\s*\d|ص\.\s*\d)", re.I)
+
+
+def report_verified_evidence(allow_path, readings_path):
+    """Every verified number must carry the evidence that makes it verified."""
+    if not allow_path.exists():
+        return 0, []
+    read = set()
+    if readings_path.exists():
+        for raw in readings_path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if line.startswith("|") and not line.startswith("| clause"):
+                cell = line.split("|")[1].strip()
+                if cell:
+                    read.add(cell.split()[0])
+    where = None
+    block = []
+    bare = []
+    total = 0
+    for raw in allow_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line:
+            block = []
+            continue
+        if line.startswith("#"):
+            block.append(line)
+            head = line.lstrip("# ").strip().lower()
+            for group in ("verified", "pending", "workbook", "printed",
+                          "absent", "old edition"):
+                if head.startswith(group):
+                    where = group
+                    break
+            continue
+        if where == "verified":
+            total += 1
+            number = line.split()[-1]
+            named_here = any(PAGE_REF.search(b) for b in block)
+            named_in_group = any(
+                number in b and PAGE_REF.search(b) for b in block
+            )
+            if not (named_here or named_in_group or number in read):
+                bare.append(number)
+        block = []
+    print(
+        f"verified evidence: {total} verified number(s), "
+        f"{total - len(bare)} carry a page, {len(bare)} do not "
+        f"(measured baseline {VERIFIED_WITHOUT_PAGE})"
+    )
+    for number in bare[:12]:
+        print(f"  NO PAGE  {number} - verified, and no note beside it gives a page")
+    if len(bare) > 12:
+        print(f"  ... and {len(bare) - 12} more")
+    return len(bare), bare
+
+
 def report_index_coverage(docs, seen, code_of):
     rows, status = load_index(docs)
     missing, partial = [], []
@@ -572,6 +645,20 @@ def main():
             f"  GONE    ECP {code} {number} - on the baseline, no longer cited, "
             f"and not registered"
         )
+    bare_count, _ = report_verified_evidence(
+        pathlib.Path(args.allow),
+        pathlib.Path(__file__).resolve().parents[3]
+        / "docs"
+        / "references"
+        / "ecp203-readings.md",
+    )
+    if bare_count > VERIFIED_WITHOUT_PAGE:
+        print(
+            f"  VERIFIED WITHOUT A PAGE  {bare_count} of them, and the measured "
+            f"baseline is {VERIFIED_WITHOUT_PAGE}: a number moved into the "
+            f"verified group without the note that justifies it"
+        )
+        return 1
     if empty:
         return 1
     if nocode or wrongcode or stale:
