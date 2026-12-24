@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../layout_engine.dart';
+import 'drawing_ink.dart';
 
 class SitePlanDrawing extends StatelessWidget {
   const SitePlanDrawing({
@@ -40,7 +41,12 @@ class SitePlanDrawing extends StatelessWidget {
         final size = Size(c.maxWidth, c.maxHeight);
         return GestureDetector(
           onTapUp: (d) {
-            final p = _SitePlanPainter(suggestion, selected, columns);
+            final p = _SitePlanPainter(
+              suggestion,
+              selected,
+              DrawingInk.of(context),
+              columns,
+            );
             final hit = p.columnAt(size, d.localPosition);
             if (hit != null) {
               onSelect?.call(hit);
@@ -49,7 +55,12 @@ class SitePlanDrawing extends StatelessWidget {
             }
           },
           child: CustomPaint(
-            painter: _SitePlanPainter(suggestion, selected, columns),
+            painter: _SitePlanPainter(
+              suggestion,
+              selected,
+              DrawingInk.of(context),
+              columns,
+            ),
             child: const SizedBox.expand(),
           ),
         );
@@ -59,25 +70,31 @@ class SitePlanDrawing extends StatelessWidget {
 }
 
 class _SitePlanPainter extends CustomPainter {
-  _SitePlanPainter(this.s, this.selected, [this.columns]);
+  _SitePlanPainter(this.s, this.selected, this.inkSet, [this.columns]);
 
   final LayoutSuggestion s;
   final String? selected;
   final List<LayoutColumn>? columns;
+  final DrawingInk inkSet;
 
   List<LayoutColumn> get _columns => columns ?? s.columns;
 
-  // The drawing palette is the section-drawing palette, not the card palette: a
-  // plan is drawn on the sheet's dark ground in both themes.
-  static const _ink = Color(0xFFE8EFF8);
-  static const _soft = Color(0xFF8FA6BE);
-  static const _grid = Color(0xFF2B4560);
-  static const _dim = Color(0xFF7E93AA);
-  static const _plot = Color(0xFF0E2338);
-  static const _corner = Color(0xFF2F82FF);
-  static const _edge = Color(0xFF9FB2C7);
-  static const _interior = Color(0xFFE8EFF8);
-  static const _sel = Color(0xFFFFB020);
+  // The plan is drawn in the drawing's ink, not in nine colours of its own. The
+  // nine used to say what a line was by its hue - the plot, the boundary, a
+  // corner column, an edge column, the selected one - and on the black palette
+  // six of them were a blue the theme does not have. They are the theme's ink at
+  // different weights now: the boundary is the heaviest line, the selected
+  // column the next, a corner column is filled where an interior one is a dot,
+  // and the plot is the lightest wash on the page.
+  Color get _ink => inkSet.face;
+  Color get _soft => inkSet.hatch;
+  Color get _grid => inkSet.hatch;
+  Color get _dim => inkSet.dim;
+  Color get _plot => inkSet.hatch;
+  Color get _corner => inkSet.mainBar;
+  Color get _edge => inkSet.link;
+  Color get _interior => inkSet.face;
+  Color get _sel => inkSet.mainBar;
 
   static const _left = 34.0, _right = 12.0, _top = 14.0, _bottom = 44.0;
 
@@ -176,7 +193,7 @@ class _SitePlanPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.8
-          ..color = const Color(0xFF06121F),
+          ..color = inkSet.hatch,
       );
       if (c.id == selected) {
         canvas.drawRect(
@@ -196,7 +213,7 @@ class _SitePlanPainter extends CustomPainter {
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
       path.close();
-      canvas.drawPath(path, Paint()..color = const Color(0xFF06121F));
+      canvas.drawPath(path, Paint()..color = inkSet.hatch);
       canvas.drawPath(
         path,
         Paint()

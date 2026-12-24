@@ -8,7 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:astruct/bar_schedule.dart';
+import 'package:astruct/beam_line_screen.dart';
+import 'package:astruct/design/tokens.dart' as palette;
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/design/beam_drawings.dart';
@@ -310,6 +313,38 @@ void main() {
     await expectLater(
       find.byType(Building3D),
       matchesGoldenFile('goldens/shot_building_wireframe.png'),
+    );
+  });
+
+  testWidgets('the beam page carries the section and the cage', (tester) async {
+    final model = BuildingModel();
+    final line = model.beamLines.first;
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.dark),
+        darkTheme: appTheme(Brightness.dark),
+        themeMode: ThemeMode.dark,
+        builder: (context, child) => palette.SheetScope(
+          palette: palette.SheetPalette.dark,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
+        home: BeamLineScreen(line: line, model: model),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The two cards sit under the diagram card; scroll them into the frame.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -1000));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(BeamLineScreen),
+      matchesGoldenFile('goldens/shot_beam_page_drawings.png'),
     );
   });
 }

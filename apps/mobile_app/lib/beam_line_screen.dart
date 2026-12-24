@@ -13,6 +13,7 @@ import 'pending_clauses_mark.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
+import 'design/beam_drawings.dart';
 import 'design/continuous_beam_diagrams.dart';
 import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
@@ -413,6 +414,51 @@ class BeamLineScreen extends StatelessWidget {
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
             fireLine: d.fireLine,
             designShearKN: d.shearKN,
+          ),
+          const SizedBox(height: 10),
+          // The section and the cage, from the rows this line's own schedule
+          // chose: the same BarChoice list the bar table prints, so the picture
+          // and the table cannot carry different bars.
+          Container(
+            height: 250,
+            decoration: BoxDecoration(
+              color: context.palette.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: BeamSectionDrawing(
+              widthMm: d.widthMm,
+              depthMm: d.depthMm,
+              coverMm: lineDesign.inputs.coverMm,
+              stirrupDiaMm: d.stirrupBarMm,
+              stirrupSpacingMm: d.stirrupSpacingMm,
+              bottom: bars.isNotEmpty ? bars[0] : null,
+              top: bars.length > 1 ? bars[1] : null,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 280,
+            decoration: BoxDecoration(
+              color: context.palette.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: BeamCage3D(
+              // One span, not the whole line: a cage is drawn for a span, and
+              // the line's own length would print 15.00 m of stirrups for a
+              // beam that is three spans of five.
+              spanMm: line.beams.first.spanM * 1000,
+              widthMm: d.widthMm,
+              depthMm: d.depthMm,
+              coverMm: lineDesign.inputs.coverMm,
+              stirrupDiaMm: d.stirrupBarMm,
+              stirrupSpacingMm: d.stirrupSpacingMm,
+              bottom: bars.isNotEmpty ? bars[0] : null,
+              top: bars.length > 1 ? bars[1] : null,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
