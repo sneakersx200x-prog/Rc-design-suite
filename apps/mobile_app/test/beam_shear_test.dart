@@ -35,7 +35,7 @@ void main() {
         final r = ContinuousBeam([
           for (var i = 0; i < spans; i++) BeamSpan(lengthM: 5.5, wKnm: w),
         ]).solve();
-        final d = designBeamLine(r, const BeamDesignInputs());
+        final d = designBeamLine(r, const BeamDesignInputs(fcu: 30, fy: 400));
         if (d.depthMm == 0) continue;
         final provided =
             d.stirrupLegs *
@@ -62,7 +62,7 @@ void main() {
         BeamSpan(lengthM: 5.0, wKnm: w),
         BeamSpan(lengthM: 5.0, wKnm: w),
       ]).solve();
-      final d = designBeamLine(r, const BeamDesignInputs());
+      final d = designBeamLine(r, const BeamDesignInputs(fcu: 30, fy: 400));
       expect(d.muLimKNm, greaterThanOrEqualTo(d.muKNm - 1e-6), reason: 'w=$w');
     }
   });

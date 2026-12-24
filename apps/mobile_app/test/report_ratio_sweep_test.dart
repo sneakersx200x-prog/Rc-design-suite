@@ -1,3 +1,4 @@
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +27,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('every ratio on every sheet of the floor divides', () {
     final model = BuildingModel();
-    final columns = convergeColumns(model);
+    final columns = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final failures = <String>[];
     final checked = <String>[];
     var sheets = 0;

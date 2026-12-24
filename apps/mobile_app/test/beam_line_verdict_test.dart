@@ -93,6 +93,9 @@ void main() {
     AppState.instance.project = Project(
       name: 'ساعة واحدة',
       modules: {
+        // The grades are the project's, and the beam has none without them:
+        // this test is about the fire period, so it enters the rest.
+        'slab': {'fcu': 30, 'fy': 400},
         'cover': {'fireHours': 1},
       },
     );

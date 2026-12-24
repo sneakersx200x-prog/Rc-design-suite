@@ -2,6 +2,7 @@ import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
 import '../column_convergence.dart';
+import '../column_engine.dart';
 import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import '../bar_schedules.dart';
@@ -71,9 +72,13 @@ SetPdfReport setForModel(
       ? null
       : scheduleWithPanels(schedule, panels);
 
+  // The grades the set prints on its slab sheets are the grades its columns
+  // are designed on: one sheet, one pair of numbers.
+  final columnsConfig = ColumnsConfig(fcu: slab.fcu, fy: slab.fy);
   final columns = convergeColumns(
     model,
     overrides: AppState.instance.columnOverrides,
+    config: columnsConfig,
   );
   final lines = model.beamLines;
   // A line with no design load is left out of the set, and the set says the
@@ -122,7 +127,10 @@ SetPdfReport setForModel(
             isDemo: isDemo,
             columns: columns.design.config,
             beam: beams.isEmpty
-                ? const BeamDesignInputs()
+                // Nothing is designed on this placeholder: the inputs page
+                // prints only the bar sizes from it, and a set with no beam
+                // line has no beam sheet to design.
+                ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
             footings: footingsForModel(
               model,
@@ -153,7 +161,10 @@ SetPdfReport setForModel(
             isDemo: isDemo,
             columns: columns.design.config,
             beam: beams.isEmpty
-                ? const BeamDesignInputs()
+                // Nothing is designed on this placeholder: the inputs page
+                // prints only the bar sizes from it, and a set with no beam
+                // line has no beam sheet to design.
+                ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
             footings: footingsForModel(
               model,
@@ -573,6 +584,7 @@ SetPdfReport setForModel(
             columns: convergeColumns(
               model,
               overrides: AppState.instance.columnOverrides,
+              config: columnsConfig,
             ).design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
@@ -592,10 +604,12 @@ SetPdfReport setForModel(
             columnLocations: convergeColumns(
               model,
               overrides: AppState.instance.columnOverrides,
+              config: columnsConfig,
             ).design.byLocation.length,
             columnGroups: convergeColumns(
               model,
               overrides: AppState.instance.columnOverrides,
+              config: columnsConfig,
             ).design.groups.length,
             beamLineCount: model.beamLines.length,
           ).page(f, doc, sheetNumber: first, sheetCount: total),

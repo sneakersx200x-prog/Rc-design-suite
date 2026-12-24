@@ -244,6 +244,20 @@ ColumnConvergence convergeColumns(
     );
   }
 
+  // No grade, no design. As ∝ 1/fy and the section's capacity with sqrt(fcu),
+  // so a column designed on a grade the project has not entered is a column for
+  // another building. This is refused here rather than in the engines because
+  // every one of them would otherwise carry the same check, and the screen used
+  // to pass the app's own 30/400 when the project had none.
+  if (cfg.missing.isNotEmpty) {
+    return refused(
+      'no column design: the project has not entered '
+      '${cfg.missing.join(' and ')}. The grades are the project\'s, so the '
+      'design waits for them rather than using a number of its own.',
+      [for (final c in columns) c.id],
+    );
+  }
+
   // No load, no design. This is the one input the loop cannot work around:
   // everything it sizes comes from the load, and a column designed on a load
   // nobody entered is a column for another building. The cover card and the

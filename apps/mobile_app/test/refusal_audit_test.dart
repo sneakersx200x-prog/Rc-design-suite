@@ -205,7 +205,9 @@ void main() {
 
     // Follow the routes the refusal itself offers, through the writers those
     // routes belong to - not by writing the keys from the test.
-    FootingsProject.shared.setAllowableBearing(200.0);
+    FootingsProject.shared
+      ..setAllowableBearing(200.0)
+      ..setFoundingDepth(1.5);
     final p = AppState.instance.project!;
     p.setValue('slab', 'fcu', 30);
     p.setValue('slab', 'fy', 400);

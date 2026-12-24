@@ -70,7 +70,9 @@ void main() {
     final project = FootingsProject.fromModel(model, LoadChain.build(model));
     // The allowable bearing pressure from his soil report: without it the
     // design has no results, so there is no footing to close the chain with.
-    project.setAllowableBearing(250);
+    project
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
     // The grades and the ratio as well: the design refuses on a project with no
     // f_cu, no f_y or no dead/live split, and these are the numbers the sample
     // config carries.

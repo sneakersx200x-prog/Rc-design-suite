@@ -612,7 +612,7 @@ const Set<String> sheetSelfContradiction = {'C9-G1', 'C16-G1'};
 const Set<String> sheetEvenSplit = {'C8-G2', 'C10-G2', 'C15-G2', 'C17-G2'};
 
 void main() {
-  final design = workbookDesign();
+  final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
 
   test('the workbook has 12 active columns and 24 rows', () {
     expect(design.activeColumns, 12);

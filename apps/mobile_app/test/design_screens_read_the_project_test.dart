@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/app_state.dart';
 
 import 'app_frame.dart';
@@ -51,7 +52,10 @@ void main() {
       enterLoads();
       await AppState.instance.store.flush(p);
 
-      final before = convergeColumns(AppState.instance.model).design;
+      final before = convergeColumns(
+        AppState.instance.model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design;
       final beforeAs = before.groups.map((g) => g.asProvidedMm2).toList();
       final beforeB = before.groups.map((g) => g.bMm).toList();
 
@@ -59,7 +63,10 @@ void main() {
       p.setValue('model', 'xSpans', <double>[9, 5, 5]);
       AppState.instance.project = p;
 
-      final after = convergeColumns(AppState.instance.model).design;
+      final after = convergeColumns(
+        AppState.instance.model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design;
       final afterAs = after.groups.map((g) => g.asProvidedMm2).toList();
       final afterB = after.groups.map((g) => g.bMm).toList();
 
@@ -97,7 +104,10 @@ void main() {
       enterLoads();
       await AppState.instance.store.flush(p);
 
-      final plain = convergeColumns(AppState.instance.model).design;
+      final plain = convergeColumns(
+        AppState.instance.model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design;
       final code = plain.groups.first.code;
 
       // He types a 300 x 500 section on the first group.
@@ -112,6 +122,7 @@ void main() {
       final withOverride = convergeColumns(
         AppState.instance.model,
         overrides: overrides,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
       ).design;
       final row = withOverride.groups.firstWhere((g) => g.code == code);
       expect(row.bMm, 300, reason: 'the section he typed was not used');

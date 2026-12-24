@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
@@ -27,7 +28,10 @@ void main() {
       revision: 'A',
       date: DateTime(2026, 12, 23),
       isDemo: true,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       schedule: scheduleForModel(model),
       footings: footingsForModel(model),
       walls: designWalls(demoWalls, demoWallConfig),

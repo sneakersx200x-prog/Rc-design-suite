@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/combined_footing_engine.dart';
@@ -21,7 +22,10 @@ BoqPdfReport _boq() {
     date: DateTime(2026, 12, 22),
     isDemo: true,
     footings: footingsForModel(model),
-    columns: convergeColumns(model).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     schedule: scheduleForModel(model),
     pileCap: PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!,
     combined: CombinedFootingDesign.tryFrom(
@@ -30,8 +34,14 @@ BoqPdfReport _boq() {
     wallCount: 4,
     storeys: model.floors,
     overallHeightM: model.heightM,
-    columnLocations: convergeColumns(model).design.byLocation.length,
-    columnGroups: convergeColumns(model).design.groups.length,
+    columnLocations: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design.byLocation.length,
+    columnGroups: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design.groups.length,
     beamLineCount: model.beamLines.length,
   );
 }

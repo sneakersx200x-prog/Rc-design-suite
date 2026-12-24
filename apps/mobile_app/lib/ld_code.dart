@@ -42,8 +42,11 @@ const Map<int, (double tension, double compression)> table49 = {
 
 class LdCode {
   const LdCode({
-    this.fcu = 30,
-    this.fy = 400,
+    // Required, not defaulted: f_bu is 0.30 sqrt(f_cu/gamma_c) and L_d carries
+    // f_y in its numerator, so 30/400 here is an anchorage length for another
+    // building, printed beside the bar it does not belong to.
+    required this.fcu,
+    required this.fy,
     this.gammaC = 1.5,
     this.gammaS = 1.15,
   });

@@ -105,8 +105,12 @@ class BraceCondition {
 
 class ColumnsConfig {
   const ColumnsConfig({
-    this.fcu = 30,
-    this.fy = 400,
+    // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
+    // column designed on the engine's own 30/400 is a column for another
+    // building - and the screen used to fall back to exactly that when the
+    // project had no grade.
+    this.fcu,
+    this.fy,
     this.coverMm = 25,
     this.barDiaMm = 16,
     this.stirrupDiaMm = 8,
@@ -149,8 +153,16 @@ class ColumnsConfig {
     this.fireHours = 2,
   });
 
-  final double fcu;
-  final double fy;
+  /// The two grades, from the project. Null when the project has not entered
+  /// them, and then no column is designed.
+  final double? fcu;
+  final double? fy;
+
+  /// What this config is missing, named one at a time.
+  List<String> get missing => [
+    if (fcu == null) 'the concrete grade f_cu',
+    if (fy == null) 'the steel grade f_y',
+  ];
   final double coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
@@ -261,8 +273,8 @@ class ColumnsConfig {
   final int fireHours;
 
   /// Loads!C5 and Loads!C6: 0.67 fcu / 1.5 and fy / 1.15.
-  double get fcd => 0.67 * fcu / 1.5;
-  double get fyd => fy / 1.15;
+  double get fcd => 0.67 * fcu! / 1.5;
+  double get fyd => fy! / 1.15;
 
   /// Loads!C14, the balanced depth ratio the sheet uses for its bilinear point.
   ///
@@ -271,7 +283,7 @@ class ColumnsConfig {
   /// 0.6330275229357798, which is his C14 to the digits he prints; at 280 it is
   /// 0.7163 and at 500 it is 0.5673, so a column at another grade was being
   /// given the fy 400 point.
-  double get balancedRatio => 0.003 * 200000 / (0.003 * 200000 + fy / 1.15);
+  double get balancedRatio => 0.003 * 200000 / (0.003 * 200000 + fy! / 1.15);
 
   /// Loads!C13, the block depth factor.
   double get blockFactor => 0.8;
@@ -311,7 +323,7 @@ class ColumnsConfig {
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
 
-  double get sizingDenominator => k1 * fcu + rhoTrial * (k2 * fy - k1 * fcu);
+  double get sizingDenominator => k1 * fcu! + rhoTrial * (k2 * fy! - k1 * fcu!);
 
   double momentFactor(ColumnType t) => switch (t) {
     ColumnType.interior => momentInterior,
@@ -599,6 +611,11 @@ class ColumnsDesign {
     this.heldMm = const {},
     this.unanalysed = const [],
   }) {
+    // A project that does not hold the column's grades gets no design at all,
+    // not a design on a default. The refusal sentence is spoken by
+    // [convergeColumns] and by the screen; here the design stays empty so a
+    // caller that skips the check still cannot read a number off it.
+    if (config.missing.isNotEmpty) return;
     _run();
   }
 
@@ -924,14 +941,14 @@ class ColumnsDesign {
       );
       final axialAs = math.max(
         0.0,
-        (pd * 1000 - c.k1 * c.fcu * area) / (c.k2 * c.fy - c.k1 * c.fcu),
+        (pd * 1000 - c.k1 * c.fcu! * area) / (c.k2 * c.fy! - c.k1 * c.fcu!),
       );
       final mu = math.max(
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
       final asMinTotalMm2 = math.max(
-        mu * pd * 1000 / (c.k1 * c.fcu + mu * (c.k2 * c.fy - c.k1 * c.fcu)),
+        mu * pd * 1000 / (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!)),
         c.muActive * area,
       );
 
@@ -959,7 +976,7 @@ class ColumnsDesign {
           1000;
       final beta = math.min(
         0.8,
-        math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu) / 2),
+        math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu!) / 2),
       );
       final mdX = math.max(
         math.max(0.05 * b, 20) * pu[i] / 1000,
@@ -1019,7 +1036,7 @@ class ColumnsDesign {
       final asProv = bx * barArea;
       final steelPct = asProv / area * 100;
       final pCap =
-          (c.k1 * c.fcu * (area - asProv) + c.k2 * c.fy * asProv) / 1000;
+          (c.k1 * c.fcu! * (area - asProv) + c.k2 * c.fy! * asProv) / 1000;
       final axialUtil = pd / pCap;
 
       // The size the demand asks for at the size that is published. This is the

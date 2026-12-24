@@ -68,7 +68,10 @@ void main() {
   testWidgets('opens on the governing column and follows a tap', (
     tester,
   ) async {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     var worst = design.groups.first;
     var worstU = 0.0;
     for (final g in design.groups) {
@@ -104,7 +107,10 @@ void main() {
   });
 
   testWidgets('the detail card names the selected column', (tester) async {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final target = design.groups[3];
 
     tester.view.physicalSize = const Size(1080, 7200);

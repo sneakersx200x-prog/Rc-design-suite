@@ -1819,7 +1819,8 @@ const Map<String, String> _ar = {
   '{0} alternates between {1} mm and {2} mm; the design did not settle on one section.':
       '{0} بيتردد بين {1} مم و{2} مم؛ التصميم ما استقرش على قطاع واحد.',
   'Designed for {0} storeys: {1} m at the ground floor, {2} m typical, cover {3} mm.':
-      'محسوب على {0} أدوار: {1} م في الأرضي، و{2} م النموذجي، والغطا {3} مم.',
+      'محسوب على {0} أدوار: {1} م في الأرضي، و{2} م النموذجي، والغطاء {3} مم.',
+  'Designed for {0} storeys: {1} m at the ground floor, {2} m typical; the cover card has no column cover entered, so none is shown.': 'محسوب على {0} أدوار: {1} م في الأرضي، و{2} م النموذجي؛ كارت الغطاء لسه مش مدخل غطاء العمود، فمفيش غطاء معروض.',
 
   '{0} checks are over their limit; every one of them is named below.':
       '{0} فحوصات فوق حدها، وكل واحد منها مذكور تحت.',

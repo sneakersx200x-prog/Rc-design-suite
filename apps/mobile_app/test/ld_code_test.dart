@@ -7,7 +7,7 @@ import 'package:astruct/ld_code.dart';
 // 4-9 multiple 50 at key 42, table Ld 800, design 800, final 800.
 
 void main() {
-  const c = LdCode();
+  const c = LdCode(fcu: 30, fy: 400);
 
   test('fbu, Eq 4-67', () {
     expect(c.fbu, closeTo(1.34164078649987, 1e-12));
@@ -31,7 +31,7 @@ void main() {
   test('the minimum, printed 4-51 item c', () {
     expect(c.minimumFor(16), 640); // max(40 x 16, 300)
     expect(
-      const LdCode(fy: 240).minimumFor(10),
+      const LdCode(fcu: 30, fy: 240).minimumFor(10),
       400,
     ); // plain: max(35 x 10, 400)
   });

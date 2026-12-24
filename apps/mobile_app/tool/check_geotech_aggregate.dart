@@ -13,7 +13,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 100;
+const int expectedChecks = 112;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -222,7 +222,7 @@ void main() {
       columnSpacingM: 5,
       columnCount: 12,
     ),
-  );
+  )!;
   check('g1 kind', g1.kind, FoundationKind.isolated);
   close('g1 required area', g1.requiredAreaM2, 100);
   close('g1 area fraction', g1.areaFraction, 100 / 600);
@@ -254,7 +254,7 @@ void main() {
       columnSpacingM: 5,
       columnCount: 12,
     ),
-  );
+  )!;
   check('g2 kind', g2.kind, FoundationKind.piles);
 
   final g3 = recommendFoundation(
@@ -267,7 +267,7 @@ void main() {
       columnCount: 12,
       columnSpacingM: 5,
     ),
-  );
+  )!;
   check('g3 kind', g3.kind, FoundationKind.piles);
 
   final g4 = recommendFoundation(
@@ -280,7 +280,7 @@ void main() {
       columnCount: 12,
       columnSpacingM: 5,
     ),
-  );
+  )!;
   check('g4 kind', g4.kind, FoundationKind.raft);
 
   final g5 = recommendFoundation(
@@ -304,8 +304,96 @@ void main() {
       columnCount: 8,
       columnSpacingM: 6,
     ),
-  );
+  )!;
   check('g5 kind', g5.kind, FoundationKind.isolated);
+
+  // The recommendation is a judgement, and what makes it one is the reasons and
+  // the rejected types printed beside it. Nothing here used to look at either,
+  // so an empty reasons list or a missing why-not passed this harness.
+  check('g1 carries its reason', g1.reasons.isNotEmpty, true);
+  check(
+    'and the reason names its basis',
+    g1.reasons.every((r) => r.source.isNotEmpty),
+    true,
+  );
+  check('every other type is rejected in writing', g1.rejected.length, 3);
+  check(
+    'and each rejected type says why not',
+    g1.rejected.every((r) => r.text.trim().length > 10),
+    true,
+  );
+  check(
+    'the rejected list names the types it rejects',
+    g1.rejected.map((r) => r.text.split(':').first).toSet().length,
+    3,
+  );
+  check(
+    'the caveat names 202 as the code it lacks',
+    g1.caveat.contains('٢٠٢'),
+    true,
+  );
+  check(
+    'and names 203 as the one that has no geotechnical clause',
+    g1.caveat.contains('٢٠٣'),
+    true,
+  );
+
+  // Water never decides the type on its own, but it is part of the judgement,
+  // and a site with water at the founding level has to say so.
+  final wet = recommendFoundation(
+    const FoundationInputs(
+      boreholes: [
+        Borehole(id: 'BH-W', xM: 0, yM: 0, gwtDepthM: 1.0, layers: layers),
+      ],
+      foundingDepthM: 2.0,
+      allowableBearingKpa: 200,
+    ),
+  )!;
+  check(
+    'water at the founding level is a stated reason',
+    wet.reasons.any((r) => r.text.contains('المياه الجوفية')),
+    true,
+  );
+  final dry = recommendFoundation(
+    const FoundationInputs(
+      boreholes: [
+        Borehole(id: 'BH-D', xM: 0, yM: 0, gwtDepthM: 12.0, layers: layers),
+      ],
+      foundingDepthM: 2.0,
+      allowableBearingKpa: 200,
+    ),
+  )!;
+  check(
+    'and a dry site does not claim it',
+    dry.reasons.any((r) => r.text.contains('المياه الجوفية')),
+    false,
+  );
+
+  // A hole with nothing at the founding level is the one place the assumption
+  // line is still printed, so it has to say it is one.
+  final noLayer = recommendFoundation(
+    const FoundationInputs(
+      boreholes: [
+        Borehole(
+          id: 'BH-X',
+          xM: 0,
+          yM: 0,
+          gwtDepthM: 4,
+          layers: [
+            SoilLayer(fromM: 0, toM: 1, kind: SoilKind.sand, phiDeg: 30),
+          ],
+        ),
+      ],
+      foundingDepthM: 2.0,
+      allowableBearingKpa: 200,
+    ),
+  )!;
+  check(
+    'no layer at the founding level is an assumption',
+    noLayer.onAssumption,
+    true,
+  );
+  check('and it says so', noLayer.assumptionLine.contains('افتراض'), true);
 
   final p1 = pileCapacity(
     const PileInputs(
@@ -471,7 +559,13 @@ void main() {
   check('source carried', src.qAllSource, QAllSource.user);
   check('source named in the note', src.note.contains('مُدخلة'), true);
 
-  // No boreholes is an assumption, and the recommendation says so.
+  // No boreholes is a refusal, not an assumption with a type attached.
+  //
+  // This used to pin the opposite: that the engine answered a project with no
+  // soil with a recommendation and an «on assumption» line. An assumption and a
+  // site look the same at the point of use, and the screen was the only thing
+  // refusing. The engine refuses now, and the sentence it refuses with is the
+  // one the sheet prints.
   final noneRec = recommendFoundation(
     const FoundationInputs(
       boreholes: [],
@@ -479,11 +573,45 @@ void main() {
       allowableBearingKpa: 150,
     ),
   );
-  check('no boreholes is an assumption', noneRec.onAssumption, true);
-  check('and it says it', noneRec.assumptionLine.contains('افتراض'), true);
+  check('no boreholes is refused', noneRec, null);
+  check(
+    'and the refusal names what is missing',
+    kNoSoilRefusalAr.contains('جسة'),
+    true,
+  );
+  // The sample is refused on the same ground: a sample that computes is a site
+  // that is not his.
+  check(
+    'a sample borehole is refused',
+    recommendFoundation(
+      const FoundationInputs(
+        boreholes: [
+          Borehole(
+            id: 'BH-1',
+            xM: 0,
+            yM: 0,
+            gwtDepthM: 4,
+            isSample: true,
+            layers: [],
+          ),
+        ],
+        foundingDepthM: 2.0,
+        allowableBearingKpa: 150,
+      ),
+    ),
+    null,
+  );
 
   // The pile capacity is practice, and every pile result says why.
-  check('pile basis is practice', kPileBasis.startsWith('PRACTICE'), true);
+  // The basis sentence is Arabic, and it says in its own words that 203 carries
+  // no pile clause. This check used to look for an English 'PRACTICE' prefix
+  // and had been failing on every run since the sentence was translated; a
+  // guard that always fails is a guard nobody reads.
+  check(
+    'pile basis says it is not a code clause',
+    kPileBasis.contains('مفيهوش بند'),
+    true,
+  );
   check('pile notes carry it', p1.notes.first == kPileBasis, true);
 
   // The pile type is part of the capacity: an under-reamed pile is its own type.
@@ -620,7 +748,16 @@ void main() {
     lengthM: 15,
     gwtDepthM: 4,
     layers: [
-      SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+      // The fill carries a unit weight and no phi: this case is about the
+      // missing phi being ordinary, so the weight must not be missing too or
+      // the capacity is flagged for a different reason.
+      SoilLayer(
+        fromM: 0,
+        toM: 1.5,
+        kind: SoilKind.fill,
+        sptN: 3,
+        gammaKnm3: 18,
+      ),
       SoilLayer(
         fromM: 1.5,
         toM: 15,
@@ -776,7 +913,27 @@ void main() {
       true,
     );
   } else {
-    check('a half metre already carries it', true, true);
+    // Below half a metre there is no step to try, so the same property is
+    // checked the other way round: the length the group chose is the first one
+    // that carries, walked down in 0.1 m steps. The check that stood here was
+    // `check(..., true, true)`, which cannot fail and therefore guarded nothing.
+    var shorterCarries = false;
+    for (var l = group.requiredLengthM - 0.1; l > 0.05; l -= 0.1) {
+      final c = pileCapacity(
+        PileInputs(
+          type: PileType.boredCastInSitu,
+          diameterMm: 600,
+          lengthM: l,
+          gwtDepthM: 4,
+          layers: groupLayers,
+        ),
+      );
+      if (c.allowableKN >= group.perPileKN - 1e-6) {
+        shorterCarries = true;
+        break;
+      }
+    }
+    check('no shorter length carries the share', shorterCarries, false);
   }
 
   final noCapacity = pileGroup(

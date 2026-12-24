@@ -29,7 +29,7 @@ void main() {
       const BeamSpan(lengthM: 5, wKnm: 38.6),
       const BeamSpan(lengthM: 5, wKnm: 38.6),
     ]).solve();
-    const inputs = BeamDesignInputs();
+    const inputs = BeamDesignInputs(fcu: 30, fy: 400);
     final r = BeamPdfReport(
       projectName: 'Default model (demo)',
       revision: 'A',
@@ -74,7 +74,7 @@ void main() {
   });
 
   test('the column sheet agrees with itself', () {
-    final design = workbookDesign();
+    final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
     for (final g in design.groups) {
       final r = ColumnPdfReport(
         projectName: 'Default model (demo)',

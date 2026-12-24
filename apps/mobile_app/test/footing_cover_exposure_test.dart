@@ -12,6 +12,7 @@ void main() {
   double cover(int exposure, {double fcu = 30, double bar = 16}) =>
       FootingsConfig(
         qAllow: 250,
+        foundingDepth: 1.5,
         exposureClass: exposure,
         fcu: fcu,
         footingBarMm: bar,
@@ -41,6 +42,7 @@ void main() {
     FootingResult design(int exposure, {double fcu = 30}) => FootingsDesign(
       FootingsConfig(
         qAllow: 250,
+        foundingDepth: 1.5,
         exposureClass: exposure,
         fcu: fcu,
         // The steel grade and the dead/live split are the project's too: the
@@ -76,6 +78,7 @@ void main() {
     final c4 = FootingsDesign(
       FootingsConfig(
         qAllow: 250,
+        foundingDepth: 1.5,
         exposureClass: 4,
         fcu: 25,
         fy: 400,

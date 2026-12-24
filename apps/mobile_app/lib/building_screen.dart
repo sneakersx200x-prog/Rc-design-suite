@@ -259,8 +259,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         m,
         overrides: AppState.instance.columnOverrides,
         config: ColumnsConfig(
-          fcu: materialsFromAppState().fcu ?? 30,
-          fy: materialsFromAppState().fy ?? 400,
+          fcu: materialsFromAppState().fcu,
+          fy: materialsFromAppState().fy,
         ),
       );
     }

@@ -133,8 +133,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // The project's concrete and steel, not the engine's 30/400.
     config: ColumnsConfig(
       floorsPerGroup: widget.floorsPerGroup ?? 3,
-      fcu: materialsFromAppState().fcu ?? 30,
-      fy: materialsFromAppState().fy ?? 400,
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
       braceWallsConcrete: _braceWalls,
       braceSymmetric: _braceSymmetric,
       braceNoLargeOpenings: _braceNoLargeOpenings,
@@ -572,17 +572,36 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         const SizedBox(height: 4),
       ],
+      // The cover on this line is the number the design used, in mm. It was
+      // printed as the field object itself, so the sheet said
+      // "cover Instance of 'CoverField' mm": a number a man reads as a design
+      // cannot be a debug toString. A cover card with nothing entered has no
+      // number to print, so the line says that instead of printing a
+      // placeholder as if it were his.
       _reasonLine(
-        trf(
-          'Designed for {0} storeys: {1} m at the ground floor, {2} m '
-          'typical, cover {3} mm.',
-          [
-            '${_model.floors}',
-            _groundHeight.toStringAsFixed(2),
-            _typicalHeight.toStringAsFixed(2),
-            '${coverInputsFromAppState().column}',
-          ],
-        ),
+        coverReadinessFromAppState().unset.any(
+              (u) => u.toLowerCase().contains('column'),
+            )
+            ? trf(
+                'Designed for {0} storeys: {1} m at the ground floor, {2} m '
+                'typical; the cover card has no column cover entered, so none '
+                'is shown.',
+                [
+                  '${_model.floors}',
+                  _groundHeight.toStringAsFixed(2),
+                  _typicalHeight.toStringAsFixed(2),
+                ],
+              )
+            : trf(
+                'Designed for {0} storeys: {1} m at the ground floor, {2} m '
+                'typical, cover {3} mm.',
+                [
+                  '${_model.floors}',
+                  _groundHeight.toStringAsFixed(2),
+                  _typicalHeight.toStringAsFixed(2),
+                  coverInputsFromAppState().column.mm.toStringAsFixed(0),
+                ],
+              ),
       ),
       // Why the strip says REVIEW, when every row says the same thing, is the
       // same kind of sentence: the reason the status exists, not detail.
@@ -1654,8 +1673,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
       barsFaceB: g.barsPerFaceB,
       barsFaceH: g.barsPerFaceH,
       barDiaMm: g.barDiaMm,
-      fcu: c.fcu,
-      fy: c.fy,
+      fcu: c.fcu!,
+      fy: c.fy!,
       puKN: g.puKN,
       mEqXKNm: g.mEqXKNm,
       mEqYKNm: g.mEqYKNm,

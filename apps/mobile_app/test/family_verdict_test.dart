@@ -108,7 +108,9 @@ void main() {
     addTearDown(tester.view.reset);
     // The family verdict is read off designed footings, and a footing needs
     // the allowable bearing pressure from his soil report.
-    FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
     // Every footing passes its bearing check and none has a verified model, so

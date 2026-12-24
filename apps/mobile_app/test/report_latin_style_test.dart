@@ -76,7 +76,8 @@ void main() {
           capped: false,
         ),
       )
-      ..setAllowableBearing(250);
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
     final set = setForModel(
       model,
       projectName: 'Test project',

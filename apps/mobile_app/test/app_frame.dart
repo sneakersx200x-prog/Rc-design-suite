@@ -162,6 +162,7 @@ void enterFootingInputs({
   final ratio = sampleFootingsConfig.serviceRatio!;
   FootingsProject.shared
     ..setAllowableBearing(qAllow)
+    ..setFoundingDepth(1.5)
     ..setMaterials(fcu: fcu, fy: fy)
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
 }

@@ -15,6 +15,7 @@ import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
 import 'design/element_status.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'torsion_engine.dart';
 import 'torsion_screen.dart';
@@ -314,11 +315,23 @@ class BeamLineScreen extends StatelessWidget {
         ),
         body: Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(
-            'This line is not designed: '
-            '${model.designLoadMissing ?? "the loads are not entered"}. '
-            'Enter the loads on the Loads screen and this page fills itself.',
-            style: TextStyle(color: context.palette.review, height: 1.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // The same word the other sheets use for a design that cannot
+              // start: the page is not empty, it is refused, and the chip says
+              // so before the sentence explains it.
+              StateChip(
+                word: ElementStatus.invalid.label(),
+                color: ElementStatus.invalid.colour(context),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'This line is not designed: '
+                '${beamLineRefusal(model, line) ?? "the loads are not entered"}.',
+                style: TextStyle(color: context.palette.review, height: 1.5),
+              ),
+            ],
           ),
         ),
       );
@@ -895,13 +908,38 @@ class _SeismicControlState extends State<_SeismicControl> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The sheet's own ink, not the app theme's: this block sits on the
+          // sheet's ground, and the theme's body colour was near-black on it -
+          // a sentence nobody can read is a sentence that is not there.
           Text(
             tr('Seismic frame? cl 6-8-2-2-3'),
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
           ),
           const SizedBox(height: 4),
           SegmentedButton<String>(
-            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              // Unselected only: the selected segment keeps the theme's own
+              // on-secondary ink, which is the one pair that reads on the
+              // filled pill.
+              foregroundColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? null
+                    : context.palette.inkSoft,
+              ),
+              iconColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? null
+                    : context.palette.inkSoft,
+              ),
+              side: WidgetStatePropertyAll(
+                BorderSide(color: context.palette.hairline),
+              ),
+            ),
             segments: [
               ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
               ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
@@ -932,7 +970,11 @@ class _SeismicControlState extends State<_SeismicControl> {
                     'face, and the critical-region spacing is the least of '
                     'h/4, 8 d_b, 24 d_s and 200 mm.',
                   ),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: TextStyle(
+              fontSize: 11.5,
+              height: 1.45,
+              color: context.palette.inkSoft,
+            ),
           ),
         ],
       ),

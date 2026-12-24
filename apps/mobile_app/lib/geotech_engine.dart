@@ -113,7 +113,17 @@ class Borehole {
     required this.gwtDepthM,
     required this.layers,
     this.groundLevelM = 0,
+    this.isSample = false,
   });
+
+  /// True where this hole is the screen's sample profile, not the site.
+  ///
+  /// A sample that computes is a site that is not his: the recommendation, the
+  /// founding pressure and the pile capacity all run off these layers, so a
+  /// sample hole that is designed from prints a plausible design for ground
+  /// nobody surveyed. Nothing designs while any hole here is a sample; the
+  /// flag clears the moment he edits a layer of it.
+  final bool isSample;
 
   final String id;
   final double xM, yM;
@@ -303,6 +313,7 @@ BoreholesRead readBoreholes(String raw) {
           yM: (hm['y'] as num?)?.toDouble() ?? 0,
           gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
           groundLevelM: (hm['groundLevel'] as num?)?.toDouble() ?? 0,
+          isSample: hm['isSample'] == true,
           layers: layers,
         ),
       );
@@ -320,6 +331,14 @@ List<Borehole> decodeBoreholes(String raw) => readBoreholes(raw).holes;
 enum FoundationKind { isolated, combined, raft, piles }
 
 extension FoundationKindText on FoundationKind {
+  /// The English name, for the sheet.
+  String get labelEn => switch (this) {
+    FoundationKind.isolated => 'isolated footings',
+    FoundationKind.combined => 'combined footings',
+    FoundationKind.raft => 'raft',
+    FoundationKind.piles => 'piles',
+  };
+
   String get labelAr => switch (this) {
     FoundationKind.isolated => 'قواعد منفصلة',
     FoundationKind.combined => 'قواعد مشتركة',
@@ -413,15 +432,94 @@ class FoundationRecommendation {
       'مفيش جسات مُدخلة — التوصية والتصميم على افتراض، مش على تقرير جسات. '
       'أي رقم تربة هنا مش من موقع.';
 
-  String get caveat =>
-      'الكود ٢٠٣ مالوش بنود جيوتقنية: قدرة التحمل والهبوط واحتكاك الخوازيق في الكود ٢٠٢ اللي '
-      'مش متوفر. كل أرقام التربة هنا مدخلات من تقرير الجسات، والتوصية أصل هندسي معلن — مش بند كود، '
-      'وقابلة للتغيير منك.';
+  /// The three facts that make this recommendation honest, once each.
+  ///
+  /// They are held as facts, not as sentences, so the Arabic and the English
+  /// below are twins of the same three things rather than one being a
+  /// translation of the other: a translation lags and drifts, and the sentence
+  /// that tells a man his capacity is not a code clause is the last one that
+  /// may drift.
+  static const String factNoGeotechClauseAr = 'الكود ٢٠٣ مالوش بنود جيوتقنية';
+  static const String factNoGeotechClauseEn =
+      'this print of the code has no geotechnical clauses';
+  static const String factIsCode202Ar = 'الكود ٢٠٢ هو اللي فيه، ومش متوفر';
+  static const String factIsCode202En =
+      'they live in code 202, which is not held';
+  static const String factIsPracticeAr = 'التوصية أصل هندسي معلن، مش بند كود';
+  static const String factIsPracticeEn =
+      'the recommendation is a stated engineering basis, not a code clause';
+
+  String get caveat => foundationCaveatIn(arabic: true);
+
+  /// The same three facts, in the language the sheet is printed in.
+  String get caveatEn => foundationCaveatIn(arabic: false);
+
+  /// The caveat in the language the report is printed in.
+  String caveatIn({required bool arabic}) => foundationCaveatIn(arabic: arabic);
 }
+
+/// The language the printed sheet is in, as one value.
+///
+/// The report has no language setting of its own yet - that is its own item -
+/// so this is the single place the sheet's language is decided. When the
+/// setting lands it changes this line and nothing else: both surfaces already
+/// ask [foundationCaveatIn] for their sentence.
+const bool kSheetIsArabic = false;
+
+/// The recommendation's caveat in the language asked for, built from the three
+/// facts the recommendation owns. One owner, two sentences: neither is a
+/// translation of the other, and a fact changed on one side is a test failure.
+String foundationCaveatIn({required bool arabic}) => arabic
+    ? '${FoundationRecommendation.factNoGeotechClauseAr}: قدرة التحمل والهبوط '
+          'واحتكاك الخوازيق في ${FoundationRecommendation.factIsCode202Ar}. '
+          'كل أرقام التربة هنا مدخلات من تقرير الجسات، '
+          'و${FoundationRecommendation.factIsPracticeAr} — وقابلة للتغيير منك.'
+    : 'Allowable bearing, settlement and pile friction: '
+          '${FoundationRecommendation.factNoGeotechClauseEn} — '
+          '${FoundationRecommendation.factIsCode202En}. Every soil number here '
+          'is an input from the borehole report, and '
+          '${FoundationRecommendation.factIsPracticeEn}, open to your change.';
+
+/// True where any soil on the sheet is the app's sample rather than the site.
+bool soilIsSample(List<Borehole> holes) => holes.any((b) => b.isSample);
+
+/// The one sentence a sample soil earns. It names what is wrong and what makes
+/// it right, because the screen it appears on is the first one he opens.
+const String kSampleSoilRefusalAr =
+    'التربة اللي على الشاشة عيّنة، مش موقعك — مفيش تصميم عليها. '
+    'الطبقات لسه عيّنة لحد ما تعدّل بيانات طبقة (النوع، من/إلى، SPT، cu أو φ، q_all) '
+    'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلّوا التربة بتاعتك، '
+    'لأنهم مش بيقولوا حاجة عن مقاومتها.';
+
+/// The one sentence an empty sheet earns, for the same reason as the sample's:
+/// a type on no ground is a type on somebody else's ground.
+const String kNoSoilRefusalAr =
+    'مفيش جسات على المشروع — مفيش توصية ومفيش تصميم. ضيف جسة واكتب طبقاتها من '
+    'تقرير الجسات، وساعتها بس يبدأ التصميم.';
+
+/// The sentence a sheet earns when the soil is his but the level is not: the
+/// bearing layer is *read off the founding level*, so without one there is no
+/// layer to name, and 2 m used to stand in for it and pick one anyway.
+const String kNoFoundingRefusalAr =
+    'منسوب التأسيس مش مدخل — التوصية متوقفة عليه، لأن طبقة الاستناد هي اللي عند '
+    'المنسوب ده. اكتب عمق التأسيس من رسومات المشروع أو من قرار المهندس، وساعتها '
+    'بس تطلع التوصية.';
 
 /// The rules, in order, first match wins. Each rule states its own basis so the
 /// screen can print it beside the result.
-FoundationRecommendation recommendFoundation(FoundationInputs i) {
+///
+/// Null where there is no soil at all, and null where the soil is the sample: a
+/// recommendation is a judgement about a site, and there is no site yet. It
+/// used to answer with a type on an assumption in both cases, and an assumption
+/// and a site look the same at the point of use - the screen refused above it,
+/// but the engine is the source, and the next reader would have found a ready
+/// recommendation standing on ground nobody entered.
+FoundationRecommendation? recommendFoundation(FoundationInputs i) {
+  if (i.boreholes.isEmpty) return null;
+  if (soilIsSample(i.boreholes)) return null;
+  // No founding level, no layer to read: the whole verdict is read off this
+  // depth, so a default here is a verdict about another foundation.
+  if (i.foundingDepthM <= 0) return null;
   final reasons = <FoundationReason>[];
   final rejected = <FoundationReason>[];
   final gwt = i.boreholes.isEmpty
@@ -1065,6 +1163,20 @@ PileCapacityResult pileCapacity(PileInputs i) {
   var skin = 0.0;
   var review = false;
 
+  // A layer with no unit weight has no vertical stress, so its skin and the
+  // toe pressure over it are short - the same shape as a sand layer with SPT
+  // and no phi, and it is said out loud for the same reason.
+  final noGamma = i.layers.where((l) => l.gammaKnm3 <= 0).toList();
+  if (noGamma.isNotEmpty) {
+    review = true;
+    notes.add(
+      'طبقة ${noGamma.map((l) => '${l.fromM.toStringAsFixed(1)}–'
+          '${l.toM.toStringAsFixed(1)} م').join('، ')}: مفيش γ (وزن الحجم)، '
+      'والإجهاد الرأسي فيها اتحسب صفر، فالاحتكاك والارتكاز ناقصين — إدخل γ '
+      'من تقرير الجسات قبل ما تعتمد الرقم',
+    );
+  }
+
   for (final l in i.layers) {
     final from = math.max(l.fromM, 0.0);
     final to = math.min(l.toM, i.lengthM);
@@ -1199,7 +1311,12 @@ double _sigmaV(List<SoilLayer> layers, double depthM, double gwtDepthM) {
     final from = l.fromM;
     final to = math.min(l.toM, depthM);
     if (to <= from) continue;
-    final gamma = l.gammaKnm3 > 0 ? l.gammaKnm3 : 18.0;
+    // The layer's own unit weight, or nothing. This used to fall back to
+    // 18 kN/m3, which is a plausible number for ground nobody weighed: the
+    // vertical stress, the skin friction and the toe all came out looking like
+    // a result. A layer with no gamma now contributes no stress, and
+    // [pileCapacity] says so and marks the capacity short.
+    final gamma = l.gammaKnm3;
     final above = math.max(0.0, math.min(to, gwtDepthM) - from);
     final below = math.max(0.0, to - math.max(from, gwtDepthM));
     sigma += gamma * above + (gamma - 9.81) * below;

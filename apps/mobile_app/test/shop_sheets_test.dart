@@ -49,7 +49,10 @@ void main() {
     ),
     columns: columnPlanSheet(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       projectName: 'Test project',
       levelNote: '-1.500 m',
       coverNote: '40 mm',
@@ -65,8 +68,11 @@ void main() {
     ),
     columnDetails: columnDetailsSheet(
       model: model,
-      columns: convergeColumns(model).design,
-      config: const ColumnsConfig(),
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
       projectName: 'Test project',
       levelNote: '-1.500 m',
       coverNote: '40 mm',
@@ -342,7 +348,10 @@ void main() {
   test('the set carries the sheets it was given, in order, and no others', () {
     final sheets = builtShopSheets(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       footings: footings,
       projectName: 'Test project',
       levelNote: '-1.500 m',
@@ -385,7 +394,10 @@ void main() {
     // With it, S-09 is in the file and in the index.
     final withStair = builtShopSheets(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       footings: footings,
       projectName: 'Test project',
       levelNote: '-1.500 m',
@@ -438,7 +450,10 @@ void main() {
     );
     final sheets = builtShopSheets(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       footings: footings,
       projectName: 'Test project',
       levelNote: '-1.500 m',

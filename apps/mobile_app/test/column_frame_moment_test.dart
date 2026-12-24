@@ -10,7 +10,10 @@ import 'package:astruct/line_frame.dart';
 
 void main() {
   final model = BuildingModel();
-  final design = modelColumnDesign(model);
+  final design = modelColumnDesign(
+    model,
+    const ColumnsConfig(fcu: 30, fy: 400),
+  );
   final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
   final hogging = designBeamLineWithLoads(model, x2)!.result.maxHogging.abs();
   // The design reads the pattern envelope, so the test reads the same solve:

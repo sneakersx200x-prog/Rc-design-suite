@@ -677,7 +677,7 @@ class BiaxialContour {
       0.8,
       math.max(
         0.6,
-        0.9 - row.puKN * 1000 / (row.bMm * row.hMm * config.fcu) / 2,
+        0.9 - row.puKN * 1000 / (row.bMm * row.hMm * config.fcu!) / 2,
       ),
     );
     return BiaxialContour(

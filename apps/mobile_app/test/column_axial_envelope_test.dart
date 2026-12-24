@@ -57,7 +57,10 @@ void main() {
   test(
     'the column reaction is the envelope times the factor, both directions',
     () {
-      final design = modelColumnDesign(model);
+      final design = modelColumnDesign(
+        model,
+        const ColumnsConfig(fcu: 30, fy: 400),
+      );
       final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
       final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
       final dx = designBeamLineWithLoads(model, x2)!;

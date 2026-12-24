@@ -17,6 +17,8 @@ import 'beam_loads.dart';
 import 'building_model.dart';
 import 'l10n.dart';
 
+import 'dart:math' as math;
+
 /// One line of the schedule.
 class ScheduleRow {
   const ScheduleRow({
@@ -291,7 +293,10 @@ BarSchedule scheduleForModel(
     // Ld from his ladder, and the anchorage this row's length actually gives:
     // the length stops at the support, so there is none to check yet, and the
     // row says that instead of printing a verdict it has not earned.
-    const ld = LdRule();
+    // The grades the beam was designed with, not the engine's own: the row
+    // prints an anchorage length beside a section, and the two have to be the
+    // same building's.
+    final ld = LdRule(fcu: d.inputs.fcu);
     final ldBottom = ld.forBar(bottom.diameterMm);
     // The bar that governs the top anchorage is the heavier of the two, since
     // that is the one whose length has to reach the support.
@@ -306,8 +311,11 @@ BarSchedule scheduleForModel(
     // rather than assumed: a straight bar (alpha 1.00), the plain beta case
     // (1.00) and no concrete below the bar (eta 1.00) are the conservative
     // choices, and each is printed on the row.
-    const code = LdCode();
+    final code = LdCode(fcu: d.inputs.fcu, fy: d.inputs.fy);
     final ldCode = code.finalLd(bottom.diameterMm);
+    // Two rules measure the same thing: his ladder (Bars!L39) and cl 4-2-5-3-1
+    // (Eq 4-66). The larger is the one to satisfy - the code does not allow
+    // less, and the sheet is what he builds to, so its reserve is checked too.
     final simple = code.simpleSupport(
       ldMm: ldCode,
       dMm:
@@ -347,14 +355,20 @@ BarSchedule scheduleForModel(
         ldTopMm: ldTop,
         availableMm: available,
         ldCodeMm: ldCode,
-        ldRequiredMm: simple.right,
+        // The requirement the row is judged on: the larger of the two rules,
+        // not the code's alone.
+        ldRequiredMm: math.max(ldBottom, simple.right),
         ldLeftMm: simple.left,
         anchorage: trf(
-          'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length',
+          'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against the larger of his ladder {1} mm and the code ld + 0.30d = {2} mm, so {3} mm, {4}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length',
           [
             simple.left.toStringAsFixed(0),
+            ldBottom.toStringAsFixed(0),
             simple.right.toStringAsFixed(0),
-            simple.met ? tr('met') : tr('below'),
+            math.max(ldBottom, simple.right).toStringAsFixed(0),
+            simple.left >= math.max(ldBottom, simple.right)
+                ? tr('met')
+                : tr('below'),
           ],
         ),
       ),

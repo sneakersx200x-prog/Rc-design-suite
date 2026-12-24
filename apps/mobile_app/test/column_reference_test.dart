@@ -47,7 +47,7 @@ class _Case {
 }
 
 void main() {
-  const config = ColumnsConfig();
+  const config = ColumnsConfig(fcu: 30, fy: 400);
   const barArea = math.pi * 16 * 16 / 4;
 
   test('eight distinct designs, each recomputed from its own printed numbers', () {
@@ -55,8 +55,8 @@ void main() {
       final area = c.b * c.h;
       // His axial capacity, P = k1 fcu (A - As) + k2 fy As, with his constants.
       final pCap =
-          (config.k1 * config.fcu * (area - c.asProvided) +
-              config.k2 * config.fy * c.asProvided) /
+          (config.k1 * config.fcu! * (area - c.asProvided) +
+              config.k2 * config.fy! * c.asProvided) /
           1000;
       expect(
         pCap,
@@ -121,7 +121,7 @@ void main() {
         expect(c.code.isNotEmpty, isTrue);
       }
       expect(
-        ColumnsConfig().coverMm,
+        ColumnsConfig(fcu: 30, fy: 400).coverMm,
         lessThan(40),
         reason: 'the printed FAIL FIRE is cover 25 against 40 for 2 h',
       );

@@ -8,6 +8,7 @@ void main() {
   test('the engine designs three columns from its own defaults', () {
     const config = FootingsConfig(
       qAllow: 250,
+      foundingDepth: 1.5,
       fcu: 30,
       fy: 400,
       serviceRatio: 1.44496908375492,

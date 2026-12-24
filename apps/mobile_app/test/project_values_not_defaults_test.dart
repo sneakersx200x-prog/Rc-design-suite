@@ -36,6 +36,7 @@ FootingsConfig configAt({
   double? serviceRatio = 1.4,
 }) => FootingsConfig(
   qAllow: qAllow,
+  foundingDepth: 1.5,
   fcu: fcu,
   fy: fy,
   serviceRatio: serviceRatio,

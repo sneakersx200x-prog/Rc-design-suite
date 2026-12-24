@@ -68,7 +68,10 @@ Future<void> _openDetail(WidgetTester tester) async {
 void main() {
   setUpAll(_loadManrope);
 
-  final design = modelColumnDesign(BuildingModel());
+  final design = modelColumnDesign(
+    BuildingModel(),
+    const ColumnsConfig(fcu: 30, fy: 400),
+  );
 
   testWidgets('every group row carries its own tie', (tester) async {
     // Tall enough for every row: the list is lazy, so a row below the fold is

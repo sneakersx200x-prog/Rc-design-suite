@@ -3,6 +3,7 @@
 // has none. These tests hold that line: no row may be counted from a typed
 // number, and no row may be quietly missing.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
@@ -100,7 +101,10 @@ void main() {
   });
 
   test('a column group is counted from the group, per column', () {
-    final g = convergeColumns(BuildingModel()).design.groups.first;
+    final g = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design.groups.first;
     final s = columnElementSchedule(g);
     final main = s.rows[0];
     final links = s.rows[1];
@@ -233,7 +237,12 @@ void main() {
         model.beamLines.first,
         designBeamLineWithLoads(model, model.beamLines.first)!,
       ),
-      columnElementSchedule(convergeColumns(model).design.groups.first),
+      columnElementSchedule(
+        convergeColumns(
+          model,
+          config: const ColumnsConfig(fcu: 30, fy: 400),
+        ).design.groups.first,
+      ),
       footingElementSchedule(
         sampleFootings().config,
         sampleFootings().results.first,

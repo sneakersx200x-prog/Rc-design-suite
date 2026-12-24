@@ -70,7 +70,9 @@ void main() {
     FootingsProject.resetShared();
     // A soil that carries a load: without an allowable bearing the design
     // refuses and the haunch has nothing to be added to.
-    FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
   });
   setUpAll(_loadFonts);
 

@@ -133,8 +133,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
     widget.model ?? AppState.instance.model,
     overrides: _overrides,
     config: ColumnsConfig(
-      fcu: materialsFromAppState().fcu ?? 30,
-      fy: materialsFromAppState().fy ?? 400,
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
     ),
   );
 
@@ -174,8 +174,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
       faceBars: ring.$2,
       sideBars: ring.$1,
       barDiaMm: g.barDiaMm,
-      fcu: c.fcu,
-      fy: c.fy,
+      fcu: c.fcu!,
+      fy: c.fy!,
     );
   }
 
@@ -1097,7 +1097,7 @@ class _BiaxialPanel extends StatelessWidget {
             contour: contour,
             bMm: group.bMm,
             hMm: group.hMm,
-            fcu: config.fcu,
+            fcu: config.fcu!,
           ),
         ),
       ],

@@ -104,6 +104,7 @@ class _FootingScreenState extends State<FootingScreen> {
         // that has not entered one gets no design.
         if (design.config.qAllow == null)
           'allowable bearing pressure (table 3-16 is refused)',
+        if (design.config.foundingDepth == null) 'founding depth',
       ],
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
@@ -689,6 +690,45 @@ class _FootingScreenState extends State<FootingScreen> {
             ),
           ),
         ),
+      const SizedBox(height: 8),
+      // The founding depth is the same kind of number: it comes from the
+      // drawings or from the engineer's decision, and 1.5 m used to stand in
+      // for it. It sets the overburden and the excavation, so a default here
+      // sizes a footing for another site.
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              tr('Founding depth m'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: context.palette.ink,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          _numField(
+            tr('Df'),
+            _project.config.foundingDepth ?? 0,
+            (v) => setState(() => _project.setFoundingDepth(v)),
+          ),
+        ],
+      ),
+      if (_project.config.foundingDepth == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            tr('not entered: no footing is designed'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              color: context.palette.fail,
+            ),
+          ),
+        ),
       const SizedBox(height: 12),
       SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 6),
@@ -805,6 +845,8 @@ class _FootingScreenState extends State<FootingScreen> {
   List<String> get _missingLabels => [
     if (design.config.qAllow == null)
       tr('the bearing pressure from the soil report'),
+    if (design.config.foundingDepth == null)
+      tr('the founding depth from the drawings'),
     if (design.config.fcu == null) tr('the concrete grade f_cu'),
     if (design.config.fy == null) tr('the steel grade f_y'),
     if (design.config.serviceRatio == null)

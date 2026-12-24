@@ -204,10 +204,15 @@ LineFrameMesh buildLineFrame(
   // engine will not design is the same refusal, so both arrive here.
   final designLoad = design?.designLoadKNm;
 
-  if (designLoad == null || !designLoad.isFinite || designLoad <= 0) {
+  // The beam did not design at all - no grades, no loads: a refusal, not a
+  // crash. The line is left out of the frame set and the column under it is
+  // refused by name, which is the sentence a reader can act on. Throwing here
+  // reached the screen as a red error page: a refusal nobody can read.
+  if (designLoad == null) return null;
+  if (!designLoad.isFinite || designLoad <= 0) {
     throw StateError(
       'line ${line.name}: the beam has no design load '
-      '(${designLoad == null ? 'it did not design' : designLoad} kN/m). '
+      '($designLoad kN/m). '
       'The frame stands for the beam that is built, so it cannot be solved on '
       'nothing. What it is computed from is the line\'s cover period and the '
       'project\'s concrete and steel: if either is missing, the beam has no '
