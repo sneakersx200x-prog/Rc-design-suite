@@ -908,13 +908,38 @@ class _SeismicControlState extends State<_SeismicControl> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The sheet's own ink, not the app theme's: this block sits on the
+          // sheet's ground, and the theme's body colour was near-black on it -
+          // a sentence nobody can read is a sentence that is not there.
           Text(
             tr('Seismic frame? cl 6-8-2-2-3'),
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
           ),
           const SizedBox(height: 4),
           SegmentedButton<String>(
-            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              // Unselected only: the selected segment keeps the theme's own
+              // on-secondary ink, which is the one pair that reads on the
+              // filled pill.
+              foregroundColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? null
+                    : context.palette.inkSoft,
+              ),
+              iconColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? null
+                    : context.palette.inkSoft,
+              ),
+              side: WidgetStatePropertyAll(
+                BorderSide(color: context.palette.hairline),
+              ),
+            ),
             segments: [
               ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
               ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
@@ -945,7 +970,11 @@ class _SeismicControlState extends State<_SeismicControl> {
                     'face, and the critical-region spacing is the least of '
                     'h/4, 8 d_b, 24 d_s and 200 mm.',
                   ),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: TextStyle(
+              fontSize: 11.5,
+              height: 1.45,
+              color: context.palette.inkSoft,
+            ),
           ),
         ],
       ),
