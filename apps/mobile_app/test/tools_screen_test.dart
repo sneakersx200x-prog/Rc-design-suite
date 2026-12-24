@@ -82,11 +82,14 @@ void main() {
 
   testWidgets('the section is reachable from the home page', (tester) async {
     await open(tester, const HomePremium());
-    final card = find.byKey(const ValueKey('home-page-tools'));
-    expect(card, findsOneWidget);
-    await tester.ensureVisible(card);
+    // The tools page is reached from the bottom bar now, not from a card in the
+    // module grid: the grid holds the two tools as tiles, and the page behind
+    // them is the bar's third tab.
+    final tab = find.text('Tools');
+    expect(tab, findsWidgets);
+    await tester.ensureVisible(tab.last);
     await tester.pumpAndSettle();
-    await tester.tap(card);
+    await tester.tap(tab.last);
     await tester.pumpAndSettle();
     expect(find.byType(ToolsScreen), findsOneWidget);
   });
