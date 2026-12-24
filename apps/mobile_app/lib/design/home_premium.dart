@@ -1030,59 +1030,58 @@ class _Hero extends StatelessWidget {
     final p = context.palette;
     final project = AppState.instance.project;
     final name = project?.name;
-    final size = _size(project);
+    // The reference picture carries its own dimension annotations - 8.00 m and
+    // 10.00 m across the top, 6.50 m down the right - so the app's computed
+    // figures are drawn only over a picture he chose himself. Two numbers for
+    // one dimension is a card that contradicts itself, and his own photograph
+    // carries none.
+    final size = project?.imagePath == null ? null : _size(project);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           flex: 5,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (size != null) _dimensions(p, size),
-              GestureDetector(
-                onTap: onTap,
-                // A long press on the picture chooses the project's own picture.
-                // The short press stays the way into the 3D, which is what the
-                // picture is for; the long one is the only way to change it.
-                onLongPress: () => _choosePicture(context),
-                behavior: HitTestBehavior.opaque,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: AspectRatio(
-                    aspectRatio: 4 / 3,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image(
-                          image: _picture(project),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              ColoredBox(color: p.card),
-                        ),
-                        Positioned(
-                          left: 4,
-                          bottom: 4,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: p.card,
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(color: p.hairline, width: 0.5),
-                            ),
-                            child: Icon(
-                              Icons.threed_rotation,
-                              size: 13,
-                              color: p.ink,
-                            ),
-                          ),
-                        ),
-                      ],
+          child: GestureDetector(
+            onTap: onTap,
+            // A long press on the picture chooses the project's own picture.
+            // The short press stays the way into the 3D, which is what the
+            // picture is for; the long one is the only way to change it.
+            onLongPress: () => _choosePicture(context),
+            behavior: HitTestBehavior.opaque,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image(
+                      image: _picture(project),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => ColoredBox(color: p.card),
                     ),
-                  ),
+                    if (size != null) ..._dimensions(p, size),
+                    Positioned(
+                      left: 4,
+                      bottom: 4,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: p.card,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: p.hairline, width: 0.5),
+                        ),
+                        child: Icon(
+                          Icons.threed_rotation,
+                          size: 13,
+                          color: p.ink,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
         const SizedBox(width: 14),
@@ -1125,32 +1124,65 @@ class _Hero extends StatelessWidget {
     );
   }
 
-  /// The plan's two overall dimensions, printed above the picture the way a
-  /// sheet prints them: the length and the width of the project's own grid,
-  /// summed from its bays. They sit outside the picture, not over it, because
-  /// the reference picture carries its own annotations and two sets of numbers
-  /// on one card is a card that contradicts itself.
-  Widget _dimensions(SheetPalette p, ({double along, double across}) size) {
+  /// The plan's two overall dimensions, drawn the way a sheet draws them: the
+  /// length along the top and the width down the side, each on its own
+  /// dimension line with a tick at both ends. They are the sums of the project's
+  /// own bays, computed here rather than typed, so a bay he edits moves them.
+  ///
+  /// Each figure sits on a chip: a number printed straight onto a photograph is
+  /// unreadable wherever the picture is busy.
+  List<Widget> _dimensions(
+    SheetPalette p,
+    ({double along, double across}) size,
+  ) {
     final label = TextStyle(
       fontFamily: 'Manrope',
-      fontSize: 9,
+      fontSize: 8.5,
       height: 1,
-      color: p.mutedDeep,
+      color: p.ink,
     );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
-      child: Row(
-        children: [
-          Text(_metres(size.along), style: label),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Container(height: 0.7, color: p.ink.withValues(alpha: 0.35)),
-          ),
-          const SizedBox(width: 6),
-          Text(_metres(size.across), style: label),
-        ],
+    Widget chip(String text) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+      decoration: BoxDecoration(
+        color: p.card.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(2),
       ),
+      child: Text(text, style: label),
     );
+    return [
+      Positioned(
+        top: 2,
+        left: 14,
+        right: 14,
+        child: Column(
+          children: [
+            chip(_metres(size.along)),
+            const SizedBox(height: 1),
+            Container(height: 0.7, color: p.ink.withValues(alpha: 0.55)),
+          ],
+        ),
+      ),
+      Positioned(
+        top: 16,
+        bottom: 16,
+        right: 3,
+        child: RotatedBox(
+          quarterTurns: 3,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              chip(_metres(size.across)),
+              const SizedBox(height: 1),
+              Container(
+                height: 0.7,
+                width: 34,
+                color: p.ink.withValues(alpha: 0.55),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
   }
 
   static String _metres(double v) => '${v.toStringAsFixed(2)} ${tr('m')}';
