@@ -1459,16 +1459,22 @@ const Map<String, String> _ar = {
   'the live load': 'الحمل الحي',
   ' and ': ' و',
   'The storeys and their loads': 'أدوار المبنى بأحمالها',
-  'Storey {0} is started and its {1} is not entered.': 'الدور {0} مبدوء و{1} مش مدخل.',
+  'Storey {0} is started and its {1} is not entered.':
+      'الدور {0} مبدوء و{1} مش مدخل.',
   'Seismic': 'الزلازل',
-  'The chapter does not permit this building or this method': 'الباب مش بيسمح بالمبنى ده ولا بالطريقة دي',
-  'A question above is still open, so nothing under it ran': 'سؤال فوق لسه مفتوح، فمفيش حاجة تحته اتحسبت',
+  'The chapter does not permit this building or this method':
+      'الباب مش بيسمح بالمبنى ده ولا بالطريقة دي',
+  'A question above is still open, so nothing under it ran':
+      'سؤال فوق لسه مفتوح، فمفيش حاجة تحته اتحسبت',
   'A check the chapter requires does not pass': 'فحص بيطلبه الباب مش ناجح',
-  'Every number below names its clause and its page': 'كل رقم تحت مكتوب معاه بنده وصفحته',
+  'Every number below names its clause and its page':
+      'كل رقم تحت مكتوب معاه بنده وصفحته',
   'SEISMIC': 'الزلازل',
   'Next: {0} — {1} {2}': 'التالي: {0} — {1} {2}',
-  'The chain is complete and a check below does not pass': 'المسار كامل والفحص اللي تحت مش ناجح',
-  'The chain is complete: zone, spectrum, period, shear': 'المسار كامل: المنطقة، الطيف، الزمن، القص',
+  'The chain is complete and a check below does not pass':
+      'المسار كامل والفحص اللي تحت مش ناجح',
+  'The chain is complete: zone, spectrum, period, shear':
+      'المسار كامل: المنطقة، الطيف، الزمن، القص',
   'The place, table (8-2-b)': 'المكان',
   'a_g from the map, figure 8-1': 'a_g من الخريطة، شكل (٨-١)',
   'The spectrum type': 'نوع الطيف',
@@ -1503,14 +1509,18 @@ const Map<String, String> _ar = {
   'Overturning, 8-8-2-4': 'الانقلاب، 8-8-2-4',
   'Sliding, 8-8-2-4': 'الانزلاق، 8-8-2-4',
   'The zone': 'المنطقة',
-  'The floor of 8-4-2-1-4 applies: a_g is not below 0.15 g': 'أرضية 8-4-2-1-4 شغالة: a_g مش أقل من 0.15 g',
+  'The floor of 8-4-2-1-4 applies: a_g is not below 0.15 g':
+      'أرضية 8-4-2-1-4 شغالة: a_g مش أقل من 0.15 g',
   'The spectrum factors': 'معاملات الطيف',
   'class': 'فئة',
   'The period T₁': 'الزمن الدوري T₁',
-  'From (B-1): C_t × H^0.75, H from the top of the foundation': 'من (B-1): C_t × H^0.75، وH من سطح الأساس',
-  'From the analysis, under the 1.2 × (B-1) cap': 'من التحليل، تحت سقف 1.2 × (B-1)',
+  'From (B-1): C_t × H^0.75, H from the top of the foundation':
+      'من (B-1): C_t × H^0.75، وH من سطح الأساس',
+  'From the analysis, under the 1.2 × (B-1) cap':
+      'من التحليل، تحت سقف 1.2 × (B-1)',
   'The design spectrum S_d(T₁)': 'الطيف التصميمي S_d(T₁)',
-  'Equation ({0}), and the 0.20 a_g γ_I floor governs it': 'المعادلة ({0})، والأرضية 0.20 a_g γ_I هي الحاكمة',
+  'Equation ({0}), and the 0.20 a_g γ_I floor governs it':
+      'المعادلة ({0})، والأرضية 0.20 a_g γ_I هي الحاكمة',
   'Equation ({0})': 'المعادلة ({0})',
   'λ, the effective mass factor': 'λ، معامل الكتلة الفعالة',
   'The seismic weight W': 'الوزن الزلزالي W',
@@ -1522,15 +1532,20 @@ const Map<String, String> _ar = {
   'R for the foundation': 'R للأساس',
   'A pile takes {0}': 'الخازوق بياخد {0}',
   'The other type at T₁': 'النوع التاني عند T₁',
-  'A coastal site is run on both types and the worse one governs': 'الموقع الساحلي بيتحسب بالنوعين والحاكم هو الأسوأ',
+  'A coastal site is run on both types and the worse one governs':
+      'الموقع الساحلي بيتحسب بالنوعين والحاكم هو الأسوأ',
   'The accidental eccentricity': 'اللامركزية العارضة',
-  'e_ai = 0.05 L · the top storey carries M_ti = {0} kN·m': 'e_ai = 0.05 L · الدور الأخير عليه M_ti = {0} ك.ن.م',
+  'e_ai = 0.05 L · the top storey carries M_ti = {0} kN·m':
+      'e_ai = 0.05 L · الدور الأخير عليه M_ti = {0} ك.ن.م',
   'The design drift d_r': 'الإزاحة التصميمية d_r',
   'The elastic drift is not entered': 'الإزاحة المرنة مش مدخلة',
   '0.7 R d_e · the limit is {0} mm': '0.7 R d_e · والحد {0} مم',
-  'θ ≤ 0.10: the second-order effects are neglected': 'θ ≤ 0.10: التأثيرات من الدرجة التانية تُهمل',
-  '0.10 ≤ θ ≤ 0.20: the forces are multiplied by 1/(1-θ)': '0.10 ≤ θ ≤ 0.20: القوى مضروبة في 1/(1−θ)',
-  '0.20 < θ ≤ 0.30: a P-Delta analysis is required': '0.20 < θ ≤ 0.30: تحليل (P-Δ) مطلوب',
+  'θ ≤ 0.10: the second-order effects are neglected':
+      'θ ≤ 0.10: التأثيرات من الدرجة التانية تُهمل',
+  '0.10 ≤ θ ≤ 0.20: the forces are multiplied by 1/(1-θ)':
+      '0.10 ≤ θ ≤ 0.20: القوى مضروبة في 1/(1−θ)',
+  '0.20 < θ ≤ 0.30: a P-Delta analysis is required':
+      '0.20 < θ ≤ 0.30: تحليل (P-Δ) مطلوب',
   'θ > 0.30: not permitted': 'θ > 0.30: غير مسموح',
   'Base shear': 'القص القاعدي',
   'Spectrum': 'الطيف',
@@ -1544,7 +1559,8 @@ const Map<String, String> _ar = {
   'Pick a place': 'اختار المكان',
   'Change': 'تغيير',
   'Clear': 'مسح',
-  'Table (8-2-b) p.119: the zone of each place': 'جدول (٨-٢-ب) ص.١١٩: منطقة كل مكان',
+  'Table (8-2-b) p.119: the zone of each place':
+      'جدول (٨-٢-ب) ص.١١٩: منطقة كل مكان',
   'Search a governorate or a city': 'دوّر على محافظة أو مدينة',
   'not entered': 'مش مدخل',
   'Regular': 'منتظم',
@@ -1580,33 +1596,43 @@ const Map<String, String> _ar = {
   'The contours are not digitised. A place table (8-2-b) does not name needs a_g typed from the map.': 'الكنتورات مش مرقمنة. المكان اللي جدول (8-2-ب) مابيسمّيهوش محتاج a_g مكتوبة من الخريطة.',
   'The element actions': 'قوى العناصر',
   'The column moments, the joint capacity and the two directions are in the engine and on no screen yet.': 'عزوم الأعمدة وسعة الوصلة والاتجاهين موجودين في المحرك ومفيش شاشة بتعرضهم لسه.',
-  'Plan length L is not entered, so e_ai and the torsional moment of every storey are not computed.': 'طول المسقط L مش مدخل، فـe_ai وعزم اللي لكل دور مش محسوبين.',
+  'Plan length L is not entered, so e_ai and the torsional moment of every storey are not computed.':
+      'طول المسقط L مش مدخل، فـe_ai وعزم اللي لكل دور مش محسوبين.',
   'Zone to the base shear': 'من المنطقة للقص القاعدي',
 
-  'Equation (8-16): S_d λ W, with S_d in g and no second division by g': 'المعادلة (8-16): S_d λ W، وS_d بـg فمفيش قسمة تانية على g',
-  'Equation (8-18): the distribution adds up to the base shear': 'المعادلة (8-18): التوزيع بيجمع للقص القاعدي',
-  'Table (8-7) p.134: D in full plus ψ_EI of L, storey by storey': 'جدول (8-7) ص.134: D كامل زائد ψ_EI من L، دور بدور',
+  'Equation (8-16): S_d λ W, with S_d in g and no second division by g':
+      'المعادلة (8-16): S_d λ W، وS_d بـg فمفيش قسمة تانية على g',
+  'Equation (8-18): the distribution adds up to the base shear':
+      'المعادلة (8-18): التوزيع بيجمع للقص القاعدي',
+  'Table (8-7) p.134: D in full plus ψ_EI of L, storey by storey':
+      'جدول (8-7) ص.134: D كامل زائد ψ_EI من L، دور بدور',
   'ECP 201 · chapter 8': 'كود 201 · الباب 8',
   'Stopped here: {0} — {1} {2}': 'وقفت هنا: {0} — {1} {2}',
   'WHAT THE CODE REFUSES': 'اللي الكود بيرفضه',
   'a_g': '‏a_g',
   'Table (8-2-b) p.119': 'جدول (٨-٢-ب) ص.١١٩',
   'Table (8-2-a) p.116': 'جدول (٨-٢-أ) ص.١١٦',
-  'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}': 'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}',
+  'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}':
+      'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}',
   'The storey drift': 'الحركة النسبية للدور',
   'Overturning': 'الانقلاب',
   'Sliding': 'الانزلاق',
-  '{0}: the floor of clause 8-4-2-1-4, a_g is not below it': '{0}: أرضية البند ٨-٤-٢-١-٤، وa_g مش أقل منها',
+  '{0}: the floor of clause 8-4-2-1-4, a_g is not below it':
+      '{0}: أرضية البند ٨-٤-٢-١-٤، وa_g مش أقل منها',
   '{0} {1} · {2}{3}': '{0} {1} · {2}{3}',
   '{0} · the top storey carries {1}': '{0} · والدور الأخير عليه {1}',
   '{0} · the limit is {1}': '{0} · والحد {1}',
   'Equation {0}': 'المعادلة {0}',
-  'Equation {0}: S_d λ W, with S_d in g and no second division by g': 'المعادلة {0}: S_d λ W، وS_d بـg فمفيش قسمة تانية على g',
-  'Equation {0}: the distribution adds up to the base shear': 'المعادلة {0}: التوزيع بيجمع للقص القاعدي',
+  'Equation {0}: S_d λ W, with S_d in g and no second division by g':
+      'المعادلة {0}: S_d λ W، وS_d بـg فمفيش قسمة تانية على g',
+  'Equation {0}: the distribution adds up to the base shear':
+      'المعادلة {0}: التوزيع بيجمع للقص القاعدي',
   'Response factor': 'معامل الاستجابة',
   'Foundation factor': 'معامل الأساس',
-  'θ ≤ 0.10, so no 1/(1-θ) applies: the design shear is F_b': 'θ ≤ 0.10 فمفيش 1/(1−θ): القص التصميمي هو F_b',
-  'Every seismic force multiplied by 1/(1-θ) = {0}': 'كل قوة زلزالية مضروبة في 1/(1−θ) = {0}',
+  'θ ≤ 0.10, so no 1/(1-θ) applies: the design shear is F_b':
+      'θ ≤ 0.10 فمفيش 1/(1−θ): القص التصميمي هو F_b',
+  'Every seismic force multiplied by 1/(1-θ) = {0}':
+      'كل قوة زلزالية مضروبة في 1/(1−θ) = {0}',
   'Type 1, the whole country': 'نوع ١ — البلد كله',
   'Type 2, the coast': 'نوع ٢ — الساحل',
   'The numbers the project already holds': 'الأرقام اللي المشروع شايلها',

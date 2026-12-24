@@ -511,3 +511,13 @@
 #   فحص هندسي Engineering QA!I1656). The class itself is not in a workbook cell
 #   and its limits have not been read on the page yet, so its own numbers are
 #   not printed on the screen.
+
+# pending - cited by the seismic engine and not read here
+#   8-4-1-4 - the seismic engine takes the higher of the two design ground
+#   accelerations that a table (8-2-b) p.119 row names, and says so in a note
+#   every time it happens. The branch's note says the clause is on p.117 and
+#   states "designed on the maximum design ground acceleration"; nobody has
+#   read that page in this repository, so the number stays pending - a branch's
+#   note is not a reading, and the note that keeps the two values is what stops
+#   the next person simplifying them into one.
+8-4-1-4
