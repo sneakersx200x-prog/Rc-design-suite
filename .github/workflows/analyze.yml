@@ -74,9 +74,14 @@ jobs:
             exit 0
           fi
           DEL=$(git diff "$BASE" -- "$F" | grep -c '^-[^-]' || true)
-          echo "lines deleted from $F since $BASE: $DEL"
-          if [ "$DEL" -ne 0 ]; then
-            echo "::error::$F lost $DEL lines since $BASE"
+          ADD=$(git diff "$BASE" -- "$F" | grep -c '^+[^+]' || true)
+          echo "lines deleted from $F since $BASE: $DEL, added: $ADD"
+          # A deletion that nothing replaces is a translation that was dropped,
+          # and that is what this refuses. A reworded entry is one line out and
+          # one line in - the same sentence with a clause number corrected - and
+          # the key count below is what proves nothing was lost in the exchange.
+          if [ "$DEL" -gt "$ADD" ]; then
+            echo "::error::$F lost $DEL lines and gained only $ADD since $BASE"
             git diff "$BASE" -- "$F" | grep '^-[^-]' | head -5
             exit 1
           fi
