@@ -256,6 +256,36 @@ def selftest():
     return 0
 
 
+def check_readings(path, pending):
+    """A clause with a reading in the reference notes must not still be pending.
+
+    The register saying "nobody has read this" while the readings file holds the
+    page, the offset and the text is the same defect as a table that prints a
+    number it did not read: the record disagrees with the evidence, and the one
+    that looks like a record wins. Absence of the file is not a contradiction -
+    a repository without the notes has nothing to disagree with - so it says so
+    and passes, and prints the count when it does read something.
+    """
+    if not path.exists():
+        print(f"readings: {path} is not in this tree, so nothing to cross-check")
+        return []
+    read = set()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("|") and not line.startswith("| clause"):
+            cell = line.split("|")[1].strip()
+            if cell:
+                read.add(cell)
+    stale = sorted(n for n in read if n in pending)
+    print(f"readings: checked {len(read)} clause(s) against {path.name}")
+    for n in stale:
+        print(
+            f"  READ BUT PENDING  {n} - {path.name} holds its page and its text, "
+            f"and tool/citations.txt still lists it as unread"
+        )
+    return stale
+
+
 def read_codes(path):
     """The code each file's citations belong to, by path."""
     codes = {}
@@ -443,6 +473,11 @@ def main():
             f"  WRONG BOOK {f}:{line}  {number} - this file cites ECP 201, and "
             f"the number is in the 203 register: 203's chapter 7 is detailing"
         )
+    # The tool runs from apps/mobile_app; the notes live at the repository root.
+    notes = (pathlib.Path(__file__).resolve().parents[3] / "docs" / "references"
+             / "ecp203-readings.md")
+    stale = check_readings(notes, pending)
+
     baseline_path = pathlib.Path(args.baseline)
     if args.write_baseline:
         write_baseline(baseline_path, unknown, code_of)
@@ -475,7 +510,7 @@ def main():
         )
     if empty:
         return 1
-    if nocode or wrongcode:
+    if nocode or wrongcode or stale:
         return 1
     if new or grown or vanished:
         return 1

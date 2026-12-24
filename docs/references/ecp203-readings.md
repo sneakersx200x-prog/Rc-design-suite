@@ -1,0 +1,549 @@
+# ECP 203 (2025) readings, first batch
+
+Seven clauses the app leans on, read on the page, with the page, the offset, the
+text as printed and the sha of the print. Five fields per clause and no clause
+without all five.
+
+No page images are kept in the repository: the print is a copyrighted book, the
+repository is public, and a picture of a page is a copy of the book. The
+quotation is the evidence, and it is checkable against anyone's own copy.
+
+**Print.** The scan read here is `ECP203-2025-compressed-6f2d5588.pdf`, 445
+pages, page images with no text layer, sha256
+`322001330e316b4caf0adf09b9f7bf982b8e13e37f5956961f548957b4a8ec84`.
+
+**The offset is not constant in this scan.** Measured on the footers:
+PDF 105 = printed 4-25 (+80), 140 = 4-60 (+80), 142 = 4-62 (+80), 146 = 4-66
+(+80), 272 = 6-81 (+191), 279 = 6-86 (+193), 280 = 6-87 (+193). The jump between
+chapter 4 and chapter 6 is not a formula; each row below carries the offset of
+its own page.
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 4-2-2-3 | 4-25 | 105 | +80 |
+| 4-3-1-3 | 4-60 | 140 | +80 |
+| 4-3-1-3-1-2 | 4-62 | 142 | +80 |
+| 4-3-1-3-2 | 4-66 | 146 | +80 |
+| 6-8-2-1 | 6-81 | 272 | +191 |
+| 6-8-2-3 | 6-86 | 279 | +193 |
+| 6-8-2-4 | 6-87 | 280 | +193 |
+
+## 4-2-2-3, printed 4-25, PDF 105
+
+Heading as printed: «٤-٢-٢-٣ القص الثاقب / Punching Shear», and its item 1:
+
+> يتم مقاومة القص الثاقب في البلاطات والقواعد وفقا لما يلي:
+> أ. بواسطة الخرسانة فقط وبدون مشاركة من صلب التسليح. وينطبق هذا البند على جميع أنواع
+> البلاطات المصمطة والبلاطات المسطحة ذات السمك أقل من ٢٥٠ مم عند القطاع الحر في القص الثاقب.
+
+## 4-3-1-3, printed 4-60, PDF 140
+
+Heading as printed: «٤-٣-١ حالات حدود التشكل والترخيم (سهم الانحناء) / Deformation
+and Deflection Limit States», opening:
+
+> يجب أن تكون العناصر الإنشائية ذات خصائص جساءة كافية لمنع الترخيم والتشكلات التي تؤثر
+> بالسلب على مظهر وكفاءة المنشأ أو تحد من صلاحية استخدامه، أو تؤثر بالسلب على العناصر
+> غير الإنشائية كالأرضيات والفواصل.
+
+and item د on the same page:
+
+> يجب ألا يقل السمك الأدنى للبلاطات المصمطة ذات الاتجاه الواحد عن القيم المعطاة في البند
+> (٦-٢-١-٢-١) وللبلاطات المصمطة ذات الاتجاهين عن القيم المعطاة في البند (٦-٢-١-٣-١)
+> وللبلاطات المسطحة اللاكمرية عن القيم المعطاة في البند (٦-٢-٥-٢).
+
+The same page carries 4-3-1-1-1 «حساب الترخيم اللحظي / Immediate Deflection» with
+eq [4-70] for I_e.
+
+## 4-3-1-3-1-2, printed 4-62, PDF 142
+
+Heading as printed: «٤-٣-١-٣-١-٢ زيادة مقدار الترخيم مع الزمن / Long-term
+Deflection», and its equation is **[4-73]**:
+
+> α = ξ / (1 + 50 ρ′)
+
+with ξ = 2.00 after five years or more, 1.40 after 12 months, 1.20 after six
+months and 1.00 after three months, figure (4-31) for the relationship, and the
+note that using steel with a working stress above 420 N/mm² obliges a check on
+the long-term deflection, especially where the working stress exceeds 200 N/mm².
+
+**This is the correction to the register's note.** The register attached [4-73]
+to 4-3-1-3-2. [4-73] belongs to 4-3-1-3-1-2 on p.4-62; 4-3-1-3-2 is a different
+sub-clause two pages later.
+
+## 4-3-1-3-2, printed 4-66, PDF 146
+
+Heading as printed: «٤-٣-١-٣-٢ حالة البلاطات ذات الاتجاهين المرتكزة على كمرات
+جاسئة», opening:
+
+> يمكن الاستغناء عن حساب الترخيم للبلاطات ذات الاتجاهين في المباني العادية ذات البحور
+> أقل من ٦ متر والمعرضة لأحمال منتظمة وغير ثقيلة ولا يزيد الحمل الحي بها عن ٥ كن/م²
+> والمتصلة بها عناصر غير إنشائية لا تتأثر بالترخيم إذا لم يقل سمك البلاطة عن ١٠٠ مم أو
+> القيمة المطاة في المعادلة (٤-٨٢) أيهما أكبر على أن يتم استيفاء الاشتراطات الخاصة
+> بالبلاطات وجساءة الكمرات بالبندين ٦-٢-١-١-٢-١ و٦-٢-١-٣-١.
+
+with eq [4-82]:
+
+> t = a (0.85 + f_y/1600) / (15 + (b/a) + 10 β_p)
+
+where a is the shorter side of the slab, b the longer side, β_p the ratio of the
+continuous edges to the total perimeter, and f_y the steel's yield stress in
+N/mm².
+
+## 6-8-2-1, printed 6-81, PDF 272
+
+Heading as printed: «٦-٨-٢ اشتراطات الإطارات المقاومة للزلازل», then
+«٦-٨-٢-١ عام»:
+
+> يشترط في الإطارات المقاومة للزلازل أن تحقق عناصرها ما يلي:
+> أ. ألا تزيد المسافة بين محور الكمرة ومنتصف قطاع العمود في المسقط الأفقي على ربع بعد
+> العمود مقاساً في الاتجاه العمودي على محور الكمرة كما هو موضح بشكل (٦-٣٥).
+> ب. ألا يزيد عرض الكمرة على الأقل من: عرض العمود ÷ عمق الكمرة، وضعف عرض العمود.
+>
+> تنقسم الإطارات المقاومة للزلازل إلى إطارات ذات مطاولية محدودة وإطارات ذات مطاولية
+> كافية طبقاً للاشتراطات الواردة في كل من البند ٦-٨-٢-٢ الخاص بالإطارات ذات المطاولية
+> المحدودة والبند ٦-٨-٢-٣ الخاص بالإطارات ذات المطاولية الكافية ويتم تحديد معامل تعديل
+> ردود الأفعال (R) لكل منها طبقاً للكود المصري لحساب الأحمال على المنشآت (كود رقم ٢٠١
+> وتعديلاته).
+>
+> في حالة عدم الالتزام بالاشتراطات الواردة بالبند ٦-٨-٢-٢ الخاص بالاشتراطات المطلوبة
+> المحدودة يتم حساب أحمال الزلازل للإطار باستخدام ٨٥٪ من قيمة معامل تعديل ردود الأفعال
+> (R) الخاص بالإطارات المقاومة للزلازل ذات المطاولية المحدودة والوارد بالكود المصري
+> لحساب الأحمال والقوى في الأعمال الإنشائية وأعمال المباني (كود ٢٠١) …
+
+This is the clause behind the 0.85 R discount: a frame that meets neither set of
+rules takes 85 % of the limited-ductility R, and the R itself comes from 201.
+
+## 6-8-2-3, printed 6-86, PDF 279
+
+Heading as printed: «٦-٨-٢-٣ اشتراطات الإطارات ذات المطاولية الكافية», opening:
+
+> وتشتمل على اشتراطات كمرات وأعمدة الإطارات، ولا يسمح باستخدام البلاطات المسطحة كعنصر
+> من عناصر الإطارات ذات المطاولية الكافية.
+
+Then 6-8-2-3-1 «كمرات الإطارات ذات المطاولية الكافية» with items أ to و: width not
+less than 250 mm or 0.3 of its depth, positive and negative capacity each not
+less than 50 % of the other at the face of the support, stirrups designed with
+the capacity shear, spacing limits, and the hoop requirements.
+
+The flat-slab refusal the engine cites is this sentence, and it is a prohibition:
+«ولا يسمح».
+
+## 6-8-2-4, printed 6-87, PDF 280
+
+Heading as printed: «٦-٨-٢-٤ أعمدة الإطارات ذات المطاولية الكافية», with:
+
+> أ. لا يقل أصغر بعد لقطاع العمود عن ٣٠٠ مم ويفضل ألا تقل نسبة البعد الأصغر إلى البعد
+> الأكبر لقطاع العمود عن ٠.٤.
+> ب. يجب ألا يقل بعد قطاع العمود في اتجاه طول الكمرة عن ٢٠ مثل قطر أكبر سيخ طولي ممتد
+> من الكمرة عبر الوصلة.
+> ج. إذا زادت قيمة الضغط المحوري في العمود عن ساء٠.٠٤A، يجب أن تحقق مقاومة العزوم
+> القصوى لأعمدة الإطارات المتصلة بكمرات العلاقة التالية:
+> Σ M_c ≥ 1.2 Σ M_g   Eq. [6-62]
+
+**A finding, not a reading.** The strong-column/weak-beam check Σ M_c ≥ 1.2 Σ M_g
+is printed under **6-8-2-4**, on p.6-87, not under 6-8-2-3-2. The module and the
+case contract cite 6-8-2-3-2 for the joint-capacity convention; the equation
+they describe is this one, one clause number along. That is for whoever owns the
+contract to decide, and it is recorded here rather than edited.
+
+---
+
+# Second batch: the four clauses that change a number
+
+Same five fields, same print and sha. The offset is measured on each page's own
+footer and is not carried from a neighbouring page.
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-3-1-8 (Eq 6-27-a) | 6-38 | 229 | +191 |
+| 6-3-1-8 (Eq 6-27-b) | 6-39 | 230 | +191 |
+| 6-5-3-7 | 6-64 | 255 | +191 |
+| 6-8-3-6 | 6-93 | 286 | +193 |
+| 6-8-3-7 | 6-93 | 286 | +193 |
+
+## 6-3-1-8, printed 6-38 and 6-39, PDF 229 and 230, offset +191
+
+Heading as printed on p.6-38: «٦-٣-١-٨ العرض الفعال لشفة القطاعات على شكل حرف T أو L».
+The clause body, p.6-38:
+
+> عند تحديد المقاومة القصوى للكمرات على شكل حرف T أو L يقدر العرض الفعال في البلاطة
+> بأصغر قيمة مما يلي:
+> (16t_s + b) للكمرات على شكل حرف T أو (L₂/5 + b)   Eq. [6-27a]
+
+and the continuation on p.6-39:
+
+> (6t_s + b) للكمرات على شكل حرف L أو (L₂/10 + b)   Eq. [6-27b]
+
+L₂ as printed on p.6-39:
+
+> حيث L₂ هي المسافة بين نقطتي الانقلاب ويمكن تقديرها بقيمة ٠.٧٠ من البحر الفعال في
+> الكمرات المستمرة من الطرفين، ٠.٨٠ من البحر الفعال في الكمرات المستمرة من طرف واحد
+> … ولا يزيد العرض الفعال لشفة القطاع على عرض الجذع، وذلك لضمان الفعل الميلي بين الشفة
+> والجذع … وفي حالة مشاركة الأسقف الخرسانية المتصلة بالكمرات في مقاومة قوى الضغط …
+> يجب ألا يقل سمك البلاطة عن ٨٠ مم.
+
+**Two things this changes in the code, and one it does not.** First, the L case is
+not a clause of its own: it is Eq **[6-27b]** on p.6-39, inside **6-3-1-8**. The
+header of `lib/flange_width.dart` cites the L limits as «ECP 203 cl 6-3-1-9
+(printed 6-39)», and 6-3-1-9 is «شروط عامة» — a general-conditions clause that
+does not carry these limits. Second, the numbers themselves are already right in
+that file: the L branch takes 6t_s and L₂/10, so the engine no longer applies the
+T limits to an edge beam. The five-field record is what is missing, not the fix.
+
+Worked on the engine's own two rules, a 250 mm web with a 150 mm slab, 6.00 m
+span, both ends continuous (L₂ = 0.70 × 6000 = 4200 mm):
+
+- T limits, which the file used for every shape: min(16×150 + 250, 4200/5 + 250)
+  = min(2650, 1090) = **1090 mm**
+- L limits, Eq [6-27b]: min(6×150 + 250, 4200/10 + 250) = min(1150, 670) =
+  **670 mm**
+
+The flange width falls by 420 mm, 38.5 %. This is arithmetic on the clause and
+the engine's own formula, not a beam from the user's project: no workbook is in
+this clone, so the steel before and after on one of his L beams still needs the
+workbook.
+
+## 6-5-3-7, printed 6-64, PDF 255, offset +191
+
+Heading as printed: «٦-٥-٣-٧ أدنى نسبة تسليح في الحوائط الخرسانية التي تعتبر في حكم
+غير المسلحة»:
+
+> يتطلب الأمر تزويد الحوائط الخرسانية التي تعتبر في حكم غير المسلحة سواء كانت داخلية
+> أو خارجية بصلب تسليح للتحكم في الشروخ الناشئة عن الانحناء والانكماش أو فروق درجات
+> الحرارة، وبحيث لا تقل مساحة صلب التسليح الكلى في كل من الاتجاهين الرأسى والأفقى عن
+> ٠.٣٠ % من القطاع الخرسانى في حالة استخدام صلب طرى وعن ٠.٢٠ % في حالة استخدام صلب
+> عالى المقاومة أو شبك التسليح وبحيث لا يقل الغطاء الخرسانى عن القيم الواردة بالبند
+> (٤-٣-٢-٣-٤).
+
+Then, on the same page, the opening rule:
+
+> وفى حالة استخدام صلب عالى المقاومة أو شبك التسليح … لا يقل صلب التسليح على جانبى
+> الفتحة عن نصف مساحة الصلب غير المستخدم بسبب الفتحة … ويجب وضع صلب التسليح على جانبى
+> الحائط إذا زاد السمك عن ١٥٠ مم.
+
+**The two percentages are not a direction split.** 0.30 % and 0.20 % are the same
+figure in *each* direction, and which one applies is decided by the steel: mild
+steel 0.30 %, high-strength steel or mesh 0.20 %. Reading them as 0.30 % vertical
+and 0.20 % horizontal, as the note in circulation does, would under-reinforce the
+horizontal direction of a mild-steel wall by a third.
+
+For the record on the same subject: Table 6-14 (printed 6-62, PDF 253) gives the
+minimum vertical ratio for a *loaded* wall as 0.45 % / 0.45 % / 0.80 % by steel
+grade and load case, and 6-5-2-2 on the same page gives the distributed horizontal
+minimum as 0.30 % for f_y = 240 and 0.25 % for f_y ≥ 350. Three different numbers
+for three different walls, and 6-5-3-7 is the one that governs a wall the code
+treats as unreinforced.
+
+## 6-8-3-6, printed 6-93, PDF 286, offset +193
+
+Heading as printed: «٦-٨-٣-٦ العناصر الإنشائية التى لا تعتبر جزءاً من النظام المقاوم
+للزلازل»:
+
+> أ. يجب أن يتوفر حد أدنى من المطلوبية في العناصر الإنشائية التى لم يتم اعتبارها
+> كجزء من النظام المقاوم للزلازل ولكنها في نفس الوقت معرضة لنفس تشكلات هذا النظام.
+> ب. تُصمم العناصر الإنشائية التى لا تعتبر جزءاً من النظام المقاوم للزلازل لمقاومة
+> العزوم والقوى القصوى الناتجة من تأثير الإزاحة الجانبية نتيجة للزلازل، أو عمل
+> التصميم والتفاصيل التى تسمح بتكوين مفصلات لدنة في هذه العناصر.
+> ج. يجب أن تتوفر كانات عرضية طبقاً للبند (٦-٢-٢-٨-٢-٦) أو البند (٦-٢-٢-٨-٢-٦-٣) حتى
+> يمكن تكوين مفصلة لدنة في العناصر الإنشائية التى لا تعتبر جزءاً من النظام المقاوم
+> للزلازل.
+
+## 6-8-3-7, printed 6-93, PDF 286, offset +193
+
+Heading as printed: «٦-٨-٣-٧ الكمرات الرابطة بين حوائط القص المترابطة»:
+
+> أ. الكمرات الرابطة التى تكون فيها نسبة البحر الصافى إلى السمك تساوى أو تزيد على ٤
+> يجب أن تفي بالاشتراطات الواردة بالبند (٦-٢-٨-٣-١-٣).
+> ب. الكمرات الرابطة التى تكون فيها نسبة البحر الصافى إلى السمك تساوى أو تقل عن ٢ يتم
+> تسليحها باستخدام مجموعتين متقاطعتين من التسليح القطرى المتماثل حول منتصف البحر كما
+> هو موضح بالشكل (٤٤-٦).
+
+Both references are quoted as printed: 6-8-3-7 (أ) points at «٦-٢-٨-٣-١-٣», whose
+digits are not in clause order, and 6-8-3-6 (ج) points at two numbers that differ
+only in their last group. Neither is corrected here; a reader with the print can
+see the same characters.
+
+**On the same page, one line that decides a check the engine makes:** 6-8-3-5 (ج)
+says the concrete's share may be ignored when computing the shear capacity of a
+wall in the critical region «إذا كانت قوة الضغط المحورية القصوى على أسياخ التسليح في
+مقاومة قوى القص التصميمية في حالة ما إذا كانت قوة الضغط المحورية القصوى في حالة
+التحميل المتضمنة أحمال الزلازل تقل عن 0.05 f_cu A_c».
+
+---
+
+# Third batch: the clause numbers on the same pages, and the code answer
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-3-1-7 | 6-37 | 228 | +191 |
+| 6-3-1-9 | 6-39 | 230 | +191 |
+| 6-3-1-10 | 6-39 | 230 | +191 |
+| 6-5-1 | 6-58 | 249 | +191 |
+| 6-5-3 | 6-63 | 254 | +191 |
+
+## 6-3-1-7, printed 6-37, PDF 228, offset +191
+
+Heading as printed: «٦-٣-١-٧ حد النحافة»:
+
+> يجب ألا يتعدى الطول غير المركزى فى الاتجاه العرضى مقاسا بين نقط الانقلاب القيم التالية:
+> أ. للكمرات بسيطة الارتكاز أو المستمرة 40b أو 200b²/d أيهما أقل.
+> ب. للكمرات الكابولية الممنوعة من الحركة جانبا عند الركيزة فقط 20b أو 80b²/d أيهما أقل.
+> حيث: b = عرض الكمرة عند الوجه المعرض للضغط، d = العمق الفعال.
+
+The cantilever limit is half the simply-supported one, on both terms, and only for a
+cantilever held against side sway at the support. That qualifier is in the clause.
+
+## 6-3-1-9, printed 6-39, PDF 230, offset +191
+
+Heading as printed: «٦-٣-١-٩ شروط عامة». Six items, as printed:
+
+> ١- لكى يمكن اعتبار الكمرة فى التصميم أنها على شكل حرف T أو L يجب صب البلاطة متماسكة مع الكمرة أو ربطهما معاً بطريقة فعالة.
+> ٢- يجب ألا يقل التسليح العلوى فى الشفة فى الاتجاه العمودى على اتجاه الجذع عن ٠.٣٠ % من مساحة قطاع البلاطة، وذلك لضمان الفعل المتباين بين الشفة والجذع، كما يجب أن يستمر التسليح بالعرض الكامل للشفة المذكورة فى البند (٦-٣-١-٨) ويجب ألا تزيد المسافة بين أسياخ هذا التسليح على ٢٠٠ مم.
+> ٣- يجب أن تمتد الكانات من الجذع إلى السطح النهائى للشفة لضمان الفعل المتباين بين الشفة والجذع.
+> ٤- عندما يستعمل قطاع على شكل حرف T للكمرات المنعزلة بفرض تزويد القطاع بمساحة ضغط إضافية، يجب ألا يقل سمك الشفة عن نصف عرض الجذع وألا يزيد العرض الفعال للشفة على ستة أمثال سمك البلاطة مضافاً إليه عرض الجذع.
+> ٥- تزود الكمرات التى يزيد عمقها على ٦٠٠ مم، وذلك بخلاف سمك البلاطة، بأسياخ اكماش جانبية، لا تقل مساحتها عن ٨ % من مساحة تسليح الشد على ألا تزيد المسافة بينها على ٣٠٠ مم.
+> ٦- تزود الكمرات التى يزيد عمقها على ٩٠٠ مم، وذلك بخلاف سمك البلاطة، بأسياخ اكماش جانبية، لا تقل مساحتها عن ٨ % من مساحة تسليح الشد على ألا تزيد المسافة بينها على ٣٠٠ مم ولا يقل قطر السيخ عن: φ ≥ √(s_b·b / f_y)
+> حيث: φ قطر السيخ الجانبى، b عرض الكمرة وبحد أقصى ٥٠٠ مم، s_b المسافة بين الأسياخ الجانبية.
+
+**Item 2 is the one that carries a number.** The top steel across the flange, in the
+direction perpendicular to the web, is at least 0.30 % of the slab section, at
+200 mm maximum spacing, and it must run the full flange width of 6-3-1-8. Item 1
+is the condition that lets the shape be called T or L at all.
+
+## 6-3-1-10, printed 6-39, PDF 230, offset +191
+
+Heading as printed: «٦-٣-١-١٠ النسبة الدنيا للتسليح الرئيسى». The body is one line:
+«لا تقل نسبة التسليح … بالكمرة عما هو مذكور بالبند (…)». The digits of the clause
+it points at are not legible in this scan at this resolution, and they are left
+unread rather than guessed. The heading and the rule are clear; the cross-reference
+needs a second pass at higher resolution.
+
+## 6-5-1, printed 6-58, PDF 249, offset +191
+
+Heading as printed: «٦-٥ الحوائط / ٦-٥-١ عام»:
+
+> ١- تُعرف الحوائط على أنها أعضاء لوحية عادة تكون رأسية ويكون البعد الأطول لقطاعها أكبر من خمسة أمثال البعد الأصغر، ولا يقل سمك الحائط عن ١٢٠ مم. وتنقسم الحوائط الخرسانية إلى:
+> أ. حوائط خرسانية مسلحة. ب. حوائط خرسانية تعتبر فى حكم غير المسلحة.
+> ٢- تُقسم الحوائط المسلحة إلى: أ. حوائط حاملة وهى معرضة أساساً إلى قوى ضغط مصحوبة أو غير مصحوبة بقوى أفقية. ب. حوائط تدعم الحوائط الحاملة ضد الانبعاج، ويمكن أن تعمل كحوائط حاملة فى نفس الوقت. ج. حوائط غير حاملة معرضة لوحدها بالإضافة إلى القوى الأفقية.
+> ٣- يُعتبر الحائط مقاوماً جانبياً إذا كان المبنى مقيّداً جانبياً طبقاً للبند (٦-٤-٣) وتكون الحوائط مصممة لتحمل ٢.٥ % من إجمالى الأحمال الرأسية للمبنى كأحمال أفقية.
+> ٤- الحوائط المستخدمة كجزء من النظام الإنشائى المقاوم للزلازل تنطبق عليها الاشتراطات الواردة فى بند (٦-٨-٣).
+
+**The 2.5 % line is in item 3**, and it is a condition on calling the wall a
+lateral-load-resisting element, not an alternative to the seismic design in 6-8-3.
+
+## 6-5-3, printed 6-63, PDF 254, offset +191
+
+Heading as printed: «٦-٥-٣ الحوائط الخرسانية التى تعتبر فى حكم غير المسلحة»:
+
+> يشمل ذلك حوائط خرسانية نسب التسليح بها لا تفي بالشروط الواردة فى البنود السابقة من هذا الباب، ولذا تُعتبر فى التصميم حوائط غير مسلحة، ويجب ألا تقل نسب التسليح بها عما هو وارد فى البند (٦-٥-٣-٧) كما يجب ألا يقل سمكها عن ١٢٠ مم.
+
+Its sub-clauses on the same page: 6-5-3-1 (التصميم — no tensile stresses; a 20 % cut in
+concrete capacity is allowed via the simplified method of 6-5-2-1), 6-5-3-2 (حدود
+النحافة — λ ≤ H₀/t with H₀ per 6-1-4-5), 6-5-3-3 (الحدود الدنيا للامركزية — design for
+an eccentricity of at least 0.05t or 20 mm, whichever is greater). 6-5-3 then sends
+the reinforcement minimum to 6-5-3-7, which is the clause read in the second batch.
+
+## The code answer on 6-3-1-8, stated from the code
+
+`apps/mobile_app/lib/flange_width.dart` applies the L limits, not the T limits, to
+an L section:
+
+- line 190: `final slabTerm = webWidthMm + (isL ? 6 : 16) * slabThicknessMm;`
+- line 194: `final slabLabel = isL ? '6 ts' : '16 ts';`
+
+So the answer to the question as put is: **the file applies Eq [6-27b] to L**. What
+it does not do is name it that way — its `clause` getter returns `flangeClauseL`,
+the string `'ECP 203 cl 6-3-1-9 (printed 6-39)'`, and 6-3-1-9 is «شروط عامة». The
+number in the file is a clause number one along from the one the print puts these
+limits under. That is a citation defect in the code, not a design defect, and the
+code belongs to its owner.
+
+## The 0.50 % in walls_engine, said plainly
+
+`apps/mobile_app/lib/walls_engine.dart` line 446 multiplies `areq` by 0.005 — 0.50 %
+against a code minimum of 0.30 % for mild steel in 6-5-3-7. That is **more** steel
+than the clause asks for, not less: it is not a shortfall, and it does not make a
+wall unsafe. What it does do is print a number a reader can check against the code
+and find unexplained. The 0.005 is not traced back to its source here, and the file
+is not edited: the wall agent owns it. Whoever does trace it should be able to say
+which clause or which of the user's own rules 0.50 % comes from, or replace it with
+the clause's 0.30 / 0.20 by steel grade in each direction.
+
+## Two clauses not yet pinned
+
+`6-2-1-3-2` and `6-2-1-3-4` were not recorded. The clause 6-2-1-3 family — the
+distribution of bending moments between column strips and middle strips — runs
+across printed 6-23 to 6-25 (PDF 214 to 216, offset +191), and the items on those
+pages print as أ، ب، ج، د، هـ under a clause number the scan does not resolve at
+this resolution. The lettered items and Table 6-4 are legible; the clause numbers
+that would bind them to 6-2-1-3-2 and 6-2-1-3-4 are not. They stay unrecorded
+rather than attributed by position.
+
+---
+
+# Fourth batch: the two clauses that were hunted on the wrong pages
+
+They are not on printed 6-23 to 6-25. The code itself says where they are —
+`lib/layout_engine.dart:265`, `lib/slab_engine.dart:35` and
+`tool/citations.txt:269` all give p.6-7 and p.6-9 — and they read there.
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-2-1-3-2 | 6-7 and 6-8 | 198 and 199 | +191 |
+| 6-2-1-3-4 | 6-9 | 200 | +191 |
+
+## 6-2-1-3-2, printed 6-7 and 6-8, PDF 198 and 199, offset +191
+
+Heading as printed on p.6-7: «٦-٢-١-٣-١ البلاطات المصمتة المستطيلة ذات الاتجاهين», and
+its sub-clause «٦-٢-١-٣-٢ السمك الأدنى»:
+
+> ◆ يحدد السمك الأدنى للبلاطات بحيث لا يتجاوز حد الترخيم طبقاً للاشتراطات الواردة فى
+> البند (٣-٤)، كما يجوز الاستغناء عن حساب الترخيم إذا كان سمك البلاطة فى المبانى
+> العادية لا يقل عن القيم المعطاة بالمعادلة ٤-٨٠.
+> ◆ يشترط ألا يقل سمك البلاطات بأية حال عن الآتى:
+> للبلاطات بسيطة الارتكاز: t_min = a/35   Eq. [6-6a]
+> (p.6-8) للبلاطات المستمرة من ناحية واحدة: t_min = a/40   Eq. [6-6b]
+> للبلاطات المستمرة من ناحيتين: t_min = a/45   Eq. [6-6c]
+> حيث a هى البحر القصير الفعال للبلاطة مع مراعاة ما جاء بالفقرة ٣، ٤ بالبند (٦-٢-١-٢-١).
+
+**«بأية حال» is the load-bearing word.** The a/35, a/40, a/45 minimums are not
+conditional on a deflection check being done; they apply in every case, and the
+deflection route (Eq 4-82, cl 4-3-1-3-2) is the alternative to computing deflection,
+not to the thickness floor. That is what `slab_thickness_path.dart` already
+implements at line 116.
+
+## 6-2-1-3-4, printed 6-9, PDF 200, offset +191
+
+Heading as printed: «٦-٢-١-٣-٤ تسليح البلاطات ذات الاتجاهين»:
+
+> أ. لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسى فى مناطق العزوم على ٢٠٠ مم، ويجب ألا
+> تقل مساحة مقطع التسليح فى الاتجاه الثانوى عن ربع مساحة مقطع التسليح الرئيسى، وألا
+> يقل العدد فى مناطق العزوم عن خمسة أسياخ فى المتر. وبالنسبة للاشتراطات الأخرى
+> للتسليح يرجع للبند (٦-٢-١-٣-٣).
+> ب. يمكن تخفيض التسليح الموجب الآخر للمستمرة للبلاطة ويوازيها، عندما تكون البلاطة
+> مستمرة فى اتجاه عمودى على هذه الأحرف، ويمكن التخفيض بمقدار الربع، وفى عرض من البلاطة
+> لا يزيد على ربع أقصر بعد فى الباكية مع مراعاة ما ورد بالفقرة (١) عليه.
+
+**The 200 mm cap the footing engine cites is in item أ**, and it is a slab clause.
+`lib/footing_engine.dart:718` says exactly that in its own comment; the reading
+confirms it and adds the two neighbours in the same item that a footing would
+also have to meet if the clause were applied to it: secondary steel at a quarter
+of the main steel, and five bars a metre in the moment regions.
+
+## The two clauses in the code
+
+Both are cited, and both are cited where the print puts them:
+
+- `6-2-1-3-2` — `lib/layout_engine.dart:265`, `:416`, `:1669`, `:1680`;
+  `lib/slab_engine.dart:35`, `:70`; `lib/slab_thickness_path.dart:8`, `:29`,
+  `:105`, `:116`, `:119`, `:170`, `:256`, `:270`; `lib/slab_two_way.dart:320`;
+  `lib/stair_engine.dart:292`, `:293`, `:295`; `lib/layout_screen.dart:1505`;
+  `test/slab_min_thickness_test.dart:7`.
+- `6-2-1-3-4` — `lib/footing_engine.dart:718` (as 6-2-1-3-4-a, p.6-9);
+  `lib/layout_engine.dart:740`; `tool/citations.txt:269`, `:270`, `:283`.
+
+No unsupported citation was found: every occurrence of either number points at the
+page the print puts it on. The earlier note that these two clauses were «غير
+مقروء» was wrong about where they are, not about whether they exist, and it is
+corrected here rather than left standing.
+
+---
+
+# Fifth batch: the foundations clause, and what the footing engine cites
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-7-1 (items 1-5) | 6-69 | 260 | +191 |
+| 6-7-2-2-4, 6-7-2-6, 6-7-2-7-6 | 6-70 and 6-71 | 261 and 262 | +191 |
+
+## 6-7-1, printed 6-69, PDF 260, offset +191
+
+Heading as printed: «٧-٦ الأساسات / ٦-٧-١ اعتبارات عامة». Item 2:
+
+> يجب استيفاء الحد الأدنى لصلب التسليح حسب ما يلي:
+> ◆ في حالة إستخدام الصلب الطرى العادى لا تقل نسبة التسليح عن ٠.٢٥ % من مساحة القطاع
+> الخرسانى (A_c).
+> ◆ في حالة إستخدام الصلب ذو النتوءات عالى المقاومة لا تقل نسبة التسليح من مساحة القطاع
+> الخرسانى الفعلى (A_c) عن القيم التالية:
+> • ٠.١٥ % من مساحة القطاع الخرسانى الفعلى (A_c) فى حالة f_cu ≤ 30 N/mm²
+> • ٠.١٨ % من مساحة القطاع الخرسانى الفعلى (A_c) فى حالة f_cu ≥ 40 N/mm²
+> • تؤخذ النسبة من العلاقة الخطية للنسب السابقة فى حالة 30 < f_cu < 40 N/mm²
+> • ويحد أدنى عدد ٥ أسياخ قطر ١٢ مم فى المتر وللأساسات الشريطية يمكن استخدام أسياخ قطر
+> ١٠ مم.
+
+Item 3:
+
+> الحد الأدنى لمساحة مقطع تسليح الانكماش والحرارة ٠.١٠ % من مساحة القطاع الخرسانى وألا
+> يقل عن ٢٠ % من مساحة التسليح الرئيسى فى حالة التسليح العمودى على صلب تسليح الشد وفى
+> مستواه.
+
+Items 1, 4 and 5 as printed cover the plan area from the loads, punching and the depth of
+a footing with a moment, and the minimum thickness of isolated footings and pads.
+
+## What the footing engine cites, and what it does not apply
+
+`apps/mobile_app/lib/footing_engine.dart:718` carries the 200 mm cap as
+«cl. 6-2-1-3-4-a, p.6-9 — a SLAB clause», and says §6-7 carries no spacing cap for
+footings, so the cap is the app's own assumption. **On printed 6-69 to 6-72 there is
+no maximum-spacing clause for footing bars.** The 200 mm is therefore a practice
+figure, and the citation to a slab clause is the wrong name for it: the file should
+say «practice», not a clause number.
+
+The same file at line 679-692 builds the minimum as 0.25 % mild steel, a band
+between 0.15 % and 0.18 % for deformed steel, and a 565 mm² floor (five 12 mm bars a
+metre). **All three of those are printed in 6-7-1 item 2 on p.6-69**, including the
+five-bars-a-metre line and the 10 mm allowance for strip footings. The clause the
+file should be citing for them is 6-7-1, not a slab clause.
+
+The file's own comment says the shrinkage rule «puts no clause number on that rule»
+because 6-7-1 «has no numbered sub-clauses». That is not what the page shows:
+6-7-1 carries numbered items 1 to 5, and item 3 is the shrinkage and temperature
+rule — 0.10 % of the concrete section and not less than 20 % of the main steel,
+where the steel is perpendicular to the tension steel and in its plane.
+
+**One rule of the three in 6-2-1-3-4-a is not applied at all.** The file takes
+`math.max(flexuralSteel, asMinTotalMm2)` in each direction independently. Nothing
+checks that the secondary direction is at least a quarter of the main direction, so
+where the main direction is heavily reinforced the secondary can fall below the
+quarter the clause asks for. The other two — the 200 mm cap and five bars a metre —
+are applied, one as an assumption and one as a floor.
+
+`lib/footing_engine.dart` is not edited here. The three findings above are for the
+agent who owns it.
+
+---
+
+# كل بند مسجّل، والتطبيق بيمتثله كله ولا جملة منه
+
+الفكرة من 6-2-1-3-4-أ: البند اللي بيتستشهد بيه بيتمتثل له كله. اللي بيمتثل لجملة
+واحدة ويسمّي البند باسمه بيقول للمهندس إنه مطابق وهو مش مطابق. فده جرد لكل بند في
+الملف ده على التطبيق، بالكود مش بالانطباع.
+
+**مطبّق** = كل قاعدة في البند موجودة في الكود. **جزء** = بعض القواعد بس، أو القاعدة
+موجودة ولسه عليها REVIEW. **مش مطبّق** = مفيش أي حاجة منه في الكود.
+
+| البند | ص مطبوعة | الحالة | الناقص، بالكود |
+| --- | --- | --- | --- |
+| 4-2-2-3 | 4-25 | مطبّق | — |
+| 4-3-1-3 | 4-60 | جزء | تعديل fy على جدول L/t معمول عليه REVIEW (`l10n.dart:1343`) |
+| 4-3-1-3-1-2 | 4-62 | مطبّق | — |
+| 4-3-1-3-2 | 4-66 | مطبّق | — |
+| 6-8-2-1 | 6-81 | جزء | خصم ٠٫٨٥R مطبّق؛ شرطَي أ و ب (إزاحة محور الكمرة، وعرض الكمرة) مش في الكود |
+| 6-8-2-3 | 6-86 | جزء | منع البلاطة المسطحة مطبّق (`seismic_engine.dart:1046`)؛ اشتراطات كمرات المطاولية الكافية (٢٥٠ مم، ٥٠٪ سعة، كانات) مش في الكود |
+| 6-8-2-4 | 6-87 | جزء | ΣM_c ≥ ١٫٢ΣM_g مطبّق (`seismic_engine.dart:1723`) لكن مسمّى 6-8-2-3-2؛ الـ٣٠٠ مم ونسبة ٠٫٤ و٢٠φ مش في الكود |
+| 6-3-1-8 | 6-38 و 6-39 | مطبّق | الأرقام صح؛ الاسم غلط (بيسمّي 6-3-1-9) |
+| 6-5-3-7 | 6-64 | مش مطبّق | الحائط من الفئة دي مش بيتصمم أصلًا (`walls_engine.dart:323`) |
+| 6-8-3-6 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
+| 6-8-3-7 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
+| 6-3-1-7 | 6-37 | مطبّق | — |
+| 6-3-1-9 | 6-39 | مطبّق | البنود ١-٦ في `beam_engine.dart`؛ بند ٢ موقوف على سمك البلاطة، وبيقول كده |
+| 6-3-1-10 | 6-39 | مطبّق | القاعدة في `beam_engine.dart:498`؛ الرقم اللي البند بيشير ليه لسه غير مقروء |
+| 6-5-1 | 6-58 | جزء | سمك ١٢٠ مم مطبّق؛ بند ٣ (٢٫٥٪ من الأحمال الرأسية) مش في الكود |
+| 6-5-3 | 6-63 | مش مطبّق | المحرك بيرفض الفئة بـREVIEW ومبيحسبش حاجة |
+| 6-2-1-3-2 | 6-7 و 6-8 | مطبّق | — |
+| 6-2-1-3-4 | 6-9 | مش مطبّق | في البلاطات: السقف ٢٥٠ مم مش ٢٠٠ (`slab_two_way.dart:253`)، ومفيش ربع ولا خمسة أسياخ. وفي القواعد: الاستشهاد موجود كافتراض |
+| 6-7-1 | 6-69 | جزء | النسبة و٥ أسياخ/م مطبّقين؛ ربع الرئيسي مش مطبّق؛ وقاعدة ٠٫١٠٪ / ٢٠٪ مش بتتفحص لوحدها |
+
+**ثمانية مطبّق، ستة جزء، خمسة مش مطبّق (٨ · ٦ · ٥).** والأربعة اللي محتاجين شغل تصميم مش استشهاد:
+ربع 6-2-1-3-4-أ في القواعد، وسقف ٢٠٠ مم في البلاطات، واشتراطات كمرات وأعمدة
+المطاولية الكافية، والـ٢٫٥٪ في 6-5-1.
