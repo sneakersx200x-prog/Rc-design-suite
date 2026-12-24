@@ -16,12 +16,18 @@ DrawnCalls drawnBeamCallsForDesign(
   double spanM = 5,
 }) {
   final bottom = chooseBars(
+    widthMm: 250,
+    coverMm: 25,
+    nominalMaxAggMm: 20,
     requiredMm2: d.asPosMm2,
     lengthM: spanM,
     position: 'bottom',
     mark: 'T-B1',
   );
   final top = chooseBars(
+    widthMm: 250,
+    coverMm: 25,
+    nominalMaxAggMm: 20,
     requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
     lengthM: spanM,
     position: 'top over the support',

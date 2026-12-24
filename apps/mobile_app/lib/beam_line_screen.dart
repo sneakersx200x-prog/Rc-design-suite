@@ -252,6 +252,9 @@ class BeamLineScreen extends StatelessWidget {
       // His diameters only, the same two the schedule uses (Inputs C40, C41),
       // so the screen and the sheet cannot show different bars.
       chooseBars(
+        widthMm: d.widthMm > 0 ? d.widthMm : 250,
+        coverMm: lineDesign.inputs.coverMm,
+        nominalMaxAggMm: nominalMaxAggFromAppState() ?? 0,
         requiredMm2: d.asPosMm2,
         lengthM: span,
         position: 'bottom',
@@ -260,6 +263,9 @@ class BeamLineScreen extends StatelessWidget {
         maxBars: 12,
       ),
       chooseBars(
+        widthMm: d.widthMm > 0 ? d.widthMm : 250,
+        coverMm: lineDesign.inputs.coverMm,
+        nominalMaxAggMm: nominalMaxAggFromAppState() ?? 0,
         requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
         lengthM: span,
         position: 'top over the support',
@@ -272,6 +278,9 @@ class BeamLineScreen extends StatelessWidget {
       // item at all.
       if (torsionDesign?.steel != null)
         chooseBars(
+          widthMm: d.widthMm > 0 ? d.widthMm : 250,
+          coverMm: lineDesign.inputs.coverMm,
+          nominalMaxAggMm: nominalMaxAggFromAppState() ?? 0,
           requiredMm2: torsionDesign!.steel!.aslMm2,
           lengthM: span,
           position: 'torsion, around the perimeter',

@@ -5,6 +5,9 @@ void main() {
   test('the chosen bars always carry the required area', () {
     for (final a in [200.0, 586.0, 900.0, 1500.0, 2400.0]) {
       final b = chooseBars(
+        widthMm: 250,
+        coverMm: 25,
+        nominalMaxAggMm: 20,
         requiredMm2: a,
         lengthM: 5,
         position: 'bottom',
@@ -17,6 +20,9 @@ void main() {
 
   test('the smallest diameter that does the job is chosen', () {
     final b = chooseBars(
+      widthMm: 250,
+      coverMm: 25,
+      nominalMaxAggMm: 20,
       requiredMm2: 586,
       lengthM: 5,
       position: 'bottom',
@@ -29,6 +35,9 @@ void main() {
 
   test('weight comes from the diameter, d^2/162.2', () {
     final b = chooseBars(
+      widthMm: 250,
+      coverMm: 25,
+      nominalMaxAggMm: 20,
       requiredMm2: 586,
       lengthM: 5,
       position: 'bottom',
@@ -39,6 +48,9 @@ void main() {
 
   test('an impossible area is reported, not invented', () {
     final b = chooseBars(
+      widthMm: 250,
+      coverMm: 25,
+      nominalMaxAggMm: 20,
       requiredMm2: 9000,
       lengthM: 5,
       position: 'bottom',

@@ -52,18 +52,74 @@ void main() {
     expect(row.cannotCount, contains('7-3-3-1'));
   });
 
-  test('the project value is what the beam reads, and the demo states 20', () async {
-    AppState.instance.project = null;
-    expect(nominalMaxAggFromAppState(), 20);
+  test(
+    'the project value is what the beam reads, and the demo states 20',
+    () async {
+      AppState.instance.project = null;
+      expect(nominalMaxAggFromAppState(), 20);
 
-    tmp = await Directory.systemTemp.createTemp('aggregate');
-    AppState.instance.store.dispose();
-    AppState.instance.store = ProjectStore(root: tmp);
-    AppState.instance.project = await AppState.instance.store.create('a');
-    // A project that has not entered a size: the beam has nothing to read and
-    // the row says so rather than taking the demo's 20.
-    expect(nominalMaxAggFromAppState(), isNull);
-    AppState.instance.project!.setValue('aggregate', 'nominalMaxMm', 25);
-    expect(nominalMaxAggFromAppState(), 25);
+      tmp = await Directory.systemTemp.createTemp('aggregate');
+      AppState.instance.store.dispose();
+      AppState.instance.store = ProjectStore(root: tmp);
+      AppState.instance.project = await AppState.instance.store.create('a');
+      // A project that has not entered a size: the beam has nothing to read and
+      // the row says so rather than taking the demo's 20.
+      expect(nominalMaxAggFromAppState(), isNull);
+      AppState.instance.project!.setValue('aggregate', 'nominalMaxMm', 25);
+      expect(nominalMaxAggFromAppState(), 25);
+    },
+  );
+
+  test('a bar call that cannot stand in the web is refused with its reason', () {
+    // chooseBars used to pick the smallest area that fitted maxBars with no row
+    // geometry at all, so it could hand the layout a call the layout then had to
+    // escalate. It now asks the same cl 7-3-3-1 question the layout asks.
+    final noAgg = chooseBars(
+      requiredMm2: 1200,
+      lengthM: 5,
+      position: 'bottom',
+      mark: 'T1',
+      widthMm: 250,
+      coverMm: 25,
+      nominalMaxAggMm: 0,
+    );
+    expect(noAgg.count, 0);
+    expect(noAgg.cannotCount, contains('aggregate'));
+
+    final tooWide = chooseBars(
+      requiredMm2: 4000,
+      lengthM: 5,
+      position: 'bottom',
+      mark: 'T1',
+      widthMm: 250,
+      coverMm: 25,
+      nominalMaxAggMm: 20,
+      allowedMm: const [16, 20, 25],
+      maxBars: 12,
+      maxRows: 2,
+    );
+    expect(tooWide.count, 0);
+    expect(tooWide.cannotCount, contains('rows'));
+  });
+
+  test('the count it chooses is one the web holds in the rows it allows', () {
+    final call = chooseBars(
+      requiredMm2: 1200,
+      lengthM: 5,
+      position: 'bottom',
+      mark: 'T1',
+      widthMm: 250,
+      coverMm: 25,
+      nominalMaxAggMm: 20,
+      maxRows: 2,
+    );
+    expect(call.count, greaterThan(0));
+    final perRow = barsPerRow(
+      clearMm: beamClearWidthMm(widthMm: 250, coverMm: 25, stirrupMm: 8),
+      diameterMm: call.diameterMm,
+      nominalMaxAggMm: 20,
+    );
+    expect(call.count, lessThanOrEqualTo(perRow * 2));
+    expect(call.areaMm2, greaterThanOrEqualTo(1200));
   });
 }

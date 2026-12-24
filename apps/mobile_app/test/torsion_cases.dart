@@ -610,6 +610,9 @@ List<TorsionCase> torsionCases() {
           _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
         );
         final rows = beamBarSchedule(
+          widthMm: 250,
+          coverMm: 25,
+          nominalMaxAggMm: 20,
           name: 'B1',
           spanM: 5,
           asBottomMm2: 429.5,
@@ -633,6 +636,9 @@ List<TorsionCase> torsionCases() {
           return 'the torsion steel is the whole schedule';
         // And without torsion the two marks must not appear at all.
         final plain = beamBarSchedule(
+          widthMm: 250,
+          coverMm: 25,
+          nominalMaxAggMm: 20,
           name: 'B1',
           spanM: 5,
           asBottomMm2: 429.5,

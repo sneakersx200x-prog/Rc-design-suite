@@ -625,7 +625,7 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
 }
 
 BeamResult _designBeam(PortalFrameInput input, PortalAnalysis a) => designBeam(
-        mildSteel: false,
+  mildSteel: false,
   width: input.beamWidthMm,
   depth: input.beamDepthMm,
   fcu: input.fcu,

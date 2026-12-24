@@ -168,6 +168,10 @@ class _HallFrameViewState extends State<HallFrameView> {
     // الكود بيستخدم الحديد الموضوع فعلاً مش المطلوب: chooseBars بيختار
     // تركيبة أسياخ من الأقطار المتاحة، والمساحة المختارة هي As provided.
     final faceBars = chooseBars(
+      widthMm: _beamWidthMm,
+      coverMm: coverMm,
+      stirrupMm: tieDiaMm,
+      nominalMaxAggMm: nominalMaxAggFromAppState() ?? 0,
       requiredMm2: math.max(asFaceTopMm2, asFaceBottomMm2),
       lengthM: _spanM,
       position: 'علوي عند وش العمود',

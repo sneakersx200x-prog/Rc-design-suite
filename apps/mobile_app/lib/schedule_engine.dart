@@ -8,6 +8,7 @@
 // table is not transcribed. A length that quietly carried a guessed Ld would be
 // worse than a length that says where it stops.
 
+import 'app_state.dart';
 import 'bar_schedule.dart';
 import 'ld_code.dart';
 import 'slab_schedule.dart';
@@ -203,6 +204,9 @@ BarSchedule scheduleForModel(
     // the count the section allows, the count rises; when it still cannot, the
     // row says so rather than substituting a diameter he never listed.
     final bottom = chooseBars(
+      widthMm: r.widthMm > 0 ? r.widthMm : 250,
+      coverMm: d.inputs.coverMm,
+      nominalMaxAggMm: nominalMaxAggFromAppState() ?? 0,
       requiredMm2: r.asPosMm2,
       lengthM: spanM,
       mark: '${line.name}-B',
@@ -215,6 +219,9 @@ BarSchedule scheduleForModel(
     // support that carries the rest of the negative moment. Feeding the whole
     // top demand into the 12 is what stacked three layers into a 250 web.
     final continuous = chooseBars(
+      widthMm: r.widthMm > 0 ? r.widthMm : 250,
+      coverMm: d.inputs.coverMm,
+      nominalMaxAggMm: nominalMaxAggFromAppState() ?? 0,
       requiredMm2: r.asMinMm2,
       lengthM: spanM,
       mark: '${line.name}-T',
@@ -225,6 +232,9 @@ BarSchedule scheduleForModel(
     final extraRequired = r.asNegMm2 - continuous.areaMm2;
     final extra = extraRequired > 0
         ? chooseBars(
+            widthMm: r.widthMm > 0 ? r.widthMm : 250,
+            coverMm: d.inputs.coverMm,
+            nominalMaxAggMm: nominalMaxAggFromAppState() ?? 0,
             requiredMm2: extraRequired,
             // His extra top bars stop short of the span: taken as 0.30 L each
             // side of the support, and the row says so.

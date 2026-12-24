@@ -24,6 +24,7 @@ class BarChoice {
     required this.lengthM,
     required this.weightKg,
     required this.position,
+    this.cannotCount,
   });
 
   final String mark;
@@ -34,6 +35,11 @@ class BarChoice {
   final double lengthM;
   final double weightKg;
   final String position;
+
+  /// Why this call has no count, when it has none. A zero-count row with a
+  /// reason is a refusal; a zero-count row without one is a number nobody
+  /// printed, and the schedule cannot tell the two apart.
+  final String? cannotCount;
 
   String get label => '$count T${diameterMm.toStringAsFixed(0)}';
 }
@@ -53,8 +59,13 @@ List<BarChoice> beamBarSchedule({
   required double asMinMm2,
   required List<double> bottomDiameters,
   required List<double> topDiameters,
+  required double widthMm,
+  required double coverMm,
+  required double nominalMaxAggMm,
+  double stirrupMm = hisBeamStirrupMm,
   TorsionDesign? torsion,
   int maxBars = 12,
+  int maxRows = 2,
 }) {
   final rows = <BarChoice>[
     chooseBars(
@@ -64,6 +75,11 @@ List<BarChoice> beamBarSchedule({
       mark: '$name-B1',
       allowedMm: bottomDiameters,
       maxBars: maxBars,
+      widthMm: widthMm,
+      coverMm: coverMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+      stirrupMm: stirrupMm,
+      maxRows: maxRows,
     ),
     chooseBars(
       requiredMm2: asTopMm2 > asMinMm2 ? asTopMm2 : asMinMm2,
@@ -72,6 +88,11 @@ List<BarChoice> beamBarSchedule({
       mark: '$name-T1',
       allowedMm: topDiameters,
       maxBars: maxBars,
+      widthMm: widthMm,
+      coverMm: coverMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+      stirrupMm: stirrupMm,
+      maxRows: maxRows,
     ),
   ];
   final steel = torsion?.steel;
@@ -143,28 +164,44 @@ BarChoice chooseBars({
   required double lengthM,
   required String position,
   required String mark,
+  required double widthMm,
+  required double coverMm,
+  required double nominalMaxAggMm,
+  double stirrupMm = hisBeamStirrupMm,
   int minBars = 2,
   int maxBars = 8,
+  int maxRows = 2,
   List<double> allowedMm = barDiameters,
 }) {
-  var bestCount = 0;
-  var bestD = 0.0;
-  var bestArea = 0.0;
-  for (final d in allowedMm) {
-    final one = 3.141592653589793 * d * d / 4;
-    var n = (requiredMm2 / one).ceil();
-    if (n < minBars) n = minBars;
-    if (n > maxBars) continue;
-    final area = n * one;
-    if (bestD == 0 || area < bestArea) {
-      bestD = d;
-      bestCount = n;
-      bestArea = area;
-    }
+  // The count has to stand in the web. This function used to pick the smallest
+  // area that fitted maxBars, with no row geometry at all, so it could hand the
+  // layout a call the layout then had to escalate - an escalation caused by the
+  // caller never looking, which is the kind of warning that stops meaning
+  // anything. The row now goes through the same cl 7-3-3-1 spacing the layout
+  // uses, and a call that cannot be placed is refused with its reason.
+  String? refuse(String why) => why;
+  final clear = beamClearWidthMm(
+    widthMm: widthMm,
+    coverMm: coverMm,
+    stirrupMm: stirrupMm,
+  );
+  final String? blocked;
+  if (nominalMaxAggMm <= 0) {
+    blocked = refuse(
+      'the nominal maximum aggregate size is not entered, so the clear spacing '
+      'between bars (cl 7-3-3-1) is not known and the bars in a row cannot be '
+      'counted',
+    );
+  } else if (clear <= 0) {
+    blocked = refuse(
+      'a ${widthMm.toStringAsFixed(0)} mm web leaves no clear width inside '
+      '${coverMm.toStringAsFixed(0)} mm of cover and a '
+      '${stirrupMm.toStringAsFixed(0)} mm link, so no bar fits',
+    );
+  } else {
+    blocked = null;
   }
-  if (bestD == 0) {
-    // Nothing fits inside the bar count: say so with a zero-length, zero-count
-    // entry rather than an invented layout.
+  if (blocked != null) {
     return BarChoice(
       mark: mark,
       count: 0,
@@ -174,6 +211,66 @@ BarChoice chooseBars({
       lengthM: 0,
       weightKg: 0,
       position: position,
+      cannotCount: blocked,
+    );
+  }
+  var bestCount = 0;
+  var bestD = 0.0;
+  var bestArea = 0.0;
+  final reasons = <String>[];
+  for (final d in allowedMm) {
+    final one = 3.141592653589793 * d * d / 4;
+    var n = (requiredMm2 / one).ceil();
+    if (n < minBars) n = minBars;
+    if (n > maxBars) {
+      reasons.add(
+        '${n}T${d.toStringAsFixed(0)} is more than the $maxBars a mark carries',
+      );
+      continue;
+    }
+    final perRow = barsPerRow(
+      clearMm: clear,
+      diameterMm: d,
+      nominalMaxAggMm: nominalMaxAggMm,
+    );
+    if (perRow <= 0) {
+      reasons.add(
+        'T${d.toStringAsFixed(0)} does not stand in the '
+        '${clear.toStringAsFixed(0)} mm clear width at the clause\'s spacing',
+      );
+      continue;
+    }
+    final rows = (n / perRow).ceil();
+    if (rows > maxRows) {
+      reasons.add(
+        '${n}T${d.toStringAsFixed(0)} needs $rows rows at $perRow a row, and a '
+        'beam carries $maxRows',
+      );
+      continue;
+    }
+    final area = n * one;
+    if (bestD == 0 || area < bestArea) {
+      bestD = d;
+      bestCount = n;
+      bestArea = area;
+    }
+  }
+  if (bestD == 0) {
+    // Nothing fits: say so with a zero-length, zero-count entry and the reason,
+    // rather than an invented layout.
+    return BarChoice(
+      mark: mark,
+      count: 0,
+      diameterMm: 0,
+      areaMm2: 0,
+      requiredMm2: requiredMm2,
+      lengthM: 0,
+      weightKg: 0,
+      position: position,
+      cannotCount:
+          'no diameter carries ${requiredMm2.toStringAsFixed(0)} mm2 inside '
+          '$maxRows rows of ${clear.toStringAsFixed(0)} mm clear at the '
+          'clause\'s spacing: ${reasons.join("; ")}',
     );
   }
   return BarChoice(
