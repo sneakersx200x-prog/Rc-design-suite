@@ -931,3 +931,12 @@ THREE "NOT READ IN OUR COPY" CLAIMS ARE CONTRADICTED BY THE PAGE:
     The app forces REVIEW and a zero least dimension; the row exists.
   - walls (same function, wall): Table 2-29 is legible on p.2-41, page field "-" and REVIEW.
 No code was written: this is a report of the page against the code, for the app owner.
+6-1-3-6-10 (test/ribbed_slab_test.dart:314) - NO SUCH NUMBER, 24 Dec 14:12 EET.
+p.6-37 (PDF 227) prints 6-3-1-6 «القطاعات الحرجة للعزوم وقوى القص» with numbered items 1, 2, 3 and
+no sub-clauses; p.6-38 (PDF 228) opens with figures 6-21/6-22 and then 6-3-1-7 «حد النحافة», and
+p.6-39 (PDF 229) carries 6-3-1-9 «شروط عامة» (items 1-6) and 6-3-1-10 «النسبة الدنيا للتسليح
+الرئيسي», which reads «لا تقل نسبة التسليح بالكمرة عما هو مذكور بالبند (6-2-1-4)».
+So: 6-3-1-6-10 does not exist; 6-3-1-10 exists on p.6-39 but governs the minimum ratio of main
+beam reinforcement, not the distribution steel of a slab topping. The app's number is reversed and
+one level too deep, and no printed clause carries the rule the test was citing. The caveat naming
+the section, which the test already asserts, is the correct shape.
