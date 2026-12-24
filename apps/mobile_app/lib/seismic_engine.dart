@@ -777,7 +777,7 @@ enum BeamFrameType {
   final String clause;
 }
 
-/// The joint's capacity check, 6-8-2-3-2 item c p.6-87: where the
+/// The joint's capacity check, 6-8-2-4 p.6-87: where the
 /// axial compression exceeds 0.04 A_c f_cu the column moments must exceed 1.2
 /// times the beams' - the strong-column weak-beam order the chapter asks for.
 class JointCapacity {
@@ -1691,7 +1691,7 @@ extension SeismicElements on SeismicActions {
     return inclined ? 1.5 : 2.0;
   }
 
-  /// 6-8-2-3-2 item c p.6-87: where N > 0.04 A_c f_cu the column
+  /// 6-8-2-4 p.6-87: where N > 0.04 A_c f_cu the column
   /// moments at a joint must be at least 1.2 times the beams'. Below that
   /// compression the clause does not ask for it, and a check that is not asked
   /// is not a pass.
