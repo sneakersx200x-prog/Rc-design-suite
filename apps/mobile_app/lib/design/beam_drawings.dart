@@ -109,9 +109,14 @@ class _SectionPainter extends CustomPainter {
     // Bars: the count the steel area asks for, at the bar diameter shown.
     final areaOne = math.pi * barDia * barDia / 4;
     final inset = (cover + stirrup + barDia / 2) * s;
-    void bars(double? area, bool bottomRow) {
-      if (area == null || area <= 0) return;
-      final n = math.max(2, (area / areaOne).ceil());
+    // The count is computed once and both drawn and printed from it, so the
+    // callout cannot claim a bar the section does not show.
+    int countFor(double? area) =>
+        area == null || area <= 0 ? 0 : math.max(2, (area / areaOne).ceil());
+    final nBottom = countFor(asBottom);
+    final nTop = countFor(asTop);
+    void bars(int n, bool bottomRow) {
+      if (n == 0) return;
       final usable = r.width - 2 * inset;
       final step = n > 1 ? usable / (n - 1) : 0.0;
       final y = bottomRow ? r.bottom - inset : r.top + inset;
@@ -124,8 +129,8 @@ class _SectionPainter extends CustomPainter {
       }
     }
 
-    bars(asBottom, true);
-    bars(asTop, false);
+    bars(nBottom, true);
+    bars(nTop, false);
 
     // Dimensions: b under, t at the left, ticks at the ends.
     final bY = r.bottom + 14;
@@ -139,6 +144,21 @@ class _SectionPainter extends CustomPainter {
       dim,
     );
     _label(canvas, 'b = ${_n(widthMm)}', Offset(r.center.dx, bY + 11));
+    // The bar calls, from the counts that were drawn, and the cover from the
+    // face to the link.
+    // The bar calls sit in their own legend line, left-aligned under the
+    // dimension and not stacked on it: a callout read as part of a dimension
+    // string is «b = 300 6T16», which is not an instruction anybody should get.
+    final calls = <String>[
+      if (nBottom > 0) '${nBottom}T${_n(barDia)} bottom',
+      if (nTop > 0) '${nTop}T${_n(barDia)} top',
+    ];
+    if (calls.isNotEmpty) {
+      _label(canvas, calls.join('   '), Offset(r.left, bY + 26), left: true);
+    }
+    final ccx = r.left + cover * s / 2;
+    canvas.drawLine(Offset(ccx, r.top), Offset(ccx, r.top + inset), dim);
+    _label(canvas, 'c = ${_n(cover)}', Offset(ccx + 20, r.top + inset / 2));
 
     final tX = r.left - 16;
     canvas.drawLine(Offset(tX, r.top), Offset(tX, r.bottom), dim);
@@ -155,7 +175,13 @@ class _SectionPainter extends CustomPainter {
   String _n(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
-  void _label(Canvas canvas, String text, Offset at, {double rotate = 0}) {
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    double rotate = 0,
+    bool left = false,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
@@ -173,7 +199,7 @@ class _SectionPainter extends CustomPainter {
     canvas.save();
     canvas.translate(at.dx, at.dy);
     if (rotate != 0) canvas.rotate(rotate);
-    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    tp.paint(canvas, Offset(left ? 0 : -tp.width / 2, -tp.height / 2));
     canvas.restore();
   }
 
