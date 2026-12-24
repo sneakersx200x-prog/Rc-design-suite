@@ -182,10 +182,12 @@ void main() {
     await _draw(tester, origin + const Offset(1, -1), Offset(five, 0));
     expect(emitted.last.single.isHorizontal, isTrue);
 
-    // The vertical wall is the one a horizontal-only gesture would have lost.
-    await _draw(tester, origin + const Offset(1, -1), Offset(0, -five));
+    // The next side starts at the end of the last one, and the finger says
+    // where it goes: it is put down at that corner and dragged up.
+    await _draw(tester, origin + Offset(five, -1), Offset(0, -five));
     expect(emitted.last.last.isVertical, isTrue);
     expect(emitted.last.last.lengthM, closeTo(5.0, 1e-9));
+    expect(emitted.last.last.a, emitted.last.first.b);
     expect(surface.lines, hasLength(2));
   });
 
@@ -199,7 +201,7 @@ void main() {
     final five = 5 * surface.pixelsPerMetre;
 
     await _draw(tester, origin + const Offset(1, -1), Offset(five, 0));
-    await _draw(tester, origin + const Offset(1, -1), Offset(0, -five));
+    await _draw(tester, origin + Offset(five, -1), Offset(0, -five));
     expect(surface.canUndo, isTrue);
     expect(surface.canRedo, isFalse);
 
@@ -235,5 +237,56 @@ void main() {
     expect(state.lines, hasLength(1));
     expect(state.lines.single.kind, PlanLineKind.wall);
     expect(state.lines.single.lengthM, closeTo(5.0, 1e-9));
+  });
+
+  testWidgets('a chain closes when the finger comes back to its first point', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final at = tester.getTopLeft(find.byType(PlanEditor));
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
+    final five = 5 * surface.pixelsPerMetre;
+
+    await _draw(tester, origin + const Offset(1, -1), Offset(five, 0));
+    await _draw(tester, origin + Offset(five, -1), Offset(0, -five));
+    await _draw(tester, origin + Offset(five, -five), Offset(-five, 0));
+    expect(surface.chainOpen, isTrue);
+
+    // The last side comes back near the first point: it snaps onto it, and the
+    // chain closes rather than leaving two ends 0.20 m apart.
+    await _draw(
+      tester,
+      origin + Offset(1, -five),
+      const Offset(0.2 * 1, 0.2 * 0) + Offset(0, five),
+    );
+    final loop = surface.lines;
+    expect(loop, hasLength(4));
+    expect(loop.last.b, loop.first.a);
+    expect(surface.chainOpen, isFalse);
+  });
+
+  testWidgets('finishing the chain starts the next one where the finger is', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final at = tester.getTopLeft(find.byType(PlanEditor));
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
+    final five = 5 * surface.pixelsPerMetre;
+
+    await _draw(tester, origin + const Offset(1, -1), Offset(five, 0));
+    expect(surface.chainOpen, isTrue);
+    surface.endChain();
+    await tester.pumpAndSettle();
+    expect(surface.chainOpen, isFalse);
+
+    // A second outline, away from the first: the side starts where the finger
+    // is put down, not at the end of the first chain.
+    final far = origin + Offset(0, -6 * surface.pixelsPerMetre);
+    await _draw(tester, far, Offset(five, 0));
+    expect(surface.lines, hasLength(2));
+    expect(surface.lines.last.a.dy, closeTo(surface.lines.last.b.dy, 1e-9));
+    expect(surface.lines.last.a.dy, isNot(closeTo(0, 1e-9)));
   });
 }

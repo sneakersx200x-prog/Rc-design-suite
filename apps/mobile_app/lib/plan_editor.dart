@@ -86,6 +86,10 @@ class PlanEditor extends StatefulWidget {
 
 /// The room the numbers take on each side of the drawing. The ground is fitted
 /// inside these, so no number is ever printed off the edge of the surface.
+/// How near the chain's first point the end has to come before it is that
+/// point: 0.30 m at plan scale is the width of a thumb.
+const double kChainSnapM = 0.30;
+
 const double kPlanLeft = 34;
 const double kPlanTop = 14;
 const double kPlanRight = 24;
@@ -113,6 +117,20 @@ class PlanEditorState extends State<PlanEditor> {
   /// The line under the finger, before it is let go.
   Offset? _from;
   Offset? _to;
+
+  /// The first point of the chain being drawn, and the last one it reached.
+  /// A side starts where the last side ended, so an outline is drawn without
+  /// re-picking its start every time, and it closes when the finger comes back
+  /// to the first point.
+  Offset? _chainStart;
+  Offset? _chainEnd;
+
+  /// Whether the live end is on the chain's first point: the ring says it will
+  /// close before the finger is lifted.
+  bool _snapToStart = false;
+
+  /// Whether a chain is open, and where it started.
+  bool get chainOpen => _chainStart != null;
 
   /// Whether the finger has been held long enough that the surface is drawing.
   /// A drag that starts moving at once belongs to the page: the surface is one
@@ -234,7 +252,10 @@ class PlanEditorState extends State<PlanEditor> {
 
   /// The finger has been held: the surface starts drawing here.
   void _arm(Offset local, Size size) {
-    final at = _snap(_toPlan(local, size));
+    // A side starts at the end of the last one. The finger says which way it
+    // goes, not where it starts: picking the start again every time is a corner
+    // he has to hit twice.
+    final at = _chainEnd ?? _snap(_toPlan(local, size));
     HapticFeedback.selectionClick();
     setState(() {
       _armed = true;
@@ -245,21 +266,45 @@ class PlanEditorState extends State<PlanEditor> {
 
   void _drag(Offset local, Size size) {
     if (!_armed) return;
-    setState(() => _to = _snap(_toPlan(local, size)));
+    final raw = _snap(_toPlan(local, size));
+    // Near the chain's first point, the end is that point: the outline closes,
+    // and the ring says so before the finger is lifted.
+    final start = _chainStart;
+    final closing = start != null && (raw - start).distance <= kChainSnapM;
+    setState(() {
+      _to = closing ? start : raw;
+      _snapToStart = closing;
+    });
   }
 
   void _letGo() {
     final from = _from, to = _to;
+    final closing = _snapToStart;
     setState(() {
       _armed = false;
       _from = null;
       _to = null;
+      _snapToStart = false;
     });
     // A hold is not a line: a line with no length is not drawn.
     if (from == null || to == null || (to - from).distance < 1e-9) return;
     _lines.add(PlanDrawnLine(a: from, b: to));
     _undone.clear();
+    _chainStart ??= from;
+    _chainEnd = closing ? null : to;
+    if (closing) _chainStart = null;
     _emit();
+  }
+
+  /// Ends the chain where it is: the next side starts where the finger lands,
+  /// so a plan made of several separate outlines is possible.
+  void endChain() {
+    if (_chainStart == null && _chainEnd == null) return;
+    setState(() {
+      _chainStart = null;
+      _chainEnd = null;
+      _snapToStart = false;
+    });
   }
 
   void _fingerDown(PointerDownEvent e) {
@@ -345,6 +390,8 @@ class PlanEditorState extends State<PlanEditor> {
                 from: _from,
                 to: _to,
                 armed: _armed,
+                chainStart: _chainStart,
+                snapToStart: _snapToStart,
                 toScreen: _toScreen,
                 pixelsPerMetre: pixelsPerMetre,
                 snapM: widget.snapM,
@@ -368,6 +415,8 @@ class PlanEditorPainter extends CustomPainter {
     required this.from,
     required this.to,
     this.armed = false,
+    this.chainStart,
+    this.snapToStart = false,
     required this.toScreen,
     required this.pixelsPerMetre,
     required this.snapM,
@@ -382,6 +431,14 @@ class PlanEditorPainter extends CustomPainter {
 
   /// Whether the finger has been held long enough that this is a line.
   final bool armed;
+
+  /// The first point of the chain being drawn, when one is open: the ring there
+  /// is where the outline will close.
+  final Offset? chainStart;
+
+  /// Whether the live end is on that point, which is the moment before it
+  /// closes.
+  final bool snapToStart;
   final Offset Function(Offset m, Size size) toScreen;
 
   /// Pixels to the metre: the scale the grid is drawn at, and the one a drawn
@@ -518,6 +575,22 @@ class PlanEditorPainter extends CustomPainter {
         ),
         ink,
       );
+    }
+
+    // The chain's first point, and a bigger ring on it when the end is there:
+    // the outline says it will close before the finger is lifted.
+    final start = chainStart;
+    if (start != null) {
+      final at = toScreen(start, size);
+      canvas.drawCircle(
+        at,
+        snapToStart ? 12 : 7,
+        Paint()
+          ..color = grid.withValues(alpha: snapToStart ? 0.95 : 0.5)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+      if (snapToStart) canvas.drawCircle(at, 3.0, Paint()..color = grid);
     }
 
     // The line under the finger: the length while it is being drawn, not after.

@@ -295,6 +295,12 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               ),
               _kindChip(
                 p,
+                tr('finish outline'),
+                () => setState(() => _editorKey.currentState?.endChain()),
+                enabled: _editorKey.currentState?.chainOpen ?? false,
+              ),
+              _kindChip(
+                p,
                 tr('redo'),
                 () => setState(() => _editorKey.currentState?.redo()),
                 enabled: _editorKey.currentState?.canRedo ?? false,
