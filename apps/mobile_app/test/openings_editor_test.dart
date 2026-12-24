@@ -15,14 +15,17 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('openings test');
-    // The soil stage hangs off the column length, which hangs off the survey,
-    // and off the design load, which is the loads' own result.
+    // The soil stage hangs off the column length, which hangs off the survey.
     enterSurvey();
     enterLoads();
-    // The column length is measured from the top of the footing, and the
-    // footing is a design: it needs the allowable bearing pressure from the
-    // soil report before it has a thickness at all.
+    AppState.instance.touch('model', 'fcu', 30.0);
+    AppState.instance.touch('model', 'fy', 400.0);
+    AppState.instance.reseedFootingsFromChain();
+    // A footing is sized on the soil report's capacity, so a project without one has no footings.
     FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+    FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
+    AppState.instance.saveFootings();
     AppState.instance.setOpenings(const []);
     final before = AppState.instance.loadChain;
     expect(before.openingAreaM2, closeTo(0, 1e-9));
@@ -63,6 +66,8 @@ void main() {
   testWidgets('the fall of the ground is an input on the levels screen', (
     tester,
   ) async {
+    AppState.instance.project = null;
+    FootingsProject.resetShared();
     AppState.instance.startProjectIfNone('slope test');
     enterSurvey();
     enterLoads();
