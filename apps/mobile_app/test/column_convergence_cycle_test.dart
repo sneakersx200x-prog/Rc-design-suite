@@ -189,7 +189,10 @@ void cardTests() {
             xSpans: [3, 5],
             ySpans: [5, 5],
             loads: loadsFor(35),
-            floors: 7,
+            // Six storeys: the storey count is the building's now, and the
+            // property guard prints six as the one that alternates. The
+            // sentence on the card is reachable with a real building.
+            floors: 6,
           ),
           floorsPerGroup: 4,
         ),

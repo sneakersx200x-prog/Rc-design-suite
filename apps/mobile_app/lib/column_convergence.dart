@@ -442,6 +442,25 @@ ColumnConvergence convergeColumns(
   }
   if (refusal != null) converged = false;
 
+  // A refusal publishes nothing. A section printed beside a refusal is read as
+  // a design, and a card that says refused while the drawing carries a column
+  // size is the same lie as a convergence with no row behind it. The sizes the
+  // loop reached stay on the passes, where they are history and not an answer.
+  if (refusal != null) {
+    return ColumnConvergence(
+      refused: refusedColumns,
+      atCeiling: atCeiling,
+      refusal: refusal,
+      passes: passes,
+      design: design,
+      sectionsMm: const {},
+      converged: false,
+      maxPasses: maxPasses,
+      cycles: cycles,
+      heldMm: held,
+    );
+  }
+
   return ColumnConvergence(
     refused: refusedColumns,
     atCeiling: atCeiling,
