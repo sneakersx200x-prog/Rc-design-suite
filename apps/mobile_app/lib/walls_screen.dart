@@ -709,10 +709,12 @@ class _WallsScreenState extends State<WallsScreen> {
             ? '—'
             : 'T${_f(w.barDiaMm, 0)}@${_f(w.barSpacingMm, 0)}',
         'mm',
-        '—',
+        // The arrangement the engine chose is held to cl 6-8-3-3-1 (ب) on the
+        // bar and the spacing, so that is the row's source - not a blank cell.
+        'S2',
       ),
-      _kv('As provided / face', _f(w.asProvidedPerFaceMm2, 0), 'mm²', '—'),
-      _kv('spacing check', w.steelSpacingCheck, '', '—'),
+      _kv('As provided / face', _f(w.asProvidedPerFaceMm2, 0), 'mm²', 'S1'),
+      _kv('spacing check', w.steelSpacingCheck, '', 'S2'),
       _kv('capacity', _f(w.capacityKn, 1), 'kN', 'AD'),
       _kv('utilisation', _f(w.utilisation, 3), '', 'AE'),
       _kv('check', w.capacityCheck, '', 'AF'),
