@@ -14,3 +14,13 @@
 **القاعدة:** أي رقم في الطبعة بيتبني عليه حساب، لازم يتقري بزوم ٧× على الأقل مرة واحدة قبل ما يدخل المحرك. الأرقام الصغيرة في الحواشي هي اللي بتضيّع.
 
 **قاعدة من دلوقتي:** أي جدول بيتستشهد لازم يبقى معاه **عنوانه بالحرف**، مش رقمه بس. الرقم في النسخة دي مش حجة.
+
+## ⚠ الـclone اللي في الـworkspace ده shallow — والفشل اللي بيشوفه أي وكيل هنا سببه هو (٢٤ ديسمبر)
+`git rev-parse --is-shallow-repository` = **true**، و`.git/shallow` فيه **٤ جذور**.
+**النتيجة العملية:** الريبو ده **ما يقدرش يكمّل thin pack**. `git fetch` بعد ما حد يفضّي الـobject store بيرجع `unresolved deltas left after unpacking`، و`git fetch` من ريبو shallow بيرفض يحدّث الـrefs: **«rejected … because shallow roots are not allowed to be updated»**. يعني **أي bundle بيتقطع أو بيفشل إنه يفتح من المكان ده، الفشل صفة الـclone مش صفة الشغل اللي جوّاه**.
+**الإصلاح:** `git fetch --unshallow` (أو clone كامل من الأصل) قبل أي rebase أو bundle كبير. **الـthin bundle** (`git bundle create out.bundle <base>..<branch>`) بيتعمل ويُتحقق منه بـ`git bundle verify` عادي حتى من clone shallow، لأنه بيحتاج الـbase موجود محلياً — وده اللي اشتغل.
+
+## ⚠ قراءة `inflate: data stream error` — لسه مش مثبتة ولا منفيّة (٢٤ ديسمبر)
+وقعت مرة وقت rebase على أوبجكت `77189323…` (`unable to unpack … header`)، ومرة على `pack-451676829fca…` («not a GIT packfile»). بعدها `git fsck --full` قرأ **كل** الأوبجكتس ورجع **exit 0** بلا ولا سطر `missing`/`corrupt`/`error` — ٨ سطور كلها `dangling` (٤ commits، ٣ trees، blob).
+**الاحتمالين مفتوحين:** إما القراءة كانت عابرة، أو الأوبجكتس التالفة في pack الـfsck مابيقراهوش في checkout shallow. **ممنوع يتقال إن المشكلة اتحلّت لحد ما يتأكد الاتنين.**
+**والقرص مش التفسير:** الفوليوم اللي فيه الريبو `fuseblk` بيقول **١ PiB فاضي و٠٪ مستخدم** — ده object-store مش قرص محلي، فرقم المساحة الحرة مش إشارة. لو فيه أوبجكت اتقطع (٥٢ بايت) بسبب امتلاء، فامتلأ في مكان تاني مش `/workspace`.
