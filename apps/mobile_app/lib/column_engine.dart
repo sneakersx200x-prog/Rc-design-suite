@@ -35,6 +35,55 @@ enum ColumnType {
 
 /// Inputs and constants, all read from the workbook. Defaults are the current
 /// state of build311, so the app opens on the same numbers as the sheet.
+/// cl 6-31-a/b, printed p.6-42: the sway measure of a braced building,
+/// alpha = H_o sqrt(N / sum(E_c I_g)), where H_o is the height above the
+/// foundations, N the total service load on the vertical elements at that
+/// level, and the sum is over the concrete walls that take part in the bracing
+/// in the direction considered.
+///
+/// It is a measure, not the verdict: the four conditions of cl 6-4-2 and the
+/// concrete walls come first, and alpha is read beside them.
+class AlphaSway {
+  const AlphaSway({required this.value, required this.limit, required this.note});
+  final double value;
+  final double limit;
+  final String? note;
+
+  bool get within => value <= limit;
+}
+
+AlphaSway alphaSway({
+  required double hoMm,
+  required double totalLoadKn,
+  required double sumEcIgNmm2,
+  required int storeys,
+}) {
+  if (hoMm <= 0 || totalLoadKn <= 0 || sumEcIgNmm2 <= 0) {
+    return const AlphaSway(
+      value: 0,
+      limit: 0,
+      note: 'not computed: the height, the load or the wall stiffness is '
+          'missing',
+    );
+  }
+  final value = hoMm * math.sqrt(totalLoadKn * 1000 / sumEcIgNmm2);
+  // 6-31-a carries the printed note "for a building of fewer than four
+  // storeys"; 6-31-b carries no such note, so "four or more" is read by
+  // exclusion. It is said here rather than hidden.
+  final limit = storeys < 4 ? 0.6 : 0.2 + 0.1 * storeys;
+  final note = limit > 1
+      ? 'the 6-31-b limit is ${limit.toStringAsFixed(2)}, over 1, so the '
+          'condition cannot bind at this storey count'
+      : null;
+  return AlphaSway(value: value, limit: limit, note: note);
+}
+
+/// cl 6-4-2, printed p.6-41: a building is braced when it has concrete walls,
+/// continuous through the height, tied to the foundations, carrying every
+/// horizontal force, and four further conditions hold. Anything short of that
+/// is unknown, and unknown is not a licence to use the braced limits.
+enum BraceState { braced, unbraced, unknown }
+
 class ColumnsConfig {
   const ColumnsConfig({
     this.fcu = 30,
@@ -47,6 +96,7 @@ class ColumnsConfig {
     this.hGroundM = 3.5,
     this.hTypicalM = 3.0,
     this.beamMaxDepthMm = 700,
+    this.brace = BraceState.unknown,
     this.braced = false,
     this.lambdaBraced = 15,
     this.lambdaUnbraced = 10,
@@ -85,6 +135,14 @@ class ColumnsConfig {
   final double hGroundM;
   final double hTypicalM;
   final double beamMaxDepthMm;
+  /// cl 6-4-2: whether the building is braced. Three states, not two: a
+  /// building whose concrete walls and four conditions have not been confirmed
+  /// is not "unbraced", it is unknown - and unknown takes the tighter limit,
+  /// because the tighter limit is the safe direction and the other one is not.
+  final BraceState brace;
+
+  /// The old two-state flag, kept so the wall screen and the tests that set it
+  /// keep working. [brace] decides; this only fills it when the caller sets it.
   final bool braced;
   final double lambdaBraced;
   final double lambdaUnbraced;
@@ -144,7 +202,19 @@ class ColumnsConfig {
   };
 
   /// Tables!C49 / C50 by bracing state.
-  double get lambdaLimit => braced ? lambdaBraced : lambdaUnbraced;
+  /// Braced only when the caller says so: an unknown building is limited as
+  /// unbraced.
+  bool get isBraced => brace == BraceState.braced || (brace == BraceState.unknown && braced);
+
+  /// The sentence a card shows when the bracing was not established.
+  String? get braceNote => brace == BraceState.unknown
+      ? 'assumed unbraced: the four conditions of cl 6-4-2 and the concrete '
+          'walls that carry every horizontal force were not confirmed, so the '
+          'tighter slenderness limit is used. A braced building limited as '
+          'unbraced is designed heavier, never lighter'
+      : null;
+
+  double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
