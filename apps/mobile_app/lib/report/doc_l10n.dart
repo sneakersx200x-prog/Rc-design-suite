@@ -204,10 +204,8 @@ const Map<String, String> docAr = {
   // REVIEW under a legend that says «مراجعة» explains a word it does not print.
   'DEFINITION': 'تعريف',
   'CLEARS': 'سليم',
-  'A route is over its capacity, or the wall is under the seismic minimum of 6-8-3-3, and the numbers are printed above.':
-      'مسار واحد فوق قدرته، أو الحيطة أقل من الحد الزلزالي في 6-8-3-3، والأرقام مطبوعة فوق.',
-  'The exact stress clears qcup. The model still disclaims itself: C_CD is defined in neither print, and the Eq 6-25 pairing is a REVIEW on his own page.':
-      'الإجهاد بالظبط بيعدّي qcup. والموديل لسه بيبرّئ نفسه: C_CD مش معرّفة في ولا واحد من الطبعتين، وتزويج معادلة 6-25 مراجعة على ورقته هو.',
+  'A route is over its capacity, or the wall is under the seismic minimum of 6-8-3-3, and the numbers are printed above.': 'مسار واحد فوق قدرته، أو الحيطة أقل من الحد الزلزالي في 6-8-3-3، والأرقام مطبوعة فوق.',
+  'The exact stress clears qcup. The model still disclaims itself: C_CD is defined in neither print, and the Eq 6-25 pairing is a REVIEW on his own page.': 'الإجهاد بالظبط بيعدّي qcup. والموديل لسه بيبرّئ نفسه: C_CD مش معرّفة في ولا واحد من الطبعتين، وتزويج معادلة 6-25 مراجعة على ورقته هو.',
   'The sheet refuses to pass this row: {}.': 'الورقة بترفض تعدّي الصف ده: {}.',
   'the block is gated on an interior column': 'البلوك مشروط بعمود داخلي',
   'M is not held, so there is nothing to compare':

@@ -1489,3 +1489,36 @@ class _DesignPage extends StatelessWidget {
     );
   }
 }
+
+/// The three groups the drawer shows the modules in.
+enum ModuleGroup {
+  design('DESIGN'),
+  analysis('ANALYSIS'),
+  project('PROJECT');
+
+  const ModuleGroup(this.label);
+  final String label;
+}
+
+/// One module as the drawer needs it: the same id and title the home grid
+/// draws, so the two lists cannot drift apart.
+class ModuleEntry {
+  const ModuleEntry(this.id, this.title, this.group);
+  final String id;
+  final String title;
+  final ModuleGroup group;
+}
+
+/// The drawer's list, built from the catalogue above rather than written out a
+/// second time: a module added to the grid appears in the drawer on the same
+/// commit, and a module that exists in neither place cannot appear in one.
+final List<ModuleEntry> kModuleCatalogue = [
+  for (final m in _HomePremiumState._modules)
+    ModuleEntry(m.id, m.title, _groupOf(m.id)),
+];
+
+ModuleGroup _groupOf(String id) => switch (id) {
+  'load-chain' || 'analysis' || 'influence' => ModuleGroup.analysis,
+  'levels' || 'schedules' || 'reports' => ModuleGroup.project,
+  _ => ModuleGroup.design,
+};

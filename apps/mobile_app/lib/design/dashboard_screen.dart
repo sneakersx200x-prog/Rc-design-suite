@@ -1,36 +1,112 @@
 import 'package:flutter/material.dart';
 
+import '../plan_editor/plan_canvas.dart';
+import '../plan_editor/plan_doc.dart';
+import '../plan_editor/plan_geometry.dart';
+import 'home_premium.dart' show kModuleCatalogue, ModuleGroup;
 import 'material_tokens.dart';
 import 'tokens.dart';
 
-/// The dashboard's first slice: the sidebar, the top bar and the six material
-/// cards on the project's own numbers.
+/// One line of the checks panel: the check's own name, the number that decides
+/// it, and its utilisation against the limit.
 ///
-/// Built behind `DASHBOARD_ONLY` so it can be rendered and photographed from a
-/// real build before it replaces the home screen: a screen that exists only in
-/// a test has never been seen by anyone, and a test's font draws a different
-/// picture from the one the phone shows.
-class DashboardScreen extends StatelessWidget {
+/// The values come from the engine that printed them, never from here: a
+/// utilisation typed into a screen is a claim nobody computed.
+class CheckRow {
+  const CheckRow({
+    required this.name,
+    required this.detail,
+    required this.utilisation,
+  });
+
+  /// The element's own code, as the engine and the sheet name it.
+  final String name;
+
+  /// What the check is measured on, with its unit, already formatted by the
+  /// caller from the engine's numbers.
+  final String detail;
+
+  /// The ratio against the limit: 1.00 is the limit itself.
+  final double utilisation;
+
+  /// The state as a word. Two states, not three: the sheet decides a check by
+  /// whether the utilisation is over 1.00 or not, and the report prints exactly
+  /// that pair. A third band invented here would be a state the sheet never
+  /// named, and the numbers would not say why.
+  String get status => utilisation > 1.0 ? 'FAIL' : 'PASS';
+
+  int get _rank => status == 'FAIL' ? 0 : 1;
+}
+
+/// The dashboard: the drawer, the top bar, the six material cards, the plan and
+/// the checks.
+///
+/// Every panel here shows a value the app already computes or a widget the app
+/// already has. Nothing on this screen is a mock and nothing is typed by hand.
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     required this.concreteM3,
     required this.steelKg,
     required this.formworkM2,
     required this.footings,
+    required this.checks,
+    required this.plan,
+    required this.projectLabel,
   });
 
   final double concreteM3;
   final double steelKg;
   final double formworkM2;
   final int footings;
+  final List<CheckRow> checks;
+
+  /// The project's own plan, drawn by the editor's painter.
+  final PlanDoc plan;
+
+  /// What the top bar calls the open project. A build with no project shows
+  /// this and says so, rather than borrowing a name it does not have.
+  final String projectLabel;
 
   static const bool enabled = bool.fromEnvironment('DASHBOARD_ONLY');
 
-  static const _groups = ['DESIGN', 'DRAWINGS', 'PROJECT'];
+  /// Opens the drawer on the first frame, so the module list can be
+  /// photographed from a real build. A drawer nobody has seen is a drawer
+  /// nobody has checked.
+  static const bool openDrawerOnStart = bool.fromEnvironment('DRAWER_OPEN');
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final GlobalKey<ScaffoldState> _scaffold = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    if (DashboardScreen.openDrawerOnStart) {
+      // After the first frame and a beat: opening it during the frame that
+      // lays the screen out is what threw on the web build, and the drawer is
+      // only being photographed here, so a short wait costs nothing.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future<void>.delayed(const Duration(milliseconds: 400), () {
+          if (mounted) _scaffold.currentState?.openDrawer();
+        });
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final concreteM3 = widget.concreteM3;
+    final steelKg = widget.steelKg;
+    final formworkM2 = widget.formworkM2;
+    final footings = widget.footings;
+    final checks = widget.checks;
+    final plan = widget.plan;
+    final projectLabel = widget.projectLabel;
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
       MaterialCard(
@@ -38,8 +114,11 @@ class DashboardScreen extends StatelessWidget {
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
-        secondary: steelKg > 0 && concreteM3 > 0
-            ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg steel / m³'
+        // The steel per cubic metre belongs to the steel card. Repeating it
+        // here would give two cards one number and say nothing new, so this
+        // card carries what is true of the concrete itself.
+        secondary: footings > 0
+            ? '${(concreteM3 / footings).toStringAsFixed(2)} m³ per footing'
             : null,
         unit: 'm³',
         note: note,
@@ -97,7 +176,14 @@ class DashboardScreen extends StatelessWidget {
         width: 358,
       ),
     ];
+    final sorted = [...checks]
+      ..sort((a, b) {
+        final r = a._rank.compareTo(b._rank);
+        if (r != 0) return r;
+        return b.utilisation.compareTo(a.utilisation);
+      });
     return Scaffold(
+      key: _scaffold,
       backgroundColor: p.ground,
       drawer: Drawer(
         width: 280,
@@ -117,9 +203,9 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-              for (final group in _groups) ...[
+              for (final group in ModuleGroup.values) ...[
                 Text(
-                  group,
+                  group.label,
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 9,
@@ -128,7 +214,39 @@ class DashboardScreen extends StatelessWidget {
                     color: p.mutedDeep,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
+                for (final m in kModuleCatalogue.where(
+                  (e) => e.group == group,
+                )) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 3,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: p.hairline,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            m.title,
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
               ],
             ],
           ),
@@ -163,7 +281,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    'REVIEW',
+                    projectLabel,
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: 9,
@@ -180,17 +298,9 @@ class DashboardScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
                   for (final c in cards) ...[c, const SizedBox(height: 12)],
-                  _EmptyPanel(
-                    title: 'LIVE PLAN',
-                    why: 'the plan editor is not wired into this screen yet',
-                    colour: p.hairline,
-                  ),
+                  _LivePlanPanel(plan: plan),
                   const SizedBox(height: 12),
-                  _EmptyPanel(
-                    title: 'CHECKS',
-                    why: 'the checks table is not wired into this screen yet',
-                    colour: p.hairline,
-                  ),
+                  _ChecksPanel(rows: sorted),
                 ],
               ),
             ),
@@ -201,48 +311,218 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-/// A panel that says what is missing instead of drawing an empty box.
-class _EmptyPanel extends StatelessWidget {
-  const _EmptyPanel({
-    required this.title,
-    required this.why,
-    required this.colour,
-  });
+/// The plan, drawn by the plan editor's own painter.
+///
+/// The widget is the editor's, not a second drawing built for this screen: a
+/// plan drawn by anything other than the thing that edits it is a picture of a
+/// plan. With no project open the canvas is empty, and it says so.
+class _LivePlanPanel extends StatelessWidget {
+  const _LivePlanPanel({required this.plan});
 
-  final String title;
-  final String why;
-  final Color colour;
+  final PlanDoc plan;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return Container(
-      height: 120,
       decoration: BoxDecoration(
-        border: Border.all(color: colour),
+        border: Border.all(color: p.hairline),
         borderRadius: BorderRadius.circular(10),
       ),
-      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 9,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
-              color: p.muted,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+            child: Row(
+              children: [
+                Text(
+                  'LIVE PLAN',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 9,
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: p.muted,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '${plan.columns.length} columns, ${plan.runs.length} walls',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 9,
+                    color: p.mutedDeep,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(
+            height: 214,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: PlanPainter(
+                    doc: plan,
+                    viewport: const PlanViewport(
+                      pxPerM: 10,
+                      origin: Offset(42, 168),
+                    ),
+                    settings: const SnapSettings(),
+                    tool: PlanTool.select,
+                    palette: SheetPalette.cad,
+                    wallThicknessM: 0.25,
+                    columnSizeM: 0.4,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+            child: Text(
+              'the project\'s own grid, drawn by the plan editor',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 9.5,
+                color: p.mutedDeep,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The checks, worst first: what fails is at the top, because the person
+/// opening this screen is looking for the problem, not for the passes.
+class _ChecksPanel extends StatelessWidget {
+  const _ChecksPanel({required this.rows});
+
+  final List<CheckRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final failing = rows.where((r) => r.status == 'FAIL').length;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: p.hairline),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'CHECKS',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: p.muted,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${rows.length} checks, $failing failing',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9,
+                  color: p.mutedDeep,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (final r in rows) ...[
+            _CheckCard(row: r),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckCard extends StatelessWidget {
+  const _CheckCard({required this.row});
+
+  final CheckRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final colour = switch (row.status) {
+      'FAIL' => MaterialTokens.excavation,
+      'REVIEW' => MaterialTokens.cement,
+      _ => MaterialTokens.steel,
+    };
+    // The bar runs from 0.50 to the limit at 1.00, not from zero: every
+    // footing in a real design sits between 0.9 and 1.0, and a bar drawn from
+    // zero shows those rows as identical. Below 0.50 the bar is empty, and the
+    // number beside it is still the truth.
+    final fill = ((row.utilisation - 0.5) / 0.5).clamp(0.0, 1.0);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+      decoration: BoxDecoration(
+        color: p.ground,
+        border: Border.all(color: p.hairline),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  row.name,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: p.ink,
+                  ),
+                ),
+              ),
+              Text(
+                row.status,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 8.5,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700,
+                  color: colour,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
           Text(
-            why,
+            '${row.detail} · utilisation ${row.utilisation.toStringAsFixed(2)}',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: 9.5,
               color: p.mutedDeep,
+            ),
+          ),
+          const SizedBox(height: 7),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: fill,
+              minHeight: 4,
+              backgroundColor: p.hairline,
+              valueColor: AlwaysStoppedAnimation<Color>(colour),
             ),
           ),
         ],
