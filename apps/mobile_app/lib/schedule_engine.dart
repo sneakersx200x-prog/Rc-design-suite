@@ -17,6 +17,8 @@ import 'beam_loads.dart';
 import 'building_model.dart';
 import 'l10n.dart';
 
+import 'dart:math' as math;
+
 /// One line of the schedule.
 class ScheduleRow {
   const ScheduleRow({
@@ -311,6 +313,9 @@ BarSchedule scheduleForModel(
     // choices, and each is printed on the row.
     final code = LdCode(fcu: d.inputs.fcu, fy: d.inputs.fy);
     final ldCode = code.finalLd(bottom.diameterMm);
+    // Two rules measure the same thing: his ladder (Bars!L39) and cl 4-2-5-3-1
+    // (Eq 4-66). The larger is the one to satisfy - the code does not allow
+    // less, and the sheet is what he builds to, so its reserve is checked too.
     final simple = code.simpleSupport(
       ldMm: ldCode,
       dMm:
@@ -350,14 +355,20 @@ BarSchedule scheduleForModel(
         ldTopMm: ldTop,
         availableMm: available,
         ldCodeMm: ldCode,
-        ldRequiredMm: simple.right,
+        // The requirement the row is judged on: the larger of the two rules,
+        // not the code's alone.
+        ldRequiredMm: math.max(ldBottom, simple.right),
         ldLeftMm: simple.left,
         anchorage: trf(
-          'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length',
+          'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against the larger of his ladder {1} mm and the code ld + 0.30d = {2} mm, so {3} mm, {4}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length',
           [
             simple.left.toStringAsFixed(0),
+            ldBottom.toStringAsFixed(0),
             simple.right.toStringAsFixed(0),
-            simple.met ? tr('met') : tr('below'),
+            math.max(ldBottom, simple.right).toStringAsFixed(0),
+            simple.left >= math.max(ldBottom, simple.right)
+                ? tr('met')
+                : tr('below'),
           ],
         ),
       ),
