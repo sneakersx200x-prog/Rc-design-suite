@@ -24,6 +24,8 @@ import 'package:astruct/stair_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'wall_fixture.dart';
+
 import 'dxf_guard.dart';
 import 'engine_fixtures.dart';
 import 'fixtures/his_project.dart';

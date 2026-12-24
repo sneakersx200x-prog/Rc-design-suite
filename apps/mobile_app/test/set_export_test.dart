@@ -23,6 +23,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
 import 'engine_fixtures.dart';
+import 'wall_fixture.dart';
 
 // The PDF saved.path, checked as one artifact and not two.
 //

@@ -29,7 +29,6 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
-import 'walls_screen.dart';
 import 'walls_store.dart';
 import 'wall_interaction.dart';
 
@@ -85,7 +84,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
   late final List<WallInput> _walls = projectWalls() ?? const <WallInput>[];
 
   /// The wall constants the walls screen designs with.
-  late final WallConfig _wallConfig = demoWallConfig;
+  late final WallConfig? _wallConfig = wallConfigFromAppState();
   int _wallRow = 0;
   ColumnConvergence get convergence => _convergence ??= _converge();
 
@@ -1454,7 +1453,7 @@ class _WallsPanel extends StatelessWidget {
   });
 
   final List<WallInput> walls;
-  final WallConfig config;
+  final WallConfig? config;
   final int selected;
   final ValueChanged<int> onPick;
 
@@ -1466,6 +1465,19 @@ class _WallsPanel extends StatelessWidget {
         child: _Line(
           text: tr(
             'No walls in this project yet: the diagram is the wall\'s, so there is nothing to draw.',
+          ),
+        ),
+      );
+    }
+    final config = this.config;
+    if (config == null) {
+      // The grades are the project's: without them there is no wall to draw,
+      // and the panel says which input it is waiting for.
+      return _Card(
+        child: _Line(
+          text: trf(
+            'No wall is drawn: the project has not entered {0}.',
+            ['${materialsFromAppState().unset.join(' and ')}'],
           ),
         ),
       );

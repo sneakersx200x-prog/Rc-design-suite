@@ -29,7 +29,6 @@ import 'slab_engine.dart';
 import 'slab_panel_continuity.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
-import 'walls_screen.dart';
 import 'walls_store.dart';
 import 'torsion_input.dart';
 
@@ -879,7 +878,7 @@ _ScheduleSet _buildScheduleSet(
     if (wallInputs == null)
       noWallsInProjectSchedule()
     else
-      for (final w in designWalls(wallInputs, demoWallConfig))
+      for (final w in designWalls(wallInputs, wallConfigFromAppState()))
         wallElementSchedule(w),
   ];
 

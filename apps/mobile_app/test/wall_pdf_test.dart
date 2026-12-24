@@ -8,6 +8,8 @@ import 'package:astruct/walls_screen.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
+import 'wall_fixture.dart';
+
 // The wall sheet, in the set and on its own page. The numbers are the engine's,
 // and the page is written to a file a person can open, because a page that
 // compiles and does not print is the failure this test exists to catch.

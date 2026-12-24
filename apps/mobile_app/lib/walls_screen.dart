@@ -35,19 +35,6 @@ class WallsScreen extends StatefulWidget {
   State<WallsScreen> createState() => _WallsScreenState();
 }
 
-/// The constants the sheet reads from the other sheets, at his workbook's own
-/// defaults: fcu 30, fy 400, and the column bar and stirrup the column sheet
-/// uses. A project overrides them; the demo does not invent better ones.
-const WallConfig demoWallConfig = WallConfig(
-  fcu: 30,
-  fy: 400,
-  fcd: 15,
-  dc: 16,
-  dcs: 8,
-  ka: 0.8,
-  cbd: 0.85,
-  cover: 25,
-);
 
 /// Four walls that show the four states a row can be in: a short wall that
 /// clears both routes, a slender one that still clears, one that is over its
@@ -111,7 +98,10 @@ const List<WallInput> demoWalls = [
 ];
 
 class _WallsScreenState extends State<WallsScreen> {
-  late final WallConfig _config = widget.config ?? demoWallConfig;
+  /// The project's grades, or none: a wall designed on the app's own 30/400 is
+  /// a wall for another building, and the screen says which input it is waiting
+  /// for instead of drawing one.
+  late final WallConfig? _config = widget.config ?? wallConfigFromAppState();
 
   /// The walls of the open project, or the demo set when the project has none
   /// yet. The screen says which it is: four designed-looking rows that are not
@@ -131,7 +121,7 @@ class _WallsScreenState extends State<WallsScreen> {
     // four walls with one deliberate missing input is not an empty project.
     _walls = [...(held ?? const <WallInput>[])];
     _isDemo = held == null;
-    _rows = designWalls(_walls, _config);
+    _rows = _config == null ? const <WallDesign>[] : designWalls(_walls, _config);
     // Open on the wall that needs attention first: a failure, then a review,
     // then the rest. A list that always opens on row one hides the one that
     // matters.
@@ -169,6 +159,8 @@ class _WallsScreenState extends State<WallsScreen> {
   /// that is missing one of the numbers the guide needs returns null, and the
   /// row says so instead of opening a guide on invented values.
   guide.WallInput? _guideInput(WallDesign row) {
+    final config = _config;
+    if (config == null) return null;
     final w = row.input;
     final t = w.t, lw = w.length, hw = w.height, lf = w.lf;
     final n = w.puKn, m = w.m2Knm, rho = w.rhoPct;
@@ -196,8 +188,8 @@ class _WallsScreenState extends State<WallsScreen> {
       n: n,
       m: m,
       rho: rho,
-      fcu: _config.fcu,
-      fy: _config.fy,
+      fcu: config.fcu,
+      fy: config.fy,
       qU: w.qU,
       exposureClass: w.exposureClass,
       fireMin: w.fireMin,
@@ -216,6 +208,27 @@ class _WallsScreenState extends State<WallsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final config = _config;
+    if (config == null) {
+      // No grades, no wall: the screen names the two inputs rather than drawing
+      // a wall for a building nobody entered.
+      return SheetScaffold(
+        title: tr('Walls'),
+        subtitle: 'WALLS / ECP 203-2025',
+        stateWord: tr('NO RESULT'),
+        stateColor: context.palette.fail,
+        tabs: const ['WALLS'],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          Text(
+              trf('No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.', [
+                '${materialsFromAppState().unset.join(' and ')}',
+              ]),
+              style: MTypeSheet.of(context).item.copyWith(height: 1.45)),
+        ],
+      );
+    }
     final family = FamilyVerdict.of(_rows.map(_statusOf));
     return SheetScaffold(
       title: tr('Walls'),
@@ -591,7 +604,7 @@ class _WallsScreenState extends State<WallsScreen> {
       // What the project holds now, not what this screen remembered: a row
       // another writer added is on the screen the moment it exists.
       _walls = [...(projectWalls() ?? const <WallInput>[])];
-      _rows = designWalls(_walls, _config);
+      _rows = _config == null ? const <WallDesign>[] : designWalls(_walls, _config);
       if (_rows.isEmpty) {
         _tab = 0;
         _selected = 0;

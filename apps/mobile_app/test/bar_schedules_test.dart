@@ -17,6 +17,10 @@ import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'schedule_materials_fixture.dart';
+
+import 'wall_fixture.dart';
+
 TwoWayDesign _panel() => designTwoWaySolid(
   shortSpan: 5.0,
   longSpan: 6.0,
@@ -51,6 +55,10 @@ void expectRowIsHonest(BarScheduleRow r) {
 }
 
 void main() {
+  // The project's grades and loads: a schedule with no grades prints no steel,
+  // which is the refusal working, so a test that wants rows supplies them.
+  setUp(projectWithMaterials);
+
   test('the slab panel keeps its four marks, prefixed by the element', () {
     final s = slabElementSchedule(_panel(), code: 'S1');
     expect(s.rows.map((r) => r.mark).toList(), [

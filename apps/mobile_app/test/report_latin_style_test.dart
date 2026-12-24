@@ -16,6 +16,8 @@ import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/report/footing_pdf.dart';
 import 'package:astruct/report/report_fonts.dart';
 
+import 'wall_fixture.dart';
+
 // A line on paper is one script, and this is the check on the strip that makes
 // it so.
 //
