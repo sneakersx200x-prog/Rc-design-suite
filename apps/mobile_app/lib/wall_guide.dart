@@ -172,6 +172,22 @@ const List<WallGuideStep> wallGuideSteps = [
     ],
     status: WallStepStatus.inApp,
   ),
+  // The seismic floor on the thickness. The engine has computed it since
+  // 6-8-3-2 was read, and the screen had no row for it, so a wall whose
+  // thickness is under the floor said nothing about it. It is its own row
+  // because the gate above is a condition on a method and this is a floor on
+  // the dimension.
+  WallGuideStep(
+    id: 'WALL-05B',
+    key: 'thickness_6812',
+    n: '٥ب',
+    title: 'الحد الزلزالي على السمك',
+    check: 'سمك المنطقة الحرجة لا يقل عن ٠٫١ × الارتفاع الصافي في الحوائط الزلزالية، وبوابة الطريقة المبسطة شرط على الطريقة لا حد على السمك.',
+    cell: 'بند 6-8-3-2 ص.6-90 مع شكل 6-42 · بوابة 6-5-2-1-2-ج ص.6-60',
+    note: 'بند 6-8-3-2 بيحدد حد أدنى لسمك المنطقة الحرجة = ٠٫١ × الارتفاع الصافي، وبند 6-8-1 بيحصر بنود 6-5 جواه. لما محدش يقول إن الحائط جزء من النظام الزلزالي ولا لأ، الحد بيتطبق كبديل والخطوة بتقول كده صريح؛ ولو الحائط متقال إنه مش زلزالي بيرجع لبوابة الطريقة المبسطة وحدها.',
+    clauses: [WallClause('6-8-3-2', '6-90'), WallClause('6-5-2-1-2-ج', '6-60')],
+    status: WallStepStatus.inApp,
+  ),
   WallGuideStep(
     id: 'WALL-06',
     key: 'emin',
