@@ -584,6 +584,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ],
         ),
       ),
+      // Why the strip says REVIEW, when every row says the same thing, is the
+      // same kind of sentence: the reason the status exists, not detail.
+      if (_reviewReason() != null) ...[
+        _reasonLine(_reviewReason()!),
+        const SizedBox(height: 4),
+      ],
       const SizedBox(height: 6),
       _notesRow(),
       if (_notesOpen) ...[

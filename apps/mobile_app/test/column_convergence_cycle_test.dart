@@ -204,14 +204,6 @@ void cardTests() {
       ),
     );
     await tester.pumpAndSettle();
-    // The convergence card lives behind the column's own tab, so open a column
-    // first: the same tap the cover-drift test needs since the tabs landed.
-    final first = find.text('C5-G2');
-    if (first.evaluate().isNotEmpty) {
-      await tester.tap(first.first);
-      await tester.pumpAndSettle();
-    }
-
     expect(
       find.textContaining('alternates between'),
       findsWidgets,
@@ -222,7 +214,9 @@ void cardTests() {
       findsWidgets,
       reason: 'the card does not name the pair for C5-G2',
     );
-    expect(find.textContaining('held at the larger of its pair'), findsWidgets);
+    // The pair itself, in the one line: both sizes named, and the fact that the
+    // design did not settle on one of them.
+    expect(find.textContaining('400 mm and 450 mm'), findsWidgets);
   });
 }
 
