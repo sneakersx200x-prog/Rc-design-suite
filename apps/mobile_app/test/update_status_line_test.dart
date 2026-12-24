@@ -112,6 +112,31 @@ void main() {
     }
   });
 
+  testWidgets('after he installs the release, the line names the build he now '
+      'runs, not the number the check wrote down', (t) async {
+    // The release he just installed is now the version in the binary, so the
+    // check's answer and the build agree - and the line still has to print the
+    // build, because that is the thing that says the install landed. The log
+    // carries a version and no build number, so a line that went back to reading
+    // the log would lose "(build N)" and this fails.
+    await _settings(
+      t,
+      LastCheck(
+        at: DateTime(2026, 12, 24, 2, 10),
+        ok: true,
+        version: kAppVersion,
+        source: 'bg',
+      ),
+    );
+    expect(find.textContaining('أنت على أحدث إصدار'), findsOneWidget);
+    expect(find.textContaining(installedStamp), findsWidgets);
+    expect(
+      installedStamp,
+      'v$kAppVersion (build $kAppBuild)',
+      reason: 'the line and the footer print this one expression',
+    );
+  });
+
   testWidgets('before any check the line says so instead of going blank', (
     t,
   ) async {
