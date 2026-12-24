@@ -204,7 +204,7 @@ void threeFlights() {
     );
     final d = StairDetailer.detail(
       spaceInput: room,
-      base: const StairInput(),
+      base: const StairInput(fcu: 25, coverMm: 20),
       space: StairSpaceSolver.solve(room),
     );
     expect(d.flights.length, 3);

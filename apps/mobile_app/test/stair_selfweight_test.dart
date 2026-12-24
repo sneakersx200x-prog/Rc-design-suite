@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('the flight weighs t/cos + R/2, and that is heavier than t + 70', () {
     for (final step in const [(300.0, 175.0), (292.0, 169.0), (270.0, 170.0)]) {
-      final r = StairEngine.run(StairInput(goingMm: step.$1, riserMm: step.$2));
+      final r = StairEngine.run(StairInput(fcu: 25, coverMm: 20, goingMm: step.$1, riserMm: step.$2));
       final theta = math.atan2(step.$2, step.$1);
       final exact = 24 * (150 / 1000 / math.cos(theta) + step.$2 / 2000);
       expect(r.selfWeightKnm2, closeTo(exact, 0.01));

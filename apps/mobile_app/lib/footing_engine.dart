@@ -64,8 +64,14 @@ class FootingsConfig {
     this.muMinPlain = 0.25,
     this.muMinDeformed = 0.15,
     this.maxSizeM = 4,
-    this.fcu = 30,
-    this.fy = 400,
+    // No default, and for a reason the audit gave a number to: As ∝ 1/fy, so a
+    // C30/400 footing carrying a 500-grade bar got 25 % more steel than its
+    // grade asks for, and punching and one-way shear go with sqrt(fcu), so a
+    // 40 MPa footing was designed 13 % weaker than it is. The project's grades
+    // or no design: the screen sets them from the project's materials and this
+    // config refuses while they are absent.
+    this.fcu,
+    this.fy,
     this.betaInterior = 1.15,
     this.betaEdge = 1.30,
     this.betaCorner = 1.50,
@@ -77,7 +83,12 @@ class FootingsConfig {
     // own loads through FootingsProject.setServiceRatio; the value here is only
     // the starting point, and serviceRatioCapped says whether the 1.5 ceiling
     // is what decided it.
-    this.serviceRatio = 1.44496908375492,
+    // No default. 1.44496908375492 was the division Loads!C32 / Loads!C35 gave
+    // on one project, frozen to fifteen digits and carried as if it were a
+    // property of footings. It is the dead/live split of the loads the footing
+    // is under, so it is read from this project's loads, and a project that has
+    // not got them has no service load to size on.
+    this.serviceRatio,
     this.serviceRatioCapped = false,
     this.minThicknessStep = 50,
     this.iterateSizing = true,
@@ -129,12 +140,17 @@ class FootingsConfig {
   /// slabs, which is smaller; a footing does not read that pair.
   /// Weaker concrete takes the larger cover, which is the direction the table
   /// runs: f_cu <= 25 is one step more than f_cu > 25 in every class.
+  /// A grade the project has not entered takes the larger cover of each pair:
+  /// the table's own direction (weaker concrete, more cover), and the design is
+  /// refused before this number is used for anything.
   double get coverFromTableMm => switch (exposureClass) {
-    1 => fcu > 25 ? 20 : 25,
-    2 => fcu > 25 ? 25 : 30,
-    3 => fcu > 25 ? 30 : 35,
-    _ => fcu > 25 ? 40 : 45,
+    1 => _strongerThan25 ? 20 : 25,
+    2 => _strongerThan25 ? 25 : 30,
+    3 => _strongerThan25 ? 30 : 35,
+    _ => _strongerThan25 ? 40 : 45,
   };
+
+  bool get _strongerThan25 => (fcu ?? 0) > 25;
 
   /// The cover the section is designed with: the exposure table's value, and
   /// never less than the largest bar in it (Table 4-13's second sentence).
@@ -168,13 +184,15 @@ class FootingsConfig {
 
   /// K_lim, from the grade rather than frozen at the fy 400 value. See
   /// k_limits.dart for the chain it comes from.
-  double get kLimit => kKlimFor(fy);
+  double get kLimit => kKlimFor(fy!);
   final double slabK;
   final double muMinPlain;
   final double muMinDeformed;
   final double maxSizeM;
-  final double fcu;
-  final double fy;
+  /// The concrete and steel grades the design runs on. Null when the project
+  /// has not entered them: a footing is not designed on the engine's own.
+  final double? fcu;
+  final double? fy;
   final double betaInterior;
   final double betaEdge;
   final double betaCorner;
@@ -187,7 +205,7 @@ class FootingsConfig {
   /// The sheet's factored-over-service ratio, Loads!C6 territory: a ratio of
   /// the project's loads, not a code number, so it is not derived from fcu or
   /// from any factor.
-  final double serviceRatio;
+  final double? serviceRatio;
 
   /// True when `Tables!C101`'s 1.5 is what set [serviceRatio] rather than the
   /// project's loads. A ratio that hit its ceiling is a different statement from
@@ -201,8 +219,8 @@ class FootingsConfig {
   /// before/after table and the card's comparison line need.
   final bool iterateSizing;
 
-  double get fcd => 0.67 * fcu / 1.5;
-  double get fyd => fy / 1.15;
+  double get fcd => 0.67 * fcu! / 1.5;
+  double get fyd => fy! / 1.15;
   double get leanThicknessM => leanThicknessMm / 1000;
 
   double beta(FootingType t) => switch (t) {
@@ -452,18 +470,44 @@ class FootingsDesign {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
     // so without it there is nothing to size.
-    if (config.qAllow == null) return;
+    if (missing.isNotEmpty) return;
     for (final i in inputs) {
       results.add(_design(i));
     }
   }
 
+  /// What the project has not given the design, named one at a time.
+  ///
+  /// Every one of these was a literal in this engine until the audit: 250 kPa
+  /// from a preliminary table, 30 and 400 from one project's grades, and
+  /// 1.44496908375492 from one project's dead/live division. A footing sized on
+  /// any of them is a footing for another building, and the numbers come out
+  /// plausible - which is why nothing caught it.
+  List<String> get missing => [
+    if (config.qAllow == null)
+      'the allowable bearing pressure from the soil report',
+    if (config.fcu == null) 'the concrete grade f_cu',
+    if (config.fy == null) 'the steel grade f_y',
+    if (config.serviceRatio == null)
+      'the dead-to-live split the service load is taken with',
+  ];
+
   /// Why there is no design, or null when there is one.
-  String? get refusal => config.qAllow == null
-      ? 'the allowable bearing pressure is not entered: table (3-16) of '
+  String? get refusal {
+    if (missing.isEmpty) return null;
+    final reasons = [
+      if (config.qAllow == null)
+        'the allowable bearing pressure is not entered: table (3-16) of '
             'cl. 3-5-3-10 is refused by the number register, so there is no '
-            'default to fall back on'
-      : null;
+            'default to fall back on',
+      if (config.fcu == null) 'the concrete grade f_cu is not entered',
+      if (config.fy == null) 'the steel grade f_y is not entered',
+      if (config.serviceRatio == null)
+        'the dead-to-live split is not entered: it comes from the loads, and '
+            'this project has not got them',
+    ];
+    return reasons.join('; ');
+  }
 
   final FootingsConfig config;
   final List<FootingInput> inputs;
@@ -511,7 +555,7 @@ class FootingsDesign {
 
     // Service load is the factored load over one global ratio, as the sheet
     // does it, not a sum of service actions.
-    final service = f.puKN / c.serviceRatio;
+    final service = f.puKN / c.serviceRatio!;
     final ex = f.puKN == 0 ? 0.0 : f.mxKNm / f.puKN;
     final ey = f.puKN == 0 ? 0.0 : f.myKNm / f.puKN;
 
@@ -569,7 +613,7 @@ class FootingsDesign {
     };
     final aOverB =
         math.min(f.columnBMm, f.columnHMm) / math.max(f.columnBMm, f.columnHMm);
-    final root = math.sqrt(c.fcu / c.gammaC);
+    final root = math.sqrt(c.fcu! / c.gammaC);
 
     // Punching depth: the size-effect factor is iterated three times, as the
     // sheet does, because qcup depends on d through lambda_s and through
@@ -607,14 +651,14 @@ class FootingsDesign {
     final dShear =
         maxPressure *
         math.max(cantB, cantL) /
-        (0.16 * math.sqrt(c.fcu / c.gammaC) + maxPressure / 1000);
+        (0.16 * math.sqrt(c.fcu! / c.gammaC) + maxPressure / 1000);
     final dFlexure = math.sqrt(
       math.max(momentB, momentL) * 1000000 / (c.kLimit * c.fcd * 1000),
     );
     final dRequired = [dPunch, dShear, dFlexure].reduce(math.max);
 
     final anchorage =
-        (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
+        (c.fy! <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
         c.coverMm +
         // His sheet carries one and a half bar diameters to the steel; the
         // corrected rule carries one. Which one applies is the config's, not
@@ -650,11 +694,11 @@ class FootingsDesign {
       // The slab's 6-1-3-6 minimum, kept because the workbook's Inputs block
       // carries it. It does not govern at any config in the sheet's range, and
       // it is not a footing clause.
-      c.slabK * 1000 * dActual / c.fy,
-      (c.fy <= 280
+      c.slabK * 1000 * dActual / c.fy!,
+      (c.fy! <= 280
               ? c.muMinPlain
               : c.muMinDeformed +
-                    0.003 * math.min(10, math.max(0, c.fcu - 30))) /
+                    0.003 * math.min(10, math.max(0, c.fcu! - 30))) /
           100 *
           1000 *
           thickness,
@@ -857,8 +901,19 @@ double _punchDepth(
 /// parity tests and for a screen that has nothing else to show, and it is named
 /// a sample so that nothing can mistake it for the user's footings - which is
 /// exactly what happened while it was called the workbook's state.
+/// The reference case's own config, named so nothing can mistake it for a
+/// default: 250 kPa and 30/400 are what his workbook's project carried, and the
+/// ratio is the division its loads gave. A project reads its own; this is the
+/// parity sample's, and it says so.
+const FootingsConfig sampleFootingsConfig = FootingsConfig(
+  qAllow: 250,
+  fcu: 30,
+  fy: 400,
+  serviceRatio: 1.44496908375492,
+);
+
 FootingsDesign sampleFootings([
-  FootingsConfig config = const FootingsConfig(qAllow: 250),
+  FootingsConfig config = sampleFootingsConfig,
 ]) => FootingsDesign(config, [
   FootingInput(
     code: 'F1',
@@ -992,7 +1047,7 @@ FootingsDesign sampleFootings([
 /// 56.806 m3 reinforced, 9.228 m3 plain, 1.749 t, 180.9 m3 excavation,
 /// 112.873 m3 backfill, 87.394 m2 formwork, 0.442 of the plan.
 FootingsDesign hisFootings([
-  FootingsConfig config = const FootingsConfig(qAllow: 250),
+  FootingsConfig config = sampleFootingsConfig,
 ]) => FootingsDesign(config, [
   FootingInput(
     code: 'F1',
@@ -1125,7 +1180,7 @@ FootingsDesign hisFootings([
 /// first one, not the last.
 FootingsDesign footingsForModel(
   BuildingModel model, {
-  FootingsConfig config = const FootingsConfig(qAllow: 250),
+  FootingsConfig config = const FootingsConfig(),
 }) {
   final design = modelColumnDesign(model);
   final inputs = <FootingInput>[];

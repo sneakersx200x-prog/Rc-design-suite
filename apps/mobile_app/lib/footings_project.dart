@@ -171,12 +171,28 @@ class FootingsProject {
   /// Loads!C35)`. The app carried the value that division gave on one project
   /// as a constant, which is right until the dead/live split changes.
   void setServiceRatio(ServiceRatio? r) {
-    if (r == null) return;
-    if ((config.serviceRatio - r.ratio).abs() < 1e-12 &&
+    // Null clears it. It used to return on null, which kept the last ratio the
+    // screen had seen - so a project whose loads were emptied went on dividing
+    // by a split nobody could see any more.
+    if (r == null) {
+      if (config.serviceRatio == null) return;
+      config = _copyConfig(clearServiceRatio: true);
+      return;
+    }
+    if (config.serviceRatio != null &&
+        (config.serviceRatio! - r.ratio).abs() < 1e-12 &&
         config.serviceRatioCapped == r.capped) {
       return;
     }
     config = _copyConfig(serviceRatio: r.ratio, serviceRatioCapped: r.capped);
+  }
+
+  /// The grades the footings are designed on, from the project's own materials.
+  /// They are not the code - 30 and 400 were one project's grades - so they are
+  /// kept with the project, and the design refuses while either is absent.
+  void setMaterials({double? fcu, double? fy}) {
+    if (config.fcu == fcu && config.fy == fy) return;
+    config = _copyConfig(fcu: fcu, fy: fy, clearMaterials: true);
   }
 
   void setCorrectedCover(bool corrected) {
@@ -188,6 +204,10 @@ class FootingsProject {
     bool? correctedCover,
     double? serviceRatio,
     bool? serviceRatioCapped,
+    bool clearServiceRatio = false,
+    double? fcu,
+    double? fy,
+    bool clearMaterials = false,
   }) {
     return FootingsConfig(
       qAllow: config.qAllow,
@@ -209,13 +229,15 @@ class FootingsProject {
       muMinPlain: config.muMinPlain,
       muMinDeformed: config.muMinDeformed,
       maxSizeM: config.maxSizeM,
-      fcu: config.fcu,
-      fy: config.fy,
+      fcu: clearMaterials ? fcu : (fcu ?? config.fcu),
+      fy: clearMaterials ? fy : (fy ?? config.fy),
       betaInterior: config.betaInterior,
       betaEdge: config.betaEdge,
       betaCorner: config.betaCorner,
       gammaC: config.gammaC,
-      serviceRatio: config.serviceRatio,
+      serviceRatio: clearServiceRatio
+          ? serviceRatio
+          : (serviceRatio ?? config.serviceRatio),
       minThicknessStep: config.minThicknessStep,
       iterateSizing: config.iterateSizing,
     );
@@ -265,6 +287,11 @@ class FootingsProject {
     'footingBarMm': config.footingBarMm,
     'serviceRatio': config.serviceRatio,
     'serviceRatioCapped': config.serviceRatioCapped,
+    // The grades are the project's, not the code's: a project designed on C40
+    // and 500-grade steel that comes back on the engine's 30/400 is a footing
+    // for another building, and nothing on the screen would say so.
+    'fcu': config.fcu,
+    'fy': config.fy,
   };
 
   static FootingsConfig _configFromJson(Object? raw) {
@@ -279,10 +306,11 @@ class FootingsProject {
       columnBarMm: (raw['columnBarMm'] as num?)?.toDouble() ?? base.columnBarMm,
       footingBarMm:
           (raw['footingBarMm'] as num?)?.toDouble() ?? base.footingBarMm,
-      serviceRatio:
-          (raw['serviceRatio'] as num?)?.toDouble() ?? base.serviceRatio,
+      serviceRatio: (raw['serviceRatio'] as num?)?.toDouble(),
       serviceRatioCapped:
           raw['serviceRatioCapped'] as bool? ?? base.serviceRatioCapped,
+      fcu: (raw['fcu'] as num?)?.toDouble(),
+      fy: (raw['fy'] as num?)?.toDouble(),
     );
   }
 

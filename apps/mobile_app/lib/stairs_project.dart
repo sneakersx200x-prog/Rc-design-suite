@@ -21,7 +21,12 @@ import 'project_store.dart';
 class StairsProject {
   StairsProject({StairSpaceInput? space, StairInput? base})
     : space = space ?? const StairSpaceInput(),
-      base = base ?? const StairInput();
+      // No grade: the project's own is put on it before anything is
+      // designed, and a stair without one is refused rather than designed on
+      // the 25 MPa this used to carry.
+      base =
+          base ??
+          StairInput(coverMm: const CoverInputs().slab.governingCoverMm);
 
   static StairsProject shared = StairsProject();
 
@@ -103,7 +108,28 @@ class StairsProject {
 
   void setSpace(StairSpaceInput next) => space = next;
 
-  void setBase(StairInput next) => base = next;
+  /// True once the engineer has changed the flight himself. The grades the app
+  /// puts on it from the project are not an edit, so they do not make the
+  /// schedule claim a stair he never set.
+  bool flightEdited = false;
+
+  void setBase(StairInput next) {
+    base = next;
+    flightEdited = true;
+  }
+
+  /// The project's grades, put on the flight before anything is designed.
+  ///
+  /// The stair used to be designed on the engine's own 25 MPa whatever the
+  /// project carried, and its cover on a 20 mm nobody had asked a table for.
+  /// Both now come from the project: the grade from the project's materials,
+  /// the cover from the cover module through [baseWithGoverningCover]. A
+  /// project that has not entered a grade gets no stair, and the screen says
+  /// which value it is waiting for.
+  void applyProjectMaterials({double? fcu, double? fy}) {
+    if (base.fcu == fcu && (fy == null || base.fy == fy)) return;
+    base = base.copyWith(fcu: fcu, fy: fy ?? base.fy);
+  }
 
   Map<String, dynamic> toJson() => {
     'space': space.toJson(),

@@ -16,7 +16,6 @@ import '../combined_footing_engine.dart';
 import '../combined_footing_project.dart';
 import '../pile_cap_engine.dart';
 import '../pile_cap_project.dart';
-import '../stair_engine.dart';
 import '../stairs_project.dart';
 
 /// True once the engineer has changed the cap away from its starter numbers.
@@ -30,4 +29,9 @@ bool combinedFootingIsSet() => !identical(
 );
 
 /// True once the engineer has changed the flight.
-bool stairIsSet() => !identical(StairsProject.shared.input, const StairInput());
+///
+/// Not an identity test against a constant any more: the app puts the project's
+/// grades on the flight before it is designed, so the object is never the
+/// untouched literal. The flag is set by the screen's own edit and by nothing
+/// else.
+bool stairIsSet() => StairsProject.shared.flightEdited;

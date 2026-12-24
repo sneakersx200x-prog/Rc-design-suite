@@ -399,7 +399,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
             return dxfBytes(
               SlabDxf(
                 design: d,
-                coverMm: AppState.instance.number('slab', 'cover', 20),
+                // The same cover the design on this screen used, so the
+                // drawing and the design cannot be two different numbers.
+                coverMm: _values.cover!,
                 panel: p.id,
                 projectName: name,
                 revision: 'A',

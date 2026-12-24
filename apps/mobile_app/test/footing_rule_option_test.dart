@@ -26,7 +26,7 @@ void main() {
 
   test('the corrected rule comes out at 681 on the same footing', () {
     final corrected = sampleFootings(
-      const FootingsConfig(qAllow: 250, correctedCover: true),
+      const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492, correctedCover: true),
     );
     final f1 = corrected.results.first;
     expect(f1.thicknessMm, 681);
@@ -37,9 +37,9 @@ void main() {
   test('the difference is exactly the cover and half a bar', () {
     final sheet = sampleFootings().results.first;
     final corrected = sampleFootings(
-      const FootingsConfig(qAllow: 250, correctedCover: true),
+      const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492, correctedCover: true),
     ).results.first;
-    final config = const FootingsConfig(qAllow: 250, correctedCover: true);
+    final config = const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492, correctedCover: true);
     final expected =
         (FootingsConfig.sheetCoverMm - config.coverMm) +
         (config.footingBarMm * 0.5);
@@ -50,8 +50,8 @@ void main() {
   test('the option is on the config, so the sheet and the screen agree', () {
     // Nothing about the rule lives on a screen: the design reads it from the
     // config it was handed, which is the object the project holds.
-    const on = FootingsConfig(qAllow: 250, correctedCover: true);
-    const off = FootingsConfig(qAllow: 250);
+    const on = FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492, correctedCover: true);
+    const off = FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492);
     expect(on.barDepthMm, on.footingBarMm);
     expect(off.barDepthMm, 1.5 * off.footingBarMm);
     expect(off.coverGoverns, contains('50'));

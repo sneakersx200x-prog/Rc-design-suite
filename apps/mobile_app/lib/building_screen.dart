@@ -79,14 +79,11 @@ class _SetReportButtonState extends State<_SetReportButton> {
   List<String> _movedSince(BuildingModel model) {
     final covers = coverInputsFromAppState();
     final out = <String>[];
+    // The project's own soil and grades, the same config every other footing
+    // path takes: this line carried a literal 250 kPa and a 30/400 fallback.
     final footings = footingsForModel(
       model,
-      config: FootingsConfig(
-        qAllow: 250,
-        fcu: materialsFromAppState().fcu ?? 30,
-        fy: materialsFromAppState().fy ?? 400,
-        minThicknessMm: haunchFromAppState().singleFootingMm ?? 400,
-      ),
+      config: footingsConfigFromAppState(),
     ).config;
     if (covers.footingMm != footings.coverMm) {
       out.add(

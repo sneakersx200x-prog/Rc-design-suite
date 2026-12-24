@@ -65,7 +65,11 @@ class _AggregateScreenState extends State<AggregateScreen> {
         .round()
         .clamp(1, 4)
         .toInt();
-    _fcu = a.number('model', 'fcu', 30);
+    // The project's one grade, under the key every other screen reads it by:
+    // module 'slab', key 'fcu'. This screen read and wrote 'model'/'fcu', so a
+    // grade entered here left every other screen reporting f_cu as not entered,
+    // and the app believed the empty one.
+    _fcu = a.number('slab', 'fcu', 30);
     // The fire period is the project's, not the screen's: the column's least
     // dimension is read off جدول ٢-٢٨ for that period, and a screen that asked
     // the table for two hours while the project says three was answering a
@@ -483,7 +487,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             source: 'مدخل المشروع — بيفرّق في الغطاء عند ٢٥',
             onChanged: (v) {
               setState(() => _fcu = v);
-              AppState.instance.touch('model', 'fcu', v);
+              AppState.instance.touch('slab', 'fcu', v);
             },
           ),
           Builder(

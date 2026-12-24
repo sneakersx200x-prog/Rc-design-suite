@@ -210,7 +210,7 @@ void main() {
             openingLengthMm: 2600,
             openingWidthMm: 3400,
           ),
-          const StairInput(),
+          const StairInput(fcu: 25, coverMm: 20),
           'floor to floor ${h.round()} mm',
         );
       }
@@ -225,14 +225,14 @@ void main() {
           openingLengthMm: 6000,
           openingWidthMm: 1400,
         ),
-        const StairInput(),
+        const StairInput(fcu: 25, coverMm: 20),
         'one flight at ${h.round()} mm',
       );
     }
   });
 
   test('the landing anchorage is one set of numbers, and the check reads them', () {
-    final d = _detail(const StairSpaceInput(), const StairInput());
+    final d = _detail(const StairSpaceInput(), const StairInput(fcu: 25, coverMm: 20));
     // The fields the shop drawing prints: bearing, support, hook, and what they
     // add up to.
     expect(d.bearingMm, 200);
@@ -273,7 +273,7 @@ void main() {
           openingLengthMm: 2600,
           openingWidthMm: 3400,
         ),
-        const StairInput(),
+        const StairInput(fcu: 25, coverMm: 20),
         'storey ${h.round()} mm',
       );
     }
@@ -298,7 +298,7 @@ void main() {
         greaterThanOrEqualTo(StairRules.comfortMin.value - 0.5),
       );
       expect(s.comfortMm, lessThanOrEqualTo(StairRules.comfortMax.value + 0.5));
-      checkOne(si, const StairInput(), '$n risers');
+      checkOne(si, const StairInput(fcu: 25, coverMm: 20), '$n risers');
     }
   });
 
@@ -309,7 +309,7 @@ void main() {
     // a step inside the flight.
     final d = _detail(
       const StairSpaceInput(floorHeightMm: 3000),
-      const StairInput(),
+      const StairInput(fcu: 25, coverMm: 20),
     );
     final s = d.space;
     expect(s.goingsPerFlightList, isNotEmpty);
@@ -325,7 +325,7 @@ void main() {
   });
 
   test('both ends of S1 are inside their landings, and the legs add up', () {
-    final d = _detail(const StairSpaceInput(), const StairInput());
+    final d = _detail(const StairSpaceInput(), const StairInput(fcu: 25, coverMm: 20));
     final s = d.space;
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
     final landing = d.landingMm;
@@ -363,7 +363,7 @@ void main() {
   });
 
   test('each geometry limit is its own check, with its own source', () {
-    final d = _detail(const StairSpaceInput(), const StairInput());
+    final d = _detail(const StairSpaceInput(), const StairInput(fcu: 25, coverMm: 20));
     StairCheck byName(String n) => d.checks.firstWhere((c) => c.name == n);
 
     // Three limits from two places used to be printed as one line, which made a
@@ -418,7 +418,7 @@ void main() {
     expect(s.comfortMm, greaterThanOrEqualTo(StairRules.comfortMin.value));
     expect(s.fits, isTrue);
 
-    final d = _detail(si, const StairInput());
+    final d = _detail(si, const StairInput(fcu: 25, coverMm: 20));
     for (final c in d.checks.where(
       (c) => c.name == 'Riser, going and the comfort relation',
     )) {
@@ -445,7 +445,7 @@ void main() {
   });
 
   test('the height he is looking at: 3.00 m is 18 risers, and 2.664 m is 16', () {
-    final three = _detail(const StairSpaceInput(), const StairInput());
+    final three = _detail(const StairSpaceInput(), const StairInput(fcu: 25, coverMm: 20));
     expect(three.space.risersTotal, 18);
     expect(three.space.riserMm.round(), 167);
     expect(three.space.risersPerFlight, [9, 9]);
@@ -455,7 +455,7 @@ void main() {
     // that reads 297 with 16 risers is a stair 2664 mm high, not 3000.
     final short = _detail(
       const StairSpaceInput(floorHeightMm: 2664),
-      const StairInput(),
+      const StairInput(fcu: 25, coverMm: 20),
     );
     expect(short.space.risersTotal, 16);
     expect(short.space.riserMm, 166.5);
