@@ -4,20 +4,46 @@ import 'package:astruct/launch_intro.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/main.dart';
 
+/// The app keeps a motion running - the logo's own, since the start screen
+/// turns his A over into it - so `pumpAndSettle` never returns on a screen that
+/// carries it. A fixed number of frames is enough for the splash to hand over
+/// and for a rebuild to land, and it makes no promise about a quiet frame that
+/// never comes.
+Future<void> settleFrames(WidgetTester tester, [int frames = 24]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// Frames until [target] is on screen, bounded. The start screen runs its own
+/// motion and then hands over, and how many frames that takes is its business;
+/// the test waits for the thing it is going to tap rather than guessing a
+/// duration or waiting for a quiet frame that never comes.
+Future<void> pumpUntil(
+  WidgetTester tester,
+  Finder target, {
+  int frames = 400,
+}) async {
+  for (var i = 0; i < frames && target.evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
 // The opening film lies over the splash, so a test that wants the app behind it
 // dismisses it first, exactly as a man does: one tap, or the failure path when
 // there is no video platform at all, which is the case in a test.
 Future<void> _openApp(WidgetTester tester) async {
   await tester.pumpWidget(const RcDesignSuiteApp());
   await tester.pump(const Duration(seconds: 1));
-  await tester.pumpAndSettle();
+  await settleFrames(tester);
   if (find.byType(LaunchIntro).evaluate().isNotEmpty) {
     final state = tester.state<LaunchIntroState>(find.byType(LaunchIntro));
     if (state.overlayShown) {
       await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
     }
   }
+  await pumpUntil(tester, find.textContaining('Start a design'));
 }
 
 void main() {
@@ -26,8 +52,8 @@ void main() {
   ) async {
     await _openApp(tester);
     // The splash comes first; the home is one tap behind it.
-    await tester.tap(find.textContaining('Get started'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Start a design'));
+    await settleFrames(tester);
     expect(find.textContaining('Slabs'), findsWidgets);
     // The module grid is below the cards, so the tiles are read after a scroll.
     await tester.dragUntilVisible(
@@ -67,20 +93,20 @@ void main() {
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {
     await _openApp(tester);
-    await tester.tap(find.textContaining('Get started'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Start a design'));
+    await settleFrames(tester);
     // One slabs screen now: the module tile and the card both open it, and it
     // opens on the panel list. The entry is below the fold once the tools
     // section is on the home screen, and the home screen scrolls - so the test
     // scrolls to it rather than assuming an 800x600 window shows everything.
     await tester.ensureVisible(find.text('Panel by panel'));
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     await tester.tap(find.text('Panel by panel'));
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     expect(find.textContaining('PANELS'), findsWidgets);
     // The panel table is the screen's last tab.
     await tester.tap(find.text('RESULTS'));
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     await tester.dragUntilVisible(
       find.textContaining('Panel table'),
       find.byType(Scrollable).first,
