@@ -53,14 +53,33 @@ const Key kDrawingKey = ValueKey('start-drawing');
 /// mark's was 188 x 211 on a 540-wide render - the same centre, 27 % wider and
 /// 45 % taller, and the switch jumped in size every three seconds.
 ///
-/// 211 / 305 = 0.692: the drawing is shown at that scale, so its ink height
-/// matches the mark's and the centre does not move. The picture is not changed
-/// and not cropped - only how large it is drawn.
-const double kDrawingInkScale = 0.835;
+/// In the 120 x 140 box the drawing is fitted by its height, 140 logical px,
+/// and its ink is 98.3 % of its file: 137.6 px. The mark's ink in the same box
+/// is 112.9 px, and 112.9 / 137.6 = 0.820, which is the scale below. The picture
+/// is not changed and not cropped - only how large it is drawn.
+const double kDrawingInkScale = 0.820;
 
-/// The drawing's ink sits on the mark's own centre, so it is not lifted: the two
-/// centres measured on the rendered frames are both at x = 179 of 360.
-const double kDrawingInkLift = 0;
+/// The drawing's ink sits on the mark's own centre. It was 3.5 px high on a
+/// 540-wide render of the old, 20 % larger box; at the box below the two centres
+/// measured on the rendered pixels are on top of each other, so nothing is
+/// shifted. The number stays a constant because it is a measurement, not a
+/// preference, and start_mark_size_test.dart holds it.
+const double kDrawingInkShiftDown = 0;
+
+/// The box both pictures are drawn in, two thirds of the 180 x 210 it was.
+///
+/// At 540 wide the mark's ink was 211 px and the drawing's 258: the picture was
+/// bigger than the logo beside it and the switch read as a jump, and both were
+/// asked to come down to 169 px. The mark's file is 1024 square with its ink
+/// 964 wide - 94.1 % of the file - so a 120 px box draws its ink at 112.9
+/// logical px, which is 169 px on a 540-wide screen and 338 on a 1080-wide one.
+/// The drawing's own scale holds the two inks equal inside the box.
+const double kMarkBoxWidth = 120;
+const double kMarkBoxHeight = 140;
+
+/// The box the mark and the drawing are drawn in, keyed so a test can read its
+/// pixels instead of trusting the layout arithmetic.
+const Key kMarkCanvasKey = ValueKey('start-mark-canvas');
 
 /// His own file, used as it is.
 ///
@@ -70,6 +89,14 @@ const double kDrawingInkLift = 0;
 /// ground is already transparent and it sits on the black with no plate, no
 /// edge and no square behind it. Nothing is stripped from it.
 const String kMarkAsset = 'assets/brand/mark.png';
+
+/// The pixels the picture is drawn into, so Flutter decodes it once at the
+/// device's own resolution instead of at 1024 and scaling it down 3.7 times.
+int? _cacheWidth(BuildContext context) {
+  final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+  final w = (kMarkBoxWidth * dpr).round();
+  return w > 0 ? w : null;
+}
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key, this.onStart, this.playIntro = true});
@@ -671,32 +698,45 @@ class _SwitchingMarkState extends State<_SwitchingMark>
                     ..rotateZ(tilt * math.pi / 180),
                   child: Transform.scale(
                     scaleX: squash,
-                    child: SizedBox(
-                      width: 180,
-                      height: 210,
-                      child: state.building
-                          ? Transform.translate(
-                              offset: const Offset(0, -kDrawingInkLift),
-                              child: Transform.scale(
-                                scale: kDrawingInkScale,
-                                child: Image.asset(
-                                  kDrawingAsset,
-                                  key: kDrawingKey,
-                                  fit: BoxFit.contain,
-                                  filterQuality: FilterQuality.high,
-                                  isAntiAlias: true,
-                                  errorBuilder: (context, _, _) =>
-                                      const SizedBox.shrink(),
+                    child: RepaintBoundary(
+                      key: kMarkCanvasKey,
+                      child: SizedBox(
+                        width: kMarkBoxWidth,
+                        height: kMarkBoxHeight,
+                        child: state.building
+                            ? Transform.translate(
+                                offset: const Offset(0, kDrawingInkShiftDown),
+                                child: Transform.scale(
+                                  scale: kDrawingInkScale,
+                                  child: Image.asset(
+                                    kDrawingAsset,
+                                    key: kDrawingKey,
+                                    fit: BoxFit.contain,
+                                    // A 3.7x downscale through `high` alone
+                                    // broke the drawing's dimension line and
+                                    // its arrowheads into dots. Pre-scaling to
+                                    // the device's own pixels once, then
+                                    // letting the sampler mip, keeps them
+                                    // joined.
+                                    cacheWidth: _cacheWidth(context),
+                                    filterQuality: FilterQuality.medium,
+                                    isAntiAlias: true,
+                                    errorBuilder: (context, _, _) =>
+                                        const SizedBox.shrink(),
+                                  ),
                                 ),
+                              )
+                            : Image.asset(
+                                kMarkAsset,
+                                key: kMarkKey,
+                                fit: BoxFit.contain,
+                                cacheWidth: _cacheWidth(context),
+                                filterQuality: FilterQuality.medium,
+                                isAntiAlias: true,
+                                errorBuilder: (context, _, _) =>
+                                    const SizedBox.shrink(),
                               ),
-                            )
-                          : Image.asset(
-                              kMarkAsset,
-                              key: kMarkKey,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, _, _) =>
-                                  const SizedBox.shrink(),
-                            ),
+                      ),
                     ),
                   ),
                 );
