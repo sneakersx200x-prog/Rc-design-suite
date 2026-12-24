@@ -442,9 +442,8 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
     value: '',
     source: '8-8-2-2 · p.151',
     note:
-        'When 0.20 < theta <= 0.30 the chapter asks for a '
-        'second-order analysis. The module has P_tot and V_tot per '
-        'storey; the second-order displacement is what is missing.',
+        'The chapter asks for a second-order analysis above theta '
+        '0.20; the module has P_tot and V_tot, not the displacement.',
     kind: SeismicRowKind.notBuilt,
   ),
   SeismicRow(
@@ -470,12 +469,12 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
     label: 'The numbers the project already holds',
     value: '',
     source: '8-7-1 · p.134',
+    // Short on purpose: a note that wraps to five lines pushes the last row
+    // of the sheet into the footnote at the foot of the page.
     note:
-        'The storey heights, the plan and the loads are typed here, '
-        'not read from the project. The model carries the floors '
-        'and their heights, and the loads are areal, so a storey '
-        'weight is not in it: reading a half-built model would put '
-        'a number on the page that nobody chose.',
+        'Typed here, not read from the project: the model has no '
+        'storey weight, and a half-built model puts a number on the '
+        'page that nobody chose.',
     kind: SeismicRowKind.notBuilt,
   ),
   SeismicRow(

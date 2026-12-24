@@ -226,10 +226,8 @@ class SeismicPdfReport {
         drawing: (height) => pw.SizedBox(),
         meta: _meta(),
         note:
-            'The storey forces are printed top down, one line per storey, and '
-            'each check carries the limit the chapter states. The assumptions '
-            'the run recorded are here in its own words, and the parts of the '
-            'chapter this sheet does not carry are named every time.',
+            'Storey forces top down, one line per storey; each check carries '
+            'the limit the chapter states, and every gap is named.',
         flow: [
           if (v != null)
             ReportShell.section(f, 'THE STOREYS', [
@@ -269,10 +267,8 @@ class SeismicPdfReport {
               'The Arabic page',
               '',
               '',
-              'This sheet prints its own words in English: the PDF writer '
-                  'shapes Arabic letter by letter and is not a bidi engine, so '
-                  'a mixed line comes out jumbled. The screen carries the '
-                  'Arabic.',
+              'English on paper: the PDF writer is not a bidi engine, so a '
+                  'mixed line jumbles. The screen carries the Arabic.',
               'REVIEW',
             ),
           ]),
