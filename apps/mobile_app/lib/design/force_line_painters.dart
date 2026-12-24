@@ -370,29 +370,40 @@ class LineDiagramPainter extends CustomPainter {
         _dash(canvas, path, linePaint, 2.2, 4.5);
     }
 
-    // The value at every point the solver returned, and every extreme, written
-    // on the drawing. A label that would land on one already written is moved
-    // to the other side of the line, and if both sides are taken it is left
-    // out: a number drawn on top of another number is a number nobody can read.
+    // One label per position on the drawing.
+    //
+    // The solver returns a point wherever the diagram changes and wherever it
+    // jumps, and two of those can sit within a pixel of each other: the end of
+    // a span and the start of the next, a breakpoint and a zero crossing. Each
+    // used to get its own label, so the reader saw -15.44 twice, 3.86 twice and
+    // a zero at each end, and had no way to tell a repeated number from two
+    // different ones.
+    //
+    // So the labels are grouped by the pixel they land on. A group whose values
+    // are all the same prints once. A group with two different values is a
+    // jump, and it prints both, one above the line and one below, with a short
+    // tick between them so the pair reads as one place with two values.
+    for (final p in points) {
+      canvas.drawCircle(
+        Offset(xOf(p.atM), yOf(p.value)),
+        2,
+        Paint()..color = fill,
+      );
+    }
     final placed = <Rect>[];
-    for (var i = 0; i < points.length; i++) {
-      final p = points[i];
-      final x = xOf(p.atM), y = yOf(p.value);
-      canvas.drawCircle(Offset(x, y), 2, Paint()..color = fill);
-      final isExtreme = p.value.abs() >= mag - 1e-9;
-      final changesSign = i > 0 && points[i - 1].value.sign != p.value.sign;
-      if (!labelEveryPoint && !isExtreme && !changesSign) continue;
-      final label = _text(_num(p.value), st.ink, 8, w: FontWeight.w700);
+    final groups = <int, List<double>>{};
+    for (final p in points) {
+      (groups[xOf(p.atM).round()] ??= <double>[]).add(p.value);
+    }
+    void drawLabel(double value, double x, {required bool above}) {
+      final label = _text(_num(value), st.ink, 8, w: FontWeight.w700);
+      final y = yOf(value);
       final lx = (x - label.width / 2)
           .clamp(0.0, math.max(0.0, size.width - label.width))
           .toDouble();
-      final candidates = [
-        y - label.height - 5,
-        y + 4,
-        y - label.height - 14,
-        y + 13,
-      ];
-      var painted = false;
+      final candidates = above
+          ? [y - label.height - 5, y - label.height - 14, y + 4]
+          : [y + 4, y + 13, y - label.height - 5];
       for (final ly0 in candidates) {
         final ly = ly0
             .clamp(0.0, math.max(0.0, size.height - label.height))
@@ -401,10 +412,30 @@ class LineDiagramPainter extends CustomPainter {
         if (placed.any((o) => o.overlaps(r))) continue;
         placed.add(r);
         label.paint(canvas, Offset(lx, ly));
-        painted = true;
-        break;
+        return;
       }
-      if (!painted && p.value.abs() < 1e-9) continue;
+    }
+
+    for (final entry in groups.entries) {
+      final x = entry.key.toDouble();
+      final values = entry.value;
+      final hi = values.reduce(math.max), lo = values.reduce(math.min);
+      final jumped = (hi - lo).abs() > 1e-6;
+      if (!jumped) {
+        drawLabel(values.first, x, above: values.first >= 0);
+        continue;
+      }
+      drawLabel(hi, x, above: true);
+      drawLabel(lo, x, above: false);
+      // The tick that says these two belong to one place.
+      final yTop = yOf(hi), yBottom = yOf(lo);
+      canvas.drawLine(
+        Offset(x, yTop + 3),
+        Offset(x, yBottom - 3),
+        Paint()
+          ..color = fill.withValues(alpha: 0.55)
+          ..strokeWidth = 1,
+      );
     }
 
     if (markerAtM != null) {
