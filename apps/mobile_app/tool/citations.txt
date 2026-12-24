@@ -939,3 +939,13 @@
 #   belongs to the clause that starts on p.6-81.
 6-8-1-3
 6-1-7
+
+# verified - read on printed p.6-70 (PDF 261, chapter 6 offset +191): the page
+#   gives the critical sections for bending (6-2-2-7-6), that the moments are
+#   taken from all the forces on one side of the section (6-2-2-7-7), and the
+#   distribution of the reinforcement of a square footing over its full width
+#   (6-2-2-7-8) and of a rectangular one (6-2-2-7-9). At the foot of the page:
+#   A_sm / A_s = 2 / ((A/B') + 1) = 2B'/(A+B'), Eq [6-59], the concentration of
+#   the footing reinforcement in the short direction. Read by Main on
+#   2026-12-24, image kept at /downloads/p670-261.png.
+6-59
