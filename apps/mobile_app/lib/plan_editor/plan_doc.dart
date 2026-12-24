@@ -427,6 +427,11 @@ class PlanDoc {
         ],
       );
 
+  /// The same drawing with its holes taken from the list that holds them, each
+  /// carrying its place in that list. The holes are the project's, not the
+  /// drawing's: this is how the drawing shows what the list says.
+  PlanDoc withOpenings(List<PlanOpening> rows) => _copy(openings: rows);
+
   /// The same drawing with one hole's place in the project's list recorded.
   PlanDoc withOpeningIndex(String id, int index) => _copy(
         openings: [

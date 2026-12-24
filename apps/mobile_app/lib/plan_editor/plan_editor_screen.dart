@@ -7,6 +7,8 @@
 // form: the sheet fills it, the tools sit over the sheet, and the numbers sit
 // under it.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -57,10 +59,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   double _columnSizeM = 0.50;
   double _beamWidthM = 0.25;
 
-  /// How many holes the store held when this drawing last read or wrote it.
-  /// A hole another screen added while the drawing is open is not this
-  /// drawing's to delete, so the write puts it back.
-  int _openingsSeen = 0;
   Size _canvasSize = Size.zero;
   String? _note;
   final Set<PlanLayer> _hidden = <PlanLayer>{};
@@ -146,18 +144,61 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (held == null) _commit(_doc.withStoreId(run.id, name));
   }
 
-  /// Writes the holes the drawing holds. The store keeps its list in one place
-  /// ([AppState.setOpenings]); the drawing writes the holes it draws, and puts
-  /// back any hole that was added elsewhere while it was open.
-  void _syncOpenings() {
+  /// The holes belong to the project, not to this drawing.
+  ///
+  /// The drawing reads them from the one list that holds them and writes one
+  /// change at a time - this hole added, this hole moved, this hole gone. A
+  /// drawing that kept its own copy of the list and wrote the whole thing back
+  /// is a drawing that brings back a hole somebody deleted while it was open,
+  /// which is worse than not deleting it at all.
+  void _reloadHoles() {
+    final rows = AppState.instance.openings;
+    _commit(_doc.withOpenings([
+      for (var i = 0; i < rows.length; i++)
+        PlanOpening(
+          id: 'O${i + 1}',
+          a: Offset(rows[i].x0, rows[i].y0),
+          b: Offset(rows[i].x1, rows[i].y1),
+          storeIndex: i,
+        ),
+    ]));
+  }
+
+  /// Adds one hole to the list, and shows the list as it now is.
+  void _addHole(Offset a, Offset b) {
     final held = [...AppState.instance.openings];
-    final extra = held.length > _openingsSeen ? held.sublist(_openingsSeen) : const <SlabOpening>[];
-    AppState.instance.setOpenings([
-      for (final o in _doc.openings)
-        SlabOpening(x0: o.box.minX, y0: o.box.minY, x1: o.box.maxX, y1: o.box.maxY),
-      ...extra,
-    ]);
-    _openingsSeen = _doc.openings.length + extra.length;
+    held.add(SlabOpening(
+      x0: math.min(a.dx, b.dx),
+      y0: math.min(a.dy, b.dy),
+      x1: math.max(a.dx, b.dx),
+      y1: math.max(a.dy, b.dy),
+    ));
+    AppState.instance.setOpenings(held);
+    _reloadHoles();
+  }
+
+  /// Moves one hole by its place in the list.
+  void _moveHole(int index, Offset delta) {
+    final held = [...AppState.instance.openings];
+    if (index < 0 || index >= held.length) return;
+    final o = held[index];
+    held[index] = SlabOpening(
+      x0: o.x0 + delta.dx,
+      y0: o.y0 + delta.dy,
+      x1: o.x1 + delta.dx,
+      y1: o.y1 + delta.dy,
+    );
+    AppState.instance.setOpenings(held);
+    _reloadHoles();
+  }
+
+  /// Takes one hole out of the list by its place in it.
+  void _removeHole(int index) {
+    final held = [...AppState.instance.openings];
+    if (index < 0 || index >= held.length) return;
+    held.removeAt(index);
+    AppState.instance.setOpenings(held);
+    _reloadHoles();
   }
 
   /// Writes one wall to the project: as its own row when it has no name there
@@ -191,9 +232,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   void _moveSelection(Offset delta) {
     final id = _selectedId;
     if (id == null) return;
+    final hole = _doc.openingById(id);
+    if (hole != null && hole.storeIndex != null) {
+      _moveHole(hole.storeIndex!, delta);
+      return;
+    }
     _commit(_doc.move(id, delta));
     _syncRun(id);
-    if (_doc.openingById(id) != null) _syncOpenings();
   }
 
   void _copySelection() {
@@ -209,7 +254,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             : next.openings.last.id;
     setState(() => _selectedId = made);
     _syncRun(made, asNew: true);
-    if (next.openings.length > _doc.openings.length) _syncOpenings();
+    if (next.openings.length > _doc.openings.length) {
+      final o = next.openings.last;
+      _addHole(o.a, o.b);
+    }
   }
 
   void _rotateSelection() {
@@ -233,10 +281,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         anchor: _anchor,
         segments: _doc.segments,
         points: _doc.snapPoints,
-        // A rectangle is two free corners, not a direction: with the right
-        // angle on, the second corner was pulled onto the first one's axis and
-        // every hole came out as a line - which the drawing then refused as too
-        // small, and rightly.
+        // ORTHO and PERP hold a *direction*: the second point of a run is kept
+        // on the first one's axis, which is what makes a wall square. A
+        // rectangle is not a direction - it is two free corners - so on the hole
+        // tool the right angle is off for the second corner. With it on, the
+        // second corner was pulled onto the first one's axis and every hole came
+        // out as a line, which the drawing then refused as too small, rightly.
+        //
+        // This is off for the hole tool and for nothing else: a wall, a beam and
+        // a column still snap square. Do not widen it to them, and do not remove
+        // it on the grounds that a snap should work everywhere - it works
+        // everywhere it describes the geometry, and a rectangle is the case it
+        // does not describe.
         settings: _tool == PlanTool.opening
             ? _snap.copyWith(ortho: false, perpendicular: false)
             : _snap,
@@ -280,15 +336,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           });
           return;
         }
-        final next = _doc.addOpening(_anchor!, p);
+        final a0 = _anchor!;
         _anchor = null;
+        final next = _doc.addOpening(a0, p);
         if (identical(next, _doc)) {
           setState(() => _note = tr('a hole that size is a slip of the finger'));
           return;
         }
-        _selectedId = next.openings.last.id;
-        _commit(next);
-        _syncOpenings();
+        _addHole(a0, p);
+        setState(() => _selectedId = _doc.openings.isEmpty ? null : _doc.openings.last.id);
       case PlanTool.wall:
         if (_anchor == null) {
           setState(() {
@@ -336,10 +392,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             }
           }
         }
-        final wasOpening = h.kind == PlanHitKind.opening;
+        if (h.kind == PlanHitKind.opening) {
+          final hole = _doc.openingById(h.id);
+          setState(() => _selectedId = null);
+          if (hole?.storeIndex != null) _removeHole(hole!.storeIndex!);
+          return;
+        }
         setState(() => _selectedId = null);
         _commit(_doc.remove(h.id));
-        if (wasOpening) _syncOpenings();
     }
   }
 

@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/beams_store.dart';
+import 'package:astruct/load_chain.dart' show SlabOpening;
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
@@ -153,6 +154,49 @@ void main() {
     expect(members.single.id, 'D1');
     expect(members.single.lengthM, greaterThan(0.5));
     expect(projectWalls(), isNull, reason: 'a beam is not a wall row');
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a hole deleted outside the drawing stays deleted', (tester) async {
+    // The drawing does not keep its own copy of the holes and write the list
+    // back. A user who deletes a hole on the slabs screen and finds it on the
+    // plan again has deleted nothing, which is worse than not being able to
+    // delete it.
+    AppState.instance.setOpenings(const [
+      SlabOpening(x0: 1, y0: 1, x1: 3, y1: 3),
+      SlabOpening(x0: 5, y0: 5, x1: 7, y1: 6),
+    ]);
+    await pumpEditor(tester, PlanDoc.empty);
+    expect(AppState.instance.openings, hasLength(2));
+
+    // Somebody else's screen deletes the first hole while this one is open.
+    AppState.instance.setOpenings(const [SlabOpening(x0: 5, y0: 5, x1: 7, y1: 6)]);
+
+    // The drawing draws: a wall, which writes the walls' list and nothing else.
+    final box = tester.getRect(find.byType(CustomPaint).first);
+    await tester.tapAt(box.center + const Offset(-80, 40));
+    await tester.pumpAndSettle();
+    await tester.tapAt(box.center + const Offset(80, 40));
+    await tester.pumpAndSettle();
+
+    // And now the drawing writes a hole of its own: the write is that one
+    // change, not the list this screen remembered.
+    await tester.tap(find.text('HOLE'));
+    await tester.pumpAndSettle();
+    final box2 = tester.getRect(find.byType(CustomPaint).first);
+    await tester.tapAt(box2.center + const Offset(-110, -90));
+    await tester.pumpAndSettle();
+    await tester.tapAt(box2.center + const Offset(90, 70));
+    await tester.pumpAndSettle();
+
+    final holes = AppState.instance.openings;
+    expect(holes, hasLength(2),
+        reason: 'the deleted hole did not come back, and the new one is there');
+    expect(holes.first.x0, 5, reason: 'the other hole is untouched and first');
+    expect(holes.last.x0, isNot(1), reason: 'the hole that went is not back');
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpWidget(const SizedBox.shrink());
