@@ -12,10 +12,56 @@ left to care: CI runs this generator and fails when the committed file differs
 from what the list produces (analyze.yml and apk2.yml, the step after this one).
 """
 import pathlib
+import re
+import sys
+
+# A clause number as the register writes one: digits, dash-separated groups, an
+# optional letter on the last group, and an optional three-digit book prefix
+# ("201 7-1-3"). Anything else inside a group is a note, and a note is not a
+# number.
+CLAUSE = re.compile(r"^(?:\d{3}\s+)?\d+(?:-\d+)*(?:-?[A-Za-z\u0621-\u064A])?$")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 src = (ROOT / "tool" / "citations.txt").read_text()
-pending, where = [], None
+pending, where, where_line = [], None, None
+stray_notes, loose = [], []
+for n, line in enumerate(src.splitlines(), 1):
+    raw = line
+    s = line.strip()
+    if s.startswith("#"):
+        if raw.startswith("#   "):
+            continue
+        head = s.lstrip("# ").lower()
+        if head.startswith("pending"):
+            where, where_line = "pending", n
+        elif head.startswith("verified"):
+            where, where_line = "verified", n
+        else:
+            where, where_line = None, None
+        continue
+    if not s:
+        continue
+    if where is None:
+        if CLAUSE.match(s):
+            loose.append((n, s))
+        continue
+    if not CLAUSE.match(s):
+        stray_notes.append((n, s))
+
+# A note line inside a group is counted as a clause number by the loop below,
+# and a count that includes prose is worse than a wrong count: it looks exact.
+# Fail instead, and say which lines and which group.
+if stray_notes:
+    print(
+        "tool/citations.txt: %d line(s) inside a pending/verified group are not "
+        "clause numbers. A group holds numbers only; a note goes in a '#' line."
+        % len(stray_notes),
+        file=sys.stderr,
+    )
+    for n, s in stray_notes[:20]:
+        print("  line %d: %s" % (n, s[:100]), file=sys.stderr)
+    sys.exit(1)
+
 for line in src.splitlines():
     raw = line
     s = line.strip()
@@ -50,3 +96,12 @@ print(
     f"lib/pending_clauses.dart: {len(set(pending))} pending clause numbers "
     f"({len(pending)} listed)"
 )
+if loose:
+    # A clause number under a header this file does not recognise belongs to no
+    # group, so nothing counts it and nothing reads it. The register keeps a few
+    # on purpose (old-edition numbers, unused ones); printing them keeps a
+    # forgotten one from going quiet.
+    print(
+        "note: %d clause number(s) sit outside any group: %s"
+        % (len(loose), ", ".join(s for _, s in loose))
+    )

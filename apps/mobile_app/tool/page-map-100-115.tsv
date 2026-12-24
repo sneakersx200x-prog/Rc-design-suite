@@ -1,0 +1,19 @@
+# page map, built from the scans only (no earlier number reused). footer read off the bottom of each PDF page.
+# bands read per PDF: top 2-15%, bottom 72-92%; middle 13-75% read for PDF 100-103 only (marked).
+pdf	printed_page	first_heading_on_page	last_heading_on_page	middle_read	state
+100	4-20	none in top band	none (figure 4-9 and body only)	yes	footer only
+101	4-21	none (Eq [4-30] q_cu(cracked)=0.12√(f_cu/γ_c) at top)	4-2-2-1-5 التسليح الجذعي في الكمرات (bottom band); 4-2-2-1-4 also on this page, last Eq 4-33	yes	family confirmed by app citations + sequence
+102	4-22	none	none (body Eqs [4-34],[4-38])	yes	footer only
+103	4-23	Eq [4-39] q_sub ≤ 0.24√(f_cu/γ_c) at top; 4-2-2-1-6 متطلبات عامة في اختيار وترتيب التسليح الجذعي (mid)	none (items هـ, و under it)	whole page	heading number provisional
+104	4-24	none - no heading anywhere on the page (item ز at top, fig 4-10, items ط/ي/ك, fig 4-11)	none - no heading anywhere on the page	whole page	verified (whole page read)
+105	4-25	none (tail of the D-Regions text)	4-2-2-3 القص الثاقب (mid-low), item 1 أ under it	yes	verified
+106	4-26	item ب of 4-2-2-3 at top; figure 4-12 صلب تسليح القص الثاقب	none - item 2 with Eq [4-44] q_up=Q_up/(b_o d), then item 3 القطاعات الحرجة	whole page	verified (whole page read)
+107	4-27	figure (4-13) القطاعات الحرجة للقص الثاقب, cases أ-د	none - item 4, Eq [4-45] q_cup(uncracked) ≥ q_up	whole page	verified (whole page read)
+108	4-28	Eq [4-46-a], Eq [4-46-b]	none - λ_s definition, Eq [4-46-c], item 5, Eq [4-47-a], Eq [4-47-b]	whole page	verified (whole page read)
+109	4-29	Eq [4-47-c] q_up-max ≤ 0.45√(f_cu/γ_c)	none - item 6, item 7 توصيات لمنع الانهيار الكلي للبلاطات المسطحة	whole page	verified (whole page read)
+110	4-30	figure (4-14) صلب التسليح المقاوم للقص الثاقب لعمود خارجي	none	whole page	verified (whole page read)
+111	4-31	figure (4-14-ب) صلب التسليح المقاوم للقص الثاقب لعمود داخلي	none	whole page	verified (whole page read)
+112	4-32	slab joint text citing البند 4-2-5-1 and شكل 4-7; figures (4-15-أ) and (4-15-ب)	4-2-2-4 قص الاحتكاك Shear Friction (mid), item أ and ب, Eq [4-48-a] A_sf	whole page	verified (whole page read)
+113	4-33	Eq [4-48-b] A_sf at top, then μ_f values 1.20 / 0.80 / 0.50 and items د/هـ/و	4-2-2-5 الكوابيل القصيرة (Brackets and Corbels / Short Cantilevers) (mid), items 1-3	whole page	verified (whole page read)
+114	4-34	figures (4-16-أ) and (4-16-ب)	none - item 4, Eq [4-49], Eq [4-50]	whole page	verified (whole page read)
+115	4-35	Eq [4-51] M_u=Q_u·a+N_u(t+Δ-d)	none - A_n Eq [4-52], A_h Eq [4-53], items أ-هـ	whole page	verified (whole page read)

@@ -64,3 +64,45 @@ python3 guide/tools/reverse_clause.py --repo . --scan --strict
 It runs in `apps/mobile_app/tool/preflight.sh` as the mandatory step
 `citation-reversal`, so every push reverses every number and looks it up. It fails
 only on a number listed in `clause-verdicts.tsv`.
+<<<<<<< HEAD
+=======
+
+## Rule: when the page matches but the number does not, try the reverse first
+
+ECP 203/2025 prints a clause number on the page with its groups reversed relative to the
+clause tree: the page shows `٤-٤-٣-٢` where the tree number is `2-3-4-4`. Chapters 2, 4
+and 6 are confirmed by page reads (ch2 p.2-38, ch4 p.4-43, ch6 p.6-34 and p.6-92). ECP
+201 prints its numbers naturally - the wind files cite `201 7-1-3` and the loads book
+prints it that way - so the reversal is not universal and the code decides, not the
+habit.
+
+So when a citation's page and subject both match the print and the number is not found:
+1. reverse the groups and look again; a match is a **reversed** number, fixed by writing
+   the number the right way round, with no page read needed beyond the one that showed it;
+2. only when the reversal is absent too is the number a candidate for **not printed**,
+   and that verdict still needs its own page read.
+"Reversed" and "not printed" are different findings with different repairs. A number
+whose reversal is itself (a palindrome such as 4-3-4) can never be a flip.
+
+Every row in `clause-verdicts.tsv` carries this check in its evidence column.
+
+## Rule: a reversal collision means the number alone identifies nothing
+
+The reversal rule says that where the page and the subject match but the number does not, reverse
+the groups before calling the clause missing. That rule has a blind spot, and chapter 4 prints it.
+
+- p.4-47 prints `4-3-2-4` and it is the clause the app calls **4-2-3-4** (إعادة توزيع عزوم اللي
+  للمنشآت غير المحددة إستاتيكيا).
+- p.4-70 prints `4-2-3-4` and it is the clause the app calls **4-3-2-4** (the crack-limit
+  exemption, الحالات التي يمكن الاستغناء فيها عن حساب حالة حد التشخير).
+
+Two different clauses whose printed numbers are each other's reversal. Applying the reversal rule
+to either one turns a correct reading into a false one. So:
+
+**A number alone never identifies a clause. The subject printed on the page identifies it, and the
+number is confirmed against that page. Where two clauses are reversals of each other, the reversal
+rule cannot be applied at all; only the page can settle it.**
+
+This is the same principle as the rule above it, stated as a limit: the index, the contents list
+and the reversal tool all narrow the search. None of them decides. The page decides.
+>>>>>>> guide-on-train

@@ -48,7 +48,6 @@
 3-5-3-10
 6-1-3-6
 6-2-3
-6-7-5-1-3
 6-8-2-2-3
 # and it must not be read as one. The list exists so a new number cannot arrive
 # silently and the two known-wrong numbers cannot come back; tool/citecheck.py
@@ -57,6 +56,10 @@
 # To move a number from PENDING to VERIFIED: read the clause, then move the line.
 #
 # verified
+# verified - read on printed p.6-77 (PDF 268) ٢٤ ديسمبر: the page prints
+#   «٣-١-٥-٧-٦» = 6-7-5-1-3 «تسليح علوي لأعمدة تتعرض لقوى شد من الزلازل».
+#   Recorded with its page in docs/app-clause-scan.md.
+6-7-5-1-3
 # verified - read on printed p.6-3: 6-2-1-1-1 is the slab's effective span, the
 #   greater of the clear span plus the slab thickness and 1.05 times the clear
 #   span, and never more than the centre-to-centre distance. Read on the 2025

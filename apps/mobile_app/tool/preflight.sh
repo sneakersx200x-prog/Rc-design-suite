@@ -63,6 +63,13 @@ step analyze "$FLUTTER" analyze --no-fatal-infos
 step tests "$FLUTTER" test --exclude-tags golden
 step citations python3 tool/citecheck.py
 step citations-selftest python3 tool/citecheck.py --selftest
+# MANDATORY, and it is not optional to keep: the code prints clause numbers with
+# the groups reversed (printed 1-5-2-2-4 is 4-2-2-5-1), so every number in lib/
+# is reversed and looked up in docs/clause-index-ch<N>.tsv. A number that
+# reverses to nothing is a wrong citation and fails this step. A chapter with no
+# index file is skipped, so the gate tightens by itself as each chapter's
+# contents list is published. Run it by hand the same way while working.
+step citation-reversal python3 ../../guide/tools/reverse_clause.py --repo ../.. --scan --strict
 if [ ${#failed[@]} -gt 0 ]; then
   echo "preflight: FAILED ${failed[*]}"
   exit 1

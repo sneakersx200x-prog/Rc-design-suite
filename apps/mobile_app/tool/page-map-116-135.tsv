@@ -1,0 +1,22 @@
+pdf	printed_page	footer_read	headings_from_index	state
+116	4-36	yes	4-2-2-5-1 وصلات الارتكاز المفصلية	headings read on the page; footer verified
+117	4-37	yes	4-2-2-6 العناصر الخرسانية المركبة · 4-2-2-6-1 مقدمة · 4-2-2-6-2 ملاحظات عامة	headings read on the page; footer verified
+118	4-38	yes	4-2-2-6-3 الشدات والركائز · 4-2-2-6-4 المقاومة القصوى لقوى القص الرأسية · 4-2-2-6-5 قوى القص الأفقية · 4-2-2-6-6 المقاومة القصوى لقوى القص الأفقية	headings read on the page; footer verified
+119	4-39	yes	4-2-2-6-7 التسليح لمقاومة قوى القص الأفقي · [4-55-a] [4-55-b]	headings read on the page; footer verified
+120	4-40	yes	4-2-2-7 الكمرات العميقة · 4-2-2-7-1 التسليح الجذعي بالتصميم الفرضي · [4-56-a..d]	headings read on the page; footer verified
+121	4-41	yes	none - equations [4-56-e..j] and items only	headings read on the page; footer verified
+122	4-42	yes	4-2-2-7-2 طريقة الشدات والشداد · 4-2-2-7-3 الكمرات العميقة المحملة بأحمال يتوقف عنها شد	headings read on the page; footer verified
+123	4-43	yes	4-2-3 حالة حد المقاومة القصوى في اللي · 4-2-3-1 القطاعات الحرجة · 4-2-3-2 إجهادات القص الاعتبارية · [4-57]	headings read on the page; footer verified
+124	4-44	yes	none - figs (4-19),(4-20) and items هـ/و · [4-58] [4-59]	headings read on the page; footer verified
+125	4-45	yes	4-2-3-3 صلب التسليح لمقاومة القص المصحوب بعزوم لي · table (4-5) · [4-60] [4-61]	headings read on the page; footer verified
+126	4-46	yes	none - fig (4-21) · [4-62] [4-63-a]	headings read on the page; footer verified
+127	4-47	yes	4-2-3-4 إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكياً · fig (4-22) · [4-63-b]	headings read on the page; footer verified
+128	4-48	yes	4-2-3-5 جساءة القطاع الخرساني في اللي · [4-64] [4-65-a] [4-65-b] · table (4-6)	headings read on the page; footer verified
+129	4-49	yes	4-2-4 حالة حد المقاومة القصوى للتحميل (الارتكاز) · 4-2-4-1 الحد التصميمي الأقصى لحمل الارتكاز	headings read on the page; footer verified
+130	4-50	yes	5-2-4 = 4-2-5 طول التماسك وطول الرباط ووصل صلب التسليح · 1-5-2-4 = 4-2-5-1 طول التماسك · fig (4-23) · [4-66]	headings read on the page; footer verified
+131	4-51	yes	none - items where/ج/د/هـ/و/ز · [4-67] · 35 phi and 40 phi floors	headings read on the page; footer verified
+132	4-52	yes	none - table (4-7) values of alpha	headings read on the page; footer verified
+133	4-53	yes	2-5-2-4 = 4-2-5-2 تثبيت صلب تسليح القص · tables (4-8),(4-9)	headings read on the page; footer verified
+134	4-54	yes	3-5-2-4 = 4-2-5-3 توقف أسياخ التسليح المعرضة لعزوم انحناء · figs (4-24),(4-25),(4-26) · [4-68]	headings read on the page; footer verified
+135	4-55	yes	none - figs (4-25),(4-26) only	headings read on the page; footer verified
+# NOTE (24 Dec): these scans are skewed - the footer does not sit at the same height on every page. Crop the band from 78% of the page height to the bottom (not 90%), or you will miss the footer on most pages.
