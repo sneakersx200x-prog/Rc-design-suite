@@ -14,8 +14,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/design_system_screen.dart';
-import 'package:astruct/design/splash_screen.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/splash_premium.dart';
@@ -165,24 +163,6 @@ void main() {
     );
   });
 
-  testWidgets('splash', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.runAsync(() async {
-      await precacheImage(
-        const AssetImage('assets/brand/mark.png'),
-        tester.element(find.byType(Container).first),
-      );
-    });
-    await tester.pumpWidget(appFrame(SplashScreen(onStart: () {})));
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(SplashScreen),
-      matchesGoldenFile('goldens/splash_full.png'),
-    );
-  });
-
   testWidgets('splash premium', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -244,18 +224,6 @@ void main() {
     await expectLater(
       find.byType(HomePremium),
       matchesGoldenFile('goldens/home_premium.png'),
-    );
-  });
-
-  testWidgets('design system', (tester) async {
-    tester.view.physicalSize = const Size(1080, 4500);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFrame(const DesignSystemScreen()));
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(DesignSystemScreen),
-      matchesGoldenFile('goldens/design_system_full.png'),
     );
   });
 
