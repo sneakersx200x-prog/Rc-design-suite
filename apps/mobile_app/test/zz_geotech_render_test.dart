@@ -53,9 +53,8 @@ Widget _root(Widget home, Brightness brightness) => MaterialApp(
   darkTheme: appTheme(Brightness.dark),
   themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
   builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(
-      context,
-    ).copyWith(textScaler: const TextScaler.linear(1.5)),
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: const TextScaler.linear(1.5)),
     child: appSheetScope(
       context,
       Directionality(
