@@ -26,6 +26,7 @@ import 'pile_cap_project.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
 import 'slab_engine.dart';
+import 'slab_panel_continuity.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
@@ -729,6 +730,10 @@ _ScheduleSet _buildScheduleSet(
     final ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
     final short = lx > ly ? ly : lx;
+    // The continuity the panels beside this one give it, from the same function
+    // the slab screen designs on: the literals 1 and 1 counted a panel on the
+    // edge of the building as a panel in the middle of the floor.
+    final c = panelContinuity(p, model.panels);
     if (short <= 0) {
       slabs.add(
         notDesignedElementSchedule(
@@ -755,7 +760,7 @@ _ScheduleSet _buildScheduleSet(
         thickness: thicknessMm,
         cover: covers.covers.slabMm,
         barDiameter: 10,
-        continuity: 1,
+        continuity: c.shortSide,
       );
       slabs.add(
         oneWayPanelSchedule(
@@ -777,8 +782,8 @@ _ScheduleSet _buildScheduleSet(
       fy: fy,
       coverMm: covers.covers.slabMm,
       barMm: 10,
-      shortContinuity: 1,
-      longContinuity: 1,
+      shortContinuity: c.shortSide,
+      longContinuity: c.longSide,
       thicknessOverrideMm: thicknessMm,
     );
     // A panel the engine will not design has no schedule row: a row of numbers
