@@ -248,6 +248,9 @@ void main() {
       final thetas = v.forces.map((f) => f.theta!).toList();
       expect(thetas.first, lessThan(thetas.last));
       expect(v.forces.last.theta, closeTo(thetas.reduce(math.max), 1e-12));
+      // The governing storey is named on the result, not only its factor.
+      expect(v.thetaLevel, 6);
+      expect(v.thetaMax, closeTo(v.forces.last.theta!, 1e-12));
     });
 
     test('without a drift there is no theta, and no design', () {

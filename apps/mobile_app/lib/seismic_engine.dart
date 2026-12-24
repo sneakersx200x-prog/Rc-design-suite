@@ -389,6 +389,7 @@ class SeismicValues {
     required this.baseShearKN,
     required this.forces,
     required this.thetaMax,
+    required this.thetaLevel,
     required this.thetaBand,
     required this.amplification,
     required this.designBaseShearKN,
@@ -430,6 +431,11 @@ class SeismicValues {
   /// beside its band and its factor, because a design multiplied by 1.25 has
   /// to say so.
   final double thetaMax;
+
+  /// The storey theta belongs to, 1 for the first above the foundation. The
+  /// worst storey is the one the user has to do something about, and it is not
+  /// always the roof.
+  final int thetaLevel;
   final ThetaBand thetaBand;
 
   /// 1/(1-theta) in the amplify band, 1.0 when the effects are neglected, and
@@ -1199,6 +1205,7 @@ extension SeismicRun on SeismicActions {
     }
 
     var thetaMax = 0.0;
+    var thetaLevel = 0;
     var thetaKnown = !missingDrift;
     final withTheta = <SeismicStoreyForce>[];
     for (var k = 0; k < forces.length; k++) {
@@ -1208,7 +1215,10 @@ extension SeismicRun on SeismicActions {
         final p = [for (var j = k; j < forces.length; j++) forces[j].weightKN]
             .fold<double>(0, (a, b) => a + b);
         theta = p * drifts[k]! / (f.shearKN * f.heightM);
-        if (theta > thetaMax) thetaMax = theta;
+        if (theta > thetaMax) {
+          thetaMax = theta;
+          thetaLevel = f.level;
+        }
       } else {
         thetaKnown = false;
       }
@@ -1265,8 +1275,15 @@ extension SeismicRun on SeismicActions {
           page: 'p.151',
           printed: 'في حالة ٠٫٢٠ < θ ≤ ٠٫٣٠ يجب التحليل بطريقة (P-Δ)',
           message:
-              'θ = ${_n(thetaMax, 3)} > ٠٫٢٠ — الكود بيطلب تحليل (P-Δ) كامل، '
-              'والموديول ده مابيعملوش. مفيش قوى متسلّمة بمعامل تقريبي في النطاق ده.',
+              'θ = ${_n(thetaMax, 3)} > ٠٫٢٠ في الدور $thetaLevel — الكود بيطلب '
+              'تحليل (P-Δ) كامل، والمعامل التقريبي 1/(1−θ) مسموح للنطاق '
+              '٠٫١٠–٠٫٢٠ بس. المطلوب لتحليل P-Δ: تحليل إزاحات من الدرجة التانية '
+              'على نفس النموذج بقساوة القطاعات المشروخة (٨-٧-١ ص.١٣٤: أعمدة ٠٫٧٠ · '
+              'كمرات ٠٫٥٠ · بلاطات ٠٫٢٥ من العطالة الكلية، ومن غير تخفيض في مساحة '
+              'القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية من ٨-٧-٣، ويتكرر '
+              'لحد ما الإزاحة d_r تستقر؛ وبعدها يُعاد حساب θ من الإزاحة الجديدة. '
+              'الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من '
+              'الدرجة التانية — مش المعامل.',
           codeRefusal: false,
         ),
       );
@@ -1464,7 +1481,7 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'theta',
-        'θ = ${_n(thetaMax, 3)} — ${switch (band) {
+        'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
           ThetaBand.neglected => "التأثيرات الثانوية تُهمل (θ ≤ ٠٫١٠)",
           ThetaBand.amplify => "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
           ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
@@ -1513,6 +1530,7 @@ extension SeismicRun on SeismicActions {
         baseShearKN: baseShear,
         forces: withTheta,
         thetaMax: thetaMax,
+        thetaLevel: thetaLevel,
         thetaBand: band,
         amplification: band == ThetaBand.amplify ? amplification : null,
         designBaseShearKN: designBase,
