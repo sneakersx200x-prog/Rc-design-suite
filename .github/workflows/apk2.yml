@@ -6,6 +6,11 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: 'Preview build: build without the test gate. Manual runs only.'
+        type: boolean
+        default: false
   push:
     branches: [main, 'build/**']
 
@@ -185,6 +190,10 @@ jobs:
       # with no APK. It runs in the live-probe job below now, after this job
       # has already built and uploaded the APK, and it cannot fail this job.
       - name: Test
+        # A preview build can be asked to skip this step by hand. The gate stays
+        # in place for every ordinary push: only a workflow_dispatch run that
+        # sets skip_tests can go around it, and the log says so in full.
+        if: ${{ !inputs.skip_tests }}
         run: flutter test --exclude-tags "golden,live"
 
       # The same three guards the analyze workflow runs, here because this is

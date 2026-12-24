@@ -421,6 +421,8 @@ class _HomePremiumState extends State<HomePremium> {
                 padding: const EdgeInsets.fromLTRB(22, 14, 22, 96),
                 children: [
                   _Header(),
+                  const SizedBox(height: 14),
+                  const _PreviewBanner(),
                   if (AppState.instance.storageError != null) ...[
                     const SizedBox(height: 14),
                     _StorageBanner(message: AppState.instance.storageError!),
@@ -558,6 +560,69 @@ class _StorageBanner extends StatefulWidget {
 
   @override
   State<_StorageBanner> createState() => _StorageBannerState();
+}
+
+/// The strip that says this binary is a preview, first thing on the page and
+/// in both languages whatever language the app is in. A preview that reads like
+/// a release is the one thing this build must not be: the numbers on these
+/// screens are still being checked against his sheet, and a person who takes one
+/// of them to site has to see on the page itself that he must not.
+class _PreviewBanner extends StatelessWidget {
+  const _PreviewBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.palette.review;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: accent.withValues(alpha: 0.55)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 5),
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'نسخة تجريبية، مش للاستخدام في التنفيذ',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.45,
+                    color: accent,
+                  ),
+                ),
+                Text(
+                  'PREVIEW BUILD · NOT FOR CONSTRUCTION USE',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                    height: 1.45,
+                    color: accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _StorageBannerState extends State<_StorageBanner> {
