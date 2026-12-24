@@ -14,7 +14,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/geotech_engine.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/geotech_screen.dart';
+
+import 'app_frame.dart';
 
 const _sample = Borehole(
   id: 'BH-1',
@@ -197,6 +200,27 @@ void main() {
     expect(pile.skinKN, 0);
   });
 
+  test('the note names every layer with no gamma, not just that one is missing',
+      () {
+    final pile = pileCapacity(
+      const PileInputs(
+        type: PileType.boredCastInSitu,
+        diameterMm: 600,
+        lengthM: 12,
+        gwtDepthM: 50,
+        layers: [
+          SoilLayer(fromM: 0, toM: 3, kind: SoilKind.sand, phiDeg: 30),
+          SoilLayer(fromM: 3, toM: 6, kind: SoilKind.sand, phiDeg: 31, gammaKnm3: 19),
+          SoilLayer(fromM: 6, toM: 12, kind: SoilKind.sand, phiDeg: 32),
+        ],
+      ),
+    );
+    final note = pile.notes.firstWhere((n) => n.contains('γ'));
+    expect(note, contains('0.0–3.0'));
+    expect(note, contains('6.0–12.0'));
+    expect(note.contains('3.0–6.0'), isFalse);
+  });
+
   test('the layer\'s own gamma is the one the stress uses', () {
     PileCapacityResult withGamma(double g) => pileCapacity(
       PileInputs(
@@ -227,6 +251,44 @@ void main() {
     await tester.pumpAndSettle();
     // Typing a soil number is what makes the layers his.
     expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);
+  });
+
+  testWidgets('the recommendation can be overridden, and the reason is kept',
+      (tester) async {
+    final project = AppState.instance.startProjectIfNone('override');
+    project.setValue('slab', 'fcu', 35.0);
+    project.setValue('slab', 'fy', 460.0);
+    enterLoads();
+    enterCover();
+    await _pump(tester);
+    // His own soil: the sample's SPT typed over is what makes the layers his
+    // and opens the recommendation.
+    await tester.enterText(find.byKey(const ValueKey('spt-0')), '7');
+    await tester.pumpAndSettle();
+
+    // The recommendation is on the sheet as a chip, with the others beside it.
+    await tester.scrollUntilVisible(
+      find.text('لبشة'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('لبشة').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('اخترت'), findsWidgets);
+    expect(find.byKey(const ValueKey('overrideReason')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('overrideReason')),
+      'المالك عايز لبشة',
+    );
+    await tester.pumpAndSettle();
+
+    // It is the project's, not the screen's: it comes back on a rebuild.
+    // The project's own debounced save has to land before the test ends.
+    await tester.pump(const Duration(seconds: 1));
+    final saved = AppState.instance.text('geotech', 'state', '');
+    expect(saved, contains('chosenKind'));
+    expect(saved, contains('المالك عايز لبشة'));
   });
 
   test('the refusal sentence names what is wrong and what fixes it', () {

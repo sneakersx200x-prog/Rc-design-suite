@@ -76,6 +76,16 @@ class _GeotechScreenState extends State<GeotechScreen> {
   /// entered, and the count is not computed at all.
   late double _totalLoadKN;
 
+  /// The type he chose instead of the one the soil recommends, and why. Null
+  /// means he is following the recommendation.
+  ///
+  /// The recommendation is a judgement, so it is a suggestion he can dismiss -
+  /// and the dismissal is the engineering: a type chosen against the soil's
+  /// advice is a decision somebody made, and the reason is the only part of it
+  /// that can be reviewed later.
+  FoundationKind? _chosenKind;
+  String _chosenReason = '';
+
   @override
   void initState() {
     super.initState();
@@ -107,7 +117,21 @@ class _GeotechScreenState extends State<GeotechScreen> {
     _qbCap = decoded?.pileQbCap ?? 0;
     _pileTouched = decoded?.pileTouched ?? false;
     _totalLoadKN = decoded?.pileTotalLoadKN ?? 0;
+    _chosenKind = decoded?.chosenKindIndex == null
+        ? null
+        : FoundationKind.values[(decoded!.chosenKindIndex!).clamp(
+            0,
+            FoundationKind.values.length - 1,
+          )];
+    _chosenReason = decoded?.chosenReason ?? '';
   }
+
+  /// The type the sheet stands on: his choice where he made one, the soil's
+  /// recommendation where he did not.
+  FoundationKind? get _shownKind => _chosenKind ?? _recommendation?.kind;
+
+  bool get _overridden =>
+      _chosenKind != null && _chosenKind != _recommendation?.kind;
 
   /// A sample profile: a shape for the screen to open on, not a site.
   ///
@@ -201,6 +225,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
         pileQbCap: (m['pileQbCap'] as num?)?.toDouble() ?? 0,
         pileTouched: m['pileTouched'] == true,
         pileTotalLoadKN: (m['pileTotalLoad'] as num?)?.toDouble() ?? 0,
+        chosenKindIndex: (m['chosenKind'] as num?)?.toInt(),
+        chosenReason: m['chosenReason'] as String? ?? '',
       );
     } catch (_) {
       return null;
@@ -253,6 +279,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
       'pileQbCap': _qbCap,
       'pileTouched': _pileTouched,
       'pileTotalLoad': _totalLoadKN,
+      'chosenKind': _chosenKind?.index,
+      'chosenReason': _chosenReason,
     };
     AppState.instance.touch('geotech', 'state', jsonEncode(m));
   }
@@ -780,6 +808,59 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
           ),
           const SizedBox(height: MSpace.sm),
+          // The choice is his. The recommendation is a judgement, so it is a
+          // suggestion with its reason beside it, and a tap takes another type
+          // - with the reason for leaving the advice, because that reason is
+          // the engineering and the only part anyone can review later.
+          Wrap(
+            spacing: MSpace.sm,
+            runSpacing: MSpace.sm,
+            children: [
+              for (final k in FoundationKind.values)
+                _Chip(
+                  text: k == r.kind ? '${k.labelAr} · التوصية' : k.labelAr,
+                  selected: _shownKind == k,
+                  onTap: () {
+                    setState(() {
+                      _chosenKind = k == r.kind ? null : k;
+                      if (_chosenKind == null) _chosenReason = '';
+                    });
+                    _persist();
+                  },
+                ),
+            ],
+          ),
+          if (_overridden) ...[
+            const SizedBox(height: MSpace.sm),
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.review),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'اخترت ${_chosenKind!.labelAr} بدل توصية التربة '
+                    '(${r.kind.labelAr}) — اكتب ليه، لأن ده اللي هيتقرا بعدين.',
+                    style: MTypeSheet.of(context).item.copyWith(
+                      color: p.ink,
+                      height: 1.5,
+                    ),
+                  ),
+                  _ReasonField(
+                    initial: _chosenReason,
+                    onChanged: (v) {
+                      _chosenReason = v;
+                      _persist();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
           for (final rej in r.rejected)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
@@ -1172,6 +1253,8 @@ class _Stored {
     required this.pileQbCap,
     required this.pileTouched,
     required this.pileTotalLoadKN,
+    this.chosenKindIndex,
+    this.chosenReason = '',
   });
 
   final List<Borehole> holes;
@@ -1183,6 +1266,8 @@ class _Stored {
   final double pileFs, pileNq, pileQbCap;
   final bool pileTouched;
   final double pileTotalLoadKN;
+  final int? chosenKindIndex;
+  final String chosenReason;
 }
 
 /// The screen's state, in the app's one vocabulary and its one colour per
@@ -1807,6 +1892,64 @@ class _SampleRefusalCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+
+/// The reason he left the recommendation, in his own words.
+///
+/// It is a text field rather than a number for the same reason the rest of the
+/// sheet is numbers: this is the one place where the value is a sentence, and
+/// a sentence is what a reviewer can weigh later.
+class _ReasonField extends StatefulWidget {
+  const _ReasonField({required this.initial, required this.onChanged});
+
+  final String initial;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_ReasonField> createState() => _ReasonFieldState();
+}
+
+class _ReasonFieldState extends State<_ReasonField> {
+  late final TextEditingController _c = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextField(
+        key: const ValueKey('overrideReason'),
+        controller: _c,
+        maxLines: 2,
+        // The sheet's own family with the Arabic fallback spelled out: a
+        // TextField takes its text style from the theme otherwise, and the
+        // theme's family has no Arabic in it, so the reason printed as boxes.
+        style: MTypeSheet.of(context).item.copyWith(
+          color: p.ink,
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+        ),
+        onChanged: widget.onChanged,
+        decoration: InputDecoration(
+          labelText: 'سبب الخلاف',
+          // No promise of printing: the sheet does not carry the override yet,
+          // and a label may only claim what the code does.
+          helperText: 'محفوظ مع المشروع',
+          helperStyle: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+          labelStyle: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
+        ),
       ),
     );
   }
