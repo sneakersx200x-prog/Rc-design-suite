@@ -382,9 +382,22 @@ class ColumnsDesign {
     this.locations, {
     this.overrides = const {},
     this.heldMm = const {},
+    this.unanalysed = const [],
   }) {
     _run();
   }
+
+  /// Columns the frame analysis did not reach, by column code, and which are
+  /// therefore not designed at all.
+  ///
+  /// A column with no joint moment has no biaxial design: the size it would
+  /// come out at is the size of a column carrying no moment, which is a number
+  /// nobody computed. It is refused here and named, never designed on a zero
+  /// that stands in for a missing analysis.
+  final List<String> unanalysed;
+
+  /// True when every column in the model has an analysis result behind it.
+  bool get everyColumnAnalysed => unanalysed.isEmpty;
 
   final ColumnsConfig config;
   final List<ColumnLocation> locations;
@@ -1081,23 +1094,33 @@ ColumnsDesign modelColumnDesign(
   Map<String, int>? columnSideMmByCode,
   Map<String, LineFrameResult>? frameCache,
   Map<String, int> heldMm = const {},
+  Map<String, LineFrameResult>? analysis,
 ]) {
-  // The joint moment now comes from the plane frame: one beam line with the
-  // columns under it, solved for its own load. What the column receives at a
-  // joint is the moment the frame shares with it, not the full hogging of the
-  // beam line, which is what the card used to be designed on.
-  final frames = <String, LineFrameResult>{
-    for (final l in model.beamLines)
-      l.name: solveLineFrameEnveloped(
-        model,
-        l,
-        columnSideMmByCode: columnSideMmByCode,
-        floorsPerGroup: config.floorsPerGroup,
-        cache: frameCache,
-      ),
-  };
+  // The joint moment comes from the plane frame: one beam line with the columns
+  // under it, solved for its own load. What the column receives at a joint is
+  // the moment the frame shares with it, not the full hogging of the beam line,
+  // which is what the card used to be designed on.
+  //
+  // [analysis] is the frame set as an input. Passed in, it is the analysis the
+  // design runs on and nothing is solved here; left null, the design solves the
+  // lines itself, which is what every screen does. The difference matters
+  // because the input can be *incomplete*: a line that is missing from it is a
+  // column with no analysis, and that column is refused below rather than
+  // designed on a stand-in number.
+  final frames = analysis ??
+      <String, LineFrameResult>{
+        for (final l in model.beamLines)
+          l.name: solveLineFrameEnveloped(
+            model,
+            l,
+            columnSideMmByCode: columnSideMmByCode,
+            floorsPerGroup: config.floorsPerGroup,
+            cache: frameCache,
+          ),
+      };
 
   final locations = <ColumnLocation>[];
+  final unanalysed = <String>[];
   for (var k = 0; k < model.columns.length; k++) {
     final c = model.columns[k];
     final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
@@ -1121,12 +1144,16 @@ ColumnsDesign modelColumnDesign(
 
     final xByStorey = momentsAt(xFrame, c.i);
     final yByStorey = momentsAt(yFrame, c.j);
-    final mx = xByStorey.isEmpty
-        ? 0.0
-        : xByStorey.reduce((a, b) => a > b ? a : b);
-    final my = yByStorey.isEmpty
-        ? 0.0
-        : yByStorey.reduce((a, b) => a > b ? a : b);
+    // A column whose line has no frame has no joint moment, and a joint moment
+    // of zero is not the same thing: it is a column designed as if it carried
+    // no bending, which is the one number the analysis must never be replaced
+    // by. The column is named and left out of the design instead.
+    if (xByStorey.isEmpty || yByStorey.isEmpty) {
+      unanalysed.add('C${c.id}');
+      continue;
+    }
+    final mx = xByStorey.reduce((a, b) => a > b ? a : b);
+    final my = yByStorey.reduce((a, b) => a > b ? a : b);
     // His per-floor reaction is not the frame's support reaction alone. Each
     // direction's reaction carries the beam's own reaction correction factor
     // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
@@ -1184,7 +1211,13 @@ ColumnsDesign modelColumnDesign(
       ),
     );
   }
-  return ColumnsDesign(config, locations, overrides: overrides, heldMm: heldMm);
+  return ColumnsDesign(
+    config,
+    locations,
+    overrides: overrides,
+    heldMm: heldMm,
+    unanalysed: unanalysed,
+  );
 }
 
 /// The largest support reaction any load pattern can put on each support of one
