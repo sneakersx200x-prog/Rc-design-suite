@@ -1147,6 +1147,7 @@ class _StairsScreenState extends State<StairsScreen> {
         member: 'Stair',
         project: AppState.instance.projectName,
         build: (name, isDemo) => StairPdfReport(
+          lang: AppState.instance.documentLanguage,
           projectName: name,
           revision: 'A',
           date: DateTime.now(),

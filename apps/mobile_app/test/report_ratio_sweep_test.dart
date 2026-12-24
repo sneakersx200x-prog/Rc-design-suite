@@ -10,6 +10,7 @@ import 'package:astruct/report/column_pdf.dart';
 import 'package:astruct/report/slab_pdf.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_engine.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 import 'engine_fixtures.dart';
 
@@ -47,6 +48,7 @@ void main() {
       if (design == null) continue;
       sheets++;
       final r = SlabPdfReport(
+        lang: DocLang.english,
         projectName: 'Sweep',
         revision: 'A',
         date: DateTime(2026, 12, 21),
@@ -68,6 +70,7 @@ void main() {
     for (final g in columns.design.groups) {
       sheets++;
       final r = ColumnPdfReport(
+        lang: DocLang.english,
         projectName: 'Sweep',
         revision: 'A',
         date: DateTime(2026, 12, 21),
@@ -88,6 +91,7 @@ void main() {
       )!;
       sheets++;
       final r = BeamPdfReport(
+        lang: DocLang.english,
         projectName: 'Sweep',
         revision: 'A',
         date: DateTime(2026, 12, 21),

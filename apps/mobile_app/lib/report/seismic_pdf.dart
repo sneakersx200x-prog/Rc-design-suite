@@ -21,6 +21,7 @@ import 'report_shell.dart';
 
 class SeismicPdfReport {
   const SeismicPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -33,6 +34,7 @@ class SeismicPdfReport {
   /// How many sheets this report prints.
   static const int sheetCount = 2;
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -175,6 +177,7 @@ class SeismicPdfReport {
 
     pw.Widget rowOf(SeismicRow r) => ReportShell.row(
       f,
+      lang,
       paper(r.label),
       paper(r.value),
       '',
@@ -191,6 +194,7 @@ class SeismicPdfReport {
         sheetNumber: firstSheet,
         sheetCount: sheetCount,
         f: f,
+        lang: lang,
         member: 'Seismic',
         subtitle: 'ECP 201-2012 · chapter 8 · the zone to the base shear and the storey forces',
         projectName: projectName,
@@ -207,11 +211,11 @@ class SeismicPdfReport {
             'would have been, with the clause that asks for it, and nothing '
             'under it was filled in with a plausible number.',
         flow: [
-          ReportShell.section(f, 'THE CHAIN', [
+          ReportShell.section(f, lang, 'THE CHAIN', [
             for (final r in numbers) rowOf(r),
           ]),
           if (_inputRows().isNotEmpty)
-            ReportShell.section(f, 'THE INPUTS', [
+            ReportShell.section(f, lang, 'THE INPUTS', [
               for (final r in _inputRows()) rowOf(r),
             ]),
         ],
@@ -220,6 +224,7 @@ class SeismicPdfReport {
         sheetNumber: firstSheet + 1,
         sheetCount: sheetCount,
         f: f,
+        lang: lang,
         member: 'Seismic (storeys, checks and limits)',
         subtitle: 'ECP 201-2012 · chapter 8 · the storey forces, the checks, and what is not carried',
         projectName: projectName,
@@ -235,13 +240,13 @@ class SeismicPdfReport {
             'the limit the chapter states, and every gap is named.',
         flow: [
           if (v != null)
-            ReportShell.section(f, 'THE STOREYS', [
+            ReportShell.section(f, lang, 'THE STOREYS', [
               for (final r in seismicStoreyTableRows(report, t: (s) => s))
                 rowOf(r),
             ]),
           if (report.checks.isNotEmpty) ...[
             pw.SizedBox(height: 8),
-            ReportShell.section(f, 'THE CHECKS', [
+            ReportShell.section(f, lang, 'THE CHECKS', [
               // The verdict and the description are both Latin here: a line
               // that mixes Arabic with a Latin symbol is a line the PDF writer
               // jumbles, and the check description is the one that carries the
@@ -256,24 +261,27 @@ class SeismicPdfReport {
           ],
           if (report.notes.isNotEmpty) ...[
             pw.SizedBox(height: 8),
-            ReportShell.section(f, 'ASSUMPTIONS ON THE RECORD', [
+            ReportShell.section(f, lang, 'ASSUMPTIONS ON THE RECORD', [
               for (final n in report.notes)
-                ReportShell.row(f, 'Note', paper(n), '', '', 'REVIEW'),
+                ReportShell.row(f, lang, 'Note', paper(n), '', '', 'REVIEW'),
             ]),
           ],
           pw.SizedBox(height: 8),
-          ReportShell.section(f, 'WHAT THIS SHEET DOES NOT DO', [
+          ReportShell.section(f, lang, 'WHAT THIS SHEET DOES NOT DO', [
             for (final r in limits) rowOf(r),
             // The language, said out loud on the paper: this sheet prints its
             // own words in English because the PDF writer shapes Arabic letter
             // by letter and is not a bidi engine.
             ReportShell.row(
               f,
-              'The Arabic page',
+              lang,
+              "The sheet's language",
               '',
               '',
-              'English on paper: the PDF writer is not a bidi engine, so a '
-                  'mixed line jumbles. The screen carries the Arabic.',
+              'A sheet is set in one language from top to bottom, the one the '
+                  'document was given, so no line is half of each. The screen '
+                  'follows the interface language and the sheet does not: they '
+                  'are two choices and either can be the other.',
               'REVIEW',
             ),
           ]),

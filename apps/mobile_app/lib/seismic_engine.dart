@@ -627,7 +627,8 @@ class SeismicActions {
       return const VerticalGate(
         applies: false,
         caseName: null,
-        reason: 'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
+        reason:
+            'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
             'الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي '
             'على نفس السطر بيحسم المعنى.)',
       );
@@ -636,14 +637,16 @@ class SeismicActions {
       return const VerticalGate(
         applies: true,
         caseName: VerticalCase.acceleration,
-        reason: 'a_vg أكبر من 0.25g، فالبند (١) بيطلب المركبة الرأسية لكل المنشآت.',
+        reason:
+            'a_vg أكبر من 0.25g، فالبند (١) بيطلب المركبة الرأسية لكل المنشآت.',
       );
     }
     if (longestSpanM != null && longestSpanM >= 20.0) {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.longSpan,
-        reason: 'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
+        reason:
+            'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
             'للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
       );
     }
@@ -651,7 +654,8 @@ class SeismicActions {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.cantilever,
-        reason: 'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
+        reason:
+            'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
             'بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — '
             'راجعه.',
         reviewNumber: true,
@@ -690,14 +694,16 @@ class SeismicActions {
       return VerticalGate(
         applies: null,
         caseName: null,
-        reason: 'مفيش حالة من الستة اتحققت من اللي دخل، و${unstated.join(' و')} '
+        reason:
+            'مفيش حالة من الستة اتحققت من اللي دخل، و${unstated.join(' و')} '
             'مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
       );
     }
     return const VerticalGate(
       applies: false,
       caseName: null,
-      reason: 'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، '
+      reason:
+          'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، '
           'وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
           'عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
     );

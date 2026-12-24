@@ -5,6 +5,7 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/punching_engine.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The punching sheet in the set. The page is written to a file a person can
 // open, because a page that compiles and does not print is the failure this
@@ -34,6 +35,7 @@ void main() {
     );
 
     final without = setForModel(
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',
@@ -42,6 +44,7 @@ void main() {
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final withEdge = setForModel(
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',
@@ -51,6 +54,7 @@ void main() {
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final withInterior = setForModel(
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',

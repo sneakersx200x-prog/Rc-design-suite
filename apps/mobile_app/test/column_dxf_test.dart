@@ -14,6 +14,8 @@ import 'package:astruct/footing_engine.dart';
 
 import 'fixtures/his_project.dart';
 
+import 'package:astruct/report/doc_l10n.dart';
+
 // The DXF is checked the way a reader would read it: the group codes are parsed
 // back out of the text, and every claim the drawing makes is looked for in the
 // file. A file that was merely produced is not evidence; a file whose layers,
@@ -34,6 +36,7 @@ List<(int, String)> parseDxf(String text) {
 SectionsPdfReport _report(BuildingModel model) {
   final schedule = scheduleForModel(model);
   return SectionsPdfReport(
+    lang: DocLang.english,
     projectName: 'Test project',
     revision: 'A',
     date: DateTime(2026, 12, 23),

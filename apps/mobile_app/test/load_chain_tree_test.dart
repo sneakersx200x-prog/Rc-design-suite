@@ -3,12 +3,19 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_model.dart';
 
+import 'design_beam_weight.dart';
+
 // The tree, level by level, with every stage's total and the gap between the
 // first and the last.
 //
 // The numbers here are worked by hand: 180 m2 of slab at 12.853 kN/m2 is
 // 2313.54 kN a floor, the same load passes through the beams and the columns,
 // and the soil takes the five floors plus the columns' own weight.
+//
+// The beams' own weight is the one number that is not written down: it comes
+// from the depth the design gives, so it is worked from the model (see
+// design_beam_weight.dart). On 24 Dec that depth moved from 500 mm to 700, and
+// a literal here would have gone stale by 281.25 kN over the five floors.
 void main() {
   BuildingModel model() => BuildingModel(
     xSpans: const [5, 5, 5],
@@ -40,17 +47,30 @@ void main() {
     );
 
     final stages = {for (final s in chain.stages) s.name: s};
-    // 180 m2 x 12.853 = 2313.54 a floor.
-    expect(stages['Slab']!.totalKN, closeTo(11567.7, 1e-6));
-    expect(stages['Beams']!.totalKN, closeTo(12913.95, 1e-6));
-    expect(stages['Columns']!.totalKN, closeTo(12913.95, 1e-6));
-    // 12 x 0.25 x 16.729 x 25 = 1254.675.
-    expect(stages["Columns' own weight"]!.totalKN, closeTo(1254.675, 1e-6));
-    expect(stages['Footings']!.totalKN, closeTo(14168.625, 1e-6));
-    expect(stages['Soil']!.totalKN, closeTo(14168.625, 1e-6));
-    // The first against the last: the columns' own weight, plus the beams'
-    // weight over the five floors (1346.25), which arrives on the way.
-    expect(chain.firstToLastKN, closeTo(2600.925, 1e-6));
+    // 180 m2 x 12.853 = 2313.54 a floor, and the beams' own weight on top of
+    // it, at the depth the design gives.
+    final beams = beamWeightPerFloor(m);
+    final slab = 5 * 180 * 12.853;
+    expect(stages['Slab']!.totalKN, closeTo(slab, 1e-6));
+    expect(stages['Beams']!.totalKN, closeTo(slab + 5 * beams, 1e-6));
+    // The columns carry what the beams hand them: nothing is added or lost
+    // between two stages that are the same load.
+    expect(stages['Columns']!.totalKN, closeTo(slab + 5 * beams, 1e-6));
+    // 12 columns x 0.25 x 16.729 x 25 = 1254.675: the levels are his, and the
+    // length runs from the top of a 681 mm footing to the roof.
+    const columnsOwn = 1254.675;
+    expect(stages["Columns' own weight"]!.totalKN, closeTo(columnsOwn, 1e-6));
+    expect(
+      stages['Footings']!.totalKN,
+      closeTo(slab + 5 * beams + columnsOwn, 1e-6),
+    );
+    expect(
+      stages['Soil']!.totalKN,
+      closeTo(slab + 5 * beams + columnsOwn, 1e-6),
+    );
+    // The first against the last: the beams' weight over the five floors,
+    // which arrives on the way, plus the columns' own weight.
+    expect(chain.firstToLastKN, closeTo(5 * beams + columnsOwn, 1e-6));
     expect(chain.unfoundedBaseKN, closeTo(0, 1e-9));
   });
 
@@ -74,6 +94,9 @@ void main() {
     expect(soil.notComputed, contains('no footing'));
     expect(chain.firstToLastKN, isNull);
     // What the columns take with nothing under them is still named, to the kN.
-    expect(chain.unfoundedBaseKN, closeTo(14168.625, 1e-6));
+    expect(
+      chain.unfoundedBaseKN,
+      closeTo(5 * 180 * 12.853 + 5 * beamWeightPerFloor(m) + 1254.675, 1e-6),
+    );
   });
 }

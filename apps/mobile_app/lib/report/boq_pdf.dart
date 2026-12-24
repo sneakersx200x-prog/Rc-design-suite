@@ -60,6 +60,7 @@ class BoqSection {
 
 class BoqPdfReport {
   const BoqPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -77,6 +78,7 @@ class BoqPdfReport {
     required this.beamLineCount,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -323,6 +325,7 @@ class BoqPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Bill of quantities',
       subtitle:
           'summed from the designs in this set, each line naming its sheets',
@@ -345,15 +348,24 @@ class BoqPdfReport {
         pw.SizedBox(height: 8),
         for (var i = 0; i < secs.length; i++) ...[
           if (i > 0) pw.SizedBox(height: 6),
-          ReportShell.section(f, secs[i].heading, [
+          ReportShell.section(f, lang, secs[i].heading, [
             for (final l in secs[i].lines)
-              ReportShell.row(f, l.label, l.value, l.unit, l.source, l.tag),
+              ReportShell.row(
+                f,
+                lang,
+                l.label,
+                l.value,
+                l.unit,
+                l.source,
+                l.tag,
+              ),
           ]),
         ],
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'NOT CARRIED, AND WHY', [
+        ReportShell.section(f, lang, 'NOT CARRIED, AND WHY', [
           ReportShell.row(
             f,
+            lang,
             'Walls',
             'no quantity',
             '',
@@ -363,6 +375,7 @@ class BoqPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Combined footing steel',
             'no quantity',
             '',
@@ -372,6 +385,7 @@ class BoqPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Slabs and beams, concrete',
             'no quantity',
             '',
@@ -381,6 +395,7 @@ class BoqPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Wastage',
             'not applied',
             '',
@@ -389,6 +404,7 @@ class BoqPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Laps',
             'not included',
             '',
@@ -397,6 +413,7 @@ class BoqPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Blockwork, finishes, waterproofing',
             'not in this set',
             '',

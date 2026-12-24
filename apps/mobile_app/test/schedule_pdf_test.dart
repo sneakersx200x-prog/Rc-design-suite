@@ -8,6 +8,8 @@ import 'package:astruct/app_state.dart';
 
 import 'schedule_materials_fixture.dart';
 
+import 'package:astruct/report/doc_l10n.dart';
+
 // The schedule sheet, in the set and on its own page: the rows must reach the
 // document, the total must be the sum of those rows, and the page must print.
 
@@ -23,6 +25,7 @@ void main() {
     final model = BuildingModel();
     final schedule = scheduleForModel(model);
     final set = setForModel(
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',

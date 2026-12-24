@@ -7,6 +7,7 @@ import 'package:astruct/footing_engine.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/report/boq_pdf.dart';
 import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The bill of quantities prints a total under the lines it adds. This is the
 // test that keeps that promise: every total must equal the sum of the printed
@@ -17,6 +18,7 @@ import 'package:astruct/schedule_engine.dart';
 BoqPdfReport _boq() {
   final model = BuildingModel();
   return BoqPdfReport(
+    lang: DocLang.english,
     projectName: 'Test project',
     revision: 'A',
     date: DateTime(2026, 12, 22),

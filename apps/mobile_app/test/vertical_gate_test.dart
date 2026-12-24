@@ -39,14 +39,16 @@ void main() {
     expect(short.reason, contains('مابيطلبش'));
   });
 
-  test('the cantilever case carries the printed 50.0 m and asks to check it',
-      () {
-    final g = SeismicActions.verticalGate(longestCantileverM: 55.0);
-    expect(g.caseName, VerticalCase.cantilever);
-    expect(g.reviewNumber, isTrue);
-    expect(g.reason, contains('٥٠.٠'));
-    expect(g.reason, contains('راجعه'));
-  });
+  test(
+    'the cantilever case carries the printed 50.0 m and asks to check it',
+    () {
+      final g = SeismicActions.verticalGate(longestCantileverM: 55.0);
+      expect(g.caseName, VerticalCase.cantilever);
+      expect(g.reviewNumber, isTrue);
+      expect(g.reason, contains('٥٠.٠'));
+      expect(g.reason, contains('راجعه'));
+    },
+  );
 
   test('a non-linear static analysis may drop it, and the reason says so', () {
     final g = SeismicActions.verticalGate(

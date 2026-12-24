@@ -17,6 +17,7 @@ import 'report_shell.dart';
 
 class WallPdfReport {
   const WallPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -24,6 +25,7 @@ class WallPdfReport {
     required this.isDemo,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -42,6 +44,7 @@ class WallPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Wall ${i.id}',
       subtitle: 'ECP 203-2025 · shear wall · Eq 6-56 and 6-4-2 to 6-4-6',
       projectName: projectName,
@@ -58,9 +61,10 @@ class WallPdfReport {
         ('k (6-56)', i.k == null ? '-' : i.k!.toStringAsFixed(2)),
       ],
       flow: [
-        ReportShell.section(f, 'SLENDERNESS AND THE STATE WORD', [
+        ReportShell.section(f, lang, 'SLENDERNESS AND THE STATE WORD', [
           ReportShell.row(
             f,
+            lang,
             'r = H / Lf',
             _f(w.r, 3),
             '',
@@ -69,6 +73,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'k, Eq 6-54/55',
             _f(w.k2, 3),
             '',
@@ -77,6 +82,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'He = k × H',
             _f(w.he, 1),
             'mm',
@@ -85,6 +91,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'λ = He / t',
             _f(w.lambda, 2),
             '',
@@ -96,6 +103,7 @@ class WallPdfReport {
           // set here prints reversed. The app's screens carry both languages.
           ReportShell.row(
             f,
+            lang,
             'State',
             _kindEn(w.kind),
             '',
@@ -104,6 +112,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Slenderness check',
             w.slendernessCheck,
             '',
@@ -112,9 +121,10 @@ class WallPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'CAPACITY, EQ 6-56', [
+        ReportShell.section(f, lang, 'CAPACITY, EQ 6-56', [
           ReportShell.row(
             f,
+            lang,
             'Areq',
             _f(w.areq, 1),
             'mm²',
@@ -123,6 +133,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'As,min / As,max',
             '${_f(w.asMinTotalMm2, 1)} / ${_f(w.asMax, 1)}',
             'mm²',
@@ -131,15 +142,25 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Capacity',
             _f(w.capacityKn, 1),
             'kN',
             'the same bracket, on Ac',
             'ARITHMETIC ONLY',
           ),
-          ReportShell.row(f, 'Pu', _f(i.puKn, 1), 'kN', '', 'ARITHMETIC ONLY'),
           ReportShell.row(
             f,
+            lang,
+            'Pu',
+            _f(i.puKn, 1),
+            'kN',
+            '',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            lang,
             'Utilisation',
             _f(w.utilisation, 3),
             '',
@@ -148,6 +169,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Check',
             w.capacityCheck,
             '',
@@ -156,9 +178,10 @@ class WallPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'MOMENT ROUTE, 6-4-2 TO 6-4-6', [
+        ReportShell.section(f, lang, 'MOMENT ROUTE, 6-4-2 TO 6-4-6', [
           ReportShell.row(
             f,
+            lang,
             'δ / Madd',
             '${_f(w.delta, 1)} / ${_f(w.madd, 1)}',
             'mm / kN·m',
@@ -167,6 +190,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Md',
             _f(w.md, 1),
             'kN·m',
@@ -175,6 +199,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             "d' / z",
             '${_f(w.dPrime, 1)} / ${_f(w.z, 1)}',
             'mm',
@@ -183,6 +208,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'As,prov / per face',
             '${_f(w.asProvided, 0)} / ${_f(w.asPerFace, 0)}',
             'mm²',
@@ -191,6 +217,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Mcap',
             _f(w.mCap, 1),
             'kN·m',
@@ -199,6 +226,7 @@ class WallPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Check',
             w.momentCheck.isEmpty ? 'clears' : w.momentCheck,
             '',

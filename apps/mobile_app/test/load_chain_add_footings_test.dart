@@ -57,12 +57,33 @@ void main() {
     // hold; the last one shows the self weight appearing once a footing exists.
     expect(AppState.instance.levels.columnLengthAt(0, 0), isNull);
     const ownExpected = 0.0;
-    // C1 is a corner: its two lines carry the wall as well as the panels, so what
-    // arrives at it is 132.83028125 a floor and 664.15140625 at the base. The
-    // wall is his C43's 11.024 kN/m (the Loads screen holds it as a weight per
-    // square metre times a height), so this number moves with that input and
-    // with nothing else.
-    expect(slabsOnC1 * before.floors, closeTo(664.15140625, 1e-9));
+    // C1 is a corner: its two lines carry the wall as well as the panels, so
+    // what arrives at it is three parts - the panels, the wall, and the weight
+    // of the beam it carries. The first two are his loads and his C43's
+    // 11.024 kN/m, and they are the number that is written down here:
+    // 127.06465625 a floor. The third is the beam's own weight, which comes off
+    // the depth the design gives, so it is read from the chain's own beam-weight
+    // links rather than written down - at the provisional 700 mm it is 8.96875,
+    // and it was 5.765625 when the number here was pinned to a 500 mm beam.
+    // The two parts that do not move with the depth: what the panels and the
+    // wall put on C1 a floor (127.06465625, from his areal load over the
+    // corner's tributary plus his C43 wall), and C1's share of its two lines'
+    // length for the beams' own weight (2.5625 m, the continuous lines'
+    // reaction share). The third part - the beams' weight - is the depth times
+    // the width times the concrete over that length, so it is worked here from
+    // the model's own depth: 8.96875 at the provisional 700 mm, and 5.765625 at
+    // the 500 mm this file's number was pinned to.
+    const panelAndWallPerFloor = 127.06465625;
+    const beamShareLengthM = 2.5625;
+    final m = AppState.instance.model;
+    final net = m.beamDepthM - m.slabThicknessM;
+    final expectedPerFloor =
+        panelAndWallPerFloor + m.beamWidthM * net * 25.0 * beamShareLengthM;
+    expect(slabsOnC1, closeTo(expectedPerFloor, 1e-9));
+    expect(
+      slabsOnC1 * before.floors,
+      closeTo(expectedPerFloor * before.floors, 1e-9),
+    );
     expect(ownOnC1, closeTo(ownExpected, 1e-9));
 
     await tester.pumpWidget(appFrame(const LoadChainScreen()));
@@ -89,7 +110,10 @@ void main() {
       (c) => c.code == 'C1',
     );
     expect(added.puKN, closeTo(baseOnC1, 1e-9));
-    expect(added.puKN, closeTo(664.15140625 + ownExpected, 1e-9));
+    expect(
+      added.puKN,
+      closeTo(expectedPerFloor * before.floors + ownExpected, 1e-9),
+    );
     // With the rows now designed, the levels have the thickness they need and
     // the column's own weight is a number rather than nothing.
     final lengthAfter = AppState.instance.levels.columnLengthAt(0, 0);

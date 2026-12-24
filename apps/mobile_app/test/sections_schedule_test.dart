@@ -9,6 +9,7 @@ import 'package:astruct/report/sections_pdf.dart';
 import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The section schedule, checked where it can be checked: one row per member the
 // set designs, no row invented, and the numbers on a row are the design's own.
@@ -17,6 +18,7 @@ SectionsPdfReport _report() {
   final model = BuildingModel();
   final schedule = scheduleForModel(model);
   return SectionsPdfReport(
+    lang: DocLang.english,
     projectName: 'Test project',
     revision: 'A',
     date: DateTime(2026, 12, 22),

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/report/column_pdf.dart';
 import 'package:astruct/report/report_action.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The button's own saved.path, without a phone: the file is written where the app
 // writes it, the bytes are a PDF, and the name is the project's name.
@@ -41,6 +42,7 @@ void main() {
       directory: tmp,
       share: false,
       build: () => ColumnPdfReport(
+        lang: DocLang.english,
         projectName: 'Villa Maadi / Block A',
         revision: 'A',
         date: DateTime(2026, 12, 21),
@@ -62,6 +64,7 @@ void main() {
   test('a project sheet carries the project and no demo line', () async {
     final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
     final bytes = await ColumnPdfReport(
+      lang: DocLang.english,
       projectName: 'Villa Maadi / Block A',
       revision: 'A',
       date: DateTime(2026, 12, 21),

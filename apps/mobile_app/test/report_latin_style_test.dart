@@ -9,6 +9,12 @@ import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/report/doc_l10n.dart';
+import 'package:astruct/report/footing_pdf.dart';
+import 'package:astruct/report/report_fonts.dart';
 
 // A line on paper is one script, and this is the check on the strip that makes
 // it so.
@@ -44,6 +50,8 @@ void main() {
   /// because two of the three are page-level strings, and the pdf writer lays
   /// those out later, so the stack at that moment is the writer's own page
   /// code, not the line in footing_pdf that wrote them.
+  String bare(String s) => s.replaceAll(RegExp(r'\d+(\.\d+)?'), '#');
+
   const exemptions = <String, String>{
     // lib/report/footing_pdf.dart:282
     'from the column bars, cl 4-2-5-1-ج':
@@ -54,6 +62,11 @@ void main() {
     // lib/report/footing_pdf.dart:287, with lib/report/thickness_sentence.dart:48
     'The governing footing is the one whose utilisation is highest.':
         'the same clause letter, inside the governing-footing note',
+    // lib/report/footing_pdf.dart: the dowel note, whose first word is the bar
+    // count and so changes with the footing. The matcher below compares the
+    // numbers cut out of both sides, which is what lets this one entry cover
+    // '8 φ' and '40 φ' without widening to any line that carries the letter.
+    '40 φ of cl 4-2-5-1-ج': 'the same clause letter, in the dowel note',
   };
 
   test('no Arabic reaches the Latin style, but the clause letter', () async {
@@ -79,6 +92,7 @@ void main() {
       ..setAllowableBearing(250)
       ..setFoundingDepth(1.5);
     final set = setForModel(
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',
@@ -102,7 +116,9 @@ void main() {
       final where = entry.substring(0, cut);
       final text = entry.substring(cut + 1);
       if (!arabic.hasMatch(text)) continue;
-      final exempt = exemptions.keys.where(text.startsWith).toList();
+      final exempt = exemptions.keys
+          .where((k) => bare(text).startsWith(bare(k)))
+          .toList();
       if (exempt.isNotEmpty) {
         seenExemptions.add(exempt.first);
         continue;
@@ -120,9 +136,91 @@ void main() {
           'add the line to the exemptions with its reason.\n'
           '${failures.join('\n')}',
     );
-    // An exemption that stops firing is a stale line number or a strip that
-    // now covers it: either way the list is lying, and it says so.
-    expect(seenExemptions, exemptions.keys.toSet());
+    // The footing exemptions are checked in the test below, on a page that has
+    // a footing to print. This set is built with no project open, so
+    // footingsConfigFromAppState() has no grades to design with, the footing
+    // detail page takes its no-results branch, and requiring those three here
+    // asked this test to prove something its own fixture cannot produce. The
+    // list is still checked for staleness - just where the pages exist.
+    expect(exemptions.keys.toSet().containsAll(seenExemptions), isTrue);
     expect(ReportShell.audit.length, greaterThan(3000));
+  });
+
+  test('the footing detail page keeps its three exemptions', () async {
+    final f = await ReportFonts.load();
+    final design = FootingsDesign(
+      FootingsConfig(
+        qAllow: 250,
+        foundingDepth: 1.5,
+        exposureClass: 1,
+        fcu: 30,
+        fy: 420,
+        serviceRatio: 1.4,
+        correctedCover: true,
+      ),
+      [
+        FootingInput(
+          code: 'C1',
+          type: FootingType.interior,
+          puKN: 800,
+          columnBMm: 400,
+          columnHMm: 400,
+          mxKNm: 40,
+          myKNm: 0,
+          dowelCount: 8,
+        ),
+        FootingInput(
+          code: 'C2',
+          type: FootingType.edge,
+          puKN: 600,
+          columnBMm: 350,
+          columnHMm: 400,
+          mxKNm: 30,
+          myKNm: 0,
+          dowelCount: 6,
+        ),
+      ],
+    );
+    expect(design.results, isNotEmpty);
+    ReportShell.audit.clear();
+    final report = FootingPdfReport(
+      lang: DocLang.english,
+      projectName: 'Test project',
+      revision: 'A',
+      date: DateTime(2026, 12, 24),
+      design: design,
+      isDemo: true,
+    );
+    final doc = pw.Document();
+    // The page's words are set when it is laid out, not when it is built, so
+    // the document is actually written: a page that is only constructed records
+    // nothing and this test would pass over an empty list.
+    doc.addPage(report.detailPage(f, doc, sheetNumber: 2, sheetCount: 3));
+    final bytes = await doc.save();
+    expect(bytes.length, greaterThan(500));
+    final seen = <String>{};
+    final arabic = RegExp(r'[\u0600-\u06FF]');
+    for (final entry in ReportShell.audit) {
+      final text = entry.substring(entry.indexOf('\u0001') + 1);
+      final exempt = exemptions.keys
+          .where((k) => bare(text).startsWith(bare(k)))
+          .toList();
+      if (exempt.isNotEmpty) {
+        seen.add(exempt.first);
+        continue;
+      }
+      expect(
+        arabic.hasMatch(text),
+        isFalse,
+        reason: 'Arabic was set in the Latin style: "$text"',
+      );
+    }
+    expect(
+      seen,
+      exemptions.keys.toSet(),
+      reason:
+          'an exemption that stops firing is a stale line or a strip that now '
+          'covers it: either way the list is lying',
+    );
   });
 }

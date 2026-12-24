@@ -19,6 +19,8 @@ import 'package:astruct/report/drawing_palette.dart';
 
 import 'report_position.dart';
 
+import 'package:astruct/report/doc_l10n.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -85,6 +87,7 @@ void main() {
     ]).solve();
     const inputs = BeamDesignInputs(fcu: 30, fy: 400);
     final bytes = await BeamPdfReport(
+      lang: DocLang.english,
       projectName: 'Palette check',
       revision: 'A',
       date: DateTime(2026, 12, 23),

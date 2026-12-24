@@ -6,6 +6,7 @@ import 'package:astruct/footing_screen.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
@@ -134,6 +135,9 @@ void main() {
       ..setMaterials(fcu: 30, fy: 400);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
+    // The cover entry schedules the project's own save, and a timer still
+    // pending when the test ends fails it. Let it fire before reading the sheet.
+    await tester.pump(const Duration(seconds: 1));
     // Every footing passes its bearing check and none has a verified model, so
     // the family is OPEN. The badge prints the app's one word for that, PARTIAL:
     // an element that disclaims its own model is not a working element. The
@@ -154,6 +158,7 @@ void main() {
 
   test('the floor set cover counts each family in the four classes', () {
     final set = setForModel(
+      lang: DocLang.english,
       BuildingModel(),
       projectName: 'Villa',
       revision: 'A',

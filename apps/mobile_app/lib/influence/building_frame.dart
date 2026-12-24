@@ -138,14 +138,11 @@ BuildingFrame buildBuildingFrame(
   }
 
   // --- the sections, from the design engines -------------------------------
-  final materials = materialsFromAppState();
-  final config = ColumnsConfig(
-    fcu: fcu ?? materials.fcu,
-    fy: fy ?? materials.fy,
-    nFloors: floors,
-    hGroundM: h,
-    hTypicalM: h,
-  );
+  // The project's whole column config: grades, cover, geometry and the seismic
+  // flag. Built here by hand it carried the grades and the heights and nothing
+  // else, so the frame solved on a column with the engine's 25 mm cover and no
+  // seismic state while the column screen beside it used the project's.
+  final config = columnsConfigFromAppState(fcu: fcu, fy: fy);
   final columns = modelColumnDesign(building, config, columnOverrides);
   final lineName = '${axis == 'X' ? 'X' : 'Y'}${lineIndex + 1}';
   final line = building.beamLines.firstWhere(

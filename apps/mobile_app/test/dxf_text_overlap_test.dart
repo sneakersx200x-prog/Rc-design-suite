@@ -28,6 +28,8 @@ import 'dxf_guard.dart';
 import 'engine_fixtures.dart';
 import 'fixtures/his_project.dart';
 
+import 'package:astruct/report/doc_l10n.dart';
+
 /// The sheets, built here and not read from another test's output: a guard
 /// that only checks what some earlier test happened to leave on disk passes
 /// without checking anything when that test runs last.
@@ -36,6 +38,7 @@ Map<String, String> _sheets() {
   final out = <String, String>{};
 
   final columns = SectionsPdfReport(
+    lang: DocLang.english,
     projectName: 'Guard',
     revision: 'A',
     date: DateTime(2026, 12, 23),

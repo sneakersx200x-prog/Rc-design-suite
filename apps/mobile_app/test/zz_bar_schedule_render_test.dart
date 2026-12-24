@@ -25,6 +25,8 @@ import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/combined_footing_screen.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/project_store.dart';
@@ -253,6 +255,17 @@ void main() {
     t.view.physicalSize = const Size(1080, 4200);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
+    // The soil report's bearing pressure and the founding depth, and the
+    // combined footing's haunch: FootingsConfig has no default for the first two
+    // on purpose (cl. 3-5-3-10 refuses the indicative table, and 250 kPa stood
+    // in for a soil report), so the screen printed 'Not computed: Allowable
+    // bearing pressure - Footings screen is not set, and 1 more' and its golden
+    // was a refusal page.
+    FootingsProject.shared.config = const FootingsConfig(
+      qAllow: 250,
+      foundingDepth: 1.5,
+    );
+    AppState.instance.touch('footings', 'haunchCombined', 300);
     await t.pumpWidget(const MaterialApp(home: CombinedFootingScreen()));
     await t.pumpAndSettle();
     for (var i = 0; i < 16; i++) {

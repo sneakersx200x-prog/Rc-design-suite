@@ -55,6 +55,15 @@ void main() {
     await tester.tap(find.text('DETAIL'));
     await tester.pumpAndSettle();
 
+    // The detail tab is a lazy list: the section drawing sits under the edit
+    // block and the checklist, so a widget below the fold is not in the tree
+    // until it is scrolled to. A tall window is not a substitute for scrolling
+    // - the blocks above it grew, and this is the reader's own route.
+    await tester.scrollUntilVisible(
+      find.byType(ColumnSectionDrawing),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
     final drawn = tester.widget<ColumnSectionDrawing>(
       find.byType(ColumnSectionDrawing),
     );

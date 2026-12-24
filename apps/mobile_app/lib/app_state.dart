@@ -90,6 +90,7 @@ class AppState {
     }
     adoptStoredTheme();
     adoptStoredLanguage();
+    adoptStoredDocumentLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -121,6 +122,7 @@ class AppState {
       project = p;
       adoptStoredTheme();
       adoptStoredLanguage();
+      adoptStoredDocumentLanguage();
       adoptFootings();
       loadStairs();
       seedFootingsFromModel();
@@ -150,6 +152,7 @@ class AppState {
     store.setActive(p);
     adoptStoredTheme();
     adoptStoredLanguage();
+    adoptStoredDocumentLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -186,6 +189,7 @@ class AppState {
     project = p;
     adoptStoredTheme();
     adoptStoredLanguage();
+    adoptStoredDocumentLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -952,6 +956,45 @@ class AppState {
     _languageOverride = stored == 'ar' ? 'ar' : 'en';
   }
 
+  /// The language the sheets print in, which is not [language].
+  ///
+  /// He asked for both: «التقارير تتعمل عربي و انجليزي و انا اختار». A man
+  /// reading the app in English may hand a sheet to an Arabic-speaking site
+  /// engineer, so the document carries its own choice. It is a setting of the
+  /// app like the theme, and it starts from the interface language the first
+  /// time - an Arabic app that printed English sheets would be the same defect
+  /// in the other direction - and from then on it is only what he set.
+  String? _documentLanguage;
+
+  /// 'ar' or 'en'.
+  String get documentLanguage =>
+      _documentLanguage ?? (_languageOverride ?? _storedLanguage());
+
+  String _storedLanguage() =>
+      (AppSettings.instance['language'] ??
+              project?.value<String>('app', 'language')) ==
+          'ar'
+      ? 'ar'
+      : 'en';
+
+  void setDocumentLanguage(String code) {
+    final value = code == 'ar' ? 'ar' : 'en';
+    _documentLanguage = value;
+    // The settings file, like the theme: which language a sheet prints in is a
+    // setting of the app and not an edit to his building, so it does not go
+    // through touch() and does not rewrite the project on the frame he taps.
+    AppSettings.instance.set('documentLanguage', value);
+    _bump();
+  }
+
+  /// Read once when a project is loaded or opened, never from a build.
+  void adoptStoredDocumentLanguage() {
+    final stored =
+        AppSettings.instance['documentLanguage'] ??
+        project?.value<String>('app', 'documentLanguage');
+    _documentLanguage = stored == 'ar' ? 'ar' : (stored == 'en' ? 'en' : null);
+  }
+
   void setThemeMode(String mode) {
     // The session field first: the frame that follows the tap paints the theme
     // he picked, whether or not the write to disk has landed yet.
@@ -1335,14 +1378,55 @@ double _beamBarMm(String key, double sheetMm) {
 /// The convergence reads f_cu and f_y from here: a set that designs its columns
 /// on the engine's own grades is a set for another building, and the columns
 /// refused in the set and in the DXF because nothing handed them the project's.
-ColumnsConfig columnsConfigFromAppState() => ColumnsConfig(
-  fcu: materialsFromAppState().fcu,
-  fy: materialsFromAppState().fy,
-  // The same three states the screen uses: a DXF or a schedule that does not
-  // carry this flag draws the ordinary tie spacing on a column the screen
-  // detailed as seismic, and the two documents disagree about one column.
-  seismic: AppState.instance.columnSeismic,
-);
+ColumnsConfig columnsConfigFromAppState({
+  // A caller that holds the grades itself - a frame solved on a pair handed in
+  // - passes them; otherwise they are the project's, and a project with none
+  // gives a config the engine refuses, which is the answer.
+  double? fcu,
+  double? fy,
+  int? floorsPerGroup,
+  bool braceWallsConcrete = false,
+  bool braceSymmetric = false,
+  bool braceNoLargeOpenings = false,
+  bool braceNoSuddenStiffness = false,
+  bool braceUniformLoads = false,
+}) {
+  final m = AppState.instance.model;
+  final cover = coverInputsFromAppState();
+  final heights = m.storeyHeights;
+  return ColumnsConfig(
+    fcu: fcu ?? materialsFromAppState().fcu,
+    fy: fy ?? materialsFromAppState().fy,
+    // The cover, from the project's own cover module. A column designed on the
+    // engine's 25 mm when the project states 30 is a column for another
+    // building, and the tie it prints is not the tie the drawing shows.
+    coverMm: cover.columnMm,
+    // The same three states the screen uses: a DXF or a schedule that does not
+    // carry this flag draws the ordinary tie spacing on a column the screen
+    // detailed as seismic, and the two documents disagree about one column.
+    seismic: AppState.instance.columnSeismic,
+    // The geometry, from the project's own model. A config that carries its own
+    // five storeys at 3.0 m and designs this building's columns is the same
+    // defect one level down: the heights decide the slenderness and the axial
+    // the column is sized for.
+    nFloors: m.floors,
+    floorsPerGroup: floorsPerGroup ?? 3,
+    hGroundM: heights != null && heights.isNotEmpty
+        ? heights.first
+        : m.storeyHeightM,
+    hTypicalM: heights != null && heights.isNotEmpty
+        ? heights.last
+        : m.storeyHeightM,
+    // cl 6-8-2-2-3 (p.6-84): the brace conditions are the project's answers.
+    // They live on the column screen, so the caller that has them passes them;
+    // the default is "nobody said", which is what the config means by false.
+    braceWallsConcrete: braceWallsConcrete,
+    braceSymmetric: braceSymmetric,
+    braceNoLargeOpenings: braceNoLargeOpenings,
+    braceNoSuddenStiffness: braceNoSuddenStiffness,
+    braceUniformLoads: braceUniformLoads,
+  );
+}
 
 FootingsConfig footingsConfigFromAppState() {
   final c = FootingsProject.shared.config;

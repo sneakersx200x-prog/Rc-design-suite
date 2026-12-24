@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/load_model.dart';
+
+import 'design_beam_weight.dart';
+
 import 'package:astruct/loads_engine.dart';
 import 'package:astruct/load_chain.dart';
 
@@ -13,25 +16,6 @@ void main() {
     ySpans: const [6, 6],
     floors: floors,
   );
-
-  /// The beams' own weight per floor, worked from the design's own depth: the
-  /// net depth below the slab, times the width, times the concrete, over every
-  /// line's length.
-  ///
-  /// This is here because the depth is not a constant: it comes out of the beam
-  /// design, and on 24 Dec it moved from 500 mm to 700 mm when the loads moved.
-  /// A hand number pinned to one depth is a number that goes stale the next
-  /// time a beam gets deeper, and the test then fails for a reason that has
-  /// nothing to do with what it is checking.
-  double beamWeightPerFloor(BuildingModel m) {
-    var total = 0.0;
-    for (final l in m.beamLines) {
-      final depthMm = m.beamDepthPerLine[l.name] ?? m.beamDepthM * 1000;
-      final net = depthMm / 1000 - m.slabThicknessM;
-      total += m.beamWidthM * (net > 0 ? net : 0.0) * 25.0 * l.totalSpanM;
-    }
-    return total;
-  }
 
   List<ChainFooting> allFootings(BuildingModel m) => [
     for (final c in m.columns)

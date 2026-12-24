@@ -14,6 +14,7 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The drawing as a page: A4 at full size, and the same section on a phone-width
 // page. Written where a person can look at it, and nowhere a runner does not
@@ -29,6 +30,7 @@ void main() {
     ).design;
     final g = design.groups.first;
     final row = SectionsPdfReport(
+      lang: DocLang.english,
       projectName: 'Test project',
       revision: 'A',
       date: DateTime(2026, 12, 22),
@@ -45,6 +47,7 @@ void main() {
     final a4 = pw.Document(title: 'Column drawing ${d.mark}');
     a4.addPage(
       ColumnDrawingPdfReport(
+        lang: DocLang.english,
         drawing: d,
         projectName: 'Test project',
         revision: 'A',
@@ -58,6 +61,7 @@ void main() {
     final phone = pw.Document(title: 'Column drawing ${d.mark} phone');
     phone.addPage(
       ColumnDrawingPdfReport(
+        lang: DocLang.english,
         drawing: d,
         projectName: 'Test project',
         revision: 'A',

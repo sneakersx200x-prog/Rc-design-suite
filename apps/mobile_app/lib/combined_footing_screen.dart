@@ -159,6 +159,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             member: 'Combined footing',
             project: AppState.instance.projectName,
             build: (name, isDemo) => CombinedFootingPdfReport(
+              lang: AppState.instance.documentLanguage,
               projectName: name,
               revision: 'A',
               date: DateTime.now(),

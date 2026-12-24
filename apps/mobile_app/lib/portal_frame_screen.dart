@@ -1097,8 +1097,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         Row(
           children: [
             Expanded(
+              // The row's own sentence is Arabic, and an English screen that
+              // carries it reorders every Arabic clause number in it. So the
+              // English screen names the clause and the page and says nothing
+              // it cannot say in English: a missing sentence reads as missing,
+              // never as a sentence turned inside out.
               child: Text(
-                '(${c.item}) ${c.text}',
+                isArabic
+                    ? '(${c.item}) ${c.text}'
+                    : '(${_latinItem(c.item)}) cl ${c.clause} · ${c.page}',
                 style: _style(10, context.palette.muted),
               ),
             ),
@@ -1119,10 +1126,21 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             ),
           ],
         ),
-        Text(c.note, style: _style(9, context.palette.inkSoft)),
+        if (isArabic) Text(c.note, style: _style(9, context.palette.inkSoft)),
       ],
     ),
   );
+
+  /// The clause's letter in Latin letters: an English screen does not print
+  /// 'أ' any more than an Arabic one prints 'a'.
+  static String _latinItem(String item) => switch (item) {
+    'أ' => 'a',
+    'ب' => 'b',
+    'ج' => 'c',
+    'د' => 'd',
+    'هـ' => 'e',
+    _ => item,
+  };
 
   static TextStyle _style(double size, Color colour) => TextStyle(
     fontFamily: 'Manrope',

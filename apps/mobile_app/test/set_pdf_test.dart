@@ -16,6 +16,8 @@ import 'package:astruct/slab_two_way.dart';
 import 'report_position.dart';
 import 'fixtures/beam_calls.dart';
 
+import 'package:astruct/report/doc_l10n.dart';
+
 Directory sampleDirectory() {
   final downloads = Directory('/downloads');
   if (downloads.existsSync()) return downloads;
@@ -28,6 +30,7 @@ void main() {
     () {
       final model = BuildingModel();
       final plain = setForModel(
+        lang: DocLang.english,
         model,
         projectName: 'Test project',
         revision: 'A',
@@ -48,6 +51,7 @@ void main() {
   test('the model produces a set with every member in it', () async {
     final model = BuildingModel();
     final set = setForModel(
+      lang: DocLang.english,
       model,
       projectName: 'Villa Maadi / Block A',
       revision: 'A',
@@ -94,6 +98,7 @@ void main() {
       final beam = designBeamLine(line, beamInputs);
 
       final set = SetPdfReport(
+        lang: DocLang.english,
         projectName: 'Villa Maadi / Block A',
         revision: 'A',
         date: DateTime(2026, 12, 21),
@@ -104,6 +109,7 @@ void main() {
             count: 1,
             page: (f, doc, first, total) => [
               SlabPdfReport(
+                lang: DocLang.english,
                 projectName: 'Villa Maadi / Block A',
                 revision: 'A',
                 date: DateTime(2026, 12, 21),
@@ -120,6 +126,7 @@ void main() {
             page: (f, doc, first, total) => [
               for (var i = 0; i < 2; i++)
                 ColumnPdfReport(
+                  lang: DocLang.english,
                   projectName: 'Villa Maadi / Block A',
                   revision: 'A',
                   date: DateTime(2026, 12, 21),
@@ -134,6 +141,7 @@ void main() {
             count: 1,
             page: (f, doc, first, total) => [
               BeamPdfReport(
+                lang: DocLang.english,
                 projectName: 'Villa Maadi / Block A',
                 revision: 'A',
                 date: DateTime(2026, 12, 21),

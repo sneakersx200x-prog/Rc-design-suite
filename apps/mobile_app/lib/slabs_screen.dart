@@ -443,6 +443,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Slab ${panel.id}', name),
         build: () => SlabPdfReport(
+          lang: AppState.instance.documentLanguage,
           projectName: name,
           revision: 'A',
           date: DateTime.now(),

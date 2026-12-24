@@ -30,6 +30,7 @@ import '../app_identity.dart';
 
 class InputsPdfReport {
   const InputsPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -45,6 +46,7 @@ class InputsPdfReport {
     required this.movedOn,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -101,6 +103,7 @@ class InputsPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Inputs',
       subtitle: 'the values every sheet in this set was designed with',
       projectName: projectName,
@@ -122,9 +125,10 @@ class InputsPdfReport {
         ),
       ],
       flow: [
-        ReportShell.section(f, 'MATERIALS, THE SAME ON EVERY SHEET', [
+        ReportShell.section(f, lang, 'MATERIALS, THE SAME ON EVERY SHEET', [
           ReportShell.row(
             f,
+            lang,
             'fcu',
             columns.fcu == null ? 'not entered' : _f(columns.fcu!, 0),
             'N/mm²',
@@ -133,6 +137,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'fy',
             columns.fy == null ? 'not entered' : _f(columns.fy!, 0),
             'N/mm²',
@@ -141,6 +146,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'fcu / γc, the design stress',
             columns.fcu == null
                 ? 'not entered'
@@ -151,6 +157,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'γc / γs',
             '1.5 / 1.15',
             '',
@@ -158,117 +165,136 @@ class InputsPdfReport {
             'ARITHMETIC',
           ),
         ]),
-        ReportShell.section(f, 'COVERS, AND THE FIRE CHECK EACH ONE CARRIES', [
+        ReportShell.section(
+          f,
+          lang,
+          'COVERS, AND THE FIRE CHECK EACH ONE CARRIES',
+          [
+            ReportShell.row(
+              f,
+              lang,
+              'Slab cover',
+              _f(covers.fields[0].mm, 0),
+              'mm',
+              'his Inputs C32; used by every slab sheet',
+              'ARITHMETIC',
+            ),
+            // The slab design's own inputs, as the project holds them. These were
+            // constants in the report builder (30, 400, 20, 10) until b6b7a2e, and
+            // a project that has not set one designs no slab at all: the page says
+            // so here instead of leaving the set quietly without slab sheets.
+            ReportShell.row(
+              f,
+              lang,
+              'Slab design fcu',
+              slab.fcu == null ? 'not set' : _f(slab.fcu!, 0),
+              slab.fcu == null ? '' : 'N/mm²',
+              slab.fcu == null
+                  ? 'the project has not set it, so no slab sheet is designed'
+                  : 'the Slab screen; every slab sheet reads it',
+              slab.fcu == null ? 'REVIEW' : 'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Slab design fy',
+              slab.fy == null ? 'not set' : _f(slab.fy!, 0),
+              slab.fy == null ? '' : 'N/mm²',
+              slab.fy == null
+                  ? 'the project has not set it'
+                  : 'the Slab screen',
+              slab.fy == null ? 'REVIEW' : 'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Slab design bar',
+              slab.barDiameter == null ? 'not set' : _f(slab.barDiameter!, 0),
+              slab.barDiameter == null ? '' : 'mm',
+              slab.barDiameter == null
+                  ? 'the project has not set it'
+                  : 'the Slab screen',
+              slab.barDiameter == null ? 'REVIEW' : 'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Slab durability cover',
+              slab.durabilityCoverMm == null
+                  ? 'not set'
+                  : _f(slab.durabilityCoverMm!, 0),
+              slab.durabilityCoverMm == null ? '' : 'mm',
+              slab.durabilityCoverMm == null
+                  ? 'not set in this project, so the greater of durability and fire cannot be taken'
+                  : 'the cover card; cov_s = MAX(durability, fire)',
+              slab.durabilityCoverMm == null ? 'REVIEW' : 'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Beam cover',
+              _f(covers.fields[1].mm, 0),
+              'mm',
+              'his Inputs C33; used by every beam line sheet',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Column cover',
+              _f(covers.fields[2].mm, 0),
+              'mm',
+              'his Inputs C34; used by every column sheet. This is the one the fire table refuses: '
+                  '${_f(covers.fields[2].fireMinimumMm, 0)} mm is asked at 2 h',
+              'REVIEW',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Footing cover',
+              _f(covers.fields[3].mm, 0),
+              'mm',
+              'his Inputs C35; used by the footing sheets',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Durability cover',
+              covers.durabilityCoverMm > 0
+                  ? _f(covers.durabilityCoverMm, 0)
+                  : 'not set',
+              'mm',
+              covers.durabilityCoverMm > 0
+                  ? 'read off Tables 2-1 to 2-3 and typed by the user'
+                  : 'not read off the table yet, so no durability verdict is claimed anywhere in this set',
+              covers.durabilityCoverMm > 0 ? 'ARITHMETIC' : 'REVIEW',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Exposure class',
+              covers.exposure.label,
+              '',
+              'Tables 2-1 to 2-3 print ${covers.exposure.printedRange}; the class does not pick the '
+                  'number, the user does',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Fire period',
+              _f(CoverInputs.firePeriodHours, 0),
+              'h',
+              'his own setting; the fire covers above are read at this period',
+              'ARITHMETIC',
+            ),
+          ],
+        ),
+        ReportShell.section(f, lang, 'BAR SIZES, AS EACH FAMILY USES THEM', [
           ReportShell.row(
             f,
-            'Slab cover',
-            _f(covers.fields[0].mm, 0),
-            'mm',
-            'his Inputs C32; used by every slab sheet',
-            'ARITHMETIC',
-          ),
-          // The slab design's own inputs, as the project holds them. These were
-          // constants in the report builder (30, 400, 20, 10) until b6b7a2e, and
-          // a project that has not set one designs no slab at all: the page says
-          // so here instead of leaving the set quietly without slab sheets.
-          ReportShell.row(
-            f,
-            'Slab design fcu',
-            slab.fcu == null ? 'not set' : _f(slab.fcu!, 0),
-            slab.fcu == null ? '' : 'N/mm²',
-            slab.fcu == null
-                ? 'the project has not set it, so no slab sheet is designed'
-                : 'the Slab screen; every slab sheet reads it',
-            slab.fcu == null ? 'REVIEW' : 'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Slab design fy',
-            slab.fy == null ? 'not set' : _f(slab.fy!, 0),
-            slab.fy == null ? '' : 'N/mm²',
-            slab.fy == null ? 'the project has not set it' : 'the Slab screen',
-            slab.fy == null ? 'REVIEW' : 'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Slab design bar',
-            slab.barDiameter == null ? 'not set' : _f(slab.barDiameter!, 0),
-            slab.barDiameter == null ? '' : 'mm',
-            slab.barDiameter == null
-                ? 'the project has not set it'
-                : 'the Slab screen',
-            slab.barDiameter == null ? 'REVIEW' : 'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Slab durability cover',
-            slab.durabilityCoverMm == null
-                ? 'not set'
-                : _f(slab.durabilityCoverMm!, 0),
-            slab.durabilityCoverMm == null ? '' : 'mm',
-            slab.durabilityCoverMm == null
-                ? 'not set in this project, so the greater of durability and fire cannot be taken'
-                : 'the cover card; cov_s = MAX(durability, fire)',
-            slab.durabilityCoverMm == null ? 'REVIEW' : 'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Beam cover',
-            _f(covers.fields[1].mm, 0),
-            'mm',
-            'his Inputs C33; used by every beam line sheet',
-            'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Column cover',
-            _f(covers.fields[2].mm, 0),
-            'mm',
-            'his Inputs C34; used by every column sheet. This is the one the fire table refuses: '
-                '${_f(covers.fields[2].fireMinimumMm, 0)} mm is asked at 2 h',
-            'REVIEW',
-          ),
-          ReportShell.row(
-            f,
-            'Footing cover',
-            _f(covers.fields[3].mm, 0),
-            'mm',
-            'his Inputs C35; used by the footing sheets',
-            'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Durability cover',
-            covers.durabilityCoverMm > 0
-                ? _f(covers.durabilityCoverMm, 0)
-                : 'not set',
-            'mm',
-            covers.durabilityCoverMm > 0
-                ? 'read off Tables 2-1 to 2-3 and typed by the user'
-                : 'not read off the table yet, so no durability verdict is claimed anywhere in this set',
-            covers.durabilityCoverMm > 0 ? 'ARITHMETIC' : 'REVIEW',
-          ),
-          ReportShell.row(
-            f,
-            'Exposure class',
-            covers.exposure.label,
-            '',
-            'Tables 2-1 to 2-3 print ${covers.exposure.printedRange}; the class does not pick the '
-                'number, the user does',
-            'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Fire period',
-            _f(CoverInputs.firePeriodHours, 0),
-            'h',
-            'his own setting; the fire covers above are read at this period',
-            'ARITHMETIC',
-          ),
-        ]),
-        ReportShell.section(f, 'BAR SIZES, AS EACH FAMILY USES THEM', [
-          ReportShell.row(
-            f,
+            lang,
             'Slabs',
             '${_f(10, 0)} / ${_f(8, 0)}',
             'mm',
@@ -277,6 +303,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Beams',
             '${_f(beam.bottomBarMm, 0)} / ${_f(beam.topBarMm, 0)} / ${_f(beam.stirrupMm, 0)}',
             'mm',
@@ -285,6 +312,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Columns',
             '${_f(columns.barDiaMm, 0)} / ${_f(columns.stirrupDiaMm, 0)}',
             'mm',
@@ -293,6 +321,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Walls',
             '${_f(wall.dc, 0)} / ${_f(wall.dcs, 0)}',
             'mm',
@@ -301,6 +330,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Footings',
             '${_f(footings.footingBarMm, 0)} / ${_f(footings.columnBarMm, 0)}',
             'mm',
@@ -308,9 +338,10 @@ class InputsPdfReport {
             'ARITHMETIC',
           ),
         ]),
-        ReportShell.section(f, 'GEOTECHNICAL AND SOIL INPUTS', [
+        ReportShell.section(f, lang, 'GEOTECHNICAL AND SOIL INPUTS', [
           ReportShell.row(
             f,
+            lang,
             'Allowable bearing',
             footings.qAllow == null ? 'not entered' : _f(footings.qAllow!, 0),
             'kN/m²',
@@ -319,6 +350,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Soil density',
             _f(footings.soilDensity, 0),
             'kN/m³',
@@ -327,6 +359,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Founding depth',
             footings.foundingDepth == null
                 ? 'not entered'
@@ -337,6 +370,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Concrete density',
             _f(footings.concreteDensity, 0),
             'kN/m³',
@@ -345,10 +379,15 @@ class InputsPdfReport {
           ),
         ]),
         if (movedOn.isNotEmpty)
-          ReportShell.section(f, 'THE SCREEN HAS MOVED ON SINCE THIS DESIGN', [
-            for (final m in movedOn)
-              ReportShell.row(f, 'Moved', '', '', m, 'REVIEW'),
-          ]),
+          ReportShell.section(
+            f,
+            lang,
+            'THE SCREEN HAS MOVED ON SINCE THIS DESIGN',
+            [
+              for (final m in movedOn)
+                ReportShell.row(f, lang, 'Moved', '', '', m, 'REVIEW'),
+            ],
+          ),
       ],
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
@@ -371,6 +410,7 @@ class InputsPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Loads',
       subtitle: 'the loads the beams, columns and slabs were designed against',
       projectName: projectName,
@@ -385,9 +425,10 @@ class InputsPdfReport {
         ('Status', 'from the designs'),
       ],
       flow: [
-        ReportShell.section(f, 'AREAL LOADS, HIS LOADS SHEET', [
+        ReportShell.section(f, lang, 'AREAL LOADS, HIS LOADS SHEET', [
           ReportShell.row(
             f,
+            lang,
             'Slab self weight',
             _f(loads.slabSelfKnm2, 3),
             'kN/m²',
@@ -396,6 +437,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Superimposed dead',
             _fn(loads.sdlKnm2, 3),
             'kN/m²',
@@ -404,6 +446,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Live',
             _fn(loads.liveKnm2, 3),
             'kN/m²',
@@ -412,6 +455,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Dead factor / live factor',
             '${_f(loads.deadFactor, 2)} / ${_f(loads.liveFactor, 2)}',
             '',
@@ -420,6 +464,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Factored areal load',
             _fn(loads.factoredKnm2, 3),
             'kN/m²',
@@ -428,6 +473,7 @@ class InputsPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Wall line load',
             _f(loads.wallKnm, 3),
             'kN/m',
@@ -437,11 +483,13 @@ class InputsPdfReport {
         ]),
         ReportShell.section(
           f,
+          lang,
           'EACH BEAM LINE, WITH THE LOADS IT WAS DESIGNED AGAINST',
           [
             for (final l in lines)
               ReportShell.row(
                 f,
+                lang,
                 l.name,
                 _f(l.design.designLoadKNm, 3),
                 'kN/m',
@@ -455,10 +503,11 @@ class InputsPdfReport {
           ],
         ),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'THE SHEAR SIDE, A DIFFERENT SLAB LOAD', [
+        ReportShell.section(f, lang, 'THE SHEAR SIDE, A DIFFERENT SLAB LOAD', [
           for (final l in lines)
             ReportShell.row(
               f,
+              lang,
               l.name,
               _f(l.design.shearLoadKNm, 2),
               'kN/m',

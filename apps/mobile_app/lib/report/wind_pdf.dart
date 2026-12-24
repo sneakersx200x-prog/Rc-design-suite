@@ -16,6 +16,7 @@ import 'report_shell.dart';
 
 class WindPdfReport {
   const WindPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -24,6 +25,7 @@ class WindPdfReport {
     this.special,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -68,6 +70,7 @@ class WindPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Wind',
       subtitle:
           'ECP 201-2012 · chapter 7 · V to q to k to the net on a surface',
@@ -96,10 +99,11 @@ class WindPdfReport {
           'same words the screen uses. A page that printed a pressure without '
           'the gate behind it would be worse than a blank one.',
       flow: [
-        ReportShell.section(f, 'WIND ON THE BUILDING', [
+        ReportShell.section(f, lang, 'WIND ON THE BUILDING', [
           for (final r in rows)
             ReportShell.row(
               f,
+              lang,
               r.label,
               r.value,
               '',
@@ -108,9 +112,9 @@ class WindPdfReport {
             ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'WHAT THIS PAGE DOES NOT DO', [
+        ReportShell.section(f, lang, 'WHAT THIS PAGE DOES NOT DO', [
           for (final l in windLimits())
-            ReportShell.row(f, 'Limit', l, '', '', 'REVIEW'),
+            ReportShell.row(f, lang, 'Limit', l, '', '', 'REVIEW'),
         ]),
       ],
     );

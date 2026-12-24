@@ -61,15 +61,21 @@ class TieDetailDrawing extends StatelessWidget {
   final StirrupDetail tie;
   final int barCount;
 
+  // Its own layer: a drawing is one picture, and a test that asks for this
+  // drawing has to get this drawing and not the page it sits on. Without the
+  // boundary the golden of the detail and the golden of the spacing inside it
+  // came out pixel for pixel the same, so the second one proved nothing.
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _TiePainter(
-      tie,
-      barCount,
-      context.palette,
-      DrawingInk.of(context),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      painter: _TiePainter(
+        tie,
+        barCount,
+        context.palette,
+        DrawingInk.of(context),
+      ),
+      child: const SizedBox.expand(),
     ),
-    child: const SizedBox.expand(),
   );
 }
 
@@ -386,10 +392,14 @@ class TieSpacingDrawing extends StatelessWidget {
 
   final StirrupDetail tie;
 
+  // Its own layer too: this is the strip of spacings down a storey, and it is
+  // the thing the sheet is showing when it answers "where do the ties go".
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _SpacingPainter(tie, context.palette, DrawingInk.of(context)),
-    child: const SizedBox.expand(),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      painter: _SpacingPainter(tie, context.palette, DrawingInk.of(context)),
+      child: const SizedBox.expand(),
+    ),
   );
 }
 

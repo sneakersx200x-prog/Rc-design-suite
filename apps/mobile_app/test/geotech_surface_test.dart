@@ -21,6 +21,8 @@ import 'package:astruct/geotech_screen.dart';
 import 'app_frame.dart';
 import 'report_position.dart';
 
+import 'package:astruct/report/doc_l10n.dart';
+
 Future<void> _loadFonts() async {
   for (final entry in {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -156,6 +158,7 @@ void main() {
           '"founding":2,"qAll":150,"pileDiameterMm":600,"pileLengthM":15}',
     );
     final report = GeotechPdfReport.fromProject(
+      lang: DocLang.english,
       projectName: 'surface',
       revision: 'A',
       date: DateTime(2026, 1, 1),
@@ -193,6 +196,7 @@ void main() {
     );
     expect(
       GeotechPdfReport.fromProject(
+        lang: DocLang.english,
         projectName: 'no founding sheet',
         revision: 'A',
         date: DateTime(2026, 1, 1),
@@ -210,6 +214,7 @@ void main() {
     );
     expect(
       GeotechPdfReport.fromProject(
+        lang: DocLang.english,
         projectName: 'no founding sheet',
         revision: 'A',
         date: DateTime(2026, 1, 1),

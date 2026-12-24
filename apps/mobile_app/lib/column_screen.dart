@@ -104,7 +104,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// or a storey height in the project never reached the column numbers - the
   /// screen designed a building that was not his, silently.
   late final BuildingModel _model = widget.model ?? AppState.instance.model;
-  late final ColumnsDesign _base = modelColumnDesign(_model);
+
+  /// The config every design on this screen runs on, built from the project.
+  ///
+  /// It used to be built here by hand for the convergence and not at all for
+  /// `_base`, which was `modelColumnDesign(_model)` - the default ColumnsConfig,
+  /// which has no grades on purpose. So `_base` was a refused design with no
+  /// groups, `_overrides` walked its empty list, and the section he typed never
+  /// reached the screen that typed it.
+  ColumnsConfig get _config => columnsConfigFromAppState(
+    floorsPerGroup: widget.floorsPerGroup ?? 3,
+    braceWallsConcrete: _braceWalls,
+    braceSymmetric: _braceSymmetric,
+    braceNoLargeOpenings: _braceNoLargeOpenings,
+    braceNoSuddenStiffness: _braceNoSuddenStiffness,
+    braceUniformLoads: _braceUniformLoads,
+  );
+
+  late final ColumnsDesign _base = modelColumnDesign(_model, _config);
 
   @override
   void dispose() {
@@ -133,21 +150,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
   ColumnConvergence _converge() => convergeColumns(
     _model,
     overrides: _overrides,
-    // The project's concrete and steel, not the engine's 30/400.
-    config: ColumnsConfig(
-      floorsPerGroup: widget.floorsPerGroup ?? 3,
-      fcu: materialsFromAppState().fcu,
-      fy: materialsFromAppState().fy,
-      // cl 6-8-2-2-3 (p.6-84) and cl 6-8-2-3-2 (p.6-87) turn on this flag:
-      // without it the engine sized the ties on the ordinary rule and the
-      // seismic block below had nothing to check. Null stays 'nobody said'.
-      seismic: AppState.instance.columnSeismic,
-      braceWallsConcrete: _braceWalls,
-      braceSymmetric: _braceSymmetric,
-      braceNoLargeOpenings: _braceNoLargeOpenings,
-      braceNoSuddenStiffness: _braceNoSuddenStiffness,
-      braceUniformLoads: _braceUniformLoads,
-    ),
+    // The project's concrete, steel, cover and geometry - the same config the
+    // base design uses, so the two cannot disagree.
+    config: _config,
   );
 
   void _set(String code, String key, double v) {
@@ -407,6 +412,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Column ${g.code}', name),
         build: () => ColumnPdfReport(
+          lang: AppState.instance.documentLanguage,
           projectName: name,
           revision: 'A',
           date: DateTime.now(),

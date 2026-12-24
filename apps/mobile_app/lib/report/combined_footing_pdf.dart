@@ -19,6 +19,7 @@ import '../app_identity.dart';
 
 class CombinedFootingPdfReport {
   const CombinedFootingPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -26,6 +27,7 @@ class CombinedFootingPdfReport {
     required this.isDemo,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -65,6 +67,7 @@ class CombinedFootingPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Combined footing',
       subtitle: 'ECP 203-2025 · combined footing · cl 6-7-1-1, 6-7-2, 6-7-2-3',
       projectName: projectName,
@@ -82,9 +85,10 @@ class CombinedFootingPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'GEOMETRY AND CENTROID, CL 6-7-1', [
+        ReportShell.section(f, lang, 'GEOMETRY AND CENTROID, CL 6-7-1', [
           ReportShell.row(
             f,
+            lang,
             'Sum of service loads',
             _f(d.sumServiceKn, 0),
             'kN',
@@ -93,6 +97,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Resultant from column 1',
             _f(d.resultantFromC1Mm, 0),
             'mm',
@@ -101,6 +106,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Required area',
             _f(d.requiredAreaM2, 3),
             'm²',
@@ -109,6 +115,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Required length',
             _f(d.requiredLengthMm, 1),
             'mm',
@@ -117,6 +124,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Adopted length',
             _f(d.lengthMm, 0),
             'mm',
@@ -125,6 +133,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Footing self weight',
             _f(d.selfWeightKn, 1),
             'kN',
@@ -133,6 +142,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Total service load',
             _f(d.totalServiceKn, 1),
             'kN',
@@ -141,6 +151,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Overhang a1 / a2',
             '${_f(d.a1Mm, 0)} / ${_f(d.a2Mm, 0)}',
             'mm',
@@ -149,6 +160,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Eccentricity of the resultant',
             _f(d.eccentricityMm, 1),
             'mm',
@@ -157,6 +169,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q average / max / min',
             '${_f(d.qAvgKnm2, 1)} / ${_f(d.qMaxKnm2, 1)} / ${_f(d.qMinKnm2, 1)}',
             'kN/m²',
@@ -165,6 +178,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q max / q allowable',
             _f(d.utilisation, 3),
             '',
@@ -173,9 +187,10 @@ class CombinedFootingPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'RIGIDITY GATE, CL 6-7-2-3, EQ 6-60', [
+        ReportShell.section(f, lang, 'RIGIDITY GATE, CL 6-7-2-3, EQ 6-60', [
           ReportShell.row(
             f,
+            lang,
             'I per metre of strip',
             _f(d.inertiaPerM, 4),
             'm⁴/m',
@@ -184,6 +199,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Relative stiffness K_r',
             _f(d.relativeStiffnessKr, 3),
             '',
@@ -192,6 +208,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'β',
             _f(d.betaPerM, 3),
             '1/m',
@@ -200,6 +217,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             '1.75 / β',
             _f(d.spanLimitMm, 0),
             'mm',
@@ -208,6 +226,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Adjacent spacing',
             _f(d.adjacentSpacingMm, 0),
             'mm',
@@ -216,6 +235,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Classification',
             d.rigid ? 'RIGID' : 'FLEXIBLE',
             '',
@@ -226,52 +246,63 @@ class CombinedFootingPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'ULTIMATE PRESSURE AND THE GOVERNING SECTIONS', [
-          ReportShell.row(
-            f,
-            'V ultimate',
-            _f(d.totalUltimateKn, 1),
-            'kN',
-            'the factored loads of the two columns',
-            'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'q ultimate max / min',
-            '${_f(d.quMaxKnm2, 1)} / ${_f(d.quMinKnm2, 1)}',
-            'kN/m²',
-            'the factored load over the area, with the eccentricity',
-            'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Strip load w',
-            _f(d.stripLoadKnm, 3),
-            'kN/m',
-            'the factored columns only, spread over the strip',
-            'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Largest sagging M',
-            _f(d.maxSaggingKnm, 1),
-            'kN·m',
-            'the factored strip load on the span, at the column centre',
-            'ARITHMETIC',
-          ),
-          ReportShell.row(
-            f,
-            'Largest hogging M',
-            _f(d.maxHoggingKnm, 1),
-            'kN·m',
-            'the factored strip load at the support',
-            'ARITHMETIC',
-          ),
-        ]),
+        ReportShell.section(
+          f,
+          lang,
+          'ULTIMATE PRESSURE AND THE GOVERNING SECTIONS',
+          [
+            ReportShell.row(
+              f,
+              lang,
+              'V ultimate',
+              _f(d.totalUltimateKn, 1),
+              'kN',
+              'the factored loads of the two columns',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'q ultimate max / min',
+              '${_f(d.quMaxKnm2, 1)} / ${_f(d.quMinKnm2, 1)}',
+              'kN/m²',
+              'the factored load over the area, with the eccentricity',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Strip load w',
+              _f(d.stripLoadKnm, 3),
+              'kN/m',
+              'the factored columns only, spread over the strip',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Largest sagging M',
+              _f(d.maxSaggingKnm, 1),
+              'kN·m',
+              'the factored strip load on the span, at the column centre',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Largest hogging M',
+              _f(d.maxHoggingKnm, 1),
+              'kN·m',
+              'the factored strip load at the support',
+              'ARITHMETIC',
+            ),
+          ],
+        ),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'ONE-WAY SHEAR AND PUNCHING', [
+        ReportShell.section(f, lang, 'ONE-WAY SHEAR AND PUNCHING', [
           ReportShell.row(
             f,
+            lang,
             'Sections at d from the faces',
             '${_f(d.s1Mm, 0)} / ${_f(d.s2Mm, 0)} / ${_f(d.s3Mm, 0)} / ${_f(d.s4Mm, 0)}',
             'mm',
@@ -280,6 +311,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'V at those sections',
             '${_f(d.vS1Kn, 1)} / ${_f(d.vS2Kn, 1)} / ${_f(d.vS3Kn, 1)} / ${_f(d.vS4Kn, 1)}',
             'kN',
@@ -288,6 +320,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_u / q_cu, length',
             '${_f(d.quLongitudinalNmm2, 3)} / ${_f(d.qcuNmm2, 3)}',
             'N/mm²',
@@ -296,6 +329,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_u / q_cu, transverse',
             _f(d.shearRatioTransverse, 3),
             '',
@@ -304,6 +338,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Punching perimeter b_o',
             _f(d.punchingPerimeterMm, 1),
             'mm',
@@ -312,6 +347,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Punching load / stress',
             '${_f(d.punchingLoadKn, 1)} kN / ${_f(d.qupNmm2, 3)} N/mm²',
             '',
@@ -320,6 +356,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cup used',
             _f(d.qcupUsedNmm2, 3),
             'N/mm²',
@@ -328,6 +365,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_up / q_cup',
             _f(d.punchingRatio, 3),
             '',
@@ -364,6 +402,7 @@ class CombinedFootingPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Combined footing, steel',
       subtitle: 'ECP 203-2025 · flexure cl 4-2-1, minimum steel 6-7-1, strap beam block 12',
       projectName: projectName,
@@ -384,9 +423,10 @@ class CombinedFootingPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'FLEXURE, CL 4-2-1 AND 6-7-1', [
+        ReportShell.section(f, lang, 'FLEXURE, CL 4-2-1 AND 6-7-1', [
           ReportShell.row(
             f,
+            lang,
             'Moments, strip basis',
             '${_f(d.maxSaggingKnm, 1)} / ${_f(d.maxHoggingKnm, 1)}',
             'kN·m',
@@ -398,6 +438,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Bottom steel from M+',
             _f(_perMetre(d.asBottomRequiredMm2, d.i.widthMm), 0),
             'mm²/m',
@@ -406,6 +447,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Minimum / strip minimum',
             '${_f(_perMetre(d.asMinMm2, d.i.widthMm), 0)} / ${_f(_perMetre(d.stripMinMm2, d.i.widthMm), 0)}',
             'mm²/m',
@@ -415,6 +457,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Adopted bottom steel',
             '${d.barsLongitudinal} φ${_f(d.i.bottomBarMm, 0)} = '
                 '${_f(_perMetre(d.barsLongitudinal * _barArea(d.i.bottomBarMm), d.i.widthMm), 0)}',
@@ -427,6 +470,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Which moment designs the bottom steel',
             'the sagging one',
             '',
@@ -437,6 +481,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Top steel from the hogging moment',
             _f(_perMetre(d.asTopRequiredMm2, d.i.widthMm), 0),
             'mm²/m',
@@ -447,6 +492,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Adopted top steel',
             '${d.barsTop} φ${_f(d.i.topBarMm, 0)} = '
                 '${_f(_perMetre(d.barsTop * _barArea(d.i.topBarMm), d.i.widthMm), 0)}',
@@ -460,6 +506,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Transverse moment per metre',
             _f(d.transverseMomentKnmPerM, 1),
             'kN·m/m',
@@ -470,6 +517,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Transverse steel per metre',
             '${_f(d.asTransversePerM, 0)} / ${_f(d.asTransverseAdoptedPerM, 0)}',
             'mm²/m',
@@ -479,6 +527,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Transverse shear stress / capacity',
             '${_f(d.quTransverseNmm2, 3)} / ${_f(d.qcupANmm2, 3)}',
             'N/mm²',
@@ -487,6 +536,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Strap beam limit / stress',
             '${_f(d.strapMomentLimitKnm, 1)} / ${_f(d.strapShearStressNmm2, 3)}',
             'kN·m / N/mm²',
@@ -496,6 +546,7 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Strap beam',
             d.strapRequired
                 ? 'required: M ${_f(d.strapMomentKnm, 1)} kN·m, V ${_f(d.strapShearKn, 1)} kN'

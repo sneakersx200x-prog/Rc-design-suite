@@ -17,6 +17,7 @@ import '../app_identity.dart';
 /// something about the row could not be established.
 class ColumnPdfReport {
   ColumnPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -25,6 +26,7 @@ class ColumnPdfReport {
     this.isDemo = true,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -113,6 +115,7 @@ class ColumnPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Column ${g.code}',
       subtitle: 'ECP 203-2025 · tied column · group ${g.group}',
       projectName: projectName,
@@ -131,9 +134,10 @@ class ColumnPdfReport {
         ('Stirrups', 'Φ${g.stirrupDiaMm.toStringAsFixed(0)}'),
       ],
       flow: [
-        ReportShell.section(f, 'LOADS AND MOMENTS', [
+        ReportShell.section(f, lang, 'LOADS AND MOMENTS', [
           ReportShell.row(
             f,
+            lang,
             'Axial  Pu',
             g.puKN.toStringAsFixed(1),
             'kN',
@@ -142,6 +146,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Design moment  Md x / y',
             '${g.mdXKNm.toStringAsFixed(2)} / ${g.mdYKNm.toStringAsFixed(2)}',
             'kN·m',
@@ -151,6 +156,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Slenderness  λ',
             g.lambda.toStringAsFixed(2),
             '',
@@ -159,9 +165,10 @@ class ColumnPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'SECTION AND STEEL', [
+        ReportShell.section(f, lang, 'SECTION AND STEEL', [
           ReportShell.row(
             f,
+            lang,
             'Section  b × h',
             '${g.bMm.toStringAsFixed(0)} × ${g.hMm.toStringAsFixed(0)}',
             'mm',
@@ -174,6 +181,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Steel required  As, axial route',
             g.axialAsMm2.toStringAsFixed(0),
             'mm²',
@@ -182,6 +190,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Steel minimum  As,min',
             g.asMinMm2.toStringAsFixed(0),
             'mm²',
@@ -190,6 +199,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Steel provided  As',
             g.asProvidedMm2.toStringAsFixed(0),
             'mm²',
@@ -199,9 +209,10 @@ class ColumnPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'CAPACITIES AND UTILISATIONS', [
+        ReportShell.section(f, lang, 'CAPACITIES AND UTILISATIONS', [
           ReportShell.row(
             f,
+            lang,
             'Axial capacity  P cap',
             g.pCapKN.toStringAsFixed(1),
             'kN',
@@ -210,6 +221,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Design axial  Pd',
             g.pdKN.toStringAsFixed(1),
             'kN',
@@ -218,6 +230,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Axial utilisation  Pd / P cap',
             g.axialUtil.toStringAsFixed(3),
             '',
@@ -226,6 +239,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Equivalent moment  Meq x / y',
             '${g.mEqXKNm.toStringAsFixed(2)} / ${g.mEqYKNm.toStringAsFixed(2)}',
             'kN·m',
@@ -234,6 +248,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Moment capacity  Mx / My',
             '${g.mCapXKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}',
             'kN·m',
@@ -242,6 +257,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Bending utilisation',
             g.bendingUtil.toStringAsFixed(3),
             '',
@@ -250,9 +266,10 @@ class ColumnPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'STIRRUPS AND QUANTITIES', [
+        ReportShell.section(f, lang, 'STIRRUPS AND QUANTITIES', [
           ReportShell.row(
             f,
+            lang,
             'Stirrup spacing, middle',
             g.stirrupMidMm.toStringAsFixed(0),
             'mm',
@@ -261,6 +278,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Stirrup spacing, ends',
             g.stirrupEndMm.toStringAsFixed(0),
             'mm',
@@ -269,6 +287,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Confinement length',
             g.confineLengthMm.toStringAsFixed(0),
             'mm',
@@ -277,6 +296,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Stirrup count',
             '${g.stirrupCount}',
             '',
@@ -285,6 +305,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Steel, main / stirrups',
             '${g.mainSteelKg.toStringAsFixed(1)} / ${g.stirrupSteelKg.toStringAsFixed(1)}',
             'kg',
@@ -293,6 +314,7 @@ class ColumnPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Concrete',
             g.concreteM3.toStringAsFixed(3),
             'm³',

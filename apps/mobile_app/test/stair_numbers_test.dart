@@ -24,6 +24,7 @@ import 'package:astruct/stair_detailing.dart';
 import 'package:astruct/stair_drawings.dart';
 import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 StairDetail _detail(StairSpaceInput si, StairInput bi) {
   final space = StairSpaceSolver.solve(si);
@@ -176,6 +177,7 @@ void main() {
 
     // 6. The sheet headline, which is what the PDF prints above the table.
     final headline = StairPdfReport(
+      lang: DocLang.english,
       projectName: 'test',
       revision: 'A',
       date: DateTime(2026, 1, 1),
@@ -272,6 +274,7 @@ void main() {
 
     // And the sheet prints them from the fields, not from a second sum.
     final headline = StairPdfReport(
+      lang: DocLang.english,
       projectName: 'test',
       revision: 'A',
       date: DateTime(2026, 1, 1),

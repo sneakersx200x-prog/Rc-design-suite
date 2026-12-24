@@ -135,6 +135,7 @@ class _FootingScreenState extends State<FootingScreen> {
           member: 'Footings',
           project: AppState.instance.projectName,
           build: (name, isDemo) => FootingPdfReport(
+            lang: AppState.instance.documentLanguage,
             projectName: name,
             revision: 'A',
             date: DateTime.now(),

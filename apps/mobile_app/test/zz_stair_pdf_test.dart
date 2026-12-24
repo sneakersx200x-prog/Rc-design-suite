@@ -6,6 +6,7 @@ import 'package:astruct/report/stair_pdf.dart';
 import 'package:astruct/stair_detailing.dart';
 import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 StairDetail _detail(StairSpaceInput space) => StairDetailer.detail(
   spaceInput: space,
@@ -19,6 +20,7 @@ void main() {
   test('the two-flight stair sheet is an A3 PDF', () async {
     final d = _detail(const StairSpaceInput());
     final bytes = await StairPdfReport(
+      lang: DocLang.english,
       detail: d,
       projectName: 'Test',
       date: DateTime(2026, 12, 23),
@@ -48,6 +50,7 @@ void main() {
       final check = d.checks.firstWhere((c) => c.name.contains('stacked'));
       expect(check.passes, isTrue);
       final bytes = await StairPdfReport(
+        lang: DocLang.english,
         detail: d,
         projectName: 'Three flights',
         date: DateTime(2026, 12, 23),
