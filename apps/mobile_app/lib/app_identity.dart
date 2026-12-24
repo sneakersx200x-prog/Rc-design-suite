@@ -7,8 +7,11 @@
 // break an update. A display name and an identifier are two different things,
 // and the app collapsed them into one string in 289 files once already.
 //
-// He chose the name himself, twice, in the app chat on 20 December:
-// "منشأ حلو", then "لا لا خليه Monsha" and "متخليش فيه عربي".
+// He chose one name on 20 December and took it back on 24 December: the app is
+// ASTRUCT, and that is the base name. The earlier choice is not written here on
+// purpose - test/app_name_test.dart walks lib/ and fails on it in any casing,
+// because the last time the name was "restored" the grep was run on the wrong
+// paths and the phone still showed the old one.
 //
 // On 24 December he settled it, looking at build 22 on his phone:
 // «رجع اسم التطبيق ASTRUCT و متغيرهوش هو دا الاسم الاساسي» — put it back to
