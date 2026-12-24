@@ -434,12 +434,12 @@ class SheetTabs extends StatelessWidget {
 
 /// The colour of the selected tab's rule. It used to be MColors.blue500 - a
 /// blue the palette does not own, in a product drawn in black, red, green,
-/// olive, white and grey. The olive is the same one the seismic page paints its
-/// caveats in, so the two surfaces agree.
+/// white and grey. The olive it was moved to next is gone too: the reader
+/// refused it by name, and a selected thing wears the accent, which is white.
 ///
 /// This is a one-line change with a wide shadow: every sheet with tabs wears
 /// it, and every golden of one has to be recorded again in the same commit.
-const Color kTabIndicator = Color(0xFF8A9A3B);
+const Color kTabIndicator = Color(0xFFF2F2EE);
 
 /// A section label with its hairline and, on the right, where it comes from.
 class SectionLabel extends StatelessWidget {

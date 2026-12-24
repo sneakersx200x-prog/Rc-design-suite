@@ -1,16 +1,18 @@
 // The app's design system, in one place.
 //
-// The palette is his: a black ground, a raised surface one step off it, grey for
-// what is quiet, olive for what he has selected, red for what failed and green
-// for the day the sheet itself says pass. There is no blue in it and no amber:
-// the navy shell and the blue accent of the first mockup are gone.
+// The palette is his: an absolute black ground, a raised surface one step off
+// it, grey for what is quiet, amber for what needs a second look, white for
+// what he has selected, red for what failed and green for the day the sheet
+// itself says pass. There is no blue in it, no amber-brown and no olive: the
+// navy shell and the blue accent of the first mockup are gone, and the olive he
+// refused by name is gone with them.
 //
 // The status colours carry meaning and are not decoration. Red is FAIL - a full
-// dot and the word in red. REVIEW is not red: it is a red ring with the word in
-// grey, because what needs a second look must not shout as loudly as what
-// failed. Amber is not one of the six, so it is not a status here. Green exists
-// only for the day the sheet itself says pass. No screen invents a verdict, so
-// no screen invents a green.
+// dot and the word in red. REVIEW is the amber, a red ring with the word in the
+// amber the app always used, because what needs a second look must not shout as
+// loudly as what failed and must not disappear either. Green exists only for the
+// day the sheet itself says pass. No screen invents a verdict, so no screen
+// invents a green.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -173,22 +175,30 @@ class SheetPalette {
     brightness: brightness,
   );
 
-  /// The palette he chose, in his own numbers: the ground #0B0B0A, the two
-  /// surfaces #141413 and #1B1B19, the borders #2A2A26, the grey #A6A6A0, the
-  /// olive #8C9A32, the green #43B072, the red #E25348.
+  /// The palette he chose, in his own numbers: the ground #000000, the surfaces
+  /// #0D0D0C, #141413 and #1B1B19, the borders #2A2A26, the grey #A6A6A0, the
+  /// accent #F2F2EE, the green #43B072, the red #E25348, the review amber
+  /// #C77700.
   ///
-  /// The olive is SELECTION and nothing else - the tab he is on, the option he
+  /// The ground is absolute black, not a very dark grey: on an OLED panel
+  /// #0B0B0A reads as dark grey beside the pixels that are actually off, and he
+  /// said «أسود مطلق». The sheet has no gradient for the same reason - a wash
+  /// from #141413 to #0D0D0C is a dark grey sheet with a black word for it. The
+  /// surfaces sit above it: #1B1B19 for a card, #141413 and #0D0D0C for the two
+  /// quieter layers a card's own fills make.
+  ///
+  /// The accent is white and it is SELECTION - the tab he is on, the option he
   /// picked, the field he is in. It is `brand` because brand is what the app
-  /// draws a selected thing with; it is never a warning, and a warning that
-  /// wore it would say "this is the one you chose" about a caveat.
+  /// draws a selected thing with; it is never a warning, and a warning that wore
+  /// it would say «this is the one you chose» about a caveat.
   ///
-  /// `review` is the grey of the six, not a colour of its own: the rule the
-  /// design settled on is a red ring with the word in grey. The ring is drawn
-  /// where the row is, the word keeps the quiet colour.
+  /// `review` is the app's amber, not a colour invented for this palette: he
+  /// asked for the review to stay yellow as it always was. The red ring beside
+  /// it is drawn where the row is, so the two marks still read as two states.
   static const dark = SheetPalette(
-    ground: Color(0xFF0B0B0A),
-    groundTop: Color(0xFF141413),
-    groundBottom: Color(0xFF0B0B0A),
+    ground: Color(0xFF000000),
+    groundTop: Color(0xFF000000),
+    groundBottom: Color(0xFF000000),
     grid: Color(0x1F2A2A26),
     ink: Color(0xFFFFFFFF),
     inkSoft: Color(0xFFC8C8C2),
@@ -197,8 +207,8 @@ class SheetPalette {
     hairline: Color(0xFF2A2A26),
     card: Color(0xFF1B1B19),
     fill: Color(0xFFFFFFFF),
-    brand: Color(0xFF8C9A32),
-    review: Color(0xFFA6A6A0),
+    brand: Color(0xFFF2F2EE),
+    review: Color(0xFFC77700),
     fail: Color(0xFFE25348),
     pass: Color(0xFF43B072),
     brightness: Brightness.dark,
