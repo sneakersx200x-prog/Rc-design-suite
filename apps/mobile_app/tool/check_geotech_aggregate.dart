@@ -13,7 +13,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 101;
+const int expectedChecks = 112;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -306,6 +306,80 @@ void main() {
     ),
   )!;
   check('g5 kind', g5.kind, FoundationKind.isolated);
+
+  // The recommendation is a judgement, and what makes it one is the reasons and
+  // the rejected types printed beside it. Nothing here used to look at either,
+  // so an empty reasons list or a missing why-not passed this harness.
+  check('g1 carries its reason', g1.reasons.isNotEmpty, true);
+  check(
+    'and the reason names its basis',
+    g1.reasons.every((r) => r.source.isNotEmpty),
+    true,
+  );
+  check('every other type is rejected in writing', g1.rejected.length, 3);
+  check(
+    'and each rejected type says why not',
+    g1.rejected.every((r) => r.text.trim().length > 10),
+    true,
+  );
+  check(
+    'the rejected list names the types it rejects',
+    g1.rejected.map((r) => r.text.split(':').first).toSet().length,
+    3,
+  );
+  check('the caveat names 202 as the code it lacks', g1.caveat.contains('٢٠٢'), true);
+  check('and names 203 as the one that has no geotechnical clause', g1.caveat.contains('٢٠٣'), true);
+
+  // Water never decides the type on its own, but it is part of the judgement,
+  // and a site with water at the founding level has to say so.
+  final wet = recommendFoundation(
+    const FoundationInputs(
+      boreholes: [
+        Borehole(id: 'BH-W', xM: 0, yM: 0, gwtDepthM: 1.0, layers: layers),
+      ],
+      foundingDepthM: 2.0,
+      allowableBearingKpa: 200,
+    ),
+  )!;
+  check(
+    'water at the founding level is a stated reason',
+    wet.reasons.any((r) => r.text.contains('المياه الجوفية')),
+    true,
+  );
+  final dry = recommendFoundation(
+    const FoundationInputs(
+      boreholes: [
+        Borehole(id: 'BH-D', xM: 0, yM: 0, gwtDepthM: 12.0, layers: layers),
+      ],
+      foundingDepthM: 2.0,
+      allowableBearingKpa: 200,
+    ),
+  )!;
+  check(
+    'and a dry site does not claim it',
+    dry.reasons.any((r) => r.text.contains('المياه الجوفية')),
+    false,
+  );
+
+  // A hole with nothing at the founding level is the one place the assumption
+  // line is still printed, so it has to say it is one.
+  final noLayer = recommendFoundation(
+    const FoundationInputs(
+      boreholes: [
+        Borehole(
+          id: 'BH-X',
+          xM: 0,
+          yM: 0,
+          gwtDepthM: 4,
+          layers: [SoilLayer(fromM: 0, toM: 1, kind: SoilKind.sand, phiDeg: 30)],
+        ),
+      ],
+      foundingDepthM: 2.0,
+      allowableBearingKpa: 200,
+    ),
+  )!;
+  check('no layer at the founding level is an assumption', noLayer.onAssumption, true);
+  check('and it says so', noLayer.assumptionLine.contains('افتراض'), true);
 
   final p1 = pileCapacity(
     const PileInputs(
@@ -801,7 +875,27 @@ void main() {
       true,
     );
   } else {
-    check('a half metre already carries it', true, true);
+    // Below half a metre there is no step to try, so the same property is
+    // checked the other way round: the length the group chose is the first one
+    // that carries, walked down in 0.1 m steps. The check that stood here was
+    // `check(..., true, true)`, which cannot fail and therefore guarded nothing.
+    var shorterCarries = false;
+    for (var l = group.requiredLengthM - 0.1; l > 0.05; l -= 0.1) {
+      final c = pileCapacity(
+        PileInputs(
+          type: PileType.boredCastInSitu,
+          diameterMm: 600,
+          lengthM: l,
+          gwtDepthM: 4,
+          layers: groupLayers,
+        ),
+      );
+      if (c.allowableKN >= group.perPileKN - 1e-6) {
+        shorterCarries = true;
+        break;
+      }
+    }
+    check('no shorter length carries the share', shorterCarries, false);
   }
 
   final noCapacity = pileGroup(
