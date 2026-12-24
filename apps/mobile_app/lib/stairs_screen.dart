@@ -60,6 +60,9 @@ class _StairsScreenState extends State<StairsScreen> {
     // covers are read before the design is: the screen and the sheet then print
     // the same number for the same reason.
     _project.covers = coverInputsFromAppState();
+    // The landing's support width comes from the project's beams, so the check
+    // judges a width the model actually has.
+    _project.modelBeamWidthMm = AppState.instance.model.beamWidthM * 1000;
     // The project's own grades, before the design is read: a stair is not
     // designed on the engine's 25 MPa, and a project without a grade gets the
     // refusal below instead of a flight.
@@ -723,6 +726,23 @@ class _StairsScreenState extends State<StairsScreen> {
                             ),
                           ),
                         ),
+                        // Every number carries one of the two tags, with no
+                        // exception: a row a reader cannot classify is a row he
+                        // has to take on trust.
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Text(
+                            c.tag.label,
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
+                              color: c.tag == StairTag.codeVerified
+                                  ? MColors.pass
+                                  : context.palette.muted,
+                            ),
+                          ),
+                        ),
                         if (c.unverified)
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -1231,6 +1251,27 @@ class _StairsScreenState extends State<StairsScreen> {
         base.bearingMm,
         (v) => _setBase(base.copyWith(bearingMm: v)),
         'mm',
+      ),
+      _numField(
+        context,
+        'Support width at the landing',
+        base.supportWidthMm ?? 0,
+        (v) => _setBase(
+          v <= 0
+              ? base.copyWith(clearSupportWidth: true)
+              : base.copyWith(supportWidthMm: v),
+        ),
+        'mm',
+      ),
+      _note(
+        context,
+        tr(
+          'L_d is developed from the support face, so the bearing plus this '
+          'width is the length the landing bars develop into. 0 means the '
+          'project has not stated one and the anchorage check fails and names '
+          'it. It comes from the beams in the model, not from a number in the '
+          'code.',
+        ),
       ),
       _numField(
         context,

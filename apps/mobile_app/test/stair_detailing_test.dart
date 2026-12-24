@@ -155,25 +155,108 @@ void stacked() {
   });
 
   test('the landing bars are checked against the support that carries them', () {
-    final d = _detail();
-    final check = d.checks.firstWhere((c) => c.name.contains('their support'));
+    // The support is the project's number now. It was a `const 350.0` inside
+    // the detailer, and that invented width is what made this check pass: at
+    // bearing 200 it reported 550 mm of anchorage, while a 250 mm beam gives
+    // 450. A width nobody stated is not 350 and it is not zero - it is a
+    // failure that names the missing number.
+    final unstated = _detail();
+    final unstatedCheck = unstated.checks.firstWhere(
+      (c) => c.name.contains('their support'),
+    );
+    expect(unstatedCheck.passes, isFalse);
+    expect(unstatedCheck.detail, contains('not stated'));
+
     // A phi 12 bar at fcu 25 needs 660 mm straight, and 0.75 of that - 495 mm -
     // when it ends in a 90 degree hook: alpha 0.75 for a 90 degree bend in
-    // tension, table 4-7 p 4-52. What the bar has to develop in is the bearing
-    // plus the support the landing sits on, 200 + 350 = 550 mm, so the hooked
-    // bar develops its length and the check passes.
-    //
-    // Both numbers are read off the detail, not typed here: the available
-    // length is the bearing plus the support, and the needed length is
-    // 0.75 x L_d. A test that carried its own copy of either would pass while
-    // the check it is testing had moved.
-    expect(check.detail, contains('${d.availableMm.round()}'));
-    expect(check.detail, contains('${d.ldHookedMm.round()}'));
-    expect(d.availableMm, closeTo(d.bearingMm + d.supportMm, 1e-6));
-    expect(d.ldHookedMm, closeTo(0.75 * d.ldMm, 1.0));
-    expect(d.availableMm, greaterThan(d.ldHookedMm));
-    expect(d.ldMm, greaterThan(550));
-    expect(check.passes, isTrue);
+    // tension, table 4-7 p 4-52. The bar develops into the bearing plus the
+    // support, 200 + 250 = 450 mm, so the hooked bar is 45 mm short.
+    final beam250 = _detail(
+      null,
+      const StairInput(fcu: 25, coverMm: 20, supportWidthMm: 250),
+    );
+    final fail = beam250.checks.firstWhere((c) => c.name.contains('their support'));
+    expect(beam250.availableMm, closeTo(450, 1e-6));
+    expect(beam250.ldHookedMm, closeTo(0.75 * beam250.ldMm, 1.0));
+    expect(fail.passes, isFalse);
+    expect(fail.detail, contains('450'));
+    expect(fail.detail, contains('495'));
+    expect(fail.detail, contains('short by 45'));
+    // The least change that passes, in the same model the check judges: a
+    // 90 degree hook plus a 300 mm support (500 mm of anchorage), because the
+    // hook alone leaves the 250 mm support 45 mm short and without a hook the
+    // support would have to be 460 mm.
+    expect(fail.detail, contains('300 mm support'));
+    expect(fail.detail, contains('460 mm'));
+
+    // The same bar with a support that develops it passes, and the numbers on
+    // the row are the ones the check used.
+    final wide = _detail(
+      null,
+      const StairInput(fcu: 25, coverMm: 20, supportWidthMm: 300),
+    );
+    final pass = wide.checks.firstWhere((c) => c.name.contains('their support'));
+    expect(wide.availableMm, closeTo(wide.bearingMm + 300, 1e-6));
+    expect(pass.passes, isTrue);
+    expect(pass.detail, contains('${wide.availableMm.round()}'));
+    expect(pass.detail, contains('${wide.ldHookedMm.round()}'));
+  });
+
+  test('the beam at the landing level is required, not asked about', () {
+    // The reference lists it first among the four things a stair's beam system
+    // carries, and says why: it carries the stair even where the flat slab
+    // beside it needs no beam (pp.200, 202). An unstated support is therefore a
+    // failure with a name, not an amber "cannot tell".
+    final unstated = _detail();
+    final c = unstated.checks.firstWhere(
+      (x) => x.name.contains('landing level'),
+    );
+    expect(c.passes, isFalse);
+    expect(c.unverified, isFalse);
+    expect(c.detail, contains('no support at the landing level is stated'));
+
+    final slabOnly = _detail(
+      null,
+      const StairInput(
+        fcu: 25,
+        coverMm: 20,
+        landingSupport: LandingSupport.slabOnly,
+      ),
+    );
+    final onSlab = slabOnly.checks.firstWhere(
+      (x) => x.name.contains('landing level'),
+    );
+    expect(onSlab.passes, isFalse);
+    expect(onSlab.detail, contains('cannot carry a flight'));
+
+    for (final s in [LandingSupport.beam, LandingSupport.wall]) {
+      final d = _detail(
+        null,
+        StairInput(fcu: 25, coverMm: 20, landingSupport: s),
+      );
+      final ok = d.checks.firstWhere((x) => x.name.contains('landing level'));
+      expect(ok.passes, isTrue, reason: s.name);
+    }
+  });
+
+  test('every number on the screen carries one of the two tags', () {
+    final d = _detail();
+    for (final c in d.checks) {
+      expect(c.tag, isNotNull, reason: c.name);
+      expect(c.tag.label, anyOf('CODE-VERIFIED', 'ARITHMETIC ONLY'));
+    }
+    // The two rows whose rule was read at its printed page are the anchorage
+    // rows: Eq 4-66 on 4-50 and item ج on 4-51.
+    final anchored = d.checks.firstWhere((c) => c.name.contains('their support'));
+    expect(anchored.tag, StairTag.codeVerified);
+    final intoLanding = d.checks.firstWhere(
+      (c) => c.name.contains('Anchorage into the landing'),
+    );
+    expect(intoLanding.tag, StairTag.codeVerified);
+    // The geometry limits are the building code's, and the article number of
+    // that code is unconfirmed, so they are arithmetic only.
+    final riser = d.checks.firstWhere((c) => c.name.startsWith('Riser, maximum'));
+    expect(riser.tag, StairTag.arithmeticOnly);
   });
 }
 
