@@ -1,3 +1,4 @@
+import 'guide_numbers.dart';
 import 'eq/eq_node.dart';
 
 // GENERATED from walls-guide.json — do not hand-edit.
@@ -20,6 +21,10 @@ class WallGuideStep {
   final WallStepStatus status;
   final bool assumption;
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const WallGuideStep({
     this.id = '',
     required this.key,
@@ -32,6 +37,7 @@ class WallGuideStep {
     required this.status,
     this.assumption = false,
     this.eq,
+    this.numbers = const [],
   });
 }
 

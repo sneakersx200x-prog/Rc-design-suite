@@ -6,6 +6,8 @@
 // the check line, the sheet cell it comes from, the note, and the clauses with
 // their pages. Three guides that look like three different documents would make
 // the reader learn the format twice.
+import 'guide_numbers.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'beam_guide.dart';
@@ -95,6 +97,7 @@ class GuideStepData {
     this.cell,
     this.note,
     this.eq,
+    this.numbers = const [],
   });
 
   final String n, title, check;
@@ -108,6 +111,10 @@ class GuideStepData {
   /// from. A step the guide has no equation for simply has none, and the card
   /// draws no equation area at all: no placeholder, no empty fraction.
   final EqRef? eq;
+
+  /// The numbers this step prints, each with the clause and page it came from.
+  /// Empty when the step prints none, which is most of them.
+  final List<GuideNumber> numbers;
 }
 
 /// A generated guide's status, matched by name against the renderer's own
@@ -138,6 +145,7 @@ List<GuideStepData> beamGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _beamStatus(s.status),
       eq: s.eq,
+      numbers: s.numbers,
     ),
 ];
 
@@ -152,6 +160,7 @@ List<GuideStepData> columnGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _columnStatus(s.status),
       eq: s.eq,
+      numbers: s.numbers,
     ),
 ];
 
@@ -166,6 +175,7 @@ List<GuideStepData> footingGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
       eq: s.eq,
+      numbers: s.numbers,
     ),
 ];
 
@@ -180,6 +190,7 @@ List<GuideStepData> capGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
       eq: s.eq,
+      numbers: s.numbers,
     ),
 ];
 
@@ -669,6 +680,51 @@ class GuideStepCard extends StatelessWidget {
                   ),
               ],
             ),
+          ],
+          // The numbers this step prints, each with the clause and page it came
+          // from. A refused number is drawn in the review colour and says it is
+          // refused: the step needs a value the app does not produce, and that
+          // is a gap to see, not a blank to fill.
+          if (step.numbers.isNotEmpty) ...[
+            const SizedBox(height: 7),
+            for (final num in step.numbers)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      num.value,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: arabic,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: num.kind == NumberKind.refused
+                            ? p.review
+                            : p.fill,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        // A word as well as a colour: orange reads as
+                        // "warning" to one reader and "error" to another, and a
+                        // colour is a label only for people who already know
+                        // the convention.
+                        '${num.label} · ${num.cite}'
+                        '${num.kind == NumberKind.refused ? ' · مرفوض' : ''}',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: arabic,
+                          fontSize: 9.5,
+                          color: p.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ],
       ),
