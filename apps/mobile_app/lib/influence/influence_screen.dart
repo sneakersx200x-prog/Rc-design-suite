@@ -786,16 +786,6 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            'العقدة: سطر «x,y» بالأمتار. العضو: سطر «i,j» بأرقام العقد (من 0). '
-            'مثال: 0,0 · 4,0 · 0,3 و0,1 · 1,2 · 0,2.',
-            style: TextStyle(
-              color: p.textSecondary,
-              fontSize: 10.5,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 6),
           ..._trussEditor(p),
           const SizedBox(height: 6),
           Text(
