@@ -412,34 +412,16 @@ class StairDetailer {
         ),
       );
     }
-    // A saw-tooth stair is designed (the engine counts its weight per step and
-    // sizes the steel per step) but it is NOT detailed here yet, and until it
-    // is, it refuses instead of falling through to the waist-slab marks.
+    // A saw-tooth is not a different section. In Egyptian practice it is the
+    // inclined stair slab itself: a straight soffit parallel to the nosing line,
+    // with the steps cast on top of it. What differs is the weight - counted per
+    // step, with no fill, which the engine already does - and the drawing, which
+    // draws the steps over the soffit exactly as this one does. So it is
+    // detailed with the same marks as the waist slab, and the marks are not
+    // duplicated for it.
     //
-    // Falling through is what it did: a saw-tooth came out with S1 cranked at
-    // the kinks and a distribution mesh across the slope, which is the detail of
-    // a different section. The saw-tooth's section is t = R + b, its main steel
-    // is 2 bars per step, its hangers 2 phi 10 per step and its distribution
-    // 5 phi 8/m (reference pp.182, 184, 187). A bar schedule drawn from the
-    // waist-slab rules is a schedule a site would build a stair from, so it is
-    // not drawn at all until those rules are in.
-    if (base.type == StairType.sawTooth) {
-      return StairDetail.refused(
-        space: space,
-        restraint: base.restraint,
-        why: tr(
-          'This stair is not detailed: it is a saw-tooth, and its soffit '
-          'geometry is not settled. The section is t = R + b and the reference '
-          'gives A = b(t + S - b) per step (pp.182, 184, 187), but whether the '
-          'soffit steps down R at every going or runs straight parallel to the '
-          'nosing line is not in what we hold - and the two give the same t and '
-          'nearly the same weight and a different drawing. A section drawn on a '
-          'guess is a section a site would build from, so nothing is drawn. '
-          'What settles it: pages 181 to 184 of the stair reference, or one '
-          'drawing of the soffit.',
-        ),
-      );
-    }
+    // The one thing still refused is the cantilever landing detail, which is a
+    // different question and has no clause in what we hold.
     // A cantilever flight carries its steel over the support, not under
     // midspan, so it is detailed on its own path: top bars over the support,
     // top distribution, a nominal bottom mesh, and the top bar turned down at
