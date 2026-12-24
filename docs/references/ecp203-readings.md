@@ -639,3 +639,60 @@ obligation with it. So the verdict is **part**: the equation and the width are
 right, and two of the clause's rules are not in the code.
 
 `beam_engine.dart` is not edited here.
+
+---
+
+# Seventh batch: the punching equations, and a number that is not there
+
+The equations below are not clauses of their own: [4-45] belongs to item 4 of
+4-2-2-3, and [4-46-a], [4-46-b], [4-46-c] and [4-47-a], [4-47-b] are the
+equations of items 4 and 5 on the next page. The table records the clause, and
+the prose names the equation.
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 4-2-2-3 | 4-27 | 107 | +80 |
+| 4-2-2-3 | 4-28 | 108 | +80 |
+
+## 4-2-2-3 item 4, printed 4-27, PDF 107, offset +80
+
+> ٤. حالة مقاومة القص الثقاب في البلاطات والقواعد بواسطة الخرسانة فقط وبدون مشاركة
+> من صلب التسليح.
+> يحدد سمك البلاطة والقاعدة اللازمة في الحالات التي يتم فيها مقاومة القص الثقاب
+> بواسطة الخرسانة فقط وبدون مشاركة من صلب التسليح وفقا للمعادلة التالية:
+>
+> q_cup(uncracked) ≥ q_up      Eq [4-45]
+>
+> تؤخذ مقاومة الخرسانة الاعتبارية للقص الثقاب الأصغر من الآتي:
+
+and the two equations that follow, on printed 4-28, PDF 108:
+
+> q_cup(uncracked) = 0.8 λ_s (α d / b_o + 0.2) √(f_cu / γ_c)      Eq [4-46-a]
+>
+> q_cup(uncracked) = 0.316 λ_s [0.5 + (a/b)] √(f_cu / γ_c)      Eq [4-46-b]
+>
+> λ_s = (1000 / d)^0.25 ≤ 1
+>
+> q_cup(uncracked) ≤ 0.316 λ_s √(f_cu / γ_c)      Eq [4-46-c]
+> وبحد أقصى ١٫٧٠ ن/مم²
+
+and item 5, the case with shear reinforcement, on the same page:
+
+> ٥. حالة مقاومة القص الثقاب في البلاطات والقواعد بمشاركة الخرسانة وبمشاركة صلب
+> تسليح الثقاب المكون من كانتات
+> q_up(cracked) = 0.12 λ_s √(f_cu / γ_c) + q_sup ≤ q_sup-max      Eq [4-47-a]
+> q_sup = A_s f_y / (s b_o γ_s)      Eq [4-47-b]
+
+## The number that is not on these pages
+
+**There is no `0.16 √(f_cu/γ_c)` on printed 4-26, 4-27 or 4-28.** The coefficients
+the print carries are 0.8 and 0.316 in Eq [4-46-a] and [4-46-b], 0.316 again in
+the cap [4-46-c], and 0.12 for the cracked case [4-47-a]; the ceiling is 1.70
+N/mm². γ_c appears as a symbol in these equations and its value is not printed on
+these pages.
+
+Anyone holding a 0.16 for punching should say which page it came from before it
+goes into a check. What is on 4-25 is the principle (4-2-2-3 item 1-أ: the
+concrete alone resists punching, no steel), on 4-26 is the stress [4-44]
+q_up = Q_up/(b_o d) and the critical sections, on 4-27 is the condition [4-45],
+and the resistances are [4-46] and [4-47] on 4-28.
