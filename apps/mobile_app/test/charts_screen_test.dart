@@ -16,6 +16,8 @@ import 'package:astruct/column_convergence.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 
+import 'full_project_fixture.dart';
+
 import 'schedule_materials_fixture.dart';
 
 Future<void> _loadManrope() async {
@@ -27,6 +29,10 @@ Future<void> _loadManrope() async {
 }
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   setUpAll(_loadManrope);
 
   setUp(() async {

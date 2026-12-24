@@ -10,6 +10,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'full_project_fixture.dart';
+
 import 'app_frame.dart';
 
 // The fire period decides whether a beam's cover was checked against a table at
@@ -17,6 +19,10 @@ import 'app_frame.dart';
 // that fixes it is at the top of the project's own sheet.
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   late Directory tmp;
 
   setUp(() async {

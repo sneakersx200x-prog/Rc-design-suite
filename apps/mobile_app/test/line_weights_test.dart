@@ -4,10 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/design/line_weights.dart';
 
+import 'full_project_fixture.dart';
+
 // The hierarchy is one set of constants, not a number at each call site. A
 // painter that writes 1.3 of its own is the next screen failing to inherit it,
 // so the literals are counted and the count is only allowed to shrink.
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   test('the three classes are ordered, and the sheet ratio is close', () {
     expect(kLineOutline, greaterThan(kLineReinforcement));
     expect(kLineReinforcement, greaterThan(kLineThin));

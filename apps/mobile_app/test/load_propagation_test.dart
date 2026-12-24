@@ -8,6 +8,7 @@ import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_model.dart';
 
 import 'design_beam_weight.dart';
+import 'full_project_fixture.dart';
 
 // A thicker slab is a heavier building, and the weight has to arrive at every
 // element below it.
@@ -17,6 +18,10 @@ import 'design_beam_weight.dart';
 // beams, columns, footings and soil were all sized on did not know what the
 // slab was. This is the test that says it does now.
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   BuildingModel modelAt(double thicknessM) => BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],

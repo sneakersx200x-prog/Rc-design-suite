@@ -11,6 +11,8 @@ import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 
+import 'full_project_fixture.dart';
+
 // OPEN is a class of its own. A row that passes its checks but disclaims its
 // model is not CLEAN, is not not-applicable, and is not an empty row. These
 // three cases are the acceptance: an unverified family, a family with a real
@@ -22,6 +24,10 @@ const _failed = 'FAIL: bearing utilisation 1.184 over 1.0';
 const _verified = 'PASS on bearing pressure, verified against cl 6-2-1';
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   test('an unverified family is OPEN with its count, never CLEAN', () {
     final v = FamilyVerdict.of(List.filled(12, _unverified));
     expect(v.word, 'OPEN');

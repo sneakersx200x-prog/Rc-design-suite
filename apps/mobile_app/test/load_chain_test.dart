@@ -7,10 +7,16 @@ import 'design_beam_weight.dart';
 import 'package:astruct/loads_engine.dart';
 import 'package:astruct/load_chain.dart';
 
+import 'full_project_fixture.dart';
+
 // Every expected number here is worked by hand from the grid, not read back
 // from the chain. The grid is 3 bays of 5 m by 2 bays of 6 m at 12.853 kN/m2:
 // six panels of 30 m2, twelve columns, five floors.
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   BuildingModel model({double w = 12.853, int floors = 5}) => BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],

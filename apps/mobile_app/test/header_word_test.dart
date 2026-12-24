@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'full_project_fixture.dart';
+
 // A screen's header word and the counts on its page must be the same verdict.
 //
 // Every screen that counts a family prints the word from FamilyVerdict, which is
@@ -11,6 +13,10 @@ import 'package:flutter_test/flutter_test.dart';
 // FamilyVerdict, never typed in as a literal.
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   test('a screen that counts a family takes its header word from the family', () {
     final files = Directory('lib')
         .listSync(recursive: true)

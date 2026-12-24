@@ -20,6 +20,8 @@ import 'package:astruct/footing_screen.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/project_store.dart';
 
+import 'full_project_fixture.dart';
+
 Future<void> _loadFonts() async {
   for (final entry in {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -70,6 +72,10 @@ Map<String, Map<String, dynamic>> _modules({double? haunchSingle}) => {
 };
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   setUp(() {
     FootingsProject.resetShared();
     // A soil that carries a load: without an allowable bearing the design

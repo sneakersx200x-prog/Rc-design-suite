@@ -5,12 +5,18 @@ import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/loads_engine.dart';
 
+import 'full_project_fixture.dart';
+
 // The footings screen starts from the model's own columns.
 //
 // It used to start from four example rows with typed loads: C1 carried 1500 kN
 // and was called interior, on a grid where C1 is a corner column that the load
 // chain says carries 481.99. The test below is the number main asked for.
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   test('every column gets a row, on the chain load, with no moment claimed', () {
     final model = BuildingModel(
       xSpans: const [5, 5, 5],

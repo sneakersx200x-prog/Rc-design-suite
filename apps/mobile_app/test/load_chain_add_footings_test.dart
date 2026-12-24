@@ -6,6 +6,8 @@ import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_chain_screen.dart';
 
+import 'full_project_fixture.dart';
+
 import 'app_frame.dart';
 
 // The one action the chain screen takes: a footing row for every column that
@@ -13,6 +15,10 @@ import 'app_frame.dart';
 // that the number written into the footings is the chain's number and not a
 // second one, and that the chain closes afterwards.
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   testWidgets('every column without a footing gets one, on the chain load', (
     tester,
   ) async {
