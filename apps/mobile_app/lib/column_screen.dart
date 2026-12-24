@@ -597,25 +597,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
         _convergenceLine(groups),
         const SizedBox(height: 4),
         _basisLine(),
-        // What the word above is about. A reader who sees REVIEW over a card
-        // that says the design settled will take it for doubt about the
-        // sections, so the reason is printed: on this screen it is the cover,
-        // every group, at the same 25 against 40 his own sheet prints.
-        if (_reviewReason() != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            _reviewReason()!,
-            textAlign: TextAlign.start,
-            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9.5,
-              height: 1.4,
-              color: context.palette.muted,
-            ),
-          ),
-        ],
+        // The review reason is not repeated here. It sits above the notes, in
+        // the reader's sight without a tap, because it is why the strip says
+        // REVIEW and not detail; printing it again inside the disclosure said
+        // the same thing twice, one line apart.
       ],
       const SizedBox(height: 6),
       SectionLabel(

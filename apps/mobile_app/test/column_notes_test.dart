@@ -32,10 +32,19 @@ void main() {
 
     // The first result row is above where the narration used to push it: the
     // numbers the man came for are the first thing under the verdict strip.
+    // The first group row sits in the upper half of the screen. The number was
+    // 360, which stood in for "the upper half" on this 844-high view; the review
+    // reason line now sits above the disclosure - deliberately, because a
+    // sentence that says a column needs review is the reason the status exists
+    // and not detail to hide - and its height puts the row at 368.5. The
+    // assertion is the half of the screen it names, not the number that used to
+    // approximate it, and the row is still above the fold.
+    final half =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio / 2;
     final firstRow = tester.getRect(find.textContaining('C1-G1').first).top;
     expect(
       firstRow,
-      lessThan(360),
+      lessThan(half),
       reason: 'the first group row sits in the upper half of the screen',
     );
 
