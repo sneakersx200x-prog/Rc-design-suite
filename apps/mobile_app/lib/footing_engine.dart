@@ -1204,7 +1204,15 @@ FootingsDesign footingsForModel(
   BuildingModel model, {
   FootingsConfig config = const FootingsConfig(),
 }) {
-  final design = modelColumnDesign(model);
+  // The footings stand on the columns, and the columns are designed on the
+  // project's grades. This used to call modelColumnDesign with its default
+  // config, which now refuses - a column with no grade has no design - and the
+  // footing set came back empty without saying why. The grades come from the
+  // footings' own config, which is the same project.
+  final design = modelColumnDesign(
+    model,
+    ColumnsConfig(fcu: config.fcu, fy: config.fy),
+  );
   final inputs = <FootingInput>[];
   for (var k = 0; k < design.locations.length; k++) {
     final loc = design.locations[k];
