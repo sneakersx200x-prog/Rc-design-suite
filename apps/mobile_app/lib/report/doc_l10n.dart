@@ -182,6 +182,23 @@ const Map<String, String> docAr = {
       'الكود المصري {}{} · دور واحد، كل عنصر متصمم',
   'WHAT IS IN THIS SET': 'اللي في المجموعة دي',
   'not in set': 'مش في المجموعة',
+  // The cover's contents table: the member names, the page range and the sheet
+  // count. A reader of an Arabic set decides what to open from this table.
+  'Inputs and loads': 'المدخلات والأحمال',
+  'Slab panels': 'البلاطات',
+  'Column groups': 'مجموعات الأعمدة',
+  'Stair': 'السلم',
+  'p {}': 'ص {}',
+  'p {} to {}': 'ص {} إلى {}',
+  '{} sheet': '{} ورقة',
+  '{} sheets': '{} ورقة',
+  // The lines that stand in a member's place when the set carries none of it.
+  'no combined footing in this project': 'مفيش قاعدة مشتركة في المشروع ده',
+  'no pile cap in this project': 'مفيش قاعدة خازوق في المشروع ده',
+  'no stair in this project': 'مفيش سلم في المشروع ده',
+  'the stair does not fit the room it has, so there is no flight to draw':
+      'السلم مش داخل في الحيز اللي عنده، فمفيش قلبة تترسم',
+  'The seismic page has not been filled in this project: no zone, no soil class, no storeys. Chapter 8 needs them before a base shear exists.': 'صفحة الزلازل مش متعبّية في المشروع ده: مفيش منطقة ولا نوع تربة ولا أدوار. الباب 8 محتاجهم قبل ما يبقى فيه قوة قاعدة.',
   '{} sheets including this cover.': '{} ورقة بما فيها الغلاف ده.',
   'HOW TO READ A SHEET': 'إزاي تقرا الورقة',
   'WHAT THIS SET IS NOT': 'اللي المجموعة دي مش هي',

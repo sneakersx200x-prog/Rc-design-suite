@@ -158,7 +158,14 @@ class SetPdfReport {
                     children: [
                       pw.SizedBox(
                         width: 240,
-                        child: pw.Text(members[i].title, style: f.t(9)),
+                        // The contents table is the first thing a man reads on
+                        // an Arabic set, and it printed sixteen English member
+                        // names. The name is a key like every other word on the
+                        // page.
+                        child: pw.Text(
+                          ReportShell.say(lang, members[i].title),
+                          style: f.t(9),
+                        ),
                       ),
                       pw.SizedBox(
                         width: 46,
@@ -170,8 +177,13 @@ class SetPdfReport {
                           members[i].absent || members[i].count == 0
                               ? '—'
                               : members[i].count == 1
-                              ? 'p ${firstPage[i]}'
-                              : 'p ${firstPage[i]} to ${firstPage[i] + members[i].count - 1}',
+                              ? ReportShell.sayf(lang, 'p {0}', [
+                                  '${firstPage[i]}',
+                                ])
+                              : ReportShell.sayf(lang, 'p {0} to {1}', [
+                                  '${firstPage[i]}',
+                                  '${firstPage[i] + members[i].count - 1}',
+                                ]),
                           style: f.t(8, color: ReportShell.muted),
                         ),
                       ),
@@ -179,15 +191,21 @@ class SetPdfReport {
                         width: 58,
                         child: pw.Text(
                           members[i].absent
-                              ? 'not in set'
-                              : '${members[i].count} ${members[i].count == 1 ? 'sheet' : 'sheets'}',
+                              ? ReportShell.say(lang, 'not in set')
+                              : ReportShell.sayf(
+                                  lang,
+                                  members[i].count == 1
+                                      ? '{0} sheet'
+                                      : '{0} sheets',
+                                  ['${members[i].count}'],
+                                ),
                           style: f.t(8, color: ReportShell.muted),
                         ),
                       ),
                       if (members[i].absent)
                         pw.Expanded(
                           child: pw.Text(
-                            members[i].absentReason!,
+                            ReportShell.say(lang, members[i].absentReason!),
                             style: f.t(7.2, color: ReportShell.muted),
                           ),
                         )
