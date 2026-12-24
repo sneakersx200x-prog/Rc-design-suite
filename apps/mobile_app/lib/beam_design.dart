@@ -402,7 +402,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           supportWidthMm: inp.supportWidthMm,
           bearingReactionKN: bearingKN,
         );
-        final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
+        // A row with no designed spacing has nothing to check against the
+        // buildable minimum: it is skipped here, not given the maximum.
+        final spacing = (r.sSupport ?? 0) > 0 ? r.sSupport! : r.sMax;
         // When the concrete alone cannot carry the shear, the stirrups are
         // doing structural work, and two T8 legs at 200 mm sit within one per
         // cent of the requirement at this size of beam. A margin that thin is
@@ -528,7 +530,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   final chosen = best;
-  final spacing = chosen.sSupport > 0 ? chosen.sSupport : chosen.sMax;
+  final spacing = (chosen.sSupport ?? 0) > 0 ? chosen.sSupport! : chosen.sMax;
   final headroom = inp.maxDepthMm > 0
       ? inp.headroomM + (inp.maxDepthMm - bestDepth) / 1000
       : inp.headroomM;

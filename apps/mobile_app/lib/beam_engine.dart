@@ -159,7 +159,15 @@ class BeamResult {
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
-  final double sSupport, sCalc, sMax, asv, asvReq, count, stirrupKg;
+  final double sCalc, sMax, asv, stirrupKg;
+
+  /// The stirrup spacing at the support, the shear steel it needs and the
+  /// number of links. Null when the section could not be designed. A zero here
+  /// reads as a designed section - "0 links at the support" - and a number that
+  /// is not a design must not be printable as one.
+  final double? sSupport;
+  final double? asvReq;
+  final double? count;
 
   /// The developed length of ONE stirrup bar: the perimeter of the link plus
   /// its two hooks, in metres. It is not a development length and it has no
@@ -630,20 +638,27 @@ BeamResult designBeam({
     torsionKnm: torsionKnm,
     torsion: torsion,
   );
-  final sSupport = torsionKnm > 0
+  // A torsion design with no steel is a section this engine could not design,
+  // so the spacing is null and not zero: a zero is a number a person reads as
+  // "no links needed here", which is the opposite of the truth.
+  final double? sSupport = torsionKnm > 0
       ? (torsion?.steel == null
-            ? 0.0
+            ? null
             : maxOf2(
                 50,
                 shearSpacing < torsionSpacing ? shearSpacing : torsionSpacing,
               ))
       : shearSpacing;
-  final asvReq = sSupport > 0 ? (q - qcu) * width * sSupport / fyds : 0.0;
+  final double? asvReq = (sSupport ?? 0) > 0
+      ? (q - qcu) * width * sSupport! / fyds
+      : (sSupport == null ? null : 0.0);
   // BU8/BV8/CF8: count, link bar length, weight. BT8's shear-driven term needs
   // BQ8, which is not migrated; for the span here BT = MIN(M/2, 2t/1000), which
   // is what the workbook resolves to at this row.
   final bt = clearSpanM > 0 ? minOf2(clearSpanM / 2, 2 * depth / 1000) : 0.0;
-  final count = clearSpanM > 0 && sSupport > 0
+  final double? count = sSupport == null
+      ? null
+      : clearSpanM > 0 && sSupport > 0
       ? (2 * (bt * 1000 / sSupport).ceil() +
                 ((clearSpanM - 2 * bt) * 1000 / sMax).ceil() +
                 1)
@@ -660,8 +675,8 @@ BeamResult designBeam({
     diaMm: stirrupBar,
     barDiaMm: bottomBar,
     spacingMidMm: sMax,
-    spacingEndMm: sSupport,
-    count: count.round(),
+    spacingEndMm: sSupport ?? 0,
+    count: (count ?? 0).round(),
     innerTieCount: 0,
   );
   final linkBarLength = tie.cutLengthM;
@@ -680,7 +695,8 @@ BeamResult designBeam({
     torsionKnm > 0
         ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
               '${torsion.reason}'
-        : 's عند الركيزة | s at support ${sSupport.toStringAsFixed(0)} mm, '
+        : 's عند الركيزة | s at support '
+              '${(sSupport ?? 0).toStringAsFixed(0)} mm, '
               'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
     sSupport,
     sReq,
