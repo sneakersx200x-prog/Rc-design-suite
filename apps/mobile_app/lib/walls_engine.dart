@@ -210,11 +210,11 @@ class WallsEngine {
   /// 17 percent off the demand on every ductile wall.
   ///
   /// The citation that came with the old constant was wrong as well: printed
-  /// p.6-92 carries 6-6-8-2-3, a hoop-spacing clause for limited-ductility
-  /// frame columns, with no wall shear equation on it. The 1.25 elsewhere in
-  /// the chapter is three different operations - lambda = 1.25 for beam-column
-  /// joints of adequate ductility (6-8-2-3-6(أ), p.6-97), M_pr = 1.25 times the
-  /// section's maximum moment (figure 6-40, p.6-96), and the 1.25 on the
+  /// p.6-92 carries a hoop-spacing clause for limited-ductility frame columns,
+  /// with no wall shear equation on it. The 1.25 elsewhere in the chapter is
+  /// three different operations - lambda = 1.25 for beam-column joints of
+  /// adequate ductility (the joints clause, 6-9-5 on p.6-97), M_pr = 1.25 times
+  /// the section's maximum moment (figure 6-40, p.6-96), and the 1.25 on the
   /// reinforcement stress here (p.6-102) - and only the last is this one.
   ///
   /// **What this constant is not.** The clause does not say "multiply the
