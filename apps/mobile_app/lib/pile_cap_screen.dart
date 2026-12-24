@@ -12,6 +12,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
 import 'number_input.dart';
+import 'seismic_note.dart';
 import 'pile_cap_engine.dart';
 import 'pile_cap_project.dart';
 import 'dxf/dxf_document.dart';
@@ -167,6 +168,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           color: context.palette.muted,
         ),
       ),
+      const SeismicNote(),
     ];
   }
 
