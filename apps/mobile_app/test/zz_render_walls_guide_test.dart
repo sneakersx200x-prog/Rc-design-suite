@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/design/tokens.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/wall_guide_screen.dart';
 import 'package:astruct/walls_engine.dart';
@@ -81,8 +82,23 @@ void main() {
         exposureClass: filled ? 2 : null,
         fireMin: filled ? 60 : null,
       );
+      // The palette is published above the navigator, as main.dart does it. A
+      // screen read out of the Material theme's brightness instead, and a
+      // golden pumped without its theme drew the dark palette for a case whose
+      // name says light: a card whose text is dark ink on a dark ground came
+      // out empty and the golden enshrined it.
+      final palette = c.$2 == 'light' ? SheetPalette.light : SheetPalette.dark;
       await t.pumpWidget(
         MaterialApp(
+          builder: (context, child) => SheetScope(
+            palette: palette,
+            child: Directionality(
+              textDirection: c.$1 == 'ar'
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
           home: c.$3.startsWith('guide')
               ? WallGuideScreen(input: guideInput)
               : const WallsScreen(),

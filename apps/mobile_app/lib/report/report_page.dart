@@ -65,22 +65,47 @@ class ReportPage extends StatelessWidget {
           const SizedBox(height: 12),
           _metaRow(),
           const SizedBox(height: 14),
-          for (final s in doc.sections) ...[
-            _section(s),
-            const SizedBox(height: 12),
-          ],
-          if (drawing != null) ...[
-            _heading('DRAWING'),
-            const SizedBox(height: 4),
-            SizedBox(height: 168, child: drawing),
-            if (doc.drawingNote.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(doc.drawingNote, style: _t(7.4, color: _muted)),
+          // The page is a fixed A4 box, and its sections are as tall as the
+          // design has rows. A Column overflowed by however much the tallest
+          // sheet needed (133 px on the two-law page) and Flutter painted the
+          // overflow stripes on a page that is meant to be printed. The block
+          // that varies in height now scales down to the space left over, so
+          // every row is on the page and the verdict and foot keep their
+          // place at the bottom.
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(
+                width: w - 76,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final s in doc.sections) ...[
+                      _section(s),
+                      const SizedBox(height: 12),
+                    ],
+                    if (drawing != null) ...[
+                      _heading('DRAWING'),
+                      const SizedBox(height: 4),
+                      SizedBox(height: 168, child: drawing),
+                      if (doc.drawingNote.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            doc.drawingNote,
+                            style: _t(7.4, color: _muted),
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
               ),
-            const SizedBox(height: 10),
-          ],
-          const Spacer(),
+            ),
+          ),
+          const SizedBox(height: 10),
           _verdict(),
           const SizedBox(height: 10),
           _foot(),
