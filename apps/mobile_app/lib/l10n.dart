@@ -1769,8 +1769,7 @@ const Map<String, String> _ar = {
   'WIND': 'الرياح',
   'Design method': 'طريقة التصميم',
   'An ordinary building, 7-3': 'مبنى عادي، 7-3',
-  'An unusual or vibrating structure, 7-1-4':
-      'منشأ غير عادي أو معرّض للاهتزاز، 7-1-4',
+  'An unusual or vibrating structure': 'منشأ غير عادي أو معرّض للاهتزاز',
   'Exposure': 'التعرض',
   'Building height': 'ارتفاع المبنى',
   'Plan dimension, long face': 'بُعد المسقط، الوش الطويل',
