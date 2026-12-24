@@ -83,3 +83,23 @@ So when a citation's page and subject both match the print and the number is not
 whose reversal is itself (a palindrome such as 4-3-4) can never be a flip.
 
 Every row in `clause-verdicts.tsv` carries this check in its evidence column.
+
+## Rule: a reversal collision means the number alone identifies nothing
+
+The reversal rule says that where the page and the subject match but the number does not, reverse
+the groups before calling the clause missing. That rule has a blind spot, and chapter 4 prints it.
+
+- p.4-47 prints `4-3-2-4` and it is the clause the app calls **4-2-3-4** (إعادة توزيع عزوم اللي
+  للمنشآت غير المحددة إستاتيكيا).
+- p.4-70 prints `4-2-3-4` and it is the clause the app calls **4-3-2-4** (the crack-limit
+  exemption, الحالات التي يمكن الاستغناء فيها عن حساب حالة حد التشخير).
+
+Two different clauses whose printed numbers are each other's reversal. Applying the reversal rule
+to either one turns a correct reading into a false one. So:
+
+**A number alone never identifies a clause. The subject printed on the page identifies it, and the
+number is confirmed against that page. Where two clauses are reversals of each other, the reversal
+rule cannot be applied at all; only the page can settle it.**
+
+This is the same principle as the rule above it, stated as a limit: the index, the contents list
+and the reversal tool all narrow the search. None of them decides. The page decides.
