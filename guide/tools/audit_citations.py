@@ -168,6 +168,9 @@ def main():
     tsv = None
     if '--tsv' in sys.argv:
         tsv = sys.argv[sys.argv.index('--tsv') + 1]
+    report = None
+    if '--report' in sys.argv:
+        report = sys.argv[sys.argv.index('--report') + 1]
     v, m = verified(repo), mapped(repo)
     hits = scan(repo)
     rows = []
@@ -217,6 +220,38 @@ def main():
             for pile, n, t, first in rows:
                 fh.write('%s\t%d\t%s\t%s\n' % (pile, n, t, first))
         print('\nwrote', tsv)
+    if report:
+        pages = {}
+        mp = os.path.join(repo, 'apps', 'mobile_app', 'tool',
+                          'clause-pages-203-2025.txt')
+        if os.path.exists(mp):
+            for line in open(mp, encoding='utf-8'):
+                if line.startswith('#') or '|' not in line:
+                    continue
+                cells = [c.strip() for c in line.split('|')]
+                if len(cells) >= 3 and TOKEN.fullmatch(latin(cells[0])):
+                    pages[cells[0]] = (cells[1], cells[2])
+        with open(report, 'w', encoding='utf-8') as fh:
+            fh.write('# حالة كل بند بيستشهد بيه التطبيق\n\n')
+            fh.write('مولّد بـ`guide/tools/audit_citations.py --report`. '
+                     'متعدّلش بإيدك.\n\n')
+            fh.write('| البند | الحالة | استخدامات | صفحة مطبوعة | PDF | أول موضع |\n')
+            fh.write('|---|---|---|---|---|---|\n')
+            for pile, n, tok, first in rows:
+                if pile == 'eq-or-table':
+                    continue
+                pg, pdf = pages.get(tok, ('—', '—'))
+                fh.write('| `%s` | %s | %d | %s | %s | `%s` |\n'
+                         % (tok, pile, n, pg, pdf, first))
+            fh.write('\n## ملاحظات مفتوحة\n\n')
+            fh.write('**ترتيب الباب الرابع:** `4-2-5` على ص.٤-٣٣ و`4-2-4` على '
+                     'ص.٤-٤٩ — الاتنين مقروءين على ١٢٠٠ dpi. الترتيب مش ماشي '
+                     'هنا، والأرقام زي المطبوعة. متصلحهاش.\n\n')
+            for k, v in MISSING.items():
+                fh.write('**`%s`:** %s\n\n' % (k, v))
+            for k, v in PARTLY.items():
+                fh.write('**`%s`:** %s\n\n' % (k, v))
+        print('\nwrote', report)
     return 0
 
 
