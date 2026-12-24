@@ -21,10 +21,31 @@ ThemeData appTheme(Brightness b) {
     fontFamily: 'Manrope',
     fontFamilyFallback: const ['NotoSansArabic'],
     scaffoldBackgroundColor: p.background,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: p.brand,
+    // Built from the palette, never seeded from it. A seed lets Material
+    // derive its own tonal palette, so the app had a fourth colour source
+    // nobody declared: the plan editor's PLAN tab carried an underline from
+    // colorScheme, and the switch, the checkbox, the text cursor and the
+    // ripple were blue in a black screen. Every role now names a palette
+    // colour, and a Material widget that asks for one gets the app's.
+    colorScheme: ColorScheme(
       brightness: b,
+      primary: p.brand,
+      onPrimary: p.background,
+      secondary: p.accent,
+      onSecondary: p.background,
+      error: p.error,
+      onError: p.background,
       surface: p.surface,
+      onSurface: p.textPrimary,
+      surfaceContainerHighest: p.surfaceAlt,
+      onSurfaceVariant: p.textSecondary,
+      outline: p.border,
+      outlineVariant: p.border,
+      shadow: p.background,
+      scrim: p.background,
+      inverseSurface: p.textPrimary,
+      onInverseSurface: p.background,
+      inversePrimary: p.accent,
     ),
   );
 }
