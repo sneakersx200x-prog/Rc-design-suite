@@ -603,3 +603,4 @@ RESOLVED by the contents list: there is no duplicated 4-2-5 family. What I had r
 CONSEQUENCE: 4-2-5-1 = طول التماسك p.4-50, so the app's 4-2-5-1-ج (the 40 phi floor) cites the right clause.
 4-2-2-1-1 .. -1-6 are now located in the contents list (pp.4-17..4-23) - no longer missing.
 RULE 6b: the contents list can itself carry printing errors. Where the index and the page disagree, the PAGE governs and the index entry is corrected in docs/clause-index-ch4.tsv.
+CHAPTER 4 INDEX IS NOW COMPLETE (index pages د, ه, و = PDF 10, 11, 12): 74 entries, from 4-1 p.4-1 to 4-3-2-7 p.4-73. Chapter 4 ends there; index page ز (PDF 13) starts chapter 5. One row is uncertain: the index prints 4-3-4 for «حالات حدود التشخير» p.4-66 while its seven sub-items are 4-3-2-1..-2-7 - the family reads 4-3-2 and the row needs a page check.

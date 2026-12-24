@@ -59,3 +59,19 @@ app_number	index_page	title	verdict	evidence
 4-2-5-4-2	4-59	الوصلات باللحام والوصلات الميكانيكية	outside 100-115	page not in the mapped range yet
 4-3	4-60	حالات حدود التشغيل	outside 100-115	page not in the mapped range yet
 4-3-1	4-60	حالات حدود التشكل والترخيم (سهم الانحناء)	outside 100-115	page not in the mapped range yet
+4-3-1-1	4-60	حساب التشكل والترخيم	outside 100-115	page not in the mapped range yet
+4-3-1-1-1	4-60	حساب الترخيم الحظي	outside 100-115	page not in the mapped range yet
+4-3-1-1-2	4-62	زيادة مقدار الترخيم مع الزمن	outside 100-115	page not in the mapped range yet
+4-3-1-1-3	4-63	الترخيم الكلي	outside 100-115	page not in the mapped range yet
+4-3-1-2	4-63	الحدود المسموح بها للترخيم للكمرات والبلاطات	outside 100-115	page not in the mapped range yet
+4-3-1-3	4-64	نسبة البحر الخالص إلى العمق الكلي ما لم يتم حساب الترخيم	outside 100-115	page not in the mapped range yet
+4-3-1-3-1	4-64	الكمرات والبلاطات ذات الاتجاه الواحد والكوابيل	outside 100-115	page not in the mapped range yet
+4-3-1-3-2	4-66	حالة البلاطات ذات الاتجاهين المرتكزة على كمرات حاملة	outside 100-115	page not in the mapped range yet
+4-3-2 (?)	4-66	حالات حدود التشخير	outside 100-115	page not in the mapped range yet
+4-3-2-1	4-66	العوامل التي تؤثر على عرض الشروخ	outside 100-115	page not in the mapped range yet
+4-3-2-2	4-66	استيفاء حالة حد التشخير	outside 100-115	page not in the mapped range yet
+4-3-2-3	4-66	أسس اختيار العوامل التي تؤثر على التحكم في التشخير	outside 100-115	page not in the mapped range yet
+4-3-2-4	4-70	الحالات التي يمكن الاستغناء فيها عن إجراء حسابات حالة حد التشخير في سطح العنصر المعرض للشد	outside 100-115	page not in the mapped range yet
+4-3-2-5	4-73	القطاعات المعرضة إلى قوى شد محورية أو قوى شد لا محورية	outside 100-115	page not in the mapped range yet
+4-3-2-6	4-73	معامل التشخير لعناصر منشآت القسمين الثالث والرابع	outside 100-115	page not in the mapped range yet
+4-3-2-7	4-73	تصميم قطاعات منشآت القسمين الثالث والرابع	outside 100-115	page not in the mapped range yet
