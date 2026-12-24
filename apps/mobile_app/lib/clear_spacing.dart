@@ -144,17 +144,77 @@ List<ClearSpacingMove> meshMoves({
       // plus the clause's own gap behind it.
       final depth = layers == 1
           ? thicknessMm - coverMm - d / 2
-          : thicknessMm -
-                coverMm -
-                d -
-                check.requirement.requiredMm -
-                d / 2;
+          : thicknessMm - coverMm - d - check.requirement.requiredMm - d / 2;
       moves.add(
         ClearSpacingMove(
           barMm: d,
           spacingMm: pitch,
           layers: layers,
           clearMm: clear,
+          effectiveDepthMm: depth,
+        ),
+      );
+      break;
+    }
+  }
+  return moves;
+}
+
+/// The moves a column's bars have along one face: a larger diameter (the same
+/// area in fewer bars), then two layers of half the bars each, whose outermost
+/// steel sits one bar plus the clause's own gap deeper.
+///
+/// A mesh never needs the second layer - a larger bar at the same area always
+/// widens the pitch - but a column face does: the bars round a face stop
+/// shrinking once the face itself is the limit, and splitting them in two is the
+/// only move left that is not a bigger column.
+List<ClearSpacingMove> faceMoves({
+  required double asTotalMm2,
+  required double faceMm,
+  required double sectionMm,
+  required double coverMm,
+  required double linkMm,
+  required double aggregateMm,
+  required List<double> ladder,
+  required double fromBarMm,
+  int maxLayers = 2,
+}) {
+  final moves = <ClearSpacingMove>[];
+  if (asTotalMm2 <= 0 || faceMm <= 0 || sectionMm <= 0) return moves;
+  for (final layers in [1, maxLayers]) {
+    if (layers > 1 && maxLayers < 2) break;
+    // A quarter of the section's steel is one face's share, and half of that
+    // again when the face is split.
+    final perFace = asTotalMm2 / 4 / layers;
+    for (final d in ladder) {
+      if (d <= fromBarMm) continue;
+      final n = math.max(2, (perFace / barAreaMm2(d)).ceil());
+      final check = ClearSpacingCheck(
+        clearMm: rowClearMm(
+          widthMm: faceMm,
+          coverMm: coverMm,
+          linkMm: linkMm,
+          diaMm: d,
+          bars: n,
+        ),
+        barMm: d,
+        aggregateMm: aggregateMm,
+      );
+      if (!check.pass) continue;
+      final depth = layers == 1
+          ? sectionMm - coverMm - linkMm - d / 2
+          : sectionMm -
+                coverMm -
+                linkMm -
+                d -
+                check.requirement.requiredMm -
+                d / 2;
+      moves.add(
+        ClearSpacingMove(
+          barMm: d,
+          spacingMm: 0,
+          layers: layers,
+          clearMm: check.clearMm,
           effectiveDepthMm: depth,
         ),
       );

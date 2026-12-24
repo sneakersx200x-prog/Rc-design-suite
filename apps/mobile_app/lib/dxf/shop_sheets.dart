@@ -494,7 +494,12 @@ DxfDocument beamFramePlanSheet({
     // The bars are the schedule's, not a second rule's: the same chooser that
     // prices this line is what the plan and the schedule both print.
     final call = drawnBeamCalls(
-      beamElementSchedules(model, line, design).first,
+      beamElementSchedules(
+        model,
+        line,
+        design,
+        nominalMaxAggMm: projectAggregateMm(),
+      ).first,
     );
     final spanMm = line.totalSpanM * 1000;
     rows.add(
@@ -1204,7 +1209,14 @@ DxfDocument beamDetailsSheet({
     final d = designBeamLineWithLoads(model, line);
     if (d == null) continue;
     designs.add((name: line.name, design: d.design, inputs: d.inputs));
-    final call = drawnBeamCalls(beamElementSchedules(model, line, d).first);
+    final call = drawnBeamCalls(
+      beamElementSchedules(
+        model,
+        line,
+        d,
+        nominalMaxAggMm: projectAggregateMm(),
+      ).first,
+    );
     final spanMm = line.totalSpanM * 1000;
     rows.add(
       BarRow(
@@ -1296,7 +1308,12 @@ DxfDocument beamDetailsSheet({
     final lineDesign = designBeamLineWithLoads(model, line);
     if (lineDesign == null) continue;
     final beamCalls = drawnBeamCalls(
-      beamElementSchedules(model, line, lineDesign).first,
+      beamElementSchedules(
+        model,
+        line,
+        lineDesign,
+        nominalMaxAggMm: projectAggregateMm(),
+      ).first,
     );
     var drawing = BeamDxf(
       line: line,

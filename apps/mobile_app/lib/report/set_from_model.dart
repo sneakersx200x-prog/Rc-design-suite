@@ -720,7 +720,12 @@ DrawnCalls? _drawnCallsForLine(
   BeamLine line,
   BeamLineDesign design,
 ) {
-  final rows = beamElementSchedules(model, line, design);
+  final rows = beamElementSchedules(
+    model,
+    line,
+    design,
+    nominalMaxAggMm: projectAggregateMm(),
+  );
   return rows.isEmpty ? null : drawnBeamCalls(rows.first);
 }
 

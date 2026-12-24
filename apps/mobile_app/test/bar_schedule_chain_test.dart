@@ -52,7 +52,7 @@ void main() {
     ).design.groups;
     expect(groups, isNotEmpty);
     for (final g in groups.take(6)) {
-      final s = columnElementSchedule(g, fcu: 30, fy: 400);
+      final s = columnElementSchedule(g, fcu: 30, fy: 400, nominalMaxAggMm: 20);
       final main = s.rows.firstWhere((r) => r.mark.endsWith('-M'));
       expect(main.count, g.barCount, reason: '${g.code} main count');
       expect(main.diameterMm, g.barDiaMm, reason: '${g.code} main diameter');
@@ -73,7 +73,11 @@ void main() {
     );
     expect(design.results, isNotEmpty);
     for (final f in design.results.take(4)) {
-      final s = footingElementSchedule(design.config, f);
+      final s = footingElementSchedule(
+        design.config,
+        f,
+        nominalMaxAggMm: 20,
+      );
       // The rows that carry the B direction: the edges and the band. Their sum
       // is the engine's own count, and a band that covers the whole width
       // leaves no edge row at all - a row printed with 0 reads as a missing

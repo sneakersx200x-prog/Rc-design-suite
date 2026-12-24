@@ -77,7 +77,9 @@ Map<String, String> _sheets() {
     line: line,
     design: beam.design,
     inputs: beam.inputs,
-    calls: drawnBeamCalls(beamElementSchedules(model, line, beam).first),
+    calls: drawnBeamCalls(
+      beamElementSchedules(model, line, beam, nominalMaxAggMm: 20).first,
+    ),
     projectName: 'Guard',
     date: DateTime(2026, 12, 23),
   ).build().toDxf();
@@ -143,7 +145,9 @@ Map<String, String> _sheets() {
       line: line,
       design: beam.design,
       inputs: beam.inputs,
-      calls: drawnBeamCalls(beamElementSchedules(model, line, beam).first),
+      calls: drawnBeamCalls(
+        beamElementSchedules(model, line, beam, nominalMaxAggMm: 20).first,
+      ),
       projectName: 'Guard',
       date: DateTime(2026, 12, 23),
     ).build(),

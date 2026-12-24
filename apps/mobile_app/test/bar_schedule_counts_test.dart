@@ -38,7 +38,11 @@ void main() {
       longContinuity: 1,
       thicknessOverrideMm: 140,
     )!;
-    final row = slabElementSchedule(d, code: 'S1').rows.first;
+    final row = slabElementSchedule(
+      d,
+      code: 'S1',
+      nominalMaxAggMm: 20,
+    ).rows.first;
     final spacing = row.spacingMm;
     final spanMm = d.longSpan * 1000;
     final hand = (spanMm / spacing).floor() + 1;
@@ -56,7 +60,12 @@ void main() {
     final model = BuildingModel();
     final line = model.beamLines.first;
     final design = designBeamLineWithLoads(model, line)!;
-    final row = beamElementSchedules(model, line, design).first.rows.last;
+    final row = beamElementSchedules(
+      model,
+      line,
+      design,
+      nominalMaxAggMm: 20,
+    ).first.rows.last;
     final spacing = design.design.stirrupSpacingMm;
     final spanMm = line.beams.first.spanM * 1000;
     final perPosition = (design.design.stirrupLegs / 2).ceil();
@@ -76,7 +85,11 @@ void main() {
   test('footing F1, mesh B: bars across the footing at the design spacing', () {
     final design = sampleFootings();
     final f = design.results.first;
-    final row = footingElementSchedule(design.config, f).rows.first;
+    final row = footingElementSchedule(
+      design.config,
+      f,
+      nominalMaxAggMm: 20,
+    ).rows.first;
     final hand =
         ((f.sizeLM * 1000 - 2 * design.config.coverMm) / f.spacingB).floor() +
         1;
@@ -161,6 +174,7 @@ void main() {
         wallKNm: 0,
         selfWeightKNm: 0,
       ),
+      nominalMaxAggMm: 20,
     ).first;
     final row = schedule.rows.last;
     final positions = (6000 / design.stirrupSpacingMm).ceil() + 1;
@@ -182,7 +196,7 @@ void main() {
       BuildingModel(),
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.firstWhere((g) => g.barCount >= 12);
-    final s = columnElementSchedule(g, fcu: 30, fy: 400);
+    final s = columnElementSchedule(g, fcu: 30, fy: 400, nominalMaxAggMm: 20);
     final links = s.rows.firstWhere((r) => r.mark.endsWith('-S'));
     final cross = s.rows.firstWhere((r) => r.mark.endsWith('-C'));
     final per = crosstiesPerPosition(g);
@@ -253,6 +267,7 @@ void main() {
         wallKNm: 0,
         selfWeightKNm: 0,
       ),
+      nominalMaxAggMm: 20,
     ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
     final onFinal = closedLinkCutMm(
       widthMm: design.widthMm,
@@ -287,6 +302,7 @@ void main() {
       g,
       fcu: 30,
       fy: 400,
+      nominalMaxAggMm: 20,
     ).rows.firstWhere((r) => r.mark.endsWith('-S'));
     // The engine's own rule, written out: the band is a whole number of storeys,
     // each carrying two confinement lengths at the end spacing and the rest at

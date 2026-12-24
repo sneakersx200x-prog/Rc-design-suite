@@ -1370,7 +1370,13 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       const SizedBox(height: 18),
       // The same six columns the slab, the beam, the column and the cap print.
-      ScheduleBlock(schedule: footingElementSchedule(design.config, f)),
+      ScheduleBlock(
+        schedule: footingElementSchedule(
+          design.config,
+          f,
+          nominalMaxAggMm: projectAggregateMm(),
+        ),
+      ),
     ];
   }
 }

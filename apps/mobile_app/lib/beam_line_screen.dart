@@ -127,6 +127,7 @@ class _ReportButtonState extends State<_ReportButton> {
               widget.model,
               widget.line,
               widget.lineDesign,
+              nominalMaxAggMm: projectAggregateMm(),
               torsion: torsionForLine(
                 lineDesign: widget.lineDesign,
                 line: widget.line,
@@ -433,7 +434,12 @@ class BeamLineScreen extends StatelessWidget {
                     design: lineDesign.design,
                     inputs: lineDesign.inputs,
                     calls: drawnBeamCalls(
-                      beamElementSchedules(model, line, lineDesign).first,
+                      beamElementSchedules(
+                        model,
+                        line,
+                        lineDesign,
+                        nominalMaxAggMm: projectAggregateMm(),
+                      ).first,
                     ),
                     projectName: name,
                     revision: 'A',
@@ -845,7 +851,12 @@ class BeamLineScreen extends StatelessWidget {
           ),
           // The same table the slab, the column, the footing and the pile cap
           // print: one row per bar, six columns, one set of units.
-          for (final schedule in beamElementSchedules(model, line, lineDesign))
+          for (final schedule in beamElementSchedules(
+            model,
+            line,
+            lineDesign,
+            nominalMaxAggMm: projectAggregateMm(),
+          ))
             ScheduleBlock(schedule: schedule),
           const SizedBox(height: 6),
           const BeamBarShapes(),

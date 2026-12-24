@@ -68,7 +68,12 @@ DxfSet appDxfSet({DateTime? date}) {
     if (design == null) continue;
     // The call the drawing writes is the call the bar schedule prints.
     final calls = drawnBeamCalls(
-      beamElementSchedules(model, line, design).first,
+      beamElementSchedules(
+        model,
+        line,
+        design,
+        nominalMaxAggMm: projectAggregateMm(),
+      ).first,
     );
     set.add(
       'Beam ${line.name}',

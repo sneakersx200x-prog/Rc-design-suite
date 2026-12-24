@@ -788,7 +788,14 @@ _ScheduleSet _buildScheduleSet(
     // A panel the engine will not design has no schedule row: a row of numbers
     // for a panel with no thickness or no effective depth is worse than no row.
     if (design == null) continue;
-    slabs.add(slabElementSchedule(design, code: p.id));
+    slabs.add(
+      slabElementSchedule(
+        design,
+        code: p.id,
+        coverMm: covers.covers.slabMm,
+        nominalMaxAggMm: projectAggregateMm(),
+      ),
+    );
   }
 
   final beams = <ElementSchedule>[];
@@ -813,6 +820,7 @@ _ScheduleSet _buildScheduleSet(
         line,
         lineDesign,
         torsion: torsionForLine(lineDesign: lineDesign, line: line, input: tIn),
+        nominalMaxAggMm: projectAggregateMm(),
       ),
     );
   }
@@ -827,6 +835,8 @@ _ScheduleSet _buildScheduleSet(
         g,
         fcu: materialsFromAppState().fcu,
         fy: materialsFromAppState().fy,
+        coverMm: covers.covers.columnMm,
+        nominalMaxAggMm: projectAggregateMm(),
       ),
     );
   }
@@ -856,7 +866,13 @@ _ScheduleSet _buildScheduleSet(
     footings.add(noFootingsInModelSchedule());
   } else {
     for (final f in footingDesign.results) {
-      footings.add(footingElementSchedule(footingDesign.config, f));
+      footings.add(
+        footingElementSchedule(
+          footingDesign.config,
+          f,
+          nominalMaxAggMm: projectAggregateMm(),
+        ),
+      );
     }
   }
 

@@ -61,7 +61,7 @@ void main() {
   setUp(projectWithMaterials);
 
   test('the slab panel keeps its four marks, prefixed by the element', () {
-    final s = slabElementSchedule(_panel(), code: 'S1');
+    final s = slabElementSchedule(_panel(), code: 'S1', nominalMaxAggMm: 20);
     expect(s.rows.map((r) => r.mark).toList(), [
       'S1-B1',
       'S1-B2',
@@ -82,7 +82,7 @@ void main() {
     final model = BuildingModel();
     final line = model.beamLines.first;
     final design = designBeamLineWithLoads(model, line, fcu: 30, fy: 420)!;
-    final set = beamElementSchedules(model, line, design);
+    final set = beamElementSchedules(model, line, design, nominalMaxAggMm: 20);
 
     expect(set.length, line.beams.length);
     final first = set.first;
@@ -114,7 +114,7 @@ void main() {
       BuildingModel(),
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.first;
-    final s = columnElementSchedule(g, fcu: 30, fy: 400);
+    final s = columnElementSchedule(g, fcu: 30, fy: 400, nominalMaxAggMm: 20);
     final main = s.rows[0];
     final links = s.rows[1];
     expect(main.count, g.barCount);
@@ -140,7 +140,7 @@ void main() {
   test('a footing is counted from its own two directions and its dowels', () {
     final design = sampleFootings();
     final f = design.results.first;
-    final s = footingElementSchedule(design.config, f);
+    final s = footingElementSchedule(design.config, f, nominalMaxAggMm: 20);
     expect(s.rows[0].count, f.barsB);
     expect(s.rows[1].count, f.barsL);
     expect(s.rows[2].count, f.dowelCount);
@@ -243,7 +243,7 @@ void main() {
   test('every element that has a design has a schedule with numbers in it', () {
     final model = BuildingModel();
     final set = <ElementSchedule>[
-      slabElementSchedule(_panel(), code: 'S1'),
+      slabElementSchedule(_panel(), code: 'S1', nominalMaxAggMm: 20),
       ...beamElementSchedules(
         model,
         model.beamLines.first,
@@ -253,16 +253,19 @@ void main() {
           fcu: 30,
           fy: 420,
         )!,
+        nominalMaxAggMm: 20,
       ),
       columnElementSchedule(
         convergeColumns(
           model,
           config: const ColumnsConfig(fcu: 30, fy: 400),
         ).design.groups.first,
+        nominalMaxAggMm: 20,
       ),
       footingElementSchedule(
         sampleFootings().config,
         sampleFootings().results.first,
+        nominalMaxAggMm: 20,
       ),
       pileCapElementSchedule(
         samplePileCapInput(),

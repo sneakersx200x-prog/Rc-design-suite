@@ -1437,6 +1437,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
           g,
           fcu: materialsFromAppState().fcu,
           fy: materialsFromAppState().fy,
+          coverMm: coverInputsFromAppState().columnMm,
+          nominalMaxAggMm: projectAggregateMm(),
         ),
       ),
     ];

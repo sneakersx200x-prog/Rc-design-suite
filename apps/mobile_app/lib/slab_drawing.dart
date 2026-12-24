@@ -167,7 +167,10 @@ class SlabDrawing extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         BarScheduleTable(
-          rows: slabElementSchedule(design).rows,
+          rows: slabElementSchedule(
+            design,
+            nominalMaxAggMm: projectAggregateMm(),
+          ).rows,
           totalKg: total.kg,
           notes: const [
             'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); '
