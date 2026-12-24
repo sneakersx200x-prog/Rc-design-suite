@@ -174,6 +174,20 @@ const List<WallGuideStep> wallGuideSteps = [
   ),
   WallGuideStep(
     id: 'WALL-06',
+    key: 'thickness_6812',
+    n: '٥ب',
+    title: 'الحد الزلزالي على السمك',
+    check: 'السمك المحكوم = الأكبر من حد ٦-٨-٣-٢ (٠٫١ × الارتفاع الصافي) وبوابة ٠٫٠٤ × أصغر من الارتفاع الفعال وطول الحائط بأرضية ١٢٠ مم، والخطوة بتسمّي الشرط الحاكم.',
+    cell: 'سمك المنطقة الحرجة لا يقل عن ٠٫١ × الارتفاع الصافي في الحوائط الزلزالية، وبوابة الطريقة المبسطة شرط على الطريقة لا حد على السمك.',
+    note: 'بند ٦-٨-٣-٢ بيحدد حد أدنى لسمك المنطقة الحرجة = ٠٫١ × الارتفاع الصافي، و٦-٨-١ بيحصر بنود ٦-٥ جواه. لما محدش يقول إن الحائط جزء من النظام الزلزالي ولا لأ، الحد بيتطبق كبديل والخطوة بتقول كده صريح؛ ولو الحائط متقال إنه مش زلزالي بيرجع لبوابة الطريقة المبسطة وحدها.\n\nالخطوة كانت بتتحسب في المحرك ومالهاش صف في الدليل، فكانت بتتحسب ومش بتترسم — الصف ده بيوصلها للشاشة.',
+    clauses: [
+      WallClause('٦-٨-٣-٢ (الحد الزلزالي على سمك المنطقة الحرجة)', '٦-٩٠'),
+      WallClause('٦-٥-٢-١-٢-ج (بوابة الطريقة المبسطة)', '٦-٦٠'),
+    ],
+    status: WallStepStatus.inApp,
+  ),
+  WallGuideStep(
+    id: 'WALL-07',
     key: 'emin',
     n: '٦',
     title: 'اللامركزية الصغرى',
@@ -191,7 +205,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-07',
+    id: 'WALL-08',
     key: 'md',
     n: '٧',
     title: 'عزم التصميم',
@@ -207,7 +221,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-08',
+    id: 'WALL-09',
     key: 'second_order',
     n: '٨',
     title: 'العزم الثاني',
@@ -238,7 +252,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-09',
+    id: 'WALL-10',
     key: 'vertical_steel',
     n: '٩',
     title: 'التسليح الرأسي',
@@ -252,7 +266,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-10',
+    id: 'WALL-11',
     key: 'horizontal_steel',
     n: '١٠',
     title: 'التسليح الأفقي',
@@ -263,7 +277,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-11',
+    id: 'WALL-12',
     key: 'axial',
     n: '١١',
     title: 'سعة الحمل المحوري',
@@ -290,7 +304,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-12',
+    id: 'WALL-13',
     key: 'shear',
     n: '١٢',
     title: 'القص',
@@ -340,7 +354,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.partial,
   ),
   WallGuideStep(
-    id: 'WALL-13',
+    id: 'WALL-14',
     key: 'cover',
     n: '١٣',
     title: 'الغطاء والمتانة',
@@ -355,7 +369,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.partial,
   ),
   WallGuideStep(
-    id: 'WALL-14',
+    id: 'WALL-15',
     key: 'fire',
     n: '١٤',
     title: 'الحريق',
@@ -369,7 +383,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-15',
+    id: 'WALL-16',
     key: 'seismic',
     n: '١٥',
     title: 'الزلازل',
@@ -385,7 +399,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.inApp,
   ),
   WallGuideStep(
-    id: 'WALL-16',
+    id: 'WALL-17',
     key: 'nonSeismic',
     n: '١٦',
     title: 'عناصر مش جزء من النظام المقاوم للزلازل',
@@ -397,7 +411,7 @@ const List<WallGuideStep> wallGuideSteps = [
     status: WallStepStatus.missing,
   ),
   WallGuideStep(
-    id: 'WALL-17',
+    id: 'WALL-18',
     key: 'couplingBeams',
     n: '١٧',
     title: 'الكمرات الرابطة بين حوائط القص',
