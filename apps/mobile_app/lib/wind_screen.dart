@@ -270,13 +270,7 @@ class _WindScreenState extends State<WindScreen> {
           selected: _route,
           onPick: (v) => setState(() => _route = v),
         ),
-        _Pick<WindSite>(
-          label: tr('Site, for the basic wind speed'),
-          options: WindSite.values,
-          labelOf: (v) => '${v.label} · ${v.speedMps.toStringAsFixed(0)} m/s',
-          selected: _site,
-          onPick: (v) => setState(() => _site = v),
-        ),
+        _SitePick(selected: _site, onPick: (v) => setState(() => _site = v)),
         _Pick<WindTerrain>(
           label: tr('Ground topography'),
           options: WindTerrain.values,
@@ -874,6 +868,259 @@ class _Pick<T> extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// The site, as the table gives it.
+///
+/// The chips this replaced drew all 22 rows of table (7-1) at once: 269 px of
+/// form at 390 dp and 329 at 360, which pushed the first numeric input off the
+/// screen. The table is a lookup, so the form carries the answer and the table
+/// opens on a tap, with a search because he knows the name of his site and not
+/// its row number. Every row keeps its speed, which is the number that tells
+/// him which row he wants.
+class _SitePick extends StatelessWidget {
+  const _SitePick({required this.selected, required this.onPick});
+
+  final WindSite? selected;
+  final ValueChanged<WindSite> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final s = selected;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: InkWell(
+        onTap: () async {
+          final picked = await showModalBottomSheet<WindSite>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (_) => _SiteSheet(selected: s),
+          );
+          if (picked != null) onPick(picked);
+        },
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                tr('Site, for the basic wind speed'),
+                style: MTypeSheet.of(context).item.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                ),
+              ),
+            ),
+            if (s == null)
+              Text(
+                tr('not chosen'),
+                style: MTypeSheet.of(context).meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  color: p.review,
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: p.brand.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: p.brand),
+                ),
+                child: Text(
+                  '${tr(s.label)} \u00b7 ${s.speedMps.toStringAsFixed(0)} m/s',
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: p.brand,
+                  ),
+                ),
+              ),
+            const SizedBox(width: 6),
+            Icon(Icons.expand_more, size: 18, color: p.mutedDeep),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The table, on a sheet: a search, then one row per site with its speed.
+class _SiteSheet extends StatefulWidget {
+  const _SiteSheet({required this.selected});
+  final WindSite? selected;
+
+  @override
+  State<_SiteSheet> createState() => _SiteSheetState();
+}
+
+class _SiteSheetState extends State<_SiteSheet> {
+  final _search = TextEditingController();
+  String _q = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<WindSite> get _rows {
+    final q = _q.trim().toLowerCase();
+    if (q.isEmpty) return WindSite.values;
+    return [
+      for (final s in WindSite.values)
+        if (s.label.toLowerCase().contains(q) ||
+            tr(s.label).contains(q) ||
+            s.speedMps.toStringAsFixed(0).contains(q))
+          s,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final rows = _rows;
+    final item = MTypeSheet.of(context).item.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+    );
+    final meta = MTypeSheet.of(context).meta.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Container(
+      height: MediaQuery.sizeOf(context).height * 0.85,
+      decoration: BoxDecoration(
+        color: p.ground,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+        border: Border(top: BorderSide(color: p.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 10, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('The site, from table (7-1)'), style: item),
+                        const SizedBox(height: 2),
+                        Text(
+                          trf('{0} rows, each with the speed the table gives it', [
+                            '${rows.length}',
+                          ]),
+                          style: meta.copyWith(color: p.mutedDeep),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.close, size: 18, color: p.muted),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+              child: TextField(
+                key: const ValueKey('site-search'),
+                controller: _search,
+                onChanged: (v) => setState(() => _q = v),
+                style: item.copyWith(color: p.ink),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  fillColor: p.fill.withValues(alpha: 0.05),
+                  hintText: tr('Search a site, or a speed'),
+                  hintStyle: meta.copyWith(color: p.mutedDeep),
+                  prefixIcon: Icon(Icons.search, size: 18, color: p.mutedDeep),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: p.hairline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: p.hairline),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: rows.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        tr('No site in the table matches that.'),
+                        style: meta.copyWith(color: p.mutedDeep),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: EdgeInsets.zero,
+                      itemCount: rows.length,
+                      itemBuilder: (context, i) {
+                        final s = rows[i];
+                        final on = s == widget.selected;
+                        return InkWell(
+                          onTap: () => Navigator.of(context).pop(s),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(color: p.hairline),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    tr(s.label),
+                                    style: item.copyWith(
+                                      color: on ? p.brand : p.ink,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '${s.speedMps.toStringAsFixed(0)} m/s',
+                                  style: meta.copyWith(
+                                    color: on ? p.brand : p.mutedDeep,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  on ? Icons.check : Icons.chevron_right,
+                                  size: 16,
+                                  color: on ? p.brand : p.mutedDeep,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
