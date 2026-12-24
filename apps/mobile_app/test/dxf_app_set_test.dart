@@ -5,11 +5,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/dxf/dxf_set_app.dart';
 import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stairs_project.dart';
 
 import 'dxf_guard.dart';
+import 'schedule_materials_fixture.dart';
+
+// A footing is sized on the soil report's capacity, so a project without one has no footings.
+void enterProjectValues() {
+  final project = AppState.instance.startProjectIfNone('dxf app set');
+  putHisLoads(project);
+  project.setValue('model', 'fcu', 30.0);
+  project.setValue('model', 'fy', 400.0);
+  AppState.instance.reseedFootingsFromChain();
+  FootingsProject.shared.setAllowableBearing(250);
+  FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+  FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
+  AppState.instance.saveFootings();
+}
 
 // The set the app's own button makes: the project that is open, every element
 // the engines design, one DXF. It is built here and then put through the same
@@ -25,6 +41,10 @@ void main() {
     AppState.instance.store.dispose();
     AppState.instance.store = ProjectStore(root: tmp);
     AppState.instance.project = null;
+    FootingsProject.resetShared();
+    PileCapProject.resetShared();
+    CombinedFootingProject.resetShared();
+    StairsProject.resetShared();
   });
 
   tearDown(() async {
@@ -38,6 +58,7 @@ void main() {
   /// slabs wait for numbers a project has to set: the set says that by leaving
   /// them out, not by printing a page built from constants.
   test('the app set carries the elements the engines design', () {
+    enterProjectValues();
     final set = appDxfSet(date: DateTime(2026, 12, 23));
     final names = set.members.map((m) => m.name).toList();
     expect(names.where((n) => n.startsWith('Column ')), hasLength(24));
@@ -73,6 +94,7 @@ void main() {
   });
 
   test('the cap, the footing and the stair join the set once they are set', () {
+    enterProjectValues();
     List<String> names() =>
         appDxfSet(date: DateTime(2026, 12, 23)).members
             .map((m) => m.name)
@@ -85,13 +107,17 @@ void main() {
     expect(names().where((n) => n.startsWith('Stair')), isEmpty);
 
     // The moment a screen sets a value, the element is his and joins the set.
-    PileCapProject.shared.input = PileCapProject.shared.input.copyWith(
-      thicknessMm: 900,
+    PileCapProject.shared.update(
+      PileCapProject.shared.input.copyWith(thicknessMm: 900),
     );
-    CombinedFootingProject.shared.input = CombinedFootingProject.shared.input
-        .copyWith(p1Kn: 1400);
-    StairsProject.shared.input = StairsProject.shared.input.copyWith(
-      thicknessMm: 180,
+    CombinedFootingProject.shared.update(
+      CombinedFootingProject.shared.input.copyWith(p1Kn: 1400),
+    );
+    StairsProject.shared.setBase(
+      StairsProject.shared.base.copyWith(fcu: 30, coverMm: 20),
+    );
+    StairsProject.shared.setBase(
+      StairsProject.shared.base.copyWith(thicknessMm: 180),
     );
 
     final after = names();
