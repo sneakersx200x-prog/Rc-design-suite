@@ -249,7 +249,7 @@ void main() {
     // reads them.
     final stated = _detail(
       const StairSpaceInput(),
-      const StairInput(fcu: 25, coverMm: 20, supportWidthMm: 250),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20, supportWidthMm: 250),
     );
     expect(stated.supportWidthMm, 250);
     expect(stated.availableMm, stated.bearingMm + 250);
