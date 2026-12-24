@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/design/building_3d.dart';
@@ -98,8 +99,7 @@ void chain() {
     final m = BuildingModel(xSpans: const [5, 5], ySpans: const [6], floors: 2);
     final design = convergeColumns(
       m,
-      overrides: const {'C1-G1:b': 300, 'C1-G1:h': 500},
-    ).design;
+      overrides: const {'C1-G1:b': 300, 'C1-G1:h': 500}, config: const ColumnsConfig(fcu: 30, fy: 400)).design;
     final sections = columnSectionsMm(m, design);
     expect(sections['C1#1'], (300.0, 500.0));
     expect(sections['C1#2'], (300.0, 500.0));

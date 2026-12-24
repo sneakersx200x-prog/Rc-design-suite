@@ -6,7 +6,7 @@ import 'package:astruct/column_engine.dart';
 // this holds both halves: it passes on the engine's own sections, and it fails
 // when one group is forced one grid step below what its demand needs.
 
-const _config = ColumnsConfig();
+const _config = ColumnsConfig(fcu: 30, fy: 400);
 
 void main() {
   test(

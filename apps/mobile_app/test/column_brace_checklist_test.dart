@@ -6,7 +6,7 @@ import 'package:astruct/column_engine.dart';
 /// them from the model, so the checklist is the user's confirmations, and
 /// anything short of all five stays on the unbraced limits.
 void main() {
-  const none = ColumnsConfig();
+  const none = ColumnsConfig(fcu: 30, fy: 400);
 
   test('nothing confirmed is unknown, not braced', () {
     expect(none.braceResolved, BraceState.unknown);
@@ -28,8 +28,7 @@ void main() {
   });
 
   test('four of five confirmed still leaves it unknown', () {
-    const four = ColumnsConfig(
-      braceWallsConcrete: true,
+    const four = ColumnsConfig(fcu: 30, fy: 400, braceWallsConcrete: true,
       braceSymmetric: true,
       braceNoLargeOpenings: true,
       braceNoSuddenStiffness: true,
@@ -43,8 +42,7 @@ void main() {
   });
 
   test('all five confirmed is braced and drops the note', () {
-    const all = ColumnsConfig(
-      braceWallsConcrete: true,
+    const all = ColumnsConfig(fcu: 30, fy: 400, braceWallsConcrete: true,
       braceSymmetric: true,
       braceNoLargeOpenings: true,
       braceNoSuddenStiffness: true,
@@ -60,8 +58,7 @@ void main() {
   test('brick walls confirmed four times is still not braced', () {
     // The precondition the clause puts before the four conditions: the walls
     // have to be concrete, full height, tied to the foundations.
-    const brick = ColumnsConfig(
-      braceSymmetric: true,
+    const brick = ColumnsConfig(fcu: 30, fy: 400, braceSymmetric: true,
       braceNoLargeOpenings: true,
       braceNoSuddenStiffness: true,
       braceUniformLoads: true,
@@ -71,12 +68,11 @@ void main() {
   });
 
   test('a declared state beats the checklist both ways', () {
-    const declaredBraced = ColumnsConfig(brace: BraceState.braced);
+    const declaredBraced = ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.braced);
     expect(declaredBraced.braceResolved, BraceState.braced);
     expect(declaredBraced.isBraced, isTrue);
 
-    const declaredUnbraced = ColumnsConfig(
-      brace: BraceState.unbraced,
+    const declaredUnbraced = ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.unbraced,
       braceWallsConcrete: true,
       braceSymmetric: true,
       braceNoLargeOpenings: true,

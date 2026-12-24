@@ -46,7 +46,7 @@ void main() {
   test(
     'a project with no live load publishes no section, and the load is named',
     () {
-      final c = convergeColumns(BuildingModel(loads: incompleteLoads()));
+      final c = convergeColumns(BuildingModel(loads: incompleteLoads()), config: const ColumnsConfig(fcu: 30, fy: 400));
       expect(c.converged, isFalse);
       expect(
         c.sectionsMm,
@@ -76,7 +76,7 @@ void main() {
     // holds the sentence that names the columns and the cap it hit.
     final c = convergeColumns(
       BuildingModel(loads: loadsFor(23), floors: 12),
-      config: const ColumnsConfig(maxDimMm: 400),
+      config: const ColumnsConfig(fcu: 30, fy: 400, maxDimMm: 400),
     );
     expect(c.converged, isFalse);
     expect(c.refusal, isNotNull);
@@ -87,7 +87,7 @@ void main() {
   test('a column whose line has no beam design is not published with a zero axial', () {
     // A design load the loads do not produce: the beam design refuses on it, so
     // there is no reaction to hand the column. Pu = 0.0 is not an answer.
-    final c = convergeColumns(BuildingModel(designLoadKnm2: 20));
+    final c = convergeColumns(BuildingModel(designLoadKnm2: 20), config: const ColumnsConfig(fcu: 30, fy: 400));
     expect(c.converged, isFalse);
     expect(c.refusal, isNotNull);
     for (final g in c.design.groups) {
@@ -107,7 +107,7 @@ void main() {
   test(
     'a design that settles publishes a section for every column, and an axial',
     () {
-      final c = convergeColumns(BuildingModel());
+      final c = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400));
       expect(c.converged, isTrue, reason: 'the demo building settles');
       expect(c.refusal, isNull);
       expect(c.sectionsMm.length, c.design.groups.length);

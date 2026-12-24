@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 
@@ -31,7 +32,7 @@ void main() {
         ),
       ],
     );
-    final c = convergeColumns(model);
+    final c = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400));
     expect(
       c.design.unanalysed,
       isNotEmpty,
@@ -55,8 +56,7 @@ void main() {
     // refuses on the disagreement and never reaches a section at all. The
     // fixture has to be the building it says it is.
     final c = convergeColumns(
-      BuildingModel(xSpans: [9, 9], ySpans: [9, 9], loads: loadsFor(30)),
-    );
+      BuildingModel(xSpans: [9, 9], ySpans: [9, 9], loads: loadsFor(30)), config: const ColumnsConfig(fcu: 30, fy: 400));
     final past = [
       for (final g in c.design.groups)
         if (g.bMm >= 1000) '${g.code} at ${g.bMm.round()} mm',

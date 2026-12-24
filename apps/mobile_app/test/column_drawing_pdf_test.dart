@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/report/column_drawing.dart';
@@ -22,7 +23,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the column drawing builds at A4 and at phone width', () async {
-    final design = convergeColumns(BuildingModel()).design;
+    final design = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400)).design;
     final g = design.groups.first;
     final row = SectionsPdfReport(
       projectName: 'Test project',

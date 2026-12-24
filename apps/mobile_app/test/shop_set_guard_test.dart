@@ -7,6 +7,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
@@ -27,7 +28,7 @@ void main() {
   final footings = footingsForModel(model, config: sampleFootingsConfig);
   final sheets = builtShopSheets(
     model: model,
-    columns: convergeColumns(model).design,
+    columns: convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400)).design,
     footings: footings,
     projectName: 'Set guard',
     levelNote: '-1.500 m',

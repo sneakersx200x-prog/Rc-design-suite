@@ -45,7 +45,7 @@ void main() {
   test('the sections are the engines\' own, not a placeholder', () {
     final f = buildBuildingFrame(building, axis: 'X', lineIndex: 0);
     // the column engine's own group-1 size at this column
-    final cfg = ColumnsConfig(nFloors: 3, hGroundM: 3.0, hTypicalM: 3.0);
+    final cfg = ColumnsConfig(fcu: 30, fy: 400, nFloors: 3, hGroundM: 3.0, hTypicalM: 3.0);
     final design = modelColumnDesign(building, cfg);
     final k = building.columns.indexWhere((c) => c.i == 0 && c.j == 0);
     final g1 = design.byLocation[k].firstWhere((r) => r.group == 1);

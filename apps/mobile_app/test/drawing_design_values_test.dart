@@ -32,7 +32,7 @@ void main() {
   testWidgets('the column section is drawn with the design\'s cover', (
     tester,
   ) async {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(BuildingModel(), const ColumnsConfig(fcu: 30, fy: 400));
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

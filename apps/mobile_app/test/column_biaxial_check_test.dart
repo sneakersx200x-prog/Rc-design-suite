@@ -93,7 +93,7 @@ void main() {
   test('the cross-check never moves the governing check', () {
     // The card's verdict comes from axialUtil and bendingUtil, which are the
     // design path's. Nothing in the cross-check writes to the row.
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(BuildingModel(), const ColumnsConfig(fcu: 30, fy: 400));
     final before = design.groups
         .map(
           (g) =>
@@ -110,8 +110,8 @@ void main() {
         barsFaceB: g.barsPerFaceB,
         barsFaceH: g.barsPerFaceH,
         barDiaMm: g.barDiaMm,
-        fcu: c.fcu,
-        fy: c.fy,
+        fcu: c.fcu!,
+        fy: c.fy!,
         puKN: g.puKN,
         mEqXKNm: g.mEqXKNm,
         mEqYKNm: g.mEqYKNm,

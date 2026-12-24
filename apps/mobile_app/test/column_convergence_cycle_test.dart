@@ -28,7 +28,7 @@ BuildingModel alternatingBuilding() =>
 
 void main() {
   test('the demo building settles in three passes with no cycle', () {
-    final c = convergeColumns(BuildingModel());
+    final c = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400));
     expect(c.converged, isTrue);
     expect(c.passCount, 3);
     expect(c.cycles, isEmpty);
@@ -69,7 +69,7 @@ void main() {
           loads: loadsFor(35),
           floors: floors,
         ),
-        config: const ColumnsConfig(floorsPerGroup: 4),
+        config: const ColumnsConfig(fcu: 30, fy: 400, floorsPerGroup: 4),
       );
       if (c.cycles.isNotEmpty) cycling.add(floors);
       if (c.converged) {
@@ -106,7 +106,7 @@ void main() {
   });
 
   test('a light building settles too, and holds nothing short', () {
-    final c = convergeColumns(BuildingModel(loads: loadsFor(8)));
+    final c = convergeColumns(BuildingModel(loads: loadsFor(8)), config: const ColumnsConfig(fcu: 30, fy: 400));
     expect(c.converged, isTrue);
     // This building used to alternate on C5-G2 and C8-G2 between 300 and 350
     // and hold the larger. After his depth rule deepened the beams (e9ccdc5)
@@ -134,7 +134,7 @@ void main() {
       // likely to be held short, so the check is on the building that holds.
       alternatingBuilding(),
     ]) {
-      final c = convergeColumns(m);
+      final c = convergeColumns(m, config: const ColumnsConfig(fcu: 30, fy: 400));
       if (c.atCeiling.isEmpty && c.refused.isEmpty) {
         expect(c.converged, isTrue);
       } else {
@@ -156,7 +156,7 @@ void main() {
   });
 
   test('the last pass is the one the design was built on', () {
-    final c = convergeColumns(BuildingModel(loads: loadsFor(25)));
+    final c = convergeColumns(BuildingModel(loads: loadsFor(25)), config: const ColumnsConfig(fcu: 30, fy: 400));
     final last = c.passes.last;
     for (final code in c.sectionsMm.keys) {
       expect(

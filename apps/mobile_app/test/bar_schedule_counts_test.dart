@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_design.dart';
@@ -160,7 +161,7 @@ void main() {
     // A section of twelve bars carries two crossties a position in the engine's
     // own rule, at 0.6 of a link's length. If the schedule left them out, its
     // weight would be the engine's over the factor and nothing would notice.
-    final g = convergeColumns(BuildingModel()).design.groups
+    final g = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400)).design.groups
         .firstWhere((g) => g.barCount >= 12);
     final s = columnElementSchedule(g);
     final links = s.rows.firstWhere((r) => r.mark.endsWith('-S'));
@@ -256,7 +257,7 @@ void main() {
 
   test('column C5-G1, links S: links over the group height at the two spacings', () {
     final model = BuildingModel();
-    final g = convergeColumns(model).design.groups
+    final g = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400)).design.groups
         .firstWhere((g) => g.code == 'C5-G1');
     final row = columnElementSchedule(g).rows
         .firstWhere((r) => r.mark.endsWith('-S'));

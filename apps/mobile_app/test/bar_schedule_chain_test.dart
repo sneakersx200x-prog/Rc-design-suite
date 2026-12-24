@@ -11,6 +11,7 @@
 // prints that steel must carry the same count and the same diameter. A row that
 // disagrees with its own engine is a wrong schedule, not a different opinion.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 
@@ -45,7 +46,7 @@ void main() {
   });
 
   test('a column row carries the engine\'s own count, diameter and length', () {
-    final groups = convergeColumns(BuildingModel()).design.groups;
+    final groups = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400)).design.groups;
     expect(groups, isNotEmpty);
     for (final g in groups.take(6)) {
       final s = columnElementSchedule(g);
