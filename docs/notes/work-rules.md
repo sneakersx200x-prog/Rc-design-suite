@@ -98,3 +98,15 @@ Where it came from: printed 6-90 and 6-91. The top of 6-90 carries the tail of
 6-8-2's definitions and the page turns to 6-8-3-1's scope lower down; 6-91 opens
 with figure (6-42) and then 6-8-3-3, which went unread for a whole pass because
 the top of the page read as frames.
+
+## A citation that exists only in the notes is a notes error
+
+Before a reversed number is reported as a code defect, grep the code for it. A
+clause string that lives only in the reading record is a mistake made in the
+record, and reporting it as a code fault sends the owner of the file to look for
+something that was never there.
+
+Where it came from: `4-3-1-2-1` was carried in the reading record beside
+`4-3-1-1-1` as though both were in use. A scan of every `.dart` file in the app
+finds it zero times; the only two files that contain it are this one and
+`ecp203-readings.md`. The reversal was made in the notes.

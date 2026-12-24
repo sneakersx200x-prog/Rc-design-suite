@@ -1233,3 +1233,53 @@ have to sit between 6-8-2-3-3 and 6-8-3, and there is no page between them.
 **The negative stands, and it is now a 600 dpi verdict rather than a 150 dpi one.**
 The page-level calls around 6-90 and 6-91 also stand: 6-90 is two subjects in one
 page, the tail of the frames clause above and the shear walls below.
+
+# Twelfth batch: the three the next steps name, and the reversed-citation audit
+
+## The reversed citation is in the notes, not in the code
+
+`4-3-1-2-1` does not occur in the app. A full scan of every `.dart` file under
+`apps/mobile_app` finds **zero** occurrences, and it does not occur in
+`tool/citations.txt` either. The string exists in two files, both of them notes:
+`docs/notes/work-rules.md` (the record of the mistake) and this file. So no code
+ever cited the reversed number; the reversal was made here, in the reading record,
+and carried forward as though it were a citation.
+
+The same scan, run for the pattern itself — any clause string whose group-reversed
+form is also present — returns one pair in `lib/`, and it is the deliberate one:
+`seismic_detailing.dart:195` carries `٦-٨-٢-٣-٢` and line 197 the visual-order
+`٢-٣-٢-٨-٦` beside it, in the comment that records how the number was once
+misread. No other reversed pair is cited in the app.
+
+The ten five-group chapter 4 strings that the app does cite, with their first
+location: `4-2-1-2-ج` (2, `read_clauses.dart`), `4-2-5-1-ج` (8,
+`footing_engine.dart`), `4-2-5-3-1` (13, `l10n.dart`), `4-2-5-4-1` (15,
+`bar_schedules.dart`), `4-2-5-4-ج` (2, `portal_frame_engine.dart`), `4-3-1-1-2`
+(2, `read_clauses.dart`), `4-3-1-3-1` (2, `layout_engine.dart`), `4-3-1-3-2`
+(23, `layout_engine.dart`), `4-3-1-3-4` (1, a test), `4-3-1-5-2` (5, a test).
+None of them is a reversal of another.
+
+## 6-8-2-3-2, printed 6-87, PDF 280, offset +193
+
+Read at 600 dpi, the heading is «٦-٨-٢-٣-٢ أعمدة الإطارات ذات المطاولة الكافية»,
+and item أ under it reads «لا يقل أصغر بعد لقطاع العمود عن ٣٠٠ مم ويفضل ألا تقل
+نسبة البعد الأصغر إلى البعد الأكبر لقطاع العمود عن ٠.٤٠.»
+
+The walls agent's line that says the clause is «غير محددة في الفهرس» is a fact
+about the index, which is still being built. The clause itself is on printed 6-87
+and is read above; that is what the line can be answered with until the index
+catches up.
+
+## 4-3-1-3-2, printed 4-66, PDF 146, offset +80
+
+Read at 600 dpi, the heading is «٤-٣-١-٣-٢ حالة البلاطات ذات الاتجاهين المرتكزة
+على كمرات جاسئة». The body starts «يمكن الاستغناء عن حساب الترخيم للبلاطات ذات
+الاتجاهين في المبانى العادية لأحمال منتظمة وغير ثقيلة ولا يزيد الحمل الحي بها عن
+٥ كن/م²…» and sends the thickness to the values of Eq (4-82). This is the two-way
+route `layout_engine.dart` records that it does not take.
+
+## 6-5-3, printed 6-63, PDF 254, offset +191
+
+Heading re-read at 600 dpi: «٦-٥-٣ الحوائط الخرسانية التي تعتبر في حكم غير
+المسلحة», with the body beginning «يشمل ذلك حوائط خرسانية نسب التسليح بها لا تنفي
+بالشروط الواردة فى البنود السابقة…». The sub-clauses recorded earlier stand.
