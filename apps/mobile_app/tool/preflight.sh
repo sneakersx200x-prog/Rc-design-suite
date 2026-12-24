@@ -56,6 +56,10 @@ message_matches_tree() {
   return 0
 }
 step commit-matches-tree message_matches_tree
+# A committed conflict marker is a data file that is two files stapled together.
+# The clause indexes parse anyway (markers carry no tab), so nothing downstream
+# complains - the index just quietly holds every disputed row twice.
+step conflicts python3 tool/conflict_guard.py
 step format "$DART" format --output=none --set-exit-if-changed .
 step generated-pending-clauses python3 tool/gen_pending_clauses.py --check
 step generated-app-version python3 tool/gen_app_version.py --check
