@@ -77,9 +77,26 @@ class RibbedDimensions {
 
   final RibbedKind kind;
 
-  /// Clear space between ribs, e (ribbed), or the spacing between rib centres,
-  /// a or b (waffle).
+  /// The spacing as this kind of panel states it: the clear space between ribs,
+  /// e, for a ribbed slab; the spacing between rib centres, S, for a waffle.
+  ///
+  /// One field with two meanings is a trap, and it caught this engine twice:
+  /// the rib's own steel took its tributary width from this number (so a ribbed
+  /// panel at e = 250 was designed for 250 mm of load instead of the 400 mm
+  /// between centres), and the sub-slab subtracted the rib width from it (so
+  /// the slab between ribs was designed for 250 - 120 = 130 mm when the clear
+  /// space was 250). Both are read through the two getters below now, and the
+  /// screen shows both numbers with their names on them.
   final double ribSpacingMm;
+
+  /// The clear space between two ribs, e, whatever the kind was entered as.
+  double get clearSpaceMm =>
+      kind == RibbedKind.ribbed ? ribSpacingMm : ribSpacingMm - ribWidthMm;
+
+  /// The spacing between rib centres, S = e + b, whatever the kind was entered
+  /// as. This is the width of slab one rib carries.
+  double get centreSpacingMm =>
+      kind == RibbedKind.ribbed ? ribSpacingMm + ribWidthMm : ribSpacingMm;
 
   /// The rib's own width, b.
   final double ribWidthMm;
@@ -1285,7 +1302,7 @@ RibbedPanelDesign ribbedPanelDesign({
   final rib = oneWay || moments != null
       ? ribSteelFor(
           momentKNmPerM: momentPerM,
-          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribSpacingM: dimensions.centreSpacingMm / 1000,
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
@@ -1318,7 +1335,7 @@ RibbedPanelDesign ribbedPanelDesign({
       ? null
       : ribSteelFor(
           momentKNmPerM: hoggingPerM,
-          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribSpacingM: dimensions.centreSpacingMm / 1000,
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
@@ -1333,7 +1350,7 @@ RibbedPanelDesign ribbedPanelDesign({
           barMm: barMm,
           spanMm: designShortM * 1000,
           wuKnm2: wuKnm2,
-          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribSpacingM: dimensions.centreSpacingMm / 1000,
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
@@ -1343,7 +1360,7 @@ RibbedPanelDesign ribbedPanelDesign({
           continuous: support == RibbedSupportState.continuous,
         );
   final subSlab = hollowBlockSubSlabFor(
-    ribSpacingMm: dimensions.ribSpacingMm,
+    ribSpacingMm: dimensions.clearSpaceMm,
     ribWidthMm: dimensions.ribWidthMm,
     toppingMm: toppingMm,
     wuKnm2: wuKnm2,
@@ -1353,7 +1370,7 @@ RibbedPanelDesign ribbedPanelDesign({
     fy: fy,
   );
   final topping = toppingSteelFor(
-    clearBetweenRibsM: dimensions.ribSpacingMm / 1000,
+    clearBetweenRibsM: dimensions.clearSpaceMm / 1000,
     toppingMm: toppingMm,
     coverMm: coverMm,
     barMm: barMm,

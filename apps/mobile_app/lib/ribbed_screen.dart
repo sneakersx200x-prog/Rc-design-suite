@@ -103,11 +103,33 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_support == null) 'support state',
   ];
 
+  /// The two spacings disagreeing, in words, or null when they agree or only
+  /// one of them is entered.
+  ///
+  /// e and S are the same dimension stated two ways: S = e + b. A screen that
+  /// took one field for both let a project saved at e = 400 be read as centres
+  /// after a change of meaning, and the panel was then designed on a strip of
+  /// slab 120 mm narrower than the one it holds. Both are on the screen with
+  /// their names on them, and when the two numbers a reader entered do not add
+  /// up the sheet refuses and says by how much rather than picking one.
+  String? get _spacingMismatch {
+    final e = _in('ribSpacingMm');
+    final s = _in('centreSpacingMm');
+    final b = _in('ribWidthMm');
+    if (e == null || s == null || b == null) return null;
+    final sum = e + b;
+    if ((s - sum).abs() <= 1) return null;
+    return 'e + b = ${sum.toStringAsFixed(0)} mm and S = '
+        '${s.toStringAsFixed(0)} mm, ${(s - sum).abs().toStringAsFixed(0)} mm '
+        'apart';
+  }
+
   /// The panel, or null when this screen's own inputs are not all set.
   RibbedPanelDesign? get _design {
     final materials = materialsFromAppState();
     final covers = coverReadinessFromAppState();
     if (_unset.isNotEmpty || !materials.complete) return null;
+    if (_spacingMismatch != null) return null;
     final short = _in('shortSpanM')!;
     final long = _in('longSpanM')!;
     return ribbedPanelDesign(
@@ -159,6 +181,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
         ..._unset,
         ...materialsFromAppState().unset,
         ...coverReadinessFromAppState().unset,
+        if (_spacingMismatch != null) 'e and S disagree: $_spacingMismatch',
       ],
       title: 'Hollow block',
       subtitle: 'RIBBED SLAB / 6-2-2',
@@ -389,11 +412,25 @@ class _RibbedScreenState extends State<RibbedScreen> {
           _num('Column A mm', 'colAMm'),
           _num('Column B mm', 'colBMm'),
           _num('Live kN/m²', 'liveKnm2'),
-          _num('Rib spacing mm', 'ribSpacingMm'),
-          _num('Rib width mm', 'ribWidthMm'),
+          // Two fields, two names, because they are two different dimensions:
+          // e is the clear space the clause's limits are on, and S is the strip
+          // of slab one rib carries. S = e + b.
+          _num('e clear space mm', 'ribSpacingMm'),
+          _num('S centres mm', 'centreSpacingMm'),
+          _num('Rib width b mm', 'ribWidthMm'),
           _num('Topping mm', 'toppingMm'),
           _num('Depth mm', 'depthMm'),
         ],
+      ),
+      const SizedBox(height: 8),
+      SheetValue(
+        label: tr('e and S'),
+        value: _in('ribSpacingMm') == null || _in('ribWidthMm') == null
+            ? '—'
+            : '${_in('ribSpacingMm')!.toStringAsFixed(0)} / '
+                  '${(_in('ribSpacingMm')! + _in('ribWidthMm')!).toStringAsFixed(0)}',
+        unit: 'mm',
+        note: tr('clear space e, and centres S = e + b'),
       ),
       const SizedBox(height: 12),
       SectionLabel(tr('SUPPORT'), trailing: '6-2-2 p.6-5'),

@@ -487,7 +487,13 @@ void _panel() {
       expect(d.branch, isNull);
       expect(d.moments, isNull);
       expect(d.refused, isFalse);
-      expect(d.rib!.momentPerRibKNm, closeTo(12 * 25 / 8 * 0.5, 1e-9));
+      // The rib carries the slab between CENTRES, S = e + b = 500 + 120 = 620
+      // mm, not the clear space between them: w L^2/8 per metre times 0.620.
+      // This read 0.500 - the clear space - and a rib was designed for a strip
+      // of slab narrower than the one it holds.
+      expect(d.rib!.momentPerRibKNm, closeTo(12 * 25 / 8 * 0.620, 1e-9));
+      expect(d.dimensions.centreSpacingMm, closeTo(620, 1e-9));
+      expect(d.dimensions.clearSpaceMm, closeTo(500, 1e-9));
     });
 
     test('a case with no printed table is refused, with its reason', () {
@@ -717,6 +723,24 @@ void main() {
       expect(d.transverse!.spanM, 9);
       expect(d.transverse!.count, 3);
       expect(d.transverse!.spanLabel, contains('long span'));
+    });
+  });
+
+  group('e and S are two numbers, and the engine reads each where it belongs', () {
+    test('the rib carries the slab between centres, the sub-slab spans the clear space', () {
+      final dims = _dims(e: 400, b: 120, ts: 70, t: 300);
+      expect(dims.clearSpaceMm, closeTo(400, 1e-9));
+      expect(dims.centreSpacingMm, closeTo(520, 1e-9));
+      // A waffle states centres: the same two numbers come back the other way.
+      final waffle = RibbedDimensions(
+        kind: RibbedKind.waffle,
+        ribSpacingMm: 520,
+        ribWidthMm: 120,
+        toppingMm: 70,
+        depthMm: 300,
+      );
+      expect(waffle.centreSpacingMm, closeTo(520, 1e-9));
+      expect(waffle.clearSpaceMm, closeTo(400, 1e-9));
     });
   });
 }
