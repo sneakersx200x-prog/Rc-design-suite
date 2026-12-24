@@ -1226,16 +1226,22 @@ class _BeamsPanel extends StatelessWidget {
                 child: _Verdict(
                   inside: point.carries && point.inRange,
                   band: DemandBand.of(point.utilisation),
-                  text: point.carries && point.inRange
-                      ? (point.utilisation >= 0.995
-                            ? '${tr('AT CAPACITY')} · ${tr('demand')} '
-                                  '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
-                            : '${tr('INSIDE')} · ${tr('demand')} '
-                                  '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}')
-                      : point.inRange
-                      ? '${tr('OUTSIDE')} · ${tr('demand')} '
-                            '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
-                      : '${tr('OUTSIDE')} · ${tr('steel outside the minimum and maximum')}',
+                  text: () {
+                    // The same four words as every other badge on the screen.
+                    // This one was still deciding between two on its own, so a
+                    // beam at 0.99 read a green INSIDE while the column beside
+                    // it read NEAR THE LIMIT.
+                    final b = DemandBand.of(point.utilisation);
+                    if (!point.carries || !point.inRange) {
+                      return point.inRange
+                          ? '${b.word} · ${tr('demand')} '
+                                '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                          : '${tr('OUTSIDE')} · ${tr('steel outside the minimum and maximum')}';
+                    }
+                    return '${b.word} · ${tr('demand')} '
+                        '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                        '${b.isEdge ? ' · ${_marginWords(point.utilisation)}' : ''}';
+                  }(),
                 ),
               ),
               const SizedBox(height: 10),
