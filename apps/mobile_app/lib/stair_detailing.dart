@@ -1321,9 +1321,13 @@ class StairDetailer {
       // that develops in what is there.
       final dropNeeded = ldHooked + base.coverMm;
       final barFits = base.barMm * verticalMm / ldHooked;
-      final smallerBar = [20.0, 16.0, 12.0, 10.0, 8.0]
-          .where((d) => d < base.barMm && d <= barFits)
-          .fold<double>(0, math.max);
+      final smallerBar = [
+        20.0,
+        16.0,
+        12.0,
+        10.0,
+        8.0,
+      ].where((d) => d < base.barMm && d <= barFits).fold<double>(0, math.max);
       checks.add(
         StairCheck(
           name: 'Anchorage in the drop',

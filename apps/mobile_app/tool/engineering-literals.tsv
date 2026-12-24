@@ -16,10 +16,13 @@ aggregate_screen.dart	20.0	1	bare
 analysis/closed_form.dart	9	3	bare
 analysis/line_shapes.dart	9	1	bare
 app_version.dart	7	2	bare
-bar_schedules.dart	25	1	bare
 bar_schedules.dart	280	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
 bar_schedules.dart	35.0	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
 bar_schedules.dart	9	1	bare
+development_length.dart	240	1	code:printed 4-52 under table (4-7): 4 phi is the bend diameter for a 240 grade
+development_length.dart	25	1	code:printed 4-52 under table (4-7): 6 phi from 6 to 25 mm and 8 phi at 25 mm and above
+development_length.dart	500	1	code:the page above table (4-9) on printed 4-53: above f_y 500, L_d is Eq [4-66] and not the table
+stair_detailing.dart	10.0	2	bare
 bar_schedules_screen.dart	0.08	1	bare
 bar_schedules_screen.dart	0.55	1	bare
 bar_spacing.dart	50	2	bare
@@ -318,8 +321,6 @@ portal_frame_engine.dart	0.0	1	bare
 portal_frame_engine.dart	0.75	2	code:The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
 portal_frame_engine.dart	1.0	1	bare
 portal_frame_engine.dart	150	1	code:4-2-5-4-1 on printed p. 4-57: the end of a beam bar not less than 150 mm
-portal_frame_engine.dart	240	1	code:The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
-portal_frame_engine.dart	25	1	code:The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
 portal_frame_engine.dart	9	2	code:The joint's own verdict. Eq [6-58] is the check: a joint shear above what
 portal_frame_influence.dart	0.0	2	bare
 portal_frame_influence.dart	1.0	1	bare

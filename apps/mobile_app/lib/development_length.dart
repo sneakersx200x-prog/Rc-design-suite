@@ -174,7 +174,9 @@ double developmentLengthMm({
   // Footnote *** of table (4-9) on printed 4-53, in the page's own words: a
   // plain bar without a hook is not permitted. It is not a note to print beside
   // a number - there is no number to print, so the call refuses.
-  if (tension && surface == BarSurface.plainWithRidges && end == BarEnd.straight) {
+  if (tension &&
+      surface == BarSurface.plainWithRidges &&
+      end == BarEnd.straight) {
     throw ArgumentError(
       'a plain bar without a hook is not permitted in tension, printed 4-53',
     );
