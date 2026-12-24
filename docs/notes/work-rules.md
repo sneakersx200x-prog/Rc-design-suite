@@ -39,3 +39,17 @@ A clause number read off a whole page at 120 dpi is a guess with a decimal
 point. Every quoted line in `docs/references/ecp203-readings.md` comes from a
 crop of that line at 300 dpi or more, and every offset is measured on that
 page's own footer.
+
+## The printed number is not the evidence; the official index is
+
+Arabic-Indic clause numbers run right to left on the line, so reversing the
+groups gets a reader from the page to a candidate number. That is all the
+reversal does. The number that counts is the one in the official index —
+`tool/chapter4-verified.tsv`, `tool/clause-index-ch4.tsv` for chapter 4, and the
+chapter 6 index while it is being built. A number that is not in the index is
+**undetermined**, not deduced, and it is not reported as a correction.
+
+Where it came from: `4-3-1-1-1` («حساب الترخيم اللحظي», p.4-60, Eq [4-70]) was
+written here as 4-3-1-2-1, and `4-3-1-1-2` (p.4-62, Eq [4-73]) as 4-3-1-3-1-2,
+both by reversing the printed groups and taking the result for a fact. Both
+numbers are in the index and neither of the two made-up ones was.

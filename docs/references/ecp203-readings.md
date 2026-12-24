@@ -29,7 +29,7 @@ its own page.
 | --- | --- | --- | --- |
 | 4-2-2-3 | 4-25 | 105 | +80 |
 | 4-3-1 | 4-60 | 140 | +80 |
-| 4-3-1-3-1-2 | 4-62 | 142 | +80 |
+| 4-3-1-1-2 | 4-62 | 142 | +80 |
 | 4-3-1-3-2 | 4-66 | 146 | +80 |
 | 6-8-2-1 | 6-81 | 272 | +191 |
 | 6-8-2-3 | 6-86 | 279 | +193 |
@@ -69,9 +69,16 @@ and item د on the same page:
 The same page carries 4-3-1-1-1 «حساب الترخيم اللحظي / Immediate Deflection» with
 eq [4-70] for I_e.
 
-## 4-3-1-3-1-2, printed 4-62, PDF 142
+## 4-3-1-1-2, printed 4-62, PDF 142
 
-Heading as printed: «٤-٣-١-٣-١-٢ زيادة مقدار الترخيم مع الزمن / Long-term
+**The number comes from the official index, not from the page's digits.** This
+reading first titled it `4-3-1-3-1-2`, decoded by reversing the printed groups.
+The chapter 4 index gives 4-3-1-1-2 for «زيادة مقدار الترخيم مع الزمن» on p.4-62
+with Eq [4-73], and 4-3-1-3 for «نسبة البحر الخالص إلى العمق» on p.4-64 — a
+different clause. Reversal gets a reader to the index; it is not the law, and a
+number that is not in the index is undetermined, not deduced.
+
+Heading as printed: «٤-٣-١-١-٢ زيادة مقدار الترخيم مع الزمن / Long-term
 Deflection», and its equation is **[4-73]**:
 
 > α = ξ / (1 + 50 ρ′)
@@ -565,7 +572,7 @@ agent who owns it.
 | --- | --- | --- | --- |
 | 4-2-2-3 | 4-25 | مطبّق | — |
 | 4-3-1 | 4-60 | جزء | تعديل fy على جدول L/t معمول عليه REVIEW (`l10n.dart:1343`) |
-| 4-3-1-3-1-2 | 4-62 | مطبّق | — |
+| 4-3-1-1-2 | 4-62 | مطبّق | — |
 | 4-3-1-3-2 | 4-66 | مطبّق | — |
 | 6-8-2-1 | 6-81 | جزء | خصم ٠٫٨٥R مطبّق؛ شرطَي أ و ب (إزاحة محور الكمرة، وعرض الكمرة) مش في الكود |
 | 6-8-2-3 | 6-86 | جزء | منع البلاطة المسطحة مطبّق (`seismic_engine.dart:1046`)؛ اشتراطات كمرات المطاولية الكافية (٢٥٠ مم، ٥٠٪ سعة، كانات) مش في الكود |
@@ -986,8 +993,11 @@ carries 4-3 «حالات حدود التشغيل», 4-3-1 «حالات حدود 
 
 > I_e = (M_cr/M_a)³ I_g + [1 − (M_cr/M_a)³] I_cr        Eq. [4-70]
 
-So the effective moment of inertia is **4-3-1-2-1**, the deflection limits are
-**4-3-1**, and 4-3-4 appears nowhere on the page. At most one of the three
+So the effective moment of inertia is **4-3-1-1-1** (p.4-60, Eq [4-70] — the
+number the chapter 4 index gives, after this note first wrote it as 4-3-1-2-1 by
+reversing the printed groups), the long-term factor is **4-3-1-1-2** (p.4-62,
+Eq [4-73]), the limits are **4-3-1-2** (p.4-63), and 4-3-4 appears nowhere on
+the page. At most one of the three
 citations could be right and none of them matches what the page prints: the
 first names a subject (torsion) that is not on 4-60 at all and whose number is
 undetermined here, the second is one level and one branch away from the number
