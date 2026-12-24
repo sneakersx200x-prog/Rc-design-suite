@@ -277,6 +277,10 @@ void stacked() {
     expect(d.marks, isEmpty);
     expect(d.refusal, contains('saw-tooth'));
     expect(d.refusal, contains('t = R + b'));
+    // The reason is the soffit geometry, not a missing feature list: a section
+    // drawn on a guess is one a site would build from.
+    expect(d.refusal, contains('soffit geometry is not settled'));
+    expect(d.refusal, contains('pages 181 to 184'));
     // The flight itself is still designed: its weight is counted per step, not
     // per metre of slope.
     final design = StairEngine.run(

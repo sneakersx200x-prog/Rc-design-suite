@@ -428,12 +428,15 @@ class StairDetailer {
         space: space,
         restraint: base.restraint,
         why: tr(
-          'This stair is not detailed: it is a saw-tooth, and the saw-tooth '
-          'detail is not written yet. Its section is t = R + b, its main steel '
-          '2 bars per step, its hangers 2 phi 10 per step and its distribution '
-          '5 phi 8 per m (reference pp.182, 184, 187). The flight itself is '
-          'designed - only the steel is missing, and the waist-slab marks would '
-          'be the steel of a different stair.',
+          'This stair is not detailed: it is a saw-tooth, and its soffit '
+          'geometry is not settled. The section is t = R + b and the reference '
+          'gives A = b(t + S - b) per step (pp.182, 184, 187), but whether the '
+          'soffit steps down R at every going or runs straight parallel to the '
+          'nosing line is not in what we hold - and the two give the same t and '
+          'nearly the same weight and a different drawing. A section drawn on a '
+          'guess is a section a site would build from, so nothing is drawn. '
+          'What settles it: pages 181 to 184 of the stair reference, or one '
+          'drawing of the soffit.',
         ),
       );
     }
