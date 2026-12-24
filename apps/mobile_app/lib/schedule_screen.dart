@@ -14,6 +14,15 @@ import 'design/element_status.dart';
 import 'schedule_engine.dart';
 import 'app_state.dart';
 
+/// Where the schedule stands, from its own rows: no row at all is a page that
+/// could not start, one row short of its anchorage is a failing sheet, and the
+/// rest is open - the note lists what the rows leave out.
+ElementStatus scheduleStatus(List<ScheduleRow> rows) {
+  if (rows.isEmpty) return ElementStatus.invalid;
+  if (rows.any((r) => r.ldLeftMm < r.ldRequiredMm)) return ElementStatus.fail;
+  return ElementStatus.review;
+}
+
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key, this.model});
   final BuildingModel? model;
@@ -45,15 +54,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return SheetScaffold(
       title: tr('Schedules'),
       subtitle: 'SCHEDULES / BARS',
-      // OPEN was a word the page wrote about itself. With no row on it there is
-      // nothing open: the design could not start, and the strip says which
-      // input it is waiting for.
-      stateWord: _schedule.rows.isEmpty
-          ? ElementStatus.invalid.label()
-          : 'OPEN',
-      stateColor: _schedule.rows.isEmpty
-          ? ElementStatus.invalid.colour(context)
-          : context.palette.review,
+      // The word is read off the rows, not written by the page: a row whose
+      // available anchorage is under what the clause needs is a failing row,
+      // and a sheet carrying one cannot say OPEN.
+      stateWord: scheduleStatus(_schedule.rows).label(),
+      stateColor: scheduleStatus(_schedule.rows).colour(context),
       tabs: const ['SCHEDULE', 'TOTALS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -153,12 +158,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         const SizedBox(height: 3),
         Row(
           children: [
+            // His ladder's Ld, which is a different rule from the clause's and
+            // is not the number the check below compares against: named so a
+            // reader cannot take it for the requirement.
             _cell(
-              tr('Ld bottom / top'),
+              tr('Ld, his ladder: bottom / top'),
               '${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)}',
-              flex: 4,
+              flex: 5,
             ),
-            _cell(tr('ld, code'), r.ldCodeMm.toStringAsFixed(0), flex: 3),
+            _cell(
+              tr('ld, cl 4-2-5-3-1'),
+              r.ldCodeMm.toStringAsFixed(0),
+              flex: 3,
+            ),
             _cell(
               tr('needs ld + 0.30d'),
               r.ldRequiredMm.toStringAsFixed(0),

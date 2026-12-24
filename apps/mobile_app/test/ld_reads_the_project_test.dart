@@ -9,6 +9,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/ld_code.dart';
 import 'package:astruct/ld_rule.dart';
 import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/schedule_screen.dart';
+import 'package:astruct/design/element_status.dart';
 
 import 'fixtures/his_project.dart';
 
@@ -38,5 +40,32 @@ void main() {
     final model = hisProject().model;
     // The beam refuses first, so the schedule has no row to print an Ld on.
     expect(scheduleForModel(model).rows, isEmpty);
+  });
+
+  test('the sheet word is read off the rows, not written by the page', () {
+    ScheduleRow row({required double has, required double needs}) =>
+        ScheduleRow(
+          mark: 'X1',
+          member: 'Beam X1',
+          section: '250x500',
+          bottomBars: '3 T16',
+          topBars: '2 T16',
+          topLayers: 1,
+          stirrups: '-',
+          steelKg: 1,
+          status: '',
+          ldBottomMm: 672,
+          ldTopMm: 874,
+          availableMm: 0,
+          ldCodeMm: 898,
+          ldRequiredMm: needs,
+          ldLeftMm: has,
+          anchorage: '',
+        );
+    expect(scheduleStatus(const []), ElementStatus.invalid);
+    expect(scheduleStatus([row(has: 1048, needs: 1021)]), ElementStatus.review);
+    // 672 is his ladder's Ld, not the available length: the row is judged on
+    // what the bar has against what the clause needs.
+    expect(scheduleStatus([row(has: 900, needs: 1021)]), ElementStatus.fail);
   });
 }
