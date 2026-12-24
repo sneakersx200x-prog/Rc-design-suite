@@ -85,6 +85,19 @@ class DrawingInk {
   static const double tCallout = 9.5;
   static const double tDim = 9.0;
 
+  /// The drawing's own palette, for a drawing that is not on a sheet: dark ink
+  /// on paper. It does not follow the app's theme, because a drawing is read on
+  /// a page and printed, not only on the screen it was drawn on.
+  static const DrawingInk paper = DrawingInk(
+    face: Color(0xFF0B1929),
+    hatch: Color(0x330B1929),
+    mainBar: Color(0xFFB3121E),
+    link: Color(0xFF4A4A4A),
+    cover: Color(0xFF2F6FB2),
+    dim: Color(0x990B1929),
+    text: Color(0xFF0B1929),
+  );
+
   static DrawingInk of(BuildContext context) {
     // The sheet the drawing sits on decides the ink, not the Material theme.
     // The two can disagree - the sheet palette is the app's own, and a widget
@@ -92,6 +105,15 @@ class DrawingInk {
     // when they did, a plan came out in the light theme's dark ink on the dark
     // sheet: every line and every column invisible, and a selection frame that
     // was there and could not be seen.
+    // A drawing with no sheet above it is not on the app's screen at all: it is
+    // being rendered on its own, into a page, an export or a probe. The sheet
+    // palette's fallback is the dark one, whose ink is near-white, so such a
+    // drawing came out white on the host's white background - every line, every
+    // number and every dimension invisible. The drawing carries its own paper
+    // palette instead: dark ink, the way a drawing is printed.
+    final scope = SheetScope.maybeOf(context);
+    if (scope == null) return paper;
+
     final sheet = SheetPalette.of(context);
     final dark = sheet.brightness == Brightness.dark;
     final on = sheet.ink;
