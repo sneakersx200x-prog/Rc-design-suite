@@ -70,7 +70,11 @@ void main() {
     FootingsProject.shared
       ..setMaterials(fcu: 30, fy: 400)
       ..setServiceRatio(
-        const ServiceRatio(ratio: 1.44496908375492, raw: 1.44496908375492, capped: false),
+        const ServiceRatio(
+          ratio: 1.44496908375492,
+          raw: 1.44496908375492,
+          capped: false,
+        ),
       )
       ..setAllowableBearing(250);
     final set = setForModel(

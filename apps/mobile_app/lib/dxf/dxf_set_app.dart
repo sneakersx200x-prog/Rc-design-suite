@@ -81,7 +81,10 @@ DxfSet appDxfSet({DateTime? date}) {
     );
   }
 
-  final footings = footingsForModel(model, config: footingsConfigFromAppState());
+  final footings = footingsForModel(
+    model,
+    config: footingsConfigFromAppState(),
+  );
   for (final f in footings.results) {
     set.add(
       'Footing ${f.code}',
@@ -177,7 +180,10 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
   final name = AppState.instance.projectName ?? 'Default model (demo)';
   final isDemo = AppState.instance.project == null;
   final stamp = date ?? DateTime.now();
-  final footings = footingsForModel(model, config: footingsConfigFromAppState());
+  final footings = footingsForModel(
+    model,
+    config: footingsConfigFromAppState(),
+  );
   final covers = coverInputsFromAppState();
   final coverNote = covers.durabilityCoverMm > 0
       ? '${covers.durabilityCoverMm.toStringAsFixed(0)} mm'

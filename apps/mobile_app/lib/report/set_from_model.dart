@@ -117,7 +117,10 @@ SetPdfReport setForModel(
             beam: beams.isEmpty
                 ? const BeamDesignInputs()
                 : beams.first.design.inputs,
-            footings: footingsForModel(model, config: footingsConfigFromAppState()).config,
+            footings: footingsForModel(
+              model,
+              config: footingsConfigFromAppState(),
+            ).config,
             wall:
                 wallConfig ??
                 const WallConfig(
@@ -145,7 +148,10 @@ SetPdfReport setForModel(
             beam: beams.isEmpty
                 ? const BeamDesignInputs()
                 : beams.first.design.inputs,
-            footings: footingsForModel(model, config: footingsConfigFromAppState()).config,
+            footings: footingsForModel(
+              model,
+              config: footingsConfigFromAppState(),
+            ).config,
             wall:
                 wallConfig ??
                 const WallConfig(
@@ -285,14 +291,20 @@ SetPdfReport setForModel(
             projectName: projectName,
             revision: revision,
             date: date,
-            design: footingsForModel(model, config: footingsConfigFromAppState()),
+            design: footingsForModel(
+              model,
+              config: footingsConfigFromAppState(),
+            ),
             isDemo: isDemo,
           ).page(f, doc, sheetNumber: first, sheetCount: total),
           FootingPdfReport(
             projectName: projectName,
             revision: revision,
             date: date,
-            design: footingsForModel(model, config: footingsConfigFromAppState()),
+            design: footingsForModel(
+              model,
+              config: footingsConfigFromAppState(),
+            ),
             isDemo: isDemo,
           ).detailPage(f, doc, sheetNumber: first + 1, sheetCount: total),
         ],
@@ -447,7 +459,10 @@ SetPdfReport setForModel(
             revision: revision,
             date: date,
             isDemo: isDemo,
-            footings: footingsForModel(model, config: footingsConfigFromAppState()),
+            footings: footingsForModel(
+              model,
+              config: footingsConfigFromAppState(),
+            ),
             columns: convergeColumns(
               model,
               overrides: AppState.instance.columnOverrides,
@@ -487,7 +502,10 @@ SetPdfReport setForModel(
             columns: columns.design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
-            footings: footingsForModel(model, config: footingsConfigFromAppState()),
+            footings: footingsForModel(
+              model,
+              config: footingsConfigFromAppState(),
+            ),
             walls: walls,
             slabMarkCount: (withSlabs ?? schedule)?.slabMarks.length ?? 0,
           );

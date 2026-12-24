@@ -6,7 +6,12 @@ import 'package:astruct/footing_engine.dart';
 // columns - interior, edge, corner - on the default configuration.
 void main() {
   test('the engine designs three columns from its own defaults', () {
-    const config = FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492);
+    const config = FootingsConfig(
+      qAllow: 250,
+      fcu: 30,
+      fy: 400,
+      serviceRatio: 1.44496908375492,
+    );
     final design = FootingsDesign(config, const [
       FootingInput(
         code: 'C1 interior',

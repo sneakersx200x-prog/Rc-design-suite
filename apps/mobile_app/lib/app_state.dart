@@ -1203,8 +1203,7 @@ FootingsConfig footingsConfigFromAppState() {
     correctedCover: c.correctedCover,
     columnBarMm: c.columnBarMm,
     footingBarMm: c.footingBarMm,
-    minThicknessMm:
-        haunchFromAppState().singleFootingMm ?? c.minThicknessMm,
+    minThicknessMm: haunchFromAppState().singleFootingMm ?? c.minThicknessMm,
   );
 }
 

@@ -67,7 +67,10 @@ void main() {
     AppState.instance.project = null;
     AppState.instance.startProjectIfNone('refusal stairs');
     await t.pumpWidget(
-      const MaterialApp(debugShowCheckedModeBanner: false, home: StairsScreen()),
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: StairsScreen(),
+      ),
     );
     await t.pumpAndSettle();
     await t.tap(find.text('DESIGN'));

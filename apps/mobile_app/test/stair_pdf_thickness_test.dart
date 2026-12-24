@@ -18,7 +18,12 @@ StairPdfReport _report({
   return StairPdfReport(
     detail: StairDetailer.detail(
       spaceInput: space,
-      base: StairInput(fcu: 25, coverMm: 20, thicknessMm: thicknessMm, thicknessMode: mode),
+      base: StairInput(
+        fcu: 25,
+        coverMm: 20,
+        thicknessMm: thicknessMm,
+        thicknessMode: mode,
+      ),
       space: StairSpaceSolver.solve(space),
     ),
     projectName: 'Test',

@@ -814,7 +814,10 @@ _ScheduleSet _buildScheduleSet(
   );
   if (footingDesign.refusal != null) {
     footings.add(
-      footingsRefusedSchedule(footingDesign.config, reason: footingDesign.refusal),
+      footingsRefusedSchedule(
+        footingDesign.config,
+        reason: footingDesign.refusal,
+      ),
     );
   } else if (footingDesign.results.isEmpty) {
     footings.add(noFootingsInModelSchedule());

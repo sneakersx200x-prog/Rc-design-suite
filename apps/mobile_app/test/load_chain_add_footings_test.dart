@@ -26,7 +26,12 @@ void main() {
     // there is no design, and the chain would have a row it cannot size.
     FootingsProject.shared = FootingsProject(
       columns: [],
-      config: const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492),
+      config: const FootingsConfig(
+        qAllow: 250,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.44496908375492,
+      ),
     );
 
     final before = AppState.instance.loadChain;

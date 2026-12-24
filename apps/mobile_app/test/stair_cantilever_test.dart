@@ -10,7 +10,11 @@ import 'package:astruct/stair_space.dart';
 void main() {
   test('a cantilever is designed on Lc/10 and w L^2/2', () {
     final r = StairEngine.run(
-      const StairInput(fcu: 25, coverMm: 20, restraint: StairRestraint.cantilever),
+      const StairInput(
+        fcu: 25,
+        coverMm: 20,
+        restraint: StairRestraint.cantilever,
+      ),
     );
     // ts = Lc / 10 (reference p.27, S2 Cantilever), and the moment a cantilever
     // carries sits at its support: w L^2 / 2, not w L^2 / 8.
@@ -36,7 +40,11 @@ void main() {
     'the steel of a cantilever is all at the top, and anchored in the beam',
     () {
       const room = StairSpaceInput();
-      const base = StairInput(fcu: 25, coverMm: 20, restraint: StairRestraint.cantilever);
+      const base = StairInput(
+        fcu: 25,
+        coverMm: 20,
+        restraint: StairRestraint.cantilever,
+      );
       final d = StairDetailer.detail(
         spaceInput: room,
         base: base,
@@ -94,7 +102,11 @@ void main() {
     const room = StairSpaceInput();
     final d = StairDetailer.detail(
       spaceInput: room,
-      base: const StairInput(fcu: 25, coverMm: 20, restraint: StairRestraint.cantilever),
+      base: const StairInput(
+        fcu: 25,
+        coverMm: 20,
+        restraint: StairRestraint.cantilever,
+      ),
       space: StairSpaceSolver.solve(room),
     );
     final goings = d.space.totalRisers - 1;
@@ -124,7 +136,11 @@ void main() {
     const room = StairSpaceInput();
     final d = StairDetailer.detail(
       spaceInput: room,
-      base: const StairInput(fcu: 25, coverMm: 20, restraint: StairRestraint.cantilever),
+      base: const StairInput(
+        fcu: 25,
+        coverMm: 20,
+        restraint: StairRestraint.cantilever,
+      ),
       space: StairSpaceSolver.solve(room),
     );
     final sheets = StairDrawing.sheets(d);

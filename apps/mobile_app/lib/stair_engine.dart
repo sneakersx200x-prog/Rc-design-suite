@@ -104,9 +104,7 @@ class StairInput {
   final double? fcu;
 
   /// What this input is missing, named. Empty means it can be designed.
-  List<String> get missing => [
-    if (fcu == null) 'the concrete grade f_cu',
-  ];
+  List<String> get missing => [if (fcu == null) 'the concrete grade f_cu'];
 
   /// Whether a beam sits at the landing level under the landing edge. The
   /// reference says one is always there, whether or not it carries stair load;
@@ -417,9 +415,7 @@ class StairEngine {
         ? 0.0025
         : (i.fcu! <= 30
               ? 0.0015
-              : (i.fcu! >= 40
-                    ? 0.0018
-                    : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
+              : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
     final asMinPerMetreMm2 = math.max(
       0.6 / i.fy * 1000 * i.thicknessMm,
       pct * 1000 * i.thicknessMm,

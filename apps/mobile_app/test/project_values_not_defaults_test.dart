@@ -56,12 +56,15 @@ void main() {
       expect(design.refusal, contains('3-16'));
     });
 
-    test('a schedule with no soil report prints no pad and names the input', () {
-      final schedule = footingsRefusedSchedule(configAt(qAllow: null));
-      expect(schedule.rows, hasLength(1));
-      expect(schedule.rows.single.cannotCount, contains('قدرة التحمّل'));
-      expect(schedule.rows.single.cannotCount, contains('مش مدخلة'));
-    });
+    test(
+      'a schedule with no soil report prints no pad and names the input',
+      () {
+        final schedule = footingsRefusedSchedule(configAt(qAllow: null));
+        expect(schedule.rows, hasLength(1));
+        expect(schedule.rows.single.cannotCount, contains('قدرة التحمّل'));
+        expect(schedule.rows.single.cannotCount, contains('مش مدخلة'));
+      },
+    );
 
     test('a 150 kPa report gives a pad at least 40 % larger than 250 did', () {
       final at250 = FootingsDesign(configAt(qAllow: 250), [heavyFooting()]);
@@ -112,7 +115,17 @@ void main() {
       expect(json['fy'], 500);
       final back = FootingsProject.fromProjectJson({
         'list': [
-          {'code': 'F1', 'type': 1, 'Pu': 8000.0, 'b': 400.0, 'h': 400.0, 'Mx': 0.0, 'My': 0.0, 'moments': true, 'dowels': 8},
+          {
+            'code': 'F1',
+            'type': 1,
+            'Pu': 8000.0,
+            'b': 400.0,
+            'h': 400.0,
+            'Mx': 0.0,
+            'My': 0.0,
+            'moments': true,
+            'dowels': 8,
+          },
         ],
         'config': json,
       });

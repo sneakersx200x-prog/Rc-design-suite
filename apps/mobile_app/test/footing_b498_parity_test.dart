@@ -157,18 +157,26 @@ const List<B498Row> b498 = [
 ];
 
 void main() {
-  final design = FootingsDesign(const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492), [
-    for (final r in b498)
-      FootingInput(
-        code: r.code,
-        type: r.type,
-        puKN: r.pu,
-        columnBMm: r.column,
-        columnHMm: r.column,
-        mxKNm: r.mx,
-        myKNm: r.my,
-      ),
-  ]);
+  final design = FootingsDesign(
+    const FootingsConfig(
+      qAllow: 250,
+      fcu: 30,
+      fy: 400,
+      serviceRatio: 1.44496908375492,
+    ),
+    [
+      for (final r in b498)
+        FootingInput(
+          code: r.code,
+          type: r.type,
+          puKN: r.pu,
+          columnBMm: r.column,
+          columnHMm: r.column,
+          mxKNm: r.mx,
+          myKNm: r.my,
+        ),
+    ],
+  );
 
   test('b498 plan sizes come out of the app chain', () {
     for (var i = 0; i < b498.length; i++) {

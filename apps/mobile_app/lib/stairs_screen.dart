@@ -219,7 +219,10 @@ class _StairsScreenState extends State<StairsScreen> {
   /// A stair the project's materials refused: named, and where to enter them.
   List<Widget> _noMaterialsTab(BuildContext context) {
     return [
-      const SectionLabel('NO STAIR IS DESIGNED', trailing: 'A VALUE IS MISSING'),
+      const SectionLabel(
+        'NO STAIR IS DESIGNED',
+        trailing: 'A VALUE IS MISSING',
+      ),
       const SizedBox(height: 6),
       _note(context, detail.refusal ?? ''),
       const SizedBox(height: 10),

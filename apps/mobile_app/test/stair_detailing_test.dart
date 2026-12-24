@@ -58,7 +58,10 @@ void main() {
 
   test('a waist too thin for the crank refuses', () {
     // 60 mm of waist cannot hold 20 mm of cover, a 12 mm bar and a 4 phi bend.
-    final d = _detail(null, const StairInput(fcu: 25, coverMm: 20, thicknessMm: 60));
+    final d = _detail(
+      null,
+      const StairInput(fcu: 25, coverMm: 20, thicknessMm: 60),
+    );
     final check = d.checks.firstWhere((c) => c.name.contains('Crank'));
     expect(check.passes, isFalse);
     expect(check.detail, contains('60 mm waist'));

@@ -1433,10 +1433,7 @@ ElementSchedule stairElementSchedule(
         ),
       trf(
         'fcu {0} and fy {1} are this project\'s grades: the same two the beams, columns and slabs of this set are designed on, not a stair default.',
-        [
-          sym(base.fcu!.toStringAsFixed(0)),
-          sym(base.fy.toStringAsFixed(0)),
-        ],
+        [sym(base.fcu!.toStringAsFixed(0)), sym(base.fy.toStringAsFixed(0))],
       ),
       trf(
         'The stair is the app\'s own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module\'s own numbers and not a stair typed from this building.',

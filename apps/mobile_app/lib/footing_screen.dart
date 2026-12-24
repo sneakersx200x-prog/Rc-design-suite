@@ -205,12 +205,18 @@ class _FootingScreenState extends State<FootingScreen> {
               ? trf(
                   'Service / factored ratio: {0} — this is the ceiling of '
                   'Tables!C101, not the ratio of this project\'s loads.',
-                  [design.config.serviceRatio?.toStringAsFixed(4) ?? 'not entered'],
+                  [
+                    design.config.serviceRatio?.toStringAsFixed(4) ??
+                        'not entered',
+                  ],
                 )
               : trf(
                   'Service / factored ratio: {0} — from this project\'s own '
                   'loads (ultimate floor load / service floor load).',
-                  [design.config.serviceRatio?.toStringAsFixed(4) ?? 'not entered'],
+                  [
+                    design.config.serviceRatio?.toStringAsFixed(4) ??
+                        'not entered',
+                  ],
                 ),
           style: TextStyle(
             fontFamily: 'Manrope',

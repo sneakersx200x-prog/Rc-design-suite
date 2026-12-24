@@ -67,12 +67,24 @@ void main() {
     final lines = <List<String>>[];
     for (final r in rows) {
       final before = FootingsDesign(
-        const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492, iterateSizing: false),
+        const FootingsConfig(
+          qAllow: 250,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+          iterateSizing: false,
+        ),
         [mk(r)],
       ).results.first;
-      final after = FootingsDesign(const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492), [
-        mk(r),
-      ]).results.first;
+      final after = FootingsDesign(
+        const FootingsConfig(
+          qAllow: 250,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+        ),
+        [mk(r)],
+      ).results.first;
       final moved = (before.sizeBM - after.sizeBM).abs() > 1e-9;
       lines.add([
         before.code,

@@ -327,9 +327,11 @@ class StairDetail {
     barDiaMm: 0,
     clearanceMm: 0,
     landingBeamDesign: null,
-    refusal: why ?? trf('This stair is not detailed: the space refused it. {0}', [
-      space.verdict,
-    ]),
+    refusal:
+        why ??
+        trf('This stair is not detailed: the space refused it. {0}', [
+          space.verdict,
+        ]),
   );
 
   bool get passes => checks.every((c) => c.passes);

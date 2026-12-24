@@ -155,8 +155,9 @@ void typesAndLd() {
     final sl = math.sqrt(r * r + go * go);
     final perStep = (t / 1000) * (sl / 1000) * gamma;
     final perM2 = perStep / (go / 1000);
-    final engine = StairEngine.run(const StairInput(fcu: 25, coverMm: 20, type: StairType.sawTooth))
-        .selfWeightKnm2;
+    final engine = StairEngine.run(
+      const StairInput(fcu: 25, coverMm: 20, type: StairType.sawTooth),
+    ).selfWeightKnm2;
     expect(engine, closeTo(perM2, 0.01));
     expect(perM2, closeTo(4.17, 0.01));
     expect(perStep, closeTo(1.25, 0.01));
