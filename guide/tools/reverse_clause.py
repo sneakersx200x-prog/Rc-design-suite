@@ -35,7 +35,7 @@ PAGE_SHAPE = re.compile(r'^[1-7]-[0-9]{1,3}$')
 
 # highest section number each chapter actually prints, from its own contents
 # list as it gets transcribed. A two-group number above this is a page.
-SECTIONS_CEILING = {'4': 3, '6': 11, '7': 6, '8': 9}
+SECTIONS_CEILING = {'4': 3, '6': 11, '7': 6, '8': 17}
 DEFAULT_CEILING = 15
 
 

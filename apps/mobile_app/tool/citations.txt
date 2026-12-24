@@ -719,3 +719,22 @@ complete - 7-1 p.7-1 through 7-6-6-2 p.7-21. There is no 7-7: index page س
 CHAPTER 8 INDEX STARTED: docs/clause-index-ch8.tsv, 31 rows, status partial -
 8-1 p.8-1 through 8-9-4 p.8-13, read from index page س (PDF 21). The chapter
 continues on index page ع (PDF 22).
+THE PRINTED CONTENTS LIST IS NOT ALWAYS DEEP ENOUGH (24 Dec, the reason ch8 stays
+partial). Chapter 8's list runs to 8-17 p.8-21 and is fully transcribed, yet it
+stops at 8-4-2, 8-7 and 8-8 with no children, while lib/ cites 8-4-2-1-3,
+8-4-2-1-4, 8-4-2-2, 8-4-2-5..-7, 8-6-3-2, 8-6-3-3, 8-7-1, 8-7-3, 8-7-3-2-1,
+8-7-3-2-4, 8-8-2-2, 8-8-2-4, 8-8-2-6, 8-8-3-2 - 67 occurrences. Marking the
+chapter complete turned all 67 into "wrong" the moment the gate ran.
+So: a chapter is marked complete only when the list is exhaustive at the depth the
+app cites, which was shown for ch4 (every cited number found) and ch7 (every cited
+ECP 203 number found). A chapter whose list is shallower than the citations stays
+partial, and its missing numbers stay undetermined - which is RULE 0 exactly: not
+in the index means undetermined, not right and not wrong. Wrong is earned by
+reading the page and finding a different number there.
+CHAPTER 8 INDEX PUBLISHED AS FAR AS THE LIST GOES: docs/clause-index-ch8.tsv, 45
+rows, 8-1 p.8-1 to 8-17 p.8-21, status partial for the reason above.
+CHAPTER 9 (التنفيذ) begins on index page ع (PDF 22) at 9-1 p.9-1. Not indexed: the
+app cites no chapter 9, 10 or 11 clause.
+FIVE LOOKS LIKE ZERO: Arabic-Indic ٥ is a circle and ٠ is a dot, so a page footer
+`٥-٩` (p.9-5) reads as `٠-٩` in a soft scan. Page numbers are never 0, so a 0 in a
+page footer is a 5. Clause numbers never carry a 0 group either.
