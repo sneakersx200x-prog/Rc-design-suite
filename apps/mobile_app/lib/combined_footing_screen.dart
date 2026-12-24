@@ -14,6 +14,7 @@ import 'footing_screen.dart';
 import 'dxf/combined_footing_dxf.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
+import 'design/combined_footing_drawing.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
@@ -57,13 +58,28 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   bool get _noInputs => _d == null;
   int _tab = 0;
 
-  /// The input the design runs on: the screen's own footing, with the haunch
-  /// the footings screen holds laid over it. One store, one reader.
+  /// The input the design runs on.
+  ///
+  /// Until he edits this screen, the footing's numbers are the project's: the
+  /// bearing pressure, the two grades and the haunch come from the same config
+  /// every other footing screen designs from, so the refusal's «Open» routes
+  /// actually clear it. They did not before: the rows pointed at the footings
+  /// and concrete mix screens, those screens wrote the project, and this screen
+  /// went on reading its own starter footing - a refusal that could never be
+  /// cleared by following its own instructions.
+  ///
+  /// Once he edits a field here, his numbers win: the screen is then designing
+  /// what he typed, and the project's values are what it started from.
   CombinedFootingInput get input {
+    if (_project.edited) return _project.input;
+    final c = footingsConfigFromAppState();
     final haunch = haunchFromAppState().combinedFootingMm;
-    return haunch == null
-        ? _project.input
-        : _project.input.copyWith(minThicknessMm: haunch);
+    return _project.input.copyWith(
+      qAllKnm2: c.qAllow,
+      fcu: c.fcu,
+      fy: c.fy,
+      minThicknessMm: haunch ?? _project.input.minThicknessMm,
+    );
   }
 
   void _set(CombinedFootingInput next) {
@@ -246,6 +262,47 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       // row of twelve inside the first section, and a reader had to compare
       // four ratios across four sections to know which one governs.
       _designStrip(context),
+      const SizedBox(height: 16),
+      // The picture before the numbers: the two columns, the base, and the
+      // resultant marked where it falls, with the middle third shaded. He reads
+      // whether the pressure is the linear one the engine used without doing
+      // the arithmetic the screen would otherwise ask of him.
+      SectionLabel(
+        'THE FOOTING',
+        trailing: (d.resultantFromC1Mm + d.i.c1xMm / 2) >= d.lengthMm / 3 &&
+                (d.resultantFromC1Mm + d.i.c1xMm / 2) <= 2 * d.lengthMm / 3
+            ? tr('resultant inside the middle third')
+            : tr('resultant outside the middle third'),
+      ),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: context.palette.ink.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: context.palette.muted.withValues(alpha: 0.28),
+          ),
+        ),
+        child: SizedBox(
+          height: 300,
+          child: CombinedFootingDrawing(
+            lengthMm: d.lengthMm,
+            widthMm: d.i.widthMm,
+            thicknessMm: d.i.thicknessMm,
+            c1xMm: d.i.c1xMm,
+            c1yMm: d.i.c1yMm,
+            c2xMm: d.i.c2xMm,
+            c2yMm: d.i.c2yMm,
+            a1Mm: d.a1Mm,
+            a2Mm: d.a2Mm,
+            spacingMm: d.i.spacingMm,
+            resultantFromC1Mm: d.resultantFromC1Mm,
+            qMaxKnm2: d.qMaxKnm2,
+            qMinKnm2: d.qMinKnm2,
+          ),
+        ),
+      ),
       const SizedBox(height: 18),
       const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
       const SizedBox(height: 6),
