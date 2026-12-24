@@ -117,6 +117,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     overrides: _overrides,
     // The project's concrete and steel, not the engine's 30/400.
     config: ColumnsConfig(
+      seismic: AppState.instance.columnSeismic,
       fcu: materialsFromAppState().fcu ?? 30,
       fy: materialsFromAppState().fy ?? 400,
       braceWallsConcrete: _braceWalls,
@@ -2107,14 +2108,13 @@ class _ColumnConfinementNote extends StatelessWidget {
                   'one.',
                 )
               : trf(
-                  'Stated as seismic. cl 6-8-2-2-3, p.6-84 asks s0 = {0} mm '
-                  '({1}), the tightest of the list, on {2}, over a critical '
-                  'region reaching {3} mm from each beam face (cl 6-8-2, '
-                  'p.6-80: a sixth of the clear height, the largest section '
-                  'dimension, or 500, whichever is largest); elsewhere 2 s0 = '
-                  '{4} mm capped at 200. The stirrup spacing printed on these '
-                  'rows is the ORDINARY rule and is NOT this - do not use it '
-                  'as the seismic one.',
+                  'Stated as seismic, and the rows carry it: cl 6-8-2-2-3, p.6-84 '
+                  'asks s0 = {0} mm ({1}), the tightest of the list, on {2}, '
+                  'over a critical region reaching {3} mm from each beam face '
+                  '(cl 6-8-2, p.6-80: a sixth of the clear height, the largest '
+                  'section dimension, or 500, whichever is largest); elsewhere '
+                  '2 s0 = {4} mm capped at 200. The ordinary 15 phi / 100 mm at '
+                  'the ends is not used while this is set.',
                   [
                     sym(s0!.s0Mm.toStringAsFixed(0)),
                     s0!.governedBy,

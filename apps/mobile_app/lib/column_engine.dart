@@ -139,7 +139,18 @@ class ColumnsConfig {
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
+    // cl 6-8-2, printed p.6-80 (PDF 271): the column's critical region at each
+    // end is the largest of a sixth of the clear height, the largest section
+    // dimension, and **500 mm**. This floor is 450, which is the sheet's
+    // number, and the two disagree. The parity tests reproduce the sheet, so
+    // the engine keeps the sheet's 450 until that parity is re-derived on the
+    // clause's 500 - changing it here alone makes the engine stop reproducing
+    // the sheet without saying which of the two is right. Recorded in
+    // doc/CITATIONS-SEISMIC.md as a conflict, not resolved by picking one.
     this.confineMinMm = 450,
+    // cl 6-8-2-2-3 needs to know whether the column is in a seismic frame, and
+    // null is nobody having said - which is not the same as false.
+    this.seismic,
     this.minBars = 4,
     this.momentInterior = 1.10,
     this.momentEdge = 1.25,
@@ -252,6 +263,11 @@ class ColumnsConfig {
   final double stirrupMaxMm;
   final double stirrupEndMm;
   final double confineMinMm;
+
+  /// Whether the column is part of a seismic frame, from the project's own
+  /// answer. Null is nobody having said: the ordinary stirrup rules apply and
+  /// the card says the seismic spacing was not applied.
+  final bool? seismic;
   final int minBars;
   final double momentInterior;
   final double momentEdge;
@@ -1055,14 +1071,31 @@ class ColumnsDesign {
         mEqY / math.max(mCapY, 0.001),
       );
 
-      final sMid = _floorTo(
+      final sMidOrdinary = _floorTo(
         math.min(
           math.min(c.stirrupFactor * c.barDiaMm, c.stirrupMaxMm),
           math.min(b, h),
         ),
         5,
       );
-      final sEnd = math.min(sMid, c.stirrupEndMm);
+      final sEndOrdinary = math.min(sMidOrdinary, c.stirrupEndMm);
+      // cl 6-8-2-2-3, printed p.6-84: in a seismic frame the critical region
+      // gets s0 and the rest of the storey 2 s0 capped at 200 - not the
+      // ordinary 15 phi / 100 at the ends. Applied only when the project says
+      // the columns are seismic; when nobody has said, the ordinary rules
+      // stand and the card says so.
+      final s0Seismic = seismicConfinementSpacing(
+        smallestBarMm: c.barDiaMm,
+        stirrupDiaMm: c.stirrupDiaMm,
+        leastSideMm: math.min(b, h),
+        fy: c.fy,
+      );
+      final sMid = c.seismic == true
+          ? _floorTo(confinementSpacingElsewhere(s0Seismic.s0Mm), 5)
+          : sMidOrdinary;
+      final sEnd = c.seismic == true
+          ? _floorTo(s0Seismic.s0Mm, 5)
+          : sEndOrdinary;
       final confine = _ceilTo(
         math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, c.confineMinMm)),
         50,

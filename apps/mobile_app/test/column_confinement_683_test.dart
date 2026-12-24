@@ -84,4 +84,25 @@ void main() {
     // A short storey: the 500 mm floor governs.
     expect(confinementRegionMm(clearHeightMm: 2400, bMm: 300, hMm: 300), 500);
   });
+
+  // The wiring: a column the project says is seismic takes s0 in the critical
+  // region and 2 s0 elsewhere, not the ordinary 15 phi / 100 at the ends. A
+  // number computed and not used is a number nobody has.
+  test('a seismic column takes the clause spacing, an unstated one does not', () {
+    final ordinary = workbookDesign();
+    final seismic = workbookDesign(const ColumnsConfig(seismic: true));
+    final o = ordinary.groups.first;
+    final s = seismic.groups.first;
+    // s0 for 16 mm bars, 8 mm stirrups, fy 400 and this section is 8 d_b =
+    // 128, floored to the 5 mm step the schedule prints.
+    expect(s.stirrupEndMm, 125);
+    expect(s.stirrupMidMm, 200);
+    // The ordinary rules are what an unstated column keeps, and here the
+    // clause's s0 is LOOSER than the app's own 100 mm at the ends. That is the
+    // clause's number, not the app's, and the direction is worth knowing: the
+    // seismic rule is not always the tighter one, and claiming it is would be
+    // as wrong as claiming the ordinary rule is.
+    expect(o.stirrupEndMm, 100);
+    expect(s.stirrupEndMm, isNot(o.stirrupEndMm));
+  });
 }

@@ -1416,20 +1416,19 @@ const Map<String, String> _ar = {
   'all five confirmed - braced limits': 'الخمسة متأكدين - حدود المقيد',
   'Seismic frame? cl 6-8-2-2-2': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٢',
   'Seismic frame? cl 6-8-2-2-3': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٣',
-  'Stated as seismic. cl 6-8-2-2-3, p.6-84 asks s0 = {0} mm '
-          '({1}), the tightest of the list, on {2}, over a critical '
-          'region reaching {3} mm from each beam face (cl 6-8-2, '
-          'p.6-80: a sixth of the clear height, the largest section '
-          'dimension, or 500, whichever is largest); elsewhere 2 s0 = '
-          '{4} mm capped at 200. The stirrup spacing printed on these '
-          'rows is the ORDINARY rule and is NOT this - do not use it '
-          'as the seismic one.':
-      'متقال إنه زلزالي. بند ٦-٨-٢-٢-٣ ص.٦-٨٤ بيطلب s₀ = {0} مم ({1})، '
-          'الأصغر في القائمة، على {2}، على منطقة حرجة بتمتد {3} مم من كل وجه '
-          'كمرة (بند ٦-٨-٢ ص.٦-٨٠: سُدس الارتفاع الصافي، أو أكبر بُعد للقطاع، '
-          'أو ٥٠٠ — الأكبر)، وباقي الارتفاع 2s₀ = {4} مم بحد ٢٠٠. التباعد '
-          'المطبوع في السطور دي هو القاعدة العادية **ومش** القاعدة دي — ما '
-          'تستخدمهوش كزلزالي.',
+  'Stated as seismic, and the rows carry it: cl 6-8-2-2-3, p.6-84 '
+          'asks s0 = {0} mm ({1}), the tightest of the list, on {2}, '
+          'over a critical region reaching {3} mm from each beam face '
+          '(cl 6-8-2, p.6-80: a sixth of the clear height, the largest '
+          'section dimension, or 500, whichever is largest); elsewhere '
+          '2 s0 = {4} mm capped at 200. The ordinary 15 phi / 100 mm at '
+          'the ends is not used while this is set.':
+      'متقال إنه زلزالي، والسطور بتحمل القاعدة دي: بند ٦-٨-٢-٢-٣ ص.٦-٨٤ '
+          'بيطلب s₀ = {0} مم ({1})، الأصغر في القائمة، على {2}، على منطقة '
+          'حرجة بتمتد {3} مم من كل وجه كمرة (بند ٦-٨-٢ ص.٦-٨٠: سُدس الارتفاع '
+          'الصافي، أو أكبر بُعد للقطاع، أو ٥٠٠ — الأكبر)، وباقي الارتفاع '
+          '2s₀ = {4} مم بحد ٢٠٠. القاعدة العادية (١٥ × القطر / ١٠٠ عند '
+          'الأطراف) مش مستخدمة طول ما الحالة دي مضبوطة.',
   'Stated as seismic, and the seismic confinement is not '
           'implemented: cl 6-8-2-2-3, p.6-84 asks for s0 in the critical '
           'region. The stirrup spacing on these rows is the ORDINARY rule '

@@ -55,9 +55,13 @@ void main() {
     // one, in the stronger colour.
     // The clause's own spacing is computed and printed from the design's bars,
     // and the sentence says the row is not it.
-    expect(find.textContaining('ORDINARY rule'), findsOneWidget);
-    expect(find.textContaining('do not use it as the seismic one'), findsOneWidget);
+    // The rows now carry the seismic spacing, and the note says so with the
+    // numbers: s0, the column it came from, the critical region's reach, and
+    // the spacing elsewhere.
+    expect(find.textContaining('the rows carry it'), findsOneWidget);
     expect(find.textContaining('s0 = '), findsOneWidget);
+    expect(find.textContaining('critical region reaching'), findsOneWidget);
+    expect(find.textContaining('15 phi / 100 mm'), findsOneWidget);
 
     await t.tap(find.text('not seismic'));
     await t.pumpAndSettle();
