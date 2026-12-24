@@ -107,7 +107,7 @@ void installFullProject({String name = 'full'}) {
   // The pile cap keeps its own object and reads nothing from AppState, so a
   // project that holds both grades still leaves the cap refusing.
   PileCapProject.shared = PileCapProject(
-    input: const PileCapInput(fcu: 30, fy: 400),
+    input: const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
   );
 }
 

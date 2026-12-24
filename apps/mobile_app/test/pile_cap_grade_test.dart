@@ -17,7 +17,13 @@ void main() {
     test('the default input carries no grades', () {
       expect(const PileCapInput().fcu, isNull);
       expect(const PileCapInput().fy, isNull);
-      expect(const PileCapInput().missing, hasLength(2));
+      // Three, not two: the aggregate size is the project's too, and the
+      // engine has no default for it.
+      expect(const PileCapInput().missing, hasLength(3));
+      expect(
+        const PileCapInput().missing,
+        contains('the nominal maximum aggregate size'),
+      );
     });
 
     test('no grade means no design object at all', () {
@@ -26,8 +32,12 @@ void main() {
     });
 
     test('the grades it is given are the grades it computes in', () {
-      final at30 = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!;
-      final at40 = PileCapDesign.tryFrom(const PileCapInput(fcu: 40, fy: 400))!;
+      final at30 = PileCapDesign.tryFrom(
+        const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      )!;
+      final at40 = PileCapDesign.tryFrom(
+        const PileCapInput(fcu: 40, fy: 400, maxAggregateMm: 20),
+      )!;
       // The punching capacity is a function of sqrt(fcu / gamma_c).
       expect(
         at40.qCupA / at30.qCupA,
@@ -37,8 +47,12 @@ void main() {
     });
 
     test('the steel grade the cap is given is the one it carries', () {
-      final d400 = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!;
-      final d500 = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 500))!;
+      final d400 = PileCapDesign.tryFrom(
+        const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      )!;
+      final d500 = PileCapDesign.tryFrom(
+        const PileCapInput(fcu: 30, fy: 500, maxAggregateMm: 20),
+      )!;
       // At this geometry the required steel is the clause minimum in both
       // grades, so the bars do not move: a higher f_y is not exploited here,
       // which is the safe direction, and it is the f_cu test above that shows

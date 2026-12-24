@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/pile_cap_engine.dart';
 
@@ -27,6 +29,7 @@ void main() {
     pileCount: 4,
     puKn: 5000,
     pileFractions: [(0.2, 0.25), (0.8, 0.25), (0.2, 0.75), (0.8, 0.75)],
+    maxAggregateMm: 20,
   );
 
   test('b is the width and l is the length, the way a drawing names them', () {
@@ -37,9 +40,10 @@ void main() {
   test('the count that would leave 10 mm clear is not the design', () {
     final d = PileCapDesign.tryFrom(cap)!;
     final clear = d.spacingX - d.i.bottomBarMm;
-    final floor = d.i.bottomBarMm > 1.5 * d.i.maxAggregateMm
-        ? d.i.bottomBarMm
-        : 1.5 * d.i.maxAggregateMm;
+    final floor = math.max(
+      25.0,
+      math.max(d.i.bottomBarMm, 1.5 * d.i.maxAggregateMm!),
+    );
 
     // Before the fix this was 76 bars of T20 at 30.0 mm, clear 10.0 mm.
     expect(d.barsX, lessThan(76));
@@ -66,6 +70,7 @@ void main() {
         thicknessMm: 1400,
         pileCount: 4,
         puKn: 500,
+        maxAggregateMm: 20,
         pileFractions: [(0.2, 0.25), (0.8, 0.25), (0.2, 0.75), (0.8, 0.75)],
       );
       final d = PileCapDesign.tryFrom(small)!;

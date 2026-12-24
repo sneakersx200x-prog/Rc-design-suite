@@ -9,14 +9,22 @@ import 'package:astruct/pile_cap_engine.dart';
 
 void main() {
   test('the default input has no top bar diameter', () {
-    expect(const PileCapInput(fcu: 30, fy: 400).topBarMm, isNull);
+    expect(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20).topBarMm,
+      isNull,
+    );
   });
 
   test('the bar is chosen to provide 0.10% of the section', () {
     // 800 mm thick: 0.10% is 800 mm2/m. phi16 at 250 mm provides 804, so phi16
     // is the smallest bar that can and the spacing follows from it.
     final d = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, thicknessMm: 800),
+      const PileCapInput(
+        fcu: 30,
+        fy: 400,
+        thicknessMm: 800,
+        maxAggregateMm: 20,
+      ),
     )!;
     expect(d.asTopPerMetre, closeTo(800, 1e-9));
     expect(d.topBarMmChosen, 16);
@@ -28,7 +36,12 @@ void main() {
     // still enough and the spacing tightens to 125. The chooser must test what
     // the bar can provide, not what it provides at 250 mm.
     final d = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, thicknessMm: 1400),
+      const PileCapInput(
+        fcu: 30,
+        fy: 400,
+        thicknessMm: 1400,
+        maxAggregateMm: 20,
+      ),
     )!;
     expect(d.asTopPerMetre, closeTo(1400, 1e-9));
     expect(d.topBarMmChosen, 16);
@@ -37,17 +50,34 @@ void main() {
 
   test('an engineer\'s own diameter wins over the chosen one', () {
     final d = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, thicknessMm: 800, topBarMm: 20),
+      const PileCapInput(
+        fcu: 30,
+        fy: 400,
+        thicknessMm: 800,
+        topBarMm: 20,
+        maxAggregateMm: 20,
+      ),
     )!;
     expect(d.topBarMmChosen, 20);
   });
 
   test('the top steel quantity follows the chosen bar', () {
     final chosen = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, thicknessMm: 800),
+      const PileCapInput(
+        fcu: 30,
+        fy: 400,
+        thicknessMm: 800,
+        maxAggregateMm: 20,
+      ),
     )!;
     final given = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, thicknessMm: 800, topBarMm: 25),
+      const PileCapInput(
+        fcu: 30,
+        fy: 400,
+        thicknessMm: 800,
+        topBarMm: 25,
+        maxAggregateMm: 20,
+      ),
     )!;
     expect(given.steelTopKg, greaterThan(chosen.steelTopKg));
   });

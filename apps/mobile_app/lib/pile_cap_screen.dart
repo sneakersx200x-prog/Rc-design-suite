@@ -93,7 +93,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // One design, built once: the exports and the schedule read the same
     // object, and the null the builder returns is handled here rather than
     // unwrapped at the point of use.
-    final capDesign = PileCapDesign.tryFrom(input);
+    final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.

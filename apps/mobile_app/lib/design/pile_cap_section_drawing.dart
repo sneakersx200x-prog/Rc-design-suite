@@ -224,7 +224,7 @@ class _SectionPainter extends CustomPainter {
 
     // The call, with the same clear-distance check the plan carries: a spacing
     // the bars cannot be built at is printed in the fail colour with the reason.
-    final limit = math.max(25.0, 1.5 * i.maxAggregateMm);
+    final limit = math.max(25.0, 1.5 * i.maxAggregateMm!);
     final clear = (sp != null && bottomBar.diaMm != null)
         ? sp - bottomBar.diaMm!
         : null;

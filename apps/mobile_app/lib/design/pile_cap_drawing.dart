@@ -203,7 +203,7 @@ class _PlanPainter extends CustomPainter {
     // The clear distance between two bars is what a fixer's hand needs, and it
     // is checked on the drawing rather than left for the site to find. The
     // limit is the larger of 25 mm and 1.5 x the largest aggregate.
-    final limit = math.max(25.0, 1.5 * i.maxAggregateMm);
+    final limit = math.max(25.0, 1.5 * i.maxAggregateMm!);
     final clearX = (spX != null && bottomX.diaMm != null)
         ? spX - bottomX.diaMm!
         : null;
