@@ -578,6 +578,14 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 /// The spacing the band's own steel needs, mm: the bar area over the steel per
 /// metre the band carries.
 ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
+  // The two grades are what the dowel's development length is read from, and a
+  // config without them has no design - the engine refuses it by name. This
+  // function used to assume the caller had checked and crash on `c.fy!` when it
+  // had not; a schedule that says which input is missing is the same answer the
+  // engine gives, and it cannot be mistaken for a design.
+  if (c.fy == null || c.fcu == null) {
+    return footingsRefusedSchedule(c);
+  }
   final minimumSteel =
       f.asB <= f.asMinTotalMm2 + 0.5 && f.asL <= f.asMinTotalMm2 + 0.5;
   // The dowel's embedment into the column is the compression development

@@ -1406,8 +1406,26 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
 ///
 /// 300 x 600 column, 1200 kN: the footing comes out 1.75 x 3.50, the strip
 /// carries 2B/(A+B) = 67% of the B steel at its own spacing.
+/// The two banded footings this file's fixture is built on.
+///
+/// The config used to be `const FootingsConfig(qAllow: 200)`, which carries no
+/// grades, no founding depth and no dead-to-live split. The engine refuses a
+/// design without them, and it has said so since those inputs were made
+/// required - so the fixture returned a design with no results at all, and
+/// every test that read a banded footing out of it threw `Bad state: No
+/// element`. The config below is the sample's own, with the same bearing
+/// pressure the fixture was built at, so the numbers the fixture was designed
+/// to exercise are the numbers it still produces.
+const FootingsConfig bandFootingsConfig = FootingsConfig(
+  qAllow: 200,
+  foundingDepth: 1.5,
+  fcu: 30,
+  fy: 400,
+  serviceRatio: 1.44496908375492,
+);
+
 FootingsDesign bandFootings([
-  FootingsConfig config = const FootingsConfig(qAllow: 200),
+  FootingsConfig config = bandFootingsConfig,
 ]) => FootingsDesign(config, [
   // FB1: the band when the SHORT SIDE governs its width. 2500 kN on a 300 x
   // 600 column at 200 kPa gives 2.45 x 4.90 x 650, with flexure in charge of

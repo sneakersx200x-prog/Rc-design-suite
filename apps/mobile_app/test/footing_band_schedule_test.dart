@@ -16,6 +16,14 @@ import 'package:astruct/footing_engine.dart';
 
 FootingsDesign _nonSquare() => bandFootings();
 
+/// The schedule is read against the config that produced the design.
+///
+/// These tests used to hand it `const FootingsConfig(qAllow: 200)` - a config
+/// with no grades - while the result came from a config that has them. That is
+/// a pair the app never makes, and it crashed on the dowel's development
+/// length. The design's own config is what a reader is looking at.
+FootingsConfig _configOf(FootingsDesign d) => d.config;
+
 void main() {
   test('a non-square footing prints the band as its own row', () {
     final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
@@ -24,10 +32,7 @@ void main() {
       lessThan(0.999),
       reason: 'the case must be non-square for this test to mean anything',
     );
-    final schedule = footingElementSchedule(
-      const FootingsConfig(qAllow: 200),
-      f,
-    );
+    final schedule = footingElementSchedule(_configOf(_nonSquare()), f);
     final b = schedule.rows.firstWhere((r) => r.mark.endsWith('-Bm'));
     expect(b.role, contains('central band'));
     expect(b.rule, contains('6-59'));
@@ -110,7 +115,10 @@ void main() {
   // at A/B = 2 is what the formula gives when the short side governs, not a
   // constant to print.
   test('a large column widens the band and moves the share', () {
-    final design = FootingsDesign(const FootingsConfig(qAllow: 200), [
+    // The sample's own config: the engine refuses a design without the grades,
+    // the founding depth and the dead-to-live split, so a bare config here
+    // produces no result at all and `results.first` throws.
+    final design = FootingsDesign(bandFootingsConfig, [
       FootingInput(
         code: 'FB2',
         type: FootingType.interior,
@@ -168,12 +176,27 @@ void main() {
     final square = sampleFootings().results;
     expect(square, isNotEmpty);
     for (final f in square) {
-      final s = footingElementSchedule(const FootingsConfig(qAllow: 200), f);
+      final s = footingElementSchedule(_configOf(sampleFootings()), f);
       expect(
         s.rows.where((r) => r.mark.endsWith('m')),
         isEmpty,
         reason: '${f.code} is square: B = L = ${f.sizeBM}',
       );
     }
+  });
+
+  test('a config with no grades is refused by name, not crashed on', () {
+    // The schedule reads the dowel's development length from f_cu and f_y. A
+    // config without them used to throw `Null check operator used on a null
+    // value`; it now returns the same refusal the engine gives, naming what is
+    // missing. A guard nobody tests is the same defect wearing a coat.
+    final f = bandFootings().results.first;
+    final s = footingElementSchedule(const FootingsConfig(qAllow: 200), f);
+    expect(s.rows, isNotEmpty);
+    expect(s.rows.single.cannotCount, contains('f_cu'));
+    expect(s.rows.single.cannotCount, contains('f_y'));
+    // And nothing was counted on the missing grades: no bar, no spacing.
+    expect(s.rows.single.spacingMm, 0);
+    expect(s.rows.single.count, 0);
   });
 }
