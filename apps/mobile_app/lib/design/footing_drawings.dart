@@ -536,7 +536,9 @@ class _SectionPainter extends CustomPainter {
     // The mesh call-out, on a leader that lands on the bar row it names. With
     // no steel in the design it prints T— and points at nothing.
     final meshCall = _meshCallout(barDia, spacingB);
-    final callAt = Offset(pad.right + 8, yBar - 22);
+    // Above the pad, on the right: the t dimension and its label hold the
+    // right-hand side, and a call-out placed there lands on them.
+    final callAt = Offset(pad.right + 4, pad.top - 16);
     final tp = _tp(meshCall, DrawingInk.tCallout)..layout();
     tp.paint(canvas, callAt);
     if (hasMesh) {
