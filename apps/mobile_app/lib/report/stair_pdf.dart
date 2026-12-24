@@ -606,6 +606,13 @@ class StairPdfReport {
       }
     }
 
+    // Labels sit at their own anchors in model millimetres, and a cell prints
+    // at 1:35: two labels 50 mm apart in the model land four points apart on
+    // paper, one on top of the other, and a reader sees one smeared line. The
+    // model is right to space them for the drawing; the sheet places them down
+    // the page and pushes a label clear of the one above it, so no two lines of
+    // text are printed in the same place.
+    final placed = <(double, double, double, double, SheetText)>[];
     for (final t in labels) {
       final p = at(t.at);
       if (!inside(p)) continue;
@@ -618,9 +625,28 @@ class StairPdfReport {
       };
       x = math.min(x, x0 + cellW - tw - 3);
       x = math.max(x, x0 + 3);
+      placed.add((x, p.y, fs, tw, t));
+    }
+    placed.sort((a, b) => b.$2.compareTo(a.$2));
+    final taken = <(double, double, double, double)>[];
+    for (final pl in placed) {
+      var y = pl.$2;
+      for (var guard = 0; guard < 40; guard++) {
+        final hit = taken.any(
+          (r) =>
+              pl.$1 < r.$2 &&
+              pl.$1 + pl.$4 > r.$1 &&
+              y - pl.$3 < r.$4 &&
+              y + pl.$3 * 0.3 > r.$3,
+        );
+        if (!hit) break;
+        y -= pl.$3 + 1.2;
+      }
+      y = math.max(y, yBottom + 4);
+      taken.add((pl.$1, pl.$1 + pl.$4, y - pl.$3, y + pl.$3 * 0.3));
       canvas
-        ..setFillColor(t.bold ? ReportShell.ink : ReportShell.muted)
-        ..drawString(font, fs, t.text, x, p.y);
+        ..setFillColor(pl.$5.bold ? ReportShell.ink : ReportShell.muted)
+        ..drawString(font, pl.$3, pl.$5.text, pl.$1, y);
     }
 
     canvas
