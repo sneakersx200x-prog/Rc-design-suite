@@ -207,6 +207,10 @@ class WallDesign {
     required this.mCap,
     required this.momentCheck,
     required this.steelMaxCheck,
+    required this.barDiaMm,
+    required this.barSpacingMm,
+    required this.asProvidedPerFaceMm2,
+    required this.steelSpacingCheck,
   });
 
   final WallInput input;
@@ -306,6 +310,19 @@ class WallDesign {
   /// and read as if it passed. A printed limit with no check behind it is worse
   /// than no limit, because it stops the reader asking.
   final String steelMaxCheck;
+
+  /// The bar the engine chose for the wall's vertical steel, mm, and its
+  /// spacing along the wall, mm. Null when no arrangement meets the spacing
+  /// rules - the check says so rather than a spacing being rounded to fit.
+  final double? barDiaMm, barSpacingMm;
+
+  /// The steel that arrangement actually provides on one face, mm². It is at or
+  /// above [asPerFace]: a wall is never detailed under the area it was designed
+  /// for.
+  final double? asProvidedPerFaceMm2;
+
+  /// The spacing rule and the arrangement's verdict, in words.
+  final String steelSpacingCheck;
 }
 
 String _n(double v) => v.toStringAsFixed(0);
@@ -529,6 +546,59 @@ WallDesign designWall(WallInput w, WallConfig c) {
     }
   }
 
+  // The bar and the spacing, chosen from the area the design already holds.
+  //
+  // The engine computed As/face above; it never said which bar provides it. The
+  // rules are the wall's own: the spacing may not exceed min(3t, 300) - the
+  // 6-5 limit on the vertical steel of a wall - and may not be tighter than the
+  // bar itself, because a spacing under the diameter is not a wall anyone can
+  // build. The smallest diameter that meets both wins, and the steel it provides
+  // is never under the area required: n is the ceiling of the division, so the
+  // arrangement rounds up and not down.
+  double? barDiaMm;
+  double? barSpacingMm;
+  double? asProvidedPerFace;
+  String steelSpacingCheck;
+  final tMm = w.t;
+  final lengthMm = w.length;
+  if (asPerFace == null || asPerFace <= 0) {
+    steelSpacingCheck = 'REVIEW: ادخل rho | enter rho %';
+  } else if (tMm == null || tMm <= 0 || lengthMm == null || lengthMm <= 0) {
+    steelSpacingCheck = 'REVIEW: ادخل t و L | enter t and L';
+  } else {
+    final cap = math.min(3 * tMm, 300.0);
+    const candidates = [10.0, 12.0, 16.0, 20.0, 25.0, 32.0];
+    (double, double, double)? chosen;
+    for (final d in candidates) {
+      final aBar = math.pi * d * d / 4;
+      final n = (asPerFace / aBar).ceil();
+      if (n <= 0) continue;
+      // A spacing is a whole millimetre: the division is floored, so the bars
+      // sit at a number a fixer can set, and the comparison against the cap and
+      // the bar needs no tolerance.
+      final sMm = (lengthMm / n).floorToDouble();
+      if (sMm > cap) continue;
+      if (sMm <= d) continue;
+      chosen = (d, sMm, n * aBar);
+      break;
+    }
+    if (chosen == null) {
+      steelSpacingCheck =
+          'FAIL no arrangement meets ${_n(cap)} mm spacing and a spacing over '
+          'the bar for ${_n(asPerFace)} mm2 per face — the wall needs a thicker '
+          'section or a larger rho';
+    } else {
+      final (d, sMm, provided) = chosen;
+      barDiaMm = d;
+      barSpacingMm = sMm;
+      asProvidedPerFace = provided;
+      steelSpacingCheck =
+          'OK T${_n(d)}@${_n(sMm)} — '
+          '${_n(provided)} >= ${_n(asPerFace)} mm2 per face, '
+          'spacing ${_n(sMm)} <= ${_n(cap)} (min(3t, 300))';
+    }
+  }
+
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
   String momentCheck;
   if (ac == null) {
@@ -578,6 +648,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
     mCap: mCap,
     momentCheck: momentCheck,
     steelMaxCheck: steelMaxCheck,
+    barDiaMm: barDiaMm,
+    barSpacingMm: barSpacingMm,
+    asProvidedPerFaceMm2: asProvidedPerFace,
+    steelSpacingCheck: steelSpacingCheck,
   );
 }
 

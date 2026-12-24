@@ -10,7 +10,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/building_mark.dart';
 import 'package:astruct/design/mark_a.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
@@ -70,28 +69,18 @@ void main() {
     });
   });
 
-  group('the mark at rest', () {
-    test('the building is ruled in the mark own design box', () {
-      final segs = buildingSegments();
-      // Two columns, three floors, four window sides, eight bolt strokes, the
-      // ground and its two ticks.
-      expect(segs.length, 2 + 3 + 4 + 8 + 3);
-      for (final (a, b) in segs) {
-        for (final p in [a, b]) {
-          expect(p.dx, greaterThanOrEqualTo(0));
-          expect(p.dx, lessThanOrEqualTo(MarkA.design.width));
-          expect(p.dy, greaterThanOrEqualTo(0));
-          expect(p.dy, lessThanOrEqualTo(MarkA.design.height));
-        }
-      }
-    });
-
-    test('the two columns stand on the ground', () {
-      final columns = buildingSegments().take(2).toList();
-      for (final (a, b) in columns) {
-        expect(a.dx, b.dx);
-        expect(b.dy, BuildingGeometry.groundY);
-      }
+  group('the drawing', () {
+    testWidgets('the screen loads his picture, and no redrawn building', (
+      tester,
+    ) async {
+      StartIntro.playedThisRun = true;
+      await tester.pumpWidget(_screen(playIntro: false));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 3400));
+      expect(find.byKey(kDrawingKey), findsOneWidget);
+      // The drawing is his file: nothing redraws it as a path.
+      expect(File('assets/brand/start_drawing.png').existsSync(), isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 
@@ -101,12 +90,12 @@ void main() {
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
       expect(find.byKey(kMarkKey), findsOneWidget);
-      expect(find.byType(BuildingMarkView), findsNothing);
-      // 900 still, 600 turn, 900 still, 600 turn: the building is on show from
-      // 1200 to 2700 of the cycle.
-      await tester.pump(const Duration(milliseconds: 1300));
-      expect(find.byType(BuildingMarkView), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.byKey(kDrawingKey), findsNothing);
+      // 3000 still, 600 turn, 3000 still, 600 turn: the building is on show
+      // from 3300 to 6900 of the 7200 cycle.
+      await tester.pump(const Duration(milliseconds: 3400));
+      expect(find.byKey(kDrawingKey), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 3500));
       expect(find.byKey(kMarkKey), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -119,7 +108,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 9));
       expect(find.byKey(kMarkKey), findsOneWidget);
-      expect(find.byType(BuildingMarkView), findsNothing);
+      expect(find.byKey(kDrawingKey), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -133,7 +122,7 @@ void main() {
       await tester.tap(find.text('ابدأ تصميم'));
       expect(started, 1);
       await tester.pump(const Duration(seconds: 9));
-      expect(find.byType(BuildingMarkView), findsNothing);
+      expect(find.byKey(kDrawingKey), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });

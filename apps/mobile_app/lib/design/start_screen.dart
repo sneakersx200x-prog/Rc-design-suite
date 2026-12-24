@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n.dart';
-import 'building_mark.dart';
 import 'mark_a.dart';
 import 'tokens.dart';
 
@@ -36,6 +35,15 @@ const Duration _introLength = Duration(milliseconds: 840);
 
 /// The mark's key, so a test can find the one mark the screen draws.
 const Key kMarkKey = ValueKey('start-mark');
+
+/// The drawing the mark turns over to: his own picture, as it is.
+///
+/// It is the drawing he pointed at, not a redrawing of it - the lines, the
+/// angles and the perspective are the file's. It sits on the black with no
+/// plate, no tint and no crop, and the box it is drawn in is the mark's own, so
+/// the switch cannot jump in size.
+const String kDrawingAsset = 'assets/brand/start_drawing.png';
+const Key kDrawingKey = ValueKey('start-drawing');
 
 /// His own file, used as it is.
 ///
@@ -457,8 +465,9 @@ class _Opening extends StatelessWidget {
 /// The mark at rest, turning over every three seconds between his letter and
 /// the building it is a drawing of.
 ///
-/// The cycle is 3000 ms: the mark still for 900, a 600 turn, the other drawing
-/// still for 900, a 600 turn. The turn is the opening's own - the same axis, the
+/// The cycle is 7200 ms: the mark still for 3000, a 600 turn, the other drawing
+/// still for 3000, a 600 turn. He asked for three seconds between one turn and
+/// the next, and the three seconds are the still time, not the whole cycle. The turn is the opening's own - the same axis, the
 /// same `cos θ` squash, the same lean to three degrees and back - and it is
 /// split the way a turn is: the drawing on show collapses to a line over the
 /// first 300 ms, and the next one opens out of that line over the second 300.
@@ -488,7 +497,9 @@ class _SwitchingMark extends StatefulWidget {
 
 class _SwitchingMarkState extends State<_SwitchingMark>
     with SingleTickerProviderStateMixin {
-  static const Duration _cycle = Duration(milliseconds: 3000);
+  // The mark holds for three seconds, then the turn takes 600 ms: the cycle is
+  // two holds and two turns, 7200 ms.
+  static const Duration _cycle = Duration(milliseconds: 7200);
 
   late final AnimationController _clock = AnimationController(
     vsync: this,
@@ -529,8 +540,8 @@ class _SwitchingMarkState extends State<_SwitchingMark>
   /// The turn's angle at [ms] into the cycle, in radians, and which drawing is
   /// on show. One function for both, so the swap and the angle cannot disagree.
   static ({double theta, bool building}) _stateAt(double ms) {
-    const still = 900.0, turn = 600.0, half = 300.0;
-    final p = ms % 3000.0;
+    const still = 3000.0, turn = 600.0, half = 300.0;
+    final p = ms % 7200.0;
     double ramp(double x) {
       final v = (x / half).clamp(0.0, 1.0);
       return x < half
@@ -583,7 +594,7 @@ class _SwitchingMarkState extends State<_SwitchingMark>
             child: AnimatedBuilder(
               animation: _clock,
               builder: (context, _) {
-                final state = _stateAt(_clock.value * 3000);
+                final state = _stateAt(_clock.value * 7200);
                 final squash = math.cos(state.theta).abs().clamp(0.008, 1.0);
                 final tilt = -3.0 * math.sin(state.theta);
                 return Transform(
@@ -597,9 +608,12 @@ class _SwitchingMarkState extends State<_SwitchingMark>
                       width: 180,
                       height: 210,
                       child: state.building
-                          ? BuildingMarkView(
-                              width: 180,
-                              color: widget.palette.brand,
+                          ? Image.asset(
+                              kDrawingAsset,
+                              key: kDrawingKey,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, _, _) =>
+                                  const SizedBox.shrink(),
                             )
                           : Image.asset(
                               kMarkAsset,

@@ -685,6 +685,20 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('As,min', _f(w.asMinTotalMm2, 1), 'mm²', 'AB'),
       _kv('As,max', _f(w.asMax, 1), 'mm²', 'AC'),
       _kv('As,max check', w.steelMaxCheck, '', 'AC/AJ'),
+      // The bar the engine chose for the wall's vertical steel, and the area it
+      // actually provides. The area beside it is the arrangement's own: a wall
+      // detailed with more steel than the design asked for is right, and the row
+      // says so instead of hiding the difference.
+      _kv(
+        'bar / face',
+        w.barDiaMm == null
+            ? '—'
+            : 'T${_f(w.barDiaMm, 0)}@${_f(w.barSpacingMm, 0)}',
+        'mm',
+        '—',
+      ),
+      _kv('As provided / face', _f(w.asProvidedPerFaceMm2, 0), 'mm²', '—'),
+      _kv('spacing check', w.steelSpacingCheck, '', '—'),
       _kv('capacity', _f(w.capacityKn, 1), 'kN', 'AD'),
       _kv('utilisation', _f(w.utilisation, 3), '', 'AE'),
       _kv('check', w.capacityCheck, '', 'AF'),
