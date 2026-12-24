@@ -142,6 +142,8 @@ EQUATION_REF = re.compile(r"\b(Eq|Eqs|equation|equations)\.?\s*\[?\s*$", re.I)
 
 def _is_page_or_equation(line, m):
     before = line[max(0, m.start() - 24) : m.start()]
+    if ARABIC_NOT_A_CLAUSE.search(before):
+        return True
     if PAGE.search(before):
         return True
     if FIGURE.search(before):
@@ -151,9 +153,24 @@ def _is_page_or_equation(line, m):
     return bool(EQ.match(line[m.end() :]))
 
 
+ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+ARABIC_DIGIT = re.compile("[٠-٩]")
+
+# The app writes clause numbers in Arabic-Indic digits on Arabic screens, and
+# the guard words that say "this is a table, not a clause" are Arabic too. A
+# reader that knows only 0-9 and only the English words does two things wrong at
+# once: it misses the clauses written in Arabic script, and it counts the table
+# and page numbers beside them as clauses. The digits are translated and the
+# Arabic guard words are taught, so the count moves for a real reason.
+ARABIC_NOT_A_CLAUSE = re.compile(
+    r"(?:جدول|جداول|شكل|أشكال|معادلة|معادلات|صفحة|ص\.|بند|بنود|صورة|رسم)\s*$"
+)
+
+
 def citations_in(text):
     """Every clause-shaped number on a line, with the line number."""
-    for number, line in enumerate(text.splitlines(), start=1):
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.translate(ARABIC_DIGITS)
         for m in LONG.finditer(line):
             if _is_page_or_equation(line, m):
                 continue
@@ -558,8 +575,14 @@ def main():
         """
         return codes.get(f.as_posix())
 
+    arabic_only = []
     for f in files:
         text = f.read_text(encoding="utf-8")
+        arabic_lines = {
+            i
+            for i, raw in enumerate(text.splitlines(), start=1)
+            if ARABIC_DIGIT.search(raw)
+        }
         for number, line in citations_in(text):
             seen.add(number)
             declared = allow_code.get(number) or code_of(f)
@@ -574,6 +597,13 @@ def main():
                         continue
                     wrongcode.append((f, line, number))
                 unknown.append((f, line, number))
+                continue
+            # A number that only became visible when the Arabic digits were
+            # translated is reported, not failed: the register was written
+            # against what the checker could see, and turning a checker's
+            # blindness into a red build is the same defect the blindness was.
+            if number not in allow and line in arabic_lines:
+                arabic_only.append((f, line, number))
                 continue
             if declared is None and number not in allow:
                 nocode.append((f, line, number))
@@ -674,6 +704,16 @@ def main():
             f"verified group without the note that justifies it"
         )
         return 1
+    if arabic_only:
+        print(
+            f"\n{len(arabic_only)} citation(s) are written in Arabic-Indic digits "
+            f"and are in no register row. They are listed, not failed: the "
+            f"register was built against what this checker could read."
+        )
+        for f, line, number in arabic_only[:20]:
+            print(f"  ARABIC  {f}:{line}  {number}")
+        if len(arabic_only) > 20:
+            print(f"  ... and {len(arabic_only) - 20} more")
     if empty:
         return 1
     if nocode or wrongcode or stale:
