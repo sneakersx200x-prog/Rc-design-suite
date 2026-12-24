@@ -892,3 +892,15 @@ AND ONE ROW CAME OUT: 4-2-7-2 was recorded as "not printed in chapter 4" with no
 number - a verdict earned by absence, which the rule forbids. It is now undetermined, not
 wrong, and the gate no longer fails on it. If a page ever shows it, that page makes it
 wrong again; until then it stays undetermined.
+FIRE FAMILY CLOSED EXCEPT THE SLABS ROW, pages read 24 Dec 14:05 EET.
+p.2-40 (PDF 68) prints, in the reversed order:
+  3-4-4-3-2 = 2-3-4-4-3 «الكمرات الخرسانية سابقة الإجهاد», with Table (2-27) on the same page -
+  fire cover for prestressing steel, 30 min to 4 h;
+  4-4-4-3-2 = 2-3-4-4-4 «الأعمدة» - smallest column dimension and cover per Table (2-28),
+  30 min to 4 h;
+  5-4-4-3-2 = 2-3-4-4-5 «الحوائط» - wall thickness and cover per Table (2-29), 30 min to 4 h,
+  which is the table walls_engine.dart:698 cites on p.2-41.
+With 2-3-4-4-2 «الكمرات» already read on p.2-38, three of the app's four fire citations are
+now verdicts: 2-4-4-3-2-2, -4 and -5 are all the same family written reversed, and the printed
+numbers are 2-3-4-4-2, -4 and -5. The slabs row 2-4-4-3-2-1 still needs its own page: p.2-38
+above the beams heading, or p.2-37.
