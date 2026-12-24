@@ -223,7 +223,13 @@ BarSchedule scheduleForModel(
       mark: '${line.name}-T',
       position: 'top continuous',
       allowedMm: hisBeamTopMm,
-      maxBars: 6,
+      // Eight, the same cap the bottom and the extra groups take. It was six,
+      // the count that fits one layer in a 250 web, and a 250x700 line needs
+      // seven T12 for its minimum of 731.5 mm2: 6 T12 is 678.6, so nothing fit,
+      // chooseBars said so with a zero, and the schedule printed "0 T0 cont +
+      // 7 T16 extra" for Y2 and Y3. The row already prints its layer count, so
+      // the extra bar is said out loud rather than hidden.
+      maxBars: 8,
     );
     final extraRequired = r.asNegMm2 - continuous.areaMm2;
     final extra = extraRequired > 0

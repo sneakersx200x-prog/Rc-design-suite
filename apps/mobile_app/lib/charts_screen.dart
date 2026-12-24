@@ -732,7 +732,13 @@ class _MnPanel extends StatelessWidget {
                           nKN: n,
                           rawMKNm: rawM,
                           rawNKN: rawN,
-                          inside: inside,
+                          // The point is drawn on the M-N curve, so its colour
+                          // is that curve's own verdict. The row's check, which
+                          // also weighs the biaxial chord, is a different
+                          // reading and it is printed in the header above: a
+                          // point painted OUTSIDE on a curve that contains it
+                          // says the drawing and the sentence disagree.
+                          inside: curve.contains(mEq, n),
                           probeN: probeN,
                         ),
                       ),
