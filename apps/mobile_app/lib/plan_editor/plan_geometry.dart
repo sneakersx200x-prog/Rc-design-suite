@@ -12,6 +12,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../drawing_units.dart';
+
 /// What the point landed on. The order of this list is the priority: an
 /// endpoint beats a midpoint beats a perpendicular foot beats a grid node, so a
 /// corner is never lost to the grid it sits on.
@@ -217,7 +219,7 @@ SnapHit resolveSnap({
 /// A length as a drawing writes it: two decimals, and no trailing zeroes when
 /// the wall is a round number. 5.00 m stays 5.00 in a dimension, because a
 /// dimension states its precision; this is for prose.
-String lengthText(double metres) => metres.toStringAsFixed(2);
+String lengthText(double metres) => dimTextOfMetres(metres);
 
 /// The angle as a drawing writes it, without a trailing ".0".
 String angleText(double degrees) {

@@ -10,6 +10,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../columns_store.dart';
+import '../drawing_units.dart';
 import '../design/sheet_scaffold.dart';
 import '../design/tokens.dart';
 import '../l10n.dart';
@@ -633,8 +634,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final cursor = snap?.point ?? _cursorRaw;
 
     final String sizeWord = switch (_tool) {
-      PlanTool.wall => '${(_wallThicknessM * 100).toStringAsFixed(0)} cm',
-      PlanTool.column => '${(_columnSizeM * 100).toStringAsFixed(0)} cm',
+      // The same unit as the dimensions on the sheet: a chip that says 25 cm
+      // beside a dimension that says 250 is two spellings of one thickness.
+      PlanTool.wall => '${dimTextOfMetres(_wallThicknessM)} mm',
+      PlanTool.column => '${dimTextOfMetres(_columnSizeM)} mm',
       _ => '',
     };
 
@@ -703,7 +706,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 15)),
             const SizedBox(width: 3),
-            Text('m', style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope')),
+            Text('mm', style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope')),
             const SizedBox(width: 8),
             Text('${angleText(segmentAngleDeg(anchor, cursor))}°',
                 style: MTypeSheet.of(context).value.copyWith(
@@ -796,7 +799,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // where he looks for it. Every line here is a capability that was asked
         // for and is not built yet; when one is built its line leaves this list.
         Text(
-          tr('SAVED: every wall is written to the project as it is drawn. ') +
+          tr('ALL DIMENSIONS IN mm: the numbers on this screen are the numbers '
+                  'the sheet prints. ') +
+              tr('SAVED: every wall is written to the project as it is drawn. ') +
               tr('SELECT moves, copies and turns what it holds. ') +
               tr('A layer tap moves the selection there; long press locks. ') +
               tr('NOT IN THIS BUILD: beams · slabs · stairs · openings · '

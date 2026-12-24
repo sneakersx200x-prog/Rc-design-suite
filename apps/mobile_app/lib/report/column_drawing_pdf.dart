@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../drawing_units.dart';
 import 'column_drawing.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
@@ -200,7 +201,7 @@ class ColumnDrawingPdfReport {
       left,
       right,
       bottom - 16,
-      d.bMm.toStringAsFixed(0),
+      dimText(d.bMm),
       fs,
     );
 
@@ -211,7 +212,7 @@ class ColumnDrawingPdfReport {
       bottom,
       top,
       left - 22,
-      d.hMm.toStringAsFixed(0),
+      dimText(d.hMm),
       fs,
     );
 

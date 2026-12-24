@@ -21,6 +21,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../drawing_units.dart';
+
 /// The drawing's units, in the DXF $INSUNITS code. 4 is millimetres, and it is
 /// the only value this module is allowed to write: a drawing in any other unit
 /// would print a 400 mm column as 400 inches on a site copy.
@@ -701,7 +703,7 @@ class DxfDocument {
           // The number the dimension prints sits above its line, and a set that
           // places a caption against the box the lines make writes it across
           // the number: the words are part of the drawing's extent.
-          final label = textOverride ?? measuredMm.toStringAsFixed(0);
+          final label = textOverride ?? dimText(measuredMm);
           final lw = label.length * textHeightMm * 0.7;
           take(lineMidX - lw / 2, lineMidY);
           take(lineMidX + lw / 2, lineMidY + textHeightMm * 1.6);
@@ -1669,11 +1671,7 @@ class _DxfBuilder {
 /// A length as a dimension prints it: whole millimetres, no decimals, no unit
 /// suffix, because the drawing's unit is the millimetre and a suffix on every
 /// number is noise on a shop drawing.
-String _mm(double v) {
-  final r = v.roundToDouble();
-  if ((v - r).abs() < 0.05) return r.toStringAsFixed(0);
-  return v.toStringAsFixed(1);
-}
+String _mm(double v) => dimText(v);
 
 /// The bytes of a drawing, ready to write to a file. UTF-8, because the file
 /// says AC1021 and every reader of AC1021 reads UTF-8.

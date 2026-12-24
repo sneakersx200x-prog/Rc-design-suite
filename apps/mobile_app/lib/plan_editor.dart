@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
+import 'drawing_units.dart';
+import 'plan_editor/plan_geometry.dart' show lengthText;
 
 /// One line he drew on the plan, in metres from the origin at the plan's
 /// bottom-left corner, with what he decided it is once it was drawn.
@@ -764,9 +766,9 @@ class PlanEditorPainter extends CustomPainter {
     double dyM, {
     required bool straight,
   }) => straight
-      ? '${lengthM.toStringAsFixed(2)} m'
-      : '${lengthM.toStringAsFixed(2)} m '
-            '(${dxM.abs().toStringAsFixed(2)} × ${dyM.abs().toStringAsFixed(2)})';
+      ? lengthText(lengthM)
+      : '${lengthText(lengthM)} '
+            '(${lengthText(dxM.abs())} x ${lengthText(dyM.abs())})';
 
   void _label(Canvas canvas, String text, Offset at, Color color) {
     final tp = TextPainter(
