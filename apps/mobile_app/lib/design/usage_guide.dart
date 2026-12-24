@@ -16,6 +16,12 @@
 //
 // It is deliberately not a paragraph. He asked for the flow in the first two
 // lines, and a paragraph is what he was already not reading.
+//
+// KNOWN GAP, not a finished thing: the guide text in the data files is Arabic
+// only. A project set to English draws an English screen with an Arabic guide
+// behind this row. The fix is a translation pass over the guide data (each line
+// through the dictionary), and until it is done this stays a gap rather than
+// becoming an English screen that quietly instructs in Arabic.
 import 'package:material_ui/material_ui.dart';
 
 /// One step: a number, a name, and the line that says what to do.
