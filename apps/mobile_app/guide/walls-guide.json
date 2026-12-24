@@ -431,7 +431,8 @@
    "status": "inApp",
    "source": "code",
    "note": "**٢٠٣/٢٠٢٥** — بند ٦-٨-٣-٢ بيحدد حد أدنى لسمك المنطقة الحرجة = ٠٫١ × الارتفاع الصافي، وبند ٦-٨-١ بيحصر بنود ٦-٥ جواه. لما محدش يقول إن الحائط جزء من النظام الزلزالي ولا لأ، الحد بيتطبق كبديل والخطوة بتقول كده صريح؛ ولو الحائط متقال إنه مش زلزالي بيرجع لبوابة الطريقة المبسطة وحدها.\n\nالخطوة كانت بتتحسب في المحرك ومالهاش صف في الدليل، فكانت بتتحسب ومش بتترسم — الصف ده بيوصلها للشاشة.",
-   "id": "WALL-05B"
+   "id": "WALL-05B",
+   "comment": "The seismic floor on the thickness. The engine has computed it since\n6-8-3-2 was read, and the screen had no row for it, so a wall whose\nthickness is under the floor said nothing about it. It is its own row\nbecause the gate above is a condition on a method and this is a floor on\nthe dimension."
   },
   {
    "n": "٦",
