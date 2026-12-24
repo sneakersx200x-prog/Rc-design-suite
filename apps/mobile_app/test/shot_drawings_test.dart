@@ -64,7 +64,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.dark),
         home: Scaffold(
-          backgroundColor: const Color(0xFF0A0A0A),
+          backgroundColor: palette.SheetPalette.dark.ground,
           body: Center(
             child: SizedBox(
               width: 340,
@@ -122,7 +122,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.dark),
         home: Scaffold(
-          backgroundColor: const Color(0xFF0A0A0A),
+          backgroundColor: palette.SheetPalette.dark.ground,
           body: Center(
             child: SizedBox(
               width: 400,
@@ -198,7 +198,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.dark),
         home: Scaffold(
-          backgroundColor: const Color(0xFF0A0A0A),
+          backgroundColor: palette.SheetPalette.dark.ground,
           body: Center(
             child: SizedBox(
               width: 400,
@@ -228,7 +228,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.dark),
         home: Scaffold(
-          backgroundColor: const Color(0xFF0A0A0A),
+          backgroundColor: palette.SheetPalette.dark.ground,
           body: Center(
             child: SizedBox(
               width: 460,

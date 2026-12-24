@@ -13,25 +13,29 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/design/tokens.dart' show SheetPalette;
 import 'package:astruct/painters.dart';
 
 const _key = ValueKey('shot');
 
 Widget _sheet(CustomPainter painter, {double w = 340, double h = 200}) {
+  // The ground comes from the sheet palette the app draws on, never from a
+  // literal here: a test that types its own background is testing a background
+  // the user will never see.
+  final ground = SheetPalette.dark.ground;
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: buildAstructTheme(Brightness.dark),
     home: Scaffold(
-      backgroundColor: const Color(0xFF06121F),
+      backgroundColor: ground,
       body: Center(
         child: RepaintBoundary(
           key: _key,
           child: Container(
             width: w,
             height: h,
-            color: const Color(0xFF06121F),
+            color: ground,
             child: CustomPaint(painter: painter, size: Size(w, h)),
           ),
         ),
