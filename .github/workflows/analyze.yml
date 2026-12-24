@@ -115,6 +115,25 @@ jobs:
         run: |
           python3 tool/row_sources.py --check lib/walls_screen.dart
 
+      # A screen that changes without its golden changing is the failure this
+      # guard is for: three PNGs on train were older than the screens they
+      # compare, and each one was found by a person, not by the build. A warning
+      # rather than a failure, because not every change under lib/ moves a pixel
+      # and a guard that cries red on a comment gets turned off.
+      - name: a screen changed without its golden
+        run: |
+          BASE=${{ github.event.before }}
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "no base commit on this event; skipping the golden drift warning"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BASE" HEAD -- apps/mobile_app/lib | wc -l)
+          GOLDENS=$(git diff --name-only "$BASE" HEAD -- apps/mobile_app/test/goldens | wc -l)
+          if [ "$CHANGED" -gt 0 ] && [ "$GOLDENS" -eq 0 ]; then
+            echo "::warning::$CHANGED file(s) under lib/ changed and no golden did. If a screen renders differently, record its golden with the reason in the commit."
+            git diff --name-only "$BASE" HEAD -- apps/mobile_app/lib | head -20
+          fi
+
       # lib/pending_clauses.dart is committed so a fresh clone compiles with no
       # manual step, and it is generated from tool/citations.txt so the two can
       # drift. This regenerates it and fails when the committed copy is not what

@@ -458,6 +458,16 @@ def main():
         f"{len(printed & seen)} a printed-order note, "
         f"{len(absent & seen)} absent from the print or from an earlier one)"
     )
+    # The whole forbidden list, every run, not only the numbers that turned up
+    # in the code: a rule that is only visible when it fires cannot be read,
+    # and a mechanism that forbids one number at a time is discovered one
+    # number at a time.
+    if not bad:
+        print(f"  the forbidden list holds {len(FORBIDDEN)} number(s), none cited:")
+    else:
+        print(f"  the forbidden list holds {len(FORBIDDEN)} number(s):")
+    for number, why in sorted(FORBIDDEN.items()):
+        print(f"    {number} - {why}")
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:

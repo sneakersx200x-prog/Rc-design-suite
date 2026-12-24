@@ -190,6 +190,12 @@
 4-2-2-2 | المدخلات Inputs!I1150
 4-2-3-2 | المدخلات Inputs!I340
 4-2-3-3 | المدخلات Inputs!I704
+# THE BOOK'S OWN ORDER, chapter 4: it prints 4-2-5 (short brackets, p.4-33)
+#   and 4-2-5-1 (the hinged bearing joint, p.4-36) BEFORE 4-2-4 (bearing,
+#   p.4-49). Read on the page at 1200 dpi and verified: 4-2-2-3 is punching
+#   (pp.4-25 to 4-31), 4-2-2-4 friction shear (p.4-32), 4-2-4-1 the maximum
+#   bearing load (p.4-49). The order looks wrong and is the book's; do not
+#   "fix" it, and do not move 4-2-5-x onto another subject.
 4-2-4-1 | المدخلات Inputs!A908
 4-2-4-2 | كاب خوازيق Pile Cap!B169
 4-2-5-1 | المدخلات Inputs!I466
