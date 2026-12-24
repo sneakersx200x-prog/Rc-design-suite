@@ -18,9 +18,8 @@ Future<void> _loadFonts() async {
     'Manrope': 'assets/fonts/Manrope.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
     'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
-    'MaterialIcons': [
-      'test/fixtures/fonts/MaterialIcons-Regular.otf',
-    ].firstWhere((p) => File(p).existsSync(), orElse: () => ''),
+    'MaterialIcons': ['test/fixtures/fonts/MaterialIcons-Regular.otf']
+        .firstWhere((p) => File(p).existsSync(), orElse: () => ''),
   }.entries) {
     final f = File(e.value);
     if (!f.existsSync()) continue;
@@ -66,8 +65,9 @@ void main() {
     await _shoot(t, 'combined_values_360');
   });
 
-  testWidgets('combined footing: the inputs card says whose numbers they are',
-      (t) async {
+  testWidgets('combined footing: the inputs card says whose numbers they are', (
+    t,
+  ) async {
     CombinedFootingProject.shared.update(
       const CombinedFootingInput(qAllKnm2: 150, fcu: 40, fy: 500),
     );

@@ -12,9 +12,7 @@ import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/ownership.dart';
 
 Future<void> _fonts() async {
-  final icons = File(
-    'test/fixtures/fonts/MaterialIcons-Regular.otf',
-  );
+  final icons = File('test/fixtures/fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
     final l = FontLoader('MaterialIcons');
     l.addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));

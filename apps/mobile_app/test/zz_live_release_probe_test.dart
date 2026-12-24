@@ -19,12 +19,18 @@ void main() {
     final check = await checkForLatestRelease(
       fetch: (url, timeout) async => FetchBody.answer(body),
     );
-    expect(check.isOk, isTrue, reason: 'the app could not read the live release');
+    expect(
+      check.isOk,
+      isTrue,
+      reason: 'the app could not read the live release',
+    );
     final release = check.release!;
     // ignore: avoid_print
-    print('LIVE version=${release.version} build=${release.build} '
-        'stamp=${release.stamp} digest=${release.hasVerifiableDigest} '
-        'url=${release.downloadUrl}');
+    print(
+      'LIVE version=${release.version} build=${release.build} '
+      'stamp=${release.stamp} digest=${release.hasVerifiableDigest} '
+      'url=${release.downloadUrl}',
+    );
     expect(release.version, '1.17.0');
     expect(release.build, 22);
     expect(release.hasVerifiableDigest, isTrue);
@@ -50,11 +56,15 @@ void main() {
       installedBuild: kAppBuild,
     );
     // ignore: avoid_print
-    print('LIVE notice for 1.16.1+20=$forOld  for 1.17.0+21=$forBehind  '
-        'for 1.17.0+22=$forSame');
+    print(
+      'LIVE notice for 1.16.1+20=$forOld  for 1.17.0+21=$forBehind  '
+      'for 1.17.0+22=$forSame',
+    );
     // ignore: avoid_print
-    print('LIVE noticeDue on this build (${kAppVersion}+${kAppBuild}) = '
-        '${UpdateGate.noticeDue(check)}');
+    print(
+      'LIVE noticeDue on this build (${kAppVersion}+${kAppBuild}) = '
+      '${UpdateGate.noticeDue(check)}',
+    );
     expect(forOld, isTrue);
     expect(forBehind, isTrue);
     expect(forSame, isFalse);
@@ -64,8 +74,10 @@ void main() {
   test('the app own socket against the live endpoint', () async {
     final check = await checkForLatestRelease();
     // ignore: avoid_print
-    print('SOCKET ok=${check.isOk} failure=${check.failure} '
-        'version=${check.release?.version} build=${check.release?.build}');
+    print(
+      'SOCKET ok=${check.isOk} failure=${check.failure} '
+      'version=${check.release?.version} build=${check.release?.build}',
+    );
     expect(check.isOk, isTrue, reason: 'socket: ${check.failure}');
   });
 }
