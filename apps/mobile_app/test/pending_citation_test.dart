@@ -26,16 +26,24 @@ void main() {
     expect(pattern.hasMatch('Table (4-10) of cl. 4-4-1-3'), isTrue);
   });
 
-  test('a file that names Eq 4-82 carries the pending note', () {
+  test('Eq 4-82 is cited where the print has it', () {
+    // The survey of the print: [4-82] is cl. 4-3-1-5-2, p. 4-66, and the
+    // allowable limits are cl. 4-3-1-3-4, p. 4-63. The two numbers sit beside
+    // each other and differ in one digit, so a file that swaps them reads as
+    // authority and carries none.
     for (final name in ['slab_thickness_path.dart', 'slab_deflection.dart']) {
       final text = File('lib/$name').readAsStringSync();
-      expect(text, contains('Eq 4-82'), reason: '$name cites the equation');
+      expect(text, contains('4-3-1-5-2'), reason: '$name cites Eq 4-82');
       expect(
-        text,
-        contains('PENDING'),
-        reason: '$name names a sub-clause for Eq 4-82 that is not confirmed',
+        text.contains('PENDING'),
+        isFalse,
+        reason: '$name still carries a pending note the survey has settled',
       );
-      expect(text, contains('do not treat the sub-clause as verified'));
     }
+    expect(
+      File('lib/slab_deflection.dart').readAsStringSync(),
+      contains('4-3-1-3-4'),
+      reason: 'the allowable limits are cl. 4-3-1-3-4, p. 4-63',
+    );
   });
 }

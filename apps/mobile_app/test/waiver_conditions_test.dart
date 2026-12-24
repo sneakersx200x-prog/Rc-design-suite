@@ -1,0 +1,103 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/layout_engine.dart';
+
+// Table (4-10) of cl. 4-3-1-5 carries conditions, and a condition that is only
+// stated is not checked. Each one here is fed a case that fails it and a case
+// that sits inside it.
+
+void main() {
+  final inside = deflectionWaiver(
+    shortSpanM: 5,
+    fyMpa: 420,
+    shortContinuity: 2,
+  );
+
+  test('a panel inside every condition gets the table', () {
+    expect(inside.applies, isTrue);
+    expect(inside.ratio, closeTo(31, 1e-9));
+    expect(inside.requiredMm, closeTo(5000 / 31, 1e-6));
+  });
+
+  test('a span over 6 m is outside the table', () {
+    final over = deflectionWaiver(
+      shortSpanM: 6.5,
+      fyMpa: 420,
+      shortContinuity: 2,
+    );
+    expect(over.applies, isFalse);
+    expect(over.reason, contains('over 6 m'));
+  });
+
+  test(
+    'a cantilever over 2 m is outside the table, though it is under 6 m',
+    () {
+      // The case the span check alone would pass: 5 m on a cantilever.
+      final long = deflectionWaiver(
+        shortSpanM: 5,
+        fyMpa: 420,
+        shortContinuity: 2,
+        cantilever: true,
+      );
+      expect(long.applies, isFalse, reason: '2 m is the cantilever limit');
+      expect(long.reason, contains('cantilever is over 2 m'));
+      final short = deflectionWaiver(
+        shortSpanM: 1.8,
+        fyMpa: 420,
+        shortContinuity: 2,
+        cantilever: true,
+      );
+      expect(short.applies, isTrue);
+    },
+  );
+
+  test('fy over 500 MPa puts the table out of its licence', () {
+    final high = deflectionWaiver(
+      shortSpanM: 5,
+      fyMpa: 550,
+      shortContinuity: 2,
+    );
+    expect(high.applies, isFalse);
+    expect(high.reason, contains('over 500'));
+  });
+
+  test('a live load over 5 kN/m2 is outside the table', () {
+    final heavy = deflectionWaiver(
+      shortSpanM: 5,
+      fyMpa: 420,
+      shortContinuity: 2,
+      liveKnm2: 6,
+    );
+    expect(heavy.applies, isFalse);
+    expect(heavy.reason, contains('over 5'));
+  });
+
+  test('the fy correction is Eq [4-81] and it is flagged when it bites', () {
+    // At 420 the table stands as printed; at 500 the ratio moves by
+    // 0.40 + 500/700 = 1.114 and the sheet has to say so.
+    expect(inside.fyCorrectionPending, isFalse);
+    final at500 = deflectionWaiver(
+      shortSpanM: 5,
+      fyMpa: 500,
+      shortContinuity: 2,
+    );
+    expect(at500.fyCorrectionPending, isTrue);
+    expect(at500.ratio, closeTo(31 * (0.40 + 500 / 700), 1e-9));
+  });
+
+  test('a T section carries its factor, and a solid slab carries 1.00', () {
+    final solid = deflectionWaiver(
+      shortSpanM: 5,
+      fyMpa: 420,
+      shortContinuity: 2,
+    );
+    final tee = deflectionWaiver(
+      shortSpanM: 5,
+      fyMpa: 420,
+      shortContinuity: 2,
+      teeFactor: 0.8,
+    );
+    expect(solid.ratio, closeTo(31, 1e-9));
+    expect(tee.ratio, closeTo(31 * 0.8, 1e-9));
+  });
+}

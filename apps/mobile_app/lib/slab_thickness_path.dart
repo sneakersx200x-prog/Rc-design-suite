@@ -1,14 +1,9 @@
 // Slab thickness: a code path with its conditions tested, not a formula applied
 // everywhere.
 //
-// PENDING: which sub-clause owns Eq 4-82 is not confirmed. This file has it as
-// cl. 4-3-1-3-2, p 4-66; the survey of the print reads 4-3-1-3-2 at p. 4-62 as
-// Eq [4-73], the creep factor, so one of the two numbers is wrong. The equation
-// number, the page and the table are the parts to lean on until the page is
-// read; do not treat the sub-clause as verified.
-//
 // The two-way slab expression t = a(0.85 + fy/1600) / (15 + 25/(b/a) + 10 beta_p)
-// is Eq 4-82, p 4-66, and it comes with conditions. Where
+// is Eq 4-82 of cl. 4-3-1-5-2, p 4-66 - "two-way slabs supported on stiff beams"
+// - and it comes with conditions. Where
 // they hold, the app uses it. Where one of them fails, it falls back to the
 // span/depth ratios of 6-2-1-3-2 - a/35, a/40, a/45 by support condition - and
 // says which condition failed. A slab that used the short formula outside its
@@ -107,7 +102,7 @@ class SlabThickness {
       route == SlabThicknessRoute.codeEquation && !stiffnessChecked;
 
   String get clauseRef =>
-      route == SlabThicknessRoute.codeEquation ? '4-3-1-3-2' : '6-2-1-3-2';
+      route == SlabThicknessRoute.codeEquation ? '4-3-1-5-2' : '6-2-1-3-2';
 
   String get clausePage =>
       route == SlabThicknessRoute.codeEquation ? '4-66' : '6-7, 6-8';
@@ -120,7 +115,7 @@ class SlabThickness {
       ? (floorGoverns
             ? 'the span/depth minimum, cl. 6-2-1-3-2, which holds بأية حال; '
                   'Eq 4-82 asks less'
-            : 'Eq 4-82, cl. 4-3-1-3-2, its five readable conditions standing')
+            : 'Eq 4-82, cl. 4-3-1-5-2, its five readable conditions standing')
       : 'the span/depth ratio, cl. 6-2-1-3-2';
 
   /// What the row says, with the clause and, when it applies, the condition that

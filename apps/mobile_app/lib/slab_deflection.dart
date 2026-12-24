@@ -1,17 +1,13 @@
 // Slab deflection: the check that stands in when the thickness exemption does
 // not apply.
 //
-// PENDING: which sub-clause owns Eq 4-82 is not confirmed. This file has it as
-// cl. 4-3-1-3-2, p. 4-66; the survey of the print reads 4-3-1-3-2 at p. 4-62 as
-// Eq [4-73], the creep factor, so one of the two numbers is wrong. The equation
-// number, the page and the limits are the parts to lean on until the page is
-// read; do not treat the sub-clause as verified.
-//
-// Eq 4-82 (p. 4-66) is an exemption from computing deflection, and it holds only
-// while its five conditions do. A panel outside them has no
-// exemption, and this is the calculation it then needs: the effective moment
-// of inertia of cl. 4-3-4 (p. 4-60), the creep factor of p. 4-62, the limits
-// of pp. 4-63 and 4-64.
+// Eq 4-82 is cl. 4-3-1-5-2 (p. 4-66), "the case of two-way slabs supported on
+// stiff beams", and it is an exemption from computing deflection that holds
+// only while its five conditions do. A panel outside them has no exemption, and
+// this is the calculation it then needs: the effective moment of inertia of
+// cl. 4-3-4 (p. 4-60), the creep factor of p. 4-62 (Eq [4-73]), and the
+// allowable limits of cl. 4-3-1-3-4 (p. 4-63) with p. 4-64 - L/250 total,
+// L/450 on a cantilever, L/360 instantaneous, L/480 and L/240 for the rest.
 //
 // Every constant here is quoted with its clause and page. Where a page gives a
 // value the app does not have yet, the value is an argument with no default:

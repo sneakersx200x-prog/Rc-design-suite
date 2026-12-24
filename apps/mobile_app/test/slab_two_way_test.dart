@@ -121,7 +121,7 @@ void main() {
   });
 
   test('beta_p is the continuous edge over the perimeter, not one minus it', () {
-    // Hand-computed from Eq 4-82 (cl. 4-3-1-3-2, p. 4-66), not from the engine:
+    // Hand-computed from Eq 4-82 (cl. 4-3-1-5-2, p. 4-66), not from the engine:
     //   t = a (0.85 + fy/1600) / (15 + 25/(b/a) + 10 beta_p), a = short span.
     // For a 4.00 by 5.00 panel: a = 4000, b/a = 1.25, fy 400, so
     //   the numerator is 4000 * 1.1 = 4400 and the first two terms are 35.

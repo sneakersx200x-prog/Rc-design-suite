@@ -1469,7 +1469,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       // Three conditions on the slab, kept apart because they are three clauses:
       // Eq 4-82 for the bending, the a/divisor minimum of chapter six, and the
       // L/t of table (4-10) that decides whether a deflection calculation can be
-      // dropped. cl. 4-3-1-3(d) sends the minimum thickness back to chapter six,
+      // dropped. cl. 4-3-1-5(d) sends the minimum thickness back to chapter six,
       // so the table does not stand in place of the other two.
       SectionLabel(
         tr('THICKNESS: THREE CONDITIONS'),
@@ -1477,18 +1477,22 @@ class _LayoutScreenState extends State<LayoutScreen> {
       ),
       const SizedBox(height: 6),
       _condition(
-        tr('cl 4-3-1-3 · table (4-10), L/t at fy = 420'),
+        tr('cl 4-3-1-5 · table (4-10), L/t at fy = 420'),
         s.worstWaiverMm > 0
             ? '${s.worstWaiverMm.toStringAsFixed(0)} mm'
             : tr('not applicable'),
         s.waiverFyCorrectionPending
-            ? tr(
-                'cl 4-3-1-3(b) prints divide; applied as a multiplier (division reverses the direction) - REVIEW',
+            ? trf(
+                'cl 4-3-1-5(b) prints divide by Eq [4-81]; applied as a multiplier because division reverses the direction. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/t ratios are multiplied by 0.40 + fy/700 = {1} - REVIEW',
+                [
+                  (s.input.fyMpa ?? 0).toStringAsFixed(0),
+                  (0.40 + (s.input.fyMpa ?? 420) / 700).toStringAsFixed(3),
+                ],
               )
             : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
             : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm
-            ? tr('within cl 4-3-1-3 (L/t): this thickness carries it')
+            ? tr('within cl 4-3-1-5 (L/t): this thickness carries it')
             : trf(
                 '{0} mm carries it without a deflection calculation; at {1} mm the deflection is calculated',
                 [
@@ -1503,7 +1507,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         tr('never below 80 mm (cl 6-2-1-2-2-3)'),
       ),
       _condition(
-        tr('cl 4-3-1-3-2 · Eq 4-82'),
+        tr('cl 4-3-1-5-2 · Eq 4-82'),
         gov == null || !gov.waiverApplies
             ? '—'
             : '${gov.eqThicknessMm.toStringAsFixed(0)} mm',

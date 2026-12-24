@@ -29,7 +29,7 @@ void main() {
     expect(t.route, SlabThicknessRoute.codeEquation);
     expect(t.requiredMm, closeTo(133.54, 0.6));
     expect(t.failedCondition, isNull);
-    expect(t.rowText(), contains('4-3-1-3-2'));
+    expect(t.rowText(), contains('4-3-1-5-2'));
     expect(t.rowText(), contains('4-66'));
   });
 

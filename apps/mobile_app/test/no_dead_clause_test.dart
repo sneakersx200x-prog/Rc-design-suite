@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 //
 // The layout sheet's deflection waiver cited 4-4-1-3 in eight places for table
 // (4-10), the L/t ratios and the fy correction. The table is in cl. 4-3-1-3
-// (p. 4-65) and the two-way route that follows it is Eq 4-82 of cl. 4-3-1-3-2
+// (p. 4-65) and the two-way route that follows it is Eq 4-82 of cl. 4-3-1-5-2
 // (p. 4-66). This test is the guard: the dead number may not come back.
 
 void main() {
@@ -30,7 +30,8 @@ void main() {
   test('the waiver table cites the clause the page carries', () {
     final engine = File('lib/layout_engine.dart').readAsStringSync();
     expect(engine, contains('Table (4-10), p. 4-65'));
-    expect(engine, contains('cl. 4-3-1-3'));
-    expect(engine, contains('Eq 4-82 of cl. 4-3-1-3-2'));
+    expect(engine, contains('cl. 4-3-1-5'));
+    expect(engine, contains('Eq 4-82 of'));
+    expect(engine, contains('cl. 4-3-1-5-2'));
   });
 }
