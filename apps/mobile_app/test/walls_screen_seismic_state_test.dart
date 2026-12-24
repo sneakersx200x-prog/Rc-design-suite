@@ -57,23 +57,24 @@ void main() {
     expect(find.textContaining('فاشل'), findsNothing);
   });
 
-  testWidgets('a wall with the question unanswered shows the floor as a stand-in', (
-    tester,
-  ) async {
-    _project();
-    tester.view.physicalSize = const Size(400, 14000);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(home: WallGuideScreen(input: engineWall())),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'a wall with the question unanswered shows the floor as a stand-in',
+    (tester) async {
+      _project();
+      tester.view.physicalSize = const Size(400, 14000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(home: WallGuideScreen(input: engineWall())),
+      );
+      await tester.pumpAndSettle();
 
-    final row = find.textContaining('6-8-3-2');
-    expect(row, findsWidgets);
-    // The stand-in says it is one, and names what would replace it.
-    expect(find.textContaining('بديل'), findsWidgets);
-  });
+      final row = find.textContaining('6-8-3-2');
+      expect(row, findsWidgets);
+      // The stand-in says it is one, and names what would replace it.
+      expect(find.textContaining('بديل'), findsWidgets);
+    },
+  );
 
   testWidgets('a wall stated as not seismic drops the floor', (tester) async {
     _project();

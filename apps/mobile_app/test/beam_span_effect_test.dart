@@ -35,7 +35,8 @@ void main() {
           final reduction = 1 - (eff / cc) * (eff / cc);
           if (reduction > worstReduction) {
             worstReduction = reduction;
-            worstWhere = '${line.name}: ${(cc / 1000).toStringAsFixed(2)} m '
+            worstWhere =
+                '${line.name}: ${(cc / 1000).toStringAsFixed(2)} m '
                 'to ${(eff / 1000).toStringAsFixed(2)} m';
           }
         }
@@ -44,11 +45,17 @@ void main() {
 
     // The measurement is the point; the assertions only keep it honest.
     expect(lines, greaterThan(0));
-    expect(shorter, greaterThan(0),
-        reason: 'every line is over the effective span, or none is: the '
-            'measurement has to say which');
+    expect(
+      shorter,
+      greaterThan(0),
+      reason:
+          'every line is over the effective span, or none is: the '
+          'measurement has to say which',
+    );
     // ignore: avoid_print
-    print('lines $lines, shorter $shorter, worst moment reduction '
-        '${(worstReduction * 100).toStringAsFixed(1)}% at $worstWhere');
+    print(
+      'lines $lines, shorter $shorter, worst moment reduction '
+      '${(worstReduction * 100).toStringAsFixed(1)}% at $worstWhere',
+    );
   });
 }

@@ -12,51 +12,61 @@ import 'package:astruct/line_frame.dart';
 // columns and names them, and these tests hold it to that.
 
 void main() {
-  test('with no analysis at all, no column is designed and every one is named',
-      () {
-    final model = BuildingModel();
-    final design = modelColumnDesign(model, const ColumnsConfig(), const {}, null, null, const {}, const {});
-    expect(design.groups, isEmpty, reason: 'nothing may be designed');
-    expect(design.everyColumnAnalysed, isFalse);
-    expect(design.unanalysed.length, model.columns.length);
-    expect(
-      design.unanalysed.toSet(),
-      {for (final c in model.columns) 'C${c.id}'},
-      reason: 'each refused column is named by its code',
-    );
-  });
+  test(
+    'with no analysis at all, no column is designed and every one is named',
+    () {
+      final model = BuildingModel();
+      final design = modelColumnDesign(
+        model,
+        const ColumnsConfig(),
+        const {},
+        null,
+        null,
+        const {},
+        const {},
+      );
+      expect(design.groups, isEmpty, reason: 'nothing may be designed');
+      expect(design.everyColumnAnalysed, isFalse);
+      expect(design.unanalysed.length, model.columns.length);
+      expect(design.unanalysed.toSet(), {
+        for (final c in model.columns) 'C${c.id}',
+      }, reason: 'each refused column is named by its code');
+    },
+  );
 
-  test('a partial analysis designs the columns it covers and refuses the rest',
-      () {
-    final model = BuildingModel();
-    final line = model.beamLines.first;
-    final partial = <String, LineFrameResult>{
-      line.name: solveLineFrameEnveloped(model, line),
-    };
-    final design = modelColumnDesign(
-      model,
-      const ColumnsConfig(),
-      const {},
-      null,
-      null,
-      const {},
-      partial,
-    );
-    expect(design.unanalysed, isNotEmpty);
-    expect(design.everyColumnAnalysed, isFalse);
-    // The columns on the analysed line are designed, and the ones off it are
-    // not: no group is printed for a refused column.
-    final designed = {for (final g in design.groups) g.code.split('-').first};
-    for (final code in design.unanalysed) {
-      expect(designed.contains(code), isFalse, reason: '$code is refused');
-    }
-    // Every column is either designed or named, and never both.
-    expect(
-      designed.length + design.unanalysed.length,
-      model.columns.length,
-      reason: 'no column disappears silently',
-    );
-  });
+  test(
+    'a partial analysis designs the columns it covers and refuses the rest',
+    () {
+      final model = BuildingModel();
+      final line = model.beamLines.first;
+      final partial = <String, LineFrameResult>{
+        line.name: solveLineFrameEnveloped(model, line),
+      };
+      final design = modelColumnDesign(
+        model,
+        const ColumnsConfig(),
+        const {},
+        null,
+        null,
+        const {},
+        partial,
+      );
+      expect(design.unanalysed, isNotEmpty);
+      expect(design.everyColumnAnalysed, isFalse);
+      // The columns on the analysed line are designed, and the ones off it are
+      // not: no group is printed for a refused column.
+      final designed = {for (final g in design.groups) g.code.split('-').first};
+      for (final code in design.unanalysed) {
+        expect(designed.contains(code), isFalse, reason: '$code is refused');
+      }
+      // Every column is either designed or named, and never both.
+      expect(
+        designed.length + design.unanalysed.length,
+        model.columns.length,
+        reason: 'no column disappears silently',
+      );
+    },
+  );
 
   test('the design the app runs covers every column', () {
     final model = BuildingModel();

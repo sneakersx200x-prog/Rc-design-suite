@@ -1408,8 +1408,8 @@ const Map<String, String> _ar = {
   'not braced': 'غير مقيد',
   "The clause asks for these five. The code cannot check any of them from the model, so each is yours to confirm, and the wording is the clause's own. Until all five are confirmed the column is designed on the unbraced limits (the longer of the two).":
       'البند بيطلب الخمسة دول. الكود مش قادر يتحقق من ولا واحد فيهم من الموديل، '
-          'فكل واحد تأكيدك انت، والنص هو نص البند نفسه. ولحد ما الخمسة يتأكدوا، '
-          'العمود بيتصمم على حدود غير المقيد (الأطول).',
+      'فكل واحد تأكيدك انت، والنص هو نص البند نفسه. ولحد ما الخمسة يتأكدوا، '
+      'العمود بيتصمم على حدود غير المقيد (الأطول).',
   'no condition confirmed - unbraced limits':
       'مفيش شرط متأكد - حدود غير المقيد',
   'still open: {0}': 'لسه مفتوح: {0}',
@@ -1420,14 +1420,14 @@ const Map<String, String> _ar = {
   'not stated': 'مش متقال',
   "Nobody said, so the critical-region spacing is not claimed. This is not the same as \"not seismic\".":
       'محدش قال، فالتباعد في المنطقة الحرجة مش مدّعى. وده مش زي «مش زلزالي»: '
-          'التانية إجابة والأولى سؤال محدش جاوبه.',
-  "Stated as not seismic: the critical-region spacing does not apply, and the ordinary shear spacing is the one on the row.":
-      'متقال إنها مش زلزالية: تباعد المنطقة الحرجة مش واجب، وتباعد القص العادي هو اللي في الصف.',
+      'التانية إجابة والأولى سؤال محدش جاوبه.',
+  "Stated as not seismic: the critical-region spacing does not apply, and the ordinary shear spacing is the one on the row.": 'متقال إنها مش زلزالية: تباعد المنطقة الحرجة مش واجب، وتباعد القص العادي هو اللي في الصف.',
   "Stated as seismic: the first link 50 mm from the support face, and the critical-region spacing is the least of h/4, 8 d_b, 24 d_s and 200 mm.":
       'متقال إنها زلزالية: أول كناة ٥٠ مم من وجه الركيزة، وتباعد المنطقة الحرجة أقل من '
-          'h/4 و8d_b و24d_s و٢٠٠ مم.',
+      'h/4 و8d_b و24d_s و٢٠٠ مم.',
   'Seismic system': 'النظام الزلزالي',
-  '1 seismic · 2 not · empty = not stated': '١ زلزالي · ٢ مش زلزالي · فاضي = مش متقال',
+  '1 seismic · 2 not · empty = not stated':
+      '١ زلزالي · ٢ مش زلزالي · فاضي = مش متقال',
   'No walls yet': 'لسه مفيش حوائط',
 };
 

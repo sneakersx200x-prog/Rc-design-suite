@@ -36,7 +36,10 @@ void main() {
     );
     expect(four.braceResolved, BraceState.unknown);
     expect(four.isBraced, isFalse);
-    expect(four.braceUnconfirmed.single.clause, 'انتظام الأحمال على كامل الارتفاع');
+    expect(
+      four.braceUnconfirmed.single.clause,
+      'انتظام الأحمال على كامل الارتفاع',
+    );
   });
 
   test('all five confirmed is braced and drops the note', () {

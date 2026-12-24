@@ -81,7 +81,11 @@ void main() {
         // The joint is in equilibrium to rounding, and it is carrying real
         // moments: a zero sum of zeros would prove nothing.
         expect(largest, greaterThan(1.0), reason: 'joint $s at level $l');
-        expect(sum.abs(), lessThan(1e-6 * largest), reason: 'joint $s at level $l');
+        expect(
+          sum.abs(),
+          lessThan(1e-6 * largest),
+          reason: 'joint $s at level $l',
+        );
       }
     }
   });
@@ -154,51 +158,54 @@ void main() {
     expect(sum.abs(), closeTo(m, 1e-9));
   });
 
-  test('the column above and the column below split the joint by stiffness', () {
-    // The case the app has to get right: a joint with a column below and a
-    // column above. When the two are the same section and height, the joint
-    // moment halves between them; when the lower one is twice as stiff, it
-    // takes two thirds.
-    double lowerShare(double lowerInertia, double upperInertia) {
-      const e = 30e6, height = 3.0;
-      final nodes = [
-        FrameNode(x: 0, y: 0, fixX: true, fixY: true, fixR: true),
-        FrameNode(x: 0, y: height, fixX: true, fixY: true),
-        FrameNode(x: 0, y: 2 * height, fixX: true, fixY: true, fixR: true),
-      ];
-      final frame = Frame(
-        nodes: nodes,
-        members: [
-          FrameMember(
-            i: 0,
-            j: 1,
-            eModulusKNm2: e,
-            areaM2: 0.16,
-            inertiaM4: lowerInertia,
-          ),
-          FrameMember(
-            i: 1,
-            j: 2,
-            eModulusKNm2: e,
-            areaM2: 0.16,
-            inertiaM4: upperInertia,
-          ),
-        ],
-        loads: const [FrameLoad(1, mz: 90)],
-      );
-      final r = frame.solve();
-      // Both members' moments at the joint, as a share of the 90 applied.
-      final lower = r.memberEndForces[0][5].abs();
-      final upper = r.memberEndForces[1][2].abs();
-      expect(lower + upper, closeTo(90, 1e-9));
-      return lower / 90;
-    }
+  test(
+    'the column above and the column below split the joint by stiffness',
+    () {
+      // The case the app has to get right: a joint with a column below and a
+      // column above. When the two are the same section and height, the joint
+      // moment halves between them; when the lower one is twice as stiff, it
+      // takes two thirds.
+      double lowerShare(double lowerInertia, double upperInertia) {
+        const e = 30e6, height = 3.0;
+        final nodes = [
+          FrameNode(x: 0, y: 0, fixX: true, fixY: true, fixR: true),
+          FrameNode(x: 0, y: height, fixX: true, fixY: true),
+          FrameNode(x: 0, y: 2 * height, fixX: true, fixY: true, fixR: true),
+        ];
+        final frame = Frame(
+          nodes: nodes,
+          members: [
+            FrameMember(
+              i: 0,
+              j: 1,
+              eModulusKNm2: e,
+              areaM2: 0.16,
+              inertiaM4: lowerInertia,
+            ),
+            FrameMember(
+              i: 1,
+              j: 2,
+              eModulusKNm2: e,
+              areaM2: 0.16,
+              inertiaM4: upperInertia,
+            ),
+          ],
+          loads: const [FrameLoad(1, mz: 90)],
+        );
+        final r = frame.solve();
+        // Both members' moments at the joint, as a share of the 90 applied.
+        final lower = r.memberEndForces[0][5].abs();
+        final upper = r.memberEndForces[1][2].abs();
+        expect(lower + upper, closeTo(90, 1e-9));
+        return lower / 90;
+      }
 
-    final equal = 0.4 * 0.4 * 0.4 * 0.4 / 12;
-    expect(lowerShare(equal, equal), closeTo(0.5, 1e-9));
-    expect(lowerShare(2 * equal, equal), closeTo(2 / 3, 1e-9));
-    expect(lowerShare(equal, 3 * equal), closeTo(0.25, 1e-9));
-  });
+      final equal = 0.4 * 0.4 * 0.4 * 0.4 / 12;
+      expect(lowerShare(equal, equal), closeTo(0.5, 1e-9));
+      expect(lowerShare(2 * equal, equal), closeTo(2 / 3, 1e-9));
+      expect(lowerShare(equal, 3 * equal), closeTo(0.25, 1e-9));
+    },
+  );
 
   test('on the app\'s own line frame, the column takes the joint\'s balance', () {
     // The frame the column design actually reads: one beam line with its
@@ -228,7 +235,8 @@ void main() {
         }
 
         // The column below the joint ends there; the column above starts there.
-        if (level - 1 < mesh.storeys) add(mesh.columnMember(level - 1, support), true);
+        if (level - 1 < mesh.storeys)
+          add(mesh.columnMember(level - 1, support), true);
         if (level <= mesh.storeys && level < mesh.storeys) {
           add(mesh.columnMember(level, support), false);
         }
@@ -236,7 +244,11 @@ void main() {
         if (support > 0) add(mesh.beamMember(level, support - 1), true);
         if (support < spans.length) add(mesh.beamMember(level, support), false);
 
-        expect(largest, greaterThan(0.5), reason: 'joint $support at level $level');
+        expect(
+          largest,
+          greaterThan(0.5),
+          reason: 'joint $support at level $level',
+        );
         expect(
           sum.abs(),
           lessThan(1e-6 * largest),

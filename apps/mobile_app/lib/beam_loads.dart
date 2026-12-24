@@ -189,6 +189,7 @@ BeamLineDesign designBeamLineWithLoads(
   double columnWidthM = 0.5,
   double? fcu,
   double? fy,
+
   /// cl 6-8-2-2-3: whether this line is part of a seismic frame. Null is not
   /// stated, which is not the same as "not seismic" - see BeamDesignInputs.
   bool? seismicBeam,

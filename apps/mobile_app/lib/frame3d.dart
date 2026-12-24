@@ -464,10 +464,7 @@ class Frame3 {
       }
       fixedEnds.add(qf);
 
-      final map = [
-        ...nodes[m.i].dofs,
-        ...nodes[m.j].dofs,
-      ];
+      final map = [...nodes[m.i].dofs, ...nodes[m.j].dofs];
       for (var a = 0; a < 12; a++) {
         final ra = map[a];
         if (ra < 0) continue;

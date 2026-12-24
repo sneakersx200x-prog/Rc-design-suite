@@ -9,19 +9,20 @@ import 'package:astruct/walls_engine.dart';
 // resistance above the clause's ceiling: the unsafe direction, and the one
 // this test exists to catch.
 
-WallInput wall({double rho = 0.8, double fcu = 30, double fy = 240}) => WallInput(
-  t: 200,
-  hw: 3000,
-  lw: 4000,
-  lf: 3000,
-  braced: true,
-  support: Support.multiple,
-  n: 1500,
-  m: 150,
-  rho: rho,
-  fcu: fcu,
-  fy: fy,
-);
+WallInput wall({double rho = 0.8, double fcu = 30, double fy = 240}) =>
+    WallInput(
+      t: 200,
+      hw: 3000,
+      lw: 4000,
+      lf: 3000,
+      braced: true,
+      support: Support.multiple,
+      n: 1500,
+      m: 150,
+      rho: rho,
+      fcu: fcu,
+      fy: fy,
+    );
 
 void main() {
   const gamC = 1.5;

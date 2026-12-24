@@ -344,9 +344,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       ? 0.0
       : result.spans.map((e) => e.lengthM).reduce(math.max);
   final unbracedHeld = inp.unbracedLengthMm > 0;
-  final unbracedMm = unbracedHeld
-      ? inp.unbracedLengthMm
-      : longestSpanM * 1000;
+  final unbracedMm = unbracedHeld ? inp.unbracedLengthMm : longestSpanM * 1000;
   // Bearing is the reaction at the support, which is every span pushing in
   // together. That is not the one-sided shear at the face the stirrups are
   // sized for, and the two must not be swapped.

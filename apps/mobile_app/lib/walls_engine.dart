@@ -89,7 +89,10 @@ WallThickness wallThickness({
   required bool? seismic,
   double minThicknessMm = WallsEngine.minThickness,
 }) {
-  final gate = math.max(minThicknessMm, 0.04 * math.min(effectiveHeightMm, lengthMm));
+  final gate = math.max(
+    minThicknessMm,
+    0.04 * math.min(effectiveHeightMm, lengthMm),
+  );
   final floor = 0.1 * clearHeightMm;
   final applies = seismic != false;
   final governing = applies && floor > gate ? floor : gate;
@@ -469,11 +472,11 @@ class WallsEngine {
       StepValue.computed(
         'thickness_6812',
         '${thickness.governingClause}: t = ${fmt(i.t, 0)} مم مقابل '
-        '${fmt(thickness.governing, 0)} مم — '
-        '${thickness.ok(i.t) ? "مقبول" : "مرفوض: أقل من الحد"}'
-        '${thickness.floorMm == null ? "" : " · ٦-٨-٣-٢: ٠٫١ × الارتفاع الصافي ${fmt(i.hw, 0)} = ${fmt(thickness.floorMm!, 0)} مم"}'
-        ' · ٦-٥-٢-١-٢-ج (بوابة الطريقة المبسطة): ${fmt(thickness.gateMm, 0)} مم'
-        ' · ${thickness.note}',
+            '${fmt(thickness.governing, 0)} مم — '
+            '${thickness.ok(i.t) ? "مقبول" : "مرفوض: أقل من الحد"}'
+            '${thickness.floorMm == null ? "" : " · ٦-٨-٣-٢: ٠٫١ × الارتفاع الصافي ${fmt(i.hw, 0)} = ${fmt(thickness.floorMm!, 0)} مم"}'
+            ' · ٦-٥-٢-١-٢-ج (بوابة الطريقة المبسطة): ${fmt(thickness.gateMm, 0)} مم'
+            ' · ${thickness.note}',
         StepBasis.code,
       ),
     );

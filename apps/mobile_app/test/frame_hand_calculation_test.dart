@@ -47,9 +47,7 @@ void main() {
           FrameNode(x: 0, y: 0, fixX: true, fixY: true, fixR: true),
           FrameNode(x: l, y: 0, fixX: true, fixY: true, fixR: true),
         ],
-        members: [
-          _member(0, 1, areaM2: 0.125, inertiaM4: _i(250, 600), w: w),
-        ],
+        members: [_member(0, 1, areaM2: 0.125, inertiaM4: _i(250, 600), w: w)],
       );
       final r = frame.solve();
       final expected = w * l * l / 12;
@@ -84,9 +82,7 @@ void main() {
             FrameNode(x: 0, y: 0, fixX: true, fixY: true, fixR: true),
             FrameNode(x: l, y: 0),
           ],
-          members: [
-            _member(0, 1, areaM2: 0.125, inertiaM4: inertia, w: udl),
-          ],
+          members: [_member(0, 1, areaM2: 0.125, inertiaM4: inertia, w: udl)],
           loads: [
             if (tip != 0 || tipMoment != 0)
               FrameLoad(1, fy: tip, mz: tipMoment),
@@ -129,10 +125,7 @@ void main() {
       final udlY = udl.displacements[1];
       final tipY = tip.displacements[1];
       expect(udlY.sign, tipY.sign);
-      expect(
-        udl.memberEndForces[0][2].sign,
-        tip.memberEndForces[0][2].sign,
-      );
+      expect(udl.memberEndForces[0][2].sign, tip.memberEndForces[0][2].sign);
       // The two base moments are wL^2/2 and PL, and neither is the other.
       expect(
         udl.memberEndForces[0][2].abs() / tip.memberEndForces[0][2].abs(),
@@ -143,7 +136,10 @@ void main() {
     test('an upward load sends the tip up and turns the base moment over', () {
       final down = cantilever(tip: p).solve();
       final up = cantilever(tip: -p).solve();
-      expect(up.memberEndForces[0][2], closeTo(-down.memberEndForces[0][2], 1e-9));
+      expect(
+        up.memberEndForces[0][2],
+        closeTo(-down.memberEndForces[0][2], 1e-9),
+      );
       expect(up.displacements[1], closeTo(-down.displacements[1], 1e-9));
     });
 
@@ -166,9 +162,11 @@ void main() {
     // gives the rotation.
     const span = 5.0, height = 3.0, w = 20.0;
     final ib = _i(250, 600), ic = _i(400, 400);
-    final theta = -(w * span * span / 12) / (4 * _e * ic / height + 2 * _e * ib / span);
+    final theta =
+        -(w * span * span / 12) / (4 * _e * ic / height + 2 * _e * ib / span);
     final columnClosedForm = (4 * _e * ic / height * theta).abs();
-    final beamClosedForm = (w * span * span / 12 + 2 * _e * ib / span * theta).abs();
+    final beamClosedForm = (w * span * span / 12 + 2 * _e * ib / span * theta)
+        .abs();
 
     Frame portal() => Frame(
       nodes: [
@@ -220,8 +218,18 @@ void main() {
           FrameNode(x: span, y: height),
         ],
         members: [
-          _member(0, 2, areaM2: side * side, inertiaM4: side * side * side * side / 12),
-          _member(1, 3, areaM2: side * side, inertiaM4: side * side * side * side / 12),
+          _member(
+            0,
+            2,
+            areaM2: side * side,
+            inertiaM4: side * side * side * side / 12,
+          ),
+          _member(
+            1,
+            3,
+            areaM2: side * side,
+            inertiaM4: side * side * side * side / 12,
+          ),
           _member(2, 3, areaM2: 0.15, inertiaM4: ib, w: w),
         ],
       );

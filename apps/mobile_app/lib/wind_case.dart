@@ -182,10 +182,10 @@ List<LoadCase> windCases({
         LoadCase(
           name: name,
           type: LoadCaseType.wind,
-        // Two wind directions are alternatives of one action, never a sum:
-        // the contract's consumer enumerates across them, and an unmarked
-        // pair is refused. The field lives in the contract and is set here.
-        alternative: true,
+          // Two wind directions are alternatives of one action, never a sum:
+          // the contract's consumer enumerates across them, and an unmarked
+          // pair is refused. The field lives in the contract and is set here.
+          alternative: true,
           effects: const {},
           complete: false,
           reason:

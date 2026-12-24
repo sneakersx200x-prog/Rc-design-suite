@@ -20,7 +20,6 @@ void seedWalls(List<WallInput> walls) {
   }
 }
 
-
 // Every number on the plan tab, held to the source it claims to come from. The
 // model the tab draws from is the model the test reads: the screen exposes it,
 // so the test is not a second copy of the arithmetic and cannot drift from it.

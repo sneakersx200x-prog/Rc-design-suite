@@ -7,24 +7,24 @@ import 'package:astruct/beam_engine.dart';
 // for a length it does not have. The stand-in is said out loud on the row.
 
 BeamResult _beam({double unbraced = 0, bool assumed = false}) => designBeam(
-      width: 250,
-      depth: 500,
-      fcu: 30,
-      fy: 400,
-      cover: 25,
-      bottomBar: 16,
-      topBar: 16,
-      stirrup: 8,
-      muPos: 100,
-      muNegLeft: 80,
-      muNegRight: 80,
-      qSupport: 100,
-      clearSpanM: 5,
-      unbracedLengthMm: unbraced,
-      unbracedAssumed: assumed,
-      supportWidthMm: 300,
-      bearingReactionKN: 100,
-    );
+  width: 250,
+  depth: 500,
+  fcu: 30,
+  fy: 400,
+  cover: 25,
+  bottomBar: 16,
+  topBar: 16,
+  stirrup: 8,
+  muPos: 100,
+  muNegLeft: 80,
+  muNegRight: 80,
+  qSupport: 100,
+  clearSpanM: 5,
+  unbracedLengthMm: unbraced,
+  unbracedAssumed: assumed,
+  supportWidthMm: 300,
+  bearingReactionKN: 100,
+);
 
 void main() {
   test('an assumed unbraced length says it is a stand-in', () {

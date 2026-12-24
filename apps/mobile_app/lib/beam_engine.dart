@@ -465,6 +465,7 @@ BeamResult designBeam({
   // so instead of passing. The slab a beam carries is NOT credited here: the
   // caller passes what it can defend.
   double unbracedLengthMm = 0,
+
   /// True when the caller could not hold the unbraced length and passed the
   /// longest span instead. The check still runs - a longer length is the safe
   /// direction - but the row says it is a stand-in, because a beam braced at

@@ -50,9 +50,7 @@ class ColumnBraceChecklist extends StatelessWidget {
             ? tr('no condition confirmed - unbraced limits')
             : open.isEmpty
             ? tr('all five confirmed - braced limits')
-            : trf('still open: {0}', [
-                open.map((c) => c.clause).join(' · '),
-              ]),
+            : trf('still open: {0}', [open.map((c) => c.clause).join(' · ')]),
         style: Theme.of(context).textTheme.bodySmall,
       ),
       children: [

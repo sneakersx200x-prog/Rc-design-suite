@@ -76,13 +76,9 @@ void main() {
       columns: const [
         DrawnColumn(id: 'P1', xM: 7.25, yM: 4.25, cellM2: 20, kind: 'interior'),
       ],
-      beams: const [
-        DrawnBeam(id: 'D1', x0: 5, y0: 6, x1: 7.25, y1: 4.25),
-      ],
+      beams: const [DrawnBeam(id: 'D1', x0: 5, y0: 6, x1: 7.25, y1: 4.25)],
     );
-    final gridAt56 = m.columns.firstWhere(
-      (c) => c.xM == 5 && c.yM == 6,
-    );
+    final gridAt56 = m.columns.firstWhere((c) => c.xM == 5 && c.yM == 6);
     final g = memberGraph(m)!;
     expect(g.members, hasLength(1));
     expect(g.members.single.startColumn, gridAt56.id);

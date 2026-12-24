@@ -44,6 +44,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
   int? _supportCase;
   int? _exposure;
   int? _fire;
+
   /// cl 6-8-1, as a three-way answer: 1 seismic, 2 not seismic, null nobody
   /// said. The editor starts on nobody said, because it is the truth for a wall
   /// whose file never carried the question.

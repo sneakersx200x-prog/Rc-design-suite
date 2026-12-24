@@ -16,7 +16,6 @@ void seedWalls(List<WallInput> walls) {
   }
 }
 
-
 // A default is what a screen opens on, not something a page prints as the
 // project's. The four demo walls were printed as his walls on the schedule page,
 // in the PDF set and in the DXF set; these tests hold the three shut.

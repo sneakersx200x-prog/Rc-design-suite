@@ -44,7 +44,11 @@ enum ColumnType {
 /// It is a measure, not the verdict: the four conditions of cl 6-4-2 and the
 /// concrete walls come first, and alpha is read beside them.
 class AlphaSway {
-  const AlphaSway({required this.value, required this.limit, required this.note});
+  const AlphaSway({
+    required this.value,
+    required this.limit,
+    required this.note,
+  });
   final double value;
   final double limit;
   final String? note;
@@ -62,7 +66,8 @@ AlphaSway alphaSway({
     return const AlphaSway(
       value: 0,
       limit: 0,
-      note: 'not computed: the height, the load or the wall stiffness is '
+      note:
+          'not computed: the height, the load or the wall stiffness is '
           'missing',
     );
   }
@@ -73,7 +78,7 @@ AlphaSway alphaSway({
   final limit = storeys < 4 ? 0.6 : 0.2 + 0.1 * storeys;
   final note = limit > 1
       ? 'the 6-31-b limit is ${limit.toStringAsFixed(2)}, over 1, so the '
-          'condition cannot bind at this storey count'
+            'condition cannot bind at this storey count'
       : null;
   return AlphaSway(value: value, limit: limit, note: note);
 }
@@ -154,6 +159,7 @@ class ColumnsConfig {
   final double hGroundM;
   final double hTypicalM;
   final double beamMaxDepthMm;
+
   /// cl 6-4-2: whether the building is braced. Three states, not two: a
   /// building whose concrete walls and four conditions have not been confirmed
   /// is not "unbraced", it is unknown - and unknown takes the tighter limit,
@@ -221,8 +227,7 @@ class ColumnsConfig {
 
   /// The state the limits are taken from: what the caller declared, or braced
   /// only when every condition is confirmed. Anything else stays unknown.
-  BraceState get braceResolved =>
-      brace != BraceState.unknown
+  BraceState get braceResolved => brace != BraceState.unknown
       ? brace
       : (braceAllConfirmed ? BraceState.braced : BraceState.unknown);
 
@@ -296,9 +301,9 @@ class ColumnsConfig {
   /// The sentence a card shows when the bracing was not established.
   String? get braceNote => braceResolved == BraceState.unknown
       ? 'assumed unbraced: the four conditions of cl 6-4-2 and the concrete '
-          'walls that carry every horizontal force were not confirmed, so the '
-          'tighter slenderness limit is used. A braced building limited as '
-          'unbraced is designed heavier, never lighter'
+            'walls that carry every horizontal force were not confirmed, so the '
+            'tighter slenderness limit is used. A braced building limited as '
+            'unbraced is designed heavier, never lighter'
       : null;
 
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
@@ -1268,7 +1273,8 @@ ColumnsDesign modelColumnDesign(
   // because the input can be *incomplete*: a line that is missing from it is a
   // column with no analysis, and that column is refused below rather than
   // designed on a stand-in number.
-  final frames = analysis ??
+  final frames =
+      analysis ??
       <String, LineFrameResult>{
         for (final l in model.beamLines)
           l.name: solveLineFrameEnveloped(

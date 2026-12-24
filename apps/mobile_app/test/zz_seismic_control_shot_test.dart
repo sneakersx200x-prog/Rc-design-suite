@@ -58,7 +58,9 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('shot'),
-        child: appFrame(BeamLineScreen(line: model.beamLines.first, model: model)),
+        child: appFrame(
+          BeamLineScreen(line: model.beamLines.first, model: model),
+        ),
       ),
     );
     await tester.pumpAndSettle();

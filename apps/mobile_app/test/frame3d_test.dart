@@ -18,17 +18,21 @@ const _area = 0.125;
 const _i = 0.25 * 0.5 * 0.5 * 0.5 / 12;
 const _j = 0.001;
 
-Frame3Member _member(int i, int j, {double inertiaY = _i, double inertiaZ = _i}) =>
-    Frame3Member(
-      i: i,
-      j: j,
-      eModulusKNm2: _e,
-      gModulusKNm2: _g,
-      areaM2: _area,
-      inertiaY: inertiaY,
-      inertiaZ: inertiaZ,
-      torsionJ: _j,
-    );
+Frame3Member _member(
+  int i,
+  int j, {
+  double inertiaY = _i,
+  double inertiaZ = _i,
+}) => Frame3Member(
+  i: i,
+  j: j,
+  eModulusKNm2: _e,
+  gModulusKNm2: _g,
+  areaM2: _area,
+  inertiaY: inertiaY,
+  inertiaZ: inertiaZ,
+  torsionJ: _j,
+);
 
 Frame3Node _fixed(double x, double y, double z) => Frame3Node(
   x: x,
@@ -47,7 +51,10 @@ void main() {
 
   test('a cantilever loaded across its axis bends PL^3/3EI and takes PL', () {
     final frame = Frame3(
-      nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
+      nodes: [
+        _fixed(0, 0, 0),
+        Frame3Node(x: l, y: 0, z: 0),
+      ],
       members: [_member(0, 1)],
       loads: const [Frame3Load(1, fy: -20)],
     );
@@ -62,24 +69,32 @@ void main() {
     expect(tip[2], closeTo(0, 1e-9));
   });
 
-  test('the same cantilever loaded the other way bends about the other axis',
-      () {
-    final frame = Frame3(
-      nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
-      members: [_member(0, 1)],
-      loads: const [Frame3Load(1, fz: -20)],
-    );
-    final r = frame.solve();
-    final tip = r.displacements[1];
-    expect(tip[2], closeTo(-20 * l * l * l / (3 * _e * _i), 1e-6));
-    expect(r.memberForces[0].momentYI.abs(), closeTo(20 * l, 1e-6));
-    expect(r.memberForces[0].momentZI.abs(), closeTo(0, 1e-6));
-    expect(tip[1], closeTo(0, 1e-9));
-  });
+  test(
+    'the same cantilever loaded the other way bends about the other axis',
+    () {
+      final frame = Frame3(
+        nodes: [
+          _fixed(0, 0, 0),
+          Frame3Node(x: l, y: 0, z: 0),
+        ],
+        members: [_member(0, 1)],
+        loads: const [Frame3Load(1, fz: -20)],
+      );
+      final r = frame.solve();
+      final tip = r.displacements[1];
+      expect(tip[2], closeTo(-20 * l * l * l / (3 * _e * _i), 1e-6));
+      expect(r.memberForces[0].momentYI.abs(), closeTo(20 * l, 1e-6));
+      expect(r.memberForces[0].momentZI.abs(), closeTo(0, 1e-6));
+      expect(tip[1], closeTo(0, 1e-9));
+    },
+  );
 
   test('a section that is stiffer in one plane bends less in that plane', () {
     final frame = Frame3(
-      nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
+      nodes: [
+        _fixed(0, 0, 0),
+        Frame3Node(x: l, y: 0, z: 0),
+      ],
       members: [_member(0, 1, inertiaY: 4 * _i)],
       loads: const [Frame3Load(1, fz: -20)],
     );
@@ -93,7 +108,10 @@ void main() {
 
   test('an axial load stretches PL/EA and a torque twists TL/GJ', () {
     final axial = Frame3(
-      nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
+      nodes: [
+        _fixed(0, 0, 0),
+        Frame3Node(x: l, y: 0, z: 0),
+      ],
       members: [_member(0, 1)],
       loads: const [Frame3Load(1, fx: 100)],
     ).solve();
@@ -102,14 +120,14 @@ void main() {
 
     const torque = 15.0;
     final twist = Frame3(
-      nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
+      nodes: [
+        _fixed(0, 0, 0),
+        Frame3Node(x: l, y: 0, z: 0),
+      ],
       members: [_member(0, 1)],
       loads: const [Frame3Load(1, mx: torque)],
     ).solve();
-    expect(
-      twist.displacements[1][3],
-      closeTo(torque * l / (_g * _j), 1e-9),
-    );
+    expect(twist.displacements[1][3], closeTo(torque * l / (_g * _j), 1e-9));
     expect(twist.memberForces[0].torqueI.abs(), closeTo(torque, 1e-6));
     // A torque about the member's own axis does not bend it.
     expect(twist.memberForces[0].momentZI.abs(), closeTo(0, 1e-6));
@@ -121,12 +139,18 @@ void main() {
     // is wrong, a column behaves differently from an identical beam, which is
     // the defect that hides until a frame is not flat.
     final horizontal = Frame3(
-      nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
+      nodes: [
+        _fixed(0, 0, 0),
+        Frame3Node(x: l, y: 0, z: 0),
+      ],
       members: [_member(0, 1)],
       loads: const [Frame3Load(1, fy: -20)],
     ).solve();
     final vertical = Frame3(
-      nodes: [_fixed(0, 0, 0), Frame3Node(x: 0, y: 0, z: l)],
+      nodes: [
+        _fixed(0, 0, 0),
+        Frame3Node(x: 0, y: 0, z: l),
+      ],
       members: [_member(0, 1)],
       loads: const [Frame3Load(1, fy: -20)],
     ).solve();
@@ -210,36 +234,39 @@ void main() {
     expect(sum, closeTo(w * span, 1e-6));
   });
 
-  test('an unsymmetric plan takes torsion that the plane frames cannot see', () {
-    // Two columns of different stiffness at the two ends of a beam, with a
-    // lateral load at one joint. The stiffer column takes more of the force,
-    // which is the sharing the plane frames cannot express at all.
-    Frame3 frameWith(double rightInertia) => Frame3(
-      nodes: [
-        _fixed(0, 0, 0),
-        _fixed(5, 0, 0),
-        Frame3Node(x: 0, y: 3, z: 0, fixZ: true, fixRx: true, fixRy: true),
-        Frame3Node(x: 5, y: 3, z: 0, fixZ: true, fixRx: true, fixRy: true),
-      ],
-      members: [
-        _member(0, 2),
-        _member(1, 3, inertiaZ: rightInertia),
-        _member(2, 3, inertiaZ: 0.001),
-      ],
-      loads: const [Frame3Load(2, fx: 50)],
-    );
-    final soft = frameWith(_i).solve();
-    final stiff = frameWith(4 * _i).solve();
-    final softLeft = soft.reactions[0]![0].abs();
-    final stiffLeft = stiff.reactions[0]![0].abs();
-    final softRight = soft.reactions[1]![0].abs();
-    final stiffRight = stiff.reactions[1]![0].abs();
-    // Stiffening the right column moves the share of the lateral force to it.
-    expect(stiffRight, greaterThan(softRight));
-    expect(stiffLeft, lessThan(softLeft));
-    // And the lateral load is carried whole by the two bases.
-    expect(stiffLeft + stiffRight, closeTo(50, 1e-6));
-  });
+  test(
+    'an unsymmetric plan takes torsion that the plane frames cannot see',
+    () {
+      // Two columns of different stiffness at the two ends of a beam, with a
+      // lateral load at one joint. The stiffer column takes more of the force,
+      // which is the sharing the plane frames cannot express at all.
+      Frame3 frameWith(double rightInertia) => Frame3(
+        nodes: [
+          _fixed(0, 0, 0),
+          _fixed(5, 0, 0),
+          Frame3Node(x: 0, y: 3, z: 0, fixZ: true, fixRx: true, fixRy: true),
+          Frame3Node(x: 5, y: 3, z: 0, fixZ: true, fixRx: true, fixRy: true),
+        ],
+        members: [
+          _member(0, 2),
+          _member(1, 3, inertiaZ: rightInertia),
+          _member(2, 3, inertiaZ: 0.001),
+        ],
+        loads: const [Frame3Load(2, fx: 50)],
+      );
+      final soft = frameWith(_i).solve();
+      final stiff = frameWith(4 * _i).solve();
+      final softLeft = soft.reactions[0]![0].abs();
+      final stiffLeft = stiff.reactions[0]![0].abs();
+      final softRight = soft.reactions[1]![0].abs();
+      final stiffRight = stiff.reactions[1]![0].abs();
+      // Stiffening the right column moves the share of the lateral force to it.
+      expect(stiffRight, greaterThan(softRight));
+      expect(stiffLeft, lessThan(softLeft));
+      // And the lateral load is carried whole by the two bases.
+      expect(stiffLeft + stiffRight, closeTo(50, 1e-6));
+    },
+  );
 
   group('member loads', () {
     // A span load on the 3D member, with its fixed-end forces. Until this was
@@ -247,22 +274,31 @@ void main() {
     // lateral load could not be solved on one model.
     const l = 3.0, w = 12.0;
 
-    Frame3Member loaded(int i, int j, {double inertiaY = _i, double inertiaZ = _i, double wDown = 0, double area = _area}) =>
-        Frame3Member(
-          i: i,
-          j: j,
-          eModulusKNm2: _e,
-          gModulusKNm2: _g,
-          areaM2: area,
-          inertiaY: inertiaY,
-          inertiaZ: inertiaZ,
-          torsionJ: _j,
-          wDownKNm: wDown,
-        );
+    Frame3Member loaded(
+      int i,
+      int j, {
+      double inertiaY = _i,
+      double inertiaZ = _i,
+      double wDown = 0,
+      double area = _area,
+    }) => Frame3Member(
+      i: i,
+      j: j,
+      eModulusKNm2: _e,
+      gModulusKNm2: _g,
+      areaM2: area,
+      inertiaY: inertiaY,
+      inertiaZ: inertiaZ,
+      torsionJ: _j,
+      wDownKNm: wDown,
+    );
 
     test('a cantilever under a uniform load: wL^2/2, wL^4/8EI', () {
       final r = Frame3(
-        nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
+        nodes: [
+          _fixed(0, 0, 0),
+          Frame3Node(x: l, y: 0, z: 0),
+        ],
         members: [loaded(0, 1, wDown: w)],
       ).solve();
       // The base takes the whole cantilever: moment wL^2/2, shear wL.
@@ -285,11 +321,28 @@ void main() {
         nodes: [
           // Held up and held in place, but free to rotate in the plane: a
           // simply supported end, not a clamped one.
-          Frame3Node(x: 0, y: 0, z: 0, fixX: true, fixY: true, fixZ: true, fixRx: true, fixRy: true),
+          Frame3Node(
+            x: 0,
+            y: 0,
+            z: 0,
+            fixX: true,
+            fixY: true,
+            fixZ: true,
+            fixRx: true,
+            fixRy: true,
+          ),
           // The middle joint is free to rotate: a support holds it up, it does
           // not clamp it.
           Frame3Node(x: span / 2, y: 0, z: 0, fixZ: true, fixRx: true),
-          Frame3Node(x: span, y: 0, z: 0, fixY: true, fixZ: true, fixRx: true, fixRy: true),
+          Frame3Node(
+            x: span,
+            y: 0,
+            z: 0,
+            fixY: true,
+            fixZ: true,
+            fixRx: true,
+            fixRy: true,
+          ),
         ],
         members: [
           loaded(0, 1, wDown: w),
@@ -298,8 +351,14 @@ void main() {
       ).solve();
       // At the middle joint the two member moments are the sagging moment of
       // the span, equal and opposite across the joint.
-      expect(r.memberForces[0].momentZJ.abs(), closeTo(w * span * span / 8, 1e-6));
-      expect(r.memberForces[1].momentZI.abs(), closeTo(w * span * span / 8, 1e-6));
+      expect(
+        r.memberForces[0].momentZJ.abs(),
+        closeTo(w * span * span / 8, 1e-6),
+      );
+      expect(
+        r.memberForces[1].momentZI.abs(),
+        closeTo(w * span * span / 8, 1e-6),
+      );
       // Half the load at each support.
       expect(r.reactions[0]![1].abs(), closeTo(w * span / 2, 1e-6));
       expect(r.reactions[2]![1].abs(), closeTo(w * span / 2, 1e-6));
@@ -308,7 +367,10 @@ void main() {
     test('a vertical member loaded downward carries it as axial', () {
       const h = 3.0, wc = 8.0;
       final r = Frame3(
-        nodes: [_fixed(0, 0, 0), Frame3Node(x: 0, y: h, z: 0)],
+        nodes: [
+          _fixed(0, 0, 0),
+          Frame3Node(x: 0, y: h, z: 0),
+        ],
         members: [loaded(0, 1, wDown: wc)],
       ).solve();
       // A load along the member's own axis is axial: the base carries wL, and
@@ -336,17 +398,50 @@ void main() {
           FrameNode(x: span, y: height),
         ],
         members: [
-          FrameMember(i: 0, j: 2, eModulusKNm2: _e, areaM2: 0.16, inertiaM4: ic),
-          FrameMember(i: 1, j: 3, eModulusKNm2: _e, areaM2: 0.16, inertiaM4: ic),
-          FrameMember(i: 2, j: 3, eModulusKNm2: _e, areaM2: 0.15, inertiaM4: ib, wKNm: w),
+          FrameMember(
+            i: 0,
+            j: 2,
+            eModulusKNm2: _e,
+            areaM2: 0.16,
+            inertiaM4: ic,
+          ),
+          FrameMember(
+            i: 1,
+            j: 3,
+            eModulusKNm2: _e,
+            areaM2: 0.16,
+            inertiaM4: ic,
+          ),
+          FrameMember(
+            i: 2,
+            j: 3,
+            eModulusKNm2: _e,
+            areaM2: 0.15,
+            inertiaM4: ib,
+            wKNm: w,
+          ),
         ],
       ).solve();
       final space = Frame3(
         nodes: [
           _fixed(0, 0, 0),
           _fixed(span, 0, 0),
-          Frame3Node(x: 0, y: height, z: 0, fixZ: true, fixRx: true, fixRy: true),
-          Frame3Node(x: span, y: height, z: 0, fixZ: true, fixRx: true, fixRy: true),
+          Frame3Node(
+            x: 0,
+            y: height,
+            z: 0,
+            fixZ: true,
+            fixRx: true,
+            fixRy: true,
+          ),
+          Frame3Node(
+            x: span,
+            y: height,
+            z: 0,
+            fixZ: true,
+            fixRx: true,
+            fixRy: true,
+          ),
         ],
         // The same sections the 2D frame is solved on, down to the areas: a
         // different area is a different axial stiffness, and the first version
@@ -359,15 +454,9 @@ void main() {
         ],
       ).solve();
       final flatColumn = flat.memberEndForces[0][5].abs();
-      expect(
-        space.memberForces[0].momentZJ.abs(),
-        closeTo(flatColumn, 1e-9),
-      );
+      expect(space.memberForces[0].momentZJ.abs(), closeTo(flatColumn, 1e-9));
       final flatBeam = flat.memberEndForces[2][2].abs();
-      expect(
-        space.memberForces[2].momentZI.abs(),
-        closeTo(flatBeam, 1e-9),
-      );
+      expect(space.memberForces[2].momentZI.abs(), closeTo(flatBeam, 1e-9));
       // The beam's six end forces, all of them. The beam is the member the two
       // solvers report in the same axes - the 2D solver reports global axes and
       // the 3D one the member's own, and on a horizontal member running along
@@ -402,7 +491,11 @@ void main() {
     const h = 3.0;
     final plan = [(0.0, 0.0), (5.0, 0.0), (0.0, 6.0), (5.0, 6.0)];
 
-    Frame3 building({bool withFloor = true, double loadX = 50, int atNode = 4}) {
+    Frame3 building({
+      bool withFloor = true,
+      double loadX = 50,
+      int atNode = 4,
+    }) {
       final nodes = <Frame3Node>[
         for (final p in plan) _fixed(p.$1, 0, p.$2),
         for (final p in plan) Frame3Node(x: p.$1, y: h, z: p.$2),
@@ -419,7 +512,9 @@ void main() {
         members: members,
         loads: [Frame3Load(atNode, fx: loadX)],
         diaphragms: withFloor
-            ? const [Frame3Diaphragm(nodes: [4, 5, 6, 7])]
+            ? const [
+                Frame3Diaphragm(nodes: [4, 5, 6, 7]),
+              ]
             : const [],
       );
     }
@@ -470,14 +565,14 @@ void main() {
       }
     });
 
-    test('an eccentric load turns the floor, and the corner columns share it',
-        () {
+    test('an eccentric load turns the floor, and the corner columns share it', () {
       // The same load, applied at a corner node of the floor: the plan rotates
       // about its own stiffness centre and the columns take different shares.
       final r = building().solve();
       final baseX = [for (var i = 0; i < 4; i++) r.reactions[i]![0]];
       // Not all the same: an eccentric load is not shared equally.
-      final spread = baseX.reduce((a, b) => a > b ? a : b) -
+      final spread =
+          baseX.reduce((a, b) => a > b ? a : b) -
           baseX.reduce((a, b) => a < b ? a : b);
       expect(spread.abs(), greaterThan(1.0));
       expect(baseX.reduce((a, b) => a + b), closeTo(50, 1e-6));

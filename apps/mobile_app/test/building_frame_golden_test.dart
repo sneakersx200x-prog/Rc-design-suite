@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/influence/influence_screen.dart';
 
+import 'schedule_materials_fixture.dart';
+
 Future<void> _loadFonts() async {
   const files = {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -44,6 +46,9 @@ Widget _wrap(Widget child) {
 
 void main() {
   setUpAll(_loadFonts);
+  // The screen refuses on purpose with no project open, so the frame it is asked
+  // to draw has to exist: his materials and his loads make the project's model.
+  setUp(projectWithMaterials);
 
   testWidgets('building frame tab: X axis, real sections', (tester) async {
     tester.view.physicalSize = const Size(1080, 5200);
