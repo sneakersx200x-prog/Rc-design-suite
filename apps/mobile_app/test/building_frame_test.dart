@@ -5,6 +5,7 @@ import 'package:astruct/building_model.dart';
 
 import 'dart:math' as math;
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/influence/building_frame.dart';
@@ -12,6 +13,16 @@ import 'package:astruct/influence/frame_model.dart';
 import 'package:astruct/influence/frame_solver.dart';
 
 void main() {
+  // The engines read the project's grades, and this test designs a column and a
+  // beam through them: the project holds the 30/400 the assertions below name,
+  // so the sections are the engines' own and not the model's placeholder.
+  setUpAll(() {
+    final p = AppState.instance.startProjectIfNone('building frame');
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
+  });
+  tearDownAll(() => AppState.instance.project = null);
+
   final building = BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],

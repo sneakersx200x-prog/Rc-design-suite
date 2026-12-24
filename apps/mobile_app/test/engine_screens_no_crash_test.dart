@@ -38,6 +38,11 @@ import 'package:astruct/stairs_screen.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/wind_screen.dart';
 
+import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/pile_cap_project.dart';
+import 'package:astruct/stairs_project.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -56,6 +61,18 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
+
+  // Twenty-seven screens in one process: the project this test opens for each
+  // of them is put back afterwards, or the next file in the same run designs
+  // on the last screen's state. A test that leaks is a source of the defect it
+  // was written to catch.
+  tearDown(() {
+    AppState.instance.project = null;
+    FootingsProject.resetShared();
+    PileCapProject.resetShared();
+    CombinedFootingProject.resetShared();
+    StairsProject.resetShared();
+  });
 
   final screens = <String, Widget Function()>{
     'aggregate': () => const AggregateScreen(),

@@ -198,6 +198,11 @@ class _BeamsScreenState extends State<BeamsScreen> {
             _RefusedLineRow(
               line: line,
               why: beamLineRefusal(model, line) ?? 'the loads are not entered',
+              // A refused line still has a page, and that page says what is
+              // missing: the row is the way to it, not a dead end.
+              onTap: () => Navigator.of(context).push(
+                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+              ),
             ),
           const SizedBox(height: Space.sm),
         ],
@@ -209,35 +214,41 @@ class _BeamsScreenState extends State<BeamsScreen> {
 /// A line the engine refused, in the list where it belongs: its name, and the
 /// input that is missing, in the same words the line's own page prints.
 class _RefusedLineRow extends StatelessWidget {
-  const _RefusedLineRow({required this.line, required this.why});
+  const _RefusedLineRow({required this.line, required this.why, this.onTap});
 
   final BeamLine line;
   final String why;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
-      decoration: BoxDecoration(
-        color: p.surfaceAlt,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ElementStatus.invalid.colour(context)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Beam ${line.name}',
-            style: Type.value(p).copyWith(fontSize: 13),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            tr('not designed: $why'),
-            style: Type.caption(p).copyWith(color: p.textPrimary, height: 1.4),
-          ),
-        ],
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+        decoration: BoxDecoration(
+          color: p.surfaceAlt,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: ElementStatus.invalid.colour(context)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Beam ${line.name}',
+              style: Type.value(p).copyWith(fontSize: 13),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              tr('not designed: $why'),
+              style: Type.caption(p)
+                  .copyWith(color: p.textPrimary, height: 1.4),
+            ),
+          ],
+        ),
       ),
     );
   }
