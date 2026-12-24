@@ -390,7 +390,7 @@ ColumnConvergence convergeColumns(
   // A section that does not carry its own demand is a section that failed,
   // whatever the loop settled on.
   final notCarrying = <String>[
-    for (final g in design!.groups)
+    for (final g in design.groups)
       if (!g.publishedCarriesDemand) g.code,
   ];
   String? refusal;
