@@ -29,6 +29,7 @@ import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
+import 'schedule_materials_fixture.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -45,12 +46,37 @@ Future<void> _loadFonts() async {
 }
 
 void _setMode(String mode, {String language = 'en'}) {
-  AppState.instance.project = Project(
+  final p = Project(
     name: 'render',
     modules: {
       'app': {'language': language, 'theme': mode},
     },
   );
+  // The grades, the geometry and the loads, because a project without them is
+  // not a building: every element printed 'NO MATERIALS - the project is missing
+  // the concrete grade (fcu) and the steel grade (fy)', and the column screen
+  // said nothing was designed. A golden cut on that records a refusal page,
+  // which is the one thing this file's history says never to commit.
+  p.setValue('slab', 'fcu', 30);
+  p.setValue('slab', 'fy', 400);
+  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
+  p.setValue('model', 'ySpans', <double>[5, 5]);
+  p.setValue('model', 'floors', 5);
+  p.setValue('model', 'storeyHeightM', 3.0);
+  putHisLoads(p);
+  // The cover module too. The app does not guess an exposure class or a cover:
+  // with the project holding none it names all eight and prints no bar at all
+  // ('This page is not printed yet. The project has not set: exposure class,
+  // aggregate type, slab cover...'), which is a refusal page, not a schedule.
+  p.setValue('cover', 'exposure', 'carbonation');
+  p.setValue('cover', 'aggregate', 'carbonate');
+  p.setValue('cover', 'slab', 20);
+  p.setValue('cover', 'beam', 25);
+  p.setValue('cover', 'column', 25);
+  p.setValue('cover', 'footing', 50);
+  p.setValue('cover', 'fireHours', 2);
+  p.setValue('cover', 'slabThickness', 140);
+  AppState.instance.project = p;
   AppState.instance.revision.value++;
 }
 
@@ -84,11 +110,12 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     await t.pumpAndSettle();
-    await t.dragUntilVisible(
-      find.text('ST1-1'),
-      find.byType(Scrollable).first,
-      const Offset(0, -600),
-    );
+    // A fixed drag, not an anchor on a mark: the set holds what the project
+    // designs, so a mark moves or disappears with it - ST1-1 is not there for a
+    // project with no stair, and an anchor that is missing fails the test about
+    // the project rather than about the page.
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -2600));
+    await t.pumpAndSettle();
     await t.pumpAndSettle();
     await expectLater(
       find.byType(BarSchedulesScreen),
@@ -109,11 +136,12 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     await t.pumpAndSettle();
-    await t.dragUntilVisible(
-      find.text('Footings'),
-      find.byType(Scrollable).first,
-      const Offset(0, -600),
-    );
+    // A fixed drag, not an anchor on a mark: the set holds what the project
+    // designs, so a mark moves or disappears with it - ST1-1 is not there for a
+    // project with no stair, and an anchor that is missing fails the test about
+    // the project rather than about the page.
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -2600));
+    await t.pumpAndSettle();
     await t.pumpAndSettle();
     await expectLater(
       find.byType(BarSchedulesScreen),
@@ -134,11 +162,11 @@ void main() {
     // the old word is still in lib/l10n.dart with nothing using it.
     await t.tap(find.text('BARS'));
     await t.pumpAndSettle();
-    await t.dragUntilVisible(
-      find.text('PC1-T'),
-      find.byType(Scrollable).first,
-      const Offset(0, -300),
-    );
+    // Down to the bar rows, by distance rather than by a mark: the mark is
+    // PC1-T only while the project's pile cap is called that, and this test is
+    // about the tab and its table, not about the name.
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -1200));
+    await t.pumpAndSettle();
     await t.pumpAndSettle();
     await expectLater(
       find.byType(PileCapScreen),
@@ -241,11 +269,12 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     await t.pumpAndSettle();
-    await t.dragUntilVisible(
-      find.text('ST1-1'),
-      find.byType(Scrollable).first,
-      const Offset(0, -600),
-    );
+    // A fixed drag, not an anchor on a mark: the set holds what the project
+    // designs, so a mark moves or disappears with it - ST1-1 is not there for a
+    // project with no stair, and an anchor that is missing fails the test about
+    // the project rather than about the page.
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -2600));
+    await t.pumpAndSettle();
     await t.pumpAndSettle();
     await expectLater(
       find.byType(BarSchedulesScreen),
