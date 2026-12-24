@@ -323,7 +323,7 @@ void _foundationExports() {
         projectName: 'Villa Maadi / Block A',
         revision: 'B',
         date: DateTime(2026, 12, 22),
-        design: CombinedFootingDesign(const CombinedFootingInput()),
+        design: CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!,
         isDemo: false,
       ).build(),
       2,

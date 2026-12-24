@@ -36,7 +36,7 @@ void main() {
       const PileCapInput(fcu: 30, fy: 400, thicknessMm: 1400),
     );
     CombinedFootingProject.shared.update(
-      const CombinedFootingInput(p1Kn: 1600),
+      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400, p1Kn: 1600),
     );
   });
   tearDown(() {

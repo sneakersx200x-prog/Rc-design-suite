@@ -340,7 +340,52 @@ SetPdfReport setForModel(
           count: 0,
           absentReason: 'no combined footing in this project',
         ),
-      if (combinedFootingIsSet())
+      // Set but without the soil report or the grades: one sheet that says so,
+      // in the footing's place. Its size comes from the pressure, so there is
+      // nothing to draw and nothing to leave out.
+      if (combinedFootingIsSet() &&
+          CombinedFootingProject.shared.design() == null)
+        ReportMember(
+          title: 'Combined footing',
+          count: 1,
+          verdicts: const ['NOT ENTERED: q_all, f_cu, f_y'],
+          page: (f, doc, first, total) => [
+            ReportShell.page(
+              sheetNumber: first,
+              sheetCount: total,
+              f: f,
+              member: 'Combined footing',
+              subtitle: 'ECP 203-2025 · cl 6-7-3 · two columns on one base',
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              isDemo: isDemo,
+              documentTitle: 'Combined footing',
+              meta: const [('Footing', 'not computed'), ('Soil', 'not entered')],
+              drawing: (height) => pw.SizedBox(height: height),
+              showDrawing: false,
+              note:
+                  'Nothing on this sheet is a design: the size comes from the '
+                  'soil report\'s allowable bearing pressure, and the steel from '
+                  'the two grades. None of the three is entered for this footing.',
+              flow: [
+                ReportShell.section(f, 'NOT COMPUTED', [
+                  ReportShell.row(
+                    f,
+                    'This sheet',
+                    'refused',
+                    '',
+                    'the allowable bearing pressure and the two grades are not '
+                        'entered for this footing',
+                    'REFUSED',
+                  ),
+                ]),
+              ],
+            ),
+          ],
+        ),
+      if (combinedFootingIsSet() &&
+          CombinedFootingProject.shared.design() != null)
         ReportMember(
           title: 'Combined footing',
           count: 2,
@@ -354,14 +399,14 @@ SetPdfReport setForModel(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: CombinedFootingProject.shared.design(),
+              design: CombinedFootingProject.shared.design()!,
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first, sheetCount: total),
             CombinedFootingPdfReport(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: CombinedFootingProject.shared.design(),
+              design: CombinedFootingProject.shared.design()!,
               isDemo: isDemo,
             ).flexurePage(f, doc, sheetNumber: first + 1, sheetCount: total),
           ],
@@ -532,7 +577,15 @@ SetPdfReport setForModel(
             pileCap: PileCapDesign.tryFrom(
               const PileCapInput(fcu: 30, fy: 400),
             )!,
-            combined: CombinedFootingDesign(const CombinedFootingInput()),
+            // The sample footing, with the reference soil and grades it was
+            // drawn at: the BOQ's line is the engine's sample.
+            combined: CombinedFootingDesign.tryFrom(
+              const CombinedFootingInput(
+                qAllKnm2: 200,
+                fcu: 30,
+                fy: 400,
+              ),
+            )!,
             wallCount: walls.length,
             storeys: model.floors,
             overallHeightM: model.heightM,

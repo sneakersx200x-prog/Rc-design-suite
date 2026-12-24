@@ -24,7 +24,7 @@ BoqPdfReport _boq() {
     columns: convergeColumns(model).design,
     schedule: scheduleForModel(model),
     pileCap: PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!,
-    combined: CombinedFootingDesign(const CombinedFootingInput()),
+    combined: CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!,
     wallCount: 4,
     storeys: model.floors,
     overallHeightM: model.heightM,

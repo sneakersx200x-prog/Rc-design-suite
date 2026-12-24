@@ -855,9 +855,15 @@ _ScheduleSet _buildScheduleSet(
         wallElementSchedule(w),
   ];
 
+  // A combined footing the project has set but given no soil report or grades
+  // for is refused, not counted: it is a drawn element, and its size comes from
+  // a pressure nobody entered.
+  final combinedDesign = CombinedFootingProject.shared.design();
   final combined = <ElementSchedule>[
-    if (combinedFootingIsSet())
-      combinedFootingElementSchedule(CombinedFootingProject.shared.design())
+    if (combinedFootingIsSet() && combinedDesign != null)
+      combinedFootingElementSchedule(combinedDesign)
+    else if (combinedFootingIsSet())
+      noCombinedFootingValuesSchedule(CombinedFootingProject.shared.input)
     else
       noCombinedFootingInProjectSchedule(),
   ];

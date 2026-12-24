@@ -22,11 +22,15 @@ class CombinedFootingInput {
     this.c2xMm = 500,
     this.c2yMm = 500,
     this.gammaF = 1.4,
-    this.qAllKnm2 = 200,
+    // No defaults for the three the project holds. 200 kN/m² was the app's own
+    // bearing pressure and it sized and drew the footing: a combined footing is
+    // a drawn element, so an assumed capacity here is an assumption a man will
+    // build from. 30 and 400 were one project's grades.
+    this.qAllKnm2,
     this.eSoilKnm2 = 20000,
     this.kSoilKnm3 = 20000,
-    this.fcu = 30,
-    this.fy = 400,
+    this.fcu,
+    this.fy,
     this.gammaC = 1.5,
     this.columnType = 1,
     this.thicknessMm = 800,
@@ -46,8 +50,21 @@ class CombinedFootingInput {
   final double p1Kn, p2Kn, spacingMm;
   final double c1xMm, c1yMm, c2xMm, c2yMm;
   final double gammaF;
-  final double qAllKnm2, eSoilKnm2, kSoilKnm3;
-  final double fcu, fy;
+  final double eSoilKnm2, kSoilKnm3;
+
+  /// The allowable bearing pressure from the soil report, and the two grades.
+  /// Null when the project has not entered them, and then there is no design.
+  final double? qAllKnm2;
+  final double? fcu;
+  final double? fy;
+
+  /// What this input is missing, named one at a time.
+  List<String> get missing => [
+    if (qAllKnm2 == null)
+      'the allowable bearing pressure from the soil report',
+    if (fcu == null) 'the concrete grade f_cu',
+    if (fy == null) 'the steel grade f_y',
+  ];
 
   /// The concrete partial factor, gamma_c of the resistance equations. It was
   /// 1.5 written into each expression.
@@ -117,9 +134,16 @@ class CombinedFootingInput {
 }
 
 class CombinedFootingDesign {
-  CombinedFootingDesign(this.i) {
+  /// Private on purpose: this object runs the whole design in its constructor,
+  /// so a footing without the soil report's pressure or without its grades
+  /// cannot be a design. Every caller goes through [tryFrom], which refuses.
+  CombinedFootingDesign._(this.i) {
     _run();
   }
+
+  /// The design, or null when the input is missing a value the project holds.
+  static CombinedFootingDesign? tryFrom(CombinedFootingInput input) =>
+      input.missing.isEmpty ? CombinedFootingDesign._(input) : null;
 
   final CombinedFootingInput i;
 
@@ -247,7 +271,7 @@ class CombinedFootingDesign {
         ? 0
         : (i.p1Kn * 0 + i.p2Kn * i.spacingMm) / sumServiceKn;
 
-    final netAllowable = i.qAllKnm2 - i.concreteDensity * i.thicknessMm / 1000;
+    final netAllowable = i.qAllKnm2! - i.concreteDensity * i.thicknessMm / 1000;
     requiredAreaM2 = netAllowable <= 0 ? 0 : sumServiceKn / netAllowable;
     requiredLengthMm = requiredAreaM2 / widthM * 1000;
     lengthMm = (requiredLengthMm / 50).ceilToDouble() * 50;
@@ -269,7 +293,7 @@ class CombinedFootingDesign {
     final l = lengthM;
     qMaxKnm2 = qAvgKnm2 * (1 + 6 * e.abs() / l);
     qMinKnm2 = qAvgKnm2 * (1 - 6 * e.abs() / l);
-    utilisation = qMaxKnm2 / i.qAllKnm2;
+    utilisation = qMaxKnm2 / i.qAllKnm2!;
     effectiveDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm;
 
     // Rigidity: a strip one metre long, its own I per metre, against the soil.
@@ -339,7 +363,7 @@ class CombinedFootingDesign {
     quLongitudinalNmm2 = i.widthMm * effectiveDepthMm == 0
         ? 0
         : vGovernKn * 1000 / (i.widthMm * effectiveDepthMm);
-    qcuNmm2 = 0.16 * math.sqrt(i.fcu / 1.5);
+    qcuNmm2 = 0.16 * math.sqrt(i.fcu! / 1.5);
     shearRatioLongitudinal = qcuNmm2 == 0 ? 0 : quLongitudinalNmm2 / qcuNmm2;
 
     // Transverse: the cantilever out from the column face, checked at d.
@@ -366,7 +390,7 @@ class CombinedFootingDesign {
     qupNmm2 = punchingPerimeterMm * effectiveDepthMm == 0
         ? 0
         : punchingLoadKn * 1000 / (punchingPerimeterMm * effectiveDepthMm);
-    final sqrtFcu = math.sqrt(i.fcu / i.gammaC);
+    final sqrtFcu = math.sqrt(i.fcu! / i.gammaC);
     final lambdaS = math.min(
       1.0,
       math.pow(1000 / effectiveDepthMm, 0.25).toDouble(),
@@ -421,8 +445,8 @@ class CombinedFootingDesign {
     maxSaggingKnm = critical.reduce((a, b) => a > b ? a : b);
     maxHoggingKnm = critical.reduce((a, b) => a < b ? a : b);
     flexureDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
-    stressBlockNmm2 = 0.67 * i.fcu / 1.5;
-    final fyd = i.fy / 1.15;
+    stressBlockNmm2 = 0.67 * i.fcu! / 1.5;
+    final fyd = i.fy! / 1.15;
     double asFrom(double mKnm) {
       final kbd = stressBlockNmm2 * i.widthMm * flexureDepthMm;
       final ratio =
@@ -462,7 +486,7 @@ class CombinedFootingDesign {
         (stressBlockNmm2 * 1000 * flexureDepthMm * flexureDepthMm);
     asTransversePerM = ratioT >= 1
         ? double.nan
-        : kbdT / (i.fy / 1.15) * (1 - math.sqrt(1 - ratioT));
+        : kbdT / (i.fy! / 1.15) * (1 - math.sqrt(1 - ratioT));
     asTransverseMinPerM = 0.0015 * 1000 * i.thicknessMm;
     asTransverseAdoptedPerM = [
       asTransversePerM,
@@ -480,7 +504,7 @@ class CombinedFootingDesign {
         (stressBlockNmm2 * i.widthMm * topDepthMm * topDepthMm);
     asTopRequiredMm2 = ratioTop >= 1
         ? double.nan
-        : kbdTop / (i.fy / 1.15) * (1 - math.sqrt(1 - ratioTop));
+        : kbdTop / (i.fy! / 1.15) * (1 - math.sqrt(1 - ratioTop));
     final topBarArea = math.pi * i.topBarMm * i.topBarMm / 4;
     final asTopAdopted =
         asTopRequiredMm2.isFinite && asTopRequiredMm2 > asMinMm2
@@ -509,7 +533,7 @@ class CombinedFootingDesign {
               (stressBlockNmm2 * i.strapWidthMm * strapDepthMm * strapDepthMm);
     asStrapMm2 = (ratioS >= 1 || strapMomentKnm <= 0)
         ? 0
-        : kbdS / (i.fy / 1.15) * (1 - math.sqrt(1 - ratioS));
+        : kbdS / (i.fy! / 1.15) * (1 - math.sqrt(1 - ratioS));
     strapShearStressNmm2 = (i.strapWidthMm * strapDepthMm) <= 0
         ? 0
         : strapShearKn * 1000 / (i.strapWidthMm * strapDepthMm);

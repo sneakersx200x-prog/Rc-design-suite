@@ -148,7 +148,9 @@ DxfSet appDxfSet({DateTime? date}) {
     set.add(
       'Combined footing',
       CombinedFootingDxf(
-        design: CombinedFootingDesign(CombinedFootingProject.shared.input),
+        design: CombinedFootingDesign.tryFrom(
+          CombinedFootingProject.shared.input,
+        )!,
         projectName: name,
         date: stamp,
         isDemo: isDemo,

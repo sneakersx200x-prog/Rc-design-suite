@@ -720,6 +720,36 @@ ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
   ],
 );
 
+/// A combined footing the project has set but given no soil report or grades
+/// for. Its size comes from the bearing pressure, so a schedule counted from it
+/// is a schedule for a footing on somebody else's soil.
+ElementSchedule noCombinedFootingValuesSchedule(CombinedFootingInput i) =>
+    ElementSchedule(
+      code: 'CF—0',
+      kind: 'Combined footing',
+      gap: GapKind.noProjectInput,
+      basis: tr('per footing'),
+      rows: [
+        BarScheduleRow.uncounted(
+          mark: 'CF—01',
+          role: 'all footing bars',
+          gap: GapKind.noProjectInput,
+          cannotCount: trf(
+            'مش مدخلة: {0}. No combined footing is scheduled: its size comes '
+            'from the soil report\'s bearing pressure and its steel from the '
+            'two grades, and the project holds none of them for it yet.',
+            [
+              sym([
+                if (i.qAllKnm2 == null) 'قدرة التحمّل من تقرير الجسات',
+                if (i.fcu == null) 'رتبة الخرسانة f_cu',
+                if (i.fy == null) 'رتبة الحديد f_y',
+              ].join(' · ')),
+            ],
+          ),
+        ),
+      ],
+    );
+
 /// A project with no cap in it: the page says so rather than printing the
 /// starter cap as if the engineer had designed it.
 ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(

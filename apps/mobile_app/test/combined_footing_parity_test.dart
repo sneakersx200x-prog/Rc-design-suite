@@ -11,7 +11,7 @@ import 'package:astruct/combined_footing_engine.dart';
 
 void main() {
   test('geometry and centroid reproduce his cells', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.sumServiceKn, closeTo(3000, 0.5)); // C51
     expect(d.resultantFromC1Mm, closeTo(2500, 0.5)); // C52
     expect(d.requiredAreaM2, closeTo(16.667, 0.001)); // C53
@@ -31,7 +31,7 @@ void main() {
   });
 
   test('the rigidity gate reproduces his cells and says RIGID', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.inertiaPerM, closeTo(0.043, 0.001)); // C73
     expect(d.relativeStiffnessKr, closeTo(6.427, 0.001)); // C74
     expect(d.betaPerM, closeTo(0.314, 0.001)); // C75
@@ -41,19 +41,19 @@ void main() {
   });
 
   test('the ultimate pressure reproduces his cells', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.totalUltimateKn, closeTo(4667.6, 0.5)); // C85
     expect(d.quMaxKnm2, closeTo(279.497, 0.001)); // C86
     expect(d.quMinKnm2, closeTo(279.497, 0.001)); // C87
   });
 
   test('the bearing pressure is inside the allowable, which his C67 says', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.utilisation, lessThanOrEqualTo(1.0)); // C67 WITHIN LIMIT
   });
 
   test('the section table reproduces his twenty-one stations', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.stripLoadKnm, closeTo(502.994, 0.001)); // C93
     // x, V and M, rows 93 to 113 of his sheet.
     const his = [
@@ -100,7 +100,7 @@ void main() {
   });
 
   test('one-way shear reproduces his four sections and his ratio', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.s1Mm, closeTo(716, 0.5)); // C117
     expect(d.s2Mm, closeTo(2634, 0.5)); // C118
     expect(d.s3Mm, closeTo(5716, 0.5)); // C119
@@ -120,7 +120,7 @@ void main() {
   });
 
   test('punching reproduces his perimeter, load and ratio', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.punchingPerimeterMm, closeTo(4227.389, 0.01)); // C138
     expect(d.punchingAreaM2, closeTo(1.462, 0.001)); // C139
     expect(d.netPressureAtColumnKnm2, closeTo(251.497, 0.001)); // C140
@@ -141,7 +141,7 @@ void main() {
   });
 
   test('flexure along the length reproduces his cells exactly', () {
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.maxSaggingKnm, closeTo(705.606, 0.01)); // C156
     expect(d.maxHoggingKnm, closeTo(-866.25, 0.01)); // C157
     expect(d.flexureDepthMm, closeTo(717, 0.5)); // C159
@@ -160,7 +160,7 @@ void main() {
     // The app uses the physical arm, so its moment is a quarter of his. The two
     // are printed side by side on the page as a REVIEW until he decides which
     // arm he meant; nothing here is adjusted to match him.
-    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
     expect(d.transverseArmMm, closeTo(750, 0.5));
     expect(d.transverseMomentKnmPerM, closeTo(78.609, 0.01));
     expect(d.transverseMomentWithHisArm, closeTo(314.434, 0.01));
@@ -183,7 +183,7 @@ void main() {
   test(
     'the top steel his sheet does not design is computed, and labelled as ours',
     () {
-      final d = CombinedFootingDesign(const CombinedFootingInput());
+      final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
       // From the top face, the same cover, and one bar diameter for the
       // footing: 16 mm top and bottom, so the detail carries a single size.
       expect(d.i.topBarMm, 16);
@@ -203,7 +203,7 @@ void main() {
   test(
     'the strap beam is NOT REQUIRED at his e = 0, as his own sheet says',
     () {
-      final d = CombinedFootingDesign(const CombinedFootingInput());
+      final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
       expect(d.eccentricityMm, closeTo(0, 0.5)); // C62
       expect(d.strapMomentKnm, closeTo(0, 0.01)); // C188
       expect(d.strapClearSpanMm, closeTo(4500, 0.5)); // C189
@@ -217,7 +217,7 @@ void main() {
   test('with the resultant off centre the strap beam actually designs', () {
     // The same sheet with the property line clamped to 1000 mm, which puts the
     // resultant off the base centre: the block has to design, not just decline.
-    final d = CombinedFootingDesign(const CombinedFootingInput(a1MaxMm: 1000));
+    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400, a1MaxMm: 1000))!;
     expect(d.eccentricityMm, greaterThan(0));
     expect(d.strapRequired, isTrue);
     expect(d.strapMomentKnm, greaterThan(0));

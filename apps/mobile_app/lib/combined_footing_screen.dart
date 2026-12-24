@@ -34,7 +34,14 @@ class CombinedFootingScreen extends StatefulWidget {
 
 class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   final CombinedFootingProject _project = CombinedFootingProject.shared;
-  late CombinedFootingDesign _d = _project.design();
+  /// The design, or null when the soil report or the grades are missing.
+  late CombinedFootingDesign? _d = _project.design();
+
+  /// The design, for the sheet. Only reached when it exists: [build] returns
+  /// the refusal before the numbers.
+  CombinedFootingDesign get d => _d!;
+
+  bool get _noInputs => _d == null;
   int _tab = 0;
 
   CombinedFootingInput get input => _project.input;
@@ -45,13 +52,16 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   }
 
   bool get _fails =>
-      _d.utilisation > 1 ||
-      _d.shearRatioLongitudinal > 1 ||
-      _d.shearRatioTransverse > 1 ||
-      _d.punchingRatio > 1;
+      !_noInputs &&
+      (d.utilisation > 1 ||
+          d.shearRatioLongitudinal > 1 ||
+          d.shearRatioTransverse > 1 ||
+          d.punchingRatio > 1);
 
-  Color get _tone => _fails ? context.palette.fail : context.palette.review;
-  String get _word => _fails ? 'FAIL' : 'REVIEW';
+  Color get _tone => _noInputs
+      ? context.palette.review
+      : (_fails ? context.palette.fail : context.palette.review);
+  String get _word => _noInputs ? 'NOT COMPUTED' : (_fails ? 'FAIL' : 'REVIEW');
 
   String _f(double v, [int places = 1]) => v.toStringAsFixed(places);
 
@@ -80,7 +90,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           project: AppState.instance.projectName,
           build: (name, isDemo) async => dxfBytes(
             CombinedFootingDxf(
-              design: CombinedFootingDesign(input),
+              design: CombinedFootingDesign.tryFrom(input)!,
               projectName: name,
               revision: 'A',
               date: DateTime.now(),
@@ -95,17 +105,53 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             projectName: name,
             revision: 'A',
             date: DateTime.now(),
-            design: CombinedFootingDesign(input),
+            design: CombinedFootingDesign.tryFrom(input)!,
             isDemo: isDemo,
           ).build(),
         ),
       ],
-      children: _tab == 0 ? _design() : _inputs(),
+      children: _tab == 0 ? (_noInputs ? [_refusal()] : _design()) : _inputs(),
+    );
+  }
+
+  /// What the footing is waiting for, named, with where the project holds it.
+  Widget _refusal() {
+    final missing = [
+      if (input.qAllKnm2 == null)
+        'قدرة التحمّل من تقرير الجسات (شاشة القواعد المنفصلة)',
+      if (input.fcu == null) 'رتبة الخرسانة f_cu',
+      if (input.fy == null) 'رتبة الحديد f_y',
+    ];
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.palette.fail.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
+      ),
+      child: Text(
+        trf(
+          'مش مدخلة: {0}.\n'
+          'No combined footing is designed. The bearing pressure is the soil '
+          'report\'s and the project holds it once, on the footings screen; the '
+          'two grades are the project\'s. A footing sized on an assumed pressure '
+          'is an assumption a man builds from, so nothing is drawn until they '
+          'are entered.',
+          [missing.join(' · ')],
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          height: 1.45,
+          color: context.palette.ink,
+        ),
+      ),
     );
   }
 
   List<Widget> _design() {
-    final d = _d;
+    final d = _d!;
     return [
       // The third of the three footing screens, and the one that was silent:
       // same engine type, same absence of a seismic action.
@@ -179,7 +225,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         label: 'q max / q allowable',
         value: _f(d.utilisation, 3),
         unit: '',
-        note: 'allowable ${_f(d.i.qAllKnm2, 0)} kN/m²',
+        note: 'allowable ${_f(d.i.qAllKnm2!, 0)} kN/m²',
       ),
       const SizedBox(height: 16),
       const SectionLabel('RIGIDITY', trailing: 'cl 6-7-3-2'),
@@ -330,7 +376,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       ),
       const SizedBox(height: 18),
       ScheduleBlock(
-        schedule: combinedFootingElementSchedule(CombinedFootingDesign(input)),
+        schedule: combinedFootingElementSchedule(CombinedFootingDesign.tryFrom(input)!),
       ),
     ];
   }
@@ -356,7 +402,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       _inputCard(tr('SOIL AND MATERIALS'), [
         _numField(
           tr('q allowable kN/m²'),
-          i.qAllKnm2,
+          i.qAllKnm2 ?? 0,
           (v) => _set(i.copyWith(qAllKnm2: v)),
         ),
         // The haunch: the engine's own 300 mm answered for it and no field
@@ -365,8 +411,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           AppState.instance.touch('footings', 'haunchCombined', v);
           _set(i.copyWith(minThicknessMm: v));
         }),
-        _numField(tr('fcu N/mm²'), i.fcu, (v) => _set(i.copyWith(fcu: v))),
-        _numField(tr('fy N/mm²'), i.fy, (v) => _set(i.copyWith(fy: v))),
+        _numField(tr('fcu N/mm²'), i.fcu ?? 0, (v) => _set(i.copyWith(fcu: v))),
+        _numField(tr('fy N/mm²'), i.fy ?? 0, (v) => _set(i.copyWith(fy: v))),
       ]),
       _inputCard(tr('FOOTING'), [
         _numField(
@@ -430,7 +476,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   /// the first section, which is how a reader who stops at BEARING believes the
   /// bearing ratio is the answer.
   Widget _designStrip(BuildContext context) {
-    final d = _d;
+    final d = _d!;
     final p = context.palette;
     final ratios = <String, double>{
       'bearing': d.utilisation,

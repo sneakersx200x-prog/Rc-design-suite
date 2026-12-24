@@ -142,7 +142,7 @@ Map<String, String> _sheets() {
   ).build().toDxf();
 
   out['combined footing'] = CombinedFootingDxf(
-    design: CombinedFootingDesign(const CombinedFootingInput()),
+    design: CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!,
     projectName: 'Guard',
     date: DateTime(2026, 12, 23),
   ).build().toDxf();

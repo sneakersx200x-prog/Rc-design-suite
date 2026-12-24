@@ -31,7 +31,9 @@ class CombinedFootingProject {
   /// any equal footing built at run time.
   bool edited;
 
-  CombinedFootingDesign design() => CombinedFootingDesign(input);
+  /// The design, or null when the project has not given the soil report's
+  /// pressure or the two grades.
+  CombinedFootingDesign? design() => CombinedFootingDesign.tryFrom(input);
 
   void update(CombinedFootingInput next) {
     input = next;
