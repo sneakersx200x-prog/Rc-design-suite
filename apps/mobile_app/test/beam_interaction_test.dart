@@ -8,14 +8,28 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_interaction.dart';
 import 'package:astruct/beam_loads.dart';
+import 'package:astruct/beam_design.dart';
 import 'package:astruct/building_model.dart';
 
+import 'schedule_materials_fixture.dart';
+
+late BuildingModel model;
+late BeamLine line;
+late BeamLineDesign designed;
+late BeamDesign design;
+late BeamDesignInputs inputs;
+
 void main() {
-  final model = BuildingModel();
-  final line = model.beamLines.first;
-  final designed = designBeamLineWithLoads(model, line)!;
-  final design = designed.design;
-  final inputs = designed.inputs;
+  // A beam is designed on the project's grades, and a project with none designs
+  // nothing: the design is built after the fixture, not before it.
+  setUpAll(() {
+    projectWithMaterials();
+    model = BuildingModel();
+    line = model.beamLines.first;
+    designed = designBeamLineWithLoads(model, line)!;
+    design = designed.design;
+    inputs = designed.inputs;
+  });
 
   test('the curve and the engine are one relation, solved both ways', () {
     final curve = BeamFlexureCurve.of(design, inputs);

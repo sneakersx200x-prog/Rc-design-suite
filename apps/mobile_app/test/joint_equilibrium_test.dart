@@ -5,6 +5,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/frame_solver.dart';
 import 'package:astruct/line_frame.dart';
 
+import 'schedule_materials_fixture.dart';
+
 // Joint equilibrium: what arrives at a joint leaves it.
 //
 // This is the statement the whole column design rests on. A beam frames into a
@@ -14,6 +16,11 @@ import 'package:astruct/line_frame.dart';
 // checked by hand, so a solver that is wrong in the same way twice still fails.
 
 void main() {
+  // The grades and the loads are the project's: these read the app's own frame
+  // and its own beam design, and a project with no grades designs nothing - the
+  // refusal is the correct answer, so the test supplies a building.
+  setUp(projectWithMaterials);
+
   test('every joint of a two bay, three storey frame balances', () {
     // Two bays of 5 m, three storeys of 3 m, fixed bases, uniform load on every
     // beam. No moment is applied at any joint, so the member end moments that
