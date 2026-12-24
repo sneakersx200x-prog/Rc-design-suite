@@ -36,6 +36,13 @@ void main() {
     // The seven loads his workbook holds: the chart draws the column the
     // project designs, and a project with no loads designs nothing.
     putHisLoads(AppState.instance.project!);
+    // The grades as well as the loads. The column engine refuses a building
+    // whose grade is not entered - there is no fallback to the app's own 30/400
+    // any more, on purpose - so a project with the loads and no grade draws a
+    // refusal card where the curve should be, and every finder below is empty.
+    AppState.instance.project!
+      ..setValue('slab', 'fcu', 30)
+      ..setValue('slab', 'fy', 400);
   });
 
   for (final scale in [1.0, 1.5, 2.0]) {
