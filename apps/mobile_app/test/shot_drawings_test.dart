@@ -12,6 +12,7 @@ import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/design/beam_drawings.dart';
+import 'package:astruct/design/building_3d.dart';
 import 'package:astruct/design/footing_drawings.dart';
 import 'package:astruct/design/slab_drawings.dart';
 import 'package:astruct/footing_engine.dart';
@@ -238,6 +239,77 @@ void main() {
     await expectLater(
       find.byType(BeamCage3D),
       matchesGoldenFile('goldens/shot_beam_cage.png'),
+    );
+  });
+
+  testWidgets('the building, in three dimensions, from the model', (
+    tester,
+  ) async {
+    final model = BuildingModel();
+    // ignore: avoid_print
+    print(
+      'ENGINE building floors=${model.floors} '
+      'storey=${model.storeyHeightM} columns=${model.columns.length}',
+    );
+    final p = Palette.dark;
+    tester.view.physicalSize = const Size(1000, 900);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAstructTheme(Brightness.dark),
+        home: Scaffold(
+          backgroundColor: p.background,
+          body: Center(
+            child: SizedBox(
+              width: 420,
+              height: 400,
+              child: Building3D(
+                model: model,
+                yaw: 0.6,
+                ground: p.background,
+                soft: p.textSecondary,
+                ink: p.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(Building3D),
+      matchesGoldenFile('goldens/shot_building_3d.png'),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAstructTheme(Brightness.dark),
+        home: Scaffold(
+          backgroundColor: p.background,
+          body: Center(
+            child: SizedBox(
+              width: 420,
+              height: 400,
+              child: Building3D(
+                model: model,
+                yaw: 0.6,
+                wireframe: true,
+                ground: p.background,
+                soft: p.textSecondary,
+                ink: p.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(Building3D),
+      matchesGoldenFile('goldens/shot_building_wireframe.png'),
     );
   });
 }

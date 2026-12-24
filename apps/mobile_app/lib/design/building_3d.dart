@@ -653,6 +653,7 @@ List<B3Box> painterOrder(
 class Building3DPainter extends CustomPainter {
   Building3DPainter({
     required this.boxes,
+    this.wireframe = false,
     required this.ink,
     required this.soft,
     required this.ground,
@@ -675,6 +676,12 @@ class Building3DPainter extends CustomPainter {
 
   final List<B3Box> boxes;
   final Color ink, soft, ground;
+
+  /// Edges only: no face is filled, no formwork mark is drawn, and every edge
+  /// of every box is drawn, hidden ones included. A wireframe is a reading of
+  /// the geometry, not a picture of the concrete, and it is the only view in
+  /// which a box behind another box can still be counted.
+  final bool wireframe;
 
   /// The part the man tapped, drawn over the picture so the sentence under it
   /// has something to point at, and the colour it is drawn in: an outline in
@@ -1032,6 +1039,20 @@ class Building3DPainter extends CustomPainter {
           p(x0, y0, z0),
         ], sideTone),
       ];
+
+      if (wireframe) {
+        final edge = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.7
+          ..color = ink.withValues(alpha: 0.42);
+        for (final f in faces) {
+          canvas.drawPath(
+            quad(f.points[0], f.points[1], f.points[2], f.points[3]),
+            edge,
+          );
+        }
+        continue;
+      }
 
       bool visible(_Face f) => switch (f.axis) {
         'z' => f.sign * ez > 0,
@@ -1466,6 +1487,7 @@ class Building3D extends StatelessWidget {
     this.zoom = 1.0,
     this.pan = Offset.zero,
     this.showGround = true,
+    this.wireframe = false,
     this.markers = const [],
     this.labelStyle,
     this.view = BuildingView.isometric,
@@ -1511,6 +1533,10 @@ class Building3D extends StatelessWidget {
   /// Whether the ground is a surface or a grade line: see
   /// [Building3DPainter.showGround].
   final bool showGround;
+
+  /// Edges only: see [Building3DPainter.wireframe].
+  final bool wireframe;
+
   final List<B3Marker> markers;
   final TextStyle? labelStyle;
   final BuildingView view;
@@ -1528,6 +1554,7 @@ class Building3D extends StatelessWidget {
               ground: ground,
             )
           : Building3DPainter(
+              wireframe: wireframe,
               boxes: buildBuildingBoxes(
                 model,
                 onlyFloor: onlyFloor,
