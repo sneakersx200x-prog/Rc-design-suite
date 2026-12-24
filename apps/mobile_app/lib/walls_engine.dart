@@ -103,6 +103,41 @@ class WallsEngine {
     return 1.0 / (1.0 + 0.5 * r * r);
   }
 
+  /// Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear
+  /// a wall resists is the lesser of the concrete-plus-steel term and the cap
+  /// 0.55 √(fcu/γc). The cap carries no αc - a wall with a large αc is limited
+  /// by the cap, not by its own first term, and a version that multiplied the
+  /// cap by αc would let every squat wall through at a resistance above the
+  /// clause's ceiling, on the unsafe side.
+  ///
+  /// αc = 0.18 up to hw/lw = 1.5, 0.133 from 2.0, linear between (p.6-93).
+  static ({
+    double alphaC,
+    double steelTerm,
+    double firstTerm,
+    double cap,
+    double qMax,
+    bool capped,
+  })
+  shear65(WallInput i, double aspect) {
+    final alphaC = aspect <= 1.5
+        ? 0.18
+        : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
+    final sq = math.sqrt(i.fcu / gamC);
+    final steelTerm = i.rho / 100.0 * i.fy / gamS; // μst · fy/γs
+    final firstTerm = 0.9 * alphaC * sq + steelTerm;
+    final cap = 0.55 * sq; // the cap is the plain concrete number, no αc
+    final capped = firstTerm > cap;
+    return (
+      alphaC: alphaC,
+      steelTerm: steelTerm,
+      firstTerm: firstTerm,
+      cap: cap,
+      qMax: capped ? cap : firstTerm,
+      capped: capped,
+    );
+  }
+
   static List<StepValue> run(WallInput i) {
     final out = <StepValue>[];
     // 6-5-3 is the chapter's other wall class: a wall with no vertical steel,
@@ -372,16 +407,11 @@ class WallsEngine {
         ),
       );
     } else {
-      // αc = 0.18 up to hw/lw = 1.5, 0.133 from 2.0, linear between (p.6-93).
-      final alphaC = aspect <= 1.5
-          ? 0.18
-          : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
-      final sq = math.sqrt(i.fcu / gamC);
-      final steelTerm = i.rho / 100.0 * i.fy / gamS; // μst · fy/γs
-      final cap = 0.55 * sq;
-      var qMax = 0.9 * alphaC * sq + steelTerm;
-      final capped = qMax > cap;
-      if (capped) qMax = cap;
+      final s65 = shear65(i, aspect);
+      final alphaC = s65.alphaC;
+      final steelTerm = s65.steelTerm;
+      final qMax = s65.qMax;
+      final capped = s65.capped;
       final area = i.t * i.lw; // gross wall section, mm2
       final qAct = qU * 1000.0 / area; // MPa
       // cl 6-8-3-5-b on printed 6-93: a wall with the required ductility is
@@ -395,10 +425,10 @@ class WallsEngine {
       out.add(
         StepValue.computed(
           'shear',
-          'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (١٫٢٥ × ${fmt(qAct, 3)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
+          'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (١٫٥ × ${fmt(qAct, 3)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
               ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند ٠٫٥٥ √(fcu/γc))" : ""}'
               ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند ٦-٨-٣-٥ بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
-              '${ductile ? " · ذو مطاولة: القص التصميمي ١٫٢٥ × Q_u والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش ١٫٢٥ ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
+              '${ductile ? " · ذو مطاولة: القص التصميمي ١٫٥ × Q_u والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش ١٫٢٥ ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
           StepBasis.code,
         ),
       );
