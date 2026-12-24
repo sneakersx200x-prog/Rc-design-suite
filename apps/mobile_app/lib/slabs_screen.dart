@@ -242,6 +242,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
           ),
         SectionLabel(tr('PANELS'), trailing: tr('tap one for its checks')),
         const SizedBox(height: 4),
+        // The word at the top of the sheet, with the sentence behind it: which
+        // panel asks, and what it is asking, in the check's own numbers.
+        ?_askingStrip(panels, t),
         for (var i = 0; i < panels.length; i++) _panelRow(panels[i], i, t),
         const SizedBox(height: 16),
         Text(
@@ -430,6 +433,108 @@ class _SlabPanelListState extends State<SlabPanelList> {
     } finally {
       if (mounted) setState(() => _making = false);
     }
+  }
+
+  /// Why the first panel that asks anything asks it, in the check's own words
+  /// and with its numbers. The badge says how many ask; this says what the
+  /// first one is asking, so REVIEW is a finding and not a mood.
+  String? _firstReason(List<PanelNode> panels, double thickness) {
+    for (final p in panels) {
+      if (_panelStatus(p, thickness) == ElementStatus.working) continue;
+      if (_missing.isNotEmpty) {
+        return '${p.id}: the project has not set ${_missing.join(', ')}';
+      }
+      final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+      final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
+      final ratio = short <= 0 ? 0.0 : long / short;
+      if (ratio < 2) {
+        final tw = _twoWayDesign(p, thickness);
+        if (tw == null) return '${p.id}: the two-way table row is not read';
+        if (!tw.thicknessOk) {
+          return '${p.id}: ${thickness.toStringAsFixed(0)} mm is under the '
+              '${tw.thicknessRequired.toStringAsFixed(0)} mm Eq 4-82 asks for '
+              'this panel';
+        }
+        if (!tw.flexureOk) {
+          return '${p.id}: the flexure steel is over the section\'s limit';
+        }
+        if (!tw.shearOk) {
+          return '${p.id}: q ${tw.qu.toStringAsFixed(2)} MPa over q_cu '
+              '${tw.qcu.toStringAsFixed(2)} MPa in shear';
+        }
+        return '${p.id}: L/t ${tw.ltRatio.toStringAsFixed(1)} at '
+            '${thickness.toStringAsFixed(0)} mm';
+      }
+      final c = panelContinuity(p, _model.panels);
+      final v = _values;
+      final r = designOneWayPanel(
+        spanM: short,
+        otherSpanM: long,
+        wu: _wu,
+        fcu: v.fcu!,
+        fy: v.fy!,
+        thickness: thickness,
+        cover: v.cover!,
+        barDiameter: v.barDiameter!,
+        continuity: c.shortSide,
+      );
+      if (!r.thicknessOk) return '${p.id}: ${r.thicknessVerdict}';
+      if (!r.shearOk) {
+        return '${p.id}: q ${r.q.toStringAsFixed(2)} MPa over q_cu '
+            '${r.qcu.toStringAsFixed(2)} MPa in shear';
+      }
+      return '${p.id}: ${r.note}';
+    }
+    return null;
+  }
+
+  /// The panel that asks first, and why: one line under the list's header, so
+  /// the word at the top of the sheet has a sentence behind it on the page.
+  Widget? _askingStrip(List<PanelNode> panels, double thickness) {
+    final reason = _firstReason(panels, thickness);
+    if (reason == null) return null;
+    final status = _panelsStatus(panels, thickness);
+    final c = status.colour(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: c.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: c.withValues(alpha: 0.45)),
+            ),
+            child: Text(
+              status.label(),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                letterSpacing: 1.1,
+                fontWeight: FontWeight.w700,
+                color: c,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              reason,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                height: 1.35,
+                color: context.palette.muted,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// A panel's own state, in the app's one vocabulary, from the same design
