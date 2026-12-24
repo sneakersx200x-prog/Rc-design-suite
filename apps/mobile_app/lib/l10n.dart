@@ -1672,6 +1672,15 @@ const Map<String, String> _ar = {
   '{0} rows, each with the C_t it carries': '{0} صفاً، كل صف بمعامل C_t الخاص به',
   'Search a row, by its name or its number': 'ابحث في الصفوف بالاسم أو بالرقم',
   'Nothing in the table matches that.': 'لا يوجد في الجدول ما يطابق ذلك.',
+  'THE ANSWER': 'الإجابة',
+  'THE SITE': 'الموقع',
+  'THE BUILDING': 'المبنى',
+  'WHAT STOPS IT': 'الذي يوقفه',
+  'Every number names the table it came from.': 'كل رقم مذكور بجانبه الجدول الذي جاء منه.',
+  'not yet': 'لسه',
+  'Next: {0}. {1} inputs still to set.': 'التالي: {0}. وباقي {1} مدخل.',
+  'Total force': 'القوة الكلية',
+  'Nothing is missing.': 'لا يوجد ناقص.',
 
 };
 

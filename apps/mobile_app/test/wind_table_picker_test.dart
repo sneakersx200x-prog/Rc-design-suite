@@ -129,9 +129,11 @@ void main() {
     await tester.tap(find.text('Cairo'));
     await tester.pumpAndSettle();
 
-    // The table is gone and the form carries the answer, with its speed.
+    // The table is gone and the form carries the answer, with its speed. The
+    // name is on the form twice on purpose: once as the field's value and once
+    // under the V tile on the strip at the top of the page.
     expect(find.text('The site, from table (7-1)'), findsNothing);
-    expect(find.text('Cairo'), findsOneWidget);
+    expect(find.text('Cairo'), findsNWidgets(2));
     expect(find.text('33 m/s'), findsOneWidget);
 
     // The site stopped being one of the things the sheet cannot compute.
@@ -176,8 +178,9 @@ void main() {
     await tester.tap(find.text('Mountain peaks and the tops of cliffs'));
     await tester.pumpAndSettle();
 
-    // The field carries the row he chose and the coefficient it gave.
-    expect(find.text('Mountain peaks and the tops of cliffs'), findsOneWidget);
+    // The field carries the row he chose and the coefficient it gave. The row
+    // is named twice: on the field and under the C_t tile on the strip.
+    expect(find.text('Mountain peaks and the tops of cliffs'), findsNWidgets(2));
     expect(find.text('C_t 1.80'), findsOneWidget);
     expect(find.textContaining('9 inputs are not set'), findsOneWidget);
   });
@@ -196,7 +199,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     final row = tester.getRect(
-      find.text('Mountain peaks and the tops of cliffs'),
+      find.text('Mountain peaks and the tops of cliffs').first,
     );
     expect(row.right, lessThanOrEqualTo(360));
   });

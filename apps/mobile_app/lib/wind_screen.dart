@@ -258,9 +258,21 @@ class _WindScreenState extends State<WindScreen> {
       tabIndex: 0,
       onTab: (_) {},
       unsetInputs: [for (final r in result.refusals) r.what],
+      beforeUnset: _ResultStrip(
+        result: result,
+        site: _site,
+        terrain: _terrain,
+      ),
       children: [
-        const SectionLabel('THE SITE AND THE BUILDING'),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
+        if (!blocked) ...[
+          const SectionLabel('THE ANSWER', trailing: 'OWN ENGINE'),
+          const SizedBox(height: 8),
+          for (final r in rows) _Row(r),
+          const SizedBox(height: 30),
+        ],
+        const SectionLabel('THE SITE', trailing: 'FROM THE TABLES'),
+        const SizedBox(height: 8),
         _Pick<WindRoute>(
           label: tr('Design method'),
           options: WindRoute.values,
@@ -299,6 +311,9 @@ class _WindScreenState extends State<WindScreen> {
           selected: _exposure,
           onPick: (v) => setState(() => _exposure = v),
         ),
+        const SizedBox(height: 30),
+        const SectionLabel('THE BUILDING', trailing: 'YOURS TO SET'),
+        const SizedBox(height: 8),
         _Num(
           label: tr('Building height'),
           unit: 'm',
@@ -386,17 +401,19 @@ class _WindScreenState extends State<WindScreen> {
           onTap: () => setState(() => _latticeTower = !_latticeTower),
         ),
 
-        const SizedBox(height: 22),
-        SectionLabel(
-          blocked ? 'WHAT IS MISSING' : 'THE PATH',
-          trailing: blocked ? 'NOTHING UNDER IT IS COMPUTED' : 'OWN ENGINE',
+        const SizedBox(height: 30),
+        if (blocked) ...[
+          const SectionLabel(
+          'WHAT STOPS IT',
+          trailing: 'NOTHING UNDER IT IS COMPUTED',
         ),
         const SizedBox(height: 6),
         for (final r in rows) _Row(r),
 
-        const SizedBox(height: 22),
+          const SizedBox(height: 30),
+        ],
         const SectionLabel('A SPECIAL CASE', trailing: 'ONE AT A TIME'),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         _Pick<_WindCase>(
           label: tr('Which case'),
           options: _WindCase.values,
@@ -414,12 +431,12 @@ class _WindScreenState extends State<WindScreen> {
           onPick: (v) => setState(() => _case = v),
         ),
         ..._caseInputs(),
-        const SizedBox(height: 22),
+        const SizedBox(height: 30),
         const SectionLabel(
           'WHAT THIS PAGE DOES NOT DO',
           trailing: 'EVERY TIME',
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         for (final r in windLimitRows()) _Row(r),
         const SizedBox(height: 20),
         const NoticeStrip(),
@@ -642,6 +659,235 @@ class _WindScreenState extends State<WindScreen> {
 
 /// One row of the card. A caveat is painted in the review colour and keeps its
 /// reason, because a caveat without its reason is a warning nobody can act on.
+/// What the page has to say, at the top of the page.
+///
+/// The sheet used to open on twelve inputs and put the numbers under all of
+/// them: with every input set, the first computed row sat below the fold, so
+/// the screen answered a question he had not asked yet. The strip is the answer
+/// first - three tiles, the numbers he opened the sheet for.
+///
+/// While inputs are still missing there is no q to show, but the tables have
+/// already given their values: V for the site he picked, C_t for the ground he
+/// picked. Those appear as tiles the moment he picks them, with the next input
+/// named underneath. A screen that says only '10 inputs are not set' gives him
+/// no reason to keep going; a screen where 33 m/s appears as soon as he picks
+/// Cairo does.
+class _ResultStrip extends StatelessWidget {
+  const _ResultStrip({
+    required this.result,
+    required this.site,
+    required this.terrain,
+  });
+
+  final WindResult result;
+  final WindSite? site;
+  final WindTerrain? terrain;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final path = result.path;
+    final tiles = <Widget>[];
+    String footer;
+
+    if (path != null) {
+      // The governing surface is the one with the largest pressure on it.
+      final surfaces = [...path.surfaces]
+        ..sort((a, b) => b.governingNet.abs().compareTo(a.governingNet.abs()));
+      tiles.add(
+        _Tile(
+          label: 'q',
+          value: path.qKnm2.toStringAsFixed(3),
+          unit: 'kN/m2',
+          source: 'Eq. (7-4), p. 7-85',
+          tone: p.pass,
+        ),
+      );
+      tiles.add(
+        _Tile(
+          label: 'Total force',
+          value: path.totalForceKn.toStringAsFixed(1),
+          unit: 'kN',
+          source: 'Eq. (7-1), both faces',
+          tone: p.ink,
+        ),
+      );
+      if (surfaces.isNotEmpty) {
+        tiles.add(
+          _Tile(
+            label: surfaces.first.surface.label,
+            value: surfaces.first.governingNet.toStringAsFixed(3),
+            unit: 'kN/m2',
+            source: surfaces.first.governingDirection,
+            tone: p.ink,
+          ),
+        );
+      }
+      footer = tr('Every number names the table it came from.');
+    } else {
+      final missing = result.refusals;
+      tiles.add(
+        _Tile(
+          label: 'V',
+          value: site == null ? '\u2014' : site!.speedMps.toStringAsFixed(0),
+          unit: 'm/s',
+          source: site == null ? 'table (7-1)' : tr(site!.label),
+          tone: site == null ? p.mutedDeep : p.ink,
+        ),
+      );
+      tiles.add(
+        _Tile(
+          label: 'C_t',
+          value: terrain == null ? '\u2014' : terrain!.ct.toStringAsFixed(2),
+          unit: '',
+          source: terrain == null ? 'table (7-2)' : tr(terrain!.label),
+          tone: terrain == null ? p.mutedDeep : p.ink,
+        ),
+      );
+      tiles.add(
+        _Tile(
+          label: 'q',
+          value: '\u2014',
+          unit: 'kN/m2',
+          source: tr('not yet'),
+          tone: p.mutedDeep,
+        ),
+      );
+      footer = missing.isEmpty
+          ? tr('Nothing is missing.')
+          : trf(
+              'Next: {0}. {1} inputs still to set.',
+              [missing.first.what, '${missing.length}'],
+            );
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: tiles[i]),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            footer,
+            style: MTypeSheet.of(context).meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              color: p.mutedDeep,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One number on the strip: what it is, what it is worth, and where it came
+/// from. The value is the largest thing in the tile, because it is the thing
+/// the reader came for.
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.source,
+    required this.tone,
+  });
+
+  final String label;
+  final String value;
+  final String unit;
+  final String source;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final type = MTypeSheet.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tr(label),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: type.meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            letterSpacing: 1.1,
+            fontWeight: FontWeight.w700,
+            color: p.mutedDeep,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: type.item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: tone,
+                  ),
+                ),
+              ),
+            ),
+            if (unit.isNotEmpty) ...[
+              const SizedBox(width: 3),
+              Text(
+                unit,
+                style: type.meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10,
+                  color: p.mutedDeep,
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          source,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: type.meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.25,
+            color: p.mutedDeep,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
   const _Row(this.row);
 

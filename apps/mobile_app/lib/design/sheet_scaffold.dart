@@ -27,6 +27,7 @@ class SheetScaffold extends StatelessWidget {
     this.notice = true,
     this.footer,
     this.unsetInputs = const [],
+    this.beforeUnset,
   });
 
   /// The standing warning belongs on a screen that shows an engineering
@@ -43,6 +44,11 @@ class SheetScaffold extends StatelessWidget {
   /// state chip reads INVALID INPUT whatever the screen computed, because
   /// nothing under a missing input was computed from the engineer's numbers.
   final List<String> unsetInputs;
+
+  /// A widget drawn above the unset panel: the sheet's answer, when it has one.
+  /// The panel names what is missing; this says what is already known, so the
+  /// screen opens on its result instead of on a list of gaps.
+  final Widget? beforeUnset;
 
   final String title, subtitle;
 
@@ -111,6 +117,10 @@ class SheetScaffold extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
                       children: [
+                        if (beforeUnset != null) ...[
+                          beforeUnset!,
+                          const SizedBox(height: 12),
+                        ],
                         if (unsetInputs.isNotEmpty) ...[
                           _UnsetInputs(unset: unsetInputs),
                           const SizedBox(height: 14),

@@ -29,9 +29,10 @@ void main() {
     expect(find.text('the exposure'), findsNothing);
 
     // The first input sits where it can be seen without scrolling past a list
-    // of what is missing.
+    // of what is missing. The sheet's answer strip is above both of them now,
+    // which is where the result belongs, so the input moved down by its height.
     final firstInput = tester.getRect(find.text('Design method').first).top;
-    expect(firstInput, lessThan(300));
+    expect(firstInput, lessThan(400));
 
     await tester.tap(find.textContaining('inputs are not set'));
     await tester.pumpAndSettle();
