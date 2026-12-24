@@ -51,7 +51,14 @@ void main() {
     expect(p.modules['model']!['ySpans'], <double>[6, 6]);
     expect(p.modules['model']!['floors'], 5);
     expect(p.modules['model']!['storeyHeightM'], 3.1);
-    expect(p.modules['model']!['designLoadKnm2'], 12.853);
+    // A new project no longer carries a design load: 00947690 took it off the
+    // new-project form, because a design load is now the loads' own factored
+    // result and a project that stored a number beside them would hold two
+    // answers to one question. What it carries is the loads. Do not put the
+    // field back.
+    expect(p.modules['model']!.containsKey('designLoadKnm2'), isFalse);
+    // And nothing stands in its place: until he enters the loads there is no
+    // design load, and the elements say so instead of sizing on one.
 
     await _pump(t, const SlabScreen());
     await t.enterText(_field('140').first, '١٦٠');
