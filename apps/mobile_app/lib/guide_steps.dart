@@ -708,7 +708,12 @@ class GuideStepCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${num.label} · ${num.cite}',
+                        // A word as well as a colour: orange reads as
+                        // "warning" to one reader and "error" to another, and a
+                        // colour is a label only for people who already know
+                        // the convention.
+                        '${num.label} · ${num.cite}'
+                        '${num.kind == NumberKind.refused ? ' · مرفوض' : ''}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: arabic,

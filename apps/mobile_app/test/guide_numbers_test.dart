@@ -51,6 +51,8 @@ void main() {
     // A refused number is on the card too, and is not hidden.
     expect(find.text('—'), findsOneWidget);
     expect(find.textContaining('معامل التوزيع على العرض'), findsOneWidget);
+    // The refused number says so in a word, not only in the review colour.
+    expect(find.textContaining('مرفوض'), findsOneWidget);
   });
 
   test('a step with no numbers carries an empty list, not null', () {
