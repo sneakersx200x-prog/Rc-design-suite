@@ -166,6 +166,38 @@ jobs:
       - name: Tests
         run: flutter test --exclude-tags "golden,live"
 
+      # A test that is green in the suite and red on its own is a test leaning
+      # on another one's state. One was exactly that on 24 Dec. Each test file
+      # this push changed is run in its own process: the whole sweep (530 files)
+      # is `bash tool/tests_alone.sh --all` and belongs in a nightly run.
+      - name: a changed test file passes on its own
+        run: bash tool/tests_alone.sh
+
+      # The register of everything the app carries, and the proof of each one.
+      # This is «مش عايز حاجة من اللي عملناها تضيع» as a gate: a capability that
+      # loses its test, a screen that loses its way in, a catalog entry with no
+      # builder, or a tool that lost half its body in a merge all fail here.
+      - name: the capability register
+        run: python3 tool/capability_gate.py
+
+      # A guard that cannot fail is worse than no guard, so the gate is handed
+      # the mutation each of its rules exists for and must go red for that
+      # reason. Its own answers are pinned, the way citecheck's are.
+      - name: the capability gate, checked against its own failures
+        run: python3 tool/capability_gate.py --selftest
+
+      # Every file under tool/ or tools/, compared with origin/train. A merge
+      # brought citecheck.py and gen_pending_clauses.py back 87 lines, and the
+      # citation register then reported 61 citations that were not there: the
+      # checkers are not the app, so no test could see it.
+      - name: nothing under tool/ is behind train
+        run: |
+          git fetch --no-tags origin +refs/heads/train:refs/remotes/origin/train || {
+            echo "::error::could not fetch origin/train, so no file was compared with it"
+            exit 1
+          }
+          python3 tool/tree_regression.py
+
       # Whitespace last, on purpose. This step used to run before analyze, and a
       # merge that left one file unformatted turned four runs red at the format
       # step with analyze never started - the gate hid the check it exists for.

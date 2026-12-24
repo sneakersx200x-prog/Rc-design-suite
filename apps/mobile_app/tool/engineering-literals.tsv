@@ -1,0 +1,508 @@
+# file	literal	places	source
+# Every number that decides something, and where it comes from.
+# source is one of:
+#   input:<name>      read from the project, or from an input on a screen
+#   code:<clause>     a factor or a limit the code gives, with its clause
+#   unit              a conversion or a tolerance (1000, 1e-6, a half)
+#   bare              nobody has said yet. Counted in tool/capability-floor.txt
+#                     and may only fall.
+aggregate_engine.dart	0.75	1	bare
+aggregate_engine.dart	10	2	bare
+aggregate_engine.dart	25	1	code:static const String clause = 'جدول ٤-١٣';
+aggregate_engine.dart	5	1	bare
+aggregate_engine.dart	9	3	bare
+aggregate_screen.dart	0.2	1	bare
+aggregate_screen.dart	20.0	1	bare
+analysis/closed_form.dart	9	3	bare
+analysis/line_shapes.dart	9	1	bare
+app_version.dart	7	2	bare
+bar_schedules.dart	25	1	bare
+bar_schedules.dart	280	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
+bar_schedules.dart	35.0	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
+bar_schedules.dart	9	1	bare
+bar_schedules_screen.dart	0.08	1	bare
+bar_schedules_screen.dart	0.55	1	bare
+bar_spacing.dart	50	2	bare
+beam_design.dart	0.971428571428571	1	bare
+beam_design.dart	10	1	bare
+beam_design.dart	2.0	1	code:cl 4-2-2-1-6-b: a web 400 mm or wider is detailed with four branches,
+beam_design.dart	25.0	2	bare
+beam_design.dart	250	1	code:'check for bearing (cl 4-2-4-1, p.4-49)',
+beam_design.dart	4.0	1	code:cl 4-2-2-1-6-b: a web 400 mm or wider is detailed with four branches,
+beam_design.dart	400	2	code:cl 4-2-2-1-6-b: a web 400 mm or wider is detailed with four branches,
+beam_design.dart	400.0	1	bare
+beam_design.dart	50	1	bare
+beam_design.dart	50.0	1	bare
+beam_design.dart	75	1	code:'cl 6-8-2-2-3: no seismic stirrup limits were computed for this row.';
+beam_engine.dart	0.0	2	bare
+beam_engine.dart	0.001	1	bare
+beam_engine.dart	0.003	1	code:cl 6-3-1-9 (2): top bars across the web at 0.30 per cent of the slab
+beam_engine.dart	0.12	1	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
+beam_engine.dart	0.16	2	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
+beam_engine.dart	0.4	1	bare
+beam_engine.dart	1.0	1	code:'(cl 4-2-4-1, p.4-49)';
+beam_engine.dart	25	2	code:cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is the
+beam_engine.dart	420	2	bare
+beam_engine.dart	50	1	bare
+beam_engine.dart	600	1	code:cl 6-3-1-9 (5) and (6): side bars on a deep beam, at 300 mm or closer,
+beam_engine.dart	9	1	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
+beam_engine.dart	9999.0	1	bare
+beam_interaction.dart	9	2	bare
+beam_loads.dart	0.0	4	code:[beMm] is b_e from cl 6-3-1-8 for a T section and cl 6-3-1-9 for an L,
+beam_loads.dart	0.2	1	bare
+beam_loads.dart	9	6	bare
+beam_notes.dart	0.0025	1	bare
+beam_notes.dart	0.0030	2	bare
+beam_notes.dart	200	3	bare
+beam_notes.dart	2026	1	bare
+beam_notes.dart	21	1	bare
+beam_notes.dart	240	2	bare
+beam_notes.dart	400	1	bare
+beam_notes.dart	420	1	bare
+beam_notes.dart	56	3	bare
+building_model.dart	0.0	1	bare
+building_model.dart	0.70	1	bare
+building_screen.dart	0.4	1	bare
+building_screen.dart	0.72	1	bare
+building_screen.dart	1.0	1	bare
+building_screen.dart	89.0	1	bare
+charts_screen.dart	0.6	1	code:What the concrete carries alone, and the ceiling Eq 4-27 puts on it.
+charts_screen.dart	0.95	4	bare
+charts_screen.dart	1.0	6	bare
+charts_screen.dart	1.05	1	bare
+charts_screen.dart	1.08	1	bare
+charts_screen.dart	1.15	2	bare
+charts_screen.dart	9	4	bare
+column_biaxial_check.dart	0.003	1	bare
+column_biaxial_check.dart	0.01	2	bare
+column_biaxial_check.dart	26	2	bare
+column_engine.dart	0.0	11	bare
+column_engine.dart	0.003	2	bare
+column_engine.dart	0.1	1	bare
+column_engine.dart	0.2	1	bare
+column_engine.dart	0.6	1	bare
+column_engine.dart	1.0	2	bare
+column_engine.dart	1.15	1	bare
+column_engine.dart	2000	1	bare
+column_engine.dart	200000	2	bare
+column_engine.dart	40	1	bare
+column_engine.dart	44	1	bare
+column_engine.dart	50	4	bare
+column_engine.dart	7	2	bare
+column_engine.dart	9	13	bare
+column_interaction.dart	0.0	5	bare
+column_interaction.dart	0.40	1	code:the page, with Eq [6-47] beside it.
+column_interaction.dart	0.60	1	code:the page, with Eq [6-47] beside it.
+column_interaction.dart	0.80	1	code:the page, with Eq [6-47] beside it.
+column_interaction.dart	1.20	1	code:the page, with Eq [6-47] beside it.
+column_interaction.dart	1.25	1	code:the page, with Eq [6-47] beside it.
+column_interaction.dart	1.30	1	code:the page, with Eq [6-47] beside it.
+column_interaction.dart	1.40	1	code:the page, with Eq [6-47] beside it.
+column_interaction.dart	9	29	code:ECP 203 cl. 6-4-7-b, p.6-55.
+column_interaction.dart	99	1	code:'minimum (cl. 6-4-7(a), p.6-55)';
+column_interaction.dart	99.0	2	bare
+column_screen.dart	0.0	4	bare
+column_screen.dart	1.0	4	bare
+combination_engine.dart	0.75	1	bare
+combination_engine.dart	1.0	1	bare
+combined_footing_engine.dart	0.50	1	code:6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
+combined_footing_engine.dart	1.0	1	bare
+combined_footing_engine.dart	1.15	3	code:cl 6-7-1-2: 0.15 percent for high strength steel on the gross section, and
+combined_footing_engine.dart	1.75	1	bare
+combined_footing_engine.dart	9	9	code:6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
+combined_footing_screen.dart	0.08	1	bare
+combined_footing_screen.dart	0.55	1	bare
+combined_footing_screen.dart	1.0	2	bare
+continuous_beam.dart	9	1	bare
+cover_inputs.dart	0.0	1	bare
+cover_inputs.dart	120	1	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
+cover_inputs.dart	180	3	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
+cover_inputs.dart	250	1	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
+cover_inputs.dart	40	1	bare
+design/bar_schedule_table.dart	0.05	1	bare
+design/home_premium.dart	0.6	1	bare
+design/tie_detail_drawing.dart	1.0	1	bare
+design/tie_detail_drawing.dart	180	1	bare
+design/tie_detail_drawing.dart	9	1	bare
+dxf/column_dxf.dart	0.0	2	bare
+dxf/column_dxf.dart	0.001	2	bare
+dxf/column_dxf.dart	0.3	2	bare
+dxf/column_dxf.dart	0.7	2	bare
+dxf/column_dxf.dart	25	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	30	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	35	2	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	350	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	36	1	bare
+dxf/column_dxf.dart	38	1	bare
+dxf/column_dxf.dart	40	2	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	42	1	bare
+dxf/column_dxf.dart	45	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	450	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	50	1	bare
+dxf/column_dxf.dart	53	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	55	1	bare
+dxf/column_dxf.dart	57	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	60	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	65	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/column_dxf.dart	67	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+dxf/dxf_document.dart	0.05	1	bare
+dxf/dxf_document.dart	180	2	bare
+dxf/dxf_document.dart	90.0001	2	bare
+dxf/dxf_set.dart	24	1	bare
+dxf/dxf_set.dart	36	1	bare
+dxf/dxf_set.dart	4600.0	1	bare
+dxf/footing_dxf.dart	40	1	bare
+dxf/shop_sheet.dart	0.55	3	code:row('ECP 203-2025   $kAppName');
+dxf/shop_sheet.dart	0.62	1	code:row('ECP 203-2025   $kAppName');
+dxf/shop_sheets.dart	0.0	2	bare
+dxf/shop_sheets.dart	0.004	2	bare
+dxf/shop_sheets.dart	200	1	bare
+dxf/shop_sheets.dart	5	1	bare
+dxf/shop_sheets.dart	75	1	bare
+dxf/stair_sheet.dart	72	1	bare
+equation_rows.dart	0.0	1	bare
+equation_rows.dart	0.16	1	bare
+equation_rows.dart	4.0	1	bare
+equation_rows.dart	9	7	bare
+eval/evaluator.dart	1.0	1	bare
+eval/value.dart	1.0	1	bare
+family_verdict.dart	1.0	2	bare
+flange_width.dart	80	2	code:are tighter than the T's: cl 6-3-1-9 gives L2/10 instead of L2/5 (half)
+footing_engine.dart	0.0005	1	bare
+footing_engine.dart	0.05	2	bare
+footing_engine.dart	1.0	2	code:stress. This is a GEOMETRIC KERN LIMIT and not cl. 3/6: the clause that
+footing_engine.dart	1.0001	1	code:stress. This is a GEOMETRIC KERN LIMIT and not cl. 3/6: the clause that
+footing_engine.dart	1.44496908375492	1	bare
+footing_engine.dart	1000000	1	bare
+footing_engine.dart	25	1	code:Table 4-13, p 4-72 (PDF 152), the general column: beams, columns and
+footing_engine.dart	280	2	code:cl. 6-7-1 item 2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
+footing_engine.dart	35.0	1	bare
+footing_engine.dart	9	2	bare
+footing_screen.dart	0.02	2	bare
+footing_screen.dart	0.08	1	bare
+footing_screen.dart	0.55	1	bare
+footing_screen.dart	1.0	4	code:cl. 3-5-3 prints settlement and bearing capacity as co-conditions, and
+force_line_screen.dart	0.0	1	bare
+force_line_screen.dart	0.10	1	bare
+frame3d.dart	0.0	4	bare
+frame3d.dart	0.99	1	bare
+frame3d.dart	1.0	2	bare
+frame_actions_screen.dart	0.06	2	bare
+frame_actions_screen.dart	1.0	2	bare
+frame_diagrams.dart	9	1	bare
+frame_loads.dart	0.0	2	bare
+frame_loads.dart	9	6	bare
+frame_loads_screen.dart	0.005	1	bare
+frame_loads_screen.dart	1.0	1	bare
+frame_solver.dart	9	2	bare
+geotech_engine.dart	0.0	1	code:'(فحص ممارسة، مفيش بند)',
+geotech_engine.dart	0.75	1	bare
+geotech_engine.dart	1.2	1	bare
+geotech_engine.dart	180.0	1	bare
+geotech_engine.dart	25	1	bare
+geotech_engine.dart	5	1	bare
+geotech_engine.dart	9	3	bare
+geotech_screen.dart	400	1	bare
+geotech_screen.dart	800	1	bare
+influence/beam_model.dart	9	2	bare
+influence/beam_solver.dart	7	1	bare
+influence/beam_solver.dart	9	9	bare
+influence/building_frame_view.dart	0.0	2	bare
+influence/building_frame_view.dart	9	1	bare
+influence/equation.dart	0.02	1	bare
+influence/frame_model.dart	9	1	bare
+influence/frame_painter.dart	0.3	2	bare
+influence/frame_painter.dart	0.6	2	bare
+influence/frame_painter.dart	9	3	bare
+influence/frame_system.dart	0.8	1	bare
+influence/frame_system.dart	22	2	bare
+influence/frame_system.dart	9	3	bare
+influence/frame_view.dart	0.05	1	bare
+influence/frame_view.dart	18	1	bare
+influence/frame_view.dart	9	5	bare
+influence/hall_frame_view.dart	16	1	bare
+influence/hall_frame_view.dart	30	1	bare
+influence/hall_frame_view.dart	400	1	bare
+influence/influence_line.dart	0.0	1	bare
+influence/influence_line.dart	26	1	bare
+influence/influence_line.dart	65	1	bare
+influence/influence_screen.dart	0.005	4	bare
+influence/influence_screen.dart	14	1	bare
+influence/influence_screen.dart	18	1	bare
+influence/influence_screen.dart	22	2	bare
+influence/influence_screen.dart	26	1	bare
+influence/influence_screen.dart	56	1	bare
+influence/influence_screen.dart	80	1	bare
+influence/influence_screen.dart	9	14	code:الكمرة البسيطة بحمل مركّز متحرك: خط التأثير بالمعادلة المكتوبة جنب رقم
+influence/joint_shear.dart	0.0	2	code:source: 'Eq 6-58، PDF p. 257',
+influence/joint_shear.dart	0.313	1	code:A_str = 0.1 · [ s·y₁·(f_cu/γ_c) / (f_yst/γ_s) ]                        (Eq 6-63b، PDF p. 2
+influence/joint_shear.dart	9	1	code:source: 'Eq 6-64، PDF p. 283',
+influence/label_layout.dart	0.0	1	bare
+influence/label_layout.dart	9	1	bare
+influence/load_cases.dart	9	5	bare
+influence/load_path.dart	9	3	bare
+influence/load_train.dart	0.0	1	bare
+influence/section_forces.dart	9	4	bare
+influence/truss_custom.dart	9	3	bare
+influence/truss_model.dart	9	1	bare
+influence/truss_solver.dart	0.0	1	bare
+layout_engine.dart	0.0	1	code:bool eq482Applicable,
+layout_engine.dart	0.026	1	bare
+layout_engine.dart	0.05	4	code:'cl. 4-3-1-3-2, p. 4-66: spans under 6 m',
+layout_engine.dart	0.40	1	code:Para (b): divide the table's values by Eq [4-81], as the page prints it.
+layout_engine.dart	0.9	1	bare
+layout_engine.dart	1.0	2	bare
+layout_engine.dart	10	2	bare
+layout_engine.dart	15	2	bare
+layout_engine.dart	2.0	2	code:ECP 203-2025 Table 4-10 (p.4-65) governs and the two-way thickness rule used
+layout_engine.dart	25	2	bare
+layout_engine.dart	420	1	code:Para (b): divide the table's values by Eq [4-81], as the page prints it.
+layout_engine.dart	5	2	bare
+layout_engine.dart	500	2	code:Para (b): divide the table's values by Eq [4-81], as the page prints it.
+layout_engine.dart	6.0	1	code:The span the code clause behind the slab thickness covers: Eq 4-82 applies to
+layout_engine.dart	700	1	code:Para (b): divide the table's values by Eq [4-81], as the page prints it.
+layout_engine.dart	89.5	1	code:Table (4-10): the thickest the waiver asks of any panel, and whether any
+layout_engine.dart	9	33	code:ECP 203-2025 Table 4-10 (p.4-65) governs and the two-way thickness rule used
+layout_screen.dart	0.05	1	bare
+ld_code.dart	0.0	1	code:The anchorage a simple support needs, cl 4-2-5-3-1 on printed 4-56:
+ld_code.dart	20	1	code:C1719, Eq 4-67.
+ld_code.dart	25	1	code:C1719, Eq 4-67.
+ld_code.dart	280	2	code:C1719, Eq 4-67.
+ld_code.dart	30	1	code:C1719, Eq 4-67.
+ld_code.dart	300	1	code:final row = table49[tableKey];
+ld_code.dart	35	2	code:C1719, Eq 4-67.
+ld_code.dart	40	2	code:C1719, Eq 4-67.
+ld_code.dart	400	1	code:final row = table49[tableKey];
+ld_code.dart	420	1	code:C1719, Eq 4-67.
+ld_code.dart	5	1	code:C1719, Eq 4-67.
+ld_rule.dart	0.75	1	bare
+ld_rule.dart	20	1	bare
+ld_rule.dart	25	1	bare
+ld_rule.dart	30	1	bare
+ld_rule.dart	300	4	bare
+ld_rule.dart	35	1	bare
+ld_rule.dart	40	1	bare
+ld_rule.dart	42	1	bare
+ld_rule.dart	45	1	bare
+ld_rule.dart	50	1	bare
+ld_rule.dart	55	1	bare
+ld_rule.dart	60	1	bare
+levels.dart	9	1	bare
+line_frame.dart	0.6	1	bare
+line_frame.dart	1000.0	1	code:const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
+line_frame.dart	9	1	bare
+load_chain.dart	2.0	1	bare
+loads_screen.dart	9	3	bare
+model_walls.dart	9	2	bare
+pile_cap_engine.dart	0.0	1	bare
+pile_cap_engine.dart	0.0003	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+pile_cap_engine.dart	0.0015	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+pile_cap_engine.dart	0.0018	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+pile_cap_engine.dart	0.2	1	code:The cap's own minimum thickness: cl. 6-7-1 item 5, p. 6-69, puts it at
+pile_cap_engine.dart	1.5	3	code:The cl 7-3-3-1 clear-spacing floor: the greater of the bar and 1.5 times
+pile_cap_engine.dart	10	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+pile_cap_engine.dart	30	2	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+pile_cap_engine.dart	350	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+pile_cap_engine.dart	40	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+pile_cap_screen.dart	0.08	1	bare
+pile_cap_screen.dart	0.55	1	bare
+pile_cap_screen.dart	1.0	1	bare
+plan_columns.dart	18	1	bare
+plan_columns.dart	9	2	bare
+plan_editor.dart	22	1	bare
+plan_editor.dart	44	1	bare
+plan_editor.dart	9	8	bare
+plan_screen.dart	0.005	1	bare
+plan_screen.dart	24	1	bare
+plan_screen.dart	45	1	bare
+plan_screen.dart	9	1	bare
+portal_frame_engine.dart	0.0	1	bare
+portal_frame_engine.dart	0.75	2	code:The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
+portal_frame_engine.dart	1.0	1	bare
+portal_frame_engine.dart	150	1	code:4-2-5-4-1 on printed p. 4-57: the end of a beam bar not less than 150 mm
+portal_frame_engine.dart	240	1	code:The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
+portal_frame_engine.dart	25	1	code:The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
+portal_frame_engine.dart	9	2	code:The joint's own verdict. Eq [6-58] is the check: a joint shear above what
+portal_frame_influence.dart	0.0	2	bare
+portal_frame_influence.dart	1.0	1	bare
+portal_frame_influence.dart	9	9	bare
+portal_frame_screen.dart	10.5	1	bare
+portal_frame_screen.dart	58	1	code:_row(tr('k_j, table 6-15'), d.joint.kj, ''),
+projects_screen.dart	0.55	1	bare
+projects_screen.dart	7	1	bare
+punching_engine.dart	0.0	1	bare
+report/beam_pdf.dart	0.002	1	bare
+report/beam_pdf.dart	0.51	1	bare
+report/beam_pdf.dart	80	2	bare
+report/column_drawing.dart	9	4	bare
+report/column_pdf.dart	0.002	2	bare
+report/column_pdf.dart	0.02	1	bare
+report/combined_footing_pdf.dart	1.0	4	bare
+report/report_page.dart	10.5	1	bare
+report/report_page.dart	7.6	1	bare
+report/report_shell.dart	90	1	bare
+report/slab_pdf.dart	0.002	1	bare
+report/slab_pdf.dart	0.51	1	bare
+report/slab_pdf.dart	120	1	bare
+report/slab_report.dart	82	1	code:The span/depth ratio is the code's floor and Eq 4-82 its permission
+report/stair_pdf.dart	0.52	2	bare
+report/stair_pdf.dart	4.6	2	bare
+report/stair_pdf.dart	60	1	bare
+reports_screen.dart	1024	2	bare
+ribbed_slab.dart	1.05	1	code:The effective span of 6-2-1-1-1 p.6-3.
+ribbed_slab.dart	100.0	1	code:: '6-2-3 p.6-15';
+ribbed_slab.dart	1500	1	bare
+ribbed_slab.dart	3.0	1	code:'6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
+ribbed_slab.dart	5	1	bare
+ribbed_slab.dart	50.0	1	bare
+ribbed_slab.dart	7.0	1	code:'6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
+ribbed_slab.dart	700	1	bare
+ribbed_slab.dart	9	2	bare
+seismic_engine.dart	0.0	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
+seismic_engine.dart	0.0075	1	code:as gamma_I (table 8-10 p.154).
+seismic_engine.dart	0.010	1	code:as gamma_I (table 8-10 p.154).
+seismic_engine.dart	0.04	1	code:6-8-2-4 p.6-87: where N > 0.04 A_c f_cu the column
+seismic_engine.dart	0.10	1	code:The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
+seismic_engine.dart	0.15	1	code:'فالمطلوب a_g من الخريطة أو مدينة من الجدول.',
+seismic_engine.dart	0.20	1	code:The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
+seismic_engine.dart	0.30	1	code:The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
+seismic_engine.dart	0.85	1	code:٥ — lambda, 8-7-3-2-2 p.137: 0.85 only for T1 ≤ 2 T_C and more than
+seismic_engine.dart	0.90	1	code:8-4-2-6 p.126: the period used in the design spectrum must carry more
+seismic_engine.dart	1.0	2	code:٥ — lambda, 8-7-3-2-2 p.137: 0.85 only for T1 ≤ 2 T_C and more than
+seismic_engine.dart	1.2	1	code:printed: 'المعادلة (B-1) للمنشآت حتى ارتفاع ٦٠ متراً',
+seismic_engine.dart	1000.0	1	code:6-8-2-4 p.6-87: where N > 0.04 A_c f_cu the column
+seismic_engine.dart	2.0	4	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
+seismic_engine.dart	2.5	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
+seismic_engine.dart	3.0	2	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
+seismic_engine.dart	4.0	2	code:No equation past 4 s (8-5 p.122, 8-14 p.125).
+seismic_engine.dart	4.25	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81. A moment frame without a ductility
+seismic_engine.dart	5.0	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81. A moment frame without a ductility
+seismic_engine.dart	60.0	1	code:6-8-2-3 p.6-86: a flat slab inside a frame of adequate ductility is not
+seismic_screen.dart	22	1	bare
+slab_deflection.dart	0.37	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
+slab_deflection.dart	0.6	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
+slab_deflection.dart	1.0	1	code:Eq 4-70: the effective moment of inertia.
+slab_deflection.dart	250	1	code:Total deflection, beams and slabs, Eq 4-74.
+slab_deflection.dart	500	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
+slab_engine.dart	1.0	2	bare
+slab_engine.dart	1.15	1	bare
+slab_engine.dart	280	2	bare
+slab_engine.dart	9	2	code:Two-way, cl. 6-2-1-3-2, pp. 6-7 and 6-8: a/35, a/40, a/45 by end continuity
+slab_panel_3d.dart	0.28	1	bare
+slab_panel_3d.dart	0.6	1	bare
+slab_panel_3d.dart	0.60	1	bare
+slab_panel_3d.dart	2.0	1	bare
+slab_ribbed_two_way_tables.dart	9	3	code:Table (6-2-b) p.6-15: incomplete compression flange.
+slab_thickness_path.dart	0.85	1	code:'thickness at least 100 mm or Eq 4-82, whichever is greater',
+slab_thickness_path.dart	10	1	code:'thickness at least 100 mm or Eq 4-82, whichever is greater',
+slab_thickness_path.dart	100.0	1	code:'thickness at least 100 mm or Eq 4-82, whichever is greater',
+slab_thickness_path.dart	15	1	code:'thickness at least 100 mm or Eq 4-82, whichever is greater',
+slab_thickness_path.dart	1600	1	code:'thickness at least 100 mm or Eq 4-82, whichever is greater',
+slab_thickness_path.dart	25	1	code:'thickness at least 100 mm or Eq 4-82, whichever is greater',
+slab_thickness_path.dart	5	1	bare
+slab_thickness_path.dart	9	1	code:cl. 6-2-1-3-2 gives t_min = a/35, a/40, a/45 by support condition, with a
+slab_two_way.dart	0.0	1	code:Eq 6-5: a minimum mid-span moment when the live load is heavy against the
+slab_two_way.dart	0.15	1	code:every panel: Eq 4-82 while its conditions stand, the span/depth ratios of
+slab_two_way.dart	0.35	1	code:every panel: Eq 4-82 while its conditions stand, the span/depth ratios of
+slab_two_way.dart	1.0	3	code:every panel: Eq 4-82 while its conditions stand, the span/depth ratios of
+slab_two_way.dart	1.15	2	code:Eq 6-5: a minimum mid-span moment when the live load is heavy against the
+slab_two_way.dart	20	1	bare
+slab_two_way.dart	25	1	bare
+slab_two_way.dart	30	1	bare
+slab_two_way.dart	35	1	bare
+slab_two_way.dart	40	1	bare
+slab_two_way.dart	5	1	bare
+slab_two_way.dart	75	1	bare
+slab_two_way.dart	9	1	bare
+slab_two_way_tables.dart	1.1	1	bare
+slab_two_way_tables.dart	1.2	1	bare
+slab_two_way_tables.dart	1.3	1	bare
+slab_two_way_tables.dart	1.4	1	bare
+slab_two_way_tables.dart	1.5	1	bare
+slab_two_way_tables.dart	1.75	1	bare
+slabs_screen.dart	0.0	6	bare
+stair_bars.dart	10	1	bare
+stair_bars.dart	8.0	1	bare
+stair_bars.dart	9	1	bare
+stair_detailing.dart	10	1	code:source: 'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7',
+stair_detailing.dart	200	2	bare
+stair_detailing.dart	9	1	bare
+stair_drawings.dart	400.0	1	bare
+stair_drawings.dart	9	1	bare
+stair_engine.dart	0.0003	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	0.0015	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	0.0018	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	10	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	160	1	bare
+stair_engine.dart	240	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	30	2	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	40	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_space.dart	40	1	bare
+stairs_screen.dart	5	1	bare
+stairs_screen.dart	600	1	bare
+stairs_screen.dart	640	1	bare
+stirrup_detail.dart	9	1	bare
+stirrup_geometry.dart	9	7	bare
+torsion_engine.dart	20	1	code:is Table 4-9 (p. 4-53) in multiples of the bar diameter. fcu is taken at the
+torsion_engine.dart	20.0	1	code:is Table 4-9 (p. 4-53) in multiples of the bar diameter. fcu is taken at the
+torsion_engine.dart	280	1	code:is Table 4-9 (p. 4-53) in multiples of the bar diameter. fcu is taken at the
+torsion_engine.dart	300	1	bare
+torsion_engine.dart	75	1	code:TorsionSource.clause('cl 4-2-3-3', page: '4-46'),
+torsion_engine.dart	9	3	code:'p. 4-47',
+update/sha256.dart	56	2	bare
+update/sha256.dart	64	3	bare
+update/update_dialog.dart	0.0	1	bare
+update/update_dialog.dart	1.0	1	bare
+wall_engine.dart	0.0	1	code:'FAIL λ ${lambda.toStringAsFixed(2)} > ${_n(lambdaLimit)} (Table 6-1)';
+wall_engine.dart	0.423	1	code:فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1-2, printed p.6-61.
+wall_engine.dart	1.0	1	code:فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1-2, printed p.6-61.
+wall_engine.dart	1.5	1	code:فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1-2, printed p.6-61.
+wall_engine.dart	2000	1	code:'FAIL λ ${lambda.toStringAsFixed(2)} > ${_n(lambdaLimit)} (Table 6-1)';
+wall_engine.dart	30	1	bare
+wall_engine.dart	40	1	bare
+wall_engine.dart	45	1	bare
+wall_interaction.dart	26	2	bare
+walls_engine.dart	0.03	1	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	0.047	1	code:Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear
+walls_engine.dart	0.133	1	code:Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear
+walls_engine.dart	0.15	2	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	0.18	2	code:Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear
+walls_engine.dart	0.25	2	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	0.30	1	code:' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى ٦-٥-٢-٢ على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt
+walls_engine.dart	0.4	1	code:'المدة لازم واحدة من أعمدة جدول ٢-٢٩: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
+walls_engine.dart	0.40	1	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	0.423	1	bare
+walls_engine.dart	0.45	1	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	0.80	1	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	1.0	9	code:Table 6-13-b p.6-59: braced with rho > 1% takes 40, braced with
+walls_engine.dart	1.5	3	code:Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear
+walls_engine.dart	10.0	1	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	100.0	3	code:: 0.0; // mm2, eq 6-56 inverted for the area
+walls_engine.dart	1000.0	2	code:: 0.0; // mm2, eq 6-56 inverted for the area
+walls_engine.dart	2.0	3	code:Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear
+walls_engine.dart	25.0	2	code:'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول ٤-١٣ ص.٤-٧٢',
+walls_engine.dart	30.0	2	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	32.0	1	bare
+walls_engine.dart	350.0	1	code:The wall's own steel rules, 6-5-2-2-1-2 printed p.6-61 and Table 6-14 p.6-62.
+walls_engine.dart	40.0	1	code:Table 6-14 has three cases, and which one applies is the state of the
+walls_engine.dart	6.0	2	code:: 0.0; // mm2, eq 6-56 inverted for the area
+wind_engine.dart	1.0	1	code:'table (7-3) stops at 240 m and the code prints no k above it. The '
+wind_engine.dart	60	1	bare
+wind_engine.dart	9	1	code:'table (7-3) stops at 240 m and the code prints no k above it. The '
+wind_gates.dart	0.7	1	code:clause: 'table (7-8)',
+wind_gates.dart	10	2	code:clause: 'table (7-10)',
+wind_gates.dart	2.00	2	code:'table (7-10), ${shape.label}: ${columns.length} rows against '
+wind_gates.dart	9	15	code:clause: 'table (7-11)',
+wind_special.dart	0.01	1	code:clause: 'table (7-10)',
+wind_tables.dart	0.0	1	bare
+wind_tables.dart	0.02	1	bare
+wind_tables.dart	0.08	1	bare
+wind_tables.dart	0.1	1	bare
+wind_tables.dart	0.2	1	bare
+wind_tables.dart	0.3	1	bare
+wind_tables.dart	0.4	1	bare
+wind_tables.dart	0.6	2	code:Which column of table (7-8) a surface reads.
+wind_tables.dart	1.20	2	code:table: 'table (7-10)',
+wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
+wind_tables.dart	180	1	bare
+wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".

@@ -64,6 +64,23 @@ step analyze "$FLUTTER" analyze --no-fatal-infos
 # being committed. Excluded here and in both workflows, run on demand with
 # `flutter test --tags live`.
 step tests "$FLUTTER" test --exclude-tags "golden,live"
+# A test that is green in the suite and red on its own is a test leaning on
+# another one's state, and the suite's green says nothing about it. One test did
+# exactly that on 24 Dec. Each changed file is run in its own process, which is
+# where the leak was and costs a minute; `bash tool/tests_alone.sh --all` is the
+# full sweep and belongs in a nightly run, not in front of every push.
+step tests-alone bash tool/tests_alone.sh
+step row-sources python3 tool/row_sources.py --check lib/walls_screen.dart
+# The register of everything the app carries, and the proof of each. This is the
+# guard for «مش عايز حاجة من اللي عملناها تضيع»: a capability that loses its test,
+# or a screen that loses its way in, fails here instead of being noticed later.
+step capabilities python3 tool/capability_gate.py
+step capabilities-selftest python3 tool/capability_gate.py --selftest
+# A merge brought citecheck.py and gen_pending_clauses.py back 87 lines and the
+# citation register then reported 61 citations that were not there. The checkers
+# are not the app, so no test failed. This compares every file under tool/ with
+# origin/train and names the ones that are older.
+step tree-regression python3 tool/tree_regression.py
 step citations python3 tool/citecheck.py
 step citations-selftest python3 tool/citecheck.py --selftest
 if [ ${#failed[@]} -gt 0 ]; then
