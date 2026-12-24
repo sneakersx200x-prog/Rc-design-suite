@@ -293,7 +293,14 @@ class FootingInput {
 /// A/B = 2 the band is 50 per cent of the steel where the clause asks 67, a
 /// third short; the ratio grows with A/B. On a square footing the two agree and
 /// nothing moves.
-({double share, double bandMm2, double uniformBandMm2, double ratio, bool under}) footingBandSteel({
+({
+  double share,
+  double bandMm2,
+  double uniformBandMm2,
+  double ratio,
+  bool under,
+})
+footingBandSteel({
   required double asTotalMm2,
   required double longMm,
   required double bandWidthMm,
@@ -434,6 +441,7 @@ class FootingResult {
   final double spacingL;
   final int barsB;
   final int barsL;
+
   /// Eq [6-59]'s band as a fixer sets it out: the central strip, of the short
   /// side's width, at its own spacing. The uniform [spacingB]/[spacingL] is
   /// what the rest of the mat gets; these are what the strip gets.
@@ -441,8 +449,10 @@ class FootingResult {
   /// Kept on the result rather than in the schedule so the schedule, the
   /// drawing and the report cannot print three different spacings for one
   /// strip.
-  double get bandSpacingBMm => _bandSpacing(bandSteelBMm2, sizeBM * 1000, spacingB);
-  double get bandSpacingLMm => _bandSpacing(bandSteelLMm2, sizeLM * 1000, spacingL);
+  double get bandSpacingBMm =>
+      _bandSpacing(bandSteelBMm2, sizeBM * 1000, spacingB);
+  double get bandSpacingLMm =>
+      _bandSpacing(bandSteelLMm2, sizeLM * 1000, spacingL);
   int get bandBarsB => _bandCount(bandSteelBMm2, sizeBM * 1000, spacingB);
   int get bandBarsL => _bandCount(bandSteelLMm2, sizeLM * 1000, spacingL);
 
@@ -476,9 +486,17 @@ class FootingResult {
 
   /// The pitch the edge bars sit at, over the two zones together.
   double get bandEdgeSpacingBMm => _edgeSpacing(
-      hasBandB, bandEdgeBarsB, sizeLM * 1000 - bandWidthBMm, spacingB);
+    hasBandB,
+    bandEdgeBarsB,
+    sizeLM * 1000 - bandWidthBMm,
+    spacingB,
+  );
   double get bandEdgeSpacingLMm => _edgeSpacing(
-      hasBandL, bandEdgeBarsL, sizeBM * 1000 - bandWidthLMm, spacingL);
+    hasBandL,
+    bandEdgeBarsL,
+    sizeBM * 1000 - bandWidthLMm,
+    spacingL,
+  );
 
   double _edgeSpacing(bool banded, int bars, double widthMm, double fallback) {
     if (!banded || bars <= 0 || widthMm <= 0) return fallback;

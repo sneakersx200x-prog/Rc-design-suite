@@ -68,9 +68,7 @@ FrameGeometry seismicFrameWidth({
   final twice = 2 * columnWidthMm;
   final governsSum = sum < twice;
   final limit = governsSum ? sum : twice;
-  final term = governsSum
-      ? 'عرض العمود + عمق الكمرة'
-      : 'ضعف عرض العمود';
+  final term = governsSum ? 'عرض العمود + عمق الكمرة' : 'ضعف عرض العمود';
   final ok = beamWidthMm <= limit;
   final axis = alongX ? 'X' : 'Y';
   return FrameGeometry(

@@ -126,14 +126,16 @@ void main() {
         expect(
           r.thicknessMm,
           lessThan(_hisThickness[i] - 100),
-          reason: '$code thickness: engine ${r.thicknessMm}, his sheet '
+          reason:
+              '$code thickness: engine ${r.thicknessMm}, his sheet '
               '${_hisThickness[i]} - the 200 mm his sheet added was the '
               "dowel's 40 phi, which cl 6-7-1-5 does not put in the thickness",
         );
         expect(
           r.dActualMm,
           lessThan(_hisDepth[i].toDouble()),
-          reason: '$code d actual: engine ${r.dActualMm}, his sheet '
+          reason:
+              '$code d actual: engine ${r.dActualMm}, his sheet '
               '${_hisDepth[i]}',
         );
         // The steel is not smaller: the shallower section carries less moment,
@@ -186,13 +188,15 @@ void main() {
     expect(
       rc,
       lessThan(56.806),
-      reason: 'reinforced concrete m3: engine $rc, his sheet 56.806 - the '
+      reason:
+          'reinforced concrete m3: engine $rc, his sheet 56.806 - the '
           'section is 200 mm thinner',
     );
     expect(
       steel / 1000,
       greaterThan(1.749),
-      reason: 'steel t: engine ${steel / 1000}, his sheet 1.749 - the thinner '
+      reason:
+          'steel t: engine ${steel / 1000}, his sheet 1.749 - the thinner '
           'section put flexure in charge, so the steel went up while the '
           'concrete went down',
     );

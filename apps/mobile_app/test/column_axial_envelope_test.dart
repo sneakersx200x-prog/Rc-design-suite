@@ -14,7 +14,7 @@ void main() {
 
   test('the envelope is at least every single pattern case', () {
     final line = model.beamLines.firstWhere((l) => l.name == 'X2');
-    final d = designBeamLineWithLoads(model, line);
+    final d = designBeamLineWithLoads(model, line, mildSteel: false);
     final env = reactionEnvelope(line, d.designLoadKNm);
     final n = line.beams.length;
     for (var c = 0; c < (1 << n); c++) {
@@ -60,8 +60,8 @@ void main() {
       final design = modelColumnDesign(model);
       final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
       final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
-      final dx = designBeamLineWithLoads(model, x2);
-      final dy = designBeamLineWithLoads(model, y3);
+      final dx = designBeamLineWithLoads(model, x2, mildSteel: false);
+      final dy = designBeamLineWithLoads(model, y3, mildSteel: false);
       final ex = reactionEnvelope(x2, dx.designLoadKNm);
       final ey = reactionEnvelope(y3, dy.designLoadKNm);
       final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');

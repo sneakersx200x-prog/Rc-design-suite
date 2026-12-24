@@ -31,7 +31,7 @@ void main() {
       if (want == null) continue;
       for (final line in e.value.beamLines) {
         if (!want.contains(line.name)) continue;
-        final b = designBeamLineWithLoads(e.value, line);
+        final b = designBeamLineWithLoads(e.value, line, mildSteel: false);
         final d = b.design;
         final spanMm = line.beams.first.spanM * 1000;
         final positions = (spanMm / d.stirrupSpacingMm).ceil() + 1;

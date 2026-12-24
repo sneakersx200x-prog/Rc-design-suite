@@ -35,7 +35,7 @@ void main() {
     // 11.024). The wall is the term the card was missing, and it is worth more
     // than the slab share itself.
     final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
-    final d = designBeamLineWithLoads(model, x1);
+    final d = designBeamLineWithLoads(model, x1, mildSteel: false);
     expect(d.slabLoadKNm, closeTo(21.42, 0.05));
     expect(d.wallKNm, closeTo(11.024, 0.001));
     // The self weight follows the section it sizes, so it is compared as the

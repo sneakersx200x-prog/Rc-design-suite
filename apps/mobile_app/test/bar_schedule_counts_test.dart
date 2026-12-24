@@ -49,7 +49,7 @@ void main() {
   test('beam X1-1, link S1: links along the span at the design spacing', () {
     final model = BuildingModel();
     final line = model.beamLines.first;
-    final design = designBeamLineWithLoads(model, line);
+    final design = designBeamLineWithLoads(model, line, mildSteel: false);
     final row = beamElementSchedules(model, line, design).first.rows.last;
     final spacing = design.design.stirrupSpacingMm;
     final spanMm = line.beams.first.spanM * 1000;
@@ -106,7 +106,12 @@ void main() {
     final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
     final design = designBeamLine(
       result,
-      BeamDesignInputs(widthMm: 250, flangeWidthMm: 650, maxDepthMm: 700),
+      BeamDesignInputs(
+        mildSteel: false,
+        widthMm: 250,
+        flangeWidthMm: 650,
+        maxDepthMm: 700,
+      ),
     );
     expect(design.widthMm, 400);
     expect(design.stirrupLegs, 4);
@@ -131,6 +136,7 @@ void main() {
         design: design,
         result: result,
         inputs: BeamDesignInputs(
+          mildSteel: false,
           widthMm: 250,
           flangeWidthMm: 650,
           maxDepthMm: 700,
@@ -196,6 +202,7 @@ void main() {
     // the design ended on, not the one it started from.
     final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
     final inputs = BeamDesignInputs(
+      mildSteel: false,
       widthMm: 250,
       flangeWidthMm: 650,
       maxDepthMm: 700,

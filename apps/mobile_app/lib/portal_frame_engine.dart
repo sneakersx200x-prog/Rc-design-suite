@@ -625,6 +625,7 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
 }
 
 BeamResult _designBeam(PortalFrameInput input, PortalAnalysis a) => designBeam(
+        mildSteel: false,
   width: input.beamWidthMm,
   depth: input.beamDepthMm,
   fcu: input.fcu,
@@ -776,11 +777,7 @@ PortalJointDesign _designJoint(
 /// The joint type is the same [PortalJointType] the steel stress factor λ comes
 /// from, so nothing new had to be asked for: the input was already there and
 /// unused for this.
-double _kj(
-  bool continuous,
-  PortalConfinement faces,
-  PortalJointType type,
-) {
+double _kj(bool continuous, PortalConfinement faces, PortalJointType type) {
   final typeI = type == PortalJointType.type1;
   if (continuous) {
     return switch (faces) {

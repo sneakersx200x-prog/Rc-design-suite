@@ -79,7 +79,8 @@ void main() {
       expect(
         tails[i],
         greaterThan(tails[i - 1]),
-        reason: 'class ${i + 1} tail ${tails[i]} against class $i ${tails[i - 1]}'
+        reason:
+            'class ${i + 1} tail ${tails[i]} against class $i ${tails[i - 1]}'
             ' - a bigger cover leaves less depth for the same bar',
       );
     }

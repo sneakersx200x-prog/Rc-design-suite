@@ -433,8 +433,7 @@ double confinementRegionMm({
 }
 
 /// The rest of the column's height: 2 s0, capped at 200 mm (cl 6-8-2-2-3).
-double confinementSpacingElsewhere(double s0Mm) =>
-    math.min(2 * s0Mm, 200.0);
+double confinementSpacingElsewhere(double s0Mm) => math.min(2 * s0Mm, 200.0);
 
 class ColumnGroupResult {
   ColumnGroupResult({

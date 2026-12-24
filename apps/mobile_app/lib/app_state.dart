@@ -797,6 +797,7 @@ class AppState {
     touch('beams', 'seismic', state);
     _bump();
   }
+
   /// cl 6-8-2-2-3 and cl 6-8-2-2-1: whether the columns are part of a seismic
   /// frame, in the same three states as the beams. Absent is nobody having
   /// said, and it is not 'gravity'.
@@ -1068,10 +1069,17 @@ class MaterialsReadiness {
     required this.fy,
     required this.unset,
     required this.demo,
+    this.mildSteel,
   });
 
   final double? fcu, fy;
   final List<String> unset;
+
+  /// cl ٤-٢-١-٢-٤-ج: true for mild longitudinal steel, false for deformed, and
+  /// null when the project has not said. Null is not a default: the beam is
+  /// refused, because the two steels take different percentage minima and a
+  /// mild design of a deformed beam is steel nobody asked for that still passes.
+  final bool? mildSteel;
 
   /// True when no project is open and the values are the app's own.
   final bool demo;
@@ -1138,17 +1146,29 @@ ServiceRatio? serviceRatioFromAppState() {
 MaterialsReadiness materialsFromAppState() {
   final p = AppState.instance.project;
   if (p == null) {
-    // The demo building: the app's own values, and the screens say so.
-    return const MaterialsReadiness(fcu: 30, fy: 400, unset: [], demo: true);
+    // The demo building: the app's own values, and the screens say so. The
+    // steel is part of those values and it is stated, because the demo is the
+    // app's own building rather than somebody's project. A real project that
+    // has not said which steel it uses still refuses - see MaterialsReadiness.
+    return const MaterialsReadiness(
+      fcu: 30,
+      fy: 400,
+      mildSteel: false,
+      unset: [],
+      demo: true,
+    );
   }
   final fcu = p.value<num>('slab', 'fcu')?.toDouble();
   final fy = p.value<num>('slab', 'fy')?.toDouble();
+  final mild = p.value<bool>('slab', 'mildSteel');
   return MaterialsReadiness(
     fcu: fcu,
     fy: fy,
+    mildSteel: mild,
     unset: [
       if (fcu == null || fcu <= 0) 'f_cu',
       if (fy == null || fy <= 0) 'f_y',
+      if (mild == null) 'the steel type',
     ],
     demo: false,
   );

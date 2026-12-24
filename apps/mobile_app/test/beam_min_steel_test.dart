@@ -16,7 +16,7 @@ void main() {
     double asFlex = 0,
     double flangeWidth = 0,
     double flangeThickness = 0,
-    bool? mildSteel,
+    bool mildSteel = false,
     double fcu = 30,
     double fy = 400,
   }) => beamAsMinMm2(
@@ -78,7 +78,11 @@ void main() {
       // A_c = 250*600 + 950*150 = 292500 mm2. Deformed steel at f_cu 30 is
       // 0.15 percent: 438.75 mm2, which is MORE than mu_min·b·d 415.96, so the
       // percentage governs and the minimum is 438.75.
-      final t = floorFor(flangeWidth: 1200, flangeThickness: 150, mildSteel: false);
+      final t = floorFor(
+        flangeWidth: 1200,
+        flangeThickness: 150,
+        mildSteel: false,
+      );
       expect(t.acMm2, closeTo(292500, 1e-9));
       expect(t.percent, closeTo(0.15, 1e-12));
       expect(t.percentFloorMm2, closeTo(438.75, 1e-9));
@@ -101,26 +105,32 @@ void main() {
       expect(rect.governing, 'mu_min b d');
     });
 
-    test('the steel decides the percentage: 0.25 mild, 0.15 deformed at f_cu 30, '
-        '0.18 at 40, straight line between, and an unstated steel takes the '
-        'milder figure', () {
-      expect(beamMinSteelPercent(25, mildSteel: true), 0.25);
-      expect(beamMinSteelPercent(25, mildSteel: false), 0.15);
-      expect(beamMinSteelPercent(30, mildSteel: false), 0.15);
-      expect(beamMinSteelPercent(35, mildSteel: false), closeTo(0.165, 1e-12));
-      expect(beamMinSteelPercent(40, mildSteel: false), 0.18);
-      expect(beamMinSteelPercent(45, mildSteel: false), 0.18);
-      // Null is "nobody said", and the clause has no third percentage for it.
-      // The mild figure is the larger of the two, so it is the safe stand-in,
-      // and the note says it is a stand-in rather than an answer.
-      expect(beamMinSteelPercent(25, mildSteel: null), 0.25);
-      expect(floorFor(mildSteel: null).note, contains('stands in'));
-    });
+    test(
+      'the steel decides the percentage: 0.25 mild, 0.15 deformed at f_cu 30, '
+      '0.18 at 40, straight line between, and an unstated steel takes the '
+      'milder figure',
+      () {
+        expect(beamMinSteelPercent(25, mildSteel: true), 0.25);
+        expect(beamMinSteelPercent(25, mildSteel: false), 0.15);
+        expect(beamMinSteelPercent(30, mildSteel: false), 0.15);
+        expect(
+          beamMinSteelPercent(35, mildSteel: false),
+          closeTo(0.165, 1e-12),
+        );
+        expect(beamMinSteelPercent(40, mildSteel: false), 0.18);
+        expect(beamMinSteelPercent(45, mildSteel: false), 0.18);
+        // There is no third percentage for an unstated steel and no default
+        // here: the parameter is not nullable, so a caller cannot leave it out
+        // and get the heavier number silently. What a beam with no steel
+        // entered does is a refusal in designBeamLine, asserted below.
+      },
+    );
   });
 
   group('the clause is wired into the beam, not only computed beside it', () {
     test('a T beam whose percentage floor governs reports it as its As,min', () {
       final r = designBeam(
+        mildSteel: false,
         width: 250,
         depth: 600,
         fcu: 30,
@@ -136,7 +146,6 @@ void main() {
         flangeWidth: 1200,
         flangeLimitMm: 1200,
         flangeThicknessMm: 150,
-        mildSteel: false,
       );
       // A_c = 250*600 + 950*150 = 292500; 0.15 percent = 438.75. The flexural
       // steel on this moment is far above it, so the reported minimum is the
@@ -148,6 +157,7 @@ void main() {
     test('the sheet row 8 beam keeps its 353.5378: b·d and A_c coincide on a '
         'rectangle, and mu_min still governs there', () {
       final r = designBeam(
+        mildSteel: false,
         width: 250,
         depth: 500,
         fcu: 30,

@@ -432,12 +432,13 @@ SeismicStirrupLimits seismicStirrupLimits({
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
 ///
-/// mildSteel null is the caller not having said which steel this beam is. The
-/// clause has no third percentage for an unknown steel, so the mild figure is
-/// taken: it is the larger of the two, and the note says it is a stand-in
-/// rather than an answer (a beam designed as mild is heavier, never lighter).
-double beamMinSteelPercent(double fcu, {bool? mildSteel}) {
-  if (mildSteel == null || mildSteel) return 0.25;
+/// There is no third percentage for an unstated steel, and there is no default
+/// here on purpose: a beam designed as mild when it is deformed is 0.10 percent
+/// of A_c of steel nobody asked for, and it passes every check, so nothing would
+/// ever report it. The steel is a required input and the caller refuses without
+/// it - see designBeam.
+double beamMinSteelPercent(double fcu, {required bool mildSteel}) {
+  if (mildSteel) return 0.25;
   if (fcu <= 30) return 0.15;
   if (fcu >= 40) return 0.18;
   return 0.15 + (fcu - 30) / 10 * (0.18 - 0.15);
@@ -499,7 +500,7 @@ BeamMinSteel beamAsMinMm2({
   required double asFlexMm2,
   double flangeWidthMm = 0,
   double flangeThicknessMm = 0,
-  bool? mildSteel,
+  required bool mildSteel,
 }) {
   final bd = widthMm * effectiveDepthMm;
   final muMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy);
@@ -521,9 +522,7 @@ BeamMinSteel beamAsMinMm2({
   final percentFloorMm2 = percent / 100 * acMm2;
   final ratioGoverns = ratioFloorMm2 >= percentFloorMm2;
   final mm2 = ratioGoverns ? ratioFloorMm2 : percentFloorMm2;
-  final steelWord = mildSteel == null
-      ? 'steel not said, so the mild 0.25 percent stands in for it'
-      : mildSteel
+  final steelWord = mildSteel
       ? 'mild steel, 0.25 percent'
       : 'deformed steel, $percent percent at f_cu $fcu';
   return BeamMinSteel(
@@ -604,10 +603,10 @@ BeamResult designBeam({
   bool? seismicBeam,
 
   /// cl ٤-٢-١-٢-٤-ج: which steel the beam is, because the percentage floor is
-  /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
-  /// caller not having said, and then the mild figure stands in and the note
-  /// says so.
-  bool? mildSteel,
+  /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. It is required
+  /// and it has no default: the two percentages differ by 0.10 percent of A_c,
+  /// and a default here would put that steel on every beam and still pass.
+  required bool mildSteel,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;

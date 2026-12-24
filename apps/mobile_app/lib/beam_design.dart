@@ -29,6 +29,7 @@ class BeamDesignInputs {
     this.flangeWidthMm = 0,
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
+    this.mildSteel,
     this.supportWidthMm = 0,
     this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
@@ -59,6 +60,14 @@ class BeamDesignInputs {
   /// design uses the smaller of the two, and a flange the clause does not allow
   /// is refused with both numbers rather than designed on.
   final double flangeLimitMm;
+
+  /// cl ٤-٢-١-٢-٤-ج: whether the longitudinal steel is mild or deformed. The
+  /// percentage floor is 0.25 percent for mild and 0.15 / 0.18 percent for
+  /// deformed, so this is a required answer and not a default: null means the
+  /// project has not said, and then the beam is refused rather than designed as
+  /// the heavier of the two. A stand-in here would be invisible - it is the safe
+  /// direction, so nothing fails and nothing reports it.
+  final bool? mildSteel;
 
   /// The slab thickness over the beam, which cl 6-3-1-9 needs: the flange has
   /// to be at least half the web wide and the links have to reach into it.
@@ -260,6 +269,49 @@ class BeamDesign {
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
+/// A beam that was not sized, with the reason. Every number on it is zero
+/// because there is no section, and the two lines that would otherwise be
+/// silent say that they were not checked.
+BeamDesign _unsized(
+  ContinuousBeamResult result,
+  BeamDesignInputs inp, {
+  required double mu,
+  required double q,
+  required double asNeg,
+  required String assumption,
+}) => BeamDesign(
+  depthMm: 0,
+  asPosMm2: 0,
+  asNegMm2: 0,
+  asMinMm2: 0,
+  muLimKNm: 0,
+  muKNm: mu,
+  qMPa: 0,
+  qcuMPa: 0,
+  qUmaxMPa: 0,
+  stirrupSpacingMm: 0,
+  stirrupMaxSpacingMm: 0,
+  dBottomMm: 0,
+  dTopMm: 0,
+  fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
+  governing: 'not resolved',
+  widthMm: 0,
+  stirrupLegs: 0,
+  stirrupBarMm: 0,
+  headroomM: 0,
+  saggingKNm: result.maxSagging,
+  hoggingKNm: asNeg,
+  columnWidthM: inp.columnWidthM,
+  shearKN: q,
+  lateralLine:
+      'not checked: no section was sized, so there is no section to '
+      'check for lateral slenderness (cl 6-3-1-7, p.6-3-8)',
+  bearingLine:
+      'not checked: no section was sized, so there is no loaded area to '
+      'check for bearing (cl 4-2-4-1, p.4-49)',
+  assumptions: [assumption],
+);
+
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final mu = inp.momentOverrideKNm > 0
       ? inp.momentOverrideKNm
@@ -279,6 +331,27 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // moment of 98.9 and size 315 mm2 against it.
   final asNegLeft = asNeg;
   final asNegRight = asNeg;
+
+  // cl ٤-٢-١-٢-٤-ج: the steel type decides the percentage floor, and there is no
+  // third percentage for an unstated steel. The beam is refused here rather
+  // than designed on the heavier of the two: a mild-steel design of a deformed
+  // beam passes every check and is 0.10 percent of A_c of steel nobody asked
+  // for, which is exactly the kind of number a card cannot show you is wrong.
+  final steel = inp.mildSteel;
+  if (steel == null) {
+    return _unsized(
+      result,
+      inp,
+      mu: mu,
+      q: q,
+      asNeg: asNeg,
+      assumption:
+          'Refused: the steel type is not entered. cl ٤-٢-١-٢-٤-ج sets the '
+          'minimum steel at 0.25 percent of A_c for mild steel and 0.15 or 0.18 '
+          'percent for deformed, so As,min cannot be computed until the steel '
+          'is stated. Nothing on this beam is designed on a guess.',
+    );
+  }
 
   // His depth rule, read out of his Beams sheet cell by cell (Z and AA columns):
   // the depth is the larger of the deflection depth and the moment depth, each
@@ -414,6 +487,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           muNegRight: asNegRight.abs(),
           qSupport: q,
           seismicBeam: inp.seismicBeam,
+          mildSteel: steel,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -473,6 +547,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         topBar: inp.topBarMm,
         stirrup: inp.stirrupMm,
         seismicBeam: inp.seismicBeam,
+        mildSteel: steel,
         muPos: result.maxSagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),

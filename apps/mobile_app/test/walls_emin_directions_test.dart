@@ -25,29 +25,32 @@ void main() {
     ));
   });
 
-  test('the in-plane design moment uses the span floor, not the thickness one', () {
-    // P = 1000 kN, M2 = 5 kN.m, not slender: Md = max(M2, P * e_min,span).
-    // P * 150 mm = 150 kN.m against P * 20 mm = 20 kN.m: the floor that was
-    // missing is the one that governs.
-    final rows = WallsEngine.run(
-      const WallInput(
-        t: 200,
-        hw: 3000,
-        lw: 3000,
-        lf: 3000,
-        braced: true,
-        support: Support.multiple,
-        n: 1000,
-        m: 5,
-        rho: 0.8,
-        fcu: 30,
-        fy: 240,
-      ),
-    );
-    final md = rows.firstWhere((s) => s.key == 'md');
-    expect(md.value, contains('١٥٠'));
-    final emin = rows.firstWhere((s) => s.key == 'emin');
-    expect(emin.value, contains('اتجاه البحر'));
-    expect(emin.value, contains('اتجاه السمك'));
-  });
+  test(
+    'the in-plane design moment uses the span floor, not the thickness one',
+    () {
+      // P = 1000 kN, M2 = 5 kN.m, not slender: Md = max(M2, P * e_min,span).
+      // P * 150 mm = 150 kN.m against P * 20 mm = 20 kN.m: the floor that was
+      // missing is the one that governs.
+      final rows = WallsEngine.run(
+        const WallInput(
+          t: 200,
+          hw: 3000,
+          lw: 3000,
+          lf: 3000,
+          braced: true,
+          support: Support.multiple,
+          n: 1000,
+          m: 5,
+          rho: 0.8,
+          fcu: 30,
+          fy: 240,
+        ),
+      );
+      final md = rows.firstWhere((s) => s.key == 'md');
+      expect(md.value, contains('١٥٠'));
+      final emin = rows.firstWhere((s) => s.key == 'emin');
+      expect(emin.value, contains('اتجاه البحر'));
+      expect(emin.value, contains('اتجاه السمك'));
+    },
+  );
 }

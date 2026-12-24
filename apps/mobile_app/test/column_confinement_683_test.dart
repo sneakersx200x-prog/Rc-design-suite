@@ -105,5 +105,4 @@ void main() {
     expect(o.stirrupEndMm, 100);
     expect(s.stirrupEndMm, isNot(o.stirrupEndMm));
   });
-
 }

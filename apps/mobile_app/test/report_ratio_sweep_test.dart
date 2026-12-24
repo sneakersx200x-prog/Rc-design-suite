@@ -73,6 +73,7 @@ void main() {
       final d = designBeamLineWithLoads(
         model,
         line,
+        mildSteel: false,
         columnWidthM: model.columnSideM,
       );
       sheets++;

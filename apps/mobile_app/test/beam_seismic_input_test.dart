@@ -40,7 +40,7 @@ void main() {
   });
 
   test('the default input carries null through to the engine', () {
-    const inputs = BeamDesignInputs();
+    const inputs = BeamDesignInputs(mildSteel: false);
     expect(inputs.seismicBeam, isNull);
   });
 

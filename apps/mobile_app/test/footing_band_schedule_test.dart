@@ -19,9 +19,15 @@ FootingsDesign _nonSquare() => bandFootings();
 void main() {
   test('a non-square footing prints the band as its own row', () {
     final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
-    expect(f.bandShareB, lessThan(0.999),
-        reason: 'the case must be non-square for this test to mean anything');
-    final schedule = footingElementSchedule(const FootingsConfig(qAllow: 200), f);
+    expect(
+      f.bandShareB,
+      lessThan(0.999),
+      reason: 'the case must be non-square for this test to mean anything',
+    );
+    final schedule = footingElementSchedule(
+      const FootingsConfig(qAllow: 200),
+      f,
+    );
     final b = schedule.rows.firstWhere((r) => r.mark.endsWith('-Bm'));
     expect(b.role, contains('central band'));
     expect(b.rule, contains('6-59'));
@@ -104,30 +110,33 @@ void main() {
   // at A/B = 2 is what the formula gives when the short side governs, not a
   // constant to print.
   test('a large column widens the band and moves the share', () {
-    final design = FootingsDesign(
-      const FootingsConfig(qAllow: 200),
-      [
-        FootingInput(
-          code: 'FB2',
-          type: FootingType.interior,
-          puKN: 2000,
-          columnBMm: 900,
-          columnHMm: 1800,
-          mxKNm: 60,
-          myKNm: 20,
-        ),
-      ],
-    );
+    final design = FootingsDesign(const FootingsConfig(qAllow: 200), [
+      FootingInput(
+        code: 'FB2',
+        type: FootingType.interior,
+        puKN: 2000,
+        columnBMm: 900,
+        columnHMm: 1800,
+        mxKNm: 60,
+        myKNm: 20,
+      ),
+    ]);
     final f = design.results.first;
     final shortSide = f.sizeBM * 1000;
     final columnPlusThickness = 1800 + f.thicknessMm;
-    expect(columnPlusThickness, greaterThan(shortSide),
-        reason: 'the case must have the column governing for this test to mean '
-            'anything: ${f.code} is ${f.sizeBM} x ${f.sizeLM} with t '
-            '${f.thicknessMm}');
+    expect(
+      columnPlusThickness,
+      greaterThan(shortSide),
+      reason:
+          'the case must have the column governing for this test to mean '
+          'anything: ${f.code} is ${f.sizeBM} x ${f.sizeLM} with t '
+          '${f.thicknessMm}',
+    );
     expect(f.bandWidthBMm, closeTo(columnPlusThickness, 1e-9));
-    expect(f.bandShareB,
-        closeTo(2 * f.bandWidthBMm / (f.sizeLM * 1000 + f.bandWidthBMm), 1e-9));
+    expect(
+      f.bandShareB,
+      closeTo(2 * f.bandWidthBMm / (f.sizeLM * 1000 + f.bandWidthBMm), 1e-9),
+    );
     // The share is larger than the 67% the short side would give: the strip is
     // wider, so it carries more of the steel.
     expect(f.bandShareB, greaterThan(0.67));
@@ -160,8 +169,11 @@ void main() {
     expect(square, isNotEmpty);
     for (final f in square) {
       final s = footingElementSchedule(const FootingsConfig(qAllow: 200), f);
-      expect(s.rows.where((r) => r.mark.endsWith('m')), isEmpty,
-          reason: '${f.code} is square: B = L = ${f.sizeBM}');
+      expect(
+        s.rows.where((r) => r.mark.endsWith('m')),
+        isEmpty,
+        reason: '${f.code} is square: B = L = ${f.sizeBM}',
+      );
     }
   });
 }

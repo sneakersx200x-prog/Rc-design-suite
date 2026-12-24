@@ -13,6 +13,7 @@ import 'package:astruct/beam_engine.dart';
 //    so the value is pinned here rather than left to the next reader.
 
 BeamResult _beam({double unbraced = 0, double supportWidth = 0}) => designBeam(
+  mildSteel: false,
   width: 250,
   depth: 500,
   fcu: 30,
@@ -192,6 +193,7 @@ void main() {
     expect(r.qcu, isNot(closeTo(0.12 * math.sqrt(30), 1e-3)));
     // The uncracked branch for the same section: 0.16 sqrt(30/1.5) = 0.71554.
     final light = designBeam(
+      mildSteel: false,
       width: 250,
       depth: 500,
       fcu: 30,

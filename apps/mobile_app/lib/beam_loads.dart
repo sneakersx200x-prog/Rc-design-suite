@@ -193,6 +193,15 @@ BeamLineDesign designBeamLineWithLoads(
   /// cl 6-8-2-2-2: whether this line is part of a seismic frame. Null is not
   /// stated, which is not the same as "not seismic" - see BeamDesignInputs.
   bool? seismicBeam,
+
+  /// cl ٤-٢-١-٢-٤-ج: mild or deformed longitudinal steel. Required, and nullable
+  /// on purpose: a caller must say which it is, and null means the project has
+  /// not said, which refuses the beam instead of designing it as the heavier of
+  /// the two. The two percentages differ by 0.10 percent of A_c and a mild
+  /// design of a deformed beam passes every check, so a default here would be
+  /// invisible. A caller that does not name it means the project's, the same way
+  /// an unnamed grade means the project's grade.
+  bool? mildSteel,
 }) {
   // A caller that does not name the grades means the project's, not the
   // engine's 30/400. Two screens design a beam line and neither passed them,
@@ -202,6 +211,9 @@ BeamLineDesign designBeamLineWithLoads(
   final projectMaterials = materialsFromAppState();
   final gradeFcu = fcu ?? projectMaterials.fcu ?? 30;
   final gradeFy = fy ?? projectMaterials.fy ?? 400;
+  // Null here is the project not having said, and it is passed on as null: the
+  // beam refuses rather than taking the heavier percentage.
+  final gradeMild = mildSteel ?? projectMaterials.mildSteel;
   final axis = line.name[0];
   final index = int.tryParse(line.name.substring(1)) ?? 1;
   final exterior = axis == 'X'
@@ -278,6 +290,7 @@ BeamLineDesign designBeamLineWithLoads(
       // carry is a beam for another building.
       fcu: gradeFcu,
       fy: gradeFy,
+      mildSteel: gradeMild,
       // The covers he edits, so the beam's fire line checks the number the
       // cover card shows instead of a default of its own.
       covers: coverInputsFromAppState(),

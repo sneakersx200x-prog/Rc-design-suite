@@ -22,7 +22,12 @@ void main() {
     expect(model.beamLines, isNotEmpty);
     for (final line in model.beamLines) {
       final r = beamVerdictOf(
-        designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM),
+        designBeamLineWithLoads(
+          model,
+          line,
+          mildSteel: false,
+          columnWidthM: model.columnSideM,
+        ),
       );
       expect(r.verdict, BeamVerdict.pass, reason: '${line.name}: ${r.reason}');
     }
@@ -34,6 +39,7 @@ void main() {
       designBeamLineWithLoads(
         model,
         model.beamLines.first,
+        mildSteel: false,
         firePeriodHours: null,
       ),
     );
@@ -43,7 +49,12 @@ void main() {
   test('a fire period the table does not carry is REVIEW', () {
     final model = _model();
     final r = beamVerdictOf(
-      designBeamLineWithLoads(model, model.beamLines.first, firePeriodHours: 3),
+      designBeamLineWithLoads(
+        model,
+        model.beamLines.first,
+        mildSteel: false,
+        firePeriodHours: 3,
+      ),
     );
     expect(r.verdict, BeamVerdict.review);
   });
@@ -61,6 +72,7 @@ void main() {
       designBeamLineWithLoads(
         tight,
         tight.beamLines.first,
+        mildSteel: false,
         firePeriodHours: null,
       ),
     );
@@ -75,7 +87,7 @@ void main() {
       storeyHeightM: 2.4,
     );
     final r = beamVerdictOf(
-      designBeamLineWithLoads(tight, tight.beamLines.first),
+      designBeamLineWithLoads(tight, tight.beamLines.first, mildSteel: false),
     );
     expect(r.verdict, BeamVerdict.fail);
     expect(r.reason, 'no section fits the headroom');

@@ -14,7 +14,7 @@ import 'package:astruct/building_model.dart';
 void main() {
   final model = BuildingModel();
   final line = model.beamLines.first;
-  final designed = designBeamLineWithLoads(model, line);
+  final designed = designBeamLineWithLoads(model, line, mildSteel: false);
   final design = designed.design;
   final inputs = designed.inputs;
 
@@ -51,6 +51,7 @@ void main() {
     // percentage floor governs: 0.25 percent of A_c, the mild figure standing
     // in because nobody has said which steel this beam is.
     final clause = beamAsMinMm2(
+      mildSteel: false,
       widthMm: design.widthMm,
       effectiveDepthMm: design.dBottomMm,
       depthMm: design.depthMm,
@@ -60,17 +61,23 @@ void main() {
       flangeWidthMm: inputs.flangeWidthMm,
       flangeThicknessMm: inputs.flangeThicknessMm,
     );
-    // A_c = 250*500 + (650-250)*140 = 181000 mm2, so 0.25 percent is 452.5.
-    // The old floor was 351.997 and it is the same 351.997 the by-hand product
-    // above still gives: the engine moved because the clause's percentage floor
-    // is on the section the concrete actually has, and the slab over the beam
-    // is part of it. The mild 0.25 percent is standing in because no caller
-    // says which steel this beam is yet.
+    // A_c = 250*500 + (650-250)*140 = 181000 mm2, so deformed steel at f_cu 30
+    // gives 0.15 percent = 271.5, and mu_min b·d 415.93 governs. The old floor
+    // is the same 351.997 the by-hand product above gives, because on this beam
+    // the two parts of the clause that were missing do not bind. While the steel
+    // was unstated it read 452.5 on a mild 0.25 percent stand-in - 100.5 mm2 of
+    // steel nobody had asked for, which is the cost of a stand-in and the reason
+    // there is none now.
     expect(clause.acMm2, closeTo(181000, 1e-9));
-    expect(clause.percent, 0.25);
-    expect(clause.governing, 'percentage of A_c');
-    expect(clause.mm2, closeTo(452.5, 1e-9));
-    expect(clause.mm2, greaterThan(byHand));
+    expect(clause.percent, 0.15);
+    expect(clause.percentFloorMm2, closeTo(271.5, 1e-9));
+    expect(clause.governing, 'mu_min b d');
+    // On this beam the clause's third part does not move the number: mu_min b·d
+    // is 351.997 and the percentage floor of A_c is 271.5, so the minimum is
+    // what it always was. That is the point of asserting it - the clause was
+    // wrong in two ways and neither of them happens to bind here, so this beam
+    // cannot be used as evidence that the engine was right before.
+    expect(clause.mm2, closeTo(byHand, 1e-6));
     expect(curve.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(design.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(curve.momentAtMinSteelKNm, greaterThan(0));

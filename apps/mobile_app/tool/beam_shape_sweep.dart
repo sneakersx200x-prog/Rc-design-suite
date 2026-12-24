@@ -22,7 +22,7 @@ void main() {
   var lines = 0, over = 0, fourLegs = 0;
   for (final e in cases.entries) {
     for (final line in e.value.beamLines) {
-      final b = designBeamLineWithLoads(e.value, line);
+      final b = designBeamLineWithLoads(e.value, line, mildSteel: false);
       final d = b.design;
       lines++;
       final qUmax = math.min(0.70 * math.sqrt(b.inputs.fcu / 1.5), 4.4);

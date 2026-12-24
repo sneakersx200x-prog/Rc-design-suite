@@ -91,6 +91,7 @@ void main() {
           designBeamLineWithLoads(
             m,
             l,
+            mildSteel: false,
             columnWidthM: m.columnSideM,
             firePeriodHours: AppState.instance.beamFirePeriodHours,
           ),

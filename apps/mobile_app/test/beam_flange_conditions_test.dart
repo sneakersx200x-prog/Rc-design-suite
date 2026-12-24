@@ -18,6 +18,7 @@ BeamResult _beam({
   double flangeThickness = 0,
   double depth = 500,
 }) => designBeam(
+  mildSteel: false,
   width: 250,
   depth: depth,
   fcu: 30,

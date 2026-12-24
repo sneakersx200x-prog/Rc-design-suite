@@ -177,10 +177,7 @@ void main() {
     expect(one.joint.kj, 2.0);
     expect(two.joint.kj, 1.6);
     // And the concrete term follows k_j, so it is not unchanged by the type.
-    expect(
-      two.joint.qUjmaxKN / one.joint.qUjmaxKN,
-      closeTo(1.6 / 2.0, 1e-9),
-    );
+    expect(two.joint.qUjmaxKN / one.joint.qUjmaxKN, closeTo(1.6 / 2.0, 1e-9));
   });
 
   test('b_j is the smaller of the two candidates and A_j = b_j c_2', () {

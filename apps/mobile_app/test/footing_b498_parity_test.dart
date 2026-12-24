@@ -214,7 +214,8 @@ void main() {
         expect(
           got.netAllowable,
           greaterThanOrEqualTo(got.netAllowableSheet - 1e-9),
-          reason: 'iterated pass: engine ${got.netAllowable}, sheet pass '
+          reason:
+              'iterated pass: engine ${got.netAllowable}, sheet pass '
               '${got.netAllowableSheet} - a footing at or below the 600 mm '
               'assumption is allowed at least the sheet pass',
         );

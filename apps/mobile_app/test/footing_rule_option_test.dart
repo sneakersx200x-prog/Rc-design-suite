@@ -24,15 +24,17 @@ void main() {
   //
   // What the option still changes is the cover itself and the depth the dowel
   // has under the column face - and therefore the tail a bent dowel needs.
-  test('the default is his sheet, and the cover no longer sets the thickness',
-      () {
-    final sheet = sampleFootings();
-    final f1 = sheet.results.first;
-    expect(f1.code, 'F1');
-    expect(f1.thicknessMm, 450);
-    expect(sheet.config.coverMm, 50);
-    expect(sheet.config.correctedCover, isFalse);
-  });
+  test(
+    'the default is his sheet, and the cover no longer sets the thickness',
+    () {
+      final sheet = sampleFootings();
+      final f1 = sheet.results.first;
+      expect(f1.code, 'F1');
+      expect(f1.thicknessMm, 450);
+      expect(sheet.config.coverMm, 50);
+      expect(sheet.config.correctedCover, isFalse);
+    },
+  );
 
   test('the corrected rule gives the same thickness on the same footing', () {
     final corrected = sampleFootings(

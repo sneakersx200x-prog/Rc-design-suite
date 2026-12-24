@@ -556,7 +556,9 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
       // the average the whole direction works out to.
       BarScheduleRow(
         mark: '${f.code}-B',
-        role: f.hasBandB ? 'bottom, B direction, outside the band' : 'bottom, B direction',
+        role: f.hasBandB
+            ? 'bottom, B direction, outside the band'
+            : 'bottom, B direction',
         diameterMm: f.footingBarMm,
         spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
         cutMm: f.barLengthB * 1000,
@@ -564,14 +566,16 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
         shape: ScheduleShape.hookedBoth,
         rule: f.hasBandB
             ? 'the bars the band did not take, in the two edge zones: the count is '
-                'the direction\'s total less the band\'s, so the strip and the edges '
-                'add up to the uniform mesh rather than to more than it'
+                  'the direction\'s total less the band\'s, so the strip and the edges '
+                  'add up to the uniform mesh rather than to more than it'
             : 'the engine\'s own bar count and length: the footing width, less the cover, '
-                'plus 12 d at each end',
+                  'plus 12 d at each end',
       ),
       BarScheduleRow(
         mark: '${f.code}-L',
-        role: f.hasBandL ? 'bottom, L direction, outside the band' : 'bottom, L direction',
+        role: f.hasBandL
+            ? 'bottom, L direction, outside the band'
+            : 'bottom, L direction',
         diameterMm: f.footingBarMm,
         spacingMm: f.hasBandL ? f.bandEdgeSpacingLMm : f.spacingL,
         cutMm: f.barLengthL * 1000,
@@ -603,9 +607,13 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
             'edges, which are over-provided instead.',
             [
               sym('${(f.bandShareB * 100).toStringAsFixed(0)}%'),
-              sym((f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)).toStringAsFixed(0)),
+              sym(
+                (f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)).toStringAsFixed(0),
+              ),
               sym(f.asB.toStringAsFixed(0)),
-              sym('${((f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)) / math.max(f.asB, 1e-9) * 100 - 100).toStringAsFixed(0)}%'),
+              sym(
+                '${((f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)) / math.max(f.asB, 1e-9) * 100 - 100).toStringAsFixed(0)}%',
+              ),
             ],
           ),
         ),
@@ -624,7 +632,9 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
             '{2} mm²/m spread evenly.',
             [
               sym('${(f.bandShareL * 100).toStringAsFixed(0)}%'),
-              sym((f.bandSteelLMm2 / math.max(f.sizeLM, 1e-9)).toStringAsFixed(0)),
+              sym(
+                (f.bandSteelLMm2 / math.max(f.sizeLM, 1e-9)).toStringAsFixed(0),
+              ),
               sym(f.asL.toStringAsFixed(0)),
             ],
           ),

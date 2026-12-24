@@ -555,16 +555,16 @@ class BeamLineScreen extends StatelessWidget {
             context.palette,
             'Seismic frame geometry, cl 6-8-2-1-1',
             markClauses(
-              seismicFrameWidth(
-                beamWidthMm: d.widthMm,
-                beamDepthMm: d.depthMm,
-                // The model's own column side: the line does not carry its two
-                // end columns, and a per-column check needs them. The row says
-                // which dimension it used so the reader can see the bound.
-                columnWidthMm: model.columnSideM * 1000,
-                alongX: line.name.startsWith('X'),
-              ).note,
-            ) +
+                  seismicFrameWidth(
+                    beamWidthMm: d.widthMm,
+                    beamDepthMm: d.depthMm,
+                    // The model's own column side: the line does not carry its two
+                    // end columns, and a per-column check needs them. The row says
+                    // which dimension it used so the reader can see the bound.
+                    columnWidthMm: model.columnSideM * 1000,
+                    alongX: line.name.startsWith('X'),
+                  ).note,
+                ) +
                 '\n' +
                 markClauses(seismicFrameOffsetNotRepresented),
           ),

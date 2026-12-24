@@ -24,7 +24,10 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      const MaterialApp(debugShowCheckedModeBanner: false, home: FootingScreen()),
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: FootingScreen(),
+      ),
     );
     await t.pumpAndSettle();
   }

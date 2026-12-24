@@ -19,29 +19,41 @@ import 'package:astruct/project_store.dart';
 void main() {
   setUp(FootingsProject.resetShared);
 
-  test('the column seismic state is three states, and absent is not gravity', () {
-    AppState.instance.project = Project(name: 'c', modules: <String, Map<String, dynamic>>{});
-    expect(AppState.instance.columnSeismicState, 'not stated');
-    expect(AppState.instance.columnSeismic, isNull);
+  test(
+    'the column seismic state is three states, and absent is not gravity',
+    () {
+      AppState.instance.project = Project(
+        name: 'c',
+        modules: <String, Map<String, dynamic>>{},
+      );
+      expect(AppState.instance.columnSeismicState, 'not stated');
+      expect(AppState.instance.columnSeismic, isNull);
 
-    AppState.instance.setColumnSeismic('seismic');
-    expect(AppState.instance.columnSeismicState, 'seismic');
-    expect(AppState.instance.columnSeismic, isTrue);
+      AppState.instance.setColumnSeismic('seismic');
+      expect(AppState.instance.columnSeismicState, 'seismic');
+      expect(AppState.instance.columnSeismic, isTrue);
 
-    AppState.instance.setColumnSeismic('gravity');
-    expect(AppState.instance.columnSeismicState, 'gravity');
-    expect(AppState.instance.columnSeismic, isFalse);
-    AppState.instance.project = null;
-  });
+      AppState.instance.setColumnSeismic('gravity');
+      expect(AppState.instance.columnSeismicState, 'gravity');
+      expect(AppState.instance.columnSeismic, isFalse);
+      AppState.instance.project = null;
+    },
+  );
 
   testWidgets('the card says which case the stirrup spacing is in', (t) async {
-    AppState.instance.project = Project(name: 'c', modules: <String, Map<String, dynamic>>{});
+    AppState.instance.project = Project(
+      name: 'c',
+      modules: <String, Map<String, dynamic>>{},
+    );
     AppState.instance.revision.value++;
     t.view.physicalSize = const Size(360, 780);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      const MaterialApp(debugShowCheckedModeBanner: false, home: ColumnScreen()),
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ColumnScreen(),
+      ),
     );
     await t.pumpAndSettle();
 

@@ -104,7 +104,11 @@ void main() {
     AppState.instance.touch('cover', 'beam', 25);
     final model = BuildingModel();
     final line = model.beamLines.first;
-    final short = designBeamLineWithLoads(model, line).design.fireLine;
+    final short = designBeamLineWithLoads(
+      model,
+      line,
+      mildSteel: false,
+    ).design.fireLine;
     expect(
       short,
       contains('below'),
@@ -112,7 +116,11 @@ void main() {
     );
 
     AppState.instance.touch('cover', 'beam', 30);
-    final meets = designBeamLineWithLoads(model, line).design.fireLine;
+    final meets = designBeamLineWithLoads(
+      model,
+      line,
+      mildSteel: false,
+    ).design.fireLine;
     expect(
       meets,
       contains('meets'),

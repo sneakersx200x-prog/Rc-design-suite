@@ -36,6 +36,7 @@ void main() {
         designBeamLineWithLoads(
           m,
           m.beamLines.first,
+          mildSteel: false,
           columnWidthM: m.columnSideM,
         ),
       );
@@ -59,6 +60,7 @@ void main() {
       designBeamLineWithLoads(
         m,
         m.beamLines.first,
+        mildSteel: false,
         columnWidthM: m.columnSideM,
       ),
     );

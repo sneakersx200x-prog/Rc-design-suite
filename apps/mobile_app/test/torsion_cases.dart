@@ -981,6 +981,7 @@ BeamResult _beamRow8({
   TorsionType? type,
   double torsionStirrupBar = 0,
 }) => designBeam(
+  mildSteel: false,
   width: 250,
   depth: 500,
   fcu: 30,

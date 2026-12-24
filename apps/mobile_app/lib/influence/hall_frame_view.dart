@@ -149,6 +149,7 @@ class _HallFrameViewState extends State<HallFrameView> {
     // في Q_ujh. مفيش رقم مخترع: المصدر مكتوب على اللوحة.
     final faceMomentKNm = monolithicResult.mEaveKNm.abs();
     final beamDesign = designBeam(
+      mildSteel: false,
       width: _beamWidthMm,
       depth: beamMm,
       fcu: 30,

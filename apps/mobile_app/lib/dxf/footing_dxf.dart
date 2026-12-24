@@ -97,7 +97,9 @@ class FootingDxf {
     // will be built at one spacing.
     void bandedBars({required bool alongB}) {
       final distributedOver = alongB ? l : b;
-      final bandSpacing = alongB ? footing.bandSpacingBMm : footing.bandSpacingLMm;
+      final bandSpacing = alongB
+          ? footing.bandSpacingBMm
+          : footing.bandSpacingLMm;
       final bandWidth = alongB ? footing.bandWidthBMm : footing.bandWidthLMm;
       final count = alongB ? footing.bandBarsB : footing.bandBarsL;
       final bandStart = (distributedOver - bandWidth) / 2;
@@ -123,8 +125,9 @@ class FootingDxf {
       // at the uniform spacing too would print more bars than the schedule
       // counts and more steel than the footing needs.
       final edgeBars = alongB ? footing.bandEdgeBarsB : footing.bandEdgeBarsL;
-      final edgeSpacing =
-          alongB ? footing.bandEdgeSpacingBMm : footing.bandEdgeSpacingLMm;
+      final edgeSpacing = alongB
+          ? footing.bandEdgeSpacingBMm
+          : footing.bandEdgeSpacingLMm;
       final perZone = (edgeBars / 2).round();
       if (edgeSpacing > 0) {
         for (var k = 0; k < perZone; k++) {
@@ -135,11 +138,21 @@ class FootingDxf {
       // The strip itself, as a rectangle: the extent of the band is a
       // setting-out dimension, not something to be counted off the bars.
       if (alongB) {
-        doc.rect(cover, bandStart, b - 2 * cover, bandWidth,
-            layer: DxfLayers.hidden);
+        doc.rect(
+          cover,
+          bandStart,
+          b - 2 * cover,
+          bandWidth,
+          layer: DxfLayers.hidden,
+        );
       } else {
-        doc.rect(bandStart, cover, bandWidth, l - 2 * cover,
-            layer: DxfLayers.hidden);
+        doc.rect(
+          bandStart,
+          cover,
+          bandWidth,
+          l - 2 * cover,
+          layer: DxfLayers.hidden,
+        );
       }
     }
 
@@ -290,13 +303,13 @@ class FootingDxf {
     row(
       footing.hasBandB
           ? 'Bars B, outside the band: ${footing.bandEdgeBarsB} phi '
-              '${_whole(config.footingBarMm)} @ ${_whole(footing.bandEdgeSpacingBMm)}'
+                '${_whole(config.footingBarMm)} @ ${_whole(footing.bandEdgeSpacingBMm)}'
           : 'Bars B: ${footing.barsB} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingB)}',
     );
     row(
       footing.hasBandL
           ? 'Bars L, outside the band: ${footing.bandEdgeBarsL} phi '
-              '${_whole(config.footingBarMm)} @ ${_whole(footing.bandEdgeSpacingLMm)}'
+                '${_whole(config.footingBarMm)} @ ${_whole(footing.bandEdgeSpacingLMm)}'
           : 'Bars L: ${footing.barsL} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingL)}',
     );
     // Eq [6-59]: the strip is its own line. A drawing whose label block prints

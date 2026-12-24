@@ -23,20 +23,20 @@ void _project() {
 
 guide.WallInput engineWall({bool? seismic, double? hu = 3000}) =>
     guide.WallInput(
-  t: 200,
-  hw: 3000,
-  lw: 1000,
-  lf: 3000,
-  braced: true,
-  support: guide.Support.multiple,
-  n: 1500,
-  m: 150,
-  rho: 0.8,
-  fcu: 30,
-  fy: 240,
-  seismicWall: seismic,
-  huMm: hu,
-);
+      t: 200,
+      hw: 3000,
+      lw: 1000,
+      lf: 3000,
+      braced: true,
+      support: guide.Support.multiple,
+      n: 1500,
+      m: 150,
+      rho: 0.8,
+      fcu: 30,
+      fy: 240,
+      seismicWall: seismic,
+      huMm: hu,
+    );
 
 void main() {
   testWidgets('a project with no walls says so, and not as a failure', (

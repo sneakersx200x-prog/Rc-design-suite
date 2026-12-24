@@ -6,6 +6,7 @@ import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 
 BeamResult _beam({double qSupport = 100}) => designBeam(
+  mildSteel: false,
   width: 250,
   depth: 500,
   fcu: 30,
@@ -50,7 +51,7 @@ void main() {
     final model = BuildingModel();
     var designed = 0;
     for (final line in model.beamLines) {
-      final d = designBeamLineWithLoads(model, line).design;
+      final d = designBeamLineWithLoads(model, line, mildSteel: false).design;
       if (d.depthMm <= 0) continue;
       designed++;
       expect(

@@ -587,11 +587,11 @@ class WallsEngine {
       StepValue.computed(
         'emin',
         'e_min في اتجاه السمك = ${fmt(emin)} مم (٥٪ × ${fmt(i.t, 0)}) · '
-        'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (٥٪ × ${fmt(i.lw, 0)}) — '
-        'والاتنين بحد أدنى ٢٠ مم · البند ٦-٤-٣ مستعار من باب الأعمدة لأن بند '
-        'الحوائط ٦-٥-٣-٣ مقيّد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
-        'للامركزية لحائط مسلح · الحد لكل اتجاه على حدة، واتجاه البحر كان ناقص '
-        'من المحرك',
+            'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (٥٪ × ${fmt(i.lw, 0)}) — '
+            'والاتنين بحد أدنى ٢٠ مم · البند ٦-٤-٣ مستعار من باب الأعمدة لأن بند '
+            'الحوائط ٦-٥-٣-٣ مقيّد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
+            'للامركزية لحائط مسلح · الحد لكل اتجاه على حدة، واتجاه البحر كان ناقص '
+            'من المحرك',
         StepBasis.code,
       ),
     );
@@ -684,9 +684,9 @@ class WallsEngine {
       StepValue.computed(
         'central_steel',
         'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ ١٢ مم · خارج المنطقة الحرجة '
-        '≥ ٠٫١٪ من المقطع ${fmt(ac, 0)} مم² = ${fmt(centralOutsideMm2, 0)} مم² '
-        'لكل نهاية · جوه المنطقة الحرجة ≥ ٠٫٢٪ = ${fmt(centralInsideMm2, 0)} مم² '
-        'لكل نهاية · البند ٦-٨-٣-٣-٣ ص.٦-٩١ (أ/ب/ج)',
+            '≥ ٠٫١٪ من المقطع ${fmt(ac, 0)} مم² = ${fmt(centralOutsideMm2, 0)} مم² '
+            'لكل نهاية · جوه المنطقة الحرجة ≥ ٠٫٢٪ = ${fmt(centralInsideMm2, 0)} مم² '
+            'لكل نهاية · البند ٦-٨-٣-٣-٣ ص.٦-٩١ (أ/ب/ج)',
         StepBasis.code,
       ),
     );
@@ -703,17 +703,17 @@ class WallsEngine {
           ? StepValue.computed(
               'wall_ties',
               'كانات ربط مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
-              'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
-              '٨ مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
-              'على جانبي الحائط · ٦-٨-٣-٣-٢-ج ص.٦-٩١ · '
-              '⚠ قطر السيخ الرأسي مش مدخل في المحرك، فالقطر الحاكم مش محسوب',
+                  'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
+                  '٨ مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
+                  'على جانبي الحائط · ٦-٨-٣-٣-٢-ج ص.٦-٩١ · '
+                  '⚠ قطر السيخ الرأسي مش مدخل في المحرك، فالقطر الحاكم مش محسوب',
               StepBasis.code,
             )
           : StepValue.computed(
               'wall_ties',
               'كانات الربط مش مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
-              'مش أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
-              '٦-٨-٣-٣-٢-ج ص.٦-٩١',
+                  'مش أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
+                  '٦-٨-٣-٣-٢-ج ص.٦-٩١',
               StepBasis.code,
             ),
     );
@@ -761,10 +761,8 @@ class WallsEngine {
       // without checking, which is unconservative on a heavily loaded wall: the
       // wall with the most axial load was given the smallest capacity. The
       // concrete term now stays whenever the load is at or above the threshold.
-      final concreteMayBeDropped =
-          i.n * 1000.0 < 0.05 * i.fcu * area;
-      final capacity =
-          (ductile && concreteMayBeDropped) ? steelTerm : qMax;
+      final concreteMayBeDropped = i.n * 1000.0 < 0.05 * i.fcu * area;
+      final capacity = (ductile && concreteMayBeDropped) ? steelTerm : qMax;
       final ok = demand <= capacity;
       out.add(
         StepValue.computed(

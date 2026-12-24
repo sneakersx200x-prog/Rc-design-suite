@@ -75,7 +75,11 @@ void main() {
       p.setValue('slab', 'fcu', 40.0);
       p.setValue('slab', 'fy', 420.0);
       final model = AppState.instance.model;
-      final design = designBeamLineWithLoads(model, model.beamLines.first);
+      final design = designBeamLineWithLoads(
+        model,
+        model.beamLines.first,
+        mildSteel: false,
+      );
       expect(design.inputs.fcu, 40.0);
       expect(design.inputs.fy, 420.0);
     },

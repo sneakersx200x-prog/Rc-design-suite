@@ -419,7 +419,8 @@ void main() {
       expect(
         f.thicknessMm,
         greaterThanOrEqualTo(clauseMax - design.config.minThicknessStep),
-        reason: '${e.code} thickness ${f.thicknessMm} against the clause '
+        reason:
+            '${e.code} thickness ${f.thicknessMm} against the clause '
             'maximum $clauseMax',
       );
 
@@ -465,7 +466,8 @@ void main() {
       expect(
         (f.excavationM3 - e.exc).abs(),
         lessThanOrEqualTo(1.0),
-        reason: '${e.code} excavation: engine ${f.excavationM3}, '
+        reason:
+            '${e.code} excavation: engine ${f.excavationM3}, '
             'sheet ${e.exc}',
       );
 
@@ -475,7 +477,8 @@ void main() {
       expect(
         f.maxPressure,
         greaterThan(0),
-        reason: '${e.code} max pressure: engine ${f.maxPressure}, '
+        reason:
+            '${e.code} max pressure: engine ${f.maxPressure}, '
             'sheet ${e.maxPressure}',
       );
     }
@@ -499,16 +502,18 @@ void main() {
   // less moment than a 714 mm one, so flexure governs everywhere now. That is
   // also the more useful state: a footing on the minimum tells you nothing
   // about whether its design is right, and ten of twelve were in that state.
-  test('steel is flexure-governed on every footing, not hidden by the minimum',
-      () {
-    final atMin = design.results
-        .where((f) => !f.steelGovernsB && !f.steelGovernsL)
-        .length;
-    expect(atMin, 0);
-    for (final f in design.results) {
-      expect(f.steelGovernsB || f.steelGovernsL, isTrue, reason: f.code);
-    }
-  });
+  test(
+    'steel is flexure-governed on every footing, not hidden by the minimum',
+    () {
+      final atMin = design.results
+          .where((f) => !f.steelGovernsB && !f.steelGovernsL)
+          .length;
+      expect(atMin, 0);
+      for (final f in design.results) {
+        expect(f.steelGovernsB || f.steelGovernsL, isTrue, reason: f.code);
+      }
+    },
+  );
 
   test('no footing has a tension face, so the compression route applies', () {
     for (final f in design.results) {
@@ -547,7 +552,8 @@ void main() {
     expect(
       design.totalConcreteM3,
       lessThan(52.78959),
-      reason: 'concrete: engine ${design.totalConcreteM3}, sheet 52.78959 - a '
+      reason:
+          'concrete: engine ${design.totalConcreteM3}, sheet 52.78959 - a '
           'thinner footing is less concrete',
     );
     expect(
@@ -558,7 +564,8 @@ void main() {
     expect(
       design.totalSteelKg,
       greaterThan(1544.9647348951926),
-      reason: 'steel: engine ${design.totalSteelKg}, sheet 1544.9647348951926 '
+      reason:
+          'steel: engine ${design.totalSteelKg}, sheet 1544.9647348951926 '
           '- the shallower section put flexure in charge, so the steel went UP '
           'while the concrete went down. Thinner and heavier is the trade, not '
           'a bug.',

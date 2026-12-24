@@ -347,6 +347,7 @@ void _inputsAndLoads() {
     final first = designBeamLineWithLoads(
       model,
       lines.first,
+      mildSteel: false,
       columnWidthM: model.columnSideM,
     );
     final printed = first.designLoadKNm.toStringAsFixed(3);

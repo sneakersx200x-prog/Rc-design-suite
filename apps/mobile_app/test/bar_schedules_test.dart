@@ -71,7 +71,7 @@ void main() {
   test('a beam span carries its design\'s bottom, top and links', () {
     final model = BuildingModel();
     final line = model.beamLines.first;
-    final design = designBeamLineWithLoads(model, line);
+    final design = designBeamLineWithLoads(model, line, mildSteel: false);
     final set = beamElementSchedules(model, line, design);
 
     expect(set.length, line.beams.length);
@@ -229,7 +229,7 @@ void main() {
       ...beamElementSchedules(
         model,
         model.beamLines.first,
-        designBeamLineWithLoads(model, model.beamLines.first),
+        designBeamLineWithLoads(model, model.beamLines.first, mildSteel: false),
       ),
       columnElementSchedule(convergeColumns(model).design.groups.first),
       footingElementSchedule(

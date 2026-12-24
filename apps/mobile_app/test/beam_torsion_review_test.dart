@@ -9,6 +9,7 @@ import 'package:astruct/torsion_engine.dart';
 // not one.
 
 BeamResult _beam({double torsionKnm = 0, TorsionType? type}) => designBeam(
+  mildSteel: false,
   width: 250,
   depth: 500,
   fcu: 30,
@@ -60,6 +61,7 @@ void main() {
 
 void flangeTests() {
   BeamResult beam({double flange = 0, double limit = 0}) => designBeam(
+    mildSteel: false,
     width: 250,
     depth: 500,
     fcu: 30,
@@ -108,6 +110,7 @@ void flangeTests() {
 void bearingTests() {
   test('no bearing length is a review, not a silent absence', () {
     final r = designBeam(
+      mildSteel: false,
       width: 250,
       depth: 500,
       fcu: 30,

@@ -191,13 +191,16 @@ void main() {
     seismicWall: true,
   );
 
-  test('a lightly loaded ductile wall drops the concrete, as the clause allows', () {
-    // 0.05 × 30 × 600 × 2500 = 2 250 000 N = 2250 kN. 600 kN is below it.
-    final rows = WallsEngine.run(wallWith(600));
-    final shear = rows.firstWhere((r) => r.key == 'shear');
-    expect(shear.value, contains('الخرسانة مش محسوبة'));
-    expect(shear.value, contains('أقل من'));
-  });
+  test(
+    'a lightly loaded ductile wall drops the concrete, as the clause allows',
+    () {
+      // 0.05 × 30 × 600 × 2500 = 2 250 000 N = 2250 kN. 600 kN is below it.
+      final rows = WallsEngine.run(wallWith(600));
+      final shear = rows.firstWhere((r) => r.key == 'shear');
+      expect(shear.value, contains('الخرسانة مش محسوبة'));
+      expect(shear.value, contains('أقل من'));
+    },
+  );
 
   test('a heavily loaded ductile wall keeps the concrete term', () {
     // 3000 kN is above the 2250 kN threshold, so the concrete stays in q_max.
@@ -207,7 +210,8 @@ void main() {
     expect(shear.value, contains('مش متحقق'));
     // The capacity with the concrete in is the larger of the two, so a wall
     // that used to be refused on the steel term alone can now pass.
-    final light = WallsEngine.run(wallWith(600)).firstWhere((r) => r.key == 'shear');
+    final light = WallsEngine.run(wallWith(600))
+        .firstWhere((r) => r.key == 'shear');
     expect(light.value, isNot(equals(shear.value)));
   });
 }

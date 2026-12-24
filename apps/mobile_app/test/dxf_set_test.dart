@@ -49,7 +49,7 @@ void main() {
       n++;
     }
     final line = model.beamLines.first;
-    final beam = designBeamLineWithLoads(model, line);
+    final beam = designBeamLineWithLoads(model, line, mildSteel: false);
     set.add(
       'Beam ${line.name}',
       BeamDxf(

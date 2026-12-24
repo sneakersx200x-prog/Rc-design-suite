@@ -73,7 +73,9 @@ void main() {
       expect(
         overflow,
         isEmpty,
-        reason: overflow.isEmpty ? null : overflow.first.split('\n').take(3).join(' '),
+        reason: overflow.isEmpty
+            ? null
+            : overflow.first.split('\n').take(3).join(' '),
       );
     });
   });
@@ -93,7 +95,10 @@ void main() {
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpWidget(
-      const MaterialApp(debugShowCheckedModeBanner: false, home: FootingScreen()),
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: FootingScreen(),
+      ),
     );
     await t.pumpAndSettle();
     FlutterError.onError = previous;
@@ -101,7 +106,9 @@ void main() {
     expect(
       overflow,
       isEmpty,
-      reason: overflow.isEmpty ? null : overflow.first.split('\n').take(3).join(' '),
+      reason: overflow.isEmpty
+          ? null
+          : overflow.first.split('\n').take(3).join(' '),
     );
   });
 }

@@ -7,6 +7,7 @@ import 'package:astruct/beam_engine.dart';
 // for a length it does not have. The stand-in is said out loud on the row.
 
 BeamResult _beam({double unbraced = 0, bool assumed = false}) => designBeam(
+  mildSteel: false,
   width: 250,
   depth: 500,
   fcu: 30,

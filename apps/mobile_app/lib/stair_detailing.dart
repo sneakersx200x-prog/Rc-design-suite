@@ -677,6 +677,7 @@ class StairDetailer {
       final q = wu * span / 2;
       final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
       final r = designBeam(
+        mildSteel: false,
         width: 250,
         depth: depth,
         fcu: base.fcu,

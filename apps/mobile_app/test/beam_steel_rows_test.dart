@@ -34,7 +34,7 @@ double _asRequired(
 void main() {
   final model = BuildingModel();
   final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
-  final line = designBeamLineWithLoads(model, x1);
+  final line = designBeamLineWithLoads(model, x1, mildSteel: false);
   final d = line.design;
 
   test('the top steel carries the hogging the card prints', () {
