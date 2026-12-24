@@ -1491,7 +1491,12 @@ class _LayoutScreenState extends State<LayoutScreen> {
         s.waiverFyCorrectionPending
             ? trf(kWaiverFyCorrectionNote, [
                 (s.input.fyMpa ?? 0).toStringAsFixed(0),
-                (0.40 + (s.input.fyMpa ?? 420) / 700).toStringAsFixed(3),
+                // No fallback grade: this note is only printed when the
+                // project's steel grade differs from the table's 420, so the
+                // number is the project's own. A missing one prints «—».
+                (s.input.fyMpa == null
+                    ? '—'
+                    : (0.40 + s.input.fyMpa! / 700).toStringAsFixed(3)),
               ])
             : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
