@@ -436,6 +436,8 @@ void main() {
       expect(x.effects[EffectKeys.shearX]!, closeTo(530.8875, 1e-6));
       expect(x.effects[EffectKeys.momentY]!, closeTo(530.8875 * 15, 1e-6));
       expect(x.effects.containsKey(EffectKeys.torsion), isFalse);
+      // Two directions are alternatives, not a pair to be summed or refused.
+      expect(x.alternative, isTrue);
       // Nothing on the case is factored: the factor is the consumer's.
       expect(x.effects[EffectKeys.shearX]!, closeTo(530.8875, 1e-6));
     });

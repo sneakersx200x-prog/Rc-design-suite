@@ -17,6 +17,10 @@
 // The sign of the internal pressure is the rule that decides whether a facade
 // is designed for 0.1 or 1.2, so it is written once, in [netOnSurface], and
 // every surface goes through it.
+//
+// Every number in this file is characteristic. No load factor is applied
+// anywhere: q, k, C_e, C_i and the pressures are the code's own values, and
+// every factor belongs to the consumer, beside the equation that states it.
 
 import 'wind_tables.dart';
 

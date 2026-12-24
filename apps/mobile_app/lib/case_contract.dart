@@ -84,6 +84,7 @@ class LoadCase {
     required this.effects,
     this.complete = true,
     this.reason,
+    this.alternative = false,
   });
 
   /// A name the report can print, e.g. 'D', 'S', 'W-east'.
@@ -104,13 +105,25 @@ class LoadCase {
   /// forbidden when it is true.
   final String? reason;
 
+  /// True when another case of the same type exists and the two are
+  /// alternatives rather than parts of one action.
+  ///
+  /// Wind blows along one axis or the other and never both at once, so `W-x`
+  /// and `W-y` are two answers to one question. Two cases of one type that are
+  /// not marked this way are a pair the consumer must refuse, because summing
+  /// them is a mistake: a dead load split across two cases adds, and wind split
+  /// across two directions does not. The consumer enumerates across
+  /// alternatives and sums across types.
+  final bool alternative;
+
   /// The unit of one effect, or null when the key is outside the core
   /// vocabulary (the producer then owes its own declaration).
   String? unitOf(String effect) => EffectKeys.units[effect];
 
   @override
   String toString() =>
-      '$name (${type.symbol})${complete ? '' : ' — INCOMPLETE: $reason'}';
+      '$name (${type.symbol}${alternative ? ', an alternative' : ''})'
+      '${complete ? '' : ' — INCOMPLETE: $reason'}';
 }
 
 /// What a consumer must check before it combines, in one call, so a producer

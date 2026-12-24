@@ -11,6 +11,12 @@
 // not apply a load factor, it does not combine, and it does not design an
 // element. It multiplies a pressure by an area, adds the faces, and stops.
 //
+// Every number it hands over is characteristic. q, k, C_e and C_i are the
+// code's own values with no factor on them, and no factor is applied here:
+// every load factor in this system belongs to the consumer, beside the
+// equation that states it. A producer that multiplied by 1.40 would have
+// chosen a combination, and the consumer would then multiply again.
+//
 // The area is a property of the building and not of the wind: the tributary
 // areas come from the plan geometry and the storey heights, and they are an
 // input here. The adapter never invents one, and a face with no area is absent
