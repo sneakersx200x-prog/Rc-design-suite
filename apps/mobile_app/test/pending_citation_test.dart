@@ -27,13 +27,20 @@ void main() {
   });
 
   test('Eq 4-82 is cited where the print has it', () {
-    // The survey of the print: [4-82] is cl. 4-3-1-5-2, p. 4-66, and the
+    // The survey of the print: [4-82] is cl. 4-3-1-3-2, p. 4-66, and the
     // allowable limits are cl. 4-3-1-3-4, p. 4-63. The two numbers sit beside
     // each other and differ in one digit, so a file that swaps them reads as
-    // authority and carries none.
+    // authority and carries none. The sub-clause was written 4-3-1-5-2 here
+    // until the register was read: that number is not in the print, and the
+    // replacement is recorded in /workspace/citation-verification.md.
     for (final name in ['slab_thickness_path.dart', 'slab_deflection.dart']) {
       final text = File('lib/$name').readAsStringSync();
-      expect(text, contains('4-3-1-5-2'), reason: '$name cites Eq 4-82');
+      expect(text, contains('4-3-1-3-2'), reason: '$name cites Eq 4-82');
+      expect(
+        text.contains('4-3-1-5-2'),
+        isFalse,
+        reason: '$name cites a sub-clause the print does not carry',
+      );
       expect(
         text.contains('PENDING'),
         isFalse,

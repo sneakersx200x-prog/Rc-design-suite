@@ -29,7 +29,10 @@ void main() {
     expect(t.route, SlabThicknessRoute.codeEquation);
     expect(t.requiredMm, closeTo(133.54, 0.6));
     expect(t.failedCondition, isNull);
-    expect(t.rowText(), contains('4-3-1-5-2'));
+    // The number the row prints is the one the code carries: 4-3-1-5-2 is not
+    // in the print (recorded in /workspace/citation-verification.md), and the
+    // row named it until the register was read.
+    expect(t.rowText(), contains('4-3-1-3-2'));
     expect(t.rowText(), contains('4-66'));
   });
 
