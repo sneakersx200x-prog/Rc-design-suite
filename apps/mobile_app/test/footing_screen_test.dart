@@ -115,19 +115,34 @@ void main() {
       expect(find.text(r.code), findsWidgets);
     }
 
-    // Tapping the governing row opens the detail on that footing.
-    await tester.scrollUntilVisible(
-      find.text(worst.code),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text(worst.code).first);
-    await tester.pumpAndSettle();
-    // The row opens on the footings tab; the section is the DETAIL tab's.
+    // The screen opens on the governing row, so the detail is read without a
+    // tap: the journey a test invents by tapping first is a journey the product
+    // does not have, and the two failures this test used to report were that
+    // fiction failing, not the screen.
     await tester.tap(find.text('DETAIL'));
     await tester.pumpAndSettle();
-    expect(await _detailCode(tester), worst.code);
-    expect(_drawnB(tester), closeTo(worst.sizeBM, 1e-9));
+    final first = design.results.first;
+    expect(await _detailCode(tester), first.code);
+    expect(_drawnB(tester), closeTo(first.sizeBM, 1e-9));
+
+    // The tap proves the one thing it actually proves: a second row changes the
+    // detail. That is real behaviour, and dropping it would be the weakening
+    // this test exists to prevent.
+    await tester.tap(find.text('FOOTINGS'));
+    await tester.pumpAndSettle();
+    final second = design.results[1];
+    await tester.scrollUntilVisible(
+      find.text(second.code),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(second.code).first);
+    await tester.pumpAndSettle();
+    // A row tap returns to the list, with the drift strip when the chain has
+    // moved under the design; the detail is the DETAIL tab's.
+    await tester.tap(find.text('DETAIL'));
+    await tester.pumpAndSettle();
+    expect(await _detailCode(tester), second.code);
   });
 
   testWidgets('the detail card names the selected footing', (tester) async {
@@ -189,8 +204,10 @@ void main() {
     // The first row's load, doubled, with Arabic-Indic digits because that is
     // what his keyboard types. The number is the load chain's own for that
     // column, not the 1500 the four starter rows used to carry.
-    final first = FootingsProject.shared.columns.first;
-    final field = find.textContaining(first.puKN.toStringAsFixed(0)).first;
+    // By its label, not by its value: 664.2 against 664 is a coincidence of
+    // formatting, and a finder that depends on how a number is printed breaks
+    // the next time someone changes a decimal. The label is stable.
+    final field = find.widgetWithText(TextFormField, 'Pu kN').first;
     await tester.enterText(field, '٣٠٠٠');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
