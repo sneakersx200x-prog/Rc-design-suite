@@ -65,4 +65,36 @@ void main() {
     // solver's and is asserted as a magnitude here rather than assumed.
     expect(sumX.abs(), closeTo(100, 0.5), reason: 'the base resists the push');
   });
+
+  test('every joint sums to zero, and the moments are not all zero', () {
+    final model = BuildingModel();
+    final mf = frame3ForModel(model);
+    final r = mf.frame.solve();
+    final joints = mf.frame.jointMoments(r);
+
+    // The moments have to be real before their sum means anything: a frame of
+    // zero moments would close every joint and prove nothing. The first beam's
+    // own end moment is the witness.
+    var biggest = 0.0;
+    for (final f in r.memberForces) {
+      for (final v in [f.momentYI, f.momentZI, f.momentYJ, f.momentZJ]) {
+        if (v.abs() > biggest) biggest = v.abs();
+      }
+    }
+    expect(
+      biggest,
+      greaterThan(10),
+      reason: 'the fixture must carry real moments or the sum proves nothing',
+    );
+
+    for (final e in joints.entries) {
+      for (var a = 0; a < 3; a++) {
+        expect(
+          e.value[a].abs(),
+          lessThan(1e-6),
+          reason: 'joint ${e.key}, global axis $a does not close',
+        );
+      }
+    }
+  });
 }

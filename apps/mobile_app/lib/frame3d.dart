@@ -393,6 +393,38 @@ class Frame3 {
     return u;
   }
 
+  /// The moment each joint receives from its members, in the global axes.
+  ///
+  /// A joint with no applied moment must sum to zero, and that is the check the
+  /// member forces have to pass to be a consistent set rather than a plausible
+  /// one: a frame can balance in force at every node and still deliver the
+  /// wrong moment to a joint, which is the defect a joint moment is designed
+  /// on. The member forces are reported in the member's own axes, so each one
+  /// is resolved onto the global axes here before it is summed.
+  Map<int, List<double>> jointMoments(Frame3Result result) {
+    final out = <int, List<double>>{
+      for (var i = 0; i < nodes.length; i++) i: List<double>.filled(3, 0.0),
+    };
+    for (var m = 0; m < members.length; m++) {
+      final member = members[m];
+      final l = _lengths[m];
+      final axes = _axes(member, l);
+      final f = result.memberForces[m];
+      // The end moment at each end, resolved from the member's axes onto the
+      // global ones: mx along the member, my about its y, mz about its z.
+      void add(int node, double mx, double my, double mz) {
+        final o = out[node]!;
+        o[0] += mx * axes[0][0] + my * axes[1][0] + mz * axes[2][0];
+        o[1] += mx * axes[0][1] + my * axes[1][1] + mz * axes[2][1];
+        o[2] += mx * axes[0][2] + my * axes[1][2] + mz * axes[2][2];
+      }
+
+      add(member.i, f.torqueI, f.momentYI, f.momentZI);
+      add(member.j, f.torqueJ, f.momentYJ, f.momentZJ);
+    }
+    return out;
+  }
+
   Frame3Result solve() {
     var ndof = 0;
     for (final n in nodes) {
