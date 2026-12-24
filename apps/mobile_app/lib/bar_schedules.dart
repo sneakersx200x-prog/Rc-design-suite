@@ -639,8 +639,9 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
       role: 'all footing bars',
       gap: GapKind.notBuiltYet,
       cannotCount:
-          'the model has no column locations for footings yet, so there is nothing to '
-          'schedule',
+          'no active column location in the model produced a column design, so there '
+          'is no ground load to size a footing from: the columns are designed first, '
+          'and a footing follows the column that reaches the ground',
     ),
   ],
 );

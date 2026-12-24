@@ -9,7 +9,6 @@
 // the design's own counts; when it has not, the row says the panel is not
 // described, which is a missing input and not a missing capability.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 
 import 'schedule_materials_fixture.dart';
