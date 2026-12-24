@@ -14,6 +14,7 @@ import '../pile_cap_engine.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import '../seismic_note_text.dart';
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 class PileCapDxf {
   const PileCapDxf({
@@ -260,7 +261,7 @@ class PileCapDxf {
       layer: DxfLayers.title,
     );
     doc.text(
-      'ECP 203-2025   ASTRUCT',
+      'ECP 203-2025   $kAppName',
       x: 0,
       y: y - 740,
       heightMm: 75,

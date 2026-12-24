@@ -13,6 +13,7 @@ import 'dart:math' as math;
 
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 /// One row of the bar schedule: a mark, a bar, a count, a spacing, a length and
 /// the weight that follows from them.
@@ -540,7 +541,7 @@ void drawTitleBlock(
     '${notToScale ? 'N.T.S.' : 'SCALE 1:$scale'}   ${paper.label}   '
     'Rev $revision   $stamp',
   );
-  row('ECP 203-2025   ASTRUCT');
+  row('ECP 203-2025   $kAppName');
 }
 
 /// The shape a scheduled bar is bent to, drawn beside its row: a line for a

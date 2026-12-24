@@ -18,6 +18,7 @@ import '../schedule_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
+import '../app_identity.dart';
 
 /// One printed line of the bill. [amount] is the same quantity in the
 /// section's own unit, kept beside the printed string so a test can add the
@@ -304,7 +305,7 @@ class BoqPdfReport {
     final doc = pw.Document(
       title: 'Bill of quantities — $projectName',
       author: SetPdfReport.author,
-      subject: 'ASTRUCT design report',
+      subject: '$kAppName design report',
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 1));

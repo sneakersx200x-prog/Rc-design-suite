@@ -23,6 +23,7 @@ import '../stair_space.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
+import '../app_identity.dart';
 
 /// The rectangles the sheet drew its views inside, in PDF points from the
 /// page's bottom-left corner, in the order the views were placed. A test
@@ -84,7 +85,7 @@ class StairPdfReport {
     final doc = pw.Document(
       title: 'Stair — $projectName',
       subject: 'Stair: plan, side view, elevation, sections and schedule',
-      creator: 'ASTRUCT',
+      creator: kAppName,
     );
     doc.addPage(sheetPage(f, doc));
     return doc.save();

@@ -5,6 +5,7 @@ import '../column_engine.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
+import '../app_identity.dart';
 
 /// One column group as a sheet: the numbers it was designed from, the section
 /// that came out, the capacities, and the drawing of the section.
@@ -92,8 +93,8 @@ class ColumnPdfReport {
     final doc = pw.Document(
       title: 'Column ${g.code} — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
-      subject: 'ASTRUCT design report',
-      creator: 'ASTRUCT',
+      subject: '$kAppName design report',
+      creator: kAppName,
     );
 
     doc.addPage(page(f, doc));

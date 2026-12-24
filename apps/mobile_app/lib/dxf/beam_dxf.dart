@@ -16,6 +16,7 @@ import '../beam_design.dart';
 import '../building_model.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 /// A beam sheet: the elevation above, the section beside it, the member's own
 /// numbers under it, and a title strip at the foot.
@@ -313,7 +314,7 @@ class BeamDxf {
       layer: DxfLayers.title,
     );
     doc.text(
-      'ECP 203-2025   ASTRUCT',
+      'ECP 203-2025   $kAppName',
       x: 0,
       y: y - _t(740),
       heightMm: _t(75),

@@ -10,6 +10,7 @@ import 'design/splash_vector.dart';
 import 'launch_intro.dart';
 import 'app_route.dart';
 import 'update/update_gate.dart';
+import 'app_identity.dart';
 
 /// The one navigator. The launch check asks the network from outside any build
 /// method, and the dialog it may raise has to land on whatever screen is up.
@@ -121,7 +122,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
         final arabic = AppState.instance.language == 'ar';
         return MaterialApp(
           navigatorKey: _navigatorKey,
-          title: 'ASTRUCT',
+          title: kAppName,
           debugShowCheckedModeBanner: false,
           theme: appTheme(Brightness.light),
           darkTheme: appTheme(Brightness.dark),

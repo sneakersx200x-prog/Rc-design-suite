@@ -19,6 +19,7 @@ import 'report_fonts.dart';
 import 'report_shell.dart';
 import 'thickness_sentence.dart';
 import 'set_pdf.dart';
+import '../app_identity.dart';
 
 class FootingPdfReport {
   const FootingPdfReport({
@@ -97,7 +98,7 @@ class FootingPdfReport {
     final doc = pw.Document(
       title: 'Footings — $projectName',
       author: SetPdfReport.author,
-      subject: 'ASTRUCT design report',
+      subject: '$kAppName design report',
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));

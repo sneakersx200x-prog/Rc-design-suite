@@ -10,6 +10,7 @@ import '../bar_spacing.dart';
 import '../combined_footing_engine.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 class CombinedFootingDxf {
   const CombinedFootingDxf({
@@ -288,7 +289,7 @@ class CombinedFootingDxf {
       layer: DxfLayers.title,
     );
     doc.text(
-      'ECP 203-2025   ASTRUCT',
+      'ECP 203-2025   $kAppName',
       x: 0,
       y: at - 740,
       heightMm: 75,

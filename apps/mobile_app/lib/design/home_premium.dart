@@ -48,6 +48,7 @@ import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
 import '../charts_screen.dart';
+import '../app_identity.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -612,7 +613,7 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Text(
-              tr('ASTRUCT'),
+              tr(kAppName),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],

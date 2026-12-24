@@ -6,6 +6,7 @@ import 'design/tokens.dart';
 
 import 'design/system/tokens.dart';
 import 'l10n.dart';
+import 'app_identity.dart';
 
 // The ownership notice, exactly as he wrote it, in one place so no surface can
 // drift from it. His authorship rules come from the workbook and do not move:
@@ -22,7 +23,7 @@ class Ownership {
   // at the front, which shortened his own name on his own product.
   static const String copyrightAr =
       'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085';
-  static const String productLine = 'ASTRUCT · RC Design Suite';
+  static const String productLine = '$kAppName · RC Design Suite';
   // The sole-developer claim is his rule and stays: no other name appears as
   // author or developer anywhere in the product.
   static const String developedByAr =
@@ -162,7 +163,7 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
         children: [
-          Text('ASTRUCT', style: Type.title(p)),
+          Text(kAppName, style: Type.title(p)),
           const SizedBox(height: 2),
           Text('RC Design Suite · ECP 203 / 2025', style: Type.caption(p)),
           const SizedBox(height: Space.lg),

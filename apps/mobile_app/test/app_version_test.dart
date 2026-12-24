@@ -29,6 +29,6 @@ void main() {
       Ownership.version,
       startsWith('v$kAppVersion (build $kAppBuild) · '),
     );
-    expect(Ownership.plain, contains('ASTRUCT'));
+    expect(Ownership.plain, contains('52022085'));
   });
 }

@@ -4,6 +4,7 @@ import '../ownership.dart';
 import '../design/eq_view.dart';
 import 'report_doc.dart';
 import 'report_shell.dart';
+import '../app_identity.dart';
 
 /// One A4 page, drawn as a document and not as a screen.
 ///
@@ -120,7 +121,7 @@ class ReportPage extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('ASTRUCT', style: _t(17, weight: FontWeight.w800)),
+          Text(kAppName, style: _t(17, weight: FontWeight.w800)),
           const SizedBox(height: 1),
           Text(
             'Integrated RC Design & Quantity Takeoff',

@@ -5,6 +5,7 @@ import '../ownership.dart';
 import 'arabic_shape.dart';
 import 'drawing_palette.dart';
 import 'report_fonts.dart';
+import '../app_identity.dart';
 
 /// The parts every report sheet shares: the page box, the title block, the
 /// table rows and the footer.
@@ -175,7 +176,7 @@ class ReportShell {
           pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Text('ASTRUCT', style: f.t(17, weight: pw.FontWeight.bold)),
+              pw.Text(kAppName, style: f.t(17, weight: pw.FontWeight.bold)),
               pw.Text(
                 'Integrated RC Design & Quantity Takeoff',
                 style: f.t(7.4, color: muted),

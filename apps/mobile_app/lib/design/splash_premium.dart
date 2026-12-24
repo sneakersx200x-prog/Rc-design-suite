@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
+import '../app_identity.dart';
 
 const _display = TextStyle(
   fontFamily: 'Manrope',
@@ -96,7 +97,7 @@ class _SplashPremiumState extends State<SplashPremium>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('ASTRUCT', style: _micro),
+                  const Text(kAppName, style: _micro),
                   const Spacer(),
                   FadeTransition(
                     opacity: settle,
@@ -180,11 +181,7 @@ class _GlassLockup extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              'ASTRUCT',
-                              style: _display,
-                              maxLines: 1,
-                            ),
+                            child: Text(kAppName, style: _display, maxLines: 1),
                           ),
                         ),
                       ],

@@ -14,6 +14,7 @@ import '../footing_engine.dart';
 import '../seismic_note_text.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 /// A footing sheet: plan on the left, section on the right, the numbers under
 /// the plan, and a title strip at the foot.
@@ -268,7 +269,7 @@ class FootingDxf {
       layer: DxfLayers.title,
     );
     doc.text(
-      'ECP 203-2025   ASTRUCT',
+      'ECP 203-2025   $kAppName',
       x: 0,
       y: y - 740,
       heightMm: 75,

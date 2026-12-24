@@ -10,6 +10,7 @@ import 'dart:math' as math;
 // the sheet number, because a sheet of a set is numbered by the set.
 
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 /// One drawing in the set, with the name it is filed under.
 class DxfSetMember {
@@ -188,7 +189,7 @@ class DxfSet {
       layer: 'TITLE',
     );
     sheet.text(
-      'ECP 203-2025   ASTRUCT   (mm)',
+      'ECP 203-2025   $kAppName   (mm)',
       x: 0,
       y: footY - 1100,
       heightMm: 180,
