@@ -82,6 +82,19 @@ void main() {
           'barDia': 10,
           'thickness': 180,
         },
+        // The slabs are designed on the project's loads, and the design load is
+        // their own factored result: a project with no loads has none, and no
+        // slab is designed from a number nobody entered.
+        'loads': {
+          'gConc': 25,
+          'finishes': 1.995,
+          'plaster': 0.4,
+          'partitions': 1,
+          'extra': 0,
+          'roofFinishes': 2,
+          'live': 2,
+          'roofLive': 2,
+        },
       },
     );
     final names = appDxfSet(date: DateTime(2026, 12, 23)).members

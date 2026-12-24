@@ -55,9 +55,12 @@ void main() {
     StairsProject.resetShared();
     AppState.instance.project = reopened;
     AppState.instance.loadStairs();
-    // The module's own defaults, not something invented from the file.
+    // The module's own defaults, not something invented from the file. The
+    // grade is not among them any more: 25 was the number the stair carried
+    // before it read the project's, and a stair that designs on a grade nobody
+    // entered is a stair for another building.
     expect(StairsProject.shared.space.openingLengthMm, 3600);
-    expect(StairsProject.shared.base.fcu, 25);
+    expect(StairsProject.shared.base.fcu, isNull);
   });
 
   test('one stair per project: the shared object is the project object', () {
