@@ -48,6 +48,7 @@ import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
 import '../charts_screen.dart';
+import '../tools_screen.dart';
 import '../app_identity.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
@@ -207,6 +208,20 @@ class _HomePremiumState extends State<HomePremium> {
   /// The design pages he can enter now, two to a row. They are not part of his
   /// module grid, so the count on that grid stays his.
   List<Widget> _designPages(BuildContext context) => [
+    // The tools section he asked for. It leads the grid because it is the page
+    // he reaches for when he wants to work a number out rather than design an
+    // element, and the bar below carries the same door for a thumb.
+    _DesignPage(
+      key: const ValueKey('home-page-tools'),
+      title: tr('Tools'),
+      subtitle: tr('Analysis, loads, checks, charts'),
+      icon: Icons.calculate_outlined,
+      glyph: GlyphKind.tools,
+      accent: MColors.blue500,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const ToolsScreen())),
+    ),
     _DesignPage(
       key: const ValueKey('home-page-loads'),
       title: tr('Loads'),
@@ -1248,9 +1263,16 @@ class _Bar extends StatelessWidget {
                     Navigator.of(context)
                         .push(appRoute<void>((_) => const ProjectsScreen())),
               ),
-              // No screen sits behind Tools yet, so the item stays inert
-              // rather than pretending to go somewhere.
-              _BarItem(icon: Icons.build_outlined, label: tr('Tools')),
+              // The tools section: every aid that helps work a number out.
+              // The item was inert until the section existed; a bar item with
+              // no screen behind it is a label, and this one has a screen now.
+              _BarItem(
+                icon: Icons.build_outlined,
+                label: tr('Tools'),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const ToolsScreen())),
+              ),
               _BarItem(
                 icon: Icons.settings_outlined,
                 label: tr('Settings'),

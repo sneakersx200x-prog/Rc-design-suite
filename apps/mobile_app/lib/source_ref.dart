@@ -17,6 +17,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
+import 'l10n.dart';
 
 /// Which of the kinds a number's source is.
 enum SourceKind {
@@ -48,8 +49,20 @@ enum SourceKind {
   /// of knowing, and it is the one the app is mostly made of.
   entered,
 
-  /// Nothing published stands behind it. This app chose it, and says so.
+  /// A stated method with no clause of the code behind it: a stiffness
+  /// solution, the unit-load theorem, a closed-form formula from a textbook.
+  /// Something stands behind the number and the code does not, which is not
+  /// the same as nothing standing behind it.
+  method,
+
+  /// A value this app chose: a default, a rule of thumb, a number that is the
+  /// app's own decision rather than a reading of anything.
   office,
+
+  /// Nobody has said where this came from. Reserved for a number the app
+  /// genuinely cannot account for: a red badge on a number that does have a
+  /// source teaches the reader to ignore the badge.
+  unaccounted,
 }
 
 /// The books the engineer named, in the order he named them.
@@ -102,9 +115,23 @@ class SourceRef {
   const SourceRef.workbook(String cell, {String note = ''})
     : this._(SourceKind.workbook, cell, note: note);
 
-  /// Nothing published behind it.
+  /// A stated method with no clause behind it.
+  const SourceRef.method(String what, {String note = ''})
+    : this._(SourceKind.method, what, note: note);
+
+  /// A value this app chose.
   const SourceRef.office(String what, {String note = ''})
     : this._(SourceKind.office, what, note: note);
+
+  /// A number nobody has said the source of. The only kind that wears the red
+  /// NO SOURCE badge.
+  const SourceRef.unaccounted(String what, {String note = ''})
+    : this._(SourceKind.unaccounted, what, note: note);
+
+  /// The one word or phrase in the reader's language. A citation is quoted
+  /// and stays in the language it is printed in; a label is the app's own
+  /// words and follows the page.
+  String _t(String en, String ar) => isArabic ? ar : en;
 
   final SourceKind kind;
   final String reference;
@@ -132,19 +159,23 @@ class SourceRef {
   String get badge {
     switch (kind) {
       case SourceKind.code:
-        return '● code';
+        return _t('● code', '● كود');
       case SourceKind.code201:
-        return '● code 201';
+        return _t('● code 201', '● كود ٢٠١');
       case SourceKind.codeUnverified:
-        return '◐ code, not verified';
+        return _t('◐ code, not verified', '◐ كود، غير مُتحقَّق');
       case SourceKind.book:
-        return '▣ book';
+        return _t('▣ book', '▣ كتاب');
       case SourceKind.workbook:
-        return '○ workbook';
+        return _t('○ workbook', '○ ورقة العمل');
       case SourceKind.entered:
-        return '▷ entered';
+        return _t('▷ entered', '▷ مُدخل');
+      case SourceKind.method:
+        return _t('◆ method', '◆ طريقة');
       case SourceKind.office:
-        return '◇ NO SOURCE';
+        return _t('◇ office', '◇ قيمة من التطبيق');
+      case SourceKind.unaccounted:
+        return _t('◇ NO SOURCE', '◇ بلا مصدر');
     }
   }
 
@@ -157,19 +188,23 @@ class SourceRef {
   String get shortBadge {
     switch (kind) {
       case SourceKind.code:
-        return 'code';
+        return _t('code', 'كود');
       case SourceKind.code201:
-        return 'code 201';
+        return _t('code 201', 'كود ٢٠١');
       case SourceKind.codeUnverified:
-        return 'code?';
+        return _t('code?', 'كود؟');
       case SourceKind.book:
-        return 'book';
+        return _t('book', 'كتاب');
       case SourceKind.workbook:
-        return 'workbook';
+        return _t('workbook', 'ورقة العمل');
       case SourceKind.entered:
-        return 'entered';
+        return _t('entered', 'مُدخل');
+      case SourceKind.method:
+        return _t('method', 'طريقة');
       case SourceKind.office:
-        return 'NO SOURCE';
+        return _t('office', 'قيمة من التطبيق');
+      case SourceKind.unaccounted:
+        return _t('NO SOURCE', 'بلا مصدر');
     }
   }
 
@@ -179,23 +214,37 @@ class SourceRef {
       case SourceKind.code:
         return page.isEmpty
             ? 'ECP 203-2025 $reference'
-            : 'ECP 203-2025 $reference, p. $page';
+            : 'ECP 203-2025 $reference, ${_t('p.', 'ص.')} $page';
       case SourceKind.code201:
         return page.isEmpty
             ? 'ECP 201-2012 $reference'
-            : 'ECP 201-2012 $reference, p. $page';
+            : 'ECP 201-2012 $reference, ${_t('p.', 'ص.')} $page';
       case SourceKind.codeUnverified:
-        final tail = page.isEmpty ? '' : ', p. $page';
-        return 'ECP 203-2025 $reference$tail (from the workbook, not yet '
-            'checked against the print)';
+        final tail = page.isEmpty ? '' : ', ${_t('p.', 'ص.')} $page';
+        return 'ECP 203-2025 $reference$tail '
+            '${_t('(from the workbook, not yet checked against the print)', '(من الورقة، ولم يُراجَع على المطبوع بعد)')}';
       case SourceKind.book:
-        return page.isEmpty ? reference : '$reference, p. $page';
+        return page.isEmpty ? reference : '$reference, ${_t('p.', 'ص.')} $page';
       case SourceKind.workbook:
-        return 'Workbook $reference';
+        return _t('Workbook $reference', 'ورقة العمل $reference');
       case SourceKind.entered:
-        return 'مُدخل على الشاشة (entered on this screen)';
+        // What was entered, not only that something was, and in the language
+        // of the page: an Arabic gloss inside an English line was a string that
+        // was never finished, and he has flagged that before.
+        if (isArabic) {
+          return reference.isEmpty
+              ? 'مُدخل على الشاشة'
+              : 'مُدخل على الشاشة: $reference';
+        }
+        return reference.isEmpty
+            ? 'entered on this screen'
+            : 'entered: $reference';
+      case SourceKind.method:
+        return _t('method: $reference', 'طريقة: $reference');
       case SourceKind.office:
-        return 'NO SOURCE - office value: $reference';
+        return _t('office value: $reference', 'قيمة من التطبيق: $reference');
+      case SourceKind.unaccounted:
+        return _t('NO SOURCE: $reference', 'بلا مصدر: $reference');
     }
   }
 
@@ -204,6 +253,29 @@ class SourceRef {
   String get labelWithNote {
     final extra = [if (part.isNotEmpty) part, if (note.isNotEmpty) note];
     return extra.isEmpty ? label : '$label (${extra.join('; ')})';
+  }
+
+  /// The whole line a screen prints under a number: the badge, then the
+  /// reference. The office badge already says NO SOURCE, and the office label
+  /// began with the same two words, so the row read "NO SOURCE · NO SOURCE -
+  /// office value: ...". The line says it once.
+  /// The whole line a screen prints under a number: the badge, then the
+  /// reference. The office badge already says NO SOURCE, and the office label
+  /// began with the same two words, so the row read "NO SOURCE · NO SOURCE -
+  /// office value: ...". The line says it once.
+  String get line {
+    switch (kind) {
+      case SourceKind.method:
+      case SourceKind.office:
+      case SourceKind.unaccounted:
+        // The badge already carries the kind, so the line does not say it
+        // twice: "NO SOURCE · NO SOURCE - office value" was the first version.
+        return '$badge  ·  $reference${note.isEmpty ? '' : ' ($note)'}';
+      case SourceKind.entered:
+        return '$badge  ·  $reference';
+      default:
+        return '$badge  ·  $labelWithNote';
+    }
   }
 
   /// The colour the badge prints in. It is never the same colour as a verified
@@ -221,7 +293,13 @@ class SourceRef {
         return p.mutedDeep;
       case SourceKind.entered:
         return p.ink;
+      case SourceKind.method:
+        // A method is a source. Painting it like a failure is what made honest
+        // rows read as broken ones.
+        return p.inkSoft;
       case SourceKind.office:
+        return p.muted;
+      case SourceKind.unaccounted:
         return p.fail;
     }
   }
@@ -289,7 +367,7 @@ class SourceLine extends StatelessWidget {
     final p = context.palette;
     final size = dense ? 10.0 : 10.5;
     return Text(
-      '${source.badge}  ·  ${source.labelWithNote}',
+      source.line,
       style: TextStyle(
         fontFamily: 'Manrope',
         fontFamilyFallback: const ['NotoSansArabic'],

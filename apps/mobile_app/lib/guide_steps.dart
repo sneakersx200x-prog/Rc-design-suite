@@ -303,7 +303,7 @@ class GuideGapCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  tr('مش منفّذ'),
+                  tr('NOT DONE'),
                   style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -352,7 +352,7 @@ class GuideGapCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${tr('التطبيق دلوقتي')}: ${plain(tr(gap.app))}',
+            '${tr('THE APP NOW')}: ${plain(tr(gap.app))}',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -772,7 +772,7 @@ class _FoldableNoteState extends State<_FoldableNote> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    _open ? tr('أقل') : tr('الباقي'),
+                    _open ? tr('LESS') : tr('THE REST'),
                     style: widget.style.copyWith(
                       fontWeight: FontWeight.w700,
                       color: context.palette.muted,
