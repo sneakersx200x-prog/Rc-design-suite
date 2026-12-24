@@ -758,3 +758,16 @@ is the default and another code names itself in the filename
 carries the prefix ('201 7-1-3' in pending_clauses.dart) or when the file is a wind
 file citing chapter 7 (OTHER_CODE_CHAPTERS). Nothing is guessed: a number whose
 code cannot be attributed stays judged against 203.
+WALLS ENGINE AND RIBBED SLAB, pages read 24 Dec 14:00 EET:
+  p.6-61 (PDF 252, offset +191) prints, in the code's reversed order,
+  2-2-5-6 = 6-5-2-2 «متطلبات تسليح حوائط القص», 1-2-2-5-6 = 6-5-2-2-1
+  «التسليح الرأسي» and 2-2-2-5-6 = 6-5-2-2-2 «أدنى وأقصى نسبة تسليح», under
+  Eq [6-56]. So walls_engine's 6-5-2-2 is a real clause. Added to the ch6 index.
+  p.6-15 (PDF 206) prints 3-2-2-6 = 6-2-2-3 «البلاطات ذات الأعصاب في الاتجاهين»
+  and 4-2-2-6 = 6-2-2-4 «ملاحظات عامة». ribbed_slab's 6-2-2-3 and 6-2-2-4 stand.
+STILL UNDETERMINED after the reads, and not called wrong: 6-2-3, 6-2-1-5-2,
+6-5-2-2-1-2 and 6-8-4-1. 6-2-3 is the interesting one: the app uses it for the
+waffle (spacing between rib centres <= 1500 mm), while the two-way ribbed clause
+printed on p.6-15 is 6-2-2-3, and the chapter 6 contents list carries 6-2-1, 6-2-2
+and 6-2-5 with no 6-2-3. That is a lead, not a verdict - the page where 6-2-3 would
+sit has not been read.
