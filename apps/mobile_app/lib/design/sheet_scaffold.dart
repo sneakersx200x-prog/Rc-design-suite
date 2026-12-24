@@ -48,6 +48,32 @@ class SheetScaffold extends StatelessWidget {
   /// A widget drawn above the unset panel: the sheet's answer, when it has one.
   /// The panel names what is missing; this says what is already known, so the
   /// screen opens on its result instead of on a list of gaps.
+  ///
+  /// The four clauses below are the whole of the rule, written here because
+  /// this widget is where the first of them lives. They were earned one screen
+  /// at a time, and each of the last three cost a real defect:
+  ///
+  /// 1. A sheet opens on its answer. A sheet with one tab puts the strip above
+  ///    the unset panel, through this parameter - Wind and its three tiles.
+  ///    A sheet with several tabs puts the strip on the tab that answers, not
+  ///    above the whole sheet: pile cap's checks tab. Hanging pile cap's strip
+  ///    here instead pushed the inputs tab's fields below the lazy build, which
+  ///    is the failure that made the distinction.
+  /// 2. Groups read as groups. A section header is not a field label, and the
+  ///    gap between two sections is larger than the gap inside one. Measured on
+  ///    Wind: 28 px header to first field, 90.5 px for a field's block, 142 px
+  ///    from one section to the next.
+  /// 3. Anything computable from what is entered is shown, and the next missing
+  ///    input is named. Wind's strip fills a tile per pick; pile cap names the
+  ///    worst computed ratio rather than the worst verdict. The seismic page
+  ///    goes further and cites the next input's clause and page - 'Next: ...
+  ///    8-4-2-2 p.123' - and that is better than the reference, so the next
+  ///    strip written should carry it.
+  /// 4. A caveat that says 'not verified, not for final design' goes above the
+  ///    answer, not at the foot of the sheet. The strongest warning on a screen
+  ///    must not be the least reachable thing on it: the seismic page carried
+  ///    it as the footer, under nine gates, and a finder for it returns nothing
+  ///    until the reader scrolls.
   final Widget? beforeUnset;
 
   final String title, subtitle;
