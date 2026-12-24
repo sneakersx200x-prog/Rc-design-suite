@@ -405,24 +405,14 @@ class SheetTabs extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       // The bar is as wide as the screen, and the labels are not: on a 360 dp
-      // phone at 1.5 or 2.0 text, four tabs do not fit in equal shares and the
-      // ellipsis turns "COLUMN M-N" into "COLUMN...". Measured first, then the
-      // bar scrolls rather than cutting the words - a label that is cut is a
-      // tab he cannot read.
-      child: LayoutBuilder(
-        builder: (context, cons) {
-          var needed = 0.0;
-          for (var i = 0; i < tabs.length; i++) {
-            final tp = TextPainter(
-              text: TextSpan(text: tr(tabs[i]), style: _style(context, i)),
-              textDirection: Directionality.of(context),
-              // The measure has to use the reader's text size, or the bar
-              // decides it fits and then cuts the label at 1.5 and 2.0.
-              textScaler: MediaQuery.textScalerOf(context),
-              maxLines: 1,
-            )..layout();
-            needed += tp.width + 24;
-          }
+      // phone at 1.5 or 2.0 text, four tabs do not fit their own words. The bar
+      // used to measure them and scroll when they did not fit, which cut
+      // 'DRAWINGS' at the edge and put 'INPUTS' past it - a tab that exists and
+      // cannot be seen. The measure is gone with the scroll: every tab takes an
+      // equal share and every label scales down inside its own share, so the
+      // bar cannot overflow and cannot hide a tab.
+      child: Builder(
+        builder: (context) {
           // Every tab is on the screen at every text size. The bar used to
           // scroll when the labels did not fit, and a scrolling bar at 1.5 text
           // on a 360 dp phone cut 'DRAWINGS' at the edge and put 'INPUTS' past
