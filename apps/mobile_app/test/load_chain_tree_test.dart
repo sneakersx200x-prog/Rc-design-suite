@@ -42,15 +42,16 @@ void main() {
     final stages = {for (final s in chain.stages) s.name: s};
     // 180 m2 x 12.853 = 2313.54 a floor.
     expect(stages['Slab']!.totalKN, closeTo(11567.7, 1e-6));
-    expect(stages['Beams']!.totalKN, closeTo(12913.95, 1e-6));
-    expect(stages['Columns']!.totalKN, closeTo(12913.95, 1e-6));
+    expect(stages['Beams']!.totalKN, closeTo(13195.2, 1e-6));
+    expect(stages['Columns']!.totalKN, closeTo(13195.2, 1e-6));
     // 12 x 0.25 x 16.729 x 25 = 1254.675.
     expect(stages["Columns' own weight"]!.totalKN, closeTo(1254.675, 1e-6));
-    expect(stages['Footings']!.totalKN, closeTo(14168.625, 1e-6));
-    expect(stages['Soil']!.totalKN, closeTo(14168.625, 1e-6));
+    expect(stages['Footings']!.totalKN, closeTo(14449.875, 1e-6));
+    expect(stages['Soil']!.totalKN, closeTo(14449.875, 1e-6));
     // The first against the last: the columns' own weight, plus the beams'
-    // weight over the five floors (1346.25), which arrives on the way.
-    expect(chain.firstToLastKN, closeTo(2600.925, 1e-6));
+    // weight over the five floors (1627.5 = 5 x 325.5), which arrives on the
+    // way.
+    expect(chain.firstToLastKN, closeTo(2882.175, 1e-6));
     expect(chain.unfoundedBaseKN, closeTo(0, 1e-9));
   });
 
@@ -74,6 +75,6 @@ void main() {
     expect(soil.notComputed, contains('no footing'));
     expect(chain.firstToLastKN, isNull);
     // What the columns take with nothing under them is still named, to the kN.
-    expect(chain.unfoundedBaseKN, closeTo(14168.625, 1e-6));
+    expect(chain.unfoundedBaseKN, closeTo(14449.875, 1e-6));
   });
 }

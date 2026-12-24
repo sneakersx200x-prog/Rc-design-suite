@@ -91,12 +91,19 @@ void main() {
     final m = model();
     final chain = LoadChain.build(m, footings: allFootings(m));
     // 6 panels x 30 m2 x 12.853 = 2313.54 kN a floor, 11567.7 kN over five. The
-    // beams' own weight adds 269.25 a floor, so what the columns and the soil
-    // take is 12913.95: the slabs' 11567.7 plus the beams' 1346.25 over five.
+    // beams' own weight adds 325.5 a floor, so what the columns and the soil
+    // take is 13195.2: the slabs' 11567.7 plus the beams' 1627.5 over five.
+    //
+    // 325.5 is the beams' own arithmetic, not a number read back: 4 x-lines of
+    // 15 m and 3 y-lines of 12 m = 93 m of beam, each 0.25 wide and 0.70 deep
+    // less the 0.14 slab it sits in, at 25 kN/m3: 93 x 0.25 x 0.56 x 25 =
+    // 325.5 kN. The depth is the model's own default (0.70), and it is the
+    // depth that moved: at 0.60 this line was 269.25, because the section below
+    // the slab was 0.46 deep instead of 0.56.
     expect(chain.panelTotalKN, closeTo(2313.54, 1e-9));
-    expect(chain.columnTotalBaseKN, closeTo(12913.95, 1e-9));
-    expect(chain.soilTotalKN, closeTo(12913.95, 1e-9));
-    expect(chain.beamWeightKN, closeTo(269.25, 1e-9));
+    expect(chain.columnTotalBaseKN, closeTo(13195.2, 1e-9));
+    expect(chain.soilTotalKN, closeTo(13195.2, 1e-9));
+    expect(chain.beamWeightKN, closeTo(325.5, 1e-9));
     expect(chain.differenceKN, closeTo(0, 1e-9));
     expect(chain.noPathKN, closeTo(0, 1e-9));
     // The panels balance to the kN. The chain is not "conserved" here: no
@@ -114,10 +121,14 @@ void main() {
     // What the four footings take is the reactions of their columns, so the
     // total is read from the chain's own edges rather than from tributary
     // areas, plus the beams' weight: 2994.3640625 kN on this grid.
-    expect(chain.soilTotalKN, closeTo(2994.3640625, 1e-6));
+    // The column that has a footing takes its share of the beams as well, and
+    // the share grew with the section: 2994.3640625 + 5 x 17.421875, the
+    // 17.421875 a floor being this column's part of the 0.625 kN/m the deeper
+    // section adds along the beams it carries.
+    expect(chain.soilTotalKN, closeTo(3081.4734375, 1e-6));
     // The rest is not lost, it is reported, and the two still make the whole.
-    expect(chain.noPathKN, closeTo(12913.95 - 2994.3640625, 1e-6));
-    expect(chain.soilTotalKN + chain.noPathKN, closeTo(12913.95, 1e-6));
+    expect(chain.noPathKN, closeTo(13195.2 - 3081.4734375, 1e-6));
+    expect(chain.soilTotalKN + chain.noPathKN, closeTo(13195.2, 1e-6));
     expect(chain.differenceKN, closeTo(0, 1e-6));
     // Not conserved: no column length was given, so the columns' own weight is
     // missing from the base and the chain says so rather than passing.
@@ -141,7 +152,9 @@ void main() {
     // Equilibrium: the line carries its panels' 3 x 80.33125 = 240.99375 kN
     // plus its own weight (3 x 0.25 x 0.36 x 25 x 5 = 33.75), and its four
     // supports take exactly that.
-    expect(lineLoad, closeTo(274.74375, 1e-6));
+    // 274.74375 plus the 0.625 kN/m the deeper section adds along the 30 m of
+    // beam this line's reactions are made of: 274.74375 + 18.75.
+    expect(lineLoad, closeTo(293.49375, 1e-6));
     expect(reactions.fold(0.0, (a, b) => a + b), closeTo(lineLoad, 1e-6));
     // And they are not four equal quarters: a continuous beam's interior
     // supports take more than its ends, which is the whole reason half-and-half
@@ -183,9 +196,14 @@ void main() {
     // 7.5 m2 tributary would at the areal load: 85.97828125 kN a floor, its
     // panels' share plus its own weight. The
     // base is that over five floors, and it leaves the column to its footing.
-    expect(base, closeTo(85.97828125, 1e-9));
+    // 85.97828125 plus the same 0.625 kN/m over the 5.125 m of beam this
+    // column carries: 85.97828125 + 3.203125.
+    expect(base, closeTo(89.18140625, 1e-9));
     final toFooting = chain.leavingFrom('C1').single;
-    expect(toFooting.loadKN, closeTo(429.89140625000005, 1e-9));
+    // The same base over five floors plus what the column passes on: 429.8914
+    // with the old section, and 16.015625 more at 0.625 kN/m over the 25.625 m
+    // of beam that reaches this footing.
+    expect(toFooting.loadKN, closeTo(445.90703125, 1e-9));
   });
   _completenessTests(model, allFootings);
 }
