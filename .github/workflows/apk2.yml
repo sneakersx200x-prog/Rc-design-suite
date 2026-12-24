@@ -127,17 +127,12 @@ jobs:
           echo "$files"
           dart format --output=none --set-exit-if-changed $files
 
-      - name: Analyze
-        # Errors and warnings fail the build. The 18 remaining infos are style
-        # (curly braces on one-line ifs, a string interpolation that names a
-        # variable, and dart:html in the web-only storage file that is reached
-        # through a conditional import), and they do not stop a build.
-        # lib/pending_clauses.dart is committed so a fresh clone compiles with
-        # no manual step, and it is generated from tool/citations.txt so the two
-        # can drift. This regenerates it and fails when the committed copy is
-        # not what the list produces. The APK run once failed on a missing
-        # lib/pending_clauses.dart because the generation step was only in the
-        # analyze workflow; the file being in the repo is what closes that.
+      # lib/pending_clauses.dart is committed so a fresh clone compiles with no
+      # manual step, and it is generated from tool/citations.txt so the two can
+      # drift. This regenerates it and fails when the committed copy is not what
+      # the list produces. The APK run once failed on a missing
+      # lib/pending_clauses.dart because the generation step was only in the
+      # analyze workflow; the file being in the repo is what closes that.
       - name: the generated pending list matches the committed one
         run: |
           python3 tool/gen_pending_clauses.py
@@ -149,6 +144,10 @@ jobs:
       - name: citation checker selftest
         run: python3 tool/citecheck.py --selftest
 
+      # Errors and warnings fail the build. The 18 remaining infos are style
+      # (curly braces on one-line ifs, a string interpolation that names a
+      # variable, and dart:html in the web-only storage file that is reached
+      # through a conditional import), and they do not stop a build.
       - name: analyze
         run: flutter analyze --no-fatal-infos
 
