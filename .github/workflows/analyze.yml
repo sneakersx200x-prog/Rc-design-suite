@@ -138,6 +138,25 @@ jobs:
           }
 
 
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Tests
+        run: flutter test --exclude-tags "golden,live"
+
+      # Whitespace last, on purpose. This step used to run before analyze, and a
+      # merge that left one file unformatted turned four runs red at the format
+      # step with analyze never started - the gate hid the check it exists for.
+      # A formatting failure must not suppress the answer to "does it compile".
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+
+      # The Android step runs last, and that order is the point: it resolves
+      # Gradle's plugins over the network, and when Maven could not be reached
+      # it failed at step 13 and Analyze and Tests were skipped - every branch
+      # looked red without a single test having run. A step that can fail for
+      # a reason that is not this repository's must never stand in front of the
+      # checks that are.
       # The Android app compiles.
       #
       # Nothing else on this gate compiles Kotlin: analyze is the Dart
@@ -159,16 +178,3 @@ jobs:
           flutter build apk --release --config-only
           cd android
           ./gradlew :app:compileReleaseKotlin --no-daemon --console=plain
-
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Tests
-        run: flutter test --exclude-tags "golden,live"
-
-      # Whitespace last, on purpose. This step used to run before analyze, and a
-      # merge that left one file unformatted turned four runs red at the format
-      # step with analyze never started - the gate hid the check it exists for.
-      # A formatting failure must not suppress the answer to "does it compile".
-      - name: Format
-        run: dart format --output=none --set-exit-if-changed .
