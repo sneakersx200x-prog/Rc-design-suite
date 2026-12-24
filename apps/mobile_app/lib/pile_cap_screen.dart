@@ -6,6 +6,7 @@ import 'app_route.dart';
 import 'guide_steps.dart';
 
 import 'bar_schedules.dart';
+import 'design/bar_layer.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/pile_cap_drawing.dart';
 import 'design/sheet_scaffold.dart';
@@ -351,6 +352,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   List<Widget> _cap() {
+    // The plan draws the steel the design computed, so it asks the design for
+    // it here rather than reading a number off the result card.
+    final capDesign = PileCapDesign.tryFrom(input);
     return [
       const SectionLabel('PLAN', trailing: 'the cap the engineer entered'),
       const SizedBox(height: 10),
@@ -358,7 +362,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
         height: 250,
         decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
-        child: PileCapPlanDrawing(input: input),
+        child: PileCapPlanDrawing(
+          input: input,
+          bottomX: BarLayer(
+            count: capDesign?.barsX,
+            diaMm: capDesign == null ? null : input.bottomBarMm,
+          ),
+          bottomY: BarLayer(
+            count: capDesign?.barsY,
+            diaMm: capDesign == null ? null : input.bottomBarMm,
+          ),
+          spacingXMm: capDesign?.spacingX,
+          spacingYMm: capDesign?.spacingY,
+        ),
       ),
       const SizedBox(height: 16),
       const SectionLabel('PILE LOADS', trailing: 'OWN ENGINE'),
