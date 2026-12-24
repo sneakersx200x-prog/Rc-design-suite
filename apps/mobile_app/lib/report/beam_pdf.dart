@@ -397,7 +397,7 @@ class BeamPdfReport {
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          tag,
+          ReportShell.say(lang, tag),
           style: f.t(6.2, weight: pw.FontWeight.bold, color: ReportShell.muted),
         ),
         pw.SizedBox(height: 1),
