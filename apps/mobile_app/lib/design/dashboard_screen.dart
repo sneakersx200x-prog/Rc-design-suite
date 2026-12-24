@@ -359,24 +359,25 @@ class _LivePlanPanel extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 170,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(9),
-              ),
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: PlanPainter(
-                  doc: plan,
-                  viewport: const PlanViewport(
-                    pxPerM: 10,
-                    origin: Offset(46, 148),
+            height: 214,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: PlanPainter(
+                    doc: plan,
+                    viewport: const PlanViewport(
+                      pxPerM: 10,
+                      origin: Offset(42, 168),
+                    ),
+                    settings: const SnapSettings(),
+                    tool: PlanTool.select,
+                    palette: SheetPalette.cad,
+                    wallThicknessM: 0.25,
+                    columnSizeM: 0.4,
                   ),
-                  settings: const SnapSettings(),
-                  tool: PlanTool.select,
-                  palette: SheetPalette.cad,
-                  wallThicknessM: 0.25,
-                  columnSizeM: 0.4,
                 ),
               ),
             ),

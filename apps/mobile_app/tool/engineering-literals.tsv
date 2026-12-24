@@ -564,3 +564,4 @@ wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
+design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
