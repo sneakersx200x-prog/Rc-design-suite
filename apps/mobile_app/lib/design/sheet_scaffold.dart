@@ -904,24 +904,53 @@ class SheetFixed extends StatelessWidget {
   }
 }
 
+/// How loud a notice is.
+///
+/// A notice that says what a screen is doing is information, and reads as a
+/// quiet strip. A notice that says the numbers must not be built from is a
+/// barrier, and it has to look like one: the same soft strip carried
+/// "NOT VERIFIED - DO NOT USE FOR FINAL DESIGN" for a while, and a page of grey
+/// small print is not what stops a number being used. [severe] is the styling
+/// the panel screen already used for its barrier, kept identical here so the
+/// app says one thing one way.
+enum NoticeTone { notice, severe }
+
 class NoticeStrip extends StatelessWidget {
-  const NoticeStrip({super.key, this.text});
+  const NoticeStrip({super.key, this.text, this.tone});
 
   /// The line, when a screen wants its own. Null is the app's notice.
   final String? text;
 
+  /// Null lets the text decide: the app's own notice is the barrier, any other
+  /// line a screen passes in is information.
+  final NoticeTone? tone;
+
   @override
   Widget build(BuildContext context) {
+    final severe =
+        tone == NoticeTone.severe ||
+        (tone == null && text == null);
+    final p = context.palette;
     return Container(
-      padding: const EdgeInsets.all(13),
+      padding: EdgeInsets.all(severe ? 12 : 13),
       decoration: BoxDecoration(
-        color: context.palette.fill.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.fill.withValues(alpha: 0.09)),
+        color: severe
+            ? p.review.withValues(alpha: 0.10)
+            : p.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(severe ? 6 : 14),
+        border: Border.all(
+          color: severe
+              ? p.review
+              : p.fill.withValues(alpha: 0.09),
+        ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+          Icon(
+            severe ? Icons.warning_amber_rounded : Icons.info_outline,
+            size: severe ? 18 : 15,
+            color: severe ? p.review : const Color(0xFFC77700),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -929,10 +958,11 @@ class NoticeStrip extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10,
-                letterSpacing: 0.8,
-                height: 1.4,
-                color: context.palette.inkSoft,
+                fontSize: severe ? 12 : 10,
+                height: severe ? 1.5 : 1.4,
+                letterSpacing: severe ? 0 : 0.8,
+                fontWeight: severe ? FontWeight.w700 : null,
+                color: severe ? p.review : p.inkSoft,
               ),
             ),
           ),
