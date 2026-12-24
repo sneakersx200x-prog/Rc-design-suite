@@ -1060,6 +1060,24 @@ class _UnsetInputsState extends State<_UnsetInputs> {
 
   List<String> get unset => widget.unset;
 
+  /// The closed line: the first thing he has to set, by name, and how far he
+  /// still has to go.
+  ///
+  /// The count alone makes him tap to find out whether he can act at all, and
+  /// the whole list is a form that pushes every number off the first screen.
+  /// One name and a count is both: what to type first, and the size of the
+  /// job. The rest is one tap away, which is where the list lives.
+  String get _closedLine {
+    final first = tr(unset.first);
+    if (unset.length == 1) {
+      return trf('Not computed: {0} is not set', [first]);
+    }
+    return trf('Not computed: {0} is not set, and {1} more', [
+      first,
+      '${unset.length - 1}',
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final line = TextStyle(
@@ -1093,11 +1111,7 @@ class _UnsetInputsState extends State<_UnsetInputs> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    widget.counted
-                        ? trf('Not computed: {0} inputs are not set', [
-                            '${unset.length}',
-                          ])
-                        : tr('What is not set'),
+                    widget.counted ? _closedLine : tr('What is not set'),
                     style: line,
                   ),
                 ),

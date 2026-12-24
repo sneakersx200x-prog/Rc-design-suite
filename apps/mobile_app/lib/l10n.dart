@@ -1683,6 +1683,9 @@ const Map<String, String> _ar = {
   'Nothing is missing.': 'لا يوجد ناقص.',
 
   'What is not set': 'اللي مش متحدد',
+  'Not computed: {0} is not set': 'مش محسوب: {0} مش متحدد',
+  'Not computed: {0} is not set, and {1} more':
+      'مش محسوب: {0} مش متحدد، وفيه {1} كمان',
   'Not a code check: the 2025 print has no design clause for stairs':
       'مش فحص كود: طبعة 2025 ملهاش بند تصميم للسلالم',
   'Governing': 'الحاكم',

@@ -113,6 +113,22 @@ void main() {
     expect(find.text('short span'), findsWidgets);
   });
 
+  testWidgets('closed, the strip names the first input and how many are left', (
+    t,
+  ) async {
+    _project();
+    await _pump(t);
+    // The first name and the count: enough to know what to type first and how
+    // far he has to go, without eleven lines pushing the numbers off the sheet.
+    expect(
+      find.textContaining('Not computed: short span is not set, and'),
+      findsOneWidget,
+    );
+    // The rest stays behind the tap, and out of the tree until then.
+    expect(find.text('long span'), findsNothing);
+    expect(find.text('support state'), findsNothing);
+  });
+
   testWidgets('a set panel designs, and the caveats sit above the numbers', (
     t,
   ) async {
