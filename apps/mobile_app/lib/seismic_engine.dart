@@ -245,7 +245,17 @@ class SeismicGate {
   /// The clause and the page as one line, and nothing at all when there is no
   /// clause to point at. A gate may refuse without a number - an unread citation
   /// is worse than none - and a bare ' · ' is not a source.
-  String get source => [clause, page].where((s) => s.isNotEmpty).join(' · ');
+  String get source {
+    final parts = clause.split(' ');
+    final hasCode = parts.length > 1 && int.tryParse(parts.first) != null;
+    final code = hasCode ? 'ECP ${parts.first}' : '';
+    final number = hasCode ? parts.sublist(1).join(' ') : clause;
+    return [
+      if (code.isNotEmpty) code,
+      if (number.isNotEmpty) 'cl. $number',
+      if (page.isNotEmpty) page,
+    ].join(' · ');
+  }
 
   /// What the clause says, in one line.
   final String printed;

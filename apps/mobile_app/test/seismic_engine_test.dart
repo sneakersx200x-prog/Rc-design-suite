@@ -59,12 +59,12 @@ void main() {
       const a = SeismicColumnActions();
       expect(a.complete, isFalse);
       final g = a.refusal!;
-      // The number came off because nobody could point at where it was read.
-      // A page number beside a clause is a claim, not a record: the gate now
-      // names the gap and the input, and cites nothing it cannot show.
-      expect(g.clause, isEmpty);
-      expect(g.page, isEmpty);
-      expect(g.source, isEmpty);
+      // The number is back, with the code in front of it: it was read in ECP 201
+      // p.137-138 and the app had been citing 203, which was the wrong document.
+      // The prefix is in the assertion so the next reader cannot mistake it.
+      expect(g.clause, '201 8-7-3-2-3');
+      expect(g.page, 'p.137');
+      expect(g.source, 'ECP 201 · cl. 8-7-3-2-3 · p.137');
       // Not a refusal by the code: this build does not produce the
       // distribution, so a screen says NOT IMPLEMENTED, not REFUSED.
       expect(g.codeRefusal, isFalse);
