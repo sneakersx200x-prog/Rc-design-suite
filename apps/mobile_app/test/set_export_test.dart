@@ -22,12 +22,9 @@ import 'package:astruct/walls_screen.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
-<<<<<<< HEAD
 import 'engine_fixtures.dart';
-=======
+import 'footing_fixture.dart';
 import 'schedule_materials_fixture.dart';
-
->>>>>>> ed3be3c6 (the report's inputs page prints the project's wall config, or says it has none)
 import 'wall_fixture.dart';
 
 // The PDF saved.path, checked as one artifact and not two.

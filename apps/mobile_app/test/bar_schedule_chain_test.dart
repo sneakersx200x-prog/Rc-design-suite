@@ -21,6 +21,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/footing_engine.dart';
 
+import 'footing_fixture.dart';
+
 void main() {
   setUp(projectWithMaterials);
 
