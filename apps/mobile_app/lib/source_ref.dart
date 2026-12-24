@@ -23,6 +23,12 @@ enum SourceKind {
   /// Read off the printed 2025 Egyptian code, clause and page.
   code,
 
+  /// Read off the printed 201 code - the loads code, whose chapter 7 is the
+  /// wind chapter. It is a second book with its own clause numbers and its own
+  /// pages, so it is a second kind: a citation that says "ECP 203-2025 7-3"
+  /// names a clause in a book that has no chapter 7.
+  code201,
+
   /// A clause number that came from the workbook or from an earlier reading and
   /// has not been confirmed against the print. It looks like a code reference
   /// and is not one yet, so it says so.
@@ -53,6 +59,10 @@ class SourceRef {
   /// A clause read off the printed code.
   const SourceRef.code(String clause, {String page = '', String note = ''})
     : this._(SourceKind.code, clause, page: page, note: note);
+
+  /// A clause read off the printed 201 code, clause and page.
+  const SourceRef.code201(String clause, {String page = '', String note = ''})
+    : this._(SourceKind.code201, clause, page: page, note: note);
 
   /// A clause number the workbook carries and nobody has checked against the
   /// print yet.
@@ -94,7 +104,8 @@ class SourceRef {
 
   /// A clause that has not been read off the printed code is not a code source,
   /// whatever it looks like.
-  bool get isPrintedCode => kind == SourceKind.code;
+  bool get isPrintedCode =>
+      kind == SourceKind.code || kind == SourceKind.code201;
 
   /// True for the one kind that has nothing published behind it, which is the
   /// one the engineer must be able to spot without reading.
@@ -106,6 +117,8 @@ class SourceRef {
     switch (kind) {
       case SourceKind.code:
         return '● code';
+      case SourceKind.code201:
+        return '● code 201';
       case SourceKind.codeUnverified:
         return '◐ code, not verified';
       case SourceKind.book:
@@ -124,6 +137,10 @@ class SourceRef {
         return page.isEmpty
             ? 'ECP 203-2025 $reference'
             : 'ECP 203-2025 $reference, p. $page';
+      case SourceKind.code201:
+        return page.isEmpty
+            ? 'ECP 201-2012 $reference'
+            : 'ECP 201-2012 $reference, p. $page';
       case SourceKind.codeUnverified:
         final tail = page.isEmpty ? '' : ', p. $page';
         return 'ECP 203-2025 $reference$tail (from the workbook, not yet '
@@ -149,6 +166,7 @@ class SourceRef {
   Color colour(SheetPalette p) {
     switch (kind) {
       case SourceKind.code:
+      case SourceKind.code201:
         return p.pass;
       case SourceKind.codeUnverified:
         return p.review;

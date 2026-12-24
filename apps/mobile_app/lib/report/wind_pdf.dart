@@ -6,7 +6,6 @@
 // number and drops the refusal beside it is the defect the wind page was
 // written to avoid.
 
-import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../wind_card.dart';

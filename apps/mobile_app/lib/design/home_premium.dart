@@ -41,6 +41,7 @@ import '../portal_frame_screen.dart';
 import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
+import '../wind_screen.dart';
 import '../plan_screen.dart';
 import 'tokens.dart';
 import '../reports_screen.dart';
@@ -212,6 +213,17 @@ class _HomePremiumState extends State<HomePremium> {
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const LoadsScreen())),
+    ),
+    // Wind sits beside Loads because it is one: the same chapter of the code
+    // that gives the gravity load gives the lateral one, and the engineer
+    // looking for a load looks here.
+    _DesignPage(
+      key: const ValueKey('home-page-wind'),
+      title: tr('Wind'),
+      subtitle: tr('V to q to the pressure'),
+      icon: Icons.air,
+      onTap: () =>
+          Navigator.of(context).push(appRoute<void>((_) => const WindScreen())),
     ),
     _DesignPage(
       key: const ValueKey('home-page-slabs'),

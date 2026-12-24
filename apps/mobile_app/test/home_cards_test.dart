@@ -21,6 +21,7 @@ import 'app_frame.dart';
 
 const List<String> _ids = [
   'loads',
+  'wind',
   'slabs',
   'bars',
   'inputs',
@@ -105,13 +106,25 @@ void main() {
       rows.putIfAbsent(b.top, () => []).add(b);
     }
     for (final row in rows.values) {
-      expect(row, hasLength(2), reason: 'a row of ${row.length} cards');
+      // Two to a row, and the last row holds one when the count is odd: an
+      // eleventh card is a card, not a reason to stop measuring the grid.
+      expect(
+        row.length,
+        lessThanOrEqualTo(2),
+        reason: 'a row of ${row.length} cards',
+      );
       row.sort((a, b) => a.left.compareTo(b.left));
-      expect(row[1].left - row[0].right, closeTo(12, 0.5));
       expect(row.first.left, closeTo(22, 0.5));
-      expect(row.last.right, closeTo(content + 22, 0.5));
+      if (row.length == 2) {
+        expect(row[1].left - row[0].right, closeTo(12, 0.5));
+        expect(row.last.right, closeTo(content + 22, 0.5));
+      }
     }
-    expect(rows, hasLength(5), reason: 'ten cards, two to a row');
+    expect(
+      rows,
+      hasLength((_ids.length / 2).ceil()),
+      reason: '${_ids.length} cards, two to a row',
+    );
   });
 
   testWidgets('no card title is taller than two lines', (tester) async {
