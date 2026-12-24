@@ -163,17 +163,23 @@ class UpdateCheckReceiver : BroadcastReceiver() {
      * holds as the version code - the same number the pubspec's "+N" becomes,
      * so the two halves of the check compare the same thing.
      */
-    private fun installedVersion(context: Context): Installed? = try {
-        val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.longVersionCode.toInt()
-        } else {
-            @Suppress("DEPRECATION")
-            info.versionCode
+    private fun installedVersion(context: Context): Installed? {
+        // A block body, not an expression body: the `?: return null` below is a
+        // return, and Kotlin forbids a return inside an expression body. It was
+        // the second error behind the visibility one, and the compiler never
+        // reached it until the first was fixed.
+        return try {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode
+            }
+            Installed(info.versionName ?: return null, code)
+        } catch (e: Exception) {
+            null
         }
-        Installed(info.versionName ?: return null, code)
-    } catch (e: Exception) {
-        null
     }
 
     /** The newest published release, or the reason there is none to read. */
@@ -295,7 +301,10 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         }
 
         /** True when [latest] is a release this build does not have. */
-        fun isNewer(latest: Release, installed: Installed): Boolean =
+        // internal, like the types it takes: a public function may not expose an
+        // internal type either, which is why making the classes internal alone
+        // did not compile.
+        internal fun isNewer(latest: Release, installed: Installed): Boolean =
             isNewerRelease(
                 latestVersion = latest.version,
                 latestBuild = latest.build,
