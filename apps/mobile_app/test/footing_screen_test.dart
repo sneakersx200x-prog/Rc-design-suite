@@ -27,11 +27,17 @@ import 'app_frame.dart';
 /// does render is the same class of mistake as a test writing a key nothing
 /// reads - the test is looking at a thing that moved.
 Future<String> _detailCode(WidgetTester tester) async {
-  await tester.scrollUntilVisible(
-    find.text('SECTION'),
-    200,
-    scrollable: find.byType(Scrollable).first,
-  );
+  // Only when the header is not already built, and only when this tab scrolls
+  // at all: a short card has no scrollable, and asking one to scroll to a row
+  // it is already showing throws.
+  if (find.text('SECTION').evaluate().isEmpty &&
+      find.byType(Scrollable).evaluate().isNotEmpty) {
+    await tester.scrollUntilVisible(
+      find.text('SECTION'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
   final label = tester
       .widgetList<SectionLabel>(find.byType(SectionLabel))
       .firstWhere((l) => l.text == 'SECTION');
@@ -184,7 +190,7 @@ void main() {
     // what his keyboard types. The number is the load chain's own for that
     // column, not the 1500 the four starter rows used to carry.
     final first = FootingsProject.shared.columns.first;
-    final field = find.text(first.puKN.toStringAsFixed(0)).first;
+    final field = find.textContaining(first.puKN.toStringAsFixed(0)).first;
     await tester.enterText(field, '٣٠٠٠');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
