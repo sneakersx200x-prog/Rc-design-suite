@@ -6,11 +6,12 @@ import 'seismic_note_text.dart';
 
 /// The one line the footing and pile screens carry about seismic actions.
 ///
-/// It is here rather than copied into both screens so the two cannot drift:
-/// when ECP 201 §8 is implemented, this file changes once. The wording is
-/// deliberately about what reaches the screen, not about what the clause asks:
-/// the app has no seismic combination anywhere in its load chain, so the screen
-/// is not withholding a check, it has nothing to check against.
+/// It is here rather than copied into both screens so the two cannot drift, and
+/// the same sentence is on the PDFs and the drawings. The wording is about what
+/// reaches the screen, not about what the clause asks: the app has no seismic
+/// combination in its load chain, so the screen is not withholding a check, it
+/// has nothing to check against - and the sentence now says what to do about
+/// that, because a caveat with no action is a caveat a reader skips.
 class SeismicNote extends StatelessWidget {
   const SeismicNote({super.key});
 
@@ -23,7 +24,13 @@ class SeismicNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 13, color: context.palette.muted),
+          // The review colour, not the muted one: this is a caveat about the
+          // whole design under it, and the app paints caveats in this colour.
+          Icon(
+            Icons.warning_amber_rounded,
+            size: 13,
+            color: context.palette.review,
+          ),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -33,7 +40,7 @@ class SeismicNote extends StatelessWidget {
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
                 height: 1.45,
-                color: context.palette.muted,
+                color: context.palette.review,
               ),
             ),
           ),
