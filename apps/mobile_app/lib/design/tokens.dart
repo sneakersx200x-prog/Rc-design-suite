@@ -349,9 +349,9 @@ class SheetPalette {
     review: Color(0xFFC77700),
     fail: Color(0xFFC0392B),
     pass: Color(0xFF17794B),
-    diagramMoment: Color(0xFFC08CFF),
-    diagramShear: Color(0xFF63D2FF),
-    diagramAxial: Color(0xFFB8C4D4),
+    diagramMoment: Color(0xFF7CB0FF),
+    diagramShear: Color(0xFFD96FAD),
+    diagramAxial: Color(0xFFEFCB55),
     brightness: Brightness.dark,
   );
 
@@ -378,9 +378,9 @@ class SheetPalette {
     open: Color(0xFF5C6675),
     label: Color(0xFF5F5F5C),
     online: Color(0xFF2E8A56),
-    diagramMoment: Color(0xFF6B32C9),
-    diagramShear: Color(0xFF0E7FA8),
-    diagramAxial: Color(0xFF4A5A6B),
+    diagramMoment: Color(0xFF1F5FBF),
+    diagramShear: Color(0xFFA63A78),
+    diagramAxial: Color(0xFF7A5E00),
     brightness: Brightness.light,
   );
 }

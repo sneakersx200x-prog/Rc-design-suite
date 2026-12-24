@@ -505,6 +505,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
                 unit: unit,
                 fill: color,
                 labelEveryPoint: labelEveryPoint,
+                stroke: stroke,
                 palette: context.palette,
               ),
             ),
