@@ -1,33 +1,66 @@
-# The clause index for chapter 4
+# Clause indexes — how a clause number is judged
 
-Four tables, kept in the repository so every agent reads the same ones. They
-were built in one agent's environment and the other agents were told to use
-them; a reference that only one agent can open is not a reference.
+These files are the official contents lists of the codes the app cites, transcribed
+row by row, and they are the only thing a clause number is looked up in.
 
-## The files
+## Files
 
-| File | What it is |
-|---|---|
-| `apps/mobile_app/tool/clause-index-ch4.tsv` | The chapter's clauses, read from the code's own contents list and the page footers: app number, printed number, title, page. |
-| `apps/mobile_app/tool/chapter4-verified.tsv` | Each clause with its state: read on the page, or not yet. |
-| `apps/mobile_app/tool/chapter4-contents-official.tsv` | The contents list exactly as the code prints it, unedited. |
-| `apps/mobile_app/tool/app-citation-review.tsv` | Every chapter-4 number the app cites, with a verdict and the evidence or the fix. |
+| File | Code | Chapter | Status |
+|---|---|---|---|
+| `clause-index-ch4.tsv` | ECP 203/2025 | 4 | complete |
+| `clause-index-ch6.tsv` | ECP 203/2025 | 6 | partial |
+| `clause-index-ch7.tsv` | ECP 203/2025 | 7 | complete |
+| `clause-index-ch8.tsv` | ECP 203/2025 | 8 | partial |
+| `clause-index-201-ch7.tsv` | ECP 201/2012 | 7 | partial |
+| `clause-verdicts.tsv` | — | — | page-earned wrong verdicts |
+
+Columns: `printed_groups | app_number | page | title`. `printed_groups` is what the
+page or the contents list actually prints; `app_number` is what the app cites.
 
 ## The rules
 
-- **The printed order is not evidence.** Chapter 4 prints 4-2-5 (p.4-33)
-  before 4-2-4 (p.4-49). That is the book, not a transcription error, and the
-  index records it so nobody "fixes" it.
-- **The index decides, not the shape of the number.** A number that looks like
-  a clause is not one: 4-2-2-3 is punching, and 4-2-4-2-3 is not printed at all.
-- **Not in the index means undetermined, not wrong and not absent.** Absent is
-  a finding that needs the page that should have carried the clause; "I did not
-  find it" is not a finding.
-- **A clause is verified when its subject was read on its page**, not when the
-  number appears somewhere.
+1. **The printed order is not proof. The number is verified against the official
+   contents list.** Reversal is a tool that reaches the index, not a law.
+2. **If the number is not in the index, it is undetermined — not right and not
+   wrong.** This is the whole rule. Nothing else overrides it.
+3. **"Wrong" is earned by reading the page**, and only by reading the page: the page
+   shows a different number, or shows no such number. Every such verdict lives in
+   `clause-verdicts.tsv` with its page and its evidence. Nothing else fails the gate.
+4. **A number in the code must be in the application's order.** If it is written in
+   the print order it is wrong even when it matches a page. Example: `6-1-3-6` in
+   `lib/` is `6-3-1-6`.
+5. **The two codes print in opposite orders.** ECP 203 prints its clause numbers
+   with the groups reversed (printed `3-8-6` = app `6-8-3`); ECP 201 prints them in
+   normal order (printed `7-6-2` = app `7-6-2`). Reversing a 201 number invents an
+   error.
+6. **A number absent from a complete list is still undetermined.** A contents list is
+   not exhaustive at every depth: ECP 203 chapter 4 prints five-group numbers but not
+   six-group ones, chapter 8 stops at 8-4-2, and ECP 201 chapter 7 stops at 7-5 while
+   the app cites 7-5-6. Completeness of the transcription says nothing about the depth
+   of the original.
+7. **A page number is not a clause.** `6-80` is page 6-80; `6-12` is a clause. The tool
+   decides with the chapter's highest printed section number.
+8. **A table number is not a clause.** `Table 6-13-a` is a table; `6-13` next to it is
+   page 6-13.
+9. **A clause number that is not printed in the adopted edition cannot stand as a
+   citation.** It may appear only as a note saying it is not printed.
+10. **A file may cite another code.** The citation's code comes from the source line
+    (`'201 7-1-3'`) or from the file's own declaration; otherwise it is ECP 203.
 
-## Who writes
+## Status field
 
-The clause readers write the two chapter tables; whoever corrects a citation in
-the code writes its row in `app-citation-review.tsv`. Code changes and their
-register rows go in the same commit.
+The first line of each file is `# status: complete` or `# status: partial`. It records
+how much of the contents list has been transcribed. It is bookkeeping, not a verdict:
+rule 2 and rule 6 hold either way.
+
+## How it is checked
+
+`guide/tools/reverse_clause.py` reads these files and every `lib/**.dart`:
+
+```
+python3 guide/tools/reverse_clause.py --repo . --scan --strict
+```
+
+It runs in `apps/mobile_app/tool/preflight.sh` as the mandatory step
+`citation-reversal`, so every push reverses every number and looks it up. It fails
+only on a number listed in `clause-verdicts.tsv`.
