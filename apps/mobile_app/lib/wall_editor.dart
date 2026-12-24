@@ -75,6 +75,20 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
   late final _m1 = TextEditingController(text: _t0(widget.wall?.m1Knm));
   late final _k = TextEditingController(text: _t0(widget.wall?.k));
 
+  // cl 6-8-3-3: the bar diameter and the spacing of the distributed steel, in
+  // each direction. A steel percentage does not fix either, and the clause puts
+  // a floor and a cap on both, so they are their own four inputs.
+  late final _barDia = TextEditingController(text: _t0(widget.wall?.barDiaMm));
+  late final _barSpacing = TextEditingController(
+    text: _t0(widget.wall?.barSpacingMm),
+  );
+  late final _hBarDia = TextEditingController(
+    text: _t0(widget.wall?.hBarDiaMm),
+  );
+  late final _hBarSpacing = TextEditingController(
+    text: _t0(widget.wall?.hBarSpacingMm),
+  );
+
   static String _t0(num? v) =>
       v == null ? '' : (v == v.roundToDouble() ? v.toInt().toString() : '$v');
 
@@ -94,6 +108,10 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
     _m2,
     _m1,
     _k,
+    _barDia,
+    _barSpacing,
+    _hBarDia,
+    _hBarSpacing,
   ];
 
   @override
@@ -133,6 +151,10 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           m2Knm: _num(_m2),
           m1Knm: _num(_m1),
           k: _num(_k),
+          barDiaMm: _num(_barDia),
+          barSpacingMm: _num(_barSpacing),
+          hBarDiaMm: _num(_hBarDia),
+          hBarSpacingMm: _num(_hBarSpacing),
           seismicWall: switch (_seismic) {
             1 => true,
             2 => false,
@@ -464,6 +486,26 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               tr('minutes, table 2-29 p.2-41'),
             ),
             _field(tr('k'), _k, '0.8 / 1 / 2', 'L'),
+            const SizedBox(height: 4),
+            SectionLabel(tr('SEISMIC MINIMUM, 6-8-3-3')),
+            const SizedBox(height: 4),
+            Text(
+              tr(
+                'The bar diameter and the spacing of the distributed steel. The clause puts a floor and a cap on both (bar at least 10 mm, spacing at most 200 mm), and a steel percentage fixes neither. A blank field stays blank and the row says what it needs.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.35,
+                color: context.palette.muted,
+              ),
+            ),
+            const SizedBox(height: 6),
+            _field(tr('vertical bar'), _barDia, 'mm', '—'),
+            _field(tr('vertical spacing'), _barSpacing, 'mm', '—'),
+            _field(tr('horizontal bar'), _hBarDia, 'mm', '—'),
+            _field(tr('horizontal spacing'), _hBarSpacing, 'mm', '—'),
             _pick(
               tr('Seismic system'),
               _seismic,

@@ -75,10 +75,10 @@ void main() {
     final fields = find.byType(TextField);
     expect(
       fields,
-      findsNWidgets(16),
+      findsNWidgets(20),
       reason:
-          'name, the ten sheet inputs, qU, and the four that place the wall '
-          'in the plan',
+          'name, the ten sheet inputs, qU, the four that place the wall in the '
+          'plan, and the four that the seismic minimums of 6-8-3-3 need',
     );
     await tester.enterText(fields.at(1), '250'); // t
     await tester.enterText(fields.at(2), '4000'); // L
@@ -88,6 +88,10 @@ void main() {
     await tester.enterText(fields.at(9), '1'); // bracing
     await tester.enterText(fields.at(10), '0.6'); // rho
     await tester.enterText(fields.at(11), '1200'); // Pu
+    // 16 to 19 are the bar diameter and the spacing the seismic minimums of
+    // 6-8-3-3 ask for, added after k. A blank stays blank here too.
+    await tester.enterText(fields.at(16), '12'); // vertical bar, mm
+    await tester.enterText(fields.at(17), '200'); // vertical spacing, mm
     await tester.pumpAndSettle();
 
     // The editor grew a support-case choice, so its foot is below the fold.
@@ -101,6 +105,12 @@ void main() {
     expect(rows.single['t'], 250);
     expect(rows.single['L'], 4000);
     expect(rows.single['Pu'], 1200);
+    // The two numbers 6-8-3-3-1 needs and a steel percentage does not give
+    // reach the file, and the two nobody typed stay blank.
+    expect(rows.single['barDia'], 12);
+    expect(rows.single['barSpacing'], 200);
+    expect(rows.single['hBarDia'], isNull);
+    expect(rows.single['hBarSpacing'], isNull);
     // A field left blank stays blank, not zero.
     expect(rows.single['M2'], isNull);
     // And a wall typed with no place carries none, so the 3D draws no wall for

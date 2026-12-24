@@ -40,6 +40,14 @@ List<WallInput>? projectWalls() {
             m2Knm: (e['M2'] as num?)?.toDouble(),
             m1Knm: (e['M1'] as num?)?.toDouble(),
             k: (e['k'] as num?)?.toDouble(),
+            // The four numbers the seismic minimums of 6-8-3-3 need. A file
+            // written before the clause was built has none of them, and they
+            // stay null: the row for that requirement says what it needs rather
+            // than reading a default into the blank.
+            barDiaMm: (e['barDia'] as num?)?.toDouble(),
+            barSpacingMm: (e['barSpacing'] as num?)?.toDouble(),
+            hBarDiaMm: (e['hBarDia'] as num?)?.toDouble(),
+            hBarSpacingMm: (e['hBarSpacing'] as num?)?.toDouble(),
           ),
     ];
   } catch (_) {
@@ -110,6 +118,10 @@ void _writeWalls(List<WallInput> walls) {
           'M2': w.m2Knm,
           'M1': w.m1Knm,
           'k': w.k,
+          'barDia': w.barDiaMm,
+          'barSpacing': w.barSpacingMm,
+          'hBarDia': w.hBarDiaMm,
+          'hBarSpacing': w.hBarSpacingMm,
         },
     ]),
   );

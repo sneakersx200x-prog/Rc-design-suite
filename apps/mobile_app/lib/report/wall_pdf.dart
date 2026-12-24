@@ -231,12 +231,18 @@ class WallPdfReport {
 
   pw.Widget _verdict(ReportFonts f) {
     final w = wall;
+    // The seismic minimum is the third way a wall fails: it can clear both
+    // routes and still be under 0.25 % of 6-8-3-3-1, which is the wall this
+    // clause exists for. A sheet that says PASS over it says the wrong thing.
     final failed =
-        w.capacityCheck.startsWith('FAIL') || w.momentCheck.startsWith('FAIL');
+        w.capacityCheck.startsWith('FAIL') ||
+        w.momentCheck.startsWith('FAIL') ||
+        w.seismicVerticalCheck.startsWith('FAIL');
     final review =
         !failed &&
         (w.capacityCheck.startsWith('REVIEW') ||
-            w.momentCheck.startsWith('REVIEW'));
+            w.momentCheck.startsWith('REVIEW') ||
+            w.seismicVerticalCheck.startsWith('REVIEW'));
     final word = failed ? 'FAIL' : (review ? 'REVIEW' : 'PASS');
     final colour = failed
         ? PdfColor.fromInt(0xFF9B1C1C)
@@ -244,7 +250,8 @@ class WallPdfReport {
               ? PdfColor.fromInt(0xFF8A5A00)
               : PdfColor.fromInt(0xFF1B5E20));
     final text = failed
-        ? 'One of the two routes is over its capacity, and both numbers are printed above.'
+        ? 'A route is over its capacity, or the wall is under the seismic minimum of 6-8-3-3, '
+              'and the numbers are printed above.'
         : review
         ? 'A value could not be established, so nothing was assumed to fill it.'
         : 'Both routes clear on the numbers printed above. The clause behind them has not been '
@@ -367,7 +374,13 @@ class WallPdfReport {
 String wallSheetStatus(WallDesign w) {
   if (w.capacityCheck.startsWith('FAIL')) return w.capacityCheck;
   if (w.momentCheck.startsWith('FAIL')) return w.momentCheck;
+  // 6-8-3-3-1 fails a wall that both routes above pass, so it is asked before
+  // the word PASS is printed anywhere.
+  if (w.seismicVerticalCheck.startsWith('FAIL')) return w.seismicVerticalCheck;
   if (w.capacityCheck.startsWith('REVIEW')) return w.capacityCheck;
   if (w.momentCheck.startsWith('REVIEW')) return w.momentCheck;
+  if (w.seismicVerticalCheck.startsWith('REVIEW')) {
+    return w.seismicVerticalCheck;
+  }
   return 'PASS on both routes; wall code/model not otherwise verified';
 }
