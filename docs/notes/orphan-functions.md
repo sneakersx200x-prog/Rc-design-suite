@@ -20,20 +20,24 @@ The scan is deliberately narrow. It does not prove a function is reachable, and
 it does not see a function called through a tear-off or a string. It finds the
 plain case, which is the one that keeps happening.
 
-## The list, 24 December, after the two fixes below
+## The list, 24 December, after the four decisions
 
 | function | file | what it computes | state |
 |---|---|---|---|
-| `verticalElastic` | `lib/seismic_engine.dart:654` | Eq (8-6) to (8-9), p.124: the elastic vertical spectrum, on table (8-5)'s T_B 0.05, T_C 0.15, T_D 1.0 and factor 3.0 | **orphan.** Nothing calls it. The page prints the row «مش منفّذ» under 8-5, which is the honest label for it, and this line is what keeps it visible instead of letting the label stand in for the work |
-| `verticalAgRatio` | `lib/seismic_engine.dart:532` | table (8-5): the vertical a_g as 0.45 or 0.90 of the horizontal | orphan by the same call: its only caller is `verticalElastic` |
+| _none_ | | | the engine files carry no static computed function without a caller |
 
-### Fixed today, kept here so the guard can see the shape
+The list is empty because the four names that were on it were each resolved:
+three were wired or shown, one was removed. An empty list is the guard's pass
+state, not its switch-off.
+
+### Resolved, with what happened to each
 
 | function | was | now |
 |---|---|---|
-| `jointCapacity` | tests only, no caller since it was written (`seismic_engine.dart:1762`) | called by `portal_frame_engine.dart _jointChecks`, printed as 6-8-2-3-2 (ج) with both sums |
-| `detailingOpen` | defined in `seismic_detailing.dart`, read by nothing | still open: the page reads `detailingClauses`, `detailingCount` and `detailingReason`, and the count of open items is what a reader asks for. Either it goes on the page or it goes |
-| `detailingCount` / `detailingReason` | read by the page and the card, not by anything that decides | read where it is shown; R is decided by `detailingMet`, which the page does not print. Not an orphan, but the pair a reader sees is not the pair the number is made from |
+| `jointCapacity` | tests only, no caller since it was written (`seismic_engine.dart`) | called by `portal_frame_engine.dart _jointChecks`; printed as 6-8-2-3-2 (ج) with both sums, on the frame page and in its verdict |
+| `detailingOpen` | defined in `seismic_detailing.dart`, read by nothing | shown: `_OpenItemsLine` on the seismic page prints «{0} من {1} بند لسه مفتوح» above the item list, from this function's own count |
+| `verticalElastic` | defined in `seismic_engine.dart`, called by nothing but its own test | **removed.** The clause that consumes a vertical spectrum is 8-7-3-5-2 (p.145), «المركبة الرأسية لأحمال الزلازل», and what is read of it is its heading: the vertical component enters the six cases. Which six, and for which elements, is not read, so a vertical force has no load case to enter. A number with no consumer is worse than no number. It comes back with that clause and with a caller |
+| `verticalAgRatio` | table (8-5)'s a_vg/a_g ratio, called only by `verticalElastic` | **removed with it.** An orphan whose only caller is an orphan is an orphan |
 
 ## What the guard should do with it
 
@@ -42,4 +46,4 @@ plain case, which is the one that keeps happening.
 - Fail a build that leaves a name on this list for more than one release without
   a reason dated.
 - Treat a caller that is itself an orphan as no caller. `verticalAgRatio` is the
-  example: one call, from a function nothing calls.
+  example: one call, from a function nothing called, and both went together.

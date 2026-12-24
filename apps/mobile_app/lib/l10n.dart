@@ -1513,6 +1513,9 @@ const Map<String, String> _ar = {
   'Long-term loads': 'أحمال طويلة المدى',
   'The system, table (8-8)': 'النظام الإنشائي، جدول (٨-٨)',
   'Ductility, 6-8-2-1': 'المطاولة، ٦-٨-٢-١',
+  'Every item of this grade is applied in this build.':
+      'كل بنود المطاولة دي مطبّقة في النسخة دي.',
+  '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
   'Adequate': 'كافية',
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',

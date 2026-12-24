@@ -528,9 +528,12 @@ class SeismicActions {
   static const double verticalTd = 1.0;
   static const double verticalAmplification = 3.0;
 
-  /// Table (8-5) p.124: a_vg / a_g.
-  static double verticalAgRatio(SpectralType type) =>
-      type == SpectralType.type1 ? 0.45 : 0.90;
+  // Table (8-5) p.124 also prints a_vg / a_g: 0.45 for type (1) and 0.90 for
+  // type (2). The two functions that read it are gone: `verticalAgRatio` and
+  // `verticalElastic` had no caller but their own test, and a vertical spectrum
+  // with no load case to enter is a number with no consumer. They come back
+  // with the clause that consumes them - 8-7-3-5-2 p.145, the vertical component
+  // in the six cases - which is read as a heading and not as text.
 
   /// Table (8-9) p.149.
   static double importanceFactor(ImportanceGroup g) => switch (g) {
@@ -645,29 +648,6 @@ class SeismicActions {
     }
     final v = base * (2.5 / r) * (f.tc * f.td / (t * t));
     return SdPoint(math.max(v, floor), '8-14', v, v < floor);
-  }
-
-  /// Eq (8-6) to (8-9) p.124, the elastic vertical spectrum. It carries the
-  /// damping correction eta_v and the factor 3.0, and its own T_B, T_C, T_D -
-  /// reading the horizontal table here gives T_C 0.25 or 0.6 instead of 0.15.
-  /// Clause 8-4-2-7 p.126 designs the vertical with R = 1.0.
-  static double verticalElastic({
-    required double t,
-    required double ag,
-    required double gammaI,
-    required SpectralType type,
-    required double etaV,
-  }) {
-    final avg = ag * verticalAgRatio(type);
-    final peak = verticalAmplification * avg * gammaI * etaV;
-    if (t <= verticalTb) {
-      return avg *
-          gammaI *
-          (1.0 + (t / verticalTb) * (verticalAmplification * etaV - 1.0));
-    }
-    if (t <= verticalTc) return peak;
-    if (t <= verticalTd) return peak * (verticalTc / t);
-    return peak * (verticalTc * verticalTd / (t * t));
   }
 
   // The run and the element helpers live in extensions below, where they can

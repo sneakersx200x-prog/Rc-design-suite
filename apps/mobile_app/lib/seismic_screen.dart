@@ -31,11 +31,11 @@ import 'seismic_zones.dart';
 /// its name is the same on every one.
 const double kSeismicHeaderToField = 28.0;
 
-/// The colour this page paints a caveat in: a dark olive, one of the palette's
-/// six. It is not the design system's `review` amber, which the rest of the app
-/// still uses; the amber is not in the set the product was drawn with, and the
-/// change belongs to the system rather than to one screen.
-const Color kCaveatOlive = Color(0xFF8A9A3B);
+/// The palette's red: the colour a caveat's mark wears. The olive is not this
+/// colour and must not become it - the reader has set the olive to mean "this
+/// is what I have selected", so a warning painted olive would say the opposite
+/// of what it means. The box stays grey and quiet; the mark is the red.
+const Color kCaveatMark = Color(0xFFD0453B);
 
 /// The blank between one section's last row and the next section's header.
 /// Tuned against the measured row height so that a section holding one field
@@ -378,6 +378,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
             children: [
               if (_system != null && _ductility != null)
                 _RWarning(system: _system!, level: _ductility!),
+              if (_ductility != null) _OpenItemsLine(level: _ductility!),
               for (final r in seismicDetailingRows(_ductility)) _Row(row: r),
             ],
           ),
@@ -911,8 +912,6 @@ class _CaveatRow extends StatefulWidget {
 class _CaveatRowState extends State<_CaveatRow> {
   bool _open = false;
 
-  static const _warn = kCaveatOlive;
-
   TextStyle _style(SheetPalette p, {bool strong = false}) => TextStyle(
     fontFamily: 'Manrope',
     fontFamilyFallback: const ['NotoSansArabic'],
@@ -920,6 +919,28 @@ class _CaveatRowState extends State<_CaveatRow> {
     fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
     height: 1.5,
     color: strong ? p.inkSoft : p.mutedDeep,
+  );
+
+  /// The tag the mark carries. Red words on a red wash, small: it says what
+  /// the triangle means without shouting the sentence twice.
+  Widget _tag() => Container(
+    key: const ValueKey('caveat-tag'),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    decoration: BoxDecoration(
+      color: kCaveatMark.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Text(
+      tr('NOT VERIFIED'),
+      style: const TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: ['NotoSansArabic'],
+        fontSize: 9,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.4,
+        color: kCaveatMark,
+      ),
+    ),
   );
 
   @override
@@ -941,14 +962,13 @@ class _CaveatRowState extends State<_CaveatRow> {
           children: [
             Row(
               children: [
-                const Icon(Icons.info_outline, size: 15, color: _warn),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    tr('NOT VERIFIED'),
-                    style: _style(p, strong: true),
-                  ),
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 15,
+                  color: kCaveatMark,
                 ),
+                const SizedBox(width: 8),
+                Expanded(child: Align(alignment: Alignment.centerRight, child: _tag())),
                 Icon(
                   _open ? Icons.expand_less : Icons.expand_more,
                   size: 16,
@@ -2054,9 +2074,9 @@ class _FoundationGapRow extends StatelessWidget {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
       decoration: BoxDecoration(
-        color: kCaveatOlive.withValues(alpha: 0.10),
+        color: context.palette.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kCaveatOlive.withValues(alpha: 0.45)),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.14)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2064,7 +2084,7 @@ class _FoundationGapRow extends StatelessWidget {
           const Icon(
             Icons.warning_amber_rounded,
             size: 14,
-            color: kCaveatOlive,
+            color: kCaveatMark,
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -2079,11 +2099,46 @@ class _FoundationGapRow extends StatelessWidget {
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
                 height: 1.45,
-                color: kCaveatOlive,
+                color: context.palette.inkSoft,
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// How many of the grade's requirements this build carries, and how many it
+/// does not. `detailingOpen` was written with the detailing block and read by
+/// nothing: the page showed every item one by one and never answered the
+/// question the list is asked - how much is left. One line, no new number: the
+/// count of the rows under it.
+class _OpenItemsLine extends StatelessWidget {
+  const _OpenItemsLine({required this.level});
+
+  final DuctilityLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final open = detailingOpen(level).length;
+    final all = detailingCount(level).all;
+    return Padding(
+      key: const ValueKey('detailing-open'),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        open == 0
+            ? tr('Every item of this grade is applied in this build.')
+            : trf('{0} of {1} items are still open.', ['$open', '$all']),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          height: 1.45,
+          fontWeight: FontWeight.w700,
+          color: open == 0 ? p.pass : p.muted,
+        ),
       ),
     );
   }

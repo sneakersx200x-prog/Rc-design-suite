@@ -87,10 +87,10 @@ void main() {
             // mistakable for the reader's own building.
             Container(
               width: double.infinity,
-              // The palette's review colour, the one the app paints caveats
-              // in. Not a new brown: a banner in a colour the product does not
-              // own reads as a different product.
-              color: const Color(0xFF5E6B22),
+              // The palette's red, the colour of a caveat's mark. Not olive:
+              // the reader has given olive to selection, and a demo banner is
+              // not something he selected.
+              color: const Color(0xFFD0453B),
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
               child: const Text(
                 'DEMO — example data, not this project',
@@ -99,7 +99,7 @@ void main() {
                   fontFamily: 'Manrope',
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFFEDF0DC),
+                  color: Color(0xFFFFFFFF),
                 ),
               ),
             ),

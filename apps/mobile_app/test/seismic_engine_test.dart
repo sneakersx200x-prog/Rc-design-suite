@@ -687,73 +687,7 @@ void main() {
     });
   });
 
-  group('the vertical spectrum is its own table, 8-4-2-3 p.124', () {
-    test('T_C is 0.15 and the factor is 3.0, not the horizontal values', () {
-      // a_vg = 0.45 a_g for type (1): 0.0675 g; eta_v 0.70 for RC.
-      const ag = 0.15;
-      final atPlateau = SeismicActions.verticalElastic(
-        t: 0.15,
-        ag: ag,
-        gammaI: 1,
-        type: SpectralType.type1,
-        etaV: 0.70,
-      );
-      expect(atPlateau, closeTo(3.0 * 0.45 * ag * 0.70, 1e-9));
-      final atZero = SeismicActions.verticalElastic(
-        t: 0,
-        ag: ag,
-        gammaI: 1,
-        type: SpectralType.type1,
-        etaV: 0.70,
-      );
-      expect(atZero, closeTo(0.45 * ag, 1e-9));
-      final atOne = SeismicActions.verticalElastic(
-        t: 1.0,
-        ag: ag,
-        gammaI: 1,
-        type: SpectralType.type1,
-        etaV: 0.70,
-      );
-      expect(atOne, closeTo(atPlateau * 0.15, 1e-9));
-    });
-
-    test(
-      'type (2) doubles a_vg and the horizontal table would give another',
-      () {
-        const ag = 0.15;
-        final v2 = SeismicActions.verticalElastic(
-          t: 0.15,
-          ag: ag,
-          gammaI: 1,
-          type: SpectralType.type2,
-          etaV: 0.70,
-        );
-        final v1 = SeismicActions.verticalElastic(
-          t: 0.15,
-          ag: ag,
-          gammaI: 1,
-          type: SpectralType.type1,
-          etaV: 0.70,
-        );
-        expect(v2, closeTo(2 * v1, 1e-9));
-        // The horizontal spectrum at the same T is a different number: it has
-        // T_C 0.25 and no 3.0 factor.
-        final horizontal = SeismicActions.designSd(
-          t: 0.15,
-          ag: ag,
-          gammaI: 1,
-          f: SeismicActions.soilFactors(SpectralType.type1, SoilClass.c),
-          r: 5.0,
-        );
-        expect(horizontal.sd, isNot(closeTo(v1, 0.001)));
-      },
-    );
-  });
-  group('a governorate the table prints two zones for', () {
-    // Table (8-2-b) p.119 prints «٣،٢» for الجيزة and شمال سيناء: the
-    // governorate holds more than one zone, and the table leaves the choice
-    // inside it to the specific site. The row must not die at 8-4-1-1, and it
-    // must not pick a zone in silence.
+  group('the zone table, 8-4-2-3 p.124: a row that names two zones', () {
     test('the row is read, and the governing zone is taken', () {
       final row = seismicZoneOf('الجيزة');
       expect(row, isNotNull);
