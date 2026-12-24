@@ -14,6 +14,8 @@ import '../levels_screen.dart';
 import '../load_chain_screen.dart';
 
 import '../app_route.dart';
+import '../project_verdict.dart';
+import '../guide_steps.dart';
 import '../app_state.dart';
 import '../model_3d_screen.dart';
 import 'building_3d.dart';
@@ -528,6 +530,14 @@ class _HomePremiumState extends State<HomePremium> {
                   const _Legend(),
                   const SizedBox(height: 12),
                   const _NoticeStrip(),
+                  // The guide, then the project's verdict, last before his
+                  // copyright - the order he asked for: "add the guide and
+                  // pass, fail and review, right at the bottom", then "above
+                  // the copyright".
+                  const SizedBox(height: 16),
+                  const _GuideTile(),
+                  const SizedBox(height: 10),
+                  const _ProjectVerdict(),
                   // His copyright closes the page. It used to sit between the
                   // settings row and the modules, where it read as a divider.
                   const SizedBox(height: 22),
@@ -1090,6 +1100,177 @@ class _Module {
     _Engine.ownEngine => const Color(0xFFC77700),
     _Engine.none => const Color(0xFF6F8298),
   };
+}
+
+/// The design guide, one row: the steps this app designs by, opened from the
+/// bottom of the home screen. It prints no count of clauses, because a clause
+/// number is a claim about a document, and a claim this screen cannot stand
+/// behind is worse than no number at all.
+class _GuideTile extends StatelessWidget {
+  const _GuideTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        appRoute<void>((_) => const GuideStepsScreen()),
+      ),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(3.3),
+          color: p.card,
+          border: Border.all(color: p.hairline, width: 0.5),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.menu_book_outlined, size: 18, color: p.ink),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('The design guide'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tr('Tap to open'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: p.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_left, size: 18, color: p.muted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The open project's verdict: how many of its elements passed, need a review,
+/// or failed.
+///
+/// One source, not two. The tally is the same stored result the module screens
+/// print, and until that result holds a computed element this block prints a
+/// dash and says there is nothing computed yet. It does not print zeros: zero
+/// passed means every element was checked and none passed, which is a
+/// different thing from nothing having been checked. It also does not run an
+/// engine of its own to fill the gap - two sources for one number are two
+/// numbers a month later.
+class _ProjectVerdict extends StatelessWidget {
+  const _ProjectVerdict();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    // The tally is one store for the whole app: the screens write what they
+    // computed, and this reads it. Opening another project empties it, so a
+    // number can never sit under a project it was not computed for.
+    final v = ProjectVerdict.instance;
+    v.openProject(AppState.instance.project?.id);
+    final nothingComputed = v.isEmpty;
+    final pass = v.passed;
+    final review = v.review;
+    final fail = v.failed;
+
+    Widget cell(String label, Color tone, int? n) => Expanded(
+          child: Column(
+            children: [
+              Text(
+                n == null ? '\u2014' : '$n',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: nothingComputed ? p.mutedDeep : p.ink,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration:
+                        BoxDecoration(color: tone, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: p.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(3.3),
+        color: p.card,
+        border: Border.all(color: p.hairline, width: 0.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr("The project's verdict"),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: p.ink,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              cell(tr('Failed'), p.fail, nothingComputed ? null : fail),
+              cell(tr('Review'), p.review, nothingComputed ? null : review),
+              cell(tr('Passed'), p.pass, nothingComputed ? null : pass),
+            ],
+          ),
+          if (nothingComputed) ...[
+            const SizedBox(height: 10),
+            Text(
+              tr('Nothing computed yet'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                color: p.muted,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _Tile extends StatelessWidget {
