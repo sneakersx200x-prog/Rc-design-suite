@@ -853,3 +853,37 @@ its columns. On 6-8-2-1 the reduction belongs to a frame that complies with
 6-8-2-3; a frame that complies with neither takes 85 % of the limited value,
 4.25. **The number the app can defend today is 4.25, not 7.0 and not 5.0**, and
 that is a reading of the clause, not arithmetic on it.
+
+---
+
+# The work list the detailing block names
+
+Six items of 6-8-2-3-1 and 6-8-2-3-2 are not in the build, and they are a list of
+work, not a gap in a report. Numbered as they were handed over, each with the
+clause, the printed page and what is missing. Two of them change a number in the
+design; the rest are detailing that lives on the drawing.
+
+1. **6-8-2-3-1 (أ)**, printed 6-86 — the beam's width not less than 0.30 of its
+   depth and not less than 250 mm. Not checked anywhere. The 300 mm on the beam
+   sheet belongs to the column of 6-8-2-3-2 (أ).
+2. **6-8-2-3-1 (ب)**, printed 6-86 — the positive capacity at the face of the
+   support not less than 50 % of the negative, and in the span not less than a
+   quarter of the largest face capacity.
+3. **6-8-2-3-1 (ج)**, printed 6-86 — every lap a tension lap, closed links, the
+   spacing not more than a quarter of the depth or 100 mm, and no lap inside the
+   joint or the critical region.
+4. **6-8-2-3-1 (د)**, printed 6-86 — **ignore the concrete's share in shear
+   inside the critical regions.** The beam shear design takes the concrete share
+   on every section, so this one changes a number.
+5. **6-8-2-3-2 (ب)**, printed 6-87 — the column's depth along the beam not less
+   than 20 times the largest bar running through the joint.
+6. **6-8-2-3-2 (ج)**, printed 6-87 — the strong-column weak-beam check.
+   `seismic_engine.dart:1753 jointCapacity` exists with its interface and its
+   `null`-is-not-a-pass, and nothing calls it: the moments at a joint come from
+   the frame analysis of 8-7-3-2-3, which the loads module does not run. The
+   page says «مش منفّذ» until it does.
+
+Two partial items are work as well: **6-8-2-3-1 (هـ)** caps the critical-region
+spacing at 200 mm on an adequate beam where the clause asks 150 mm, and that
+changes a number; and **6-8-2-3-2 (أ)** prints the 300 mm and the 0.40 ratio as
+OK or REVIEW on the column sheet without refusing the section.
