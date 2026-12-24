@@ -156,6 +156,15 @@ def mapped(repo):
     return out
 
 
+OTHER_CODE_CHAPTERS = {
+    'wind_engine.dart': {'7'},
+    'wind_special.dart': {'7'},
+    'wind_card.dart': {'7'},
+    'wind_screen.dart': {'7'},
+    'pending_clauses.dart': {'7'},
+}
+
+
 def scan(repo):
     hits = {}
     lib = os.path.join(repo, 'apps', 'mobile_app', 'lib')
@@ -167,6 +176,8 @@ def scan(repo):
             for n, line in enumerate(open(path, encoding='utf-8', errors='replace'), 1):
                 for m in TOKEN.finditer(latin(line)):
                     t = m.group(1)
+                    if t.split('-')[0] in OTHER_CODE_CHAPTERS.get(f, set()):
+                        continue
                     hits.setdefault(t, []).append(
                         '%s:%d' % (os.path.relpath(path, repo), n))
     return hits

@@ -45,14 +45,9 @@
 | `6-4-5-2` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:227` |
 | `6-5-2-1-2` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:173` |
 | `6-7-5-1-3` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/footing_guide.dart:306` |
-| `7-6-10` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:14` |
-| `7-6-5` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:16` |
 | `8-4-2-1-3` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:37` |
 | `8-4-2-6` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:41` |
 | `8-8-3-2` | unaccounted | 7 | — | — | — | `apps/mobile_app/lib/l10n.dart:1582` |
-| `7-6-11` | unaccounted | 6 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:15` |
-| `7-6-6` | unaccounted | 6 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:17` |
-| `7-6-8` | unaccounted | 6 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:19` |
 | `8-4-2-5` | unaccounted | 6 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:40` |
 | `8-6-3-2` | unaccounted | 6 | — | — | — | `apps/mobile_app/lib/l10n.dart:1569` |
 | `8-6-3-3` | unaccounted | 6 | — | — | — | `apps/mobile_app/lib/l10n.dart:1570` |
@@ -62,8 +57,6 @@
 | `6-5-2-2` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:172` |
 | `6-7-1-2` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/combined_footing_engine.dart:471` |
 | `6-8-1-1` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:46` |
-| `7-5-3` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:10` |
-| `7-6-9` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:20` |
 | `8-7-3-2-2` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:48` |
 | `8-7-3-3` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:50` |
 | `3-5-3-10` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/footing_engine.dart:59` |
@@ -74,7 +67,6 @@
 | `6-5-1` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:57` |
 | `6-5-3` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:204` |
 | `6-7-4` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/footing_guide.dart:278` |
-| `7-6-7` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:18` |
 | `8-4-1` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:34` |
 | `8-4-1-1` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:35` |
 | `8-4-1-4` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:36` |
@@ -90,10 +82,6 @@
 | `6-7-1-1` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/combined_footing_engine.dart:3` |
 | `6-7-5-1-1` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/footing_guide.dart:305` |
 | `6-8-1-3` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:69` |
-| `7-1-3` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:8` |
-| `7-4-2` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:9` |
-| `7-5-4` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:11` |
-| `7-5-5` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:12` |
 | `8-7-3` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:46` |
 | `8-7-3-5-1` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:51` |
 | `8-7-4` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:52` |
@@ -116,7 +104,6 @@
 | `6-8-4-3` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/walls_engine.dart:286` |
 | `7-3-3` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:353` |
 | `7-3-3-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:353` |
-| `7-5-6` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:13` |
 | `8-1-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:33` |
 | `8-4-2-7` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:42` |
 | `8-7-3-2-3` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/seismic_engine.dart:791` |
@@ -153,7 +140,7 @@
 | `6-9-5-1` | unaccounted | 1 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:30` |
 | `6-9-5-2` | unaccounted | 1 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:31` |
 | `6-9-5-3` | unaccounted | 1 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:32` |
-| `7-1-4` | unaccounted | 1 | — | — | — | `apps/mobile_app/lib/wind_engine.dart:39` |
+| `7-4-2` | unaccounted | 1 | — | — | — | `apps/mobile_app/lib/wind_tables.dart:205` |
 | `8-4-3` | unaccounted | 1 | — | — | — | `apps/mobile_app/lib/seismic_engine.dart:1124` |
 | `8-6-2-2-2` | unaccounted | 1 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `6-4-2` | mapped | 33 | 6-41 | 232 | — | `apps/mobile_app/lib/charts_screen.dart:1450` |

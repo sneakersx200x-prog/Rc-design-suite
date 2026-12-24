@@ -35,7 +35,7 @@ PAGE_SHAPE = re.compile(r'^[1-7]-[0-9]{1,3}$')
 
 # highest section number each chapter actually prints, from its own contents
 # list as it gets transcribed. A two-group number above this is a page.
-SECTIONS_CEILING = {'4': 3, '6': 11}
+SECTIONS_CEILING = {'4': 3, '6': 11, '7': 6, '8': 9}
 DEFAULT_CEILING = 15
 
 
@@ -53,6 +53,19 @@ def is_page(form):
     chapter, second = form.split('-')[:2]
     ceiling = SECTIONS_CEILING.get(chapter, DEFAULT_CEILING)
     return int(second) > ceiling + 3
+
+# Chapters a file cites from a DIFFERENT code, so an ECP 203 index must not judge
+# them. The wind module cites ECP 201 chapter 7 (its first line says so, and
+# pending_clauses.dart writes the numbers as '201 7-1-3'), and ECP 203's chapter 7
+# is detailing, not wind. Judging 201's numbers against 203's index would invent
+# 29 wrong citations.
+OTHER_CODE_CHAPTERS = {
+    'wind_engine.dart': {'7'},
+    'wind_special.dart': {'7'},
+    'wind_card.dart': {'7'},
+    'wind_screen.dart': {'7'},
+    'pending_clauses.dart': {'7'},
+}
 
 SCAN_FILES = [
     os.path.join('apps', 'mobile_app', 'tool', 'page-map-100-115.tsv'),
@@ -226,6 +239,10 @@ def scan(repo, tables, strict):
                     continue
                 if all(len(x) == 3 for x in parts):
                     continue  # a page range like 100-115, not a clause
+                exempt = OTHER_CODE_CHAPTERS.get(os.path.basename(path), set())
+                if latin(printed).split('-')[0] in exempt:
+                    counts['other-code'] = counts.get('other-code', 0) + 1
+                    continue
                 kind, got, how, hit, other = judge(printed, tables, prefer)
                 counts[kind] = counts.get(kind, 0) + 1
                 note = ('p.' + hit[1] + ' ' + hit[2]) if hit else ''
