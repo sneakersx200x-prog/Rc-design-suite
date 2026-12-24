@@ -308,10 +308,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final s = slabSettingsFromAppState();
     if (!_demo) return s;
     return SlabSettings(
-      fcu: s.fcu ?? 30,
-      fy: s.fy ?? 400,
-      cover: s.cover ?? 20,
-      barDiameter: s.barDiameter ?? 10,
+      fcu: s.fcu ?? DemoMaterials.fcu,
+      fy: s.fy ?? DemoMaterials.fy,
+      cover: s.cover ?? DemoMaterials.coverMm,
+      barDiameter: s.barDiameter ?? DemoMaterials.barMm,
       thicknessMm: s.thicknessMm,
       durabilityCoverMm: s.durabilityCoverMm,
     );

@@ -39,9 +39,6 @@ const Set<String> knownDefaults = {
   // Not a grade: a soil layer's entered pressure, where 0 is the engine's own
   // word for «not entered» and the screen refuses on it.
   'lib/geotech_engine.dart qAllKpa',
-  // Not grades either: fy in these two is the vertical force on a joint.
-  'lib/frame3d.dart fy',
-  'lib/frame_solver.dart fy',
 };
 
 /// Call sites that still stand in a number for a grade the project has not
@@ -57,16 +54,13 @@ const Set<String> knownDefaults = {
 /// and lowers [knownCallSiteDefaultCount]; adding a line here is the thing the
 /// test exists to prevent.
 const List<String> knownCallSiteDefaults = [
-  // The slab module's screen.
-  'lib/slabs_screen.dart  fcu: s.fcu ?? 30,',
-  'lib/slabs_screen.dart  fy: s.fy ?? 400,',
   // The layout screen's steel partial factor, on a steel grade it does not
   // hold. Not this module's line, but the same shape.
   'lib/layout_screen.dart  (0.40 + (s.input.fyMpa ?? 420) / 700).toStringAsFixed(3),',
 ];
 
 /// The count above, as a number that may only go down.
-const int knownCallSiteDefaultCount = 3;
+const int knownCallSiteDefaultCount = 1;
 
 void main() {
   test('no engine constructor defaults a grade or a bearing pressure', () {
@@ -74,12 +68,19 @@ void main() {
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
+      // `fy` is a force component in the frame solvers, not a steel grade: a
+      // declaration that carries fx and fz beside it is a vector, and a
+      // default of 0 on a vector is «no load», not «a grade nobody entered».
+      final isVectorFile = RegExp(
+        r'final\s+double\s+[^;]*\bfx\b[^;]*\bfy\b[^;]*;',
+      ).hasMatch(src);
       // Every `this.<name> = <literal>` inside a constructor parameter list.
       for (final m in RegExp(
         r'this\.(\w+)\s*=\s*(-?[0-9][0-9.]*|const\s+\w+)',
       ).allMatches(src)) {
         final name = m.group(1)!;
         if (!projectOwned.contains(name)) continue;
+        if (name == 'fy' && isVectorFile) continue;
         final line = '\n'.allMatches(src.substring(0, m.start)).length + 1;
         final key = '${f.path} $name';
         if (knownDefaults.contains(key)) continue;
