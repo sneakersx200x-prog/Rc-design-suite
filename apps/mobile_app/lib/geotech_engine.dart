@@ -331,6 +331,14 @@ List<Borehole> decodeBoreholes(String raw) => readBoreholes(raw).holes;
 enum FoundationKind { isolated, combined, raft, piles }
 
 extension FoundationKindText on FoundationKind {
+  /// The English name, for the sheet.
+  String get labelEn => switch (this) {
+    FoundationKind.isolated => 'isolated footings',
+    FoundationKind.combined => 'combined footings',
+    FoundationKind.raft => 'raft',
+    FoundationKind.piles => 'piles',
+  };
+
   String get labelAr => switch (this) {
     FoundationKind.isolated => 'قواعد منفصلة',
     FoundationKind.combined => 'قواعد مشتركة',
