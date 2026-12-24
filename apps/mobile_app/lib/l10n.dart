@@ -1693,6 +1693,17 @@ const Map<String, String> _ar = {
       '{0} من النسب الأربع فوق 1.00؛ وكل نسبة مذكورة في الأقسام تحت.',
   'All four ratios are within 1.00, and each is named in the sections below.':
       'النسب الأربع كلها داخل 1.00، وكل نسبة مذكورة في الأقسام تحت.',
+  '{0} alternates between {1} mm and {2} mm; the design did not settle on one section.':
+      '{0} بيتردد بين {1} مم و{2} مم؛ التصميم ما استقرش على قطاع واحد.',
+  'Designed for {0} storeys: {1} m at the ground floor, {2} m typical, cover {3} mm.':
+      'محسوب على {0} أدوار: {1} م في الأرضي، و{2} م النموذجي، والغطاء {3} مم.',
+
+  '{0} checks are over their limit; every one of them is named below.':
+      '{0} فحوصات فوق حدها، وكل واحد منها مذكور تحت.',
+  'Nothing is over its limit; {0} could not be computed and are named below.':
+      'مفيش حاجة فوق حدها؛ {0} ما اتحسبوش وكل واحد منهم مذكور تحت.',
+  'Every check is within its limit, and every one is named below.':
+      'كل الفحوصات جوه حدودها، وكل واحد منها مذكور تحت.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -1721,10 +1732,6 @@ const Map<String, String> _statusAr = {
   // The column card's two lines: the reason a column needs review, and the
   // building the design is for. Both are read by the engineer before he trusts
   // a size, so both are translated.
-  '{0} alternates between {1} mm and {2} mm; the design did not settle on one section.':
-      '{0} بيتردد بين {1} مم و{2} مم؛ التصميم ما استقرش على قطاع واحد.',
-  'Designed for {0} storeys: {1} m at the ground floor, {2} m typical, cover {3} mm.':
-      'محسوب على {0} أدوار: {1} م في الأرضي، و{2} م النموذجي، والغطاء {3} مم.',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';
