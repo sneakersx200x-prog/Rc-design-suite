@@ -296,7 +296,12 @@ class ReportShell {
         textDirection: pw.TextDirection.rtl,
         child: pw.Text(Ownership.copyrightAr, style: f.ar(7.2)),
       ),
-      pw.Text(Ownership.developedByEn, style: f.t(6.8, color: muted)),
+      // The Latin line, in Latin. [Ownership.developedByEn] follows the
+      // reader's language, and in an Arabic build it came back as his Arabic
+      // sentence a second time - printed left to right in the Latin face, which
+      // laid the words out backwards and turned his own name into a second,
+      // unreadable one. A line in a Latin style is a Latin line.
+      pw.Text(Ownership.developedByEnLatin, style: f.t(6.8, color: muted)),
       pw.Text(Ownership.productLine, style: f.t(6.8, color: muted)),
       // The palette, on every page of every report: a PDF drawing has no layer
       // table to say what a colour means, so the sheet says it.

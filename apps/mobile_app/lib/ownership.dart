@@ -27,11 +27,15 @@ class Ownership {
   // author or developer anywhere in the product.
   static const String developedByAr =
       'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
-  // The English line is a sentence, not a name, so it follows the reader's
-  // language: in Arabic it prints his Arabic line with his code.
-  static String get developedByEn => tr(
-    'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085',
-  );
+
+  /// The English line as it is written, always in Latin: a sheet that prints
+  /// it inside a Latin style needs the Latin words, not the reader's language.
+  static const String developedByEnLatin =
+      'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085';
+
+  // The English line is a sentence, not a name, so on a screen it follows the
+  // reader's language: in Arabic it prints his Arabic line with his code.
+  static String get developedByEn => tr(developedByEnLatin);
 
   /// The running build, so he can read the version off the screen and say
   /// which build a defect came from.
