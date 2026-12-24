@@ -373,7 +373,12 @@ class PunchPdfReport {
             style: f.t(9, weight: pw.FontWeight.bold, color: colour),
           ),
           pw.SizedBox(height: 2),
-          pw.Text('His M294 sentence, English half: $english', style: f.t(7.6)),
+          pw.Text(
+            ReportShell.sayf(lang, 'His M294 sentence, English half: {0}', [
+              english,
+            ]),
+            style: f.t(7.6),
+          ),
           pw.SizedBox(height: 2),
           pw.Text(text, style: f.t(7.6)),
         ],

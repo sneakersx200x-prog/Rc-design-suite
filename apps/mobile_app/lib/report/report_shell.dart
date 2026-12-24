@@ -516,6 +516,57 @@ class ReportShell {
     );
   }
 
+  /// One cell, set in the sheet's language and its own direction. For a row
+  /// whose cells are not all the same shape, like the schedule's total line.
+  static pw.Widget cell(
+    ReportFonts f,
+    String lang,
+    String text,
+    double width, {
+    bool bold = false,
+  }) => pw.SizedBox(
+    width: width,
+    child: _t(
+      lang,
+      _s(lang, text),
+      _style(f, lang, 7.4, weight: bold ? pw.FontWeight.bold : null),
+      align: DocLang.isArabic(lang) ? pw.TextAlign.right : null,
+    ),
+  );
+
+  /// A row of a table that is not the standard label, value, unit, source
+  /// shape: a list of cells, each with its own width, set in the sheet's
+  /// language and laid out in the sheet's direction.
+  ///
+  /// The bar schedule's row was the last one built by hand inside a writer, and
+  /// it stayed English and left to right on an Arabic sheet for exactly that
+  /// reason. A writer with a table of its own gets this, not a private copy.
+  static pw.Widget cells(
+    ReportFonts f,
+    String lang,
+    List<(String, double)> cells, {
+    bool bold = false,
+    double vertical = 1.4,
+  }) {
+    final arabic = DocLang.isArabic(lang);
+    final boxes = [
+      for (final (text, width) in cells)
+        pw.SizedBox(
+          width: width,
+          child: _t(
+            lang,
+            _s(lang, text),
+            _style(f, lang, 7.4, weight: bold ? pw.FontWeight.bold : null),
+            align: arabic ? pw.TextAlign.right : null,
+          ),
+        ),
+    ];
+    return pw.Padding(
+      padding: pw.EdgeInsets.symmetric(vertical: vertical),
+      child: pw.Row(children: arabic ? boxes.reversed.toList() : boxes),
+    );
+  }
+
   static pw.Widget row(
     ReportFonts f,
     String lang,

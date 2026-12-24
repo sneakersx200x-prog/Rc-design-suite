@@ -40,7 +40,6 @@ class SlabPdfReport {
 
   static const _ink = ReportShell.ink;
   static const _muted = ReportShell.muted;
-  static const _rule = ReportShell.rule;
 
   static const _footerReserve = ReportShell.footerReserve;
 
@@ -320,9 +319,13 @@ class SlabPdfReport {
                 ),
               ),
               pw.Text(
-                'Both bar directions at the bar diameter above, drawn schematically; this design '
-                'does not state a spacing, so none is printed. Hatched sides are the two continuous '
-                '(supported) edges; the other two are free.',
+                ReportShell.say(
+                  lang,
+                  'Both bar directions at the bar diameter above, drawn '
+                      'schematically; this design does not state a spacing, so '
+                      'none is printed. Hatched sides are the two continuous '
+                      '(supported) edges; the other two are free.',
+                ),
                 style: f.t(6.8, color: _muted),
               ),
               // Room kept for the pinned footer so the flow never runs under it.
@@ -492,7 +495,7 @@ class SlabPdfReport {
           pw.Row(
             children: [
               pw.Text(
-                'VERDICT',
+                ReportShell.say(lang, 'VERDICT'),
                 style: f.t(7.4, weight: pw.FontWeight.bold, color: _muted),
               ),
               pw.SizedBox(width: 8),
@@ -501,12 +504,25 @@ class SlabPdfReport {
           ),
           pw.SizedBox(height: 3),
           pw.Text(
-            'Thickness ${design.thicknessOk ? 'meets' : 'does not meet'} the required '
-            '${design.thicknessRequired.toStringAsFixed(1)} mm; flexure ${design.flexureOk ? 'passes' : 'fails'}, '
-            'shear ${design.shearOk ? 'passes' : 'fails'}, deflection '
-            '${design.deflectionOk ? 'passes' : 'fails'} on the span/depth rule that set the thickness.'
-            '${design.reviews.isEmpty ? '' : ' ${design.reviews.join('; ').replaceAll(RegExp(r'\.$'), '')}.'}'
-            '${_openReviews()}',
+            ReportShell.sayf(
+              lang,
+              'Thickness {0} the required {1} mm; flexure {2}, shear {3}, '
+                  'deflection {4} on the span/depth rule that set the thickness.{5}{6}',
+              [
+                ReportShell.say(
+                  lang,
+                  design.thicknessOk ? 'meets' : 'does not meet',
+                ),
+                design.thicknessRequired.toStringAsFixed(1),
+                ReportShell.say(lang, design.flexureOk ? 'passes' : 'fails'),
+                ReportShell.say(lang, design.shearOk ? 'passes' : 'fails'),
+                ReportShell.say(lang, design.deflectionOk ? 'passes' : 'fails'),
+                design.reviews.isEmpty
+                    ? ''
+                    : ' ${design.reviews.join('; ').replaceAll(RegExp(r'\.$'), '')}.',
+                _openReviews(),
+              ],
+            ),
             style: f.t(6.6),
           ),
           pw.SizedBox(height: 2),

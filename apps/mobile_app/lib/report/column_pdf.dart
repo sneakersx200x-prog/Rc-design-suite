@@ -400,7 +400,7 @@ class ColumnPdfReport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'VERDICT',
+                ReportShell.say(lang, 'VERDICT'),
                 style: f.t(
                   7,
                   weight: pw.FontWeight.bold,

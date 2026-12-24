@@ -420,7 +420,7 @@ class BeamPdfReport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'VERDICT',
+                ReportShell.say(lang, 'VERDICT'),
                 style: f.t(
                   7,
                   weight: pw.FontWeight.bold,
@@ -428,7 +428,10 @@ class BeamPdfReport {
                 ),
               ),
               pw.SizedBox(width: 8),
-              pw.Text('ARITHMETIC ONLY', style: f.t(10.5)),
+              pw.Text(
+                ReportShell.say(lang, 'ARITHMETIC ONLY'),
+                style: f.t(10.5),
+              ),
             ],
           ),
           pw.SizedBox(height: 3),

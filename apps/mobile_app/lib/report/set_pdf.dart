@@ -204,7 +204,12 @@ class SetPdfReport {
                   ),
                 ),
               pw.SizedBox(height: 10),
-              pw.Text('$total sheets including this cover.', style: f.t(8)),
+              pw.Text(
+                ReportShell.sayf(lang, '{0} sheets including this cover.', [
+                  '$total',
+                ]),
+                style: f.t(8),
+              ),
               pw.SizedBox(height: 18),
               ReportShell.heading(f, lang, 'HOW TO READ A SHEET'),
               pw.SizedBox(height: 6),
@@ -221,9 +226,13 @@ class SetPdfReport {
               ),
               pw.SizedBox(height: 8),
               pw.Text(
-                'Each sheet also checks itself: a cover, a bar diameter or a section that appears in '
-                'two places has to agree in both, and the arithmetic printed beside a number has to '
-                'reproduce that number.',
+                ReportShell.say(
+                  lang,
+                  'Each sheet also checks itself: a cover, a bar diameter or a '
+                      'section that appears in two places has to agree in both, '
+                      'and the arithmetic printed beside a number has to '
+                      'reproduce that number.',
+                ),
                 style: f.t(7.8),
               ),
               pw.SizedBox(height: 18),
