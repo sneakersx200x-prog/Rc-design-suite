@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/dxf/footing_dxf.dart';
@@ -78,8 +80,12 @@ void main() {
     final f = _nonSquare().results.first;
     expect(f.bandWidthBMm, lessThan(f.sizeLM * 1000));
     expect(f.bandWidthBMm, lessThanOrEqualTo(f.sizeLM * 1000 / 2 + 1e-9));
-    expect(f.bandWidthBMm, closeTo(f.sizeBM * 1000, 1e-9),
-        reason: 'the band is a strip of the short side\'s width');
+    // The band's width is the short side or the column's dimension along the
+    // long side plus the thickness, whichever is greater.
+    expect(
+      f.bandWidthBMm,
+      closeTo(math.max(f.sizeBM * 1000, 600 + f.thicknessMm), 1e-9),
+    );
   });
 
   test('the band is tighter than the mesh, never looser', () {
@@ -90,11 +96,46 @@ void main() {
     expect((f.bandSteelBMm2 / f.sizeBM) / f.asB, closeTo(4 / 3, 1e-9));
   });
 
-  test('the band share printed is the clause factor 2B/(A+B)', () {
+  test('the band share printed is the clause factor 2B\'/(A+B\')', () {
     final f = _nonSquare().results.first;
-    final long = f.sizeLM > f.sizeBM ? f.sizeLM : f.sizeBM;
-    final short = f.sizeLM > f.sizeBM ? f.sizeBM : f.sizeLM;
-    expect(f.bandShareB, closeTo(2 * short / (long + short), 1e-9));
+    final long = f.sizeLM * 1000;
+    final band = f.bandWidthBMm;
+    expect(f.bandShareB, closeTo(2 * band / (long + band), 1e-9));
+  });
+
+  // The band's width is not the footing's short side. cl 6-7-2-2-5 takes the
+  // short side OR the column's dimension along the long side plus the footing's
+  // thickness, whichever is greater, and the share follows from that. The 67%
+  // at A/B = 2 is what the formula gives when the short side governs, not a
+  // constant to print.
+  test('a large column widens the band and moves the share', () {
+    final design = FootingsDesign(
+      const FootingsConfig(qAllow: 200),
+      [
+        FootingInput(
+          code: 'FB2',
+          type: FootingType.interior,
+          puKN: 2000,
+          columnBMm: 900,
+          columnHMm: 1800,
+          mxKNm: 60,
+          myKNm: 20,
+        ),
+      ],
+    );
+    final f = design.results.first;
+    final shortSide = f.sizeBM * 1000;
+    final columnPlusThickness = 1800 + f.thicknessMm;
+    expect(columnPlusThickness, greaterThan(shortSide),
+        reason: 'the case must have the column governing for this test to mean '
+            'anything: ${f.code} is ${f.sizeBM} x ${f.sizeLM} with t '
+            '${f.thicknessMm}');
+    expect(f.bandWidthBMm, closeTo(columnPlusThickness, 1e-9));
+    expect(f.bandShareB,
+        closeTo(2 * f.bandWidthBMm / (f.sizeLM * 1000 + f.bandWidthBMm), 1e-9));
+    // The share is larger than the 67% the short side would give: the strip is
+    // wider, so it carries more of the steel.
+    expect(f.bandShareB, greaterThan(0.67));
   });
 
   // The drawing is an artefact too. A band in the schedule and not on the

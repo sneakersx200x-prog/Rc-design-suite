@@ -269,13 +269,21 @@ class FootingInput {
 
 /// One designed footing: the row of the sheet.
 /// Eq [6-59], printed p.6-70 (PDF 261): the short-direction steel of a footing
-/// is not spread evenly. The central band, of the footing's short dimension,
-/// carries
+/// is not spread evenly. The central band carries
 ///
-///   A_sm / A_s = 2 / ((A / B) + 1) = 2B / (A + B)
+///   A_sm / A_s = 2 / ((A / B') + 1) = 2B' / (A + B')
 ///
 /// of the total short-direction steel, and the remainder is spread over the two
 /// outer bands.
+///
+/// **B' is not the footing's short side.** The clause defines the band's width
+/// as the short side of the footing **or** the dimension of the column parallel
+/// to the long direction plus the footing's thickness, **whichever is greater**.
+/// Taking B' = B is right only while the column is small against the footing;
+/// a 600 mm column on a 1.5 m footing with a 700 mm thickness gives a 1300 mm
+/// band on a 1750 mm short side, and the share is 2×1300/(3500+1300) = 54%,
+/// not 67%. The 67% at A/B = 2 is what the formula gives when the short side
+/// governs - a result, not a constant.
 ///
 /// **The direction of the error matters and it is not conservative.** Steel
 /// spread evenly puts B/A of the total in a band of width B. The clause asks
@@ -287,22 +295,24 @@ class FootingInput {
 ({double share, double bandMm2, double uniformBandMm2, double ratio, bool under}) footingBandSteel({
   required double asTotalMm2,
   required double longMm,
-  required double shortMm,
+  required double bandWidthMm,
 }) {
-  if (asTotalMm2 <= 0 || longMm <= 0 || shortMm <= 0) {
+  if (asTotalMm2 <= 0 || longMm <= 0 || bandWidthMm <= 0) {
     return (share: 0, bandMm2: 0, uniformBandMm2: 0, ratio: 1, under: false);
   }
-  final long = math.max(longMm, shortMm);
-  final short = math.min(longMm, shortMm);
-  final share = 2 * short / (long + short);
-  final band = asTotalMm2 * share;
-  final uniform = asTotalMm2 * short / long;
+  final long = longMm;
+  // A band as wide as the footing is the whole footing: nothing is left to
+  // redistribute, and the share is 1 rather than a number above it.
+  final band = math.min(bandWidthMm, long);
+  final share = 2 * band / (long + band);
+  final bandMm2 = asTotalMm2 * share;
+  final uniform = asTotalMm2 * band / long;
   return (
     share: share,
-    bandMm2: band,
+    bandMm2: bandMm2,
     uniformBandMm2: uniform,
-    ratio: long / short,
-    under: uniform < band,
+    ratio: long / band,
+    under: uniform < bandMm2,
   );
 }
 
@@ -368,6 +378,8 @@ class FootingResult {
     required this.columnHMm,
     this.bandShareB = 0,
     this.bandSteelBMm2 = 0,
+    this.bandWidthBMm = 0,
+    this.bandWidthLMm = 0,
     this.bandShareL = 0,
     this.bandSteelLMm2 = 0,
 
@@ -432,9 +444,11 @@ class FootingResult {
   int get bandBarsB => _bandCount(bandSteelBMm2, sizeBM * 1000, spacingB);
   int get bandBarsL => _bandCount(bandSteelLMm2, sizeLM * 1000, spacingL);
 
-  /// The band's width: the short side, centred on the footing.
-  double get bandWidthBMm => sizeBM * 1000;
-  double get bandWidthLMm => sizeLM * 1000;
+  /// The band's width as cl 6-7-2-2-5 defines it: the short side, or the
+  /// column's dimension along the long side plus the footing's thickness,
+  /// whichever is greater. Set by the engine, never re-derived here.
+  final double bandWidthBMm;
+  final double bandWidthLMm;
 
   /// Whether the band is worth printing as its own row.
   ///
@@ -804,11 +818,17 @@ class FootingsDesign {
     // it made the band's steel a share of one metre instead of a share of the
     // whole direction, and the strip came out at 490 mm spacing against a
     // uniform 185 - a band looser than the mesh it was supposed to densify.
+    // The band's width, cl 6-7-2-2-5: the short side, or the column dimension
+    // parallel to the long direction plus the footing's thickness, whichever is
+    // greater. The column's dimension along the long side is h when the footing
+    // is sized 1:h/b, which is the engine's own ratio.
+    final bandWidthB = math.max(sizeB * 1000, f.columnHMm + thickness);
+    final bandWidthL = math.max(sizeL * 1000, f.columnBMm + thickness);
     final bandB = bandIsB
         ? footingBandSteel(
             asTotalMm2: asB * sizeL,
             longMm: sizeL * 1000,
-            shortMm: sizeB * 1000,
+            bandWidthMm: bandWidthB,
           )
         : noBand;
     final bandL = bandIsB
@@ -816,7 +836,7 @@ class FootingsDesign {
         : footingBandSteel(
             asTotalMm2: asL * sizeB,
             longMm: sizeB * 1000,
-            shortMm: sizeL * 1000,
+            bandWidthMm: bandWidthL,
           );
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
     // The 200 mm cap is cl. 6-2-1-3-4-a, p.6-9 - a SLAB clause. Section 6-7
@@ -906,6 +926,8 @@ class FootingsDesign {
       asL: asL,
       bandShareB: bandB.share,
       bandSteelBMm2: bandB.bandMm2,
+      bandWidthBMm: bandWidthB,
+      bandWidthLMm: bandWidthL,
       bandShareL: bandL.share,
       bandSteelLMm2: bandL.bandMm2,
       spacingB: spacingB,
@@ -1028,6 +1050,20 @@ FootingsDesign bandFootings([
     puKN: 1200,
     columnBMm: 300,
     columnHMm: 600,
+    mxKNm: 60,
+    myKNm: 20,
+  ),
+  // FB2 is the other side of the band's width rule: a 900 x 1800 column with a
+  // footing thick enough that the column's dimension plus the thickness is
+  // wider than the footing's short side. There the band is not B, the share is
+  // not 67%, and a code that printed 2B/(A+B) as a constant would be wrong on
+  // the drawing.
+  FootingInput(
+    code: 'FB2',
+    type: FootingType.interior,
+    puKN: 2000,
+    columnBMm: 900,
+    columnHMm: 1800,
     mxKNm: 60,
     myKNm: 20,
   ),
