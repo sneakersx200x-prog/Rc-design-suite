@@ -308,7 +308,14 @@ class _FootingScreenState extends State<FootingScreen> {
   /// whose model is not verified is OPEN, not CLEAN.
   String _statusOf(FootingResult f) => f.utilisation > 1.0
       ? 'FAIL: bearing utilisation ${f.utilisation.toStringAsFixed(3)} over 1.0'
-      : 'PASS on bearing pressure; footing code/model not otherwise verified';
+      // cl. 3-5-3 prints settlement and bearing capacity as co-conditions, and
+      // this app has no settlement engine and no settlement input. The verdict
+      // says so in words rather than staying silent: a bearing PASS with
+      // nothing beside it reads as the whole check, and the sheet does not
+      // carry a settlement number to copy either (checked in b501m: the
+      // footings sheet has none).
+      : 'PASS on bearing pressure only; settlement is not checked: no settlement '
+            'engine, and the allowable entered carries the report\'s own value';
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
