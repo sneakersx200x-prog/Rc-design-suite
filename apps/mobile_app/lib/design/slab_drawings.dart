@@ -278,8 +278,16 @@ class _ColumnPainter extends CustomPainter {
     );
 
     // Corner bars, plus a bar per intermediate position on the long faces.
+    //
+    // The bar's CENTRE sits at cover + tie + half a bar, not on the tie line:
+    // the tie is the outermost steel, the cover is measured to it, and the main
+    // bar is inside it. Drawing the bars on the tie line put them where there is
+    // no room for them and understated the real inset by a tie diameter plus
+    // half a bar - about 12 mm on a 40 mm cover, small enough to look right and
+    // large enough to matter to anyone setting steel out from the drawing.
     final rad = math.max(2.2, barDia / 2 * s);
-    final offsets = columnBarOffsets(t, bars);
+    final barLine = t.deflate(stirrupDia * s + rad);
+    final offsets = columnBarOffsets(barLine, bars);
     for (final p in offsets) {
       canvas.drawCircle(p, rad, bar);
     }
