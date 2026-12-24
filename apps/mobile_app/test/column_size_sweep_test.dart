@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
 
+import 'loads_fixture.dart';
+
 // The sizing loop across eight building shapes: 192 rows. Every published size
 // is checked against the size its own demand asks for at that same size. This
 // is the sweep the workbook's defect was found with, run on the app.
@@ -19,9 +21,9 @@ void main() {
     const c = ColumnsConfig();
     final cases = <String, BuildingModel>{
       'demo': BuildingModel(),
-      'light 8': BuildingModel(designLoadKnm2: 8),
-      'heavy 16': BuildingModel(designLoadKnm2: 16),
-      'heavy 24': BuildingModel(designLoadKnm2: 24),
+      'light 8': BuildingModel(loads: loadsFor(8)),
+      'heavy 16': BuildingModel(loads: loadsFor(16)),
+      'heavy 24': BuildingModel(loads: loadsFor(24)),
       '3 floors': BuildingModel(floors: 3),
       '8 floors': BuildingModel(floors: 8),
       'narrow bays': BuildingModel(

@@ -12,6 +12,8 @@ import 'package:astruct/plan_editor.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'loads_fixture.dart';
+
 import 'app_frame.dart';
 
 // The judge for a member drawn by hand: the line he drew in 2D is the member the
@@ -49,8 +51,10 @@ void main() {
         ySpans: const [6, 6],
         floors: 3,
         storeyHeightM: 3.1,
-        designLoadKnm2: 10,
       );
+      // The design load the test designs on, written as the seven inputs a
+      // project stores: the project is handed loads, not a factored result.
+      putLoadsFor(AppState.instance.project!, 10);
       // A column the grid does not place, standing on the grid line y = 6
       // between the columns at x = 5 and x = 10.
       saveColumnRow(const ColumnInput(id: 'P1', x: 7.25, y: 6.0));

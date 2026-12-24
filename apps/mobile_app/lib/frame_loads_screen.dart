@@ -37,13 +37,16 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
 
   /// The project's one load model, not a second set of fields of this screen's
   /// own: editing here edits the loads the beams and the slabs are designed on.
-  FrameLoadInputs get _inputs =>
-      FrameLoadInputs.fromLoads(AppState.instance.loads);
+  /// The project's loads, or null while one of them is not entered. This
+  /// screen used to force the model with a null check, so a project with no
+  /// loads crashed it instead of saying what was missing.
+  FrameLoadInputs? get _inputs => FrameLoadInputs.ofLoads(AppState.instance.loads);
 
   @override
   void initState() {
     super.initState();
     final i = _inputs;
+    if (i == null) return;
     _text('slabDead', i.slabDeadKnm2);
     _text('finishes', i.finishesDeadKnm2);
     _text('live', i.liveKnm2);
@@ -95,6 +98,26 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       storeyHeights: _storeyHeights(),
     );
     final inputs = _inputs;
+    if (inputs == null) {
+      return Scaffold(
+        backgroundColor: context.palette.ground,
+        appBar: AppBar(
+          backgroundColor: context.palette.ground,
+          elevation: 0,
+          foregroundColor: context.palette.ink,
+          title: Text(tr('Frame loads')),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'This page is not computed: '
+            '${model.designLoadMissing ?? "the loads are not entered"}. '
+            'Enter the loads on the Loads screen and the frame fills itself.',
+            style: TextStyle(color: context.palette.review, height: 1.5),
+          ),
+        ),
+      );
+    }
     final result = computeFrameLoads(model, inputs);
     final heaviest = result.heaviestJoint;
     // One frame, not the whole grid: the X beams on the first grid line, which

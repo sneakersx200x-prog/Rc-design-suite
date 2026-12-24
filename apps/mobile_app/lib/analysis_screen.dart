@@ -19,9 +19,8 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
-  late final List<AnalysisLine> _lines = analysisForModel(
-    AppState.instance.model,
-  );
+  late final ({List<AnalysisLine> lines, String? refusal}) _analysis =
+      analysisForModel(AppState.instance.model);
 
   String _n(double v, [int places = 2]) => v.toStringAsFixed(places);
 
@@ -74,7 +73,16 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          for (final line in _lines) ...[
+          if (_analysis.refusal != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Text(
+                'No frame is solved: ${_analysis.refusal}. Enter the loads on '
+                'the Loads screen and this page fills itself.',
+                style: style(11.5, FontWeight.w400, p.warning),
+              ),
+            ),
+          for (final line in _analysis.lines) ...[
             Container(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               decoration: BoxDecoration(

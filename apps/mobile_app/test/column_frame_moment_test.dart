@@ -24,7 +24,7 @@ void main() {
     // The design takes the envelope over the storeys, so it is the largest of
     // the per-storey moments at that joint, not one storey's value.
     final byStorey = [
-      for (final level in frame.momentByStoreyKNm) level[2].abs(),
+      for (final level in frame!.momentByStoreyKNm) level[2].abs(),
     ];
     expect(c8.mxKNm, closeTo(byStorey.reduce((a, b) => a > b ? a : b), 1e-6));
     expect(
@@ -54,11 +54,11 @@ void main() {
   });
 
   test('pattern loading gives an interior support the moment a single case cancels', () {
-    final single = solveLineFrame(model, x2);
+    final single = solveLineFrame(model, x2)!;
     final enveloped = solveLineFrameEnveloped(model, x2);
     final singleMax = [for (final l in single.momentByStoreyKNm) l[1].abs()]
         .reduce((a, b) => a > b ? a : b);
-    final envMax = [for (final l in enveloped.momentByStoreyKNm) l[1].abs()]
+    final envMax = [for (final l in enveloped!.momentByStoreyKNm) l[1].abs()]
         .reduce((a, b) => a > b ? a : b);
     expect(envMax, greaterThan(singleMax + 1e-6));
   });

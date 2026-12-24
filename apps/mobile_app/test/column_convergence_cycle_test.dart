@@ -5,6 +5,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_screen.dart';
 
+import 'loads_fixture.dart';
+
 // The loop settles, or it says why it cannot.
 //
 // "Solve the frame on the sections, size the columns on the moments that come
@@ -25,7 +27,7 @@ void main() {
   });
 
   test('a heavier building settles instead of running out of passes', () {
-    final c = convergeColumns(BuildingModel(designLoadKnm2: 25));
+    final c = convergeColumns(BuildingModel(loads: loadsFor(25)));
     expect(
       c.converged,
       isTrue,
@@ -46,7 +48,7 @@ void main() {
   });
 
   test('a light building settles too, and holds nothing short', () {
-    final c = convergeColumns(BuildingModel(designLoadKnm2: 8));
+    final c = convergeColumns(BuildingModel(loads: loadsFor(8)));
     expect(c.converged, isTrue);
     // This building used to alternate on C5-G2 and C8-G2 between 300 and 350
     // and hold the larger. After his depth rule deepened the beams (e9ccdc5)
@@ -63,9 +65,9 @@ void main() {
 
   test('the held size carries its own demand, so nothing is held short', () {
     for (final m in [
-      BuildingModel(designLoadKnm2: 25),
-      BuildingModel(designLoadKnm2: 8),
-      BuildingModel(xSpans: [9, 9], ySpans: [9, 9], designLoadKnm2: 30),
+      BuildingModel(loads: loadsFor(25)),
+      BuildingModel(loads: loadsFor(8)),
+      BuildingModel(xSpans: [9, 9], ySpans: [9, 9], loads: loadsFor(30)),
     ]) {
       final c = convergeColumns(m);
       expect(c.converged, isTrue);
@@ -85,7 +87,7 @@ void main() {
   });
 
   test('the last pass is the one the design was built on', () {
-    final c = convergeColumns(BuildingModel(designLoadKnm2: 25));
+    final c = convergeColumns(BuildingModel(loads: loadsFor(25)));
     final last = c.passes.last;
     for (final code in c.sectionsMm.keys) {
       expect(
@@ -113,7 +115,7 @@ void cardTests() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: ColumnScreen(model: BuildingModel(designLoadKnm2: 25))),
+      MaterialApp(home: ColumnScreen(model: BuildingModel(loads: loadsFor(25)))),
     );
     await tester.pumpAndSettle();
 

@@ -18,22 +18,33 @@ class AnalysisLine {
   final LineFrameResult frame;
 }
 
-/// Every beam line's frame for this model, in the model's own order.
-List<AnalysisLine> analysisForModel(BuildingModel model) {
+/// Every beam line's frame for this model, in the model's own order, and the
+/// reason there is none when a load the frame needs is not entered.
+///
+/// A line that cannot be loaded is left out rather than solved on a zero, and
+/// [refusal] carries the sentence the screen prints: a table of frames built on
+/// a missing dead load is a table for another building.
+({List<AnalysisLine> lines, String? refusal}) analysisForModel(
+  BuildingModel model,
+) {
   const config = ColumnsConfig();
   final cache = <String, LineFrameResult>{};
-  return [
-    for (final l in model.beamLines)
-      AnalysisLine(
-        l.name,
-        solveLineFrameEnveloped(
-          model,
-          l,
-          floorsPerGroup: config.floorsPerGroup,
-          cache: cache,
-        ),
-      ),
-  ];
+  final lines = <AnalysisLine>[];
+  for (final l in model.beamLines) {
+    final f = solveLineFrameEnveloped(
+      model,
+      l,
+      floorsPerGroup: config.floorsPerGroup,
+      cache: cache,
+    );
+    if (f != null) lines.add(AnalysisLine(l.name, f));
+  }
+  return (
+    lines: lines,
+    refusal: lines.isEmpty
+        ? model.designLoadMissing ?? 'the frame has no loads to carry'
+        : null,
+  );
 }
 
 /// Equilibrium, line by line: the load put on the frame against the reactions

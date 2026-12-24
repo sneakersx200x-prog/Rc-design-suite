@@ -44,6 +44,29 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
       orElse: () => model.beamLines.first,
     );
     final env = envelopeLineFrame(model, line);
+    // No frame to draw: a load the frame needs is not entered, and the screen
+    // names it instead of drawing a diagram built on a zero.
+    if (env == null) {
+      return Scaffold(
+        backgroundColor: context.palette.ground,
+        appBar: AppBar(
+          backgroundColor: context.palette.ground,
+          elevation: 0,
+          foregroundColor: context.palette.ink,
+          title: Text(tr('Straining actions')),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'This frame is not solved: '
+            '${model.designLoadMissing ?? "the loads are not entered"}. '
+            'Enter the loads on the Loads screen and the diagrams fill '
+            'themselves.',
+            style: TextStyle(color: context.palette.review, height: 1.5),
+          ),
+        ),
+      );
+    }
     return SheetScaffold(
       title: tr('Straining actions'),
       subtitle: tr('FRAME ANALYSIS / ENVELOPE OVER THE LIVE PATTERNS'),

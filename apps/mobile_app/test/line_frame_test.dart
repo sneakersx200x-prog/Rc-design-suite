@@ -10,7 +10,7 @@ import 'package:astruct/line_frame.dart';
 void main() {
   final model = BuildingModel();
   final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
-  final result = solveLineFrame(model, x2);
+  final result = solveLineFrame(model, x2)!;
 
   test('the frame carries the load it is given', () {
     expect(result.totalReactionKN, closeTo(result.totalLoadKN, 1.0));

@@ -8,6 +8,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/member_graph.dart';
 import 'package:astruct/project_store.dart';
 
+import 'loads_fixture.dart';
+
 // A drawn member is the only thing that can reach a column off the grid, and a
 // member that reaches nothing is a line on a drawing. The graph is asked the
 // plain question - does each end stand on a column - and it answers with the
@@ -32,8 +34,10 @@ void main() {
       ySpans: const [6, 6],
       floors: 3,
       storeyHeightM: 3.1,
-      designLoadKnm2: 10,
     );
+    // The design load the test designs on, written as the seven inputs a
+    // project stores: the project is handed loads, not a factored result.
+    putLoadsFor(AppState.instance.project!, 10);
   });
 
   tearDown(() async {

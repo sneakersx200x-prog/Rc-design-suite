@@ -9,7 +9,7 @@ import 'package:astruct/building_model.dart';
 void main() {
   test('every line has a frame, and every frame balances', () {
     final model = BuildingModel();
-    final lines = analysisForModel(model);
+    final lines = analysisForModel(model).lines;
     expect(lines.length, model.beamLines.length);
     expect(lines.map((l) => l.name), model.beamLines.map((l) => l.name));
     for (final line in lines) {

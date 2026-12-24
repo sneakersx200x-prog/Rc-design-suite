@@ -7,6 +7,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 
+import 'loads_fixture.dart';
+
 void main() {
   test('the first pass solves on the model section, as the old design did', () {
     final model = BuildingModel();
@@ -72,8 +74,8 @@ void main() {
   });
 
   test('a heavier building takes at least as many passes as a light one', () {
-    final light = convergeColumns(BuildingModel(designLoadKnm2: 8));
-    final heavy = convergeColumns(BuildingModel(designLoadKnm2: 24));
+    final light = convergeColumns(BuildingModel(loads: loadsFor(8)));
+    final heavy = convergeColumns(BuildingModel(loads: loadsFor(24)));
     expect(heavy.passCount, greaterThanOrEqualTo(1));
     expect(light.passCount, greaterThanOrEqualTo(1));
     expect(

@@ -1273,18 +1273,24 @@ ColumnsDesign modelColumnDesign(
   // because the input can be *incomplete*: a line that is missing from it is a
   // column with no analysis, and that column is refused below rather than
   // designed on a stand-in number.
-  final frames =
-      analysis ??
-      <String, LineFrameResult>{
-        for (final l in model.beamLines)
-          l.name: solveLineFrameEnveloped(
-            model,
-            l,
-            columnSideMmByCode: columnSideMmByCode,
-            floorsPerGroup: config.floorsPerGroup,
-            cache: frameCache,
-          ),
-      };
+  final frames = <String, LineFrameResult>{};
+  if (analysis != null) {
+    frames.addAll(analysis);
+  } else {
+    for (final l in model.beamLines) {
+      final f = solveLineFrameEnveloped(
+        model,
+        l,
+        columnSideMmByCode: columnSideMmByCode,
+        floorsPerGroup: config.floorsPerGroup,
+        cache: frameCache,
+      );
+      // A line the loads cannot load is left out of the analysis, not solved
+      // on a zero: the column under it then has no frame and is refused below
+      // by name, which is the answer the engineer can act on.
+      if (f != null) frames[l.name] = f;
+    }
+  }
 
   final locations = <ColumnLocation>[];
   final unanalysed = <String>[];

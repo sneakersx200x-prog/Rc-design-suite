@@ -8,8 +8,8 @@ import 'package:astruct/line_frame.dart';
 void main() {
   final model = BuildingModel();
   final line = model.beamLines.firstWhere((l) => l.name == 'X1');
-  final env = envelopeLineFrame(model, line);
-  final mesh = buildLineFrame(model, line, spanLoads(model, line).dead);
+  final env = envelopeLineFrame(model, line)!;
+  final mesh = buildLineFrame(model, line, spanLoads(model, line)!.dead);
 
   bool horizontal(int member) =>
       (mesh.nodes[mesh.members[member].i].y -

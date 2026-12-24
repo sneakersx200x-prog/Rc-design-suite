@@ -216,7 +216,7 @@ void main() {
     final model = BuildingModel();
     final line = model.beamLines.first;
     final spans = [for (final b in line.beams) b.spanM];
-    final loads = spanLoads(model, line);
+    final loads = spanLoads(model, line)!;
     final w = [
       for (var i = 0; i < spans.length; i++) loads.dead[i] + loads.live[i],
     ];
@@ -268,7 +268,7 @@ void main() {
     // own end moment again.
     final model = BuildingModel();
     final line = model.beamLines.first;
-    final loads = spanLoads(model, line);
+    final loads = spanLoads(model, line)!;
     final w = [
       for (var i = 0; i < line.beams.length; i++) loads.dead[i] + loads.live[i],
     ];
