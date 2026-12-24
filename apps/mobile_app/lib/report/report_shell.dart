@@ -14,6 +14,35 @@ import 'report_fonts.dart';
 /// carried by the flow, and [page] keeps its height clear at the end of the
 /// flow so nothing can run under it.
 class ReportShell {
+  /// Every string this shell sets in the Latin style, with the place it came
+  /// from: the check on the strip.
+  ///
+  /// The report writers are English by design and the engines are not - a
+  /// column label is 'داخلي | interior' in the engine and 'interior' on the
+  /// page - so something has to strip the Arabic half, and until this list
+  /// existed nothing tested that it happened. Recorded in debug builds only;
+  /// release builds compile it away.
+  static final List<String> audit = [];
+
+  static String _cap(String s) {
+    assert(() {
+      audit.add('${_caller()}\u0001$s');
+      return true;
+    }());
+    return s;
+  }
+
+  /// The first frame outside this file: the writer that handed the string in.
+  static String _caller() {
+    for (final frame in StackTrace.current.toString().split('\n')) {
+      if (!frame.contains('report_shell.dart')) {
+        final m = RegExp(r'(\S+\.dart):(\d+)').firstMatch(frame);
+        if (m != null) return '${m.group(1)}:${m.group(2)}';
+      }
+    }
+    return '?';
+  }
+
   /// The tag legend, written once. It lived in two sheets as the same sentence
   /// and in two more as near-copies; a legend that drifts between sheets is a
   /// sheet that explains its tags differently from the sheet beside it.
@@ -116,7 +145,7 @@ class ReportShell {
                   ),
                 ] else
                   pw.Spacer(),
-                pw.Text(note, style: f.t(6.8, color: muted)),
+                pw.Text(_cap(note), style: f.t(6.8, color: muted)),
                 pw.SizedBox(height: footerReserve),
               ],
             ),
@@ -157,8 +186,11 @@ class ReportShell {
           pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
-              pw.Text(member, style: f.t(11.5, weight: pw.FontWeight.bold)),
-              pw.Text(subtitle, style: f.t(7.6, color: muted)),
+              pw.Text(
+                _cap(member),
+                style: f.t(11.5, weight: pw.FontWeight.bold),
+              ),
+              pw.Text(_cap(subtitle), style: f.t(7.6, color: muted)),
             ],
           ),
         ],
@@ -213,7 +245,7 @@ class ReportShell {
           spacing: 16,
           children: [
             for (final e in entries)
-              pw.Text('${e.$1}: ${e.$2}', style: f.t(7.6)),
+              pw.Text(_cap('${e.$1}: ${e.$2}'), style: f.t(7.6)),
           ],
         ),
       );
@@ -221,7 +253,7 @@ class ReportShell {
   static pw.Widget heading(ReportFonts f, String text) => pw.Row(
     children: [
       pw.Text(
-        text,
+        _cap(text),
         style: f.t(8, weight: pw.FontWeight.bold, color: muted),
       ),
       pw.SizedBox(width: 6),
@@ -250,11 +282,11 @@ class ReportShell {
     child: pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.SizedBox(width: 176, child: pw.Text(label, style: f.t(8))),
+        pw.SizedBox(width: 176, child: pw.Text(_cap(label), style: f.t(8))),
         pw.SizedBox(
           width: 62,
           child: pw.Text(
-            value,
+            _cap(value),
             textAlign: pw.TextAlign.right,
             style: f.t(8, weight: pw.FontWeight.bold),
           ),
@@ -262,10 +294,10 @@ class ReportShell {
         pw.SizedBox(width: 5),
         pw.SizedBox(
           width: 32,
-          child: pw.Text(unit, style: f.t(7.2, color: muted)),
+          child: pw.Text(_cap(unit), style: f.t(7.2, color: muted)),
         ),
         pw.Expanded(
-          child: pw.Text(source, style: f.t(7.2, color: muted)),
+          child: pw.Text(_cap(source), style: f.t(7.2, color: muted)),
         ),
         if (tag.isNotEmpty)
           pw.Container(
