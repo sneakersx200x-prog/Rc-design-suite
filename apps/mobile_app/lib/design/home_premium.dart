@@ -478,7 +478,17 @@ class _HomePremiumState extends State<HomePremium> {
                           for (final m in _modules)
                             SizedBox(
                               width: w,
-                              child: _Tile(module: m),
+                              // A tile carries a name a test can hold: the
+                              // audit that asks "can he get to this screen"
+                              // taps the tile, and a tile found by its title
+                              // text is ambiguous where two tiles share a
+                              // title (the Slabs module and the Slabs page).
+                              child: _Tile(
+                                key: ValueKey<String>(
+                                  'home-module-${moduleSlug(m.title)}',
+                                ),
+                                module: m,
+                              ),
                             ),
                         ],
                       );
@@ -986,8 +996,15 @@ class _Module {
   };
 }
 
+/// The name a tile is found by: its title, in one word, lower case.
+///
+/// It is the title and not an index, so a test names the module it means and a
+/// tile inserted above it does not move every key below.
+String moduleSlug(String title) =>
+    title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+
 class _Tile extends StatelessWidget {
-  const _Tile({required this.module});
+  const _Tile({super.key, required this.module});
   final _Module module;
 
   @override
