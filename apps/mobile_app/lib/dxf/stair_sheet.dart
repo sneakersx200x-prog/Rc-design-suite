@@ -229,10 +229,7 @@ void _views(
   // row, and the row's column takes the extra width.
   const detailScale = 5.0;
   final detailCellW = cellW(sheets.detail, detailScale);
-  final colA = math.max(
-    sideCellW,
-    planCellW + g + sectCellW + g + detailCellW,
-  );
+  final colA = math.max(sideCellW, planCellW + g + sectCellW + g + detailCellW);
   final colB = totalW - colA - g;
 
   final row1Y = footTop + row2H + g;

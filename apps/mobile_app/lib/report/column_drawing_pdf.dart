@@ -213,8 +213,6 @@ class ColumnDrawingPdfReport {
       }
     }
 
-
-
     final fs = 8.6 * labelScale;
     final small = 6.6 * labelScale;
 
@@ -224,7 +222,7 @@ class ColumnDrawingPdfReport {
     final ratio = (1 / (scale * 0.3528)).round();
     canvas
       ..setFillColor(ReportShell.muted)
-      ..drawString(font, small, '1:${ratio}', left, bottom - 34);
+      ..drawString(font, small, '1:$ratio', left, bottom - 34);
 
     // Extension lines: the dimension lines are tied to the section's own
     // corners, so a reader can see what each dimension measures.
