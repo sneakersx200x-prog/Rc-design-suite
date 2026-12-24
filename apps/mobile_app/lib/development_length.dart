@@ -108,10 +108,22 @@ double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
       BarSurface.deformed => math.max(40 * phiMm, 300),
     };
 
+/// The internal bend diameter D, printed 4-52 under table (4-7): 4 phi for a
+/// 240 grade, 6 phi for a high-grade bar from 6 to 25 mm, 8 phi at 25 mm and
+/// above. It is a diameter; the radius is D/2.
+///
+/// One function, because the stair module used to draw 4 phi for every bar
+/// while the bar schedules used 6 phi: two answers for one bend, and the stair's
+/// was tighter than the page allows on the bars it actually uses. At phi 12 the
+/// crank needs cover + phi + 6 phi = 109 mm, not the 80 that 4 phi gave.
+double bendDiameterFor({required double phiMm, double fy = 400}) =>
+    fy <= 240 ? 4 * phiMm : (phiMm >= 25 ? 8 * phiMm : 6 * phiMm);
+
 /// Table (4-9)'s multiple of φ for a deformed bar in tension at f_y 400, for a
-/// given f_cu. THE MULTIPLES BELOW ARE TRANSCRIBED, NOT YET READ AT SOURCE: the
-/// page itself has not been in hand, so this is the transcribed table and not
-/// the printed one. The floor it builds is only as good as those numbers. A grade between two tabulated ones takes the next lower grade's
+/// given f_cu. READ at printed 4-53 on the 2025 print (PDF page 133): the column
+/// for high-grade deformed bars at f_y 400 or 420, in tension. Every number
+/// below matches the page, so this is the printed table and not a transcription
+/// any more. A grade between two tabulated ones takes the next lower grade's
 /// multiple, which is the larger of the two and so the safe side; below the
 /// first grade the first multiple stands, above the last the last.
 double table49MultipleTension(double fcu) {
@@ -159,6 +171,14 @@ double developmentLengthMm({
   double gammaS = kGammaS,
   double gammaC = kGammaC,
 }) {
+  // Footnote *** of table (4-9) on printed 4-53, in the page's own words: a
+  // plain bar without a hook is not permitted. It is not a note to print beside
+  // a number - there is no number to print, so the call refuses.
+  if (tension && surface == BarSurface.plainWithRidges && end == BarEnd.straight) {
+    throw ArgumentError(
+      'a plain bar without a hook is not permitted in tension, printed 4-53',
+    );
+  }
   final fromEq = ldFromEquation(
     phiMm: phiMm,
     fy: fy,
@@ -169,10 +189,14 @@ double developmentLengthMm({
     gammaS: gammaS,
     gammaC: gammaC,
   );
-  // Table (4-9) is tabulated for a deformed bar in tension only. For a plain
-  // bar the equation's beta is 1.00 against the deformed 0.75, so the equation
-  // is already the larger of the two and the table adds nothing.
-  final fromTable = surface == BarSurface.deformed && tension
+  // Table (4-9) is tabulated for a deformed bar in tension only, at f_y 400 and
+  // 420 (the page's own column), and the page says above the table: for steel
+  // with f_y greater than 500, L_d is computed by Eq [4-66], not read off the
+  // table. So the table is a floor only up to that grade; above it the equation
+  // stands alone. For a plain bar the equation's beta is 1.00 against the
+  // deformed 0.75, so the equation is already the larger of the two and the
+  // table adds nothing.
+  final fromTable = surface == BarSurface.deformed && tension && fy <= 500
       ? table49LengthMm(phiMm: phiMm, fy: fy, fcu: fcu, end: end)
       : 0.0;
   return math.max(
@@ -203,12 +227,13 @@ bool lapsPermitted({required bool axialTension}) => !axialTension;
 double maxSplicedBarSpacingMm({required double lapMm}) =>
     math.min(150, 0.20 * lapMm);
 
-/// Table (4-9) on 4-53 as transcribed: L_d as a multiple of φ at η = 1.0,
-/// deformed bars in tension, by fcu. Transcribed, not read at source. The app
-/// treats it as a floor: Eq [4-66] lands under it at f_cu 20, 25 and 30 by up to
-/// 2.8 percent, so a bar given the equation's answer alone would be under the
-/// table as transcribed. When the printed page is read, these numbers are what
-/// has to be checked against it first.
+/// Table (4-9) on 4-53 as read: L_d as a multiple of φ at η = 1.0, deformed
+/// bars in tension, by fcu. Read at printed 4-53 (PDF 133) on the 2025 print; the
+/// page's footnotes are enforced beside it - ** a hooked bar takes 0.75 of the
+/// table, *** a plain bar without a hook is not permitted, * the minimum of item
+/// ج on 4-51 applies. The app treats it as a floor: Eq [4-66] lands under it at
+/// f_cu 20, 25 and 30 by up to 2.8 percent, and the table is the code's own
+/// tabulation for those grades.
 const List<(double, double)> kTable49DeformedTension = [
   (20, 60),
   (25, 55),

@@ -8,6 +8,7 @@ import 'dxf/stair_dxf.dart';
 import 'design/stair_view.dart';
 import 'design/tokens.dart';
 import 'design/usage_guide.dart';
+import 'guide_steps.dart';
 import 'l10n.dart';
 import 'number_input.dart';
 import 'report/export_button.dart';
@@ -60,6 +61,9 @@ class _StairsScreenState extends State<StairsScreen> {
     // covers are read before the design is: the screen and the sheet then print
     // the same number for the same reason.
     _project.covers = coverInputsFromAppState();
+    // The landing's support width comes from the project's beams, so the check
+    // judges a width the model actually has.
+    _project.modelBeamWidthMm = AppState.instance.model.beamWidthM * 1000;
     // The project's own grades, before the design is read: a stair is not
     // designed on the engine's 25 MPa, and a project without a grade gets the
     // refusal below instead of a flight.
@@ -82,7 +86,7 @@ class _StairsScreenState extends State<StairsScreen> {
           : (detail.refused
                 ? MColors.fail
                 : (detail.passes ? MColors.pass : MColors.review)),
-      tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS'],
+      tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS', 'GUIDE'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -111,23 +115,25 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
       ],
       footer: null,
-      children: [
-        ...switch (_tab) {
-          0 => _spaceTab(context),
-          // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
-          // stair the space refused has none, so those three print the refusal
-          // with its number instead of a schedule for a stair that is not there.
-          _ when !l.fits => _refusedTab(context),
-          // The space fits and the materials do not: the tabs that read the
-          // design say which value is missing and where it is entered, rather
-          // than a flight designed on a grade nobody entered.
-          _ when detail.refused => _noMaterialsTab(context),
-          1 => _designTab(context),
-          2 => _steelTab(context),
-          3 => _drawingsTab(context),
-          _ => _inputsTab(context),
-        },
-      ],
+      children: switch (_tab) {
+        0 => _spaceTab(context),
+        // The guide is the rules behind the numbers, not this stair's numbers,
+        // so it is offered whatever state the stair is in: a reader who cannot
+        // design yet can still read why.
+        5 => _guideTab(context),
+        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
+        // stair the space refused has none, so those three print the refusal
+        // with its number instead of a schedule for a stair that is not there.
+        _ when !l.fits => _refusedTab(context),
+        // The space fits and the materials do not: the tabs that read the
+        // design say which value is missing and where it is entered, rather
+        // than a flight designed on a grade nobody entered.
+        _ when detail.refused => _noMaterialsTab(context),
+        1 => _designTab(context),
+        2 => _steelTab(context),
+        3 => _drawingsTab(context),
+        _ => _inputsTab(context),
+      },
     );
   }
 
@@ -684,6 +690,17 @@ class _StairsScreenState extends State<StairsScreen> {
   // ---------------------------------------------------------------------------
   // STEEL — the bars, and the checks that they can be built.
   // ---------------------------------------------------------------------------
+  // GUIDE — the rules the numbers come from, one card per step, generated from
+  // guide/stairs-guide.json. Read only: nothing on this tab feeds a design, and
+  // a step with no engine behind it says so rather than showing a number.
+  List<Widget> _guideTab(BuildContext context) => [
+    const SectionLabel('THE RULES', trailing: 'FROM THE CLAUSES'),
+    for (final s in stairGuideStepData()) ...[
+      GuideStepCard(step: s),
+      const SizedBox(height: 8),
+    ],
+  ];
+
   List<Widget> _steelTab(BuildContext context) {
     final d = detail;
     return [
@@ -720,6 +737,23 @@ class _StairsScreenState extends State<StairsScreen> {
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: context.palette.ink,
+                            ),
+                          ),
+                        ),
+                        // Every number carries one of the two tags, with no
+                        // exception: a row a reader cannot classify is a row he
+                        // has to take on trust.
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Text(
+                            c.tag.label,
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
+                              color: c.tag == StairTag.codeVerified
+                                  ? MColors.pass
+                                  : context.palette.muted,
                             ),
                           ),
                         ),
@@ -781,7 +815,7 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Bend diameter',
         value: (d.crank.bendRadiusMm * 2).toStringAsFixed(0),
         unit: 'mm',
-        source: 'practice, 4 phi',
+        source: 'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm',
       ),
       const SizedBox(height: 10),
       for (final n in d.notes) _note(context, tr(n)),
@@ -1097,6 +1131,18 @@ class _StairsScreenState extends State<StairsScreen> {
     final s = _project.sheets;
     return [
       const SectionLabel('FOUR VIEWS, ONE STAIR', trailing: 'A3 READABLE'),
+      // The sheet prints 'typical floor' as the level line. The level on the
+      // drawing the engineer holds is his own, so a sheet that repeated a
+      // number it was never given would be inventing one.
+      _note(
+        context,
+        tr(
+          'The level line on this sheet reads "typical floor": the app has not '
+          'been given the level this stair serves, so it does not print one. '
+          'A level on your own S-09 is yours, and if it disagrees with the rise '
+          'the sheet says so in a note instead of moving the number.',
+        ),
+      ),
       ExportPdfButton(
         member: 'Stair',
         project: AppState.instance.projectName,
@@ -1231,6 +1277,46 @@ class _StairsScreenState extends State<StairsScreen> {
         base.bearingMm,
         (v) => _setBase(base.copyWith(bearingMm: v)),
         'mm',
+      ),
+      _numField(
+        context,
+        'Support width at the landing',
+        base.supportWidthMm ?? 0,
+        (v) => _setBase(
+          v <= 0
+              ? base.copyWith(clearSupportWidth: true)
+              : base.copyWith(supportWidthMm: v),
+        ),
+        'mm',
+      ),
+      _note(
+        context,
+        tr(
+          'L_d is developed from the support face, so the bearing plus this '
+          'width is the length the landing bars develop into. 0 means the '
+          'project has not stated one and the anchorage check fails and names '
+          'it. It comes from the beams in the model, not from a number in the '
+          'code.',
+        ),
+      ),
+      _numField(
+        context,
+        'Drop at the bottom landing',
+        base.dropMm ?? 0,
+        (v) => _setBase(
+          v <= 0 ? base.copyWith(clearDrop: true) : base.copyWith(dropMm: v),
+        ),
+        'mm',
+      ),
+      _note(
+        context,
+        tr(
+          'How far the first flight starts below the floor. 0 means no drop: '
+          'the flight starts at floor level, and the screen says so in words '
+          'rather than passing a zero as if it were measured. With a drop, the '
+          'bottom bars turn down into it and their anchorage is vertical, '
+          'measured from the face of the beam at the drop.',
+        ),
       ),
       _numField(
         context,

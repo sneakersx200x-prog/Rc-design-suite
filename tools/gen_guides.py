@@ -461,6 +461,54 @@ class SlabMove {
 """
 
 
+STAIR_HEADER = """// GENERATED from stairs-guide.json - do not hand-edit.
+// Source: ECP 203/2025 where a clause was read, the 2013 stair reference where
+// it was not, and the building code 119/2008 where the limit is its own.
+// Regenerate with: python3 tools/gen_guides.py --stairs <file.json>
+
+enum StairStepStatus { missing, sheetOnly, partial, inApp, assumption, notRead }
+
+class StairClause {
+  final String ref;
+  final String page;
+  const StairClause(this.ref, this.page);
+}
+
+class StairGuideStep {
+  final String id;
+  final String key;
+  final String n, title, check;
+  final String? cell, note;
+  final List<StairClause> clauses;
+  final StairStepStatus status;
+  final EqRef? eq;
+  const StairGuideStep({
+    this.id = '',
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.eq,
+  });
+}
+
+class StairGap {
+  final String title, clause, app, why;
+  const StairGap(this.title, this.clause, this.app, this.why);
+}
+
+class StairMove {
+  final String ref, was, now;
+  const StairMove(this.ref, this.was, this.now);
+}
+"""
+
+HEADERS['stair'] = STAIR_HEADER
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--beams')
@@ -468,6 +516,7 @@ def main():
     ap.add_argument('--footings')
     ap.add_argument('--walls')
     ap.add_argument('--slabs')
+    ap.add_argument('--stairs')
     ap.add_argument('--out', default='apps/mobile_app/lib')
     a = ap.parse_args()
 
@@ -527,6 +576,18 @@ def main():
         parts += emit_moves(d.get('moves', []), 'SlabMove', 'slabGuideMoves')
         parts += emit_strings('slabGuideNotRead', d.get('not_read', []))
         write(a.out + '/slab_guide.dart', parts)
+
+    if a.stairs:
+        d = json.load(open(a.stairs, encoding='utf8'))
+        hdr = header_with_enum(
+            'stair', 'StairStepStatus', statuses_used(d['steps']))
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts += emit_strings('stairGuideIntro', d.get('intro', []))
+        parts += emit_steps(
+            d['steps'], 'StairGuideStep', 'StairStepStatus', 'stairGuideSteps')
+        parts += emit_gaps(d.get('gaps', []), 'StairGap', 'stairGuideGaps')
+        parts += emit_moves(d.get('moves', []), 'StairMove', 'stairGuideMoves')
+        write(a.out + '/stair_guide.dart', parts)
 
     if a.walls:
         d = json.load(open(a.walls, encoding='utf8'))

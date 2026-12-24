@@ -936,9 +936,10 @@ PortalContinuityDesign _designContinuity(
     beamLd * 0.75 * ratio,
     ldMinimumMm(phiMm: input.topBarMm, surface: BarSurface.deformed),
   );
-  final bend = input.fy <= 240
-      ? 4 * input.topBarMm
-      : (input.topBarMm >= 25 ? 8 * input.topBarMm : 6 * input.topBarMm);
+  // The bend diameter is the one rule, in development_length.dart: 4 phi at a
+  // 240 grade, 6 phi up to 25 mm, 8 phi from 25. This file used to keep its own
+  // copy of it.
+  final bend = bendDiameterFor(phiMm: input.topBarMm, fy: input.fy);
   // 4-2-5-4-1 on printed p. 4-57: the end of a beam bar not less than 150 mm
   // from the support's axis. The bar ends at the column's face, half the
   // column's depth from the axis.
