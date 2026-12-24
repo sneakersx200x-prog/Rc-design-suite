@@ -351,11 +351,15 @@ class SheetTabs extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOut,
           style: _style(context, i),
-          child: Text(
-            tr(tabs[i]),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            softWrap: false,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: Text(
+              tr(tabs[i]),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+            ),
           ),
         ),
       ),
@@ -393,25 +397,18 @@ class SheetTabs extends StatelessWidget {
             )..layout();
             needed += tp.width + 24;
           }
-          if (needed <= cons.maxWidth || tabs.isEmpty) {
-            return Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  _tab(context, i, expanded: true),
-              ],
-            );
-          }
-          // The bar scrolls rather than cutting a label: on a phone the next
-          // tab peeking past the edge is the sign that there is more to the
-          // right, which a half-drawn word with an ellipsis never was.
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  _tab(context, i, expanded: false),
-              ],
-            ),
+          // Every tab is on the screen at every text size. The bar used to
+          // scroll when the labels did not fit, and a scrolling bar at 1.5 text
+          // on a 360 dp phone cut 'DRAWINGS' at the edge and put 'INPUTS' past
+          // it: a tab that exists and cannot be seen is a defect that looks
+          // like a design. Each label now scales down inside its own share, so
+          // the last tab is always drawn, always inside the screen, and always
+          // tappable.
+          return Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                _tab(context, i, expanded: true),
+            ],
           );
         },
       ),
