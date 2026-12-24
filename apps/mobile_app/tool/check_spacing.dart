@@ -69,11 +69,7 @@ void main() {
       };
       near(
         'cover exposure $e, fcu ${above ? 'above' : 'at or under'} 25',
-        codeCover(
-          exposure: e,
-          fcu: above ? 30 : 25,
-          largestBarMm: 0,
-        ).tableMm,
+        codeCover(exposure: e, fcu: above ? 30 : 25, largestBarMm: 0).tableMm,
         want,
       );
     }
@@ -102,12 +98,13 @@ void main() {
   isTrue(
     'a 40 mm aggregate fails the reinforced cap',
     computeAggregate(
-      const AggregateInputs(
-        nominalMaxMm: 40,
-        kind: AggregateType.carbonate,
-        member: AggregateMember.beam,
-      ),
-    ).checks.firstWhere((c) => c.id == 'cap').state == CheckState.fail,
+          const AggregateInputs(
+            nominalMaxMm: 40,
+            kind: AggregateType.carbonate,
+            member: AggregateMember.beam,
+          ),
+        ).checks.firstWhere((c) => c.id == 'cap').state ==
+        CheckState.fail,
   );
 
   print('-- clause 7-3-3-1, single bars: max(phi, 1.5 D)');

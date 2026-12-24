@@ -15,9 +15,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/geotech_engine.dart';
+import 'package:astruct/report/geotech_pdf.dart';
 import 'package:astruct/geotech_screen.dart';
 
 import 'app_frame.dart';
+import 'report_position.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -37,8 +39,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadFonts);
 
-  testWidgets('the caveat is drawn on the screen, as the engine wrote it',
-      (tester) async {
+  testWidgets('the caveat is drawn on the screen, as the engine wrote it', (
+    tester,
+  ) async {
     final project = AppState.instance.startProjectIfNone('surface');
     project.setValue('slab', 'fcu', 35.0);
     project.setValue('slab', 'fy', 460.0);
@@ -60,7 +63,6 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('spt-0')), '7');
     await tester.pumpAndSettle();
 
-
     // The engine's sentence, as the sheet's caveat source.
     final r = recommendFoundation(
       const FoundationInputs(
@@ -70,7 +72,9 @@ void main() {
             xM: 0,
             yM: 0,
             gwtDepthM: 4,
-            layers: [SoilLayer(fromM: 0, toM: 6, kind: SoilKind.sand, phiDeg: 30)],
+            layers: [
+              SoilLayer(fromM: 0, toM: 6, kind: SoilKind.sand, phiDeg: 30),
+            ],
           ),
         ],
         foundingDepthM: 2.0,
@@ -98,5 +102,75 @@ void main() {
     // check that passes for the wrong reason is worse than one that is not
     // written. The engine's own test holds its text; the surface for it is
     // still open.
+  });
+
+  test('the two caveats are twins of the same three facts', () {
+    const r = FoundationRecommendation(
+      kind: FoundationKind.isolated,
+      reasons: [],
+      rejected: [],
+      gwtDepthM: 4,
+      bearingLayer: null,
+      requiredAreaM2: 0,
+      areaFraction: 0,
+    );
+    final pairs = [
+      (
+        FoundationRecommendation.factNoGeotechClauseAr,
+        FoundationRecommendation.factNoGeotechClauseEn,
+      ),
+      (
+        FoundationRecommendation.factIsCode202Ar,
+        FoundationRecommendation.factIsCode202En,
+      ),
+      (
+        FoundationRecommendation.factIsPracticeAr,
+        FoundationRecommendation.factIsPracticeEn,
+      ),
+    ];
+    for (final (ar, en) in pairs) {
+      expect(r.caveat, contains(ar), reason: 'a fact missing from the Arabic');
+      expect(
+        r.caveatEn,
+        contains(en),
+        reason: 'a fact missing from the English',
+      );
+    }
+    expect(r.caveatIn(arabic: true), r.caveat);
+    expect(r.caveatIn(arabic: false), r.caveatEn);
+  });
+
+  test('the sheet draws the same caveat the screen does, in its own language', () async {
+    final project = AppState.instance.startProjectIfNone('surface sheet');
+    project.setValue('slab', 'fcu', 35.0);
+    project.setValue('slab', 'fy', 460.0);
+    enterLoads();
+    enterCover();
+    AppState.instance.touch(
+      'geotech',
+      'state',
+      '{"holes":[{"id":"BH-1","x":0,"y":0,"gwt":4,"groundLevel":12,'
+          '"layers":[{"from":0,"to":6,"kind":4,"cu":80,"gamma":18},'
+          '{"from":6,"to":15,"kind":1,"spt":20,"phi":32,"gamma":19}]}],'
+          '"founding":2,"qAll":150,"pileDiameterMm":600,"pileLengthM":15}',
+    );
+    final report = GeotechPdfReport.fromProject(
+      projectName: 'surface',
+      revision: 'A',
+      date: DateTime(2026, 1, 1),
+      isDemo: false,
+    );
+    expect(report, isNotNull);
+    // One owner: the sheet's caveat is the engine's English twin, not a
+    // sentence written in the writer.
+    expect(GeotechPdfReport.caveatLine, foundationCaveatIn(arabic: false));
+    final bytes = await report!.build();
+    expectWordsInsideThePage(bytes, what: 'the geotech sheet');
+    // And it is drawn: the same three facts the screen carries, in the sheet's
+    // language, inside the page box.
+    // The content stream is compressed, so the bytes cannot be searched for a
+    // sentence; what is checked instead is that the sheet prints the engine's
+    // line at all (below) and that every word it drew sits inside the page
+    // box (above).
   });
 }

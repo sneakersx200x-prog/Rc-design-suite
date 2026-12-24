@@ -42,7 +42,7 @@ void main() {
         columnSpacingM: 5,
         columnCount: 12,
       ),
-    )!!;
+    )!;
     expect(r.kind, FoundationKind.isolated);
     expect(r.requiredAreaM2, closeTo(100, 1e-9));
     expect(r.areaFraction, closeTo(100 / 600, 1e-9));
@@ -86,7 +86,7 @@ void main() {
   test('an allowable pressure under 100 kPa sends it to piles', () {
     final r = recommendFoundation(
       const FoundationInputs(
-        boreholes: const [_borehole],
+        boreholes: [_borehole],
         foundingDepthM: 2.0,
         allowableBearingKpa: 80,
         totalServiceLoadKN: 20000,
@@ -94,14 +94,14 @@ void main() {
         columnCount: 12,
         columnSpacingM: 5,
       ),
-    )!!;
+    )!;
     expect(r.kind, FoundationKind.piles);
   });
 
   test('footings that do not fit become a raft', () {
     final r = recommendFoundation(
       const FoundationInputs(
-        boreholes: const [_borehole],
+        boreholes: [_borehole],
         foundingDepthM: 2.0,
         allowableBearingKpa: 120,
         totalServiceLoadKN: 40000,
@@ -109,7 +109,7 @@ void main() {
         columnCount: 12,
         columnSpacingM: 5,
       ),
-    )!!;
+    )!;
     expect(r.kind, FoundationKind.raft);
     expect(r.areaFraction, greaterThan(0.5));
   });
@@ -182,7 +182,7 @@ void main() {
       expect(b.boreholeId, 'BH-2');
       expect(b.note, contains('BH-2'));
 
-      final flat = bearingAtFounding(const [_borehole], 2.0, flatQAllKpa: 200);
+      final flat = bearingAtFounding([_borehole], 2.0, flatQAllKpa: 200);
       expect(flat.fromLayers, isFalse);
       expect(flat.qAllKpa, 200);
       expect(flat.note, contains('رقم واحد'));

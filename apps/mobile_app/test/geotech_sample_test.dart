@@ -27,7 +27,13 @@ const _sample = Borehole(
   isSample: true,
   layers: [
     SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
-    SoilLayer(fromM: 1.5, toM: 6, kind: SoilKind.clay, cuKpa: 80, gammaKnm3: 18),
+    SoilLayer(
+      fromM: 1.5,
+      toM: 6,
+      kind: SoilKind.clay,
+      cuKpa: 80,
+      gammaKnm3: 18,
+    ),
     SoilLayer(
       fromM: 6,
       toM: 15,
@@ -46,7 +52,13 @@ const _his = Borehole(
   gwtDepthM: 4,
   layers: [
     SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
-    SoilLayer(fromM: 1.5, toM: 6, kind: SoilKind.clay, cuKpa: 80, gammaKnm3: 18),
+    SoilLayer(
+      fromM: 1.5,
+      toM: 6,
+      kind: SoilKind.clay,
+      cuKpa: 80,
+      gammaKnm3: 18,
+    ),
   ],
 );
 
@@ -88,17 +100,20 @@ void main() {
     expect(soilIsSample(const []), isFalse);
   });
 
-  test('no soil at all is a refusal, not a recommendation on an assumption', () {
-    final r = recommendFoundation(
-      const FoundationInputs(
-        boreholes: [],
-        foundingDepthM: 2.0,
-        allowableBearingKpa: 150,
-      ),
-    );
-    expect(r, isNull);
-    expect(kNoSoilRefusalAr, contains('جسة'));
-  });
+  test(
+    'no soil at all is a refusal, not a recommendation on an assumption',
+    () {
+      final r = recommendFoundation(
+        const FoundationInputs(
+          boreholes: [],
+          foundingDepthM: 2.0,
+          allowableBearingKpa: 150,
+        ),
+      );
+      expect(r, isNull);
+      expect(kNoSoilRefusalAr, contains('جسة'));
+    },
+  );
 
   test('the recommendation refuses on a sample, and gives none', () {
     final r = recommendFoundation(
@@ -134,22 +149,28 @@ void main() {
     expect(r, isNull);
   });
 
-  test('the flag survives the project\'s own JSON, and a plain hole reads as his',
-      () {
-    const sample = '[{"id":"BH-1","gwt":4,"isSample":true,"layers":[]}]';
-    const plain = '[{"id":"BH-1","gwt":4,"layers":[]}]';
-    expect(readBoreholes(sample).holes.single.isSample, isTrue);
-    expect(readBoreholes(plain).holes.single.isSample, isFalse);
-  });
+  test(
+    'the flag survives the project\'s own JSON, and a plain hole reads as his',
+    () {
+      const sample = '[{"id":"BH-1","gwt":4,"isSample":true,"layers":[]}]';
+      const plain = '[{"id":"BH-1","gwt":4,"layers":[]}]';
+      expect(readBoreholes(sample).holes.single.isSample, isTrue);
+      expect(readBoreholes(plain).holes.single.isSample, isFalse);
+    },
+  );
 
-  testWidgets('the ground level and the water alone do not make the soil his',
-      (tester) async {
+  testWidgets('the ground level and the water alone do not make the soil his', (
+    tester,
+  ) async {
     await _pump(tester);
     expect(find.textContaining('عيّنة'), findsWidgets);
 
     // His own ground level: the layers are still the sample's, so the sheet
     // stays refused. The resistance did not change, only the datum.
-    await tester.enterText(find.byKey(const ValueKey('groundLevel-BH-1')), '12');
+    await tester.enterText(
+      find.byKey(const ValueKey('groundLevel-BH-1')),
+      '12',
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('الطبقات لسه عيّنة'), findsWidgets);
 
@@ -165,8 +186,9 @@ void main() {
     expect(find.textContaining('التوصية'), findsWidgets);
   });
 
-  testWidgets('the button clears the sample and leaves the sheet empty',
-      (tester) async {
+  testWidgets('the button clears the sample and leaves the sheet empty', (
+    tester,
+  ) async {
     await _pump(tester);
     expect(find.textContaining('امسح العيّنة'), findsOneWidget);
 
@@ -189,9 +211,7 @@ void main() {
         diameterMm: 600,
         lengthM: 10,
         gwtDepthM: 50,
-        layers: [
-          SoilLayer(fromM: 0, toM: 10, kind: SoilKind.sand, phiDeg: 30),
-        ],
+        layers: [SoilLayer(fromM: 0, toM: 10, kind: SoilKind.sand, phiDeg: 30)],
       ),
     );
     expect(pile.review, isTrue);
@@ -200,26 +220,34 @@ void main() {
     expect(pile.skinKN, 0);
   });
 
-  test('the note names every layer with no gamma, not just that one is missing',
-      () {
-    final pile = pileCapacity(
-      const PileInputs(
-        type: PileType.boredCastInSitu,
-        diameterMm: 600,
-        lengthM: 12,
-        gwtDepthM: 50,
-        layers: [
-          SoilLayer(fromM: 0, toM: 3, kind: SoilKind.sand, phiDeg: 30),
-          SoilLayer(fromM: 3, toM: 6, kind: SoilKind.sand, phiDeg: 31, gammaKnm3: 19),
-          SoilLayer(fromM: 6, toM: 12, kind: SoilKind.sand, phiDeg: 32),
-        ],
-      ),
-    );
-    final note = pile.notes.firstWhere((n) => n.contains('γ'));
-    expect(note, contains('0.0–3.0'));
-    expect(note, contains('6.0–12.0'));
-    expect(note.contains('3.0–6.0'), isFalse);
-  });
+  test(
+    'the note names every layer with no gamma, not just that one is missing',
+    () {
+      final pile = pileCapacity(
+        const PileInputs(
+          type: PileType.boredCastInSitu,
+          diameterMm: 600,
+          lengthM: 12,
+          gwtDepthM: 50,
+          layers: [
+            SoilLayer(fromM: 0, toM: 3, kind: SoilKind.sand, phiDeg: 30),
+            SoilLayer(
+              fromM: 3,
+              toM: 6,
+              kind: SoilKind.sand,
+              phiDeg: 31,
+              gammaKnm3: 19,
+            ),
+            SoilLayer(fromM: 6, toM: 12, kind: SoilKind.sand, phiDeg: 32),
+          ],
+        ),
+      );
+      final note = pile.notes.firstWhere((n) => n.contains('γ'));
+      expect(note, contains('0.0–3.0'));
+      expect(note, contains('6.0–12.0'));
+      expect(note.contains('3.0–6.0'), isFalse);
+    },
+  );
 
   test('the layer\'s own gamma is the one the stress uses', () {
     PileCapacityResult withGamma(double g) => pileCapacity(
@@ -229,7 +257,13 @@ void main() {
         lengthM: 10,
         gwtDepthM: 50,
         layers: [
-          SoilLayer(fromM: 0, toM: 10, kind: SoilKind.sand, phiDeg: 30, gammaKnm3: g),
+          SoilLayer(
+            fromM: 0,
+            toM: 10,
+            kind: SoilKind.sand,
+            phiDeg: 30,
+            gammaKnm3: g,
+          ),
         ],
       ),
     );
@@ -240,21 +274,24 @@ void main() {
     expect(b.skinKN / a.skinKN, closeTo(20 / 18, 1e-6));
   });
 
-  testWidgets('the screen offers x, y and gamma, and gamma reaches the engine',
-      (tester) async {
-    await _pump(tester);
-    expect(find.byKey(const ValueKey('x-BH-1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('y-BH-1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('gamma-0')), findsOneWidget);
-    // The sample's layers now open with no unit weight at all.
-    await tester.enterText(find.byKey(const ValueKey('gamma-0')), '19');
-    await tester.pumpAndSettle();
-    // Typing a soil number is what makes the layers his.
-    expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);
-  });
+  testWidgets(
+    'the screen offers x, y and gamma, and gamma reaches the engine',
+    (tester) async {
+      await _pump(tester);
+      expect(find.byKey(const ValueKey('x-BH-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('y-BH-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('gamma-0')), findsOneWidget);
+      // The sample's layers now open with no unit weight at all.
+      await tester.enterText(find.byKey(const ValueKey('gamma-0')), '19');
+      await tester.pumpAndSettle();
+      // Typing a soil number is what makes the layers his.
+      expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);
+    },
+  );
 
-  testWidgets('the recommendation can be overridden, and the reason is kept',
-      (tester) async {
+  testWidgets('the recommendation can be overridden, and the reason is kept', (
+    tester,
+  ) async {
     final project = AppState.instance.startProjectIfNone('override');
     project.setValue('slab', 'fcu', 35.0);
     project.setValue('slab', 'fy', 460.0);

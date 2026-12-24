@@ -240,28 +240,28 @@ class _GeotechScreenState extends State<GeotechScreen> {
       'holes': [
         for (final h in _holes)
           if (!h.isSample)
-        for (final h in _holes)
-          {
-            'id': h.id,
-            'x': h.xM,
-            'y': h.yM,
-            'gwt': h.gwtDepthM,
-            'groundLevel': h.groundLevelM,
-            'layers': [
-              for (final l in h.layers)
-                {
-                  'from': l.fromM,
-                  'to': l.toM,
-                  'kind': l.kind.index,
-                  'spt': l.sptN,
-                  'cu': l.cuKpa,
-                  'phi': l.phiDeg,
-                  'gamma': l.gammaKnm3,
-                  'qAll': l.qAllKpa,
-                  'qAllSource': l.qAllSource.index,
-                },
-            ],
-          },
+            for (final h in _holes)
+              {
+                'id': h.id,
+                'x': h.xM,
+                'y': h.yM,
+                'gwt': h.gwtDepthM,
+                'groundLevel': h.groundLevelM,
+                'layers': [
+                  for (final l in h.layers)
+                    {
+                      'from': l.fromM,
+                      'to': l.toM,
+                      'kind': l.kind.index,
+                      'spt': l.sptN,
+                      'cu': l.cuKpa,
+                      'phi': l.phiDeg,
+                      'gamma': l.gammaKnm3,
+                      'qAll': l.qAllKpa,
+                      'qAllSource': l.qAllSource.index,
+                    },
+                ],
+              },
       ],
       'founding': _founding,
       'qAll': _qAll,
@@ -432,8 +432,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           const SizedBox(height: MSpace.sm),
           Text(
             isolateRuns(
-              r?.caveat ??
-                  (_noHoles ? kNoSoilRefusalAr : kSampleSoilRefusalAr),
+              r?.caveat ?? (_noHoles ? kNoSoilRefusalAr : kSampleSoilRefusalAr),
             ),
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.6),
@@ -512,169 +511,169 @@ class _GeotechScreenState extends State<GeotechScreen> {
               ),
             ),
           if (!_noHoles) ...[
-          _NumField(
-            key: ValueKey('gwt-${_current.id}'),
-            label: 'منسوب المياه الجوفية (م)',
-            value: _current.gwtDepthM,
-            source: 'من تقرير الجسات',
-            onChanged: (v) => _replaceHole(
-              Borehole(
-                id: _current.id,
-                xM: _current.xM,
-                yM: _current.yM,
-                gwtDepthM: v,
-                layers: _current.layers,
+            _NumField(
+              key: ValueKey('gwt-${_current.id}'),
+              label: 'منسوب المياه الجوفية (م)',
+              value: _current.gwtDepthM,
+              source: 'من تقرير الجسات',
+              onChanged: (v) => _replaceHole(
+                Borehole(
+                  id: _current.id,
+                  xM: _current.xM,
+                  yM: _current.yM,
+                  gwtDepthM: v,
+                  layers: _current.layers,
+                ),
               ),
             ),
-          ),
-          _NumField(
-            key: ValueKey('groundLevel-${_current.id}'),
-            label: 'منسوب سطح الأرض (م)',
-            value: _current.groundLevelM,
-            source: _current.hasLevel
-                ? 'من تقرير الجسات — المناسيب تحت محسوبة منه'
-                : 'مش مدخل — المناسيب مش هتتحسب، والعمق لوحده هو اللي بيتعرض',
-            onChanged: (v) => _replaceHole(
-              Borehole(
-                id: _current.id,
-                xM: _current.xM,
-                yM: _current.yM,
-                gwtDepthM: _current.gwtDepthM,
-                groundLevelM: v,
-                layers: _current.layers,
+            _NumField(
+              key: ValueKey('groundLevel-${_current.id}'),
+              label: 'منسوب سطح الأرض (م)',
+              value: _current.groundLevelM,
+              source: _current.hasLevel
+                  ? 'من تقرير الجسات — المناسيب تحت محسوبة منه'
+                  : 'مش مدخل — المناسيب مش هتتحسب، والعمق لوحده هو اللي بيتعرض',
+              onChanged: (v) => _replaceHole(
+                Borehole(
+                  id: _current.id,
+                  xM: _current.xM,
+                  yM: _current.yM,
+                  gwtDepthM: _current.gwtDepthM,
+                  groundLevelM: v,
+                  layers: _current.layers,
+                ),
               ),
             ),
-          ),
-          // Where the hole is on the plan. The model has carried x and y since
-          // the first version and there was no field for them, so every hole
-          // sat at the origin: a plan with one borehole on it, all of them.
-          Row(
-            children: [
-              Expanded(
-                child: _NumField(
-                  key: ValueKey('x-${_current.id}'),
-                  label: 'إحداثي x (م)',
-                  value: _current.xM,
-                  source: 'من تقرير الجسات — موقع الجسة على المسقط',
-                  onChanged: (v) => _replaceHole(
-                    Borehole(
-                      id: _current.id,
-                      xM: v,
-                      yM: _current.yM,
-                      gwtDepthM: _current.gwtDepthM,
-                      groundLevelM: _current.groundLevelM,
-                      layers: _current.layers,
+            // Where the hole is on the plan. The model has carried x and y since
+            // the first version and there was no field for them, so every hole
+            // sat at the origin: a plan with one borehole on it, all of them.
+            Row(
+              children: [
+                Expanded(
+                  child: _NumField(
+                    key: ValueKey('x-${_current.id}'),
+                    label: 'إحداثي x (م)',
+                    value: _current.xM,
+                    source: 'من تقرير الجسات — موقع الجسة على المسقط',
+                    onChanged: (v) => _replaceHole(
+                      Borehole(
+                        id: _current.id,
+                        xM: v,
+                        yM: _current.yM,
+                        gwtDepthM: _current.gwtDepthM,
+                        groundLevelM: _current.groundLevelM,
+                        layers: _current.layers,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: MSpace.sm),
-              Expanded(
-                child: _NumField(
-                  key: ValueKey('y-${_current.id}'),
-                  label: 'إحداثي y (م)',
-                  value: _current.yM,
-                  source: 'من تقرير الجسات — موقع الجسة على المسقط',
-                  onChanged: (v) => _replaceHole(
+                const SizedBox(width: MSpace.sm),
+                Expanded(
+                  child: _NumField(
+                    key: ValueKey('y-${_current.id}'),
+                    label: 'إحداثي y (م)',
+                    value: _current.yM,
+                    source: 'من تقرير الجسات — موقع الجسة على المسقط',
+                    onChanged: (v) => _replaceHole(
+                      Borehole(
+                        id: _current.id,
+                        xM: _current.xM,
+                        yM: v,
+                        gwtDepthM: _current.gwtDepthM,
+                        groundLevelM: _current.groundLevelM,
+                        layers: _current.layers,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            for (var i = 0; i < _current.layers.length; i++) ...[
+              _LayerRow(
+                key: ValueKey('layer-${_current.id}-$i'),
+                index: i,
+                layer: _current.layers[i],
+                groundLevelM: _current.groundLevelM,
+                onKind: (k) {
+                  final layers = [..._current.layers];
+                  final l = layers[i];
+                  layers[i] = SoilLayer(
+                    fromM: l.fromM,
+                    toM: l.toM,
+                    kind: k,
+                    sptN: l.sptN,
+                    cuKpa: l.cuKpa,
+                    phiDeg: l.phiDeg,
+                    gammaKnm3: l.gammaKnm3,
+                    qAllKpa: l.qAllKpa,
+                    qAllSource: l.qAllSource,
+                  );
+                  _replaceHole(
                     Borehole(
                       id: _current.id,
                       xM: _current.xM,
-                      yM: v,
+                      yM: _current.yM,
                       gwtDepthM: _current.gwtDepthM,
-                      groundLevelM: _current.groundLevelM,
-                      layers: _current.layers,
+                      layers: layers,
                     ),
-                  ),
-                ),
+                    soilEdit: true,
+                  );
+                },
+                onFrom: (v) => _editLayer(i, from: v),
+                onTo: (v) => _editLayer(i, to: v),
+                onStrength: (v) => _editLayer(i, strength: v),
+                onSpt: (v) => _editLayer(i, spt: v),
+                onQAll: (v) => _editLayer(i, qAll: v),
+                onQAllSource: (v) => _editLayer(i, qAllSource: v),
+                onGamma: (v) => _editLayer(i, gamma: v),
+                onRemove: () {
+                  final layers = [..._current.layers]..removeAt(i);
+                  _replaceHole(
+                    Borehole(
+                      id: _current.id,
+                      xM: _current.xM,
+                      yM: _current.yM,
+                      gwtDepthM: _current.gwtDepthM,
+                      layers: layers,
+                    ),
+                  );
+                },
+                p: p,
               ),
+              const SizedBox(height: MSpace.sm),
             ],
-          ),
-          for (var i = 0; i < _current.layers.length; i++) ...[
-            _LayerRow(
-              key: ValueKey('layer-${_current.id}-$i'),
-              index: i,
-              layer: _current.layers[i],
-              groundLevelM: _current.groundLevelM,
-              onKind: (k) {
-                final layers = [..._current.layers];
-                final l = layers[i];
-                layers[i] = SoilLayer(
-                  fromM: l.fromM,
-                  toM: l.toM,
-                  kind: k,
-                  sptN: l.sptN,
-                  cuKpa: l.cuKpa,
-                  phiDeg: l.phiDeg,
-                  gammaKnm3: l.gammaKnm3,
-                  qAllKpa: l.qAllKpa,
-                  qAllSource: l.qAllSource,
-                );
-                _replaceHole(
-                  Borehole(
-                    id: _current.id,
-                    xM: _current.xM,
-                    yM: _current.yM,
-                    gwtDepthM: _current.gwtDepthM,
-                    layers: layers,
-                  ),
-                  soilEdit: true,
-                );
-              },
-              onFrom: (v) => _editLayer(i, from: v),
-              onTo: (v) => _editLayer(i, to: v),
-              onStrength: (v) => _editLayer(i, strength: v),
-              onSpt: (v) => _editLayer(i, spt: v),
-              onQAll: (v) => _editLayer(i, qAll: v),
-              onQAllSource: (v) => _editLayer(i, qAllSource: v),
-              onGamma: (v) => _editLayer(i, gamma: v),
-              onRemove: () {
-                final layers = [..._current.layers]..removeAt(i);
-                _replaceHole(
-                  Borehole(
-                    id: _current.id,
-                    xM: _current.xM,
-                    yM: _current.yM,
-                    gwtDepthM: _current.gwtDepthM,
-                    layers: layers,
-                  ),
-                );
-              },
-              p: p,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _Chip(
+                text: '+ طبقة',
+                selected: false,
+                onTap: () {
+                  final last = _current.layers.isEmpty
+                      ? null
+                      : _current.layers.last;
+                  final from = last?.toM ?? 0;
+                  final layers = [
+                    ..._current.layers,
+                    SoilLayer(
+                      fromM: from,
+                      toM: from + 3,
+                      kind: SoilKind.sand,
+                      phiDeg: 30,
+                      gammaKnm3: 0,
+                    ),
+                  ];
+                  _replaceHole(
+                    Borehole(
+                      id: _current.id,
+                      xM: _current.xM,
+                      yM: _current.yM,
+                      gwtDepthM: _current.gwtDepthM,
+                      layers: layers,
+                    ),
+                  );
+                },
+              ),
             ),
-            const SizedBox(height: MSpace.sm),
-          ],
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _Chip(
-              text: '+ طبقة',
-              selected: false,
-              onTap: () {
-                final last = _current.layers.isEmpty
-                    ? null
-                    : _current.layers.last;
-                final from = last?.toM ?? 0;
-                final layers = [
-                  ..._current.layers,
-                  SoilLayer(
-                    fromM: from,
-                    toM: from + 3,
-                    kind: SoilKind.sand,
-                    phiDeg: 30,
-                    gammaKnm3: 0,
-                  ),
-                ];
-                _replaceHole(
-                  Borehole(
-                    id: _current.id,
-                    xM: _current.xM,
-                    yM: _current.yM,
-                    gwtDepthM: _current.gwtDepthM,
-                    layers: layers,
-                  ),
-                );
-              },
-            ),
-          ),
           ],
           const SizedBox(height: MSpace.lg),
 
@@ -751,188 +750,151 @@ class _GeotechScreenState extends State<GeotechScreen> {
             const SizedBox(height: MSpace.lg),
           ],
           if (r != null && !_noHoles) ...[
-          SectionLabel('التوصية'),
-          Container(
-            padding: const EdgeInsets.all(MSpace.md),
-            decoration: BoxDecoration(
-              color: p.fill.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(MRadius.md),
-              border: Border.all(color: p.brand),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  r.kind.labelAr,
-                  style: MTypeSheet.of(context).value.copyWith(color: p.brand),
-                ),
-                const SizedBox(height: 4),
-                if (r.onAssumption)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      isolateRuns(r.assumptionLine),
-                      style: MTypeSheet.of(context).item
-                          .copyWith(color: p.review, height: 1.5),
-                    ),
-                  ),
-                Text(
-                  'ضغط التصميم '
-                  '${_fig(_bearing.qAllKpa.toStringAsFixed(0), 'kPa')} — '
-                  '${isolateRuns(_bearing.note)}',
-                  style: MTypeSheet.of(context).item
-                      .copyWith(color: p.inkSoft, height: 1.5),
-                ),
-                const SizedBox(height: MSpace.sm),
-                for (final reason in r.reasons) ...[
-                  Text(
-                    isolateRuns(reason.text),
-                    style: MTypeSheet.of(context).item
-                        .copyWith(color: p.ink, height: 1.5),
-                  ),
-                  Text(
-                    isolateRuns(reason.source),
-                    style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
-                  ),
-                  const SizedBox(height: MSpace.sm),
-                ],
-                if (r.requiredAreaM2 > 0)
-                  Text(
-                    'المساحة المطلوبة '
-                    '${_fig(r.requiredAreaM2.toStringAsFixed(0), 'م²')}'
-                    '${r.areaFraction > 0 ? ' = ${_ltr('${(r.areaFraction * 100).toStringAsFixed(0)}٪')} من المسقط' : ''}',
-                    style: MTypeSheet.of(context).item
-                        .copyWith(color: p.inkSoft),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: MSpace.sm),
-          // The choice is his. The recommendation is a judgement, so it is a
-          // suggestion with its reason beside it, and a tap takes another type
-          // - with the reason for leaving the advice, because that reason is
-          // the engineering and the only part anyone can review later.
-          Wrap(
-            spacing: MSpace.sm,
-            runSpacing: MSpace.sm,
-            children: [
-              for (final k in FoundationKind.values)
-                _Chip(
-                  text: k == r.kind ? '${k.labelAr} · التوصية' : k.labelAr,
-                  selected: _shownKind == k,
-                  onTap: () {
-                    setState(() {
-                      _chosenKind = k == r.kind ? null : k;
-                      if (_chosenKind == null) _chosenReason = '';
-                    });
-                    _persist();
-                  },
-                ),
-            ],
-          ),
-          if (_overridden) ...[
-            const SizedBox(height: MSpace.sm),
+            SectionLabel('التوصية'),
             Container(
               padding: const EdgeInsets.all(MSpace.md),
               decoration: BoxDecoration(
-                color: p.fill.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(MRadius.sm),
-                border: Border.all(color: p.review),
+                color: p.fill.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(MRadius.md),
+                border: Border.all(color: p.brand),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'اخترت ${_chosenKind!.labelAr} بدل توصية التربة '
-                    '(${r.kind.labelAr}) — اكتب ليه، لأن ده اللي هيتقرا بعدين.',
-                    style: MTypeSheet.of(context).item.copyWith(
-                      color: p.ink,
-                      height: 1.5,
+                    r.kind.labelAr,
+                    style: MTypeSheet.of(context).value
+                        .copyWith(color: p.brand),
+                  ),
+                  const SizedBox(height: 4),
+                  if (r.onAssumption)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        isolateRuns(r.assumptionLine),
+                        style: MTypeSheet.of(context).item
+                            .copyWith(color: p.review, height: 1.5),
+                      ),
                     ),
+                  Text(
+                    'ضغط التصميم '
+                    '${_fig(_bearing.qAllKpa.toStringAsFixed(0), 'kPa')} — '
+                    '${isolateRuns(_bearing.note)}',
+                    style: MTypeSheet.of(context).item
+                        .copyWith(color: p.inkSoft, height: 1.5),
                   ),
-                  _ReasonField(
-                    initial: _chosenReason,
-                    onChanged: (v) {
-                      _chosenReason = v;
-                      _persist();
-                    },
-                  ),
+                  const SizedBox(height: MSpace.sm),
+                  for (final reason in r.reasons) ...[
+                    Text(
+                      isolateRuns(reason.text),
+                      style: MTypeSheet.of(context).item
+                          .copyWith(color: p.ink, height: 1.5),
+                    ),
+                    Text(
+                      isolateRuns(reason.source),
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(color: p.muted),
+                    ),
+                    const SizedBox(height: MSpace.sm),
+                  ],
+                  if (r.requiredAreaM2 > 0)
+                    Text(
+                      'المساحة المطلوبة '
+                      '${_fig(r.requiredAreaM2.toStringAsFixed(0), 'م²')}'
+                      '${r.areaFraction > 0 ? ' = ${_ltr('${(r.areaFraction * 100).toStringAsFixed(0)}٪')} من المسقط' : ''}',
+                      style: MTypeSheet.of(context).item
+                          .copyWith(color: p.inkSoft),
+                    ),
                 ],
               ),
             ),
-          ],
-          for (final rej in r.rejected)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                '• ${isolateRuns(rej.text)}',
-                style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
-              ),
+            const SizedBox(height: MSpace.sm),
+            // The choice is his. The recommendation is a judgement, so it is a
+            // suggestion with its reason beside it, and a tap takes another type
+            // - with the reason for leaving the advice, because that reason is
+            // the engineering and the only part anyone can review later.
+            Wrap(
+              spacing: MSpace.sm,
+              runSpacing: MSpace.sm,
+              children: [
+                for (final k in FoundationKind.values)
+                  _Chip(
+                    text: k == r.kind ? '${k.labelAr} · التوصية' : k.labelAr,
+                    selected: _shownKind == k,
+                    onTap: () {
+                      setState(() {
+                        _chosenKind = k == r.kind ? null : k;
+                        if (_chosenKind == null) _chosenReason = '';
+                      });
+                      _persist();
+                    },
+                  ),
+              ],
             ),
-          const SizedBox(height: MSpace.lg),
-
-          // ---- piles ------------------------------------------------------
-          SectionLabel('الخوازيق'),
-          if (!_pileTouched) ...[
-            Container(
-              padding: const EdgeInsets.all(MSpace.md),
-              margin: const EdgeInsets.only(bottom: MSpace.sm),
-              decoration: BoxDecoration(
-                color: p.fill.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(MRadius.sm),
-                border: Border.all(color: p.hairline),
-              ),
-              child: Text(
-                isolateRuns(
-                  'مفيش بيانات خوازيق محفوظة للمشروع ده. القطر والطول اللي تحت '
-                  'افتراضيين (٦٠٠ مم / ١٥ م) — مش من تصميمك، وأول ما تعدّلهم '
-                  'بيتحفظوا مع الجسات.',
+            if (_overridden) ...[
+              const SizedBox(height: MSpace.sm),
+              Container(
+                padding: const EdgeInsets.all(MSpace.md),
+                decoration: BoxDecoration(
+                  color: p.fill.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                  border: Border.all(color: p.review),
                 ),
-                style: MTypeSheet.of(context).meta
-                    .copyWith(color: p.ink, height: 1.5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'اخترت ${_chosenKind!.labelAr} بدل توصية التربة '
+                      '(${r.kind.labelAr}) — اكتب ليه، لأن ده اللي هيتقرا بعدين.',
+                      style: MTypeSheet.of(context).item
+                          .copyWith(color: p.ink, height: 1.5),
+                    ),
+                    _ReasonField(
+                      initial: _chosenReason,
+                      onChanged: (v) {
+                        _chosenReason = v;
+                        _persist();
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-          Container(
-            padding: const EdgeInsets.all(MSpace.md),
-            margin: const EdgeInsets.only(bottom: MSpace.md),
-            decoration: BoxDecoration(
-              color: p.fill.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(MRadius.sm),
-              border: Border.all(color: p.review),
-            ),
-            child: Text(
-              isolateRuns(
-                'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — '
-                'راجعها مع تقرير الجسات.',
+            ],
+            for (final rej in r.rejected)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '• ${isolateRuns(rej.text)}',
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+                ),
               ),
-              style: MTypeSheet.of(context).item
-                  .copyWith(color: p.ink, height: 1.5),
-            ),
-          ),
-          _NumField(
-            key: const ValueKey('pileTotalLoad'),
-            label: 'الحمل الكلي على الخوازيق ${_unit('kN')}',
-            value: _totalLoadKN,
-            source: 'من تحليل المبنى — صفر يعني العدد مش محسوب',
-            onChanged: (v) {
-              setState(() => _totalLoadKN = v);
-              _persist();
-            },
-          ),
-          Text(
-            isolateRuns(
-              'الطبقات اللي السعة محسوبة عليها هي طبقات جسة ${_current.id} '
-              '(نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدّله تحت.',
-            ),
-            style: MTypeSheet.of(context).meta
-                .copyWith(color: p.inkSoft, height: 1.5),
-          ),
-          const SizedBox(height: MSpace.sm),
-          if (pile.review)
+            const SizedBox(height: MSpace.lg),
+
+            // ---- piles ------------------------------------------------------
+            SectionLabel('الخوازيق'),
+            if (!_pileTouched) ...[
+              Container(
+                padding: const EdgeInsets.all(MSpace.md),
+                margin: const EdgeInsets.only(bottom: MSpace.sm),
+                decoration: BoxDecoration(
+                  color: p.fill.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                  border: Border.all(color: p.hairline),
+                ),
+                child: Text(
+                  isolateRuns(
+                    'مفيش بيانات خوازيق محفوظة للمشروع ده. القطر والطول اللي تحت '
+                    'افتراضيين (٦٠٠ مم / ١٥ م) — مش من تصميمك، وأول ما تعدّلهم '
+                    'بيتحفظوا مع الجسات.',
+                  ),
+                  style: MTypeSheet.of(context).meta
+                      .copyWith(color: p.ink, height: 1.5),
+                ),
+              ),
+            ],
             Container(
               padding: const EdgeInsets.all(MSpace.md),
-              margin: const EdgeInsets.only(bottom: MSpace.sm),
+              margin: const EdgeInsets.only(bottom: MSpace.md),
               decoration: BoxDecoration(
                 color: p.fill.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(MRadius.sm),
@@ -940,234 +902,275 @@ class _GeotechScreenState extends State<GeotechScreen> {
               ),
               child: Text(
                 isolateRuns(
-                  'السعة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. '
-                  'إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
+                  'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — '
+                  'راجعها مع تقرير الجسات.',
                 ),
                 style: MTypeSheet.of(context).item
-                    .copyWith(color: p.review, height: 1.5),
+                    .copyWith(color: p.ink, height: 1.5),
               ),
             ),
-          for (final t in PileType.values) ...[
-            _PileCard(
-              info: pileTypes[t]!,
-              selected: t == _type,
-              onTap: () => _setPile(() => _type = t),
-              p: p,
+            _NumField(
+              key: const ValueKey('pileTotalLoad'),
+              label: 'الحمل الكلي على الخوازيق ${_unit('kN')}',
+              value: _totalLoadKN,
+              source: 'من تحليل المبنى — صفر يعني العدد مش محسوب',
+              onChanged: (v) {
+                setState(() => _totalLoadKN = v);
+                _persist();
+              },
+            ),
+            Text(
+              isolateRuns(
+                'الطبقات اللي السعة محسوبة عليها هي طبقات جسة ${_current.id} '
+                '(نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدّله تحت.',
+              ),
+              style: MTypeSheet.of(context).meta
+                  .copyWith(color: p.inkSoft, height: 1.5),
             ),
             const SizedBox(height: MSpace.sm),
-          ],
-          const SizedBox(height: MSpace.sm),
-          _NumField(
-            key: const ValueKey('diameter'),
-            label: 'قطر الخازوق (مم)',
-            value: _diameter,
-            source: 'من تصميمك — المدى العملي للنوع مكتوب فوق',
-            onChanged: (v) => _setPile(() => _diameter = v),
-          ),
-          _NumField(
-            key: const ValueKey('length'),
-            label: 'طول الخازوق (م)',
-            value: _length,
-            source: 'من منسوب القاعدة لأسفل',
-            onChanged: (v) => _setPile(() => _length = v),
-          ),
-          _NumField(
-            key: const ValueKey('alpha'),
-            label: 'α (طفلة) — صفر يعني معامل النوع',
-            value: _alpha,
-            source:
-                'أصل هندسي: ${pileTypes[_type]!.alpha.toStringAsFixed(2)} للنوع، وتُستبدل بقيمة التقرير',
-            onChanged: (v) => _setPile(() => _alpha = v),
-          ),
-          _NumField(
-            key: const ValueKey('k'),
-            label: 'K (رمل) — صفر يعني معامل النوع',
-            value: _k,
-            source:
-                'أصل هندسي: ${pileTypes[_type]!.k.toStringAsFixed(2)} للنوع',
-            onChanged: (v) => _setPile(() => _k = v),
-          ),
-          _NumField(
-            key: const ValueKey('fs'),
-            label: 'معامل الأمان',
-            value: _fs,
-            source: 'أصل هندسي: ٢٫٥ افتراضي',
-            onChanged: (v) => _setPile(() => _fs = v),
-          ),
-          _NumField(
-            key: const ValueKey('nq'),
-            label: 'Nq للارتكاز في الرمل',
-            value: _nq,
-            source: 'أصل هندسي: ٣٠ افتراضي',
-            onChanged: (v) => _setPile(() => _nq = v),
-          ),
-          const SizedBox(height: MSpace.sm),
-          Container(
-            padding: const EdgeInsets.all(MSpace.md),
-            decoration: BoxDecoration(
-              color: p.fill.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(MRadius.md),
-              border: Border.all(color: p.hairline),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _kv('المساحة A', '${pile.baseAreaM2.toStringAsFixed(4)} م²', p),
-                _kv('المحيط', '${pile.perimeterM.toStringAsFixed(3)} م', p),
-                _kv(
-                  'ارتكاز الوحدة',
-                  _fig(pile.baseUnitKpa.toStringAsFixed(1), 'kPa'),
-                  p,
+            if (pile.review)
+              Container(
+                padding: const EdgeInsets.all(MSpace.md),
+                margin: const EdgeInsets.only(bottom: MSpace.sm),
+                decoration: BoxDecoration(
+                  color: p.fill.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                  border: Border.all(color: p.review),
                 ),
-                _kv('الارتكاز', '${pile.baseKN.toStringAsFixed(1)} kN', p),
-                _kv('الاحتكاك', '${pile.skinKN.toStringAsFixed(1)} kN', p),
-                _kv('الأقصى', '${pile.ultimateKN.toStringAsFixed(1)} kN', p),
-                _kv(
-                  'المسموح (÷ ${_ltr(pile.safetyFactor.toStringAsFixed(1))})',
-                  '${pile.allowableKN.toStringAsFixed(1)} kN',
-                  p,
-                  strong: true,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  isolateRuns(kPileBasis),
-                  style: MTypeSheet.of(context).meta
+                child: Text(
+                  isolateRuns(
+                    'السعة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. '
+                    'إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
+                  ),
+                  style: MTypeSheet.of(context).item
                       .copyWith(color: p.review, height: 1.5),
                 ),
-                const SizedBox(height: MSpace.sm),
-                // The basis is the line above; the engine also carries it in
-                // its notes, and printing it twice read as two findings.
-                for (final n in pile.notes)
-                  if (n != kPileBasis)
-                    Text(
-                      '• ${isolateRuns(n)}',
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(color: p.muted, height: 1.4),
-                    ),
-              ],
+              ),
+            for (final t in PileType.values) ...[
+              _PileCard(
+                info: pileTypes[t]!,
+                selected: t == _type,
+                onTap: () => _setPile(() => _type = t),
+                p: p,
+              ),
+              const SizedBox(height: MSpace.sm),
+            ],
+            const SizedBox(height: MSpace.sm),
+            _NumField(
+              key: const ValueKey('diameter'),
+              label: 'قطر الخازوق (مم)',
+              value: _diameter,
+              source: 'من تصميمك — المدى العملي للنوع مكتوب فوق',
+              onChanged: (v) => _setPile(() => _diameter = v),
             ),
-          ),
-          Text(
-            isolateRuns(
-              'فحص ممارسة: ارتكاز الوحدة فوق '
-              '${_fig(kPileBaseReviewKpa.toStringAsFixed(0), 'kPa')} بيتعلَّم '
-              'مراجعة — ومفيش بند بيحدد السقف، فالرقم مش بيتسقّف.',
+            _NumField(
+              key: const ValueKey('length'),
+              label: 'طول الخازوق (م)',
+              value: _length,
+              source: 'من منسوب القاعدة لأسفل',
+              onChanged: (v) => _setPile(() => _length = v),
             ),
-            style: MTypeSheet.of(context).meta
-                .copyWith(color: p.muted, height: 1.5),
-          ),
-          if (_totalLoadKN > 0) ...[
-            const SizedBox(height: MSpace.md),
-            Builder(
-              builder: (context) {
-                final g = pileGroup(
-                  totalLoadKN: _totalLoadKN,
-                  base: PileInputs(
-                    type: _type,
-                    diameterMm: _diameter,
-                    lengthM: _length,
-                    layers: _current.layers,
-                    gwtDepthM: _current.gwtDepthM,
-                    alphaOverride: _alpha,
-                    kOverride: _k,
-                    safetyFactor: _fs,
-                    nq: _nq,
-                    qbCapKpa: _qbCap,
+            _NumField(
+              key: const ValueKey('alpha'),
+              label: 'α (طفلة) — صفر يعني معامل النوع',
+              value: _alpha,
+              source:
+                  'أصل هندسي: ${pileTypes[_type]!.alpha.toStringAsFixed(2)} للنوع، وتُستبدل بقيمة التقرير',
+              onChanged: (v) => _setPile(() => _alpha = v),
+            ),
+            _NumField(
+              key: const ValueKey('k'),
+              label: 'K (رمل) — صفر يعني معامل النوع',
+              value: _k,
+              source:
+                  'أصل هندسي: ${pileTypes[_type]!.k.toStringAsFixed(2)} للنوع',
+              onChanged: (v) => _setPile(() => _k = v),
+            ),
+            _NumField(
+              key: const ValueKey('fs'),
+              label: 'معامل الأمان',
+              value: _fs,
+              source: 'أصل هندسي: ٢٫٥ افتراضي',
+              onChanged: (v) => _setPile(() => _fs = v),
+            ),
+            _NumField(
+              key: const ValueKey('nq'),
+              label: 'Nq للارتكاز في الرمل',
+              value: _nq,
+              source: 'أصل هندسي: ٣٠ افتراضي',
+              onChanged: (v) => _setPile(() => _nq = v),
+            ),
+            const SizedBox(height: MSpace.sm),
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(MRadius.md),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _kv(
+                    'المساحة A',
+                    '${pile.baseAreaM2.toStringAsFixed(4)} م²',
+                    p,
                   ),
-                  foundingDepthM: _founding,
-                  boreholeBottomM: _current.bottomM,
-                  groundLevelM: _current.groundLevelM,
-                );
-                return Container(
-                  padding: const EdgeInsets.all(MSpace.md),
-                  decoration: BoxDecoration(
-                    color: p.fill.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(MRadius.md),
-                    border: Border.all(
-                      color: g.feasible && g.warning.isEmpty
-                          ? p.hairline
-                          : p.review,
-                    ),
+                  _kv('المحيط', '${pile.perimeterM.toStringAsFixed(3)} م', p),
+                  _kv(
+                    'ارتكاز الوحدة',
+                    _fig(pile.baseUnitKpa.toStringAsFixed(1), 'kPa'),
+                    p,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                  _kv('الارتكاز', '${pile.baseKN.toStringAsFixed(1)} kN', p),
+                  _kv('الاحتكاك', '${pile.skinKN.toStringAsFixed(1)} kN', p),
+                  _kv('الأقصى', '${pile.ultimateKN.toStringAsFixed(1)} kN', p),
+                  _kv(
+                    'المسموح (÷ ${_ltr(pile.safetyFactor.toStringAsFixed(1))})',
+                    '${pile.allowableKN.toStringAsFixed(1)} kN',
+                    p,
+                    strong: true,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    isolateRuns(kPileBasis),
+                    style: MTypeSheet.of(context).meta
+                        .copyWith(color: p.review, height: 1.5),
+                  ),
+                  const SizedBox(height: MSpace.sm),
+                  // The basis is the line above; the engine also carries it in
+                  // its notes, and printing it twice read as two findings.
+                  for (final n in pile.notes)
+                    if (n != kPileBasis)
                       Text(
-                        'من الحمل للعدد والطول',
-                        style: MTypeSheet.of(context).item.copyWith(
-                          color: p.ink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        isolateRuns(g.line),
-                        style: MTypeSheet.of(context).item
-                            .copyWith(color: p.ink, height: 1.5),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        isolateRuns(
-                          g.bearingLayerAr == kNoBearingLayerAr
-                              ? 'قاعدة الخازوق مش جوّه أي طبقة · أقصى طول في '
-                                    'الجسة '
-                                    '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}'
-                              : 'القاعدة في ${g.bearingLayerAr} · أقصى طول في '
-                                    'الجسة '
-                                    '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}',
-                        ),
+                        '• ${isolateRuns(n)}',
                         style: MTypeSheet.of(context).meta
                             .copyWith(color: p.muted, height: 1.4),
                       ),
-                      if (g.warning.isNotEmpty) ...[
+                ],
+              ),
+            ),
+            Text(
+              isolateRuns(
+                'فحص ممارسة: ارتكاز الوحدة فوق '
+                '${_fig(kPileBaseReviewKpa.toStringAsFixed(0), 'kPa')} بيتعلَّم '
+                'مراجعة — ومفيش بند بيحدد السقف، فالرقم مش بيتسقّف.',
+              ),
+              style: MTypeSheet.of(context).meta
+                  .copyWith(color: p.muted, height: 1.5),
+            ),
+            if (_totalLoadKN > 0) ...[
+              const SizedBox(height: MSpace.md),
+              Builder(
+                builder: (context) {
+                  final g = pileGroup(
+                    totalLoadKN: _totalLoadKN,
+                    base: PileInputs(
+                      type: _type,
+                      diameterMm: _diameter,
+                      lengthM: _length,
+                      layers: _current.layers,
+                      gwtDepthM: _current.gwtDepthM,
+                      alphaOverride: _alpha,
+                      kOverride: _k,
+                      safetyFactor: _fs,
+                      nq: _nq,
+                      qbCapKpa: _qbCap,
+                    ),
+                    foundingDepthM: _founding,
+                    boreholeBottomM: _current.bottomM,
+                    groundLevelM: _current.groundLevelM,
+                  );
+                  return Container(
+                    padding: const EdgeInsets.all(MSpace.md),
+                    decoration: BoxDecoration(
+                      color: p.fill.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(MRadius.md),
+                      border: Border.all(
+                        color: g.feasible && g.warning.isEmpty
+                            ? p.hairline
+                            : p.review,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'من الحمل للعدد والطول',
+                          style: MTypeSheet.of(context).item.copyWith(
+                            color: p.ink,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         Text(
-                          isolateRuns(g.warning),
+                          isolateRuns(g.line),
+                          style: MTypeSheet.of(context).item
+                              .copyWith(color: p.ink, height: 1.5),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          isolateRuns(
+                            g.bearingLayerAr == kNoBearingLayerAr
+                                ? 'قاعدة الخازوق مش جوّه أي طبقة · أقصى طول في '
+                                      'الجسة '
+                                      '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}'
+                                : 'القاعدة في ${g.bearingLayerAr} · أقصى طول في '
+                                      'الجسة '
+                                      '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}',
+                          ),
                           style: MTypeSheet.of(context).meta
-                              .copyWith(color: p.review, height: 1.5),
+                              .copyWith(color: p.muted, height: 1.4),
+                        ),
+                        if (g.warning.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            isolateRuns(g.warning),
+                            style: MTypeSheet.of(context).meta
+                                .copyWith(color: p.review, height: 1.5),
+                          ),
+                        ],
+                        const SizedBox(height: 6),
+                        Text(
+                          isolateRuns(
+                            'تقدير ممارسة — مش تصميم معتمد: العدد والطول '
+                            'بيتحسبوا بنفس معادلات السعة اللي فوق، والكود المصري '
+                            '٢٠٣ مالوش بند خوازيق.',
+                          ),
+                          style: MTypeSheet.of(context).meta
+                              .copyWith(color: p.muted, height: 1.5),
                         ),
                       ],
-                      const SizedBox(height: 6),
-                      Text(
-                        isolateRuns(
-                          'تقدير ممارسة — مش تصميم معتمد: العدد والطول '
-                          'بيتحسبوا بنفس معادلات السعة اللي فوق، والكود المصري '
-                          '٢٠٣ مالوش بند خوازيق.',
-                        ),
-                        style: MTypeSheet.of(context).meta
-                            .copyWith(color: p.muted, height: 1.5),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
-          const SizedBox(height: MSpace.md),
-          Container(
-            padding: const EdgeInsets.all(MSpace.md),
-            decoration: BoxDecoration(
-              color: p.fill.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(MRadius.sm),
-              border: Border.all(color: p.hairline),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'توزيع الاحتكاك على الطبقات',
-                  style: MTypeSheet.of(context).item.copyWith(color: p.ink),
-                ),
-                const SizedBox(height: 4),
-                for (final s in pile.layers)
+                    ),
+                  );
+                },
+              ),
+            ],
+            const SizedBox(height: MSpace.md),
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    _shareLine(s),
-                    style: MTypeSheet.of(context).meta
-                        .copyWith(color: p.inkSoft),
+                    'توزيع الاحتكاك على الطبقات',
+                    style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                   ),
-              ],
+                  const SizedBox(height: 4),
+                  for (final s in pile.layers)
+                    Text(
+                      _shareLine(s),
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(color: p.inkSoft),
+                    ),
+                ],
+              ),
             ),
-          ),
           ],
         ],
       ),
@@ -1863,10 +1866,8 @@ class _SampleRefusalCard extends StatelessWidget {
             noHoles
                 ? 'مفيش جسات — ضيف جستك'
                 : 'الطبقات لسه عيّنة — عدّل بيانات طبقة أو ضيف جستك',
-            style: MTypeSheet.of(context).item.copyWith(
-              color: p.review,
-              fontWeight: FontWeight.w700,
-            ),
+            style: MTypeSheet.of(context).item
+                .copyWith(color: p.review, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1876,7 +1877,8 @@ class _SampleRefusalCard extends StatelessWidget {
                         'من تقرير الجسات، وساعتها بس يبدأ التصميم.'
                   : kSampleSoilRefusalAr,
             ),
-            style: MTypeSheet.of(context).item.copyWith(color: p.ink, height: 1.5),
+            style: MTypeSheet.of(context).item
+                .copyWith(color: p.ink, height: 1.5),
           ),
           // The way out, on the card: one press, and the refusal and the thing
           // that ends it are in the same place.
@@ -1896,7 +1898,6 @@ class _SampleRefusalCard extends StatelessWidget {
     );
   }
 }
-
 
 /// The reason he left the recommendation, in his own words.
 ///

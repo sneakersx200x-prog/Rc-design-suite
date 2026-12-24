@@ -28,7 +28,10 @@ void main() {
   });
 
   test('four of five confirmed still leaves it unknown', () {
-    const four = ColumnsConfig(fcu: 30, fy: 400, braceWallsConcrete: true,
+    const four = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      braceWallsConcrete: true,
       braceSymmetric: true,
       braceNoLargeOpenings: true,
       braceNoSuddenStiffness: true,
@@ -42,7 +45,10 @@ void main() {
   });
 
   test('all five confirmed is braced and drops the note', () {
-    const all = ColumnsConfig(fcu: 30, fy: 400, braceWallsConcrete: true,
+    const all = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      braceWallsConcrete: true,
       braceSymmetric: true,
       braceNoLargeOpenings: true,
       braceNoSuddenStiffness: true,
@@ -58,7 +64,10 @@ void main() {
   test('brick walls confirmed four times is still not braced', () {
     // The precondition the clause puts before the four conditions: the walls
     // have to be concrete, full height, tied to the foundations.
-    const brick = ColumnsConfig(fcu: 30, fy: 400, braceSymmetric: true,
+    const brick = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      braceSymmetric: true,
       braceNoLargeOpenings: true,
       braceNoSuddenStiffness: true,
       braceUniformLoads: true,
@@ -68,11 +77,18 @@ void main() {
   });
 
   test('a declared state beats the checklist both ways', () {
-    const declaredBraced = ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.braced);
+    const declaredBraced = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      brace: BraceState.braced,
+    );
     expect(declaredBraced.braceResolved, BraceState.braced);
     expect(declaredBraced.isBraced, isTrue);
 
-    const declaredUnbraced = ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.unbraced,
+    const declaredUnbraced = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      brace: BraceState.unbraced,
       braceWallsConcrete: true,
       braceSymmetric: true,
       braceNoLargeOpenings: true,

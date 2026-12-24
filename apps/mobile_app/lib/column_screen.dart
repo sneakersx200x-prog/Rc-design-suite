@@ -580,8 +580,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
       // placeholder as if it were his.
       _reasonLine(
         coverReadinessFromAppState().unset.any(
-          (u) => u.toLowerCase().contains('column'),
-        )
+              (u) => u.toLowerCase().contains('column'),
+            )
             ? trf(
                 'Designed for {0} storeys: {1} m at the ground floor, {2} m '
                 'typical; the cover card has no column cover entered, so none '

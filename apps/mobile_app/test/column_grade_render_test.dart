@@ -47,8 +47,9 @@ Future<void> _pump(WidgetTester tester) async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('the column sheet at 360 on the project\'s own 35/460',
-      (tester) async {
+  testWidgets('the column sheet at 360 on the project\'s own 35/460', (
+    tester,
+  ) async {
     final project = AppState.instance.startProjectIfNone('column grade');
     enterLoads();
     enterCover();
@@ -62,8 +63,9 @@ void main() {
     );
   });
 
-  testWidgets('the column sheet at 360 with the project holding no grade',
-      (tester) async {
+  testWidgets('the column sheet at 360 with the project holding no grade', (
+    tester,
+  ) async {
     final project = AppState.instance.startProjectIfNone('column no grade');
     enterLoads();
     enterCover();
@@ -76,7 +78,10 @@ void main() {
     // The sheet names the missing grade in the first line it prints: a project
     // with no f_cu is not designed on the app's 30.
     expect(find.textContaining('f_cu is not set'), findsWidgets);
-    expect(find.textContaining('Nothing on this sheet is a design'), findsWidgets);
+    expect(
+      find.textContaining('Nothing on this sheet is a design'),
+      findsWidgets,
+    );
     await expectLater(
       find.byType(ColumnScreen),
       matchesGoldenFile('goldens/column_no_grade_360.png'),

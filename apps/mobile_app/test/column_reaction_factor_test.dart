@@ -52,7 +52,10 @@ void main() {
   test('the factor is what the reaction is scaled by, not a display value', () {
     // The reaction is the beam's own envelope times the factor, so changing the
     // factor changes the reaction. Held here by recomputing both.
-    final design = modelColumnDesign(model, const ColumnsConfig(fcu: 30, fy: 400));
+    final design = modelColumnDesign(
+      model,
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
     final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
     final dx = designBeamLineWithLoads(model, x2)!;

@@ -424,11 +424,53 @@ class FoundationRecommendation {
       'مفيش جسات مُدخلة — التوصية والتصميم على افتراض، مش على تقرير جسات. '
       'أي رقم تربة هنا مش من موقع.';
 
-  String get caveat =>
-      'الكود ٢٠٣ مالوش بنود جيوتقنية: قدرة التحمل والهبوط واحتكاك الخوازيق في الكود ٢٠٢ اللي '
-      'مش متوفر. كل أرقام التربة هنا مدخلات من تقرير الجسات، والتوصية أصل هندسي معلن — مش بند كود، '
-      'وقابلة للتغيير منك.';
+  /// The three facts that make this recommendation honest, once each.
+  ///
+  /// They are held as facts, not as sentences, so the Arabic and the English
+  /// below are twins of the same three things rather than one being a
+  /// translation of the other: a translation lags and drifts, and the sentence
+  /// that tells a man his capacity is not a code clause is the last one that
+  /// may drift.
+  static const String factNoGeotechClauseAr = 'الكود ٢٠٣ مالوش بنود جيوتقنية';
+  static const String factNoGeotechClauseEn =
+      'this print of the code has no geotechnical clauses';
+  static const String factIsCode202Ar = 'الكود ٢٠٢ هو اللي فيه، ومش متوفر';
+  static const String factIsCode202En =
+      'they live in code 202, which is not held';
+  static const String factIsPracticeAr = 'التوصية أصل هندسي معلن، مش بند كود';
+  static const String factIsPracticeEn =
+      'the recommendation is a stated engineering basis, not a code clause';
+
+  String get caveat => foundationCaveatIn(arabic: true);
+
+  /// The same three facts, in the language the sheet is printed in.
+  String get caveatEn => foundationCaveatIn(arabic: false);
+
+  /// The caveat in the language the report is printed in.
+  String caveatIn({required bool arabic}) => foundationCaveatIn(arabic: arabic);
 }
+
+/// The language the printed sheet is in, as one value.
+///
+/// The report has no language setting of its own yet - that is its own item -
+/// so this is the single place the sheet's language is decided. When the
+/// setting lands it changes this line and nothing else: both surfaces already
+/// ask [foundationCaveatIn] for their sentence.
+const bool kSheetIsArabic = false;
+
+/// The recommendation's caveat in the language asked for, built from the three
+/// facts the recommendation owns. One owner, two sentences: neither is a
+/// translation of the other, and a fact changed on one side is a test failure.
+String foundationCaveatIn({required bool arabic}) => arabic
+    ? '${FoundationRecommendation.factNoGeotechClauseAr}: قدرة التحمل والهبوط '
+          'واحتكاك الخوازيق في ${FoundationRecommendation.factIsCode202Ar}. '
+          'كل أرقام التربة هنا مدخلات من تقرير الجسات، '
+          'و${FoundationRecommendation.factIsPracticeAr} — وقابلة للتغيير منك.'
+    : 'Allowable bearing, settlement and pile friction: '
+          '${FoundationRecommendation.factNoGeotechClauseEn} — '
+          '${FoundationRecommendation.factIsCode202En}. Every soil number here '
+          'is an input from the borehole report, and '
+          '${FoundationRecommendation.factIsPracticeEn}, open to your change.';
 
 /// True where any soil on the sheet is the app's sample rather than the site.
 bool soilIsSample(List<Borehole> holes) => holes.any((b) => b.isSample);

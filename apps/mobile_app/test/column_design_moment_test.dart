@@ -17,7 +17,10 @@ double _floor(double dimMm, double puKN) =>
 void main() {
   final designs = <String, ColumnsDesign>{
     'workbook rows': workbookDesign(const ColumnsConfig(fcu: 30, fy: 400)),
-    'frame rows': modelColumnDesign(BuildingModel(), const ColumnsConfig(fcu: 30, fy: 400)),
+    'frame rows': modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    ),
   };
 
   for (final entry in designs.entries) {

@@ -70,7 +70,10 @@ void main() {
 
   test('the design the app runs covers every column', () {
     final model = BuildingModel();
-    final design = modelColumnDesign(model, const ColumnsConfig(fcu: 30, fy: 400));
+    final design = modelColumnDesign(
+      model,
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     expect(design.everyColumnAnalysed, isTrue);
     expect(design.unanalysed, isEmpty);
     final designed = {for (final g in design.groups) g.code.split('-').first};

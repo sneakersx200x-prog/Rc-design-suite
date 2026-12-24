@@ -327,8 +327,16 @@ void main() {
     g1.rejected.map((r) => r.text.split(':').first).toSet().length,
     3,
   );
-  check('the caveat names 202 as the code it lacks', g1.caveat.contains('٢٠٢'), true);
-  check('and names 203 as the one that has no geotechnical clause', g1.caveat.contains('٢٠٣'), true);
+  check(
+    'the caveat names 202 as the code it lacks',
+    g1.caveat.contains('٢٠٢'),
+    true,
+  );
+  check(
+    'and names 203 as the one that has no geotechnical clause',
+    g1.caveat.contains('٢٠٣'),
+    true,
+  );
 
   // Water never decides the type on its own, but it is part of the judgement,
   // and a site with water at the founding level has to say so.
@@ -371,14 +379,20 @@ void main() {
           xM: 0,
           yM: 0,
           gwtDepthM: 4,
-          layers: [SoilLayer(fromM: 0, toM: 1, kind: SoilKind.sand, phiDeg: 30)],
+          layers: [
+            SoilLayer(fromM: 0, toM: 1, kind: SoilKind.sand, phiDeg: 30),
+          ],
         ),
       ],
       foundingDepthM: 2.0,
       allowableBearingKpa: 200,
     ),
   )!;
-  check('no layer at the founding level is an assumption', noLayer.onAssumption, true);
+  check(
+    'no layer at the founding level is an assumption',
+    noLayer.onAssumption,
+    true,
+  );
   check('and it says so', noLayer.assumptionLine.contains('افتراض'), true);
 
   final p1 = pileCapacity(
@@ -560,7 +574,11 @@ void main() {
     ),
   );
   check('no boreholes is refused', noneRec, null);
-  check('and the refusal names what is missing', kNoSoilRefusalAr.contains('جسة'), true);
+  check(
+    'and the refusal names what is missing',
+    kNoSoilRefusalAr.contains('جسة'),
+    true,
+  );
   // The sample is refused on the same ground: a sample that computes is a site
   // that is not his.
   check(
@@ -568,7 +586,14 @@ void main() {
     recommendFoundation(
       const FoundationInputs(
         boreholes: [
-          Borehole(id: 'BH-1', xM: 0, yM: 0, gwtDepthM: 4, isSample: true, layers: []),
+          Borehole(
+            id: 'BH-1',
+            xM: 0,
+            yM: 0,
+            gwtDepthM: 4,
+            isSample: true,
+            layers: [],
+          ),
         ],
         foundingDepthM: 2.0,
         allowableBearingKpa: 150,
@@ -582,7 +607,11 @@ void main() {
   // no pile clause. This check used to look for an English 'PRACTICE' prefix
   // and had been failing on every run since the sentence was translated; a
   // guard that always fails is a guard nobody reads.
-  check('pile basis says it is not a code clause', kPileBasis.contains('مفيهوش بند'), true);
+  check(
+    'pile basis says it is not a code clause',
+    kPileBasis.contains('مفيهوش بند'),
+    true,
+  );
   check('pile notes carry it', p1.notes.first == kPileBasis, true);
 
   // The pile type is part of the capacity: an under-reamed pile is its own type.

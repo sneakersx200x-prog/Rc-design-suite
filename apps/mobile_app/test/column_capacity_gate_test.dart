@@ -24,7 +24,10 @@ void main() {
       BuildingModel(designLoadKnm2: 25),
       heavyGrid,
     ]) {
-      final c = convergeColumns(m, config: const ColumnsConfig(fcu: 30, fy: 400));
+      final c = convergeColumns(
+        m,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      );
       for (final g in c.design.groups) {
         final passesCapacity =
             g.bendingUtil <= 1.0 + 1e-9 && g.axialUtil <= 1.0 + 1e-9;
@@ -41,7 +44,10 @@ void main() {
   });
 
   test('every published size passes the capacity model', () {
-    final c = convergeColumns(heavyGrid, config: const ColumnsConfig(fcu: 30, fy: 400));
+    final c = convergeColumns(
+      heavyGrid,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     for (final g in c.design.groups) {
       expect(g.bendingUtil, lessThanOrEqualTo(1.0 + 1e-9), reason: g.code);
       expect(g.axialUtil, lessThanOrEqualTo(1.0 + 1e-9), reason: g.code);

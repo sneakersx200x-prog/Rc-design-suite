@@ -323,8 +323,7 @@ class ColumnsConfig {
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
 
-  double get sizingDenominator =>
-      k1 * fcu! + rhoTrial * (k2 * fy! - k1 * fcu!);
+  double get sizingDenominator => k1 * fcu! + rhoTrial * (k2 * fy! - k1 * fcu!);
 
   double momentFactor(ColumnType t) => switch (t) {
     ColumnType.interior => momentInterior,

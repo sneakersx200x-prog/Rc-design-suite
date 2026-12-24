@@ -71,7 +71,9 @@ void main() {
     if (!referenced) orphans.add(name);
   }
 
-  final unexpected = orphans.where((o) => !_knownOrphans.containsKey(o)).toList();
+  final unexpected = orphans
+      .where((o) => !_knownOrphans.containsKey(o))
+      .toList();
   final gone = _knownOrphans.keys.where((k) => !orphans.contains(k)).toList();
   stdout.writeln('screens: ${screens.length}');
   for (final o in orphans.where(_knownOrphans.containsKey)) {
@@ -82,7 +84,9 @@ void main() {
     exitCode = 1;
   }
   if (unexpected.isEmpty) {
-    stdout.writeln('ALL SCREENS HAVE A WAY IN (${_knownOrphans.length} known exceptions)');
+    stdout.writeln(
+      'ALL SCREENS HAVE A WAY IN (${_knownOrphans.length} known exceptions)',
+    );
   } else {
     stdout.writeln('NO WAY IN (${unexpected.length}):');
     for (final o in unexpected) {

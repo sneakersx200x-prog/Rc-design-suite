@@ -123,7 +123,8 @@ void main() {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       for (final line in f.readAsLinesSync()) {
         if (!line.contains('gammaKnm3')) continue;
-        final ctor = RegExp(r'this\.gammaKnm3\s*=\s*(\d+(?:\.\d+)?)').firstMatch(line);
+        final ctor = RegExp(r'this\.gammaKnm3\s*=\s*(\d+(?:\.\d+)?)')
+            .firstMatch(line);
         final call = RegExp(r'gammaKnm3:\s*(\d+(?:\.\d+)?)').firstMatch(line);
         final m = ctor ?? call;
         if (m == null) continue;
@@ -141,8 +142,7 @@ void main() {
     );
   });
 
-  test('no call site stands in a number for a grade the project has not entered',
-      () {
+  test('no call site stands in a number for a grade the project has not entered', () {
     // A grade followed by `?? <non-zero>`: a plausible number for another
     // building. `?? 0` is not one of these - zero is the engine's own word for
     // «not entered», and the screens refuse on it.
@@ -154,7 +154,9 @@ void main() {
         if (!line.contains('fcu') && !line.contains('fy')) continue;
         final m = RegExp(r'\?\?\s*(\d+(?:\.\d+)?)').firstMatch(line);
         if (m == null || double.parse(m.group(1)!) == 0) continue;
-        offenders.add('${f.path}  ${line.trim().replaceAll(RegExp(r'\s+'), ' ')}');
+        offenders.add(
+          '${f.path}  ${line.trim().replaceAll(RegExp(r'\s+'), ' ')}',
+        );
       }
     }
     offenders.sort();

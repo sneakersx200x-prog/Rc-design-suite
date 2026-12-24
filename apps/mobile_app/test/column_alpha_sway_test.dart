@@ -68,8 +68,25 @@ void braceTests() {
   });
 
   test('braced and unbraced are the caller\'s word, not a default', () {
-    expect(const ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.braced).lambdaLimit, 15);
-    expect(const ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.unbraced).lambdaLimit, 10);
-    expect(const ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.braced).braceNote, isNull);
+    expect(
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        brace: BraceState.braced,
+      ).lambdaLimit,
+      15,
+    );
+    expect(
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        brace: BraceState.unbraced,
+      ).lambdaLimit,
+      10,
+    );
+    expect(
+      const ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.braced).braceNote,
+      isNull,
+    );
   });
 }

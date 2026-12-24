@@ -27,7 +27,10 @@ ColumnSectionInput sectionOf(ColumnGroupResult row, ColumnsConfig config) {
 
 void main() {
   final model = BuildingModel();
-  final design = modelColumnDesign(model, const ColumnsConfig(fcu: 30, fy: 400));
+  final design = modelColumnDesign(
+    model,
+    const ColumnsConfig(fcu: 30, fy: 400),
+  );
 
   test('the top of the diagram is the engine\'s axial capacity, number for number', () {
     expect(design.groups, isNotEmpty);

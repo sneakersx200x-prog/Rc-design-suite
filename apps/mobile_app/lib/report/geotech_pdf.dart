@@ -109,6 +109,21 @@ class GeotechPdfReport {
     );
   }
 
+  /// This sheet on its own, for a test that wants to read what it drew.
+  Future<List<int>> build() async {
+    final f = await ReportFonts.load();
+    final doc = pw.Document(title: 'Foundation and piles — $projectName');
+    doc.addPage(page(f, doc));
+    return doc.save();
+  }
+
+  /// The recommendation's own caveat, in the language this sheet prints in.
+  ///
+  /// It comes from the engine's twin, not from a sentence written here: the
+  /// sheet and the screen have to say the same three things, and the only way
+  /// they cannot drift is one owner.
+  static String get caveatLine => foundationCaveatIn(arabic: kSheetIsArabic);
+
   /// The line the sheet prints about its own basis, above every number.
   static const String basisLine =
       'The 2025 print has no pile chapter: no capacity clause, no spacings and no '
@@ -152,6 +167,14 @@ class GeotechPdfReport {
       ],
       flow: [
         ReportShell.section(f, 'BASIS', [
+          ReportShell.row(
+            f,
+            'The soil\'s verdict',
+            caveatLine,
+            '',
+            'the engine\'s own sentence',
+            'PRACTICE',
+          ),
           ReportShell.row(
             f,
             'Capacity source',

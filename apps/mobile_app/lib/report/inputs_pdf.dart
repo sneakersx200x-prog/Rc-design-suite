@@ -142,7 +142,9 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'fcu / γc, the design stress',
-            columns.fcu == null ? 'not entered' : _f(0.67 * columns.fcu! / 1.5, 2),
+            columns.fcu == null
+                ? 'not entered'
+                : _f(0.67 * columns.fcu! / 1.5, 2),
             'N/mm²',
             'k = 0.67 fcu / γc with γc 1.5, the stress block every section uses',
             'ARITHMETIC',

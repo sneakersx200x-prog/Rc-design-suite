@@ -23,16 +23,17 @@ void main() {
     expect(const ColumnsConfig(fy: 400).missing, ['the concrete grade f_cu']);
   });
 
-  test('a design on a project with no grade is empty, not a design on 30/400',
-      () {
-    final design = modelColumnDesign(BuildingModel());
-    // [locations] is what the model handed in; [groups] is what the engine
-    // computed from it. Nothing computed means nothing to print.
-    expect(design.groups, isEmpty);
-  });
+  test(
+    'a design on a project with no grade is empty, not a design on 30/400',
+    () {
+      final design = modelColumnDesign(BuildingModel());
+      // [locations] is what the model handed in; [groups] is what the engine
+      // computed from it. Nothing computed means nothing to print.
+      expect(design.groups, isEmpty);
+    },
+  );
 
-  test('the project\'s grade is the one the design carries, number for number',
-      () {
+  test('the project\'s grade is the one the design carries, number for number', () {
     const cfg = ColumnsConfig(fcu: 40, fy: 500);
     final design = modelColumnDesign(BuildingModel(), cfg);
     expect(design.config.fcu, 40);
@@ -42,7 +43,8 @@ void main() {
       // P = k1 fcu (A - As) + k2 fy As, with the project's 40 and 500. A design
       // still on the app's old 30/400 would close on a different number here.
       final area = g.bMm * g.hMm;
-      final expected = (cfg.k1 * 40 * (area - g.asProvidedMm2) +
+      final expected =
+          (cfg.k1 * 40 * (area - g.asProvidedMm2) +
               cfg.k2 * 500 * g.asProvidedMm2) /
           1000;
       expect(
@@ -54,8 +56,14 @@ void main() {
   });
 
   test('two different grades give two different designs', () {
-    final a = modelColumnDesign(BuildingModel(), const ColumnsConfig(fcu: 30, fy: 400));
-    final b = modelColumnDesign(BuildingModel(), const ColumnsConfig(fcu: 40, fy: 500));
+    final a = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
+    final b = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 40, fy: 500),
+    );
     final aSteel = a.groups.fold<double>(0, (s, g) => s + g.asProvidedMm2);
     final bSteel = b.groups.fold<double>(0, (s, g) => s + g.asProvidedMm2);
     expect(aSteel, isNot(closeTo(bSteel, 1e-9)));

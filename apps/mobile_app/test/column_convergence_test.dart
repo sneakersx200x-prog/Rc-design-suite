@@ -12,7 +12,10 @@ import 'loads_fixture.dart';
 void main() {
   test('the first pass solves on the model section, as the old design did', () {
     final model = BuildingModel();
-    final c = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400));
+    final c = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final first = c.passes.first;
     // The catalogue is keyed per column and band, so pass 1 has an entry for
     // every band, and every one of them starts from the uniform section.
@@ -33,7 +36,10 @@ void main() {
     'it settles, and the moments the design used are the sections it adopted',
     () {
       final model = BuildingModel();
-      final c = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400));
+      final c = convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      );
       expect(c.converged, isTrue, reason: 'the loop must settle on this model');
       expect(c.passes.last.moved, 0);
       expect(c.momentsFresh, isTrue);
@@ -47,7 +53,10 @@ void main() {
 
   test('the design of the last pass is designed on the settled sections', () {
     final model = BuildingModel();
-    final c = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400));
+    final c = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final direct = modelColumnDesign(
       model,
       const ColumnsConfig(fcu: 30, fy: 400),
@@ -63,7 +72,11 @@ void main() {
 
   test('a pass that never settles is reported as not converged', () {
     final model = BuildingModel();
-    final c = convergeColumns(model, maxPasses: 1, config: const ColumnsConfig(fcu: 30, fy: 400));
+    final c = convergeColumns(
+      model,
+      maxPasses: 1,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     // One pass cannot settle unless the design happens to agree with the model
     // section; whatever it says, it must say it honestly.
     if (c.passes.first.moved > 0) {
@@ -74,8 +87,14 @@ void main() {
   });
 
   test('a heavier building takes at least as many passes as a light one', () {
-    final light = convergeColumns(BuildingModel(loads: loadsFor(8)), config: const ColumnsConfig(fcu: 30, fy: 400));
-    final heavy = convergeColumns(BuildingModel(loads: loadsFor(24)), config: const ColumnsConfig(fcu: 30, fy: 400));
+    final light = convergeColumns(
+      BuildingModel(loads: loadsFor(8)),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
+    final heavy = convergeColumns(
+      BuildingModel(loads: loadsFor(24)),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     expect(heavy.passCount, greaterThanOrEqualTo(1));
     expect(light.passCount, greaterThanOrEqualTo(1));
     expect(
@@ -92,7 +111,10 @@ void main() {
       xSpans: const [5, 5, 5],
       ySpans: const [4, 4, 4],
     );
-    final c = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400));
+    final c = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final groups = c.design.groups;
     final tally = groupSizeTally(groups);
 
@@ -118,7 +140,10 @@ void main() {
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
     );
-    final c = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400));
+    final c = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final bands = const ColumnsConfig(fcu: 30, fy: 400).groupCount;
 
     test('one entry per column and band, not one per column', () {

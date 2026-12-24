@@ -23,7 +23,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the column drawing builds at A4 and at phone width', () async {
-    final design = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400)).design;
+    final design = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design;
     final g = design.groups.first;
     final row = SectionsPdfReport(
       projectName: 'Test project',
