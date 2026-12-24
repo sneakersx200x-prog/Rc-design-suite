@@ -134,41 +134,58 @@ String shapeArabic(String input) {
     shaped.add(form);
   }
 
-  // 2. Visual order: reverse the sequence, but keep a run of Latin letters or
-  // digits in its own order so a number inside the line still reads.
+  // 2. Visual order: the sequence is reversed, but a run of Latin text keeps
+  // its own order so an English sentence or a number inside the line still
+  // reads. A run is letters, digits and the punctuation that rides with them,
+  // and the spaces between two Latin words belong to the run: without that an
+  // English sentence came out with its words reversed, "sagging the design the
+  // gives", because only the letters of each word were held together.
   final out = <int>[];
   var i = shaped.length - 1;
   while (i >= 0) {
-    final c = shaped[i];
-    final isLatin =
-        (c >= 0x30 && c <= 0x39) ||
-        (c >= 0x41 && c <= 0x5A) ||
-        (c >= 0x61 && c <= 0x7A) ||
-        c == 0x2E ||
-        c == 0x2D ||
-        c == 0x25;
-    if (isLatin) {
-      var j = i;
-      while (j >= 0) {
-        final d = shaped[j];
-        final latin =
-            (d >= 0x30 && d <= 0x39) ||
-            (d >= 0x41 && d <= 0x5A) ||
-            (d >= 0x61 && d <= 0x7A) ||
-            d == 0x2E ||
-            d == 0x2D ||
-            d == 0x25;
-        if (!latin) break;
-        j--;
-      }
-      for (var k = j + 1; k <= i; k++) {
-        out.add(shaped[k]);
-      }
-      i = j;
-    } else {
-      out.add(c);
+    if (!_isLatin(shaped[i])) {
+      out.add(shaped[i]);
       i--;
+      continue;
     }
+    var j = i;
+    while (j >= 0) {
+      if (_isLatin(shaped[j])) {
+        j--;
+        continue;
+      }
+      final between =
+          _isNeutral(shaped[j]) && j - 1 >= 0 && _isLatin(shaped[j - 1]);
+      if (between) {
+        j--;
+        continue;
+      }
+      break;
+    }
+    for (var k = j + 1; k <= i; k++) {
+      out.add(shaped[k]);
+    }
+    i = j;
   }
   return String.fromCharCodes(out);
 }
+
+/// A letter, a digit or a mark that rides with a Latin run.
+bool _isLatin(int c) =>
+    (c >= 0x30 && c <= 0x39) ||
+    (c >= 0x41 && c <= 0x5A) ||
+    (c >= 0x61 && c <= 0x7A) ||
+    c == 0x2E ||
+    c == 0x2D ||
+    c == 0x25;
+
+/// Space and the punctuation that sits inside an English sentence.
+bool _isNeutral(int c) =>
+    c == 0x20 ||
+    c == 0x2C ||
+    c == 0x3B ||
+    c == 0x3A ||
+    c == 0x28 ||
+    c == 0x29 ||
+    c == 0x2F ||
+    c == 0x3D;
