@@ -15,6 +15,7 @@ import 'dxf/wall_dxf.dart';
 import 'family_verdict.dart';
 import 'design/element_status.dart';
 import 'l10n.dart';
+import 'source_ref.dart';
 import 'wall_engine.dart';
 import 'wall_editor.dart';
 import 'walls_store.dart';
@@ -688,63 +689,127 @@ class _WallsScreenState extends State<WallsScreen> {
     ];
   }
 
-  Widget _kv(String label, String value, String unit, String cell) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Row(
-      children: [
-        Expanded(
-          flex: 4,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9.5,
-              color: context.palette.muted,
-            ),
+  /// Where every number on this screen comes from, keyed by the cell letter the
+  /// row already prints.
+  ///
+  /// Three states, and they are not the same thing:
+  ///   [SourceRef.code] on the rows whose clause was read on a page of the 2025
+  ///   print; [SourceRef.codeUnverified] on the rows whose clause number came
+  ///   from his workbook and nobody has opened the page for; and
+  ///   [SourceRef.workbook] on his own entries and on the sheet's own
+  ///   arithmetic, which is not a citation at all. A test fails when a row is
+  ///   added without an entry here, so the screen cannot print a number that
+  ///   does not say which of the three it is.
+  static const Map<String, SourceRef> _sources = {
+    // his entries
+    'C': SourceRef.workbook('C'),
+    'D': SourceRef.workbook('D'),
+    'E': SourceRef.workbook('E'),
+    'F': SourceRef.workbook('F'),
+    'G': SourceRef.workbook('G'),
+    'H': SourceRef.workbook('H'),
+    'AJ': SourceRef.workbook('AJ'),
+    // the sheet's own arithmetic and its own limits
+    'M': SourceRef.workbook('M'),
+    'S': SourceRef.workbook('S'),
+    'T': SourceRef.workbook('T'),
+    'AQ': SourceRef.workbook('AQ'),
+    // read on printed p.6-61 and p.6-46
+    'AB': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
+    'AC': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
+    'AC/AJ': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
+    'U': SourceRef.code('6-37a', page: '6-46'),
+    'V': SourceRef.code('6-37a', page: '6-46'),
+    // from the workbook, not read against the print
+    'L': SourceRef.codeUnverified('6-56'),
+    'N': SourceRef.codeUnverified('6-54 / 6-55'),
+    'O': SourceRef.codeUnverified('6-56'),
+    'P': SourceRef.codeUnverified('6-56'),
+    'AA': SourceRef.codeUnverified('6-56'),
+    'AD': SourceRef.codeUnverified('6-56'),
+    'AE': SourceRef.codeUnverified('6-56'),
+    'AF': SourceRef.codeUnverified('6-56'),
+    'W': SourceRef.codeUnverified('6-38 / 6-39'),
+    'X': SourceRef.codeUnverified('6-4-3'),
+    'Y': SourceRef.codeUnverified('6-38 / 6-39'),
+    'AH': SourceRef.codeUnverified('6-4-4'),
+    'AI': SourceRef.codeUnverified('6-4-4'),
+    'AL': SourceRef.codeUnverified('6-4-4'),
+    'AM': SourceRef.codeUnverified('6-4-4'),
+    'AN': SourceRef.codeUnverified('6-4-6'),
+    'AO': SourceRef.codeUnverified('6-4-4 / 6-4-6'),
+  };
+
+  Widget _kv(String label, String value, String unit, String cell) {
+    final source = _sources[cell];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: context.palette.muted,
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 5,
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.palette.ink,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 44,
+                child: Text(
+                  unit,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8.5,
+                    color: context.palette.muted,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 30,
+                child: Text(
+                  cell,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8,
+                    color: context.palette.muted.withValues(alpha: 0.8),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        Expanded(
-          flex: 5,
-          child: Text(
-            value,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9.5,
-              fontWeight: FontWeight.w600,
-              color: context.palette.ink,
+          if (source != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 1, bottom: 1),
+              child: SourceLine(source, dense: true),
             ),
-          ),
-        ),
-        SizedBox(
-          width: 44,
-          child: Text(
-            unit,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 8.5,
-              color: context.palette.muted,
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 30,
-          child: Text(
-            cell,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 8,
-              color: context.palette.muted.withValues(alpha: 0.8),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
   static String _f(double? v, int digits) =>
       v == null ? '—' : v.toStringAsFixed(digits);
