@@ -290,8 +290,11 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final failed = report.status == SeismicStatus.failed;
     final values = blocked ? null : report.values;
     final word = _stateWord(blocked, refused, failed);
+    // Only a refusal is red. A page waiting for an input is not a verdict, so it
+    // does not wear the review's amber either: the word says «not entered yet»
+    // and the colour says «nothing to see here yet».
     final colour = blocked
-        ? (refused ? p.fail : p.review)
+        ? (refused ? p.fail : p.muted)
         : (failed ? p.fail : p.pass);
 
     return SheetScaffold(
@@ -1004,7 +1007,7 @@ class _Row extends StatelessWidget {
     final p = context.palette;
     final tone = switch (row.kind) {
       SeismicRowKind.value => p.ink,
-      SeismicRowKind.unset => p.review,
+      SeismicRowKind.unset => p.muted,
       SeismicRowKind.refused => p.fail,
       SeismicRowKind.notBuilt => p.mutedDeep,
       SeismicRowKind.partial => p.review,
@@ -1027,7 +1030,10 @@ class _Row extends StatelessWidget {
       style: style.item.copyWith(
         fontFamily: 'Manrope',
         fontFamilyFallback: const ['NotoSansArabic'],
-        color: row.kind == SeismicRowKind.value ? p.inkSoft : tone,
+        // The label is never the state. It used to take the row's tone, and a
+        // partial row then turned four lines of prose amber: the mark grew until
+        // it was the content, and the page was yellow instead of marked.
+        color: p.inkSoft,
       ),
     );
     final value = Text(
@@ -1081,7 +1087,7 @@ class _Row extends StatelessWidget {
                   fontSize: 9,
                   height: 1.45,
                   letterSpacing: 0,
-                  color: row.kind == SeismicRowKind.value ? p.mutedDeep : tone,
+                  color: p.mutedDeep,
                 ),
               ),
             ),
@@ -1101,7 +1107,9 @@ class _GateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final tone = gate.codeRefusal ? p.fail : p.review;
+    // A gate is an open question, not a review: it is grey. Only a clause that
+    // forbids the building is red.
+    final tone = gate.codeRefusal ? p.fail : p.muted;
     final style = MTypeSheet.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
@@ -1152,7 +1160,7 @@ class _GateRow extends StatelessWidget {
               fontSize: 9,
               height: 1.5,
               letterSpacing: 0,
-              color: tone,
+              color: p.mutedDeep,
             ),
           ),
         ],
@@ -1305,7 +1313,7 @@ class _PlaceField extends StatelessWidget {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9,
               letterSpacing: 0,
-              color: place == null ? p.review : p.mutedDeep,
+              color: p.mutedDeep,
             ),
           ),
           const SizedBox(height: 6),
@@ -1551,7 +1559,7 @@ class _Num extends StatelessWidget {
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    color: empty ? p.review : p.mutedDeep,
+                    color: p.mutedDeep,
                   ),
                 ),
               ],
@@ -1588,7 +1596,7 @@ class _Num extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
                     color: empty
-                        ? p.review.withValues(alpha: 0.45)
+                        ? p.muted.withValues(alpha: 0.35)
                         : p.fill.withValues(alpha: 0.12),
                   ),
                 ),
@@ -1642,7 +1650,7 @@ class _Pick<T> extends StatelessWidget {
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    color: p.review,
+                    color: p.mutedDeep,
                   ),
                 ),
             ],
@@ -1727,7 +1735,7 @@ class _Regular extends StatelessWidget {
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    color: p.review,
+                    color: p.mutedDeep,
                   ),
                 ),
             ],
