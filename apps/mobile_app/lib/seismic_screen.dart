@@ -31,6 +31,12 @@ import 'seismic_zones.dart';
 /// its name is the same on every one.
 const double kSeismicHeaderToField = 28.0;
 
+/// The colour this page paints a caveat in: a dark olive, one of the palette's
+/// six. It is not the design system's `review` amber, which the rest of the app
+/// still uses; the amber is not in the set the product was drawn with, and the
+/// change belongs to the system rather than to one screen.
+const Color kCaveatOlive = Color(0xFF8A9A3B);
+
 /// The blank between one section's last row and the next section's header.
 /// Tuned against the measured row height so that a section holding one field
 /// measures 142 px from its own header to the next header, the second number
@@ -835,15 +841,12 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No bar at the head of the line. It was a 3 px rule, and in a right-to-left
+    // sentence it sits where a letter would: a reader takes it for a glyph cut
+    // off the end of the sentence. The colour already says what the line is.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 3,
-          height: 13,
-          margin: const EdgeInsets.only(top: 2, right: 8),
-          color: colour.withValues(alpha: 0.7),
-        ),
         Expanded(
           child: Text(
             text,
@@ -908,7 +911,7 @@ class _CaveatRow extends StatefulWidget {
 class _CaveatRowState extends State<_CaveatRow> {
   bool _open = false;
 
-  static const _warn = Color(0xFFC77700);
+  static const _warn = kCaveatOlive;
 
   TextStyle _style(SheetPalette p, {bool strong = false}) => TextStyle(
     fontFamily: 'Manrope',
@@ -2046,20 +2049,23 @@ class _FoundationGapRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     return Container(
       key: const ValueKey('foundation-gap'),
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
       decoration: BoxDecoration(
-        color: p.review.withValues(alpha: 0.10),
+        color: kCaveatOlive.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: p.review.withValues(alpha: 0.45)),
+        border: Border.all(color: kCaveatOlive.withValues(alpha: 0.45)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, size: 14, color: p.review),
+          const Icon(
+            Icons.warning_amber_rounded,
+            size: 14,
+            color: kCaveatOlive,
+          ),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -2073,7 +2079,7 @@ class _FoundationGapRow extends StatelessWidget {
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
                 height: 1.45,
-                color: p.review,
+                color: kCaveatOlive,
               ),
             ),
           ),
