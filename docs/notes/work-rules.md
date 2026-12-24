@@ -53,3 +53,17 @@ Where it came from: `4-3-1-1-1` («حساب الترخيم اللحظي», p.4-6
 written here as 4-3-1-2-1, and `4-3-1-1-2` (p.4-62, Eq [4-73]) as 4-3-1-3-1-2,
 both by reversing the printed groups and taking the result for a fact. Both
 numbers are in the index and neither of the two made-up ones was.
+
+## A page whose top carries the tail of another clause is not that clause's page
+
+Clauses run over page breaks, so the first thing printed on a page can belong to
+the clause before it. A crop of the top of the page then reads as the previous
+subject, and a clause that starts lower down is missed — or worse, its page is
+assigned to the clause above it. Read the page whole enough to see where each
+heading sits before assigning a page to a clause, and when a page has two
+subjects, say so in the reading.
+
+Where it came from: printed 6-90 and 6-91. The top of 6-90 carries the tail of
+6-8-2's definitions and the page turns to 6-8-3-1's scope lower down; 6-91 opens
+with figure (6-42) and then 6-8-3-3, which went unread for a whole pass because
+the top of the page read as frames.
