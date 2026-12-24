@@ -1,0 +1,520 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'analysis/line_shapes.dart';
+import 'analysis/line_solver.dart';
+import 'design/force_line_painters.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+
+// The internal forces of a line: N, Q and M along it, and the influence line of
+// any of them at a section the user picks.
+//
+// The load is dragged on the drawing and every panel follows in the same frame:
+// the solve is one call in build(), and nothing waits for a button.
+class ForceLineScreen extends StatefulWidget {
+  const ForceLineScreen({super.key, this.initialKind = LineShapeKind.simple});
+
+  final LineShapeKind initialKind;
+
+  @override
+  State<ForceLineScreen> createState() => _ForceLineScreenState();
+}
+
+enum _InfluenceOf { reactionA, reactionB, shear, moment, axial }
+
+class _ForceLineScreenState extends State<ForceLineScreen> {
+  late LineShapeKind _kind = widget.initialKind;
+  final double _spanM = 6;
+  late ShapeLoad _load = const ShapeLoad(kind: LoadKind.point, kN: 100, atM: 3);
+  _InfluenceOf _influenceOf = _InfluenceOf.moment;
+  double? _sectionM;
+  int _tab = 0;
+
+  LineShape get _shape => buildShape(_kind, spanM: _spanM);
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = _shape;
+    final sectionM = (_sectionM ?? shape.sectionM).clamp(0.0, shape.model.memberLength(shape.sectionMember));
+    final load = _snappedLoad(shape);
+
+    LineSolution? solved;
+    String? refusal;
+    try {
+      final memberLoad = loadOn(shape, load, shape.path.first, tr: tr);
+      if (memberLoad == null) {
+        refusal = tr('A truss carries its load at a joint, not between two joints. Move the load to a joint.');
+      } else {
+        solved = solveLineModel(shape.model.withLoads([memberLoad]));
+      }
+    } on UnstableStructure catch (e) {
+      refusal = trf('Unstable: {0}', [e.toString()]);
+    }
+
+    return SheetScaffold(
+      title: tr('Internal forces'),
+      subtitle: tr('N · Q · M AND INFLUENCE LINES'),
+      stateWord: tr('OWN ENGINE'),
+      stateColor: Sheet.p.brand,
+      tabs: [tr('DIAGRAMS'), tr('INFLUENCE LINES')],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: [
+        _shapePicker(),
+        const SizedBox(height: 14),
+        _structure(shape, load, solved, refusal),
+        const SizedBox(height: 12),
+        _loadControls(shape),
+        if (refusal != null) ...[
+          const SizedBox(height: 14),
+          _refusalCard(refusal),
+        ] else if (solved != null) ...[
+          const SizedBox(height: 16),
+          if (_tab == 0) ..._diagramPanels(shape, solved) else ..._influencePanels(shape, solved, load, sectionM),
+        ],
+      ],
+    );
+  }
+
+  // A truss takes its load at a joint: the position snaps there instead of the
+  // screen quietly putting it where the truss cannot carry it.
+  ShapeLoad _snappedLoad(LineShape shape) {
+    if (!shape.isTruss) return _load;
+    final len = shape.model.memberLength(shape.path.first);
+    final half = len / 2;
+    return _load.copyWith(atM: _load.atM < half ? 0 : len);
+  }
+
+  Widget _shapePicker() {
+    const kinds = LineShapeKind.values;
+    return Wrap(spacing: 6, runSpacing: 6, children: [
+      for (final k in kinds)
+        GestureDetector(
+          key: ValueKey('shape-${k.name}'),
+          onTap: () => setState(() {
+            _kind = k;
+            _sectionM = null;
+            _load = _load.copyWith(atM: k == LineShapeKind.cantilever ? _spanM : _spanM / 2);
+          }),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: k == _kind ? Sheet.p.brand.withValues(alpha: 0.14) : Colors.transparent,
+              border: Border.all(color: k == _kind ? Sheet.p.brand : Sheet.p.hairline),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(_shapeName(k),
+                style: MTypeSheet.meta.copyWith(
+                    color: k == _kind ? Sheet.p.brand : Sheet.p.ink, fontWeight: FontWeight.w700)),
+          ),
+        ),
+    ]);
+  }
+
+  String _shapeName(LineShapeKind k) => switch (k) {
+        LineShapeKind.simple => tr('Simple'),
+        LineShapeKind.cantilever => tr('Cantilever'),
+        LineShapeKind.propped => tr('Propped'),
+        LineShapeKind.fixedFixed => tr('Fixed ends'),
+        LineShapeKind.overhang => tr('Overhanging'),
+        LineShapeKind.continuous2 => tr('2 spans'),
+        LineShapeKind.continuous3 => tr('3 spans'),
+        LineShapeKind.truss => tr('Truss'),
+      };
+
+  Widget _structure(LineShape shape, ShapeLoad load, LineSolution? solved, String? refusal) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Sheet.p.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Sheet.p.hairline),
+      ),
+      padding: const EdgeInsets.all(6),
+      child: SizedBox(
+        height: 150,
+        width: double.infinity,
+        child: LayoutBuilder(builder: (context, c) {
+          return GestureDetector(
+            key: const ValueKey('force-line-drag'),
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragUpdate: (d) {
+              if (shape.isTruss) return;
+              final len = shape.model.memberLength(shape.path.first);
+              const padL = 26.0, padR = 26.0;
+              final usable = math.max(1.0, c.maxWidth - padL - padR);
+              final x = (d.localPosition.dx - padL).clamp(0.0, usable);
+              setState(() => _load = _load.copyWith(atM: len * x / usable));
+            },
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: LineStructurePainter(
+                shape: shape,
+                load: load,
+                solved: solved,
+                refusal: refusal,
+                onLoadMoved: (_) {},
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _loadControls(LineShape shape) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        for (final k in LoadKind.values) ...[
+          GestureDetector(
+            key: ValueKey('load-${k.name}'),
+            onTap: () => setState(() => _load = _load.copyWith(kind: k, lengthM: _spanM / 3)),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              margin: const EdgeInsets.only(right: 6),
+              decoration: BoxDecoration(
+                color: k == _load.kind ? Sheet.p.brand.withValues(alpha: 0.14) : Colors.transparent,
+                border: Border.all(color: k == _load.kind ? Sheet.p.brand : Sheet.p.hairline),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(_loadName(k),
+                  style: MTypeSheet.meta.copyWith(
+                      color: k == _load.kind ? Sheet.p.brand : Sheet.p.ink, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
+      ]),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(
+          child: Text(
+              trf('{0} · {1} kN · at {2} m', [
+                _loadName(_load.kind),
+                _load.kN.toStringAsFixed(0),
+                _load.atM.toStringAsFixed(2),
+              ]),
+              style: MTypeSheet.meta),
+        ),
+        _step('−', () => setState(() => _load = _load.copyWith(kN: math.max(1, _load.kN - 10)))),
+        _step('+', () => setState(() => _load = _load.copyWith(kN: _load.kN + 10))),
+      ]),
+    ]);
+  }
+
+  String _loadName(LoadKind k) => switch (k) {
+        LoadKind.point => tr('Point'),
+        LoadKind.uniform => tr('Uniform'),
+        LoadKind.partial => tr('Partial'),
+        LoadKind.moment => tr('Moment'),
+      };
+
+  Widget _step(String label, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 26,
+          height: 22,
+          margin: const EdgeInsets.only(left: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: Sheet.p.hairline),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(label, style: MTypeSheet.item.copyWith(color: Sheet.p.ink, fontWeight: FontWeight.w700)),
+        ),
+      );
+
+  Widget _refusalCard(String refusal) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Sheet.p.fail.withValues(alpha: 0.10),
+        border: Border.all(color: Sheet.p.fail.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('NO RESULT'), style: MTypeSheet.section.copyWith(color: Sheet.p.fail)),
+        const SizedBox(height: 6),
+        Text(refusal, style: MTypeSheet.item.copyWith(color: Sheet.p.ink, height: 1.4)),
+        const SizedBox(height: 6),
+        Text(tr('A missing value is not zero: the structure is not solved, so nothing is drawn.'),
+            style: MTypeSheet.unit),
+      ]),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // The three diagrams
+  // ---------------------------------------------------------------------------
+
+  List<Widget> _diagramPanels(LineShape shape, LineSolution solved) {
+    final n = _alongPath(shape, solved, (s, m) => s.axial[m]);
+    final q = _alongPath(shape, solved, (s, m) => s.shear[m]);
+    final mm = _alongPath(shape, solved, (s, m) => s.moment[m]);
+    return [
+      _panel(
+        key: 'nfd',
+        title: tr('Axial force N'),
+        unit: 'kN',
+        points: n,
+        color: Sheet.p.muted,
+      ),
+      const SizedBox(height: 16),
+      _panel(
+        key: 'sfd',
+        title: tr('Shear Q'),
+        unit: 'kN',
+        points: q,
+        color: Sheet.p.brand,
+      ),
+      const SizedBox(height: 16),
+      _panel(
+        key: 'bmd',
+        title: tr('Bending moment M'),
+        unit: 'kN·m',
+        points: mm,
+        color: Sheet.p.pass,
+      ),
+      const SizedBox(height: 14),
+      Text(
+          tr('The three diagrams come from one solve of the line as it is drawn: the loads in their '
+              'positions, the supports as they are set, and the values written at every point where the '
+              'diagram changes and at every extreme.'),
+          style: MTypeSheet.unit.copyWith(height: 1.4)),
+    ];
+  }
+
+  /// The diagram of one action along the whole path, its chainage counted from
+  /// the first member's i end.
+  List<DiagramPoint> _alongPath(
+      LineShape shape, LineSolution solved, MemberDiagram Function(LineSolution, int) of) {
+    final out = <DiagramPoint>[];
+    var acc = 0.0;
+    for (final m in shape.path) {
+      final d = of(solved, m);
+      for (final p in d.points) {
+        out.add(DiagramPoint(acc + p.atM, p.value));
+      }
+      acc += shape.model.memberLength(m);
+    }
+    return out;
+  }
+
+  Widget _panel({
+    required String key,
+    required String title,
+    required String unit,
+    required List<DiagramPoint> points,
+    required Color color,
+    bool labelEveryPoint = true,
+  }) {
+    var maxV = 0.0, minV = 0.0;
+    for (final p in points) {
+      maxV = math.max(maxV, p.value);
+      minV = math.min(minV, p.value);
+    }
+    return Column(
+      key: ValueKey('panel-$key'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          Expanded(
+              child: Text(title,
+                  style: MTypeSheet.item.copyWith(fontWeight: FontWeight.w700, fontSize: 13))),
+          Text('${maxV.toStringAsFixed(1)} / ${minV.toStringAsFixed(1)} $unit',
+              style: MTypeSheet.meta.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+        ]),
+        const SizedBox(height: 2),
+        const _Badge(),
+        const SizedBox(height: 6),
+        Container(
+          decoration: BoxDecoration(
+            color: Sheet.p.fill.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Sheet.p.hairline),
+          ),
+          padding: const EdgeInsets.all(6),
+          child: SizedBox(
+            height: 170,
+            width: double.infinity,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: LineDiagramPainter(
+                  points: points, unit: unit, fill: color, labelEveryPoint: labelEveryPoint),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // The influence line
+  // ---------------------------------------------------------------------------
+
+  List<Widget> _influencePanels(LineShape shape, LineSolution solved, ShapeLoad load, double sectionM) {
+    final model = shape.model.withLoads([
+      ?loadOn(shape, load, shape.path.first, tr: tr),
+    ]);
+    final supportNodes = [
+      for (var n = 0; n < shape.model.nodes.length; n++)
+        if (shape.model.nodes[n].support != SupportKind.free) n
+    ];
+    final InfluenceLine line;
+    try {
+      line = switch (_influenceOf) {
+        _InfluenceOf.reactionA => influenceOfReaction(model, supportNodes.first, path: shape.path),
+        _InfluenceOf.reactionB => influenceOfReaction(model, supportNodes.last, path: shape.path),
+        _InfluenceOf.shear =>
+          influenceAtSection(model, shape.sectionMember, sectionM, ResponseKind.shear, path: shape.path),
+        _InfluenceOf.moment =>
+          influenceAtSection(model, shape.sectionMember, sectionM, ResponseKind.moment, path: shape.path),
+        _InfluenceOf.axial =>
+          influenceAtSection(model, shape.sectionMember, sectionM, ResponseKind.axial, path: shape.path),
+      };
+    } on UnstableStructure catch (e) {
+      return [_refusalCard(trf('Unstable: {0}', [e.toString()]))];
+    }
+
+    final unit = switch (_influenceOf) {
+      _InfluenceOf.reactionA || _InfluenceOf.reactionB => '',
+      _InfluenceOf.shear || _InfluenceOf.axial => 'kN/kN',
+      _InfluenceOf.moment => 'm',
+    };
+
+    // Where the live load is, in the path's own chainage.
+    final loadChain = _chainageOf(shape, load);
+
+    final points = [
+      for (var i = 0; i < line.positions.length; i++) DiagramPoint(line.positions[i], line.ordinates[i])
+    ];
+
+    return [
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final k in _InfluenceOf.values)
+          GestureDetector(
+            key: ValueKey('infl-${k.name}'),
+            onTap: () => setState(() => _influenceOf = k),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: k == _influenceOf ? Sheet.p.brand.withValues(alpha: 0.14) : Colors.transparent,
+                border: Border.all(color: k == _influenceOf ? Sheet.p.brand : Sheet.p.hairline),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(_influenceName(k),
+                  style: MTypeSheet.meta.copyWith(
+                      color: k == _influenceOf ? Sheet.p.brand : Sheet.p.ink, fontWeight: FontWeight.w700)),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(
+            child: Text(
+                trf('Section at {0} m on member {1}', [
+                  sectionM.toStringAsFixed(2),
+                  '${shape.sectionMember + 1}',
+                ]),
+                style: MTypeSheet.meta)),
+        _step('−', () => setState(() => _sectionM = math.max(0, sectionM - 0.5))),
+        _step('+', () => setState(() => _sectionM = sectionM + 0.5)),
+      ]),
+      const SizedBox(height: 10),
+      _panel(
+        key: 'influence',
+        title: trf('Influence line · {0}', [_influenceName(_influenceOf)]),
+        unit: unit,
+        points: points,
+        color: Sheet.p.review,
+        labelEveryPoint: false,
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Sheet.p.fill.withValues(alpha: 0.04),
+          border: Border.all(color: Sheet.p.hairline),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('AT THE LIVE LOAD'), style: MTypeSheet.section),
+          const SizedBox(height: 6),
+          _valueRow(
+            tr('Ordinate under the load'),
+            line.at(loadChain).toStringAsFixed(3),
+            unit.isEmpty ? '—' : unit,
+          ),
+          _valueRow(
+            tr('Extreme over the line'),
+            '${line.maxOrdinate.toStringAsFixed(3)} / ${line.minOrdinate.toStringAsFixed(3)}',
+            unit.isEmpty ? '—' : unit,
+          ),
+          _valueRow(tr('Extreme at'), '${line.maxAtM.toStringAsFixed(2)} m', ''),
+          const SizedBox(height: 8),
+          Text(
+              tr('The ordinate is the response per unit of moving load: multiply it by a load in that '
+                  'position to get that load\'s share of the section response. The extreme over the line is '
+                  'the worst position a single load can take.'),
+              style: MTypeSheet.unit.copyWith(height: 1.4)),
+        ]),
+      ),
+    ];
+  }
+
+  String _influenceName(_InfluenceOf k) => switch (k) {
+        _InfluenceOf.reactionA => tr('Reaction A'),
+        _InfluenceOf.reactionB => tr('Reaction B'),
+        _InfluenceOf.shear => tr('Shear at section'),
+        _InfluenceOf.moment => tr('Moment at section'),
+        _InfluenceOf.axial => tr('Axial at section'),
+      };
+
+  double _chainageOf(LineShape shape, ShapeLoad load) {
+    var acc = 0.0;
+    for (final m in shape.path) {
+      if (m == shape.path.first) return acc + load.atM.clamp(0.0, shape.model.memberLength(m));
+      acc += shape.model.memberLength(m);
+    }
+    return load.atM;
+  }
+
+  Widget _valueRow(String label, String value, String unit) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        Expanded(child: Text(label, style: MTypeSheet.item)),
+        Text(value,
+            style: MTypeSheet.value.copyWith(
+                fontSize: 14, fontFeatures: const [FontFeature.tabularFigures()])),
+        if (unit.isNotEmpty) ...[
+          const SizedBox(width: 4),
+          Text(unit, style: MTypeSheet.unit),
+        ],
+      ]),
+    );
+  }
+}
+
+/// The label every panel carries: these numbers are arithmetic, checked against
+/// closed-form answers, and no clause of the code decides them.
+class _Badge extends StatelessWidget {
+  const _Badge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          border: Border.all(color: Sheet.p.review.withValues(alpha: 0.6)),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(tr('ARITHMETIC ONLY'),
+            style: MTypeSheet.unit.copyWith(color: Sheet.p.review, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+      ),
+    );
+  }
+}
