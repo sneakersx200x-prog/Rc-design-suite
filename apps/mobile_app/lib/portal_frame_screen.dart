@@ -473,8 +473,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         SectionLabel('THE HOOPS IN THE JOINT', trailing: 'OWN ENGINE'),
         _row(tr('Hoop diameter'), d.hoops.diaMm, 'mm'),
         _row(tr('Hoop spacing'), d.hoops.spacingMm, 'mm'),
-        _row(tr('Legs per hoop'), d.hoops.legs.toDouble(), ''),
-        _row(tr('Hoops across the joint'), d.hoops.count.toDouble(), ''),
+        _text(tr('Legs per hoop'), '${d.hoops.legs}'),
+        _text(tr('Hoops across the joint'), '${d.hoops.count}'),
         _row(tr('Joint depth tied'), d.hoops.depthMm, 'mm'),
         _word(
           tr('Confinement, 0.75 of the joint face'),
@@ -861,6 +861,18 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           '${value.toStringAsFixed(value.abs() >= 1000 ? 0 : 2)} $unit',
           style: _style(10.5, context.palette.ink),
         ),
+      ],
+    ),
+  );
+
+  /// A row whose number is a count, not a measurement: two legs, seven hoops,
+  /// not 2.00 and 7.00.
+  Widget _text(String label, String value) => Padding(
+    padding: const EdgeInsets.only(bottom: 3),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: _style(10, context.palette.muted))),
+        Text(value, style: _style(10.5, context.palette.ink)),
       ],
     ),
   );
