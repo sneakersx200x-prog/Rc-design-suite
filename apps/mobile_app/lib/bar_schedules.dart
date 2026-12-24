@@ -9,6 +9,7 @@
 // complete.
 import 'dart:math' as math;
 
+import 'app_state.dart';
 import 'bar_schedule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
@@ -26,6 +27,7 @@ import 'slab_engine.dart';
 import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
+import 'torsion_engine.dart';
 
 /// The lap the column engine adds to a main bar, mm, from its own mainKg
 /// expression: his 1040 mm column lap, which is the larger of the two terms
@@ -148,6 +150,19 @@ List<ElementSchedule> beamElementSchedules(
   BeamLine line,
   BeamLineDesign lineDesign, {
   double coverMm = 25,
+
+  /// The nominal maximum aggregate, mm, that the in-row clear spacing is
+  /// checked against: cl. 7-3-3-1 item ب on printed p.7-6 asks for
+  /// max(phi, 1.5 D) clear between single bars. 20 mm is the aggregate screen's
+  /// stated default and the most conservative common size; a caller that holds
+  /// the user's own input passes it here.
+  double nominalMaxAggMm = 20,
+
+  /// The line's torsion design, when it carries any. Without it the schedule is
+  /// the bending and shear steel only - which is what every beam in the app used
+  /// to print, because nothing passed a torque to the design at all. The two
+  /// torsion marks exist in lib/bar_schedule.dart and no schedule read them.
+  TorsionDesign? torsion,
 }) {
   final d = lineDesign.design;
   final out = <ElementSchedule>[];
@@ -218,17 +233,17 @@ List<ElementSchedule> beamElementSchedules(
 
     // The call comes from the one function that works out its own rows, with
     // the diameters his sheet lists for this layer.
-    //
-    // The link is the design's own, not the schedule's default: the link eats
-    // into the clear width, so a schedule counted inside an 8 mm link while
-    // the beam carries a 10 mm one is counting bars into room the section does
-    // not have.
     final bottom = beamBarLayout(
       requiredMm2: d.asPosMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
       coverMm: coverMm,
-      sheetMm: hisBeamBottomMm,
-      stirrupMm: d.stirrupBarMm,
+      // The link the design actually produced, not a constant: the links stand
+      // inside the cover, so an 8 mm link leaves 184 mm of clear width in a
+      // 250 mm web and a 10 mm link leaves 180 - and that 4 mm decides whether
+      // a fifth bar stands in the row.
+      stirrupMm: d.stirrupBarMm > 0 ? d.stirrupBarMm : hisBeamStirrupMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+      sheetMm: [beamBottomBarMmFromAppState()],
     );
     rows.add(
       !bottom.counted
@@ -260,8 +275,9 @@ List<ElementSchedule> beamElementSchedules(
       requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
       coverMm: coverMm,
-      sheetMm: hisBeamTopMm,
-      stirrupMm: d.stirrupBarMm,
+      stirrupMm: d.stirrupBarMm > 0 ? d.stirrupBarMm : hisBeamStirrupMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+      sheetMm: [beamTopBarMmFromAppState()],
     );
     rows.add(
       !top.counted
@@ -327,6 +343,60 @@ List<ElementSchedule> beamElementSchedules(
           mark: '$code-S1',
           role: 'links',
           cannotCount: 'the shear design produced no link spacing, so there is no link count',
+        ),
+      );
+    }
+
+    // The torsion detail, when the line carries any: the closed stirrup with
+    // its 135 degree hooks, and the longitudinal bars around the perimeter.
+    // Two marks of their own, because a bar added for torsion is checked
+    // against a different limit from the bending steel and is not merged into
+    // it - and because a schedule that leaves them out draws a beam that cannot
+    // carry the torque it was designed for.
+    final ts = torsion?.steel;
+    if (ts != null) {
+      rows.add(
+        BarScheduleRow(
+          mark: '$code-S2',
+          role: 'torsion links',
+          diameterMm: ts.stirrupBarMm,
+          spacingMm: ts.spacingMm,
+          shape: ScheduleShape.closedLink,
+          cutMm: closedLinkCutMm(
+            widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
+            depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
+            coverMm: coverMm,
+            linkDiaMm: ts.stirrupBarMm,
+          ),
+          count: ts.stirrupCount.round(),
+          rule: trf(
+            'torsion: the closed link carries A_str/s of {0} mm2/mm provided '
+            'against {1} required, at {2} mm centres',
+            [
+              sym(ts.providedAstrMm2PerMm.toStringAsFixed(4)),
+              sym(ts.asvTotalMm2PerMm.toStringAsFixed(4)),
+              sym(ts.spacingMm.toStringAsFixed(0)),
+            ],
+          ),
+        ),
+      );
+      rows.add(
+        BarScheduleRow(
+          mark: '$code-T2',
+          role: 'torsion bars',
+          diameterMm: ts.longBarMm,
+          shape: ScheduleShape.straight,
+          cutMm: ts.longBarLengthM * 1000,
+          count: ts.longBarCount.round(),
+          rule: trf(
+            'torsion: {0} mm2 of longitudinal steel around the perimeter against '
+            '{1} mm2 required, at no more than {2} mm apart',
+            [
+              sym(ts.providedAslMm2.toStringAsFixed(0)),
+              sym(ts.aslMm2.toStringAsFixed(0)),
+              sym(ts.perimeterSpacingMm.toStringAsFixed(0)),
+            ],
+          ),
         ),
       );
     }
@@ -504,6 +574,9 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 /// One footing: the two mesh directions and the dowels, all from the footing
 /// engine's own numbers, with the equation that governed its depth on the
 /// element so a reader can see which punching clause the thickness answers.
+
+/// The spacing the band's own steel needs, mm: the bar area over the steel per
+/// metre the band carries.
 ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   final minimumSteel =
       f.asB <= f.asMinTotalMm2 + 0.5 && f.asL <= f.asMinTotalMm2 + 0.5;
@@ -556,30 +629,95 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
       sym(f.punchGovernedBy),
     ]),
     rows: [
+      // With a band, this row is the two edge zones: the clause moves steel
+      // from the edges into the strip, so the edges are what is left, at a
+      // wider pitch than the uniform mesh. The row prints what is built, not
+      // the average the whole direction works out to.
       BarScheduleRow(
         mark: '${f.code}-B',
-        role: 'bottom, B direction',
+        role: f.hasBandB
+            ? 'bottom, B direction, outside the band'
+            : 'bottom, B direction',
         diameterMm: f.footingBarMm,
-        spacingMm: f.spacingB,
+        spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
         cutMm: f.barLengthB * 1000,
-        count: f.barsB,
+        count: f.hasBandB ? f.bandEdgeBarsB : f.barsB,
         shape: ScheduleShape.hookedBoth,
-        rule:
-            'the engine\'s own bar count and length: the footing width, less the cover, '
-            'plus 12 d at each end',
+        rule: f.hasBandB
+            ? 'the bars the band did not take, in the two edge zones: the count is '
+                  'the direction\'s total less the band\'s, so the strip and the edges '
+                  'add up to the uniform mesh rather than to more than it'
+            : 'the engine\'s own bar count and length: the footing width, less the cover, '
+                  'plus 12 d at each end',
       ),
       BarScheduleRow(
         mark: '${f.code}-L',
-        role: 'bottom, L direction',
+        role: f.hasBandL
+            ? 'bottom, L direction, outside the band'
+            : 'bottom, L direction',
         diameterMm: f.footingBarMm,
-        spacingMm: f.spacingL,
+        spacingMm: f.hasBandL ? f.bandEdgeSpacingLMm : f.spacingL,
         cutMm: f.barLengthL * 1000,
-        count: f.barsL,
+        count: f.hasBandL ? f.bandEdgeBarsL : f.barsL,
         shape: ScheduleShape.hookedBoth,
         rule:
             'the engine\'s own bar count and length: the footing length, less the cover, '
             'plus 12 d at each end',
       ),
+      // Eq [6-59], printed p.6-70: the short-direction steel is banded, and the
+      // central band carries 2B/(A+B) of it. A schedule that lists one spacing
+      // for a footing whose middle strip needs two thirds of the steel is a
+      // schedule that will be built wrong, so the band is its own row and its
+      // own spacing rather than a note under a uniform grid.
+      if (f.hasBandB)
+        BarScheduleRow(
+          mark: '${f.code}-Bm',
+          role: 'central band, B direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.bandSpacingBMm,
+          cutMm: f.barLengthB * 1000,
+          count: f.bandBarsB,
+          shape: ScheduleShape.hookedBoth,
+          rule: trf(
+            'cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the short side carries '
+            '{0} of the short-direction steel, banded rather than spread '
+            'evenly. In the strip that is {1} mm²/m against the {2} mm²/m a '
+            'uniform mesh gives there, {3} more; the steel comes out of the '
+            'edges, which are over-provided instead.',
+            [
+              sym('${(f.bandShareB * 100).toStringAsFixed(0)}%'),
+              sym(
+                (f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)).toStringAsFixed(0),
+              ),
+              sym(f.asB.toStringAsFixed(0)),
+              sym(
+                '${((f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)) / math.max(f.asB, 1e-9) * 100 - 100).toStringAsFixed(0)}%',
+              ),
+            ],
+          ),
+        ),
+      if (f.hasBandL)
+        BarScheduleRow(
+          mark: '${f.code}-Lm',
+          role: 'central band, L direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.bandSpacingLMm,
+          cutMm: f.barLengthL * 1000,
+          count: f.bandBarsL,
+          shape: ScheduleShape.hookedBoth,
+          rule: trf(
+            'cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the other side carries '
+            '{0} of the L-direction steel: {1} mm²/m in the strip against '
+            '{2} mm²/m spread evenly.',
+            [
+              sym('${(f.bandShareL * 100).toStringAsFixed(0)}%'),
+              sym(
+                (f.bandSteelLMm2 / math.max(f.sizeLM, 1e-9)).toStringAsFixed(0),
+              ),
+              sym(f.asL.toStringAsFixed(0)),
+            ],
+          ),
+        ),
       BarScheduleRow(
         mark: '${f.code}-D',
         role: 'dowels',
@@ -1661,6 +1799,9 @@ String _layoutNote(BeamBarLayout l) {
       ? 'one row of ${l.perRow}'
       : '${l.rows} rows of ${l.perRow}';
   final at =
-      'the ${l.stirrupMm.toStringAsFixed(0)} mm link leaves room for $rows';
+      'the ${l.stirrupMm.toStringAsFixed(0)} mm link leaves room for $rows, '
+      '${l.actualClearMm.toStringAsFixed(0)} mm clear in the fullest row against the '
+      '${l.requiredClearMm.toStringAsFixed(0)} mm cl. 7-3-3-1 asks for at a '
+      '${l.nominalMaxAggMm.toStringAsFixed(0)} mm aggregate';
   return l.escalated == null ? '$at.' : '$at. ${l.escalated}.';
 }

@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 
+import 'bar_schedule.dart';
 import 'beam_engine.dart';
+import 'seismic_engine.dart';
 import 'stirrup_detail.dart';
 import 'torsion_engine.dart';
 import 'cover_inputs.dart';
@@ -47,7 +49,13 @@ class BeamDesignInputs {
     this.torsionWallMm = 0,
     this.torsionLongBarMm = 16,
     this.seismicBeam,
+    this.ductility,
   });
+
+  /// The frame's ductility grade, from the seismic module. Null is not stated,
+  /// and a beam stated as seismic with no grade gets no critical-region spacing
+  /// rather than the limited grade's.
+  final DuctilityLevel? ductility;
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
 
@@ -119,7 +127,7 @@ class BeamDesignInputs {
   /// The diameter of the additional longitudinal torsion bars.
   final double torsionLongBarMm;
 
-  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is
+  /// cl 6-8-2-2-2: whether this beam is part of a seismic frame. Null is
   /// nobody having said, and it is not false: false is someone having said it
   /// is not seismic, and the row prints the difference. A beam whose frame
   /// nobody stated gets no critical-region spacing claimed for it.
@@ -228,7 +236,7 @@ class BeamDesign {
 
   final bool lateralOk, bearingOk;
 
-  /// cl 6-8-2-2-3: the critical-region stirrup limits, or null when the beam's
+  /// cl 6-8-2-2-2: the critical-region stirrup limits, or null when the beam's
   /// frame was not stated or a dimension they need was not held. The row prints
   /// [SeismicStirrupLimits.note] either way, so "nobody said" and "not seismic"
   /// and "no links needed" never look alike.
@@ -237,7 +245,7 @@ class BeamDesign {
   /// The clause's own sentence for this row, never empty.
   String get seismicLine =>
       seismicStirrups?.note ??
-      'cl 6-8-2-2-3: no seismic stirrup limits were computed for this row.';
+      'cl 6-8-2-2-2: no seismic stirrup limits were computed for this row.';
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
@@ -400,7 +408,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     final legsFrom = w >= 400 ? 4.0 : 2.0;
     for (final legs in legOptions.where((l) => l >= legsFrom)) {
       for (final bar in barOptions) {
-        final r = designBeam(
+        BeamResult run({double? dB, double? dT}) => designBeam(
           width: w,
           depth: depth,
           fcu: inp.fcu,
@@ -417,6 +425,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           muNegRight: asNegRight.abs(),
           qSupport: q,
           seismicBeam: inp.seismicBeam,
+          ductility: inp.ductility,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -432,7 +441,57 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           unbracedAssumed: !unbracedHeld,
           supportWidthMm: inp.supportWidthMm,
           bearingReactionKN: bearingKN,
+          dBottomOverride: dB,
+          dTopOverride: dT,
         );
+        var r = run();
+        // The bars a design asks for may need two rows, and a two-row layer sits
+        // lower than the one-row assumption the engine carries. Lay them out, and
+        // design again at the depth they give - until the depth the design reports
+        // is the depth its own bars produce, which is the only way one page can
+        // carry one number. Three passes at most: the areas move a few per cent
+        // and a loop that never settles would be a design that never settles.
+        for (var pass = 0; pass < 3; pass++) {
+          // A design in REVIEW can carry an area that is not a number (a torque
+          // with no type yet), and a layout of NaN is not a layout: skip the pass
+          // and let the REVIEW stand on its own number.
+          final topNeed =
+              (r.asNegLeft > r.asNegRight ? r.asNegLeft : r.asNegRight) >
+                  r.asMinTotalMm2
+              ? (r.asNegLeft > r.asNegRight ? r.asNegLeft : r.asNegRight)
+              : r.asMinTotalMm2;
+          if (!r.asPos.isFinite || !topNeed.isFinite) break;
+          // A bar diameter of zero is a section nobody has stated yet: there is
+          // no row to lay out and no depth to read off it.
+          if (inp.bottomBarMm <= 0 || inp.topBarMm <= 0) break;
+          final bottomLayout = beamBarLayout(
+            requiredMm2: r.asPos,
+            widthMm: w,
+            coverMm: inp.coverMm,
+            stirrupMm: bar,
+            sheetMm: [inp.bottomBarMm],
+          );
+          final topLayout = beamBarLayout(
+            requiredMm2: topNeed,
+            widthMm: w,
+            coverMm: inp.coverMm,
+            stirrupMm: bar,
+            sheetMm: [inp.topBarMm],
+          );
+          final dB = beamLayerDepthMm(
+            depthMm: depth,
+            coverMm: inp.coverMm,
+            layout: bottomLayout,
+          );
+          final dT = beamLayerDepthMm(
+            depthMm: depth,
+            coverMm: inp.coverMm,
+            layout: topLayout,
+          );
+          if ((dB - r.dBottom).abs() < 0.5 && (dT - r.dTop).abs() < 0.5) break;
+          r = run(dB: dB, dT: dT);
+        }
+
         // A row with no designed spacing has nothing to check against the
         // buildable minimum: it is skipped here, not given the maximum.
         final spacing = (r.sSupport ?? 0) > 0 ? r.sSupport! : r.sMax;
@@ -476,6 +535,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         topBar: inp.topBarMm,
         stirrup: inp.stirrupMm,
         seismicBeam: inp.seismicBeam,
+        ductility: inp.ductility,
         muPos: result.maxSagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),

@@ -653,7 +653,14 @@ class _FootingScreenState extends State<FootingScreen> {
       // field starts empty and the design waits for it.
       SectionLabel(tr('The soil'), trailing: tr('FROM THE REPORT')),
       const SizedBox(height: 6),
-      Row(
+      // A Wrap, not a Row: the label, the field and the "not entered" note are
+      // wider than a 360 dp phone, and a Row answers that with a 73 pixel
+      // overflow - the note was cut off the edge of the screen, which is where
+      // the sentence saying no design will appear had gone.
+      Wrap(
+        spacing: 10,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           // The label takes the room that is left rather than pushing the row
           // past the screen edge: with the refusal note beside it, this row
@@ -669,7 +676,6 @@ class _FootingScreenState extends State<FootingScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
           _numField(
             tr('q all'),
             _project.config.qAllow ?? 0,
@@ -1272,6 +1278,34 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Tension lap',
         value: f.dowelTensionMm.toStringAsFixed(0),
         unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Anchorage used',
+        value: f.anchorageMm.toStringAsFixed(0),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Dowel state',
+        value: f.dowelInTension ? 'tension' : 'compression',
+      ),
+      if (f.anchorageMm > f.dowelEmbedAvailableMm)
+        SheetValue(
+          label: 'Anchorage short by',
+          value: (f.anchorageMm - f.dowelEmbedAvailableMm).toStringAsFixed(0),
+          unit: 'mm',
+        ),
+      const SizedBox(height: 6),
+      Text(
+        f.anchorageRoute,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 11,
+          height: 1.45,
+          color: f.anchorageMm > f.dowelEmbedAvailableMm
+              ? context.palette.review
+              : context.palette.muted,
+        ),
       ),
       const SizedBox(height: 16),
       const SectionLabel('QUANTITIES', trailing: 'per footing'),

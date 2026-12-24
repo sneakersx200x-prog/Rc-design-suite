@@ -1,5 +1,6 @@
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'development_length.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
 //
 // The chain is the workbook's: the column's factored load and moment come in,
@@ -312,6 +313,61 @@ class FootingInput {
 }
 
 /// One designed footing: the row of the sheet.
+/// Eq [6-59], printed p.6-70 (PDF 261): the short-direction steel of a footing
+/// is not spread evenly. The central band carries
+///
+///   A_sm / A_s = 2 / ((A / B') + 1) = 2B' / (A + B')
+///
+/// of the total short-direction steel, and the remainder is spread over the two
+/// outer bands.
+///
+/// **B' is not the footing's short side.** The clause defines the band's width
+/// as the short side of the footing **or** the dimension of the column parallel
+/// to the long direction plus the footing's thickness, **whichever is greater**.
+/// Taking B' = B is right only while the column is small against the footing;
+/// a 600 mm column on a 1.5 m footing with a 700 mm thickness gives a 1300 mm
+/// band on a 1750 mm short side, and the share is 2×1300/(3500+1300) = 54%,
+/// not 67%. The 67% at A/B = 2 is what the formula gives when the short side
+/// governs - a result, not a constant.
+///
+/// **The direction of the error matters and it is not conservative.** Steel
+/// spread evenly puts B/A of the total in a band of width B. The clause asks
+/// 2B/(A+B), and 2/(A+B) is above 1/A whenever A > B - so a uniform mesh
+/// **under-provides in the central band** and over-provides at the edges. At
+/// A/B = 2 the band is 50 per cent of the steel where the clause asks 67, a
+/// third short; the ratio grows with A/B. On a square footing the two agree and
+/// nothing moves.
+({
+  double share,
+  double bandMm2,
+  double uniformBandMm2,
+  double ratio,
+  bool under,
+})
+footingBandSteel({
+  required double asTotalMm2,
+  required double longMm,
+  required double bandWidthMm,
+}) {
+  if (asTotalMm2 <= 0 || longMm <= 0 || bandWidthMm <= 0) {
+    return (share: 0, bandMm2: 0, uniformBandMm2: 0, ratio: 1, under: false);
+  }
+  final long = longMm;
+  // A band as wide as the footing is the whole footing: nothing is left to
+  // redistribute, and the share is 1 rather than a number above it.
+  final band = math.min(bandWidthMm, long);
+  final share = 2 * band / (long + band);
+  final bandMm2 = asTotalMm2 * share;
+  final uniform = asTotalMm2 * band / long;
+  return (
+    share: share,
+    bandMm2: bandMm2,
+    uniformBandMm2: uniform,
+    ratio: long / band,
+    under: uniform < bandMm2,
+  );
+}
+
 class FootingResult {
   FootingResult({
     required this.code,
@@ -363,15 +419,25 @@ class FootingResult {
     required this.availableEmbedmentMm,
     required this.dowelCompressionMm,
     required this.dowelTensionMm,
+    required this.dowelInTension,
+    required this.anchorageRoute,
     required this.thicknessGoverns,
     required this.depthPunchMm,
     required this.depthShearMm,
     required this.depthFlexureMm,
     required this.anchorageMm,
+    required this.dowelEmbedAvailableDepthMm,
     required this.steelGovernsB,
     required this.steelGovernsL,
     required this.columnBMm,
     required this.columnHMm,
+    this.bandShareB = 0,
+    this.bandSteelBMm2 = 0,
+    this.bandWidthBMm = 0,
+    this.bandWidthLMm = 0,
+    this.bandShareL = 0,
+    this.bandSteelLMm2 = 0,
+
     required this.kernMm,
     required this.eccentricityRatio,
   });
@@ -406,11 +472,97 @@ class FootingResult {
   final double dActualMm;
   final double asMinTotalMm2;
   final double asB;
+
+  /// Eq [6-59] p.6-70: the share of the short-direction steel that belongs to
+  /// the central band, and the steel that share means - in mm2, the whole
+  /// direction's total and the whole strip's total, not a per-metre rate. The
+  /// per-metre rate and the spacing built on it are [bandSpacingBMm] and
+  /// [bandBarsB]. Zero when the band was not computed for this footing.
+  final double bandShareB;
+  final double bandSteelBMm2;
+  final double bandShareL;
+  final double bandSteelLMm2;
   final double asL;
   final double spacingB;
   final double spacingL;
   final int barsB;
   final int barsL;
+
+  /// Eq [6-59]'s band as a fixer sets it out: the central strip, of the short
+  /// side's width, at its own spacing. The uniform [spacingB]/[spacingL] is
+  /// what the rest of the mat gets; these are what the strip gets.
+  ///
+  /// Kept on the result rather than in the schedule so the schedule, the
+  /// drawing and the report cannot print three different spacings for one
+  /// strip.
+  double get bandSpacingBMm =>
+      _bandSpacing(bandSteelBMm2, sizeBM * 1000, spacingB);
+  double get bandSpacingLMm =>
+      _bandSpacing(bandSteelLMm2, sizeLM * 1000, spacingL);
+  int get bandBarsB => _bandCount(bandSteelBMm2, sizeBM * 1000, spacingB);
+  int get bandBarsL => _bandCount(bandSteelLMm2, sizeLM * 1000, spacingL);
+
+  /// The band's width as cl 6-7-2-2-5 defines it: the short side, or the
+  /// column's dimension along the long side plus the footing's thickness,
+  /// whichever is greater. Set by the engine, never re-derived here.
+  final double bandWidthBMm;
+  final double bandWidthLMm;
+
+  /// Whether the band is worth printing as its own row.
+  ///
+  /// The clause applies at every ratio, but a footing 50 mm out of square gets
+  /// a 99% band, and a "band" that takes 15 of the 15 bars leaves a zero-count
+  /// edge row - a row that says nothing and cannot be built. The test is the
+  /// one the sheet can express: a spacing at least 5 mm tighter than the
+  /// uniform one, 5 mm being the step the schedule rounds to. Below that the
+  /// two are the same number and the row would be noise.
+  bool get hasBandB =>
+      bandShareB > 0 && bandShareB < 0.999 && bandSpacingBMm <= spacingB - 5;
+  bool get hasBandL =>
+      bandShareL > 0 && bandShareL < 0.999 && bandSpacingLMm <= spacingL - 5;
+
+  /// What the two edge zones get once the band has taken its share. The clause
+  /// moves steel from the edges to the middle; it does not add steel, so the
+  /// edges are left with the remainder at a wider spacing than the uniform
+  /// mesh. Drawing the edges at the uniform spacing as well put 23 bars on a
+  /// footing that needs 19 and made the band an addition rather than a
+  /// redistribution.
+  int get bandEdgeBarsB => hasBandB ? math.max(0, barsB - bandBarsB) : barsB;
+  int get bandEdgeBarsL => hasBandL ? math.max(0, barsL - bandBarsL) : barsL;
+
+  /// The pitch the edge bars sit at, over the two zones together.
+  double get bandEdgeSpacingBMm => _edgeSpacing(
+    hasBandB,
+    bandEdgeBarsB,
+    sizeLM * 1000 - bandWidthBMm,
+    spacingB,
+  );
+  double get bandEdgeSpacingLMm => _edgeSpacing(
+    hasBandL,
+    bandEdgeBarsL,
+    sizeBM * 1000 - bandWidthLMm,
+    spacingL,
+  );
+
+  double _edgeSpacing(bool banded, int bars, double widthMm, double fallback) {
+    if (!banded || bars <= 0 || widthMm <= 0) return fallback;
+    return widthMm / bars;
+  }
+
+  double _bandSpacing(double steelMm2, double widthMm, double fallback) {
+    if (steelMm2 <= 0 || widthMm <= 0) return fallback;
+    final perM = steelMm2 / (widthMm / 1000);
+    final area = math.pi * footingBarMm * footingBarMm / 4;
+    if (perM <= 0) return fallback;
+    return math.max(25, (area * 1000 / perM / 5).floor() * 5).toDouble();
+  }
+
+  int _bandCount(double steelMm2, double widthMm, double fallback) {
+    final spacing = _bandSpacing(steelMm2, widthMm, fallback);
+    if (spacing <= 0) return 0;
+    return (widthMm / spacing).floor() + 1;
+  }
+
   final double barLengthB;
   final double barLengthL;
   final int dowelCount;
@@ -437,6 +589,16 @@ class FootingResult {
   final double dowelCompressionMm;
   final double dowelTensionMm;
 
+  /// Whether the dowel's anchorage was computed in tension. True also when the
+  /// state could not be established, because an unknown state takes the longer
+  /// route - see [anchorageRoute] for which of the two it was.
+  final bool dowelInTension;
+
+  /// Why the dowel's length is what it is, in the clause's own terms. Never
+  /// empty: a footing that assumed a state says so here rather than leaving a
+  /// number that looks measured.
+  final String anchorageRoute;
+
   /// Which of the four requirements set the thickness.
   final String thicknessGoverns;
 
@@ -444,6 +606,10 @@ class FootingResult {
   /// can say which requirement set the thickness instead of claiming a depth
   /// check did when the anchorage is what governed.
   final double depthPunchMm, depthShearMm, depthFlexureMm, anchorageMm;
+
+  /// The thickness less the cover and the bar: what a dowel has below the
+  /// column face to be anchored in.
+  final double dowelEmbedAvailableDepthMm;
 
   /// True when the bending requirement exceeded the minimum in that direction.
   final bool steelGovernsB;
@@ -471,6 +637,20 @@ class FootingResult {
       tensionFace ? dowelTensionMm : dowelCompressionMm;
   bool get anchorageSatisfied => availableEmbedmentMm >= requiredEmbedmentMm;
 
+  /// What the dowel still needs below the column face when the footing is
+  /// thinner than its anchorage: the tail a bent dowel has to state, mm.
+  /// Zero means the bar is straight and the footing is deep enough.
+  ///
+  /// Measured against [dowelEmbedAvailableMm] - the thickness less the cover
+  /// and the bar - not against the cantilever: a dowel goes DOWN into the
+  /// footing, and the cantilever is how far the bottom bars run out.
+  double get dowelTailMm => math.max(0, anchorageMm - dowelEmbedAvailableMm);
+
+  /// The depth the footing gives the dowel below the column face, mm.
+  double get dowelEmbedAvailableMm => dowelEmbedAvailableDepthMm;
+
+  bool get dowelBent => dowelTailMm > 0;
+
   double get footingBarMm => 16;
 
   bool get fullContact => minGrossPressure >= -1e-6;
@@ -491,6 +671,23 @@ class FootingResult {
 }
 
 /// The whole set, plus the sheet's summary numbers.
+/// Whether a footing's dowels anchor in tension.
+///
+/// Three states, not two. A load outside the kern puts a face in tension, and
+/// that face's dowels need the tension length. A load inside the kern does not.
+/// A footing with no axial load has no eccentricity to measure - [puKN] of zero
+/// makes the moment arms zero, which is not the same as a concentric footing -
+/// and an unknown state takes the tension route, because a length that is too
+/// long is visible in the detail while a length that is too short is not.
+bool dowelAnchorsInTension({
+  required double puKN,
+  required double eccentricityMm,
+  required double halfKernMm,
+}) {
+  if (puKN == 0) return true;
+  return eccentricityMm > halfKernMm;
+}
+
 class FootingsDesign {
   FootingsDesign(this.config, this.inputs) {
     // No allowable bearing pressure, no design. Not a design on a zero and not
@@ -688,19 +885,78 @@ class FootingsDesign {
     );
     final dRequired = [dPunch, dShear, dFlexure].reduce(math.max);
 
-    final anchorage =
-        (c.fy! <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
-        c.coverMm +
-        // His sheet carries one and a half bar diameters to the steel; the
-        // corrected rule carries one. Which one applies is the config's, not
-        // this line's, so the number on a sheet and the number on the screen
-        // cannot disagree.
-        c.barDepthMm;
+    // The dowel's anchorage, in the state its bar is actually in.
+    //
+    // cl 4-2-5-1, Eq [4-66] on printed p.4-50, computes the length from the
+    // bar's state: beta is 0.75 for a deformed bar in tension and 0.45 in
+    // compression (Table 4-8, printed p.4-53). At fy 420 and fcu 30 that is
+    // 51 phi against 30.6 phi - a difference of 20 phi, 320 mm on a 16 mm bar.
+    //
+    // This used to read "cl 4-2-5-1". The clause prints its parts as letters,
+    // not numbers - the footnote under table 4-9 on p.4-53 says "مع مراعاة ما جاء
+    // بالبند (٤-٢-٥-١-ج)" - so 4-2-5-1 is not a number the print contains, and
+    // the citation is 4-2-5-1 with the item named in words where it matters.
+    //
+    // The 40 phi of table 4-9's compression column (p.4-53) sits above the
+    // compression number at every normal grade - 40 at fcu 20 to 45 for fy 400
+    // and 420 - which is why that column prints a flat 40: it IS the floor of
+    // cl 4-2-5-1-ج (p.4-51), not a bond calculation. So the compression answer
+    // for a deformed bar at fy 420 is 40 phi, and the floor is the value.
+    //
+    // The state comes from the footing, not from an assumption: a footing whose
+    // load falls outside the kern has a tension face, and its dowels are in
+    // tension. Two things are not known here and both take the tension route:
+    // an eccentricity that cannot be computed because there is no axial load to
+    // divide by (puKN == 0 makes ex and ey zero, which is not the same as a
+    // concentric footing), and a ratio that lands exactly on the kern. A length
+    // that is too long is visible in the detail; a length that is too short is
+    // not, and it fails in the direction nobody inspects.
+    final eccentricityKnown = f.puKN != 0;
+    final dowelInTension = dowelAnchorsInTension(
+      puKN: f.puKN,
+      eccentricityMm: math.max(ex.abs(), ey.abs()),
+      halfKernMm: math.min(sizeB, sizeL) / 6,
+    );
+    final anchorageRoute = !eccentricityKnown
+        ? 'tension, assumed: there is no axial load to measure an eccentricity '
+              'from, so the footing has no known compression face (cl 4-2-5-1, '
+              'Eq 4-66, p.4-50; beta 0.75 in tension, Table 4-8, p.4-53)'
+        : dowelInTension
+        ? 'tension: the load falls outside the kern, so the dowel is in '
+              'tension (cl 4-2-5-1, Eq 4-66, p.4-50; beta 0.75, Table 4-8, '
+              'p.4-53)'
+        : 'compression: the load falls inside the kern, so the dowel is in '
+              'compression and the 40 phi floor of cl 4-2-5-1-ج, p.4-51, '
+              'governs';
+    final anchorage = math.max(
+      c.dowelCompressionMm,
+      developmentLengthMm(
+        phiMm: c.columnBarMm,
+        fy: c.fy!,
+        fcu: c.fcu!,
+        surface: BarSurface.deformed,
+        tension: dowelInTension,
+      ),
+    );
+
+    // The thickness is NOT sized by an anchorage length. cl 6-7-1-5, printed
+    // p.6-69, says a reinforced footing is at least 300 mm, not less than the
+    // smaller column dimension, and enough for punching and shear - and it
+    // says nothing about anchoring a dowel. The 40 phi of cl 4-2-5-1-ج, p.4-51
+    // is a floor on the BAR's anchorage, not on the concrete, and it used to
+    // be a term in this list: it put the sample footings at 714 mm, where the
+    // clause gives 400.
+    //
+    // The dowel's 40 phi does not disappear - it becomes a detailing output.
+    // [FootingResult.dowelEmbedRequiredMm] is what the bar needs below the
+    // column face, [FootingResult.dowelEmbedAvailableMm] is what the footing
+    // gives it, and [FootingResult.dowelTailMm] is the tail the detail has to
+    // state when the footing is thinner. A thicker footing is not the answer to
+    // a bar that needs a bend.
     final thickness = [
       300.0,
       math.min(f.columnBMm, f.columnHMm),
       c.minThicknessMm,
-      anchorage,
       _ceilTo(dRequired + c.coverMm + c.barDepthMm, c.minThicknessStep),
     ].reduce(math.max);
     final dActual = thickness - c.coverMm - c.barDepthMm;
@@ -722,9 +978,14 @@ class FootingsDesign {
     // asked up to a third more steel than the clause (0.200% against 0.150% at
     // f_y 300, f_cu 25). Removed; the clause term below is the whole of it.
     final asMinTotalMm2 = [
-      // The slab's 6-1-3-6 minimum, kept because the workbook's Inputs block
-      // carries it. It does not govern at any config in the sheet's range, and
-      // it is not a footing clause.
+      // k * 1000 * d / f_y, kept because the workbook's Inputs block carries
+      // it. It is NOT a footing clause and it is not the slab clause either:
+      // printed p.6-6 (PDF 200) gives the slab minimum as percentages
+      // (0.15% / 0.18% of the effective section, 0.25% for plain steel, and
+      // five 12 mm bars per metre) under 6-2-1-3-2, and 6-3-1-6 - the number
+      // this term used to be cited to - carries analysis assumptions on p.6-2.
+      // So the term stands here as an app assumption with no clause behind it,
+      // and it does not govern at any config in the sheet's range.
       c.slabK * 1000 * dActual / c.fy!,
       (c.fy! <= 280
               ? c.muMinPlain
@@ -744,6 +1005,47 @@ class FootingsDesign {
 
     final asB = math.max(flexuralSteel(momentB), asMinTotalMm2);
     final asL = math.max(flexuralSteel(momentL), asMinTotalMm2);
+    // Eq [6-59] p.6-70 bands the SHORT direction's steel, and only that one:
+    // the central band is a strip of the short side's width, and the bars in
+    // it are the ones running parallel to the short side. Banding both
+    // directions put a "band" of width 3500 on a 3500-long footing - the whole
+    // footing, drawn as a densified column down its middle, which is not what
+    // the clause says and not what a fixer would build.
+    final bandIsB = sizeB <= sizeL;
+    const noBand = (
+      share: 0.0,
+      bandMm2: 0.0,
+      uniformBandMm2: 0.0,
+      ratio: 1.0,
+      under: false,
+    );
+    // asB and asL are mm2 PER METRE - the spacing comes from them directly.
+    // [footingBandSteel] takes the total steel in the direction, so the
+    // per-metre figure is multiplied by the length of the side the bars are
+    // distributed along first. Passing the per-metre figure was a real error:
+    // it made the band's steel a share of one metre instead of a share of the
+    // whole direction, and the strip came out at 490 mm spacing against a
+    // uniform 185 - a band looser than the mesh it was supposed to densify.
+    // The band's width, cl 6-7-2-2-5: the short side, or the column dimension
+    // parallel to the long direction plus the footing's thickness, whichever is
+    // greater. The column's dimension along the long side is h when the footing
+    // is sized 1:h/b, which is the engine's own ratio.
+    final bandWidthB = math.max(sizeB * 1000, f.columnHMm + thickness);
+    final bandWidthL = math.max(sizeL * 1000, f.columnBMm + thickness);
+    final bandB = bandIsB
+        ? footingBandSteel(
+            asTotalMm2: asB * sizeL,
+            longMm: sizeL * 1000,
+            bandWidthMm: bandWidthB,
+          )
+        : noBand;
+    final bandL = bandIsB
+        ? noBand
+        : footingBandSteel(
+            asTotalMm2: asL * sizeB,
+            longMm: sizeB * 1000,
+            bandWidthMm: bandWidthL,
+          );
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
     // The 200 mm cap is PRACTICE, not a clause. It was cited to 6-2-1-3-4-a
     // p.6-9, which is a slab clause, and no footing clause prints a spacing cap:
@@ -835,8 +1137,18 @@ class FootingsDesign {
       thicknessMm: thickness,
       dActualMm: dActual,
       asMinTotalMm2: asMinTotalMm2,
+      // train's quarter-of-each-other rule runs on the base areas, and the
+      // banded steel is a separate quantity printed beside them, so the two
+      // meet here: the final areas as train computes them, the band fields as
+      // this commit adds them.
       asB: asBFinal,
       asL: asLFinal,
+      bandShareB: bandB.share,
+      bandSteelBMm2: bandB.bandMm2,
+      bandWidthBMm: bandWidthB,
+      bandWidthLMm: bandWidthL,
+      bandShareL: bandL.share,
+      bandSteelLMm2: bandL.bandMm2,
       spacingB: spacingB,
       spacingL: spacingL,
       barsB: barsB,
@@ -862,15 +1174,20 @@ class FootingsDesign {
       availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
+      dowelInTension: dowelInTension,
+      anchorageRoute: anchorageRoute,
       depthPunchMm: dPunch,
       depthShearMm: dShear,
       depthFlexureMm: dFlexure,
+      // The dowel's own length, kept on the result as a DETAIL: what the bar
+      // needs below the column face. It is not a thickness candidate - cl
+      // 6-7-1-5 sets the thickness and says nothing about anchorage.
       anchorageMm: anchorage,
+      dowelEmbedAvailableDepthMm: thickness - c.coverMm - c.barDepthMm,
       thicknessGoverns: _thicknessGoverns(
         dPunch,
         dShear,
         dFlexure,
-        anchorage,
         thickness,
         f,
         c,
@@ -889,16 +1206,18 @@ class FootingsDesign {
     double punch,
     double shear,
     double flex,
-    double anchorage,
     double thickness,
     FootingInput f,
     FootingsConfig c,
   ) {
+    // Anchorage is not a candidate: cl 6-7-1-5 (p.6-69) sizes the footing on
+    // 300 mm, the column section, punching and shear, and cl 4-2-5-1-ج sizes
+    // the BAR. A footing made thicker to satisfy a bar's anchorage is the rule
+    // of one clause applied to the subject of another.
     final terms = <String, double>{
       'punching': punch,
       'shear': shear,
       'flexure': flex,
-      'anchorage': anchorage,
       'minimum': math.max(
         300,
         math.max(c.minThicknessMm, math.min(f.columnBMm, f.columnHMm)),
@@ -1075,6 +1394,52 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         dowelCount: 8,
       ),
     ]);
+
+/// The non-square footing the sample sets are missing.
+///
+/// Every footing in [sampleFootings] and [hisFootings] is square, because every
+/// column in them is square and the footing's size ratio is the column's
+/// h/b. So Eq [6-59], the banded short-direction steel, was never exercised by
+/// the app's own data: a 33% shortfall in the middle strip survived in the code
+/// with nothing in the project to show it. This set is the case that shows it,
+/// and it stays in the fixtures so the next person cannot miss it.
+///
+/// 300 x 600 column, 1200 kN: the footing comes out 1.75 x 3.50, the strip
+/// carries 2B/(A+B) = 67% of the B steel at its own spacing.
+FootingsDesign bandFootings([
+  FootingsConfig config = const FootingsConfig(qAllow: 200),
+]) => FootingsDesign(config, [
+  // FB1: the band when the SHORT SIDE governs its width. 2500 kN on a 300 x
+  // 600 column at 200 kPa gives 2.45 x 4.90 x 650, with flexure in charge of
+  // the steel - which is what makes the band bite: at the minimum steel the
+  // 200 mm cap governs the uniform spacing and the clause's share of it comes
+  // out looser than the cap, so there is no band to print. The first version of
+  // this fixture was 1200 kN, and it stopped banding the moment the thickness
+  // became the clause's instead of the anchorage's.
+  FootingInput(
+    code: 'FB1',
+    type: FootingType.interior,
+    puKN: 2500,
+    columnBMm: 300,
+    columnHMm: 600,
+    mxKNm: 125,
+    myKNm: 50,
+  ),
+  // FB2 is the other side of the band's width rule: a 900 x 1800 column with a
+  // footing thick enough that the column's dimension plus the thickness is
+  // wider than the footing's short side. There the band is not B, the share is
+  // not 67%, and a code that printed 2B/(A+B) as a constant would be wrong on
+  // the drawing.
+  FootingInput(
+    code: 'FB2',
+    type: FootingType.interior,
+    puKN: 2000,
+    columnBMm: 900,
+    columnHMm: 1800,
+    mxKNm: 60,
+    myKNm: 20,
+  ),
+]);
 
 /// His twelve footings, exactly as his Footings sheet carries them (rows 11 to
 /// 34 of build b432: columns E, F, G, H, I and AP).

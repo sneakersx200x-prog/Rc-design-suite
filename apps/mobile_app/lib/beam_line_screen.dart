@@ -11,6 +11,7 @@ import 'beam_engine.dart';
 import 'beam_verdict.dart';
 import 'pending_clauses_mark.dart';
 import 'building_model.dart';
+import 'seismic_frame_geometry.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/beam_drawings.dart';
@@ -19,6 +20,7 @@ import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'torsion_engine.dart';
+import 'torsion_input.dart';
 import 'torsion_screen.dart';
 import 'app_state.dart';
 import 'l10n.dart';
@@ -124,6 +126,14 @@ class _ReportButtonState extends State<_ReportButton> {
               widget.model,
               widget.line,
               widget.lineDesign,
+              torsion: torsionForLine(
+                lineDesign: widget.lineDesign,
+                line: widget.line,
+                input: readBeamTorsion(
+                  AppState.instance.project,
+                  widget.line.name,
+                ),
+              ),
             ).first,
           ),
           isDemo: project == null,
@@ -178,9 +188,19 @@ class BeamLineScreen extends StatelessWidget {
 
   /// The torsion design for this line, from the same engine the beam row uses,
   /// with the materials the beam design pass used.
+  /// The line's torsion as the project holds it, or null when nobody entered
+  /// one. This is the value the design uses; the constructor's fields are the
+  /// fallback for a screen built with a torque in hand (a report, a test).
+  BeamTorsionInput? get torsionInput =>
+      readBeamTorsion(AppState.instance.project, line.name);
+
+  double get torsionKNmIn => torsionInput?.tKNm ?? torsionKNm;
+
+  TorsionType? get torsionTypeIn => torsionInput?.type ?? torsionType;
+
   TorsionDesign? get torsionDesign {
     final d = design;
-    if (torsionKNm <= 0 && torsionType == null) return null;
+    if (torsionKNmIn <= 0 && torsionTypeIn == null) return null;
     return designTorsion(
       TorsionInputs(
         widthMm: d.widthMm,
@@ -191,11 +211,11 @@ class BeamLineScreen extends StatelessWidget {
         fcu: lineDesign.inputs.fcu,
         fy: lineDesign.inputs.fy,
         fys: 240,
-        torsionKNm: torsionKNm,
+        torsionKNm: torsionKNmIn,
         regionLengthM: line.beams.first.spanM,
         shearStressMpa: d.qMPa,
         shearConcreteMpa: d.qcuMPa,
-        type: torsionType,
+        type: torsionTypeIn,
         stirrupBarMm: d.stirrupBarMm,
         longBarMm: 16,
       ),
@@ -240,9 +260,16 @@ class BeamLineScreen extends StatelessWidget {
     // judged against one hour, and the verdict says the row is not transcribed
     // rather than passing it on a number he never entered.
     firePeriodHours: AppState.instance.beamFirePeriodHours,
-    // cl 6-8-2-2-3: the frame the project says this beam is in. Not stated is
+    // cl 6-8-2-2-2: the frame the project says this beam is in. Not stated is
     // null, and then no critical-region spacing is claimed for the line.
     seismicBeam: AppState.instance.beamSeismic,
+    // The torque this line carries, from the project. Before this, the screen
+    // designed every line for a torsion of zero: the engine's torsion design
+    // was never called on the beam path, and a beam with no torsion steel and
+    // no torsion looks exactly like a beam that needs none.
+    torsionKnm: torsionKNmIn,
+    torsionType: torsionTypeIn,
+    ductility: AppState.instance.frameDuctility,
   );
 
   BeamLineDesign get lineDesign => _lineDesign!;
@@ -318,7 +345,7 @@ class BeamLineScreen extends StatelessWidget {
   /// and the torsion refusal is the same sentence the engine builds.
   String? get reviewLine {
     final torsion = torsionReviewLine(
-      torsionKnm: torsionKNm,
+      torsionKnm: torsionKNmIn,
       torsion: torsionDesign,
     );
     final section = design.review;
@@ -622,6 +649,25 @@ class BeamLineScreen extends StatelessWidget {
             '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
                 '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}',
           ),
+          // The critical section is a choice, not a detail: cl 6-3-1-6, p.6-37
+          // puts it at the support face (item ٢) and only moves it to half the
+          // effective depth where the reaction presses at the section (item ٣,
+          // fig 6-22). This line takes the face and says so, because a design
+          // that silently moves its own critical section is a different design.
+          _line(
+            context.palette,
+            'Critical section, shear',
+            'the support face, cl 6-3-1-6 (٢), p.6-37. The half-depth case in '
+                'item (٣) - the reaction bearing at the section, fig 6-22 - is '
+                'not applied here, and what it would change has not been '
+                'computed.',
+          ),
+          _line(
+            context.palette,
+            'Torsion input',
+            torsionInputLine(torsionInput),
+          ),
+          BeamTorsionField(lineName: line.name),
           _line(
             context.palette,
             'Lateral slenderness',
@@ -661,9 +707,37 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
-            'Seismic stirrups, cl 6-8-2-2-3',
+            'Seismic frame geometry, cl 6-8-2-1 (ب), p.6-81',
+            markClauses(
+                  seismicFrameWidth(
+                    beamWidthMm: d.widthMm,
+                    beamDepthMm: d.depthMm,
+                    // The model's own column side: the line does not carry its two
+                    // end columns, and a per-column check needs them. The row says
+                    // which dimension it used so the reader can see the bound.
+                    columnWidthMm: model.columnSideM * 1000,
+                    alongX: line.name.startsWith('X'),
+                  ).note,
+                ) +
+                '\n' +
+                markClauses(seismicFrameOffsetNotRepresented),
+          ),
+          _line(
+            context.palette,
+            'Seismic stirrups',
             markClauses(d.seismicLine),
           ),
+          // One line per requirement the clause sets, each with the clause and
+          // page it is printed on. The row that says a rule is a column rule
+          // and does not apply to beams is printed too: a reader who knows the
+          // number should see why it is not used here.
+          for (final row
+              in d.seismicStirrups?.table ?? const <SeismicStirrupRow>[])
+            _line(
+              context.palette,
+              row.requirement,
+              '${row.value}  ·  ${row.source}',
+            ),
           _line(
             context.palette,
             'Headroom',
@@ -959,7 +1033,7 @@ class BeamReviewBlock extends StatelessWidget {
   );
 }
 
-/// cl 6-8-2-2-3 needs to know whether the beam is in a seismic frame, and the
+/// cl 6-8-2-2-2 needs to know whether the beam is in a seismic frame, and the
 /// app had no way to say. Three answers, and the third is the default: not
 /// stated is not "not seismic" - one is nobody having answered, the other is an
 /// answer - and the row prints which one it got.
@@ -983,7 +1057,7 @@ class _SeismicControlState extends State<_SeismicControl> {
           // sheet's ground, and the theme's body colour was near-black on it -
           // a sentence nobody can read is a sentence that is not there.
           Text(
-            tr('Seismic frame? cl 6-8-2-2-3'),
+            tr('Seismic frame? cl 6-8-2-2-2'),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -1037,15 +1111,124 @@ class _SeismicControlState extends State<_SeismicControl> {
                     'the row.',
                   )
                 : tr(
-                    'Stated as seismic: the first link 50 mm from the support '
-                    'face, and the critical-region spacing is the least of '
-                    'h/4, 8 d_b, 24 d_s and 200 mm.',
+                    'Stated as seismic: the critical-region spacing comes from '
+                    'the frame ductility grade, and the two clauses print '
+                    'different numbers - cl 6-8-2-2-2 (limited) caps it at '
+                    '200 mm, cl 6-8-2-3-1 (adequate) at 150 mm. The rows below '
+                    'carry the one that applies, with its page.',
                   ),
             style: TextStyle(
               fontSize: 11.5,
               height: 1.45,
               color: context.palette.inkSoft,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The torsion the line carries, entered here and kept with the project.
+///
+/// A torque typed here is the engineer's number, so it is stored as `manual`
+/// and shown as typed. The type is a list with no pre-selected answer: the
+/// design refuses an unnamed type, and the screen prints the REVIEW that goes
+/// with it, rather than picking compatibility because it comes first.
+class BeamTorsionField extends StatefulWidget {
+  const BeamTorsionField({super.key, required this.lineName});
+
+  final String lineName;
+
+  @override
+  State<BeamTorsionField> createState() => _BeamTorsionFieldState();
+}
+
+class _BeamTorsionFieldState extends State<BeamTorsionField> {
+  late final TextEditingController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    final v = readBeamTorsion(AppState.instance.project, widget.lineName);
+    _c = TextEditingController(
+      text: v == null ? '' : v.tKNm.toStringAsFixed(1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _write({double? t, TorsionType? type, bool clearType = false}) {
+    final p = AppState.instance.project;
+    if (p == null) return;
+    final old = readBeamTorsion(p, widget.lineName);
+    final value = t ?? old?.tKNm;
+    if (value == null) return;
+    writeBeamTorsion(
+      p,
+      widget.lineName,
+      BeamTorsionInput(
+        tKNm: value,
+        type: clearType ? null : (type ?? old?.type),
+        source: TorsionInputSource.manual,
+      ),
+    );
+    AppState.instance.valueRevision.value++;
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppState.instance.project;
+    final v = readBeamTorsion(p, widget.lineName);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 96,
+            child: TextField(
+              controller: _c,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                isDense: true,
+                labelText: 'T, kN.m',
+                border: OutlineInputBorder(),
+              ),
+              onSubmitted: (raw) {
+                final t = double.tryParse(raw.trim());
+                if (t == null) return;
+                _write(t: t);
+              },
+            ),
+          ),
+          const SizedBox(width: 12),
+          DropdownButton<TorsionType>(
+            value: v?.type,
+            hint: const Text('type'),
+            items: const [
+              DropdownMenuItem(
+                value: TorsionType.compatibility,
+                child: Text('compatibility'),
+              ),
+              DropdownMenuItem(
+                value: TorsionType.equilibrium,
+                child: Text('equilibrium'),
+              ),
+            ],
+            onChanged: (t) {
+              if (t == null) {
+                _write(clearType: true);
+              } else {
+                _write(type: t);
+              }
+            },
           ),
         ],
       ),

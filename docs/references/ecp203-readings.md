@@ -26,7 +26,8 @@ its own page.
 | 4-3-1-3-2 | 4-66 | 146 | +80 |
 | 6-8-2-1 | 6-81 | 272 | +191 |
 | 6-8-2-3 | 6-86 | 279 | +193 |
-| 6-8-2-4 | 6-87 | 280 | +193 |
+| 6-8-2-3-2 | 6-87 | 280 | +193 |
+| 6-8-2-4 | 6-85 | 278 | +193 |
 
 ## 4-2-2-3, printed 4-25, PDF 105
 
@@ -128,9 +129,24 @@ the capacity shear, spacing limits, and the hoop requirements.
 The flat-slab refusal the engine cites is this sentence, and it is a prohibition:
 «ولا يسمح».
 
-## 6-8-2-4, printed 6-87, PDF 280
+## 6-8-2-3-2, printed 6-87, PDF 280, offset +193
 
-Heading as printed: «٦-٨-٢-٤ أعمدة الإطارات ذات المطاولية الكافية», with:
+**Corrected 2026-12-24, after reading the page at 600 dpi.** This section used to
+be headed "6-8-2-4, printed 6-87, PDF 280" and to carry a finding that the
+strong-column/weak-beam order is printed under 6-8-2-4 and not under 6-8-2-3-2.
+Both halves of that were wrong, and the error had reached the code
+(`seismic_engine.dart` cited 6-8-2-4 p.6-87 twice) and `tool/citations.txt`.
+
+What the page actually prints, read at 600 dpi: the heading is «٦-٨-٢-٣ أعمدة
+الإطارات ذات المطاولة الكافية» - 6-8-2-3, the columns of adequate-ductility
+frames, the companion of 6-8-2-3-1 for beams on the page before. Its items (أ),
+(ب) and (ج) follow, and (ج) is the equation. 6-8-2-4 is a different clause on a
+different page: printed 6-85, PDF 278, headed «٦-٨-٢-٤ وصلات الكمرات والأعمدة
+للإطارات ذات المطاولة المحدودة», asking for λ = 1.00 with the type-1 confinement
+factor k from table 6-15 and, in its item (ب), sending column ties to 6-8-2-3-2 -
+which is what makes 6-8-2-3-2 the number of this column clause.
+
+The heading as printed, with:
 
 > أ. لا يقل أصغر بعد لقطاع العمود عن ٣٠٠ مم ويفضل ألا تقل نسبة البعد الأصغر إلى البعد
 > الأكبر لقطاع العمود عن ٠.٤.
@@ -140,11 +156,17 @@ Heading as printed: «٦-٨-٢-٤ أعمدة الإطارات ذات المطا�
 > القصوى لأعمدة الإطارات المتصلة بكمرات العلاقة التالية:
 > Σ M_c ≥ 1.2 Σ M_g   Eq. [6-62]
 
-**A finding, not a reading.** The strong-column/weak-beam check Σ M_c ≥ 1.2 Σ M_g
-is printed under **6-8-2-4**, on p.6-87, not under 6-8-2-3-2. The module and the
-case contract cite 6-8-2-3-2 for the joint-capacity convention; the equation
-they describe is this one, one clause number along. That is for whoever owns the
-contract to decide, and it is recorded here rather than edited.
+**The finding, corrected.** The strong-column/weak-beam check Σ M_c ≥ 1.2 Σ M_g
+is printed on p.6-87 under **6-8-2-3** as item (ج), and 6-8-2-3-2 is the number of
+that columns clause. It is a column rule of the adequate grade: a frame of
+limited ductility is not asked for it, and a footing is not asked for it either.
+The earlier note here said the opposite and sent the code to 6-8-2-4; that is
+fixed in the code, in tool/citations.txt and here.
+
+**What 6-8-2-4 does say** (printed 6-85, PDF 278): the joint requirements of
+6-2-6 apply, with the design shear forces computed using the overstrength factor
+λ = 1.00 and the joint confinement factor k (type 1) of table 6-15; and column
+ties continue inside the beam-column connection as 6-8-2-3-2 states.
 
 ---
 

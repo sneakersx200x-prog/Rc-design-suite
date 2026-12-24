@@ -48,6 +48,35 @@ void main() {
     );
   });
 
+  test('a bundle has two gaps: a along the row, b between rows', () {
+    // cl. 7-3-3-1, printed p.7-6, figure (7-2). With 32 mm bars bundled in a
+    // 10 mm aggregate:
+    //   a = max(phi-e 22, 1.5 x 10 = 15, 10 + 15 = 25) = 25 along the row
+    //   b = max(32, 22, 15) = 32 between one row of bundles and the next
+    // The engine used to return 32 for both, because it took the largest of a,
+    // b and the bar diameter as one number. The bar diameter is b's term and
+    // not a's, and the in-row check is a.
+    final b = spacingRequirement(
+      barDiaMm: 32,
+      nominalMaxAggMm: 10,
+      bundle: true,
+      bundleEquivalentMm: 22,
+    );
+    expect(b.requiredMm, 25, reason: 'a, the gap along the row');
+    expect(b.byBundleMm, 25);
+    expect(b.betweenRowsMm, 32, reason: 'b, the gap between rows');
+  });
+
+  test('the plus fifteen is on the aggregate, never on a bar', () {
+    // D = 20 mm, one 40 mm bar, no bundle: the single-bar rule is
+    // max(phi, 1.5 D) = 40, and the 35 that D + 15 would give is not asked for
+    // anywhere on the page.
+    final single = spacingRequirement(barDiaMm: 40, nominalMaxAggMm: 20);
+    expect(single.requiredMm, 40);
+    expect(single.byAggregateMm, 30);
+    expect(single.betweenRowsMm, 0, reason: 'no bundle, no row of bundles');
+  });
+
   test('cover from table 4-13, never under the largest bar', () {
     expect(codeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
     expect(codeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 25);

@@ -143,7 +143,13 @@ class ColumnsConfig {
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
+    // The ordinary floor on the critical region. A column stated as seismic
+    // takes the clause's own 500 mm instead - cl 6-8-2, p.6-80 - so this
+    // number is the sheet's 450 for a column the clause does not govern.
     this.confineMinMm = 450,
+    // cl 6-8-2-2-3 needs to know whether the column is in a seismic frame, and
+    // null is nobody having said - which is not the same as false.
+    this.seismic,
     this.minBars = 4,
     this.momentInterior = 1.10,
     this.momentEdge = 1.25,
@@ -264,6 +270,11 @@ class ColumnsConfig {
   final double stirrupMaxMm;
   final double stirrupEndMm;
   final double confineMinMm;
+
+  /// Whether the column is part of a seismic frame, from the project's own
+  /// answer. Null is nobody having said: the ordinary stirrup rules apply and
+  /// the card says the seismic spacing was not applied.
+  final bool? seismic;
   final int minBars;
   final double momentInterior;
   final double momentEdge;
@@ -427,6 +438,68 @@ class ColumnLocation {
 }
 
 /// One storey group of one column location: one row of the sheet.
+/// The seismic confinement spacing of cl 6-8-2-2-3, printed p.6-84 (PDF 277).
+///
+/// `s0` in the critical region is the least of:
+///
+///   - 8 x the smallest longitudinal bar, at f_y 420 N/mm2
+///   - **6 x the smallest longitudinal bar, at f_y 500 N/mm2**
+///   - 24 x the stirrup diameter
+///   - half the least dimension of the section
+///   - 150 mm
+///
+/// The two bar cases are the clause's own, and the clause prints nothing for a
+/// steel between them; 500 and above takes 6, everything below takes 8, and the
+/// band in between is not interpolated because the code does not say to. The
+/// spacing elsewhere is 2 s0 capped at 200 mm, and the first stirrup sits at
+/// s0/2 from the beam-column interface.
+///
+/// This is the rule the engine did not have: it is not the ordinary stirrup
+/// spacing (15 x bar, 200 cap, 100 at the ends), and a column designed with the
+/// ordinary one under a seismic heading is a drawing claiming a check nobody
+/// made.
+({double s0Mm, String governedBy}) seismicConfinementSpacing({
+  required double smallestBarMm,
+  required double stirrupDiaMm,
+  required double leastSideMm,
+  required double fy,
+}) {
+  final barFactor = fy >= 500 ? 6.0 : 8.0;
+  final candidates = <(double, String)>[
+    (barFactor * smallestBarMm, '${barFactor.toStringAsFixed(0)} d_b'),
+    (24 * stirrupDiaMm, '24 d_s'),
+    (leastSideMm / 2, 'نصف أصغر بُعد'),
+    (150.0, '١٥٠ مم'),
+  ];
+  var best = candidates.first;
+  for (final c in candidates) {
+    if (c.$1 < best.$1) best = c;
+  }
+  return (s0Mm: best.$1, governedBy: best.$2);
+}
+
+/// How far down the column the critical region reaches.
+///
+/// cl 6-8-2, printed p.6-80 (PDF 271), in words: «في الأعمدة: مسافة ... من وجه
+/// اتصال العمود مع الكمرة عند كل من طرفي العمود ... حيث (t) تساوي القيمة الأكبر
+/// من: سُدس الارتفاع الصافي للعمود، البُعد الأكبر لقطاع العمود، ٥٠٠ مم». So the
+/// region at each end is the largest of a sixth of the column's clear height,
+/// its largest section dimension, and 500 mm.
+double confinementRegionMm({
+  required double clearHeightMm,
+  required double bMm,
+  required double hMm,
+}) {
+  final largestSide = bMm > hMm ? bMm : hMm;
+  var t = clearHeightMm / 6.0;
+  if (largestSide > t) t = largestSide;
+  if (500 > t) t = 500;
+  return t;
+}
+
+/// The rest of the column's height: 2 s0, capped at 200 mm (cl 6-8-2-2-3).
+double confinementSpacingElsewhere(double s0Mm) => math.min(2 * s0Mm, 200.0);
+
 class ColumnGroupResult {
   ColumnGroupResult({
     required this.code,
@@ -1080,16 +1153,40 @@ class ColumnsDesign {
           pd <= pCap + 1e-9 &&
           bendingUtil <= 1.0 + 1e-9;
 
-      final sMid = _floorTo(
+      final sMidOrdinary = _floorTo(
         math.min(
           math.min(c.stirrupFactor * c.barDiaMm, c.stirrupMaxMm),
           math.min(b, h),
         ),
         5,
       );
-      final sEnd = math.min(sMid, c.stirrupEndMm);
+      final sEndOrdinary = math.min(sMidOrdinary, c.stirrupEndMm);
+      // cl 6-8-2-2-3, printed p.6-84: in a seismic frame the critical region
+      // gets s0 and the rest of the storey 2 s0 capped at 200 - not the
+      // ordinary 15 phi / 100 at the ends. Applied only when the project says
+      // the columns are seismic; when nobody has said, the ordinary rules
+      // stand and the card says so.
+      final s0Seismic = seismicConfinementSpacing(
+        smallestBarMm: c.barDiaMm,
+        stirrupDiaMm: c.stirrupDiaMm,
+        leastSideMm: math.min(b, h),
+        fy: c.fy!,
+      );
+      final sMid = c.seismic == true
+          ? _floorTo(confinementSpacingElsewhere(s0Seismic.s0Mm), 5)
+          : sMidOrdinary;
+      final sEnd = c.seismic == true
+          ? _floorTo(s0Seismic.s0Mm, 5)
+          : sEndOrdinary;
+      // cl 6-8-2 (p.6-80): the critical region at each end of a SEISMIC column
+      // is the largest of a sixth of the clear height, the largest section
+      // dimension, and 500 mm. A column nobody has stated as seismic is not
+      // governed by that clause, so it keeps the app's own floor - which is
+      // the sheet's 450 - and the two numbers are not in conflict: they are
+      // the same rule in the two scopes it has.
+      final regionFloor = c.seismic == true ? 500.0 : c.confineMinMm;
       final confine = _ceilTo(
-        math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, c.confineMinMm)),
+        math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, regionFloor)),
         50,
       );
       final inner = (bx > 6 ? 1 : 0) + (bx >= 12 ? 1 : 0);

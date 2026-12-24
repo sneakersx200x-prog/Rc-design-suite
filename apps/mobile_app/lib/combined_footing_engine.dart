@@ -444,6 +444,10 @@ class CombinedFootingDesign {
     // one that designs it, and that label does not match his own arithmetic
     // (2905.731 is the M+ value, not the M- one). The engine follows the
     // arithmetic: bottom steel from M+, and the top steel his sheet does not
+    // design. cl 6-7-5-1-3 (printed p.6-77) requires top steel over a column
+    // that can go into tension under seismic action; this engine cannot tell
+    // whether the column can, so the sheet states the scope rather than the
+    // conclusion.
     // design is left as a REVIEW rather than invented.
     // The critical stations are not on the twenty-point grid: the largest
     // sagging moment sits over each column, which is where the cantilever's own

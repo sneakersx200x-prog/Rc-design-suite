@@ -23,6 +23,7 @@ Usage: python3 tool/citecheck.py [--root lib] [--allow tool/citations.txt]
 import argparse
 import pathlib
 import re
+import subprocess
 import sys
 
 # Numbers that do not exist in ECP 203-2025, with the right one beside them.
@@ -40,8 +41,33 @@ FORBIDDEN = {
     "6-40": "a figure number, not a clause: Figure 6-40 is on p. 6-49",
     "7-3-7-1": "a transposition of 7-3-3-1, the minimum clear spacing between "
     "bars, printed p.7-6. Re-point to 7-3-3-1",
-    "6-7-1-3": "not printed: 6-7-1 «اعتبارات عامة» (p.6-69) has no numbered "
-    "sub-clauses and the contents go straight to 6-7-2. State the rule, no number",
+    "7-3-2-3-1": "not printed: the minimum clear spacing between bars is "
+    "7-3-3-1, and its sibling on the next page is 7-3-3-2 (maximum spacing). "
+    "Both were read at 600 dpi on printed pp.7-6 and 7-7 (PDF 311 and 312) on "
+    "2026-12-24, the sub-clause numbers printed ١-٣-٣-٧ and ٢-٣-٣-٧. 7-3-2-3-1 "
+    "is the 7-3-3 family read one digit out; the spacing check in "
+    "lib/aggregate_engine.dart cites 7-3-3-1 and is right to",
+    # Corrections to this table: 1, on 2026-12-24, the 6-7-1 entry below.
+    # A note here is a claim about the print like any other, and it can be
+    # wrong; when one is found wrong the entry says so with its date rather
+    # than disappearing, so the record shows the tool was corrected rather
+    # than that it was never wrong.
+    # CORRECTED 2026-12-24: this entry used to say 6-7-1 has no numbered
+    # sub-clauses. It does - the page was read at printed p.6-69 (PDF 260) and
+    # 6-7-1 «اعتبارات عامة» carries items ١ to ٥, with item 3 the shrinkage and
+    # temperature steel: 0.10% of the concrete section and not less than 20% of
+    # the main steel. The entry was wrong for as long as it stood, and it took a
+    # correct citation off the code. Read the page before trusting an entry here.
+    "4-2-1-2-4": "not printed: 4-2-1-2 has lettered sub-clauses only (أ to ح), "
+    "with no numbered items under it. The item ٤ printed on p.4-2 belongs to "
+    "4-2-1-1 (heading p.4-1), so the number is 4-2-1-1-4",
+    "4-2-1-2-4-ج": "not printed: the letter is a level, not a suffix. The "
+    "maximum-moment clause is 4-2-1-2-ج, p.4-5; the welded-mesh stress item is "
+    "4-2-1-1-3-ج, p.4-2",
+    "4-2-1-2-4-ح": "not printed: the minimum-steel clause is 4-2-1-2-ح, p.4-10, "
+    "with Eq [4-9] printed on it",
+    "4-2-1-2-6": "not printed: 4-2-1-2 has lettered sub-clauses only. Item ٦ of "
+    "the general assumptions is 4-2-1-1-6, p.4-3",
     "4-3-1-5-2": "not printed: 4-3-1 has three sub-clauses - -1 deflection, -2 "
     "the allowable limits, -3 the span/depth ratios. Eq 4-82 is 4-3-1-3-2, p.4-66",
     "6-4-2-1": "the contents page goes 6-4-2 then 6-4-3; the four bracing "
@@ -271,6 +297,61 @@ def selftest():
             return 1
     print("selftest: ok, the counts match the list whose answers are known by hand")
     return 0
+
+
+def read_scan_rows(path):
+    """The clauses docs/clause-readings.md records a reading for.
+
+    One row per clause: number, printed page, the number as printed, the text,
+    and what the index says. The table is the record of a reading; the register
+    in citations.txt is the claim. A number in the scan with no reading in the
+    register is a reading nobody registered, and that is a failure - the other
+    way round is a gap, and the gap is printed as a count.
+    """
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text().splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 5 or cells[0] in ("number", "---") or set(cells[0]) <= {"-"}:
+            continue
+        if not re.match(r"^(\d+-)+\d+$", cells[0]):
+            continue
+        rows.append((cells[0], cells[1], cells[3]))
+    return rows
+
+
+def pending_mark_check(root):
+    """Ask the generator whether the committed mark matches the register.
+
+    This used to parse the register a second time, here. Two parsers of one file
+    is two chances to disagree, and the disagreement would be silent: the gate
+    would pass while the committed file was stale. The generator is the one
+    place the parse lives, so it is run with --check, which fails both when the
+    copy differs and when the generator cannot run at all.
+
+    Returns (ok, output). A generator that exits non-zero for any reason is a
+    failure here - a gate that passes because the generator broke is the gate
+    that says nothing.
+    """
+    script = root / "tool" / "gen_pending_clauses.py"
+    try:
+        done = subprocess.run(
+            [sys.executable, str(script), "--check"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except Exception as exc:
+        return False, f"the generator could not be run: {exc}"
+    output = (done.stdout + done.stderr).strip()
+    if done.returncode == 2:
+        return False, f"the generator failed: {output}"
+    if done.returncode != 0:
+        return False, output
+    return True, output
 
 
 def check_readings(path, pending):
@@ -557,8 +638,23 @@ def main():
     (verified, pending, workbook, printed, absent,
      allow_code) = read_allow(pathlib.Path(args.allow))
     allow = verified | pending | set(workbook) | printed | absent
+    scan = read_scan_rows(
+        pathlib.Path(args.allow).resolve().parents[3]
+        / "docs"
+        / "clause-readings.md"
+    )
+    scan_unregistered = [r for r in scan if r[0] not in verified]
     codes = read_codes(pathlib.Path(args.codes))
-    files = sorted(pathlib.Path(args.root).rglob("*.dart"))
+    # The generated mark file is a copy of the register, not a citation site: a
+    # number that appears only there is not cited anywhere, and counting it made
+    # the "read in the code" number move with the mark file instead of with the
+    # code. The stale copy was carrying four numbers that were cited nowhere else.
+    generated = (pathlib.Path(args.root) / "pending_clauses.dart").resolve()
+    files = sorted(
+        f
+        for f in pathlib.Path(args.root).rglob("*.dart")
+        if f.resolve() != generated
+    )
     bad = []
     unknown = []
     nocode = []
@@ -640,6 +736,11 @@ def main():
     docs = pathlib.Path(__file__).resolve().parents[3] / "docs"
     if docs.is_dir():
         report_index_coverage(docs, (verified | pending | set(workbook) | absent) & seen, code_of)
+    print(
+        f"scan: {len(scan)} clause(s) recorded in docs/clause-readings.md, "
+        f"{len(verified) - len({r[0] for r in scan} & verified)} verified "
+        f"number(s) still without a row there"
+    )
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:
@@ -655,6 +756,17 @@ def main():
             f"  WRONG BOOK {f}:{line}  {number} - this file cites ECP 201, and "
             f"the number is in the 203 register: 203's chapter 7 is detailing"
         )
+    for number, page, _text in scan_unregistered:
+        print(
+            f"  SCAN ONLY  docs/clause-readings.md  {number} ({page}) - a reading "
+            f"that is not in {args.allow}, so nothing in the app can use it"
+        )
+    mark_ok, mark_output = pending_mark_check(
+        pathlib.Path(args.allow).resolve().parent.parent
+    )
+    mark_stale = not mark_ok
+    if mark_stale:
+        print(f"  STALE MARK  lib/pending_clauses.dart - {mark_output}")
     # The tool runs from apps/mobile_app; the notes live at the repository root.
     notes = (pathlib.Path(__file__).resolve().parents[3] / "docs" / "references"
              / "ecp203-readings.md")
@@ -716,7 +828,7 @@ def main():
             print(f"  ... and {len(arabic_only) - 20} more")
     if empty:
         return 1
-    if nocode or wrongcode or stale:
+    if nocode or wrongcode or stale or mark_stale or scan_unregistered:
         return 1
     if new or grown or vanished:
         return 1

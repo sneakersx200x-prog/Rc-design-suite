@@ -18,7 +18,7 @@ implement ٦-٤٦ with bα from جدول ٦-١٢-ب. If bα is absent it changes
 number of every biaxial column: report the before and after on one card before
 generalising.
 
-## Minimum steel, clause ٤-٢-١-٢-٤ item ج - open
+## Minimum steel, clause ٤-٢-١-٢-٤ item ج - implemented, three parts, one test each
 
 1. μ_min itself is 0.225 √(f_cu / f_y) with the root over f_cu alone. The
    engine matches this.
@@ -27,6 +27,23 @@ generalising.
 3. The percentage minimum (0.25 percent mild, 0.15 or 0.18 percent deformed,
    straight line between) is on the actual concrete section area A_c, not b·d.
    The engine uses b·d, so a T-section's minimum is on the wrong area.
+
+Done in lib/beam_engine.dart (beamAsMinMm2, beamMinSteelPercent,
+beamConcreteAreaMm2) with test/beam_min_steel_test.dart, one test per part so a
+failure names the part. What moved:
+
+- Part 2 is not decoration and it moves the floor DOWN at the light end: a
+  section with no flexural demand takes 0.30 percent of b·d (405.0 mm2 on a
+  250 x 600 with d 540) instead of mu_min b·d (415.93). Above mu_min the floor
+  stays the clause's, not the flexural steel.
+- Part 3 moves the floor UP wherever a slab is credited: on a 250 web x 600
+  with a 1200 x 150 slab, A_c is 292500 mm2, and deformed steel at f_cu 30
+  gives 438.75 against the old 415.93.
+- The steel decides the percentage and the beam engine had no steel input at
+  all. mildSteel is a parameter now; null means nobody said, and then the mild
+  0.25 percent stands in (the larger of the two) and the note says it is a
+  stand-in. No caller passes it yet, so every beam is designed as mild steel
+  until the sheet says which steel it is.
 
 ## Stirrup bend in column links - open
 

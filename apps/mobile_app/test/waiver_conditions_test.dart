@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/l10n.dart';
 import 'package:astruct/layout_engine.dart';
 
 // Table (4-10) of cl. 4-3-1-3 carries conditions, and a condition that is only
@@ -103,4 +104,30 @@ void main() {
     expect(solid.ratio, closeTo(31, 1e-9));
     expect(tee.ratio, closeTo(31 * 0.8, 1e-9));
   });
+
+  test(
+    'the line beside the table says divided, because the engine divides',
+    () {
+      // cl 4-3-1-3-1 (ب) on printed p.4-65 divides the table's values by Eq
+      // [4-81]. The screen line said "multiplied" until 2026-12-24 - a sentence
+      // that contradicted lib/layout_engine.dart, which divides. The screen now
+      // reads kWaiverFyCorrectionNote, so this test fails if the wording goes
+      // back to multiplied or the arithmetic goes back to multiplying.
+      expect(kWaiverFyCorrectionNote, contains('divided by'));
+      expect(kWaiverFyCorrectionNote, isNot(contains('multiplied')));
+
+      final line = trf(kWaiverFyCorrectionNote, ['400', '0.971']);
+      expect(line, contains('0.40 + fy/700 = 0.971'));
+      expect(line, isNot(contains('multiplied')));
+
+      // The number the line prints is the divisor the engine used: 31 at f_y =
+      // 420 becomes 31 / (0.40 + 400/700) at f_y = 400.
+      final at400 = deflectionWaiver(
+        shortSpanM: 5,
+        fyMpa: 400,
+        shortContinuity: 2,
+      );
+      expect(at400.ratio, closeTo(31 / (0.40 + 400 / 700), 1e-9));
+    },
+  );
 }

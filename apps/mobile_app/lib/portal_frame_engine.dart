@@ -794,7 +794,7 @@ PortalJointDesign _designJoint(
   final bj = math.min(bjFromColumn, bjFromOffset);
   final aj = bj * c2;
 
-  final kj = _kj(input.columnContinuous, input.confinement);
+  final kj = _kj(input.columnContinuous, input.confinement, input.jointType);
   final qUjmax = kj * aj * math.sqrt(input.fcu / gammaC) / 1000;
 
   final beamArea = input.beamWidthMm * input.beamDepthMm;
@@ -868,18 +868,19 @@ PortalJointHoops _jointHoops(PortalFrameInput input, PortalJointDesign joint) {
 }
 
 /// Table (6-15) on printed 6-67: the joint's confinement factor.
-double _kj(bool continuous, PortalConfinement faces) {
+double _kj(bool continuous, PortalConfinement faces, PortalJointType type) {
+  final typeI = type == PortalJointType.type1;
   if (continuous) {
     return switch (faces) {
-      PortalConfinement.fourFaces => 2.0,
-      PortalConfinement.threeFaces => 1.6,
-      PortalConfinement.other => 1.2,
+      PortalConfinement.fourFaces => typeI ? 2.0 : 1.6,
+      PortalConfinement.threeFaces => typeI ? 1.6 : 1.2,
+      PortalConfinement.other => typeI ? 1.2 : 0.9,
     };
   }
   return switch (faces) {
-    PortalConfinement.fourFaces => 1.6,
-    PortalConfinement.threeFaces => 1.2,
-    PortalConfinement.other => 0.9,
+    PortalConfinement.fourFaces => typeI ? 1.6 : 1.2,
+    PortalConfinement.threeFaces => typeI ? 1.2 : 0.9,
+    PortalConfinement.other => typeI ? 0.9 : 0.6,
   };
 }
 

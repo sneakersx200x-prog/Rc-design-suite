@@ -556,9 +556,24 @@ TorsionDesign designTorsion(TorsionInputs i) {
       threshold,
       'N/mm2',
       const TorsionSource.clause(
-        'Eq. 4-28, under cl 4-2-3-2 (e)',
-        page: '4-18',
-        note: '0.06 sqrt(fcu/gamma_c) is printed in the code, Eq. 4-28, p. 4-18; the clause that applies it to torsion is cl 4-2-3-2 (e), p. 4-44, which refers to Eq. 4-28 and Table 4-4',
+        'cl 4-2-3-3, table (4-5)',
+        page: '4-45',
+        note:
+            'Table (4-5) on printed p.4-45, under cl 4-2-3-3, prints '
+            '0.06 sqrt(fcu/gamma_c) as the switch between the two cases: at or '
+            'below it the section takes the minimum web steel the shear clause '
+            'asks for, above it the steel is designed for the torsion shear. The '
+            'minimum web steel is not cited to a clause number here: the number '
+            'that stood here is not printed: 4-2-1-2 has lettered sub-clauses '
+            'only, and the item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses '
+            'must satisfy the cracking limit state of the cracking clause in '
+            'chapter two, which it points at rather than states - so it says '
+            'nothing about minimum steel and was removed rather than swapped '
+            'for a guess. The register keeps the removed number and the reason. '
+            'The same '
+            'coefficient is printed again in Eq. 4-28, p.4-18, and cl 4-2-3-2 '
+            '(e), p.4-44, refers to it - both are real, but the table is what '
+            'sets the case on a torsion member, so it is the citation here.',
       ),
       note: '0.06 sqrt(fcu/gamma_c)',
     ),
@@ -682,10 +697,16 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'A_str/s,min',
       astrSMin,
       'mm2/mm',
-      const TorsionSource.clause(
-        'p. 4-47',
-        page: '4-47',
-        note: 'an independent floor on the closed stirrup: A_str/s >= (1/6)(b/f_yst); the workbook carries the same expression in Inputs!K189',
+      const TorsionSource.cell(
+        'Inputs!K189',
+        note:
+            'the floor A_str/s >= (1/6)(b/f_yst). The expression is the '
+            'workbook\'s and the number is unchanged, but the page that prints it '
+            'has not been read, so no clause number is claimed: p.4-47 was read as '
+            'cl 4-2-3-4, redistribution of torsion moments in statically '
+            'indeterminate structures, not a stirrup floor. This is the one number '
+            'on the card whose code source is missing, and it is counted as a '
+            'workbook value for that reason.',
       ),
       note: 'b / (6 f_yst)',
     ),
@@ -1202,7 +1223,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         '${applied.toStringAsFixed(2)} kN.m. A_str/s ${astrSRequired.toStringAsFixed(4)} against '
         '${fs == null ? 'n/a' : fs.astrPerSpacingMm2PerMm.toStringAsFixed(4)} at equilibrium, and A_sl '
         '${asl.toStringAsFixed(0)} against ${fs == null ? 'n/a' : fs.aslMm2.toStringAsFixed(0)} mm2. '
-        '${astrSRequired > astrS ? 'Here the p. 4-47 floor of ${astrSMin.toStringAsFixed(4)} governs the stirrups, '
+        '${astrSRequired > astrS ? 'Here the floor of ${astrSMin.toStringAsFixed(4)} governs the stirrups (its source page is withdrawn, pending confirmation), '
                   'so the smaller torsion buys no stirrup steel at all: the floor is the same either way. ' : ''}'
         'The longitudinal minimum is a separate floor that the torsion term is subtracted from, so a smaller '
         'torsion can raise it. Equilibrium torsion has no such reduction.';

@@ -1489,13 +1489,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ? '${s.worstWaiverMm.toStringAsFixed(0)} mm'
             : tr('not applicable'),
         s.waiverFyCorrectionPending
-            ? trf(
-                'cl 4-3-1-3(b) prints divide by Eq [4-81]; applied as a multiplier because division reverses the direction. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/t ratios are multiplied by 0.40 + fy/700 = {1} - REVIEW',
-                [
-                  (s.input.fyMpa ?? 0).toStringAsFixed(0),
-                  (0.40 + (s.input.fyMpa ?? 420) / 700).toStringAsFixed(3),
-                ],
-              )
+            ? trf(kWaiverFyCorrectionNote, [
+                (s.input.fyMpa ?? 0).toStringAsFixed(0),
+                (0.40 + (s.input.fyMpa ?? 420) / 700).toStringAsFixed(3),
+              ])
             : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
             : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm

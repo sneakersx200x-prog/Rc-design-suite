@@ -8,6 +8,14 @@ import 'app_state.dart';
 // A missing key returns the English, which is visible in a render rather than
 // silently blank.
 
+/// The fy-correction line the layout screen prints beside the deflection table.
+/// cl 4-3-1-3-1 (ب) on printed p.4-65 divides the table's L/d values by Eq
+/// [4-81] when the steel is not f_y = 420; the engine divides, so the line has
+/// to say divided. The map key, the screen and the test all read this one
+/// constant, so the sentence cannot drift away from the arithmetic.
+const String kWaiverFyCorrectionNote =
+    'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
+
 const Map<String, String> _ar = {
   'Allowable bearing pressure': 'ضغط التحمّل المسموح',
   'Footings screen': 'شاشة القواعد',
@@ -1474,7 +1482,7 @@ const Map<String, String> _ar = {
   'Written to the project as layout.combinedPairs. The footings module does not read it yet: that wiring is the next step, and until it is done this list is what it has to be given.': 'بيتكتب في المشروع باسم layout.combinedPairs. موديول القواعد لسه مبيقراهوش: التوصيلة دي هي الخطوة الجاية، ولحد ما تتعمل، الليستة دي هي اللي لازم تتبعتله.',
   'at {0}, {1} m  ·  carries {2} m²  ·  live load {3} kN over {4} floors  ·  base {5} m below the highest ground point': 'عند {0}، {1} م · بيحمل {2} م² · حمل حي {3} ك.ن على {4} أدوار · القاعدة {5} م تحت أعلى نقطة في الأرض',
   'Areas are the Voronoi cell of each column clipped to the plot, so they add up to the plot area rather than being assumed from the bay. The live load is the only load this module has; the dead load belongs to the loads screen.': 'المساحات هي خلية فورونوي لكل عمود مقصوصة على الأرض، فمجموعها بيساوي مساحة الأرض بدل ما تُفترض من الباكية. الحمل الحي هو الحمل الوحيد في الموديول ده؛ الحمل الميت بتاع شاشة الأحمال.',
-  'cl 4-3-1-3(b) prints divide by Eq [4-81]; applied as a multiplier because division reverses the direction. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/t ratios are multiplied by 0.40 + fy/700 = {1} - REVIEW': 'بند 4-3-1-3(ب) مطبوع فيه «اقسم على المعادلة [4-81]»؛ واتطبّق كضرب لأن القسمة بتعكس الاتجاه. الجدول مقرر عند fy = 420 ميجا باسكال والمشروع ده عند {0} ميجا باسكال، فنسب L/t مضروبة في 0.40 + fy/700 = {1} — مراجعة',
+  kWaiverFyCorrectionNote: 'بند ٤-٣-١-٣-١ (ب)، مطبوع ص.٤-٦٥: قيم الجدول تُقسم على المعادلة [٤-٨١]. الجدول مقرر عند fy = ٤٢٠ ميجا باسكال والمشروع ده عند {0}، فنسب L/d مقسومة على 0.40 + fy/700 = {1}: فوق ٤٢٠ النسبة بتصغر والبلاطة بتتخن، وتحتها النسبة بتكبر والبلاطة بترق',
   'A panel sits at exactly 6.00 m, where the clause is not consistent: para (a) says under 6 m, para (d) says over 6 m, and the table title says up to 6 m. It is on the limit - check the deflection calculation.': 'فيه لوح على ٦٫٠٠ م بالظبط، والبند مش متسق: فقرة (أ) بتقول أقل من ٦ م، و(د) بتقول أكثر من ٦ م، وعنوان الجدول بيقول لحد ٦ م. ده على الحد — راجع حساب الترخيم.',
   'The grid direction is the one that needs the fewest columns after the spacing limit is applied, among the directions of the plot\'s own edges. Every direction tried is listed with what it would cost, so the choice can be argued with.': 'اتجاه الشبكة هو اللي بيحتاج أقل عدد أعمدة بعد تطبيق حد المسافات، من بين اتجاهات حواف الأرض نفسها. كل اتجاه اتجرب مكتوب بتكلفته، فالاختيار يبقى قابل للنقاش.',
   'It does not design a column, a beam, a footing or a slab, and it does not claim the layout is safe: it proposes where the supports go and checks each bay against the slab thickness you entered. Column sizes, reinforcement, punching and settlement belong to their own modules. Live loads come from the load code, which this app does not carry, so the live load is your number, not ours.': 'مش بيصمم عمود ولا كمرة ولا قاعدة ولا بلاطة، ومش بيقول إن التوزيع آمن: بيقترح مكان الركائز وبيراجع كل باكية على سمك البلاطة اللي إنت دخّلته. مقاسات الأعمدة والتسليح والاختراق والهبوط بتاعة موديولاتها. الأحمال الحية بتيجي من كود الأحمال، والتطبيق ده مش شايله، فالحمل الحي رقمك إنت مش رقمنا.',
@@ -1582,7 +1590,44 @@ const Map<String, String> _ar = {
       'مفيش شرط متأكد - حدود غير المقيد',
   'still open: {0}': 'لسه مفتوح: {0}',
   'all five confirmed - braced limits': 'الخمسة متأكدين - حدود المقيد',
+  'Seismic frame? cl 6-8-2-2-2': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٢',
   'Seismic frame? cl 6-8-2-2-3': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٣',
+  'Stated as seismic, and the rows carry it: cl 6-8-2-2-3, p.6-84 '
+          'asks s0 = {0} mm ({1}), the tightest of the list, on {2}, '
+          'over a critical region reaching {3} mm from each beam face '
+          '(cl 6-8-2, p.6-80: a sixth of the clear height, the largest '
+          'section dimension, or 500, whichever is largest); elsewhere '
+          '2 s0 = {4} mm capped at 200. The ordinary 15 phi / 100 mm at '
+          'the ends is not used while this is set.':
+      'متقال إنه زلزالي، والسطور بتحمل القاعدة دي: بند ٦-٨-٢-٢-٣ ص.٦-٨٤ '
+      'بيطلب s₀ = {0} مم ({1})، الأصغر في القائمة، على {2}، على منطقة '
+      'حرجة بتمتد {3} مم من كل وجه كمرة (بند ٦-٨-٢ ص.٦-٨٠: سُدس الارتفاع '
+      'الصافي، أو أكبر بُعد للقطاع، أو ٥٠٠ — الأكبر)، وباقي الارتفاع '
+      '2s₀ = {4} مم بحد ٢٠٠. القاعدة العادية (١٥ × القطر / ١٠٠ عند '
+      'الأطراف) مش مستخدمة طول ما الحالة دي مضبوطة.',
+  'Stated as seismic, and there is no column in the list to take s0 from: '
+          'cl 6-8-2-2-3, p.6-84 sets s0 on a column\'s ties, and a list with '
+          'no column has no tie to set it on. Nothing on this screen is '
+          'designed, so nothing is claimed either way.':
+      'متقال إنه زلزالي، ومفيش عمود في القائمة آخد منه s₀: بند ٦-٨-٢-٢-٣ '
+      'ص.٦-٨٤ بيحدد s₀ على كانات عمود، وقائمة مفيهاش عمود مفيهاش كانة '
+      'يتحط عليها. مفيش حاجة على الشاشة دي متصممة، فمفيش حاجة بتُدّعى في '
+      'الاتجاهين.',
+  'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the '
+          'ordinary stirrup spacing on these rows is the rule. A column that '
+          'later joins a seismic frame needs s0, which this app computes as '
+          'soon as there is a column to compute it on.':
+      'متقال إنه مش زلزالي: بند ٦-٨-٢-٢-٣ مش واجب، والتباعد العادي المطبوع هو '
+      'القاعدة. أي عمود يدخل إطار زلزالي بعد كده محتاج s₀، والتطبيق '
+      'مابيحسبهاش.',
+  'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
+          'for s0 in the critical region, and the app has no way to say a '
+          'column is in a seismic frame. The stirrup spacing on these rows is '
+          'the ordinary rule, not that one.':
+      'الكانات الزلزالية مش منفّذة: بند ٦-٨-٢-٢-٣ ص.٦-٨٤ بيطلب s₀ في المنطقة '
+      'الحرجة، ومحدش قال إن الأعمدة دي في إطار زلزالي ولا لأ. التباعد '
+      'المطبوع في السطور دي هو القاعدة العادية، مش القاعدة دي.',
+
   'seismic': 'زلزالي',
   'not seismic': 'مش زلزالي',
   'not stated': 'مش متقال',
@@ -2288,6 +2333,15 @@ const Map<String, String> _statusAr = {
   // The column card's two lines: the reason a column needs review, and the
   // building the design is for. Both are read by the engineer before he trusts
   // a size, so both are translated.
+
+  // Added by this branch: the keys train does not carry. Everything else
+  // in this file is train's wording, because a merge that keeps the older
+  // entry looks successful and silently reverts a correction.
+  'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يُطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
+  'Group': 'المجموعة',
+  'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ٧-٣-٣-١ للتباعد الصافي، والتباعد عدّاه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
+  'cl 7-3-3-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.': 'حد البند 7-3-3-1 مقابل التباعد الصافي المنفذ، خليته C270. ولا حد أقصى من الكود يسري؛ وفحص الشرخ يحكم الحد الأعلى.',
+  'Clear storey height hu': 'الارتفاع الصافي للدور hu',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';

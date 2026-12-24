@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
+import 'bar_schedule.dart';
 import 'load_model.dart';
 import 'pile_cap_project.dart';
 import 'load_chain.dart';
@@ -11,6 +12,8 @@ import 'building_model.dart';
 import 'column_engine.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
+import 'seismic_project.dart';
+import 'seismic_engine.dart';
 import 'model_footings.dart';
 import 'model_walls.dart';
 import 'walls_store.dart';
@@ -839,7 +842,7 @@ class AppState {
   double? get projectFireHours =>
       project?.value<num>('cover', 'fireHours')?.toDouble();
 
-  /// cl 6-8-2-2-3: whether the beams are part of a seismic frame, as a word in
+  /// cl 6-8-2-2-2: whether the beams are part of a seismic frame, as a word in
   /// the project: 'seismic', 'gravity', or absent. Absent is nobody having
   /// said, and it is not 'gravity': one is a question nobody answered, the
   /// other is an answer, and the beam row prints the difference.
@@ -855,6 +858,45 @@ class AppState {
 
   void setBeamSeismic(String state) {
     touch('beams', 'seismic', state);
+    _bump();
+  }
+
+  /// The frame's ductility grade, from the seismic module's own input.
+  ///
+  /// This is not [beamSeismic] asked twice. That flag says whether the beam is
+  /// in a seismic frame at all; this says which clause the frame's detailing
+  /// follows, and cl 6-8-2-2-2 (limited) and cl 6-8-2-3-1 (adequate) ask for
+  /// different numbers. Null is the seismic page never having stated one, and
+  /// it is not 'limited'.
+  DuctilityLevel? get frameDuctility => decodeSeismicInput(
+    project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+  )?.ductility;
+
+  /// cl 6-8-2-2-3, printed p.6-84, and cl 6-8-2-3-2, printed p.6-87: the
+  /// columns of a limited-ductility frame and of an adequate one. Whether the
+  /// columns are part of a seismic frame is asked in the same three states as
+  /// the beams. Absent is nobody having said, and it is not 'gravity'.
+  ///
+  /// The clause number that stood here alongside 6-8-2-2-3 was 6-8-2-2-1, which
+  /// is the flat slab of the same section (printed p.6-82) and says nothing
+  /// about columns.
+  ///
+  /// One answer, three rules waiting on it: the confinement of 6-8-2-2-3, the
+  /// ΣM_c ≥ 1.2 ΣM_g check of the strong-column weak-beam rule, and the top
+  /// steel a footing needs over a column that can reverse into tension
+  /// (6-7-5-1-3). None of the three can be computed while the answer is absent,
+  /// and all three say so rather than passing.
+  String get columnSeismicState =>
+      project?.value<String>('columns', 'seismic') ?? 'not stated';
+
+  bool? get columnSeismic => switch (columnSeismicState) {
+    'seismic' => true,
+    'gravity' => false,
+    _ => null,
+  };
+
+  void setColumnSeismic(String state) {
+    touch('columns', 'seismic', state);
     _bump();
   }
 
@@ -1225,6 +1267,28 @@ MaterialsReadiness materialsFromAppState() {
     ],
     demo: false,
   );
+}
+
+/// The beam's two bar diameters: the project's own when it holds them, the
+/// sheet's value when it does not.
+///
+/// The design and the schedule used to read the diameter from two places - the
+/// design from BeamDesignInputs' own 16, the schedule from hisBeamTopMm (12) -
+/// so the card designed at one diameter and printed the other. One function per
+/// layer, called by both, is the only way a page can carry one number.
+double beamBottomBarMmFromAppState() =>
+    _beamBarMm('beamBottomBarMm', hisBeamBottomMm.first);
+
+double beamTopBarMmFromAppState() =>
+    _beamBarMm('beamTopBarMm', hisBeamTopMm.first);
+
+double _beamBarMm(String key, double sheetMm) {
+  final p = AppState.instance.project;
+  final v = p?.value<num>('beam', key)?.toDouble();
+  if (v != null && v > 0) return v;
+  // Nothing entered: the sheet's diameter, which is what the drawing was built
+  // on, and which the note beside it names as the sheet's and not the project's.
+  return sheetMm;
 }
 
 /// The footings' config, from the project and from nowhere else.

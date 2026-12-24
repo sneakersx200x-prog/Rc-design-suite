@@ -163,6 +163,23 @@ void main() {
     expect(steelTwo / steelOne, closeTo(1.25, 1e-9));
   });
 
+  // Table (6-15) on printed 6-67 has TWO columns, وصلة نوع (I) and نوع (II),
+  // and the engine read only the first: a type (2) joint took the type (1)
+  // factor, 2.0 where the table gives 1.6 on four faces, 1.6 for 1.2 on three,
+  // 1.2 for 0.9 on the rest. k_j too large enlarges the joint's shear capacity,
+  // which is the non-conservative direction.
+  test('type (2) takes the table\'s second column for k_j', () {
+    final one = designPortalFrame(_input);
+    final two = designPortalFrame(
+      _input.copyWith(jointType: PortalJointType.type2),
+    );
+    // The default frame is continuous with the beams on four faces: 2.0 / 1.6.
+    expect(one.joint.kj, 2.0);
+    expect(two.joint.kj, 1.6);
+    // And the concrete term follows k_j, so it is not unchanged by the type.
+    expect(two.joint.qUjmaxKN / one.joint.qUjmaxKN, closeTo(1.6 / 2.0, 1e-9));
+  });
+
   test('b_j is the smaller of the two candidates and A_j = b_j c_2', () {
     final d = designPortalFrame(_input);
     final j = d.joint;

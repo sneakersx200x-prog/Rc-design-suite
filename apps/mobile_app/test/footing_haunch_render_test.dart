@@ -1,11 +1,15 @@
-library;
-
-// The footing screen's INPUTS tab with the haunch field on it: the one number
-// the footing depth cannot be designed without, and the screen had no field for.
-//
-// The font is loaded from the repo, as in bar_schedule_refused_test: a golden
-// that looks for MaterialIcons in an SDK path fails before it measures a pixel.
 import 'dart:io';
+import 'dart:typed_data';
+
+// The footing screen's INPUTS tab with the haunch field on it, and the refusal
+// that stands until the inputs the design cannot be made without are entered.
+//
+// These tests used to render against a footing design that appeared with no
+// allowable bearing pressure, because the app carried a 250 kPa default from
+// table (3-16) - a table the number register refuses. That default is gone, so
+// a screen that designs without one is now the defect. The tests were rewritten
+// against the refusal, not updated to match the old picture: the golden they
+// compared against showed a design that must no longer appear.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +80,7 @@ void main() {
   });
   setUpAll(_loadFonts);
 
-  testWidgets('the haunch field is on the inputs tab', (t) async {
+  Future<void> pump(WidgetTester t) async {
     t.view.physicalSize = const Size(360, 780);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
@@ -87,16 +91,16 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
+  }
+
+  testWidgets('the haunch field is on the inputs tab', (t) async {
+    await pump(t);
     await t.tap(find.text('INPUTS'));
     await t.pumpAndSettle();
     expect(find.text('Haunch mm'), findsOneWidget);
-    await expectLater(
-      find.byType(Scaffold).first,
-      matchesGoldenFile('goldens/x_footings_haunch.png'),
-    );
   });
 
-  testWidgets('a project without the haunch is refused, not designed', (
+  testWidgets('with no inputs entered the screen refuses, and names them', (
     t,
   ) async {
     AppState.instance.project = Project(name: 'no-haunch', modules: _modules());
@@ -131,24 +135,34 @@ void main() {
     AppState.instance.project = null;
   });
 
-  testWidgets('a project with the haunch designs', (t) async {
-    // The module map directly: the reader looks for a num under this key.
+  testWidgets('a project with the haunch but no allowable is still refused', (
+    t,
+  ) async {
     AppState.instance.project = Project(
       name: 'haunch',
       modules: _modules(haunchSingle: 450.0),
     );
     AppState.instance.revision.value++;
-    t.view.physicalSize = const Size(360, 780);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      const MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: FootingScreen(),
-      ),
+    await pump(t);
+    // The haunch is entered; the allowable is not. A design here would be the
+    // 250 kPa default coming back in through the side door.
+    expect(find.textContaining('No footing is designed yet'), findsOneWidget);
+    expect(find.textContaining('allowable bearing pressure'), findsWidgets);
+    AppState.instance.project = null;
+  });
+
+  testWidgets('the allowable is the input that unlocks the design', (t) async {
+    AppState.instance.project = Project(
+      name: 'haunch',
+      modules: {
+        'footings': {'haunchSingle': 450.0},
+      },
     );
-    await t.pumpAndSettle();
+    AppState.instance.revision.value++;
+    FootingsProject.shared.setAllowableBearing(200);
+    await pump(t);
     expect(find.textContaining('No footing is designed yet'), findsNothing);
+    expect(find.textContaining('4 footings'), findsWidgets);
     AppState.instance.project = null;
   });
 }

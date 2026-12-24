@@ -145,7 +145,6 @@ List<GuideStepData> beamGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _beamStatus(s.status),
       eq: s.eq,
-      numbers: s.numbers,
     ),
 ];
 

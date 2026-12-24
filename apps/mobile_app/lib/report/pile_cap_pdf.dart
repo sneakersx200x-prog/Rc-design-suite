@@ -73,7 +73,7 @@ class PileCapPdfReport {
       sheetCount: sheetCount,
       f: f,
       member: 'Pile cap',
-      subtitle: 'ECP 203-2025 · punching 4-2-2-3, shear 4-2-2-1, flexure 4-2-1, cracking 4-3-2',
+      subtitle: 'ECP 203-2025 · punching 4-2-2-3, shear 4-2-2-2 (eq 4-29), flexure 4-2-1, cracking 4-3-2',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -639,7 +639,7 @@ class PileCapPdfReport {
       sheetCount: sheetCount,
       f: f,
       member: 'Pile cap, checks and status',
-      subtitle: 'ECP 203-2025 · strut and tie 6-7-4, bearing 4-2-4-1, anchorage 4-2-4-2',
+      subtitle: 'ECP 203-2025 · strut and tie 6-7-4, bearing 4-2-4-1, anchorage 4-2-5-1',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -690,7 +690,7 @@ class PileCapPdfReport {
             'Strut and node stress',
             'not computed',
             '',
-            'this print of the code sets no strut or node stress limit: 4-2-7-2 is not in it, and '
+            'this edition prints no strut or node stress limit, and '
                 '6-7-4-4 permits the model without one. Closing it needs a limit from another print',
             'REVIEW',
           ),

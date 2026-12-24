@@ -11,7 +11,7 @@
 // transcribed for every element. A bar length that quietly carried a guessed Ld
 // would be worse than a bar length that says it stops at the support.
 
-import 'torsion_engine.dart';
+import 'aggregate_engine.dart' show spacingRequirement;
 
 class BarChoice {
   const BarChoice({
@@ -44,72 +44,6 @@ class BarChoice {
 /// A test holds this list to a rule that cannot be waved away: if a torsion
 /// design exists, its two marks must be in the schedule. A beam with torsion and
 /// a schedule without it fails there.
-List<BarChoice> beamBarSchedule({
-  required String name,
-  required double spanM,
-  required double asBottomMm2,
-  required double asTopMm2,
-  required double asMinMm2,
-  required List<double> bottomDiameters,
-  required List<double> topDiameters,
-  TorsionDesign? torsion,
-  int maxBars = 12,
-}) {
-  final rows = <BarChoice>[
-    chooseBars(
-      requiredMm2: asBottomMm2,
-      lengthM: spanM,
-      position: 'bottom',
-      mark: '$name-B1',
-      allowedMm: bottomDiameters,
-      maxBars: maxBars,
-    ),
-    chooseBars(
-      requiredMm2: asTopMm2 > asMinMm2 ? asTopMm2 : asMinMm2,
-      lengthM: spanM,
-      position: 'top over the support',
-      mark: '$name-T1',
-      allowedMm: topDiameters,
-      maxBars: maxBars,
-    ),
-  ];
-  final steel = torsion?.steel;
-  if (steel != null) {
-    rows.addAll(torsionBarChoices(steel: steel, markPrefix: name));
-  }
-  return rows;
-}
-
-/// The torsion items as schedule rows: the closed stirrup and the longitudinal
-/// torsion bars, each its own mark. They are separate rows because they are
-/// separate steel: the closed stirrup is not the shear stirrup, and the
-/// longitudinal torsion bars are added to the bending steel, not merged into it.
-List<BarChoice> torsionBarChoices({
-  required TorsionSteel steel,
-  required String markPrefix,
-}) => [
-  BarChoice(
-    mark: '$markPrefix-S2',
-    count: steel.stirrupCount.round(),
-    diameterMm: steel.stirrupBarMm,
-    areaMm2: steel.providedAstrMm2PerMm * steel.spacingMm,
-    requiredMm2: steel.asvTotalMm2PerMm * steel.spacingMm,
-    lengthM: steel.stirrupLengthM,
-    weightKg: steel.stirrupKg,
-    position: 'torsion, closed stirrup with 135 deg hooks',
-  ),
-  BarChoice(
-    mark: '$markPrefix-T2',
-    count: steel.longBarCount.round(),
-    diameterMm: steel.longBarMm,
-    areaMm2: steel.providedAslMm2,
-    requiredMm2: steel.aslMm2,
-    lengthM: steel.longBarLengthM,
-    weightKg: steel.longBarKg,
-    position: 'torsion, longitudinal around the perimeter',
-  ),
-];
-
 /// The diameters a family may design with, from his own Inputs sheet. His sheet
 /// fixes one diameter per position and lets the count move; a diameter he never
 /// listed is not ours to introduce, so a family's list is what it designs with.
@@ -442,6 +376,9 @@ class BeamBarLayout {
     required this.perRow,
     required this.rows,
     required this.stirrupMm,
+    required this.requiredClearMm,
+    required this.actualClearMm,
+    required this.nominalMaxAggMm,
     this.escalated,
     this.cannotCount,
   });
@@ -453,6 +390,9 @@ class BeamBarLayout {
       perRow = 0,
       rows = 0,
       stirrupMm = 0,
+      requiredClearMm = 0,
+      actualClearMm = 0,
+      nominalMaxAggMm = 0,
       escalated = null;
 
   final int count;
@@ -465,6 +405,24 @@ class BeamBarLayout {
   /// The link diameter the row width was measured with: the links stand inside
   /// the cover, so a thicker link leaves less room for the bars.
   final double stirrupMm;
+
+  /// The clear spacing the code asks for between the bars of a row, at
+  /// [diameterMm] and [nominalMaxAggMm]: cl. 7-3-3-1 item ب, printed p.7-6,
+  /// max(phi, 1.5 D) for single bars.
+  final double requiredClearMm;
+
+  /// The clear gap the fullest row actually has: (clear - n*d)/(n-1) for the
+  /// n bars standing in it. This is the number the clause is compared with, and
+  /// it is the number the sheet prints - not the 25 mm the search used to assume.
+  final double actualClearMm;
+
+  /// The nominal maximum aggregate, mm, the requirement was taken at.
+  final double nominalMaxAggMm;
+
+  /// Whether the row as laid out meets cl. 7-3-3-1. Always true when the
+  /// spacing came from the clause, because [perRow] is searched at exactly that
+  /// spacing; it is a real question only for a caller that overrides the spacing.
+  bool get spacingOk => counted && actualClearMm + 1e-9 >= requiredClearMm;
 
   /// Set when the sheet's diameter could not be laid out and a larger one was
   /// used. Null when the sheet's own diameter is the one printed.
@@ -491,10 +449,17 @@ double beamClearWidthMm({
 
 /// How many bars of [diameterMm] stand in one row across [clearMm], with
 /// [clearSpacingMm] clear between neighbours: (n-1)*s + n*d <= clear.
+///
+/// [clearSpacingMm] has no default on purpose. It used to default to a bare
+/// 25 mm, which is not a number the code prints anywhere: cl. 7-3-3-1 item ب,
+/// printed p.7-6, asks for max(phi, 1.5 D) clear between single bars, and at
+/// D = 20 mm that is 30 mm, not 25. A caller now has to name the spacing it is
+/// using, and the beam's caller takes it from that clause through
+/// [spacingRequirement].
 int barsPerRow({
   required double clearMm,
   required double diameterMm,
-  double clearSpacingMm = 25,
+  required double clearSpacingMm,
 }) {
   if (diameterMm <= 0) return 0;
   var n = 0;
@@ -504,6 +469,36 @@ int barsPerRow({
     n++;
   }
   return n;
+}
+
+/// The depth from the tension face to the centroid of the bars as they are
+/// actually laid out.
+///
+/// The engine used to assume the rows instead of reading them: one row at the
+/// bottom with the sheet's bar diameter, and two at the top with a 25 mm gap.
+/// For a 250 x 500 beam with 7T12 in 5+2 at the top that gave 440.5 mm where
+/// the laid-out bars give 448.4, and at the bottom 459 where one row of 3T16
+/// gives 457 - one number too low, one too high, neither read off the drawing.
+///
+/// The gap between the rows is the same clause's b, max(phi, 1.5 D), because a
+/// row of bars is a row of single bars as far as pouring is concerned.
+double beamLayerDepthMm({
+  required double depthMm,
+  required double coverMm,
+  required BeamBarLayout layout,
+}) {
+  if (!layout.counted) return depthMm - coverMm;
+  final first = coverMm + layout.stirrupMm + layout.diameterMm / 2;
+  if (layout.rows <= 1) return depthMm - first;
+  final between = spacingRequirement(
+    barDiaMm: layout.diameterMm,
+    nominalMaxAggMm: layout.nominalMaxAggMm,
+  ).requiredMm;
+  final second = first + layout.diameterMm + between;
+  final inFirst = layout.perRow < layout.count ? layout.perRow : layout.count;
+  final inSecond = layout.count - inFirst;
+  final centroid = (inFirst * first + inSecond * second) / layout.count;
+  return depthMm - centroid;
 }
 
 /// The call for one layer of a beam, worked out from the sheet's diameters
@@ -520,11 +515,23 @@ BeamBarLayout beamBarLayout({
   required double coverMm,
   required List<double> sheetMm,
   double stirrupMm = hisBeamStirrupMm,
-  double clearSpacingMm = 25,
+
+  /// The nominal maximum aggregate, mm. The app's aggregate screen carries it
+  /// as an input with 20 mm as its stated default, and 20 is what a caller that
+  /// has no input of its own passes here - named, so the row check is never run
+  /// on an aggregate nobody chose.
+  double nominalMaxAggMm = 20,
+
+  /// Overrides the clear spacing cl. 7-3-3-1 asks for. Null - the default -
+  /// takes it from the clause, which is the only number the sheet should print.
+  double? clearSpacingMm,
   int maxRows = 2,
   int minBars = 2,
 }) {
-  if (requiredMm2 <= 0) {
+  // A required area that is not a number is a design that has not settled - a
+  // torque with no type yet, for one - and there is no layout to work out for
+  // it. Dividing by it would put Infinity into a row count.
+  if (!requiredMm2.isFinite || requiredMm2 <= 0) {
     return const BeamBarLayout.uncounted(
       'no steel is required here, so there is no layout to schedule',
     );
@@ -551,19 +558,31 @@ BeamBarLayout beamBarLayout({
     final one = 3.141592653589793 * d * d / 4;
     var n = (requiredMm2 / one).ceil();
     if (n < minBars) n = minBars;
+    // The clear spacing is the clause's, not a constant: max(phi, 1.5 D) for a
+    // single bar, cl. 7-3-3-1 item ب on printed p.7-6. At D = 20 mm a 12 mm bar
+    // needs 30 mm clear, so a 250 mm web with 25 mm cover and an 8 mm link - 184
+    // mm clear - holds four of them and not five.
+    final requirement = spacingRequirement(
+      barDiaMm: d,
+      nominalMaxAggMm: nominalMaxAggMm,
+    );
+    final spacing = clearSpacingMm ?? requirement.requiredMm;
     final perRow = barsPerRow(
       clearMm: clear,
       diameterMm: d,
-      clearSpacingMm: clearSpacingMm,
+      clearSpacingMm: spacing,
     );
     if (perRow <= 0) {
       reasons.add(
         'Ø${d.toStringAsFixed(0)} does not stand in a row: ${clear.toStringAsFixed(0)} mm '
         'of clear width does not hold one bar with '
-        '${clearSpacingMm.toStringAsFixed(0)} mm clear beside the next',
+        '${spacing.toStringAsFixed(0)} mm clear beside the next',
       );
       continue;
     }
+    // The clear gap the fullest row really has, with that row's bars in it.
+    final inRow = n < perRow ? n : perRow;
+    final actual = inRow > 1 ? (clear - inRow * d) / (inRow - 1) : clear - d;
     final rows = (n / perRow).ceil();
     if (rows > maxRows) {
       reasons.add(
@@ -578,6 +597,9 @@ BeamBarLayout beamBarLayout({
       perRow: perRow,
       rows: rows,
       stirrupMm: stirrupMm,
+      requiredClearMm: spacing,
+      actualClearMm: actual,
+      nominalMaxAggMm: nominalMaxAggMm,
       escalated: d == sheetMm.firstOrNull && reasons.isEmpty
           ? null
           : (sheetMm.contains(d)

@@ -403,8 +403,10 @@ AggregateResult computeAggregate(AggregateInputs i) {
     );
   }
 
-  // 5. The spacing rule itself, clause 7-3-3-1: b for single bars, a for a
-  // bundle, and the largest of the three terms governs.
+  // 5. The spacing rule itself, clause 7-3-3-1 on printed p.7-6: for single
+  // bars the gap is b = max(phi, 1.5 D); for a bundle the gap ALONG the row is
+  // a = max(phi-e, 1.5 D, D + 15) and the gap BETWEEN rows is b. The +15 mm is
+  // on the nominal maximum aggregate, never on a bar diameter.
   final req = spacingRequirement(
     barDiaMm: i.largestBarMm,
     nominalMaxAggMm: i.nominalMaxMm,
@@ -728,6 +730,7 @@ class SpacingRequirement {
     required this.byBarMm,
     required this.byAggregateMm,
     required this.byBundleMm,
+    required this.betweenRowsMm,
     required this.governing,
     required this.review,
     required this.note,
@@ -737,6 +740,10 @@ class SpacingRequirement {
   final double byBarMm;
   final double byAggregateMm;
   final double byBundleMm;
+
+  /// The gap between one row of bundles and the next - b of the same figure.
+  /// Zero for single bars, where there is no row of bundles to measure to.
+  final double betweenRowsMm;
 
   /// Which term governs: the bar, the aggregate, or the bundle's own term.
   final String governing;
@@ -759,11 +766,34 @@ SpacingRequirement spacingRequirement({
 }) {
   final byBar = barDiaMm;
   final byAgg = 1.5 * nominalMaxAggMm;
+  // A bundle has TWO printed gaps, not one, and the direction is what tells
+  // them apart: figure (7-2) under cl. 7-3-3-1, printed p.7-6, puts a between
+  // two bundles along the row and b between one row of bundles and the next.
+  //   a = the greater of the bundle's equivalent diameter phi-e, 1.5 x the
+  //       nominal maximum aggregate, and the nominal maximum aggregate + 15 mm.
+  //       phi-e is defined in cl. 4-2-5-1 item و, printed p.4-50 «طول التماسك»;
+  //       the page prints that reference's letter last (٤-٢-٥-١-و) while a
+  //       clause heading prints it first (١-٣-٣-٧), and both are one rule: the
+  //       letter is a level, and where it sits on the line is the page's
+  //       typography and not the number.
+  //   b = the greater of the largest single bar's diameter, phi-e, and 1.5 x
+  //       the nominal maximum aggregate.
+  // The +15 mm is on the AGGREGATE, never on a bar diameter, and the bar
+  // diameter is not one of a's terms at all - it is b's. This function used to
+  // take the largest of both gaps and the bar diameter as one number, which is
+  // conservative and is not the rule the page prints: for a bundle of 32 mm
+  // bars at a 10 mm aggregate it asked for 32 mm along the row where the page
+  // asks for max(phi-e, 15, 25) = 25.
   final byBundle = bundle
       ? math.max(bundleEquivalentMm, nominalMaxAggMm + 15)
       : 0.0;
-  final terms = <double>[byBar, byAgg];
-  if (bundle) terms.add(byBundle);
+  final betweenRows = bundle
+      ? math.max(byBar, math.max(bundleEquivalentMm, byAgg))
+      : 0.0;
+  // The in-row check is a. b is carried for the row-to-row check and printed
+  // with it, because a bundle that passes along the row can still be too tight
+  // between rows.
+  final terms = bundle ? <double>[byAgg, byBundle] : <double>[byBar, byAgg];
   final required = terms.reduce(math.max);
 
   final String governing;
@@ -793,6 +823,7 @@ SpacingRequirement spacingRequirement({
     byBarMm: byBar,
     byAggregateMm: byAgg,
     byBundleMm: byBundle,
+    betweenRowsMm: betweenRows,
     governing: governing,
     review: review,
     note: note,

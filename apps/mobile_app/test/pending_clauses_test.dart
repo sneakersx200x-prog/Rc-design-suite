@@ -24,7 +24,9 @@ void main() {
     for (final raw in src.split('\n')) {
       final line = raw.trim();
       if (line.startsWith('#')) {
-        if (raw.startsWith('#   ')) continue;
+        // A bare '#' separates paragraphs inside a block; it is not the end of
+        // the pending group. The generator skips it for the same reason.
+        if (line == '#' || raw.startsWith('#   ')) continue;
         where = line
             .replaceFirst(RegExp(r'^#+\s*'), '')
             .toLowerCase()

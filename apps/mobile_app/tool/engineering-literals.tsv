@@ -175,7 +175,6 @@ footing_engine.dart	1.44496908375492	1	bare
 footing_engine.dart	1000000	1	bare
 footing_engine.dart	25	1	code:Table 4-13, p 4-72 (PDF 152), the general column: beams, columns and
 footing_engine.dart	280	2	code:cl. 6-7-1 item 2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
-footing_engine.dart	35.0	1	bare
 footing_engine.dart	9	2	bare
 footing_screen.dart	0.02	2	bare
 footing_screen.dart	0.08	1	bare
@@ -505,3 +504,17 @@ wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
+footing_engine.dart	5	1	unit: a 5 mm tolerance on the banded-steel spacing check (Eq 6-59's band must sit inside the mesh spacing, and the last 5 mm is not a bar position)
+footing_engine.dart	0.999	1	unit: a tolerance on the band share, so a share that rounds to 1 is not read as a partial band
+walls_engine.dart	0.01	1	code:cl. 6-8-3-3-2-ج, printed p.6-91: a vertical distributed steel above 1 per cent of the section requires the ties that hold the vertical and horizontal steel together
+walls_engine.dart	0.05	1	code:cl. 6-8-3-5 item ب, printed p.6-93 (PDF 286): the concrete contribution to the critical region's shear may be dropped only while N < 0.05 f_cu A_c
+bar_schedule.dart	9	1	unit: the exponent of 1e-9, a float tolerance on the clear-spacing comparison, so 30.000000001 is not read as a failure
+beam_engine.dart	500	2	code:cl. 6-8-2-3-1 item هـ, printed p.6-86: the link spacing factor is 8 d_b at f_y 420 and 6 d_b at f_y 500
+beam_engine.dart	200.0	2	code:cl. 6-8-2-3-1 item و, printed p.6-86: the rest of the span takes the lesser of h/2 and 200 mm
+beam_engine.dart	30	1	code:cl. 6-2-1-3-2, printed p.6-6: the minimum steel percentages divide on the concrete grade at 30 and 40 MPa
+beam_engine.dart	0.15	1	code:cl. 6-2-1-3-2, printed p.6-6: 0.15 per cent of the effective section at f_cu up to 30
+beam_engine.dart	40	1	code:cl. 6-2-1-3-2, printed p.6-6: the second grade step, at 40 MPa
+beam_engine.dart	0.18	1	code:cl. 6-2-1-3-2, printed p.6-6: 0.18 per cent of the effective section at f_cu 40 and above
+column_engine.dart	500	1	code:cl. 6-8-2-2-3, printed p.6-84: the confinement factor is 8 d_b at f_y 420 and 6 d_b at f_y 500
+column_engine.dart	6.0	1	code:cl. 6-8-2-2-3, printed p.6-84: six times the smallest bar at f_y 500
+column_engine.dart	8.0	1	code:cl. 6-8-2-2-3, printed p.6-84: eight times the smallest bar at f_y 420

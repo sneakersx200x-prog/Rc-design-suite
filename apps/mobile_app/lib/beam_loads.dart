@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
 import 'beam_design.dart';
+import 'seismic_engine.dart';
 import 'beam_patterns.dart';
 import 'cover_inputs.dart';
 import 'app_state.dart';
 import 'building_model.dart';
 import 'flange_width.dart';
 import 'continuous_beam.dart';
+import 'torsion_engine.dart';
 
 // The slab load a beam carries, by his Beams sheet's own method.
 //
@@ -224,9 +226,22 @@ BeamLineDesign? designBeamLineWithLoads(
   double? fcu,
   double? fy,
 
-  /// cl 6-8-2-2-3: whether this line is part of a seismic frame. Null is not
+  /// cl 6-8-2-2-2: whether this line is part of a seismic frame. Null is not
   /// stated, which is not the same as "not seismic" - see BeamDesignInputs.
   bool? seismicBeam,
+
+  /// The frame's ductility grade, from the seismic module. Null is not stated,
+  /// and a beam stated as seismic with no grade gets no critical-region spacing
+  /// rather than the limited grade's: cl 6-8-2-2-2 and cl 6-8-2-3-1 ask for
+  /// different numbers.
+  DuctilityLevel? ductility,
+
+  /// The torsion this line carries, and which kind it is. The engine could
+  /// always design torsion; no caller ever passed it, so every line was
+  /// designed for a torque of zero and read as sound. The type has no default:
+  /// an unnamed type comes back as a refusal, never as compatibility.
+  double torsionKnm = 0,
+  TorsionType? torsionType,
 }) {
   // A caller that does not name the grades means the project's. There is no
   // fallback past that: the section depth, the steel and the lever arm all come
@@ -315,6 +330,11 @@ BeamLineDesign? designBeamLineWithLoads(
       // carry is a beam for another building.
       fcu: gradeFcu,
       fy: gradeFy,
+      // The bar diameters the schedule prints, from the same place: the project
+      // when it holds them, the sheet's value when it does not. Two callers,
+      // one source.
+      bottomBarMm: beamBottomBarMmFromAppState(),
+      topBarMm: beamTopBarMmFromAppState(),
       // The covers he edits, so the beam's fire line checks the number the
       // cover card shows instead of a default of its own.
       covers: coverInputsFromAppState(),
@@ -337,6 +357,9 @@ BeamLineDesign? designBeamLineWithLoads(
       supportWidthMm: columnWidthM > 0 ? columnWidthM * 1000 : 0,
       firePeriodHours: firePeriodHours,
       seismicBeam: seismicBeam,
+      ductility: ductility,
+      torsionKNm: torsionKnm,
+      torsionType: torsionType,
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
       momentOverrideKNm: envelope.maxAbsMomentKNm,
       hoggingOverrideKNm: envelope.maxHoggingKNm,
