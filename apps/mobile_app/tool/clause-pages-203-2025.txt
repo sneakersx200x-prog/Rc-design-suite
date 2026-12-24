@@ -106,10 +106,11 @@
 4-2-3-1|4-43|123|القطاعات الحرجة لعزوم اللي - critical sections at d/2 from the face of the support
 4-2-3-2|4-43|123|إجهادات القص الاعتبارية الناتجة عن عزوم لي - item a Eq [4-57] q_tu = M_tu/(2 A_o t_e)
 4-2-3-3|4-46|126|figure 4-21 detailing torsion+shear reinforcement; text cross-refers to clause 4-2-3-3 for the stirrup area
-4-2-3-4|4-47|127|Eq [4-63-b] A_sl,min and the distribution of longitudinal torsion steel - heading itself not yet seen on a page
 4-2-3-3|4-45|125|صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص - وجدول ٤-٥ التسليح العرضي لمقاومة عزوم اللي وقوى القص - 0.06 sqrt(fcu/gamma_c) threshold
 4-2-5-3|4-38|118|الشدات والركائز للعناصر الخرسانية القائمة
 4-2-5-4|4-38|118|المقاومة القصوى لقوى القص الرأسية
 4-2-5-2|4-53|133|تثبيت صلب تسليح القص - item a cites 4-2-5-1-b and Eq 4-66; footer confirms p.4-53
 6-8-3-6|6-93|286|العناصر الإنشائية التي لا تعتبر جزءاً من النظام المقاوم للزلازل - item a ductility requirement
 6-8-2-2-3|6-84|275|أعمدة الإطارات ذات المطاولة المحدودة - item a s_o limits: 8x smallest bar, 24x column stirrup dia, half the smaller column dimension. Above it items د,ه give the beam critical-region stirrup limits (quarter depth, 8 bar dia, 24 stirrup dia, 200 mm)
+4-2-3-4|4-47|127|إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكياً - item a equilibrium torsion may not be redistributed; item b compatibility torsion may be reduced to Eq [4-64] M_tu = 0.316 (A_cp^2/p_cp) sqrt(f_cu/gamma_c)
+4-2-5-3|4-48|128|جساءة القطاع الخرساني في اللي - G C taken as 42% of the concrete modulus per 4-3-3-2, Eq [4-65-a], [4-65-b]
