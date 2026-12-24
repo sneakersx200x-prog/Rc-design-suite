@@ -283,6 +283,8 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
               'positions, the supports as they are set, and the values written at every point where the '
               'diagram changes and at every extreme.'),
           style: MTypeSheet.of(context).unit.copyWith(height: 1.4)),
+      const SizedBox(height: 14),
+      _verificationNote(),
     ];
   }
 
@@ -351,6 +353,41 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           ),
         ),
       ],
+    );
+  }
+
+
+  /// What this engine was checked against, on the screen, where the other
+  /// screens carry their citations. The case named is the one that was
+  /// questioned: three equal spans, one point load at 0.6L in the first span,
+  /// worked out by hand from the three-moment equation.
+  Widget _verificationNote() {
+    final t = MTypeSheet.of(context);
+    final p = context.palette;
+    return Container(
+      key: const ValueKey('verification'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: p.fill.withValues(alpha: 0.04),
+        border: Border.all(color: p.hairline),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('VERIFIED AGAINST'), style: t.section),
+        const SizedBox(height: 6),
+        Text(
+            trf(
+                'Three equal spans of {0} m, one point load of {1} kN at 0.6L in the first span. '
+                'The three-moment equation worked by hand gives M at the second support {2} kN·m, '
+                'at the third {3}, and reactions {4} / {5} / {6} / {7} kN. This engine returns the same '
+                'numbers to 1e-6, and the moment under the load is {8} kN·m, not the simple beam\'s {9}.',
+                ['6.0', '100', '−61.44', '+15.36', '29.76', '83.04', '−15.36', '2.56', '107.14', '144.0']),
+            style: t.unit.copyWith(height: 1.45)),
+        const SizedBox(height: 6),
+        Text(
+            tr('A negative reaction is not a mistake: a continuous beam lifts at the far support when one span is loaded, and nothing in this model holds it down. A support that cannot hold down would need the beam re-solved without it.'),
+            style: t.unit.copyWith(height: 1.45)),
+      ]),
     );
   }
 

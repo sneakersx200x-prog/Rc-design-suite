@@ -1315,6 +1315,10 @@ const Map<String, String> _ar = {
   'The ordinate is the response per unit of moving load: multiply it by a load in that position to get that load\'s share of the section response. The extreme over the line is the worst position a single load can take.': 'الترتيبة هي الاستجابة لكل وحدة حمل متحرك: اضربها في حمل واقف في المكان ده تطلع نصيب الحمل من استجابة المقطع. والحد الأقصى على الخط هو أوحش مكان يقف فيه حمل واحد.',
   'N, Q, M, influence lines': 'N و Q و M وخطوط التأثير',
 
+  'VERIFIED AGAINST': 'متحقق ضد',
+  'Three equal spans of {0} m, one point load of {1} kN at 0.6L in the first span. The three-moment equation worked by hand gives M at the second support {2} kN·m, at the third {3}, and reactions {4} / {5} / {6} / {7} kN. This engine returns the same numbers to 1e-6, and the moment under the load is {8} kN·m, not the simple beam\'s {9}.': 'تلات بحور متساوية {0} م، وحمل نقطي واحد {1} كيلونيوتن عند 0.6L في البحر الأول. معادلة العزوم التلاتة محلولة باليد بتعطي عزم عند الركيزة التانية {2} ك.نيوتن.م، وعند التالتة {3}، وتفاعلات {4} / {5} / {6} / {7} ك.نيوتن. والمحرك بيرجع نفس الأرقام بفرق أقل من 1e-6، والعزم تحت الحمل {8} ك.نيوتن.م مش {9} بتاعة الكمرة البسيطة.',
+  'A negative reaction is not a mistake: a continuous beam lifts at the far support when one span is loaded, and nothing in this model holds it down. A support that cannot hold down would need the beam re-solved without it.': 'التفاعل السالب مش غلط: الكمرة المتصلة بترتفع عند الركيزة البعيدة لما بحر واحد يتحمل، ومفيش حاجة في الموديل ده ماسكاها لتحت. والركيزة اللي مش بتقدر تمسك لتحت لازم الكمرة تتحل تاني من غيرها.',
+
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',
