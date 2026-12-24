@@ -236,11 +236,14 @@ class FootingDxf {
         );
       }
     }
-    // No top steel, and the sheet says so: cl. 6-7-2-2-6 gives the isolated
-    // footing its mat at the bottom, and a section with no note reads as a
-    // missing top mat rather than a designed one.
+    // No top steel, and the sheet says WHICH CASE it is in: cl. 6-7-2-2-6 gives
+    // the isolated footing its mat at the bottom, but cl. 6-7-5-1-3 (printed
+    // p.6-77) requires top steel over a column that can go into tension under
+    // seismic action, and the app has no way to say whether this column can.
+    // A bare 'NO TOP STEEL (6-7-2-2-6)' read as a code-backed conclusion; the
+    // note states its own scope instead.
     doc.text(
-      'NO TOP STEEL (6-7-2-2-6)',
+      'NO TOP STEEL FOR GRAVITY ONLY (6-7-2-2-6); SEISMIC UPLIFT NOT CHECKED (6-7-5-1-3)',
       x: x,
       y: y + t + 90,
       // 60, not 55: the sheet scales this drawing up, and at 55 the note
