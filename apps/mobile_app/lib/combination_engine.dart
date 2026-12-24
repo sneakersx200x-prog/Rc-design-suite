@@ -1,11 +1,12 @@
 // The load combinations - ECP 203/2025, clause 3-2-1-1 branch (b), pp.3-2 to
 // 3-4, equations (3-1) to (3-14).
 //
-// The module takes cases, not elements. A case is a name, a type and a map of
-// effect values (N, Mx, My, V, whatever the caller's engine produces), so a
-// gravity model, the seismic module's storey actions and the wind module's
-// storey actions all arrive here in the same shape and none of them has to
-// know about the others.
+// The module takes cases, not elements. A case is a name, a type, a map of
+// effect values and a completeness flag; its shape is case_contract.dart, which
+// is the written contract between this consumer and every producer
+// (docs/case-contract.md). A gravity model, the seismic module's storey actions
+// and the wind module's storey actions all arrive in that one shape and none of
+// them has to know about the others.
 //
 // Three rules of the clause are enforced in code, not in a comment:
 //   * wind and earthquake are never in one combination - the clause forbids
@@ -20,59 +21,18 @@
 // Mapping a module's output onto a case is the caller's job and it is one line
 // each. The seismic module's storey force F_i arrives as
 //   LoadCase(name: 'S', type: LoadCaseType.seismic,
-//            effects: {'V': f.designForceKN, 'M': f.overturningKNm})
+//            effects: {'Vx': f.designForceKN, 'My': f.overturningKNm})
 // and a wind module's storey force is the same shape with type wind - neither
 // module has to know this file exists, and this file knows neither of them.
 //
 // Pure Dart: no Flutter import, so it runs and is tested on its own.
 
+import 'case_contract.dart';
 import 'seismic_engine.dart' show BuildingUse, SeismicActions;
 
-/// What a case is. The type decides which combination a case may enter, and
-/// the clause keeps two of them apart.
-enum LoadCaseType {
-  /// D - the permanent load.
-  dead('D'),
-
-  /// L - the live load.
-  live('L'),
-
-  /// E - lateral pressures from soil or liquid (3-3, 3-7).
-  earthPressure('E'),
-
-  /// W - wind (3-4, 3-8, 3-13-b, 3-14-b).
-  wind('W'),
-
-  /// S - earthquake (3-5, 3-9, 3-13-c).
-  seismic('S'),
-
-  /// T - temperature, shrinkage, creep, settlement (3-10, 3-11).
-  thermal('T'),
-
-  /// K - dynamic loads (3-12).
-  dynamic('K');
-
-  const LoadCaseType(this.symbol);
-  final String symbol;
-}
-
-/// One solved case: its name, its type, and every effect it produces.
-class LoadCase {
-  const LoadCase({
-    required this.name,
-    required this.type,
-    required this.effects,
-  });
-
-  final String name;
-  final LoadCaseType type;
-
-  /// Effect key to value, in whatever unit the caller uses - the combination
-  /// is linear, so the unit never enters. An effect a case does not produce is
-  /// absent: that case contributes nothing to it, which is not the same as a
-  /// zero the user entered.
-  final Map<String, double> effects;
-}
+// The case shape lives in case_contract.dart. It is re-exported so a caller
+// that imports this file keeps seeing the types it already used.
+export 'case_contract.dart';
 
 /// One equation of the clause, with its factors by case type.
 class DesignCombination {
@@ -365,6 +325,31 @@ CombinationReport runCombinations({
   final notes = <String>[];
   final byType = <LoadCaseType, LoadCase>{};
   for (final c in cases) {
+    // The contract's first obligation on this side: an incomplete case never
+    // enters an envelope. It is named, with the producer's own reason, and the
+    // combinations that need it are not produced.
+    final violations = caseContractViolations(c);
+    for (final v in violations) {
+      gates.add(
+        CombinationGate(
+          clause: LoadCombinations.clause,
+          page: LoadCombinations.page,
+          message: v,
+        ),
+      );
+    }
+    if (!c.complete) {
+      gates.add(
+        CombinationGate(
+          clause: LoadCombinations.clause,
+          page: LoadCombinations.page,
+          message:
+              'الحالة «${c.name}» ناقصة: ${c.reason ?? "من غير سبب"}. '
+              'مابتتدخلش أي تركيبة، والتركيبات اللي محتاجاها مش هتتحسب.',
+        ),
+      );
+      continue;
+    }
     if (byType.containsKey(c.type)) {
       gates.add(
         CombinationGate(
@@ -441,6 +426,10 @@ CombinationReport runCombinations({
     for (final t in rule.types) {
       if (!byType.containsKey(t)) return false;
     }
+    // (3-2), U = 1.50 (D + L), applies only where the live load is at most 75%
+    // of the dead. Without the two totals the condition cannot be read, and the
+    // combination is left out with a note: a combination that may not apply is
+    // worse than one that is visibly missing.
     if (rule.needsLiveBelowThreeQuartersOfDead) {
       if (deadTotalKN == null || liveTotalKN == null) return false;
       if (deadTotalKN == 0) return false;
@@ -478,6 +467,11 @@ CombinationReport runCombinations({
       .firstOrNull;
   final floored = <CombinationResult>[];
   for (final r in results) {
+    // (3-6) to (3-9) are the clause's alternatives for the case where the
+    // permanent load increases stability - their 0.90 D is the point of them.
+    // The floor belongs to the maximum-load combinations only; applying it here
+    // would delete four equations of the clause. Do not "fix" this by making
+    // the floor universal.
     final deadFactor = r.combination.factors[LoadCaseType.dead] ?? 0;
     if (!r.combination.ultimate ||
         r.combination.id == '3-1' ||
