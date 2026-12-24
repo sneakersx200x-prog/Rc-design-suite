@@ -505,10 +505,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       backgroundColor: p.ground,
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          // The chrome is one step above the drawing ground, not the same
+          // black: the sheet is the deepest level on the screen, and a header
+          // that is the same black as the sheet has no edge.
+          gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [p.groundTop, p.ground, p.groundBottom],
+            colors: [MColors.surfaceDeep, MColors.surfaceDeepAlt],
           ),
         ),
         child: SafeArea(
