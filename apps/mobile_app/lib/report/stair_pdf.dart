@@ -25,6 +25,15 @@ import 'drawing_palette.dart';
 import 'report_shell.dart';
 import '../app_identity.dart';
 
+/// The sheet's margin: the painter draws in a box this far inside the page on
+/// every side, so a point in the painter's own coordinates is this far down and
+/// right of the same point on the page. The rectangles below are recorded in
+/// PAGE coordinates, because the thing that checks them rasterises the page:
+/// recorded in the painter's coordinates they sat ten points up and left of the
+/// ink, and the check counted the right-hand frame line of every section as ink
+/// outside the cell. It measured that offset, not the drawing.
+const double kSheetMargin = 10;
+
 /// The rectangles the sheet drew its views inside, in PDF points from the
 /// page's bottom-left corner, in the order the views were placed. A test
 /// renders the sheet, blanks everything inside these rectangles, and fails if
@@ -101,7 +110,7 @@ class StairPdfReport {
   }) {
     return pw.Page(
       pageFormat: PdfPageFormat.a3.landscape,
-      margin: const pw.EdgeInsets.all(10),
+      margin: const pw.EdgeInsets.all(kSheetMargin),
       build: (ctx) => pw.CustomPaint(
         size: const PdfPoint(1170.55, 821.89),
         painter: (canvas, box) => _paint(
@@ -167,7 +176,7 @@ class StairPdfReport {
     // elevation take the rest.
     final bottomH = math.min(bandH * 0.46, 210.0);
     final topH = bandH - bottomH;
-    lastDrawingArea = <double>[0, bandTop, w, bandH];
+    lastDrawingArea = <double>[kSheetMargin, bandTop + kSheetMargin, w, bandH];
     final planW = w * 0.40;
     final sideW = w * 0.25;
 
@@ -290,7 +299,14 @@ class StairPdfReport {
     // pixel check uses has to include it. A rect that stops at the frame calls
     // the cell's own title ink a leak.
     const titleStrip = 22.0;
-    lastCellRects.add(<double>[x0, yBottom, cellW, cellH + titleStrip]);
+    // In page coordinates: this painter's origin is kSheetMargin in from the
+    // page's corner, and the pixel check reads the page.
+    lastCellRects.add(<double>[
+      x0 + kSheetMargin,
+      yBottom + kSheetMargin,
+      cellW,
+      cellH + titleStrip,
+    ]);
     // Everything this view draws is clipped to its own cell. A stroke or a
     // label that runs past the frame is cut off at the frame instead of
     // wandering into the cell beside it, and that holds for every view on the
