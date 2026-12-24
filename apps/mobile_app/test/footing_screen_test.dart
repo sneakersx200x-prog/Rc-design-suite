@@ -93,9 +93,6 @@ void main() {
     tester,
   ) async {
     final design = expected();
-    final worst = design.results.reduce(
-      (a, b) => a.utilisation >= b.utilisation ? a : b,
-    );
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

@@ -665,8 +665,11 @@ class _FootingScreenState extends State<FootingScreen> {
     if (design.config.fy == null) 'رتبة الحديد f_y',
     if (design.config.serviceRatio == null)
       'نسبة الأحمال الميتة إلى الحية (من صفحة الأحمال)',
+    // The tab's own visible label, not the key: the strip reads «المدخلات» in
+    // Arabic because it is built with tr(), so a refusal that says INPUTS names
+    // something he cannot point at on the screen.
     if (haunchFromAppState().singleFootingMm == null)
-      'سماكة القاعدة (تبويب INPUTS)',
+      'سماكة القاعدة (تبويب ${tr('INPUTS')})',
   ];
 
   Widget _haunchRefusal() {
