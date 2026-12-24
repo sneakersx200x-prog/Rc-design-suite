@@ -126,6 +126,19 @@ jobs:
             echo "lib/pending_clauses.dart is stale: run python3 tool/gen_pending_clauses.py and commit the result"
             exit 1
           }
+      # The readings file is the record of what was read on the print, and the
+      # verdict on each clause lives there. This regenerates the app's copy of
+      # it and fails when the two disagree, so a verdict cannot be edited in one
+      # place and left stale in the other, and a verdict on a clause with no
+      # five-field reading behind it is a red build rather than a complete
+      # looking table.
+      - name: the readings record matches the generated one
+        run: |
+          python3 tool/gen_read_clauses.py
+          git diff --exit-code -- lib/read_clauses.dart || {
+            echo "lib/read_clauses.dart is stale: run python3 tool/gen_read_clauses.py and commit the result"
+            exit 1
+          }
       # The version the binary prints is generated from pubspec.yaml, the one
       # place a version is set. This regenerates it and fails when the committed
       # file is not what the pubspec produces.
