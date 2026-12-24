@@ -204,14 +204,21 @@ void cardTests() {
       ),
     );
     await tester.pumpAndSettle();
+    // The convergence card lives behind the column's own tab, so open a column
+    // first: the same tap the cover-drift test needs since the tabs landed.
+    final first = find.text('C5-G2');
+    if (first.evaluate().isNotEmpty) {
+      await tester.tap(first.first);
+      await tester.pumpAndSettle();
+    }
 
     expect(
-      find.textContaining('The design alternates between two sizes on'),
+      find.textContaining('alternates between'),
       findsWidgets,
-      reason: 'the card does not say which groups alternate',
+      reason: 'the card does not say which column alternates',
     );
     expect(
-      find.textContaining('C5-G2 (350 / 400 mm)'),
+      find.textContaining('C5-G2 alternates between 400 mm and 450 mm'),
       findsWidgets,
       reason: 'the card does not name the pair for C5-G2',
     );

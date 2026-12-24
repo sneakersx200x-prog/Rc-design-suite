@@ -117,6 +117,16 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// settle: a design whose moments came from sections it no longer uses is the
   /// defect his workbook had, and printing it with a warning would be the same
   /// defect with a note on it.
+  double get _groundHeight {
+    final h = _model.storeyHeights;
+    return h != null && h.isNotEmpty ? h.first : _model.storeyHeightM;
+  }
+
+  double get _typicalHeight {
+    final h = _model.storeyHeights;
+    return h != null && h.isNotEmpty ? h.last : _model.storeyHeightM;
+  }
+
   ColumnConvergence _converge() => convergeColumns(
     _model,
     overrides: _overrides,
@@ -465,25 +475,27 @@ class _ColumnScreenState extends State<ColumnScreen> {
               color: ok ? context.palette.pass : context.palette.review,
             ),
           ),
+          // The sentence that says a column needs review is not detail: it is
+          // the reason the status above exists. One line, the worst pair, the
+          // same shape as the refusal sentence and as the ceiling sentence
+          // sorted worst-first. The full list stays in the column's own tab,
+          // for the engineer who wants to walk them.
           if (c.cycles.isNotEmpty) ...[
             const SizedBox(height: 4),
-            // A column that alternates between two sizes is named here, with
-            // both sizes and the reason, rather than being rounded up in
-            // silence: the section held is the larger of the two, and a man is
-            // owed the pair and the sentence that says why it does not settle.
             Text(
               trf(
-                'The design alternates between two sizes on {0}: the moments solved on the smaller '
-                'size ask for the larger, and on the larger they ask for the smaller. Each is held at '
-                'the larger of its pair, which carries its own demand.',
+                '{0} alternates between {1} mm and {2} mm; the design did not '
+                'settle on one section.',
                 [
-                  c.cycles.entries
-                      .map(
-                        (e) => isArabic
-                            ? '\u2068${e.key}\u2069 (\u2068${e.value.$1}\u2069 / \u2068${e.value.$2}\u2069 mm)'
-                            : '${e.key} (${e.value.$1} / ${e.value.$2} mm)',
-                      )
-                      .join(isArabic ? '، ' : ', '),
+                  isArabic
+                      ? '\u2068${c.cycles.keys.first}\u2069'
+                      : c.cycles.keys.first,
+                  isArabic
+                      ? '\u2068${c.cycles[c.cycles.keys.first]!.$1}\u2069'
+                      : '${c.cycles[c.cycles.keys.first]!.$1}',
+                  isArabic
+                      ? '\u2068${c.cycles[c.cycles.keys.first]!.$2}\u2069'
+                      : '${c.cycles[c.cycles.keys.first]!.$2}',
                 ],
               ),
               textAlign: TextAlign.start,
@@ -491,12 +503,46 @@ class _ColumnScreenState extends State<ColumnScreen> {
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9.5,
+                fontSize: 10,
                 height: 1.4,
                 color: context.palette.review,
               ),
             ),
           ],
+          // The building this design is for, in one line: how many storeys and
+          // the two heights the loop used. A number whose inputs are invisible
+          // is a number the engineer cannot check, and these three were
+          // constants of the engine until today.
+          const SizedBox(height: 4),
+          Text(
+            trf(
+              'Designed for {0} storeys: {1} m at the ground floor, {2} m '
+              'typical, cover {3} mm.',
+              [
+                isArabic
+                    ? '\u2068${c.passes.isEmpty ? 0 : _model.floors}\u2069'
+                    : '${_model.floors}',
+                isArabic
+                    ? '\u2068${_groundHeight.toStringAsFixed(2)}\u2069'
+                    : _groundHeight.toStringAsFixed(2),
+                isArabic
+                    ? '\u2068${_typicalHeight.toStringAsFixed(2)}\u2069'
+                    : _typicalHeight.toStringAsFixed(2),
+                isArabic
+                    ? '\u2068${coverInputsFromAppState().column}\u2069'
+                    : '${coverInputsFromAppState().column}',
+              ],
+            ),
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
+          ),
           if (c.refusal == null) ...[
             const SizedBox(height: 4),
             Text(
