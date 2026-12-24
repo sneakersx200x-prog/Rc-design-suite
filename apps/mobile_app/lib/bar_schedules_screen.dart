@@ -30,6 +30,7 @@ import 'slab_two_way.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
 import 'walls_store.dart';
+import 'ribbed_project.dart';
 
 class BarSchedulesScreen extends StatefulWidget {
   const BarSchedulesScreen({super.key});
@@ -855,23 +856,19 @@ _ScheduleSet _buildScheduleSet(
       noCombinedFootingInProjectSchedule(),
   ];
 
+  // The ribbed panel, from the one function the ribbed screen also reads: a
+  // second assembly would be a second panel. Unset inputs are not a default, so
+  // the row says the panel is not described instead of counting one.
+  final ribbed = ribbedPanelFromProject();
+
   final others = <ElementSchedule>[
-    notDesignedElementSchedule(
-      'hollow-block slab',
-      'HB1',
-      note:
-          'the app has no hollow-block slab design yet, so there is nothing to count; his '
-          'workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it '
-          'branches on, so this is a gap in the app, not a feature the product never had',
-    ),
-    notDesignedElementSchedule(
-      'waffle slab',
-      'WF1',
-      note:
-          'the app has no waffle slab design yet, so there is nothing to count; his workbook '
-          'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
-          'on, so this is a gap in the app, not a feature the product never had',
-    ),
+    // The hollow-block panel the project holds, or a row that names what it has
+    // not entered. The schedule reads the same assembly the ribbed screen reads.
+    if (ribbed == null)
+      ribbedNotDescribedSchedule()
+    else
+      ribbedElementSchedule(ribbed, code: 'HB1'),
+    waffleNotDescribedSchedule(),
     stairScheduleForBuilding(floorHeightMm: model.storeyHeightM * 1000),
     notDesignedElementSchedule(
       'bar cut-off check',

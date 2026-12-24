@@ -266,8 +266,9 @@ extension GapKindLabel on GapKind {
   /// so it cannot describe a label the rows no longer print.
   String get description => switch (this) {
     GapKind.notBuiltYet =>
-      'the app has no design for that element yet, and the row names the workbook '
-          'tab where his does design it',
+      'the app has no design for that element yet, or this project has not entered '
+          'the inputs that design needs; the row says which, and names the workbook '
+          'tab where his design lives',
     GapKind.notInEither =>
       'neither product designs it, so there is no gap to close',
     GapKind.noBarCall =>

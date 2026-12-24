@@ -1564,6 +1564,59 @@ String _layoutNote(BeamBarLayout l) {
 /// distribution steel of 6-1 that the app does not read - is printed under the
 /// table. A schedule that shows the numbers and hides the gaps is the same
 /// defect as one that shows a sample.
+/// The ribbed panel the project has not described yet.
+///
+/// The app designs this panel - ribbed_slab.dart carries the limits of 6-2-2-1
+/// p.6-14 for the hollow block and 6-2-3 p.6-15 for the waffle - so the row
+/// says the project has not described it rather than that the app cannot do it.
+/// An unset input is not a default: counting a panel on the starter numbers is
+/// the same defect as printing a sample. The names of the missing inputs are on
+/// the ribbed screen, which lists them; this sentence stays fixed so the Arabic
+/// page carries it too.
+ElementSchedule ribbedNotDescribedSchedule() => ElementSchedule(
+  code: 'HB—0',
+  kind: 'Hollow block slab',
+  basis: tr('per panel'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'HB—01',
+      role: 'all panel bars',
+      gap: GapKind.notBuiltYet,
+      cannotCount: tr(
+        'the ribbed panel is not described in this project yet, so there is '
+        'nothing to count: the ribbed screen lists the inputs it is missing. The '
+        'ribbed module designs it (6-2-2-1 p.6-14), so this row fills itself once '
+        'the panel is entered',
+      ),
+    ),
+  ],
+);
+
+/// The waffle panel, which this project does not hold.
+///
+/// The ribbed screen enters one panel per project, and it is the hollow-block
+/// kind. The waffle limits are in the same module, so the row says a panel is
+/// not entered, not that the app has no waffle design: those are two different
+/// statements and only one of them is true.
+ElementSchedule waffleNotDescribedSchedule() => ElementSchedule(
+  code: 'WF—0',
+  kind: 'Waffle slab',
+  basis: tr('per panel'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'WF—01',
+      role: 'all panel bars',
+      gap: GapKind.notBuiltYet,
+      cannotCount: tr(
+        'no waffle panel is entered in this project: the ribbed screen enters one '
+        'panel and it is the hollow-block kind. The waffle limits of 6-2-3 p.6-15 '
+        'are in the module, so this is a panel not entered, not a capability the '
+        'app lacks',
+      ),
+    ),
+  ],
+);
+
 ElementSchedule ribbedElementSchedule(RibbedPanelDesign d, {String code = ''}) {
   final id = code.isEmpty ? 'RB1' : code;
   final kind = d.dimensions.kind == RibbedKind.waffle

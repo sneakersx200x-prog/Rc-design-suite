@@ -1390,6 +1390,9 @@ const Map<String, String> _ar = {
   'not entered: {0}. The panels are not designed until they are.':
       'مش متسجل: {0}. البلاطات مش هتتصمم غير لما تتكتب.',
   'Not computed: the project has not set {0}. Enter them on the cover and inputs card; nothing on this sheet is a design until you do.': 'مش محسوب: المشروع مش كاتب {0}. اكتبهم في كارت الغطا والمدخلات؛ مفيش حاجة على الشيت ده تصميم قبل كده.',
+  'the ribbed panel is not described in this project yet, so there is nothing to count: the ribbed screen lists the inputs it is missing. The ribbed module designs it (6-2-2-1 p.6-14), so this row fills itself once the panel is entered': 'بلاطة الهوردي لسه مش متوصّفة في المشروع ده، فمفيش حاجة تتعد: شاشة الهوردي بتسمّي المدخلات الناقصة. موديول الهوردي بيصمّمها (6-2-2-1 ص.6-14)، فالسطر ده بيتعبّى لوحده لما البلاطة تتكتب',
+  'the app has no design for that element yet, or this project has not entered the inputs that design needs; the row says which, and names the workbook tab where his design lives': 'التطبيق لسه ماعندوش تصميم للعنصر ده، أو المشروع مش كاتب المدخلات اللي التصميم محتاجها؛ السطر بيقول أنهي واحدة، وبيسمّي تبويب الشيت اللي تصميمه فيه',
+  'no waffle panel is entered in this project: the ribbed screen enters one panel and it is the hollow-block kind. The waffle limits of 6-2-3 p.6-15 are in the module, so this is a panel not entered, not a capability the app lacks': 'مفيش بلاطة وافل مكتوبة في المشروع ده: شاشة الهوردي بتكتب بلاطة واحدة وهي نوع الهولوك بلوك. حدود الوافل 6-2-3 ص.6-15 موجودة في الموديول، يعني دي بلاطة مش مكتوبة، مش خاصية التطبيق ما عندهاش',
   'today {0}': 'النهاردة {0}',
   'yesterday {0}': 'امبارح {0}',
   '{0} days ago': 'من {0} يوم',
