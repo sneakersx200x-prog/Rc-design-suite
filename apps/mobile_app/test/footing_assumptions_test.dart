@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/footing_screen.dart';
 
 import 'package:astruct/footing_engine.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/footings_project.dart';
 
 // The sheet's three assumptions were engine constants that happened to equal
@@ -48,7 +50,7 @@ void main() {
     expect(a.assumedThicknessM, isNot(b.assumedThicknessM));
   });
 
-  testWidgets('the three rows are on the INPUTS tab, with their cells', (
+  testWidgets('the three rows are on the INPUTS tab, in English', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2600);
@@ -57,7 +59,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
     // The tab strip's own INPUTS is the only match on a fresh screen.
-    await tester.tap(find.text('INPUTS').first);
+    await tester.tap(find.text(tr('INPUTS')).first);
     await tester.pumpAndSettle();
 
     final texts = tester
@@ -73,6 +75,32 @@ void main() {
     }
     // Each row carries the cell it came from, so the number is checkable in one
     // look against the workbook it came out of.
+    for (final cell in ['Inputs!C96', 'Inputs!C95', 'Inputs!C93']) {
+      expect(texts.any((t) => t.contains(cell)), isTrue, reason: cell);
+    }
+    // The third row's note in the language this run is in. The note used to
+    // carry Arabic inside an English key, so it printed Arabic whatever the
+    // language was; the two runs here are what pins each language on its own.
+    expect(texts.any((t) => t.contains('Assumed for the weight')), isTrue);
+  });
+
+  testWidgets('the same three rows read in Arabic when that is the language', (
+    tester,
+  ) async {
+    AppState.instance.setLanguage('ar');
+    addTearDown(() => AppState.instance.setLanguage('en'));
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('INPUTS')).first);
+    await tester.pumpAndSettle();
+
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .toList();
     for (final cell in ['Inputs!C96', 'Inputs!C95', 'Inputs!C93']) {
       expect(texts.any((t) => t.contains(cell)), isTrue, reason: cell);
     }

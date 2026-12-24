@@ -254,7 +254,16 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     if (!_ready || _failed) return;
     // A device that has turned animation off gets one plate, still.
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
-    _timer = Timer.periodic(widget.hold, (_) => _advance());
+    _arm();
+  }
+
+  /// One turn per hold, re-armed when the plate is on screen again. A periodic
+  /// timer measured the hold from the moment the previous turn started, so the
+  /// crossfade ate into the time the plate was actually visible: after two
+  /// turns the plate was going out again 0.3 s after it had arrived.
+  void _arm() {
+    _timer?.cancel();
+    _timer = Timer(widget.hold, _advance);
   }
 
   /// Out to black, swap at the bottom, in from black.
@@ -263,6 +272,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       setState(() => _i = (_i + 1) % widget.plates.length);
       widget.onPlateChanged?.call(_i);
+      _arm();
       return;
     }
     // 1. the plate goes out, and the type with it.
@@ -286,6 +296,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
           _ground = _plate.ground;
         });
         widget.onTurn?.call(true);
+        _arm();
       });
     });
   }
