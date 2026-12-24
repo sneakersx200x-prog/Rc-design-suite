@@ -25,6 +25,7 @@ import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/combined_footing_screen.dart';
+import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/project_store.dart';
 
@@ -154,6 +155,12 @@ void main() {
     t.view.physicalSize = const Size(1080, 2600);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
+    // The cap is a singleton that holds its own input, and PileCapInput has no
+    // default grade on purpose: the screen says 'Not computed: f_cu is not set,
+    // and 1 more' until the cap is given the project's f_cu and f_y.
+    PileCapProject.shared.update(
+      PileCapProject.shared.input.copyWith(fcu: 30, fy: 400),
+    );
     await t.pumpWidget(appFrame(const PileCapScreen()));
     await t.pumpAndSettle();
     // The pile cap's bar tab is called BARS: the screen's four tabs are
