@@ -2114,6 +2114,14 @@ const Map<String, String> _ar = {
   'Open a project': 'افتح مشروع',
   'The file could not be written.': 'الملف مقدرش يتكتب.',
   'مفترض لحساب الوزن: the net allowable pressure is computed on this, not on the designed thickness': 'مفترض لحساب الوزن: الضغط الصافي المسموح بيتحسب على السماكة دي، مش على السماكة المصممة',
+  'The sheet\'s assumptions': 'افتراضات الشيت',
+  'FROM HIS WORKBOOK': 'من شيت المكتب',
+  'Working space': 'مسافة العمل',
+  'drives the excavation and the backfill': 'بيحدد الحفر والردم',
+  'Blinding thickness': 'سمك النظافة',
+  'mm': 'مم',
+  'drives the plain concrete quantity': 'بيحدد كمية الخرسانة العادية',
+  'Assumed thickness for soil pressure': 'السماكة المفترضة لضغط التربة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
