@@ -47,18 +47,41 @@ void main() {
     final m = materialsFromAppState();
     expect(m.fcu, 40);
     expect(m.fy, isNull);
-    expect(m.unset, <String>['f_y']);
+    // The steel type is a third value the beam cannot be designed without:
+    // cl ٤-٢-١-٢-٤-ج takes a different percentage for mild and for deformed, so
+    // a project that has set the grades and not the steel is still incomplete.
+    expect(m.unset, <String>['f_y', 'the steel type']);
+    expect(m.mildSteel, isNull);
   });
 
-  test('both set: nothing named, and the project value is what comes back', () {
-    AppState.instance.project!.setValue('slab', 'fcu', 35);
-    AppState.instance.project!.setValue('slab', 'fy', 420);
-    final m = materialsFromAppState();
-    expect(m.unset, isEmpty);
-    expect(m.complete, isTrue);
-    expect(m.fcu, 35);
-    expect(m.fy, 420);
-  });
+  test(
+    'both grades set and the steel not: the steel type is what is named',
+    () {
+      AppState.instance.project!.setValue('slab', 'fcu', 35);
+      AppState.instance.project!.setValue('slab', 'fy', 420);
+      final m = materialsFromAppState();
+      expect(m.unset, <String>['the steel type']);
+      expect(m.complete, isTrue);
+      expect(m.fcu, 35);
+      expect(m.fy, 420);
+      expect(m.mildSteel, isNull);
+    },
+  );
+
+  test(
+    'all three set: nothing named, and the project values are what come back',
+    () {
+      AppState.instance.project!.setValue('slab', 'fcu', 35);
+      AppState.instance.project!.setValue('slab', 'fy', 420);
+      AppState.instance.project!.setValue('slab', 'mildSteel', false);
+      final m = materialsFromAppState();
+      expect(m.unset, isEmpty);
+      expect(m.complete, isTrue);
+      expect(m.fcu, 35);
+      expect(m.fy, 420);
+      expect(m.mildSteel, isFalse);
+    },
+  );
 
   test(
     'a beam is designed on the project f_cu and f_y, not the engine 30/400',
