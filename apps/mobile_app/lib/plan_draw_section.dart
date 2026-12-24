@@ -336,7 +336,11 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette.asPalette;
+    // The drawing surface is the drawing sheet, not the screen's theme: it
+    // takes the sheet palette, which is black. It used to take the design
+    // system's dark palette - the navy one - so the same drawing came out navy
+    // in this surface and black in the full-screen editor.
+    final p = SheetPalette.cad.asPalette;
     final pending = _drawn.isEmpty ? null : _drawn.last;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

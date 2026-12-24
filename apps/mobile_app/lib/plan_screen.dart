@@ -1409,15 +1409,16 @@ class _PlanInk {
   final Color grid, panel, node, ring;
 
   factory _PlanInk.of(SheetPalette p) => _PlanInk(
-    // The brand blue carries the grid in both themes; the light theme's is the
-    // darker one, so the lines read on paper without being redrawn.
-    grid: p.brand.withValues(
-      alpha: p.brightness == Brightness.light ? 0.65 : 0.55,
+    // The grid is the page's own ink, not the accent: a drawing's grid is grey
+    // on black, and a blue grid on a black page reads as a highlight that means
+    // something. The accent is for what is chosen.
+    grid: p.ink.withValues(
+      alpha: p.brightness == Brightness.light ? 0.45 : 0.28,
     ),
-    // A tint of the grid, not a surface colour: the panels are the page with a
-    // little ink in it, never a filled block.
-    panel: p.brand.withValues(
-      alpha: p.brightness == Brightness.light ? 0.05 : 0.07,
+    // A tint of the same ink, not a surface colour: the panels are the page
+    // with a little ink in it, never a filled block.
+    panel: p.ink.withValues(
+      alpha: p.brightness == Brightness.light ? 0.04 : 0.05,
     ),
     node: p.ink,
     ring: p.ground,
