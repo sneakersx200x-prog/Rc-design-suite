@@ -6,8 +6,10 @@
 // only while its five conditions do. A panel outside them has no exemption, and
 // this is the calculation it then needs: the effective moment of inertia of
 // cl. 4-3-4 (p. 4-60), the creep factor of p. 4-62 (Eq [4-73]), and the
-// allowable limits of cl. 4-3-1-3-4 (p. 4-63) with p. 4-64 - L/250 total,
-// L/450 on a cantilever, L/360 instantaneous, L/480 and L/240 for the rest.
+// allowable limits of Eqs [4-74] L/250 total, [4-75] L/450 on a cantilever and
+// [4-76] L/360 instantaneous, p. 4-63 with p. 4-64 for the rest - the print
+// gives two clauses the same number on these two pages, so this cites the
+// equations, which are neither duplicated nor mirrored.
 //
 // Every constant here is quoted with its clause and page. Where a page gives a
 // value the app does not have yet, the value is an argument with no default:

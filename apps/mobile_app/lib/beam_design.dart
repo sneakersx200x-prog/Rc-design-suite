@@ -604,9 +604,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       'Flexure and shear are his workbook\'s formulas (Beams AN8 to CF8), checked against his cells.',
       'A stirrup spacing below 75 mm is treated as a section that is too small. That floor is '
           'engineering judgement, not a code value.',
-      'The after-finishes deflection row is stated with its clause, 4-3-1-3-4, Eqs 4-78 and 4-79 and '
-          'quantity Eq 4-80, and left open: his sheet marks it not yet checked, so no deflection number is '
-          'claimed. Torsion is not in this design yet and is not claimed.',
+      'The after-finishes deflection row is stated with Eqs 4-78 and 4-79 and quantity Eq 4-80, and '
+          'left open: his sheet marks it not yet checked, so no deflection number is claimed. '
+          'The print gives two clauses the same number on this page, so the row cites the equations. '
+          'Torsion is not in this design yet and is not claimed.',
       'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '
           'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
     ],
