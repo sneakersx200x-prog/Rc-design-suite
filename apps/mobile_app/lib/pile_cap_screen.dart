@@ -832,7 +832,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       ),
       child: Text(
         trf(
-          'مش مدخلة: {0}.\n'
+          'Not entered: {0}.\n'
           'No pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) '
           'and the steel is As ~ 1/fy, so both grades are part of the design. '
           'Enter them on the slab screen with f_y, and the checks fill in.',

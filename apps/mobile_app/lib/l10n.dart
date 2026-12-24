@@ -425,7 +425,7 @@ const Map<String, String> _ar = {
   'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\'s own flexure and shear formulas.': 'العزوم من الحل المرن للخط ده: معادلة العزوم الثلاثة على بحوره، والركائز الطرفية مفصلية. القطاع بيتختار هنا من التطبيق من العزوم دي، بقوانين الانحناء والقص اللي في الشيت بتاعه.',
   'Leave a field as it is and the engine\'s own value stands. Type one and it replaces the engine\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.': 'سيب الخانة زي ما هي والقيمة بتاعة المحرك هي اللي تتحسب. اكتب فيها، وقيمتك تحل مكانها في الصف ده: المقاومة والحديد ونسبة الاستغلال بتتحسب على اللي كتبته.',
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², carried from Loads!C34 and not computed here': 'غير مُتحقَّق منه - ما تستخدمهوش في تصميم نهائي\nwu = {0} kN/m²، منقول من Loads!C34 ومش محسوب هنا',
-  'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).': 'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
+  'The coefficients from the tables: positive 8/10/12, negative 10/12, K_lim = 0.223232 (Loads!C17).': 'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
   'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are the sections he set on this screen, and the beam width is his too; only the depth is the engine\'s. Turning the model changes nothing in it.': 'مرسوم كخرسانة: مربع لكل عمود، ومربع لكل كمرة، وبلاطة لكل دور، وكلهم متحطين بإحداثيات الموديل ومناسيبه. الكمرات {0} × {1} مم، أعمق قطاع طلعه محرك الكمرات سطر سطر من بحور الموديل وأحماله{2}. الأعمدة {3} مم والبلاطات {4} مم هي المقاسات اللي حددها على الشاشة، وعرض الكمرة كمان بتاعه؛ العمق وحده هو اللي بيحسبه المحرك. لف الموديل مش بيغيّر حاجة فيه.',
   'The language and the theme': 'اللغة والمظهر',
   'No project yet': 'لا يوجد مشروع بعد',
@@ -2168,7 +2168,7 @@ const Map<String, String> _ar = {
   'the list could not be read: {0}': 'القايمة مقدرتش تتقرأ: ⁨{0}⁩',
   'Open a project': 'افتح مشروع',
   'The file could not be written.': 'الملف مقدرش يتكتب.',
-  'مفترض لحساب الوزن: the net allowable pressure is computed on this, not on the designed thickness': 'مفترض لحساب الوزن: الضغط الصافي المسموح بيتحسب على السماكة دي، مش على السماكة المصممة',
+  'Assumed for the weight: the net allowable pressure is computed on this, not on the designed thickness': 'مفترض لحساب الوزن: الضغط الصافي المسموح بيتحسب على السماكة دي، مش على السماكة المصممة',
   'The sheet\'s assumptions': 'افتراضات الشيت',
   'FROM HIS WORKBOOK': 'من شيت المكتب',
   'Working space': 'مسافة العمل',
@@ -2178,6 +2178,11 @@ const Map<String, String> _ar = {
   'drives the plain concrete quantity': 'بيحدد كمية الخرسانة العادية',
   'Assumed thickness for soil pressure': 'السماكة المفترضة لضغط التربة',
   'Cover and bar diameter': 'الغطاء وقطر السيخ',
+  'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is {1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries one 1040 mm for every diameter, which is this same rule at φ16 only': 'وصلة تراكب عند كل فاصل صب، تراكبين للسيخ: ١٫٣ L_d من ٤-٢-٥-٤-١ بند ج ص ٤-٥٨، محسوبة على φ{0} بتاع المجموعة دي. L_d عند φ{0} وfcu 30 وfy 400 = {1} مم، فالوصلة {2} مم والتراكبين {3} مم سيخ. الشيت بيحمل ١٠٤٠ مم لكل قطر، وهي نفس القاعدة عند φ16 بس',
+  'Not entered: {0}. No footing is scheduled, because a footing is sized on a number the project does not hold: {1}. The bearing pressure comes from the soil report and the grades from the project, and both are entered on the footings screen. A pad printed on a value nobody entered is a pad for another building, so none is printed.': 'مش مدخلة: {0}. مفيش قاعدة في الجدول، لأن القاعدة بتتقاس على رقم المشروع مش حامله: {1}. ضغط التربة من تقرير الجسات والرتب من المشروع، والاتنين بيتكتبوا في شاشة القواعد. قاعدة مطبوعة على رقم محدش دخّله هي قاعدة لمبنى تاني، فمفيش حاجة بتتطبع.',
+  'Not entered: {0}. No cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.': 'مش مدخلة: {0}. مفيش كاب في الجدول: المقاومة q_cup ~ sqrt(fcu / gamma_c) والحديد As ~ 1/fy، فكاب من غير رتبه مفيش له أسياخ تتعد. دخّلهم في شاشة الكاب.',
+  'Not entered: {0}. No combined footing is scheduled: its size comes from the soil report\'s bearing pressure and its steel from the two grades, and the project holds none of them for it yet.': 'مش مدخلة: {0}. مفيش قاعدة مشتركة في الجدول: مقاسها من ضغط التربة في تقرير الجسات وحديدها من الرتبتين، والمشروع مش حامل ولا واحدة منهم لسه.',
+  'Not entered: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: {0}.\nمفيش كاب متصمم: المقاومة q_cup ~ sqrt(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. دخّلهم في شاشة البلاطة مع f_y، والفحوصات تتملي.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

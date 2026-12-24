@@ -766,8 +766,8 @@ class _FootingScreenState extends State<FootingScreen> {
         _project.config.assumedThicknessM,
         'Inputs!C93',
         tr(
-          'مفترض لحساب الوزن: the net allowable pressure is computed on this, '
-          'not on the designed thickness',
+          'Assumed for the weight: the net allowable pressure is computed on '
+          'this, not on the designed thickness',
         ),
         (v) => setState(() => _project.setAssumedThickness(v)),
       ),

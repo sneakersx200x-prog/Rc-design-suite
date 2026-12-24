@@ -422,7 +422,7 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       count: g.barCount,
       shape: ScheduleShape.straight,
       rule: trf(
-        'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item ج on '
+        'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
         'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
         '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
         'one 1040 mm for every diameter, which is this same rule at φ16 only',
@@ -673,7 +673,7 @@ ElementSchedule footingsRefusedSchedule(
         role: 'all footing bars',
         gap: GapKind.noProjectInput,
         cannotCount: trf(
-          'مش مدخلة: {0}. No footing is scheduled, because a footing is sized '
+          'Not entered: {0}. No footing is scheduled, because a footing is sized '
           'on a number the project does not hold: {1}. The bearing pressure '
           'comes from the soil report and the grades from the project, and '
           'both are entered on the footings screen. A pad printed on a value '
@@ -704,7 +704,7 @@ ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
       role: 'all cap bars',
       gap: GapKind.noProjectInput,
       cannotCount: trf(
-        'مش مدخلة: {0}. No cap is scheduled: the capacity is q_cup ~ '
+        'Not entered: {0}. No cap is scheduled: the capacity is q_cup ~ '
         'sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its '
         'grades has no bars to count. Enter them on the pile cap screen.',
         [
@@ -735,7 +735,7 @@ ElementSchedule noCombinedFootingValuesSchedule(CombinedFootingInput i) =>
           role: 'all footing bars',
           gap: GapKind.noProjectInput,
           cannotCount: trf(
-            'مش مدخلة: {0}. No combined footing is scheduled: its size comes '
+            'Not entered: {0}. No combined footing is scheduled: its size comes '
             'from the soil report\'s bearing pressure and its steel from the '
             'two grades, and the project holds none of them for it yet.',
             [

@@ -113,7 +113,7 @@ class _PanelScreenState extends State<PanelScreen> {
           const SizedBox(height: 20),
           Text(
             tr(
-              'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
+              'The coefficients from the tables: positive 8/10/12, negative 10/12, K_lim = 0.223232 (Loads!C17).',
             ),
             style: TextStyle(
               color: context.palette.muted,
