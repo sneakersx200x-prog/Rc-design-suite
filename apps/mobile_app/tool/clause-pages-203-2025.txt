@@ -35,6 +35,10 @@
 #         re-scans of printed pages, not inserted pages of another size - a report
 #         that called them "extra pages of different size" was reading render
 #         pixels at different dpi, not page geometry.
+#         Both copies carry the same printed number, and they are not the same
+#         scan: one can be lighter or darker than the other. So a clause on printed
+#         6-84 or 6-85 has two chances to be legible - if one copy reads badly, try
+#         the other before calling the clause unreadable.
 #         Duplicated front matter is not specific to this file: the ECP 201 scan
 #         repeats its own preface (its PDF 7 and PDF 9 are the same page).
 #
