@@ -13,7 +13,9 @@ import 'app_frame.dart';
 // tap, and that is tested here rather than assumed.
 
 void main() {
-  testWidgets('the narration is closed on open and one tap away', (tester) async {
+  testWidgets('the narration is closed on open and one tap away', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

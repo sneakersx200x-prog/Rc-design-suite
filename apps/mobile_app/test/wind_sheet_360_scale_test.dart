@@ -47,7 +47,9 @@ void main() {
     expect(at15, greaterThan(at1 * 1.4));
   });
 
-  testWidgets('the unset panel fits a 360 dp phone at 1.5 text', (tester) async {
+  testWidgets('the unset panel fits a 360 dp phone at 1.5 text', (
+    tester,
+  ) async {
     _size(tester);
     await tester.pumpWidget(appFrame(const WindScreen()));
     await tester.pumpAndSettle();
@@ -65,7 +67,9 @@ void main() {
     expect(find.text('the design method'), findsOneWidget);
   });
 
-  testWidgets('the unset panel fits a 360 dp phone at 2.0 text', (tester) async {
+  testWidgets('the unset panel fits a 360 dp phone at 2.0 text', (
+    tester,
+  ) async {
     _size(tester, scale: 2.0);
     await tester.pumpWidget(appFrame(const WindScreen()));
     await tester.pumpAndSettle();

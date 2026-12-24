@@ -222,10 +222,18 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ),
       ],
       footer: over > 0
-          ? trf('{0} checks are over their limit; every one of them is named below.', ['$over'])
+          ? trf(
+              '{0} checks are over their limit; every one of them is named below.',
+              ['$over'],
+            )
           : r.notComputed > 0
-          ? trf('Nothing is over its limit; {0} could not be computed and are named below.', ['${r.notComputed}'])
-          : tr('Every check is within its limit, and every one is named below.'),
+          ? trf(
+              'Nothing is over its limit; {0} could not be computed and are named below.',
+              ['${r.notComputed}'],
+            )
+          : tr(
+              'Every check is within its limit, and every one is named below.',
+            ),
     );
   }
 

@@ -23,24 +23,29 @@ Future<void> _pump(WidgetTester tester, {double width = 360}) async {
 }
 
 void main() {
-  testWidgets('the page opens on its numbers, above the list of what is missing', (
-    tester,
-  ) async {
-    await _pump(tester);
+  testWidgets(
+    'the page opens on its numbers, above the list of what is missing',
+    (tester) async {
+      await _pump(tester);
 
-    // Three tiles, at the top, before anything else on the sheet.
-    final v = tester.getRect(find.text('V')).top;
-    final panel = tester.getRect(find.textContaining('What is not set')).top;
-    final form = tester.getRect(find.text('Design method')).top;
-    expect(v, lessThan(panel));
-    expect(v, lessThan(form));
-    expect(v, lessThan(200), reason: 'the strip is the first thing on the sheet');
+      // Three tiles, at the top, before anything else on the sheet.
+      final v = tester.getRect(find.text('V')).top;
+      final panel = tester.getRect(find.textContaining('What is not set')).top;
+      final form = tester.getRect(find.text('Design method')).top;
+      expect(v, lessThan(panel));
+      expect(v, lessThan(form));
+      expect(
+        v,
+        lessThan(200),
+        reason: 'the strip is the first thing on the sheet',
+      );
 
-    // With nothing set the tiles are empty, and the strip says what to do next
-    // rather than only how much is missing.
-    expect(find.text('—'), findsNWidgets(3));
-    expect(find.textContaining('Next: the design method'), findsOneWidget);
-  });
+      // With nothing set the tiles are empty, and the strip says what to do next
+      // rather than only how much is missing.
+      expect(find.text('—'), findsNWidgets(3));
+      expect(find.textContaining('Next: the design method'), findsOneWidget);
+    },
+  );
 
   testWidgets('a pick fills a tile, and the next one is named', (tester) async {
     await _pump(tester);
@@ -60,24 +65,27 @@ void main() {
     expect(find.textContaining('Next: the design method'), findsOneWidget);
   });
 
-  testWidgets('a section is further from the next than a field is from its own', (
-    tester,
-  ) async {
-    await _pump(tester);
-    final site = tester.getRect(find.text('THE SITE')).top;
-    final design = tester.getRect(find.text('Design method')).top;
-    final siteToSite = tester.getRect(find.text('Site, for the basic wind speed')).top;
-    final building = tester.getRect(find.text('THE BUILDING')).top;
+  testWidgets(
+    'a section is further from the next than a field is from its own',
+    (tester) async {
+      await _pump(tester);
+      final site = tester.getRect(find.text('THE SITE')).top;
+      final design = tester.getRect(find.text('Design method')).top;
+      final siteToSite = tester
+          .getRect(find.text('Site, for the basic wind speed'))
+          .top;
+      final building = tester.getRect(find.text('THE BUILDING')).top;
 
-    final headerToField = design - site;
-    final blockHeight = siteToSite - design;
-    final sectionGap = building - tester.getRect(find.text('Exposure')).top;
+      final headerToField = design - site;
+      final blockHeight = siteToSite - design;
+      final sectionGap = building - tester.getRect(find.text('Exposure')).top;
 
-    // Measured at 360 dp: 28 px from a header to its first field, 90.5 px for
-    // the first field's block, and 142 px from the last field of one section to
-    // the next section's header. The gap between sections is the larger one.
-    expect(headerToField, lessThan(40));
-    expect(blockHeight, lessThan(100));
-    expect(sectionGap, greaterThan(100));
-  });
+      // Measured at 360 dp: 28 px from a header to its first field, 90.5 px for
+      // the first field's block, and 142 px from the last field of one section to
+      // the next section's header. The gap between sections is the larger one.
+      expect(headerToField, lessThan(40));
+      expect(blockHeight, lessThan(100));
+      expect(sectionGap, greaterThan(100));
+    },
+  );
 }

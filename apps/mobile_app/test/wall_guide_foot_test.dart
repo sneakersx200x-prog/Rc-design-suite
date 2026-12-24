@@ -56,76 +56,73 @@ void main() {
   // exact failure this test was written for, in the data rather than the
   // screen. The guide agent owns the list and is fixing it; this test comes
   // back on the moment the list adds up. Do not re-record anything to quiet it.
-  testWidgets(
-    'the foot sentence adds up to the step count',
-    (t) async {
-      t.view.physicalSize = const Size(360, 14000);
-      t.view.devicePixelRatio = 1.0;
-      addTearDown(t.view.reset);
-      const i = WallInput(
-        t: 200,
-        hw: 3000,
-        lw: 4000,
-        lf: 4000,
-        braced: true,
-        support: Support.multiple,
-        n: 1500,
-        m: 150,
-        rho: 0.5,
-        fcu: 30,
-        fy: 360,
-        qU: 120,
-        exposureClass: 2,
-        fireMin: 60,
-      );
-      AppState.instance.project = Project(
-        name: 'r',
-        modules: {
-          'app': {'language': 'ar', 'theme': 'light'},
-        },
-      );
-      AppState.instance.revision.value++;
-      await t.pumpWidget(const MaterialApp(home: WallGuideScreen(input: i)));
-      await t.pumpAndSettle();
+  testWidgets('the foot sentence adds up to the step count', (t) async {
+    t.view.physicalSize = const Size(360, 14000);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    const i = WallInput(
+      t: 200,
+      hw: 3000,
+      lw: 4000,
+      lf: 4000,
+      braced: true,
+      support: Support.multiple,
+      n: 1500,
+      m: 150,
+      rho: 0.5,
+      fcu: 30,
+      fy: 360,
+      qU: 120,
+      exposureClass: 2,
+      fireMin: 60,
+    );
+    AppState.instance.project = Project(
+      name: 'r',
+      modules: {
+        'app': {'language': 'ar', 'theme': 'light'},
+      },
+    );
+    AppState.instance.revision.value++;
+    await t.pumpWidget(const MaterialApp(home: WallGuideScreen(input: i)));
+    await t.pumpAndSettle();
 
-      final headline = find.textContaining('بتحسب');
-      expect(headline, findsOneWidget);
-      final head = (t.widget<Text>(headline).data ?? '').split('\n');
-      final computed = _n(head.first.split(' ').first);
-      expect(computed, isNotNull);
+    final headline = find.textContaining('بتحسب');
+    expect(headline, findsOneWidget);
+    final head = (t.widget<Text>(headline).data ?? '').split('\n');
+    final computed = _n(head.first.split(' ').first);
+    expect(computed, isNotNull);
 
-      final sentence = t.widget<Text>(find.textContaining('من الـ')).data ?? '';
-      String a(int v) =>
-          v.toString().split('').map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)]).join();
-      final missing = wallGuideSteps
-          .where((s) => s.status == WallStepStatus.missing)
-          .length;
-      final sheet = wallGuideSteps
-          .where((s) => s.status == WallStepStatus.sheetOnly)
-          .length;
-      final inApp = wallGuideSteps
-          .where((s) => s.status == WallStepStatus.inApp)
-          .length;
-      // A step the app computes part of is neither done nor left out, so the
-      // foot counts it in its own group. Three of the wall steps are partial,
-      // and a foot that leaves them out tells the engineer less is done than is.
-      final partial = wallGuideSteps
-          .where((s) => s.status == WallStepStatus.partial)
-          .length;
-      final assumption = wallGuideSteps
-          .where((s) => s.status == WallStepStatus.assumption)
-          .length;
-      expect(sentence, contains('الـ${a(wallGuideSteps.length)}'));
-      expect(sentence, contains('${a(inApp)} منفّذة'));
-      expect(sentence, contains('${a(partial)} جزئية'));
-      expect(sentence, contains('${a(missing + sheet)} مش منفّذة'));
-      expect(sentence, contains('${a(assumption)} على افتراض هندسي'));
-      // The five figures the foot prints add up to the step count, which is the
-      // promise the sentence makes to the man reading it.
-      expect(
-        inApp + partial + missing + sheet + assumption,
-        wallGuideSteps.length,
-      );
-    },
-  );
+    final sentence = t.widget<Text>(find.textContaining('من الـ')).data ?? '';
+    String a(int v) =>
+        v.toString().split('').map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)]).join();
+    final missing = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.missing)
+        .length;
+    final sheet = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.sheetOnly)
+        .length;
+    final inApp = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.inApp)
+        .length;
+    // A step the app computes part of is neither done nor left out, so the
+    // foot counts it in its own group. Three of the wall steps are partial,
+    // and a foot that leaves them out tells the engineer less is done than is.
+    final partial = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.partial)
+        .length;
+    final assumption = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.assumption)
+        .length;
+    expect(sentence, contains('الـ${a(wallGuideSteps.length)}'));
+    expect(sentence, contains('${a(inApp)} منفّذة'));
+    expect(sentence, contains('${a(partial)} جزئية'));
+    expect(sentence, contains('${a(missing + sheet)} مش منفّذة'));
+    expect(sentence, contains('${a(assumption)} على افتراض هندسي'));
+    // The five figures the foot prints add up to the step count, which is the
+    // promise the sentence makes to the man reading it.
+    expect(
+      inApp + partial + missing + sheet + assumption,
+      wallGuideSteps.length,
+    );
+  });
 }

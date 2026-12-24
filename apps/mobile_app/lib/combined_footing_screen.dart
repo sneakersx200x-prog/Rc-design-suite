@@ -449,77 +449,82 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
     final over = ratios.values.where((v) => v > 1.0).length;
     final tone = over > 0 ? p.fail : p.pass;
     final type = MTypeSheet.of(context);
-    Widget tile(String label, String value, String unit, String source, Color c) =>
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    Widget tile(
+      String label,
+      String value,
+      String unit,
+      String source,
+      Color c,
+    ) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(label),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w700,
+              color: p.mutedDeep,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                tr(label),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: type.meta.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  letterSpacing: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: p.mutedDeep,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        value,
-                        maxLines: 1,
-                        style: type.item.copyWith(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 21,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          color: c,
-                        ),
-                      ),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style: type.item.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: c,
                     ),
                   ),
-                  if (unit.isNotEmpty) ...[
-                    const SizedBox(width: 3),
-                    Text(
-                      unit,
-                      style: type.meta.copyWith(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 10,
-                        color: p.mutedDeep,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                source,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: type.meta.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  height: 1.25,
-                  color: p.mutedDeep,
                 ),
               ),
+              if (unit.isNotEmpty) ...[
+                const SizedBox(width: 3),
+                Text(
+                  unit,
+                  style: type.meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: p.mutedDeep,
+                  ),
+                ),
+              ],
             ],
           ),
-        );
+          const SizedBox(height: 2),
+          Text(
+            source,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: type.meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.25,
+              color: p.mutedDeep,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
@@ -534,13 +539,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              tile(
-                'Governing',
-                worst.toStringAsFixed(3),
-                '',
-                worstName,
-                tone,
-              ),
+              tile('Governing', worst.toStringAsFixed(3), '', worstName, tone),
               const SizedBox(width: 10),
               tile(
                 'Bearing',

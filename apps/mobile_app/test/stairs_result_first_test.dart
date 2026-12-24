@@ -14,7 +14,11 @@ import 'app_frame.dart';
 // rule these cases hold: the claim is still read before the numbers, the full
 // sentence is still there, and it is still one tap away.
 
-Future<void> _pump(WidgetTester tester, {double width = 360, double scale = 1.5}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  double width = 360,
+  double scale = 1.5,
+}) async {
   tester.view.physicalSize = Size(width, 844);
   tester.view.devicePixelRatio = 1.0;
   tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -33,10 +37,17 @@ void main() {
     final claim = find.textContaining('Not a code check');
     expect(claim, findsOneWidget);
     final claimHeight = tester.getRect(claim).height;
-    expect(claimHeight, lessThan(80), reason: 'the claim is a line, not a paragraph');
+    expect(
+      claimHeight,
+      lessThan(80),
+      reason: 'the claim is a line, not a paragraph',
+    );
 
     // The reasoning is not on the screen until he asks for it.
-    expect(find.textContaining('THE 2025 PRINT HAS NO DESIGN CLAUSE'), findsNothing);
+    expect(
+      find.textContaining('THE 2025 PRINT HAS NO DESIGN CLAUSE'),
+      findsNothing,
+    );
 
     // Measured: 226 px at 360 dp and 1.5 text, against 286 px before.
     final answer = tester.getRect(find.text('THE ANSWER')).top;
@@ -59,10 +70,15 @@ void main() {
 
     await tester.tap(find.textContaining('Not a code check'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('THE 2025 PRINT HAS NO DESIGN CLAUSE'), findsNothing);
+    expect(
+      find.textContaining('THE 2025 PRINT HAS NO DESIGN CLAUSE'),
+      findsNothing,
+    );
   });
 
-  testWidgets('the sheet fits a 360 dp phone at 1.5 and 2.0 text', (tester) async {
+  testWidgets('the sheet fits a 360 dp phone at 1.5 and 2.0 text', (
+    tester,
+  ) async {
     await _pump(tester, scale: 1.5);
     expect(tester.takeException(), isNull);
     await _pump(tester, scale: 2.0);

@@ -258,11 +258,7 @@ class _WindScreenState extends State<WindScreen> {
       tabIndex: 0,
       onTab: (_) {},
       unsetInputs: [for (final r in result.refusals) r.what],
-      beforeUnset: _ResultStrip(
-        result: result,
-        site: _site,
-        terrain: _terrain,
-      ),
+      beforeUnset: _ResultStrip(result: result, site: _site, terrain: _terrain),
       children: [
         const SizedBox(height: 8),
         if (!blocked) ...[
@@ -404,11 +400,11 @@ class _WindScreenState extends State<WindScreen> {
         const SizedBox(height: 30),
         if (blocked) ...[
           const SectionLabel(
-          'WHAT STOPS IT',
-          trailing: 'NOTHING UNDER IT IS COMPUTED',
-        ),
-        const SizedBox(height: 6),
-        for (final r in rows) _Row(r),
+            'WHAT STOPS IT',
+            trailing: 'NOTHING UNDER IT IS COMPUTED',
+          ),
+          const SizedBox(height: 6),
+          for (final r in rows) _Row(r),
 
           const SizedBox(height: 30),
         ],
@@ -755,10 +751,10 @@ class _ResultStrip extends StatelessWidget {
       );
       footer = missing.isEmpty
           ? tr('Nothing is missing.')
-          : trf(
-              'Next: {0}. {1} inputs still to set.',
-              [missing.first.what, '${missing.length}'],
-            );
+          : trf('Next: {0}. {1} inputs still to set.', [
+              missing.first.what,
+              '${missing.length}',
+            ]);
     }
 
     return Container(
@@ -1133,7 +1129,6 @@ class _Pick<T> extends StatelessWidget {
   }
 }
 
-
 /// A pick whose options do not fit on the form, drawn as a field that opens the
 /// table they come from.
 ///
@@ -1217,10 +1212,7 @@ class _TablePick<T> extends StatelessWidget {
                   Text(tr(label), style: item),
                   if (s != null) ...[
                     const SizedBox(height: 3),
-                    Text(
-                      tr(labelOf(s)),
-                      style: meta.copyWith(color: p.brand),
-                    ),
+                    Text(tr(labelOf(s)), style: meta.copyWith(color: p.brand)),
                   ],
                 ],
               ),
@@ -1239,10 +1231,7 @@ class _TablePick<T> extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: p.brand),
                 ),
-                child: Text(
-                  valueOf(s),
-                  style: meta.copyWith(color: p.brand),
-                ),
+                child: Text(valueOf(s), style: meta.copyWith(color: p.brand)),
               ),
             const SizedBox(width: 6),
             Icon(Icons.expand_more, size: 18, color: p.mutedDeep),
@@ -1447,7 +1436,6 @@ class _TableSheetState<T> extends State<_TableSheet<T>> {
     );
   }
 }
-
 
 /// A yes or no the engineer sets, off until they set it.
 class _Flag extends StatelessWidget {

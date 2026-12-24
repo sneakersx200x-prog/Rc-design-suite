@@ -113,7 +113,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('3 rows'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const ValueKey('table-search')), 'nowhere');
+    await tester.enterText(
+      find.byKey(const ValueKey('table-search')),
+      'nowhere',
+    );
     await tester.pumpAndSettle();
     expect(find.text('Nothing in the table matches that.'), findsOneWidget);
   });
@@ -180,7 +183,10 @@ void main() {
 
     // The field carries the row he chose and the coefficient it gave. The row
     // is named twice: on the field and under the C_t tile on the strip.
-    expect(find.text('Mountain peaks and the tops of cliffs'), findsNWidgets(2));
+    expect(
+      find.text('Mountain peaks and the tops of cliffs'),
+      findsNWidgets(2),
+    );
     expect(find.text('C_t 1.80'), findsOneWidget);
     expect(find.textContaining('9 inputs still to set'), findsOneWidget);
   });

@@ -14,7 +14,9 @@ import 'app_frame.dart';
 // reachable in one tap, and it closes again.
 
 void main() {
-  testWidgets('the unset list is closed on open and one tap away', (tester) async {
+  testWidgets('the unset list is closed on open and one tap away', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

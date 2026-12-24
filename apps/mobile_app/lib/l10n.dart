@@ -1642,7 +1642,8 @@ const Map<String, String> _ar = {
   // Arabic screen, in a list of 22 of them.
   'Site, for the basic wind speed': 'الموقع، لسرعة الرياح الأساسية',
   'The site, from table (7-1)': 'الموقع، من جدول (7-1)',
-  '{0} rows, each with the speed the table gives it': '{0} صفاً، كل صف بسرعته من الجدول',
+  '{0} rows, each with the speed the table gives it':
+      '{0} صفاً، كل صف بسرعته من الجدول',
   'Search a site, or a speed': 'ابحث عن موقع أو سرعة',
   'No site in the table matches that.': 'لا يوجد موقع في الجدول يطابق ذلك.',
   'Marsa Matrouh': 'مرسى مطروح',
@@ -1668,25 +1669,30 @@ const Map<String, String> _ar = {
   'Damanhour': 'دمنهور',
   'Mansoura': 'المنصورة',
   'The ground topography, from table (7-2)': 'تضاريس الأرض، من جدول (7-2)',
-  '{0} rows, each with the C_t it carries': '{0} صفاً، كل صف بمعامل C_t الخاص به',
+  '{0} rows, each with the C_t it carries':
+      '{0} صفاً، كل صف بمعامل C_t الخاص به',
   'Search a row, by its name or its number': 'ابحث في الصفوف بالاسم أو بالرقم',
   'Nothing in the table matches that.': 'لا يوجد في الجدول ما يطابق ذلك.',
   'THE SITE': 'الموقع',
   'WHAT STOPS IT': 'الذي يوقفه',
-  'Every number names the table it came from.': 'كل رقم مذكور بجانبه الجدول الذي جاء منه.',
+  'Every number names the table it came from.':
+      'كل رقم مذكور بجانبه الجدول الذي جاء منه.',
   'not yet': 'لسه',
   'Next: {0}. {1} inputs still to set.': 'التالي: {0}. وباقي {1} مدخل.',
   'Total force': 'القوة الكلية',
   'Nothing is missing.': 'لا يوجد ناقص.',
 
   'What is not set': 'اللي مش متحدد',
-  'Not a code check: the 2025 print has no design clause for stairs': 'مش فحص كود: طبعة 2025 ملهاش بند تصميم للسلالم',  'Governing': 'الحاكم',
+  'Not a code check: the 2025 print has no design clause for stairs':
+      'مش فحص كود: طبعة 2025 ملهاش بند تصميم للسلالم',
+  'Governing': 'الحاكم',
   'Bearing': 'التأسيس',
   'Size': 'المقاس',
   'q max / q allowable': 'أقصى ضغط / الضغط المسموح',
-  '{0} of the four ratios are over 1.00; each is named in the sections below.': '{0} من النسب الأربع فوق 1.00؛ وكل نسبة مذكورة في الأقسام تحت.',
-  'All four ratios are within 1.00, and each is named in the sections below.': 'النسب الأربع كلها داخل 1.00، وكل نسبة مذكورة في الأقسام تحت.',
-
+  '{0} of the four ratios are over 1.00; each is named in the sections below.':
+      '{0} من النسب الأربع فوق 1.00؛ وكل نسبة مذكورة في الأقسام تحت.',
+  'All four ratios are within 1.00, and each is named in the sections below.':
+      'النسب الأربع كلها داخل 1.00، وكل نسبة مذكورة في الأقسام تحت.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

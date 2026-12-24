@@ -30,11 +30,7 @@ Future<List<int>> _pumpTabs(
       Scaffold(
         body: Align(
           alignment: Alignment.topCenter,
-          child: SheetTabs(
-            tabs: tabs,
-            index: 0,
-            onTap: tapped.add,
-          ),
+          child: SheetTabs(tabs: tabs, index: 0, onTap: tapped.add),
         ),
       ),
     ),
@@ -57,13 +53,22 @@ void main() {
         final f = find.text(label);
         expect(f, findsOneWidget, reason: '$label is not drawn');
         final r = tester.getRect(f);
-        expect(r.left, greaterThanOrEqualTo(0), reason: '$label starts off-screen');
+        expect(
+          r.left,
+          greaterThanOrEqualTo(0),
+          reason: '$label starts off-screen',
+        );
         expect(
           r.right,
           lessThanOrEqualTo(360),
-          reason: '$label runs off the right edge: ${r.right.toStringAsFixed(1)}',
+          reason:
+              '$label runs off the right edge: ${r.right.toStringAsFixed(1)}',
         );
-        expect(r.width, greaterThan(0), reason: '$label is squeezed to nothing');
+        expect(
+          r.width,
+          greaterThan(0),
+          reason: '$label is squeezed to nothing',
+        );
       }
     });
   }
@@ -76,11 +81,12 @@ void main() {
   });
 
   testWidgets('four tabs at 2.0 text still fit', (tester) async {
-    await _pumpTabs(
-      tester,
-      const ['COLUMN M–N', 'BIAXIAL', 'BEAMS', 'WALLS'],
-      scale: 2.0,
-    );
+    await _pumpTabs(tester, const [
+      'COLUMN M–N',
+      'BIAXIAL',
+      'BEAMS',
+      'WALLS',
+    ], scale: 2.0);
     expect(tester.takeException(), isNull);
     final last = tester.getRect(find.text('WALLS'));
     expect(last.right, lessThanOrEqualTo(360));
