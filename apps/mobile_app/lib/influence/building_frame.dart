@@ -221,9 +221,19 @@ BuildingFrame buildBuildingFrame(
   var perFloor = 0.0;
   for (var f = 1; f <= floors; f++) {
     for (var i = 0; i < xs.length - 1; i++) {
-      final w = i < line.beams.length
-          ? (line.beams[i].lineLoadKNm ?? 0.0)
-          : 0.0;
+      final w = i < line.beams.length ? line.beams[i].lineLoadKNm : null;
+      // A missing line load used to become a zero here, which is a beam that
+      // carries nothing in a frame that still solves and still reports
+      // moments. Zero is a load somebody chose; null is a load nobody
+      // computed, and the difference is the whole reason this app has a null
+      // discipline. Refused by name instead.
+      if (w == null) {
+        throw StateError(
+          'line ${line.name}, span ${i + 1}: the beam has no line load, so '
+          'this frame would carry nothing there. Enter the project loads; a '
+          'zero here would be a number nobody computed.',
+        );
+      }
       if (f == 1) perFloor += w * spans[i];
       members.add(
         FrameMember(

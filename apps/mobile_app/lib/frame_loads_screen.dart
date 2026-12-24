@@ -253,14 +253,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         ),
         const SizedBox(height: 2),
         Text(
-          trf(
-            'The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, '
-            'or the slab is not being shared out correctly.',
-            [
-              _num(result.expectedSlabKN.toStringAsFixed(1)),
-              _num(result.appliedSlabKN.toStringAsFixed(1)),
-            ],
-          ),
+          _shareReason(result),
           style: MTypeSheet.of(context).unit.copyWith(height: 1.35),
         ),
         const SizedBox(height: 18),
@@ -467,6 +460,40 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     return trf(
       l.alongX ? 'along X, on grid line {0} m' : 'along Y, on grid line {0} m',
       [_num(grid)],
+    );
+  }
+
+  /// Why the lines do not have to add up to the floor, said where the numbers
+  /// are, because a reader who adds a panel's four edges and compares them to
+  /// the panel will otherwise be right to call it a bug.
+  ///
+  /// His Beams!Q is the larger of two expressions. The trapezoid divides a
+  /// panel out exactly; the r^4 branch does not, and on any panel whose long
+  /// side is more than about 1.06 times its short one the r^4 branch is the
+  /// larger, so the four edges carry more than the panel. That is his rule.
+  /// No second calculation here: the ratio is the one the card already shows.
+  String _shareReason(FrameLoadResult result) {
+    final expected = result.expectedSlabKN;
+    if (expected <= 0) return '';
+    final ratio = result.appliedSlabKN / expected;
+    if ((ratio - 1).abs() < 0.005) {
+      return tr(
+        'The lines add up to the floor exactly: on these panels the trapezoid '
+        'branch of his Beams!Q is the larger of its two, and that branch '
+        'divides a panel out exactly.',
+      );
+    }
+    return trf(
+      'The lines add up to {0} times the floor, and that is his rule rather '
+      'than a leak: Beams!Q is the larger of the trapezoid and the r^4 branch, '
+      'and the r^4 branch is the larger whenever a panel is more than about '
+      '1.06 times as long as it is wide. So a panel\'s four edges carry {1} kN '
+      'against its {2} kN, and the surplus is in the sheet.',
+      [
+        ratio.toStringAsFixed(3),
+        _num(result.appliedSlabKN.toStringAsFixed(1)),
+        _num(expected.toStringAsFixed(1)),
+      ],
     );
   }
 

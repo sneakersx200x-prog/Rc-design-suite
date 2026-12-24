@@ -8,28 +8,13 @@ import 'app_state.dart';
 import 'building_model.dart';
 import 'flange_width.dart';
 import 'continuous_beam.dart';
+import 'slab_load_distribution.dart';
 import 'torsion_engine.dart';
 
-// The slab load a beam carries, by his Beams sheet's own method.
-//
-// A two-way panel does not hand the beam its full tributary width: his sheet
-// reduces it to two equivalent uniform loads, one that reproduces the panel's
-// moment on the beam (Beams column P) and a lower one that reproduces its
-// shear (column Q). Both are transcribed from Beams P8 and Q8 of build357,
-// with the one-way branch and the r = L/S ratio, and nothing here is
-// substituted for them.
-//
-// For a panel of short side S, long side L, factored load w:
-//   beam along the short side:  P = MAX(wS/3,  wL/2/(1+r^4))
-//                               Q = MAX(wS/4,  wL/2/(1+r^4))
-//   beam along the long side:   P = MAX(wS/6(3-(S/L)^2), wS/2 r^4/(1+r^4))
-//                               Q = MAX(wS/4(2-S/L),      wS/2 r^4/(1+r^4))
-//   one-way panel (L/S >= 2): the beam along the span carries nothing, the
-//   beam across it carries wS/2.
-//
-// Checked against his own numbers: a Y line with panels 5.0 x 6.0 at
-// w = 12.853 kN/m2 gives 24.69 kN/m per panel, 49.39 kN/m for the two, which
-// is the 49.39 his sheet prints for Y2.
+// The slab load a beam carries: his Beams sheet's P and Q, which live in one
+// place, slab_load_distribution.dart, because the beams and the columns both
+// read them. Nothing in this file restates the rule; it only decides which of
+// the two equivalent loads a given design question is asked against.
 
 class BeamLineLoads {
   const BeamLineLoads({
@@ -42,93 +27,37 @@ class BeamLineLoads {
   final bool fromPanels;
 }
 
-double _pForPanel(double w, double s, double l, bool beamAlongShort) {
-  final r = l / s;
-  final r4 = math.pow(r, 4).toDouble();
-  if (beamAlongShort) {
-    return math.max(w * s / 3, w * l / 2 / (1 + r4));
-  }
-  return math.max(
-    w * s / 6 * (3 - math.pow(s / l, 2).toDouble()),
-    w * s / 2 * r4 / (1 + r4),
-  );
-}
-
-double _qForPanel(double w, double s, double l, bool beamAlongShort) {
-  final r = l / s;
-  final r4 = math.pow(r, 4).toDouble();
-  if (beamAlongShort) {
-    return math.max(w * s / 4, w * l / 2 / (1 + r4));
-  }
-  return math.max(w * s / 4 * (2 - s / l), w * s / 2 * r4 / (1 + r4));
-}
-
 /// The equivalent loads on every span of one beam line, in kN/m.
 ///
-/// A span with no panel beside it keeps the model's own tributary line load,
-/// so a line outside the slab is still designed and [fromPanels] says which
-/// happened.
-/// Null when the project has no design load: a line designed on an invented
-/// figure is a line nobody asked for, and the caller says which load is
-/// missing instead.
+/// A span with no panel beside it has no share, which is not the same as a
+/// zero one: [fromPanels] says which happened, and the design of a line
+/// outside the slab is the caller's to refuse rather than to invent.
+/// Null when the project has no design load.
 BeamLineLoads? computeBeamLineLoads(
   BuildingModel model,
   BeamLine line,
   double? wu,
 ) {
   if (wu == null) return null;
-  final xs = model.xLines, ys = model.yLines;
-  final panels = model.panels;
   final axis = line.name[0];
   final index = int.tryParse(line.name.substring(1)) ?? 1;
+  final shares = beamLineShares(
+    xLines: model.xLines,
+    yLines: model.yLines,
+    alongX: axis == 'X',
+    gridIndex: index - 1,
+    panels: model.slabPanels,
+    wuKnm2: wu,
+  );
+  if (shares.length != line.beams.length) return null;
   final moment = <double>[];
   final shear = <double>[];
   var usedPanels = false;
-
-  double pOf(PanelNode p) {
-    final w = p.x1 - p.x0, d = p.y1 - p.y0;
-    final s = w < d ? w : d, l = w < d ? d : w;
-    final shortIsX = w <= d;
-    final beamAlongShort = (axis == 'X') == shortIsX;
-    if (l / s >= 2) return beamAlongShort ? 0.0 : wu * s / 2;
-    return _pForPanel(wu, s, l, beamAlongShort);
-  }
-
-  double qOf(PanelNode p) {
-    final w = p.x1 - p.x0, d = p.y1 - p.y0;
-    final s = w < d ? w : d, l = w < d ? d : w;
-    final shortIsX = w <= d;
-    final beamAlongShort = (axis == 'X') == shortIsX;
-    if (l / s >= 2) return beamAlongShort ? 0.0 : wu * s / 2;
-    return _qForPanel(wu, s, l, beamAlongShort);
-  }
-
   for (var k = 0; k < line.beams.length; k++) {
-    final span = line.beams[k];
-    double mp = 0, mq = 0;
-    var found = false;
-    for (final p in panels) {
-      bool adjacent;
-      if (axis == 'X') {
-        final y = ys[(index - 1).clamp(0, ys.length - 1)];
-        adjacent =
-            ((p.y0 - y).abs() < 1e-9 || (p.y1 - y).abs() < 1e-9) &&
-            (p.x0 - xs[k]).abs() < 1e-9;
-      } else {
-        final x = xs[(index - 1).clamp(0, xs.length - 1)];
-        adjacent =
-            ((p.x0 - x).abs() < 1e-9 || (p.x1 - x).abs() < 1e-9) &&
-            (p.y0 - ys[k]).abs() < 1e-9;
-      }
-      if (adjacent) {
-        mp += pOf(p);
-        mq += qOf(p);
-        found = true;
-      }
-    }
-    if (found) usedPanels = true;
-    moment.add(found ? mp : (span.lineLoadKNm ?? 0.0));
-    shear.add(found ? mq : (span.lineLoadKNm ?? 0.0));
+    final share = shares[k];
+    if (share.fromPanels) usedPanels = true;
+    moment.add(share.momentKnm ?? 0.0);
+    shear.add(share.shearKnm ?? 0.0);
   }
   return BeamLineLoads(
     momentKNm: moment,
@@ -155,6 +84,7 @@ class BeamLineDesign {
     required this.result,
     required this.inputs,
     required this.designLoadKNm,
+    required this.frameLoadKNm,
     required this.slabLoadKNm,
     required this.wallKNm,
     required this.selfWeightKNm,
@@ -169,7 +99,15 @@ class BeamLineDesign {
   final BeamDesignInputs inputs;
 
   /// The total uniform load the design was made against, kN/m, and its parts.
+  ///
+  /// [designLoadKNm] is the moment side: his P plus the factored self weight
+  /// and wall, and it is what the section is sized for. [frameLoadKNm] is the
+  /// same composition on the shear side, his Q, and it is what the frame and
+  /// the columns carry: P is inflated by 4/3 to preserve the peak moment of a
+  /// non-uniform load, and a column loaded with it would carry a moment
+  /// envelope as if it were a weight.
   final double designLoadKNm;
+  final double frameLoadKNm;
   final double slabLoadKNm;
   final double wallKNm;
   final double selfWeightKNm;
@@ -378,6 +316,7 @@ BeamLineDesign? designBeamLineWithLoads(
     result: r,
     inputs: usedInputs,
     designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
+    frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,
     wallKNm: wall,
     selfWeightKNm: self,
