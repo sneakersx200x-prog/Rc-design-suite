@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/levels.dart';
 
 // The arithmetic is worked by hand on the defaults, not read back from the
@@ -53,7 +54,7 @@ void main() {
     // The benchmark moved 0.5 m, so every level is 0.5 m higher and none of
     // the differences between them moves at all.
     expect(
-      after.instrumentHeightM - before.instrumentHeightM,
+      after.instrumentHeightM! - before.instrumentHeightM!,
       closeTo(0.5, 1e-9),
     );
     expect(after.naturalGroundM! - before.naturalGroundM!, closeTo(0.5, 1e-9));
@@ -144,6 +145,7 @@ void main() {
     expect(l.soffitOfM(3), closeTo(22.055, 1e-9));
   });
   _missingReadingTests();
+  _benchmarkEnteredTests();
 }
 
 // The closure check is a check, not a caption.
@@ -262,5 +264,37 @@ void _missingReadingTests() {
     expect(levels.bottomOfFootingM, isNull);
     // The dig depth needs both ends, so it is null as well.
     expect(levels.excavationDepthM, isNull);
+  });
+}
+
+// A datum the app opened on is not a datum he set.
+void _benchmarkEnteredTests() {
+  test('no benchmark entered: no instrument height and no levels', () {
+    final levels = Levels(
+      input: const LevelsInput(benchmarkEntered: false),
+      floors: 2,
+      heightsM: const [3.1, 3.1],
+      slabThicknessM: 0.14,
+      footingThicknessM: 0.714,
+    );
+    expect(levels.instrumentHeightM, isNull);
+    expect(levels.naturalGroundM, isNull);
+    expect(levels.groundFloorM, isNull);
+    expect(levels.storeyLevelM(1), isNull);
+    final byName = {for (final e in levels.schedule()) e.name: e};
+    expect(byName['Benchmark BM1']!.levelM, isNull);
+    expect(byName['Benchmark BM1']!.source, contains('not entered'));
+    expect(byName['Instrument height']!.levelM, isNull);
+    expect(byName['Instrument height']!.source, contains('no benchmark'));
+  });
+
+  test('the app writes the level he types and then the schedule runs', () {
+    AppState.instance.startProjectIfNone('benchmark test');
+    // A new project has not written the mark's level, so the schedule is null.
+    expect(AppState.instance.levels.instrumentHeightM, isNull);
+    AppState.instance.touch('levels', 'bmLevel', 12.5);
+    final levels = AppState.instance.levels;
+    expect(levels.instrumentHeightM, isNotNull);
+    expect(levels.instrumentHeightM, closeTo(13.92, 1e-9));
   });
 }

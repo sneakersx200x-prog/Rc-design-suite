@@ -326,6 +326,10 @@ class AppState {
   double number(String module, String key, double fallback) =>
       project?.number(module, key, fallback) ?? fallback;
 
+  /// True when the project holds this input: entered, not defaulted.
+  bool hasInput(String module, String key) =>
+      project?.has(module, key) ?? false;
+
   List<double> numbers(String module, String key, List<double> fallback) =>
       project?.numbers(module, key, fallback) ?? fallback;
 
@@ -387,6 +391,10 @@ class AppState {
     return LevelsInput(
       benchmarkLabel: text('levels', 'bmLabel', 'BM1'),
       benchmarkLevelM: number('levels', 'bmLevel', 12.500),
+      // The opening 12.500 is the app's, not his: until the field is written,
+      // the schedule says the mark has no level and every level under it is
+      // null.
+      benchmarkEntered: hasInput('levels', 'bmLevel'),
       backsightM: number('levels', 'backsight', 1.420),
       points: points,
       foundingDepthM: number('levels', 'foundingDepth', 1.500),

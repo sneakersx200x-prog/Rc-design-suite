@@ -42,6 +42,7 @@ class LevelsInput {
   const LevelsInput({
     this.benchmarkLabel = 'BM1',
     this.benchmarkLevelM = 12.500,
+    this.benchmarkEntered = true,
     this.backsightM = 1.420,
     this.points = const [
       SurveyPoint(
@@ -63,6 +64,11 @@ class LevelsInput {
   /// The name the mark is called on site, and the level he has given it.
   final String benchmarkLabel;
   final double benchmarkLevelM;
+
+  /// Whether the mark's level is his or the app's opening value. A datum
+  /// nobody entered is not a datum: the instrument height, and every level
+  /// under it, is null until he sets it, and the list says which it is.
+  final bool benchmarkEntered;
 
   /// The backsight: the staff read on the benchmark itself.
   final double backsightM;
@@ -127,7 +133,12 @@ class Levels {
   final double footingThicknessM;
 
   /// The height of the instrument line: the benchmark plus the backsight.
-  double get instrumentHeightM => input.benchmarkLevelM + input.backsightM;
+  /// Null when the mark's level has not been entered - the whole schedule hangs
+  /// off it, and a level off an opening default is a level nobody set.
+  double? get instrumentHeightM =>
+      !input.benchmarkEntered || input.backsightM <= 0
+      ? null
+      : input.benchmarkLevelM + input.backsightM;
 
   /// The level of a point read from this instrument position.
   ///
@@ -135,8 +146,11 @@ class Levels {
   /// ground, and a level that equals the instrument height is what a missing
   /// number produces. So a non-positive reading gives null, and the level that
   /// hangs off it is null too instead of being set equal to the instrument.
-  double? levelOfReading(double readingM) =>
-      readingM <= 0 ? null : instrumentHeightM - readingM;
+  double? levelOfReading(double readingM) {
+    final hi = instrumentHeightM;
+    if (hi == null || readingM <= 0) return null;
+    return hi - readingM;
+  }
 
   /// The level of a surveyed point, or null when the reading is missing.
   double? levelOf(SurveyPoint p) => levelOfReading(p.readingM);
@@ -258,14 +272,19 @@ class Levels {
     final out = <LevelEntry>[
       LevelEntry(
         name: 'Benchmark ${input.benchmarkLabel}',
-        levelM: input.benchmarkLevelM,
-        source: 'the level he set on the mark',
+        levelM: input.benchmarkEntered ? input.benchmarkLevelM : null,
+        source: input.benchmarkEntered
+            ? 'the level he set on the mark'
+            : 'not entered: ${readingText(input.benchmarkLevelM)} is what the '
+                  'app opened on, not a level he set',
       ),
       LevelEntry(
         name: 'Instrument height',
         levelM: instrumentHeightM,
-        source:
-            '${input.benchmarkLabel} + backsight ${readingText(input.backsightM)}',
+        source: instrumentHeightM == null
+            ? 'no benchmark level, so the instrument has no height'
+            : '${input.benchmarkLabel} + backsight '
+                  '${readingText(input.backsightM)}',
       ),
     ];
     for (final p in input.points) {

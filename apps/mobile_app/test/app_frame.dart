@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
@@ -53,4 +54,26 @@ Widget appFrame(Widget home, {Brightness brightness = Brightness.dark}) {
     ),
     home: home,
   );
+}
+
+/// The survey the engineer enters, at his sheet's numbers.
+///
+/// A project opens with no benchmark. The mark's level, its backsight and the
+/// two readings are his inputs now: until he types them the instrument height
+/// is unknown and every level that hangs off it is null, because a datum the
+/// app opened on is not a datum he set. A test that needs a building with
+/// levels enters the survey here. These are the numbers the app used to open
+/// on - BM1 +12.500, backsight 1.420, ground 2.315, finished floor 1.905 - so
+/// the figures the suite already holds (HI +13.920, NGL +11.605, FFL +12.015,
+/// column length 16.696) are the same figures.
+void enterSurvey({
+  double bmLevel = 12.5,
+  double backsight = 1.420,
+  double nglReading = 2.315,
+  double fflReading = 1.905,
+}) {
+  AppState.instance.touch('levels', 'bmLevel', bmLevel);
+  AppState.instance.touch('levels', 'backsight', backsight);
+  AppState.instance.touch('levels', 'nglReading', nglReading);
+  AppState.instance.touch('levels', 'fflReading', fflReading);
 }

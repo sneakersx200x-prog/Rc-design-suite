@@ -36,10 +36,32 @@ Directory _shots() {
 
 void main() {
   setUp(() {
-    // The project the screens read. Nothing is written: AppState holds it in
-    // memory for the test and the screens read the same defaults a new project
-    // opens on.
+    // The project the screens read. Nothing is written to a file: AppState
+    // holds it in memory for the test.
+    //
+    // The survey is entered, because a screen with no datum is a screen of
+    // dashes now: the mark's level, its backsight and the two readings are
+    // inputs, and the app says so rather than computing a building off the
+    // numbers it opened on. A project the engineer has set up is what these
+    // pictures are of.
     AppState.instance.startProjectIfNone('levels test');
+    enterSurvey();
+    // And the design inputs the footings screen refuses to design without:
+    // exposure, aggregate, the four covers, the fire period, the slab's
+    // thickness, f_cu and f_y, and the haunch. A project without them is a
+    // project with no design, and the screen says so instead of designing on
+    // the app's own numbers.
+    AppState.instance.touch('cover', 'exposure', 'carbonation');
+    AppState.instance.touch('cover', 'aggregate', 'carbonate');
+    for (final k in ['slab', 'beam', 'column', 'footing']) {
+      AppState.instance.touch('cover', k, k == 'footing' ? 50.0 : 25.0);
+    }
+    AppState.instance.touch('cover', 'fireHours', 2.0);
+    AppState.instance.touch('cover', 'slabThickness', 140.0);
+    AppState.instance.touch('slab', 'fcu', 30.0);
+    AppState.instance.touch('slab', 'fy', 400.0);
+    AppState.instance.touch('footings', 'haunchSingle', 400.0);
+    AppState.instance.touch('footings', 'haunchCombined', 300.0);
   });
 
   testWidgets('the levels screen prints the levels the engine computed', (

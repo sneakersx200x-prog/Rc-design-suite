@@ -16,6 +16,8 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('add footings test');
+    // The column's length comes off the levels, and the levels off his survey.
+    enterSurvey();
     // A project with no footings at all, so every column is missing one.
     FootingsProject.shared = FootingsProject(columns: []);
 
