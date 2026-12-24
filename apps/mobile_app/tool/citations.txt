@@ -16,6 +16,13 @@
 6-8-3-4
 6-3-1-8
 4-3-1-3
+#   ECP 203/2025 printed p.6-9 (PDF 200): heading «6-2-1-3-4 تسليح البلاطات ذات
+#   الاتجاهين», item أ the largest spacing of the main steel in moment regions
+#   not more than 200 mm with the secondary steel not less than a quarter of the
+#   main and not fewer than five bars a metre, item ب the positive steel that may
+#   be reduced near the supports. Read as an image; the heading prints reversed
+#   as «٤-٣-١-٢-٦».
+6-2-1-3-4
 #   ECP 203/2025 printed p.4-57 (PDF 137): «4-2-5-4-4 وصل أسياخ التسليح»
 #   (Reinforcement Splices) and «4-2-5-4-1 الوصلات بالتراكب» (Lap Splices) with
 #   figure (4-28); printed p.4-56 (PDF 136) carries 4-2-5-4-3, 4-2-5-4-2 and
@@ -240,7 +247,6 @@
 8-1-2-6 | 6-3-1-8 p.6-38 (the workbook's mirrored number for the flange width)
 
 4-2-4-5-4-1
-6-2-1-3-4
 6-5-1
 6-5-2-6
 6-8-1
