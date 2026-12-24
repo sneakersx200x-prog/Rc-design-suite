@@ -2,7 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/guide_numbers.dart';
+import 'package:astruct/beam_guide.dart';
+import 'package:astruct/column_guide.dart';
+import 'package:astruct/footing_guide.dart';
 import 'package:astruct/guide_steps.dart';
+import 'package:astruct/slab_guide.dart';
+import 'package:astruct/wall_guide.dart';
 
 import 'app_frame.dart';
 
@@ -53,6 +58,32 @@ void main() {
     expect(find.textContaining('معامل التوزيع على العرض'), findsOneWidget);
     // The refused number says so in a word, not only in the review colour.
     expect(find.textContaining('مرفوض'), findsOneWidget);
+  });
+
+  test('how many steps carry numbers, printed and pinned', () {
+    // An empty list is indistinguishable from "not filled in yet", so the count
+    // has to be visible. Today it is zero, and this test says so out loud
+    // rather than letting a green run imply the numbers reached a screen.
+    final steps = <Object>[
+      ...beamGuideSteps,
+      ...columnGuideSteps,
+      ...footingGuideSteps,
+      ...slabGuideSteps,
+      ...wallGuideSteps,
+    ];
+    final withNumbers = steps
+        .where((s) => (s as dynamic).numbers.isNotEmpty)
+        .length;
+    // ignore: avoid_print
+    print('steps carrying numbers: $withNumbers of ${steps.length}');
+    // The pinned value moves only when the generator's --numbers flag is turned
+    // on and the data is filled in; it can never be raised by adding a step.
+    expect(
+      withNumbers,
+      0,
+      reason: 'if this moved, record the new fraction here',
+    );
+    expect(steps.length, greaterThan(60));
   });
 
   test('a step with no numbers carries an empty list, not null', () {
