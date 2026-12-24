@@ -518,3 +518,6 @@ beam_engine.dart	0.18	1	code:cl. 6-2-1-3-2, printed p.6-6: 0.18 per cent of the 
 column_engine.dart	500	1	code:cl. 6-8-2-2-3, printed p.6-84: the confinement factor is 8 d_b at f_y 420 and 6 d_b at f_y 500
 column_engine.dart	6.0	1	code:cl. 6-8-2-2-3, printed p.6-84: six times the smallest bar at f_y 500
 column_engine.dart	8.0	1	code:cl. 6-8-2-2-3, printed p.6-84: eight times the smallest bar at f_y 420
+design/start_screen.dart	3.0	1	bare
+design/start_screen.dart	0.0	1	bare
+design/start_screen.dart	0.75	1	spec:00_start.md frame F5 at t=0.75, the drawing at 0.90 and the letter at 0.25

@@ -81,3 +81,4 @@ check.planned-modules	check	the built count on the home page is of a plan that i
 check.walks-cover-screens	check	the walk table covers every screen the audit claims	test/screens_from_home_test.dart	test/screens_from_home_test.dart::the walks cover every screen the audit claims	proven
 check.screens-open-empty	check	every designing screen opens on a project that holds nothing	test/engine_screens_no_crash_test.dart	test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
 tool.tests-alone	tool	a changed test file passes on its own	tool/tests_alone.sh	tool/tests_alone.sh	proven
+screen.start_screen	screen	StartScreen	lib/design/start_screen.dart	test/start_screen_test.dart::the button works from the first frame, mid opening; test/start_screen_test.dart::with animations off there is no turn	proven
