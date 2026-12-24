@@ -10,8 +10,6 @@ import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 
-import 'app_frame.dart';
-
 // OPEN is a class of its own. A row that passes its checks but disclaims its
 // model is not CLEAN, is not not-applicable, and is not an empty row. These
 // three cases are the acceptance: an unverified family, a family with a real
