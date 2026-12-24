@@ -32,6 +32,14 @@ What it does, and what it does not do
     rule is item ج of 6-8-2-3-2 on p.6-87. The entry carries the correct number,
     because the tool's job is not to say "wrong", it is to say "the right one".
 
+    Before you write a PARTLY or a MISSING entry, read the clause before it and
+    the clause after it. 6-6-1 does not carry lambda and 6-6-2, one clause along
+    on p.6-65, does: "lambda = 1.0 for type (1) joints and 1.25 for type (II)".
+    "The clause is right and the number is not in it" is not evidence that the
+    number is nowhere - it is evidence that you have not read the next clause.
+    6-6-2 p.6-65 is the primary source for lambda; 6-8-2-2-4 p.6-85 and
+    6-8-2-3-3 p.6-89 say which ductility degree is which joint type.
+
     Order of work: neighbours before unaccounted. A neighbour is one step from
     a clause we have read, which is the shape of the 6-2-1-2-1 / 6-2-1-2-2
     mistake and the likeliest place for a citation that points at a real clause

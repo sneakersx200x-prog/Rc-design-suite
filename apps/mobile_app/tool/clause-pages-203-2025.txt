@@ -1,3 +1,4 @@
+# Chapter 4: printed 4-N = PDF N+80, and this offset was checked on 4-25, 4-29, 4-30, 4-31, 4-32, 4-33, 4-34, 4-35 and 4-36 - it is constant through the chapter. PDF 191 is NOT chapter 4: its header reads الباب الخامس and its footer reads 5-64, so chapter 5 runs at +127.
 # ECP 203/2025 clause map, read from the code itself.
 #
 # SOURCE  ECP 203/2025, the Egyptian code the app designs to.
@@ -67,6 +68,12 @@
 6-7 | 6-69 | 260 | clause | الأساسات, heading of the foundations chapter section
 6-9-5 | 6-97 | 290 | clause | تصميم الوصلات ومناطق الارتكاز
 6-65 | 6-92 | 285 | equation | Eq [6-65]: q_umax = 0.9 αc √(fcu/γc) + μ_st fy/γs ≤ 0.55 √(fcu/γc)
+4-2-4-1 | 4-25 | 105 | clause | مناطق عدم الاستمرارية D-Regions: may be designed as strut-and-tie (6-1) or by other suitable methods; includes beams with web openings
+4-2-4-2 | 4-25 | 105 | clause | البلاطات والقواعد Slabs and Footings: thickness for shear resistance by concrete alone per Eq 4-29; punching checked per 4-2-4-3
+4-2-4-3 | 4-25 | 105 | clause | القص الثاقب Punching Shear: concrete alone without shear reinforcement; applies to all solid slabs and slabs under 250 mm at the critical section. Continues on 4-26 to 4-31 - q_up = Q_up/(b_o d) Eq [4-44], critical sections at d/2, q_up max 0.45 sqrt(f_cu/gamma_c) Eq [4-47-c]
+4-2-4-4 | 4-32 | 112 | clause | قص الاحتكاك Shear Friction: concrete shear ignored, all shear carried by reinforcement; A_sf = Q_u/(mu f (f_y/gamma_s)) + N_u/(f_y/gamma_s) Eq [4-48-a], with Eq [4-48-b] for bars at an angle alpha_f; mu = 1.20 monolithic, 0.80 for a deliberately roughened construction joint about 6 mm deep, 0.50 for the same under 6 mm
+4-2-5 | 4-33 | 113 | clause | الكوابيل القصيرة Brackets and Corbles (Short Cantilevers): items 1-4, Eqs 4-49 to 4-53, A_s = A_n + A_f, A_s = A_n + (2/3)A_sf, mu = A_s/(bd) not less than 0.03 f_cu/f_y
+4-2-5-1 | 4-36 | 116 | clause | وصلات الارتكاز المفصلية: hinge bearing joints, Q_u = n A_h f_y/gamma_s Eq [4-54]
 6-6-2 | 6-65 | 256 | clause | تصميم الوصلات: Q_uh from Eqs 6-57a/6-57b, and lambda is defined here - 1.0 for type (1) joints and 1.25 for type (II) joints. This is where the lambda that 6-6-1 is cited for actually lives
 6-7 | 6-69 | 260 | clause | الأساسات Foundation
 6-7-1 | 6-69 | 260 | clause | اعتبارات عامة: footing area from allowable bearing, minimum reinforcement 0.15 percent (A_c) for mild steel or 0.18 percent for high grade, 10 mm bars at 12 mm spacing for strip footings, minimum 300 mm thickness and 400 mm least column dimension
