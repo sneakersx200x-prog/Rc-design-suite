@@ -260,6 +260,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         onChanged: (_) => setState(() {}),
       ),
       SectionLabel('MATERIALS', trailing: 'OWN ENGINE'),
+      // Read-only: the grades belong to the project and are changed in its
+      // materials, not here. The frame shows what it designs on.
       ValueRow.field(
         label: tr('f_cu'),
         controller: _fcu,
@@ -267,7 +269,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         max: 60,
         step: 5,
         unit: 'N/mm2',
-        onChanged: (_) => setState(() {}),
+        enabled: false,
+        onChanged: (_) {},
       ),
       ValueRow.field(
         label: tr('f_y'),
@@ -276,7 +279,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         max: 500,
         step: 10,
         unit: 'N/mm2',
-        onChanged: (_) => setState(() {}),
+        enabled: false,
+        onChanged: (_) {},
       ),
       ValueRow.field(
         label: tr('Cover'),

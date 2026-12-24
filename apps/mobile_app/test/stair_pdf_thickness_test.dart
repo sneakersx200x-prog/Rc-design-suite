@@ -19,6 +19,7 @@ StairPdfReport _report({
     detail: StairDetailer.detail(
       spaceInput: space,
       base: StairInput(
+        fy: 400,
         fcu: 25,
         coverMm: 20,
         thicknessMm: thicknessMm,

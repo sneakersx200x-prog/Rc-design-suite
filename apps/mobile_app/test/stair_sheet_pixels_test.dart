@@ -33,7 +33,7 @@ void main() {
         openingWidthMm: 2800,
         floorHeightMm: 4900,
       ),
-      base: const StairInput(fcu: 25, coverMm: 20),
+      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
       space: StairSpaceSolver.solve(
         const StairSpaceInput(
           openingLengthMm: 4000,

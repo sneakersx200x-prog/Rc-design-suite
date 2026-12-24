@@ -421,7 +421,7 @@ class StairDetailer {
 
     final ld = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.straight,
@@ -431,7 +431,7 @@ class StairDetailer {
     // in 0.75 L_d, table 4-7, the same factor the landing bars use.
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.hookU,
@@ -651,7 +651,7 @@ class StairDetailer {
     // compression, which a stair flight never is: every bar here is in tension.
     final ld = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.straight,
@@ -699,7 +699,7 @@ class StairDetailer {
         width: 250,
         depth: depth,
         fcu: base.fcu!,
-        fy: base.fy,
+        fy: base.fy!,
         cover: 25,
         bottomBar: 16,
         topBar: 16,
@@ -1109,7 +1109,7 @@ class StairDetailer {
     const hookAngleDeg = 90.0;
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.hookU,

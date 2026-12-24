@@ -36,7 +36,6 @@ const Set<String> projectOwned = {
 /// fixed yet - they are the next three modules of this job - and naming them
 /// here is what stops a fourth appearing while they wait.
 const Set<String> knownDefaults = {
-  'lib/stair_engine.dart fy',
   // Not a grade: a soil layer's entered pressure, where 0 is the engine's own
   // word for «not entered» and the screen refuses on it.
   'lib/geotech_engine.dart qAllKpa',
@@ -58,12 +57,6 @@ const Set<String> knownDefaults = {
 /// and lowers [knownCallSiteDefaultCount]; adding a line here is the thing the
 /// test exists to prevent.
 const List<String> knownCallSiteDefaults = [
-  // The stair module's screen and its engine's own JSON read.
-  'lib/bar_schedules_screen.dart  fcu: materials.fcu ?? 30,',
-  'lib/bar_schedules_screen.dart  fcu: materials.fcu ?? 30,',
-  'lib/bar_schedules_screen.dart  fy: materials.fy ?? 400,',
-  'lib/bar_schedules_screen.dart  fy: materials.fy ?? 400,',
-  "lib/stair_engine.dart  fy: (j['fy'] as num?)?.toDouble() ?? 400,",
   // The slab module's screen.
   'lib/slabs_screen.dart  fcu: s.fcu ?? 30,',
   'lib/slabs_screen.dart  fy: s.fy ?? 400,',
@@ -73,7 +66,7 @@ const List<String> knownCallSiteDefaults = [
 ];
 
 /// The count above, as a number that may only go down.
-const int knownCallSiteDefaultCount = 8;
+const int knownCallSiteDefaultCount = 3;
 
 void main() {
   test('no engine constructor defaults a grade or a bearing pressure', () {
