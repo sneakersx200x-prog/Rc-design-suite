@@ -131,12 +131,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
-      unsetInputs: [
-        ..._missingSummary,
-        // The cover the design will use: it has no row of its own yet, and it
-        // keeps the strip it had before.
-        ...coverReadinessFromAppState().unset,
-      ],
+      unsetInputs: _missingSummary,
       title: 'Combined footing',
       subtitle: 'OWN DESIGN',
       stateWord: _word,
@@ -216,6 +211,16 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           what: tr('Steel grade f_y'),
           where: tr('Slab screen'),
           screen: () => const SlabScreen(),
+        ),
+      // The cover the design will use. It was a name in the strip with no door,
+      // which is the family this screen has been shedding all day: the reader
+      // reads «cover» and has nowhere to go. The exposure class and the bar are
+      // entered on the concrete mix screen.
+      if (coverReadinessFromAppState().unset.isNotEmpty)
+        (
+          what: tr('Cover and bar diameter'),
+          where: tr('Concrete mix screen'),
+          screen: () => const AggregateScreen(),
         ),
     ];
 

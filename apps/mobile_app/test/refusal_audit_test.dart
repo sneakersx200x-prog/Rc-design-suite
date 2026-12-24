@@ -78,6 +78,16 @@ const _cases = <RefusalCase>[
     readerCall: 'haunchFromAppState',
   ),
   RefusalCase(
+    screen: 'lib/combined_footing_screen.dart',
+    input: 'Cover and bar diameter',
+    scope: 'model',
+    key: 'exposureClass',
+    writer: 'lib/aggregate_screen.dart',
+    writerCall: "touch('model', 'exposureClass'",
+    reader: 'lib/app_state.dart',
+    readerCall: 'coverReadinessFromAppState',
+  ),
+  RefusalCase(
     screen: 'lib/footing_screen.dart',
     input: 'footing haunch thickness',
     scope: 'footings',
