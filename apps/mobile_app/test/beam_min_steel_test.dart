@@ -131,6 +131,7 @@ void main() {
     test('a T beam whose percentage floor governs reports it as its As,min', () {
       final r = designBeam(
         mildSteel: false,
+        exposureClass: 1,
         width: 250,
         depth: 600,
         fcu: 30,
@@ -158,6 +159,7 @@ void main() {
         'rectangle, and mu_min still governs there', () {
       final r = designBeam(
         mildSteel: false,
+        exposureClass: 1,
         width: 250,
         depth: 500,
         fcu: 30,

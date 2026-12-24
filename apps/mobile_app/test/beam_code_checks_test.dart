@@ -14,6 +14,7 @@ import 'package:astruct/beam_engine.dart';
 
 BeamResult _beam({double unbraced = 0, double supportWidth = 0}) => designBeam(
   mildSteel: false,
+  exposureClass: 1,
   width: 250,
   depth: 500,
   fcu: 30,
@@ -194,6 +195,7 @@ void main() {
     // The uncracked branch for the same section: 0.16 sqrt(30/1.5) = 0.71554.
     final light = designBeam(
       mildSteel: false,
+      exposureClass: 1,
       width: 250,
       depth: 500,
       fcu: 30,

@@ -1174,6 +1174,25 @@ MaterialsReadiness materialsFromAppState() {
   );
 }
 
+/// جدول ٤-١٣: the exposure class the project states, 1 to 4, or null when it has
+/// not stated one.
+///
+/// The covers readiness already records 'exposure class' among the values the
+/// project has not entered, and falls back to carbonation for display. A beam
+/// may not take that fallback: the class moves the cover 20 to 45 mm, so a beam
+/// designed on it is a beam for another building. The demo building states class
+/// 1 as one of the app's own values.
+int? beamExposureClassFromAppState() {
+  final p = AppState.instance.project;
+  if (p == null) return kDemoExposureClass;
+  final ready = coverReadinessFromAppState();
+  if (ready.unset.contains('exposure class')) return null;
+  return ready.covers.exposure.index + 1;
+}
+
+/// The demo building's exposure class, part of the app's own values.
+const int kDemoExposureClass = 1;
+
 /// The nominal maximum aggregate size the project holds, or null when it has
 /// not said.
 ///

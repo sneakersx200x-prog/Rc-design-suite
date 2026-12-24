@@ -8,6 +8,7 @@ import 'package:astruct/beam_engine.dart';
 
 BeamResult _beam({double unbraced = 0, bool assumed = false}) => designBeam(
   mildSteel: false,
+  exposureClass: 1,
   width: 250,
   depth: 500,
   fcu: 30,

@@ -30,6 +30,7 @@ class BeamDesignInputs {
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
     this.mildSteel,
+    this.exposureClass,
     this.supportWidthMm = 0,
     this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
@@ -60,6 +61,12 @@ class BeamDesignInputs {
   /// design uses the smaller of the two, and a flange the clause does not allow
   /// is refused with both numbers rather than designed on.
   final double flangeLimitMm;
+
+  /// جدول ٤-١٣: the exposure class the cover is read for, 1 to 4. Null means
+  /// the project has not stated it, and then the beam refuses: the table's cover
+  /// runs from 20 to 45 mm across the classes, and a 0 here would be a number
+  /// that reads as "no minimum" rather than "not entered".
+  final int? exposureClass;
 
   /// cl ٤-٢-١-٢-٤-ج: whether the longitudinal steel is mild or deformed. The
   /// percentage floor is 0.25 percent for mild and 0.15 / 0.18 percent for
@@ -337,6 +344,21 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // than designed on the heavier of the two: a mild-steel design of a deformed
   // beam passes every check and is 0.10 percent of A_c of steel nobody asked
   // for, which is exactly the kind of number a card cannot show you is wrong.
+  final exposure = inp.exposureClass;
+  if (exposure == null) {
+    return _unsized(
+      result,
+      inp,
+      mu: mu,
+      q: q,
+      asNeg: asNeg,
+      assumption:
+          'Refused: the exposure class is not entered. جدول ٤-١٣ (ص.٤-٧٢) sets '
+          'the cover by exposure class and f_cu, from 20 to 45 mm, and the '
+          'section is measured to the steel: nothing on this beam is designed '
+          'on a cover nobody stated.',
+    );
+  }
   final steel = inp.mildSteel;
   if (steel == null) {
     return _unsized(
@@ -488,6 +510,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           qSupport: q,
           seismicBeam: inp.seismicBeam,
           mildSteel: steel,
+          exposureClass: exposure,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -548,6 +571,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         stirrup: inp.stirrupMm,
         seismicBeam: inp.seismicBeam,
         mildSteel: steel,
+        exposureClass: exposure,
         muPos: result.maxSagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),

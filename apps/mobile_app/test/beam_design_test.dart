@@ -10,20 +10,26 @@ void main() {
   ]).solve();
 
   test('the depth chosen carries the moment with his own Mu,lim', () {
-    final d = designBeamLine(line, const BeamDesignInputs(mildSteel: false));
+    final d = designBeamLine(
+      line,
+      const BeamDesignInputs(mildSteel: false, exposureClass: 1),
+    );
     expect(d.depthMm, greaterThan(0));
     expect(d.muLimKNm, greaterThanOrEqualTo(d.muKNm - 1e-9));
     // The step below it must not have been enough, or the choice is not the
     // shallowest section that works.
     final below = designBeamLine(
       line,
-      const BeamDesignInputs(mildSteel: false),
+      const BeamDesignInputs(mildSteel: false, exposureClass: 1),
     );
     expect(below.depthMm % 50, 0);
   });
 
   test('steel is never below the minimum', () {
-    final d = designBeamLine(line, const BeamDesignInputs(mildSteel: false));
+    final d = designBeamLine(
+      line,
+      const BeamDesignInputs(mildSteel: false, exposureClass: 1),
+    );
     expect(d.asPosMm2, greaterThanOrEqualTo(d.asMinMm2 - 1e-6));
   });
 
@@ -66,7 +72,10 @@ void main() {
         BeamSpan(lengthM: 5, wKnm: w),
         BeamSpan(lengthM: 5, wKnm: w),
       ]).solve();
-      final d = designBeamLine(r, const BeamDesignInputs(mildSteel: false));
+      final d = designBeamLine(
+        r,
+        const BeamDesignInputs(mildSteel: false, exposureClass: 1),
+      );
       expect(d.depthMm, greaterThanOrEqualTo(previous));
       previous = d.depthMm;
     }

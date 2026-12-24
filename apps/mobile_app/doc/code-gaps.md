@@ -318,3 +318,21 @@ the demo stating 20 mm. What moved: a 184 mm clear width at a 20 mm aggregate
 holds four O16, not five - the fifth needs 4x30 + 5x16 = 200 mm. O12 still holds
 five (4x30 + 5x12 = 180), so only the rows where the aggregate, not the bar, set
 the spacing changed.
+
+## The beam's cover was a typed 25 mm, not Table 4-13 - implemented
+
+جدول ٤-١٣ ص.٤-٧٢ sets the cover by exposure class and f_cu, 20 to 45 mm, and the
+cover never below the largest bar. The beam measured its section to the steel
+with the typed cover alone, so a beam in a class 3 exposure at f_cu 20 was
+detailed 10 mm short of the table and nothing said so.
+
+table413CoverMm lives in cover_inputs.dart now and the footing engine delegates
+to it, so the two engines read one table. The beam takes exposureClass and uses
+the largest of the typed cover, the table's, and the largest bar; a beam with no
+exposure class refuses and names the table, the same shape as the steel type and
+the aggregate. BeamDesignInputs.exposureClass is nullable and the line takes the
+project's ('cover','exposure') with the demo stating class 1.
+
+What moved: on the sheet's own 250 x 500 beam (f_cu 30, class 1, cover 25, bar
+16) the table asks 20 and the typed 25 governs, so d is 459 as it was. At f_cu 20
+and class 3 the table asks 35 and d falls from 459 to 449 on the same section.

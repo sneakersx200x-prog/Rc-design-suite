@@ -202,6 +202,11 @@ BeamLineDesign designBeamLineWithLoads(
   /// invisible. A caller that does not name it means the project's, the same way
   /// an unnamed grade means the project's grade.
   bool? mildSteel,
+
+  /// جدول ٤-١٣: the exposure class, 1 to 4. A caller that does not name it means
+  /// the project's, and null when the project has not stated one - the beam then
+  /// refuses rather than taking a cover nobody entered.
+  int? exposureClass,
 }) {
   // A caller that does not name the grades means the project's, not the
   // engine's 30/400. Two screens design a beam line and neither passed them,
@@ -291,6 +296,7 @@ BeamLineDesign designBeamLineWithLoads(
       fcu: gradeFcu,
       fy: gradeFy,
       mildSteel: gradeMild,
+      exposureClass: exposureClass ?? beamExposureClassFromAppState(),
       // The covers he edits, so the beam's fire line checks the number the
       // cover card shows instead of a default of its own.
       covers: coverInputsFromAppState(),

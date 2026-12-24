@@ -7,6 +7,7 @@ import 'package:astruct/building_model.dart';
 
 BeamResult _beam({double qSupport = 100}) => designBeam(
   mildSteel: false,
+  exposureClass: 1,
   width: 250,
   depth: 500,
   fcu: 30,

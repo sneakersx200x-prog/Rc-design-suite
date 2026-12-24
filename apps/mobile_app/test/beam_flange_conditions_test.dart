@@ -19,6 +19,7 @@ BeamResult _beam({
   double depth = 500,
 }) => designBeam(
   mildSteel: false,
+  exposureClass: 1,
   width: 250,
   depth: depth,
   fcu: 30,

@@ -1,4 +1,5 @@
 import 'building_model.dart';
+import 'cover_inputs.dart';
 import 'column_engine.dart';
 import 'development_length.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
@@ -130,12 +131,8 @@ class FootingsConfig {
   /// slabs, which is smaller; a footing does not read that pair.
   /// Weaker concrete takes the larger cover, which is the direction the table
   /// runs: f_cu <= 25 is one step more than f_cu > 25 in every class.
-  double get coverFromTableMm => switch (exposureClass) {
-    1 => fcu > 25 ? 20 : 25,
-    2 => fcu > 25 ? 25 : 30,
-    3 => fcu > 25 ? 30 : 35,
-    _ => fcu > 25 ? 40 : 45,
-  };
+  double get coverFromTableMm =>
+      table413CoverMm(exposureClass: exposureClass, fcu: fcu);
 
   /// The cover the section is designed with: the exposure table's value, and
   /// never less than the largest bar in it (Table 4-13's second sentence).

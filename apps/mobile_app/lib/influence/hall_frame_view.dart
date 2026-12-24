@@ -150,6 +150,7 @@ class _HallFrameViewState extends State<HallFrameView> {
     final faceMomentKNm = monolithicResult.mEaveKNm.abs();
     final beamDesign = designBeam(
       mildSteel: false,
+      exposureClass: 1,
       width: _beamWidthMm,
       depth: beamMm,
       fcu: 30,

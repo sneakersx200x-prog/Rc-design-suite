@@ -59,6 +59,21 @@ enum ExposureClass {
   final String printedRange;
 }
 
+/// Table 4-13, p 4-72 (PDF 152), the **general** column: beams, columns and
+/// footings. The table has a second pair of columns for walls and solid slabs,
+/// which is smaller; a beam does not read that pair either.
+///
+/// Weaker concrete takes the larger cover, which is the direction the table
+/// runs: f_cu <= 25 is one step more than f_cu > 25 in every class. The class is
+/// the exposure class the project states, 1 to 4.
+double table413CoverMm({required int exposureClass, required double fcu}) =>
+    switch (exposureClass) {
+      1 => fcu > 25 ? 20 : 25,
+      2 => fcu > 25 ? 25 : 30,
+      3 => fcu > 25 ? 30 : 35,
+      _ => fcu > 25 ? 40 : 45,
+    };
+
 class CoverField {
   const CoverField({
     required this.key,

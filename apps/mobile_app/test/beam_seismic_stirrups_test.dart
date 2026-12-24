@@ -116,6 +116,7 @@ void main() {
   test('the design carries the limits, and stays null when unstated', () {
     BeamResult design({bool? seismic}) => designBeam(
       mildSteel: false,
+      exposureClass: 1,
       width: 250,
       depth: 600,
       fcu: 30,

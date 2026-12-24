@@ -1,4 +1,5 @@
 import 'slab_engine.dart';
+import 'cover_inputs.dart';
 import 'k_limits.dart';
 import 'stirrup_detail.dart';
 import 'torsion_engine.dart';
@@ -602,6 +603,13 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
+  /// جدول ٤-١٣، ص.٤-٧٢: the exposure class the cover is read for, 1 to 4. It is
+  /// required and it has no default: the table's cover runs 20 to 45 mm across
+  /// the classes and 5 mm across the two f_cu bands, and a beam designed on a
+  /// cover nobody stated is a beam for another building. The cover used is the
+  /// largest of the typed cover, the table's, and the largest bar.
+  required int exposureClass,
+
   /// cl ٤-٢-١-٢-٤-ج: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. It is required
   /// and it has no default: the two percentages differ by 0.10 percent of A_c,
@@ -610,10 +618,21 @@ BeamResult designBeam({
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  final dB = depth - cover - stirrup - bottomBar / 2;
+  // جدول ٤-١٣: the cover is the largest of what was typed, what the exposure
+  // class asks for at this f_cu, and the largest bar in the section. It used to
+  // be the typed number alone - a flat 25 - so a beam in a class 3 exposure at
+  // f_cu 20 was detailed 10 mm short of the table and nothing said so.
+  final tableCoverMm = table413CoverMm(exposureClass: exposureClass, fcu: fcu);
+  final largestBarMm = bottomBar > topBar ? bottomBar : topBar;
+  final effectiveCover = [
+    cover,
+    tableCoverMm,
+    largestBarMm,
+  ].reduce((a, b) => a > b ? a : b);
+  final dB = depth - effectiveCover - stirrup - bottomBar / 2;
   final dT =
       depth -
-      cover -
+      effectiveCover -
       stirrup -
       (topBar > stirrup ? topBar : stirrup) -
       (25 > topBar ? 25 : topBar) / 2;

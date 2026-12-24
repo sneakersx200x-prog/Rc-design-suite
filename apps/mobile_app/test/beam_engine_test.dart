@@ -8,6 +8,7 @@ void main() {
   group('beam flexure and shear (Beams row 8)', () {
     final r = designBeam(
       mildSteel: false,
+      exposureClass: 1,
       width: 250,
       depth: 500,
       fcu: 30,
@@ -67,6 +68,7 @@ void main() {
     test('stirrup count, length and weight match BU8, BV8, CF8', () {
       final w = designBeam(
         mildSteel: false,
+        exposureClass: 1,
         width: 250,
         depth: 500,
         fcu: 30,
@@ -90,6 +92,7 @@ void main() {
     test('the tie is the engine\'s object, and its numbers are BV8 and CF8', () {
       final w = designBeam(
         mildSteel: false,
+        exposureClass: 1,
         width: 250,
         depth: 500,
         fcu: 30,
@@ -129,6 +132,7 @@ void main() {
     test('a four-legged tie says four legs and adds no steel of its own', () {
       final four = designBeam(
         mildSteel: false,
+        exposureClass: 1,
         width: 250,
         depth: 500,
         fcu: 30,
@@ -155,6 +159,7 @@ void main() {
     test('torsion present turns the stirrup row into REVIEW, not a number', () {
       final t = designBeam(
         mildSteel: false,
+        exposureClass: 1,
         width: 250,
         depth: 500,
         fcu: 30,
