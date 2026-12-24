@@ -402,7 +402,7 @@ class WallsEngine {
       ),
     );
 
-    // The wall's own steel rules, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
+    // The wall's own steel rules, 6-5-2-2-1-2 printed p.6-61 and Table 6-14 p.6-62.
     // They are needed by the method gate (٥) as well as by steps ٩ and ١٠.
     final ac = i.t * i.lw; // gross wall section, mm2
     final highStrength = i.fy >= 350.0;
@@ -568,7 +568,7 @@ class WallsEngine {
       );
     }
 
-    // ٩ — vertical steel, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
+    // ٩ — vertical steel, 6-5-2-2-1-2 printed p.6-61 and Table 6-14 p.6-62.
     final asMinPerM = asMinTotalMm2 / i.lw * 1000.0;
     out.add(
       StepValue.computed(
