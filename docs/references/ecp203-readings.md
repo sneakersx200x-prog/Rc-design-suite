@@ -378,3 +378,71 @@ pages print as أ، ب، ج، د، هـ under a clause number the scan does not 
 this resolution. The lettered items and Table 6-4 are legible; the clause numbers
 that would bind them to 6-2-1-3-2 and 6-2-1-3-4 are not. They stay unrecorded
 rather than attributed by position.
+
+---
+
+# Fourth batch: the two clauses that were hunted on the wrong pages
+
+They are not on printed 6-23 to 6-25. The code itself says where they are —
+`lib/layout_engine.dart:265`, `lib/slab_engine.dart:35` and
+`tool/citations.txt:269` all give p.6-7 and p.6-9 — and they read there.
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-2-1-3-2 | 6-7 and 6-8 | 198 and 199 | +191 |
+| 6-2-1-3-4 | 6-9 | 200 | +191 |
+
+## 6-2-1-3-2, printed 6-7 and 6-8, PDF 198 and 199, offset +191
+
+Heading as printed on p.6-7: «٦-٢-١-٣-١ البلاطات المصمتة المستطيلة ذات الاتجاهين», and
+its sub-clause «٦-٢-١-٣-٢ السمك الأدنى»:
+
+> ◆ يحدد السمك الأدنى للبلاطات بحيث لا يتجاوز حد الترخيم طبقاً للاشتراطات الواردة فى
+> البند (٣-٤)، كما يجوز الاستغناء عن حساب الترخيم إذا كان سمك البلاطة فى المبانى
+> العادية لا يقل عن القيم المعطاة بالمعادلة ٤-٨٠.
+> ◆ يشترط ألا يقل سمك البلاطات بأية حال عن الآتى:
+> للبلاطات بسيطة الارتكاز: t_min = a/35   Eq. [6-6a]
+> (p.6-8) للبلاطات المستمرة من ناحية واحدة: t_min = a/40   Eq. [6-6b]
+> للبلاطات المستمرة من ناحيتين: t_min = a/45   Eq. [6-6c]
+> حيث a هى البحر القصير الفعال للبلاطة مع مراعاة ما جاء بالفقرة ٣، ٤ بالبند (٦-٢-١-٢-١).
+
+**«بأية حال» is the load-bearing word.** The a/35, a/40, a/45 minimums are not
+conditional on a deflection check being done; they apply in every case, and the
+deflection route (Eq 4-82, cl 4-3-1-3-2) is the alternative to computing deflection,
+not to the thickness floor. That is what `slab_thickness_path.dart` already
+implements at line 116.
+
+## 6-2-1-3-4, printed 6-9, PDF 200, offset +191
+
+Heading as printed: «٦-٢-١-٣-٤ تسليح البلاطات ذات الاتجاهين»:
+
+> أ. لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسى فى مناطق العزوم على ٢٠٠ مم، ويجب ألا
+> تقل مساحة مقطع التسليح فى الاتجاه الثانوى عن ربع مساحة مقطع التسليح الرئيسى، وألا
+> يقل العدد فى مناطق العزوم عن خمسة أسياخ فى المتر. وبالنسبة للاشتراطات الأخرى
+> للتسليح يرجع للبند (٦-٢-١-٣-٣).
+> ب. يمكن تخفيض التسليح الموجب الآخر للمستمرة للبلاطة ويوازيها، عندما تكون البلاطة
+> مستمرة فى اتجاه عمودى على هذه الأحرف، ويمكن التخفيض بمقدار الربع، وفى عرض من البلاطة
+> لا يزيد على ربع أقصر بعد فى الباكية مع مراعاة ما ورد بالفقرة (١) عليه.
+
+**The 200 mm cap the footing engine cites is in item أ**, and it is a slab clause.
+`lib/footing_engine.dart:718` says exactly that in its own comment; the reading
+confirms it and adds the two neighbours in the same item that a footing would
+also have to meet if the clause were applied to it: secondary steel at a quarter
+of the main steel, and five bars a metre in the moment regions.
+
+## The two clauses in the code
+
+Both are cited, and both are cited where the print puts them:
+
+- `6-2-1-3-2` — `lib/layout_engine.dart:265`, `:416`, `:1669`, `:1680`;
+  `lib/slab_engine.dart:35`, `:70`; `lib/slab_thickness_path.dart:8`, `:29`,
+  `:105`, `:116`, `:119`, `:170`, `:256`, `:270`; `lib/slab_two_way.dart:320`;
+  `lib/stair_engine.dart:292`, `:293`, `:295`; `lib/layout_screen.dart:1505`;
+  `test/slab_min_thickness_test.dart:7`.
+- `6-2-1-3-4` — `lib/footing_engine.dart:718` (as 6-2-1-3-4-a, p.6-9);
+  `lib/layout_engine.dart:740`; `tool/citations.txt:269`, `:270`, `:283`.
+
+No unsupported citation was found: every occurrence of either number points at the
+page the print puts it on. The earlier note that these two clauses were «غير
+مقروء» was wrong about where they are, not about whether they exist, and it is
+corrected here rather than left standing.
