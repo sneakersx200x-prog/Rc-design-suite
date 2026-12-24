@@ -91,4 +91,31 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, 'portal-joint-checks-fail.png');
   });
+
+  testWidgets('a limited frame: s_o of 6-8-2-2-3 on 420 steel', (tester) async {
+    AppState.instance.project = Project(
+      name: 'render',
+      modules: {
+        'app': {'language': 'ar', 'theme': 'dark'},
+      },
+    );
+    tester.view.physicalSize = const Size(360, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: const ValueKey('shot'),
+        child: appFrame(const PortalFrameScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('محدودة'));
+    await tester.pumpAndSettle();
+    // f_y is the tenth number on the page; the stirrup spacing is the last.
+    await tester.enterText(find.byType(TextField).at(9), '420');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '200');
+    await tester.pumpAndSettle();
+    await shot(tester, 'portal-joint-checks-limited.png');
+  });
 }

@@ -44,6 +44,9 @@ class FrameJointCheck {
     this.limit,
     this.unit = '',
     this.decimals = 0,
+    this.clause = '6-8-2-3-2',
+    this.page = '6-87',
+    this.atMost = false,
   });
 
   /// Stable key, so a test and a screen can name the same row.
@@ -66,8 +69,17 @@ class FrameJointCheck {
   final String unit;
   final int decimals;
 
-  static const String clause = '6-8-2-3-2';
-  static const String page = '6-87';
+  /// The clause and the printed page this row comes from. The adequate grade's
+  /// columns are 6-8-2-3-2 on 6-87; the limited grade's are 6-8-2-2-3 on 6-84,
+  /// and a row carries its own so two clauses can never be printed under one
+  /// number.
+  final String clause;
+  final String page;
+
+  /// True where the clause puts a ceiling on the value rather than a floor.
+  /// A stirrup spacing is a ceiling: the smaller the number the better, and a
+  /// row that printed "120 ≥ 128" for a passing spacing would read backwards.
+  final bool atMost;
 
   bool get pass => state == FrameJointCheckState.passed;
 
@@ -88,8 +100,15 @@ class FrameJointCheck {
     final u = unit.isEmpty ? '' : ' $unit';
     final v = value!.toStringAsFixed(decimals);
     final l = limit!.toStringAsFixed(decimals);
-    return '$v$u ${pass ? '≥' : '<'} $l$u';
+    final relation = atMost
+        ? (pass ? '≤' : '>')
+        : (pass ? '≥' : '<');
+    return '$v$u $relation $l$u';
   }
+
+  /// The same line wrapped in an isolate, for a paragraph that runs right to
+  /// left: without it the relation is mirrored, and "2 < 3" is printed "2 > 3".
+  String get displayLine => '\u2066$valueLine\u2069';
 }
 
 /// The four rows of 6-8-2-3-2: (أ) twice, (ب), and (ج).
@@ -281,3 +300,165 @@ const List<(String, String, String)> _rows = [
 /// computed are both absent from here.
 List<FrameJointCheck> frameJointFailures(List<FrameJointCheck> checks) =>
     checks.where((c) => c.state == FrameJointCheckState.failed).toList();
+
+// ---------------------------------------------------------------------------
+// 6-8-2-2-3, printed p.6-84: the column of a frame of LIMITED ductility.
+//
+// Item (أ) is the spacing in the critical region, and s_o is the smallest of
+// four numbers. Two of them are not a fixed multiple of the bar: the page
+// prints 8 d_b for steel of f_y = 420 N/mm2 and 6 d_b for steel of f_y = 500,
+// and prints nothing for any other grade. So the row is `notComputed` on a 400
+// steel with that reason - a build that picked one of the two for a 400 bar
+// would be putting a number the page prints for another steel on this one.
+//
+// The rest of the height takes twice s_o and never more than 200 mm, which is
+// its own row because it is its own number.
+
+/// The two rows of 6-8-2-2-3: (أ) the spacing at the critical region and over
+/// the rest of the height, and (ب) the bars a face.
+List<FrameJointCheck> limitedColumnChecks({
+  required DuctilityLevel? grade,
+  required double fyColumn,
+  required double smallestColumnBarMm,
+  required double stirrupDiaMm,
+  required double leastSectionMm,
+  required int barsPerFace,
+  required double? providedSpacingMm,
+}) {
+  const String clause = '6-8-2-2-3';
+  const String page = '6-84';
+
+  if (grade != DuctilityLevel.limited) {
+    final why = grade == DuctilityLevel.adequate
+        ? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند ٦-٨-٢-٣-٢ '
+              '(ص.٦-٨٧)، ومسافات كاناته أوسع: ٨d_b و٢٤d_b ونصف البعد و١٥٠ مم '
+              'من غير شرط على إجهاد الخضوع.'
+        : 'مستوى المطاولة مش معلن، فالبند مش موجّه للعمود ده.';
+    return [
+      FrameJointCheck(
+        key: 'so',
+        item: 'أ',
+        text: 'المسافة بين الكانات في المناطق الحرجة ≤ s_o',
+        state: FrameJointCheckState.notAsked,
+        note: why,
+        clause: clause,
+        page: page,
+      ),
+      FrameJointCheck(
+        key: 'soRest',
+        item: 'أ',
+        text: 'المسافة في باقي ارتفاع العمود ≤ ٢s_o وبحد أقصى ٢٠٠ مم',
+        state: FrameJointCheckState.notAsked,
+        note: why,
+        clause: clause,
+        page: page,
+      ),
+      FrameJointCheck(
+        key: 'faces',
+        item: 'ب',
+        text: 'ثلاثة أسياة طولية على الأقل في كل وجه من أوجه العمود',
+        state: FrameJointCheckState.notAsked,
+        note: why,
+        clause: clause,
+        page: page,
+      ),
+    ];
+  }
+
+  // The bar row of s_o, and the grade it needs.
+  double? barRow;
+  String? barNote;
+  if ((fyColumn - 420).abs() < 1e-6) {
+    barRow = 8 * smallestColumnBarMm;
+    barNote = '٨ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
+        '${barRow.toStringAsFixed(0)} مم لصلب ٤٢٠';
+  } else if ((fyColumn - 500).abs() < 1e-6) {
+    barRow = 6 * smallestColumnBarMm;
+    barNote = '٦ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
+        '${barRow.toStringAsFixed(0)} مم لصلب ٥٠٠';
+  } else {
+    barNote = 'الصفحة بتطبع ٨d_b لصلب إجهاد خضوعه ٤٢٠ ن/مم² و٦d_b لصلب ٥٠٠، '
+        'ومفيش صف لـ${fyColumn.toStringAsFixed(0)} ن/مم² — فـ s_o مش محسوبة.';
+  }
+
+  final parts = <String>[
+    barNote,
+    '٢٤ × ${stirrupDiaMm.toStringAsFixed(0)} = '
+        '${(24 * stirrupDiaMm).toStringAsFixed(0)} مم لكانة العمود',
+    'نصف أصغر بعد = ${(leastSectionMm / 2).toStringAsFixed(0)} مم',
+    '١٥٠ مم',
+  ];
+  final so = barRow == null
+      ? null
+      : [
+          barRow,
+          24 * stirrupDiaMm,
+          leastSectionMm / 2,
+          150.0,
+        ].reduce((a, b) => a < b ? a : b);
+
+  final restLimit = so == null ? null : (2 * so > 200 ? 200.0 : 2 * so);
+
+  FrameJointCheckState stateOf(double? limit) {
+    if (limit == null || providedSpacingMm == null) {
+      return FrameJointCheckState.notComputed;
+    }
+    return providedSpacingMm <= limit + 1e-9
+        ? FrameJointCheckState.passed
+        : FrameJointCheckState.failed;
+  }
+
+  const int facesMin = 3;
+
+  final noteCommon = 's_o = الأصغر من: ${parts.join('، ')}.';
+
+  return [
+    FrameJointCheck(
+      key: 'so',
+      item: 'أ',
+      text: 'المسافة بين الكانات في المناطق الحرجة ≤ s_o',
+      value: providedSpacingMm,
+      limit: so,
+      unit: 'mm',
+      atMost: true,
+      state: stateOf(so),
+      note: so == null
+          ? parts.first
+          : providedSpacingMm == null
+          ? '$noteCommon مسافة الكانات المدخلة ناقصة، فمفيش مقارنة.'
+          : '$noteCommon المسافة المدخلة '
+                '${providedSpacingMm.toStringAsFixed(0)} مم.',
+      clause: clause,
+      page: page,
+    ),
+    FrameJointCheck(
+      key: 'soRest',
+      item: 'أ',
+      text: 'المسافة في باقي ارتفاع العمود ≤ ٢s_o وبحد أقصى ٢٠٠ مم',
+      value: providedSpacingMm,
+      limit: restLimit,
+      unit: 'mm',
+      atMost: true,
+      state: stateOf(restLimit),
+      note: restLimit == null
+          ? 'الحد في باقي الارتفاع مبني على s_o، وs_o مش محسوبة.'
+          : '٢s_o = ${(2 * so!).toStringAsFixed(0)} مم، والحد ٢٠٠ مم، '
+                'فالحاكم ${restLimit.toStringAsFixed(0)} مم.',
+      clause: clause,
+      page: page,
+    ),
+    FrameJointCheck(
+      key: 'faces',
+      item: 'ب',
+      text: 'ثلاثة أسياة طولية على الأقل في كل وجه من أوجه العمود',
+      value: barsPerFace.toDouble(),
+      limit: facesMin.toDouble(),
+      state: barsPerFace >= facesMin
+          ? FrameJointCheckState.passed
+          : FrameJointCheckState.failed,
+      note: 'الأوجه فيها $barsPerFace سيخ، والحد ٣.',
+      clause: clause,
+      page: page,
+    ),
+  ];
+}

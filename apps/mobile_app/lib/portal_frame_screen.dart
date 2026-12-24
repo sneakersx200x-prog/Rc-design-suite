@@ -53,6 +53,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   final _stirrup = TextEditingController(text: '8');
   final _columnBar = TextEditingController(text: '16');
   final _faceBars = TextEditingController(text: '2');
+  final _stirrupSpacing = TextEditingController();
   final _sideBars = TextEditingController(text: '1');
 
   PortalBase _base = PortalBase.fixed;
@@ -79,6 +80,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     _columnBar,
     _faceBars,
     _sideBars,
+    _stirrupSpacing,
   ];
 
   @override
@@ -150,6 +152,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     confinement: _faces,
     columnContinuous: _continuous,
     ductility: _grade,
+    columnStirrupSpacingMm: double.tryParse(_stirrupSpacing.text.trim()),
   );
 
   @override
@@ -226,6 +229,9 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       _field(tr('Column bar'), _columnBar, 'mm'),
       _field(tr('Bars per face'), _faceBars, ''),
       _field(tr('Bars per side'), _sideBars, ''),
+      // Optional: 6-8-2-2-3 (أ) compares the column's stirrup spacing, and an
+      // empty field is "not entered", not a number this screen supplies.
+      _field(tr('Column stirrup spacing'), _stirrupSpacing, 'mm'),
     ];
 
     final problems = _problems();
@@ -352,7 +358,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           d.continuity.coverOk ? tr('Met') : tr('Short'),
           d.continuity.coverOk,
         ),
-        SectionLabel('6-8-2-3-2 · THE COLUMN AT THE JOINT', trailing: 'CODE, p.6-87'),
+        SectionLabel(
+          _grade == DuctilityLevel.limited
+              ? '6-8-2-2-3 · THE COLUMN AT THE JOINT'
+              : '6-8-2-3-2 · THE COLUMN AT THE JOINT',
+          trailing: _grade == DuctilityLevel.limited
+              ? 'CODE, p.6-84'
+              : 'CODE, p.6-87',
+        ),
         for (final c in d.jointChecks) _check(c),
         const SizedBox(height: 8),
         _note(_verdictAr(d), stateColour),
@@ -378,8 +391,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     final jointFailures = frameJointFailures(d.jointChecks);
     if (jointFailures.isNotEmpty) {
       final f = jointFailures.first;
-      return 'بند ٦-٨-٢-٣-٢ (${f.item}): ${f.text} — ${f.valueLine}. '
-          'ده شرط على القطاع نفسه، والحديد مش بيصلحه.';
+      final fix = f.atMost
+          ? 'ده تفصيل كانات، بيتصلح بكانات أقرب مش بمقطع أكبر.'
+          : 'ده شرط على القطاع نفسه، والحديد مش بيصلحه.';
+      return 'بند ${f.clause} (${f.item}): ${f.text} — ${f.displayLine}. $fix';
     }
     if (!d.joint.passes) {
       return 'قص الوصلة ${d.joint.qUjhKN.toStringAsFixed(1)} كN أكبر من '
@@ -599,8 +614,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             ),
             Text(
               switch (c.state) {
-                FrameJointCheckState.passed => c.valueLine,
-                FrameJointCheckState.failed => c.valueLine,
+                FrameJointCheckState.passed => c.displayLine,
+                FrameJointCheckState.failed => c.displayLine,
                 FrameJointCheckState.notAsked => tr('not asked'),
                 FrameJointCheckState.notComputed => tr('not computed'),
               },

@@ -93,6 +93,7 @@ class PortalFrameInput {
     this.bottomBarMm = 16,
     this.stirrupMm = 8,
     this.ductility,
+    this.columnStirrupSpacingMm,
   });
 
   /// The bay, centre line to centre line, in metres.
@@ -136,6 +137,11 @@ class PortalFrameInput {
   /// nobody declared is not a frame of that grade. Not asked is not a pass.
   final DuctilityLevel? ductility;
 
+  /// The spacing of the column's stirrups in the critical region, mm, as the
+  /// engineer details them. Null is not entered: 6-8-2-2-3 (أ) compares a
+  /// spacing, and a spacing this build invented would be a check on itself.
+  final double? columnStirrupSpacingMm;
+
   /// The load the frame carries, kN/m.
   double get totalKNm => deadKNm + liveKNm;
 
@@ -162,6 +168,7 @@ class PortalFrameInput {
     double? bottomBarMm,
     double? stirrupMm,
     DuctilityLevel? ductility,
+    double? columnStirrupSpacingMm,
   }) => PortalFrameInput(
     spanM: spanM ?? this.spanM,
     heightM: heightM ?? this.heightM,
@@ -185,6 +192,8 @@ class PortalFrameInput {
     bottomBarMm: bottomBarMm ?? this.bottomBarMm,
     stirrupMm: stirrupMm ?? this.stirrupMm,
     ductility: ductility ?? this.ductility,
+    columnStirrupSpacingMm:
+        columnStirrupSpacingMm ?? this.columnStirrupSpacingMm,
   );
 }
 
@@ -483,7 +492,9 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final columnFix = _columnFix(input, analysis, column);
   final joint = _designJoint(input, beam, analysis);
   final continuity = _designContinuity(input, beam);
-  final jointChecks = _jointChecks(input, analysis, beam, columnFix);
+  final jointChecks = input.ductility == DuctilityLevel.limited
+      ? _limitedColumnChecks(input)
+      : _jointChecks(input, analysis, beam, columnFix);
 
   var verdict = 'WORKING';
   var reason = 'every check ran and passed';
@@ -491,8 +502,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   if (jointFailures.isNotEmpty) {
     final f = jointFailures.first;
     verdict = 'FAIL';
-    reason =
-        '6-8-2-3-2 (${f.item}): ${f.text} — ${f.valueLine}';
+    reason = '${f.clause} (${f.item}): ${f.text} — ${f.displayLine}';
   } else if (!joint.passes) {
     verdict = 'FAIL';
     reason =
@@ -739,6 +749,21 @@ double _beamHoggingCapacityKNm(PortalFrameInput input, BeamResult b) {
 /// model when the frame is a top storey's; when the column runs on, its
 /// capacity is a number this single-storey model does not have, and the row
 /// says that instead of adding the same column twice.
+/// 6-8-2-2-3 on a frame of limited ductility: the spacing in the critical
+/// region against s_o, the spacing over the rest of the height, and the bars a
+/// face. The clause prints s_o as the smallest of four numbers, and the first of
+/// them depends on the steel's yield stress, so a 400 steel has no s_o at all.
+List<FrameJointCheck> _limitedColumnChecks(PortalFrameInput input) =>
+    limitedColumnChecks(
+      grade: input.ductility,
+      fyColumn: input.fy,
+      smallestColumnBarMm: input.columnBarMm,
+      stirrupDiaMm: input.stirrupMm,
+      leastSectionMm: math.min(input.columnWidthMm, input.columnDepthMm),
+      barsPerFace: input.columnFaceBars,
+      providedSpacingMm: input.columnStirrupSpacingMm,
+    );
+
 List<FrameJointCheck> _jointChecks(
   PortalFrameInput input,
   PortalAnalysis a,

@@ -135,10 +135,14 @@ const DetailingClause limitedColumnClause = DetailingClause(
   items: [
     DetailingItem(
       item: 'أ',
-      text: 'المسافة بين الكانات في المناطق الحرجة ≤ ٨\u2066d_b\u2069 (٤٢٠) أو ٦\u2066d_b\u2069 (٥٠٠)',
-      state: DetailingState.missing,
-      note: 'محرك الأعمدة مفيهوش أي تفصيل زلزالي. وباقي البند بيكمل على '
-          'المطبوع ٦-٨٥ ولسه متنقلش، فالبنود دي مكتوبة بالبند اللي اتقرا.',
+      text: 'المسافة بين الكانات في المناطق الحرجة ≤ s_o: ٨\u2066d_b\u2069 لصلب ٤٢٠ '
+          'أو ٦\u2066d_b\u2069 لصلب ٥٠٠، و٢٤\u2066d\u2069 الكانة، ونصف أصغر بعد، و١٥٠ مم',
+      state: DetailingState.partial,
+      where: 'frame_joint_checks.dart · portal_frame_engine.dart '
+          '_limitedColumnChecks',
+      note: 'الـ٤٢٠ والـ٥٠٠ في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
+          'الإطار المفرد: s_o والمسافة المدخلة، ومدخل ناقص = مش محسوب. '
+          'محرك الأعمدة نفسه لسه من غير تفصيل زلزالي.',
     ),
   ],
 );
