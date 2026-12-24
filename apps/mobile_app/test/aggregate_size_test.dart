@@ -6,9 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/cover_inputs.dart';
 
 void main() {
-  test('the aggregate size defaults to 20 mm and travels with the covers', () {
+  test('the aggregate size has no default and travels with the covers', () {
     const c = CoverInputs();
-    expect(c.aggregateSizeMm, 20);
+    // Null, not 20: the clear-spacing floor is built on this number, and a
+    // floor computed from a value the project never entered is an answer to a
+    // question nobody asked.
+    expect(c.aggregateSizeMm, isNull);
     final bigger = c.withGeometry(aggregateSizeMm: 25);
     expect(bigger.aggregateSizeMm, 25);
     expect(bigger.slabMm, c.slabMm, reason: 'the covers must not move with it');

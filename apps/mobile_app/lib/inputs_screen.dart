@@ -52,7 +52,10 @@ class _InputsScreenState extends State<InputsScreen> {
     a.touch('cover', 'prestressed', '${c.prestressed}');
     a.touch('cover', 'exposure', c.exposure.name);
     a.touch('cover', 'aggregate', c.aggregate.name);
-    a.touch('cover', 'aggregateSize', c.aggregateSizeMm);
+    final aggregateSize = c.aggregateSizeMm;
+    if (aggregateSize != null) {
+      a.touch('cover', 'aggregateSize', aggregateSize);
+    }
   }
 
   @override
@@ -764,7 +767,7 @@ class _Choice<T> extends StatelessWidget {
     required this.label,
     required this.onChanged,
   });
-  final T value;
+  final T? value;
   final List<T> options;
   final String Function(T) label;
   final ValueChanged<T> onChanged;
@@ -774,7 +777,9 @@ class _Choice<T> extends StatelessWidget {
     final p = Palette.of(Theme.of(context).brightness);
     return GestureDetector(
       onTap: () {
-        final i = options.indexOf(value);
+        // Nothing chosen yet: the first tap picks the first option rather than
+        // stepping to the second, so an empty field is one tap from a value.
+        final i = value == null ? -1 : options.indexOf(value as T);
         onChanged(options[(i + 1) % options.length]);
       },
       child: Container(
@@ -785,7 +790,7 @@ class _Choice<T> extends StatelessWidget {
           color: p.surfaceAlt,
         ),
         child: Text(
-          label(value),
+          value == null ? '—' : label(value as T),
           style: Type.caption(p).copyWith(color: p.textPrimary),
         ),
       ),

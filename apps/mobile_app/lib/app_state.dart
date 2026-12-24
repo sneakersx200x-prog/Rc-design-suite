@@ -1161,7 +1161,11 @@ CoverReadiness coverReadinessFromAppState() {
       (e) => e.name == exposureName,
       orElse: () => ExposureClass.carbonation,
     ),
-    aggregateSizeMm: a.number('cover', 'aggregateSize', 20),
+    // Null when the project has not entered it. The old read fell back to
+    // 20 mm, which every clear-spacing check then treated as an entered value.
+    aggregateSizeMm: a.hasInput('cover', 'aggregateSize')
+        ? a.number('cover', 'aggregateSize', 0)
+        : null,
     aggregate: AggregateType.values.firstWhere(
       (t) => t.name == aggregateName,
       orElse: () => AggregateType.carbonate,
