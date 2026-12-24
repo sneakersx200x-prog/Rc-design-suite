@@ -429,10 +429,15 @@ LineSolution solveLineModel(LineModel model) {
           final d2 = 1 - 4 * u + 3 * u * u;
           final d3 = (6 * u - 6 * u * u) / l;
           final d4 = -2 * u + 3 * u * u;
-          v[1] += load.kNm * d1;
-          v[2] += load.kNm * d2;
-          v[4] += load.kNm * d3;
-          v[5] += load.kNm * d4;
+          // A moment is positive counter-clockwise, which is the convention the
+          // section forces are read with below: the load vector takes it with
+          // the opposite sign, and the two then agree. They did not, and a
+          // +130 kN.m moment produced reactions that balanced -130 and a
+          // diagram that ended at 260 instead of at the support's zero.
+          v[1] -= load.kNm * d1;
+          v[2] -= load.kNm * d2;
+          v[4] -= load.kNm * d3;
+          v[5] -= load.kNm * d4;
       }
     }
     return v;
@@ -610,11 +615,41 @@ LineSolution solveLineModel(LineModel model) {
     final aPts = <DiagramPoint>[],
         qPts = <DiagramPoint>[],
         mPts = <DiagramPoint>[];
-    for (final x2 in sorted) {
-      final s0 = partial.at(m, x2);
-      aPts.add(DiagramPoint(x2, s0.axialKN));
-      qPts.add(DiagramPoint(x2, s0.shearKN));
-      mPts.add(DiagramPoint(x2, s0.momentKNm));
+    // A diagram is not continuous at a point load or a point moment: the shear
+    // steps by the load, and the moment steps by the applied moment. One
+    // sample per breakpoint reads a single side of that step, and the polyline
+    // then draws a slope where the structure has a jump - a 130 kN.m moment
+    // read as an 82.9 rise across its own position, which is neither the jump
+    // nor the value on either side of it.
+    //
+    // So both limits are taken at every breakpoint, and both are written at the
+    // breakpoint's own position: the jump becomes a vertical line and the two
+    // values are the section's values immediately before and after it.
+    final eps = l * 1e-9;
+    for (var i = 0; i < sorted.length; i++) {
+      final x2 = sorted[i];
+      final probes = <double>[
+        i > 0 ? x2 - eps : x2,
+        i + 1 < sorted.length ? x2 + eps : x2,
+      ];
+      final values = <SectionForces>[];
+      var last = double.nan;
+      for (final probe in probes) {
+        if (probe == last) continue;
+        last = probe;
+        values.add(partial.at(m, probe));
+      }
+      // Two limits that are the same value are one point, not two: a diagram
+      // that is continuous here must not print its label twice.
+      final jumped = values.length == 2 &&
+          ((values[0].shearKN - values[1].shearKN).abs() > 1e-9 ||
+              (values[0].momentKNm - values[1].momentKNm).abs() > 1e-9 ||
+              (values[0].axialKN - values[1].axialKN).abs() > 1e-9);
+      for (final s0 in jumped ? values : [values.last]) {
+        aPts.add(DiagramPoint(x2, s0.axialKN));
+        qPts.add(DiagramPoint(x2, s0.shearKN));
+        mPts.add(DiagramPoint(x2, s0.momentKNm));
+      }
     }
     // Zero-shear points inside a segment: where the moment is extreme.
     for (var s2 = 0; s2 + 1 < sorted.length; s2++) {
@@ -652,8 +687,17 @@ LineSolution solveLineModel(LineModel model) {
   );
 }
 
-List<DiagramPoint> _sorted(List<DiagramPoint> p) =>
-    p.toList()..sort((a, b) => a.atM.compareTo(b.atM));
+/// The points in position order, and where two share a position - the two
+/// limits of a jump - the one added first stays first. `List.sort` is not
+/// stable, and a swapped pair draws the jump backwards.
+List<DiagramPoint> _sorted(List<DiagramPoint> p) {
+  final order = List<int>.generate(p.length, (i) => i);
+  order.sort((a, b) {
+    final c = p[a].atM.compareTo(p[b].atM);
+    return c != 0 ? c : a.compareTo(b);
+  });
+  return [for (final i in order) p[i]];
+}
 
 List<int> _extremeIndexes(List<DiagramPoint> p) {
   if (p.isEmpty) return const [];
