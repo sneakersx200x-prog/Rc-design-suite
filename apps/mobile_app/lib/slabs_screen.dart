@@ -165,11 +165,18 @@ class _SlabPanelListState extends State<SlabPanelList> {
               child: TextField(
                 controller: _thickness,
                 onChanged: (v) {
-                  AppState.instance.touch(
-                    'slab',
-                    'thickness',
-                    parseNumber(v) ?? 140,
-                  );
+                  // An emptied field takes the input back out of the project
+                  // rather than writing the app's opening 140 over his edit.
+                  // Writing a number here is what made an edit look reverted:
+                  // he cleared the thickness, left the screen, came back, and
+                  // the 140 the app opened on was there again as if he had set
+                  // it.
+                  final mm = parseNumber(v);
+                  if (mm == null) {
+                    AppState.instance.clearInput('slab', 'thickness');
+                  } else {
+                    AppState.instance.touch('slab', 'thickness', mm);
+                  }
                   setState(() {});
                 },
                 textAlign: TextAlign.center,
