@@ -12,7 +12,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/design/hero_asset.dart';
 
-const _plates = ['a.webp', 'b.webp', 'c.webp'];
+const _plates = [
+  HeroPlate(asset: 'a.webp', ground: Color(0xFF000000), light: true, contentTop: 0.4),
+  HeroPlate(asset: 'b.webp', ground: Color(0xFF000000), light: true, contentTop: 0.4),
+  HeroPlate(asset: 'c.webp', ground: Color(0xFF000000), light: true, contentTop: 0.4),
+];
 
 Widget _host({int start = 0, bool still = false}) {
   final rotator = HeroRotator(

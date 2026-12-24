@@ -3,6 +3,12 @@
 // The pictures are drawn whole, and the type sits in the black they already
 // carry above and below the building. Nothing is laid over the drawing: no
 // scrim, no shadow, no plate, no gradient.
+//
+// Each plate carries the colour of its own edge, measured once from the file
+// and written down here beside it. The screen's ground takes that colour, so
+// the strip `contain` leaves above and below the picture is the picture's own
+// black and the join cannot be seen. The ink follows the ground: light ink on
+// a dark edge, dark ink on a light one.
 
 import 'dart:async';
 
@@ -18,23 +24,96 @@ int heroStartIndex(DateTime now) {
   return night ? 1 : 0;
 }
 
+/// One plate, with the colour of its own outer edge.
+///
+/// [ground] is the median of the frame the picture's outer two per cent makes
+/// — not the mean of the whole picture, which a building lit from below would
+/// pull upwards, and not the mean of the frame either, because two of these
+/// pictures have a gradient in it. The median is the colour the eye reads at
+/// the edge, and it is the colour the strip beside it has to be.
+class HeroPlate {
+  const HeroPlate({
+    required this.asset,
+    required this.ground,
+    required this.light,
+    required this.contentTop,
+  });
+
+  final String asset;
+
+  /// The measured edge colour. See the table in [HeroPlates].
+  final Color ground;
+
+  /// Whether the ink on this plate is light. True for a dark edge.
+  final bool light;
+
+  /// Where the picture's content starts, as a fraction of its own height.
+  ///
+  /// The three plates do not carry the same amount of black above the roof —
+  /// 31%, 40% and 41% — so a name placed by a fraction of the screen would sit
+  /// somewhere different on each one. Measured from the picture, it sits the
+  /// same distance above the roof on all three.
+  final double contentTop;
+}
+
 /// The plates, in the order they take turns.
+///
+/// Measured off the files as delivered, outer 2% frame, median per channel:
+///
+/// | plate  | 720x1280          | median  | mean    | dark share |
+/// |--------|-------------------|---------|---------|------------|
+/// | day    | image-65b688e5    | #000000 | #000000 | 100%       |
+/// | night  | image-9fa99471    | #000000 | #000000 | 100%       |
+/// | sketch | image-2189a754    | #000000 | #2E2E2E | 81%        |
+///
+/// Where the roof starts, also measured, as a fraction of the picture's own
+/// height: 41% day, 40% night, 31% sketch.
+///
+/// The first two are pure black at the edge, so the strip `contain` leaves is
+/// already the same colour and nothing had to change for them. The sketch is
+/// the one that is not one colour: its top and bottom edges are black bands
+/// and its side edges, at mid height, are white paper (#F8F8F8). Its median is
+/// still black, because the bands are 62% of the height and the frame samples
+/// them twice over — so by the rule the sketch grounds on black too, and its
+/// white page reads as a page on a black card.
 class HeroPlates {
   const HeroPlates._();
 
   /// The daylight plate.
-  static const String day = 'assets/brand/entry_hero_1_day.webp';
+  static const HeroPlate day = HeroPlate(
+    asset: 'assets/brand/entry_hero_1_day.webp',
+    ground: Color(0xFF000000),
+    light: true,
+    contentTop: 0.406,
+  );
 
   /// The night plate.
-  static const String night = 'assets/brand/entry_hero_2_night.webp';
+  static const HeroPlate night = HeroPlate(
+    asset: 'assets/brand/entry_hero_2_night.webp',
+    ground: Color(0xFF000000),
+    light: true,
+    contentTop: 0.403,
+  );
 
   /// The pencil drawing.
-  static const String sketch = 'assets/brand/entry_hero_3_sketch.webp';
+  static const HeroPlate sketch = HeroPlate(
+    asset: 'assets/brand/entry_hero_3_sketch.webp',
+    ground: Color(0xFF000000),
+    light: true,
+    contentTop: 0.312,
+  );
 
-  static const List<String> all = [day, night, sketch];
+  static const List<HeroPlate> all = [day, night, sketch];
+
+  /// The colour of the ground when the plates cannot be read at all.
+  static const Color fallbackGround = Color(0xFF000000);
+
+  /// Width over height of every plate, as delivered: 720 x 1280.
+  static const double aspect = 16 / 9;
 }
 
-/// The hero slot: the plates on a slow rotation, each drawn whole.
+/// The hero slot: the plates on a slow rotation, each drawn whole, on a ground
+/// that moves with them.
 ///
 /// Every plate is precached before the first is shown, so none is ever seen
 /// half-drawn. The timer stops when the app is not in front, and a device
@@ -51,6 +130,7 @@ class HeroRotator extends StatefulWidget {
     this.startIndex,
     this.plates = HeroPlates.all,
     this.loader,
+    this.onPlateChanged,
   });
 
   final Widget fallback;
@@ -61,7 +141,7 @@ class HeroRotator extends StatefulWidget {
   final int? startIndex;
 
   /// The plates to rotate, in order.
-  final List<String> plates;
+  final List<HeroPlate> plates;
 
   /// How the plates are loaded before the first is shown.
   ///
@@ -71,7 +151,12 @@ class HeroRotator extends StatefulWidget {
   /// against a rotator that had not rotated. This is the seam: a test injects
   /// a loader that completes at once, and the timer starts through exactly the
   /// code the device runs. It is not a switch for production.
-  final Future<void> Function(BuildContext context, List<String> plates)? loader;
+  final Future<void> Function(BuildContext context, List<HeroPlate> plates)?
+      loader;
+
+  /// Told the new index whenever the plate turns, so the ink above it can
+  /// follow the ground underneath it.
+  final ValueChanged<int>? onPlateChanged;
 
   @override
   State<HeroRotator> createState() => _HeroRotatorState();
@@ -82,6 +167,8 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   bool _ready = false;
   bool _failed = false;
   Timer? _timer;
+
+  HeroPlate get _plate => widget.plates[_i % widget.plates.length];
 
   @override
   void initState() {
@@ -108,9 +195,9 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   }
 
   static Future<void> _precacheAll(
-      BuildContext context, List<String> plates) async {
-    for (final a in plates) {
-      await precacheImage(AssetImage(a), context);
+      BuildContext context, List<HeroPlate> plates) async {
+    for (final p in plates) {
+      await precacheImage(AssetImage(p.asset), context);
     }
   }
 
@@ -135,37 +222,44 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     _timer = Timer.periodic(widget.hold, (_) {
       if (!mounted) return;
       setState(() => _i = (_i + 1) % widget.plates.length);
+      widget.onPlateChanged?.call(_i);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     if (_failed) return widget.fallback;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final duration = still ? Duration.zero : widget.fade;
     if (!_ready) {
       // Nothing is shown until every plate is in memory.
-      return const ColoredBox(color: Colors.black);
+      return ColoredBox(color: _plate.ground);
     }
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return AnimatedSwitcher(
-      duration: still ? Duration.zero : widget.fade,
-      switchInCurve: Curves.easeInOut,
-      switchOutCurve: Curves.easeInOut,
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.expand,
-        children: [...previous, if (current != null) current],
-      ),
-      child: Image.asset(
-        widget.plates[_i],
-        key: ValueKey<int>(_i),
-        // Whole, never cropped. The plates are 9:16 and a phone is closer to
-        // 9:20, so `contain` leaves a strip of black above and below — and
-        // the plates carry their own black bands, so the two blacks meet and
-        // the strip is invisible. `cover` would instead scale the picture up
-        // by a fifth and cut the corner signature, which is his mark.
-        fit: BoxFit.contain,
-        alignment: Alignment.center,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (context, error, stack) => widget.fallback,
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeInOut,
+      color: _plate.ground,
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: Curves.easeInOut,
+        switchOutCurve: Curves.easeInOut,
+        layoutBuilder: (current, previous) => Stack(
+          fit: StackFit.expand,
+          children: [...previous, if (current != null) current],
+        ),
+        child: Image.asset(
+          _plate.asset,
+          key: ValueKey<int>(_i),
+          // Whole, never cropped. The plates are 9:16 and a phone is closer to
+          // 9:20, so `contain` leaves a strip of black above and below — and
+          // the plates carry their own black bands, so the two blacks meet and
+          // the strip is invisible. `cover` would instead scale the picture up
+          // by a fifth and cut the corner signature, which is his mark.
+          fit: BoxFit.contain,
+          alignment: Alignment.center,
+          filterQuality: FilterQuality.medium,
+          errorBuilder: (context, error, stack) => widget.fallback,
+        ),
       ),
     );
   }
