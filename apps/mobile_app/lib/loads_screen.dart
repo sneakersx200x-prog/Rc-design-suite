@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'design/usage_guide.dart';
 import 'loads_engine.dart';
+import 'loads_guide.dart';
 import 'number_input.dart';
 import 'l10n.dart';
 
@@ -176,6 +178,8 @@ class _LoadsScreenState extends State<LoadsScreen> {
       tabIndex: 0,
       onTab: (_) {},
       children: [
+        UsageGuideRow(guide: loadsGuide),
+        const SizedBox(height: 8),
         // The boxes are always on the screen, empty or not: a screen that hides
         // its inputs until they are complete is a screen he cannot fill.
         if (mine != null)

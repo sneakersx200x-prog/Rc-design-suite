@@ -7,6 +7,7 @@ import 'dxf/dxf_export_button.dart';
 import 'dxf/stair_dxf.dart';
 import 'design/stair_view.dart';
 import 'design/tokens.dart';
+import 'design/usage_guide.dart';
 import 'l10n.dart';
 import 'number_input.dart';
 import 'report/export_button.dart';
@@ -15,6 +16,7 @@ import 'stair_detailing.dart';
 import 'stair_engine.dart';
 import 'stair_space.dart';
 import 'stairs_project.dart';
+import 'stairs_guide.dart';
 
 // ---- stairs ---------------------------------------------------------------
 // The stair, built the way a stair is actually built: from the space it has to
@@ -84,6 +86,10 @@ class _StairsScreenState extends State<StairsScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
+        // The guide, as a button in the header: as a row above the answer it
+        // pushed the answer 47 px down, and this screen's own test holds the
+        // answer close behind the claim.
+        UsageGuideButton(guide: stairsGuide),
         // The sheet for the flight on the screen, from the same engine the
         // screen's numbers come from. A stair the space refused has no flight
         // to export, so the button is not offered rather than crashing when it
@@ -105,21 +111,23 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
       ],
       footer: null,
-      children: switch (_tab) {
-        0 => _spaceTab(context),
-        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
-        // stair the space refused has none, so those three print the refusal
-        // with its number instead of a schedule for a stair that is not there.
-        _ when !l.fits => _refusedTab(context),
-        // The space fits and the materials do not: the tabs that read the
-        // design say which value is missing and where it is entered, rather
-        // than a flight designed on a grade nobody entered.
-        _ when detail.refused => _noMaterialsTab(context),
-        1 => _designTab(context),
-        2 => _steelTab(context),
-        3 => _drawingsTab(context),
-        _ => _inputsTab(context),
-      },
+      children: [
+        ...switch (_tab) {
+          0 => _spaceTab(context),
+          // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
+          // stair the space refused has none, so those three print the refusal
+          // with its number instead of a schedule for a stair that is not there.
+          _ when !l.fits => _refusedTab(context),
+          // The space fits and the materials do not: the tabs that read the
+          // design say which value is missing and where it is entered, rather
+          // than a flight designed on a grade nobody entered.
+          _ when detail.refused => _noMaterialsTab(context),
+          1 => _designTab(context),
+          2 => _steelTab(context),
+          3 => _drawingsTab(context),
+          _ => _inputsTab(context),
+        },
+      ],
     );
   }
 

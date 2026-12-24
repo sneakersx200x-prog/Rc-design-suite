@@ -102,6 +102,7 @@ class BeamSketchPainter extends CustomPainter {
     required this.dragging,
     required this.colors,
     required this.background,
+    this.selectedLoad,
   });
 
   final BeamModel model;
@@ -109,6 +110,13 @@ class BeamSketchPainter extends CustomPainter {
   final bool dragging;
   final InfluenceColors colors;
   final Color background;
+
+  /// The load the sliders are editing, drawn with a handle around it.
+  ///
+  /// Without it a load on the beam has no handle: it is a number in a list and
+  /// an arrow on a picture, and nothing says which of the two the sliders will
+  /// move. The ring is the answer, and it is also the thing he can grab.
+  final int? selectedLoad;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -160,15 +168,29 @@ class BeamSketchPainter extends CustomPainter {
     }
 
     // loads
+    //
+    // Every load is drawn from the same object the solver was handed, and its
+    // size on the paper is its size against the largest load of its kind on the
+    // beam. A fixed arrow height for every point load drew a 2 kN load and a
+    // 50 kN load as the same arrow, which is a picture that looks right and
+    // says the wrong thing.
+    var peakP = 0.0, peakW = 0.0, peakM = 0.0;
     for (final l in model.loads) {
+      peakP = math.max(peakP, l.p.abs());
+      peakW = math.max(peakW, math.max(l.w1.abs(), l.w2.abs()));
+      peakM = math.max(peakM, l.m.abs());
+    }
+    for (var i = 0; i < model.loads.length; i++) {
+      final l = model.loads[i];
       switch (l.kind) {
         case LoadKind.point:
-          _pointLoad(canvas, box, l, length, labels);
+          _pointLoad(canvas, box, l, length, labels, peakP);
         case LoadKind.distributed:
-          _distributedLoad(canvas, box, l, length, labels, obstacles);
+          _distributedLoad(canvas, box, l, length, labels, obstacles, peakW);
         case LoadKind.moment:
-          _couple(canvas, box, l, length, labels);
+          _couple(canvas, box, l, length, labels, peakM);
       }
+      if (selectedLoad == i) _selected(canvas, box, l, length);
     }
 
     // ليبلات الأحمال: تخطيط على مستطيلات النص — حمل فوق حمل بيغطي الرقم
@@ -245,6 +267,49 @@ class BeamSketchPainter extends CustomPainter {
     }
   }
 
+  /// The handle of a load: the point on the drawing the reader grabs.
+  static Offset handleOf(BeamBox box, BeamLoad l, double length) {
+    switch (l.kind) {
+      case LoadKind.point:
+        return Offset(box.xOf(l.x1, length), box.y - 52);
+      case LoadKind.distributed:
+        return Offset(
+          (box.xOf(l.x1, length) + box.xOf(l.x2, length)) / 2,
+          box.y - 48,
+        );
+      case LoadKind.moment:
+        return Offset(box.xOf(l.x1, length), box.y - 45);
+    }
+  }
+
+  void _selected(Canvas canvas, BeamBox box, BeamLoad l, double length) {
+    final at = handleOf(box, l, length);
+    canvas.drawCircle(
+      at,
+      11,
+      Paint()
+        ..color = colors.accent.withValues(alpha: 0.16)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawCircle(
+      at,
+      11,
+      Paint()
+        ..color = colors.accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+    canvas.drawCircle(at, 2.6, Paint()..color = colors.accent);
+    drawLabel(
+      canvas,
+      'محدد',
+      Offset(at.dx + 14, at.dy - 6),
+      color: colors.accent,
+      size: 9,
+      bold: true,
+    );
+  }
+
   void _support(Canvas canvas, double x, double y, SupportKind kind) {
     final p = Paint()..color = colors.line;
     if (kind == SupportKind.fixed) {
@@ -274,19 +339,48 @@ class BeamSketchPainter extends CustomPainter {
     }
   }
 
+  /// How long a point load's arrow is drawn, px: 18 at the smallest and 52 at
+  /// the largest load on the beam.
+  static double pointArrowLength(double p, double peakP) {
+    if (peakP <= 1e-9) return 52;
+    final t = (p.abs() / peakP).clamp(0.0, 1.0);
+    return 18 + 34 * t;
+  }
+
+  /// The four corners of a distributed load's outline: where it starts and ends
+  /// on the beam, and how tall it is at each end. A pure function of the load,
+  /// the box and the largest intensity on the beam, so a test can hold the
+  /// drawing to the load instead of to a screenshot.
+  static ({double x1, double x2, double y1, double y2, double baseY})
+  distributedOutline(BeamBox box, BeamLoad l, double length, double peakW) {
+    const height = 34.0;
+    final x1 = box.xOf(l.x1, length);
+    final x2 = box.xOf(l.x2, length);
+    final baseY = box.y - 14;
+    final peak = peakW <= 1e-9 ? 1.0 : peakW;
+    return (
+      x1: x1,
+      x2: x2,
+      y1: baseY - height * (l.w1.abs() / peak),
+      y2: baseY - height * (l.w2.abs() / peak),
+      baseY: baseY,
+    );
+  }
+
   void _pointLoad(
     Canvas canvas,
     BeamBox box,
     BeamLoad l,
     double length,
     List<LabelRequest> labels,
+    double peakP,
   ) {
     final x = box.xOf(l.x1, length);
     final arrow = Paint()
       ..color = colors.load
       ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round;
-    final top = box.y - 52;
+    final top = box.y - 3 - pointArrowLength(l.p, peakP);
     canvas.drawLine(Offset(x, top), Offset(x, box.y - 3), arrow);
     final head = Path()
       ..moveTo(x, box.y - 1)
@@ -319,15 +413,14 @@ class BeamSketchPainter extends CustomPainter {
     double length,
     List<LabelRequest> labels,
     List<Rect> obstacles,
+    double peakW,
   ) {
-    final a = box.xOf(l.x1, length);
-    final b = box.xOf(l.x2, length);
     final wMax = math.max(l.w1.abs(), l.w2.abs());
     if (wMax < 1e-9) return;
-    const height = 34.0;
-    final topY = box.y - 14 - height;
-    final y1 = box.y - 14 - height * (l.w1.abs() / wMax);
-    final y2 = box.y - 14 - height * (l.w2.abs() / wMax);
+    final outline = distributedOutline(box, l, length, peakW);
+    final a = outline.x1, b = outline.x2;
+    final y1 = outline.y1, y2 = outline.y2;
+    final topY = math.min(y1, y2);
     final fill = Path()
       ..moveTo(a, box.y - 14)
       ..lineTo(a, y1)
@@ -368,14 +461,24 @@ class BeamSketchPainter extends CustomPainter {
     BeamLoad l,
     double length,
     List<LabelRequest> labels,
+    double peakM,
   ) {
     final x = box.xOf(l.x1, length);
     final c = Offset(x, box.y - 30);
+    final radius = peakM <= 1e-9
+        ? 15.0
+        : 9.0 + 12.0 * (l.m.abs() / peakM).clamp(0.0, 1.0);
     final p = Paint()
       ..color = colors.load
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
-    canvas.drawArc(Rect.fromCircle(center: c, radius: 15), 0.5, 4.2, false, p);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: radius),
+      0.5,
+      4.2,
+      false,
+      p,
+    );
     labels.add(
       LabelRequest(
         text: 'M = ${fmt(l.m)} kNm',
@@ -424,7 +527,10 @@ class BeamSketchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant BeamSketchPainter old) =>
-      old.model != model || old.section != section || old.dragging != dragging;
+      old.model != model ||
+      old.section != section ||
+      old.dragging != dragging ||
+      old.selectedLoad != selectedLoad;
 }
 
 /// A Q or M diagram, drawn on a zero axis, with the extreme values written at
@@ -675,6 +781,52 @@ class InfluenceColors {
 
 /// The truss: members coloured by tension or compression, the force written on
 /// each one, the travelling load, and the reactions.
+/// Where a truss sits inside its panel, in pixels.
+///
+/// The painter draws with this and the screen reads a tap back through it, so a
+/// node placed with a finger lands where the finger was: two mappings would put
+/// the node somewhere else the moment one of them changed.
+class TrussBox {
+  TrussBox._(this.scale, this.originX, this.originY, this.minX, this.minY);
+
+  factory TrussBox.of(List<TrussJoint> joints, Size size) {
+    var minX = double.infinity, maxX = -double.infinity;
+    var minY = double.infinity, maxY = -double.infinity;
+    for (final j in joints) {
+      minX = math.min(minX, j.x);
+      maxX = math.max(maxX, j.x);
+      minY = math.min(minY, j.y);
+      maxY = math.max(maxY, j.y);
+    }
+    if (!minX.isFinite) {
+      minX = 0;
+      maxX = 1;
+      minY = 0;
+      maxY = 1;
+    }
+    const pad = 46.0;
+    final w = math.max(maxX - minX, 1e-6), h = math.max(maxY - minY, 1e-6);
+    final sx = (size.width - 2 * pad) / w;
+    final sy = (size.height - 2 * pad - 40) / h;
+    final scale = math.min(sx, sy);
+    final originX = pad + (size.width - 2 * pad - w * scale) / 2;
+    final originY = size.height - pad;
+    return TrussBox._(scale, originX, originY, minX, minY);
+  }
+
+  final double scale, originX, originY, minX, minY;
+
+  Offset at(TrussJoint j) =>
+      Offset(originX + (j.x - minX) * scale, originY - (j.y - minY) * scale);
+
+  Offset atXY(double x, double y) =>
+      Offset(originX + (x - minX) * scale, originY - (y - minY) * scale);
+
+  /// The position in metres of a point in the panel.
+  ({double x, double y}) metresOf(Offset p) =>
+      (x: minX + (p.dx - originX) / scale, y: minY + (originY - p.dy) / scale);
+}
+
 class TrussPainter extends CustomPainter {
   TrussPainter({
     required this.model,
@@ -684,6 +836,7 @@ class TrussPainter extends CustomPainter {
     required this.selected,
     required this.colors,
     required this.background,
+    this.selectedJoint,
   });
 
   final TrussModel model;
@@ -696,27 +849,14 @@ class TrussPainter extends CustomPainter {
   final InfluenceColors colors;
   final Color background;
 
+  /// The node the editor is on, ringed on the drawing.
+  final int? selectedJoint;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (model.joints.isEmpty) return;
-    var minX = double.infinity, maxX = -double.infinity;
-    var minY = double.infinity, maxY = -double.infinity;
-    for (final j in model.joints) {
-      minX = math.min(minX, j.x);
-      maxX = math.max(maxX, j.x);
-      minY = math.min(minY, j.y);
-      maxY = math.max(maxY, j.y);
-    }
-    const pad = 46.0;
-    final w = math.max(maxX - minX, 1e-6), h = math.max(maxY - minY, 1e-6);
-    final sx = (size.width - 2 * pad) / w;
-    final sy = (size.height - 2 * pad - 40) / h;
-    final scale = math.min(sx, sy);
-    final originX = pad + (size.width - 2 * pad - w * scale) / 2;
-    final originY = size.height - pad;
-
-    Offset px(TrussJoint j) =>
-        Offset(originX + (j.x - minX) * scale, originY - (j.y - minY) * scale);
+    final box = TrussBox.of(model.joints, size);
+    Offset px(TrussJoint j) => box.at(j);
 
     var peak = 1e-9;
     for (final f in forces) {
@@ -784,6 +924,24 @@ class TrussPainter extends CustomPainter {
       final p = px(model.joints[i]);
       canvas.drawCircle(p, 3.4, Paint()..color = colors.line);
       obstacles.add(Rect.fromCircle(center: p, radius: 5));
+      if (selectedJoint == i) {
+        canvas.drawCircle(
+          p,
+          9,
+          Paint()
+            ..color = colors.accent
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6,
+        );
+        drawLabel(
+          canvas,
+          'N${i + 1}',
+          Offset(p.dx + 10, p.dy - 14),
+          color: colors.accent,
+          size: 9.5,
+          bold: true,
+        );
+      }
     }
 
     // supports

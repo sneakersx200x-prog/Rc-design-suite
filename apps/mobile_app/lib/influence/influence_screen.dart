@@ -10,6 +10,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/system/tokens.dart';
+import '../design/usage_guide.dart';
+import '../design/value_row.dart';
 import 'beam_model.dart';
 import 'equation.dart';
 import 'load_path.dart';
@@ -22,6 +24,7 @@ import 'influence_painters.dart';
 import 'building_frame_view.dart';
 import 'hall_frame_view.dart';
 import 'frame_view.dart';
+import 'influence_guide.dart';
 import 'truss_custom.dart';
 import 'truss_model.dart';
 import 'truss_solver.dart';
@@ -61,6 +64,13 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   double _span = 6.0;
   double _pos = 2.5;
   double _patch = 2.0;
+
+  /// The shape of the distributed load: 0 uniform, 1 triangular, 2 trapezoid.
+  /// A triangle and a trapezoid are the same object as a uniform load with
+  /// w2 = 0 or two different intensities, so nothing downstream needs a new
+  /// type.
+  int _distShape = 0;
+  double _w2 = 3.0;
   double _p = 10.0;
   double _w = 5.0;
   double _couple = 9.0;
@@ -87,24 +97,46 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
 
   // ---- جمالون حر: العقد والأعضاء بيد المستخدم ----
   bool _freeTruss = false;
-  String _jointsText = '0,0\n4,0\n8,0\n0,3\n4,3\n8,3';
-  String _membersText = '0,1\n1,2\n3,4\n4,5\n0,3\n1,4\n2,5\n0,4\n4,2';
+  static const String _jointsText = '0,0\n4,0\n8,0\n0,3\n4,3\n8,3';
+  static const String _membersText =
+      '0,1\n1,2\n3,4\n4,5\n0,3\n1,4\n2,5\n0,4\n4,2';
   int _pinJoint = 0;
   int _rollerJoint = 2;
   bool _freeEdited = false;
   int? _pathFrom;
   int? _pathTo; // أول ما المستخدم يعدّل، اللافتة EXAMPLE تتشال
 
+  // ---- الحمل المحدد على الكمرة ----
+  //
+  // A load that has been added had no handle: the sliders went on making a new
+  // one and nothing on the drawing said which load they would move. These are
+  // the fix - the load the sliders edit, the drag in progress, and the note that
+  // says a load landed and is now selected.
+  int? _selectedLoad;
+  String? _addNotice;
+  int? _dragLoad;
+
+  /// Where the finger went down on the beam, so a fast drag still picks the
+  /// load it started on: the pan's own start position is already past the
+  /// touch slop by the time it is reported.
+  Offset? _panDownAt;
+
+  // ---- الجمالون الحر: عقد وأعضاء بصفوف ----
+  //
+  // The nodes and members were two text areas that took "x,y" and "i,j", and a
+  // wrong line was rejected with a message about the syntax. They are rows now:
+  // a node has an x box and a y box, a member has two pickers, and nothing has
+  // to be remembered.
+  late List<TrussJoint> _joints;
+  late List<(int, int)> _pairs;
+  int? _selectedJoint;
+  bool _placingNode = false;
+  int? _dragNode;
+
   // ---- عربة أحمال متحركة ----
   int _axles = 2;
   double _axleSpacing = 2.0;
   double _axleKN = 50;
-  late final TextEditingController _jointsCtl = TextEditingController(
-    text: _jointsText,
-  );
-  late final TextEditingController _membersCtl = TextEditingController(
-    text: _membersText,
-  );
   double _trussP = 10.0;
   final List<BeamLoad> _addedLoads = [];
   String _member = 'D1';
@@ -135,25 +167,15 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   };
 
   BeamModel get _model {
-    final length = _length;
-    final pos = _pos.clamp(0.0, length);
     final loads = <BeamLoad>[];
     // لو فيه أحمال مضافة، هي اللي بتحكم — الحمل اللي على السلايدرز بيبقى للمعاينة بس
     if (_addedLoads.isNotEmpty) {
       loads.addAll(_addedLoads);
       return BeamModel(spans: _spans, supports: _supports, loads: loads);
     }
-    switch (_kind) {
-      case LoadKind.point:
-        loads.add(BeamLoad.point(pos, _p));
-      case LoadKind.distributed:
-        final len = math.min(_patch, length);
-        var a = pos - len / 2;
-        a = a.clamp(0.0, length - len);
-        loads.add(BeamLoad.uniform(a, a + len, _w));
-      case LoadKind.moment:
-        loads.add(BeamLoad.couple(pos, _couple));
-    }
+    // The drawing and the analysis read the same load: the draft is built once,
+    // in _currentLoad, and the picture is of what was solved.
+    loads.add(_currentLoad());
     return BeamModel(spans: _spans, supports: _supports, loads: loads);
   }
 
@@ -167,7 +189,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       case LoadKind.distributed:
         final len = math.min(_patch, length);
         final a = (pos - len / 2).clamp(0.0, length - len);
-        return BeamLoad.uniform(a, a + len, _w);
+        final w2 = switch (_distShape) {
+          0 => _w,
+          1 => 0.0,
+          _ => _w2,
+        };
+        return BeamLoad.distributed(a, a + len, _w, w2);
       case LoadKind.moment:
         return BeamLoad.couple(pos, _couple);
     }
@@ -184,16 +211,39 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     }
   }
 
-  /// الجمالون الحر: قراءة النص + بناء الموديل، أو سبب الرفض.
+  /// الجمالون الحر: العقد والأعضاء اللي في المحرر، أو سبب الرفض.
   ({TrussModel? model, String? error}) get _freeResult {
-    final parsed = parseTrussInput(
-      jointsText: _jointsText,
-      membersText: _membersText,
-    );
-    if (parsed.error != null) return (model: null, error: parsed.error);
+    if (_joints.length < 3) {
+      return (
+        model: null,
+        error: 'الجمالون محتاج ٣ عقد على الأقل — عندك ${_joints.length}.',
+      );
+    }
+    if (_pairs.isEmpty) {
+      return (model: null, error: 'مفيش أعضاء — ضيف عضو واحد على الأقل.');
+    }
+    final members = <TrussMember>[];
+    for (final (i, j) in _pairs) {
+      if (i == j ||
+          i < 0 ||
+          j < 0 ||
+          i >= _joints.length ||
+          j >= _joints.length) {
+        continue;
+      }
+      final a = _joints[i], b = _joints[j];
+      if ((a.x - b.x).abs() < 1e-9 && (a.y - b.y).abs() < 1e-9) continue;
+      members.add(TrussMember(i, j, label: 'M${members.length + 1}'));
+    }
+    if (members.isEmpty) {
+      return (
+        model: null,
+        error: 'مفيش أعضاء صالحة — كل عضو لازم يوصل عقدتين مختلفتين.',
+      );
+    }
     return buildFreeTruss(
-      joints: parsed.joints,
-      members: parsed.members,
+      joints: _joints,
+      members: members,
       pinJoint: _pinJoint,
       rollerJoint: _rollerJoint,
       loadJoint: _trussLoad,
@@ -259,6 +309,23 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     _kinds = _kindsFor(_pattern);
     _selectedSupport = widget.initialSupport;
     _section = math.min(_section, _length);
+    // The free truss opens on the example it always opened on, read once
+    // through the parser that used to read the text areas, so the default shape
+    // is the same one.
+    final parsed = parseTrussInput(
+      jointsText: _jointsText,
+      membersText: _membersText,
+    );
+    _joints = parsed.error == null
+        ? List<TrussJoint>.of(parsed.joints)
+        : [
+            const TrussJoint(0, 0),
+            const TrussJoint(4, 0),
+            const TrussJoint(8, 0),
+          ];
+    _pairs = parsed.error == null
+        ? [for (final m in parsed.members) (m.i, m.j)]
+        : [(0, 1), (1, 2)];
   }
 
   @override
@@ -284,6 +351,8 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
         children: [
           _tabs(p),
+          UsageGuideRow(guide: influenceGuideForTab(_tab)),
+          const SizedBox(height: 10),
           if (_tab == 0)
             ..._beamBody(p, colors)
           else if (_tab == 1)
@@ -321,10 +390,26 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       _chips(
         p,
         'نوع الحمل',
-        const ['مركّز', 'موزّع', 'مثلث', 'عزم'],
+        const ['مركّز', 'موزّع', 'عزم'],
         _kind.index,
-        (i) => setState(() => _kind = LoadKind.values[i]),
+        (i) => setState(() {
+          _kind = LoadKind.values[i];
+          // The chips describe the load the sliders are about to make, so
+          // picking one lets go of the load that was selected.
+          _selectedLoad = null;
+        }),
       ),
+      if (_kind == LoadKind.distributed)
+        _chips(
+          p,
+          'شكل الموزّع',
+          const ['منتظم', 'مثلث', 'شبه منحرف'],
+          _distShape,
+          (i) => setState(() {
+            _distShape = i;
+            _selectedLoad = null;
+          }),
+        ),
       _card(p, [
         Row(
           children: [
@@ -345,7 +430,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 2, bottom: 2),
             child: Text(
-              'دوس على أي ركيزة في الرسمة تغيّر نوعها لوحدها. المفصلية والبعجل بيدّوا نفس الأرقام في كمرة بأحمال رأسية — الفرق بيظهر في الإطار.',
+              'دوس على ركيزة تغيّر نوعها، وعلى حمل تحدده.',
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
@@ -354,102 +439,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ),
           ),
         const SizedBox(height: 4),
-        _slider(p, 'طول البحر', _span, 2, 12, (v) {
-          setState(() {
-            _span = v;
-            _pos = _pos.clamp(0.0, _spanCount * v);
-            _section = _section.clamp(0.0, _spanCount * v);
-          });
-        }, unit: 'm'),
-        _slider(
-          p,
-          'مكان الحمل',
-          _pos.clamp(0.0, model.length),
-          0,
-          model.length,
-          (v) => setState(() => _pos = v),
-          unit: 'm',
-        ),
-        if (_kind == LoadKind.distributed)
-          _slider(
-            p,
-            'طول الحمل',
-            _patch,
-            0.5,
-            model.length,
-            (v) => setState(() => _patch = v),
-            unit: 'm',
-          ),
-        switch (_kind) {
-          LoadKind.point => _slider(
-            p,
-            'قيمة الحمل P',
-            _p,
-            1,
-            50,
-            (v) => setState(() => _p = v),
-            unit: 'kN',
-          ),
-          LoadKind.distributed => _slider(
-            p,
-            'شدة الحمل w',
-            _w,
-            1,
-            30,
-            (v) => setState(() => _w = v),
-            unit: 'kN/m',
-          ),
-          LoadKind.moment => _slider(
-            p,
-            'قيمة العزم M',
-            _couple,
-            1,
-            40,
-            (v) => setState(() => _couple = v),
-            unit: 'kNm',
-          ),
-        },
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            OutlinedButton(
-              onPressed: () => setState(() => _addedLoads.add(_currentLoad())),
-              child: const Text('أضف الحمل ده للكمرة'),
-            ),
-            const SizedBox(width: 8),
-            if (_addedLoads.isNotEmpty)
-              TextButton(
-                onPressed: () => setState(_addedLoads.clear),
-                child: const Text('امسح الأحمال المضافة'),
-              ),
-          ],
-        ),
-        for (var i = 0; i < _addedLoads.length; i++)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${i + 1}. ${_loadLabel(_addedLoads[i])}',
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    color: p.textPrimary,
-                    fontSize: 10.5,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () => setState(() => _addedLoads.removeAt(i)),
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Text(
-                    'حذف',
-                    style: TextStyle(color: p.error, fontSize: 10),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        ..._loadEditor(p, model),
       ]),
       if (!solution.ok)
         _card(p, [
@@ -525,11 +515,6 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _card(p, [
           _title(p, 'خطوط التأثير — حِمل وحدة بيمشي على البحر'),
           const SizedBox(height: 2),
-          Text(
-            'كل رسمة لوحدها بمقياسها: ردود الأفعال، ثم القص، ثم العزم.',
-            style: TextStyle(color: p.textSecondary, fontSize: 11),
-          ),
-          const SizedBox(height: 4),
           _slider(
             p,
             'مقطع القراءة',
@@ -712,10 +697,6 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         textDirection: TextDirection.ltr,
         style: TextStyle(color: p.textSecondary, fontSize: 9.5, height: 1.4),
       ),
-      Text(
-        'قيم المحرك من نفس خط التأثير المرسوم فوق — الفرق لازم يبقى صفر.',
-        style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
-      ),
     ]);
   }
 
@@ -806,75 +787,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            'العقدة: سطر «x,y» بالأمتار. العضو: سطر «i,j» بأرقام العقد (من 0). '
-            'مثال: 0,0 · 4,0 · 0,3 و0,1 · 1,2 · 0,2.',
-            style: TextStyle(
-              color: p.textSecondary,
-              fontSize: 10.5,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'العقد (${base.joints.length})',
-            style: TextStyle(
-              color: p.textPrimary,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          TextField(
-            controller: _jointsCtl,
-            maxLines: 4,
-            style: TextStyle(
-              color: p.textPrimary,
-              fontSize: 12,
-              fontFeatures: Type.tabular,
-            ),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: p.surfaceAlt,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.control),
-              ),
-            ),
-            onChanged: (v) => setState(() {
-              _jointsText = v;
-              _freeEdited = true;
-            }),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'الأعضاء (${base.members.length})',
-            style: TextStyle(
-              color: p.textPrimary,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          TextField(
-            controller: _membersCtl,
-            maxLines: 4,
-            style: TextStyle(
-              color: p.textPrimary,
-              fontSize: 12,
-              fontFeatures: Type.tabular,
-            ),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: p.surfaceAlt,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.control),
-              ),
-            ),
-            onChanged: (v) => setState(() {
-              _membersText = v;
-              _freeEdited = true;
-            }),
-          ),
+          ..._trussEditor(p),
           const SizedBox(height: 6),
           Text(
             'الإسناد: مفصل عند عقدة $_pinJoint ورولر عند عقدة $_rollerJoint — '
@@ -1210,13 +1123,354 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
 
   Widget _footnote(Palette p) => _card(p, [
     Text(
-      'الأرقام دي من نفس المحرك اللي بيتقارن بالحلول المغلقة '
-      '\u2066(M = PL/4)\u2069، \u2066(R = P(L-a)/L)\u2069، \u2066(5wL/8)\u2069 '
-      'في الاختبار الآلي، والنتيجة مطابقة لحد \u20661e-15\u2069. '
-      'الكمرة محمّلة عمودي بس، فـ \u2066N = 0\u2069.',
+      'من محرك التطبيق، ومقارنته بالحلول المغلقة في الاختبار الآلي.',
       style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.6),
     ),
   ]);
+
+  /// The load editor: one span, one load, one list.
+  ///
+  /// The sliders move the load that is selected, or the new load that has not
+  /// been added yet - never a third thing. The list is the same set of loads the
+  /// drawing shows, and a row and a load are the same object: pick one on the
+  /// drawing and its row lights up, pick the row and the ring moves.
+  List<Widget> _loadEditor(Palette p, BeamModel model) {
+    final sel = _sel;
+    final selected = sel == null ? null : _addedLoads[sel];
+    final kind = selected?.kind ?? _kind;
+    final position = selected?.x1 ?? _pos.clamp(0.0, model.length);
+    final value = selected == null
+        ? switch (_kind) {
+            LoadKind.point => _p,
+            LoadKind.distributed => _w,
+            LoadKind.moment => _couple,
+          }
+        : switch (selected.kind) {
+            LoadKind.point => selected.p,
+            LoadKind.distributed => selected.w1,
+            LoadKind.moment => selected.m,
+          };
+    final unit = switch (kind) {
+      LoadKind.point => 'kN',
+      LoadKind.distributed => 'kN/m',
+      LoadKind.moment => 'kNm',
+    };
+    final valueLabel = switch (kind) {
+      LoadKind.point => 'قيمة الحمل P',
+      LoadKind.distributed => 'شدة الحمل w',
+      LoadKind.moment => 'قيمة العزم M',
+    };
+    final valueMax = switch (kind) {
+      LoadKind.point => 50.0,
+      LoadKind.distributed => 30.0,
+      LoadKind.moment => 40.0,
+    };
+
+    return [
+      _slider(p, 'طول البحر', _span, 2, 12, (v) {
+        setState(() {
+          _span = v;
+          _pos = _pos.clamp(0.0, _spanCount * v);
+          _section = _section.clamp(0.0, _spanCount * v);
+          // A load added on a longer beam keeps its place; one that would fall
+          // outside the shorter beam is pulled to its end rather than left off
+          // the drawing with no explanation.
+          for (var i = 0; i < _addedLoads.length; i++) {
+            _addedLoads[i] = _clamped(_addedLoads[i], _spanCount * v);
+          }
+        });
+      }, unit: 'm'),
+      // What the two sliders below will move, said before they are moved.
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          children: [
+            Icon(
+              sel == null ? Icons.add_circle_outline : Icons.touch_app_outlined,
+              size: 13,
+              color: sel == null ? p.textSecondary : p.brand,
+            ),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Text(
+                sel == null
+                    ? 'السلايدرين بيحرّكوا: حمل جديد لسه ما اتضافش.'
+                    : 'السلايدرين بيحرّكوا: الحمل رقم ${sel + 1} المحدد.',
+                style: TextStyle(
+                  color: sel == null ? p.textSecondary : p.brand,
+                  fontSize: 10.5,
+                  fontWeight: sel == null ? FontWeight.w400 : FontWeight.w700,
+                ),
+              ),
+            ),
+            if (sel != null)
+              InkWell(
+                onTap: () => setState(() => _selectedLoad = null),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'إلغاء التحديد',
+                    style: TextStyle(color: p.textSecondary, fontSize: 10),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      _slider(
+        p,
+        sel == null ? 'مكان الحمل' : 'مكان الحمل المحدد',
+        position,
+        0,
+        model.length,
+        (v) {
+          setState(() {
+            if (sel != null) {
+              _addedLoads[sel] = _moved(_addedLoads[sel], v);
+            } else {
+              _pos = v;
+            }
+          });
+        },
+        unit: 'm',
+      ),
+      if (kind == LoadKind.distributed)
+        _slider(
+          p,
+          'طول الحمل',
+          selected == null ? _patch : (selected.x2 - selected.x1),
+          0.5,
+          model.length,
+          (v) {
+            setState(() {
+              if (sel != null) {
+                _addedLoads[sel] = _resized(_addedLoads[sel], v);
+              } else {
+                _patch = v;
+              }
+            });
+          },
+          unit: 'm',
+        ),
+      _slider(p, valueLabel, value, 0, valueMax, (v) {
+        setState(() {
+          if (sel != null) {
+            _addedLoads[sel] = _revalued(_addedLoads[sel], v);
+          } else {
+            switch (_kind) {
+              case LoadKind.point:
+                _p = v;
+              case LoadKind.distributed:
+                _w = v;
+              case LoadKind.moment:
+                _couple = v;
+            }
+          }
+        });
+      }, unit: unit),
+      // A distributed load that is not uniform has two intensities, and both
+      // are his numbers: the second one is drawn and solved, so it is a slider
+      // of its own and not a shape inferred from the first.
+      if (kind == LoadKind.distributed &&
+          (selected == null
+              ? _distShape == 2
+              : (selected.w1 - selected.w2).abs() > 1e-9))
+        _slider(
+          p,
+          'الشدة عند الطرف التاني',
+          selected == null ? _w2 : selected.w2,
+          0,
+          valueMax,
+          (v) {
+            setState(() {
+              if (sel != null) {
+                _addedLoads[sel] = BeamLoad.distributed(
+                  _addedLoads[sel].x1,
+                  _addedLoads[sel].x2,
+                  _addedLoads[sel].w1,
+                  v,
+                );
+              } else {
+                _w2 = v;
+              }
+            });
+          },
+          unit: unit,
+        ),
+      const SizedBox(height: 4),
+      Row(
+        children: [
+          OutlinedButton(
+            onPressed: () => setState(() {
+              _addedLoads.add(_currentLoad());
+              _selectedLoad = _addedLoads.length - 1;
+              _addNotice =
+                  'اتضاف حمل رقم ${_addedLoads.length} واتحدد — حرّكه بالسلايدر، أو اسحبه على الرسمة.';
+            }),
+            child: Text(sel == null ? 'أضف الحمل ده للكمرة' : 'أضف حمل جديد'),
+          ),
+          const SizedBox(width: 8),
+          if (_addedLoads.isNotEmpty)
+            TextButton(
+              onPressed: () => setState(() {
+                _addedLoads.clear();
+                _selectedLoad = null;
+                _addNotice = null;
+              }),
+              child: const Text('امسح الأحمال المضافة'),
+            ),
+        ],
+      ),
+      if (_addNotice != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            _addNotice!,
+            style: TextStyle(color: p.brand, fontSize: 10.5, height: 1.4),
+          ),
+        ),
+      for (var i = 0; i < _addedLoads.length; i++)
+        InkWell(
+          onTap: () => setState(() {
+            _selectedLoad = i;
+            _addNotice = null;
+          }),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            decoration: BoxDecoration(
+              color: _selectedLoad == i
+                  ? p.brand.withValues(alpha: 0.12)
+                  : p.surfaceAlt,
+              borderRadius: BorderRadius.circular(Radii.control),
+              border: Border.all(
+                color: _selectedLoad == i ? p.brand : p.border,
+              ),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  '${i + 1}. ${_loadLabel(_addedLoads[i])}',
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    color: p.textPrimary,
+                    fontSize: 10.5,
+                    height: 1.4,
+                    fontWeight: _selectedLoad == i
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
+                const Spacer(),
+                if (_selectedLoad == i)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Text(
+                      'محدد',
+                      style: TextStyle(color: p.brand, fontSize: 9.5),
+                    ),
+                  ),
+                InkWell(
+                  onTap: () => setState(() {
+                    _addedLoads.removeAt(i);
+                    if (_selectedLoad == i) {
+                      _selectedLoad = null;
+                    } else if (_selectedLoad != null && _selectedLoad! > i) {
+                      _selectedLoad = _selectedLoad! - 1;
+                    }
+                  }),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Text(
+                      'حذف',
+                      style: TextStyle(color: p.error, fontSize: 10),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ];
+  }
+
+  /// The selected load, when there is one that still exists.
+  int? get _sel =>
+      (_selectedLoad != null &&
+          _selectedLoad! >= 0 &&
+          _selectedLoad! < _addedLoads.length)
+      ? _selectedLoad
+      : null;
+
+  /// The same load at a new position, its length and value kept.
+  BeamLoad _moved(BeamLoad l, double x) {
+    final length = _length;
+    switch (l.kind) {
+      case LoadKind.point:
+        return BeamLoad.point(x.clamp(0.0, length), l.p);
+      case LoadKind.distributed:
+        final span = (l.x2 - l.x1).abs();
+        final a = x.clamp(0.0, math.max(0.0, length - span)).toDouble();
+        return BeamLoad.distributed(a, a + span, l.w1, l.w2);
+      case LoadKind.moment:
+        return BeamLoad.couple(x.clamp(0.0, length), l.m);
+    }
+  }
+
+  /// The same load with a new length, its start kept.
+  BeamLoad _resized(BeamLoad l, double span) {
+    if (l.kind != LoadKind.distributed) return l;
+    final end = math.min(l.x1 + math.max(0.1, span), _length);
+    return BeamLoad.distributed(l.x1, end, l.w1, l.w2);
+  }
+
+  /// The same load with a new magnitude.
+  BeamLoad _revalued(BeamLoad l, double v) {
+    switch (l.kind) {
+      case LoadKind.point:
+        return BeamLoad.point(l.x1, v);
+      case LoadKind.distributed:
+        return BeamLoad.distributed(l.x1, l.x2, v, l.w2);
+      case LoadKind.moment:
+        return BeamLoad.couple(l.x1, v);
+    }
+  }
+
+  /// The same load, kept inside a beam that just changed length.
+  BeamLoad _clamped(BeamLoad l, double length) {
+    switch (l.kind) {
+      case LoadKind.point:
+        return BeamLoad.point(l.x1.clamp(0.0, length), l.p);
+      case LoadKind.distributed:
+        final a = l.x1.clamp(0.0, length);
+        final b = l.x2.clamp(a, length);
+        return BeamLoad.distributed(a, b, l.w1, l.w2);
+      case LoadKind.moment:
+        return BeamLoad.couple(l.x1.clamp(0.0, length), l.m);
+    }
+  }
+
+  /// The load whose handle is under the finger, if any.
+  int? _loadAt(BeamBox box, BeamModel model, Offset at) {
+    for (var i = model.loads.length - 1; i >= 0; i--) {
+      final handle = BeamSketchPainter.handleOf(
+        box,
+        model.loads[i],
+        model.length,
+      );
+      if ((handle - at).distance < 22) return i;
+    }
+    // A finger on the beam under a load, not exactly on its handle, picks it
+    // too: the arrow is 50 px tall and the handle is only its tip.
+    if (at.dy > box.y - 56 && at.dy < box.y + 6) {
+      for (var i = model.loads.length - 1; i >= 0; i--) {
+        final l = model.loads[i];
+        final x = box.xOf(l.x1, model.length);
+        if ((at.dx - x).abs() < 14) return i;
+      }
+    }
+    return null;
+  }
 
   Widget _beamPanel(
     Palette p,
@@ -1231,15 +1485,47 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           final box = beamBox(Size(c.maxWidth, 220));
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onPanDown: (_) => setState(() => _dragging = true),
-            onPanEnd: (_) => setState(() => _dragging = false),
-            onPanCancel: () => setState(() => _dragging = false),
-            onPanUpdate: (d) {
-              setState(
-                () => _pos = box.metresOf(d.localPosition.dx, model.length),
-              );
+            onPanDown: (d) => _panDownAt = d.localPosition,
+            onPanStart: (d) {
+              final hit = _loadAt(box, model, _panDownAt ?? d.localPosition);
+              setState(() {
+                if (hit != null) {
+                  _selectedLoad = hit;
+                  _dragLoad = hit;
+                  _addNotice = null;
+                } else {
+                  _dragging = true;
+                }
+              });
             },
+            onPanUpdate: (d) {
+              final x = box.metresOf(d.localPosition.dx, model.length);
+              setState(() {
+                if (_dragLoad != null && _dragLoad! < _addedLoads.length) {
+                  _addedLoads[_dragLoad!] = _moved(_addedLoads[_dragLoad!], x);
+                } else {
+                  _pos = x;
+                }
+              });
+            },
+            onPanEnd: (_) => setState(() {
+              _dragging = false;
+              _dragLoad = null;
+            }),
+            onPanCancel: () => setState(() {
+              _dragging = false;
+              _dragLoad = null;
+            }),
             onTapDown: (d) {
+              final hit = _loadAt(box, model, d.localPosition);
+              if (hit != null) {
+                setState(() {
+                  _selectedLoad = hit;
+                  _addNotice = null;
+                  _selectedSupport = null;
+                });
+                return;
+              }
               for (var i = 0; i < model.spanEnds.length; i++) {
                 final sx = box.xOf(model.spanEnds[i], model.length);
                 if ((d.localPosition.dx - sx).abs() < 22 &&
@@ -1250,6 +1536,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               }
               setState(() {
                 _selectedSupport = null;
+                _selectedLoad = null;
                 _pos = box.metresOf(d.localPosition.dx, model.length);
               });
             },
@@ -1260,12 +1547,273 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 dragging: _dragging,
                 colors: colors,
                 background: p.surface,
+                selectedLoad: _sel,
               ),
             ),
           );
         },
       ),
     );
+  }
+
+  // ------------------------------------------------- الجمالون الحر: المحرر ---
+
+  /// The node and member editor: rows, pickers and a tap on the drawing.
+  ///
+  /// The text areas asked him to remember two syntaxes and told him he was
+  /// wrong in a sentence about commas. A node is now a row with an x box and a
+  /// y box, a member is two pickers, and a tap on the drawing puts a node where
+  /// he tapped - so the model is built by looking at it, not by remembering
+  /// how it is written.
+  List<Widget> _trussEditor(Palette p) {
+    return [
+      Row(
+        children: [
+          _title(p, 'العقد (${_joints.length})'),
+          const Spacer(),
+          TextButton.icon(
+            onPressed: _addNode,
+            icon: const Icon(Icons.add, size: 16),
+            label: const Text('عقدة'),
+          ),
+        ],
+      ),
+      Text(
+        'كل عقدة ليها x و y. دوس على «دوس على الرسمة» وتقدر تضيف عقدة مكان '
+        'دوسك بالظبط، وتسحب أي عقدة على الرسمة تغيّر مكانها.',
+        style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.45),
+      ),
+      const SizedBox(height: 6),
+      for (var i = 0; i < _joints.length; i++) _nodeRow(p, i),
+      const SizedBox(height: 4),
+      Row(
+        children: [
+          _title(p, 'الأعضاء (${_pairs.length})'),
+          const Spacer(),
+          TextButton.icon(
+            onPressed: _addMember,
+            icon: const Icon(Icons.add, size: 16),
+            label: const Text('عضو'),
+          ),
+        ],
+      ),
+      for (var k = 0; k < _pairs.length; k++) _memberRow(p, k),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          _pick(
+            p,
+            'دوس على الرسمة يضيف عقدة',
+            _placingNode,
+            () => setState(() => _placingNode = !_placingNode),
+          ),
+          _pick(p, 'امسح التحديد', _selectedJoint == null, () {
+            setState(() => _selectedJoint = null);
+          }),
+        ],
+      ),
+    ];
+  }
+
+  Widget _nodeRow(Palette p, int i) {
+    final selected = _selectedJoint == i;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: selected ? p.brand.withValues(alpha: 0.10) : p.surfaceAlt,
+        borderRadius: BorderRadius.circular(Radii.control),
+        border: Border.all(color: selected ? p.brand : p.border),
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => setState(() => _selectedJoint = selected ? null : i),
+            child: SizedBox(
+              width: 30,
+              child: Text(
+                'N${i + 1}',
+                style: TextStyle(
+                  color: selected ? p.brand : p.textPrimary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          Text('x', style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          _NumField(
+            key: ValueKey('node-x-$i'),
+            initial: _joints[i].x,
+            onChanged: (v) => setState(() {
+              _joints[i] = TrussJoint(v, _joints[i].y);
+              _freeEdited = true;
+            }),
+          ),
+          const SizedBox(width: 6),
+          Text('y', style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          _NumField(
+            key: ValueKey('node-y-$i'),
+            initial: _joints[i].y,
+            onChanged: (v) => setState(() {
+              _joints[i] = TrussJoint(_joints[i].x, v);
+              _freeEdited = true;
+            }),
+          ),
+          const Spacer(),
+          InkWell(
+            onTap: () => _deleteNode(i),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Icon(Icons.close, size: 14, color: p.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _memberRow(Palette p, int k) {
+    final (i, j) = _pairs[k];
+    final from = i >= 0 && i < _joints.length ? i : 0;
+    final to = j >= 0 && j < _joints.length ? j : (_joints.length > 1 ? 1 : 0);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: p.surfaceAlt,
+        borderRadius: BorderRadius.circular(Radii.control),
+        border: Border.all(color: p.border),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 34,
+            child: Text(
+              'M${k + 1}',
+              style: TextStyle(
+                color: p.textPrimary,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Text('من', style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          _nodePicker(
+            p,
+            from,
+            (v) => setState(() {
+              _pairs[k] = (v, _pairs[k].$2);
+              _freeEdited = true;
+            }),
+          ),
+          Text('إلى', style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          _nodePicker(
+            p,
+            to,
+            (v) => setState(() {
+              _pairs[k] = (_pairs[k].$1, v);
+              _freeEdited = true;
+            }),
+          ),
+          const Spacer(),
+          InkWell(
+            onTap: () => setState(() {
+              _pairs.removeAt(k);
+              _freeEdited = true;
+            }),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Icon(Icons.close, size: 14, color: p.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _nodePicker(Palette p, int value, void Function(int) onPick) {
+    final safe = value < _joints.length ? value : 0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: DropdownButton<int>(
+        value: safe,
+        isDense: true,
+        underline: const SizedBox.shrink(),
+        dropdownColor: p.surface,
+        style: TextStyle(
+          color: p.textPrimary,
+          fontSize: 11,
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+        ),
+        items: [
+          for (var n = 0; n < _joints.length; n++)
+            DropdownMenuItem<int>(value: n, child: Text('N${n + 1}')),
+        ],
+        onChanged: (v) {
+          if (v != null) onPick(v);
+        },
+      ),
+    );
+  }
+
+  /// A node where the frame is widest and lowest: the next one is beside the
+  /// last, on the same line, which is where a chord node usually goes.
+  void _addNode() {
+    setState(() {
+      final xs = _joints.map((j) => j.x);
+      final ys = _joints.map((j) => j.y);
+      final x = xs.isEmpty ? 0.0 : xs.reduce(math.max) + 4.0;
+      final y = ys.isEmpty ? 0.0 : ys.reduce(math.min);
+      _joints.add(TrussJoint(x, y));
+      _selectedJoint = _joints.length - 1;
+      _freeEdited = true;
+      if (_pinJoint >= _joints.length) _pinJoint = 0;
+      if (_rollerJoint >= _joints.length) _rollerJoint = _joints.length - 1;
+    });
+  }
+
+  /// A node where he tapped, in metres.
+  void _addNodeAt(double x, double y) {
+    setState(() {
+      _joints.add(TrussJoint(x, y));
+      _selectedJoint = _joints.length - 1;
+      _freeEdited = true;
+    });
+  }
+
+  void _deleteNode(int i) {
+    setState(() {
+      _joints.removeAt(i);
+      // Every member that used it goes with it, and the ones above it move
+      // down with the list: a member pointing at a node that is no longer
+      // there is not a shape, it is a mistake.
+      _pairs = [
+        for (final (a, b) in _pairs)
+          if (a != i && b != i) (a > i ? a - 1 : a, b > i ? b - 1 : b),
+      ];
+      if (_selectedJoint == i) {
+        _selectedJoint = null;
+      } else if (_selectedJoint != null && _selectedJoint! > i) {
+        _selectedJoint = _selectedJoint! - 1;
+      }
+      if (_pinJoint == i) _pinJoint = 0;
+      if (_rollerJoint == i) _rollerJoint = 0;
+      _freeEdited = true;
+    });
+  }
+
+  void _addMember() {
+    setState(() {
+      if (_joints.length < 2) return;
+      final a = _selectedJoint ?? 0;
+      final b = (a + 1) % _joints.length;
+      _pairs.add((a, b));
+      _freeEdited = true;
+    });
   }
 
   Widget _trussPanel(
@@ -1280,43 +1828,88 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       height: 250,
       child: LayoutBuilder(
         builder: (context, c) {
+          final size = Size(c.maxWidth, 250);
+          final box = TrussBox.of(base.joints, size);
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onPanDown: (_) => setState(() => _dragging = true),
-            onPanEnd: (_) => setState(() => _dragging = false),
-            onPanCancel: () => setState(() => _dragging = false),
-            onPanUpdate: (d) {
-              // snap the travelling load to the nearest bottom-chord joint
-              final width = c.maxWidth;
-              final t = ((d.localPosition.dx - 46) / (width - 92)).clamp(
-                0.0,
-                1.0,
-              );
-              setState(() => _trussLoad = (t * _panels).round());
+            onPanStart: (d) {
+              final hit = _jointNear(box, base, d.localPosition);
+              setState(() {
+                if (hit != null) {
+                  _selectedJoint = hit;
+                  _dragNode = hit;
+                  _freeEdited = true;
+                } else {
+                  _dragging = true;
+                }
+              });
             },
+            onPanUpdate: (d) {
+              final at = box.metresOf(d.localPosition);
+              setState(() {
+                if (_dragNode != null && _dragNode! < _joints.length) {
+                  // A node follows the finger, to the nearest 0.1 m, so the
+                  // coordinates he reads are the coordinates he drew.
+                  _joints[_dragNode!] = TrussJoint(
+                    (at.x * 10).roundToDouble() / 10,
+                    (at.y * 10).roundToDouble() / 10,
+                  );
+                } else {
+                  final hit = _jointNear(box, base, d.localPosition);
+                  if (hit != null) _trussLoad = hit;
+                }
+              });
+            },
+            onPanEnd: (_) => setState(() {
+              _dragging = false;
+              _dragNode = null;
+            }),
+            onPanCancel: () => setState(() {
+              _dragging = false;
+              _dragNode = null;
+            }),
             onTapDown: (d) {
-              final width = c.maxWidth;
-              final t = ((d.localPosition.dx - 46) / (width - 92)).clamp(
-                0.0,
-                1.0,
-              );
-              setState(() => _trussLoad = (t * _panels).round());
+              // Placing a node is a mode, so a tap that was meant to read the
+              // shape does not add one: the mode is named on the editor row.
+              if (_placingNode && _freeTruss) {
+                final at = box.metresOf(d.localPosition);
+                _addNodeAt(
+                  (at.x * 10).roundToDouble() / 10,
+                  (at.y * 10).roundToDouble() / 10,
+                );
+                return;
+              }
+              final hit = _jointNear(box, base, d.localPosition);
+              if (hit == null) return;
+              setState(() {
+                _selectedJoint = hit;
+                _trussLoad = hit.clamp(0, base.joints.length - 1);
+              });
             },
             child: CustomPaint(
               painter: TrussPainter(
                 model: base,
                 forces: forces,
-                loadJoint: _trussLoad.clamp(0, _panels),
+                loadJoint: _trussLoad.clamp(0, base.joints.length - 1),
                 pathJoints: path.joints,
                 selected: selected,
                 colors: colors,
                 background: p.surface,
+                selectedJoint: _selectedJoint,
               ),
             ),
           );
         },
       ),
     );
+  }
+
+  /// The node under the finger, if any.
+  int? _jointNear(TrussBox box, TrussModel model, Offset at) {
+    for (var i = 0; i < model.joints.length; i++) {
+      if ((box.at(model.joints[i]) - at).distance < 18) return i;
+    }
+    return null;
   }
 
   /// Load cases and the envelope: every case solved, and each extreme named.
@@ -2240,6 +2833,27 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     ),
   );
 
+  Widget _pick(Palette p, String label, bool on, VoidCallback tap) =>
+      GestureDetector(
+        onTap: tap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: on ? p.brand : p.surfaceAlt,
+            borderRadius: BorderRadius.circular(Radii.pill),
+            border: Border.all(color: on ? p.brand : p.border),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: on ? Colors.white : p.textPrimary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
+
   Widget _chips(
     Palette p,
     String label,
@@ -2301,35 +2915,93 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     void Function(double) onChanged, {
     String unit = '',
   }) {
-    final lo = math.min(min, max), hi = math.max(min, max);
-    final v = value.clamp(lo, hi);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(label, style: TextStyle(color: p.textSecondary, fontSize: 11)),
-            const Spacer(),
-            Text(
-              '${fmt(v)} $unit',
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                color: p.textPrimary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                fontFeatures: Type.tabular,
-              ),
-            ),
-          ],
+    // The shared row: a slider and a typing box on one value (see
+    // design/value_row.dart). The palette argument stays in the signature
+    // because every call site passes it and the widget reads its colours from
+    // the theme, which is the same palette the screen is drawn in.
+    return ValueRow(
+      label: label,
+      value: value,
+      min: min,
+      max: max,
+      unit: unit,
+      onChanged: onChanged,
+    );
+  }
+}
+
+/// A compact number box for a row that has no slider: a node's x or y.
+///
+/// It keeps its own text, so typing in it does not rebuild it under the caret,
+/// and it reports only when the text is a number. A node placed by a tap on the
+/// drawing writes into it through [initial], which is why the value is synced
+/// back when it changes from outside.
+class _NumField extends StatefulWidget {
+  const _NumField({super.key, required this.initial, required this.onChanged});
+
+  final double initial;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_NumField> createState() => _NumFieldState();
+}
+
+class _NumFieldState extends State<_NumField> {
+  late final TextEditingController _ctl = TextEditingController(
+    text: formatNumber(widget.initial),
+  );
+
+  @override
+  void didUpdateWidget(_NumField old) {
+    super.didUpdateWidget(old);
+    if ((widget.initial - old.initial).abs() > 1e-9) {
+      final text = formatNumber(widget.initial);
+      if (_ctl.text != text) _ctl.text = text;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(6),
+      borderSide: BorderSide(color: scheme.onSurface.withValues(alpha: 0.16)),
+    );
+    return SizedBox(
+      width: 56,
+      height: 26,
+      child: TextField(
+        controller: _ctl,
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
         ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 3,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-          ),
-          child: Slider(value: v, min: lo, max: hi, onChanged: onChanged),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: 11,
+          color: scheme.onSurface,
         ),
-      ],
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: scheme.onSurface.withValues(alpha: 0.05),
+          contentPadding: const EdgeInsets.symmetric(vertical: 6),
+          border: border,
+          enabledBorder: border,
+        ),
+        onChanged: (raw) {
+          final v = parseNumber(raw);
+          if (v != null) widget.onChanged(v);
+        },
+      ),
     );
   }
 }

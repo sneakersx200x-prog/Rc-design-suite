@@ -69,9 +69,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('حر').first);
     await tester.pumpAndSettle();
-    // عضو ناقص: نفس العقد بتسعة أعضاء → ميكانيزم
-    final field = find.byType(TextField).last;
-    await tester.enterText(field, '0,1\n1,2\n3,4\n4,5\n0,3\n1,4\n2,5\n0,4');
+    // عضو ناقص: نفس العقد بتمان أعضاء → ميكانيزم.
+    //
+    // The members are rows now, not a text area: a member is removed by its own
+    // delete button, which is the sixth close icon on the screen (the six node
+    // rows come first).
+    await tester.tap(find.byIcon(Icons.close).at(6));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(InfluenceScreen),

@@ -312,6 +312,55 @@ class PortalJointDesign {
   double get utilisation => qUjmaxKN <= 0 ? double.infinity : qUjhKN / qUjmaxKN;
 }
 
+/// The hoops inside the joint: the part of "the joint is designed by 6-6" that
+/// a steel fixer can build from.
+///
+/// The clause's own numbers are the check (Eq [6-58]) and the confinement
+/// condition (item 7). Neither of them tells anyone what to tie, so this is the
+/// schedule that goes with them:
+///
+///   - the diameter is the column's tie, which is an input on this screen;
+///   - the spacing is the column's own end-zone spacing, because a joint is the
+///     end zone of the column above and below it. That rule is the column
+///     engine's (15 phi capped at 200 mm, and 100 mm in the end zone), and this
+///     class cites it as the column's, not as 6-6's: the printed 6-6 pages read
+///     for this screen were 6-64 to 6-68, and the hoop spacing of the joint
+///     itself was not among the numbers read there. Saying which clause each
+///     number stands on is the difference between a schedule and a guess.
+///   - the count is how many of those fit across the joint's depth, which is
+///     the beam's depth by the joint's own definition.
+class PortalJointHoops {
+  const PortalJointHoops({
+    required this.diaMm,
+    required this.spacingMm,
+    required this.legs,
+    required this.count,
+    required this.depthMm,
+    required this.spacingSource,
+    required this.ajNeededMm2,
+    required this.bjNeededMm,
+    required this.beamWidthNeededMm,
+  });
+
+  final double diaMm, spacingMm;
+  final int legs, count;
+  final double depthMm;
+
+  /// The rule the spacing comes from, in words, so the reader knows whose
+  /// number it is.
+  final String spacingSource;
+
+  /// What Eq [6-58] needs the joint's area to be when the check fails, mm2, and
+  /// the effective width that gives it at this column depth, mm. Zero when the
+  /// check passes: a number here would invite a change nobody needs.
+  final double ajNeededMm2, bjNeededMm;
+
+  /// The beam width the joint would need at this column depth, mm, when the
+  /// clause's own answer - enlarge the joint - is the action. Zero when it
+  /// passes.
+  final double beamWidthNeededMm;
+}
+
 /// The continuous cage: the column's bars running on into the beam, and what
 /// that costs in anchorage through the joint.
 class PortalContinuityDesign {
@@ -432,6 +481,7 @@ class PortalFrameDesign {
     required this.columnUtilisation,
     required this.columnFix,
     required this.joint,
+    required this.hoops,
     required this.continuity,
     required this.verdict,
     required this.reason,
@@ -451,6 +501,9 @@ class PortalFrameDesign {
   final PortalColumnFix columnFix;
 
   final PortalJointDesign joint;
+
+  /// The hoops the joint is tied with, and what the check needs if it fails.
+  final PortalJointHoops hoops;
   final PortalContinuityDesign continuity;
 
   /// WORKING, REVIEW or FAIL, in the words the rest of the app uses.
@@ -465,6 +518,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final column = _checkColumn(input, analysis);
   final columnFix = _columnFix(input, analysis, column);
   final joint = _designJoint(input, beam, analysis);
+  final hoops = _jointHoops(input, joint);
   final continuity = _designContinuity(input, beam);
 
   var verdict = 'WORKING';
@@ -518,6 +572,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
     columnUtilisation: column.utilisation,
     columnFix: columnFix,
     joint: joint,
+    hoops: hoops,
     continuity: continuity,
     verdict: verdict,
     reason: reason,
@@ -765,6 +820,50 @@ PortalJointDesign _designJoint(
     beamAreaMm2: beamArea,
     confinedFaceAreaMm2: faceArea,
     confinementRatio: ratio,
+  );
+}
+
+/// The hoops in the joint, and the number the joint would need to reach when
+/// Eq [6-58] fails.
+PortalJointHoops _jointHoops(PortalFrameInput input, PortalJointDesign joint) {
+  // The column's own end-zone spacing: 15 phi capped at 200 mm, and the end
+  // zone is the tighter 100 mm. Taken as the spacing in the joint, which is the
+  // column's end zone above and below it.
+  final byFactor = 15 * input.columnBarMm;
+  final mid = math.min(byFactor, 200.0);
+  final spacing = math.min(mid, 100.0);
+  final depth = input.beamDepthMm;
+  final count = (depth / spacing).ceil() + 1;
+  final inner = input.columnFaceBars > 2 ? input.columnFaceBars - 2 : 0;
+  final legs = 2 + 2 * inner;
+
+  // Eq [6-58] inverted: the area the joint needs to carry the demand it has.
+  const gammaC = 1.5;
+  final root = math.sqrt(input.fcu / gammaC);
+  final ajNeeded = joint.passes || root <= 0
+      ? 0.0
+      : joint.qUjhKN * 1000 / (joint.kj * root);
+  final bjNeeded = input.columnDepthMm <= 0
+      ? 0.0
+      : ajNeeded / input.columnDepthMm;
+  // b_j = min(b + 2 c2, b + 2x); the beam width that reaches it at this column
+  // depth is the width itself, so the answer is what b would have to be for
+  // b_j to be b_j needed.
+  final widthNeeded = ajNeeded <= 0
+      ? 0.0
+      : math.max(0.0, bjNeeded - 2 * input.columnDepthMm);
+
+  return PortalJointHoops(
+    diaMm: input.stirrupMm,
+    spacingMm: spacing,
+    legs: legs,
+    count: count,
+    depthMm: depth,
+    spacingSource:
+        'column end zone: 15 phi capped at 200 mm, 100 mm at the end',
+    ajNeededMm2: ajNeeded,
+    bjNeededMm: bjNeeded,
+    beamWidthNeededMm: widthNeeded,
   );
 }
 

@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/combined_footing_screen.dart';
+import 'package:astruct/footings_project.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -30,7 +31,11 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  setUp(CombinedFootingProject.resetShared);
+  // Both shared stores, or a golden's picture depends on which test ran first.
+  setUp(() {
+    CombinedFootingProject.resetShared();
+    FootingsProject.resetShared();
+  });
   setUpAll(_loadFonts);
 
   Future<void> pump(WidgetTester t, String tab) async {
