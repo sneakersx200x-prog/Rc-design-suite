@@ -34,8 +34,25 @@ Future<String> _detailCode(WidgetTester tester) async {
   return label.trailing ?? '';
 }
 
-int _drawnBars(WidgetTester tester) =>
-    tester.widget<ColumnSectionDrawing>(find.byType(ColumnSectionDrawing)).bars;
+/// The bars the section drawing drew, scrolled to first.
+///
+/// The detail tab is a lazy list, so the drawing is only built once the list has
+/// scrolled to it. Reading it without scrolling made this test depend on how tall
+/// the blocks above it are, not on what the drawing says: on a head where nothing
+/// about the drawing had changed it failed with "Bad state: No element" from the
+/// finder, which reads as a blank screen and was not one. Scrolling first makes
+/// the assertion about the drawing's own content, and a drawing that is genuinely
+/// absent now fails on the scroll rather than on the finder.
+Future<int> _drawnBars(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.byType(ColumnSectionDrawing),
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  return tester
+      .widget<ColumnSectionDrawing>(find.byType(ColumnSectionDrawing))
+      .bars;
+}
 
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
@@ -74,7 +91,7 @@ void main() {
     await tester.tap(find.text(worst.code));
     await tester.pumpAndSettle();
     expect(await _detailCode(tester), '${worst.code} · group ${worst.group}');
-    expect(_drawnBars(tester), worst.barCount);
+    expect(await _drawnBars(tester), worst.barCount);
 
     final other = design.groups.firstWhere((g) => g.code != worst.code);
     await tester.tap(find.text('GROUPS'));
@@ -83,7 +100,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await _detailCode(tester), '${other.code} · group ${other.group}');
-    expect(_drawnBars(tester), other.barCount);
+    expect(await _drawnBars(tester), other.barCount);
   });
 
   testWidgets('the detail card names the selected column', (tester) async {
