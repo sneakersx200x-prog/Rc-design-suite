@@ -45,7 +45,7 @@ Future<void> _draw(WidgetTester tester, Offset from, Offset delta) async {
 void main() {
   test('a drawn line becomes a wall of its own length', () {
     const line = PlanDrawnLine(a: Offset(0, 0), b: Offset(5, 0));
-    final wall = wallFromLine(line, 3);
+    final wall = wallFromLine(line, 'W3');
     expect(wall.id, 'W3');
     expect(wall.length, closeTo(5000, 1e-6));
     expect(wall.x0, closeTo(0, 1e-9));
@@ -58,7 +58,7 @@ void main() {
 
   test('a diagonal line carries its place, not only its length', () {
     const line = PlanDrawnLine(a: Offset(1, 2), b: Offset(4, 6));
-    final wall = wallFromLine(line, 1);
+    final wall = wallFromLine(line, 'W1');
     expect(wall.length, closeTo(5000, 1e-6));
     expect(wall.x0, closeTo(1, 1e-9));
     expect(wall.y0, closeTo(2, 1e-9));

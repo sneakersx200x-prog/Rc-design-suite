@@ -348,17 +348,25 @@ class StateChip extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerRight,
-        child: Text(
-          statusText(word),
-          maxLines: 1,
-          softWrap: false,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 9.5,
-            letterSpacing: 1.3,
-            fontWeight: FontWeight.w800,
-            color: color,
+        // A word made of Latin letters and digits inside a right-to-left
+        // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
+        // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip is
+        // a code, not prose, so it is laid out left to right whatever the
+        // screen's direction is.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            statusText(word),
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 9.5,
+              letterSpacing: 1.3,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
           ),
         ),
       ),
@@ -397,7 +405,7 @@ class SheetTabs extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: index == i ? MColors.blue500 : Colors.transparent,
+              color: index == i ? MColors.selection : Colors.transparent,
               width: 2,
             ),
           ),
@@ -496,7 +504,7 @@ class SectionLabel extends StatelessWidget {
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
       letterSpacing: 1.1,
-      color: ours ? MColors.blue500 : context.palette.mutedDeep,
+      color: ours ? MColors.selection : context.palette.mutedDeep,
     );
 
     // The name and the note beside it are both measured before the row is laid
@@ -713,7 +721,10 @@ class SheetField extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(color: MColors.blue500, width: 1.4),
+                    borderSide: BorderSide(
+                      color: MColors.selection,
+                      width: 1.4,
+                    ),
                   ),
                 ),
                 onChanged: onChanged,

@@ -307,11 +307,19 @@ const Map<String, double> kDeflectionWaiverRatio = {
 
 /// What table (4-10) asks of one solid slab, and whether it applies at all.
 ///
-/// The conditions of cl. 4-3-1-3 have to hold together: ordinary buildings,
+/// The conditions of cl. 4-3-1-3-1 have to hold together: ordinary buildings,
 /// uniform loads that are not heavy, a live load up to 5 kN/m2, spans up to 6 m
-/// and cantilevers up to 2 m. Where one fails the table does not apply and the
-/// deflection is calculated: the effective moment of inertia of cl. 4-3-4
-/// (p. 4-60) with the limits of pp. 4-63 and 4-64.
+/// and cantilevers up to 2 m. They are read on p. 4-64, under the heading
+/// «الكمرات والبلاطات ذات الاتجاه الواحد والكوابل»: the parent clause
+/// 4-3-1-3 «نسبة البحر الخالص إلى العمق الكلي» is the heading above it on the
+/// same page, so the conditions are the sub-clause's, not the parent's.
+/// Where one fails the table does not apply and the
+/// deflection is calculated: the effective moment of inertia of cl. 4-3-2
+/// (p. 4-66) with the limits of pp. 4-63 and 4-64.
+///
+/// The clause number here was 4-3-4, taken from the code's own index, which
+/// lists the effective moment of inertia under 4-3-4. The index is wrong: the
+/// clause is 4-3-2, «حالات حدود التشخير», and the page that prints it is 4-66.
 ///
 /// At exactly 6.00 m the clause contradicts itself: para (a) says under 6 m,
 /// para (d) says over 6 m, and the table's own title says up to and including

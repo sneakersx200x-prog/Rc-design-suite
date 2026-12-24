@@ -2,6 +2,17 @@
 //
 // Kept out of the screen so the drawing reads the same list the screen writes:
 // a second reader would be a second truth about where the walls are.
+//
+// THE ID TRAP, read this before writing a wall from a drawing. A wall's id is
+// its name, and the row with the same id is REPLACED. A drawing that numbers
+// its own lines W1, W2 ... and saves them as they are will therefore replace
+// W1 - a wall somebody designed - with a line drawn on a sheet, and the steel
+// that belonged to W1 goes with it. The loss is invisible: the plan looks
+// right and the schedule is short. So an id is taken from THIS list at the
+// moment of the write (the next free number), never from the drawing's own
+// counter, and walls are written one row at a time through saveWallRow and
+// deleteWallRow - never as a list read earlier, which would also drop every
+// row the other writer added since.
 
 import 'dart:convert';
 
@@ -50,6 +61,10 @@ List<WallInput>? projectWalls() {
             hBarSpacingMm: (e['hBarSpacing'] as num?)?.toDouble(),
             endBarCount: (e['endBars'] as num?)?.toInt(),
             endBarDiaMm: (e['endBarDia'] as num?)?.toDouble(),
+            // And the layer the drawing put it on, which came with the plan
+            // editor. Both fields belong: one is the seismic requirement the
+            // walls screen reads, the other is where the drawing put the wall.
+            layer: e['layer'] as String?,
           ),
     ];
   } catch (_) {
@@ -82,15 +97,48 @@ void saveWallRow(WallInput wall) {
   _writeWalls(out);
 }
 
-/// Takes one row out of the project's walls, by name. A name the project does
-/// not hold is not an error: the row is already gone, and the screen reads the
-/// list back and shows what is really there.
-void deleteWallRow(String id) {
+/// Takes one row out of the project's walls, by name, and refuses when the row
+/// carries a design.
+///
+/// A wall with loads is a wall somebody designed: its steel is in the schedule
+/// and in the BOQ, and a delete that takes it out is a delete that takes a
+/// designed wall out of the building. The refusal returns its reason, so the
+/// screen can say why rather than appearing to have done nothing. A name the
+/// project does not hold is not an error: the row is already gone.
+String? deleteWallRow(String id, {bool fromDesignScreen = false}) {
   final held = projectWalls() ?? const <WallInput>[];
+  final row = held.where((w) => w.id == id).firstOrNull;
+  // The walls screen shows the design on the row it is deleting, and the tap is
+  // deliberate; a drawing surface does not. So the refusal guards the path that
+  // has no design in front of it, which is the one that loses a wall silently.
+  if (row != null && row.carriesDesign && !fromDesignScreen) {
+    return 'wall $id carries a design: its loads are set and its steel is in '
+        'the schedule. Clear the loads on the walls screen first, or delete it '
+        'there, where the design is on the screen you are deleting.';
+  }
   _writeWalls([
     for (final w in held)
       if (w.id != id) w,
   ]);
+  return null;
+}
+
+/// The next free wall name, read from the store at the moment of the write.
+///
+/// The count of rows is not the name. A project holding W1 to W4 and W6 has
+/// five rows, so `length + 1` is W6 - a wall somebody designed, replaced by a
+/// line drawn on a sheet, with the steel that belonged to it. The name comes
+/// from the highest number the store holds, never from how many rows there are.
+String nextWallId() {
+  final held = projectWalls() ?? const <WallInput>[];
+  var highest = 0;
+  for (final w in held) {
+    final m = RegExp(r'^W(\d+)$').firstMatch(w.id);
+    if (m == null) continue;
+    final n = int.tryParse(m.group(1)!) ?? 0;
+    if (n > highest) highest = n;
+  }
+  return 'W${highest + 1}';
 }
 
 /// The one writer of walls/list: the same shape [projectWalls] reads. A row the
@@ -126,6 +174,9 @@ void _writeWalls(List<WallInput> walls) {
           'hBarSpacing': w.hBarSpacingMm,
           'endBars': w.endBarCount,
           'endBarDia': w.endBarDiaMm,
+          // The layer the drawing put it on, so opening the drawing again
+          // finds the wall where it was put and not on a default.
+          if (w.layer != null) 'layer': w.layer,
         },
     ]),
   );

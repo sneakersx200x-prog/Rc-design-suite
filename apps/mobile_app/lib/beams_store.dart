@@ -58,6 +58,18 @@ List<BeamInput>? projectBeams() {
   }
 }
 
+/// The next member name: D1, D2 ... counted from the names the project holds.
+/// One counter for the list: two screens counting their own is how two members
+/// are both handed D3, and then one of them is written over.
+String nextBeamId() {
+  var most = 0;
+  for (final b in projectBeams() ?? const <BeamInput>[]) {
+    final n = int.tryParse(b.id.replaceFirst(RegExp('^D'), ''));
+    if (n != null && n > most) most = n;
+  }
+  return 'D${most + 1}';
+}
+
 /// Writes one member: the row with this name replaces the one already there,
 /// and a member with a new name is added at the end.
 void saveBeamRow(BeamInput beam) {

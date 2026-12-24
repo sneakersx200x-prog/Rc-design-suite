@@ -144,7 +144,6 @@ dxf/column_dxf.dart	57	1	code:The lap factor from ECP 203-2025 Table 4-9, in mul
 dxf/column_dxf.dart	60	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
 dxf/column_dxf.dart	65	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
 dxf/column_dxf.dart	67	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/dxf_document.dart	0.05	1	bare
 dxf/dxf_document.dart	180	2	bare
 dxf/dxf_document.dart	90.0001	2	bare
 dxf/dxf_set.dart	24	1	bare
@@ -531,3 +530,19 @@ column_seismic_detail.dart	25	1	code:cl 6-8-1-3, p.6-80: the concrete grade of a
 column_seismic_detail.dart	300	1	code:cl 6-8-2-3-2 (أ), p.6-87: the least dimension of a column of an adequate-ductility frame is not below 300 mm
 column_seismic_detail.dart	0.40	2	code:cl 6-8-2-3-2 (أ), p.6-87: the ratio of the smaller section dimension to the larger is preferably not below 0.40
 column_seismic_detail.dart	500	1	code:cl 6-8-2-2-3 (أ), p.6-84: at f_y 500 the bar term is 6 d_b, and at 420 it is 8 d_b
+drawing_units.dart	0.05	1	unit:a half of a tenth of a millimetre: the rounding tolerance that decides whether a length is printed whole (12000) or with one decimal (12345.6). It is a printing tolerance, not a design value.
+plan_editor/plan_editor_screen.dart	0.05	2	unit:a tap nearer than 50 mm to the point just placed is the same point: a finger on a phone is worth about 5 mm of slop at 1:1, and 50 mm is the smallest run a wall can be and still be a wall. Below it the second tap is read as a cancel.
+plan_editor/plan_geometry.dart	360	2	unit:degrees in a full turn. The angle of a run is reported in the half-open interval [0, 360) so a wall drawn upwards and one drawn downwards cannot both read 0.
+plan_editor/plan_geometry.dart	0.05	1	unit:an angle within 0.05 degrees of a whole degree prints as that degree; the same printing tolerance as the lengths, applied to the angle text.
+plan_editor/plan_doc.dart	9	1	unit:a length below a nanometre of a metre is a zero-length run: it is the guard against dividing by a length that is zero in floating point, not a drawn length.
+plan_editor/plan_doc.dart	0.02	2	unit:20 mm. Two wall ends nearer than that are the same point, and two columns nearer than that are the same column: the snap grid is a quarter metre, so anything under 20 mm is the same node tapped twice.
+plan_editor/plan_doc.dart	0.10	2	unit:100 mm. A hole narrower than that in either direction is a slip of the finger and not an opening: the smallest stair well or duct on a plan is wider than 100 mm.
+plan_editor/plan_doc.dart	80	1	unit:the undo depth. A drawing is small enough to keep 80 whole copies, and 80 steps back is further than a man draws before he stops to look.
+plan_editor/plan_canvas.dart	5	1	unit:5 screen pixels. A finger that moves less than that has not panned the drawing, it has tapped it: the same slop Material uses to tell a tap from a drag.
+plan_editor/plan_canvas.dart	700	1	unit:700 ms is a long press: held shorter than that the finger was resting, not asking for a menu.
+plan_editor/plan_canvas.dart	7	1	unit:the grid coarsens by doubling at most 7 times (0.25 m to 32 m), so a zoomed-out sheet shows a readable grid instead of a grey haze.
+plan_editor/plan_canvas.dart	34	1	unit:34 screen pixels. A dimension shorter than that cannot hold its number without the number crossing its own line, so it is not drawn.
+plan_editor/plan_canvas.dart	42	1	unit:42 screen pixels is the shortest scale bar worth drawing, and 110 the longest before it is a ruler across the sheet.
+plan_editor/plan_canvas.dart	110	1	unit:110 screen pixels: the top of the scale bar's range, chosen so the bar stays inside the sheet at every zoom.
+plan_editor/plan_canvas.dart	18	1	unit:18 screen pixels. Below that the scale bar is shorter than its own ticks and is not drawn.
+plan_screen.dart	0.03	2	unit:30 mm. Two column centres nearer than that sit on the same grid line: the drawing snaps to the quarter metre, so a millimetre of a finger is not a second line.

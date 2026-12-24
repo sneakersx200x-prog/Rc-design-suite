@@ -37,6 +37,20 @@ class MColors {
   static const selection = Color(0xFFF2F2EE);
   static const onSelection = Color(0xFF000000);
 
+  /// The ground of a drawing space: absolute black, the user's own word for
+  /// it. A dark grey is not black on an OLED screen - it reads as grey.
+  static const black = Color(0xFF000000);
+
+  /// One step above the drawing ground, for the chrome that sits around it.
+  /// The canvas is the deepest level on the screen; the bars above it are a
+  /// step up so the eye can tell where the sheet ends.
+  static const surfaceDeep = Color(0xFF0D0D0C);
+  static const surfaceDeepAlt = Color(0xFF141413);
+  static const borderDeep = Color(0xFF2A2A26);
+
+  /// The sheet's secondary ink, for the design-system palette that aliases it.
+  static const mutedSheet = Color(0xFF9C9C9C);
+
   // Content
   static const page = Color(0xFFF3F6FB);
   static const card = Color(0xFFFFFFFF);
@@ -217,6 +231,32 @@ class SheetPalette {
   /// hand the design-system [Palette] the brightness it is actually painted
   /// in, rather than asking the Material theme, which can be a different one.
   final Brightness brightness;
+
+  /// The drawing sheet, black: the plan editor's own canvas, the way a drawing
+  /// space looks in the CAD he already uses. Not a dark theme - a drawing
+  /// ground - so the lines are bright on it and nothing is black on black.
+  static const SheetPalette cad = SheetPalette(
+    ground: Color(0xFF000000),
+    groundTop: Color(0xFF0D0D0C),
+    groundBottom: Color(0xFF0D0D0C),
+    grid: Color(0xFF242424),
+    ink: Color(0xFFF4F4F4),
+    inkSoft: Color(0xFFD6D6D6),
+    muted: Color(0xFF9C9C9C),
+    mutedDeep: Color(0xFF7C7C7C),
+    hairline: Color(0xFF2A2A26),
+    card: Color(0xFF141413),
+    fill: Color(0xFFFFFFFF),
+    brand: Color(0xFFFF9A4D),
+    review: Color(0xFFFFC24B),
+    fail: Color(0xFFFF6B6B),
+    pass: Color(0xFF4CD97B),
+    rebar: Color(0xFF9FE0F0),
+    open: Color(0xFF8C93A8),
+    label: Color(0xFF9C9C98),
+    online: Color(0xFF4CD97B),
+    brightness: Brightness.dark,
+  );
 
   /// The palette in force where [context] is drawn: the only reader of the
   /// palette in the app.

@@ -562,15 +562,28 @@ class _WallsScreenState extends State<WallsScreen> {
       ),
     );
     if (result == null) return;
-    setState(() {
-      // One row in, one row out. The screen used to hold the whole list and
-      // write it back, which erased any wall the plan editor added while this
-      // screen was open - and the plan editor is the other writer of this key.
-      if (result.deleted) {
-        deleteWallRow(_walls[index!].id);
-      } else {
-        saveWallRow(result.wall!);
+    // One row in, one row out. The screen used to hold the whole list and write
+    // it back, which erased any wall the plan editor added while this screen was
+    // open - and the plan editor is the other writer of this key.
+    if (result.deleted) {
+      // A wall that carries a design is not deleted: its steel is in the
+      // schedule, and a delete here would take a designed wall out of the
+      // building with nothing on the screen to say so. The refusal says why.
+      final refusal = deleteWallRow(
+        _walls[index!].id,
+        // The design is on the screen this tap is made on: the man is deleting
+        // the wall he is looking at, not a row a drawing wrote over.
+        fromDesignScreen: true,
+      );
+      if (refusal != null) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr(refusal))));
+        return;
       }
+    } else {
+      saveWallRow(result.wall!);
+    }
+    setState(() {
       // The demo rows are placeholders, not his building: the first wall he
       // saves starts the project's own list, and the placeholders were never
       // written, so they simply stop being shown.
