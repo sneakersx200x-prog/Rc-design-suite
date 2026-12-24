@@ -10,11 +10,14 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/design/footing_drawings.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/footing_screen.dart';
+
+import 'app_frame.dart';
 
 /// The footing the DETAIL tab says it is showing, read from its section label.
 String _detailCode(WidgetTester tester) {
@@ -38,11 +41,18 @@ Future<void> _loadManrope() async {
 
 void main() {
   setUp(() {
+    AppState.instance.project = null;
     FootingsProject.resetShared();
-    // The screen designs on the allowable the project enters. There is no
-    // default any more: table (3-16) is refused by the number register, so a
-    // project without this number gets no footing at all.
+    AppState.instance.startProjectIfNone('footing screen test');
+    enterLoads();
+    AppState.instance.touch('model', 'fcu', 30.0);
+    AppState.instance.touch('model', 'fy', 400.0);
+    AppState.instance.reseedFootingsFromChain();
+    // A footing is sized on the soil report's capacity, so a project without one has no footings.
     FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+    FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
+    AppState.instance.saveFootings();
   });
   setUpAll(_loadManrope);
 
