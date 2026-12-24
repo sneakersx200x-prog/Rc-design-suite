@@ -53,8 +53,11 @@ void main() {
     await t.pumpAndSettle();
     // Stated seismic: the number on the row is now explicitly NOT the seismic
     // one, in the stronger colour.
+    // The clause's own spacing is computed and printed from the design's bars,
+    // and the sentence says the row is not it.
     expect(find.textContaining('ORDINARY rule'), findsOneWidget);
-    expect(find.textContaining('do not use it as one'), findsOneWidget);
+    expect(find.textContaining('do not use it as the seismic one'), findsOneWidget);
+    expect(find.textContaining('s0 = '), findsOneWidget);
 
     await t.tap(find.text('not seismic'));
     await t.pumpAndSettle();

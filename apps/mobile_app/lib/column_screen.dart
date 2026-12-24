@@ -497,6 +497,36 @@ class _ColumnScreenState extends State<ColumnScreen> {
     );
   }
 
+  /// The confinement spacing 6-8-2-2-3 asks for, on the worst column in the
+  /// list, or null when there is no group to take it from.
+  ///
+  /// The worst is the smallest: the tightest spacing is the one that governs a
+  /// set, and naming the column it came from is what lets a reader find it.
+  ({double s0Mm, String governedBy, double elsewhereMm, String code})?
+  _seismicS0() {
+    final groups = design.groups;
+    if (groups.isEmpty) return null;
+    ({double s0Mm, String governedBy, double elsewhereMm, String code})? worst;
+    for (final g in groups) {
+      final leastSide = g.bMm < g.hMm ? g.bMm : g.hMm;
+      final r = seismicConfinementSpacing(
+        smallestBarMm: design.config.barDiaMm,
+        stirrupDiaMm: design.config.stirrupDiaMm,
+        leastSideMm: leastSide,
+        fy: design.config.fy,
+      );
+      if (worst == null || r.s0Mm < worst.s0Mm) {
+        worst = (
+          s0Mm: r.s0Mm,
+          governedBy: r.governedBy,
+          elsewhereMm: confinementSpacingElsewhere(r.s0Mm),
+          code: g.code,
+        );
+      }
+    }
+    return worst;
+  }
+
   List<Widget> _groups() {
     final groups = design.groups;
     return [
@@ -535,7 +565,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       // The classification the three seismic rules wait on, and the rule the
       // engine does not implement, both said on the surface and not only in the
       // register.
-      const _ColumnSeismicControl(),
+      _ColumnSeismicControl(s0: _seismicS0()),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(
@@ -1971,7 +2001,11 @@ class _EditRowState extends State<_EditRow> {
 /// stated is not "not seismic" - one is nobody having answered, the other is an
 /// answer - and the note under it prints which one it got.
 class _ColumnSeismicControl extends StatefulWidget {
-  const _ColumnSeismicControl();
+  const _ColumnSeismicControl({required this.s0});
+
+  /// The spacing the clause asks for, computed by the screen from the design's
+  /// own bars, or null when there is nothing to compute it from.
+  final ({double s0Mm, String governedBy, double elsewhereMm, String code})? s0;
 
   @override
   State<_ColumnSeismicControl> createState() => _ColumnSeismicControlState();
@@ -2009,7 +2043,7 @@ class _ColumnSeismicControlState extends State<_ColumnSeismicControl> {
           // state above, so the control's own setState rebuilds it. As a
           // sibling it kept the state it was built with, and a reader could
           // choose 'seismic' and still be told 'nobody has said'.
-          _ColumnConfinementNote(state: state),
+          _ColumnConfinementNote(state: state, s0: widget.s0),
         ],
       ),
     );
@@ -2024,19 +2058,35 @@ class _ColumnSeismicControlState extends State<_ColumnSeismicControl> {
 /// to say which case the rows are in AND what the number on them actually is,
 /// or an engineer reads the ordinary spacing as the seismic one.
 class _ColumnConfinementNote extends StatelessWidget {
-  const _ColumnConfinementNote({required this.state});
+  const _ColumnConfinementNote({required this.state, this.s0});
 
   final String state;
+  final ({double s0Mm, String governedBy, double elsewhereMm, String code})? s0;
 
   @override
   Widget build(BuildContext context) {
     final text = state == 'seismic'
-        ? tr(
-            'Stated as seismic, and the seismic confinement is not '
-            'implemented: cl 6-8-2-2-3, p.6-84 asks for s0 in the critical '
-            'region. The stirrup spacing on these rows is the ORDINARY rule '
-            'and is not the seismic one - do not use it as one.',
-          )
+        ? (s0 == null
+              ? tr(
+                  'Stated as seismic, and the seismic confinement is not '
+                  'implemented: cl 6-8-2-2-3, p.6-84 asks for s0 in the '
+                  'critical region. The stirrup spacing on these rows is the '
+                  'ORDINARY rule and is not the seismic one - do not use it as '
+                  'one.',
+                )
+              : trf(
+                  'Stated as seismic. cl 6-8-2-2-3, p.6-84 asks s0 = {0} mm '
+                  '({1}), the tightest of the list, on {2}; the spacing '
+                  'elsewhere is 2 s0 = {3} mm capped at 200. The stirrup '
+                  'spacing printed on these rows is the ORDINARY rule and is '
+                  'NOT this - do not use it as the seismic one.',
+                  [
+                    sym(s0!.s0Mm.toStringAsFixed(0)),
+                    s0!.governedBy,
+                    s0!.code,
+                    sym(s0!.elsewhereMm.toStringAsFixed(0)),
+                  ],
+                ))
         : state == 'gravity'
         ? tr(
             'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the '

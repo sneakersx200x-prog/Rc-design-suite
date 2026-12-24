@@ -1,0 +1,72 @@
+// cl 6-8-2-2-3, printed p.6-84 (PDF 277), read by eye: in the critical region
+// s0 is the least of
+//
+//   8 x the smallest longitudinal bar at fy 420,
+//   6 x at fy 500,
+//   24 x the stirrup diameter,
+//   half the least dimension of the section,
+//   150 mm
+//
+// and the spacing elsewhere is 2 s0 capped at 200 mm, with the first stirrup at
+// s0/2 from the beam-column interface.
+//
+// The 500 MPa case is the one that would have been missed by a rule that took
+// 8 d_b unconditionally: on fy 500 steel it spaces the confinement a third
+// wider than the clause allows, in the region that does the work.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
+
+void main() {
+  test('fy 420 takes 8 d_b, and at 16 mm bars that governs', () {
+    final r = seismicConfinementSpacing(
+      smallestBarMm: 16,
+      stirrupDiaMm: 8,
+      leastSideMm: 400,
+      fy: 420,
+    );
+    // 8 x 16 = 128 against 24 x 8 = 192, 400/2 = 200 and 150.
+    expect(r.s0Mm, 128);
+    expect(r.governedBy, contains('8'));
+  });
+
+  test('fy 500 takes 6 d_b, a third tighter on the same bars', () {
+    final r = seismicConfinementSpacing(
+      smallestBarMm: 16,
+      stirrupDiaMm: 8,
+      leastSideMm: 400,
+      fy: 500,
+    );
+    expect(r.s0Mm, 96);
+    expect(r.governedBy, contains('6'));
+    // The unconditional 8 d_b rule would have printed 128 here.
+    expect(r.s0Mm, lessThan(128));
+  });
+
+  test('a small section is governed by half its least dimension', () {
+    final r = seismicConfinementSpacing(
+      smallestBarMm: 16,
+      stirrupDiaMm: 8,
+      leastSideMm: 250,
+      fy: 420,
+    );
+    // 128 against 192, 125 and 150: the section governs at 125.
+    expect(r.s0Mm, 125);
+  });
+
+  test('a large bar brings the 150 mm floor into play', () {
+    final r = seismicConfinementSpacing(
+      smallestBarMm: 25,
+      stirrupDiaMm: 10,
+      leastSideMm: 600,
+      fy: 420,
+    );
+    // 200 against 240, 300 and 150.
+    expect(r.s0Mm, 150);
+  });
+
+  test('elsewhere it is 2 s0, capped at 200', () {
+    expect(confinementSpacingElsewhere(96), 192);
+    expect(confinementSpacingElsewhere(150), 200);
+  });
+}

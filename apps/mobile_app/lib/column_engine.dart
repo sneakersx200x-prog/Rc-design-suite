@@ -362,6 +362,50 @@ class ColumnLocation {
 }
 
 /// One storey group of one column location: one row of the sheet.
+/// The seismic confinement spacing of cl 6-8-2-2-3, printed p.6-84 (PDF 277).
+///
+/// `s0` in the critical region is the least of:
+///
+///   - 8 x the smallest longitudinal bar, at f_y 420 N/mm2
+///   - **6 x the smallest longitudinal bar, at f_y 500 N/mm2**
+///   - 24 x the stirrup diameter
+///   - half the least dimension of the section
+///   - 150 mm
+///
+/// The two bar cases are the clause's own, and the clause prints nothing for a
+/// steel between them; 500 and above takes 6, everything below takes 8, and the
+/// band in between is not interpolated because the code does not say to. The
+/// spacing elsewhere is 2 s0 capped at 200 mm, and the first stirrup sits at
+/// s0/2 from the beam-column interface.
+///
+/// This is the rule the engine did not have: it is not the ordinary stirrup
+/// spacing (15 x bar, 200 cap, 100 at the ends), and a column designed with the
+/// ordinary one under a seismic heading is a drawing claiming a check nobody
+/// made.
+({double s0Mm, String governedBy}) seismicConfinementSpacing({
+  required double smallestBarMm,
+  required double stirrupDiaMm,
+  required double leastSideMm,
+  required double fy,
+}) {
+  final barFactor = fy >= 500 ? 6.0 : 8.0;
+  final candidates = <(double, String)>[
+    (barFactor * smallestBarMm, '${barFactor.toStringAsFixed(0)} d_b'),
+    (24 * stirrupDiaMm, '24 d_s'),
+    (leastSideMm / 2, 'نصف أصغر بُعد'),
+    (150.0, '١٥٠ مم'),
+  ];
+  var best = candidates.first;
+  for (final c in candidates) {
+    if (c.$1 < best.$1) best = c;
+  }
+  return (s0Mm: best.$1, governedBy: best.$2);
+}
+
+/// The rest of the column's height: 2 s0, capped at 200 mm (cl 6-8-2-2-3).
+double confinementSpacingElsewhere(double s0Mm) =>
+    math.min(2 * s0Mm, 200.0);
+
 class ColumnGroupResult {
   ColumnGroupResult({
     required this.code,
