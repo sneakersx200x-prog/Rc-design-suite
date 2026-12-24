@@ -156,6 +156,7 @@ class BeamResult {
     this.sideBarDiaMm = 0,
     this.flangeSteelLine,
     this.unbracedNote,
+    this.seismicStirrups,
   ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
@@ -211,6 +212,10 @@ class BeamResult {
   /// cl 6-3-1-9 (2): the top steel across the flange, as a schedule line. It is
   /// not part of the beam's longitudinal steel and carries its own mark.
   final String? flangeSteelLine;
+
+  /// cl 6-8-2-2-3: the critical-region spacing limits, or null when the engine
+  /// was not told the beam is seismic or was not given a dimension they need.
+  final SeismicStirrupLimits? seismicStirrups;
 
   /// The sentence that says the unbraced length was a stand-in, or null when it
   /// was held.
@@ -315,6 +320,113 @@ class FlangeCondition {
   final String text;
 }
 
+/// cl 6-8-2-2-3, printed p.6-84: in a seismic beam the first link sits 50 mm
+/// from the face of the support, and the links in the critical region are no
+/// further apart than the least of h/4, 8 × the smallest longitudinal bar, 24 ×
+/// the link diameter and 200 mm; over the rest of the span, no more than the
+/// lesser of h/2 and 200 mm.
+///
+/// A null here is a number the engine does not have - a dimension it was not
+/// given, or a beam whose frame nobody stated. A zero would read as "no links
+/// needed", which is the opposite of what the clause asks, and a guessed
+/// dimension is a spacing nobody can check.
+class SeismicStirrupLimits {
+  const SeismicStirrupLimits({
+    required this.endMm,
+    required this.midMm,
+    required this.governing,
+    required this.note,
+  });
+
+  /// The first link's distance from the face of the support, mm. The clause
+  /// prints it as a number, not as a limit: 50 mm.
+  static const double firstFromFaceMm = 50;
+
+  final double? endMm;
+  final double? midMm;
+
+  /// Which of the four terms set [endMm], by the clause's own names.
+  final String? governing;
+
+  /// Why the numbers are absent, or what they are. Never empty.
+  final String note;
+
+  bool get computed => endMm != null && midMm != null;
+}
+
+SeismicStirrupLimits seismicStirrupLimits({
+  required bool? seismic,
+  required double depthMm,
+  required double smallestLongitudinalMm,
+  required double stirrupMm,
+}) {
+  if (seismic == null) {
+    return const SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'cl 6-8-2-2-3: the beam is not stated as part of a seismic frame, so '
+          'the critical-region spacing is not claimed. Stating it is what '
+          'brings the check in.',
+    );
+  }
+  if (!seismic) {
+    return const SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'cl 6-8-2-2-3: not a seismic beam, so the critical-region spacing '
+          'does not apply. The ordinary shear spacing is the one on the row.',
+    );
+  }
+  if (depthMm <= 0 || smallestLongitudinalMm <= 0 || stirrupMm <= 0) {
+    final missing = <String>[
+      if (depthMm <= 0) 'h',
+      if (smallestLongitudinalMm <= 0) 'smallest longitudinal diameter',
+      if (stirrupMm <= 0) 'link diameter',
+    ].join(', ');
+    return SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'cl 6-8-2-2-3: needs $missing, which the section did not hold. No '
+          'spacing is printed rather than a spacing with a guessed term in it.',
+    );
+  }
+  final quarter = depthMm / 4;
+  final eightBars = 8 * smallestLongitudinalMm;
+  final twentyFourLinks = 24 * stirrupMm;
+  const twoHundred = 200.0;
+  final terms = <String, double>{
+    'h/4': quarter,
+    '8 d_b': eightBars,
+    '24 d_s': twentyFourLinks,
+    '200 mm': twoHundred,
+  };
+  var governing = 'h/4';
+  var end = quarter;
+  for (final e in terms.entries) {
+    if (e.value < end) {
+      end = e.value;
+      governing = e.key;
+    }
+  }
+  final mid = depthMm / 2 < twoHundred ? depthMm / 2 : twoHundred;
+  return SeismicStirrupLimits(
+    endMm: end,
+    midMm: mid,
+    governing: governing,
+    note:
+        'cl 6-8-2-2-3: first link 50 mm from the face of the support; '
+        'critical region <= ${end.toStringAsFixed(0)} mm (set by $governing, '
+        'the least of h/4, 8 d_b, 24 d_s and 200); rest of the span '
+        '<= ${mid.toStringAsFixed(0)} mm (the lesser of h/2 and 200).',
+  );
+}
+
 BeamResult designBeam({
   required double width,
   required double depth,
@@ -366,6 +478,12 @@ BeamResult designBeam({
   double supportWidthMm = 0,
   double bearingReactionKN = 0,
   double resistingAreaMm2 = 0,
+
+  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is the
+  /// caller not having said, and then the critical-region spacing is not
+  /// claimed - the clause's limits are not applied to a beam nobody said was
+  /// seismic, and not hidden from one that is.
+  bool? seismicBeam,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
@@ -738,5 +856,11 @@ BeamResult designBeam({
     sideBarDiaMm,
     flangeSteelLine,
     unbracedNote,
+    seismicStirrupLimits(
+      seismic: seismicBeam,
+      depthMm: depth,
+      smallestLongitudinalMm: bottomBar < topBar ? bottomBar : topBar,
+      stirrupMm: stirrupBar,
+    ),
   );
 }
