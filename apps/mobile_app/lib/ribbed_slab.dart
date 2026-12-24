@@ -327,6 +327,80 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
   );
 }
 
+/// The sub-slab the blocks sit under: the topping spanning between the ribs.
+///
+/// 6-2-2-1 p.6-14 says the blocks are not effective statically, so the load
+/// between ribs is carried by the topping over the clear width, designed as a
+/// one-way slab on that span. That is the same steel [toppingSteelFor] gives:
+/// this record names the span and the moment it is designed for, so the sheet
+/// can say which sub-slab it is. The note in 6-2-2-4 that the blocks must be
+/// designed as sub-slabs is not read in this app; what is designed is the
+/// topping, and the block carries nothing.
+class HollowBlockSubSlab {
+  const HollowBlockSubSlab({
+    required this.clearSpanMm,
+    required this.momentKNmPerM,
+    required this.steelMm2PerM,
+    required this.caveat,
+  });
+
+  /// The clear width between the faces of two ribs, mm.
+  final double clearSpanMm;
+
+  /// The moment per metre on that span: w l^2 / 8.
+  final double momentKNmPerM;
+
+  /// The steel the sub-slab needs, mm2/m.
+  final double steelMm2PerM;
+
+  /// What this is and what it is not. Never empty.
+  final String caveat;
+}
+
+/// The sub-slab between two ribs.
+HollowBlockSubSlab? hollowBlockSubSlabFor({
+  required double ribSpacingMm,
+  required double ribWidthMm,
+  required double toppingMm,
+  required double wuKnm2,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+}) {
+  final clearMm = ribSpacingMm - ribWidthMm;
+  if (clearMm <= 0 || toppingMm <= 0 || wuKnm2 <= 0) return null;
+  final clearM = clearMm / 1000;
+  final moment = wuKnm2 * clearM * clearM / 8;
+  final steel = toppingSteelFor(
+    clearBetweenRibsM: clearM,
+    toppingMm: toppingMm,
+    coverMm: coverMm,
+    barMm: barMm,
+    wuKnm2: wuKnm2,
+    fcu: fcu,
+    fy: fy,
+    momentCase: SlabMomentCase.simplySupported,
+  );
+  if (steel == null) return null;
+  final provided = steel.asFlexureMm2PerM > steel.asMinMm2PerM
+      ? steel.asFlexureMm2PerM
+      : steel.asMinMm2PerM;
+  return HollowBlockSubSlab(
+    clearSpanMm: clearMm,
+    momentKNmPerM: moment,
+    steelMm2PerM: provided,
+    caveat:
+        'The blocks are not effective statically (6-2-2-1 p.6-14), so the '
+        'sub-slab between two ribs is the topping: '
+        '${clearMm.toStringAsFixed(0)} mm clear, w l^2/8 = '
+        '${moment.toStringAsFixed(1)} kNm/m, and the steel above is what it '
+        'needs. The note in 6-2-2-4 that the blocks must be designed as '
+        'sub-slabs is not read in this app, so the block itself carries '
+        'nothing here.',
+  );
+}
+
 /// What the rib's bottom bars are, and where they may stop.
 ///
 /// The note on curtailment in 6-2-2-4 is not read in this app, so nothing here
@@ -1010,6 +1084,7 @@ class RibbedPanelDesign {
     this.topSteel,
     this.hoggingKNmPerM,
     this.curtailment,
+    this.subSlab,
   });
 
   final RibbedDimensions dimensions;
@@ -1038,6 +1113,9 @@ class RibbedPanelDesign {
 
   /// The rib's bottom bars and where they may stop.
   final RibCurtailment? curtailment;
+
+  /// The sub-slab between two ribs: the topping over the clear width.
+  final HollowBlockSubSlab? subSlab;
 
   /// The two-way branch, when the panel is two-way. Null for a one-way panel.
   final RibbedTwoWayBranch? branch;
@@ -1226,6 +1304,16 @@ RibbedPanelDesign ribbedPanelDesign({
           oneWay: oneWay,
           continuous: support == RibbedSupportState.continuous,
         );
+  final subSlab = hollowBlockSubSlabFor(
+    ribSpacingMm: dimensions.ribSpacingMm,
+    ribWidthMm: dimensions.ribWidthMm,
+    toppingMm: toppingMm,
+    wuKnm2: wuKnm2,
+    coverMm: coverMm,
+    barMm: barMm,
+    fcu: fcu,
+    fy: fy,
+  );
   final topping = toppingSteelFor(
     clearBetweenRibsM: dimensions.ribSpacingMm / 1000,
     toppingMm: toppingMm,
@@ -1259,5 +1347,6 @@ RibbedPanelDesign ribbedPanelDesign({
     topSteel: topSteel,
     hoggingKNmPerM: hoggingPerM,
     curtailment: curtailment,
+    subSlab: subSlab,
   );
 }

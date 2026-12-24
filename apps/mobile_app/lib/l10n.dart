@@ -281,6 +281,7 @@ const Map<String, String> _ar = {
       'نصيب الحمل اللي الاتجاه القصير متصمم عليه',
   'the share of w the long direction is designed for':
       'نصيب الحمل اللي الاتجاه الطويل متصمم عليه',
+  'Block sub-slab': 'البلاطة الفرعية للبلوك',
   'Bottom bars': 'أسياخ العصب السفلية',
   'every bar runs the whole span': 'كل الأسياخ بتمشي البحر كله',
   'Support state': 'حالة الاستناد',

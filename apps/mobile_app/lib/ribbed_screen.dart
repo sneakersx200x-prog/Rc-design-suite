@@ -312,6 +312,17 @@ class _RibbedScreenState extends State<RibbedScreen> {
             : tr('the moment governs'),
       ),
       SheetValue(
+        label: tr('Block sub-slab'),
+        value: d.subSlab == null
+            ? tr('not set')
+            : '${d.subSlab!.clearSpanMm.toStringAsFixed(0)} mm',
+        unit: '',
+        note: d.subSlab == null
+            ? ''
+            : 'w l²/8 = ${d.subSlab!.momentKNmPerM.toStringAsFixed(1)} kNm/m'
+                  ' \u00b7 ${d.subSlab!.steelMm2PerM.toStringAsFixed(0)} mm²/m',
+      ),
+      SheetValue(
         label: tr('Distribution mesh'),
         value: d.topping!.distributionMeshMm2PerM.toStringAsFixed(0),
         unit: 'mm²/m',
@@ -489,6 +500,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
     return <String>[
       if (span != null) span,
       if (d.curtailment != null) d.curtailment!.caveat,
+      if (d.subSlab != null) d.subSlab!.caveat,
       for (final c in d.caveats)
         if (c != span) c,
     ];
