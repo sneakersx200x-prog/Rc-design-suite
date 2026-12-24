@@ -112,8 +112,10 @@ void main() {
     // the pixel: the same golden the test above holds.
     await tester.pump(const Duration(milliseconds: 280));
     await _decode(tester);
-    expect(find.byKey(kDrawingKey), findsOneWidget);
-    expect(find.byKey(kMarkKey), findsNothing);
+    // The cycle opens on the letter, and the opening is not played: this frame
+    // is the resting screen to the pixel.
+    expect(find.byKey(kMarkKey), findsOneWidget);
+    expect(find.byKey(kLogoKey), findsNothing);
     await expectLater(
       find.byType(StartScreen),
       matchesGoldenFile('goldens/start_screen.png'),
