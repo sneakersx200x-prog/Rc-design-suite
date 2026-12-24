@@ -282,13 +282,13 @@ wall in the critical region «إذا كانت قوة الضغط المحورية
 
 | clause | printed | PDF | offset |
 | --- | --- | --- | --- |
-| 6-3-1-7 | 6-37 | 228 | +191 |
+| 6-3-1-7 | 6-38 | 229 | +191 |
 | 6-3-1-9 | 6-39 | 230 | +191 |
 | 6-3-1-10 | 6-39 | 230 | +191 |
 | 6-5-1 | 6-58 | 249 | +191 |
 | 6-5-3 | 6-63 | 254 | +191 |
 
-## 6-3-1-7, printed 6-37, PDF 228, offset +191
+## 6-3-1-7, printed 6-38, PDF 229, offset +191
 
 Heading as printed: «٦-٣-١-٧ حد النحافة»:
 
@@ -299,6 +299,14 @@ Heading as printed: «٦-٣-١-٧ حد النحافة»:
 
 The cantilever limit is half the simply-supported one, on both terms, and only for a
 cantilever held against side sway at the support. That qualifier is in the clause.
+
+**This clause was recorded as printed 6-37, PDF 228, and it is printed 6-38, PDF 229.**
+Page 228 (printed 6-37) carries figures 6-20-c and 6-20-d and ends at 6-3-1-6
+«القطاعات الحرجة للعزوم وقوى القص»; the heading «٦-٣-١-٧ حد النحافة» is the next
+page, read on a 400 dpi crop of PDF 229, whose footer prints «صفحة رقم: ٦-٣٨». The
+same page carries the heading of 6-3-1-8 below it, which this file already placed
+on 6-38 — so the two records now agree instead of contradicting each other.
+
 
 ## 6-3-1-9, printed 6-39, PDF 230, offset +191
 
@@ -547,7 +555,7 @@ agent who owns it.
 | 6-5-3-7 | 6-64 | مش مطبّق | الحائط من الفئة دي مش بيتصمم أصلًا (`walls_engine.dart:323`) |
 | 6-8-3-6 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
 | 6-8-3-7 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
-| 6-3-1-7 | 6-37 | مطبّق | — |
+| 6-3-1-7 | 6-38 | مطبّق | — |
 | 6-3-1-9 | 6-39 | مطبّق | البنود ١-٦ في `beam_engine.dart`؛ بند ٢ موقوف على سمك البلاطة، وبيقول كده |
 | 6-3-1-10 | 6-39 | جزء | بيحيل على 4-2-1-2-4-ج (اتقرا على 400 dpi)؛ القاعدة مطبقة، وناقص منها زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
 | 6-5-1 | 6-58 | جزء | سمك ١٢٠ مم مطبّق؛ بند ٣ (٢٫٥٪ من الأحمال الرأسية) مش في الكود |
