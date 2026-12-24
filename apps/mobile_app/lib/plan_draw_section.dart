@@ -4,6 +4,7 @@ import 'design/system/tokens.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'plan_editor.dart';
+import 'plan_topology.dart';
 import 'wall_engine.dart';
 import 'walls_store.dart';
 
@@ -104,6 +105,106 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     });
   }
 
+  /// What the drawn lines make: the loop they close, or the first place they do
+  /// not close, with the distance across the gap.
+  PlanTopology get _topology => analysePlan([
+    for (final l in _drawn)
+      PlanSegment(PlanPoint(l.a.dx, l.a.dy), PlanPoint(l.b.dx, l.b.dy)),
+  ]);
+
+  /// Writes every side of the closed outline as a wall, so the plan the
+  /// engineer drew is the plan the 3D stands on.
+  void _writeOutline() {
+    final t = _topology;
+    if (t.loops.isEmpty) return;
+    final walls = projectWalls() ?? const <WallInput>[];
+    final loop = t.loops.first;
+    final added = <WallInput>[];
+    for (var i = 0; i < loop.points.length; i++) {
+      final a = loop.points[i];
+      final b = loop.points[(i + 1) % loop.points.length];
+      final line = PlanDrawnLine(
+        a: Offset(a.x, a.y),
+        b: Offset(b.x, b.y),
+        kind: PlanLineKind.wall,
+      );
+      added.add(wallFromLine(line, walls.length + added.length + 1));
+    }
+    saveWalls([...walls, ...added]);
+    final after = projectWalls();
+    if (after == null || after.length == walls.length) {
+      setState(() => _note = tr('no project open: the wall was not written'));
+      return;
+    }
+    setState(() {
+      _drawn = const [];
+      _note = trf('written as {0} walls, the outline as drawn', [
+        '${added.length}',
+      ]);
+      _reload();
+    });
+    _editorKey.currentState?.reset(_fromProject);
+  }
+
+  /// The line under the surface: what the drawing makes, in numbers.
+  Widget _shapeLine(Palette p) {
+    final t = _topology;
+    if (_drawn.isEmpty) return const SizedBox.shrink();
+    if (t.junctions.isNotEmpty) {
+      final j = t.junctions.first;
+      return Text(
+        trf(
+          'not decided: {0} walls meet at ({1}, {2}). Draw the outline through two of them and this line says which.',
+          [
+            '${t.junctions.length}',
+            j.x.toStringAsFixed(2),
+            j.y.toStringAsFixed(2),
+          ],
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: p.error,
+        ),
+      );
+    }
+    if (t.gaps.isNotEmpty) {
+      final g = t.gaps.first;
+      return Text(
+        trf('not closed: a gap of {0} m between ({1}, {2}) and ({3}, {4})', [
+          g.nearestM.toStringAsFixed(2),
+          g.at.x.toStringAsFixed(2),
+          g.at.y.toStringAsFixed(2),
+          (g.nearest?.x ?? g.at.x).toStringAsFixed(2),
+          (g.nearest?.y ?? g.at.y).toStringAsFixed(2),
+        ]),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: p.error,
+        ),
+      );
+    }
+    final loop = t.loops.first;
+    return Text(
+      trf('closed outline: {0} sides, {1} m2', [
+        '${loop.points.length}',
+        loop.areaM2.toStringAsFixed(2),
+      ]),
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 11.5,
+        fontWeight: FontWeight.w700,
+        color: p.success,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette.asPalette;
@@ -133,6 +234,21 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
           ),
         ),
         const SizedBox(height: 8),
+        // What the drawing is, before what the last line could be: a closed
+        // outline, or the gap that stops it being one.
+        if (_drawn.isNotEmpty) ...[
+          _shapeLine(p),
+          const SizedBox(height: 6),
+          if (_topology.loops.isNotEmpty && _topology.gaps.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: _kindChip(
+                p,
+                tr('write the outline'),
+                () => _writeOutline(),
+              ),
+            ),
+        ],
         if (pending != null)
           Wrap(
             spacing: 8,
