@@ -30,6 +30,41 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// The project a footings screen needs before it can design anything: the two
+/// grades, the cover rule, the loads the design load comes from, and - when the
+/// test is about it - the haunch.
+///
+/// A golden named for the haunch has to reach a page where a haunch is the
+/// thing being decided. The old refusal golden was a picture of a page with no
+/// footing on it at all: the refusal named the grades, and the haunch never came
+/// into it.
+Map<String, Map<String, dynamic>> _modules({double? haunchSingle}) => {
+  'slab': {'fcu': 30, 'fy': 400},
+  'cover': {
+    'slab': 20,
+    'beam': 25,
+    'column': 25,
+    'footing': 40,
+    'slabThickness': 140,
+    'columnLeast': 400,
+    'fireHours': 2,
+    'exposure': 'carbonation',
+    'aggregate': 'carbonate',
+    'aggregateSize': 20,
+  },
+  'loads': {
+    'gConc': 25,
+    'finishes': 1.995,
+    'plaster': 0.4,
+    'partitions': 1,
+    'extra': 0,
+    'roofFinishes': 2,
+    'live': 2,
+    'roofLive': 2,
+  },
+  'footings': {if (haunchSingle != null) 'haunchSingle': haunchSingle},
+};
+
 void main() {
   setUp(() {
     FootingsProject.resetShared();
@@ -62,7 +97,7 @@ void main() {
   testWidgets('a project without the haunch is refused, not designed', (
     t,
   ) async {
-    AppState.instance.project = Project(name: 'no-haunch', modules: const {});
+    AppState.instance.project = Project(name: 'no-haunch', modules: _modules());
     AppState.instance.revision.value++;
     t.view.physicalSize = const Size(360, 780);
     t.view.devicePixelRatio = 1.0;
@@ -93,9 +128,7 @@ void main() {
     // The module map directly: the reader looks for a num under this key.
     AppState.instance.project = Project(
       name: 'haunch',
-      modules: {
-        'footings': {'haunchSingle': 450.0},
-      },
+      modules: _modules(haunchSingle: 450.0),
     );
     AppState.instance.revision.value++;
     t.view.physicalSize = const Size(360, 780);
