@@ -11,8 +11,19 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/slab_load_distribution.dart';
 
 void main() {
-  // His Loads!C34 = MAX(wu_f, wu_r), and his Beams sheet indexes it as wu_s.
-  const wu = 12.853;
+  // His Loads!C34 = MAX(wu_f, wu_r) = 13.203 in b501q-42bf34a8.xlsx, and his
+  // Beams sheet indexes it as wu_s. Every expected value below is a stored
+  // value read out of that file, not a number this app computed:
+  //
+  //   b501q-42bf34a8.xlsx  Beams!P8  = 22.005            (= 13.203 x 5/3)
+  //                        Beams!Q8  = 16.50375          (= 13.203 x 5/4)
+  //                        Beams!P50 = 25.366875
+  //                        Beams!Q50 = 22.2684643414888
+  //
+  // A pin here is a fact about that file. If the file moves, the pin moves with
+  // it and the test says so by failing; what it must never become is a snapshot
+  // of the app's own arithmetic, which would keep passing while the app drifts.
+  const wu = 13.203;
 
   test('a 5.0 x 6.0 panel gives his Beams!P8 and Q8 on the short direction', () {
     final share = slabShareOnBeam(
@@ -21,10 +32,10 @@ void main() {
       panelDepthM: 6,
       beamAlongX: true, // the X span is the short side of this panel
     );
-    // Beams!P8 = 21.4216666666667 and Beams!Q8 = 16.06625, both read from the
-    // workbook. Not "about 21": the cells.
-    expect(share.momentKnm, closeTo(21.4216666666667, 1e-9));
-    expect(share.shearKnm, closeTo(16.06625, 1e-9));
+    // Beams!P8 = 22.005 and Beams!Q8 = 16.50375, both stored values read from
+    // b501q. Not "about 22": the cells.
+    expect(share.momentKnm, closeTo(22.005, 1e-9));
+    expect(share.shearKnm, closeTo(16.50375, 1e-9));
     expect(share.fromPanels, isTrue);
   });
 
@@ -35,12 +46,12 @@ void main() {
       panelDepthM: 6,
       beamAlongX: false, // the Y span is the long side
     );
-    // Beams!P50 = 24.6944212962963. Beams!Q50 = 21.6781467985424, and the
-    // workbook's cached value carries a few more decimals than the closed form
-    // here does: 21.6781 against 21.6764, 0.008 per cent, which is the sheet's
-    // own rounding of r, not a different expression.
-    expect(share.momentKnm, closeTo(24.6944212962963, 1e-9));
-    expect(share.shearKnm, closeTo(21.6781467985424, 0.002));
+    // Beams!P50 = 25.366875 and Beams!Q50 = 22.2684643414888, both stored in
+    // b501q. The closed form here gives 22.2677 against the cell's 22.26846,
+    // 0.003 per cent, which is the sheet's own rounding of r and not a
+    // different expression: the tolerance is the cell's, the expression is his.
+    expect(share.momentKnm, closeTo(25.366875, 1e-9));
+    expect(share.shearKnm, closeTo(22.2684643414888, 0.002));
   });
 
   test('a one-way panel loads the beam across it and nothing along it', () {
@@ -65,11 +76,16 @@ void main() {
   });
 
   test('the model beam lines carry his Q, not their tributary width', () {
+    // The model is on the app's own reference inputs, which are still b501m's:
+    // 140 mm slab, 12.853 kN/m2. b501q has 150 mm and 13.203, so these three
+    // numbers move when that input is corrected - and they are pinned here so
+    // that correction cannot happen silently.
     final model = BuildingModel(); // 5, 5, 5 by 6, 6: his own plan
     final x1 = model.beams.firstWhere((b) => b.id == 'B1');
     expect(x1.tributaryWidthM, closeTo(3.0, 1e-9));
-    // The tributary would give 3.0 x 12.853 = 38.56 kN/m. The share is his Q,
-    // 16.06625, the same number the beam design's shear side reads.
+    // The tributary would give 3.0 x 12.853 = 38.56 kN/m. The share is his Q
+    // at the app's load, 16.06625, the same number the beam design's shear
+    // side reads.
     expect(x1.lineLoadKNm, closeTo(16.06625, 1e-9));
     expect(x1.slabShearKNm, closeTo(16.06625, 1e-9));
     // And the moment side keeps his P, which is the larger of the two.
@@ -100,7 +116,11 @@ void main() {
     // His Q does not divide the panel out. The r^4 branch governs on the long
     // edges at r = 1.2, so the four edges carry 1.091 times the panel.
     expect(carried / panel, closeTo(1.0913, 0.001));
-    expect(carried, closeTo(420.80, 0.05));
+    // The absolute numbers at b501q's load: 432.25 kN of edge against the
+    // panel's 396.09. The ratio is the same at any load, because both sides
+    // are linear in w; the kN are not.
+    expect(carried, closeTo(432.25, 0.05));
+    expect(panel, closeTo(396.09, 1e-9));
 
     // The trapezoid branch alone is the equilibrium one, and it is exact:
     // w S/2 plus w S (2L - S)/2 over the panel is w S L, to the digit. That is
@@ -123,7 +143,7 @@ void main() {
       panelDepthM: l,
       beamAlongX: false,
     ).momentKnm!;
-    expect((2 * s * pShort + 2 * l * pLong) / panel, closeTo(1.3236, 0.001));
+    expect((2 * s * pShort + 2 * l * pLong) / panel, closeTo(1.3241, 0.001));
   });
 
   test('a square panel is the one ratio where Q divides the panel exactly', () {
