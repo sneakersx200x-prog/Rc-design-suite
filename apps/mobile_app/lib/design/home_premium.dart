@@ -448,8 +448,8 @@ class _HomePremiumState extends State<HomePremium> {
                   // and a card whose title cannot be read is not a card.
                   LayoutBuilder(
                     builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
+                      const gap = 6.3;
+                      final w = (c.maxWidth - gap * 3) / 4;
                       return Wrap(
                         spacing: gap,
                         runSpacing: gap,
@@ -1096,13 +1096,15 @@ class _Tile extends StatelessWidget {
   const _Tile({super.key, required this.module});
   final _Module module;
 
+  // The approved sheet's tile, measured off it: a four-column grid of
+  // 75 x 54.7 dp tiles, 6.3 dp between them, a 3.3 dp corner, a 0.5 dp
+  // hairline, the icon centred in ink and the name centred under it. The
+  // state is a hairline under the name, so a tile keeps the shape he picked
+  // whatever its state is - the dot that used to sit inside it is gone.
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final built = module.built;
-    final tileColour = MColors.element(
-      module.element,
-      Theme.of(context).brightness,
-    );
     return GestureDetector(
       onTap: built
           ? () {
@@ -1114,99 +1116,49 @@ class _Tile extends StatelessWidget {
             }
           : null,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
+        height: 54.7,
+        padding: const EdgeInsets.only(top: 8.7),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          // A tile is a card: the palette's surface and hairline, with the
-          // built ones raised and the unbuilt ones flat, in both themes.
-          color: built
-              ? context.palette.card
-              : context.palette.card.withValues(alpha: 0.55),
-          border: Border.all(color: context.palette.hairline),
-          boxShadow: built
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.32),
-                    blurRadius: 22,
-                    offset: const Offset(0, 12),
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(3.3),
+          color: p.card,
+          border: Border.all(color: p.hairline, width: 0.5),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: tileColour.withValues(alpha: built ? 0.16 : 0.07),
-                    border: Border.all(
-                      color: tileColour.withValues(alpha: built ? 0.45 : 0.18),
-                    ),
-                  ),
-                  child: ModuleGlyph(
-                    module.glyph,
-                    dim: !built,
-                    size: 40,
-                    accent: tileColour,
-                  ),
+            SizedBox(
+              height: 22,
+              child: Center(
+                child: ModuleGlyph(
+                  module.glyph,
+                  dim: !built,
+                  size: 22,
+                  accent: p.ink,
                 ),
-                const Spacer(),
-                if (built)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: module.statusColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              tr(module.title),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 16,
-                height: 1.15,
-                letterSpacing: -0.2,
-                fontWeight: FontWeight.w700,
-                color: built ? context.palette.ink : context.palette.muted,
               ),
             ),
-            const SizedBox(height: 3),
-            Text(
-              tr(module.subtitle),
-              maxLines: 2,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10.5,
-                height: 1.35,
-                color: built
-                    ? const Color(0xFF9FB3C8)
-                    : const Color(0xFF6F8298),
+            const SizedBox(height: 2.3),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                tr(module.title),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 12.2,
+                  height: 1.0,
+                  fontWeight: FontWeight.w500,
+                  color: built ? p.ink : p.muted,
+                ),
               ),
             ),
-            const SizedBox(height: 9),
-            Text(
-              tr(module.status),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 8.5,
-                letterSpacing: 1.3,
-                fontWeight: FontWeight.w700,
-                color: module.statusColor.withValues(alpha: built ? 1 : 0.75),
-              ),
-            ),
+            if (built) ...[
+              const SizedBox(height: 3),
+              Container(width: 18, height: 1.2, color: module.statusColor),
+            ],
           ],
         ),
       ),
@@ -1214,8 +1166,6 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// What the two words on the tiles actually mean, in one place, so nobody has
-/// to take EVALUATOR or OWN ENGINE on trust.
 class _Legend extends StatelessWidget {
   const _Legend();
 
