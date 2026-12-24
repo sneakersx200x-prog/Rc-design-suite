@@ -36,6 +36,15 @@ COMPUTATION = re.compile(r'(engine|_design|interaction|_check|check_|rule|punch|
                          r'ld_|spacing|development|bar_schedule|boq|schedule|analysis/|'
                          r'influence/|eval/|tables|_gates|_chain|k_limits|flange|torsion)')
 
+# A number the code gives is a number with a citation beside it. The gate reads
+# the comment above the literal for one: a table, a clause, an equation or a
+# page. That is the difference between a number somebody decided and a number
+# somebody copied out of the code - and it is the difference between `1.5 x
+# aggregate` (the code's, printed in the clause) and `d + 60` (nobody's).
+CITATION = re.compile(r'(Table\s*\(?\d|Eq\.?\s*\[?\d|Cl\.?\s*\d|'
+                      r'ECP|p\.\s*\d|page\s+\d|'
+                      r'جدول|بند|معادلة)', re.I)
+
 LIFECYCLE = {'build', 'createState', 'initState', 'dispose', 'didChangeDependencies',
              'didUpdateWidget', 'paint', 'shouldRepaint', 'toString', 'main',
              'operator', 'hashCode', 'equals', 'compareTo', 'noSuchMethod',
@@ -73,6 +82,27 @@ def _function_at(lines, index):
     return '?'
 
 
+def citation_above(lines, index, span=30):
+    """The citation in the comment above a line, or None.
+
+    The nearest line that names a table or a clause wins over a line that only
+    says "the page": the table is the source a reader can go and check, and the
+    page is where it happens to be printed.
+    """
+    best = None
+    for i in range(index - 1, max(-1, index - span - 1), -1):
+        line = lines[i].strip()
+        if not line:
+            continue
+        if CITATION.search(line):
+            text = re.sub(r'^[/ ]+|\*+', '', line).strip()[:90]
+            if re.search(r'Table|جدول|Cl\.|cl\.|بند|Eq', line, re.I):
+                return text
+            if best is None:
+                best = text
+    return best
+
+
 def literal_rows():
     """Every engineering literal that sits in a decision or a printed number.
 
@@ -106,6 +136,7 @@ def literal_rows():
                 rows.append({
                     'file': rel,
                     'literal': literal,
+                    'citation': citation_above(lines, i),
                     'fn': _function_at(lines, i),
                     'line': i + 1,
                     'code': raw.strip()[:160],
@@ -168,10 +199,23 @@ def write_literal_ledger():
         fh.write('#   input:<name>      read from the project, or from an input on a screen\n')
         fh.write('#   code:<clause>     a factor or a limit the code gives, with its clause\n')
         fh.write('#   unit              a conversion or a tolerance (1000, 1e-6, a half)\n')
-        fh.write('#   bare              nobody has said yet. Counted in tool/capability-floor.txt\n')
-        fh.write('#                     and may only fall.\n')
+        fh.write('#   unresolved:<note> nobody can source it yet. Accepted, counted and\n')
+        fh.write('#                     printed by --counts; it does not stop a build, because\n')
+        fh.write('#                     a gate that stops everything gets switched off.\n')
+        fh.write('#   bare              nobody has looked. Counted in tool/capability-floor.txt\n')
+        fh.write('#                     and may only fall: a new bare number fails.\n')
         for key in sorted(counted):
-            source = old.get(key, {}).get('source') or 'bare'
+            source = old.get(key, {}).get('source') or ''
+            if source in ('', 'bare'):
+                # A citation over the line is a source: the number is the
+                # code's, and the comment says which table or clause it came
+                # from. `1.5 x aggregate` stops being bare the moment the clause
+                # above it is read, and `d + 60` stays bare because no page in
+                # the code gives it.
+                cited = next((r['citation'] for r in rows
+                              if (r['file'], r['literal']) == key and r['citation']),
+                             None)
+                source = ('code:' + cited) if cited else 'bare'
             fh.write('%s\t%s\t%d\t%s\n' % (key[0], key[1], counted[key], source))
     print('engineering-literals.tsv: %d rows, %d bare'
           % (len(counted), sum(1 for k in counted

@@ -412,7 +412,8 @@ def check():
     failures.extend(literal_problems)
     orphan_problems, _ = orphan_failures()
     failures.extend(orphan_problems)
-    bare = sum(1 for v in literal_ledger().values() if v['source'] == 'bare')
+    ledger_now = literal_ledger()
+    bare = sum(1 for v in ledger_now.values() if v['source'] == 'bare')
     orphans = len(orphan_exceptions())
     if recorded:
         if bare > recorded.get('literals', 0):
@@ -445,6 +446,14 @@ def counts():
         print('  %-7s %d' % (kind + ':', sum(1 for r in rows if r['kind'] == kind)))
     print('proven: %d' % (len(rows) - gaps))
     print('gaps: %d' % gaps)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from number_guard import literal_ledger
+    ledger_now = literal_ledger()
+    print('engineering numbers: %d rows, %d bare, %d unresolved'
+          % (len(ledger_now),
+             sum(1 for v in ledger_now.values() if v['source'] == 'bare'),
+             sum(1 for v in ledger_now.values()
+                 if v['source'].startswith('unresolved'))))
     print('catalog doors: %d' % len(entries))
     print('screen classes in lib: %d' % len(screens))
     print('engines in lib: %d' % len(engines))
@@ -524,6 +533,8 @@ def selftest():
     import tempfile
 
     base_rows = register()
+    tags = skipped_tags()
+    index = test_index(tags)
     gaps = gap_reasons()
     recorded = floor() or {'rows': 0, 'gaps': 0}
 
@@ -540,9 +551,12 @@ def selftest():
         with open(gap_path, 'w', encoding='utf-8') as fh:
             for key, reason in (gap_rows if gap_rows is not None else gaps).items():
                 fh.write('%s\t%s\n' % (key, reason))
-        values = floor_values or recorded
+        values = dict(recorded)
+        values.update(floor_values or {})
         with open(floor_path, 'w', encoding='utf-8') as fh:
-            fh.write('rows=%d\ngaps=%d\n' % (values['rows'], values['gaps']))
+            for key in ('rows', 'gaps', 'literals', 'orphans'):
+                if key in values:
+                    fh.write('%s=%d\n' % (key, values[key]))
         env = dict(os.environ, CAPABILITIES_TSV=reg, CAPABILITY_GAPS_TSV=gap_path,
                    CAPABILITY_FLOOR=floor_path)
         done = subprocess.run([sys.executable, os.path.abspath(__file__)],
@@ -567,10 +581,28 @@ def selftest():
     cases.append(('a proof that does not read the file it covers', rows,
                   'does not import'))
 
-    rows = copied()
-    row = next(r for r in rows if r['id'] == 'engine.stair_engine')
-    row['proof'] = 'test/stair_sheet_pixels_test.dart::nothing is drawn outside a view cell'
-    cases.append(('a proof that is skipped', rows, 'is skipped'))
+    # A skipped proof, found in the tree rather than named here: the test that
+    # carries the skip moves, and a selftest pinned to a name stops testing
+    # anything the day it does.
+    skipped = None
+    for path, entry in index.items():
+        if entry['tags'] & tags:
+            continue
+        for name in entry['names']:
+            if _skipped_at(entry, entry['at'][name]):
+                skipped = (path, name)
+                break
+        if skipped:
+            break
+    if skipped:
+        rows = copied()
+        row = next((r for r in rows
+                    if r['where'].startswith('lib/')
+                    and r['where'][len('lib/'):] in index[skipped[0]]['imports']),
+                   None)
+        if row:
+            row['proof'] = skipped[0] + '::' + skipped[1]
+            cases.append(('a proof that is skipped', rows, 'is skipped'))
 
     rows = copied()
     row = next(r for r in rows if r['id'] == 'engine.column_engine')
