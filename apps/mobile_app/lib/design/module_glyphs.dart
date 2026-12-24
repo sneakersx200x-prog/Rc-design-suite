@@ -105,15 +105,11 @@ class _GlyphPainter extends CustomPainter {
     final accentFill = Paint()
       ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
 
-    /// A filled triangle at [c] of half-width [w], apex up unless [up] is
-    /// false: a drawing's arrow points the way the load goes, so a load
-    /// pressing down asks for `up: false` and a sideways one for `right: true`.
-    void tri(Offset c, double w, {bool up = true, bool right = false}) {
-      final dy = up ? -w * 1.2 : w * 1.2;
+    void tri(Offset c, double w) {
       final path = Path()
         ..moveTo(c.dx - w, c.dy)
         ..lineTo(c.dx + w, c.dy)
-        ..lineTo(c.dx, c.dy + dy)
+        ..lineTo(c.dx, c.dy + w * 1.2)
         ..close();
       canvas.drawPath(path, ink);
     }
@@ -223,9 +219,18 @@ class _GlyphPainter extends CustomPainter {
         // A slab in section with the load on it: the band is the slab, the
         // arrows are what it carries.
         canvas.drawRect(const Rect.fromLTRB(5, 24, 39, 30), ink);
+        // A downward head: three points, drawn here so the shared triangle
+        // helper keeps the one meaning it already had.
         for (var x = 8.0; x <= 36; x += 7) {
           canvas.drawLine(Offset(x, 8), Offset(x, 20), soft);
-          tri(Offset(x, 21), 3.4, up: false);
+          canvas.drawPath(
+            Path()
+              ..moveTo(x - 2.4, 19.4)
+              ..lineTo(x + 2.4, 19.4)
+              ..lineTo(x, 23)
+              ..close(),
+            ink,
+          );
         }
         canvas.drawLine(const Offset(6, 26), const Offset(38, 26), accent);
       case GlyphKind.wind:
@@ -234,9 +239,17 @@ class _GlyphPainter extends CustomPainter {
         for (var y = 12.0; y < 36; y += 5) {
           canvas.drawLine(Offset(20, y), Offset(34, y), soft);
         }
+        // The pressure arrows run into the face, so their heads point right.
         for (var y = 13.0; y <= 33; y += 7) {
-          canvas.drawLine(Offset(4, y), Offset(16, y), accent);
-          tri(Offset(17.5, y), 3.4, up: false, right: true);
+          canvas.drawLine(Offset(4, y), Offset(14, y), accent);
+          canvas.drawPath(
+            Path()
+              ..moveTo(13.6, y - 2.4)
+              ..lineTo(13.6, y + 2.4)
+              ..lineTo(17.4, y)
+              ..close(),
+            ink,
+          );
         }
         canvas.drawLine(const Offset(6, 38), const Offset(38, 38), soft);
       case GlyphKind.seismic:
@@ -251,7 +264,14 @@ class _GlyphPainter extends CustomPainter {
           canvas.drawLine(Offset(6, y), Offset(14, y), soft);
         }
         canvas.drawLine(const Offset(3, 38), const Offset(18, 38), ink);
-        tri(const Offset(10.5, 40.5), 3, up: false);
+        canvas.drawPath(
+          Path()
+            ..moveTo(7.6, 40)
+            ..lineTo(13.4, 40)
+            ..lineTo(10.5, 43.4)
+            ..close(),
+          ink,
+        );
       case GlyphKind.stairs:
         // A flight in section: the steps, the waist, and the bar inside it.
         final tread = Path()..moveTo(5, 36);

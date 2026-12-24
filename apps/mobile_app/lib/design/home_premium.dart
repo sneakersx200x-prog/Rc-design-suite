@@ -232,6 +232,13 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const SeismicScreen(),
     ),
     _Module(
+      'Bars',
+      '',
+      GlyphKind.steel,
+      _Engine.ownEngine,
+      (_) => const BarSchedulesScreen(),
+    ),
+    _Module(
       'Inputs',
       '',
       GlyphKind.inputs,
@@ -286,13 +293,6 @@ class _HomePremiumState extends State<HomePremium> {
       GlyphKind.ribbed,
       _Engine.ownEngine,
       (_) => const RibbedScreen(),
-    ),
-    _Module(
-      'Bar schedules',
-      'A schedule per element',
-      GlyphKind.steel,
-      _Engine.ownEngine,
-      (_) => const BarSchedulesScreen(),
     ),
   ];
 
@@ -385,10 +385,9 @@ class _HomePremiumState extends State<HomePremium> {
                       Expanded(child: HairRule()),
                       SizedBox(width: 10),
                       Text(
-                        // The numerator is counted from the tiles, so a module
-                        // that gains a screen moves it without anyone
-                        // remembering to. The denominator is the plan, fixed in
-                        // one place, so it does not grow with the numerator.
+                        // The count is the list's own length: a plan number
+                        // beside it is a second truth, and "28 BUILT / 18" was
+                        // the two of them disagreeing on the same line.
                         trf('{0}', ['${_modules.length}']),
                         style: TextStyle(
                           fontFamily: 'Manrope',
@@ -721,8 +720,6 @@ class _SettingsRow extends StatelessWidget {
   );
 }
 
-/// Which engine answers for a module: his workbook's evaluator, the app's
-/// own, or neither yet.
 enum _Engine { evaluator, ownEngine, none }
 
 class _Module {
@@ -1113,14 +1110,17 @@ class _Tile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 tr(module.title),
-                maxLines: 1,
+                // Two lines, not one: at a quarter of a 360 dp page "Rigid
+                // frame" and "Combined footing" do not fit on one, and a
+                // title cut to "Combine..." is a title nobody can read.
+                maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 12.2,
-                  height: 1.0,
+                  fontSize: 11.0,
+                  height: 0.95,
                   fontWeight: FontWeight.w500,
                   color: built ? p.ink : p.muted,
                 ),
