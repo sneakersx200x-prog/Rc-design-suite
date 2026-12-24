@@ -62,7 +62,7 @@ void main() {
       ).build(),
     );
     n++;
-    final footings = footingsForModel(model);
+    final footings = footingsForModel(model, config: sampleFootingsConfig);
     set.add(
       'Footing ${footings.results.first.code}',
       FootingDxf(

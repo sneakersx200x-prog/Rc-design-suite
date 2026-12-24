@@ -61,7 +61,12 @@ void main() {
   });
 
   test('a footing row carries the engine\'s own counts', () {
-    final design = footingsForModel(BuildingModel());
+    // The sample's config: a footing is designed on the soil pressure, the two
+    // grades and the dead/live split, and none of the three is a default.
+    final design = footingsForModel(
+      BuildingModel(),
+      config: sampleFootingsConfig,
+    );
     expect(design.results, isNotEmpty);
     for (final f in design.results.take(4)) {
       final s = footingElementSchedule(design.config, f);
