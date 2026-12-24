@@ -989,12 +989,31 @@ class GuideRow extends StatelessWidget {
 
 /// The strip a screen shows when the project has not set the values it designs
 /// on: what is missing, and what the screen did about it.
-class _UnsetInputs extends StatelessWidget {
+class _UnsetInputs extends StatefulWidget {
   const _UnsetInputs({required this.unset});
   final List<String> unset;
 
   @override
+  State<_UnsetInputs> createState() => _UnsetInputsState();
+}
+
+class _UnsetInputsState extends State<_UnsetInputs> {
+  /// Whether the list of what is missing is open. Closed by default: the count
+  /// is the fact, and the names are what he opens when he is ready to type.
+  bool _open = false;
+
+  List<String> get unset => widget.unset;
+
+  @override
   Widget build(BuildContext context) {
+    final line = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 11,
+      height: 1.45,
+      fontWeight: FontWeight.w700,
+      color: context.palette.ink,
+    );
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -1005,66 +1024,88 @@ class _UnsetInputs extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            tr('Not computed: the project has not set:'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              height: 1.45,
-              fontWeight: FontWeight.w700,
-              color: context.palette.ink,
+          GestureDetector(
+            onTap: () => setState(() => _open = !_open),
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 15,
+                  color: context.palette.fail,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    trf('Not computed: {0} inputs are not set', [
+                      '${unset.length}',
+                    ]),
+                    style: line,
+                  ),
+                ),
+                Icon(
+                  _open ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                  color: context.palette.fail,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 6),
-          // One name per line behind a box. A comma list of twelve names is a
-          // sentence nobody reads: the reader has to count on his fingers to
-          // find the one he has not set.
-          for (final u in unset)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 9,
-                    height: 9,
-                    margin: const EdgeInsets.only(top: 3),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: context.palette.fail,
-                        width: 1.2,
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tr(u),
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 11,
-                        height: 1.3,
-                        color: context.palette.ink,
-                      ),
-                    ),
-                  ),
-                ],
+          if (!_open) ...[
+            const SizedBox(height: 2),
+            Text(
+              tr('Nothing on this sheet is a design until these are entered.'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                height: 1.4,
+                color: context.palette.ink,
               ),
             ),
-          const SizedBox(height: 4),
-          Text(
-            tr('Nothing on this sheet is a design until these are entered.'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              height: 1.45,
-              color: context.palette.ink,
-            ),
-          ),
+          ],
+          if (_open) ...[
+            const SizedBox(height: 6),
+            Text(tr('Not computed: the project has not set:'), style: line),
+            const SizedBox(height: 6),
+            // One name per line behind a box. A comma list of twelve names is a
+            // sentence nobody reads: the reader has to count on his fingers to
+            // find the one he has not set.
+            for (final u in unset)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 9,
+                      height: 9,
+                      margin: const EdgeInsets.only(top: 3),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: context.palette.fail,
+                          width: 1.2,
+                        ),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tr(u),
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 11,
+                          height: 1.3,
+                          color: context.palette.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
