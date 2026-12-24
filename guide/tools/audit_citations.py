@@ -270,6 +270,21 @@ def main():
                 rng = FAMILY_RANGE.get(fam, '—')
                 fh.write('| `%s` | %s | %d | %s | %s | %s | `%s` |\n'
                          % (tok, pile, n, pg, pdf, rng, first))
+            idx = os.path.join(repo, 'apps', 'mobile_app', 'tool',
+                               'chapter4-index.tsv')
+            if os.path.exists(idx):
+                fh.write('\n## فهرس الباب الرابع\n\n')
+                fh.write('| البند | الصفحة | العنوان | المدى | الحالة |\n|---|---|---|---|---|\n')
+                for line in open(idx, encoding='utf-8'):
+                    if line.startswith('#') or not line.strip():
+                        continue
+                    c = [x.strip() for x in line.rstrip('\n').split('\t')]
+                    while len(c) < 5:
+                        c.append('')
+                    fh.write('| `%s` | %s | %s | %s | %s |\n'
+                             % (c[0], c[1] or '—', c[2] or '—', c[3] or '—', c[4] or '—'))
+                fh.write('\nالبنود اللي حالتها `not read` أو `not indexed` لسه '
+                         'مش مقروءة على الصفحة، ومحدش يبني عليها.\n')
             fh.write('\n## تحذير: `4-2-5` مطبوع مرتين\n\n')
             fh.write('**الرقم `4-2-5-x` لوحده ملتبس. استشهاد في العيلة دي '
                      'من غير صفحته ممنوع.** البلوكين تحت مقروءين على الصفحة، '
