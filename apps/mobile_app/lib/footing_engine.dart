@@ -418,6 +418,39 @@ class FootingResult {
   final double spacingL;
   final int barsB;
   final int barsL;
+  /// Eq [6-59]'s band as a fixer sets it out: the central strip, of the short
+  /// side's width, at its own spacing. The uniform [spacingB]/[spacingL] is
+  /// what the rest of the mat gets; these are what the strip gets.
+  ///
+  /// Kept on the result rather than in the schedule so the schedule, the
+  /// drawing and the report cannot print three different spacings for one
+  /// strip.
+  double get bandSpacingBMm => _bandSpacing(bandSteelBMm2, sizeBM * 1000, spacingB);
+  double get bandSpacingLMm => _bandSpacing(bandSteelLMm2, sizeLM * 1000, spacingL);
+  int get bandBarsB => _bandCount(bandSteelBMm2, sizeBM * 1000, spacingB);
+  int get bandBarsL => _bandCount(bandSteelLMm2, sizeLM * 1000, spacingL);
+
+  /// The band's width: the short side, centred on the footing.
+  double get bandWidthBMm => sizeBM * 1000;
+  double get bandWidthLMm => sizeLM * 1000;
+
+  bool get hasBandB => bandShareB > 0 && bandShareB < 0.999;
+  bool get hasBandL => bandShareL > 0 && bandShareL < 0.999;
+
+  double _bandSpacing(double steelMm2, double widthMm, double fallback) {
+    if (steelMm2 <= 0 || widthMm <= 0) return fallback;
+    final perM = steelMm2 / (widthMm / 1000);
+    final area = math.pi * footingBarMm * footingBarMm / 4;
+    if (perM <= 0) return fallback;
+    return math.max(25, (area * 1000 / perM / 5).floor() * 5).toDouble();
+  }
+
+  int _bandCount(double steelMm2, double widthMm, double fallback) {
+    final spacing = _bandSpacing(steelMm2, widthMm, fallback);
+    if (spacing <= 0) return 0;
+    return (widthMm / spacing).floor() + 1;
+  }
+
   final double barLengthB;
   final double barLengthL;
   final int dowelCount;

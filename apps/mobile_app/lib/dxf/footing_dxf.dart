@@ -90,8 +90,68 @@ class FootingDxf {
       }
     }
 
-    meshBars(footing.barsB, footing.spacingB, true);
-    meshBars(footing.barsL, footing.spacingL, false);
+    // Eq [6-59], printed p.6-70: the central strip carries its share of the
+    // short-direction steel at its own, tighter spacing. Drawn as bars, not as
+    // a uniform grid with a note under it: the strip is where the fixer's steel
+    // actually moves, and a drawing that shows one spacing is a drawing that
+    // will be built at one spacing.
+    void bandedBars({required bool alongB}) {
+      final distributedOver = alongB ? l : b;
+      final uniformSpacing = alongB ? footing.spacingB : footing.spacingL;
+      final bandSpacing = alongB ? footing.bandSpacingBMm : footing.bandSpacingLMm;
+      final bandWidth = alongB ? footing.bandWidthBMm : footing.bandWidthLMm;
+      final count = alongB ? footing.bandBarsB : footing.bandBarsL;
+      final bandStart = (distributedOver - bandWidth) / 2;
+      final bandEnd = bandStart + bandWidth;
+      void bar(double at) {
+        if (alongB) {
+          doc.line(cover, at, b - cover, at, layer: DxfLayers.bars);
+        } else {
+          doc.line(at, cover, at, l - cover, layer: DxfLayers.bars);
+        }
+      }
+
+      // The strip, at the band spacing, inside its own width.
+      if (bandSpacing > 0 && count >= 2) {
+        final usable = bandWidth - 2 * cover;
+        final used = (count - 1) * bandSpacing;
+        final start = bandStart + cover + (usable - used) / 2;
+        for (var k = 0; k < count; k++) {
+          bar(start + bandSpacing * k);
+        }
+      }
+      // The rest of the mat, at the uniform spacing, each side of the strip.
+      if (uniformSpacing > 0) {
+        for (var at = cover; at < bandStart - 1e-6; at += uniformSpacing) {
+          bar(at);
+        }
+        for (var at = distributedOver - cover;
+            at > bandEnd + 1e-6;
+            at -= uniformSpacing) {
+          bar(at);
+        }
+      }
+      // The strip itself, as a rectangle: the extent of the band is a
+      // setting-out dimension, not something to be counted off the bars.
+      if (alongB) {
+        doc.rect(cover, bandStart, b - 2 * cover, bandWidth,
+            layer: DxfLayers.hidden);
+      } else {
+        doc.rect(bandStart, cover, bandWidth, l - 2 * cover,
+            layer: DxfLayers.hidden);
+      }
+    }
+
+    if (footing.hasBandB) {
+      bandedBars(alongB: true);
+    } else {
+      meshBars(footing.barsB, footing.spacingB, true);
+    }
+    if (footing.hasBandL) {
+      bandedBars(alongB: false);
+    } else {
+      meshBars(footing.barsL, footing.spacingL, false);
+    }
 
     // The column, on top of the mats and on its own layer: a setting-out line
     // that disappears into forty lines of steel is not a setting-out line.
@@ -227,6 +287,25 @@ class FootingDxf {
     row(
       'Bars L: ${footing.barsL} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingL)}',
     );
+    // Eq [6-59]: the strip is its own line. A drawing whose label block prints
+    // one spacing over a plan that has two is a drawing that contradicts
+    // itself.
+    if (footing.hasBandB) {
+      row(
+        'Band B: ${footing.bandBarsB} phi ${_whole(config.footingBarMm)} @ '
+        '${_whole(footing.bandSpacingBMm)} over the middle '
+        '${_whole(footing.bandWidthBMm)} (${(footing.bandShareB * 100).toStringAsFixed(0)}% of the B steel, cl 6-59)',
+        size: 70,
+      );
+    }
+    if (footing.hasBandL) {
+      row(
+        'Band L: ${footing.bandBarsL} phi ${_whole(config.footingBarMm)} @ '
+        '${_whole(footing.bandSpacingLMm)} over the middle '
+        '${_whole(footing.bandWidthLMm)} (${(footing.bandShareL * 100).toStringAsFixed(0)}% of the L steel, cl 6-59)',
+        size: 70,
+      );
+    }
     row('Cover ${_whole(config.coverMm)}   d = ${_whole(footing.dActualMm)}');
     row('Dowels: ${footing.dowelCount}');
     // The drawing prints a bearing and a size, and neither was checked against

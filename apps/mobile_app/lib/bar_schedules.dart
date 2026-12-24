@@ -497,6 +497,9 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 /// One footing: the two mesh directions and the dowels, all from the footing
 /// engine's own numbers, with the equation that governed its depth on the
 /// element so a reader can see which punching clause the thickness answers.
+
+/// The spacing the band's own steel needs, mm: the bar area over the steel per
+/// metre the band carries.
 ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   final minimumSteel =
       f.asB <= f.asMinTotalMm2 + 0.5 && f.asL <= f.asMinTotalMm2 + 0.5;
@@ -571,6 +574,51 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
             'the engine\'s own bar count and length: the footing length, less the cover, '
             'plus 12 d at each end',
       ),
+      // Eq [6-59], printed p.6-70: the short-direction steel is banded, and the
+      // central band carries 2B/(A+B) of it. A schedule that lists one spacing
+      // for a footing whose middle strip needs two thirds of the steel is a
+      // schedule that will be built wrong, so the band is its own row and its
+      // own spacing rather than a note under a uniform grid.
+      if (f.hasBandB)
+        BarScheduleRow(
+          mark: '${f.code}-Bm',
+          role: 'central band, B direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.bandSpacingBMm,
+          cutMm: f.barLengthB * 1000,
+          count: f.bandBarsB,
+          shape: ScheduleShape.hookedBoth,
+          rule: trf(
+            'Eq [6-59] p.6-70: the central band of the short side carries '
+            '{0} of the short-direction steel ({1} mm² of {2} mm²), banded '
+            'rather than spread evenly. Uniform would have put {3} mm² there.',
+            [
+              sym('${(f.bandShareB * 100).toStringAsFixed(0)}%'),
+              sym(f.bandSteelBMm2.toStringAsFixed(0)),
+              sym(f.asB.toStringAsFixed(0)),
+              sym((f.asB * f.sizeBM / math.max(f.sizeLM, 1e-9)).toStringAsFixed(0)),
+            ],
+          ),
+        ),
+      if (f.hasBandL)
+        BarScheduleRow(
+          mark: '${f.code}-Lm',
+          role: 'central band, L direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.bandSpacingLMm,
+          cutMm: f.barLengthL * 1000,
+          count: f.bandBarsL,
+          shape: ScheduleShape.hookedBoth,
+          rule: trf(
+            'Eq [6-59] p.6-70: the central band of the other side carries '
+            '{0} of the L-direction steel ({1} mm² of {2} mm²).',
+            [
+              sym('${(f.bandShareL * 100).toStringAsFixed(0)}%'),
+              sym(f.bandSteelLMm2.toStringAsFixed(0)),
+              sym(f.asL.toStringAsFixed(0)),
+            ],
+          ),
+        ),
       BarScheduleRow(
         mark: '${f.code}-D',
         role: 'dowels',

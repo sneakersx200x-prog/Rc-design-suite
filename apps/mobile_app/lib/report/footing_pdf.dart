@@ -271,6 +271,37 @@ class FootingPdfReport {
                   '${_f(g.asMinTotalMm2, 0)} minimum',
               'ARITHMETIC',
             ),
+            // Eq [6-59], printed p.6-70. The band is a row, not a footnote:
+            // the report prints the spacing the strip is built at, and what
+            // uniform would have put there, so the reduction can be read off
+            // the page rather than reconstructed.
+            if (g.hasBandB)
+              ReportShell.row(
+                f,
+                'Band B, central strip',
+                '${g.bandBarsB} φ${_f(design.config.footingBarMm, 0)} '
+                    '@ ${_f(g.bandSpacingBMm, 0)}',
+                'mm',
+                'the middle ${_f(g.bandWidthBMm, 0)} mm carries '
+                    '${(g.bandShareB * 100).toStringAsFixed(0)}% of the B steel '
+                    '(${_f(g.bandSteelBMm2, 0)} of ${_f(g.asB, 0)} mm²); spread '
+                    'evenly it would have had '
+                    '${_f(g.asB * g.sizeBM / (g.sizeBM + g.sizeLM), 0)} mm² there, '
+                    'cl 6-59',
+                'CLAUSE 6-59',
+              ),
+            if (g.hasBandL)
+              ReportShell.row(
+                f,
+                'Band L, central strip',
+                '${g.bandBarsL} φ${_f(design.config.footingBarMm, 0)} '
+                    '@ ${_f(g.bandSpacingLMm, 0)}',
+                'mm',
+                'the middle ${_f(g.bandWidthLMm, 0)} mm carries '
+                    '${(g.bandShareL * 100).toStringAsFixed(0)}% of the L steel '
+                    '(${_f(g.bandSteelLMm2, 0)} of ${_f(g.asL, 0)} mm²), cl 6-59',
+                'CLAUSE 6-59',
+              ),
             ReportShell.row(
               f,
               'Bar length B / L',
