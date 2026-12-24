@@ -49,8 +49,8 @@ void main() {
     // no benchmark has no levels to print.
     enterSurvey();
     enterLoads();
-    AppState.instance.touch('model', 'fcu', 30.0);
-    AppState.instance.touch('model', 'fy', 400.0);
+    AppState.instance.touch('slab', 'fcu', 30.0);
+    AppState.instance.touch('slab', 'fy', 400.0);
     // A footing is sized on the soil report's capacity, so a project without one has no footings.
     FootingsProject.shared.setAllowableBearing(250);
     FootingsProject.shared.setMaterials(fcu: 30, fy: 400);

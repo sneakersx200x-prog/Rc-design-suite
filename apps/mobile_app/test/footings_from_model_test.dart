@@ -3,6 +3,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain.dart';
+import 'package:astruct/loads_engine.dart';
 
 // The footings screen starts from the model's own columns.
 //
@@ -70,6 +71,17 @@ void main() {
     // The allowable bearing pressure from his soil report: without it the
     // design has no results, so there is no footing to close the chain with.
     project.setAllowableBearing(250);
+    // The grades and the ratio as well: the design refuses on a project with no
+    // f_cu, no f_y or no dead/live split, and these are the numbers the sample
+    // config carries.
+    project.setMaterials(fcu: 30, fy: 400);
+    project.setServiceRatio(
+      const ServiceRatio(
+        ratio: 1.44496908375492,
+        raw: 1.44496908375492,
+        capped: false,
+      ),
+    );
     final design = project.design();
     expect(design.results, isNotEmpty);
     final footings = [

@@ -23,6 +23,7 @@ void main() {
     // something to carry: the inputs are saved with the columns now, and a
     // project that kept only the rows reopened on a design that refused.
     FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
     FootingsProject.shared.update(0, puKN: 2222, columnBMm: 500, mxKNm: 77);
     AppState.instance.saveFootings();
 
@@ -39,6 +40,7 @@ void main() {
     // A footing is a design, and a design needs the allowable bearing pressure
     // from the soil report: without it there is no pad for the drawing.
     FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
     final first = FootingsProject.shared.columns.first;
     expect(first.puKN, 2222);
     expect(first.columnBMm, 500);

@@ -43,6 +43,11 @@ void main() {
         qAllow: 250,
         exposureClass: exposure,
         fcu: fcu,
+        // The steel grade and the dead/live split are the project's too: the
+        // design refuses on any one of the three, and this test is about the
+        // cover.
+        fy: 400,
+        serviceRatio: 1.44496908375492,
         correctedCover: true,
       ),
       [
@@ -73,6 +78,8 @@ void main() {
         qAllow: 250,
         exposureClass: 4,
         fcu: 25,
+        fy: 400,
+        serviceRatio: 1.44496908375492,
         correctedCover: true,
       ),
       [

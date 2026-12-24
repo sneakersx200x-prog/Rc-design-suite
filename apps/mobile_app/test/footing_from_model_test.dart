@@ -15,7 +15,10 @@ void main() {
     'every column of the model gets a footing, sized off its ground group',
     () {
       final model = BuildingModel();
-      final d = footingsForModel(model);
+      // The sample's config, named as the sample's: the soil pressure, the two
+      // grades and the ratio the design refuses without. None of the three is a
+      // number the app may invent for a project.
+      final d = footingsForModel(model, config: sampleFootingsConfig);
       expect(d.results.length, model.columns.length);
 
       // The interior columns carry the most: their ground group is the whole
@@ -36,7 +39,7 @@ void main() {
   );
 
   test('the footings land 3.07 per cent over his total, and the axial says why', () {
-    final d = footingsForModel(BuildingModel());
+    final d = footingsForModel(BuildingModel(), config: sampleFootingsConfig);
     var area = 0.0;
     var pu = 0.0;
     for (final r in d.results) {

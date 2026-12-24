@@ -209,6 +209,14 @@ class StairSheets {
 class StairDrawing {
   const StairDrawing._();
 
+  /// The four views of a stair.
+  ///
+  /// A detail with no bar marks is a stair whose grade is not entered: nothing
+  /// was designed, so there is no bar to dimension. It used to reach the views
+  /// and throw `Bad state: No element` out of a `firstWhere` for S1 - a crash
+  /// in the library on a stair a user can make, which is worse than a blank
+  /// sheet. Each view now comes back empty with its note saying why, and the
+  /// screen refuses before it gets here, naming the grade.
   static StairSheets sheets(StairDetail detail) {
     return StairSheets(
       plan: planView(detail),
@@ -316,7 +324,38 @@ class StairDrawing {
     );
   }
 
+  /// A view with nothing in it, for a stair that has no steel to draw.
+  ///
+  /// The title and the note are the whole sheet: a reader sees why it is blank
+  /// instead of an empty frame, and the note names the missing input.
+  /// The mark with this name, or null when the schedule does not carry one.
+  ///
+  /// The views used `firstWhere` and threw when a mark was absent. A drawing
+  /// that annotates one bar and not another is a drawing that says less than
+  /// the schedule; a drawing that throws is a screen with nothing on it.
+  static StairBarMark? _markOrNull(StairDetail detail, String mark) {
+    for (final m in detail.marks) {
+      if (m.mark == mark) return m;
+    }
+    return null;
+  }
+
+  static StairView _noSteel(String title) => StairView(
+    title: title,
+    segs: const [],
+    texts: const [],
+    arrows: const [],
+    dims: const [],
+    widthMm: 0,
+    heightMm: 0,
+    note:
+        'no steel is drawn for this stair: its grade is not entered, so no bar '
+        'is designed and nothing is dimensioned',
+    direction: 0,
+  );
+
   static StairView planView(StairDetail detail) {
+    if (detail.marks.isEmpty) return _noSteel('PLAN');
     if (detail.restraint == StairRestraint.cantilever) {
       return _cantileverPlan(detail);
     }
@@ -691,6 +730,7 @@ class StairDrawing {
   }
 
   static StairView sideView(StairDetail detail) {
+    if (detail.marks.isEmpty) return _noSteel('SIDE');
     if (detail.restraint == StairRestraint.cantilever) {
       return _cantileverSideView(detail);
     }
@@ -857,23 +897,25 @@ class StairDrawing {
 
     // S2 over the support, measured from the support face: L/4 into the flight
     // and L/4 into the landing, which is the length the bender cuts to.
-    final s2Mark = detail.marks.firstWhere((m) => m.mark == 'S2');
+    final s2Mark = _markOrNull(detail, 'S2');
     // A dimension line here ran off the top of the view; the numbers go where
     // there is room, beside the bar they describe.
-    texts.add(
-      SheetText(
-        SheetPoint(runEnd * 0.10, riseEnd * 0.99),
-        'S2 ${s2Mark.cutLengthMm.round()} · L/4 = '
-        '${(space.flightRunMm / 4).round()} EACH SIDE OF THE SUPPORT',
-        heightMm: 38,
-      ),
-    );
+    if (s2Mark != null) {
+      texts.add(
+        SheetText(
+          SheetPoint(runEnd * 0.10, riseEnd * 0.99),
+          'S2 ${s2Mark.cutLengthMm.round()} · L/4 = '
+          '${(space.flightRunMm / 4).round()} EACH SIDE OF THE SUPPORT',
+          heightMm: 38,
+        ),
+      );
+    }
 
     // The crank line: every S1 bar bends at the same place, and the drawing
     // says where and how many, from the schedule rather than from a second
     // count. A bender who sets the crank at a different distance on each bar has
     // a flight whose steel does not follow the moment.
-    final s1Mark = detail.marks.firstWhere((m) => m.mark == 'S1');
+    final s1Mark = _markOrNull(detail, 'S1');
     segs.add(
       SheetSeg(
         SheetPoint(-proj, bottomBarY - 90),
@@ -889,13 +931,15 @@ class StairDrawing {
         offset: 120,
       ),
     );
-    texts.add(
-      SheetText(
-        SheetPoint(-proj + 30, bottomBarY + 130),
-        'CRANK LINE · ALL ${s1Mark.count} S1 BARS',
-        heightMm: 38,
-      ),
-    );
+    if (s1Mark != null) {
+      texts.add(
+        SheetText(
+          SheetPoint(-proj + 30, bottomBarY + 130),
+          'CRANK LINE · ALL ${s1Mark.count} S1 BARS',
+          heightMm: 38,
+        ),
+      );
+    }
     // Leaders: what the two heavy lines are.
     texts.add(
       SheetText(
@@ -997,6 +1041,7 @@ class StairDrawing {
   // ELEVATION — the stair seen from the front: both flights and the landing.
   // ---------------------------------------------------------------------------
   static StairView elevationView(StairDetail detail) {
+    if (detail.marks.isEmpty) return _noSteel('ELEVATION');
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -1183,6 +1228,7 @@ class StairDrawing {
   // SECTION — across the flight: the waist, the cover, the bars.
   // ---------------------------------------------------------------------------
   static StairView sectionView(StairDetail detail) {
+    if (detail.marks.isEmpty) return _noSteel('SECTION');
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -1434,16 +1480,20 @@ class StairDrawing {
     // The count comes off the schedule, not out of a second calculation: the
     // section and the table beside it must never disagree about how many bars
     // are in a flight.
-    final s1 = detail.marks.firstWhere((m) => m.mark == 'S1');
-    final bars = (s1.count / math.max(detail.flights.length, 1)).round();
-    texts.add(
-      SheetText(
-        SheetPoint(w * 0.5, -wv - 70),
-        'S1 $bars phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
-        heightMm: 60,
-        align: SheetAlign.centre,
-      ),
-    );
+    final s1 = _markOrNull(detail, 'S1');
+    final bars = s1 == null
+        ? 0
+        : (s1.count / math.max(detail.flights.length, 1)).round();
+    if (s1 != null) {
+      texts.add(
+        SheetText(
+          SheetPoint(w * 0.5, -wv - 70),
+          'S1 $bars phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
+          heightMm: 60,
+          align: SheetAlign.centre,
+        ),
+      );
+    }
 
     return StairView(
       title: 'SECTION ${flight.index}',

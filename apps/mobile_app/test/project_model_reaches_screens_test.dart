@@ -27,8 +27,8 @@ void project({
   p.setValue('model', 'designLoadKnm2', 12.0);
   // The grades the schedule designs from: without them the page prints no steel
   // at all, which is the point of the guard the schedule carries.
-  p.setValue('model', 'fcu', 30.0);
-  p.setValue('model', 'fy', 400.0);
+  p.setValue('slab', 'fcu', 30.0);
+  p.setValue('slab', 'fy', 400.0);
   // And the loads: the schedule prints no steel without a design load, and this
   // project's design load is the loads' own result now.
   putHisLoads(p);

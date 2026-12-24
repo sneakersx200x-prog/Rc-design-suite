@@ -8,8 +8,8 @@ import 'package:astruct/project_store.dart';
 
 void projectWithMaterials({double fcu = 30, double fy = 400}) {
   final p = Project(name: 'materials');
-  p.setValue('model', 'fcu', fcu);
-  p.setValue('model', 'fy', fy);
+  p.setValue('slab', 'fcu', fcu);
+  p.setValue('slab', 'fy', fy);
   // The loads too: the schedule prints no steel for a project with no design
   // load, which is a refusal the loads screen's own test holds. These are the
   // seven his workbook holds, so the figures the suite already has do not move.

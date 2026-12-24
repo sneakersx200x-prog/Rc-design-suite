@@ -668,7 +668,7 @@ _ScheduleSet _noMaterialsSet(ScheduleMaterials m) {
         role: 'all bars',
         gap: GapKind.noMaterials,
         cannotCount: trf(
-          'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value',
+          'the project is missing {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value',
           [sym(m.missing)],
         ),
       ),

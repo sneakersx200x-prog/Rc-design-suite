@@ -17,8 +17,8 @@ import 'schedule_materials_fixture.dart';
 void enterProjectValues() {
   final project = AppState.instance.startProjectIfNone('dxf app set');
   putHisLoads(project);
-  project.setValue('model', 'fcu', 30.0);
-  project.setValue('model', 'fy', 400.0);
+  project.setValue('slab', 'fcu', 30.0);
+  project.setValue('slab', 'fy', 400.0);
   AppState.instance.reseedFootingsFromChain();
   FootingsProject.shared.setAllowableBearing(250);
   FootingsProject.shared.setMaterials(fcu: 30, fy: 400);

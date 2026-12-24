@@ -38,8 +38,8 @@ void main() {
 
   test('the same project with grades prints the rows', () {
     final p = Project(name: 'with grades');
-    p.setValue('model', 'fcu', 30.0);
-    p.setValue('model', 'fy', 400.0);
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
     putHisLoads(p);
     AppState.instance.project = p;
     final elements = scheduleElementsForTest();

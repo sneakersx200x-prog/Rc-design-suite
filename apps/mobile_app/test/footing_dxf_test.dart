@@ -12,7 +12,9 @@ import 'fixtures/his_project.dart';
 void main() {
   test('the footing DXF carries the engine\'s footing', () {
     final model = hisProject().model;
-    final design = footingsForModel(model);
+    // The sample's config, named as the sample's: the design refuses without
+    // the soil pressure, the two grades and the ratio.
+    final design = footingsForModel(model, config: sampleFootingsConfig);
     final footing = design.results.first;
 
     final doc = FootingDxf(

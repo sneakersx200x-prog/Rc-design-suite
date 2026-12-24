@@ -29,8 +29,8 @@ void main() {
     // A project carries its grades; without them the schedule prints no steel at
     // all, which is the guard it now holds.
     AppState.instance.project = Project(name: 'مشروع')
-      ..setValue('model', 'fcu', 30.0)
-      ..setValue('model', 'fy', 400.0);
+      ..setValue('slab', 'fcu', 30.0)
+      ..setValue('slab', 'fy', 400.0);
     putHisLoads(AppState.instance.project!);
     final elements = scheduleElementsForTest();
     final walls = elements.where((e) => e.kind == 'Wall').toList();
@@ -50,8 +50,8 @@ void main() {
     // A project carries its grades; without them the schedule prints no steel at
     // all, which is the guard it now holds.
     AppState.instance.project = Project(name: 'مشروع')
-      ..setValue('model', 'fcu', 30.0)
-      ..setValue('model', 'fy', 400.0);
+      ..setValue('slab', 'fcu', 30.0)
+      ..setValue('slab', 'fy', 400.0);
     putHisLoads(AppState.instance.project!);
     seedWalls([
       const WallInput(
@@ -82,8 +82,8 @@ void main() {
     // A project carries its grades; without them the schedule prints no steel at
     // all, which is the guard it now holds.
     AppState.instance.project = Project(name: 'مشروع')
-      ..setValue('model', 'fcu', 30.0)
-      ..setValue('model', 'fy', 400.0);
+      ..setValue('slab', 'fcu', 30.0)
+      ..setValue('slab', 'fy', 400.0);
     putHisLoads(AppState.instance.project!);
     final set = appSet();
     final wallMembers = set.members
@@ -96,8 +96,8 @@ void main() {
     // A project carries its grades; without them the schedule prints no steel at
     // all, which is the guard it now holds.
     AppState.instance.project = Project(name: 'مشروع')
-      ..setValue('model', 'fcu', 30.0)
-      ..setValue('model', 'fy', 400.0);
+      ..setValue('slab', 'fcu', 30.0)
+      ..setValue('slab', 'fy', 400.0);
     putHisLoads(AppState.instance.project!);
     seedWalls([
       const WallInput(

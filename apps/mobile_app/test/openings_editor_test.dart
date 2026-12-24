@@ -18,8 +18,8 @@ void main() {
     // The soil stage hangs off the column length, which hangs off the survey.
     enterSurvey();
     enterLoads();
-    AppState.instance.touch('model', 'fcu', 30.0);
-    AppState.instance.touch('model', 'fy', 400.0);
+    AppState.instance.touch('slab', 'fcu', 30.0);
+    AppState.instance.touch('slab', 'fy', 400.0);
     AppState.instance.reseedFootingsFromChain();
     // A footing is sized on the soil report's capacity, so a project without one has no footings.
     FootingsProject.shared.setAllowableBearing(250);

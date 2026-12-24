@@ -85,6 +85,17 @@ class StairsProject {
   StairSheets get sheets {
     final d = detail;
     if (d.refused) throw StairDetailUnsupported(d.refusal!);
+    // A stair with no bar marks has no steel: its grade is not entered, so
+    // nothing was designed. The drawings would come back blank, which reads as
+    // a drawing with nothing on it rather than as a missing input, so the
+    // refusal is named here instead. This used to fall through into the views
+    // and throw `Bad state: No element` from the S1 lookup.
+    if (d.marks.isEmpty) {
+      throw const StairDetailUnsupported(
+        'this stair has no steel to draw: the concrete grade and the steel '
+        'grade are not entered in the project, so no bar is designed',
+      );
+    }
     return StairDrawing.sheets(d);
   }
 
