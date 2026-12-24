@@ -73,6 +73,9 @@ class HeroRotator extends StatefulWidget {
     this.hold = const Duration(seconds: 5),
     this.fade = const Duration(milliseconds: 1200),
     this.startIndex,
+    this.plates = HeroPlates.all,
+    this.grounds = HeroPlates.grounds,
+    this.loader,
   });
 
   final Widget fallback;
@@ -81,6 +84,23 @@ class HeroRotator extends StatefulWidget {
 
   /// Overrides the hour-based choice. Used by tests.
   final int? startIndex;
+
+  /// The plates to rotate, in order.
+  final List<String> plates;
+
+  /// The ground behind each plate, indexed the same way.
+  final List<Color> grounds;
+
+  /// How the plates are loaded before the first is shown.
+  ///
+  /// The device precaches every one of them, and that is the path that must
+  /// stay: a plate is never seen half-drawn. But `precacheImage` does not
+  /// settle under the test binding, so a test that used it would never start
+  /// the timer and would then assert against a rotator that had not rotated.
+  /// This parameter is the seam: a test injects a loader that completes at
+  /// once, and the timer starts through exactly the same code the device
+  /// runs. It is not a switch for turning the loading off in production.
+  final Future<void> Function(BuildContext context, List<String> plates)? loader;
 
   @override
   State<HeroRotator> createState() => _HeroRotatorState();
@@ -117,10 +137,9 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   }
 
   Future<void> _precache() async {
+    final load = widget.loader ?? _precacheAll;
     try {
-      for (final a in HeroPlates.all) {
-        await precacheImage(AssetImage(a), context);
-      }
+      await load(context, widget.plates);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
       return;
@@ -130,6 +149,13 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     _start();
   }
 
+  static Future<void> _precacheAll(
+      BuildContext context, List<String> plates) async {
+    for (final a in plates) {
+      await precacheImage(AssetImage(a), context);
+    }
+  }
+
   void _start() {
     _timer?.cancel();
     if (!_ready || _failed) return;
@@ -137,7 +163,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
     _timer = Timer.periodic(widget.hold, (_) {
       if (!mounted) return;
-      setState(() => _i = (_i + 1) % HeroPlates.all.length);
+      setState(() => _i = (_i + 1) % widget.plates.length);
     });
   }
 
@@ -147,7 +173,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     if (!_ready) {
       // Nothing is shown until every plate is in memory: a ground, not a
       // half-drawn picture.
-      return ColoredBox(color: HeroPlates.grounds[_i]);
+      return ColoredBox(color: widget.grounds[_i % widget.grounds.length]);
     }
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return AnimatedSwitcher(
@@ -162,9 +188,9 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
       // surface rather than a picture sliding over a colour.
       child: ColoredBox(
         key: ValueKey<int>(_i),
-        color: HeroPlates.grounds[_i],
+        color: widget.grounds[_i % widget.grounds.length],
         child: Image.asset(
-          HeroPlates.all[_i],
+          widget.plates[_i],
           fit: BoxFit.contain,
           filterQuality: FilterQuality.medium,
           errorBuilder: (context, error, stack) => widget.fallback,

@@ -1,0 +1,102 @@
+// The rotation is the one part of the entry screen that cannot be seen in a
+// still: it changes over time, and a screenshot proves nothing about it.
+//
+// The loader seam exists for these tests. `precacheImage` does not settle
+// under the test binding, so a rotator that waited on it would never start
+// its timer and a test would then assert against something that had not
+// rotated. Injecting a loader that completes at once starts the timer through
+// the same code the device runs.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/design/hero_asset.dart';
+
+const _plates = ['a.webp', 'b.webp', 'c.webp'];
+const _grounds = [Color(0xFF070707), Color(0xFF070707), Color(0xFFF8F8F8)];
+
+Widget _host({int start = 0, bool still = false}) {
+  final rotator = HeroRotator(
+    plates: _plates,
+    grounds: _grounds,
+    startIndex: start,
+    hold: const Duration(seconds: 5),
+    fade: const Duration(milliseconds: 1200),
+    fallback: const SizedBox.shrink(),
+    loader: (context, plates) async {},
+  );
+  final body = still
+      ? MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 800),
+            disableAnimations: true,
+          ),
+          child: rotator,
+        )
+      : rotator;
+  return MaterialApp(home: Scaffold(body: body));
+}
+
+/// The plate on screen once the crossfade has finished.
+String? _shownPlate(WidgetTester tester) {
+  final images = tester.widgetList<Image>(find.byType(Image)).toList();
+  if (images.isEmpty) return null;
+  final image = images.last.image;
+  return image is AssetImage ? image.assetName : null;
+}
+
+void main() {
+  testWidgets('the plate changes after the hold, and the key with it',
+      (tester) async {
+    await tester.pumpWidget(_host());
+    await tester.pump(); // the loader completes, the timer starts
+
+    expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
+    expect(_shownPlate(tester), 'a.webp');
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 1400)); // the crossfade
+
+    expect(find.byKey(const ValueKey<int>(1)), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(0)), findsNothing);
+    expect(_shownPlate(tester), 'b.webp');
+  });
+
+  testWidgets('the next plate is the next one in the list', (tester) async {
+    await tester.pumpWidget(_host());
+    await tester.pump();
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(_shownPlate(tester), 'b.webp');
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(_shownPlate(tester), 'c.webp');
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(_shownPlate(tester), 'a.webp');
+  });
+
+  testWidgets('a device that asked for no animation gets one plate',
+      (tester) async {
+    await tester.pumpWidget(_host(still: true));
+    await tester.pump();
+
+    await tester.pump(const Duration(seconds: 20));
+    expect(_shownPlate(tester), 'a.webp');
+    expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
+  });
+
+  testWidgets('the timer stops when the screen goes', (tester) async {
+    await tester.pumpWidget(_host());
+    await tester.pump();
+    expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
+
+    // Replacing the tree disposes the rotator. If its timer were still live
+    // the test would fail at teardown with a pending timer.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
+  });
+}
