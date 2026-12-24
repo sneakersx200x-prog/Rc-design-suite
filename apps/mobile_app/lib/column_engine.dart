@@ -84,6 +84,20 @@ AlphaSway alphaSway({
 /// is unknown, and unknown is not a licence to use the braced limits.
 enum BraceState { braced, unbraced, unknown }
 
+/// One line of the cl 6-4-2 checklist: the clause reference, the clause's own
+/// wording, and whether the user confirmed it. Nothing here is inferred by the
+/// code - a condition the code cannot check is the user's to confirm.
+class BraceCondition {
+  const BraceCondition({
+    required this.code,
+    required this.clause,
+    required this.confirmed,
+  });
+  final String code;
+  final String clause;
+  final bool confirmed;
+}
+
 class ColumnsConfig {
   const ColumnsConfig({
     this.fcu = 30,
@@ -97,6 +111,11 @@ class ColumnsConfig {
     this.hTypicalM = 3.0,
     this.beamMaxDepthMm = 700,
     this.brace = BraceState.unknown,
+    this.braceWallsConcrete = false,
+    this.braceSymmetric = false,
+    this.braceNoLargeOpenings = false,
+    this.braceNoSuddenStiffness = false,
+    this.braceUniformLoads = false,
     this.braced = false,
     this.lambdaBraced = 15,
     this.lambdaUnbraced = 10,
@@ -140,6 +159,72 @@ class ColumnsConfig {
   /// is not "unbraced", it is unknown - and unknown takes the tighter limit,
   /// because the tighter limit is the safe direction and the other one is not.
   final BraceState brace;
+
+  /// The five things cl 6-4-2 asks for before a building counts as braced: the
+  /// concrete walls that carry every horizontal force, continuous through the
+  /// height and tied to the foundations, and the four conditions - a roughly
+  /// symmetric layout, no large openings that disturb the shear deformation, no
+  /// sudden change of stiffness up the height, and loads even over the full
+  /// height. Each is the user's confirmation, one at a time, and each carries
+  /// the clause's own words on the screen so nobody ticks a label they do not
+  /// understand.
+  final bool braceWallsConcrete;
+  final bool braceSymmetric;
+  final bool braceNoLargeOpenings;
+  final bool braceNoSuddenStiffness;
+  final bool braceUniformLoads;
+
+  bool get braceAllConfirmed =>
+      braceWallsConcrete &&
+      braceSymmetric &&
+      braceNoLargeOpenings &&
+      braceNoSuddenStiffness &&
+      braceUniformLoads;
+
+  /// cl 6-4-2 as the user sees it: one row per condition, the clause's own
+  /// wording in the row, and the confirmation the user gave. The wording is
+  /// taken from the clause text and not renamed - a label like "symmetric"
+  /// gets ticked by someone who does not know what it means.
+  List<BraceCondition> get braceChecklist => [
+    BraceCondition(
+      code: '6-4-2-و',
+      clause:
+          'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
+          'القوى الأفقية',
+      confirmed: braceWallsConcrete,
+    ),
+    BraceCondition(
+      code: '6-4-2-1',
+      clause: 'توزيع متماثل تقريباً في المسقط',
+      confirmed: braceSymmetric,
+    ),
+    BraceCondition(
+      code: '6-4-2-2',
+      clause: 'لا فتحات كبيرة تؤثر على تشكلات القص',
+      confirmed: braceNoLargeOpenings,
+    ),
+    BraceCondition(
+      code: '6-4-2-3',
+      clause: 'لا تغيّر فجائي في الجساءة على الارتفاع',
+      confirmed: braceNoSuddenStiffness,
+    ),
+    BraceCondition(
+      code: '6-4-2-4',
+      clause: 'انتظام الأحمال على كامل الارتفاع',
+      confirmed: braceUniformLoads,
+    ),
+  ];
+
+  /// The conditions the user has not confirmed yet, in clause order.
+  List<BraceCondition> get braceUnconfirmed =>
+      braceChecklist.where((c) => !c.confirmed).toList();
+
+  /// The state the limits are taken from: what the caller declared, or braced
+  /// only when every condition is confirmed. Anything else stays unknown.
+  BraceState get braceResolved =>
+      brace != BraceState.unknown
+      ? brace
+      : (braceAllConfirmed ? BraceState.braced : BraceState.unknown);
 
   /// The old two-state flag, kept so the wall screen and the tests that set it
   /// keep working. [brace] decides; this only fills it when the caller sets it.
@@ -204,10 +289,12 @@ class ColumnsConfig {
   /// Tables!C49 / C50 by bracing state.
   /// Braced only when the caller says so: an unknown building is limited as
   /// unbraced.
-  bool get isBraced => brace == BraceState.braced || (brace == BraceState.unknown && braced);
+  bool get isBraced =>
+      braceResolved == BraceState.braced ||
+      (braceResolved == BraceState.unknown && braced);
 
   /// The sentence a card shows when the bracing was not established.
-  String? get braceNote => brace == BraceState.unknown
+  String? get braceNote => braceResolved == BraceState.unknown
       ? 'assumed unbraced: the four conditions of cl 6-4-2 and the concrete '
           'walls that carry every horizontal force were not confirmed, so the '
           'tighter slenderness limit is used. A braced building limited as '

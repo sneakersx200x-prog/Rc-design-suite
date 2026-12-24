@@ -9,6 +9,7 @@ import 'app_state.dart';
 import 'app_route.dart';
 import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
+import 'column_brace_checklist.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
 import 'family_verdict.dart';
@@ -118,6 +119,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
     config: ColumnsConfig(
       fcu: materialsFromAppState().fcu ?? 30,
       fy: materialsFromAppState().fy ?? 400,
+      braceWallsConcrete: _braceWalls,
+      braceSymmetric: _braceSymmetric,
+      braceNoLargeOpenings: _braceNoLargeOpenings,
+      braceNoSuddenStiffness: _braceNoSuddenStiffness,
+      braceUniformLoads: _braceUniformLoads,
     ),
   );
 
@@ -126,6 +132,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
     setState(() {});
     _recompute();
   }
+
+  /// cl 6-4-2: the user's own confirmations, one row at a time. The code cannot
+  /// check any of these from the model, so nothing is pre-ticked - an unticked
+  /// condition keeps the column on the unbraced limits.
+  bool _braceWalls = false;
+  bool _braceSymmetric = false;
+  bool _braceNoLargeOpenings = false;
+  bool _braceNoSuddenStiffness = false;
+  bool _braceUniformLoads = false;
 
   late int _selected = _governingRow();
   int _tab = 0;
@@ -741,6 +756,33 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // blocks for the decision and only comes down here for the rest.
     return [
       _Hero(g: g, util: _worstUtil),
+      const SizedBox(height: 10),
+      ColumnBraceChecklist(
+        config: ColumnsConfig(
+          braceWallsConcrete: _braceWalls,
+          braceSymmetric: _braceSymmetric,
+          braceNoLargeOpenings: _braceNoLargeOpenings,
+          braceNoSuddenStiffness: _braceNoSuddenStiffness,
+          braceUniformLoads: _braceUniformLoads,
+        ),
+        onChanged: (code, v) {
+          setState(() {
+            switch (code) {
+              case '6-4-2-و':
+                _braceWalls = v;
+              case '6-4-2-1':
+                _braceSymmetric = v;
+              case '6-4-2-2':
+                _braceNoLargeOpenings = v;
+              case '6-4-2-3':
+                _braceNoSuddenStiffness = v;
+              case '6-4-2-4':
+                _braceUniformLoads = v;
+            }
+          });
+          _recompute();
+        },
+      ),
       const SizedBox(height: 10),
       _reportButton(g),
       const SizedBox(height: 8),
