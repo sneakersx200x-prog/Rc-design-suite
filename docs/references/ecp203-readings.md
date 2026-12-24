@@ -1283,3 +1283,84 @@ route `layout_engine.dart` records that it does not take.
 Heading re-read at 600 dpi: «٦-٥-٣ الحوائط الخرسانية التي تعتبر في حكم غير
 المسلحة», with the body beginning «يشمل ذلك حوائط خرسانية نسب التسليح بها لا تنفي
 بالشروط الواردة فى البنود السابقة…». The sub-clauses recorded earlier stand.
+
+# Thirteenth batch: 6-8-2-3 read to its end, printed 6-88 and 6-89
+
+The clause was recorded up to 6-87. The rest is on printed 6-88 (PDF 281,
+offset +193) and 6-89 (PDF 282, offset +193), and it changes three things: the
+column of an adequate frame carries items (د) to (ك) that nobody had written
+down, the capacity shear has its own figure with its own factor, and 6-8-2-3
+has a third sub-clause, 6-8-2-3-3, on the joints.
+
+## Printed 6-88, PDF 281: the capacity shear, and one item
+
+Figure (6-40) «حساب قوى التصميم القصوى في الكمرات والأعمدة بالإطارات ذات
+المطاولية الكافية» gives the design shear from the probable moments:
+
+> Q_e = (M_pr1 + M_pr2)/L_c ± w_u* L_c / 2      for the beam
+> Q_e3,4 = (M_pr3 + M_pr4)/h_o                   for the column
+> w_u* هو الحمل الأقصى المناظر لحالة تحميل تأخذ تأثير الزلزال في الاعتبار.
+> M_pr هو العزم المحتمل عند تكون مفصلية لدنة ويساوي ١٫٢٥ العزم الأقصى مقاومة
+> للقطاع على أساس معامل خفض مقاومة مناسب طبقاً للبند (٣-٢-١-١-٢).
+
+Then item (د) of 6-8-2-3-2:
+
+> د. يجب ألا تقل نسبة تسليح العمود عن ١٪.
+
+## Printed 6-89, PDF 282: items (هـ) to (ك), and 6-8-2-3-3
+
+> هـ. في حالة عمل وصلات التراكب تكون في النصف الأوسط من ارتفاع العمود (شكل ٦-٧-ب).
+> و. يجب أن تصمم وصلات التراكب على أساس وصلات تراكب شد.
+> ز. يُسمح بعمل وصلات لحام أو وصلات ميكانيكية عند أي قطاع خارج المناطق الحرجة
+> بشرط استيفاء البند (٤-٥-٢-٢)، كما يجب استيفاء وصلات اللحام لمتطلبات المواصفات
+> القياسية.
+> ح. يجب أن تستمر كانات العمود داخل منطقة اتصال العمود بالكمرة ويتم تحديد مساحة
+> مقطع الكانة طبقاً لما هو وارد بالمعادلتين (٦-٦٣-a)، (٦-٦٣-b).
+> ط. تحسب قوى القص التصميمية القصوى بالأعمدة بفرض تولد عزوم الانحناء المحتملة في
+> اتجاهين متضادين عند نهايتي العمود (شكل ٦-٤٠). يتم حساب العزوم باستخدام قيمة
+> الحمل المحوري الذي يعطي أكبر مقاومة للعزوم. ويُهمل مقاومة الخرسانة في القص عند
+> حساب المقاومة القصوى للأعمدة في المناطق الحرجة ويتم الاعتماد كلياً على التسليح
+> الجانبي في مقاومة قوى القص التصميمية في حالة ما إذا كانت قوة الضغط المحورية
+> القصوى في حالة التحميل المتضمنة أحمال الزلازل أقل عن ٠٫٠٥ A_c f_cu.
+> ي. يجب ألا تزيد المسافة بين الكانات على s_o وذلك في المناطق الحرجة، حيث s_o تساوي
+> القيمة الأصغر مما يلي كما هو موضح بشكل (٦-٣٧-ب):
+>   ♦ ثمانية أمثال قطر أصغر سيخ تسليح بالعمود
+>   ♦ ٢٤ مثل قطر كانة العمود
+>   ♦ نصف أصغر بعد لقطاع العمود
+>   ♦ ١٥٠ مم
+> كما يجب وضع أول كانة على مسافة s_o/2 من وجه اتصال العمود بالكمرة، ولا تزيد
+> المسافة بين الكانات في باقي ارتفاع العمود على ضعف s_o وبحد أقصى ٢٠٠ مم.
+> ك. يجب أن يحتوي العمود على ثلاثة أسياة طولية على الأقل في كل وجه.
+
+### 6-8-2-3-3 «وصلات الكمرات والأعمدة للإطارات ذات المطاولية الكافية», printed 6-89
+
+> أ. يتم استيفاء المتطلبات الواردة بالبند ٦-٦-٢ على أن يتم حساب قوى القص باستخدام
+> معامل تكبير الاجهاد في صلب التسليح (λ = ١٫٢٥) ومعامل درجة الإحاطة للوصلة k_j
+> للوصلات نوع (أ) الوارد بجدول رقم (٦-١٥).
+> ب. يجب أن تستمر كانات العمود داخل منطقة اتصال العمود بالكمرة مع مراعاة ما هو وارد
+> بالبند ٦-٨-٢-٣-٢ كما يجب ألا تقل مساحة مقطع الكانات A_st عن الأكبر من القيمتين
+> الناتجة من كل من المعادلتين التاليتين:
+> A_st = 0.313 (s y_1 (f_cu/γ_c)) / (f_yst/γ_s) [A_g/A_k − 1]   Eq. [6-63a]
+> A_st = 0.1 (s y_1 (f_cu/γ_c)) / (f_yst/γ_s)                    Eq. [6-63b]
+> حيث: A_g = المساحة الكلية لقطاع العمود عند الوصلة.
+
+## The two thresholds that look alike and are not
+
+Item (ج) of 6-8-2-3-2 asks for the strong-column sum where the compression
+exceeds **0.04 A_g f_cu**, and A_g is the gross section. Item (ط) drops the
+concrete's share of the shear where the compression is below **0.05 A_c f_cu**,
+and A_c is the concrete area. Two different numbers, two different areas, two
+different questions: a column between 0.04 and 0.05 of its capacity is sent to
+the moment sum and keeps its concrete in shear. A build that uses one constant
+for both is wrong on one of them.
+
+`SeismicActions.jointCapacity` uses 0.04 and A_g, which is item (ج), and its
+test names the gross area for that reason. Item (ط) is a separate check and is
+not in the build.
+
+## What this adds to the detailing inventory
+
+6-8-2-3-2 is not three items; it is eleven, and four of them are numbers a
+build can check: (د) the 1 % minimum, (ي) the four-way s_o, (ك) the three bars a
+face, and (ط) the shear with the concrete dropped. 6-8-2-3-3 adds the joint
+hoops of Eqs [6-63a]/[6-63b], which are the same equations item (ح) points at.
