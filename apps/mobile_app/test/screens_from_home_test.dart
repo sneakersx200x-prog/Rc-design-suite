@@ -74,13 +74,31 @@ const int kScreens = 38;
 const int kWalks = 40;
 
 /// How a control is found.
-enum _Kind { key, text, contains, tooltip }
+enum _Kind { key, text, contains, tooltip, fill, pick }
 
 class _Step {
   const _Step.key(this.value, {this.settle = true}) : kind = _Kind.key;
   const _Step.text(this.value, {this.settle = true}) : kind = _Kind.text;
   const _Step.contains(this.value, {this.settle = true}) : kind = _Kind.contains;
   const _Step.tooltip(this.value, {this.settle = true}) : kind = _Kind.tooltip;
+
+  /// Type a number into every field on the sheet that is up. The wall editor
+  /// saves whatever is typed, nulls included, and a wall with a missing number
+  /// leaves the guide row dead - so the walk types the numbers a man types
+  /// before it presses save.
+  const _Step.fill()
+    : kind = _Kind.fill,
+      value = '',
+      settle = true;
+
+  /// Choose the first option in every dropdown on the sheet that is up. The
+  /// wall editor's support case, exposure class, fire rating and seismic system
+  /// start empty - they are new to the sheet, so there is nothing to default
+  /// them from - and the guide needs them.
+  const _Step.pick()
+    : kind = _Kind.pick,
+      value = '',
+      settle = true;
   final String value;
   final _Kind kind;
 
@@ -134,12 +152,47 @@ Future<void> _home(WidgetTester t, {bool project = true}) async {
 /// Home is a list and the modules are below the fold, so a control that is not
 /// on screen is scrolled to first - the same drag a person makes. A tap on
 /// something off screen would be a test reaching a place no finger can.
+/// What a wall is given in the editor: a thickness, a length, a height, the
+/// load, and the rest of the numbers the guide asks for. They are ordinary
+/// values for a shear wall, not values chosen because they open a door.
+const List<String> _wallValues = [
+  'W9', // Name
+  '200', '6000', '3000', // t, L, H
+  '0', '0', '6', '0', // from x, from y, to x, to y
+  '3000', // Lf: the clear distance between horizontal supports
+  '1', '0.4', '100', '20', '10', '50', '1', // bracing, rho, Pu, M2, M1, qU, k
+];
+
 Future<void> _press(WidgetTester t, _Step step) async {
+  if (step.kind == _Kind.pick) {
+    final n = find.byType(DropdownButton<int>).evaluate().length;
+    for (var i = 0; i < n; i++) {
+      final d = find.byType(DropdownButton<int>).at(i);
+      await t.ensureVisible(d);
+      await t.tap(d);
+      await t.pumpAndSettle();
+      await t.tap(find.text('1').last);
+      await t.pumpAndSettle();
+    }
+    return;
+  }
+  if (step.kind == _Kind.fill) {
+    final fields = find.byType(TextField);
+    final n = fields.evaluate().length;
+    for (var i = 0; i < n && i < _wallValues.length; i++) {
+      await t.enterText(fields.at(i), _wallValues[i]);
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+    return;
+  }
   final Finder f = switch (step.kind) {
     _Kind.key => find.byKey(ValueKey<String>(step.value)),
     _Kind.text => find.text(step.value),
     _Kind.contains => find.textContaining(step.value),
     _Kind.tooltip => find.byTooltip(step.value),
+    _Kind.fill => find.byType(TextField),
+    _Kind.pick => find.byType(DropdownButton<int>),
   };
   if (f.evaluate().isEmpty) {
     await t.scrollUntilVisible(
@@ -305,6 +358,9 @@ void main() {
     _Walk(WallGuideScreen, 'the wall guide row', [
       const _Step.key('home-module-walls'),
       const _Step.text('Add your first wall'),
+      const _Step.text('More than one horizontal support'),
+      const _Step.fill(),
+      const _Step.pick(),
       const _Step.text('Save the wall'),
       const _Step.contains('Design guide'),
     ]),
