@@ -205,9 +205,9 @@
 | البند | الصفحة | العنوان | المدى | الحالة |
 |---|---|---|---|---|
 | `4-2-1` | — | الباب الرابع يبدأ بالقص والانحناء - الفهرس الجزئي لسه ناقص من ص.٤-١ لص.٤-٢٤ | 4-1 | not indexed |
-| `4-2-1-2-4` | — | mu_min - Eq [4-39], [4-40], [4-41] (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause) | — | recheck - page assignment withdrawn |
+| `4-2-1-2-4` | 4-25 | مناطق عدم الاستمرارية (D-Regions) - item a permits strut-tie per 4-1-6; item b الكمرات ذات الفتحات في الجلد (Beams With Web Openings) | — | verified |
 | `4-2-2` | — | قسم يبدأ ص.٤-٢٥ وينتهي ص.٤-٣٢ (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause) | — | recheck - page assignment withdrawn |
-| `4-2-2-1` | — | مناطق عدم الاستمرارية (D-Regions) (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause) | — | recheck - page assignment withdrawn |
+| `4-2-2-1` | 4-25 | البلاطات والقواعد (Slabs and Footings) - heading at the foot of p.4-25, body continues on p.4-26. Number to be re-zoomed | — | content-only |
 | `4-2-2-2` | — | البلاطات والقواعد (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause) | — | recheck - page assignment withdrawn |
 | `4-2-2-3` | — | القص الثاقب - Eq [4-44] q_up = Q_up/(b_o d), Eq [4-47-c] (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause) | 4-25..4-31 | recheck - page assignment withdrawn |
 | `4-2-2-4` | — | قص الاحتكاك - Eq [4-48-a], [4-48-b] (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause) | — | recheck - page assignment withdrawn |
