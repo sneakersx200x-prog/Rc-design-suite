@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/loads_engine.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
@@ -142,4 +145,23 @@ void enterLoads({
   AppState.instance.touch('loads', 'roofFinishes', roofFinishes);
   AppState.instance.touch('loads', 'live', live);
   AppState.instance.touch('loads', 'roofLive', roofLive);
+}
+
+/// The footings screen's three inputs, at the sample's own numbers.
+///
+/// A footing is sized on the soil report's pressure, the project's two grades
+/// and the dead/live split the design divides by. The design refuses without all
+/// three, so a test that needs a footing depth, and the column length that hangs
+/// off it, enters them here. The numbers are [sampleFootingsConfig]'s - the
+/// parity sample's, named as the sample's - not a default the app holds.
+void enterFootingInputs({
+  double qAllow = 250,
+  double fcu = 30,
+  double fy = 400,
+}) {
+  final ratio = sampleFootingsConfig.serviceRatio!;
+  FootingsProject.shared
+    ..setAllowableBearing(qAllow)
+    ..setMaterials(fcu: fcu, fy: fy)
+    ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
 }

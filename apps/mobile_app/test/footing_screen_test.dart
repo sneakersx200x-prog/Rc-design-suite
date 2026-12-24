@@ -44,15 +44,24 @@ void main() {
     AppState.instance.project = null;
     FootingsProject.resetShared();
     AppState.instance.startProjectIfNone('footing screen test');
+    // A building and a survey: the footings are seeded from the model's own
+    // columns, and a project with no grid has no columns to seed from. The
+    // column's load comes from the chain, which needs the loads, and its length
+    // from the levels, which need the survey.
+    enterSurvey();
+    enterCover();
     enterLoads();
+    // The haunch is this screen's own number: the engine's 400 is a suggestion,
+    // and the strip above the sheet refuses on it like the grades.
+    AppState.instance.touch('footings', 'haunchSingle', 400.0);
     AppState.instance.touch('slab', 'fcu', 30.0);
     AppState.instance.touch('slab', 'fy', 400.0);
+    AppState.instance.touch('model', 'xSpans', <double>[5, 5, 5]);
+    AppState.instance.touch('model', 'ySpans', <double>[6, 6]);
+    AppState.instance.touch('model', 'floors', 5);
     AppState.instance.reseedFootingsFromChain();
     // A footing is sized on the soil report's capacity, so a project without one has no footings.
-    FootingsProject.shared.setAllowableBearing(250);
-    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
-    FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
-    AppState.instance.saveFootings();
+    enterFootingInputs();
   });
   setUpAll(_loadManrope);
 
@@ -76,12 +85,25 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
 
-    // The list names every footing the project holds.
+    // The list names every footing the project holds. The rows below the fold
+    // are built as they are scrolled to, so each one is reached rather than
+    // assumed on screen: the project has a footing per column now, not the four
+    // starter examples that used to fit on one page.
     for (final r in design.results) {
+      await tester.scrollUntilVisible(
+        find.text(r.code),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text(r.code), findsWidgets);
     }
 
     // Tapping the governing row opens the detail on that footing.
+    await tester.scrollUntilVisible(
+      find.text(worst.code),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text(worst.code).first);
     await tester.pumpAndSettle();
     expect(_detailCode(tester), worst.code);

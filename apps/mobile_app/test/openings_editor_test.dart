@@ -71,6 +71,7 @@ void main() {
     AppState.instance.startProjectIfNone('slope test');
     enterSurvey();
     enterLoads();
+    enterFootingInputs();
     AppState.instance.touch('levels', 'slopeX', 0.0);
     expect(
       AppState.instance.levels.columnLengthAt(0, 0),

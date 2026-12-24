@@ -5,6 +5,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/project_store.dart';
 
+import 'app_frame.dart';
+
 // The footings are the project's data. Before this they lived in one instance
 // in memory, so closing the app and opening it again put the starter columns
 // back under his building and the 3D drew pads he had not designed.
@@ -22,8 +24,7 @@ void main() {
     // it. It is set before the save so the round trip this test is about has
     // something to carry: the inputs are saved with the columns now, and a
     // project that kept only the rows reopened on a design that refused.
-    FootingsProject.shared.setAllowableBearing(250);
-    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+    enterFootingInputs();
     FootingsProject.shared.update(0, puKN: 2222, columnBMm: 500, mxKNm: 77);
     AppState.instance.saveFootings();
 
@@ -39,8 +40,7 @@ void main() {
 
     // A footing is a design, and a design needs the allowable bearing pressure
     // from the soil report: without it there is no pad for the drawing.
-    FootingsProject.shared.setAllowableBearing(250);
-    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+    enterFootingInputs();
     final first = FootingsProject.shared.columns.first;
     expect(first.puKN, 2222);
     expect(first.columnBMm, 500);
