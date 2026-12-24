@@ -42,7 +42,14 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('THE FRAME IT SOLVES'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      // The screen's own list: every TextField carries a Scrollable of its
+      // own, so `.first` resolved to a text field's and came back empty.
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pump();
     expect(_painters<PortalFramePainter>(tester), isNotEmpty);
@@ -58,13 +65,22 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('THE FRAME IT SOLVES'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      // The screen's own list: every TextField carries a Scrollable of its
+      // own, so `.first` resolved to a text field's and came back empty.
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pump();
 
+    // The span the painter was handed, read off its geometry: the design is
+    // null until the inputs are complete, and the frame is drawn either way.
     final after = _painters<PortalFramePainter>(tester)
         .first
-        .design
+        .geometry
         .input
         .spanM;
     expect(after, 8.5);
@@ -77,7 +93,14 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('INFLUENCE LINES'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      // The screen's own list: every TextField carries a Scrollable of its
+      // own, so `.first` resolved to a text field's and came back empty.
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pump();
 
@@ -100,7 +123,14 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('LOAD DISTRIBUTION'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      // The screen's own list: every TextField carries a Scrollable of its
+      // own, so `.first` resolved to a text field's and came back empty.
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pump();
     expect(find.text('Dead + live over the whole bay'), findsOneWidget);

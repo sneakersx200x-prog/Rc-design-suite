@@ -182,6 +182,17 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     columnContinuous: _continuous,
   );
 
+  /// The colours the elevation is drawn in. One place, so the frame on an
+  /// incomplete project and the frame on a designed one are the same picture.
+  PortalDrawColors _drawColours(SheetPalette p) => PortalDrawColors(
+    ink: p.ink,
+    faint: p.muted,
+    accent: p.brand,
+    dead: p.mutedDeep,
+    live: p.brand,
+    background: p.card,
+  );
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -405,6 +416,50 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             '${tr('Nothing below is computed until they are numbers above zero.')}',
             ElementStatus.invalid.colour(context),
           ),
+          // The frame is drawn whatever the inputs are. He asked for this screen
+          // because it had no drawing, and a drawing that appears only after
+          // every number is entered is the same screen he complained about: the
+          // bay and the two member sizes are geometry, not a calculation. The
+          // two numbers the elevation carries print an em dash until they exist.
+          const SizedBox(height: 12),
+          SectionLabel('THE FRAME IT SOLVES', trailing: 'GEOMETRY ONLY'),
+          SizedBox(
+            height: 236,
+            child: CustomPaint(
+              painter: PortalFramePainter(
+                geometry: PortalFrameGeometry(_input),
+                colors: _drawColours(p),
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _note(
+            tr(
+              'The frame is drawn from the bay, the height and the two sections. '
+              'The moment and the axial on it are em dashes until the grades and '
+              'the loads above are numbers.',
+            ),
+            p.muted,
+          ),
+          const SizedBox(height: 12),
+          SectionLabel('INFLUENCE LINES', trailing: 'NEEDS THE INPUTS'),
+          _note(
+            tr(
+              'The line is the frame solved at every position of a unit load, so '
+              'it is drawn once the grades and the loads are entered.',
+            ),
+            p.muted,
+          ),
+          const SizedBox(height: 10),
+          SectionLabel('LOAD DISTRIBUTION', trailing: 'NEEDS THE INPUTS'),
+          _note(
+            tr(
+              'The three load cases are three frame solutions, so they are listed '
+              'once the grades and the loads are entered.',
+            ),
+            p.muted,
+          ),
         ],
       );
     }
@@ -446,7 +501,11 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         SizedBox(
           height: 236,
           child: CustomPaint(
-            painter: PortalFramePainter(design: d, colors: colours),
+            painter: PortalFramePainter(
+              geometry: PortalFrameGeometry.of(d),
+              design: d,
+              colors: colours,
+            ),
             child: const SizedBox.expand(),
           ),
         ),

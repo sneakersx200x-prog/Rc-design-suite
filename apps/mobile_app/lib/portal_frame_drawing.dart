@@ -60,17 +60,45 @@ TextPainter _tp(String text, Color colour, double size, {bool bold = false}) {
   return tp;
 }
 
+/// The frame's own geometry: the two dimensions and the two member sizes.
+///
+/// It is not a design and it needs no design: a bay, a height and the two
+/// sections are enough to draw the frame. The drawing used to be built only
+/// from a full `PortalFrameDesign`, which needs the grades and the loads, so a
+/// project that had not entered them showed no frame at all - the screen he
+/// asked for, empty on first use. The geometry is drawn on its own and the
+/// design's numbers sit on top of it when they exist.
+class PortalFrameGeometry {
+  const PortalFrameGeometry(this.input);
+
+  factory PortalFrameGeometry.of(PortalFrameDesign d) =>
+      PortalFrameGeometry(d.input);
+
+  /// The bay, the height, the two member sizes and the two loads: everything
+  /// the elevation is drawn from, and nothing that has to be designed.
+  final PortalFrameInput input;
+}
+
 /// The frame in elevation: members to scale, the joint shaded, the base as it
 /// is held, the two loads, and the dimensions.
+///
+/// [design] is null when the inputs are not complete: the frame is still drawn
+/// from [geometry] and the two numbers it would carry print an em dash, because
+/// a number nobody entered is not zero.
 class PortalFramePainter extends CustomPainter {
-  PortalFramePainter({required this.design, required this.colors});
+  PortalFramePainter({
+    required this.geometry,
+    this.design,
+    required this.colors,
+  });
 
-  final PortalFrameDesign design;
+  final PortalFrameGeometry geometry;
+  final PortalFrameDesign? design;
   final PortalDrawColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final i = design.input;
+    final i = geometry.input;
     const margin = 34.0;
     final span = i.spanM;
     final height = i.heightM;
@@ -241,7 +269,9 @@ class PortalFramePainter extends CustomPainter {
     // The numbers the screen is about, on the members they belong to.
     _label(
       canvas,
-      'M ${design.analysis.beamEndMomentAtFaceKNm.toStringAsFixed(1)}',
+      design == null
+          ? 'M —'
+          : 'M ${design!.analysis.beamEndMomentAtFaceKNm.toStringAsFixed(1)}',
       Offset(x(colHalf) + 3, y(height) + 3),
       colors.ink,
       9,
@@ -249,7 +279,9 @@ class PortalFramePainter extends CustomPainter {
     );
     _label(
       canvas,
-      'N ${design.analysis.columnAxialKN.toStringAsFixed(0)}',
+      design == null
+          ? 'N —'
+          : 'N ${design!.analysis.columnAxialKN.toStringAsFixed(0)}',
       Offset(x(span - colHalf) + 4, y(height / 2)),
       colors.ink,
       9,
