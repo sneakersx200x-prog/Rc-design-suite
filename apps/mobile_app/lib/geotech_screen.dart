@@ -106,13 +106,17 @@ class _GeotechScreenState extends State<GeotechScreen> {
     _totalLoadKN = decoded?.pileTotalLoadKN ?? 0;
   }
 
-  /// A sample profile, labelled as a sample on the card: it is a shape for the
-  /// screen to open on, not a site. His own borehole report replaces it.
+  /// A sample profile: a shape for the screen to open on, not a site.
+  ///
+  /// Flagged as a sample on every hole it returns, so nothing computes from it
+  /// until he edits one of its layers. It used to open as if it were the site,
+  /// with the recommendation and the pile capacity already run on it.
   static List<Borehole> _sampleHoles() => const [
     Borehole(
       id: 'BH-1',
       xM: 0,
       yM: 0,
+      isSample: true,
       gwtDepthM: 4,
       layers: [
         SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
@@ -202,7 +206,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
 
   void _persist() {
     final m = {
+      // A sample is never saved as the project's soil: on reload the screen
+      // opens on the sample again, and the flag still says so.
       'holes': [
+        for (final h in _holes)
+          if (!h.isSample)
         for (final h in _holes)
           {
             'id': h.id,
@@ -258,8 +266,20 @@ class _GeotechScreenState extends State<GeotechScreen> {
 
   Borehole get _current => _holes[_hole.clamp(0, _holes.length - 1)];
 
+  /// A hole he edited is his, not the sample: the flag clears here, which is
+  /// the one place every soil field on the screen goes through.
   void _replaceHole(Borehole h) {
-    setState(() => _holes[_hole] = h);
+    setState(
+      () => _holes[_hole] = Borehole(
+        id: h.id,
+        xM: h.xM,
+        yM: h.yM,
+        gwtDepthM: h.gwtDepthM,
+        groundLevelM: h.groundLevelM,
+        layers: h.layers,
+        isSample: false,
+      ),
+    );
     _persist();
   }
 
@@ -269,7 +289,10 @@ class _GeotechScreenState extends State<GeotechScreen> {
   BearingAtFounding get _bearing =>
       bearingAtFounding(_holes, _founding, flatQAllKpa: _qAll);
 
-  FoundationRecommendation get _recommendation => recommendFoundation(
+  /// True while the soil on the screen is the sample, not his site.
+  bool get _sample => soilIsSample(_holes);
+
+  FoundationRecommendation? get _recommendation => recommendFoundation(
     FoundationInputs(
       boreholes: _holes,
       foundingDepthM: _founding,
@@ -301,8 +324,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
   /// capacity means the number is not ready to be used, and otherwise the
   /// screen is working.
   ElementStatus get _status {
+    if (_sample) return ElementStatus.invalid;
     if (_bearing.qAllKpa <= 0) return ElementStatus.invalid;
-    if (_recommendation.onAssumption || _pile.review) {
+    final r = _recommendation;
+    if (r == null) return ElementStatus.invalid;
+    if (r.onAssumption || _pile.review) {
       return ElementStatus.review;
     }
     return ElementStatus.working;
@@ -338,7 +364,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               const SizedBox(width: MSpace.sm),
               Expanded(
                 child: Text(
-                  r.kind.labelAr,
+                  r?.kind.labelAr ?? 'عيّنة — مفيش توصية',
                   style: MTypeSheet.of(context).item
                       .copyWith(color: p.ink, fontWeight: FontWeight.w700),
                 ),
@@ -347,7 +373,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           const SizedBox(height: MSpace.sm),
           Text(
-            isolateRuns(r.caveat),
+            isolateRuns(r?.caveat ?? kSampleSoilRefusalAr),
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.6),
           ),
@@ -360,7 +386,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
             children: [
               for (var i = 0; i < _holes.length; i++)
                 _Chip(
-                  text: _holes[i].id,
+                  text: _holes[i].isSample
+                      ? '${_holes[i].id} · عيّنة'
+                      : _holes[i].id,
                   selected: i == _hole,
                   onTap: () => setState(() => _hole = i),
                 ),
@@ -369,6 +397,10 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 selected: false,
                 onTap: () {
                   setState(() {
+                    // His own hole replaces the sample: leaving the sample in
+                    // the list would keep the whole sheet refused, and there is
+                    // no other way to take it out.
+                    _holes.removeWhere((h) => h.isSample);
                     _holes.add(
                       Borehole(
                         id: 'BH-${_holes.length + 1}',
@@ -579,6 +611,14 @@ class _GeotechScreenState extends State<GeotechScreen> {
           const SizedBox(height: MSpace.lg),
 
           // ---- the recommendation ----------------------------------------
+          // A sample soil has no recommendation and no pile: the two sections
+          // below are the design, and there is no site to design for. The
+          // refusal is what the screen shows instead.
+          if (r == null) ...[
+            _SampleRefusalCard(p: p),
+            const SizedBox(height: MSpace.lg),
+          ],
+          if (r != null) ...[
           SectionLabel('التوصية'),
           Container(
             padding: const EdgeInsets.all(MSpace.md),
@@ -943,6 +983,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               ],
             ),
           ),
+          ],
         ],
       ),
     );
@@ -1576,6 +1617,46 @@ class _NumFieldState extends State<_NumField> {
               onChanged: (s) =>
                   widget.onChanged(double.tryParse(s.trim()) ?? 0),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The refusal a sample soil earns, in the sheet's own vocabulary.
+///
+/// It sits where the recommendation and the pile would sit, because those are
+/// what it replaces: a type and a capacity computed from the app's own sample
+/// layers, printed as if they were his site.
+class _SampleRefusalCard extends StatelessWidget {
+  const _SampleRefusalCard({required this.p});
+
+  final SheetPalette p;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(MSpace.md),
+      decoration: BoxDecoration(
+        color: p.fill.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(MRadius.md),
+        border: Border.all(color: p.review),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'عيّنة — مفيش توصية ولا سعة خازوق',
+            style: MTypeSheet.of(context).item.copyWith(
+              color: p.review,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            isolateRuns(kSampleSoilRefusalAr),
+            style: MTypeSheet.of(context).item.copyWith(color: p.ink, height: 1.5),
           ),
         ],
       ),

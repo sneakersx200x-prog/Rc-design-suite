@@ -60,6 +60,9 @@ class GeotechPdfReport {
     if (raw.trim().isEmpty) return null;
     final read = readBoreholes(raw);
     if (!read.hasHoles) return null;
+    // A page about the screen's sample would be a page about ground nobody
+    // surveyed, printed on the sheet that leaves the app and gets stamped.
+    if (soilIsSample(read.holes)) return null;
     final hole = read.holes.first;
     Map<String, dynamic> m = const {};
     try {

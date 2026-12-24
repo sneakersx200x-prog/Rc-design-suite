@@ -113,7 +113,17 @@ class Borehole {
     required this.gwtDepthM,
     required this.layers,
     this.groundLevelM = 0,
+    this.isSample = false,
   });
+
+  /// True where this hole is the screen's sample profile, not the site.
+  ///
+  /// A sample that computes is a site that is not his: the recommendation, the
+  /// founding pressure and the pile capacity all run off these layers, so a
+  /// sample hole that is designed from prints a plausible design for ground
+  /// nobody surveyed. Nothing designs while any hole here is a sample; the
+  /// flag clears the moment he edits a layer of it.
+  final bool isSample;
 
   final String id;
   final double xM, yM;
@@ -303,6 +313,7 @@ BoreholesRead readBoreholes(String raw) {
           yM: (hm['y'] as num?)?.toDouble() ?? 0,
           gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
           groundLevelM: (hm['groundLevel'] as num?)?.toDouble() ?? 0,
+          isSample: hm['isSample'] == true,
           layers: layers,
         ),
       );
@@ -419,9 +430,23 @@ class FoundationRecommendation {
       'وقابلة للتغيير منك.';
 }
 
+/// True where any soil on the sheet is the app's sample rather than the site.
+bool soilIsSample(List<Borehole> holes) => holes.any((b) => b.isSample);
+
+/// The one sentence a sample soil earns. It names what is wrong and what makes
+/// it right, because the screen it appears on is the first one he opens.
+const String kSampleSoilRefusalAr =
+    'التربة اللي على الشاشة عيّنة، مش موقعك — مفيش تصميم عليها. '
+    'عدّل طبقة واحدة من طبقاتها (عمق، نوع، SPT، cu أو φ، q_all) أو امسح العيّنة، '
+    'وساعتها بس يبدأ التصميم.';
+
 /// The rules, in order, first match wins. Each rule states its own basis so the
 /// screen can print it beside the result.
-FoundationRecommendation recommendFoundation(FoundationInputs i) {
+///
+/// Null where the soil is the sample: a recommendation is a judgement about a
+/// site, and there is no site yet.
+FoundationRecommendation? recommendFoundation(FoundationInputs i) {
+  if (soilIsSample(i.boreholes)) return null;
   final reasons = <FoundationReason>[];
   final rejected = <FoundationReason>[];
   final gwt = i.boreholes.isEmpty

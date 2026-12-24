@@ -222,7 +222,7 @@ void main() {
       columnSpacingM: 5,
       columnCount: 12,
     ),
-  );
+  )!;
   check('g1 kind', g1.kind, FoundationKind.isolated);
   close('g1 required area', g1.requiredAreaM2, 100);
   close('g1 area fraction', g1.areaFraction, 100 / 600);
@@ -254,7 +254,7 @@ void main() {
       columnSpacingM: 5,
       columnCount: 12,
     ),
-  );
+  )!;
   check('g2 kind', g2.kind, FoundationKind.piles);
 
   final g3 = recommendFoundation(
@@ -267,7 +267,7 @@ void main() {
       columnCount: 12,
       columnSpacingM: 5,
     ),
-  );
+  )!;
   check('g3 kind', g3.kind, FoundationKind.piles);
 
   final g4 = recommendFoundation(
@@ -280,7 +280,7 @@ void main() {
       columnCount: 12,
       columnSpacingM: 5,
     ),
-  );
+  )!;
   check('g4 kind', g4.kind, FoundationKind.raft);
 
   final g5 = recommendFoundation(
@@ -304,7 +304,7 @@ void main() {
       columnCount: 8,
       columnSpacingM: 6,
     ),
-  );
+  )!;
   check('g5 kind', g5.kind, FoundationKind.isolated);
 
   final p1 = pileCapacity(
@@ -478,7 +478,7 @@ void main() {
       foundingDepthM: 2.0,
       allowableBearingKpa: 150,
     ),
-  );
+  )!;
   check('no boreholes is an assumption', noneRec.onAssumption, true);
   check('and it says it', noneRec.assumptionLine.contains('افتراض'), true);
 

@@ -42,7 +42,7 @@ void main() {
         columnSpacingM: 5,
         columnCount: 12,
       ),
-    );
+    )!!;
     expect(r.kind, FoundationKind.isolated);
     expect(r.requiredAreaM2, closeTo(100, 1e-9));
     expect(r.areaFraction, closeTo(100 / 600, 1e-9));
@@ -78,7 +78,7 @@ void main() {
         columnSpacingM: 5,
         columnCount: 12,
       ),
-    );
+    )!;
     expect(r.kind, FoundationKind.piles);
     expect(r.reasons.any((x) => x.text.contains('15')), isTrue);
   });
@@ -94,7 +94,7 @@ void main() {
         columnCount: 12,
         columnSpacingM: 5,
       ),
-    );
+    )!!;
     expect(r.kind, FoundationKind.piles);
   });
 
@@ -109,7 +109,7 @@ void main() {
         columnCount: 12,
         columnSpacingM: 5,
       ),
-    );
+    )!!;
     expect(r.kind, FoundationKind.raft);
     expect(r.areaFraction, greaterThan(0.5));
   });
@@ -136,7 +136,7 @@ void main() {
         columnCount: 8,
         columnSpacingM: 6,
       ),
-    );
+    )!;
     expect(r.kind, FoundationKind.isolated);
     expect(r.reasons.first.text, contains('الصخر'));
   });
