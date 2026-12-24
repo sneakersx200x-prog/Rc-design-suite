@@ -1162,7 +1162,7 @@ class WallsEngine {
     // ١٢ — shear of a shear wall, 6-8-3-5 pp.6-92/6-93. The number is the printed
     // heading read in its true order: this book prints a chapter-6 clause with its
     // groups reversed on the page, so ٦-٨-٤-٣ on paper is 6-8-3-5 in the clause
-    // tree, and 6-8-3-4 is 6-8-3-4. The walls sheet has no
+    // tree, and the number 6-8-4-1 is a transposition of 6-8-3-4. The walls sheet has no
     // shear column at all, so the demand comes from the analysis (Q_u).
     final qU = i.qU;
     if (qU == null) {
