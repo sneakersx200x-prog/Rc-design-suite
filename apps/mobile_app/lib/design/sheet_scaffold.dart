@@ -927,9 +927,7 @@ class NoticeStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final severe =
-        tone == NoticeTone.severe ||
-        (tone == null && text == null);
+    final severe = tone == NoticeTone.severe || (tone == null && text == null);
     final p = context.palette;
     return Container(
       padding: EdgeInsets.all(severe ? 12 : 13),
@@ -939,9 +937,7 @@ class NoticeStrip extends StatelessWidget {
             : p.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(severe ? 6 : 14),
         border: Border.all(
-          color: severe
-              ? p.review
-              : p.fill.withValues(alpha: 0.09),
+          color: severe ? p.review : p.fill.withValues(alpha: 0.09),
         ),
       ),
       child: Row(

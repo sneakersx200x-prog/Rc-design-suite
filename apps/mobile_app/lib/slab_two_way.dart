@@ -462,13 +462,13 @@ TwoWayDesign? designTwoWaySolid({
     reviews: [
       ReviewLine(
         'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 '
-            '(pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and '
-            'beta pairs match the table. The clause limits the live load to '
-            '5 kN/m2 and this model is at 2. The code route, Eq 4-82 and '
-            'Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The '
-            'design takes the larger, so the sagging steel is {4} and {5} mm²/m, '
-            'and the hogging steel comes from the table route alone, because the '
-            'code route gives no support moment of its own.',
+        '(pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and '
+        'beta pairs match the table. The clause limits the live load to '
+        '5 kN/m2 and this model is at 2. The code route, Eq 4-82 and '
+        'Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The '
+        'design takes the larger, so the sagging steel is {4} and {5} mm²/m, '
+        'and the hogging steel comes from the table route alone, because the '
+        'code route gives no support moment of its own.',
         [
           mPosShortCode.toStringAsFixed(2),
           mPosLongCode.toStringAsFixed(2),

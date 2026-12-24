@@ -520,22 +520,17 @@ class SlabPdfReport {
                 ReportShell.say(lang, design.deflectionOk ? 'passes' : 'fails'),
                 design.reviews.isEmpty
                     ? ''
-                    : ' ${design.reviews
-                          .map(
-                            (r) => ReportShell.sayf(
-                              lang,
-                              r.key,
-                              r.values,
-                            ),
-                          )
-                          .join('; ')}',
+                    : ' ${design.reviews.map((r) => ReportShell.sayf(lang, r.key, r.values)).join('; ')}',
                 _openReviews(),
               ],
             ),
             style: f.t(6.6),
           ),
           pw.SizedBox(height: 2),
-          pw.Text(ReportShell.say(lang, ReportShell.tagLegend), style: f.t(6.6, color: _muted)),
+          pw.Text(
+            ReportShell.say(lang, ReportShell.tagLegend),
+            style: f.t(6.6, color: _muted),
+          ),
         ],
       ),
     );

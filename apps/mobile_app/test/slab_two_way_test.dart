@@ -42,8 +42,9 @@ void main() {
     expect(d.mPosShortTable, closeTo(16.62856875, 1e-5));
     expect(d.mPosShort, greaterThanOrEqualTo(d.mPosShortCode));
     expect(d.mPosLong, greaterThanOrEqualTo(d.mPosLongCode));
-    expect(d.reviews.first, contains('16.63'));
-    expect(d.reviews.first, contains('14.46'));
+    // The numbers are the review's values now, not pasted into its sentence.
+    expect(d.reviews.first.values, contains('16.63'));
+    expect(d.reviews.first.values, contains('14.46'));
   });
 
   test('the plate route reproduces the four design moments', () {
