@@ -3,7 +3,8 @@ touched.
 
 The cells come from the painter itself (StairPdfReport writes them beside the
 PDF), so this checks the sheet that was actually drawn, not a second opinion
-about where the frames are. Rasterising needs poppler; without it the caller
+about where the frames are. They are in page coordinates: the painter adds its
+own margin before recording them, because this reads the page. Rasterising needs poppler; without it the caller
 skips rather than passing silently.
 """
 import json

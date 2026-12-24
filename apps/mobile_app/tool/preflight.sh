@@ -60,7 +60,10 @@ step format "$DART" format --output=none --set-exit-if-changed .
 step generated-pending-clauses python3 tool/gen_pending_clauses.py --check
 step generated-app-version python3 tool/gen_app_version.py --check
 step analyze "$FLUTTER" analyze --no-fatal-infos
-step tests "$FLUTTER" test --exclude-tags golden
+# 'live' is the socket test: it measures this machine's network, not the tree
+# being committed. Excluded here and in both workflows, run on demand with
+# `flutter test --tags live`.
+step tests "$FLUTTER" test --exclude-tags "golden,live"
 step citations python3 tool/citecheck.py
 step citations-selftest python3 tool/citecheck.py --selftest
 if [ ${#failed[@]} -gt 0 ]; then

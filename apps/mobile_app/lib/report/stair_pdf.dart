@@ -25,6 +25,15 @@ import 'drawing_palette.dart';
 import 'report_shell.dart';
 import '../app_identity.dart';
 
+/// The sheet's margin: the painter draws in a box this far inside the page on
+/// every side, so a point in the painter's own coordinates is this far down and
+/// right of the same point on the page. The rectangles below are recorded in
+/// PAGE coordinates, because the thing that checks them rasterises the page:
+/// recorded in the painter's coordinates they sat ten points up and left of the
+/// ink, and the check counted the right-hand frame line of every section as ink
+/// outside the cell. It measured that offset, not the drawing.
+const double kSheetMargin = 10;
+
 /// The rectangles the sheet drew its views inside, in PDF points from the
 /// page's bottom-left corner, in the order the views were placed. A test
 /// renders the sheet, blanks everything inside these rectangles, and fails if
@@ -34,6 +43,27 @@ final List<List<double>> lastCellRects = <List<double>>[];
 /// The rectangle the sheet reserved for drawings, in PDF points from the
 /// bottom-left corner: the area a view may not leave a mark outside of.
 List<double> lastDrawingArea = <double>[];
+
+/// Asked for a sheet for a stair the design refused.
+///
+/// A refusal is an answer, not a crash. [message] is the sentence the design
+/// already gives - the same one the screen prints - and the caller shows it.
+///
+/// Before this, the sheet was built for a detail with no flights and killed the
+/// test isolate outright: no exception to catch, nothing on screen, the whole
+/// run gone. The screen only escaped it because a refused stair is routed to
+/// its own tab; that is protection by one caller's route, and the next caller -
+/// a set, a batch export, a widget that builds every member - would have found
+/// the crash.
+class StairSheetRefused implements Exception {
+  StairSheetRefused(this.message);
+
+  /// The design's own refusal, in the words the screen shows.
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 class StairPdfReport {
   StairPdfReport({
@@ -80,7 +110,17 @@ class StairPdfReport {
         '${d.thicknessVerdict} — ${d.minThicknessBasis}';
   }
 
+  /// Refuses, in the design's own words, when there is no flight to draw.
+  void _refuseIfRefused() {
+    if (!detail.refused) return;
+    throw StairSheetRefused(
+      detail.refusal ??
+          'This stair is not detailed, so there is no sheet to draw.',
+    );
+  }
+
   Future<List<int>> build() async {
+    _refuseIfRefused();
     final f = await ReportFonts.load();
     final doc = pw.Document(
       title: 'Stair — $projectName',
@@ -99,9 +139,10 @@ class StairPdfReport {
     int sheetCount = 1,
     bool includeTitleBlock = true,
   }) {
+    _refuseIfRefused();
     return pw.Page(
       pageFormat: PdfPageFormat.a3.landscape,
-      margin: const pw.EdgeInsets.all(10),
+      margin: const pw.EdgeInsets.all(kSheetMargin),
       build: (ctx) => pw.CustomPaint(
         size: const PdfPoint(1170.55, 821.89),
         painter: (canvas, box) => _paint(
@@ -167,7 +208,7 @@ class StairPdfReport {
     // elevation take the rest.
     final bottomH = math.min(bandH * 0.46, 210.0);
     final topH = bandH - bottomH;
-    lastDrawingArea = <double>[0, bandTop, w, bandH];
+    lastDrawingArea = <double>[kSheetMargin, bandTop + kSheetMargin, w, bandH];
     final planW = w * 0.40;
     final sideW = w * 0.25;
 
@@ -290,7 +331,14 @@ class StairPdfReport {
     // pixel check uses has to include it. A rect that stops at the frame calls
     // the cell's own title ink a leak.
     const titleStrip = 22.0;
-    lastCellRects.add(<double>[x0, yBottom, cellW, cellH + titleStrip]);
+    // In page coordinates: this painter's origin is kSheetMargin in from the
+    // page's corner, and the pixel check reads the page.
+    lastCellRects.add(<double>[
+      x0 + kSheetMargin,
+      yBottom + kSheetMargin,
+      cellW,
+      cellH + titleStrip,
+    ]);
     // Everything this view draws is clipped to its own cell. A stroke or a
     // label that runs past the frame is cut off at the frame instead of
     // wandering into the cell beside it, and that holds for every view on the
