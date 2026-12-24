@@ -160,6 +160,34 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the counter follows the drawing, it is not read once', (tester) async {
+    // The numbers over the sheet are read from the drawing on every build. A
+    // count taken when the screen opened says 0W while two walls are on the
+    // sheet, and a count that lags is a count nobody trusts.
+    await pumpEditor(tester, PlanDoc.empty);
+    expect(find.text('0W · 0C'), findsOneWidget);
+
+    final box = tester.getRect(find.byType(CustomPaint).first);
+    await tester.tapAt(box.center + const Offset(-80, 40));
+    await tester.pumpAndSettle();
+    await tester.tapAt(box.center + const Offset(80, 40));
+    await tester.pumpAndSettle();
+    expect(find.text('1W · 0C'), findsOneWidget);
+
+    await tester.tap(find.text('BEAM'));
+    await tester.pumpAndSettle();
+    final box2 = tester.getRect(find.byType(CustomPaint).first);
+    await tester.tapAt(box2.center + const Offset(-80, -60));
+    await tester.pumpAndSettle();
+    await tester.tapAt(box2.center + const Offset(80, -60));
+    await tester.pumpAndSettle();
+    expect(find.text('1W · 1B · 0C'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a hole deleted outside the drawing stays deleted', (tester) async {
     // The drawing does not keep its own copy of the holes and write the list
     // back. A user who deletes a hole on the slabs screen and finds it on the
