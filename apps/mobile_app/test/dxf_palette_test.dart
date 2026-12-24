@@ -22,7 +22,10 @@ void main() {
   final model = hisProject().model;
   final sheets = builtShopSheets(
     model: model,
-    columns: convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400)).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     footings: footingsForModel(model),
     projectName: 'Palette test',
     levelNote: '-1.500 m',

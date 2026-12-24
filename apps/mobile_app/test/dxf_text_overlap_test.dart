@@ -39,7 +39,10 @@ Map<String, String> _sheets() {
     revision: 'A',
     date: DateTime(2026, 12, 23),
     isDemo: true,
-    columns: convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400)).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     schedule: scheduleForModel(model),
     footings: footingsForModel(model, config: sampleFootingsConfig),
     walls: designWalls(demoWalls, demoWallConfig),

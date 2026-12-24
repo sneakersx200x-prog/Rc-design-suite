@@ -37,6 +37,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (lines.isEmpty) return null;
     return beamLineRefusal(_model, lines.first);
   }
+
   int _tab = 0;
 
   @override

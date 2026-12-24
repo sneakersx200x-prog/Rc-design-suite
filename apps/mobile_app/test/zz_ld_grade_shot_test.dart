@@ -1,5 +1,6 @@
 @Tags(['golden'])
 library;
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -29,7 +30,11 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shoot(WidgetTester t, String name, {required bool grades}) async {
+  Future<void> shoot(
+    WidgetTester t,
+    String name, {
+    required bool grades,
+  }) async {
     AppState.instance.project = null;
     final p = AppState.instance.startProjectIfNone('ld shot');
     enterLoads();

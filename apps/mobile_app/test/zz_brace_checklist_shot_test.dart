@@ -89,7 +89,10 @@ void main() {
     );
     await pumpIt(
       tester,
-      const ColumnsConfig(fcu: 30, fy: 400, braceWallsConcrete: true,
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        braceWallsConcrete: true,
         braceSymmetric: true,
         braceNoLargeOpenings: true,
         braceNoSuddenStiffness: true,
@@ -109,7 +112,10 @@ void main() {
     );
     await pumpIt(
       tester,
-      const ColumnsConfig(fcu: 30, fy: 400, braceWallsConcrete: true,
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        braceWallsConcrete: true,
         braceSymmetric: true,
         braceNoLargeOpenings: true,
         braceNoSuddenStiffness: true,

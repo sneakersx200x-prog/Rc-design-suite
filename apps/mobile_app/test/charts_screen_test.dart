@@ -45,7 +45,10 @@ void main() {
   testWidgets('opens on the governing column and draws its curve', (
     tester,
   ) async {
-    final design = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400)).design;
+    final design = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design;
     var worst = design.groups.first;
     var worstU = 0.0;
     for (final g in design.groups) {
@@ -114,7 +117,10 @@ void main() {
   testWidgets('the header and the badge print one reading of one demand', (
     tester,
   ) async {
-    final design = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400)).design;
+    final design = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design;
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

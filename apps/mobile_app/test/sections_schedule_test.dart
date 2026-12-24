@@ -21,7 +21,10 @@ SectionsPdfReport _report() {
     revision: 'A',
     date: DateTime(2026, 12, 22),
     isDemo: true,
-    columns: convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400)).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     schedule: schedule,
     footings: footingsForModel(model),
     walls: designWalls(demoWalls, demoWallConfig),

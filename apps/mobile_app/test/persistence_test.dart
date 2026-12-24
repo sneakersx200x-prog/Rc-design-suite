@@ -88,8 +88,10 @@ void main() {
     expect(c8.hMm, 600);
     expect(c8.puKN, 2800);
     // And the checks were made on those, not on the engine's own.
-    final plain = modelColumnDesign(BuildingModel(), const ColumnsConfig(fcu: 30, fy: 400)).groups
-        .firstWhere((g) => g.code == 'C8-G1');
+    final plain = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    ).groups.firstWhere((g) => g.code == 'C8-G1');
     expect(c8.axialUtil, isNot(closeTo(plain.axialUtil, 1e-9)));
   });
 

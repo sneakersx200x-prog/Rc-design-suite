@@ -27,7 +27,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('every ratio on every sheet of the floor divides', () {
     final model = BuildingModel();
-    final columns = convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400));
+    final columns = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final failures = <String>[];
     final checked = <String>[];
     var sheets = 0;
