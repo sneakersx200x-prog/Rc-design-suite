@@ -268,3 +268,113 @@ says the concrete's share may be ignored when computing the shear capacity of a
 wall in the critical region «إذا كانت قوة الضغط المحورية القصوى على أسياخ التسليح في
 مقاومة قوى القص التصميمية في حالة ما إذا كانت قوة الضغط المحورية القصوى في حالة
 التحميل المتضمنة أحمال الزلازل تقل عن 0.05 f_cu A_c».
+
+---
+
+# Third batch: the clause numbers on the same pages, and the code answer
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-3-1-7 | 6-37 | 228 | +191 |
+| 6-3-1-9 | 6-39 | 230 | +191 |
+| 6-3-1-10 | 6-39 | 230 | +191 |
+| 6-5-1 | 6-58 | 249 | +191 |
+| 6-5-3 | 6-63 | 254 | +191 |
+
+## 6-3-1-7, printed 6-37, PDF 228, offset +191
+
+Heading as printed: «٦-٣-١-٧ حد النحافة»:
+
+> يجب ألا يتعدى الطول غير المركزى فى الاتجاه العرضى مقاسا بين نقط الانقلاب القيم التالية:
+> أ. للكمرات بسيطة الارتكاز أو المستمرة 40b أو 200b²/d أيهما أقل.
+> ب. للكمرات الكابولية الممنوعة من الحركة جانبا عند الركيزة فقط 20b أو 80b²/d أيهما أقل.
+> حيث: b = عرض الكمرة عند الوجه المعرض للضغط، d = العمق الفعال.
+
+The cantilever limit is half the simply-supported one, on both terms, and only for a
+cantilever held against side sway at the support. That qualifier is in the clause.
+
+## 6-3-1-9, printed 6-39, PDF 230, offset +191
+
+Heading as printed: «٦-٣-١-٩ شروط عامة». Six items, as printed:
+
+> ١- لكى يمكن اعتبار الكمرة فى التصميم أنها على شكل حرف T أو L يجب صب البلاطة متماسكة مع الكمرة أو ربطهما معاً بطريقة فعالة.
+> ٢- يجب ألا يقل التسليح العلوى فى الشفة فى الاتجاه العمودى على اتجاه الجذع عن ٠.٣٠ % من مساحة قطاع البلاطة، وذلك لضمان الفعل المتباين بين الشفة والجذع، كما يجب أن يستمر التسليح بالعرض الكامل للشفة المذكورة فى البند (٦-٣-١-٨) ويجب ألا تزيد المسافة بين أسياخ هذا التسليح على ٢٠٠ مم.
+> ٣- يجب أن تمتد الكانات من الجذع إلى السطح النهائى للشفة لضمان الفعل المتباين بين الشفة والجذع.
+> ٤- عندما يستعمل قطاع على شكل حرف T للكمرات المنعزلة بفرض تزويد القطاع بمساحة ضغط إضافية، يجب ألا يقل سمك الشفة عن نصف عرض الجذع وألا يزيد العرض الفعال للشفة على ستة أمثال سمك البلاطة مضافاً إليه عرض الجذع.
+> ٥- تزود الكمرات التى يزيد عمقها على ٦٠٠ مم، وذلك بخلاف سمك البلاطة، بأسياخ اكماش جانبية، لا تقل مساحتها عن ٨ % من مساحة تسليح الشد على ألا تزيد المسافة بينها على ٣٠٠ مم.
+> ٦- تزود الكمرات التى يزيد عمقها على ٩٠٠ مم، وذلك بخلاف سمك البلاطة، بأسياخ اكماش جانبية، لا تقل مساحتها عن ٨ % من مساحة تسليح الشد على ألا تزيد المسافة بينها على ٣٠٠ مم ولا يقل قطر السيخ عن: φ ≥ √(s_b·b / f_y)
+> حيث: φ قطر السيخ الجانبى، b عرض الكمرة وبحد أقصى ٥٠٠ مم، s_b المسافة بين الأسياخ الجانبية.
+
+**Item 2 is the one that carries a number.** The top steel across the flange, in the
+direction perpendicular to the web, is at least 0.30 % of the slab section, at
+200 mm maximum spacing, and it must run the full flange width of 6-3-1-8. Item 1
+is the condition that lets the shape be called T or L at all.
+
+## 6-3-1-10, printed 6-39, PDF 230, offset +191
+
+Heading as printed: «٦-٣-١-١٠ النسبة الدنيا للتسليح الرئيسى». The body is one line:
+«لا تقل نسبة التسليح … بالكمرة عما هو مذكور بالبند (…)». The digits of the clause
+it points at are not legible in this scan at this resolution, and they are left
+unread rather than guessed. The heading and the rule are clear; the cross-reference
+needs a second pass at higher resolution.
+
+## 6-5-1, printed 6-58, PDF 249, offset +191
+
+Heading as printed: «٦-٥ الحوائط / ٦-٥-١ عام»:
+
+> ١- تُعرف الحوائط على أنها أعضاء لوحية عادة تكون رأسية ويكون البعد الأطول لقطاعها أكبر من خمسة أمثال البعد الأصغر، ولا يقل سمك الحائط عن ١٢٠ مم. وتنقسم الحوائط الخرسانية إلى:
+> أ. حوائط خرسانية مسلحة. ب. حوائط خرسانية تعتبر فى حكم غير المسلحة.
+> ٢- تُقسم الحوائط المسلحة إلى: أ. حوائط حاملة وهى معرضة أساساً إلى قوى ضغط مصحوبة أو غير مصحوبة بقوى أفقية. ب. حوائط تدعم الحوائط الحاملة ضد الانبعاج، ويمكن أن تعمل كحوائط حاملة فى نفس الوقت. ج. حوائط غير حاملة معرضة لوحدها بالإضافة إلى القوى الأفقية.
+> ٣- يُعتبر الحائط مقاوماً جانبياً إذا كان المبنى مقيّداً جانبياً طبقاً للبند (٦-٤-٣) وتكون الحوائط مصممة لتحمل ٢.٥ % من إجمالى الأحمال الرأسية للمبنى كأحمال أفقية.
+> ٤- الحوائط المستخدمة كجزء من النظام الإنشائى المقاوم للزلازل تنطبق عليها الاشتراطات الواردة فى بند (٦-٨-٣).
+
+**The 2.5 % line is in item 3**, and it is a condition on calling the wall a
+lateral-load-resisting element, not an alternative to the seismic design in 6-8-3.
+
+## 6-5-3, printed 6-63, PDF 254, offset +191
+
+Heading as printed: «٦-٥-٣ الحوائط الخرسانية التى تعتبر فى حكم غير المسلحة»:
+
+> يشمل ذلك حوائط خرسانية نسب التسليح بها لا تفي بالشروط الواردة فى البنود السابقة من هذا الباب، ولذا تُعتبر فى التصميم حوائط غير مسلحة، ويجب ألا تقل نسب التسليح بها عما هو وارد فى البند (٦-٥-٣-٧) كما يجب ألا يقل سمكها عن ١٢٠ مم.
+
+Its sub-clauses on the same page: 6-5-3-1 (التصميم — no tensile stresses; a 20 % cut in
+concrete capacity is allowed via the simplified method of 6-5-2-1), 6-5-3-2 (حدود
+النحافة — λ ≤ H₀/t with H₀ per 6-1-4-5), 6-5-3-3 (الحدود الدنيا للامركزية — design for
+an eccentricity of at least 0.05t or 20 mm, whichever is greater). 6-5-3 then sends
+the reinforcement minimum to 6-5-3-7, which is the clause read in the second batch.
+
+## The code answer on 6-3-1-8, stated from the code
+
+`apps/mobile_app/lib/flange_width.dart` applies the L limits, not the T limits, to
+an L section:
+
+- line 190: `final slabTerm = webWidthMm + (isL ? 6 : 16) * slabThicknessMm;`
+- line 194: `final slabLabel = isL ? '6 ts' : '16 ts';`
+
+So the answer to the question as put is: **the file applies Eq [6-27b] to L**. What
+it does not do is name it that way — its `clause` getter returns `flangeClauseL`,
+the string `'ECP 203 cl 6-3-1-9 (printed 6-39)'`, and 6-3-1-9 is «شروط عامة». The
+number in the file is a clause number one along from the one the print puts these
+limits under. That is a citation defect in the code, not a design defect, and the
+code belongs to its owner.
+
+## The 0.50 % in walls_engine, said plainly
+
+`apps/mobile_app/lib/walls_engine.dart` line 446 multiplies `areq` by 0.005 — 0.50 %
+against a code minimum of 0.30 % for mild steel in 6-5-3-7. That is **more** steel
+than the clause asks for, not less: it is not a shortfall, and it does not make a
+wall unsafe. What it does do is print a number a reader can check against the code
+and find unexplained. The 0.005 is not traced back to its source here, and the file
+is not edited: the wall agent owns it. Whoever does trace it should be able to say
+which clause or which of the user's own rules 0.50 % comes from, or replace it with
+the clause's 0.30 / 0.20 by steel grade in each direction.
+
+## Two clauses not yet pinned
+
+`6-2-1-3-2` and `6-2-1-3-4` were not recorded. The clause 6-2-1-3 family — the
+distribution of bending moments between column strips and middle strips — runs
+across printed 6-23 to 6-25 (PDF 214 to 216, offset +191), and the items on those
+pages print as أ، ب، ج، د، هـ under a clause number the scan does not resolve at
+this resolution. The lettered items and Table 6-4 are legible; the clause numbers
+that would bind them to 6-2-1-3-2 and 6-2-1-3-4 are not. They stay unrecorded
+rather than attributed by position.
