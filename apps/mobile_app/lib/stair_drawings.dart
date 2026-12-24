@@ -98,11 +98,7 @@ class SheetSeg {
 /// The model had only lines, so a bar in section was a short dash - a mark with
 /// no diameter and nothing for a cover dimension to be measured to.
 class SheetCircle {
-  const SheetCircle(
-    this.centre,
-    this.diaMm, {
-    this.layer = SheetLayer.rebar,
-  });
+  const SheetCircle(this.centre, this.diaMm, {this.layer = SheetLayer.rebar});
   final SheetPoint centre;
   final double diaMm;
   final SheetLayer layer;
@@ -877,7 +873,7 @@ class StairDrawing {
         SheetPoint(runEnd * 0.10, riseEnd * 0.88),
         'L_d ${past.round()} HORIZONTAL IN THE LANDING',
         heightMm: 36,
-      isNote: true,
+        isNote: true,
       ),
     );
     // S1A: the landing's own bottom bar, running the other way through the same
@@ -927,7 +923,7 @@ class StairDrawing {
           'S2 ${s2Mark.cutLengthMm.round()} · L/4 = '
           '${(space.flightRunMm / 4).round()} EACH SIDE OF THE SUPPORT',
           heightMm: 38,
-        isNote: true,
+          isNote: true,
         ),
       );
     }
@@ -958,7 +954,7 @@ class StairDrawing {
           SheetPoint(-proj + 30, bottomBarY + 130),
           'CRANK LINE · ALL ${s1Mark.count} S1 BARS',
           heightMm: 38,
-        isNote: true,
+          isNote: true,
         ),
       );
     }
@@ -968,7 +964,7 @@ class StairDrawing {
         SheetPoint(-landing + 60, soffitAt(runEnd) - 560),
         'S1 TWO CRANKS · S1A STRAIGHT',
         heightMm: 45,
-      isNote: true,
+        isNote: true,
       ),
     );
     texts.add(
@@ -1035,7 +1031,7 @@ class StairDrawing {
         'WAIST ${waist.round()}  ·  COVER ${cover.round()}  ·  '
         'CRANK BELOW, TURNS HORIZONTAL AT THE TOP',
         heightMm: 50,
-      isNote: true,
+        isNote: true,
       ),
     );
 
@@ -1101,7 +1097,7 @@ class StairDrawing {
           y += riser;
           segs.add(SheetSeg(SheetPoint(x0, y), SheetPoint(x1, y)));
         }
-                // The flight's name goes beside the flight, not across it: centred
+        // The flight's name goes beside the flight, not across it: centred
         // in the column it printed over the treads, and a name a reader
         // cannot read is a name that is not there.
         texts.add(

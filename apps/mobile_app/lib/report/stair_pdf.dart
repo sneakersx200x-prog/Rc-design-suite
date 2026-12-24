@@ -225,7 +225,10 @@ class StairPdfReport {
     const ptPerMm = 2.834645669;
     final dgeo = _geo(sheets0.detail);
     final detailNeedH =
-        dgeo.h / detailRatio * ptPerMm + cellTitleH + 2 * cellPad + cellTextRoom;
+        dgeo.h / detailRatio * ptPerMm +
+        cellTitleH +
+        2 * cellPad +
+        cellTextRoom;
     final detailNeedW = dgeo.w / detailRatio * ptPerMm + 2 * cellPad + 20;
     final bottomH = math.min(bandH * 0.62, math.max(210.0, detailNeedH));
     final topH = bandH - bottomH;
