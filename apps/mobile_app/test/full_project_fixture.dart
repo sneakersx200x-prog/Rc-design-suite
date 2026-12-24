@@ -74,9 +74,11 @@ void clearFullFixtureProject() => AppState.instance.project = null;
 /// geometry, the cover, the survey and the loads the same helpers the app's own
 /// form writes.
 Project fullProject({String name = 'full'}) {
-  final p = Project(name: name);
-  p.setValue('slab', 'fcu', 30.0);
-  p.setValue('slab', 'fy', 400.0);
+  // One definition of the project, the shared one: the grades, the geometry,
+  // the cover and the loads are `fullFixtureProject`'s, and this function only
+  // exists so the install below can name it.
+  final p = fullFixtureProject();
+  if (name != 'full') return p;
   // The building: the geometry the New project form opens on. Without spans and
   // storeys there are no beam lines, no columns and no load chain, and a screen
   // that draws a building draws an empty one.
