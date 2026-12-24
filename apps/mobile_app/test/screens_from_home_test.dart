@@ -136,6 +136,12 @@ Future<void> _home(WidgetTester t, {bool project = true}) async {
     enterCover();
     enterLoads();
     enterFootingInputs();
+    // And the project's grades, from his sheet (Inputs C27/C28). The app holds
+    // no fallback for f_cu and f_y, so without them the beams screen lists no
+    // line at all: a walk to a beam line would be looking for a row on a sheet
+    // that is refusing to design, and that refusal is correct.
+    AppState.instance.touch('slab', 'fcu', 30.0);
+    AppState.instance.touch('slab', 'fy', 400.0);
   }
   await t.pumpWidget(appFrame(const HomePremium()));
   await t.pumpAndSettle();
