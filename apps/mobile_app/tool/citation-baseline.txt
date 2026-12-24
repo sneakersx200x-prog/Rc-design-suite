@@ -1,0 +1,47 @@
+# The citations that are in the code and have not been read in the print yet.
+#
+# One line per clause number and the number of places that cite it. This is a
+# debt, written down so it can be paid, not a list of numbers we are happy with.
+# Every entry here is a citation nobody has checked against a page.
+#
+# Rules, because a baseline that can grow is a baseline that hides:
+#   * this file only shrinks. A commit that raises it must say which new
+#     citation and why, and that is a review question, not a merge;
+#   * an entry leaves this file when the clause is read and registered in
+#     tool/citations.txt - not when the line is deleted from the code;
+#   * citecheck fails when a citation that is not on this list appears, when a
+#     clause here is cited more times than it says, and when an entry vanishes
+#     without being registered.
+#
+# Regenerate with: python3 tool/citecheck.py --write-baseline
+3-5-3 1
+3-5-3-10 3
+6-1-3-6 1
+6-2-3 4
+6-4-2-1 2
+6-4-2-2 2
+6-4-2-3 2
+6-4-2-4 2
+6-40 1
+6-6-8-2-3 1
+6-65 1
+6-7-1-3 1
+6-7-5-1-3 2
+6-8-2-2-3 17
+6-8-2-3-6 1
+6-8-3-1 2
+6-8-3-2 5
+7-1-3 2
+7-1-4 6
+7-4-2 2
+7-5-3 4
+7-5-4 2
+7-5-5 2
+7-5-6 1
+7-6-10 6
+7-6-11 4
+7-6-5 6
+7-6-6 5
+7-6-7 3
+7-6-8 5
+7-6-9 4

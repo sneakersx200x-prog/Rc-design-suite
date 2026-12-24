@@ -185,10 +185,77 @@ def selftest():
     return 0
 
 
+def read_baseline(path):
+    """The unread citations that were already there, and how many places cite them.
+
+    A baseline of one total number is a wall nobody can see the shape of. One
+    line per clause number is a checklist: it says which clause is owed a page,
+    and how many places are waiting on it.
+    """
+    base = {}
+    if not path.exists():
+        return base
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) != 2 or not parts[1].isdigit():
+            continue
+        base[parts[0]] = int(parts[1])
+    return base
+
+
+def compare_baseline(unknown, base, allow):
+    """What the baseline says about this run: (new, grown, vanished).
+
+    Three failures, and each is a different mistake. A number that is not on
+    the list is a citation somebody added without a reading - the thing the
+    baseline exists to stop. A number cited more times than the list says is the
+    same mistake, spread out. An entry that is gone from the code and not
+    registered is a line deleted to make the list shorter.
+    """
+    counts = {}
+    for _, _, number in unknown:
+        counts[number] = counts.get(number, 0) + 1
+    new = sorted(n for n in counts if n not in base)
+    grown = sorted((n, base[n], c) for n, c in counts.items() if n in base and c > base[n])
+    vanished = sorted(n for n in base if n not in counts and n not in allow)
+    return new, grown, vanished
+
+
+def write_baseline(path, unknown):
+    counts = {}
+    for _, _, number in unknown:
+        counts[number] = counts.get(number, 0) + 1
+    lines = [
+        "# The citations that are in the code and have not been read in the print yet.",
+        "#",
+        "# One line per clause number and the number of places that cite it. This is a",
+        "# debt, written down so it can be paid, not a list of numbers we are happy with.",
+        "# Every entry here is a citation nobody has checked against a page.",
+        "#",
+        "# Rules, because a baseline that can grow is a baseline that hides:",
+        "#   * this file only shrinks. A commit that raises it must say which new",
+        "#     citation and why, and that is a review question, not a merge;",
+        "#   * an entry leaves this file when the clause is read and registered in",
+        "#     tool/citations.txt - not when the line is deleted from the code;",
+        "#   * citecheck fails when a citation that is not on this list appears, when a",
+        "#     clause here is cited more times than it says, and when an entry vanishes",
+        "#     without being registered.",
+        "#",
+        "# Regenerate with: python3 tool/citecheck.py --write-baseline",
+    ]
+    lines += [f"{n} {counts[n]}" for n in sorted(counts)]
+    path.write_text("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="lib")
     ap.add_argument("--allow", default="tool/citations.txt")
+    ap.add_argument("--baseline", default="tool/citation-baseline.txt")
+    ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -221,6 +288,13 @@ def main():
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:
         print(f"  UNREAD  {f}:{line}  {number} - on neither list in {args.allow}")
+    baseline_path = pathlib.Path(args.baseline)
+    if args.write_baseline:
+        write_baseline(baseline_path, unknown)
+        print(f"\nbaseline written: {len(unknown)} citation(s) to {baseline_path}")
+        return 0 if not bad else 1
+    base = read_baseline(baseline_path)
+    new, grown, vanished = compare_baseline(unknown, base, allow)
     if bad:
         print(f"\n{len(bad)} citation(s) name a clause that does not exist")
         return 1
@@ -231,11 +305,26 @@ def main():
             + ", ".join(sorted(empty)[:8])
         )
     if unknown:
-        print(f"\n{len(unknown)} citation(s) are on neither list")
+        print(
+            f"\n{len(unknown)} citation(s) are on neither list, "
+            f"and {len(base)} clause number(s) are on the baseline"
+        )
+    for number in new:
+        print(f"  NEW     {number} - cited, not read, and not on the baseline")
+    for number, was, now in grown:
+        print(f"  GREW    {number} - {was} place(s) on the baseline, {now} now")
+    for number in vanished:
+        print(
+            f"  GONE    {number} - on the baseline, no longer cited, and not registered"
+        )
     if empty:
         return 1
-    if unknown:
+    if new or grown or vanished:
         return 1
+    if unknown:
+        print(
+            "  all of them are on the baseline: this is the debt, not a new one"
+        )
     return 0
 
 
