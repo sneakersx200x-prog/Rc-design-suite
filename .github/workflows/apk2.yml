@@ -132,6 +132,17 @@ jobs:
         # (curly braces on one-line ifs, a string interpolation that names a
         # variable, and dart:html in the web-only storage file that is reached
         # through a conditional import), and they do not stop a build.
+        # The pending clause list is generated from tool/citations.txt rather
+        # than committed, so the build has to make it before anything reads it.
+        # The APK run failed on a missing lib/pending_clauses.dart because this
+        # step was only in the analyze workflow.
+      - name: generate the pending clause list
+        run: python3 tool/gen_pending_clauses.py
+
+      - name: citation checker selftest
+        run: python3 tool/citecheck.py --selftest
+
+      - name: analyze
         run: flutter analyze --no-fatal-infos
 
       - name: Test
