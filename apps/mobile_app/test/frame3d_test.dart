@@ -247,13 +247,13 @@ void main() {
     // lateral load could not be solved on one model.
     const l = 3.0, w = 12.0;
 
-    Frame3Member loaded(int i, int j, {double inertiaY = _i, double inertiaZ = _i, double wDown = 0}) =>
+    Frame3Member loaded(int i, int j, {double inertiaY = _i, double inertiaZ = _i, double wDown = 0, double area = _area}) =>
         Frame3Member(
           i: i,
           j: j,
           eModulusKNm2: _e,
           gModulusKNm2: _g,
-          areaM2: _area,
+          areaM2: area,
           inertiaY: inertiaY,
           inertiaZ: inertiaZ,
           torsionJ: _j,
@@ -348,22 +348,48 @@ void main() {
           Frame3Node(x: 0, y: height, z: 0, fixZ: true, fixRx: true, fixRy: true),
           Frame3Node(x: span, y: height, z: 0, fixZ: true, fixRx: true, fixRy: true),
         ],
+        // The same sections the 2D frame is solved on, down to the areas: a
+        // different area is a different axial stiffness, and the first version
+        // of this test used one, which is where its one-in-a-thousand came
+        // from. The two solvers agree exactly when the two models are the same.
         members: [
-          loaded(0, 2, inertiaZ: ic),
-          loaded(1, 3, inertiaZ: ic),
-          loaded(2, 3, inertiaY: ib, inertiaZ: ib, wDown: w),
+          loaded(0, 2, inertiaZ: ic, area: 0.16),
+          loaded(1, 3, inertiaZ: ic, area: 0.16),
+          loaded(2, 3, inertiaY: ib, inertiaZ: ib, wDown: w, area: 0.15),
         ],
       ).solve();
       final flatColumn = flat.memberEndForces[0][5].abs();
       expect(
         space.memberForces[0].momentZJ.abs(),
-        closeTo(flatColumn, flatColumn * 2e-3),
+        closeTo(flatColumn, 1e-9),
       );
       final flatBeam = flat.memberEndForces[2][2].abs();
       expect(
         space.memberForces[2].momentZI.abs(),
-        closeTo(flatBeam, flatBeam * 2e-3),
+        closeTo(flatBeam, 1e-9),
       );
+      // The beam's six end forces, all of them. The beam is the member the two
+      // solvers report in the same axes - the 2D solver reports global axes and
+      // the 3D one the member's own, and on a horizontal member running along
+      // global X the two coincide. On the columns they do not (the 2D axial sits
+      // in the Fy slot and the 3D one in the axial slot), which is why the
+      // columns are compared on the moment, the one quantity that reads the same
+      // in any axes.
+      final beam3 = space.memberForces[2];
+      final beam2 = flat.memberEndForces[2];
+      expect(beam3.axialI, closeTo(beam2[0], 1e-9));
+      expect(beam3.shearYI, closeTo(beam2[1], 1e-9));
+      expect(beam3.momentZI, closeTo(beam2[2], 1e-9));
+      expect(beam3.axialJ, closeTo(beam2[3], 1e-9));
+      expect(beam3.shearYJ, closeTo(beam2[4], 1e-9));
+      expect(beam3.momentZJ, closeTo(beam2[5], 1e-9));
+      // And the columns' moments at the joint, which is what the design reads.
+      for (var i = 0; i < 2; i++) {
+        expect(
+          space.memberForces[i].momentZJ,
+          closeTo(flat.memberEndForces[i][5], 1e-9),
+        );
+      }
       // And the whole frame balances vertically.
       final sum = space.reactions.values.fold(0.0, (a, r) => a + r[1]);
       expect(sum, closeTo(w * span, 1e-6));
