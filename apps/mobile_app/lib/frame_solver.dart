@@ -84,11 +84,33 @@ class FrameResult {
       memberEndForces[member][atJ ? 5 : 2];
 }
 
+/// A load applied at a node, in the global axes: kN in X and Y, kN.m about Z.
+///
+/// A uniform load is a member's own [FrameMember.wKNm]; this is the other kind,
+/// the one a cantilever's tip or a beam's end reaction needs, and without it a
+/// member with no span load could not be loaded at all.
+///
+/// The vertical sign is the one the member load already uses: a positive [fy]
+/// pushes the way a positive [FrameMember.wKNm] loads a member, which is
+/// downward. The test that holds the two together is in
+/// frame_hand_calculation_test.dart, so a later change to either cannot split
+/// them silently.
+class FrameLoad {
+  const FrameLoad(this.node, {this.fx = 0, this.fy = 0, this.mz = 0});
+
+  final int node;
+  final double fx, fy, mz;
+}
+
 class Frame {
-  Frame({required this.nodes, required this.members});
+  Frame({required this.nodes, required this.members, this.loads = const []});
 
   final List<FrameNode> nodes;
   final List<FrameMember> members;
+
+  /// Nodal loads, in the global axes, on the same vertical sign as a member's
+  /// own uniform load.
+  final List<FrameLoad> loads;
 
   late final List<double> _lengths = [
     for (final m in members)
@@ -188,6 +210,18 @@ class Frame {
     final k = List.generate(ndof, (_) => List<double>.filled(ndof, 0));
     final f = List<double>.filled(ndof, 0);
 
+    // A nodal load is what is applied to the node, and the system solves for
+    // the displacements that balance it, so it enters the right-hand side with
+    // the sign it is given in. A load on a fixed degree of freedom is not lost:
+    // it is not a displacement, and the reaction it produces is reported with
+    // the reactions.
+    for (final load in loads) {
+      final n = nodes[load.node];
+      if (n.dofX >= 0) f[n.dofX] += load.fx;
+      if (n.dofY >= 0) f[n.dofY] += load.fy;
+      if (n.dofR >= 0) f[n.dofR] += load.mz;
+    }
+
     for (var mi = 0; mi < members.length; mi++) {
       final m = members[mi];
       final l = _lengths[mi];
@@ -210,7 +244,7 @@ class Frame {
       }
     }
 
-    final u = _gauss(k, f);
+    final u = gaussSolve(k, f);
     final endForces = <List<double>>[];
     for (var mi = 0; mi < members.length; mi++) {
       final m = members[mi];
@@ -285,6 +319,16 @@ class Frame {
       }
       reactions[ni] = r;
     }
+    // A load applied straight to a support is carried by that support, so it is
+    // part of the reaction. Without this a nodal load at a fixed node would
+    // vanish from the equilibrium check.
+    for (final load in loads) {
+      final r = reactions[load.node];
+      if (r == null) continue;
+      r[0] -= load.fx;
+      r[1] -= load.fy;
+      r[2] -= load.mz;
+    }
     return FrameResult(
       displacements: u,
       memberEndForces: endForces,
@@ -314,7 +358,10 @@ List<List<double>> _mul(List<List<double>> a, List<List<double>> b) {
 /// Gaussian elimination with partial pivoting. A singular system throws rather
 /// than returning a plausible vector: an unstable frame is a finding, not a
 /// number.
-List<double> _gauss(List<List<double>> a0, List<double> b0) {
+///
+/// Public because the three dimensional solver beside this one is the same
+/// problem with more unknowns, and two copies of a solver can disagree.
+List<double> gaussSolve(List<List<double>> a0, List<double> b0) {
   final n = b0.length;
   final a = [for (final row in a0) List<double>.from(row)];
   final b = List<double>.from(b0);
