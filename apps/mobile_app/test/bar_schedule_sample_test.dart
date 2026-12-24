@@ -11,10 +11,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/pile_cap_project.dart';
+
 import 'schedule_materials_fixture.dart';
 
 void main() {
   setUp(projectWithMaterials);
+  // This test is about the page keeping the sample elements apart, so the
+  // project has to hold some: both sample inputs are the app's untouched
+  // starters until a screen sets them, and an untouched starter is not drawn.
+  // Set here and not in the shared fixture: the test that proves an untouched
+  // starter prints no steel needs them untouched.
+  setUp(() {
+    PileCapProject.shared.update(const PileCapInput(thicknessMm: 1400));
+    CombinedFootingProject.shared.update(
+      const CombinedFootingInput(p1Kn: 1600),
+    );
+  });
+  tearDown(() {
+    PileCapProject.resetShared();
+    CombinedFootingProject.resetShared();
+  });
 
   test('the sample elements are not in the building list', () {
     final building = buildingElementsFromProject();

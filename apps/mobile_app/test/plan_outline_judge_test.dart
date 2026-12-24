@@ -9,7 +9,6 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/plan_editor.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
-import 'package:astruct/walls_store.dart';
 
 import 'app_frame.dart';
 

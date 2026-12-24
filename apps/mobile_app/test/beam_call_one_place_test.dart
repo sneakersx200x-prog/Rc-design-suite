@@ -83,7 +83,7 @@ void main() {
         );
       }
       expect(
-        page!.replaceAll(RegExp(r'\s+'), ' '),
+        page.replaceAll(RegExp(r'\s+'), ' '),
         contains(calls.bottomLabel),
         reason:
             '${line.name}: the sheet does not print the schedule bottom call',

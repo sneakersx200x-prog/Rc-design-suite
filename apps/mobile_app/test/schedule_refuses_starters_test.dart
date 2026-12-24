@@ -27,7 +27,7 @@ List<String> _refusals(String kind) => [
   for (final e in scheduleElementsForTest())
     if (e.kind == kind)
       for (final r in e.rows)
-        if (!r.counted) r.cannotCount ?? '',
+        if (!r.counted) r.cannotCount,
 ];
 
 List<bool> _counted(String kind) => [
