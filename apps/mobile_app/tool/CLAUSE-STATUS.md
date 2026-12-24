@@ -6,10 +6,8 @@
 |---|---|---|---|---|---|
 | `6-8-2-4` | missing | 2 | — | — | `apps/mobile_app/lib/seismic_engine.dart:822` |
 | `6-6-1` | partly | 6 | — | — | `apps/mobile_app/lib/l10n.dart:115` |
-| `4-2-5-3-2` | neighbour | 4 | — | — | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `4-2-3-1` | neighbour | 3 | — | — | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-5-2` | neighbour | 3 | — | — | `apps/mobile_app/lib/beam_guide.dart:364` |
-| `4-2-5-4` | neighbour | 3 | — | — | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-8-3-6` | neighbour | 3 | — | — | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `4-2-2` | neighbour | 2 | — | — | `apps/mobile_app/lib/report/footing_pdf.dart:197` |
 | `4-2-3-4` | neighbour | 2 | — | — | `apps/mobile_app/lib/beam_guide.dart:280` |
@@ -156,8 +154,10 @@
 | `6-8-3-5` | mapped | 8 | 6-92 | 285 | `apps/mobile_app/lib/wall_guide.dart:321` |
 | `6-2-3` | mapped | 5 | 6-15 | 206 | `apps/mobile_app/lib/pending_clauses.dart:25` |
 | `6-8-3-1` | mapped | 5 | 6-90 | 283 | `apps/mobile_app/lib/wall_guide.dart:428` |
+| `4-2-5-3-2` | mapped | 4 | 4-56 | 136 | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2-2-5` | mapped | 4 | 6-70 | 261 | `apps/mobile_app/lib/footing_guide.dart:245` |
 | `6-7-2-3-3` | mapped | 4 | 6-71 | 262 | `apps/mobile_app/lib/footing_guide.dart:123` |
+| `4-2-5-4` | mapped | 3 | 4-56 | 136 | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2` | mapped | 3 | 6-69 | 260 | `apps/mobile_app/lib/combined_footing_engine.dart:4` |
 | `6-9-5` | mapped | 3 | 6-97 | 290 | `apps/mobile_app/lib/pending_clauses.dart:29` |
 | `6-7-2-2-2` | mapped | 2 | 6-70 | 261 | `apps/mobile_app/lib/footing_guide.dart:235` |

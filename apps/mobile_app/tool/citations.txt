@@ -1,6 +1,10 @@
 # NOTE - chapter 4 order is irregular in the printed code: 4-2-5 is on
 # p.4-33 and 4-2-4 is on p.4-49, both read at 1200 dpi. Do not "fix"
-# the numbering: the app copies what the code prints.
+# the numbering: the app copies what the code prints. Why it happens:
+# 4-2-5 is a long detailing section running from p.4-33 (short cantilevers)
+# to p.4-58+ (4-2-5-4 curtailment of positive-moment bars, p.4-56), and
+# 4-2-4 was inserted inside that run at p.4-49. Every number below is
+# real; only the order is odd.
 # Every clause number the app cites, in two groups.
 #
 # VERIFIED means the clause was read in the code and the number is the one the
