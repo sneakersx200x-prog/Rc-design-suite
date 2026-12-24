@@ -1364,3 +1364,51 @@ not in the build.
 build can check: (د) the 1 % minimum, (ي) the four-way s_o, (ك) the three bars a
 face, and (ط) the shear with the concrete dropped. 6-8-2-3-3 adds the joint
 hoops of Eqs [6-63a]/[6-63b], which are the same equations item (ح) points at.
+
+# Fourteenth batch: 6-8-2-2-3, printed 6-84, PDF 277, offset +193
+
+The limited frame's column clause, read at 600 dpi on the page its heading is
+on. The heading is «٦-٨-٢-٢-٣ أعمدة الإطارات ذات المطاولية المحدودة».
+
+> أ. يجب ألا تزيد المسافة بين الكانات على (s_o) وذلك في المناطق الحرجة، حيث
+> (s_o) تساوي القيمة الأصغر مما يلي كما هو موضح بشكل (٦-٧-أ):
+>   ♦ ثمانية أمثال قطر أصغر سيخ تسليح بالعمود عند استخدام صلب تسليح إجهاد
+>     خضوعه ٤٢٠ ن/مم² و
+>   ♦ ٦ أمثال قطر أصغر سيخ تسليح بالعمود عند استخدام صلب تسليح إجهاد خضوعه
+>     ٥٠٠ ن/مم²
+>   ♦ ٢٤ مثل قطر كانة العمود
+>   ♦ نصف أصغر بعد لقطاع العمود
+>   ♦ ١٥٠ مم
+> كما يجب وضع أول كانة على مسافة s_o/2 من وجه اتصال العمود بالكمرة، ولا تزيد
+> المسافة بين الكانات في باقي ارتفاع العمود على ضعف s_o وبحد أقصى ٢٠٠ مم.
+> ب. يجب أن يحتوي العمود على ثلاثة أسياة طولية على الأقل في كل وجه.
+> ج. تحسب قوى القص التصميمية القصوى بالأعمدة بفرض تولد عزوم الانحناء القصوى في
+> اتجاهين متضادين عند نهايتي العمود (شكل ٦-٣٩). يتم حساب العزوم باستخدام قيمة
+> الحمل المحوري الذي يعطي أكبر مقاومة للعزوم.
+
+## The 420 and 500 in the first two bullets are steel grades, not millimetres
+
+The reading carried in `seismic_detailing.dart` wrote this item as
+«≤ ٨d_b (٤٢٠) أو ٦d_b (٥٠٠)», which reads as two millimetre limits. They are the
+yield stress of the steel: 8 d_b for 420 N/mm2 and 6 d_b for 500. There is no row
+for a 400 steel, and a build that picked one of the two for a 400 bar would be
+applying another steel's number. `limitedColumnChecks` therefore answers
+`notComputed` on any f_y other than 420 or 500, and names the reason.
+
+## The two clauses, side by side
+
+| | 6-8-2-2-3 (limited), 6-84 | 6-8-2-3-2 (adequate), 6-87 |
+|---|---|---|
+| first row of s_o | 8 d_b at 420, 6 d_b at 500 | 8 d_b, no grade condition |
+| second | 24 d_b_link | 24 d_b_link |
+| third | half the least side | half the least side |
+| fourth | 150 mm | 150 mm |
+| rest of the height | 2 s_o, max 200 mm | 2 s_o, max 200 mm |
+| bars a face | 3 (ب) | 3 (ك) |
+| strong column | not in this clause | ΣM_c ≥ 1.2 ΣM_g above 0.04 A_g f_cu (ج) |
+| minimum steel | not in this clause | 1 % (د) |
+
+So the limited column has no strong-column rule and no 1 % minimum, and its
+s_o is tighter on 500 steel and identical otherwise. A build that gave both
+grades one set of numbers would be wrong on the adequate side's (ج) and (د) and
+wrong on the limited side's 420/500 row.
