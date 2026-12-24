@@ -1,5 +1,7 @@
 // Parity against build311 (sha256 28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa).
 // No number this test holds moved between build280 and build311.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_engine.dart';
 import 'package:astruct/stirrup_detail.dart';
@@ -183,4 +185,31 @@ void main() {
       expect(t.asBoundary, contains('torsion'));
     });
   });
+
+  // Eq (4-29) p.4-19 is q_cu = 0.16 sqrt(fcu/gamma_c) in N/mm2. At fcu 25 and
+  // gamma_c 1.5 that is 0.653 N/mm2, which is 653 kN/m2 - a hundred times what
+  // reading the 0.16 as kN/m2 would give. The unit is the whole point of the
+  // number: a q_cu in the wrong one passes every shear check.
+  test(
+    'q_cu is N/mm2: 0.16 sqrt(fcu/1.5) at fcu 25 is 0.653, and 653 kN/m2',
+    () {
+      final r = designBeam(
+        width: 250,
+        depth: 500,
+        fcu: 25,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 60,
+        muNegLeft: 50,
+        muNegRight: 50,
+        qSupport: 40,
+      );
+      expect(r.qcu, closeTo(0.16 * math.sqrt(25 / 1.5), 1e-12));
+      expect(r.qcu, closeTo(0.653, 0.001));
+      expect(r.qcu * 1000, closeTo(653, 1));
+    },
+  );
 }

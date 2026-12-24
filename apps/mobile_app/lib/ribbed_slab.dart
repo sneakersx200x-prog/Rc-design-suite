@@ -1059,9 +1059,18 @@ class TransverseRib {
     required this.widthMm,
     required this.depthMm,
     required this.caveat,
+    required this.spanM,
+    required this.spanLabel,
   });
 
   final int count;
+
+  /// The span the count was taken on, in metres, and which span that is in
+  /// words: 6-2-2-2 counts on the span of the MAIN ribs, and in a one-way slab
+  /// the ribs run the short way. The screen prints this, because a count with
+  /// no span beside it is a count the reader has to guess at.
+  final double spanM;
+  final String spanLabel;
   final double bottomSteelMm2;
   final double topSteelMm2;
   final double widthMm;
@@ -1079,6 +1088,7 @@ TransverseRib? transverseRibFor({
   required double mainRibDepthMm,
   required double liveLoadKnm2,
   required double spanM,
+  String spanLabel = 'the span of the main ribs',
 }) {
   if (mainRib.overStressed || !mainRib.asRequiredMm2.isFinite) return null;
   if (mainRibWidthMm <= 0 || mainRibDepthMm <= 0) return null;
@@ -1090,6 +1100,8 @@ TransverseRib? transverseRibFor({
     widthMm: mainRibWidthMm,
     depthMm: mainRibDepthMm,
     caveat: ribs.basis,
+    spanM: spanM,
+    spanLabel: spanLabel,
   );
 }
 
@@ -1364,7 +1376,16 @@ RibbedPanelDesign ribbedPanelDesign({
             mainRibWidthMm: dimensions.ribWidthMm,
             mainRibDepthMm: dimensions.depthMm,
             liveLoadKnm2: liveLoadKnm2,
-            spanM: longSpanM,
+            // 6-2-2-2 counts the transverse ribs on the span of the MAIN ribs,
+            // and in a one-way panel the ribs run the SHORT way. This passed
+            // longSpanM unconditionally, so a one-way slab 5 m by 9 m was
+            // counted on 9 m - the span its ribs do not span - and got three
+            // ribs where the clause asks for one.
+            spanM: oneWay ? shortSpanM : longSpanM,
+            spanLabel: oneWay
+                ? 'the short span, which is the way the ribs run in a one-way '
+                      'panel'
+                : 'the long span, which is the way the main ribs run',
           ),
     oneWay: oneWay,
     spanCheck: spanCheck,

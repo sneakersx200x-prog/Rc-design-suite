@@ -334,12 +334,19 @@ class _RibbedScreenState extends State<RibbedScreen> {
         note: tr('3 phi 6 per metre, the clause floor'),
       ),
       const SizedBox(height: 10),
-      SectionLabel(tr('TRANSVERSE RIBS'), trailing: '6-2-2-2 p.6-15'),
+      SectionLabel(tr('TRANSVERSE RIBS'), trailing: '6-2-2-2 pp.6-14, 6-15'),
       const SizedBox(height: 4),
       SheetValue(
         label: tr('Count'),
         value: '${d.transverse!.count}',
-        note: tr('at mid-span'),
+        // The span the count was taken on, in words and in metres: the clause
+        // counts on the span of the main ribs, and in a one-way panel that is
+        // the short span. A count with no span beside it is a count the reader
+        // has to guess the basis of.
+        note:
+            '${tr('at mid-span, counted on')} '
+            '${d.transverse!.spanM.toStringAsFixed(2)} ${tr('m')} - '
+            '${tr(d.transverse!.spanLabel)}',
       ),
       SheetValue(
         label: tr('Bottom steel'),

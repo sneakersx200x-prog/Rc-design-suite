@@ -684,4 +684,39 @@ void main() {
       expect(light.basis, 'Table 6-2-a, p.6-9');
     });
   });
+
+  group('the transverse rib count is taken on the span the ribs run over', () {
+    RibbedPanelDesign panel({required bool oneWay}) => ribbedPanelDesign(
+      dimensions: _dims(e: 500, b: 120, ts: 70, t: 300),
+      shortSpanM: 5,
+      longSpanM: 9,
+      wuKnm2: 12,
+      liveLoadKnm2: 4,
+      flangeComplete: true,
+      toppingMm: 70,
+      coverMm: 25,
+      barMm: 12,
+      fcu: 30,
+      fy: 400,
+      oneWay: oneWay,
+    );
+
+    test('a one-way panel is counted on its short span', () {
+      final d = panel(oneWay: true);
+      expect(d.transverse, isNotNull);
+      expect(d.transverse!.spanM, 5, reason: 'the ribs run the short way');
+      // 4 kN/m2 over 5.00 m is the clause's one rib, not the three a 9 m span
+      // would have given.
+      expect(d.transverse!.count, 1);
+      expect(d.transverse!.spanLabel, contains('short span'));
+    });
+
+    test('a two-way panel is counted on the long span', () {
+      final d = panel(oneWay: false);
+      expect(d.transverse, isNotNull);
+      expect(d.transverse!.spanM, 9);
+      expect(d.transverse!.count, 3);
+      expect(d.transverse!.spanLabel, contains('long span'));
+    });
+  });
 }
