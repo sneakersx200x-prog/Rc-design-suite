@@ -38,7 +38,30 @@ jobs:
         # The 15 files that carry the numbers - reinforcement, dimensions,
         # schedules - before the whole set: the guard is there to catch a wrong
         # figure, not a card that moved two pixels.
-        run: flutter test --tags golden
+        # The log is kept and summarised because the run page is public and the
+        # log endpoint is not: a failing run nobody can read names no file, and
+        # a guard that names no file is a red light with no street on it.
+        run: |
+          set -o pipefail
+          flutter test --tags golden -r expanded 2>&1 | tee /tmp/golden.log
+
+      - name: what failed, on the run page
+        if: failure()
+        run: |
+          {
+            echo '## Golden failures'
+            echo '```'
+            grep -E 'FAILED|Expected:|Actual:|\+[0-9]+ -[0-9]+:' /tmp/golden.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: the log, whole
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-log
+          path: /tmp/golden.log
+          retention-days: 14
 
       - name: the pictures that did not match
         if: failure()
