@@ -30,6 +30,7 @@ class BeamDesignInputs {
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
     this.supportWidthMm = 0,
+    this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
     this.headroomM = 2.1,
@@ -68,6 +69,11 @@ class BeamDesignInputs {
   /// face bears on 300, and taking 500 there makes the capacity larger than the
   /// real one.
   final double supportWidthMm;
+
+  /// cl 6-3-1-7: the distance between the points that restrain the compression
+  /// zone. 0 means it was not held, and the longest span stands in for it with
+  /// a sentence on the row saying so.
+  final double unbracedLengthMm;
 
   /// The fire period. He set it at two hours, so two is the app's default now;
   /// null still means unset, and an unset period is not evaluated rather than
@@ -318,7 +324,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final longestSpanM = result.spans.isEmpty
       ? 0.0
       : result.spans.map((e) => e.lengthM).reduce(math.max);
-  final unbracedMm = longestSpanM * 1000;
+  final unbracedHeld = inp.unbracedLengthMm > 0;
+  final unbracedMm = unbracedHeld
+      ? inp.unbracedLengthMm
+      : longestSpanM * 1000;
   // Bearing is the reaction at the support, which is every span pushing in
   // together. That is not the one-sided shear at the face the stirrups are
   // sized for, and the two must not be swapped.
@@ -399,6 +408,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           hollowWallMm: inp.torsionWallMm,
           clearSpanM: torsionRegionM,
           unbracedLengthMm: unbracedMm,
+          unbracedAssumed: !unbracedHeld,
           supportWidthMm: inp.supportWidthMm,
           bearingReactionKN: bearingKN,
         );

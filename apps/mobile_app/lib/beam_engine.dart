@@ -155,6 +155,7 @@ class BeamResult {
     this.sideBarsPerFace = 0,
     this.sideBarDiaMm = 0,
     this.flangeSteelLine,
+    this.unbracedNote,
   ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
@@ -210,6 +211,10 @@ class BeamResult {
   /// cl 6-3-1-9 (2): the top steel across the flange, as a schedule line. It is
   /// not part of the beam's longitudinal steel and carries its own mark.
   final String? flangeSteelLine;
+
+  /// The sentence that says the unbraced length was a stand-in, or null when it
+  /// was held.
+  final String? unbracedNote;
 
   /// The torsion design for this section, when the beam carries torsion. Null
   /// for a beam with none, and then every number above is the shear-only one.
@@ -348,6 +353,12 @@ BeamResult designBeam({
   // so instead of passing. The slab a beam carries is NOT credited here: the
   // caller passes what it can defend.
   double unbracedLengthMm = 0,
+  /// True when the caller could not hold the unbraced length and passed the
+  /// longest span instead. The check still runs - a longer length is the safe
+  /// direction - but the row says it is a stand-in, because a beam braced at
+  /// mid-span is designed heavier than it needs to be and the reader is
+  /// entitled to know why.
+  bool unbracedAssumed = false,
   bool cantilever = false,
   // cl 4-2-4-1: the length of the support the beam bears on, and the force it
   // delivers. 0 for either means not held. resistingAreaMm2 is A2 below the
@@ -510,6 +521,12 @@ BeamResult designBeam({
   // The two checks that are not shear: lateral slenderness and bearing. They
   // depend on the section and the support, not on the shear path, so they are
   // computed here and carried on every result, including the refusal below.
+  final String? unbracedNote = unbracedAssumed && unbracedLengthMm > 0
+      ? 'assumed: the unbraced length was not held, so the longest span '
+            '(${unbracedLengthMm.toStringAsFixed(0)} mm) stands in for it. A '
+            'beam braced between its ends is designed for a length it does not '
+            'have (cl 6-3-1-7)'
+      : null;
   final lateral = unbracedLengthMm > 0
       ? lateralSlendernessCheck(
           webWidthMm: width,
@@ -720,5 +737,6 @@ BeamResult designBeam({
     sideBarsPerFace,
     sideBarDiaMm,
     flangeSteelLine,
+    unbracedNote,
   );
 }
