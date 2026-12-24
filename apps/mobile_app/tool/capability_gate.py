@@ -407,9 +407,10 @@ def check():
     # number that nobody has sourced yet still prints.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from number_guard import (literal_failures, literal_ledger, orphan_failures,
-                              orphan_exceptions)
+                              orphan_exceptions, page_as_clause_failures)
     literal_problems, _, _ = literal_failures()
     failures.extend(literal_problems)
+    failures.extend(page_as_clause_failures())
     orphan_problems, _ = orphan_failures()
     failures.extend(orphan_problems)
     ledger_now = literal_ledger()

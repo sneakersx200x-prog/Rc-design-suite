@@ -251,6 +251,30 @@ def ranked_literals(limit=40):
 
 
 # --------------------------------------------------------------------------
+# a page written as a clause
+
+# A printed page carries one group for the chapter and one for the page: 4-49,
+# 6-38, 6-87. A `p.` followed by three or more groups is a clause number wearing
+# a page's prefix, and it is the one shape nothing catches: a scanner reads it
+# as a clause, the citation check reads it as a page, and both are satisfied.
+# `p.6-3-1-7` sat in four places and read as a citation the whole time.
+PAGE_AS_CLAUSE = re.compile(r'\bp\.\s*\d+(?:-\d+){3,}')
+
+
+def page_as_clause_failures():
+    failures = []
+    for rel, text in sorted(sources().items()):
+        for i, line in enumerate(text.splitlines(), 1):
+            for m in PAGE_AS_CLAUSE.finditer(line):
+                failures.append(
+                    'lib/%s:%d: %s is a clause number written as a page. A page '
+                    'is one group for the chapter and one for the page - p.6-38, '
+                    'p.4-49 - so this reads as a clause to one reader and a page '
+                    'to the next' % (rel, i, m.group(0)))
+    return failures
+
+
+# --------------------------------------------------------------------------
 # a computed function with no caller
 
 
