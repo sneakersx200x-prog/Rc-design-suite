@@ -29,6 +29,13 @@
 #   p.6-79 (PDF 270) carries «6-8-1-2 النظم الإنشائية المقاومة لأحمال الزلازل» and
 #   «6-8-1-3 مفاهيم التصميم». Read as images.
 6-8-1
+#   ECP 203/2025 printed p.6-58 (PDF 249): «6-5 الحوائط Walls», «6-5-1 عام» with
+#   its items (a wall is a panel whose longer side is at least five times its
+#   thickness, and not less than 120 mm; the two kinds; the pressure and
+#   non-pressure cases; the 2.5 % rule of 4-2-4-6; the seismic conditions of
+#   6-8-1), then «6-5-2 الحوائط الخرسانية المسلحة» and «6-5-2-1-1». Read as an
+#   image.
+6-5-1
 #   ECP 203/2025 printed p.4-57 (PDF 137): «4-2-5-4-4 وصل أسياخ التسليح»
 #   (Reinforcement Splices) and «4-2-5-4-1 الوصلات بالتراكب» (Lap Splices) with
 #   figure (4-28); printed p.4-56 (PDF 136) carries 4-2-5-4-3, 4-2-5-4-2 and
@@ -253,7 +260,6 @@
 8-1-2-6 | 6-3-1-8 p.6-38 (the workbook's mirrored number for the flange width)
 
 4-2-4-5-4-1
-6-5-1
 6-5-2-6
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
