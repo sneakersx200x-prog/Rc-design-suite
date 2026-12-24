@@ -342,14 +342,16 @@ class _Foot extends StatelessWidget {
   }
 }
 
-/// The opening: the letter turns on its axis to a line, and the drawing opens
-/// out of that line.
+/// The opening: the letter turns on its axis to a line, and comes back as the
+/// app's icon.
 ///
-/// The frames are the specification's: 0-420 ms the turn, 420-840 ms the
-/// opening. The horizontal squash is `cos θ` because that is what turning a flat
-/// thing about its vertical axis looks like, and the small tilt of up to three
-/// degrees at the halfway point is what makes it read as a turn rather than a
-/// squeeze.
+/// The mark at the start is the thin-stroke letter and the mark at the end is
+/// the same path at the icon's own weight, which is the mark on his home screen.
+/// Nothing else appears: no picture, no second drawing. The frames are the
+/// specification's - 0-420 ms the turn, 420-840 ms the return - the horizontal
+/// squash is `cos θ` because that is what turning a flat thing about its
+/// vertical axis looks like, and the lean of up to three degrees at the halfway
+/// point is what makes it read as a turn rather than a squeeze.
 class _Opening extends StatelessWidget {
   const _Opening({
     required this.t,
@@ -361,8 +363,6 @@ class _Opening extends StatelessWidget {
   final SheetPalette palette;
   final Rect letterBox;
 
-  static const _drawing = 'assets/brand/entry_hero_3_sketch.webp';
-
   @override
   Widget build(BuildContext context) {
     final turn = const Interval(
@@ -370,72 +370,72 @@ class _Opening extends StatelessWidget {
       0.5,
       curve: Curves.easeInOutCubic,
     ).transform(t.clamp(0.0, 0.5) / 0.5);
-    final open = const Interval(
+    final back = const Interval(
       0.5,
       1,
       curve: Curves.easeOutCubic,
     ).transform(((t - 0.5) / 0.5).clamp(0.0, 1.0));
 
-    // The turn's own numbers: the angle, the squash, and the tilt.
     final theta = turn * math.pi / 2;
-    final squash = math.cos(theta).abs().clamp(0.008, 1.0);
+    final squash = math.cos(theta).abs();
     final tilt = t <= 0.5 ? -3.0 * math.sin(t / 0.5 * math.pi) : 0.0;
 
-    final letterOpacity = t <= 0.5
-        ? 1.0
-        : (1 - ((t - 0.5) / 0.25)).clamp(0.0, 1.0);
-    final drawingOpacity = t <= 0.5
-        ? 0.0
-        : (t < 0.75
-              ? 0.9 * ((t - 0.5) / 0.25)
-              : (0.9 + 0.1 * ((t - 0.75) / 0.25)).clamp(0.0, 1.0));
+    // The squash returns as the mark comes back round, and the stroke grows
+    // from the letter's hairline to the icon's weight over the same interval.
+    final squashNow = t <= 0.5 ? squash.clamp(0.008, 1.0) : 1.0;
+    final weight = MarkA.stroke + (MarkA.iconStroke - MarkA.stroke) * back;
 
     return Stack(
       children: [
-        if (letterOpacity > 0)
-          Positioned(
-            left: letterBox.left,
-            top: letterBox.top,
-            width: letterBox.width,
-            height: letterBox.height,
-            child: Opacity(
-              opacity: letterOpacity,
-              child: Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.0012)
-                  ..rotateZ(tilt * math.pi / 180)
-                  ..rotateY(theta)
-                  ..scaleByDouble(squash, 1.0, 1.0, 1.0),
-                child: const MarkAView(width: 180),
+        Positioned(
+          left: letterBox.left,
+          top: letterBox.top,
+          width: letterBox.width,
+          height: letterBox.height,
+          child: Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateZ(tilt * math.pi / 180),
+            child: CustomPaint(
+              painter: _MarkWeightPainter(
+                color: palette.brand,
+                strokeWidth: weight,
+                squash: squashNow,
               ),
             ),
           ),
-        if (drawingOpacity > 0)
-          Positioned(
-            left: letterBox.left,
-            top: letterBox.top,
-            width: letterBox.width,
-            height: letterBox.height,
-            child: Opacity(
-              opacity: drawingOpacity,
-              // The drawing opens from the line: the box grows in width while
-              // the picture inside keeps its own proportions, so nothing is
-              // stretched and the drawing's colour is the drawing's colour.
-              child: ClipRect(
-                child: Align(
-                  alignment: Alignment.center,
-                  widthFactor: open.clamp(0.008, 1.0),
-                  child: Image.asset(
-                    _drawing,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-            ),
-          ),
+        ),
       ],
     );
   }
+}
+
+/// The mark at a given stroke weight and horizontal squash.
+class _MarkWeightPainter extends CustomPainter {
+  const _MarkWeightPainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.squash,
+  });
+
+  final Color color;
+  final double strokeWidth;
+  final double squash;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(squash.clamp(0.008, 1.0), 1.0);
+    canvas.translate(-size.width / 2, -size.height / 2);
+    MarkA.paint(canvas, size, color: color, width: strokeWidth);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _MarkWeightPainter old) =>
+      old.color != color ||
+      old.strokeWidth != strokeWidth ||
+      old.squash != squash;
 }

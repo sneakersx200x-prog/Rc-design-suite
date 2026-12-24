@@ -23,6 +23,11 @@ class MarkA {
   /// The one stroke width the letter is drawn at, in design units.
   static const double stroke = 1.5;
 
+  /// The weight the letter carries once the opening has finished: the app
+  /// icon's own, so the mark the reader keeps is the icon on his home screen
+  /// and not a second drawing of it.
+  static const double iconStroke = 4.0;
+
   /// The letter's ink on the black ground: the user's accent, and the only
   /// thing on the first screen that is not grey.
   static const Color ink = Color(0xFFF2F2EE);
@@ -89,15 +94,24 @@ class MarkA {
   }
 
   /// The paint the letter is drawn with at [scale] design units to the pixel.
-  static Paint paintAt(double scale, {Color color = ink}) => Paint()
+  static Paint paintAt(
+    double scale, {
+    Color color = ink,
+    double width = stroke,
+  }) => Paint()
     ..color = color
     ..style = PaintingStyle.stroke
-    ..strokeWidth = stroke * scale
+    ..strokeWidth = width * scale
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
 
   /// Draws the letter fitted into [box], keeping its proportions, in the middle.
-  static void paint(Canvas c, Size box, {Color color = ink}) {
+  static void paint(
+    Canvas c,
+    Size box, {
+    Color color = ink,
+    double width = stroke,
+  }) {
     final s = math.min(box.width / design.width, box.height / design.height);
     c.save();
     c.translate(
@@ -105,36 +119,46 @@ class MarkA {
       (box.height - design.height * s) / 2,
     );
     c.scale(s);
-    c.drawPath(path(), paintAt(s, color: color));
+    c.drawPath(path(), paintAt(s, color: color, width: width));
     c.restore();
   }
 }
 
 /// The letter as a widget, so a screen can place it like any other child.
 class MarkAView extends StatelessWidget {
-  const MarkAView({super.key, this.width = 180, this.color});
+  const MarkAView({
+    super.key,
+    this.width = 180,
+    this.color,
+    this.strokeWidth = MarkA.stroke,
+  });
 
   final double width;
   final Color? color;
+  final double strokeWidth;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
       height: width * MarkA.design.height / MarkA.design.width,
-      child: CustomPaint(painter: _MarkAPainter(color ?? MarkA.ink)),
+      child: CustomPaint(
+        painter: _MarkAPainter(color ?? MarkA.ink, strokeWidth),
+      ),
     );
   }
 }
 
 class _MarkAPainter extends CustomPainter {
-  const _MarkAPainter(this.color);
+  const _MarkAPainter(this.color, this.strokeWidth);
   final Color color;
+  final double strokeWidth;
 
   @override
   void paint(Canvas canvas, Size size) =>
-      MarkA.paint(canvas, size, color: color);
+      MarkA.paint(canvas, size, color: color, width: strokeWidth);
 
   @override
-  bool shouldRepaint(covariant _MarkAPainter old) => old.color != color;
+  bool shouldRepaint(covariant _MarkAPainter old) =>
+      old.color != color || old.strokeWidth != strokeWidth;
 }
