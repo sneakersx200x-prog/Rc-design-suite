@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/portal_frame_drawing.dart';
 import 'package:astruct/portal_frame_screen.dart';
+import 'package:astruct/app_state.dart';
 
 import 'app_frame.dart';
 
@@ -89,18 +90,48 @@ void main() {
   testWidgets('the influence line panel draws and its pick changes the line', (
     tester,
   ) async {
+    // A project with no grades yet: the grades come from the project's
+    // materials, and the two fields on the screen are read-only because of it.
+    AppState.instance.project = null;
+    final project = AppState.instance.startProjectIfNone('portal-influence');
+    addTearDown(() => AppState.instance.project = null);
     await _open(tester);
+    // The screen's own list: every TextField carries a Scrollable of its own,
+    // so `.first` resolved to a text field's and came back empty.
+    final list = find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       find.text('INFLUENCE LINES'),
       300,
-      // The screen's own list: every TextField carries a Scrollable of its
-      // own, so `.first` resolved to a text field's and came back empty.
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: list,
+    );
+    await tester.pump();
+
+    // With no grade there is no stiffness for a unit load to walk: the panel
+    // says so and the painter is handed no line, rather than a flat one.
+    expect(_painters<PortalInfluencePainter>(tester).first.line, isNull);
+
+    // The grade is the one input the line needs beyond the geometry, and it is
+    // the project's: the fields are read-only because the grades belong to the
+    // project's materials. Entering it in the project draws the line while the
+    // steel grade, the loads and the bars are still missing - the line does not
+    // use them, and waiting for them left this panel printing axes on a screen
+    // that could already draw it.
+    project.setValue('slab', 'fcu', 30.0);
+    // The project's write is debounced: let it land, then hand the screen a new
+    // state so it reads the grade the way it does when the phone opens it.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpWidget(appFrame(PortalFrameScreen(key: UniqueKey())));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.scrollUntilVisible(
+      find.text('INFLUENCE LINES'),
+      300,
+      scrollable: list,
     );
     await tester.pump();
 

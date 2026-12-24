@@ -443,33 +443,27 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             p.muted,
           ),
           const SizedBox(height: 12),
-          SectionLabel('INFLUENCE LINES', trailing: 'AXES ONLY'),
-          _note(
-            tr(
-              'The line is the frame solved at every position of a unit load, so '
-              'the axes are drawn and the ordinates are em dashes until the '
-              'grades and the loads are entered.',
-            ),
-            p.muted,
-          ),
-          const SizedBox(height: 8),
-          Container(
-            height: 168,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: p.fill.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: p.fill.withValues(alpha: 0.12)),
-            ),
-            child: CustomPaint(
-              painter: PortalInfluencePainter(
-                line: null,
-                spanM: _n(_span.text, 6.0),
-                colors: _drawColours(p),
-                loadPositionM: 0,
-              ),
-              child: const SizedBox.expand(),
-            ),
+          // The line is the frame's stiffness walked by a unit load: it needs
+          // the concrete grade and the geometry, and nothing else on this sheet.
+          // Waiting for the loads and the bars as well is how this panel came to
+          // print axes on a screen that could already draw the line.
+          _influencePanel(
+            p: p,
+            colours: _drawColours(p),
+            influence: _ok(_fcu.text) ? portalInfluenceLines(_input) : null,
+            spanM: _n(_span.text, 6.0),
+            loadPositionM: 0,
+            trailing: _ok(_fcu.text) ? 'OWN ENGINE' : 'AXES ONLY',
+            note: _ok(_fcu.text)
+                ? 'The line is the frame solved at every position of a unit '
+                      'load, on the grade and the sections entered so far. The '
+                      'loads do not enter it: that is what an influence line is '
+                      'for.'
+                : 'The line is the frame solved at every position of a unit '
+                      'load, so the axes are drawn and the ordinates are em '
+                      'dashes until the concrete grade f_cu is entered - the '
+                      'grade is what gives the frame its stiffness. The loads do '
+                      'not enter it.',
           ),
           const SizedBox(height: 10),
           SectionLabel('LOAD DISTRIBUTION', trailing: 'AXES ONLY'),
@@ -652,47 +646,18 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           ),
           p.muted,
         ),
-        SectionLabel('INFLUENCE LINES', trailing: 'OWN ENGINE'),
-        Text(
-          tr(
-            'A unit load walks the bay and the frame is solved at every '
-            'position. The line is the answer per kN of live load at that '
-            'place: its peak says where to put the live load, and its sign '
-            'says whether that place helps or hurts.',
-          ),
-          style: _style(10, p.muted),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (var i = 0; i < lines.length; i++)
-              _pill(
-                '${tr(lines[i].label)} · ${lines[i].unit}',
-                i == _line,
-                () => setState(() => _line = i),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Container(
-          height: 168,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: p.fill.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: p.fill.withValues(alpha: 0.12)),
-          ),
-          child: CustomPaint(
-            painter: PortalInfluencePainter(
-              line: picked,
-              spanM: spanM,
-              colors: colours,
-              loadPositionM: unitAt,
-            ),
-            child: const SizedBox.expand(),
-          ),
+        _influencePanel(
+          p: p,
+          colours: colours,
+          influence: influence,
+          spanM: spanM,
+          loadPositionM: unitAt,
+          trailing: 'OWN ENGINE',
+          note:
+              'A unit load walks the bay and the frame is solved at every '
+              'position. The line is the answer per kN of live load at that '
+              'place: its peak says where to put the live load, and its sign '
+              'says whether that place helps or hurts.',
         ),
         const SizedBox(height: 4),
         ValueRow(
@@ -814,6 +779,65 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         row(d.symmetric, tr('Dead + live over the whole bay')),
         row(d.liveLeft, tr('Dead everywhere, live on the left half')),
         row(d.liveRight, tr('Dead everywhere, live on the right half')),
+      ],
+    );
+  }
+
+  /// The influence panel: the label, the line's own note, the picks and the
+  /// chart. One builder, so the panel on a half-entered sheet and the panel on
+  /// a designed one are the same picture and the same picks.
+  Widget _influencePanel({
+    required SheetPalette p,
+    required PortalDrawColors colours,
+    required PortalInfluenceSet? influence,
+    required double spanM,
+    required double loadPositionM,
+    required String trailing,
+    required String note,
+  }) {
+    final lines = influence?.all ?? const <PortalInfluenceLine>[];
+    final picked = lines.isEmpty
+        ? null
+        : lines[_line.clamp(0, lines.length - 1)];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionLabel('INFLUENCE LINES', trailing: trailing),
+        _note(tr(note), p.muted),
+        if (lines.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (var i = 0; i < lines.length; i++)
+                _pill(
+                  '${tr(lines[i].label)} · ${lines[i].unit}',
+                  i == _line,
+                  () => setState(() => _line = i),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 8),
+        Container(
+          height: 168,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: p.fill.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: p.fill.withValues(alpha: 0.12)),
+          ),
+          child: CustomPaint(
+            painter: PortalInfluencePainter(
+              line: picked,
+              spanM: spanM,
+              colors: colours,
+              loadPositionM: loadPositionM,
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
       ],
     );
   }
