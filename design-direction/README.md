@@ -1,31 +1,33 @@
 # design-direction
 
-**What is left here, and why.**
+**Empty on purpose.** Nothing here is a direction any more: the user's own
+reference deck and Flutter zip (`ASTRUCT-dashboard-design.pdf`,
+`ASTRUCT-flutter-dashboard.zip`) are the base for the interface, and the app
+agent implements from those. This folder keeps one file: this record.
 
-`renders/START_AFTER.png` and `renders/OPEN_AFTER.mp4` are the only surviving
-artefacts of the visual direction. They answer one request from the user that
-the reference deck does not cover, and that the app has not implemented:
+## What was removed, and why
 
-> «صغير زي ما هو بس فيه ثانيه اللوجو ظهر فيها كبير بعدين صغر»
+**25 December — the home and the entry line.**
 
-The start screen should open on the drawing at its final size, with no large
-letter and no shrink: no `_Opening` (840 ms) and no `_SwitchingMark`
-alternation (9200 ms) in `lib/design/start_screen.dart`.
+| File | Why it went |
+|---|---|
+| `home_black_v2.html`, `renders/HOME_BLACK.png` | The home direction. The user's own reference is the home now; a second mock invites building from the wrong source. |
+| `assets/mark.png`, `assets/start_drawing.png` | Byte copies of `apps/mobile_app/assets/brand/`. A second copy drifts from the real one. |
+| `assets/mark_a.svg` | A redrawing of the letter A. The user asked for his own file: «عايز نفس اللوجو مش حاجه من اختراعك». |
+| `assets/building.svg`, `assets/building_4x.svg` | Superseded by the app's own `elevation_painter.dart` and `plan_painter.dart`. |
+| `fonts/` (37 files) | Only needed to render the mocks above, and IBM Plex Mono is a font the app decided not to carry. |
+| `start_after.html` | The scaffold that produced the two renders. |
 
-They are **renders of that screen, not screenshots of the app**. Nothing in the
-app looks like this today.
+**25 December, second pass — the start screen is closed.**
 
-**Removed on 25 December, and why:**
+| File | Why it went |
+|---|---|
+| `renders/START_AFTER.png`, `renders/OPEN_AFTER.mp4` | They showed the start screen with a still drawing and no motion. The user chose otherwise: he sent the mark himself and said «حط اللوجو دا مع لوجو التطبيق بدل الشبكة دي واظبط حجمه وخليه متحرك زي ما هو», and after it shipped he said «تمام حلو». The small moving mark is the decision; a still drawing is a rejected alternative. |
+| `spec/00_start.md`, `spec/00_intro_motion.md` | They specified the large-A intro and the 9200 ms alternation, which the user asked to remove. A file that describes the opposite of the decision makes the next reader build the wrong thing. |
+| `spec/WIDGET-SPEC-black.md` | Superseded by the user's reference for the home and the shell. |
 
-- `home_black_v2.html`, `renders/HOME_BLACK.png` — the home direction. The
-  user's own reference deck and Flutter zip are the base for the home now;
-  a second home mock invites building from the wrong source.
-- `assets/mark.png`, `assets/start_drawing.png` — byte copies of the app's own
-  `apps/mobile_app/assets/brand/`. A second copy can drift from the real one.
-- `assets/mark_a.svg` — a redrawing of the A. The user asked for his own file,
-  not a redraw («عايز نفس اللوجو مش حاجه من اختراعك»).
-- `assets/building.svg`, `assets/building_4x.svg` — superseded by the app's own
-  `elevation_painter.dart` and `plan_painter.dart`.
-- `fonts/` — only needed to render the mocks above, and IBM Plex Mono is a font
-  the app decided not to carry (tabular figures on Manrope instead).
-- `start_after.html` — the scaffold that produced the two renders.
+## What is left
+
+Nothing to build from. `spec/` keeps the painter and element-screen specs that
+the reference does not cover, and `spec/REFERENCE-AUDIT.md` records where the
+user's reference conflicts with the app's rules and tokens.
