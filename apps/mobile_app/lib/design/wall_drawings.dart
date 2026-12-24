@@ -226,7 +226,10 @@ class _WallSectionPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 18.0, right = 24.0, top = 26.0, bottom = 40.0;
+    // The t label stands outside the dimension line, rotated: the right-hand
+    // reserve has to hold the line and the label, or the number is cut by the
+    // card's edge.
+    const left = 18.0, right = 38.0, top = 26.0, bottom = 40.0;
     final l = lengthMm, t = thicknessMm;
     if (l == null || t == null || l <= 0 || t <= 0) {
       _text(canvas, ink.text, 't —', Offset(size.width / 2, size.height / 2));
