@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/app_version.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
@@ -73,6 +74,28 @@ void main() {
     await expectLater(
       find.byType(StartScreen),
       matchesGoldenFile('goldens/start_screen.png'),
+    );
+  });
+
+  testWidgets('the start screen at rest, in Arabic', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    StartIntro.playedThisRun = true;
+    // The language his phone opens on. `AppState.language` is what `tr` reads,
+    // and a project that carries 'ar' in its file is what makes it Arabic, so
+    // this is the screen he actually sees, not the app's first launch.
+    AppState.instance.setLanguage('ar');
+    addTearDown(() => AppState.instance.setLanguage('en'));
+    await tester.pumpWidget(_app(playIntro: false));
+    await _decode(tester);
+    // The assertion that the language took: a golden of an English screen under
+    // an Arabic name would guard nothing.
+    expect(find.text('ابدأ تصميم'), findsOneWidget);
+    expect(find.text('Start a design'), findsNothing);
+    await expectLater(
+      find.byType(StartScreen),
+      matchesGoldenFile('goldens/start_screen_ar.png'),
     );
   });
 
