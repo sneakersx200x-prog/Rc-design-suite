@@ -540,7 +540,14 @@ class _FootingScreenState extends State<FootingScreen> {
       // field starts empty and the design waits for it.
       SectionLabel(tr('The soil'), trailing: tr('FROM THE REPORT')),
       const SizedBox(height: 6),
-      Row(
+      // A Wrap, not a Row: the label, the field and the "not entered" note are
+      // wider than a 360 dp phone, and a Row answers that with a 73 pixel
+      // overflow - the note was cut off the edge of the screen, which is where
+      // the sentence saying no design will appear had gone.
+      Wrap(
+        spacing: 10,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
             tr('Allowable bearing kN/m2'),
@@ -551,23 +558,19 @@ class _FootingScreenState extends State<FootingScreen> {
               color: context.palette.ink,
             ),
           ),
-          const SizedBox(width: 10),
           _numField(
             tr('q all'),
             _project.config.qAllow ?? 0,
             (v) => setState(() => _project.setAllowableBearing(v)),
           ),
           if (_project.config.qAllow == null)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                tr('not entered: no footing is designed'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9,
-                  color: context.palette.fail,
-                ),
+            Text(
+              tr('not entered: no footing is designed'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                color: context.palette.fail,
               ),
             ),
         ],

@@ -35,6 +35,36 @@ void main() {
     expect(r.ok(300), isTrue);
   });
 
+  test('clear height 2800: the floor is 280, the number the sheet holds', () {
+    final r = wallThickness(
+      tMm: 200,
+      clearStoreyHeightMm: 2800,
+      effectiveHeightMm: 2800,
+      lengthMm: 4000,
+      seismic: true,
+    );
+    // Inputs!B496 of the workbook is hu/10 = 280 for hu = 2800. The engine used
+    // to answer 120 here, the gate alone, which is 2.3 times short of the
+    // clause and would be built at 120 on a drawing.
+    expect(r.floorMm, 280);
+    expect(r.governing, 280);
+    expect(r.governingClause, contains('6-8-3-2'));
+    expect(r.ok(120), isFalse);
+    expect(r.ok(280), isTrue);
+    // With the clear height missing the floor cannot be computed, and the note
+    // says so rather than quietly answering the gate.
+    final noHu = wallThickness(
+      tMm: 200,
+      clearStoreyHeightMm: null,
+      effectiveHeightMm: 2800,
+      lengthMm: 4000,
+      seismic: true,
+    );
+    expect(noHu.floorMm, isNull);
+    expect(noHu.governing, 120);
+    expect(noHu.note, contains('hu'));
+  });
+
   test('clear height 6000, length 2000: gate 120, floor 600, 5x', () {
     final r = wallThickness(
       tMm: 120,
