@@ -3,6 +3,7 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/load_model.dart';
 
 import 'design_beam_weight.dart';
+
 import 'package:astruct/loads_engine.dart';
 import 'package:astruct/load_chain.dart';
 

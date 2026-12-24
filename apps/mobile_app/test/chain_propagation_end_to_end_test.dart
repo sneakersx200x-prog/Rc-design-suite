@@ -70,13 +70,24 @@ void main() {
     // chain working, and the second one is worked from the two designs rather
     // than written down: the depth is the beam design's to give.
     const slabAtSoil = 5 * 180 * 0.5;
-    final beamsGrown = beamWeightPerFloor(_model(areal: 13.353)) -
+    final beamsGrown =
+        beamWeightPerFloor(_model(areal: 13.353)) -
         beamWeightPerFloor(_model());
-    expect(beamsGrown, greaterThan(0), reason: 'a heavier floor designs a deeper beam');
-    expect(b.soilTotalKN - a.soilTotalKN, closeTo(slabAtSoil + 5 * beamsGrown, 1e-6));
+    expect(
+      beamsGrown,
+      greaterThan(0),
+      reason: 'a heavier floor designs a deeper beam',
+    );
+    expect(
+      b.soilTotalKN - a.soilTotalKN,
+      closeTo(slabAtSoil + 5 * beamsGrown, 1e-6),
+    );
     // The same growth, per floor and over the five.
     expect(b.beamWeightKN - a.beamWeightKN, closeTo(beamsGrown, 1e-6));
-    expect((b.beamWeightKN - a.beamWeightKN) * 5, closeTo(5 * beamsGrown, 1e-6));
+    expect(
+      (b.beamWeightKN - a.beamWeightKN) * 5,
+      closeTo(5 * beamsGrown, 1e-6),
+    );
     // And it arrives stage by stage, not in one jump at the end.
     expect(
       b.columnTotalBaseKN - a.columnTotalBaseKN,

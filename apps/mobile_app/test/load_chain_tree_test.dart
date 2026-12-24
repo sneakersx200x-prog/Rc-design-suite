@@ -64,7 +64,10 @@ void main() {
       stages['Footings']!.totalKN,
       closeTo(slab + 5 * beams + columnsOwn, 1e-6),
     );
-    expect(stages['Soil']!.totalKN, closeTo(slab + 5 * beams + columnsOwn, 1e-6));
+    expect(
+      stages['Soil']!.totalKN,
+      closeTo(slab + 5 * beams + columnsOwn, 1e-6),
+    );
     // The first against the last: the beams' weight over the five floors,
     // which arrives on the way, plus the columns' own weight.
     expect(chain.firstToLastKN, closeTo(5 * beams + columnsOwn, 1e-6));

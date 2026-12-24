@@ -93,7 +93,8 @@ void main() {
       // the lines, so it is worked from the two models rather than written
       // down: 58.125 at the provisional 700 mm, and 34.6875 at the 500 mm the
       // number here used to be pinned to.
-      final giveBack = 5 * (beamWeightPerFloor(thin) - beamWeightPerFloor(thick));
+      final giveBack =
+          5 * (beamWeightPerFloor(thin) - beamWeightPerFloor(thick));
       expect(giveBack, greaterThan(0));
       expect(b.soilTotalKN - a.soilTotalKN, closeTo(630 - giveBack, 1e-6));
       expect(a.differenceKN, closeTo(0, 1e-6));

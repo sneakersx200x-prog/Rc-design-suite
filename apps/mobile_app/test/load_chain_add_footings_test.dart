@@ -80,7 +80,10 @@ void main() {
     final expectedPerFloor =
         panelAndWallPerFloor + m.beamWidthM * net * 25.0 * beamShareLengthM;
     expect(slabsOnC1, closeTo(expectedPerFloor, 1e-9));
-    expect(slabsOnC1 * before.floors, closeTo(expectedPerFloor * before.floors, 1e-9));
+    expect(
+      slabsOnC1 * before.floors,
+      closeTo(expectedPerFloor * before.floors, 1e-9),
+    );
     expect(ownOnC1, closeTo(ownExpected, 1e-9));
 
     await tester.pumpWidget(appFrame(const LoadChainScreen()));
