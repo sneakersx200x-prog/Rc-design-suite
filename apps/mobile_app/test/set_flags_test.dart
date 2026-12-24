@@ -74,6 +74,9 @@ void main() {
 
   test('a project built on a cap of its own is set from the start', () {
     expect(PileCapProject(input: PileCapInput(pileCount: 4)).edited, isTrue);
-    expect(CombinedFootingProject(input: CombinedFootingInput()).edited, isTrue);
+    expect(
+      CombinedFootingProject(input: CombinedFootingInput()).edited,
+      isTrue,
+    );
   });
 }
