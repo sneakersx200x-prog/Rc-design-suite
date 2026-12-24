@@ -197,23 +197,42 @@ class WallsEngine {
 
   /// k from eq 6-54-a/b/c (more than one horizontal support) or 6-55-a/b/c
   /// (a single support wall), pages 6-59 and 6-60.
-  /// The amplification a ductile wall's design shear takes, cl 6-8-3-5-b on
-  /// printed p.6-93. The page has not been read by eye; the workbook's own note
-  /// on the same rule (Inputs!I500) says 1.25, and the two disagree.
+  /// The amplification a ductile wall's design shear takes. **It is not a
+  /// constant**, and this one is here only because the engine has no better
+  /// number yet.
   ///
-  /// The engine keeps the larger: the amplification multiplies the demand, so
-  /// the larger is the safe direction, and the sheet's note is not evidence
-  /// enough to lower a demand. The row prints both numbers and says which one
-  /// it took - a sentence that states a conflict is worth more than one that
-  /// hides it, and the day the page is read the row already records the
-  /// question.
+  /// Three things are recorded here rather than resolved:
+  ///
+  /// 1. The engine takes 1.5. The workbook says 1.25 in its own note on the
+  ///    same rule (Inputs!I500). The two disagree and neither has been
+  ///    replaced by the other.
+  /// 2. The citation both of them carry is wrong: printed p.6-92 carries
+  ///    6-6-8-2-3, the limited-ductility frame column clause about hoop
+  ///    spacing. There is no Eq 6-65 on that page, and neither 1.25 nor 1.5
+  ///    appears on it.
+  /// 3. The amplification is alpha_u, a function of the wall aspect ratio
+  ///    (printed p.6-102): 0.5 at hw/lw <= 1.5, 1.7 at hw/lw >= 2, and a band
+  ///    between the two. A constant is therefore wrong in shape, not only in
+  ///    value: 1.5 is below the 1.7 a slender wall takes and three times the
+  ///    0.5 a squat wall takes, so it is unsafe on one wall and wasteful on
+  ///    another in the same building.
+  ///
+  /// Nothing here is changed until the band and the thickness clause are read
+  /// at high resolution. Until then the constant stays, the row prints all of
+  /// this, and the reader can see that the number is a placeholder with a
+  /// recorded conflict behind it.
   static const ductileAmplification = 1.5;
 
   static String get amplificationConflict =>
       ' · معامل تضخيم القص للحائط المطيل: التطبيق بياخد '
       '${ar(ductileAmplification.toStringAsFixed(1)).replaceAll('.', '٫')} · '
-      'الورقة (شيت المدخلات I500، معادلة ٦-٦٥) بتقول ١٫٢٥ · '
-      'ص.٦-٩٣ لسه ما اتقرأتش بالعين، فالرقمين مذكورين والفرق مفتوح';
+      'الورقة (شيت المدخلات I500) بتقول ١٫٢٥ · والصفحة اللي الاتنين بيستشهدوا '
+      'بها (ص.٦-٩٢) فيها ٦-٦-٨-٢-٣ (كانات أعمدة الإطارات محدودة المطاولة) '
+      'ومفيش عليها معادلة ٦-٦٥ ولا أي من الرقمين · والمعامل أصلاً دالة في '
+      'نسبة الارتفاع/الطول α_u (ص.٦-١٠٢): ٠٫٥ عند ≤ ١٫٥ و١٫٧ عند ≥ ٢ وبينهم '
+      'نطاق — فالرقم الثابت غلط في الشكل مش في القيمة، وأقل من ١٫٧ لحائط نحيف '
+      'وثلاثة أضعاف ٠٫٥ لحائط قصير · الرقمان مذكوران والفرق مفتوح لحد ما '
+      'الصفحة تتقرأ';
 
   static double kFactor(WallInput i) {
     final r = i.hw / i.lf;
