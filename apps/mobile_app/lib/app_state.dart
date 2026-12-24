@@ -86,6 +86,7 @@ class AppState {
       store.setActive(projects.first);
     }
     adoptStoredTheme();
+    adoptStoredLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -116,6 +117,7 @@ class AppState {
       );
       project = p;
       adoptStoredTheme();
+      adoptStoredLanguage();
       adoptFootings();
       loadStairs();
       seedFootingsFromModel();
@@ -144,6 +146,7 @@ class AppState {
     project = p;
     store.setActive(p);
     adoptStoredTheme();
+    adoptStoredLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -179,6 +182,7 @@ class AppState {
     p.setValue('model', 'slabThicknessM', 0.14);
     project = p;
     adoptStoredTheme();
+    adoptStoredLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -785,9 +789,17 @@ class AppState {
     await store.flush(p);
   }
 
-  /// The interface language, persisted with the project so it survives a
-  /// restart. Arabic is right to left and English is left to right.
-  String get language => project?.value<String>('app', 'language') ?? 'en';
+  /// The interface language. Arabic is right to left and English is left to
+  /// right.
+  ///
+  /// It is a session field with the project's value as its starting point, the
+  /// same way the theme is, and for a sharper reason: a refusal that is written
+  /// before a project exists has to print in the language he chose. Reading it
+  /// out of the project alone made every such sentence English, because a
+  /// project that is not open has no value to read.
+  String _language = 'en';
+
+  String get language => _language;
 
   /// The theme the app opened on: read from the project once, when the project
   /// is loaded or opened, and held here from then on.
@@ -854,8 +866,21 @@ class AppState {
   }
 
   void setLanguage(String code) {
+    // The session field first, so the frame after the tap paints in the
+    // language he picked whether or not a project is open to write it into.
+    _language = code;
     touch('app', 'language', code);
     _bump();
+  }
+
+  /// The language the app opens on, read once when a project is loaded or
+  /// opened. It used to be read on every build, which made it depend on when
+  /// it was read rather than on what he chose.
+  void adoptStoredLanguage() {
+    final stored =
+        AppSettings.instance['language'] ??
+        project?.value<String>('app', 'language');
+    _language = stored == 'ar' ? 'ar' : 'en';
   }
 
   void setThemeMode(String mode) {

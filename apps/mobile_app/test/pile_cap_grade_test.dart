@@ -8,6 +8,7 @@
 // a rule kept in the constructor cannot be broken by the seventh call site.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/pile_cap_engine.dart';
 
@@ -50,10 +51,19 @@ void main() {
     test(
       'a cap the project set but gave no grades for is refused, not counted',
       () {
+        // The refusal is built from l10n in the interface language, so the
+        // language is set before the sentence is read. Asserting the English
+        // text instead would pin the defect: he works in Arabic.
+        AppState.instance.setLanguage('ar');
         final row = noPileCapGradesSchedule(const PileCapInput());
         expect(row.rows, hasLength(1));
         expect(row.rows.single.cannotCount, contains('مش مدخلة'));
         expect(row.rows.single.cannotCount, contains('f_cu'));
+        AppState.instance.setLanguage('en');
+        final english = noPileCapGradesSchedule(const PileCapInput());
+        expect(english.rows.single.cannotCount, contains('Not entered:'));
+        expect(english.rows.single.cannotCount, contains('f_cu'));
+        AppState.instance.setLanguage('en');
       },
     );
   });

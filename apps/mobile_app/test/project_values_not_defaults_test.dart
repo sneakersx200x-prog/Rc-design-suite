@@ -59,10 +59,18 @@ void main() {
     test(
       'a schedule with no soil report prints no pad and names the input',
       () {
+        // Built from l10n in the interface language: Arabic is set before the
+        // sentence is read, then the same refusal is read in English.
+        AppState.instance.setLanguage('ar');
         final schedule = footingsRefusedSchedule(configAt(qAllow: null));
         expect(schedule.rows, hasLength(1));
         expect(schedule.rows.single.cannotCount, contains('قدرة التحمّل'));
         expect(schedule.rows.single.cannotCount, contains('مش مدخلة'));
+        AppState.instance.setLanguage('en');
+        final english = footingsRefusedSchedule(configAt(qAllow: null));
+        expect(english.rows.single.cannotCount, contains('Not entered:'));
+        expect(english.rows.single.cannotCount, contains('قدرة التحمّل'));
+        AppState.instance.setLanguage('en');
       },
     );
 
