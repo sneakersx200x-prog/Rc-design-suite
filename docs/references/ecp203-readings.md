@@ -28,7 +28,7 @@ its own page.
 | clause | printed | PDF | offset |
 | --- | --- | --- | --- |
 | 4-2-2-3 | 4-25 | 105 | +80 |
-| 4-3-1-3 | 4-60 | 140 | +80 |
+| 4-3-1 | 4-60 | 140 | +80 |
 | 4-3-1-3-1-2 | 4-62 | 142 | +80 |
 | 4-3-1-3-2 | 4-66 | 146 | +80 |
 | 6-8-2-1 | 6-81 | 272 | +191 |
@@ -43,7 +43,15 @@ Heading as printed: «٤-٢-٢-٣ القص الثاقب / Punching Shear», and 
 > أ. بواسطة الخرسانة فقط وبدون مشاركة من صلب التسليح. وينطبق هذا البند على جميع أنواع
 > البلاطات المصمطة والبلاطات المسطحة ذات السمك أقل من ٢٥٠ مم عند القطاع الحر في القص الثاقب.
 
-## 4-3-1-3, printed 4-60, PDF 140
+## 4-3-1, printed 4-60, PDF 140
+
+**A correction, recorded and not overwritten.** This reading was first titled
+`4-3-1-3`, one level deeper than the page. Printed 4-60 carries, in order,
+«٣-٤ حالات حدود التشغيل» (4-3), «١-٣-٤ حالات حدود التشكل والترخيم» (4-3-1),
+then 4-3-1-1, 4-3-1-2 and «١-٢-١-٣-٤ حساب الترخيم اللحظي» (4-3-1-2-1) with
+Eq [4-70]. Three digit groups is 4-3-1: 4-3-1-2-1 on the same page prints five,
+so the groups are complete and nothing is dropped. 4-3-1-3 is a real clause —
+item ب of 4-3-1 sends the calculation to 4-3-1-3-1 — but it is not this page.
 
 Heading as printed: «٤-٣-١ حالات حدود التشكل والترخيم (سهم الانحناء) / Deformation
 and Deflection Limit States», opening:
@@ -556,7 +564,7 @@ agent who owns it.
 | البند | ص مطبوعة | الحالة | الناقص، بالكود |
 | --- | --- | --- | --- |
 | 4-2-2-3 | 4-25 | مطبّق | — |
-| 4-3-1-3 | 4-60 | جزء | تعديل fy على جدول L/t معمول عليه REVIEW (`l10n.dart:1343`) |
+| 4-3-1 | 4-60 | جزء | تعديل fy على جدول L/t معمول عليه REVIEW (`l10n.dart:1343`) |
 | 4-3-1-3-1-2 | 4-62 | مطبّق | — |
 | 4-3-1-3-2 | 4-66 | مطبّق | — |
 | 6-8-2-1 | 6-81 | جزء | خصم ٠٫٨٥R مطبّق؛ شرطَي أ و ب (إزاحة محور الكمرة، وعرض الكمرة) مش في الكود |
@@ -950,3 +958,41 @@ cross-reference.
 say so, and the readings here put 6-8-3-6 and 6-8-3-7 on 6-93. Their paper
 twins are `6-8-4-1` and `6-8-4-3`. The sub-clauses of `6-9-5` are still marked
 pending in the register, so the joint clause is read at its top level only.
+
+---
+
+# `ribbed_slab.dart` and `slab_deflection.dart`, and the clause 4-3-4 that is not there
+
+**`ribbed_slab.dart`.** Ten clause citations, all slabs: `6-2-1-1-1` (p.6-3),
+`6-2-1-2-3`, `6-2-1-5-2` (p.6-9), `6-2-2` (p.6-5), `6-2-2-1` (p.6-14),
+`6-2-2-2`, `6-2-2-3`, `6-2-2-4`, `6-2-3` (p.6-15), and `4-2-5-4-1` for the
+development length. One anchor was checked on the page: printed 6-14 (PDF 205)
+carries the heading **Hollow Block Slabs** with Eq (6-14) and (6-15), which is
+what the file says is there. The rest wait on the chapter 6 index: undetermined,
+not wrong.
+
+**`slab_deflection.dart`.** Two clause citations: `4-3-1-3-2` (p.4-66), which is
+the reading in this file and is right, and **`4-3-4` (p.4-60), which the print
+does not carry.**
+
+**Clause 4-3-4.** Three files cite it, for three different subjects:
+- `beam_engine.dart:294` — «cl 4-3-4, torsion»
+- `layout_engine.dart:309` — «the effective moment of inertia of cl. 4-3-4»
+- `slab_deflection.dart:8` — «cl. 4-3-4 (p. 4-60), the creep factor»
+
+Printed 4-60 (PDF 140), read whole at 130 dpi and its headings at 300 dpi,
+carries 4-3 «حالات حدود التشغيل», 4-3-1 «حالات حدود التشكل والترخيم», then
+4-3-1-1, 4-3-1-2 and 4-3-1-2-1 «حساب الترخيم اللحظي» with Eq [4-70]:
+
+> I_e = (M_cr/M_a)³ I_g + [1 − (M_cr/M_a)³] I_cr        Eq. [4-70]
+
+So the effective moment of inertia is **4-3-1-2-1**, the deflection limits are
+**4-3-1**, and 4-3-4 appears nowhere on the page. At most one of the three
+citations could be right and none of them matches what the page prints: the
+first names a subject (torsion) that is not on 4-60 at all and whose number is
+undetermined here, the second is one level and one branch away from the number
+the equation carries, and the third points at a page whose clause is 4-3-1.
+
+This is the class of error the walls engine's note describes: a real-looking
+number on the wrong subject, in three files at once, each of which reads as
+verified on its own.

@@ -14,7 +14,7 @@ enum ClauseCompliance { applied, partial, missing }
 const Set<String> kReadClauses = {
   '4-2-1-2-4-ج',
   '4-2-2-3',
-  '4-3-1-3',
+  '4-3-1',
   '4-3-1-3-1-2',
   '4-3-1-3-2',
   '6-2-1-3-2',
@@ -47,7 +47,7 @@ const Set<String> kReadClauses = {
 const Map<String, ClauseCompliance> kClauseCompliance = {
   '4-2-1-2-4-ج': ClauseCompliance.partial,
   '4-2-2-3': ClauseCompliance.applied,
-  '4-3-1-3': ClauseCompliance.partial,
+  '4-3-1': ClauseCompliance.partial,
   '4-3-1-3-1-2': ClauseCompliance.applied,
   '4-3-1-3-2': ClauseCompliance.applied,
   '6-2-1-3-2': ClauseCompliance.applied,
