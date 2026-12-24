@@ -110,3 +110,35 @@ Where it came from: `4-3-1-2-1` was carried in the reading record beside
 `4-3-1-1-1` as though both were in use. A scan of every `.dart` file in the app
 finds it zero times; the only two files that contain it are this one and
 `ecp203-readings.md`. The reversal was made in the notes.
+
+## A function nobody calls is a defect, not unfinished work
+
+A computed function with no caller is worse than a wrong number: the wrong
+number shows up on a page and gets argued with, and the orphan waits forever
+looking like work that was done. It is either wired to the path it was written
+for or removed.
+
+What "wired" means, and what it does not:
+
+- It is called from a path a person reaches - a screen, a sheet, a verdict -
+  not from a test and not from another function nobody calls.
+- It prints its two numbers where the person reads them: the value and the
+  limit beside it. A verdict without both numbers is not a check.
+- Its input is real: the project's own values, or an input the engineer
+  declares. A function fed by a constant is a demonstration, not a check.
+- A missing input makes the check `notComputed` and names what is missing. It
+  never becomes zero, and never a pass.
+
+Found four times in one day, which is why this is a rule and not a note:
+`jointCapacity` (seismic_engine.dart:1762) sat with tests and no caller;
+`detailingOpen` and `detailingCount` were read by the page but by nothing that
+decides anything; the 300 mm of 6-8-2-3-2 was printed on the column sheet with
+no refusal behind it; and the beam's seismic stirrup limits were applied to a
+frame whose grade was never consulted. The first is now called from
+`portal_frame_engine.dart _jointChecks` on the frame path.
+
+The test that proves a wiring is a test that fails when the condition is
+removed. For `frame_joint_checks.dart` each of the four conditions was disabled
+in turn - 300 to 0, 0.40 to 0, 20 phi to 0, 1.2 to 0 - and each time
+`test/frame_joint_checks_test.dart` failed. A test that passes with the
+condition gone is testing the shape of the code, not the check.
