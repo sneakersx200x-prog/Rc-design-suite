@@ -175,6 +175,23 @@ jobs:
       - name: Test
         run: flutter test --exclude-tags "golden,live"
 
+      # The same three guards the analyze workflow runs, here because this is
+      # the workflow that produces the APK: a build must not go out over a
+      # capability that lost its proof, or over a checker a merge put back.
+      - name: the capability register
+        run: python3 tool/capability_gate.py
+
+      - name: the capability gate, checked against its own failures
+        run: python3 tool/capability_gate.py --selftest
+
+      - name: nothing under tool/ is behind train
+        run: |
+          git fetch --no-tags origin +refs/heads/train:refs/remotes/origin/train || {
+            echo "::error::could not fetch origin/train, so no file was compared with it"
+            exit 1
+          }
+          python3 tool/tree_regression.py
+
       # The Gradle resolve reaches Maven Central and the Flutter plugin
       # repository, and both answer 429 under load: two runs in a row died there
       # after analyze and the tests had passed. The build is retried with a
