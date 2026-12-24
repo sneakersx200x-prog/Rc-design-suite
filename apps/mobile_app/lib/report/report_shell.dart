@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../ownership.dart';
 import 'arabic_shape.dart';
+import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_fonts.dart';
 import '../app_identity.dart';
@@ -73,8 +74,227 @@ class ReportShell {
 
   /// The sheet: flow at the top, the drawing taking what is left, the footer
   /// pinned to the bottom margin whatever the flow does.
+  /// The text as it goes on the page: the document's own language, and the
+  /// Arabic shaped, because the writer does not join letters and an unshaped
+  /// sentence prints as loose letters in the wrong order.
+  /// Every string as it goes on the paper, after the language was applied.
+  /// [audit] records what a writer handed in; this records what the sheet says,
+  /// and the two are the same only in English. The check on a sheet being one
+  /// language reads this one. Debug builds only, like [audit].
+  static final List<String> paper = [];
+
+  static String _s(String lang, String text) {
+    // The bidi isolate marks the screens use to keep a number or a name in its
+    // own run are zero width on a screen and have no glyph in either bundled
+    // face, so the writer asked for one and drew a box. The paper gets its
+    // direction from the layout instead: a Latin run in its own box, an Arabic
+    // sentence in an Arabic box.
+    final clean = text.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final out = DocLang.isArabic(lang)
+        ? shapeArabic(docTrSentence(lang, clean))
+        : clean;
+    assert(() {
+      paper.add(out);
+      return true;
+    }());
+    return out;
+  }
+
+  /// The style the document's language is set in: the Arabic face when the
+  /// sheet is Arabic, the Latin one when it is English. A translated sentence
+  /// set in the Latin face is boxes, so the two always move together.
+  static pw.TextStyle _style(
+    ReportFonts f,
+    String lang,
+    double size, {
+    pw.FontWeight? weight,
+    PdfColor? color,
+  }) => DocLang.isArabic(lang)
+      // The Arabic face carries a larger body than the Latin one at the same
+      // point size, and an Arabic sentence is longer than the English it
+      // translates: at the Latin size a table of forty rows grew past the page
+      // and the sheet refused to print. Nine tenths of the size gives the same
+      // apparent body and keeps the rows on the sheet.
+      ? f.ar(size * 0.9, color: color)
+      : f.t(size, weight: weight, color: color);
+
+  /// An Arabic sheet reads right to left, so the row's boxes are laid out from
+  /// the right. The numbers inside a box keep their own direction: they are
+  /// isolated by docTrSentence when the sentence is built.
+  static pw.Widget _dir(String lang, pw.Widget child) =>
+      DocLang.isArabic(lang)
+      ? pw.Directionality(textDirection: pw.TextDirection.rtl, child: child)
+      : child;
+
+  /// One run of text, in the direction its own script reads.
+  ///
+  /// An Arabic sheet's rows are laid out right to left, and a line of Latin
+  /// inside them came out mirrored: the heading printed as its own words
+  /// backwards on the first Arabic render, because the whole line was set on an
+  /// RTL base. A string with no Arabic letter in it is a Latin string whatever
+  /// the sheet's language is, and it is set left to right in its own box.
+  static pw.Widget _t(
+    String lang,
+    String text,
+    pw.TextStyle style, {
+    pw.TextAlign? align,
+  }) {
+    final arabic = DocLang.isArabic(lang);
+    final latinRun = arabic && !RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+    // The direction is set on the text itself and not by wrapping it: a
+    // Directionality widget inside a fixed-width box hands the Text an unbounded
+    // width, so it stopped wrapping and printed over the box beside it.
+    return pw.Text(
+      text,
+      style: style,
+      textAlign: align,
+      textDirection: latinRun ? pw.TextDirection.ltr : null,
+    );
+  }
+
+  /// A sheet. In English it is one fixed page: the tables at the top and the
+  /// drawing filling whatever is left, which is the shape every sheet in this
+  /// app has had.
+  ///
+  /// In Arabic it is a flowing page, because an Arabic row is taller and an
+  /// Arabic sentence longer: a sheet of fifty rows ran past the bottom of the
+  /// page and the shell refused to print it rather than push words off. The
+  /// flow carries the same rows, the same sections and the same drawing, and
+  /// the page breaks where the paper ends instead of where the English one
+  /// happened to fit.
   static pw.Page page({
     required ReportFonts f,
+    required String lang,
+    required String member,
+    required String subtitle,
+    required String projectName,
+    required String revision,
+    required DateTime date,
+    required bool isDemo,
+    required List<(String, String)> meta,
+    required List<pw.Widget> flow,
+    required pw.Widget Function(double height) drawing,
+    required String note,
+    required String documentTitle,
+    bool showDrawing = true,
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) => DocLang.isArabic(lang)
+      ? _flowingPage(
+          f: f,
+          lang: lang,
+          member: member,
+          subtitle: subtitle,
+          projectName: projectName,
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+          meta: meta,
+          flow: flow,
+          drawing: drawing,
+          note: note,
+          documentTitle: documentTitle,
+          showDrawing: showDrawing,
+          sheetNumber: sheetNumber,
+          sheetCount: sheetCount,
+        )
+      : _fixedPage(
+          f: f,
+          lang: lang,
+          member: member,
+          subtitle: subtitle,
+          projectName: projectName,
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+          meta: meta,
+          flow: flow,
+          drawing: drawing,
+          note: note,
+          documentTitle: documentTitle,
+          showDrawing: showDrawing,
+          sheetNumber: sheetNumber,
+          sheetCount: sheetCount,
+        );
+
+  static pw.Page _flowingPage({
+    required ReportFonts f,
+    required String lang,
+    required String member,
+    required String subtitle,
+    required String projectName,
+    required String revision,
+    required DateTime date,
+    required bool isDemo,
+    required List<(String, String)> meta,
+    required List<pw.Widget> flow,
+    required pw.Widget Function(double height) drawing,
+    required String note,
+    required String documentTitle,
+
+    /// A sheet that is all table, like the bar schedule, has nothing to draw.
+    /// It says so here rather than printing an empty DRAWING heading with a
+    /// blank box under it, which reads as a drawing that failed to appear.
+    bool showDrawing = true,
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) =>
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(
+          sideMargin,
+          topMargin,
+          sideMargin,
+          // The pinned footer is drawn in the bottom margin here, and it is
+          // four lines of his credit: 26 pt is the fixed sheet's reserve and
+          // not enough room to set them in.
+          64,
+        ),
+        header: (ctx) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            titleBlock(
+              f,
+              lang: lang,
+              member: member,
+              subtitle: subtitle,
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              isDemo: isDemo,
+              sheetNumber: sheetNumber,
+              sheetCount: sheetCount,
+            ),
+            pw.SizedBox(height: 8),
+            metaStrip(f, lang, meta),
+            pw.SizedBox(height: 10),
+          ],
+        ),
+        footer: (ctx) => footer(f, lang),
+        build: (ctx) => [
+          ...flow,
+          if (showDrawing) ...[
+            pw.SizedBox(height: 8),
+            heading(f, lang, 'DRAWING'),
+            pw.SizedBox(height: 2),
+            pw.SizedBox(
+              height: 190,
+              child: pw.LayoutBuilder(
+                builder: (ctx, box) => drawing(box?.maxHeight ?? 190),
+              ),
+            ),
+          ],
+          pw.SizedBox(height: 8),
+          pw.Text(
+            _s(lang, _cap(note)),
+            style: _style(f, lang, 6.8, color: muted),
+          ),
+        ],
+      );
+
+  static pw.Page _fixedPage({
+    required ReportFonts f,
+    required String lang,
     required String member,
     required String subtitle,
     required String projectName,
@@ -110,6 +330,7 @@ class ReportShell {
               children: [
                 titleBlock(
                   f,
+                  lang: lang,
                   member: member,
                   subtitle: subtitle,
                   projectName: projectName,
@@ -120,12 +341,12 @@ class ReportShell {
                   sheetCount: sheetCount,
                 ),
                 pw.SizedBox(height: 8),
-                metaStrip(f, meta),
+                metaStrip(f, lang, meta),
                 pw.SizedBox(height: 10),
                 ...flow,
                 pw.SizedBox(height: 8),
                 if (showDrawing) ...[
-                  heading(f, 'DRAWING'),
+                  heading(f, lang, 'DRAWING'),
                   pw.SizedBox(height: 2),
                   pw.Expanded(
                     child: pw.LayoutBuilder(
@@ -137,7 +358,8 @@ class ReportShell {
                         if (left < 90) {
                           throw StateError(
                             'page content does not fit: '
-                            '${left.toStringAsFixed(0)} pt left for the drawing',
+                            '${left.toStringAsFixed(0)} pt left for the '
+                            'drawing on the $documentTitle sheet',
                           );
                         }
                         return drawing(left);
@@ -146,12 +368,20 @@ class ReportShell {
                   ),
                 ] else
                   pw.Spacer(),
-                pw.Text(_cap(note), style: f.t(6.8, color: muted)),
+                pw.Text(
+                  _s(lang, _cap(note)),
+                  style: _style(f, lang, 6.8, color: muted),
+                ),
                 pw.SizedBox(height: footerReserve),
               ],
             ),
           ),
-          pw.Positioned(left: 0, right: 0, bottom: 0, child: footer(f)),
+          pw.Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: footer(f, lang),
+          ),
         ],
       ),
     );
@@ -159,6 +389,7 @@ class ReportShell {
 
   static pw.Widget titleBlock(
     ReportFonts f, {
+    required String lang,
     required String member,
     required String subtitle,
     required String projectName,
@@ -178,8 +409,8 @@ class ReportShell {
             children: [
               pw.Text(kAppName, style: f.t(17, weight: pw.FontWeight.bold)),
               pw.Text(
-                'Integrated RC Design & Quantity Takeoff',
-                style: f.t(7.4, color: muted),
+                _s(lang, 'Integrated RC Design & Quantity Takeoff'),
+                style: _style(f, lang, 7.4, color: muted),
               ),
             ],
           ),
@@ -188,16 +419,22 @@ class ReportShell {
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
               pw.Text(
-                _cap(member),
-                style: f.t(11.5, weight: pw.FontWeight.bold),
+                _s(lang, _cap(member)),
+                style: _style(f, lang, 11.5, weight: pw.FontWeight.bold),
               ),
-              pw.Text(_cap(subtitle), style: f.t(7.6, color: muted)),
+              pw.Text(
+                _s(lang, _cap(subtitle)),
+                style: _style(f, lang, 7.6, color: muted),
+              ),
             ],
           ),
         ],
       ),
       pw.SizedBox(height: 5),
-      pw.Text('Project', style: f.t(6.6, color: muted)),
+      pw.Text(
+        _s(lang, 'Project'),
+        style: _style(f, lang, 6.6, color: muted),
+      ),
       pw.SizedBox(height: 1),
       // A project name in Arabic is shaped and set in the Arabic face: the
       // writer does not join letters, so an unshaped name prints as loose
@@ -212,8 +449,8 @@ class ReportShell {
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 1),
           child: pw.Text(
-            'demo model, not a project of his',
-            style: f.t(7.2, color: muted),
+            _s(lang, 'demo model, not a project of his'),
+            style: _style(f, lang, 7.2, color: muted),
           ),
         ),
       pw.SizedBox(height: 5),
@@ -222,22 +459,32 @@ class ReportShell {
       pw.Row(
         children: [
           pw.Text(
-            'Date  ${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-            style: f.t(7.8),
+            _s(
+              lang,
+              'Date  ${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+            ),
+            style: _style(f, lang, 7.8),
           ),
           pw.SizedBox(width: 16),
-          pw.Text('Revision  $revision', style: f.t(7.8)),
+          pw.Text(
+            _s(lang, 'Revision  $revision'),
+            style: _style(f, lang, 7.8),
+          ),
           pw.Spacer(),
           pw.Text(
-            'Sheet $sheetNumber of $sheetCount',
-            style: f.t(7.8, color: muted),
+            _s(lang, 'Sheet $sheetNumber of $sheetCount'),
+            style: _style(f, lang, 7.8, color: muted),
           ),
         ],
       ),
     ],
   );
 
-  static pw.Widget metaStrip(ReportFonts f, List<(String, String)> entries) =>
+  static pw.Widget metaStrip(
+    ReportFonts f,
+    String lang,
+    List<(String, String)> entries,
+  ) =>
       pw.Container(
         width: double.infinity,
         color: band,
@@ -246,81 +493,122 @@ class ReportShell {
           spacing: 16,
           children: [
             for (final e in entries)
-              pw.Text(_cap('${e.$1}: ${e.$2}'), style: f.t(7.6)),
+              // The label and the value are translated apart: a meta entry is
+              // a pair the writer built ('Factored areal', '12.853 kN/m²'), and
+              // the dictionary carries the two, not the pair joined.
+              _t(
+                lang,
+                _cap('${_s(lang, e.$1)}: ${_s(lang, e.$2)}'),
+                _style(f, lang, 7.6),
+              ),
           ],
         ),
       );
 
-  static pw.Widget heading(ReportFonts f, String text) => pw.Row(
-    children: [
-      pw.Text(
-        _cap(text),
-        style: f.t(8, weight: pw.FontWeight.bold, color: muted),
-      ),
-      pw.SizedBox(width: 6),
-      pw.Expanded(child: pw.Container(height: 0.6, color: rule)),
-    ],
+  static pw.Widget heading(ReportFonts f, String lang, String text) => _dir(
+    lang,
+    pw.Row(
+      children: [
+        _t(
+          lang,
+          _s(lang, _cap(text)),
+          _style(f, lang, 8, weight: pw.FontWeight.bold, color: muted),
+        ),
+        pw.SizedBox(width: 6),
+        pw.Expanded(child: pw.Container(height: 0.6, color: rule)),
+      ],
+    ),
   );
 
   static pw.Widget section(
     ReportFonts f,
+    String lang,
     String headingText,
     List<pw.Widget> rows,
   ) => pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [heading(f, headingText), pw.SizedBox(height: 2), ...rows],
+    children: [heading(f, lang, headingText), pw.SizedBox(height: 2), ...rows],
   );
 
   static pw.Widget row(
     ReportFonts f,
+    String lang,
     String label,
     String value,
     String unit,
     String source,
     String tag,
-  ) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 1.6),
-    child: pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.SizedBox(width: 176, child: pw.Text(_cap(label), style: f.t(8))),
-        pw.SizedBox(
-          width: 62,
-          child: pw.Text(
-            _cap(value),
-            textAlign: pw.TextAlign.right,
-            style: f.t(8, weight: pw.FontWeight.bold),
+  ) {
+    final arabic = DocLang.isArabic(lang);
+    final boxes = <pw.Widget>[
+      pw.SizedBox(
+        width: 176,
+        child: _t(
+          lang,
+          _s(lang, _cap(label)),
+          _style(f, lang, 8),
+          align: arabic ? pw.TextAlign.right : null,
+        ),
+      ),
+      pw.SizedBox(
+        width: 62,
+        child: _t(
+          lang,
+          _s(lang, _cap(value)),
+          _style(f, lang, 8, weight: pw.FontWeight.bold),
+          align: pw.TextAlign.right,
+        ),
+      ),
+      pw.SizedBox(width: 5),
+      pw.SizedBox(
+        width: 32,
+        child: _t(
+          lang,
+          _s(lang, _cap(unit)),
+          _style(f, lang, 7.2, color: muted),
+          align: arabic ? pw.TextAlign.right : null,
+        ),
+      ),
+      pw.Expanded(
+        child: _t(
+          lang,
+          _s(lang, _cap(source)),
+          _style(f, lang, 7.2, color: muted),
+          align: arabic ? pw.TextAlign.right : null,
+        ),
+      ),
+      if (tag.isNotEmpty)
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 0.6),
+          decoration: pw.BoxDecoration(
+            border: pw.Border.all(color: rule, width: 0.5),
+            borderRadius: pw.BorderRadius.circular(1.5),
+          ),
+          child: _t(
+            lang,
+            _s(lang, tag),
+            _style(f, lang, 6.2, weight: pw.FontWeight.bold, color: muted),
           ),
         ),
-        pw.SizedBox(width: 5),
-        pw.SizedBox(
-          width: 32,
-          child: pw.Text(_cap(unit), style: f.t(7.2, color: muted)),
-        ),
-        pw.Expanded(
-          child: pw.Text(_cap(source), style: f.t(7.2, color: muted)),
-        ),
-        if (tag.isNotEmpty)
-          pw.Container(
-            padding: const pw.EdgeInsets.symmetric(
-              horizontal: 3,
-              vertical: 0.6,
-            ),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: rule, width: 0.5),
-              borderRadius: pw.BorderRadius.circular(1.5),
-            ),
-            child: pw.Text(
-              tag,
-              style: f.t(6.2, weight: pw.FontWeight.bold, color: muted),
-            ),
-          ),
-      ],
-    ),
-  );
+    ];
+    return pw.Padding(
+      // An Arabic row is set in a tighter face, so its own air is smaller: at
+      // the Latin padding a sheet of fifty rows outgrew the page.
+      padding: pw.EdgeInsets.symmetric(vertical: arabic ? 0.8 : 1.6),
+      // The boxes are laid out in the order they are written, and an Arabic
+      // sheet reads from the right: the list is reversed here rather than left
+      // to a Directionality, because a Directionality reverses the line's runs
+      // and not the boxes, and the two rows on the first Arabic render printed
+      // their value on top of their label.
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: arabic ? boxes.reversed.toList() : boxes,
+      ),
+    );
+  }
 
   /// His name and code. Pinned, so it prints on every sheet of every kind.
-  static pw.Widget footer(ReportFonts f) => pw.Column(
+  static pw.Widget footer(ReportFonts f, String lang) => pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       pw.Container(height: 0.5, color: rule),
@@ -338,7 +626,10 @@ class ReportShell {
       pw.Text(Ownership.productLine, style: f.t(6.8, color: muted)),
       // The palette, on every page of every report: a PDF drawing has no layer
       // table to say what a colour means, so the sheet says it.
-      pw.Text(DrawingPalette.legend, style: f.t(5.8, color: muted)),
+      pw.Text(
+        _s(lang, DrawingPalette.legend),
+        style: _style(f, lang, 5.8, color: muted),
+      ),
     ],
   );
 }

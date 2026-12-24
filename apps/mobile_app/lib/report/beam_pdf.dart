@@ -16,6 +16,7 @@ import 'report_shell.dart';
 /// this page, or it is named as a source.
 class BeamPdfReport {
   BeamPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -28,6 +29,7 @@ class BeamPdfReport {
     this.review,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -155,6 +157,7 @@ class BeamPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: member,
       subtitle: 'ECP 203-2025 · reinforced concrete beam · one line',
       projectName: projectName,
@@ -175,14 +178,15 @@ class BeamPdfReport {
       ],
       flow: [
         if (review != null) ...[
-          ReportShell.section(f, 'REVIEW', [
-            ReportShell.row(f, 'This row is not a design', '', '', review!, ''),
+          ReportShell.section(f, lang, 'REVIEW', [
+            ReportShell.row(f, lang, 'This row is not a design', '', '', review!, ''),
           ]),
           pw.SizedBox(height: 8),
         ],
-        ReportShell.section(f, 'LOADS AND SECTION', [
+        ReportShell.section(f, lang, 'LOADS AND SECTION', [
           ReportShell.row(
             f,
+            lang,
             'Design moment  M+',
             d.muKNm.toStringAsFixed(2),
             'kN·m',
@@ -191,6 +195,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Hogging moment  M-',
             d.hoggingKNm.toStringAsFixed(2),
             'kN·m',
@@ -199,6 +204,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Design shear  V',
             d.shearKN.toStringAsFixed(2),
             'kN',
@@ -210,6 +216,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Depth',
             d.depthMm.toStringAsFixed(0),
             'mm',
@@ -218,6 +225,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Effective depth  d',
             d.dBottomMm.toStringAsFixed(0),
             'mm',
@@ -226,9 +234,10 @@ class BeamPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'STEEL', [
+        ReportShell.section(f, lang, 'STEEL', [
           ReportShell.row(
             f,
+            lang,
             'Sagging  As',
             d.asPosMm2.toStringAsFixed(0),
             'mm²',
@@ -237,6 +246,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Hogging  As',
             d.asNegMm2.toStringAsFixed(0),
             'mm²',
@@ -245,6 +255,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Minimum  As,min',
             d.asMinMm2.toStringAsFixed(0),
             'mm²',
@@ -253,6 +264,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Moment capacity  Mu,lim',
             d.muLimKNm.toStringAsFixed(2),
             'kN·m',
@@ -261,9 +273,10 @@ class BeamPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'SHEAR AND STIRRUPS', [
+        ReportShell.section(f, lang, 'SHEAR AND STIRRUPS', [
           ReportShell.row(
             f,
+            lang,
             'Shear stress  q',
             d.qMPa.toStringAsFixed(3),
             'N/mm²',
@@ -273,6 +286,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Concrete shear  q_cu',
             d.qcuMPa.toStringAsFixed(3),
             'N/mm²',
@@ -282,6 +296,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Stirrup spacing',
             d.stirrupSpacingMm.toStringAsFixed(0),
             'mm',
@@ -293,6 +308,7 @@ class BeamPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Maximum spacing',
             d.stirrupMaxSpacingMm.toStringAsFixed(0),
             'mm',
@@ -303,10 +319,11 @@ class BeamPdfReport {
         pw.SizedBox(height: 8),
         if (torsion != null) ...[
           pw.SizedBox(height: 8),
-          ReportShell.section(f, 'TORSION', [
+          ReportShell.section(f, lang, 'TORSION', [
             for (final r in torsionCardRows(torsion!))
               ReportShell.row(
                 f,
+                lang,
                 r.label,
                 r.value,
                 '',
@@ -315,7 +332,7 @@ class BeamPdfReport {
               ),
           ]),
         ],
-        ReportShell.section(f, 'FIRE, AND WHAT GOVERNED THE SECTION', [
+        ReportShell.section(f, lang, 'FIRE, AND WHAT GOVERNED THE SECTION', [
           _quote(
             f,
             'HIS SHEET · the sheet\'s own fire line, quoted',

@@ -10,6 +10,7 @@ import 'package:astruct/report/column_pdf.dart';
 import 'package:astruct/report/slab_pdf.dart';
 import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // A page that prints one number in the strip, another in a note and a third in
 // the drawing has lost the reader's trust before he has read a single row. Each
@@ -31,6 +32,7 @@ void main() {
     ]).solve();
     const inputs = BeamDesignInputs(fcu: 30, fy: 400);
     final r = BeamPdfReport(
+      lang: DocLang.english,
       projectName: 'Default model (demo)',
       revision: 'A',
       date: DateTime(2026, 12, 21),
@@ -64,6 +66,7 @@ void main() {
       thicknessOverrideMm: 140,
     )!;
     final r = SlabPdfReport(
+      lang: DocLang.english,
       projectName: 'Default model (demo)',
       revision: 'A',
       date: DateTime(2026, 12, 21),
@@ -77,6 +80,7 @@ void main() {
     final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
     for (final g in design.groups) {
       final r = ColumnPdfReport(
+        lang: DocLang.english,
         projectName: 'Default model (demo)',
         revision: 'A',
         date: DateTime(2026, 12, 21),

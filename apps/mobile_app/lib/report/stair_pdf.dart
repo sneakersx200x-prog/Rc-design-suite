@@ -68,12 +68,14 @@ class StairSheetRefused implements Exception {
 class StairPdfReport {
   StairPdfReport({
     required this.detail,
+    required this.lang,
     required this.projectName,
     required this.date,
     this.revision = '',
   });
 
   final StairDetail detail;
+  final String lang;
   final String projectName;
   final DateTime date;
   final String revision;

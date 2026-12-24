@@ -22,6 +22,7 @@ import '../app_identity.dart';
 
 class SectionsPdfReport {
   const SectionsPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -33,6 +34,7 @@ class SectionsPdfReport {
     required this.slabMarkCount,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -178,6 +180,7 @@ class SectionsPdfReport {
     sheetNumber: sheetNumber,
     sheetCount: sheetCount,
     f: f,
+    lang: lang,
     member: 'Sections and bars',
     documentTitle: 'Sections and bars',
     subtitle: 'every member the set designs, with the bars it was given',
@@ -192,11 +195,11 @@ class SectionsPdfReport {
       ('Slab marks', '$slabMarkCount'),
     ],
     flow: [
-      ReportShell.heading(f, 'COLUMNS, ONE ROW PER GROUP'),
+      ReportShell.heading(f, lang, 'COLUMNS, ONE ROW PER GROUP'),
       pw.SizedBox(height: 2),
       _table(f, _columnHead, columnRows),
       pw.SizedBox(height: 10),
-      ReportShell.heading(f, 'BEAMS, ONE ROW PER LINE'),
+      ReportShell.heading(f, lang, 'BEAMS, ONE ROW PER LINE'),
       pw.SizedBox(height: 2),
       _table(f, _beamHead, beamRows),
     ],
@@ -218,6 +221,7 @@ class SectionsPdfReport {
     sheetNumber: sheetNumber,
     sheetCount: sheetCount,
     f: f,
+    lang: lang,
     member: 'Sections and bars',
     documentTitle: 'Sections and bars',
     subtitle: 'footings, and the families that choose no bar',
@@ -231,11 +235,11 @@ class SectionsPdfReport {
       ('Slab marks', '$slabMarkCount on the bar schedule'),
     ],
     flow: [
-      ReportShell.heading(f, 'FOOTINGS, ONE ROW PER FOOTING'),
+      ReportShell.heading(f, lang, 'FOOTINGS, ONE ROW PER FOOTING'),
       pw.SizedBox(height: 2),
       _table(f, _footingHead, footingRows),
       pw.SizedBox(height: 10),
-      ReportShell.heading(f, 'SLABS'),
+      ReportShell.heading(f, lang, 'SLABS'),
       pw.SizedBox(height: 2),
       pw.Text(
         'The slab marks are on the bar schedule: $slabMarkCount bars across the '
@@ -245,7 +249,7 @@ class SectionsPdfReport {
         style: f.t(7.4),
       ),
       pw.SizedBox(height: 8),
-      ReportShell.heading(f, 'WALLS'),
+      ReportShell.heading(f, lang, 'WALLS'),
       pw.SizedBox(height: 2),
       pw.Text(
         walls.isEmpty

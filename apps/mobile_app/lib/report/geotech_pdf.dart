@@ -20,6 +20,7 @@ import 'set_pdf.dart';
 
 class GeotechPdfReport {
   const GeotechPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -32,6 +33,7 @@ class GeotechPdfReport {
     this.chosenReason = '',
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -54,6 +56,7 @@ class GeotechPdfReport {
   /// The project's own boreholes and pile, or null where it has none: a sheet
   /// about a borehole that does not exist is worse than no sheet.
   static GeotechPdfReport? fromProject({
+    required String lang,
     required String projectName,
     required String revision,
     required DateTime date,
@@ -120,6 +123,7 @@ class GeotechPdfReport {
       groundLevelM: hole.groundLevelM,
     );
     return GeotechPdfReport(
+      lang: lang,
       projectName: projectName,
       revision: revision,
       date: date,
@@ -173,6 +177,7 @@ class GeotechPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Foundation and piles',
       subtitle:
           'Borehole ${hole.id} · practice calculation, no pile clause in this print',
@@ -199,9 +204,10 @@ class GeotechPdfReport {
         ('Status', flagged ? 'REVIEW' : 'PASS'),
       ],
       flow: [
-        ReportShell.section(f, 'BASIS', [
+        ReportShell.section(f, lang, 'BASIS', [
           ReportShell.row(
             f,
+            lang,
             'Capacity source',
             // A cell is a value, not a paragraph: the whole sentence in here
             // broke a word on every line. The basis is the sheet's note.
@@ -212,9 +218,10 @@ class GeotechPdfReport {
           ),
         ]),
         if (recommendation != null)
-          ReportShell.section(f, 'FOUNDATION TYPE', [
+          ReportShell.section(f, lang, 'FOUNDATION TYPE', [
             ReportShell.row(
               f,
+              lang,
               'The soil recommends',
               recommendation!.kind.labelEn,
               '',
@@ -224,6 +231,7 @@ class GeotechPdfReport {
             if (chosenKind != null && chosenKind != recommendation!.kind)
               ReportShell.row(
                 f,
+                lang,
                 'The engineer chose',
                 chosenKind!.labelEn,
                 '',
@@ -236,6 +244,7 @@ class GeotechPdfReport {
               if (k != recommendation!.kind)
                 ReportShell.row(
                   f,
+                  lang,
                   'Not ${k.labelEn}',
                   '',
                   '',
@@ -243,10 +252,11 @@ class GeotechPdfReport {
                   'PRACTICE',
                 ),
           ]),
-        ReportShell.section(f, 'SOIL PROFILE', [
+        ReportShell.section(f, lang, 'SOIL PROFILE', [
           for (final l in hole.layers)
             ReportShell.row(
               f,
+              lang,
               '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
               hole.hasLevel
                   ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
@@ -257,9 +267,10 @@ class GeotechPdfReport {
               'REPORT',
             ),
         ]),
-        ReportShell.section(f, 'PILE CAPACITY', [
+        ReportShell.section(f, lang, 'PILE CAPACITY', [
           ReportShell.row(
             f,
+            lang,
             'Base area',
             _f(pile.baseAreaM2, 3),
             'm²',
@@ -268,6 +279,7 @@ class GeotechPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Shaft perimeter',
             _f(pile.perimeterM, 3),
             'm',
@@ -276,6 +288,7 @@ class GeotechPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Unit end bearing',
             _f(pile.baseUnitKpa, 0),
             'kPa',
@@ -284,6 +297,7 @@ class GeotechPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'End bearing',
             _f(pile.baseKN, 0),
             'kN',
@@ -292,6 +306,7 @@ class GeotechPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Skin friction',
             _f(pile.skinKN, 0),
             'kN',
@@ -300,6 +315,7 @@ class GeotechPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Ultimate',
             _f(pile.ultimateKN, 0),
             'kN',
@@ -308,6 +324,7 @@ class GeotechPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Allowable',
             _f(pile.allowableKN, 0),
             'kN',
@@ -316,9 +333,10 @@ class GeotechPdfReport {
           ),
         ]),
         if (group.totalLoadKN > 0)
-          ReportShell.section(f, 'FROM THE TOTAL LOAD', [
+          ReportShell.section(f, lang, 'FROM THE TOTAL LOAD', [
             ReportShell.row(
               f,
+              lang,
               'Total load',
               _f(group.totalLoadKN, 0),
               'kN',
@@ -327,6 +345,7 @@ class GeotechPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Pile count',
               '${group.count}',
               '-',
@@ -335,6 +354,7 @@ class GeotechPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Load per pile',
               _f(group.perPileKN, 0),
               'kN',
@@ -343,6 +363,7 @@ class GeotechPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Length that carries it',
               _f(group.requiredLengthM, 1),
               'm',
@@ -351,6 +372,7 @@ class GeotechPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Tip level',
               _f(group.tipLevelM, 2),
               'm',
@@ -359,6 +381,7 @@ class GeotechPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Bearing layer',
               group.bearingLayerAr,
               '',
@@ -367,10 +390,11 @@ class GeotechPdfReport {
             ),
           ]),
         if (warnings.isNotEmpty)
-          ReportShell.section(f, 'WARNINGS', [
+          ReportShell.section(f, lang, 'WARNINGS', [
             for (var i = 0; i < warnings.length; i++)
               ReportShell.row(
                 f,
+                lang,
                 'W${i + 1}',
                 warnings[i],
                 '',
@@ -379,9 +403,10 @@ class GeotechPdfReport {
               ),
           ]),
         if (pile.review)
-          ReportShell.section(f, 'INCOMPLETE INPUTS', [
+          ReportShell.section(f, lang, 'INCOMPLETE INPUTS', [
             ReportShell.row(
               f,
+              lang,
               'Capacity',
               'A sand layer carries SPT and no friction angle, so its skin is zero. '
                   'The capacity above is short, not a result.',
@@ -397,12 +422,14 @@ class GeotechPdfReport {
 
 /// The set's member for this sheet: none where the project has no boreholes.
 List<ReportMember> geotechReportMembers({
+  required String lang,
   required String projectName,
   required String revision,
   required DateTime date,
   required bool isDemo,
 }) {
   final r = GeotechPdfReport.fromProject(
+    lang: lang,
     projectName: projectName,
     revision: revision,
     date: date,

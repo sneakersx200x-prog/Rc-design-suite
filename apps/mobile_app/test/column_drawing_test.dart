@@ -11,6 +11,7 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/footing_engine.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The drawing against the row it belongs to. A fixer trusts the picture, so the
 // picture has to be the schedule: same mark, same section, same bars, same
@@ -20,6 +21,7 @@ import 'package:astruct/footing_engine.dart';
 SectionsPdfReport _report(BuildingModel model) {
   final schedule = scheduleForModel(model);
   return SectionsPdfReport(
+    lang: DocLang.english,
     projectName: 'Test project',
     revision: 'A',
     date: DateTime(2026, 12, 22),

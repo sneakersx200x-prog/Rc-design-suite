@@ -22,6 +22,7 @@ import '../app_identity.dart';
 
 class PileCapPdfReport {
   const PileCapPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -29,6 +30,7 @@ class PileCapPdfReport {
     required this.isDemo,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -72,6 +74,7 @@ class PileCapPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Pile cap',
       subtitle: 'ECP 203-2025 · punching 4-2-2-3, shear 4-2-2-2 (eq 4-29), flexure 4-2-1, cracking 4-3-2',
       projectName: projectName,
@@ -89,9 +92,10 @@ class PileCapPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'INPUTS AND GRID', [
+        ReportShell.section(f, lang, 'INPUTS AND GRID', [
           ReportShell.row(
             f,
+            lang,
             'Cap length B',
             _f(d.i.lengthMm, 0),
             'mm',
@@ -100,6 +104,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Cap width L',
             _f(d.i.widthMm, 0),
             'mm',
@@ -108,6 +113,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Cap thickness t',
             _f(d.i.thicknessMm, 0),
             'mm',
@@ -116,6 +122,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Effective depth d',
             _f(d.d, 0),
             'mm',
@@ -124,6 +131,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Column b × h',
             '${_f(d.i.columnXMm, 0)} × ${_f(d.i.columnYMm, 0)}',
             'mm',
@@ -132,6 +140,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Column centre x / y',
             '${_f(d.i.columnCentreXMm, 0)} / ${_f(d.i.columnCentreYMm, 0)}',
             'mm',
@@ -140,6 +149,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Pile capacity Qall',
             _f(d.i.pileCapacityKn, 0),
             'kN',
@@ -147,9 +157,10 @@ class PileCapPdfReport {
             'ARITHMETIC',
           ),
         ]),
-        ReportShell.section(f, 'VALIDATION', [
+        ReportShell.section(f, lang, 'VALIDATION', [
           ReportShell.row(
             f,
+            lang,
             'Edge distance',
             _f(d.minEdgeDistance, 0),
             'mm',
@@ -158,6 +169,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Pile spacing',
             _f(d.minSpacing, 0),
             'mm',
@@ -166,6 +178,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Group capacity',
             _f(d.i.pileCapacityKn * d.i.pileCount, 0),
             'kN',
@@ -176,6 +189,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Eccentricity ex / ey',
             '${_f(d.exMm, 0)} / ${_f(d.eyMm, 0)}',
             'mm',
@@ -183,9 +197,10 @@ class PileCapPdfReport {
             d.insideKern ? 'WITHIN' : 'REVIEW',
           ),
         ]),
-        ReportShell.section(f, 'PILE REACTIONS', [
+        ReportShell.section(f, lang, 'PILE REACTIONS', [
           ReportShell.row(
             f,
+            lang,
             'Centroid x / y',
             '${_f(d.centroidX, 0)} / ${_f(d.centroidY, 0)}',
             'mm',
@@ -194,6 +209,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Sum of squares',
             _f(d.sumDx2, 0),
             'mm²',
@@ -202,6 +218,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Q max / Q min',
             '${_f(d.pileLoadMaxKn, 1)} / ${_f(d.pileLoadMinKn, 1)}',
             'kN',
@@ -212,6 +229,7 @@ class PileCapPdfReport {
           // service load was entered. No ratio is printed for a conversion.
           ReportShell.row(
             f,
+            lang,
             'Q max / Q allowable',
             d.pileRatio == null ? 'not computed' : _f(d.pileRatio!, 3),
             '',
@@ -224,9 +242,10 @@ class PileCapPdfReport {
                 : (d.pileRatio! <= 1 ? 'WITHIN' : 'OVER'),
           ),
         ]),
-        ReportShell.section(f, 'PUNCHING AT THE COLUMN', [
+        ReportShell.section(f, lang, 'PUNCHING AT THE COLUMN', [
           ReportShell.row(
             f,
+            lang,
             'Perimeter b_o',
             _f(d.criticalPerimeter, 0),
             'mm',
@@ -235,6 +254,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Piles deducted',
             _f(d.pilesDeducted, 4),
             'no.',
@@ -243,6 +263,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Q_up',
             _f(d.qUpColumn, 2),
             'kN',
@@ -251,6 +272,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_up',
             _f(d.qUpColumnStress, 4),
             'N/mm²',
@@ -259,6 +281,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cup 4-46-a',
             _f(d.qCupA, 3),
             'N/mm²',
@@ -267,6 +290,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cup 4-46-b',
             _f(d.qCupB, 3),
             'N/mm²',
@@ -275,6 +299,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cup 4-46-c',
             _f(d.qCupCap, 3),
             'N/mm²',
@@ -283,6 +308,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cup adopted',
             _f(d.qCup, 3),
             'N/mm²',
@@ -291,6 +317,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_up / q_cup',
             _f(d.punchingRatio, 4),
             '',
@@ -298,9 +325,10 @@ class PileCapPdfReport {
             d.punchingOk ? 'WITHIN' : 'OVER',
           ),
         ]),
-        ReportShell.section(f, 'PUNCHING AT THE PILE AND ONE-WAY SHEAR', [
+        ReportShell.section(f, lang, 'PUNCHING AT THE PILE AND ONE-WAY SHEAR', [
           ReportShell.row(
             f,
+            lang,
             'Perimeter at the pile',
             _f(d.pilePerimeter, 1),
             'mm',
@@ -309,6 +337,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_up at the pile',
             _f(d.qUpPileStress, 4),
             'N/mm²',
@@ -317,6 +346,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cup 4-46-a at the pile',
             _f(d.qCupPileA, 3),
             'N/mm²',
@@ -325,6 +355,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cup at the pile',
             _f(d.qCupPile, 3),
             'N/mm²',
@@ -333,6 +364,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_up / q_cup at the pile',
             _f(d.pilePunchingRatio, 4),
             '',
@@ -341,6 +373,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Shear section right / left',
             '${_f(d.shearSectionRight, 0)} / ${_f(d.shearSectionLeft, 0)}',
             'mm',
@@ -349,6 +382,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Q at the governing section',
             _f(d.shearX, 0),
             'kN',
@@ -357,6 +391,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_u',
             _f(d.shearStressX, 4),
             'N/mm²',
@@ -365,6 +400,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q_cu',
             _f(d.qCu, 4),
             'N/mm²',
@@ -373,6 +409,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Ratio, x / y',
             '${_f(d.shearRatioX, 4)} / ${_f(d.shearRatioY, 4)}',
             '',
@@ -404,6 +441,7 @@ class PileCapPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Pile cap, steel',
       subtitle: 'ECP 203-2025 · flexure 4-2-1, minimum steel 6-7-1, cracking 4-3-2 and Table 4-12',
       projectName: projectName,
@@ -421,9 +459,10 @@ class PileCapPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'FLEXURE', [
+        ReportShell.section(f, lang, 'FLEXURE', [
           ReportShell.row(
             f,
+            lang,
             'Moment at the face, x',
             _f(d.momentX, 0),
             'kN·m',
@@ -432,6 +471,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Moment at the face, y',
             _f(d.momentY, 0),
             'kN·m',
@@ -440,6 +480,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'As required, x',
             _f(d.asX, 0),
             'mm²',
@@ -448,6 +489,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'As required, y',
             _f(d.asY, 0),
             'mm²',
@@ -456,6 +498,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Mu,max, x',
             _f(d.muMaxX, 0),
             'kN·m',
@@ -464,6 +507,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Mu,max, y',
             _f(d.muMaxY, 0),
             'kN·m',
@@ -472,6 +516,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Bars, x',
             '${d.barsX} φ${_f(d.i.bottomBarMm, 0)}',
             'no.',
@@ -480,6 +525,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Bars, y',
             '${d.barsY} φ${_f(d.i.bottomBarMm, 0)}',
             'no.',
@@ -488,6 +534,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Minimum steel',
             _f(d.asMinPerM, 0),
             'mm²/m',
@@ -496,6 +543,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Strip minimum',
             _f(d.stripMinPerM, 0),
             'mm²/m',
@@ -504,6 +552,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Clear spacing',
             _f(d.spacingX - d.i.bottomBarMm, 1),
             'mm',
@@ -512,9 +561,10 @@ class PileCapPdfReport {
             d.clearSpacingOk ? 'WITHIN' : 'REVIEW',
           ),
         ]),
-        ReportShell.section(f, 'CRACKING', [
+        ReportShell.section(f, lang, 'CRACKING', [
           ReportShell.row(
             f,
+            lang,
             'Crack steel, x / y',
             '${_f(d.asCrackX, 0)} / ${_f(d.asCrackY, 0)}',
             'mm²',
@@ -523,6 +573,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Governing requirement, x / y',
             '${_f(d.asRequiredX, 0)} / ${_f(d.asRequiredY, 0)}',
             'mm²',
@@ -531,6 +582,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'As provided per metre',
             _f(d.asPerMetre, 0),
             'mm²/m',
@@ -539,6 +591,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'A_cef',
             _f(d.aCef, 0),
             'mm²/m',
@@ -547,6 +600,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'rho_r',
             _f(d.rhoR, 5),
             '',
@@ -555,6 +609,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             's_rm',
             _f(d.sRm, 1),
             'mm',
@@ -563,6 +618,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Service moment',
             _f(d.momentService, 0),
             'kN·m',
@@ -571,6 +627,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'f_s',
             _f(d.fs, 1),
             'N/mm²',
@@ -579,6 +636,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'w_k',
             _f(d.wk, 3),
             'mm',
@@ -587,6 +645,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'w_k / w_max',
             _f(d.crackRatio, 3),
             '',
@@ -594,10 +653,11 @@ class PileCapPdfReport {
             d.crackOk ? 'WITHIN' : 'OVER',
           ),
         ]),
-        ReportShell.section(f, 'DIAMETER LOOP', [
+        ReportShell.section(f, lang, 'DIAMETER LOOP', [
           for (final o in d.barOptions())
             ReportShell.row(
               f,
+              lang,
               'φ${_f(o.diaMm, 0)}: ${o.bars} bars',
               _f(o.wkMm, 3),
               'mm',
@@ -638,6 +698,7 @@ class PileCapPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Pile cap, checks and status',
       subtitle: 'ECP 203-2025 · strut and tie 6-7-4, bearing 4-2-4-1, anchorage 4-2-5-1',
       projectName: projectName,
@@ -652,9 +713,10 @@ class PileCapPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'STRUT AND TIE', [
+        ReportShell.section(f, lang, 'STRUT AND TIE', [
           ReportShell.row(
             f,
+            lang,
             'Strut arm',
             _f(d.strutArm, 0),
             'mm',
@@ -663,6 +725,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'tan θ',
             _f(d.tanTheta, 3),
             '',
@@ -671,6 +734,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Tie force T',
             _f(d.tensionKn, 0),
             'kN',
@@ -679,6 +743,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Strut force C',
             _f(d.compressionKn, 0),
             'kN',
@@ -687,6 +752,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Strut and node stress',
             'not computed',
             '',
@@ -696,9 +762,10 @@ class PileCapPdfReport {
             'REVIEW',
           ),
         ]),
-        ReportShell.section(f, 'BEARING AND ANCHORAGE', [
+        ReportShell.section(f, lang, 'BEARING AND ANCHORAGE', [
           ReportShell.row(
             f,
+            lang,
             'Bearing area',
             _f(d.bearingArea, 0),
             'mm²',
@@ -707,6 +774,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Bearing factor',
             _f(d.bearingFactor, 0),
             '',
@@ -715,6 +783,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'P bearing',
             _f(d.bearingCapacityKn, 0),
             'kN',
@@ -723,6 +792,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'f_bu',
             _f(d.fBu, 3),
             'N/mm²',
@@ -731,6 +801,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'L_d',
             _f(d.ld, 0),
             'mm',
@@ -739,6 +810,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'L_d available',
             _f(d.availableAnchorage, 0),
             'mm',
@@ -746,9 +818,10 @@ class PileCapPdfReport {
             d.anchorageOk ? 'WITHIN' : 'OVER',
           ),
         ]),
-        ReportShell.section(f, 'QUANTITIES', [
+        ReportShell.section(f, lang, 'QUANTITIES', [
           ReportShell.row(
             f,
+            lang,
             'Bottom steel',
             _f(d.steelBottomKg, 0),
             'kg',
@@ -757,6 +830,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Top steel',
             _f(d.steelTopKg, 0),
             'kg',
@@ -777,6 +851,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Concrete',
             _f(d.concreteM3, 1),
             'm³',
@@ -785,6 +860,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Formwork',
             _f(d.formworkM2, 1),
             'm²',
@@ -792,10 +868,11 @@ class PileCapPdfReport {
             'ARITHMETIC',
           ),
         ]),
-        ReportShell.section(f, 'STATUS AND OPEN ITEMS', [
-          ReportShell.row(f, 'Status', 'REVIEW', '', statusLine, 'REVIEW'),
+        ReportShell.section(f, lang, 'STATUS AND OPEN ITEMS', [
+          ReportShell.row(f, lang, 'Status', 'REVIEW', '', statusLine, 'REVIEW'),
           ReportShell.row(
             f,
+            lang,
             'Strut and node stress',
             'not computed',
             '',
@@ -804,6 +881,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Settlement and group effects',
             'not computed',
             '',
@@ -812,6 +890,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Soil pressure under the cap',
             'not computed',
             '',
@@ -820,6 +899,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Seismic',
             'not read',
             '',
@@ -828,6 +908,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Unbalanced column moments',
             'not carried',
             '',
@@ -836,6 +917,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Punching reinforcement',
             'not designed',
             '',
@@ -844,6 +926,7 @@ class PileCapPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Service-load factor',
             '1.4',
             '',

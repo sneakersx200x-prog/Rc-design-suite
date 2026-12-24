@@ -112,6 +112,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
             member: 'Pile cap',
             project: AppState.instance.projectName,
             build: (name, isDemo) => PileCapPdfReport(
+              lang: AppState.instance.documentLanguage,
               projectName: name,
               revision: 'A',
               date: DateTime.now(),

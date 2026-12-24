@@ -8,6 +8,7 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The whole set as the app builds it, written where a person can open it: every
 // member, the wall sheets, the bar schedule and the punching page, so the cover
@@ -28,6 +29,7 @@ void main() {
       momentKnm: 50,
     );
     final set = setForModel(
+                            lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',

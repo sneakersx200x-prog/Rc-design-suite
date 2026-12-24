@@ -8,6 +8,7 @@ import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
 import 'report_position.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // Where the words are drawn, not whether they are in the file. A sheet once
 // shipped with his credit line present in the content stream and printed below
@@ -50,6 +51,7 @@ void main() {
       thicknessOverrideMm: 140,
     )!;
     final bytes = await SlabPdfReport(
+      lang: DocLang.english,
       projectName: 'Default model (demo)',
       revision: 'A',
       date: DateTime(2026, 12, 21),
@@ -69,6 +71,7 @@ void main() {
           : b,
     );
     final bytes = await ColumnPdfReport(
+      lang: DocLang.english,
       projectName: 'Default model (demo)',
       revision: 'A',
       date: DateTime(2026, 12, 21),

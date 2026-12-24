@@ -47,12 +47,12 @@ class EquationsTable {
     'المصدر',
   ];
 
-  static pw.Widget build(ReportFonts f, List<EquationRow> rows) {
+  static pw.Widget build(ReportFonts f, String lang, List<EquationRow> rows) {
     if (rows.isEmpty) return pw.SizedBox();
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        ReportShell.section(f, 'THE LAWS BEHIND THIS DRAWING', [
+        ReportShell.section(f, lang, 'THE LAWS BEHIND THIS DRAWING', [
           pw.Table(
             border: const pw.TableBorder(
               // A rule between rows and a heavier one under the header: a grid

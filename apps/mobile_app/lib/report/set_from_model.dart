@@ -50,6 +50,7 @@ import '../cover_inputs.dart';
 /// set prints what the screen shows for that member and not a second opinion.
 SetPdfReport setForModel(
   BuildingModel model, {
+  required String lang,
   required String projectName,
   required String revision,
   required DateTime date,
@@ -109,6 +110,7 @@ SetPdfReport setForModel(
   final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.input);
 
   return SetPdfReport(
+    lang: lang,
     projectName: projectName,
     revision: revision,
     date: date,
@@ -118,6 +120,7 @@ SetPdfReport setForModel(
       // load the chapter gives the building. Absent when the page has not been
       // filled, and the index says why rather than printing a sheet of nothing.
       ...seismicMembers(
+        lang: lang,
         projectName: projectName,
         revision: revision,
         date: date,
@@ -132,6 +135,7 @@ SetPdfReport setForModel(
         ],
         page: (f, doc, first, total) => [
           InputsPdfReport(
+            lang: lang,
             projectName: projectName,
             revision: revision,
             date: date,
@@ -166,6 +170,7 @@ SetPdfReport setForModel(
             movedOn: movedOn,
           ).page(f, doc, sheetNumber: first, sheetCount: total),
           InputsPdfReport(
+            lang: lang,
             projectName: projectName,
             revision: revision,
             date: date,
@@ -208,6 +213,7 @@ SetPdfReport setForModel(
         page: (f, doc, first, total) => [
           for (var i = 0; i < panels.length; i++)
             SlabPdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -235,6 +241,7 @@ SetPdfReport setForModel(
         page: (f, doc, first, total) => [
           for (var i = 0; i < columns.design.groups.length; i++)
             ColumnPdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -252,6 +259,7 @@ SetPdfReport setForModel(
           page: (f, doc, first, total) => [
             for (var i = 0; i < walls.length; i++)
               WallPdfReport(
+                lang: lang,
                 projectName: projectName,
                 revision: revision,
                 date: date,
@@ -271,6 +279,7 @@ SetPdfReport setForModel(
         verdicts: [punching?.verdict ?? punchNoFcu],
         page: (f, doc, first, total) => [
           PunchPdfReport(
+            lang: lang,
             projectName: projectName,
             revision: revision,
             date: date,
@@ -293,6 +302,7 @@ SetPdfReport setForModel(
           ],
           page: (f, doc, first, total) => [
             SchedulePdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -301,6 +311,7 @@ SetPdfReport setForModel(
             ).page(f, doc, sheetNumber: first, sheetCount: total),
             if ((withSlabs ?? schedule).slabMarks.isNotEmpty)
               SchedulePdfReport(
+                lang: lang,
                 projectName: projectName,
                 revision: revision,
                 date: date,
@@ -325,6 +336,7 @@ SetPdfReport setForModel(
           // made the set emit fewer pages than its own footers promised, which
           // the set caught and refused.
           FootingPdfReport(
+            lang: lang,
             projectName: projectName,
             revision: revision,
             date: date,
@@ -335,6 +347,7 @@ SetPdfReport setForModel(
             isDemo: isDemo,
           ).page(f, doc, sheetNumber: first, sheetCount: total),
           FootingPdfReport(
+            lang: lang,
             projectName: projectName,
             revision: revision,
             date: date,
@@ -347,6 +360,7 @@ SetPdfReport setForModel(
         ],
       ),
       ...geotechReportMembers(
+        lang: lang,
         projectName: projectName,
         revision: revision,
         date: date,
@@ -379,6 +393,7 @@ SetPdfReport setForModel(
               sheetNumber: first,
               sheetCount: total,
               f: f,
+              lang: lang,
               member: 'Combined footing',
               subtitle: 'ECP 203-2025 · cl 6-7-3 · two columns on one base',
               projectName: projectName,
@@ -397,9 +412,10 @@ SetPdfReport setForModel(
                   'soil report\'s allowable bearing pressure, and the steel from '
                   'the two grades. None of the three is entered for this footing.',
               flow: [
-                ReportShell.section(f, 'NOT COMPUTED', [
+                ReportShell.section(f, lang, 'NOT COMPUTED', [
                   ReportShell.row(
                     f,
+                    lang,
                     'This sheet',
                     'refused',
                     '',
@@ -424,6 +440,7 @@ SetPdfReport setForModel(
           ],
           page: (f, doc, first, total) => [
             CombinedFootingPdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -431,6 +448,7 @@ SetPdfReport setForModel(
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first, sheetCount: total),
             CombinedFootingPdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -459,6 +477,7 @@ SetPdfReport setForModel(
               sheetNumber: first,
               sheetCount: total,
               f: f,
+              lang: lang,
               member: 'Pile cap',
               subtitle: 'ECP 203-2025 · cl 6-7-2 · punching and one-way shear',
               projectName: projectName,
@@ -474,9 +493,10 @@ SetPdfReport setForModel(
                   'q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so '
                   'the two grades are part of the design and neither is entered.',
               flow: [
-                ReportShell.section(f, 'NOT COMPUTED', [
+                ReportShell.section(f, lang, 'NOT COMPUTED', [
                   ReportShell.row(
                     f,
+                    lang,
                     'This sheet',
                     'refused',
                     '',
@@ -500,6 +520,7 @@ SetPdfReport setForModel(
           ],
           page: (f, doc, first, total) => [
             PileCapPdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -507,6 +528,7 @@ SetPdfReport setForModel(
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first, sheetCount: total),
             PileCapPdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -514,6 +536,7 @@ SetPdfReport setForModel(
               isDemo: isDemo,
             ).steelPage(f, doc, sheetNumber: first + 1, sheetCount: total),
             PileCapPdfReport(
+              lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
@@ -545,6 +568,7 @@ SetPdfReport setForModel(
           ],
           page: (f, doc, first, total) => [
             StairPdfReport(
+              lang: lang,
               detail: stairDetail,
               projectName: projectName,
               date: date,
@@ -561,6 +585,7 @@ SetPdfReport setForModel(
             if (_drawnCallsForLine(model, model.beamLines[i], beams[i].design)
                 case final calls?)
               BeamPdfReport(
+                lang: lang,
                 projectName: projectName,
                 revision: revision,
                 date: date,
@@ -584,6 +609,7 @@ SetPdfReport setForModel(
         ],
         page: (f, doc, first, total) => [
           BoqPdfReport(
+            lang: lang,
             projectName: projectName,
             revision: revision,
             date: date,
@@ -635,6 +661,7 @@ SetPdfReport setForModel(
         ],
         page: (f, doc, first, total) {
           final sections = SectionsPdfReport(
+            lang: lang,
             projectName: projectName,
             revision: revision,
             date: date,
@@ -721,6 +748,7 @@ DrawnCalls? _drawnCallsForLine(
 /// sheet prints what the page holds and not a second opinion: the same engine,
 /// the same rows, the same clause and page on every step.
 List<ReportMember> seismicMembers({
+  required String lang,
   required String projectName,
   required String revision,
   required DateTime date,
@@ -757,6 +785,7 @@ List<ReportMember> seismicMembers({
                   '${report.values!.thetaMax.toStringAsFixed(3)}',
       ],
       page: (f, doc, first, total) => SeismicPdfReport(
+        lang: lang,
         projectName: projectName,
         revision: revision,
         date: date,

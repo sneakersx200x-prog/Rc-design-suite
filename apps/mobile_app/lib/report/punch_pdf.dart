@@ -18,6 +18,7 @@ import 'report_shell.dart';
 
 class PunchPdfReport {
   const PunchPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -26,6 +27,7 @@ class PunchPdfReport {
     this.refusal,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -52,6 +54,7 @@ class PunchPdfReport {
         sheetNumber: sheetNumber,
         sheetCount: sheetCount,
         f: f,
+        lang: lang,
         member: 'Punching',
         subtitle:
             'ECP 203-2025 · punching shear · Eqs 4-46, 6-20 to 6-23, 6-25',
@@ -68,9 +71,10 @@ class PunchPdfReport {
             'sqrt(fcu / gamma_c), so without the project\'s grade there is no '
             'capacity to print.',
         flow: [
-          ReportShell.section(f, 'NOT COMPUTED', [
+          ReportShell.section(f, lang, 'NOT COMPUTED', [
             ReportShell.row(
               f,
+              lang,
               'This sheet',
               'refused',
               '',
@@ -86,6 +90,7 @@ class PunchPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Punching',
       subtitle: 'ECP 203-2025 · punching shear · Eqs 4-46, 6-20 to 6-23, 6-25',
       projectName: projectName,
@@ -104,9 +109,10 @@ class PunchPdfReport {
         ),
       ],
       flow: [
-        ReportShell.section(f, 'CRITICAL PERIMETER AND CAPACITY, EQ 4-46', [
+        ReportShell.section(f, lang, 'CRITICAL PERIMETER AND CAPACITY, EQ 4-46', [
           ReportShell.row(
             f,
+            lang,
             'bo',
             _f(d.boMm, 0),
             'mm',
@@ -115,6 +121,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'alpha',
             _f(d.alpha, 0),
             '',
@@ -123,6 +130,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'lambda_s',
             _f(d.lambdaS, 3),
             '',
@@ -131,6 +139,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'qcup a / b / c',
             '${_f(d.qcupA, 3)} / ${_f(d.qcupB, 3)} / ${_f(d.qcupC, 3)}',
             'N/mm²',
@@ -139,6 +148,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'qcup used',
             _f(d.qcupUsed, 3),
             'N/mm²',
@@ -147,6 +157,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'qup = Qup / (bo d)',
             _f(d.qupConcentric, 3),
             'N/mm²',
@@ -155,6 +166,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'qup / qcup',
             _f(d.ratioConcentric, 3),
             '',
@@ -163,6 +175,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Capacity = qcup bo d',
             _f(d.capacityKn, 1),
             'kN',
@@ -171,9 +184,10 @@ class PunchPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'MOMENT TRANSFER, SIMPLIFIED, EQ 6-25', [
+        ReportShell.section(f, lang, 'MOMENT TRANSFER, SIMPLIFIED, EQ 6-25', [
           ReportShell.row(
             f,
+            lang,
             'beta',
             _f(d.beta, 2),
             '',
@@ -182,6 +196,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q = Q beta / (bo d)',
             _f(d.qSimplified, 3),
             'N/mm²',
@@ -190,6 +205,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'q / qcup',
             _f(d.ratioSimplified, 3),
             '',
@@ -198,6 +214,7 @@ class PunchPdfReport {
           ),
           ReportShell.row(
             f,
+            lang,
             'Q max = qcup bo d / beta',
             _f(d.maxQKn, 1),
             'kN',
@@ -206,10 +223,11 @@ class PunchPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'EXACT METHOD, EQS 6-20 TO 6-23', [
+        ReportShell.section(f, lang, 'EXACT METHOD, EQS 6-20 TO 6-23', [
           if (!d.exactActive)
             ReportShell.row(
               f,
+              lang,
               'Gate',
               'interior column only',
               '',
@@ -219,6 +237,7 @@ class PunchPdfReport {
           else ...[
             ReportShell.row(
               f,
+              lang,
               'b1 = c1 + d',
               _f(d.b1Mm, 0),
               'mm',
@@ -227,6 +246,7 @@ class PunchPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'b2 = c2 + d',
               _f(d.b2Mm, 0),
               'mm',
@@ -235,6 +255,7 @@ class PunchPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'gamma_f',
               _f(d.gammaF, 4),
               '',
@@ -243,6 +264,7 @@ class PunchPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'gamma_v',
               _f(d.gammaV, 4),
               '',
@@ -251,6 +273,7 @@ class PunchPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Jcy',
               _f(d.jcyMm4, 0),
               'mm⁴',
@@ -259,6 +282,7 @@ class PunchPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'term 1 of Jcy',
               _f(d.termOneMm4, 0),
               'mm⁴',
@@ -267,6 +291,7 @@ class PunchPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'term 1 / Jcy',
               _f(d.termOneShare, 4),
               '',
@@ -275,6 +300,7 @@ class PunchPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'q exact',
               _f(d.qExact, 3),
               'N/mm²',

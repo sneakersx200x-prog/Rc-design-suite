@@ -412,6 +412,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Column ${g.code}', name),
         build: () => ColumnPdfReport(
+          lang: AppState.instance.documentLanguage,
           projectName: name,
           revision: 'A',
           date: DateTime.now(),

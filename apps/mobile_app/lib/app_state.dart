@@ -90,6 +90,7 @@ class AppState {
     }
     adoptStoredTheme();
     adoptStoredLanguage();
+    adoptStoredDocumentLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -121,6 +122,7 @@ class AppState {
       project = p;
       adoptStoredTheme();
       adoptStoredLanguage();
+    adoptStoredDocumentLanguage();
       adoptFootings();
       loadStairs();
       seedFootingsFromModel();
@@ -150,6 +152,7 @@ class AppState {
     store.setActive(p);
     adoptStoredTheme();
     adoptStoredLanguage();
+    adoptStoredDocumentLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -186,6 +189,7 @@ class AppState {
     project = p;
     adoptStoredTheme();
     adoptStoredLanguage();
+    adoptStoredDocumentLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -950,6 +954,45 @@ class AppState {
         AppSettings.instance['language'] ??
         project?.value<String>('app', 'language');
     _languageOverride = stored == 'ar' ? 'ar' : 'en';
+  }
+
+  /// The language the sheets print in, which is not [language].
+  ///
+  /// He asked for both: «التقارير تتعمل عربي و انجليزي و انا اختار». A man
+  /// reading the app in English may hand a sheet to an Arabic-speaking site
+  /// engineer, so the document carries its own choice. It is a setting of the
+  /// app like the theme, and it starts from the interface language the first
+  /// time - an Arabic app that printed English sheets would be the same defect
+  /// in the other direction - and from then on it is only what he set.
+  String? _documentLanguage;
+
+  /// 'ar' or 'en'.
+  String get documentLanguage =>
+      _documentLanguage ?? (_languageOverride ?? _storedLanguage());
+
+  String _storedLanguage() =>
+      (AppSettings.instance['language'] ??
+          project?.value<String>('app', 'language')) ==
+      'ar'
+      ? 'ar'
+      : 'en';
+
+  void setDocumentLanguage(String code) {
+    final value = code == 'ar' ? 'ar' : 'en';
+    _documentLanguage = value;
+    // The settings file, like the theme: which language a sheet prints in is a
+    // setting of the app and not an edit to his building, so it does not go
+    // through touch() and does not rewrite the project on the frame he taps.
+    AppSettings.instance.set('documentLanguage', value);
+    _bump();
+  }
+
+  /// Read once when a project is loaded or opened, never from a build.
+  void adoptStoredDocumentLanguage() {
+    final stored =
+        AppSettings.instance['documentLanguage'] ??
+        project?.value<String>('app', 'documentLanguage');
+    _documentLanguage = stored == 'ar' ? 'ar' : (stored == 'en' ? 'en' : null);
   }
 
   void setThemeMode(String mode) {
