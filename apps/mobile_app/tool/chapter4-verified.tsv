@@ -27,31 +27,31 @@ app_number	index_page	title	verdict	evidence
 4-2-2-3	4-25	القص الثاقب	verified	heading read on PDF 105 (p.4-25) = القص الثاقب; footer 25-4
 4-2-2-4	4-32	قص الاحتكاك	verified	heading mid-page PDF 112 (p.4-32) = قص الاحتكاك; footer 32-4
 4-2-2-5	4-33	الكوابيل القصيرة	verified	heading mid-page PDF 113 (p.4-33) = الكوابيل القصيرة; footer 33-4
-4-2-2-5-1	4-36	وصلات الارتكاز المفصلية	outside 100-115	page not in the mapped range yet
-4-2-2-6	4-37	العناصر الخرسانية المركبة المعرضة لعزوم الانحناء	outside 100-115	page not in the mapped range yet
-4-2-2-6-1	4-37	مقدمة	outside 100-115	page not in the mapped range yet
-4-2-2-6-2	4-37	ملاحظات عامة	outside 100-115	page not in the mapped range yet
-4-2-2-6-3	4-38	الشدات والركائز للعناصر الخرسانية القائمة	outside 100-115	page not in the mapped range yet
-4-2-2-6-4	4-38	قوى القص الرأسية	outside 100-115	page not in the mapped range yet
-4-2-2-6-5	4-38	قوى القص الأفقية	outside 100-115	page not in the mapped range yet
-4-2-2-6-6	4-38	المقاومة القصوى لقوى القص الأفقية	outside 100-115	page not in the mapped range yet
-4-2-2-6-7	4-39	التسليح لمقاومة قوى القص الأفقي	outside 100-115	page not in the mapped range yet
-4-2-2-7	4-40	الكمرات العميقة	outside 100-115	page not in the mapped range yet
-4-2-2-7-1	4-40	التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي	outside 100-115	page not in the mapped range yet
-4-2-2-7-2	4-42	التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد	outside 100-115	page not in the mapped range yet
-4-2-2-7-3	4-42	الكمرات العميقة المحملة بأحمال يتوقف عليها شد على أسطح تحميلها	outside 100-115	page not in the mapped range yet
-4-2-3	4-43	حالة حد المقاومة القصوى في اللي	outside 100-115	page not in the mapped range yet
-4-2-3-1	4-43	القطاعات الحرجة لعزوم اللي	outside 100-115	page not in the mapped range yet
-4-2-3-2	4-43	إجهادات القص الاعتبارية الناتجة عن عزوم لي	outside 100-115	page not in the mapped range yet
-4-2-3-3	4-45	صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص	outside 100-115	page not in the mapped range yet
-4-2-3-4	4-47	إعادة توزيع عزوم اللي للمنشآت غير المحددة استاتيكياً	outside 100-115	page not in the mapped range yet
-4-2-3-5	4-48	جساءة القطاع الخرساني في اللي	outside 100-115	page not in the mapped range yet
-4-2-4	4-49	حالة حد المقاومة القصوى للتحمل (الارتكاز)	outside 100-115	page not in the mapped range yet
-4-2-4-1	4-49	الحد التصميمي الأقصى لحمل الارتكاز	outside 100-115	page not in the mapped range yet
-4-2-5	4-50	طول التماسك وطول الرباط ووصل صلب التسليح	outside 100-115	page not in the mapped range yet
-4-2-5-1	4-50	طول التماسك	outside 100-115	page not in the mapped range yet
-4-2-5-2	4-53	تثبيت صلب تسليح القص	outside 100-115	page not in the mapped range yet
-4-2-5-3	4-54	توقف أسياخ التسليح بالعناصر المعرضة لعزوم انحناء	outside 100-115	page not in the mapped range yet
+4-2-2-5-1	4-36	وصلات الارتكاز المفصلية	page confirmed by footer	footer of PDF 116 reads ص.4-36; heading itself not read on the page yet
+4-2-2-6	4-37	العناصر الخرسانية المركبة المعرضة لعزوم الانحناء	page confirmed by footer	footer of PDF 117 reads ص.4-37; heading itself not read on the page yet
+4-2-2-6-1	4-37	مقدمة	page confirmed by footer	footer of PDF 117 reads ص.4-37; heading itself not read on the page yet
+4-2-2-6-2	4-37	ملاحظات عامة	page confirmed by footer	footer of PDF 117 reads ص.4-37; heading itself not read on the page yet
+4-2-2-6-3	4-38	الشدات والركائز للعناصر الخرسانية القائمة	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
+4-2-2-6-4	4-38	قوى القص الرأسية	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
+4-2-2-6-5	4-38	قوى القص الأفقية	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
+4-2-2-6-6	4-38	المقاومة القصوى لقوى القص الأفقية	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
+4-2-2-6-7	4-39	التسليح لمقاومة قوى القص الأفقي	page confirmed by footer	footer of PDF 119 reads ص.4-39; heading itself not read on the page yet
+4-2-2-7	4-40	الكمرات العميقة	page confirmed by footer	footer of PDF 120 reads ص.4-40; heading itself not read on the page yet
+4-2-2-7-1	4-40	التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي	page confirmed by footer	footer of PDF 120 reads ص.4-40; heading itself not read on the page yet
+4-2-2-7-2	4-42	التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد	page confirmed by footer	footer of PDF 122 reads ص.4-42; heading itself not read on the page yet
+4-2-2-7-3	4-42	الكمرات العميقة المحملة بأحمال يتوقف عليها شد على أسطح تحميلها	page confirmed by footer	footer of PDF 122 reads ص.4-42; heading itself not read on the page yet
+4-2-3	4-43	حالة حد المقاومة القصوى في اللي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
+4-2-3-1	4-43	القطاعات الحرجة لعزوم اللي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
+4-2-3-2	4-43	إجهادات القص الاعتبارية الناتجة عن عزوم لي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
+4-2-3-3	4-45	صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص	page confirmed by footer	footer of PDF 125 reads ص.4-45; heading itself not read on the page yet
+4-2-3-4	4-47	إعادة توزيع عزوم اللي للمنشآت غير المحددة استاتيكياً	page confirmed by footer	footer of PDF 127 reads ص.4-47; heading itself not read on the page yet
+4-2-3-5	4-48	جساءة القطاع الخرساني في اللي	page confirmed by footer	footer of PDF 128 reads ص.4-48; heading itself not read on the page yet
+4-2-4	4-49	حالة حد المقاومة القصوى للتحمل (الارتكاز)	page confirmed by footer	footer of PDF 129 reads ص.4-49; heading itself not read on the page yet
+4-2-4-1	4-49	الحد التصميمي الأقصى لحمل الارتكاز	page confirmed by footer	footer of PDF 129 reads ص.4-49; heading itself not read on the page yet
+4-2-5	4-50	طول التماسك وطول الرباط ووصل صلب التسليح	page confirmed by footer	footer of PDF 130 reads ص.4-50; heading itself not read on the page yet
+4-2-5-1	4-50	طول التماسك	page confirmed by footer	footer of PDF 130 reads ص.4-50; heading itself not read on the page yet
+4-2-5-2	4-53	تثبيت صلب تسليح القص	page confirmed by footer	footer of PDF 133 reads ص.4-53; heading itself not read on the page yet
+4-2-5-3	4-54	توقف أسياخ التسليح بالعناصر المعرضة لعزوم انحناء	page confirmed by footer	footer of PDF 134 reads ص.4-54; heading itself not read on the page yet
 4-2-5-3-1	4-56	توقف أسياخ التسليح للعزوم الموجبة	outside 100-115	page not in the mapped range yet
 4-2-5-3-2	4-56	توقف أسياخ التسليح للعزوم السالبة	outside 100-115	page not in the mapped range yet
 4-2-5-4	4-57	وصل أسياخ التسليح	outside 100-115	page not in the mapped range yet
