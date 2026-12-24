@@ -61,6 +61,44 @@ void main() {
     return (paint.painter! as PlanPainter).doc;
   }
 
+  test('a moved wall keeps its name, and a copy takes a new one', () {
+    // The drawing's own operations, without the screen: a wall that moves is
+    // the same wall in the project, and a copy is a second wall with its own
+    // row. The names come from the drawing's highest, never from the count.
+    var d = PlanDoc.empty.addWall(
+      const Offset(0, 0),
+      const Offset(5, 0),
+      thicknessM: 0.25,
+    );
+    d = d.withStoreId(d.walls.single.id, 'W1');
+    final moved = d.move(d.walls.single.id, const Offset(1, 2));
+    expect(moved.walls.single.storeId, 'W1', reason: 'the row moves with it');
+    expect(moved.walls.single.a, const Offset(1, 2));
+
+    final copied = moved.duplicate(moved.walls.single.id, const Offset(0.5, 0.5));
+    expect(copied.walls, hasLength(2));
+    expect(copied.walls.last.id, isNot(moved.walls.single.id));
+    expect(copied.walls.last.storeId, isNull, reason: 'a copy is its own row');
+
+    final turned = moved.rotate(moved.walls.single.id, 90);
+    final w = turned.walls.single;
+    expect((w.b - w.a).dx.abs(), lessThan(1e-6), reason: 'it stands upright');
+    expect((w.b - w.a).dy.abs(), closeTo(5, 1e-6));
+  });
+
+  test('a deleted wall does not hand its name to the next one', () {
+    // Draw W1, W2, W3, delete W2, draw again: the count says W3, and W3 is a
+    // wall that is still on the drawing.
+    var d = PlanDoc.empty;
+    for (var i = 0; i < 3; i++) {
+      d = d.addWall(Offset(i.toDouble(), 0), Offset(i + 1.0, 0), thicknessM: 0.25);
+    }
+    expect(d.walls.map((w) => w.id), ['W1', 'W2', 'W3']);
+    d = d.remove('W2');
+    d = d.addWall(const Offset(0, 3), const Offset(1, 3), thicknessM: 0.25);
+    expect(d.walls.map((w) => w.id), ['W1', 'W3', 'W4']);
+  });
+
   testWidgets('a wall drawn on the screen is a row in the project', (
     tester,
   ) async {
@@ -98,8 +136,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(projectWalls(), hasLength(1));
 
-    // The restart: the tree goes, a new screen is built with nothing in its
-    // hand, and the drawing it shows is the one the project holds.
+    // The restart, the whole way: the project is flushed to its file, the store
+    // is thrown away, a new store is opened on the same folder and the project
+    // is read back off the disk. A rebuild of the tree is not a restart; this
+    // is the file the app opens on.
+    // File IO in a widget test has to run outside the fake clock.
+    await tester.runAsync(() async {
+      await store.flush(AppState.instance.project!);
+      store.dispose();
+      AppState.instance.project = null;
+      store = ProjectStore(docsRoot: docs);
+      AppState.instance.store = store;
+      final onDisk = await store.list();
+      expect(onDisk, isNotEmpty, reason: 'the project is a file on the disk');
+      await AppState.instance.openProject(onDisk.single);
+    });
+
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await pumpEditor(tester, PlanDoc.empty);

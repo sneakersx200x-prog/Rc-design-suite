@@ -238,6 +238,66 @@ class PlanDoc {
         seq: seq,
       );
 
+  /// The same drawing with one wall moved by [delta], keeping its name in the
+  /// project: a wall that moves is the same wall, not a new one, and the row it
+  /// carries is updated where it stands.
+  PlanDoc move(String id, Offset delta) => PlanDoc(
+        walls: [
+          for (final w in walls)
+            if (w.id == id)
+              w.copyWith(a: w.a + delta, b: w.b + delta)
+            else
+              w,
+        ],
+        columns: [
+          for (final c in columns)
+            if (c.id == id)
+              PlanColumn(id: c.id, at: c.at + delta, sizeM: c.sizeM)
+            else
+              c,
+        ],
+        seq: seq,
+      );
+
+  /// One copy of an element, offset by [delta]. The copy is a new element with
+  /// a new name and no name in the project: it is written as its own row.
+  PlanDoc duplicate(String id, Offset delta) {
+    final wall = walls.where((w) => w.id == id).firstOrNull;
+    if (wall != null) {
+      final next = addWall(wall.a + delta, wall.b + delta,
+          thicknessM: wall.thicknessM);
+      return next;
+    }
+    final column = columns.where((c) => c.id == id).firstOrNull;
+    if (column != null) {
+      return addColumn(column.at + delta, sizeM: column.sizeM);
+    }
+    return this;
+  }
+
+  /// A wall turned by [deg] about its own midpoint, or a column left alone: a
+  /// square column has nothing to turn.
+  PlanDoc rotate(String id, double deg) {
+    final wall = walls.where((w) => w.id == id).firstOrNull;
+    if (wall == null) return this;
+    final m = wall.mid;
+    final rad = deg * math.pi / 180;
+    final cos = math.cos(rad), sin = math.sin(rad);
+    Offset turn(Offset p) {
+      final d = p - m;
+      return m + Offset(d.dx * cos - d.dy * sin, d.dx * sin + d.dy * cos);
+    }
+
+    return PlanDoc(
+      walls: [
+        for (final w in walls)
+          if (w.id == id) w.copyWith(a: turn(w.a), b: turn(w.b)) else w,
+      ],
+      columns: columns,
+      seq: seq,
+    );
+  }
+
   PlanDoc remove(String id) {
     final walls2 = [for (final w in walls) if (w.id != id) w];
     final columns2 = [for (final c in columns) if (c.id != id) c];

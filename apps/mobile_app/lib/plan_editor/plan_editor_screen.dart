@@ -94,9 +94,23 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// Writes one wall into the project and records the name the project gave
   /// it. The drawing's own id stays the drawing's: a line drawn on a sheet must
   /// never take the name of a wall somebody designed.
-  void _storeWall(String id) {
+  void _storeWall(String id) => _syncWall(id);
+
+  /// Writes one wall to the project: as its own row when it has no name there
+  /// yet, and over the row it already owns when it has. A wall that moves is
+  /// the same wall, so it keeps its name and its steel.
+  void _syncWall(String id, {bool asNew = false}) {
     final wall = _doc.walls.where((w) => w.id == id).firstOrNull;
-    if (wall == null || wall.storeId != null) return;
+    if (wall == null) return;
+    final held = wall.storeId;
+    if (!asNew && held != null) {
+      final name = held;
+      saveWallRow(wallFromLine(
+        PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
+        name,
+      ));
+      return;
+    }
     final row = wallFromLine(
       PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
       nextWallId(),
@@ -108,6 +122,35 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       return;
     }
     _commit(_doc.withStoreId(id, row.id));
+  }
+
+  void _moveSelection(Offset delta) {
+    final id = _selectedId;
+    if (id == null) return;
+    _commit(_doc.move(id, delta));
+    _syncWall(id);
+  }
+
+  void _copySelection() {
+    final id = _selectedId;
+    if (id == null) return;
+    final next = _doc.duplicate(id, const Offset(0.5, 0.5));
+    if (identical(next, _doc)) return;
+    _commit(next);
+    final made = next.walls.length > _doc.walls.length
+        ? next.walls.last.id
+        : next.columns.last.id;
+    setState(() => _selectedId = made);
+    _syncWall(made, asNew: true);
+  }
+
+  void _rotateSelection() {
+    final id = _selectedId;
+    if (id == null) return;
+    final next = _doc.rotate(id, 90);
+    if (identical(next, _doc)) return;
+    _commit(next);
+    _syncWall(id);
   }
 
   void _commit(PlanDoc next) {
@@ -517,14 +560,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       });
     }
 
-    final hint = drawing
-        ? tr('Next point, or DONE to end the wall.')
-        : switch (_tool) {
+    final hint = _note ??
+        (drawing
+            ? tr('Next point, or DONE to end the wall.')
+            : switch (_tool) {
             PlanTool.wall => tr('Two taps draw a wall.'),
             PlanTool.column => tr('One tap places a column.'),
             PlanTool.select => tr('Tap a wall or a column to pick it.'),
-            PlanTool.erase => tr('Tap what should go.'),
-          };
+                PlanTool.erase => tr('Tap what should go.'),
+              });
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 7, 12, 8),
@@ -577,6 +621,41 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 13,
                     color: MColors.blue500)),
+          ] else if (_tool == PlanTool.select && _selectedId != null) ...[
+            // What can be done to what is selected, where the selection is:
+            // moved by a snap step, copied, turned. A move keeps the wall's name
+            // in the project, so the row and its steel move with it.
+            _IconAction(
+              icon: Icons.keyboard_arrow_left,
+              tooltip: tr('Move 0.25 m left'),
+              onTap: () => _moveSelection(const Offset(-0.25, 0)),
+            ),
+            _IconAction(
+              icon: Icons.keyboard_arrow_right,
+              tooltip: tr('Move 0.25 m right'),
+              onTap: () => _moveSelection(const Offset(0.25, 0)),
+            ),
+            _IconAction(
+              icon: Icons.keyboard_arrow_down,
+              tooltip: tr('Move 0.25 m down'),
+              onTap: () => _moveSelection(const Offset(0, -0.25)),
+            ),
+            _IconAction(
+              icon: Icons.keyboard_arrow_up,
+              tooltip: tr('Move 0.25 m up'),
+              onTap: () => _moveSelection(const Offset(0, 0.25)),
+            ),
+            const SizedBox(width: 4),
+            _IconAction(
+              icon: Icons.copy_all_outlined,
+              tooltip: tr('Copy'),
+              onTap: _copySelection,
+            ),
+            _IconAction(
+              icon: Icons.rotate_90_degrees_cw_outlined,
+              tooltip: tr('Rotate 90°'),
+              onTap: _rotateSelection,
+            ),
           ] else if (sizeWord.isNotEmpty)
             InkWell(
               onTap: cycleSize,
@@ -628,9 +707,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // for and is not built yet; when one is built its line leaves this list.
         Text(
           tr('SAVED: every wall is written to the project as it is drawn. ') +
+              tr('SELECT moves, copies and turns what it holds. ') +
               tr('NOT IN THIS BUILD: beams · slabs · stairs · openings · '
-              'chained and angular dimensions · move, copy, rotate · layers · '
-              'properties · DXF and PDF out of this drawing'),
+              'chained and angular dimensions · layers · properties · '
+              'DXF and PDF out of this drawing'),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
