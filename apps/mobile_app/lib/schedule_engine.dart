@@ -291,7 +291,10 @@ BarSchedule scheduleForModel(
     // Ld from his ladder, and the anchorage this row's length actually gives:
     // the length stops at the support, so there is none to check yet, and the
     // row says that instead of printing a verdict it has not earned.
-    const ld = LdRule();
+    // The grades the beam was designed with, not the engine's own: the row
+    // prints an anchorage length beside a section, and the two have to be the
+    // same building's.
+    final ld = LdRule(fcu: d.inputs.fcu);
     final ldBottom = ld.forBar(bottom.diameterMm);
     // The bar that governs the top anchorage is the heavier of the two, since
     // that is the one whose length has to reach the support.
@@ -306,7 +309,7 @@ BarSchedule scheduleForModel(
     // rather than assumed: a straight bar (alpha 1.00), the plain beta case
     // (1.00) and no concrete below the bar (eta 1.00) are the conservative
     // choices, and each is printed on the row.
-    const code = LdCode();
+    final code = LdCode(fcu: d.inputs.fcu, fy: d.inputs.fy);
     final ldCode = code.finalLd(bottom.diameterMm);
     final simple = code.simpleSupport(
       ldMm: ldCode,

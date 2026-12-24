@@ -6,7 +6,7 @@ import 'package:astruct/ld_rule.dart';
 // bar. The numbers are his: 800, 780 and 1040 mm.
 
 void main() {
-  const ld = LdRule();
+  const ld = LdRule(fcu: 30);
 
   test('the fcu bands are the nested IF in his cell', () {
     expect(const LdRule(fcu: 20).k, 60);

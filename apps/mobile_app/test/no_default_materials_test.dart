@@ -36,9 +36,6 @@ const Set<String> projectOwned = {
 /// fixed yet - they are the next three modules of this job - and naming them
 /// here is what stops a fourth appearing while they wait.
 const Set<String> knownDefaults = {
-  'lib/ld_code.dart fcu',
-  'lib/ld_code.dart fy',
-  'lib/ld_rule.dart fcu',
   'lib/portal_frame_engine.dart fcu',
   'lib/portal_frame_engine.dart fy',
   'lib/stair_engine.dart fy',
