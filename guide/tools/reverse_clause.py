@@ -39,20 +39,22 @@ SECTIONS_CEILING = {'4': 3, '6': 11, '7': 6, '8': 17}
 DEFAULT_CEILING = 15
 
 
-def is_page(form):
+def is_page(form, code='203'):
     """A two-group number is a page, not a clause.
 
     RULE (parent, 24 Dec): any number shaped like a page number is a page and is
     converted here, never counted as a missing clause. `6-80` is page 6-80 and
     `6-12` is a clause. The line is the chapter's highest printed section number
-    (SECTIONS_CEILING) plus a margin of 3, so 4-25 and 4-62 are pages while 4-3,
-    6-12 and 6-14 stay clauses.
+    (SECTIONS_CEILING), so 4-25, 4-62, 6-13 and 6-15 are pages while 4-3, 6-9 and
+    8-17 stay clauses. Chapter 6 ends at 6-11 and chapter 8 at 8-17, so a 6-13 in
+    a comment is page 6-13, not a clause.
     """
     if not PAGE_SHAPE.match(form):
         return False
     chapter, second = form.split('-')[:2]
-    ceiling = SECTIONS_CEILING.get(chapter, DEFAULT_CEILING)
-    return int(second) > ceiling + 3
+    ceiling = SECTIONS_CEILING.get((code, chapter),
+                                   SECTIONS_CEILING.get(chapter, DEFAULT_CEILING))
+    return int(second) > ceiling
 
 # Chapters a file cites from a DIFFERENT code, so an ECP 203 index must not judge
 # them. The wind module cites ECP 201 chapter 7 (its first line says so, and
@@ -86,15 +88,20 @@ def reverse(number):
 
 
 def read_indexes(repo):
-    """chapter -> {app_number: (printed_groups, page, title)}"""
+    """(code, chapter) -> {app_number: (printed_groups, page, title)}
+
+    ECP 203 is the default: docs/clause-index-ch<N>.tsv. Another code names
+    itself: docs/clause-index-<code>-ch<N>.tsv, e.g. clause-index-201-ch7.tsv.
+    """
     tables = {}
     base = os.path.join(repo, 'docs')
     if not os.path.isdir(base):
         return tables
     for name in sorted(os.listdir(base)):
-        m = re.match(r'^clause-index-ch([1-9])\.tsv$', name)
+        m = re.match(r'^clause-index-(?:(\d+)-)?ch([1-9])\.tsv$', name)
         if not m:
             continue
+        code = m.group(1) or '203'
         table = {}
         for line in open(os.path.join(base, name), encoding='utf-8'):
             if line.startswith('#'):
@@ -110,8 +117,26 @@ def read_indexes(repo):
             key = cells[1].strip().replace(' (?)', '')
             table[key] = (cells[0].strip(), cells[2].strip(),
                           cells[3].strip() if len(cells) > 3 else '')
-        tables[m.group(1)] = table
+        tables[(code, m.group(2))] = table
     return tables
+
+
+def wrong_numbers(repo):
+    """Numbers proven wrong by a page read or the app-order rule.
+
+    A number absent from a contents list is undetermined (RULE 0). The list is not
+    exhaustive at every depth - chapter 4 prints five-group numbers but not
+    six-group ones, chapter 8 stops at 8-4-2 - so absence alone never earns
+    "wrong". docs/clause-verdicts.tsv holds the rows that did.
+    """
+    out = set()
+    path = os.path.join(repo, 'docs', 'clause-verdicts.tsv')
+    if os.path.exists(path):
+        for line in open(path, encoding='utf-8'):
+            if line.startswith('#') or '\t' not in line:
+                continue
+            out.add(line.split('\t')[0].strip())
+    return out
 
 
 def chapter_complete(chapter, tables):
@@ -124,9 +149,9 @@ def chapter_complete(chapter, tables):
     return table.get('_status') == 'complete'
 
 
-def lookup(number, tables):
+def lookup(number, tables, code='203'):
     chapter = number.split('-')[0]
-    table = tables.get(chapter)
+    table = tables.get((code, chapter))
     if table is None:
         return 'no-index', None
     if number in table:
@@ -134,7 +159,7 @@ def lookup(number, tables):
     return 'missing', None
 
 
-def judge(token, tables, prefer):
+def judge(token, tables, prefer, code='203'):
     """Verdict for one number. prefer says which order the source is written in.
 
     The primary form decides whenever its own chapter has an index: a source
@@ -152,21 +177,21 @@ def judge(token, tables, prefer):
 
     # a two-group form is a page reference, not a clause: page 4-62 or a
     # footer printed 62-4. Checked before the index, which holds clauses only.
-    if is_page(primary):
+    if is_page(primary, code):
         return 'page', primary, how_p, None, secondary
 
-    kind, hit = lookup(primary, tables)
+    kind, hit = lookup(primary, tables, code)
     if kind == 'indexed':
         return 'ok', primary, how_p, hit, secondary
     if kind == 'missing':
         return 'missing', primary, how_p, None, secondary
 
-    kind2, hit2 = lookup(secondary, tables)
+    kind2, hit2 = lookup(secondary, tables, code)
     if kind2 == 'indexed':
         return 'ok', secondary, how_s, hit2, primary
 
     for form, how in ((token, how_p), (reversed_form, how_s)):
-        if is_page(form):
+        if is_page(form, code):
             return 'page', form, how, None, primary
     return 'no-index', primary, how_p, None, secondary
 
@@ -220,16 +245,33 @@ def scan(repo, tables, strict):
                     p = os.path.join(root, name)
                     targets.append((os.path.relpath(p, repo), p, 'as-written'))
 
+    WRONG = wrong_numbers(repo)
     for rel, path, prefer in targets:
         seen = set()
         print('\n== %s' % rel)
         for lineno, line in enumerate(open(path, encoding='utf-8', errors='replace'), 1):
             if line.startswith('#'):
                 continue
-            for printed in TOKEN.findall(line):
+            low = latin(line).lower()
+            for mm in TOKEN.finditer(latin(line)):
+                printed = mm.group(0)
                 if printed in seen:
                     continue
                 seen.add(printed)
+                # "Table 6-13-a" and "جدول (6-2-ب)" are table numbers, not clauses
+                head = low[max(0, mm.start() - 12):mm.start()]
+                # an explicit code prefix in the source wins: '201 7-1-3'
+                mc = re.search(r'\b(20[0-9])\s+$', head)
+                if mc:
+                    code = mc.group(1)
+                elif latin(printed).split('-')[0] in OTHER_CODE_CHAPTERS.get(
+                        os.path.basename(path), set()):
+                    code = '201'
+                else:
+                    code = '203'
+                if 'table' in head or 'جدول' in head:
+                    counts['table'] = counts.get('table', 0) + 1
+                    continue
                 parts = latin(printed).split('-')
                 # a clause number has three groups or more; two groups are a
                 # page reference (4-62) or an equation number ([4-57]), unless
@@ -239,16 +281,12 @@ def scan(repo, tables, strict):
                     continue
                 if all(len(x) == 3 for x in parts):
                     continue  # a page range like 100-115, not a clause
-                exempt = OTHER_CODE_CHAPTERS.get(os.path.basename(path), set())
-                if latin(printed).split('-')[0] in exempt:
-                    counts['other-code'] = counts.get('other-code', 0) + 1
-                    continue
-                kind, got, how, hit, other = judge(printed, tables, prefer)
+                kind, got, how, hit, other = judge(printed, tables, prefer, code)
                 counts[kind] = counts.get(kind, 0) + 1
                 note = ('p.' + hit[1] + ' ' + hit[2]) if hit else ''
                 print('  %-12s -> %-12s %-10s %-10s %s' % (printed, got, kind, how, note))
                 if kind == 'missing' and rel.startswith(LIB):
-                    if chapter_complete(got.split('-')[0], tables):
+                    if printed in WRONG or got in WRONG:
                         wrong.append((rel, lineno, printed, got))
                     else:
                         counts['undetermined'] = counts.get('undetermined', 0) + 1
@@ -258,11 +296,11 @@ def scan(repo, tables, strict):
     for kind in sorted(counts):
         print('  %-10s %d' % (kind, counts[kind]))
     if wrong:
-        print('\n%d number(s) match nothing in a COMPLETE chapter index:' % len(wrong))
+        print('\n%d number(s) are proven wrong (docs/clause-verdicts.tsv):' % len(wrong))
         for rel, lineno, printed, got in wrong:
             print('  %s:%d  %s  (reversed %s)' % (rel, lineno, printed, got))
     if strict and wrong:
-        print('\nstrict: FAILED - absent from a complete index is a wrong citation')
+        print('\nstrict: FAILED - a number proven wrong is still cited in lib/')
         return 1
     return 0
 

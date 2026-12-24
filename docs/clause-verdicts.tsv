@@ -1,0 +1,10 @@
+# Clause numbers proven WRONG by reading the page or by the app-order rule, not by
+# absence from a contents list. A number absent from an index is undetermined
+# (RULE 0); only a row here makes the gate fail.
+# columns: wrong_number | correct_number | page | evidence
+4-3-4	4-3-2	4-66	page 4-66 prints the cracking limit states with the English title "Limit States of Cracking" and sub-items 4-3-2-1..-3; the printed row in the contents list is the one wrong digit
+4-3-1-3-1-2	4-3-1-1-2	4-62	page 4-62 carries 4-3-1-1-2 (زيادة مقدار الترخيم مع الزمن, Eq [4-73], figure (4-31)); the contents list agrees
+4-2-4-2	4-2-2-4	4-32	the printed clause for قص الاحتكاك is 4-2-2-4 on p.4-32; 4-2-4-2 is not a printed clause
+4-2-7-2	-	-	not printed in chapter 4; recorded in citations.txt as unprinted, owner notified
+6-1-3-6	6-3-1-6	-	written in print order inside the code; RULE 7: a number in the app must be in application order
+6-1-3-8	6-3-1-8	-	written in print order inside the code; RULE 7
