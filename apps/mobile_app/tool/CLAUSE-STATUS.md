@@ -166,7 +166,7 @@
 | `6-7-2` | mapped | 3 | 6-69 | 260 | 6-69 -> 6-71 | `apps/mobile_app/lib/combined_footing_engine.dart:4` |
 | `6-8-3-6` | mapped | 3 | 6-93 | 286 | — | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `6-9-5` | mapped | 3 | 6-97 | 290 | — | `apps/mobile_app/lib/pending_clauses.dart:29` |
-| `4-2-1-2-4` | mapped | 2 | 4-20 | 100 | — | `apps/mobile_app/lib/beam_guide.dart:100` |
+| `4-2-1-2-4` | mapped | 2 | 4-21 | 101 | — | `apps/mobile_app/lib/beam_guide.dart:100` |
 | `4-2-3-4` | mapped | 2 | 4-47 | 127 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `6-7-2-2-2` | mapped | 2 | 6-70 | 261 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:235` |
 | `4-2-5` | mapped | 1 | 4-33 | 113 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |

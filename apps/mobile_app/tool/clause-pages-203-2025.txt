@@ -121,3 +121,5 @@
 4-3|4-23|103|heading read off the page; footer 4-23 confirmed
 4-4|4-28|108|heading read off the page; footer 4-28 confirmed
 4-4|4-29|109|heading read off the page; footer 4-29 confirmed
+4-2-1-2-4|4-21|101|مقاومة صلب التسليح الجذعي القصوى للقص في الكمرات (heading in the middle of the page, 1200 dpi needed for the last digit); p.4-21 body cross-refers to البند (4-2-1-2-4)
+4-2-1-2-7|4-25|125|مناطق عدم الاستمرارية (D-Regions) - last digit read as ٧ at 1200 dpi (V shape), NOT ٤; supersedes the earlier 4-2-1-2-4 mapping for D-Regions

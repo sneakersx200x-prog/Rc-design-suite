@@ -582,3 +582,4 @@ RULE (parent, 24 Dec 13:33 EET, verbatim): «البند اللي مش مطبوع
   -> a clause number not printed in ECP 203/2025 cannot stand as a citation; it may only appear as a note saying it is not printed in this edition.
   -> candidates so far: 4-2-2-1 (not on p.4-25; page runs 4-2-1-2-4 straight to 4-2-2-2), 6-8-2-4 (correct printed number is 6-8-2-3-2-ج, p.6-87), 4-2-5-2-4-1 (not yet looked for).
   -> pattern, not incident: three app-cited numbers missing from the print.
+CORRECTION 24 Dec 13:36 EET: D-Regions is 4-2-1-2-7 on p.4-25, not 4-2-1-2-4. Read at 1200 dpi: the last digit is ٧ (V shape), and p.4-23 already carries 4-2-1-2-6, so 4-2-1-2-4 could not sit after it. 4-2-1-2-4 is the heading in the middle of p.4-21 (مقاومة صلب التسليح الجذعي القصوى للقص في الكمرات), and p.4-21 body cross-refers to البند (4-2-1-2-4). No number collision after all - the earlier collision was my misread.
