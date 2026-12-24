@@ -59,7 +59,6 @@
 | `8-7-3-2-2` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:48` |
 | `8-7-3-3` | unaccounted | 5 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:50` |
 | `3-5-3-10` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/footing_engine.dart:59` |
-| `4-2-2-1-4` | unaccounted | 4 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:523` |
 | `4-3-1-2-4` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/slab_guide.dart:105` |
 | `4-3-2` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:480` |
 | `6-2-7-3-2` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/combined_footing_engine.dart:5` |
@@ -75,7 +74,6 @@
 | `8-7-3-2-4` | unaccounted | 4 | — | — | — | `apps/mobile_app/lib/pending_clauses.dart:49` |
 | `4-2-2-1-2` | unaccounted | 3 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:533` |
 | `4-2-2-1-3` | unaccounted | 3 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:534` |
-| `4-2-2-1-5` | unaccounted | 3 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:232` |
 | `4-3-1-1-1` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:302` |
 | `6-1-3-3` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/slab_guide.dart:296` |
 | `6-2-1-3-3` | unaccounted | 3 | — | — | — | `apps/mobile_app/lib/slab_guide.dart:295` |
@@ -94,7 +92,7 @@
 | `2-3-4-4` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/aggregate_engine.dart:527` |
 | `3-5-3` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/footing_screen.dart:367` |
 | `4-2-1-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:144` |
-| `4-2-2-1-6` | unaccounted | 2 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:229` |
+| `4-2-1-2-4` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:100` |
 | `4-2-3-5` | unaccounted | 2 | — | — | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-7-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/pile_cap_engine.dart:1143` |
 | `4-3-1-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:305` |
@@ -157,16 +155,18 @@
 | `6-8-3-5` | mapped | 8 | 6-92 | 285 | — | `apps/mobile_app/lib/wall_guide.dart:321` |
 | `6-2-3` | mapped | 5 | 6-15 | 206 | — | `apps/mobile_app/lib/pending_clauses.dart:25` |
 | `6-8-3-1` | mapped | 5 | 6-90 | 283 | — | `apps/mobile_app/lib/wall_guide.dart:428` |
+| `4-2-2-1-4` | mapped | 4 | 4-21 | 101 | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:523` |
 | `4-2-5-3-2` | mapped | 4 | 4-56 | 136 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2-2-5` | mapped | 4 | 6-70 | 261 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:245` |
 | `6-7-2-3-3` | mapped | 4 | 6-71 | 262 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:123` |
+| `4-2-2-1-5` | mapped | 3 | 4-21 | 101 | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:232` |
 | `4-2-3-1` | mapped | 3 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-5-2` | mapped | 3 | 4-53 | 133 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `4-2-5-4` | mapped | 3 | 4-38 | 118 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2` | mapped | 3 | 6-69 | 260 | 6-69 -> 6-71 | `apps/mobile_app/lib/combined_footing_engine.dart:4` |
 | `6-8-3-6` | mapped | 3 | 6-93 | 286 | — | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `6-9-5` | mapped | 3 | 6-97 | 290 | — | `apps/mobile_app/lib/pending_clauses.dart:29` |
-| `4-2-1-2-4` | mapped | 2 | 4-21 | 101 | — | `apps/mobile_app/lib/beam_guide.dart:100` |
+| `4-2-2-1-6` | mapped | 2 | 4-23 | 103 | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:229` |
 | `4-2-3-4` | mapped | 2 | 4-47 | 127 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `6-7-2-2-2` | mapped | 2 | 6-70 | 261 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:235` |
 | `4-2-5` | mapped | 1 | 4-33 | 113 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |

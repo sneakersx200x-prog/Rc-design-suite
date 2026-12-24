@@ -115,10 +115,11 @@
 4-2-5-3|4-48|128|جساءة القطاع الخرساني في اللي - G C taken as 42% of the concrete modulus per 4-3-3-2, Eq [4-65-a], [4-65-b]
 4-2-2-2|4-25|125|البلاطات والقواعد (Slabs and Footings) - item 1 depth by Eq (4-29) with concrete alone; item 2 refers punching to clause 4-2-2-3
 4-2-2-3|4-25|125|القص الثاقب (Punching Shear) - item 1: resisted by concrete alone without reinforcement; applies to solid slabs and flat slabs thinner than 250 mm at the critical section; continues p.4-26 with Eq [4-44]
-4-2-1-2-4|4-20|100|heading read off the page; footer 4-20 confirmed
-4-2-1-2-5|4-21|101|heading read off the page; footer 4-21 confirmed
 4-3|4-23|103|heading read off the page; footer 4-23 confirmed
 4-4|4-28|108|heading read off the page; footer 4-28 confirmed
 4-4|4-29|109|heading read off the page; footer 4-29 confirmed
-4-2-1-2-4|4-21|101|مقاومة صلب التسليح الجذعي القصوى للقص في الكمرات (heading in the middle of the page, 1200 dpi needed for the last digit); p.4-21 body cross-refers to البند (4-2-1-2-4)
 4-2-2-1-7|4-25|125|مناطق عدم الاستمرارية (D-Regions) - FIVE groups, read at 1200 dpi: visual ٧-١-٢-٢-٤ reversed = ٤-٢-٢-١-٧. So 4-2-2-1 exists as the parent clause and -7 is its last sub-item; item أ allows strut-and-tie per (4-1-6), item ب الكمرات ذات الفتحات في الجلد
+4-2-2-1-4|4-21|101|clause on p.4-21 whose last equation is 4-33 - identified from the app's own citation (beam_guide.dart BeamMove ٤-٢-٢-١-٤) and the page sequence, not from a clean digit read
+4-2-2-1-5|4-21|101|«التسليح الجذعي في الكمرات» - heading on p.4-21, the Eq [4-39] ceiling sits above it on p.4-23; same identification route
+4-2-2-1-6|4-23|103|«متطلبات عامة في اختيار وترتيب التسليح الجذعي» - heading mid-page p.4-23, items أ..و, Eqs [4-40],[4-41]; app cites -1-6-ب and -1-6-و on p.4-23
+4-2-2-4|4-24|104|shear friction - p.4-24 item ي cross-refers to البند (4-2-2-4) الخاصة بقص الاحتكاك; the clause page itself not yet read
