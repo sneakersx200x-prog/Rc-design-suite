@@ -67,7 +67,11 @@ void main() {
       floors: 5,
     );
     final project = FootingsProject.fromModel(model, LoadChain.build(model));
+    // The allowable bearing pressure from his soil report: without it the
+    // design has no results, so there is no footing to close the chain with.
+    project.setAllowableBearing(250);
     final design = project.design();
+    expect(design.results, isNotEmpty);
     final footings = [
       for (final r in design.results)
         ChainFooting(

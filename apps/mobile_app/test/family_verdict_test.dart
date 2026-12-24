@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/family_verdict.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footing_screen.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/app_state.dart';
 
@@ -105,6 +106,9 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The family verdict is read off designed footings, and a footing needs
+    // the allowable bearing pressure from his soil report.
+    FootingsProject.shared.setAllowableBearing(250);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
     // Every footing passes its bearing check and none has a verified model, so
