@@ -192,6 +192,25 @@ CriticalRegion criticalRegionLength({
   );
 }
 
+/// The two minimum eccentricities cl 6-4-3 asks for, one per direction.
+///
+/// 6-4-3 is **borrowed from the columns chapter**: the walls chapter's own
+/// clause, 6-5-3-3 p.6-63, is scoped by the sentence above 6-5-3-1 to walls
+/// considered unreinforced, so a reinforced shear wall does not fall under it,
+/// and the walls chapter gives no eccentricity floor for a reinforced wall.
+///
+/// The floor is 0.05 of the section dimension **in that direction**, never less
+/// than 20 mm - so the thickness direction and the span direction carry
+/// different numbers, and the engine had only the first.
+(double, double) wallMinEccentricity({
+  required double thicknessMm,
+  required double wallLengthMm,
+}) {
+  final thickness = math.max(0.05 * thicknessMm, 20.0);
+  final span = math.max(0.05 * wallLengthMm, 20.0);
+  return (thickness, span);
+}
+
 class WallInput {
   final double t; // thickness, mm
   final double hw; // clear height, mm
@@ -554,12 +573,27 @@ class WallsEngine {
       ),
     );
 
-    // ٦ — minimum eccentricity, 6-4-3 p.6-42
-    final emin = math.max(0.05 * i.t, 20.0);
+    // ٦ — minimum eccentricity. **6-4-3, borrowed from the columns chapter.**
+    // The walls chapter's own clause, 6-5-3-3 p.6-63, is scoped by the sentence
+    // above 6-5-3-1 to walls considered unreinforced ("تختص المتطلبات الواردة
+    // في البند ٦-٥-٣ بالحوائط التي تُعتبر غير مسلحة"), so a reinforced shear
+    // wall does not fall under it, and the walls chapter gives no eccentricity
+    // floor for a reinforced wall. 6-4-3 puts the floor at 0.05 of the section
+    // dimension **in that direction**, not less than 20 mm - so it is a floor
+    // per direction, and the engine had only the thickness one.
+    final (emin, eminSpan) = wallMinEccentricity(
+      thicknessMm: i.t,
+      wallLengthMm: i.lw,
+    );
     out.add(
       StepValue.computed(
         'emin',
-        'e_min = ${fmt(emin)} مم — أكبر من ٥٪ × ${fmt(i.t, 0)} و٢٠ مم',
+        'e_min في اتجاه السمك = ${fmt(emin)} مم (٥٪ × ${fmt(i.t, 0)}) · '
+        'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (٥٪ × ${fmt(i.lw, 0)}) — '
+        'والاتنين بحد أدنى ٢٠ مم · البند ٦-٤-٣ مستعار من باب الأعمدة لأن بند '
+        'الحوائط ٦-٥-٣-٣ مقيّد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
+        'للامركزية لحائط مسلح · الحد لكل اتجاه على حدة، واتجاه البحر كان ناقص '
+        'من المحرك',
         StepBasis.code,
       ),
     );
@@ -576,20 +610,23 @@ class WallsEngine {
     final slender = !isShort;
     final m2 = i.m;
     final m1 = i.m;
+    // The in-plane moment takes the floor of its own direction: P · e_min,span.
+    // The thickness floor belongs to the out-of-plane direction, which this
+    // engine does not design.
     final mdCases = [
       m2,
       m1 + madd,
       m2 + madd / 2,
-      i.n * emin / 1000.0,
+      i.n * eminSpan / 1000.0,
     ].reduce((a, b) => a > b ? a : b);
-    final mdShort = math.max(m2, i.n * emin / 1000.0);
+    final mdShort = math.max(m2, i.n * eminSpan / 1000.0);
     final md = slender ? mdCases : mdShort;
     out.add(
       StepValue.computed(
         'md',
         slender
-            ? 'Md = ${fmt(md, 1)} ك.ن.م — أكبر أربع حالات في ٦-٣٨ (M2، M1+Madd، M2+Madd/٢، P·e_min) وM1 من ٦-٣٩ (ص.٦-٤٦) — الحائط نحيف'
-            : 'Md = ${fmt(md, 1)} ك.ن.م — أكبر من M2 وP·e_min بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و٦-٤-٥-٢ مكتوب للأعمدة والحوائط النحيفة (ص.٦-٤٥)'
+            ? 'Md = ${fmt(md, 1)} ك.ن.م — أكبر أربع حالات في ٦-٣٨ (M2، M1+Madd، M2+Madd/٢، P·e_min في اتجاه البحر ${fmt(eminSpan)} مم) وM1 من ٦-٣٩ (ص.٦-٤٦) — الحائط نحيف'
+            : 'Md = ${fmt(md, 1)} ك.ن.م — أكبر من M2 وP·e_min في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و٦-٤-٥-٢ مكتوب للأعمدة والحوائط النحيفة (ص.٦-٤٥)'
                   ' · المسار: ${simplifiedOk ? "الطريقة المبسطة ٦-٥-٢-١-٢" : "المسار العام ٦-٥-٢-١-١ كقطاع عمود (٦-٤-٤ إلى ٦-٤-٦)"}',
         StepBasis.code,
       ),
