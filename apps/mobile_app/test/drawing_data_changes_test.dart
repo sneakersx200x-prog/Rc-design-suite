@@ -17,6 +17,7 @@ import 'package:astruct/design/beam_drawings.dart';
 import 'package:astruct/design/combined_footing_drawing.dart';
 import 'package:astruct/design/footing_drawings.dart';
 import 'package:astruct/design/pile_cap_drawing.dart';
+import 'package:astruct/design/pile_cap_section_drawing.dart';
 import 'package:astruct/design/slab_drawings.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/design/tokens.dart' show SheetPalette;
@@ -270,6 +271,35 @@ void main() {
     final light = await _render(tester, cap(6000, 2400, 2000));
     final heavy = await _render(tester, cap(6000, 2400, 8000));
     expect(light, isNot(equals(heavy)));
+  });
+
+  testWidgets('two cap sections are two drawings', (tester) async {
+    Widget section(double lengthMm, double thicknessMm, double puKn) {
+      final input = PileCapInput(
+        fcu: 30,
+        fy: 400,
+        lengthMm: lengthMm,
+        widthMm: 2400,
+        thicknessMm: thicknessMm,
+        coverMm: 75,
+        puKn: puKn,
+        mxKnm: 0,
+        myKnm: 0,
+      );
+      final d = PileCapDesign.tryFrom(input)!;
+      return PileCapSectionDrawing(
+        input: input,
+        bottomBar: BarLayer(count: d.barsY, diaMm: input.bottomBarMm),
+        spacingMm: d.spacingY,
+      );
+    }
+
+    final short = await _render(tester, section(6000, 1400, 4000));
+    final deep = await _render(tester, section(6000, 2000, 4000));
+    expect(short, isNot(equals(deep)));
+
+    final long = await _render(tester, section(9000, 1400, 4000));
+    expect(short, isNot(equals(long)));
   });
 
   testWidgets('the workbook painters draw their data, not a frame', (
