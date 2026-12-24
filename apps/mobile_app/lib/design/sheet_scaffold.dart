@@ -19,6 +19,7 @@ class SheetScaffold extends StatelessWidget {
     this.stateWord,
     this.stateColor,
     required this.tabs,
+    this.fadeTop = false,
     required this.tabIndex,
     required this.onTab,
     required this.children,
@@ -84,6 +85,15 @@ class SheetScaffold extends StatelessWidget {
   final String? stateWord;
   final Color? stateColor;
   final List<String> tabs;
+
+  /// Fades the top few pixels of the scrolling list into the page.
+  ///
+  /// A scrolled list always ends its top row mid-glyph against the tab strip,
+  /// and a row cut in half reads as a layout fault even when it is only the
+  /// scroll edge. Off by default: a screen that opens on a list nobody has
+  /// scrolled does not need it, and turning it on everywhere would repaint
+  /// every sheet for a line nobody sees.
+  final bool fadeTop;
   final int tabIndex;
   final ValueChanged<int> onTab;
   final List<Widget> children;
@@ -140,30 +150,49 @@ class SheetScaffold extends StatelessWidget {
                   SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
                   if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
                   Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                      children: [
-                        if (beforeUnset != null) ...[
-                          beforeUnset!,
-                          const SizedBox(height: 12),
-                        ],
-                        if (unsetInputs.isNotEmpty) ...[
-                          // With a strip above it the count is already on the
-                          // screen, in the strip's own words and with the next
-                          // step beside it. Two voices counting the same gap is
-                          // one voice too many.
-                          _UnsetInputs(
-                            unset: unsetInputs,
-                            counted: beforeUnset == null,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        ...children,
-                        if (notice) ...[
-                          const SizedBox(height: 18),
-                          NoticeStrip(text: footer),
-                        ],
-                      ],
+                    child: Builder(
+                      builder: (context) {
+                        final list = ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                          children: [
+                            if (beforeUnset != null) ...[
+                              beforeUnset!,
+                              const SizedBox(height: 12),
+                            ],
+                            if (unsetInputs.isNotEmpty) ...[
+                              // With a strip above it the count is already on the
+                              // screen, in the strip's own words and with the next
+                              // step beside it. Two voices counting the same gap is
+                              // one voice too many.
+                              _UnsetInputs(
+                                unset: unsetInputs,
+                                counted: beforeUnset == null,
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            ...children,
+                            if (notice) ...[
+                              const SizedBox(height: 18),
+                              NoticeStrip(text: footer),
+                            ],
+                          ],
+                        );
+                        if (!fadeTop) return list;
+                        // The mask is an alpha ramp, not a colour: dstIn keeps
+                        // the child where the shader is opaque. The page's own
+                        // ground is behind it, so the first row dissolves into
+                        // the sheet instead of being cut by it.
+                        return ShaderMask(
+                          shaderCallback: (rect) => const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00000000), Color(0xFF000000)],
+                            stops: [0.0, 0.03],
+                          ).createShader(rect),
+                          blendMode: BlendMode.dstIn,
+                          child: list,
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -319,17 +348,25 @@ class StateChip extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerRight,
-        child: Text(
-          statusText(word),
-          maxLines: 1,
-          softWrap: false,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 9.5,
-            letterSpacing: 1.3,
-            fontWeight: FontWeight.w800,
-            color: color,
+        // A word made of Latin letters and digits inside a right-to-left
+        // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
+        // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip is
+        // a code, not prose, so it is laid out left to right whatever the
+        // screen's direction is.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            statusText(word),
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 9.5,
+              letterSpacing: 1.3,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
           ),
         ),
       ),
@@ -368,7 +405,7 @@ class SheetTabs extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: index == i ? kTabIndicator : Colors.transparent,
+              color: index == i ? MColors.selection : Colors.transparent,
               width: 2,
             ),
           ),
@@ -432,15 +469,6 @@ class SheetTabs extends StatelessWidget {
   }
 }
 
-/// The colour of the selected tab's rule. It used to be MColors.blue500 - a
-/// blue the palette does not own, in a product drawn in black, red, green,
-/// white and grey. The olive it was moved to next is gone too: the reader
-/// refused it by name, and a selected thing wears the accent, which is white.
-///
-/// This is a one-line change with a wide shadow: every sheet with tabs wears
-/// it, and every golden of one has to be recorded again in the same commit.
-const Color kTabIndicator = Color(0xFFF2F2EE);
-
 /// A section label with its hairline and, on the right, where it comes from.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key, this.trailing});
@@ -476,7 +504,7 @@ class SectionLabel extends StatelessWidget {
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
       letterSpacing: 1.1,
-      color: ours ? MColors.blue500 : context.palette.mutedDeep,
+      color: ours ? MColors.selection : context.palette.mutedDeep,
     );
 
     // The name and the note beside it are both measured before the row is laid
@@ -530,9 +558,18 @@ class SectionLabel extends StatelessWidget {
                   ),
                   const SizedBox(width: gap),
                   Expanded(
-                    child: Container(
-                      height: 1,
-                      color: context.palette.hairline,
+                    // The rule sits on the text's baseline, not across its
+                    // middle: an Arabic section name is taller than its ink,
+                    // and a rule centred in the row drew through the word.
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          height: 1,
+                          color: context.palette.hairline,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -564,7 +601,13 @@ class SectionLabel extends StatelessWidget {
             ),
             const SizedBox(width: gap),
             Expanded(
-              child: Container(height: 1, color: context.palette.hairline),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(height: 1, color: context.palette.hairline),
+                ),
+              ),
             ),
             if (trailing != null) ...[
               const SizedBox(width: gap),
@@ -678,7 +721,10 @@ class SheetField extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(color: MColors.blue500, width: 1.4),
+                    borderSide: BorderSide(
+                      color: MColors.selection,
+                      width: 1.4,
+                    ),
                   ),
                 ),
                 onChanged: onChanged,
@@ -875,13 +921,7 @@ class NoticeStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline,
-            size: 15,
-            // Grey, like the review word it belongs to. The amber it used to
-            // wear is not one of the palette's six.
-            color: context.palette.review,
-          ),
+          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

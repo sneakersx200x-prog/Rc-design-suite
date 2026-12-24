@@ -105,8 +105,12 @@ class BraceCondition {
 
 class ColumnsConfig {
   const ColumnsConfig({
-    this.fcu = 30,
-    this.fy = 400,
+    // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
+    // column designed on the engine's own 30/400 is a column for another
+    // building - and the screen used to fall back to exactly that when the
+    // project had no grade.
+    this.fcu,
+    this.fy,
     this.coverMm = 25,
     this.barDiaMm = 16,
     this.stirrupDiaMm = 8,
@@ -139,7 +143,13 @@ class ColumnsConfig {
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
+    // The ordinary floor on the critical region. A column stated as seismic
+    // takes the clause's own 500 mm instead - cl 6-8-1-3, p.6-80 - so this
+    // number is the sheet's 450 for a column the clause does not govern.
     this.confineMinMm = 450,
+    // cl 6-8-2-2-3 needs to know whether the column is in a seismic frame, and
+    // null is nobody having said - which is not the same as false.
+    this.seismic,
     this.minBars = 4,
     this.momentInterior = 1.10,
     this.momentEdge = 1.25,
@@ -149,8 +159,16 @@ class ColumnsConfig {
     this.fireHours = 2,
   });
 
-  final double fcu;
-  final double fy;
+  /// The two grades, from the project. Null when the project has not entered
+  /// them, and then no column is designed.
+  final double? fcu;
+  final double? fy;
+
+  /// What this config is missing, named one at a time.
+  List<String> get missing => [
+    if (fcu == null) 'the concrete grade f_cu',
+    if (fy == null) 'the steel grade f_y',
+  ];
   final double coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
@@ -252,6 +270,11 @@ class ColumnsConfig {
   final double stirrupMaxMm;
   final double stirrupEndMm;
   final double confineMinMm;
+
+  /// Whether the column is part of a seismic frame, from the project's own
+  /// answer. Null is nobody having said: the ordinary stirrup rules apply and
+  /// the card says the seismic spacing was not applied.
+  final bool? seismic;
   final int minBars;
   final double momentInterior;
   final double momentEdge;
@@ -261,8 +284,8 @@ class ColumnsConfig {
   final int fireHours;
 
   /// Loads!C5 and Loads!C6: 0.67 fcu / 1.5 and fy / 1.15.
-  double get fcd => 0.67 * fcu / 1.5;
-  double get fyd => fy / 1.15;
+  double get fcd => 0.67 * fcu! / 1.5;
+  double get fyd => fy! / 1.15;
 
   /// Loads!C14, the balanced depth ratio the sheet uses for its bilinear point.
   ///
@@ -271,7 +294,7 @@ class ColumnsConfig {
   /// 0.6330275229357798, which is his C14 to the digits he prints; at 280 it is
   /// 0.7163 and at 500 it is 0.5673, so a column at another grade was being
   /// given the fy 400 point.
-  double get balancedRatio => 0.003 * 200000 / (0.003 * 200000 + fy / 1.15);
+  double get balancedRatio => 0.003 * 200000 / (0.003 * 200000 + fy! / 1.15);
 
   /// Loads!C13, the block depth factor.
   double get blockFactor => 0.8;
@@ -311,7 +334,7 @@ class ColumnsConfig {
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
 
-  double get sizingDenominator => k1 * fcu + rhoTrial * (k2 * fy - k1 * fcu);
+  double get sizingDenominator => k1 * fcu! + rhoTrial * (k2 * fy! - k1 * fcu!);
 
   double momentFactor(ColumnType t) => switch (t) {
     ColumnType.interior => momentInterior,
@@ -415,6 +438,68 @@ class ColumnLocation {
 }
 
 /// One storey group of one column location: one row of the sheet.
+/// The seismic confinement spacing of cl 6-8-2-2-3, printed p.6-84 (PDF 277).
+///
+/// `s0` in the critical region is the least of:
+///
+///   - 8 x the smallest longitudinal bar, at f_y 420 N/mm2
+///   - **6 x the smallest longitudinal bar, at f_y 500 N/mm2**
+///   - 24 x the stirrup diameter
+///   - half the least dimension of the section
+///   - 150 mm
+///
+/// The two bar cases are the clause's own, and the clause prints nothing for a
+/// steel between them; 500 and above takes 6, everything below takes 8, and the
+/// band in between is not interpolated because the code does not say to. The
+/// spacing elsewhere is 2 s0 capped at 200 mm, and the first stirrup sits at
+/// s0/2 from the beam-column interface.
+///
+/// This is the rule the engine did not have: it is not the ordinary stirrup
+/// spacing (15 x bar, 200 cap, 100 at the ends), and a column designed with the
+/// ordinary one under a seismic heading is a drawing claiming a check nobody
+/// made.
+({double s0Mm, String governedBy}) seismicConfinementSpacing({
+  required double smallestBarMm,
+  required double stirrupDiaMm,
+  required double leastSideMm,
+  required double fy,
+}) {
+  final barFactor = fy >= 500 ? 6.0 : 8.0;
+  final candidates = <(double, String)>[
+    (barFactor * smallestBarMm, '${barFactor.toStringAsFixed(0)} d_b'),
+    (24 * stirrupDiaMm, '24 d_s'),
+    (leastSideMm / 2, 'نصف أصغر بُعد'),
+    (150.0, '١٥٠ مم'),
+  ];
+  var best = candidates.first;
+  for (final c in candidates) {
+    if (c.$1 < best.$1) best = c;
+  }
+  return (s0Mm: best.$1, governedBy: best.$2);
+}
+
+/// How far down the column the critical region reaches.
+///
+/// cl 6-8-2, printed p.6-80 (PDF 271), in words: «في الأعمدة: مسافة ... من وجه
+/// اتصال العمود مع الكمرة عند كل من طرفي العمود ... حيث (t) تساوي القيمة الأكبر
+/// من: سُدس الارتفاع الصافي للعمود، البُعد الأكبر لقطاع العمود، ٥٠٠ مم». So the
+/// region at each end is the largest of a sixth of the column's clear height,
+/// its largest section dimension, and 500 mm.
+double confinementRegionMm({
+  required double clearHeightMm,
+  required double bMm,
+  required double hMm,
+}) {
+  final largestSide = bMm > hMm ? bMm : hMm;
+  var t = clearHeightMm / 6.0;
+  if (largestSide > t) t = largestSide;
+  if (500 > t) t = 500;
+  return t;
+}
+
+/// The rest of the column's height: 2 s0, capped at 200 mm (cl 6-8-2-2-3).
+double confinementSpacingElsewhere(double s0Mm) => math.min(2 * s0Mm, 200.0);
+
 class ColumnGroupResult {
   ColumnGroupResult({
     required this.code,
@@ -599,6 +684,11 @@ class ColumnsDesign {
     this.heldMm = const {},
     this.unanalysed = const [],
   }) {
+    // A project that does not hold the column's grades gets no design at all,
+    // not a design on a default. The refusal sentence is spoken by
+    // [convergeColumns] and by the screen; here the design stays empty so a
+    // caller that skips the check still cannot read a number off it.
+    if (config.missing.isNotEmpty) return;
     _run();
   }
 
@@ -924,14 +1014,14 @@ class ColumnsDesign {
       );
       final axialAs = math.max(
         0.0,
-        (pd * 1000 - c.k1 * c.fcu * area) / (c.k2 * c.fy - c.k1 * c.fcu),
+        (pd * 1000 - c.k1 * c.fcu! * area) / (c.k2 * c.fy! - c.k1 * c.fcu!),
       );
       final mu = math.max(
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
       final asMinTotalMm2 = math.max(
-        mu * pd * 1000 / (c.k1 * c.fcu + mu * (c.k2 * c.fy - c.k1 * c.fcu)),
+        mu * pd * 1000 / (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!)),
         c.muActive * area,
       );
 
@@ -959,7 +1049,7 @@ class ColumnsDesign {
           1000;
       final beta = math.min(
         0.8,
-        math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu) / 2),
+        math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu!) / 2),
       );
       final mdX = math.max(
         math.max(0.05 * b, 20) * pu[i] / 1000,
@@ -1019,7 +1109,7 @@ class ColumnsDesign {
       final asProv = bx * barArea;
       final steelPct = asProv / area * 100;
       final pCap =
-          (c.k1 * c.fcu * (area - asProv) + c.k2 * c.fy * asProv) / 1000;
+          (c.k1 * c.fcu! * (area - asProv) + c.k2 * c.fy! * asProv) / 1000;
       final axialUtil = pd / pCap;
 
       // The size the demand asks for at the size that is published. This is the
@@ -1063,16 +1153,40 @@ class ColumnsDesign {
           pd <= pCap + 1e-9 &&
           bendingUtil <= 1.0 + 1e-9;
 
-      final sMid = _floorTo(
+      final sMidOrdinary = _floorTo(
         math.min(
           math.min(c.stirrupFactor * c.barDiaMm, c.stirrupMaxMm),
           math.min(b, h),
         ),
         5,
       );
-      final sEnd = math.min(sMid, c.stirrupEndMm);
+      final sEndOrdinary = math.min(sMidOrdinary, c.stirrupEndMm);
+      // cl 6-8-2-2-3, printed p.6-84: in a seismic frame the critical region
+      // gets s0 and the rest of the storey 2 s0 capped at 200 - not the
+      // ordinary 15 phi / 100 at the ends. Applied only when the project says
+      // the columns are seismic; when nobody has said, the ordinary rules
+      // stand and the card says so.
+      final s0Seismic = seismicConfinementSpacing(
+        smallestBarMm: c.barDiaMm,
+        stirrupDiaMm: c.stirrupDiaMm,
+        leastSideMm: math.min(b, h),
+        fy: c.fy!,
+      );
+      final sMid = c.seismic == true
+          ? _floorTo(confinementSpacingElsewhere(s0Seismic.s0Mm), 5)
+          : sMidOrdinary;
+      final sEnd = c.seismic == true
+          ? _floorTo(s0Seismic.s0Mm, 5)
+          : sEndOrdinary;
+      // cl 6-8-2 (p.6-80): the critical region at each end of a SEISMIC column
+      // is the largest of a sixth of the clear height, the largest section
+      // dimension, and 500 mm. A column nobody has stated as seismic is not
+      // governed by that clause, so it keeps the app's own floor - which is
+      // the sheet's 450 - and the two numbers are not in conflict: they are
+      // the same rule in the two scopes it has.
+      final regionFloor = c.seismic == true ? 500.0 : c.confineMinMm;
       final confine = _ceilTo(
-        math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, c.confineMinMm)),
+        math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, regionFloor)),
         50,
       );
       final inner = (bx > 6 ? 1 : 0) + (bx >= 12 ? 1 : 0);
@@ -1355,6 +1469,10 @@ ColumnsDesign modelColumnDesign(
         columnSideMmByCode: columnSideMmByCode,
         floorsPerGroup: config.floorsPerGroup,
         cache: frameCache,
+        // The config's grades, not the project's: a caller that stated them has
+        // already answered the question the project read was asking.
+        fcu: config.fcu,
+        fy: config.fy,
       );
       // A line the loads cannot load is left out of the analysis, not solved
       // on a zero: the column under it then has no frame and is refused below
@@ -1414,7 +1532,12 @@ ColumnsDesign modelColumnDesign(
         orElse: () => null,
       );
       if (line == null) return null;
-      final d = designBeamLineWithLoads(model, line);
+      final d = designBeamLineWithLoads(
+        model,
+        line,
+        fcu: config.fcu,
+        fy: config.fy,
+      );
       return d == null ? null : (line, d);
     }
 

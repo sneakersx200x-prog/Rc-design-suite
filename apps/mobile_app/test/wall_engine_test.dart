@@ -60,7 +60,10 @@ void main() {
     // Z, AA, AB, AC
     expect(w.ac, closeTo(600000, 1e-9));
     const kFactor = 1 - 0.375 * 0.375; // 1 - (0.8*3000/(32*200))^2
-    expect(w.areq, closeTo(800 / (0.8 * 0.35 * 30 * kFactor), 1e-6));
+    // Pu is kN, the bracket is N/mm2: the area is 800 x 1000 / bracket, and
+    // this line used to pin the number without the thousand (30.5 mm2 for a
+    // wall whose As,min is then 0.2 mm2).
+    expect(w.areq, closeTo(800 * 1000 / (0.8 * 0.35 * 30 * kFactor), 1e-6));
     expect(w.asMinTotalMm2, closeTo(0.005 * w.areq!, 1e-9));
     expect(w.asMax, closeTo(24000, 1e-9));
 

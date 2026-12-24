@@ -6,12 +6,20 @@
 // come from it, and a failing one names the thickness the waist needs.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/stairs_project.dart';
 import 'package:astruct/stairs_screen.dart';
 
 void main() {
   testWidgets('the design tab prints the thickness check from the engine', (
     t,
   ) async {
+    // The stair designs on the project's grades; this test is about the
+    // thickness row, so it gives the project its two grades first.
+    StairsProject.shared.base = StairsProject.shared.base.copyWith(
+      fcu: 30,
+      fy: 400,
+    );
+    addTearDown(StairsProject.resetShared);
     t.view.physicalSize = const Size(1080, 3000);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);

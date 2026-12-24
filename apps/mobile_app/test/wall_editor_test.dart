@@ -75,10 +75,13 @@ void main() {
     final fields = find.byType(TextField);
     expect(
       fields,
-      findsNWidgets(16),
+      findsNWidgets(23),
       reason:
-          'name, the ten sheet inputs, qU, and the four that place the wall '
-          'in the plan',
+          'name, the ten sheet inputs, qU, the clear storey height hu, the four '
+          'that place the wall in the plan, and the four that the seismic '
+          'minimums of 6-8-3-3 need. 23, not the 22 the seismic branch '
+          'expected: that branch had no hu field, and the merge kept both it '
+          'and the four seismic ones',
     );
     await tester.enterText(fields.at(1), '250'); // t
     await tester.enterText(fields.at(2), '4000'); // L
@@ -88,6 +91,14 @@ void main() {
     await tester.enterText(fields.at(9), '1'); // bracing
     await tester.enterText(fields.at(10), '0.6'); // rho
     await tester.enterText(fields.at(11), '1200'); // Pu
+    // 17 to 22 are the bar diameter and the spacing the seismic minimums of
+    // 6-8-3-3 ask for, added after k. The seismic branch numbered these 16 to
+    // 21 because it had no hu field; hu now sits at 15, above k, so the whole
+    // tail moved by one. A blank stays blank here too.
+    await tester.enterText(fields.at(17), '12'); // vertical bar, mm
+    await tester.enterText(fields.at(18), '200'); // vertical spacing, mm
+    await tester.enterText(fields.at(21), '4'); // concentrated bars, each end
+    await tester.enterText(fields.at(22), '16'); // their diameter, mm
     await tester.pumpAndSettle();
 
     // The editor grew a support-case choice, so its foot is below the fold.
@@ -101,6 +112,14 @@ void main() {
     expect(rows.single['t'], 250);
     expect(rows.single['L'], 4000);
     expect(rows.single['Pu'], 1200);
+    // The two numbers 6-8-3-3-1 needs and a steel percentage does not give
+    // reach the file, and the two nobody typed stay blank.
+    expect(rows.single['barDia'], 12);
+    expect(rows.single['barSpacing'], 200);
+    expect(rows.single['endBars'], 4);
+    expect(rows.single['endBarDia'], 16);
+    expect(rows.single['hBarDia'], isNull);
+    expect(rows.single['hBarSpacing'], isNull);
     // A field left blank stays blank, not zero.
     expect(rows.single['M2'], isNull);
     // And a wall typed with no place carries none, so the 3D draws no wall for

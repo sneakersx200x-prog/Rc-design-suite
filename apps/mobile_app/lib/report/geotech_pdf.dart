@@ -27,6 +27,9 @@ class GeotechPdfReport {
     required this.pile,
     required this.group,
     required this.isDemo,
+    this.recommendation,
+    this.chosenKind,
+    this.chosenReason = '',
   });
 
   final String projectName;
@@ -60,6 +63,9 @@ class GeotechPdfReport {
     if (raw.trim().isEmpty) return null;
     final read = readBoreholes(raw);
     if (!read.hasHoles) return null;
+    // A page about the screen's sample would be a page about ground nobody
+    // surveyed, printed on the sheet that leaves the app and gets stamped.
+    if (soilIsSample(read.holes)) return null;
     final hole = read.holes.first;
     Map<String, dynamic> m = const {};
     try {
@@ -87,7 +93,25 @@ class GeotechPdfReport {
       qbCapKpa: num_('pileQbCap', 0),
     );
     final pile = pileCapacity(inputs);
-    final founding = num_('founding', 2);
+    // No default: a sheet that names a bearing layer on a depth nobody entered
+    // is a sheet about another foundation.
+    final founding = num_('founding', 0);
+    if (founding <= 0) return null;
+    // The soil's own verdict, from the same engine call the screen makes.
+    final recommendation = recommendFoundation(
+      FoundationInputs(
+        boreholes: read.holes,
+        foundingDepthM: founding,
+        allowableBearingKpa: num_('qAll', 0),
+      ),
+    );
+    final chosenIndex = (m['chosenKind'] as num?)?.toInt();
+    final chosenKind = chosenIndex == null
+        ? null
+        : FoundationKind.values[chosenIndex.clamp(
+            0,
+            FoundationKind.values.length - 1,
+          )];
     final group = pileGroup(
       totalLoadKN: num_('pileTotalLoad', 0),
       base: inputs,
@@ -103,8 +127,33 @@ class GeotechPdfReport {
       pile: pile,
       group: group,
       isDemo: isDemo,
+      recommendation: recommendation,
+      chosenKind: chosenKind,
+      chosenReason: m['chosenReason'] as String? ?? '',
     );
   }
+
+  /// The soil's verdict, the types it rejected, and the engineer's choice
+  /// where he made one. Null where the project has no soil, so the page is
+  /// not produced at all.
+  final FoundationRecommendation? recommendation;
+  final FoundationKind? chosenKind;
+  final String chosenReason;
+
+  /// This sheet on its own, for a test that wants to read what it drew.
+  Future<List<int>> build() async {
+    final f = await ReportFonts.load();
+    final doc = pw.Document(title: 'Foundation and piles — $projectName');
+    doc.addPage(page(f, doc));
+    return doc.save();
+  }
+
+  /// The recommendation's own caveat, in the language this sheet prints in.
+  ///
+  /// It comes from the engine's twin, not from a sentence written here: the
+  /// sheet and the screen have to say the same three things, and the only way
+  /// they cannot drift is one owner.
+  static String get caveatLine => foundationCaveatIn(arabic: kSheetIsArabic);
 
   /// The line the sheet prints about its own basis, above every number.
   static const String basisLine =
@@ -136,7 +185,9 @@ class GeotechPdfReport {
       // to draw. The flag is the shell's own for that case.
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
-      note: basisLine,
+      // The caveat is a paragraph, not a value in a column: it sits with the
+      // basis line, above the numbers, where a reader meets it before them.
+      note: '$basisLine\n\n$caveatLine',
       meta: [
         ('Hole', hole.id),
         (
@@ -152,12 +203,46 @@ class GeotechPdfReport {
           ReportShell.row(
             f,
             'Capacity source',
-            basisLine,
+            // A cell is a value, not a paragraph: the whole sentence in here
+            // broke a word on every line. The basis is the sheet's note.
+            'engineering practice, not a clause',
             '',
-            'practice',
+            'see the note above',
             'PRACTICE',
           ),
         ]),
+        if (recommendation != null)
+          ReportShell.section(f, 'FOUNDATION TYPE', [
+            ReportShell.row(
+              f,
+              'The soil recommends',
+              recommendation!.kind.labelEn,
+              '',
+              'from the boreholes and the founding level',
+              'PRACTICE',
+            ),
+            if (chosenKind != null && chosenKind != recommendation!.kind)
+              ReportShell.row(
+                f,
+                'The engineer chose',
+                chosenKind!.labelEn,
+                '',
+                chosenReason.isEmpty
+                    ? 'chosen against the recommendation, no reason entered'
+                    : chosenReason,
+                'YOUR CHOICE',
+              ),
+            for (final k in FoundationKind.values)
+              if (k != recommendation!.kind)
+                ReportShell.row(
+                  f,
+                  'Not ${k.labelEn}',
+                  '',
+                  '',
+                  'rejected by the soil; the reason is on the screen',
+                  'PRACTICE',
+                ),
+          ]),
         ReportShell.section(f, 'SOIL PROFILE', [
           for (final l in hole.layers)
             ReportShell.row(

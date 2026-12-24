@@ -210,7 +210,7 @@ void main() {
             openingLengthMm: 2600,
             openingWidthMm: 3400,
           ),
-          const StairInput(fcu: 25, coverMm: 20),
+          const StairInput(fy: 400, fcu: 25, coverMm: 20),
           'floor to floor ${h.round()} mm',
         );
       }
@@ -225,7 +225,7 @@ void main() {
           openingLengthMm: 6000,
           openingWidthMm: 1400,
         ),
-        const StairInput(fcu: 25, coverMm: 20),
+        const StairInput(fy: 400, fcu: 25, coverMm: 20),
         'one flight at ${h.round()} mm',
       );
     }
@@ -234,35 +234,53 @@ void main() {
   test('the landing anchorage is one set of numbers, and the check reads them', () {
     final d = _detail(
       const StairSpaceInput(),
-      const StairInput(fcu: 25, coverMm: 20),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
     // The fields the shop drawing prints: bearing, support, hook, and what they
-    // add up to.
+    // add up to. The support is the project's number, so a stair without one
+    // prints no width and the check fails: 350 mm was a constant inside the
+    // detailer, and it is gone.
     expect(d.bearingMm, 200);
-    expect(d.supportMm, 350);
+    expect(d.supportWidthMm, isNull);
     expect(d.hookAngleDeg, 90);
-    expect(d.availableMm, d.bearingMm + d.supportMm);
-    expect(d.availableMm, 550);
-    expect(d.ldHookedMm, closeTo(0.75 * d.ldMm, 1.0));
-    expect(d.availableMm, greaterThanOrEqualTo(d.ldHookedMm));
+    expect(d.availableMm, 0);
+
+    // With the project's beam stated, the same two numbers add up and the check
+    // reads them.
+    final stated = _detail(
+      const StairSpaceInput(),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20, supportWidthMm: 250),
+    );
+    expect(stated.supportWidthMm, 250);
+    expect(stated.availableMm, stated.bearingMm + 250);
+    expect(stated.availableMm, 450);
+    expect(stated.ldHookedMm, closeTo(0.75 * stated.ldMm, 1.0));
+    // 450 mm against 495 mm: the failure the constant was hiding.
+    expect(stated.availableMm, lessThan(stated.ldHookedMm));
 
     // The check judges the same two numbers, and says so in its own words.
-    final c = d.checks.firstWhere(
+    final c = stated.checks.firstWhere(
       (c) => c.name == 'Landing bars anchored into their support',
     );
-    expect(c.passes, isTrue);
-    expect(c.detail, contains(d.availableMm.toStringAsFixed(0)));
-    expect(c.detail, contains(d.ldHookedMm.toStringAsFixed(0)));
-    expect(c.detail, contains('${d.hookAngleDeg.toStringAsFixed(0)} deg hook'));
+    expect(c.passes, isFalse);
+    expect(c.detail, contains(stated.availableMm.toStringAsFixed(0)));
+    expect(c.detail, contains(stated.ldHookedMm.toStringAsFixed(0)));
+    expect(
+      c.detail,
+      contains('${stated.hookAngleDeg.toStringAsFixed(0)} deg hook'),
+    );
 
     // And the sheet prints them from the fields, not from a second sum.
     final headline = StairPdfReport(
       projectName: 'test',
       revision: 'A',
       date: DateTime(2026, 1, 1),
-      detail: d,
+      detail: stated,
     ).notes;
-    expect(headline, contains('${d.ldHookedMm.round()} mm with a 90 deg hook'));
+    expect(
+      headline,
+      contains('${stated.ldHookedMm.round()} mm with a 90 deg hook'),
+    );
     expect(headline, contains('${d.availableMm.round()} mm available'));
   });
 
@@ -276,7 +294,7 @@ void main() {
           openingLengthMm: 2600,
           openingWidthMm: 3400,
         ),
-        const StairInput(fcu: 25, coverMm: 20),
+        const StairInput(fy: 400, fcu: 25, coverMm: 20),
         'storey ${h.round()} mm',
       );
     }
@@ -301,7 +319,11 @@ void main() {
         greaterThanOrEqualTo(StairRules.comfortMin.value - 0.5),
       );
       expect(s.comfortMm, lessThanOrEqualTo(StairRules.comfortMax.value + 0.5));
-      checkOne(si, const StairInput(fcu: 25, coverMm: 20), '$n risers');
+      checkOne(
+        si,
+        const StairInput(fy: 400, fcu: 25, coverMm: 20),
+        '$n risers',
+      );
     }
   });
 
@@ -312,7 +334,7 @@ void main() {
     // a step inside the flight.
     final d = _detail(
       const StairSpaceInput(floorHeightMm: 3000),
-      const StairInput(fcu: 25, coverMm: 20),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
     final s = d.space;
     expect(s.goingsPerFlightList, isNotEmpty);
@@ -330,7 +352,7 @@ void main() {
   test('both ends of S1 are inside their landings, and the legs add up', () {
     final d = _detail(
       const StairSpaceInput(),
-      const StairInput(fcu: 25, coverMm: 20),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
     final s = d.space;
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
@@ -371,7 +393,7 @@ void main() {
   test('each geometry limit is its own check, with its own source', () {
     final d = _detail(
       const StairSpaceInput(),
-      const StairInput(fcu: 25, coverMm: 20),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
     StairCheck byName(String n) => d.checks.firstWhere((c) => c.name == n);
 
@@ -427,7 +449,7 @@ void main() {
     expect(s.comfortMm, greaterThanOrEqualTo(StairRules.comfortMin.value));
     expect(s.fits, isTrue);
 
-    final d = _detail(si, const StairInput(fcu: 25, coverMm: 20));
+    final d = _detail(si, const StairInput(fy: 400, fcu: 25, coverMm: 20));
     for (final c in d.checks.where(
       (c) => c.name == 'Riser, going and the comfort relation',
     )) {
@@ -456,7 +478,7 @@ void main() {
   test('the height he is looking at: 3.00 m is 18 risers, and 2.664 m is 16', () {
     final three = _detail(
       const StairSpaceInput(),
-      const StairInput(fcu: 25, coverMm: 20),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
     expect(three.space.risersTotal, 18);
     expect(three.space.riserMm.round(), 167);
@@ -467,7 +489,7 @@ void main() {
     // that reads 297 with 16 risers is a stair 2664 mm high, not 3000.
     final short = _detail(
       const StairSpaceInput(floorHeightMm: 2664),
-      const StairInput(fcu: 25, coverMm: 20),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
     expect(short.space.risersTotal, 16);
     expect(short.space.riserMm, 166.5);

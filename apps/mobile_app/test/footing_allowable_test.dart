@@ -28,6 +28,7 @@ void main() {
     final entered = sampleFootings(
       const FootingsConfig(
         qAllow: 250,
+        foundingDepth: 1.5,
         fcu: 30,
         fy: 400,
         serviceRatio: 1.44496908375492,
@@ -41,6 +42,7 @@ void main() {
     final zero = sampleFootings(
       const FootingsConfig(
         qAllow: 250,
+        foundingDepth: 1.5,
         fcu: 30,
         fy: 400,
         serviceRatio: 1.44496908375492,
@@ -60,11 +62,15 @@ void main() {
         capped: false,
       ),
     );
-    FootingsProject.shared.setAllowableBearing(180);
+    FootingsProject.shared
+      ..setAllowableBearing(180)
+      ..setFoundingDepth(1.5);
     expect(FootingsProject.shared.config.qAllow, 180);
     expect(FootingsProject.shared.design().results, isNotEmpty);
 
-    FootingsProject.shared.setAllowableBearing(null);
+    FootingsProject.shared
+      ..setAllowableBearing(null)
+      ..setFoundingDepth(1.5);
     expect(FootingsProject.shared.config.qAllow, isNull);
     expect(FootingsProject.shared.design().results, isEmpty);
   });

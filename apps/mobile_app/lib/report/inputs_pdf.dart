@@ -109,7 +109,11 @@ class InputsPdfReport {
       isDemo: isDemo,
       documentTitle: 'Inputs',
       meta: [
-        ('fcu / fy', '${_f(columns.fcu, 0)} / ${_f(columns.fy, 0)} N/mm²'),
+        (
+          'fcu / fy',
+          '${columns.fcu == null ? "not entered" : _f(columns.fcu!, 0)} / '
+              '${columns.fy == null ? "not entered" : _f(columns.fy!, 0)} N/mm²',
+        ),
         ('Covers', '4 families, see below'),
         ('Exposure', covers.exposure.label),
         (
@@ -122,7 +126,7 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'fcu',
-            _f(columns.fcu, 0),
+            columns.fcu == null ? 'not entered' : _f(columns.fcu!, 0),
             'N/mm²',
             'his Inputs C27; slabs, beams, columns, walls, footings and the cap all read it',
             'ARITHMETIC',
@@ -130,7 +134,7 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'fy',
-            _f(columns.fy, 0),
+            columns.fy == null ? 'not entered' : _f(columns.fy!, 0),
             'N/mm²',
             'his Inputs C28; every flexure routine in the set',
             'ARITHMETIC',
@@ -138,7 +142,9 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'fcu / γc, the design stress',
-            _f(0.67 * columns.fcu / 1.5, 2),
+            columns.fcu == null
+                ? 'not entered'
+                : _f(0.67 * columns.fcu! / 1.5, 2),
             'N/mm²',
             'k = 0.67 fcu / γc with γc 1.5, the stress block every section uses',
             'ARITHMETIC',
@@ -322,7 +328,9 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'Founding depth',
-            _f(footings.foundingDepth, 2),
+            footings.foundingDepth == null
+                ? 'not entered'
+                : _f(footings.foundingDepth!, 2),
             'm',
             'used by the footing sheets',
             'ARITHMETIC',

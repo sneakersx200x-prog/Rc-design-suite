@@ -421,13 +421,16 @@ class _LayoutScreenState extends State<LayoutScreen> {
         : (s.hasSevereWarning ? tr('REVIEW') : tr('SUGGESTION'));
     final stateColor = s == null
         ? context.palette.muted
-        : (s.hasSevereWarning ? MColors.review : MColors.blue500);
+        : (s.hasSevereWarning ? MColors.review : context.palette.inkSoft);
     return SheetScaffold(
       title: tr('Site layout'),
       subtitle: 'COLUMN GRID FROM THE PLOT',
       stateWord: stateWord,
       stateColor: stateColor,
       tabs: [tr('PLAN'), tr('COLUMNS'), tr('WHY')],
+      // The plan tab is long and it is read scrolled: a row cut in half by the
+      // tab strip reads as a fault, so the top of the list fades into the page.
+      fadeTop: true,
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: _tab == 0
@@ -446,8 +449,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
         padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: MColors.blue500.withValues(alpha: 0.08),
-          border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
+          color: context.palette.inkSoft.withValues(alpha: 0.08),
+          border: Border.all(
+            color: context.palette.inkSoft.withValues(alpha: 0.30),
+          ),
         ),
         child: Text(
           tr(
@@ -635,11 +640,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
               }),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _addMode
-                    ? MColors.blue500
+                    ? MColors.selection
                     : context.palette.inkSoft,
                 side: BorderSide(
                   color: _addMode
-                      ? MColors.blue500
+                      ? MColors.selection
                       : context.palette.fill.withValues(alpha: 0.25),
                 ),
                 padding: const EdgeInsets.symmetric(
@@ -930,11 +935,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
             color: on
-                ? MColors.blue500.withValues(alpha: 0.16)
+                ? MColors.selection.withValues(alpha: 0.16)
                 : context.palette.fill.withValues(alpha: 0.04),
             border: Border.all(
               color: on
-                  ? MColors.blue500.withValues(alpha: 0.75)
+                  ? MColors.selection.withValues(alpha: 0.75)
                   : context.palette.fill.withValues(alpha: 0.10),
             ),
           ),
@@ -1018,11 +1023,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
         const SizedBox(width: 8),
         // The floor under the thickness: 80 mm for a slab cast in place under
         // static loads, 120 mm under dynamic or moving loads, which the code does
-        // not define and he switches on himself (cl. 6-2-1-2-2 para 3, p. 6-4).
+        // not define and he switches on himself (cl. 6-2-1-2-1 item 3, p. 6-4).
         _metric(
           tr('Slab min'),
           '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm',
-          '${tr('slab engine')} · cl 6-2-1-2-2 (p.6-4) · ${tr('static loads')}',
+          '${tr('slab engine')} · cl 6-2-1-2-1 item 3 (p.6-4) · ${tr('static loads')}',
         ),
       ],
     );
@@ -1138,8 +1143,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
       padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: MColors.blue500.withValues(alpha: 0.06),
-        border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
+        color: context.palette.inkSoft.withValues(alpha: 0.06),
+        border: Border.all(
+          color: context.palette.inkSoft.withValues(alpha: 0.30),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1265,8 +1272,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
       child: OutlinedButton(
         onPressed: () => Navigator.of(context).pop<LayoutSuggestion>(s),
         style: OutlinedButton.styleFrom(
-          foregroundColor: MColors.blue500,
-          side: BorderSide(color: MColors.blue500.withValues(alpha: 0.7)),
+          foregroundColor: MColors.selection,
+          side: BorderSide(color: MColors.selection.withValues(alpha: 0.7)),
           padding: const EdgeInsets.symmetric(vertical: 13),
         ),
         child: Text(
@@ -1361,7 +1368,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: c.id == _selected
-                          ? MColors.blue500
+                          ? MColors.selection
                           : context.palette.ink,
                     ),
                   ),
@@ -1482,13 +1489,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ? '${s.worstWaiverMm.toStringAsFixed(0)} mm'
             : tr('not applicable'),
         s.waiverFyCorrectionPending
-            ? trf(
-                'cl 4-3-1-3(b) prints divide by Eq [4-81]; applied as a multiplier because division reverses the direction. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/t ratios are multiplied by 0.40 + fy/700 = {1} - REVIEW',
-                [
-                  (s.input.fyMpa ?? 0).toStringAsFixed(0),
-                  (0.40 + (s.input.fyMpa ?? 420) / 700).toStringAsFixed(3),
-                ],
-              )
+            ? trf(kWaiverFyCorrectionNote, [
+                (s.input.fyMpa ?? 0).toStringAsFixed(0),
+                // No fallback grade: this note is only printed when the
+                // project's steel grade differs from the table's 420, so the
+                // number is the project's own. A missing one prints «—».
+                (s.input.fyMpa == null
+                    ? '—'
+                    : (0.40 + s.input.fyMpa! / 700).toStringAsFixed(3)),
+              ])
             : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
             : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm
@@ -1504,7 +1513,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       _condition(
         tr('cl 6-2-1-3-2 · a/divisor'),
         gov == null ? '—' : '${gov.ratioThicknessMm.toStringAsFixed(0)} mm',
-        tr('never below 80 mm (cl 6-2-1-2-2 (p.6-4))'),
+        tr('never below 80 mm (cl 6-2-1-2-1 item 3 (p.6-4))'),
       ),
       _condition(
         tr('cl 4-3-1-3-2 · Eq 4-82'),
@@ -1562,7 +1571,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                         ? FontWeight.w700
                         : FontWeight.w400,
                     color: (t.angleDeg - s.angleDeg).abs() < 0.05
-                        ? MColors.blue500
+                        ? context.palette.inkSoft
                         : context.palette.inkSoft,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -1623,7 +1632,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 8.5,
                   letterSpacing: 0.5,
-                  color: MColors.blue500.withValues(alpha: 0.9),
+                  color: MColors.muted.withValues(alpha: 0.9),
                 ),
               ),
             ],

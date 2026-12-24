@@ -266,7 +266,7 @@ class FootingPdfReport {
               'd for shear',
               _f(g.dShear, 0),
               'mm',
-              'from one-way shear, cl 4-2-2-1',
+              'from one-way shear, cl 4-2-2-2 with eq 4-29, p.4-25',
               'ARITHMETIC',
             ),
             ReportShell.row(
@@ -290,9 +290,16 @@ class FootingPdfReport {
               'Thickness adopted',
               _f(g.thicknessMm, 0),
               'mm',
+              // The code's thickness rule, named: 6-7-1 for the floor and the
+              // column section, 4-2-2-2 for shear on the concrete alone (eq
+              // 4-29) and 4-2-2-3 for punching. Anchorage is not in this list,
+              // and the row above carries it as the bar's own length.
               'd actual ${_f(g.dActualMm, 0)} mm, so the depth check clears by '
-                  '${_f(g.dActualMm - g.dRequired, 0)} mm',
-              'ARITHMETIC',
+                  '${_f(g.dActualMm - g.dRequired, 0)} mm. cl 6-7-1, p.6-69: '
+                  'not less than 300 mm, not less than the smaller column '
+                  'dimension, with shear on the concrete alone per 4-2-2-2 '
+                  '(eq 4-29) and punching per 4-2-2-3',
+              'CLAUSE 6-7-1',
             ),
             ReportShell.row(
               f,
@@ -312,6 +319,37 @@ class FootingPdfReport {
                   '${_f(g.asMinTotalMm2, 0)} minimum',
               'ARITHMETIC',
             ),
+            // Eq [6-59], printed p.6-70. The band is a row, not a footnote:
+            // the report prints the spacing the strip is built at, and what
+            // uniform would have put there, so the reduction can be read off
+            // the page rather than reconstructed.
+            if (g.hasBandB)
+              ReportShell.row(
+                f,
+                'Band B, central strip',
+                '${g.bandBarsB} φ${_f(design.config.footingBarMm, 0)} '
+                    '@ ${_f(g.bandSpacingBMm, 0)}',
+                'mm',
+                'the middle ${_f(g.bandWidthBMm, 0)} mm carries '
+                    '${(g.bandShareB * 100).toStringAsFixed(0)}% of the B steel: '
+                    '${_f(g.bandSteelBMm2 / g.sizeBM, 0)} mm²/m in the strip '
+                    'against ${_f(g.asB, 0)} mm²/m spread evenly, the rest taken '
+                    'from the edges, cl 6-7-2-2-5, Eq [6-59], p.6-70',
+                'CLAUSE 6-7-2-2-5',
+              ),
+            if (g.hasBandL)
+              ReportShell.row(
+                f,
+                'Band L, central strip',
+                '${g.bandBarsL} φ${_f(design.config.footingBarMm, 0)} '
+                    '@ ${_f(g.bandSpacingLMm, 0)}',
+                'mm',
+                'the middle ${_f(g.bandWidthLMm, 0)} mm carries '
+                    '${(g.bandShareL * 100).toStringAsFixed(0)}% of the L steel: '
+                    '${_f(g.bandSteelLMm2 / g.sizeLM, 0)} mm²/m against '
+                    '${_f(g.asL, 0)} mm²/m spread evenly, cl 6-7-2-2-5, Eq [6-59]',
+                'CLAUSE 6-7-2-2-5',
+              ),
             ReportShell.row(
               f,
               'Bar length B / L',
@@ -330,12 +368,24 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
-              'Dowel compression length',
-              _f(g.dowelCompressionMm, 0),
+              'Dowel anchorage into the footing',
+              _f(g.anchorageMm, 0),
               'mm',
-              'against ${_f(g.availableEmbedmentMm, 0)} mm available; the tension length is '
-                  '${_f(g.dowelTensionMm, 0)} mm and is not needed where the column is in compression',
-              'ARITHMETIC',
+              // The length of the BAR, not the thickness of the CONCRETE. The
+              // two were one number in this engine and it put 714 mm on a
+              // footing the code gives 400: cl 4-2-5-1-ج sizes the bar,
+              // cl 6-7-1 sizes the footing, and neither may stand in for the
+              // other. The floor governs; eq 4-66's own value is named beside
+              // it so a reader who computes it finds it acknowledged.
+              '40 φ of cl 4-2-5-1-ج, p.4-51 governs; eq 4-66 (β 0.45 in '
+                  'compression, Table 4-8 p.4-53) gives '
+                  '${_f(g.dowelCompressionMm, 0)} mm and only beats the floor '
+                  'below about fcu 18. The footing gives '
+                  '${_f(g.dowelEmbedAvailableMm, 0)} mm below the column face'
+                  '${g.dowelBent ? ', so the dowel is bent and the tail is ${_f(g.dowelTailMm, 0)} mm' : ', so the dowel is straight'}'
+                  '. The tension length is ${_f(g.dowelTensionMm, 0)} mm and is '
+                  'not needed where the column is in compression',
+              'CLAUSE 4-2-5-1-ج',
             ),
             ReportShell.row(
               f,

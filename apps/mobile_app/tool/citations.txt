@@ -1,16 +1,334 @@
 # Every clause number the app cites, in two groups.
 #
 # VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.6-73 at 400 dpi: 6-7-3 gives the rigidity
+#   criterion K_r >= 0.50, and the adjacent spacing under the span limit as
+#   the other condition - either one makes the footing rigid. The engine
+#   carried 0.050 and required both, and this reading is what corrected it.
+6-7-3
+# verified - read on printed p.4-62: 4-3-1-3-1-2 is the creep-factor clause, and
+#   Eq [4-73], alpha = xi / (1 + 50 rho'), is printed with it. The register had
+#   put [4-73] on 4-3-1-3-2, whose equation is [4-82] on p.4-66 - two clauses
+#   mixed in one note, which is how a code ends up citing an equation from a
+#   clause it never read.
+4-3-1-3-1-2
+# verified - read on printed p.6-87: the strong-column weak-beam order,
+#   sum M_c >= 1.2 sum M_g, is Eq. [6-62] under item (ج) of the columns clause
+#   of the adequate grade, whose page heading prints 6-8-2-3 "columns of frames
+#   of adequate ductility" (item 6-8-2-4 (ب), p.6-85, points at 6-8-2-3-2 for
+#   column ties). This entry said 6-8-2-4 for a while: that is the joints
+#   clause of the LIMITED grade, p.6-85, which asks for lambda = 1.00 and the
+#   type-1 confinement factor k - not this equation, and not this page.
+#   read again 2026-12-24 on the page image at 200 dpi: items (أ) 300 mm and
+#   the preferred 0.40, (ب) 20 d_b along the beam, (ج) Eq [6-62] above
+#   0.04 A_g f_cu, and (و), which sends the column's tie requirements to "the
+#   clause (6-8-2-3-2)" - this same clause. That is a self-reference in the
+#   print, not a second clause: the requirements it names are the ones printed
+#   under 6-8-2-2-3, and that is the clause the app holds an adequate frame's
+#   column ties to. Recorded here as a reading note; 6-8-2-3-2 is still the
+#   number of the column clause of the adequate grade.
+6-8-2-3-2
+# verified - read in the 2025 print and recorded in docs/references/
+#   ecp203-readings.md with the page, the offset and the text as printed:
+#   6-3-1-7 printed 6-37 (PDF 228), 6-3-1-9 printed 6-39 (PDF 230),
+#   6-5-3 printed 6-63 (PDF 254).
+6-3-1-7
+6-3-1-9
+6-5-3
+# verified - read on printed p.4-4 (PDF 84) and p.4-11 (PDF 91) in the 445-page
+#   2025 copy, at 200 dpi and then at 150 dpi on the page itself: 4-2-1-2 is
+#   "القطاعات المعرضة لعزوم انحناء", and Eq [4-1] is printed under it on p.4-4.
+#   The combined flexure-and-axial clause that carries Eq [4-12-a] follows it on
+#   p.4-11. The equation number and the page were both read; the clause number
+#   is written here in the form the register uses (ح for 8, not 4).
+4-2-1-2
+# verified - read on printed p.3-5 (PDF 79) in the 2025 copy: 3-2-1-2-3 is the
+#   resistance-reduction-factor clause, and it prints gamma_c = 1.50 as Eq
+#   [3-15-a] and gamma_s = 1.15 as Eq [3-15-b], with the e/t increase for members
+#   under axial compression and bending as [3-16-a] and [3-16-b].
+3-2-1-2-3
+# verified - read on printed p.6-54 (PDF 245) in the 2025 copy: 6-4-7-5 is the
+#   load-contour method, Eq [6-47] (Mx/M'x)^alpha_c + (My/M'y)^alpha_c <= 1, with
+#   Table (6-12-ج) giving alpha_c 1.20 / 1.25 / 1.30 / 1.40 by Pu(applied)/Pu.
+6-4-7-5
 # text prints. A number in this group is a claim this repository stands behind.
 #
+# verified - read on printed p.6-84 (PDF 275) at 250 dpi: 6-8-2-2-2 is the beam
+#   clause of the limited grade - items (أ) to (هـ), with the stirrup limits
+#   h/4, 8 d_b, 24 d_s and 200 mm in (د) and min(h/2, 200) in (هـ). The 200 is
+#   printed on the page, and it is what separates this grade from the 150 of
+#   6-8-2-3-1.
+6-8-2-2-2
+# verified - read on printed p.6-86 (PDF 279) at 250 dpi: 6-8-2-3-1 is the beam
+#   clause of the adequate grade. Item (د) computes the shear from the probable
+#   moments and neglects the concrete's shear resistance; item (هـ) puts the
+#   first link within 50 mm of the support face and the spacing at the least of
+#   h/4, 8 d_b at 420, 6 d_b at 500, 24 d_s and 150 mm; item (و) takes the rest
+#   of the span at the lesser of h/2 and 200. The 150 is printed.
+6-8-2-3-1
+# verified - read on printed p.6-85 (PDF 278) at 600 dpi: 6-8-2-4 is "beam and
+#   column joints in frames of limited ductility". Item (أ) applies the joint
+#   requirements of 6-2-6 with the design shear forces computed using the
+#   overstrength factor lambda = 1.00 and the type-1 joint confinement factor k
+#   of table 6-15; item (ب) continues column ties inside the beam-column
+#   connection as 6-8-2-3-2 states. It is not the strong-column weak-beam clause
+#   and it is not on p.6-87 - that is 6-8-2-3 (ج), corrected 2026-12-24.
+6-8-2-4
+# verified - read on printed p.4-43 (PDF 123) at 250 dpi: 4-2-3 is the ultimate
+#   torsion limit state - heading printed 3-2-4 «حالة حد المقاومة القصوى في اللي»
+#   with "Ultimate Torsion Strength Limit State" beside it, Eq [4-57]
+#   q_tu = M_tu/(2 A_o t_e), and items أ-د. The same page carries 4-2-3-1
+#   (critical sections, printed 1-3-2-4) and 4-2-3-2 (the nominal shear stresses,
+#   printed 2-3-2-4). The groups print reversed, so a checker reading the printed
+#   order alone would call this clause a transposition; the page governs.
+4-2-3
+# verified - read on printed p.6-63 (PDF 254) at 250 dpi: 6-5-3 is the walls
+#   clause; its heading is «الحوائط الخرسانية التي تعتبر في حكم غير المسلحة» and
+#   the paragraph under it applies the earlier clauses' reinforcement ratios and
+#   a 120 mm minimum thickness.
+6-5-3
+# absent - not determined
+# 4-2-5-1-1 is not a number the print contains. 4-2-5-1 (length
+#   of bond, p.4-50) prints its parts as letters: the footnote under table 4-9 on
+#   p.4-53 cites «البند (٤-٢-٥-١-ج)». The code now cites 4-2-5-1 and names the
+#   item in words. No replacement number is invented for the -1.
+4-2-5-1-1 | not printed: 4-2-5-1 has lettered items, not numbered sub-clauses
+# verified - read on printed p.4-47 (PDF 127) at 250 dpi, 2026-12-24: the heading
+#   printed on the page is the redistribution of torsion moments «إعادة توزيع
+#   عزوم اللي للمنشآت غير المحددة إستاتيكياً», under figure (22-4) and after the
+#   Asl,min of Eq [4-63-b]. The digits print with the chapter's groups reversed,
+#   so the page reads ٤-٣-٢-٤ for the app's 4-2-3-4. Read to settle a doubt: the
+#   index also lists 4-3-2-4 at p.4-70, and the two subjects are opposites. The
+#   top of p.4-70 was read too and carries no such heading - it is the k and k2
+#   coefficients for the effective flange width, Eq [4-86] - so the page, not the
+#   index, is what decides.
+4-2-3-4
+# verified - read on printed p.6-69 (PDF 260) at 600 dpi, 2026-12-24: 6-7-1 is
+#   the general considerations of the foundations clause, and its item ٥ is the
+#   minimum thickness: a separate or connected reinforced footing not less than
+#   300 mm, a pile cap not less than 400 mm, and in both cases not less than the
+#   smaller dimension of the column, meeting the shear stresses of «البند
+#   (٤-٢-١-٢)» and the punching shear of «البند (٤-٢-٢-٣)» as printed - both
+#   references reversed like every other number in this chapter.
+6-7-1-5
+# verified - read on printed p.6-63 (PDF 254) at 600 dpi, 2026-12-24: 6-5-3 is
+#   the clause on concrete walls taken as unreinforced, and its first item (printed
+#   ١-٣-٥-٦) is the design rule: check that no tension and no shear stress beyond
+#   the permitted values of table 6-1 reaches the section, and that secondary
+#   tension from shrinkage, temperature and the like does not crack it; a wall
+#   designed by the simplified method of «البند (٢-١-٢-٥-٦)» may take a 20 %
+#   reduction of its ultimate resistance when equation [6-75] gives it.
+6-5-3-1
+# verified - same page: item (printed ٣-٣-٥-٦) sets the minimum eccentricity for
+#   design at not less than 0.05t or 20 mm, whichever is greater.
+# verified - read on printed p.6-70 (PDF 261, footer «صفحة رقم: ٧٠-٦») at 600 dpi,
+#   2026-12-24: item (printed ٥-٢-٢-٧-٦) is the steel distribution of a
+#   rectangular footing - uniform along the long direction, and the short
+#   direction's steel concentrated as A_sm centred on the column over a length
+#   equal to the short side or the column dimension parallel to the long side
+#   plus the footing thickness, whichever is greater, with A_sm/A_s = 2B'/(A+B')
+#   in Eq [6-59].
+6-7-2-2-5
+# verified - read on printed p.6-78 (PDF 269) at 600 dpi, 2026-12-24: 6-8 is the
+#   special requirements for seismic loads, 6-8-1 its general clause, and 6-8-1-1
+#   defines the structural elements it names - a beam is one in bending with
+#   axial compression not above 0.04 A_g f_cu, a column one above it, a frame is
+#   its beams and columns with their joints, a shear wall resists the seismic
+#   forces and is the element whose length is five times its thickness or more,
+#   and a ductile shear wall is the reinforced one.
+6-8
+6-8-1
+6-8-1-1
+# verified - read on printed p.6-81 (PDF 272) at 600 dpi: 6-8-2 is the
+#   requirements for seismic frames and 6-8-2-1 its general clause - the beam
+#   axis may sit no further than a quarter of the column dimension from the
+#   column centre, measured across the beam axis (fig 6-36), and the beam width
+#   is at least the lesser of the column width plus the beam depth and twice the
+#   column width.
+6-8-2
+6-8-2-1
+# verified - read on printed p.6-82 (PDF 273) at 600 dpi: 6-8-2-2 is the
+#   requirements for limited-ductility frames, and its 6-8-2-2-1 is the flat
+#   slab: every moment transferred from the slab to the column is carried by the
+#   column strip alone, the negative moment by the effective width of 3t on each
+#   side of the column, and the effective width's steel is at least half the
+#   column strip's.
+6-8-2-2
+6-8-2-2-1
+# CORRECTED 2026-12-24, the same day: this entry used to register 4-2-1-2-4 from
+#   printed p.4-2. That number is not printed. The items on p.4-2 belong to
+#   4-2-1-1, whose heading is on p.4-1 and whose numbered items run ١ to ١١
+#   across pp.4-1 to 4-4; 4-2-1-2 does not start until p.4-4 and has lettered
+#   sub-clauses only. The item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses
+#   must satisfy the cracking limit state, pointing at cl 2-4-3 - and it says
+#   nothing about minimum steel, which is why the torsion note that cited it for
+#   minimum steel had the number removed rather than replaced with a guess.
+4-2-1-1-4
+# verified - read on printed p.4-64 (PDF 144, footer «صفحة رقم: ٤-٦٤») at 600
+#   dpi, 2026-12-24: 4-3-1-3 is «نسبة البحر الخالص إلى العمق الكلي ما لم يتم حساب
+#   الترخيم» - the span/depth ratio that stands in place of a deflection
+#   calculation. Its sub-clause -1, p.4-64, is «الكمرات والبلاطات ذات الاتجاه
+#   الواحد والكوابيل».
+4-3-1-3
+# verified - read on printed p.4-65 (PDF 145) at 600 dpi: table (4-10) is headed
+#   «نسبة البحر الخالص إلى العمق الكلي (L/d)» and its rows read 25/28/31/10 for
+#   solid slabs, 20/23/24/8 for ribbed slabs and buried beams, 12/14/16/5 for
+#   stiff beams, the four columns being simply supported, continuous one end,
+#   continuous both ends, cantilever. The engine's solid-slab row is 25/28/31/10.
+#   Item (ب) states the table at f_y = 420 and, for f_y up to 500, DIVIDES the
+#   table's values by Eq [4-81] = 0.40 + f_y/700; above 500 the deflection is
+#   calculated. Items (ج) and (د): the table does not apply to ribbed members
+#   carrying elements a deflection would damage, nor to spans over 6 m or
+#   cantilevers over 2 m.
+4-3-1-3-1
+# verified - read on printed p.4-66 (PDF 146) at 600 dpi: 4-3-1-3-2 is «حالة
+#   البلاطات ذات الاتجاهين المرتكزة على كمرات جاسئة» and Eq [4-82] is printed
+#   there: t = a (0.85 + f_y/1600) / (15 + 25/(b/a) + 10 beta_p), with beta_p the
+#   ratio of the continuous edges' length to the perimeter, and t not less than
+#   100 mm.
+4-3-1-3-2
+# verified - read on printed p.4-4 (PDF 84) at 600 dpi, 2026-12-24: 4-2-1-2 is
+#   «القطاعات المعرضة لعزوم انحناء / Sections Subjected to Flexure». It carries
+#   no numbered sub-clauses: its sub-clauses are lettered, أ to ح, on pp.4-4 to
+#   4-10, and any numbered item sits under a letter (4-2-1-2-ح-1 to -ح-3).
+4-2-1-2
+# verified - read on printed p.4-64 (PDF 144, footer «صفحة رقم: ٤-٦٤») at 600
+#   dpi, 2026-12-24: 4-3-1-3 is «نسبة البحر الخالص إلى العمق الكلي ما لم يتم حساب
+#   الترخيم» - the span/depth ratio that stands in place of a deflection
+#   calculation. Its sub-clause -1, p.4-64, is «الكمرات والبلاطات ذات الاتجاه
+#   الواحد والكوابيل».
+# verified - read on printed p.4-65 (PDF 145) at 600 dpi: table (4-10) is headed
+#   «نسبة البحر الخالص إلى العمق الكلي (L/d)» and its rows read 25/28/31/10 for
+#   solid slabs, 20/23/24/8 for ribbed slabs and buried beams, 12/14/16/5 for
+#   stiff beams, the four columns being simply supported, continuous one end,
+#   continuous both ends, cantilever. The engine's solid-slab row is 25/28/31/10.
+#   Item (ب) states the table at f_y = 420 and, for f_y up to 500, DIVIDES the
+#   table's values by Eq [4-81] = 0.40 + f_y/700; above 500 the deflection is
+#   calculated. Items (ج) and (د): the table does not apply to ribbed members
+#   carrying elements that a deflection would damage, nor to spans over 6 m or
+#   cantilevers over 2 m.
+# verified - read on printed p.4-66 (PDF 146) at 600 dpi: 4-3-1-3-2 is «حالة
+#   البلاطات ذات الاتجاهين المرتكزة على كمرات جاسئة» and Eq [4-82] is printed
+#   there: t = a (0.85 + f_y/1600) / (15 + 25/(b/a) + 10 β_p), with β_p the ratio
+#   of the continuous edges' length to the perimeter, and t not less than 100 mm.
+# verified - read on printed p.6-83 (PDF 274) at 600 dpi: 6-8-2-2-2 is the beams
+#   of limited-ductility frames - the support's top steel carries at least a
+#   third of the negative moment, stirrups start within 50 mm of the face and
+#   their spacing is the least of h/4, 8 d_b, 24 d_s and 200 mm, and elsewhere
+#   half the depth or 200 mm.
+6-8-2-2-2
+# verified - read on printed p.6-84 (PDF 275) at 600 dpi: 6-8-2-2-3 is the
+#   columns of limited-ductility frames - stirrup spacing in the critical
+#   region the least of 8 d_b at f_y 420 and 6 d_b at f_y 500, 24 d_s, and half
+#   the smaller column dimension.
+#   page: printed p.6-84 (PDF 275), read at 600 dpi
+6-8-2-2-3
+# verified - read on printed p.6-86 (PDF 279) at 600 dpi: 6-8-2-3 is the
+#   requirements for adequate-ductility frames - no flat slabs as part of them -
+#   and 6-8-2-3-1 is their beams: width not less than 300 mm nor less than
+#   250 mm deep, and the support section resists at least half the negative
+#   moment.
+6-8-2-3
+6-8-2-3-1
+
+# verified - read on printed p.6-90 (PDF 283) at 600 dpi, 2026-12-24: 6-8-3 is the
+#   requirements for shear walls, 6-8-3-1 its scope (the walls of 6-8 that are
+#   part of the seismic system, with 6-5's recommendations not allowed outside
+#   what this clause says), and 6-8-3-2 their concrete dimensions, meeting 6-5-2-1-1
+#   and fig 6-42's thickness.
+6-8-3
+6-8-3-1
+6-8-3-2
+# verified - read on printed p.6-91 (PDF 284) at 600 dpi: 6-8-3-3 is the
+#   reinforcement of shear walls, 6-8-3-3-1 the vertical distributed steel
+#   (0.0025 of the section, bars 10 mm or more, spacing 200 mm or less),
+#   6-8-3-3-2 the horizontal distributed steel (the same three limits, and closed
+#   hoops of 8 mm or a quarter of the vertical bar tying both faces at four
+#   points per square metre where the vertical steel passes one per cent), and
+#   6-8-3-3-3 the concentrated vertical steel at each end, corners and wall
+#   intersections - 12 mm bars, 0.1 per cent of the gross section outside the
+#   critical region and 0.2 per cent inside, at each end.
+6-8-3-3
+6-8-3-3-1
+6-8-3-3-2
+6-8-3-3-3
+# verified - read on printed p.6-61 (PDF 252) ٢٤ ديسمبر: 6-5-2-2-1 is the
+#   shear-friction clause for a corbel, and the app cited 6-5-2-2-1-2, a
+#   numbered item inside it rather than a clause of its own.
+6-5-2-2-1
+
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
+# pending - cited in lib/ and in no other group: added because a number in the
+#   code that the register does not know is a number nobody is waiting to read.
+#   The seven-chapter numbers carry 201 because they are wind clauses: the
+#   file that cites them is registered 201, and the code is written here so
+#   the register cannot move one into the concrete book.
+#   read ٢٤ ديسمبر: chapter 3 has no clause 3-5 in either book. p.3-5 of the
+#   2025 print (PDF 79) prints 3-2-1-2, the strength-reduction factor gamma;
+#   the chapter-3 index (PDF 9-11) ends at 3-3 internal forces p.3-6, and the
+#   2012 index ends at 3-3 as well. Neither 3-5-3 nor 3-5-3-10 nor table (3-16)
+#   exists, so the citation itself is wrong, not just its number.
+#   ---
+#   MOVED 2026-12-24: 7-1-3, 7-5-3, 7-5-4, 7-5-5, 7-5-6, 7-6-5 and 7-6-6 are
+# pending - read only as a comment, and the chapter 3 index has not said
+#   the last word: the citation file says neither 3-5-3 nor 3-5-3-10 nor
+#   table (3-16) exists, and that comment is not a reading. Pending until
+#   the index settles it, because verified would tell the user a clause
+#   was read and absent would tell him it does not exist - neither is
+#   established by a note in this file.
+3-5-3
+3-5-3-10
+
+#   verified below from the chapter file guide/WIND-201.md, which carries the
+#   number, the clause text as printed and the page for each of them. The
+#   source recorded there is the chapter file, not a reading of the wind pages
+#   on the scan: this agent has not opened PDF 105 to 121.
+#   What is left here, and why:
+#   7-4-2 has no entry at all in the chapter file - no title, no text, no page.
+#   7-6-7 to 7-6-11 have a title, a printed page (99 to 103) and the table each
+#   one points at, and no clause text: a title is not a reading, so they stay.
+# verified - read on printed p.6-37 (PDF 228) at 250 dpi. The page prints its
+#   groups reversed, so the heading reads «٦-١-٣-٦ القطاعات الحرجة للعزوم وقوى
+#   القص» and the clause the app cites is 6-3-1-6, in the 6-3-1 family (effective
+#   span and critical sections). Items: (١) critical section for moments -
+#   support face for negative, zero-shear section for positive; (٢) the shear
+#   critical section at the support face, fig 6-21, except item 3; (٣) half the
+#   effective depth from the face where the reaction presses at the section,
+#   fig 6-22. Corrected from 6-1-3-6 on 2026-12-24.
+6-3-1-6
+6-8-2-2-3
 # and it must not be read as one. The list exists so a new number cannot arrive
 # silently and the two known-wrong numbers cannot come back; tool/citecheck.py
 # reports the two counts separately so the difference does not blur with time.
 #
 # To move a number from PENDING to VERIFIED: read the clause, then move the line.
 #
+# verified - ECP 201 (2012) chapter 7, read ٢٤ ديسمبر on the printed pages. Offset
+#   +24 confirmed from the footers: PDF 123 = p.99, 124 = 100, 125 = 101,
+#   126 = 102, 127 = 103, 110 = 86. Page, printed form and text are recorded in
+#   docs/app-clause-scan.md. Four of the six print the groups reversed, so the
+#   number is the reverse of what the page shows.
+#   p.86 (PDF 110) printed 2-4-7: V is taken from table (7-1) by building site,
+#     nearest listed site for unlisted areas; table (7-1) basic wind speed V is
+#     on the same page (Cairo 33, coastal 36, Marsa Matruh 42).
+#   p.99 (PDF 123) printed 7-6-7: Ce on surfaces with contracts, table (7-8),
+#     figure (7-9-a).
+#   p.100 (PDF 124) printed 8-6-7: Ce on domes, table (7-8), figure (7-9-b).
+#   p.101 (PDF 125) printed 9-6-7: Cf on canopies, table (7-9), figure (7-10).
+#   p.102 (PDF 126) printed 10-6-7: Cf on lattice towers, table (7-10), with
+#     items 2-10-6-7 (triangular section) and 3-10-6-7 (square section,
+#     diagonal direction 1 + 0.75e, capped at 1.20).
+#   p.103 (PDF 127) printed 11-6-7: Cf on lattice frames, table (7-11).
+201 7-4-2
+201 7-6-7
+201 7-6-8
+201 7-6-9
+201 7-6-10
+201 7-6-11
 # verified
+# verified - read on printed p.6-77 (PDF 268) ٢٤ ديسمبر: the page prints
+#   «٣-١-٥-٧-٦» = 6-7-5-1-3 «تسليح علوي لأعمدة تتعرض لقوى شد من الزلازل».
+#   Recorded with its page in docs/app-clause-scan.md.
 # verified - read on printed p.6-3: 6-2-1-1-1 is the slab's effective span, the
 #   greater of the clear span plus the slab thickness and 1.05 times the clear
 #   span, and never more than the centre-to-centre distance. Read on the 2025
@@ -18,6 +336,19 @@
 #   the register before only as a workbook cell, which is a citation of his file
 #   and not a reading of the code.
 6-2-1-1-1
+# verified - read on printed p.6-84 (PDF 275 and 277, both carry the page):
+#   6-8-2-2-3 sets the confinement spacing s0 of a column in a seismic frame -
+#   the least of eight times the smallest longitudinal bar at f_y 420, six
+#   times it at 500, 24 times the stirrup diameter, half the least section
+#   dimension, and 150 mm; the first stirrup at s0/2 from the beam face, the
+#   rest of the storey 2 s0 capped at 200 mm. The same page numbers the
+#   limited-ductility frame's version of the rule 6-8-2-3-2.
+# verified - read on printed p.6-69 (PDF 260): 6-7-1 «اعتبارات عامة» carries
+#   numbered items ١ to ٥. Item 3 is the shrinkage and temperature steel:
+#   0.10% of the concrete section and not less than 20% of the main steel where
+#   the bars are perpendicular to the tension steel. Item 2 is the five 12 mm
+#   bars per metre, and item 5 the 300 mm minimum haunch depth.
+6-7-1-3
 4-2-2-3
 6-6-1
 6-8-3-4
@@ -37,9 +368,63 @@
 6-38
 6-39
 6-3-1-8
-4-3-1-3
-4-3-1-3-1
-4-3-1-3-2
+# verified - read on printed p.137-138 (PDF 162-163): clause 8-7-3-2-3 is in ECP
+#   201, the 2011 loads code, chapter 8 - the page header says so - and not in
+#   203. It is the distribution of the storey forces to the resisting elements by
+#   their actual stiffness, with the stiff walls. The app cited it as 203, which
+#   was a citation of the wrong document; the number and the code are now right.
+8-7-3-2-3
+# verified - the clause that defines the bundle's equivalent diameter phi-e:
+#   4-2-5-1 «طول التماسك», printed p.4-50 per the code's own contents list
+#   (docs/clause-index-ch4.tsv: 4-2-5-1, p.4-50), and item و of it is the
+#   definition cl. 7-3-3-1 points at. Read on 2026-12-24 at 1600 dpi by the
+#   guide agent, who reports the reference printing five groups - ٤ · ٢ · ٥ ·
+#   ١ · و - with no zero in it, and there is no 4-2-0 row anywhere in the
+#   chapter 4 index. This entry was a workbook cell before (Inputs!I466), and a
+#   cell is not a reading; the page and the index are.
+4-2-5-1
+
+# verified from the chapter file - the number, the clause text as printed and
+#   the page are all in guide/WIND-201.md, which was read page by page by the
+#   guide agent. This agent has NOT read the wind pages on the scan, so the
+#   source of these seven is the chapter file and not a page reading, and the
+#   line says so. A number whose chapter-file entry carries a title and a page
+#   but no clause text stays pending: a title is not a reading.
+#
+# verified from the chapter file, printed p.81 (PDF 105) - 7-1-3, the two-face
+#   rule: the design wind load on walls, partitions and every part of the
+#   building exposed to pressure or suction on both its faces is the algebraic
+#   sum of the pressure or suction on the first face and on the second.
+201 7-1-3
+# verified from the chapter file, printed p.88 - 7-5-3: the exposure factor k is
+#   calculated from table (7-3), so k is read from a printed table and not from
+#   a formula. 7-5-4: for EXTERNAL pressure z is the height of the place where
+#   the external pressure is wanted, measured from ground. 7-5-5: for INTERNAL
+#   pressure, z is the mean level of the storey under consideration for a
+#   building of separate storeys, and otherwise the mean height of the openings
+#   weighted by their areas, Eq (7-5). 7-5-6: for the total force F, z is the
+#   height of the place where the total force is wanted.
+201 7-5-3
+201 7-5-4
+201 7-5-5
+201 7-5-6
+# verified from the chapter file, printed p.96 (PDF 120) - 7-6-5: the total wind
+#   forces on fences, signboards and the like are Eq (7-3) with C_f from figure
+#   (7-7), and the clause says the force is to be taken into account when the
+#   foundations are designed.
+201 7-6-5
+# verified from the chapter file, printed p.97 (PDF 121) - 7-6-6: C_f for
+#   chimneys, minarets, masts and cylindrical structures comes from table (7-6),
+#   and the external pressure coefficient C_e from table (7-7) and figure (7-8).
+201 7-6-6
+
+# verified - read on printed p.81 (PDF 105): clause 7-1-4 is ECP 201 chapter 7,
+#   the wind chapter - an unusual shape or a roof that can vibrate takes the
+#   hourly mean wind speed at the nearest weather station. The code is written
+#   beside the number because the file that cites it is registered 201 anyway;
+#   the register now takes the code per clause, which is what lets a file cite
+#   two books.
+201 7-1-4
 
 # verified - read on the page the register names, so the numbers the app
 #   re-pointed onto are claims and not substitutes. 6-4-2 is the clause the
@@ -57,6 +442,20 @@
 #   ductile-shear note for what the page is, not for the lambda the old note
 #   claimed on it - the register's reading records no lambda of 1.25 there.
 6-9-5
+#   page: printed p.6-97 (PDF 290), read on the page
+6-9-5-1
+#   page: printed p.6-97 (PDF 290), read on the page
+6-9-5-2
+#   page: printed p.6-97 (PDF 290), read on the page
+6-9-5-3
+#   read again on printed p.6-97 (PDF 290) at 300 dpi on 2026-12-24, the page's own
+#   text: 6-9-5-1 allows force transfer through any of grouted joints, shear keys,
+#   mechanical splices, bar splices, reinforced topping or a combination, with
+#   mechanical splices preferred alongside grouted joints or shear keys in
+#   buildings of three storeys or more; 6-9-5-2 sets capacity by analysis or test
+#   and, where shear is the primary load, refers to بند (٤-٢-٢-٤) - the printed
+#   groups of 4-2-2-4; 6-9-5-3 takes the relative stiffness, the maximum strength
+#   and the ductility of different materials into account.
 
 # verified - ECP 201 (2012) chapter 8, pp.108-158, and ECP 203/2025 6-8, pp.6-78 to
 #   6-94, and 203 3-2-1-1 pp.3-2 to 3-4. Each number below is the one the page
@@ -70,6 +469,41 @@
 #   clear storey height in the critical region, with 6-1-2-5.
 6-8-3-1
 6-8-3-2
+# verified - 203 6-8-3-3, read on printed p.6-91 (PDF 284, offset +193) from 300
+#   dpi crops of the page, sha256 of the print
+#   322001330e316b4caf0adf09b9f7bf982b8e13e37f5956961f548957b4a8ec84. The
+#   reading is recorded in docs/references/wall-seismic-minimums-2025.md, made
+#   by the seismic-engine pass that owns the wall clauses; this file cites it.
+#   «تسليح حوائط القص»: two layers of steel on both faces, the distributed
+#   vertical and horizontal steel per 6-8-3-3-1 and 6-8-3-3-2, and concentrated
+#   vertical steel per 6-8-3-3-3. 6-8-3-3-1: total vertical distributed steel on
+#   both faces >= 0.25 % of the section, bar >= 10 mm, vertical spacing
+#   <= 200 mm. 6-8-3-3-2: horizontal distributed >= 0.25 %, bar >= 10 mm,
+#   spacing <= 200 mm; and where the vertical distributed steel is over 1 % of
+#   the section, closed ties >= 8 mm or 0.25 d_b (the larger), through the
+#   thickness, >= 4 points per square metre. 6-8-3-3-3: concentrated vertical
+#   steel at every wall end, at corners and at wall intersections, figure 6-43,
+#   its ties per 6-8-2-3-2.
+6-8-3-3
+6-8-3-3-1
+6-8-3-3-2
+6-8-3-3-3
+# verified - 203 6-56, read on printed p.6-61: Pu = 0.8 [0.35 f_cu A_c
+#   (1 - (kH/32t)^2)], and the k here is the end-restraint factor with three
+#   printed values (0.8 / 1.0 / 2.0), NOT the k of Eqs 6-54/6-55, which is the
+#   effective-length factor. The reading is in apps/mobile_app/guide/READINGS.md
+#   (p.6-61) and the wall guide's card WALL-11 carries the equation. This row
+#   was owed because the wall screen marked the equation unverified while the
+#   repository already held the page and the text.
+6-56
+# verified - 203 6-5-2-2-1, read on printed p.6-61 (PDF 252, footer ٦-٦١): the
+#   heading «التسليح الرأسي» under 6-5-2-2, whose items are the 0.50 % floor on
+#   A_c,req and the 4 % ceiling, the Table (6-14) cases, the 10 mm bar and the
+#   200 mm spacing, and - the line this row is registered for - «على ألا تقل نسبة
+#   التسليح الرأسي الكلي عن ٠٫٤٠٪», a 0.40 % floor on the TOTAL vertical steel
+#   (distributed plus the concentrated bars at the ends), not on the distributed
+#   part alone.
+6-5-2-2-1
 6-9-4
 6-9-4-2
 #   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed
@@ -104,15 +538,14 @@
 8-8-2-6
 8-8-3-2
 3-2-1-1
-6-8-2-1
-6-8-2-3
-6-8-2-3-2
 
 # printed order - a number cited only to say what the print calls another
 #   clause. 203 prints this one with its groups reversed.
 2-1-1-2-3 | the printed number of clause 3-2-1-1 (203 pp.3-2 to 3-4)
 
 # workbook - copied from a cell in his workbook, not read from the code
+#   MOVED 2026-12-24: 4-2-5-1 left this group for verified above, on the page
+#   its index row names (p.4-50) and the 1600 dpi read of the reference to it.
 #   number | cell. A number here is the workbook's claim, not this
 #   repository's: it is not verified against the code and it must not be
 #   printed as if it were. The cell is the evidence and it is required.
@@ -133,7 +566,6 @@
 4-2-3-3 | المدخلات Inputs!I704
 4-2-4-1 | المدخلات Inputs!A908
 4-2-4-2 | كاب خوازيق Pile Cap!B169
-4-2-5-1 | المدخلات Inputs!I466
 4-2-5-3 | المدخلات Inputs!A380
 4-2-5-3-1 | الكمرات Beams!CJ50
 4-2-5-4 | المدخلات Inputs!A2161
@@ -277,63 +709,29 @@
 6-11 | 6-6-2 p.6-70 (cl 6-6-1 refers to it as clause 6-11)
 8-1-2-6 | 6-3-1-8 p.6-38 (the workbook's mirrored number for the flange width)
 
-4-3-1-3
 4-2-4-5-4-1
 6-2-1-3-2
 6-2-1-3-4
 6-5-2-6 | unused since the citation was corrected to 6-5-2-2-1-2, p.6-61; kept so the register still says what it used to believe
-6-8-1
+# pending - read with a reason but no page: 6-2-3, 6-5-3-3 and 6-7-5-1-3 were
+#   moved to verified during the 24 Dec citation sweep with the rule they carry
+#   and without the printed page beside them. A verified number without a page
+#   is a claim this repository cannot show, so they are pending again until the
+#   page is read and named.
+6-2-3
+6-5-3-3
+6-7-5-1-3
+
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
-4-3-1-3-2
-6-9-5
-#   6-9-5 «تصميم الوصلات ومناطق الارتكاز», printed ص.٦-٩٧ - footer «٩٧-٦»,
-#   PDF 289, read on the page ٢٤ ديسمبر. Items: 6-9-5-1 force transfer by
-#   grouted joints, shear keys, mechanical splices, bar splices, reinforced
-#   topping, or a combination, mechanical preferred with grouted joints or
-#   shear keys in buildings of three storeys or more; 6-9-5-2 capacity by
-#   analysis or test, and when shear is the primary load the print refers to
-#   بند (٤-٢-٢-٤) - NOT 4-2-4-2; 6-9-5-3 different materials take relative
-#   stiffness, maximum strength and ductility into account.
-6-9-5-1
-6-9-5-2
-6-9-5-3
-#   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed
-#   ص.٦-٩٦ (footer «٩٦-٦», PDF ٢٨٨) - precast columns by 1.4 A_g, precast walls
-#   by two ties of at least 45 kN each, and load-bearing precast walls of three
-#   storeys or more by 22 kN/m ties. ٦-٩-٥-٣ on printed ص.٦-٩٧ (footer «٩٧-٦»,
-#   PDF ٢٨٩) - different-material joints take relative stiffness, maximum
-#   strength and ductility into account. The parent 6-9-5 stays pending because
-#   its other two items were not read here.
-
-8-1-2
-8-4-1
-8-4-1-1
-8-4-2-1-3
-8-4-2-1-4
-8-4-2-2
-8-4-2-5
-8-4-2-6
-8-4-2-7
-8-6-3-2
-8-6-3-3
-8-7-1
-8-7-3
-8-7-3-2-1
-8-7-3-2-2
-8-7-3-2-4
-8-7-3-3
-8-7-3-5-1
-8-7-4
-8-8-2-2
-8-8-2-4
-8-8-2-6
-8-8-3-2
-3-2-1-1
-6-8-2-1
-6-8-2-3
-6-8-2-3-2
+# de-duplicated 2026-12-24: the chapter-8 family and 3-2-1-1 were listed twice -
+#   once in the verified group above, with the guide files that read them, and once
+#   here as pending. They are read, so the pending copy goes. This is a de-duplication,
+#   not a new reading: the evidence for those numbers is still the guide files named
+#   above, and this agent has not re-read them page by page.
+#   6-9-5 and its three items moved to the verified group on 2026-12-24, read on
+#   printed p.6-97 (PDF 290).
 
 # printed order - a number cited only to say what the print calls another
 #   clause. 203 prints this one with its groups reversed.
@@ -360,7 +758,6 @@
 4-2-3-3 | المدخلات Inputs!I704
 4-2-4-1 | المدخلات Inputs!A908
 4-2-4-2 | كاب خوازيق Pile Cap!B169
-4-2-5-1 | المدخلات Inputs!I466
 4-2-5-3 | المدخلات Inputs!A380
 4-2-5-3-1 | الكمرات Beams!CJ50
 4-2-5-4 | المدخلات Inputs!A2161
@@ -500,36 +897,18 @@
 6-11 | 6-6-2 p.6-70 (cl 6-6-1 refers to it as clause 6-11)
 8-1-2-6 | 6-3-1-8 p.6-38 (the workbook's mirrored number for the flange width)
 
-4-3-1-3
 4-2-4-5-4-1
 6-2-1-3-2
 6-2-1-3-4
 6-5-1
 6-5-2-6
-6-8-1
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
-4-3-1-3-2
-6-9-5
-#   6-9-5 «تصميم الوصلات ومناطق الارتكاز», printed p.6-97 (footer «٩٧-٦», PDF
-#   289 - corrected ٢٤ ديسمبر: PDF 290 is printed ٦-٩٨, not ٦-٩٧). Item 6-9-5-3
-#   was read here on the page: «عند تصميم وصلات ذات مواد مختلفة الخواص
-#   الإنشائية يجب أخذ الجساءة النسبية للمواد وأقصى مقاومة لها ومطويلتها في
-#   الاعتبار». The other two items:
-#   read by the register agent on ٢٤ ديسمبر, not by this guide. Pending here on
-#   purpose - a second-hand read is not this repository's claim. Its items:
-#   6-9-5-1 force transfer (grout, shear keys, mechanical or bar splices,
-#   reinforced topping), 6-9-5-2 capacity by analysis or test (shear primary ->
-#   4-2-4-2), 6-9-5-3 different materials. The engine cites the parent for the
-#   beam-column joint lambda = 1.25 and does not say which item.
-6-3-1-7
-6-3-1-9
-6-5-3
-#   the plain-concrete wall class; the parent of 6-5-3-6 (workbook cell
-#   فحص هندسي Engineering QA!I1656). The class itself is not in a workbook cell
-#   and its limits have not been read on the page yet, so its own numbers are
-#   not printed on the screen.
+# CORRECTED 2026-12-24: this pending entry is gone. 6-9-5 is verified above,
+#   and the correction it carried - that PDF 290 is printed ٦-٩٨ and not ٦-٩٧ -
+#   is wrong. PDF 290's own footer, read at 300 dpi today, is «صفحة رقم: ٩٧-٦»,
+#   and the page carries the 6-9-5 heading and its three items.
 
 # pending - cited by the seismic engine and not read here
 #   8-4-1-4 - the seismic engine takes the higher of the two design ground
@@ -539,4 +918,24 @@
 #   read that page in this repository, so the number stays pending - a branch's
 #   note is not a reading, and the note that keeps the two values is what stops
 #   the next person simplifying them into one.
+#   read ٢٤ ديسمبر: p.8-4 (PDF 335) prints 8-4-1 with items 1, 2 and 3 only and
+#   then 8-4-2 cement on the same page; p.8-5 (PDF 336) runs 8-4-3 aggregate to
+#   8-4-6 mixing water, admixtures and curing compounds. The chapter-8 index
+#   lists 8-4-1-1, 8-4-1-2 and 8-4-1-3 and nothing more, so 8-4-1-4 does not
+#   exist on any page. Nearest clause is 8-4-1-3 concrete core test, p.8-17.
 8-4-1-4
+
+# pending - 6-8-1-3 and 6-1-7, added 2026-12-24 with the column seismic block.
+#   The page p.6-80 (PDF 271) was read as an image at 200 dpi and it prints the
+#   requirements: the critical region of a column (the largest of a sixth of the
+#   clear height, the largest section dimension and 500 mm), no plain round bars
+#   in the longitudinal steel, and the concrete grade not below 25 N/mm2, with
+#   the effective stiffness sent to 6-1-7. What the page image does NOT carry is
+#   the clause heading: it starts mid-clause, and the register (guide/
+#   FIXES-SEISMIC.md) records the number as 6-8-1-3 on p.6-80 while 6-8-2's
+#   heading is read on p.6-81. So the text is read and the number is the
+#   register's, which is why the two sit here as pending and not as verified.
+#   column_engine.dart cites the same page as "cl 6-8-2, p.6-80"; that number
+#   belongs to the clause that starts on p.6-81.
+6-8-1-3
+6-1-7

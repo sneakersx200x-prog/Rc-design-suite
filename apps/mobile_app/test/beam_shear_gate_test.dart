@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_engine.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 BeamResult _beam({double qSupport = 100}) => designBeam(
   width: 250,
@@ -22,6 +24,20 @@ BeamResult _beam({double qSupport = 100}) => designBeam(
 );
 
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test('q_umax follows Eq 4-27 at fcu 30', () {
     final r = _beam();
     // MIN(0.70 sqrt(30/1.5), 4.4) = 3.1305 N/mm2, the sheet's Inputs!C185.

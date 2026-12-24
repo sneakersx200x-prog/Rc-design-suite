@@ -6,16 +6,31 @@
 // another is a failure here, not a rounding difference.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/beam_engine.dart';
 import 'package:astruct/beam_interaction.dart';
 import 'package:astruct/beam_loads.dart';
+import 'package:astruct/beam_design.dart';
 import 'package:astruct/building_model.dart';
 
+import 'schedule_materials_fixture.dart';
+
+late BuildingModel model;
+late BeamLine line;
+late BeamLineDesign designed;
+late BeamDesign design;
+late BeamDesignInputs inputs;
+
 void main() {
-  final model = BuildingModel();
-  final line = model.beamLines.first;
-  final designed = designBeamLineWithLoads(model, line)!;
-  final design = designed.design;
-  final inputs = designed.inputs;
+  // A beam is designed on the project's grades, and a project with none designs
+  // nothing: the design is built after the fixture, not before it.
+  setUpAll(() {
+    projectWithMaterials();
+    model = BuildingModel();
+    line = model.beamLines.first;
+    designed = designBeamLineWithLoads(model, line)!;
+    design = designed.design;
+    inputs = designed.inputs;
+  });
 
   test('the curve and the engine are one relation, solved both ways', () {
     final curve = BeamFlexureCurve.of(design, inputs);
@@ -35,7 +50,9 @@ void main() {
 
   test('the minimum steel is drawn where the engine puts it', () {
     final curve = BeamFlexureCurve.of(design, inputs);
-    // The engine's own line: max(0.225 sqrt(fcu)/fy, 1.1/fy) b d.
+    // The old line was max(0.225 sqrt(fcu)/fy, 1.1/fy) b d and it gave 351.997
+    // here. It is kept as the old number, not as the assertion: the clause
+    // (٤-٢-١-٢-٤-ج) has three parts and that product is only the first of them.
     final byHand =
         (0.225 * (inputs.fcu > 0 ? _sqrt(inputs.fcu) : 0) / inputs.fy >
                 1.1 / inputs.fy
@@ -43,7 +60,33 @@ void main() {
             : 1.1 / inputs.fy) *
         design.widthMm *
         design.dBottomMm;
-    expect(curve.asMinMm2, closeTo(byHand, 1e-6));
+    expect(byHand, closeTo(351.9973248466794, 1e-6));
+    // The engine's floor is the clause's three parts, and on this section the
+    // percentage floor governs: 0.25 percent of A_c, the mild figure standing
+    // in because nobody has said which steel this beam is.
+    final clause = beamAsMinMm2(
+      widthMm: design.widthMm,
+      effectiveDepthMm: design.dBottomMm,
+      depthMm: design.depthMm,
+      fcu: inputs.fcu,
+      fy: inputs.fy,
+      asFlexMm2: design.asPosMm2,
+      flangeWidthMm: inputs.flangeWidthMm,
+      flangeThicknessMm: inputs.flangeThicknessMm,
+    );
+    // A_c = 250*500 + (650-250)*140 = 181000 mm2, so 0.25 percent is 452.5.
+    // The old floor was 351.997 and it is the same 351.997 the by-hand product
+    // above still gives: the engine moved because the clause's percentage floor
+    // is on the section the concrete actually has, and the slab over the beam
+    // is part of it. The mild 0.25 percent is standing in because no caller
+    // says which steel this beam is yet.
+    expect(clause.acMm2, closeTo(181000, 1e-9));
+    expect(clause.percent, 0.25);
+    expect(clause.governing, 'percentage of A_c');
+    expect(clause.mm2, closeTo(452.5, 1e-9));
+    expect(clause.mm2, greaterThan(byHand));
+    expect(curve.asMinMm2, closeTo(clause.mm2, 1e-6));
+    expect(design.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(curve.momentAtMinSteelKNm, greaterThan(0));
     // Below the minimum is out of range; the minimum itself is in.
     expect(curve.steelInRange(curve.asMinMm2 * 0.9), isFalse);

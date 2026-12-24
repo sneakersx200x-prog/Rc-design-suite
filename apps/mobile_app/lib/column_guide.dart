@@ -1,3 +1,4 @@
+import 'guide_numbers.dart';
 import 'eq/eq_node.dart';
 
 // GENERATED from columns-guide.json — do not hand-edit.
@@ -25,6 +26,10 @@ class ColumnGuideStep {
   final List<ColumnClause> clauses;
   final ColumnStepStatus status;
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const ColumnGuideStep({
     this.id = '',
     required this.key,
@@ -36,6 +41,7 @@ class ColumnGuideStep {
     required this.clauses,
     required this.status,
     this.eq,
+    this.numbers = const [],
   });
 }
 
@@ -299,7 +305,7 @@ const List<ColumnGuideStep> columnGuideSteps = [
     title: 'حد إجهاد الخضوع للصلب الطولي',
     check: 'إجهاد الخضوع المدخل للصلب الطولي مقابل حد ٤٢٠ ن/مم².',
     cell: 'إجهاد الخضوع لصلب التسليح الطولي في الأعمدة لا يزيد على ٤٢٠ ن/مم².',
-    note: 'ص.٤-١٢، تعريف f_y في معادلة ٤-١٢: «إجهاد الخضوع لصلب التسليح الطولي — يشترط ألا يزيد إجهاد الخضوع لصلب التسليح الطولي عن ٤٢٠ ن/مم²»، ونفس الشرط على f_yp للكانات الحلزونية.\n\n**مفيش في المحرك أي فحص لإجهاد الخضوع** — fy بيدخل كمدخل وبيتحسب بيه من غير حد أقصى، فقيمة أكبر من ٤٢٠ بتعدي من غير تحذير. ومفيش خطوة في المحرك بتفرض الحد ده.',
+    note: 'ص.٤-١٢، تعريف f_y في معادلة ٤-١٢: «إجهاد الخضوع لصلب التسليح الطولي — يشترط ألا يزيد إجهاد الخضوع لصلب التسليح الطولي عن ٤٢٠ ن/مم²»، ونفس الشرط على f_yp للكانات الحلزونية.\n\n**مفيش في المحرك أي فحص لإجهاد الخضوع** — fy بيدخل كمدخل وبيتحسب بيه من غير حد أقصى، فقيمة أكبر من ٤٢٠ بتعدي من غير تحذير. ومفيش خطوة في المحرك بتفرض الحد ده.\n\n**⚠️ «٤-١٢-أ» مش بند — ده تعريف رمز جوه معادلة ٤-١٢، فاتشال من الإحالات واتساب في النص.**',
     clauses: [
       ColumnClause('٤-١٢-أ (تعريف f_y في معادلة ٤-١٢)', '٤-١٢'),
       ColumnClause('معادلة ٤-٦١ (f_y-st)', '٤-١٢'),

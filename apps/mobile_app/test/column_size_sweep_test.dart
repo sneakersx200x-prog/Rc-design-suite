@@ -18,7 +18,7 @@ double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
 
 void main() {
   test('every published size carries its own demand, over eight building shapes', () {
-    const c = ColumnsConfig();
+    const c = ColumnsConfig(fcu: 30, fy: 400);
     final cases = <String, BuildingModel>{
       'demo': BuildingModel(),
       'light 8': BuildingModel(loads: loadsFor(8)),

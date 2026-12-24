@@ -12,6 +12,9 @@ import 'design/site_geometry.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'plan_draw_section.dart';
+import 'plan_editor/plan_doc.dart';
+import 'plan_editor/plan_editor_screen.dart';
+import 'plan_editor/plan_to_model.dart';
 import 'layout_engine.dart';
 import 'layout_screen.dart';
 import 'number_input.dart';
@@ -28,6 +31,9 @@ class PlanScreen extends StatefulWidget {
   @override
   State<PlanScreen> createState() => PlanScreenState();
 }
+
+/// The selection colour, named once for this screen.
+const Color _accent = MColors.selection;
 
 class PlanScreenState extends State<PlanScreen> {
   // His own grid: three spans of 5 m across, two of 6 m deep on a new project,
@@ -50,6 +56,10 @@ class PlanScreenState extends State<PlanScreen> {
   late final TextEditingController _columnSide;
   late final TextEditingController _beamWidth;
   late final TextEditingController _slabThickness;
+  // The plan as he drew it on the drawing sheet. Kept here so leaving the sheet
+  // and coming back shows the same drawing, and so the columns he placed can be
+  // read as the model's grid.
+  PlanDoc _drawn = PlanDoc.empty;
 
   // A span of 5.0 m is shown as "5", not "5.0": the fields are numbers he
   // reads and retypes, not a formatted report.
@@ -330,7 +340,7 @@ class PlanScreenState extends State<PlanScreen> {
       title: 'Model',
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
       stateWord: trf('{0} COLUMNS', ['${cols.length}']),
-      stateColor: MColors.blue500,
+      stateColor: MColors.selection,
       tabs: const ['PLAN', 'ELEMENTS', '3D'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -447,7 +457,9 @@ class PlanScreenState extends State<PlanScreen> {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 11,
-            color: hours == null ? context.palette.fail : context.palette.muted,
+            // Not entered is not failed: a red "no fire period set" tells the
+            // user a result went wrong when he has simply not answered yet.
+            color: hours == null ? context.palette.muted : context.palette.ink,
           ),
         ),
         const SizedBox(height: 6),
@@ -490,6 +502,370 @@ class PlanScreenState extends State<PlanScreen> {
         ),
       ],
     );
+  }
+
+  /// The spans the grid had before the drawing changed them, and what the
+  /// drawing's columns said. Kept so "رجّع بحوري" puts back what he had, and so
+  /// the notice can name the grid it made.
+  ({List<double> x, List<double> y})? _spansBeforeDrawing;
+  String? _gridNotice;
+  String? _gridRefusal;
+
+  void _openDrawing() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlanEditorScreen(
+          initial: _drawn,
+          onChanged: (d) {
+            setState(() => _drawn = d);
+            // The grid follows the columns as they are drawn. A drawing that
+            // places columns where the beams are not is a screen drawing one
+            // building and designing another, and the difference does not show
+            // until the sheets print.
+            _followDrawing(d);
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Reads the drawn columns as a grid, and moves the bays to it.
+  ///
+  /// Only when they are a grid: the same X lines crossed with the same Y lines,
+  /// every intersection filled. Anything else is reported as what it is, with
+  /// the column that is not on a line, and the bays stay where they were - a
+  /// drawing is not rounded onto a grid it does not have.
+  void _followDrawing(PlanDoc d) {
+    if (d.columns.isEmpty) {
+      setState(() {
+        _gridNotice = null;
+        _gridRefusal = null;
+      });
+      return;
+    }
+    final g = DrawnGrid.of(d);
+    if (g == null || !g.isComplete) {
+      setState(() {
+        _gridNotice = null;
+        _gridRefusal = _whyNotAGrid(d, g);
+      });
+      return;
+    }
+    final sameX = _sameSpans(g.xSpans, [
+      for (final c in _x) parseNumber(c.text) ?? 0,
+    ]);
+    final sameY = _sameSpans(g.ySpans, [
+      for (final c in _y) parseNumber(c.text) ?? 0,
+    ]);
+    if (sameX && sameY) {
+      setState(() {
+        _gridNotice = null;
+        _gridRefusal = null;
+      });
+      return;
+    }
+    final before = (
+      x: [for (final c in _x) parseNumber(c.text) ?? 0],
+      y: [for (final c in _y) parseNumber(c.text) ?? 0],
+    );
+    final old = [..._x, ..._y];
+    setState(() {
+      _spansBeforeDrawing = before;
+      _x
+        ..clear()
+        ..addAll([
+          for (final v in g.xSpans) TextEditingController(text: _fmt(v)),
+        ]);
+      _y
+        ..clear()
+        ..addAll([
+          for (final v in g.ySpans) TextEditingController(text: _fmt(v)),
+        ]);
+      _off.clear();
+      _stair = null;
+      _gridRefusal = null;
+      _gridNotice =
+          '${tr('The bays came from the drawn columns')}: '
+          '${g.xSpans.length} × ${g.ySpans.length}, '
+          '${g.widthM.toStringAsFixed(2)} × ${g.depthM.toStringAsFixed(2)} m';
+    });
+    _record();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final c in old) {
+        c.dispose();
+      }
+    });
+  }
+
+  bool _sameSpans(List<double> a, List<double> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if ((a[i] - b[i]).abs() > 0.005) return false;
+    }
+    return true;
+  }
+
+  /// What is wrong with the drawn columns, in the words of the drawing: the
+  /// column that shares no line with any other, or the intersections that are
+  /// missing.
+  String? _whyNotAGrid(PlanDoc d, DrawnGrid? g) {
+    if (d.columns.length < 2)
+      return tr('Two columns at least are needed for a grid');
+    for (final c in d.columns) {
+      final sharesX = d.columns.any(
+        (o) => o.id != c.id && (o.at.dx - c.at.dx).abs() <= 0.03,
+      );
+      final sharesY = d.columns.any(
+        (o) => o.id != c.id && (o.at.dy - c.at.dy).abs() <= 0.03,
+      );
+      if (!sharesX && !sharesY) {
+        return trf('{0} is not on a line with any other column', [c.id]);
+      }
+    }
+    if (g != null && g.present < g.expected) {
+      return trf('The grid has a hole: {0} of {1} crossings carry a column', [
+        '${g.present}',
+        '${g.expected}',
+      ]);
+    }
+    return tr('The drawn columns are not a complete grid');
+  }
+
+  /// Puts the bays back the way they were before the drawing moved them.
+  void _restoreSpans() {
+    final before = _spansBeforeDrawing;
+    if (before == null) return;
+    final old = [..._x, ..._y];
+    setState(() {
+      _spansBeforeDrawing = null;
+      _gridNotice = null;
+      _x
+        ..clear()
+        ..addAll([
+          for (final v in before.x) TextEditingController(text: _fmt(v)),
+        ]);
+      _y
+        ..clear()
+        ..addAll([
+          for (final v in before.y) TextEditingController(text: _fmt(v)),
+        ]);
+      _off.clear();
+    });
+    _record();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final c in old) {
+        c.dispose();
+      }
+    });
+  }
+
+  /// Put the drawn columns into the model, but only when they are a grid the
+  /// engines can compute from: the same X lines crossed with the same Y lines,
+  /// every intersection filled. A drawing that is not a grid is not rounded
+  /// onto one here.
+  void _useDrawnColumns() {
+    final g = DrawnGrid.of(_drawn);
+    if (g == null || !g.isComplete) return;
+    final old = [..._x, ..._y];
+    setState(() {
+      _x
+        ..clear()
+        ..addAll([
+          for (final v in g.xSpans) TextEditingController(text: _fmt(v)),
+        ]);
+      _y
+        ..clear()
+        ..addAll([
+          for (final v in g.ySpans) TextEditingController(text: _fmt(v)),
+        ]);
+      _off.clear();
+      _stair = null;
+    });
+    _record();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final c in old) {
+        c.dispose();
+      }
+    });
+  }
+
+  /// The way into the drawing sheet, and what came back from it.
+  List<Widget> _drawingEntry() {
+    final b = _drawn.bounds;
+    final g = DrawnGrid.of(_drawn);
+    final complete = g != null && g.isComplete;
+    final t = MTypeSheet.of(context);
+    return [
+      InkWell(
+        onTap: _openDrawing,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(13, 10, 11, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: MColors.selection.withValues(alpha: 0.12),
+            border: Border.all(
+              color: MColors.selection.withValues(alpha: 0.55),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.architecture,
+                size: 18,
+                color: MColors.selection,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('DRAW THE PLAN'),
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10,
+                        letterSpacing: 1.4,
+                        fontWeight: FontWeight.w800,
+                        color: MColors.selection,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${tr('Two taps draw a wall.')} ${tr('One tap places a column.')}',
+                      style: t.meta.copyWith(fontFamily: 'Manrope'),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: MColors.selection,
+              ),
+            ],
+          ),
+        ),
+      ),
+      if (!_drawn.isEmpty) ...[
+        const SizedBox(height: 8),
+        Text(
+          '${_drawn.walls.length} ${tr('walls')} · ${_drawn.columns.length} ${tr('columns')}'
+          '${b == null ? '' : '  ·  ${b.width.toStringAsFixed(2)} × ${b.height.toStringAsFixed(2)} m'}',
+          style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.4),
+        ),
+        if (_gridNotice != null) ...[
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.fromLTRB(11, 9, 9, 9),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: _accent.withValues(alpha: 0.55)),
+              color: _accent.withValues(alpha: 0.10),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.grid_on_outlined, size: 15, color: _accent),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    _gridNotice!,
+                    style: t.meta.copyWith(
+                      fontFamily: 'Manrope',
+                      height: 1.35,
+                      color: _accent,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                TextButton(
+                  onPressed: _restoreSpans,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    minimumSize: const Size(0, 28),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    tr('رجّع بحوري'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      color: _accent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (complete && _gridNotice == null) ...[
+          const SizedBox(height: 6),
+          InkWell(
+            onTap: _useDrawnColumns,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: MColors.selection.withValues(alpha: 0.45),
+                ),
+                color: MColors.selection.withValues(alpha: 0.07),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.grid_on_outlined,
+                    size: 16,
+                    color: MColors.selection,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      tr('USE THE DRAWN COLUMNS'),
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 9.5,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: MColors.selection,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${g.present} / ${g.expected}',
+                    style: t.meta.copyWith(
+                      fontFamily: 'Manrope',
+                      color: MColors.selection,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 16,
+                    color: MColors.selection,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ] else if (_gridRefusal != null || g != null)
+          Text(
+            _gridRefusal ?? tr('The drawn columns are not a complete grid'),
+            style: t.meta.copyWith(
+              fontFamily: 'Manrope',
+              height: 1.4,
+              color: MColors.review,
+            ),
+          ),
+      ],
+    ];
   }
 
   void _setFirePeriod(double hours) {
@@ -592,13 +968,14 @@ class PlanScreenState extends State<PlanScreen> {
           OutlinedButton(
             onPressed: () => setState(() => _markingStair = !_markingStair),
             style: OutlinedButton.styleFrom(
+              // A blue-grey pair written into the screen: the second source of
+              // colour again, this time as literals. The button is the accent
+              // when it is armed and the muted ink when it is not.
               foregroundColor: _markingStair
-                  ? MColors.blue500
-                  : const Color(0xFF9FB2C7),
+                  ? MColors.selection
+                  : MColors.mutedSheet,
               side: BorderSide(
-                color: _markingStair
-                    ? MColors.blue500
-                    : const Color(0xFF2E4257),
+                color: _markingStair ? MColors.selection : MColors.borderDeep,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               minimumSize: const Size(0, 30),
@@ -796,6 +1173,8 @@ class PlanScreenState extends State<PlanScreen> {
       // The surface is the project's own footprint, not a 20 by 15 sheet: the
       // plan he draws on is the plan he has, so the drawing fills the surface
       // instead of sitting in the bottom half of an empty one.
+      ..._drawingEntry(),
+      const SizedBox(height: 12),
       PlanDrawSection(metresAcross: m.widthM, metresDeep: m.depthM),
       const SizedBox(height: 18),
     ];
@@ -1091,15 +1470,16 @@ class _PlanInk {
   final Color grid, panel, node, ring;
 
   factory _PlanInk.of(SheetPalette p) => _PlanInk(
-    // The brand blue carries the grid in both themes; the light theme's is the
-    // darker one, so the lines read on paper without being redrawn.
-    grid: p.brand.withValues(
-      alpha: p.brightness == Brightness.light ? 0.65 : 0.55,
+    // The grid is the page's own ink, not the accent: a drawing's grid is grey
+    // on black, and a blue grid on a black page reads as a highlight that means
+    // something. The accent is for what is chosen.
+    grid: p.ink.withValues(
+      alpha: p.brightness == Brightness.light ? 0.45 : 0.28,
     ),
-    // A tint of the grid, not a surface colour: the panels are the page with a
-    // little ink in it, never a filled block.
-    panel: p.brand.withValues(
-      alpha: p.brightness == Brightness.light ? 0.05 : 0.07,
+    // A tint of the same ink, not a surface colour: the panels are the page
+    // with a little ink in it, never a filled block.
+    panel: p.ink.withValues(
+      alpha: p.brightness == Brightness.light ? 0.04 : 0.05,
     ),
     node: p.ink,
     ring: p.ground,

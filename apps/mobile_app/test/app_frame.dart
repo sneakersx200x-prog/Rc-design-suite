@@ -68,7 +68,10 @@ Widget appFrame(Widget home, {Brightness brightness = Brightness.dark}) {
 /// levels enters the survey here. These are the numbers the app used to open
 /// on - BM1 +12.500, backsight 1.420, ground 2.315, finished floor 1.905 - so
 /// the figures the suite already holds (HI +13.920, NGL +11.605, FFL +12.015,
-/// column length 16.696) are the same figures.
+/// column length 16.91) are the same figures. The column length follows the
+/// footing thickness of cl. 6-7-1 (p.6-69), 500 mm on this project: it read
+/// 16.696 while the thickness was the 714 mm of the 40 phi dowel rule, which
+/// cl. 4-2-5-1-c (p.4-51) sets on anchorage and not on the concrete's depth.
 void enterSurvey({
   double bmLevel = 12.5,
   double backsight = 1.420,
@@ -162,6 +165,7 @@ void enterFootingInputs({
   final ratio = sampleFootingsConfig.serviceRatio!;
   FootingsProject.shared
     ..setAllowableBearing(qAllow)
+    ..setFoundingDepth(1.5)
     ..setMaterials(fcu: fcu, fy: fy)
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
 }

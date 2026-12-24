@@ -26,7 +26,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('the file lands on disk as a PDF, named after the project', () async {
     final tmp = Directory.systemTemp.createTempSync('astruct-report');
-    final design = workbookDesign();
+    final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
     final g = design.groups.first;
     final name = ReportAction.fileName(
       'Column ${g.code}',
@@ -60,7 +60,7 @@ void main() {
   });
 
   test('a project sheet carries the project and no demo line', () async {
-    final design = workbookDesign();
+    final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
     final bytes = await ColumnPdfReport(
       projectName: 'Villa Maadi / Block A',
       revision: 'A',

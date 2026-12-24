@@ -282,6 +282,36 @@ class BuildingModel {
                  '${(loads ?? LoadModel.reference()).factoredKnm2!.toStringAsFixed(3)}'
            : null;
 
+  /// A copy of this building with the named fields replaced.
+  ///
+  /// Added so a test can hold one building and change one input - the slab
+  /// thickness - and see what the chain does with it. It changes no existing
+  /// behaviour: nothing calls it, and the constructor's own checks still run,
+  /// including the one that refuses a design load its loads do not produce.
+  BuildingModel copyWith({LoadModel? loads, double? slabThicknessM}) =>
+      BuildingModel(
+        xSpans: xSpans,
+        ySpans: ySpans,
+        loads: loads ?? this.loads,
+        floors: floors,
+        storeyHeightM: storeyHeightM,
+        storeyHeights: storeyHeights,
+        columnSideM: columnSideM,
+        beamWidthM: beamWidthM,
+        slabThicknessM: slabThicknessM ?? this.slabThicknessM,
+        stairI: stairI,
+        stairJ: stairJ,
+        walls: walls,
+        columnSectionsMm: columnSectionsMm,
+        beamWidthMmPerLine: beamWidthMmPerLine,
+        footings: footings,
+        site: site,
+        openings: openings,
+        explicitColumns: explicitColumns,
+        drawnColumns: drawnColumns,
+        drawnBeams: drawnBeams,
+      );
+
   /// The project's one load model. A typed areal figure does not stand on its
   /// own any more: the design load is this model's own factored result.
   final LoadModel loads;

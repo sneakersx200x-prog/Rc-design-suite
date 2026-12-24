@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
@@ -24,6 +25,7 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
 import 'dxf_guard.dart';
+import 'engine_fixtures.dart';
 import 'fixtures/his_project.dart';
 
 /// The sheets, built here and not read from another test's output: a guard
@@ -38,7 +40,10 @@ Map<String, String> _sheets() {
     revision: 'A',
     date: DateTime(2026, 12, 23),
     isDemo: true,
-    columns: convergeColumns(model).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     schedule: scheduleForModel(model),
     footings: footingsForModel(model, config: sampleFootingsConfig),
     walls: designWalls(demoWalls, demoWallConfig),
@@ -55,7 +60,10 @@ Map<String, String> _sheets() {
   }
 
   final line = model.beamLines.first;
-  final beam = designBeamLineWithLoads(model, line)!;
+  // His book's own grades (Inputs C27 and C28: fcu 30, fy 400). The engine no
+  // longer stands 30/400 in for a project that has not entered them, so a
+  // caller that does not name them gets no design back at all.
+  final beam = designBeamLineWithLoads(model, line, fcu: 30, fy: 400)!;
   out['beam-${line.name}'] = BeamDxf(
     line: line,
     design: beam.design,
@@ -133,7 +141,7 @@ Map<String, String> _sheets() {
   );
   // The stair, from the engine the stairs screen uses: its default input is
   // his sheet's own case, so the sheet is checked on the numbers a man reads.
-  const stair = StairInput(fcu: 25, coverMm: 20);
+  const stair = StairInput(fy: 400, fcu: 25, coverMm: 20);
   out['stair'] = StairDxf(
     input: stair,
     design: StairEngine.run(stair),
@@ -157,6 +165,15 @@ Map<String, String> _sheets() {
 /// A text with no margin at all: the guard is meant to catch a number printed
 /// through another number, so the boxes are compared as they are.
 void main() {
+  // His project carries his grid and his loads but the grades are the project's
+  // and the app has no fallback for them: the beam sheet designs nothing
+  // without f_cu and f_y, and `designBeamLineWithLoads` comes back null.
+  installFixtureProject();
+  // Every test, not only the first: tearDown clears the project, so a one-time
+  // install at the top of main leaves the second test designing on nothing.
+  setUp(installFixtureProject);
+  tearDown(clearFixtureProject);
+
   final sheets = _sheets();
 
   test('every sheet was built', () {

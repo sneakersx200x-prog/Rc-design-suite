@@ -9,7 +9,6 @@
 
 import 'dart:math' as math;
 
-import '../lib/bar_schedule.dart';
 import '../lib/beam_engine.dart';
 import '../lib/stirrup_geometry.dart';
 import '../lib/torsion_screen.dart';
@@ -407,9 +406,15 @@ List<TorsionCase> torsionCases() {
       if (limit.source.kind != TorsionSourceKind.codeVerified) {
         return 'the ignore limit is labelled ${limit.source.kind}';
       }
-      if (!limit.source.label.contains('4-28') ||
-          !limit.source.label.contains('4-18')) {
-        return 'the ignore limit does not cite Eq. 4-28, p. 4-18: ${limit.source.label}';
+      // The limit's primary citation moved to table (4-5) under cl 4-2-3-3,
+      // p. 4-45. This used to assert Eq. 4-28 on p. 4-18, and that was not
+      // wrong - the same 0.06 sqrt(fcu/gamma_c) is printed there - but the
+      // table is what puts a torsion member in one case or the other, so it is
+      // the citation that governs. Eq. 4-28 stays in the source's note as the
+      // second reference, not in the label.
+      if (!limit.source.label.contains('4-2-3-3') ||
+          !limit.source.label.contains('4-45')) {
+        return 'the ignore limit does not cite cl 4-2-3-3, table (4-5), p. 4-45: ${limit.source.label}';
       }
       // q_tu is Eq. 4-57, p. 4-43: read off the print, so it is a verified
       // clause now, and the workbook's own cell computes the same expression.
@@ -530,30 +535,11 @@ List<TorsionCase> torsionCases() {
         return null;
       },
     ),
-    TorsionCase(
-      'the torsion steel enters the schedule as its own two rows',
-      () {
-        final d = designTorsion(
-          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
-        );
-        final s = d.steel;
-        if (s == null) return 'no steel: ${d.reason}';
-        final rows = torsionBarChoices(steel: s, markPrefix: 'B1');
-        if (rows.length != 2)
-          return 'the schedule gets ${rows.length} rows, not 2';
-        if (!rows.any((r) => r.mark == 'B1-S2')) return 'no closed stirrup row';
-        if (!rows.any((r) => r.mark == 'B1-T2'))
-          return 'no longitudinal torsion row';
-        for (final r in rows) {
-          if (r.count <= 0) return '${r.mark} has no count';
-          if (r.weightKg <= 0) return '${r.mark} has no weight';
-          if (r.lengthM <= 0) return '${r.mark} has no length';
-          if (r.areaMm2 + 1e-9 < r.requiredMm2)
-            return '${r.mark}: provided < required';
-        }
-        return null;
-      },
-    ),
+    // The two schedule rows are checked where they are printed now:
+    // test/beam_torsion_input_test.dart runs beamElementSchedules, the builder
+    // the PDF and the schedule screen call. Here they were checked on
+    // torsionBarChoices, which no caller in lib/ reached - the rule passed and
+    // the printed schedule had no torsion rows.
     TorsionCase(
       'the closed stirrup carries a count, a cut length and a weight',
       () {
@@ -601,54 +587,11 @@ List<TorsionCase> torsionCases() {
         return 'the row does not say why: ${q.note}';
       return null;
     }),
-    // The rule main asked for: a beam with torsion and a schedule without it
-    // must fail, not pass quietly.
-    TorsionCase(
-      'a beam with torsion cannot have a schedule without its steel',
-      () {
-        final withT = designTorsion(
-          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
-        );
-        final rows = beamBarSchedule(
-          name: 'B1',
-          spanM: 5,
-          asBottomMm2: 429.5,
-          asTopMm2: 300,
-          asMinMm2: 353.5,
-          bottomDiameters: const [16],
-          topDiameters: const [12],
-          torsion: withT,
-        );
-        final marks = rows.map((r) => r.mark).toList();
-        if (!marks.contains('B1-S2'))
-          return 'the closed stirrup is missing from the schedule';
-        if (!marks.contains('B1-T2'))
-          return 'the longitudinal torsion bars are missing from the schedule';
-        final totalKg = rows.fold<double>(0, (a, r) => a + r.weightKg);
-        final torsionKg = rows
-            .where((r) => r.mark.endsWith('-S2') || r.mark.endsWith('-T2'))
-            .fold<double>(0, (a, r) => a + r.weightKg);
-        if (torsionKg <= 0) return 'the torsion steel weighs nothing';
-        if (torsionKg >= totalKg)
-          return 'the torsion steel is the whole schedule';
-        // And without torsion the two marks must not appear at all.
-        final plain = beamBarSchedule(
-          name: 'B1',
-          spanM: 5,
-          asBottomMm2: 429.5,
-          asTopMm2: 300,
-          asMinMm2: 353.5,
-          bottomDiameters: const [16],
-          topDiameters: const [12],
-        );
-        if (plain.any(
-          (r) => r.mark.endsWith('-S2') || r.mark.endsWith('-T2'),
-        )) {
-          return 'a beam with no torsion got torsion rows';
-        }
-        return null;
-      },
-    ),
+    // The torsion schedule rule moved to test/beam_torsion_input_test.dart,
+    // where it runs against beamElementSchedules - the builder the app actually
+    // prints from. This file held it against beamBarSchedule, which no caller in
+    // lib/ used, so the rule passed while the printed schedule had no torsion
+    // rows at all.
     TorsionCase(
       'the spacing prints what governed it, and the rounding is named',
       () {

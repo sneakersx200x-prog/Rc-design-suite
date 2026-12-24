@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_design.dart';
@@ -16,7 +17,22 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
 void main() {
+  // The project's grades, set once: the app has no fallback for f_cu and f_y,
+  // because a design on grades nobody entered belongs to another building.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test('slab S1, bottom bar B1: bars across the long span at the design spacing', () {
     final d = designTwoWaySolid(
       shortSpan: 5.0,
@@ -108,7 +124,13 @@ void main() {
     final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
     final design = designBeamLine(
       result,
-      BeamDesignInputs(widthMm: 250, flangeWidthMm: 650, maxDepthMm: 700),
+      BeamDesignInputs(
+        fcu: 30,
+        fy: 400,
+        widthMm: 250,
+        flangeWidthMm: 650,
+        maxDepthMm: 700,
+      ),
     );
     expect(design.widthMm, 400);
     expect(design.stirrupLegs, 4);
@@ -133,6 +155,8 @@ void main() {
         design: design,
         result: result,
         inputs: BeamDesignInputs(
+          fcu: 30,
+          fy: 400,
           widthMm: 250,
           flangeWidthMm: 650,
           maxDepthMm: 700,
@@ -160,8 +184,10 @@ void main() {
     // A section of twelve bars carries two crossties a position in the engine's
     // own rule, at 0.6 of a link's length. If the schedule left them out, its
     // weight would be the engine's over the factor and nothing would notice.
-    final g = convergeColumns(BuildingModel()).design.groups
-        .firstWhere((g) => g.barCount >= 12);
+    final g = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design.groups.firstWhere((g) => g.barCount >= 12);
     final s = columnElementSchedule(g);
     final links = s.rows.firstWhere((r) => r.mark.endsWith('-S'));
     final cross = s.rows.firstWhere((r) => r.mark.endsWith('-C'));
@@ -198,6 +224,8 @@ void main() {
     // the design ended on, not the one it started from.
     final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
     final inputs = BeamDesignInputs(
+      fcu: 30,
+      fy: 400,
       widthMm: 250,
       flangeWidthMm: 650,
       maxDepthMm: 700,
@@ -256,8 +284,10 @@ void main() {
 
   test('column C5-G1, links S: links over the group height at the two spacings', () {
     final model = BuildingModel();
-    final g = convergeColumns(model).design.groups
-        .firstWhere((g) => g.code == 'C5-G1');
+    final g = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design.groups.firstWhere((g) => g.code == 'C5-G1');
     final row = columnElementSchedule(g).rows
         .firstWhere((r) => r.mark.endsWith('-S'));
     // The engine's own rule, written out: the band is a whole number of storeys,

@@ -7,6 +7,7 @@
 // with the area the call provides printed beside it so a reader can check it.
 
 import '../bar_spacing.dart';
+import '../seismic_note_text.dart';
 import '../combined_footing_engine.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
@@ -257,6 +258,13 @@ class CombinedFootingDxf {
       'Strap section adequate: ${design.strapSectionAdequate ? 'yes' : 'no'}',
       size: 80,
     );
+    // The same sentence the screen and the sheet carry, at the same anchor the
+    // footing and the pile cap use: a reader who has learned where the caveat
+    // sits on those two must not have to hunt for it on this one.
+    at -= 40;
+    for (final line in seismicNoteLines()) {
+      row(line, size: 55);
+    }
     return at;
   }
 

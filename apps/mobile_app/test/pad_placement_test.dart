@@ -1,5 +1,7 @@
-@Tags(['golden'])
-library;
+// No golden tag: this file compares no pixels. It judges what the drawing did
+// with the footings the model holds, and it was carrying the golden tag, which
+// kept it out of CI (flutter test --exclude-tags "golden,live") while it was
+// failing: a model with twelve footings came back with none drawn.
 
 // The judge for pad placement, and for what the drawing does with a footing that
 // has no column to stand on.
@@ -276,7 +278,14 @@ void main() {
 
     testWidgets('$name: twelve footings on a six-place grid', (tester) async {
       final small = BuildingModel(xSpans: const [5, 5], ySpans: const [6]);
-      final design = footingsForModel(BuildingModel());
+      // The footings stand on the columns, and a column with no grade has no
+      // design: the default config carries none, so this came back empty and the
+      // test placed no footing at all. The fixture's grades, which is what every
+      // other footing fixture in the suite uses.
+      final design = footingsForModel(
+        BuildingModel(),
+        config: sampleFootingsConfig,
+      );
       final nodes = modelFootings(small, design);
       final m = BuildingModel(
         xSpans: small.xSpans,

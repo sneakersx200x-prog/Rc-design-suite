@@ -3,7 +3,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/project_store.dart';
 
-// cl 6-8-2-2-3 needs to know whether the beam is in a seismic frame, and the
+// cl 6-8-2-2-2 needs to know whether the beam is in a seismic frame, and the
 // app had no way to say. The answer is a tri-state stored as a word in the
 // project, and not stated is the default: it is not the same answer as "not
 // seismic", and a row that treats them alike tells the reader something nobody
@@ -40,7 +40,7 @@ void main() {
   });
 
   test('the default input carries null through to the engine', () {
-    const inputs = BeamDesignInputs();
+    const inputs = BeamDesignInputs(fcu: 30, fy: 400);
     expect(inputs.seismicBeam, isNull);
   });
 

@@ -64,11 +64,19 @@ void main() {
       isFalse,
       reason: '6-8-2-3 has three sub-clauses under it, not six',
     );
-    // What the note says instead: the page the old citation named and the wall
-    // clause that page really carries, then the joint clause that does exist.
+    // What the note says instead. CHANGED 2026-12-24: this test used to demand
+    // 6-9-5 and p.6-97, the joint clause the walls file named when the column
+    // hoop number was taken off it. The walls engine no longer applies a joint
+    // clause at all - its ductile-shear note is the wall shear clause 6-8-3-5 -
+    // so demanding a joint number here asked the file to carry a citation for
+    // work it does not do. What is checked instead is the clause it does apply
+    // and the two conditions that clause prints, read on printed p.6-93
+    // (PDF 286) on 2026-12-24: item (ب) «مرة وربع» on the seismic shear demand,
+    // and item (ج) dropping the concrete only below 0.05 f_cu A_c.
     expect(walls, contains('6-8-3-5'));
-    expect(walls, contains('6-9-5'));
-    expect(walls, contains('p.6-97'));
+    expect(walls, contains('p.6-93'));
+    expect(walls, contains('0.05 f_cu A_c'));
+    expect(walls, contains('one and a quarter'));
   });
 
   test('the clear-spacing floor is 7-3-3-1 everywhere it is named', () {
@@ -102,9 +110,12 @@ void main() {
       isFalse,
       reason: '6-7-1 has no numbered sub-clauses; the contents go to 6-7-2',
     );
-    // The 0.10 % shrinkage-and-temperature rule is still applied and still says
-    // so; only the number it cannot point at is gone.
-    expect(footing, contains('0.10%'));
+    // The shrinkage-and-temperature rule is still applied and still says so;
+    // only the number it cannot point at is gone. CHANGED 2026-12-24: the
+    // expectation was '0.10%' and the file writes '0.10 %', with the space the
+    // printed page uses - the test was failing on the spacing, not on a missing
+    // rule, which is the kind of red that trains a reader to ignore red.
+    expect(footing, contains('0.10 %'));
     expect(footing, contains('p.6-69'));
   });
 

@@ -8,7 +8,6 @@ import 'report_fonts.dart';
 import '../bar_schedules.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
-import '../app_identity.dart';
 
 /// One beam as a sheet: the loads it carries, the section that came out, the
 /// steel, the shear route and the fire line, with a section drawn to scale.
@@ -136,8 +135,8 @@ class BeamPdfReport {
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
-      subject: '$kAppName design report',
-      creator: kAppName,
+      subject: 'ASTRUCT design report',
+      creator: 'ASTRUCT',
     );
 
     doc.addPage(page(f, doc));
@@ -429,8 +428,14 @@ class BeamPdfReport {
   void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
     final d = design;
     final b = d.widthMm, h = d.depthMm;
+    // A section with no size is not a section. Without this the scale is a
+    // division by zero, the width becomes 0 x infinity, and the PDF writer
+    // asserts on a NaN - so a beam that has no section did not print a refusal,
+    // it crashed the sheet.
+    if (b <= 0 || h <= 0 || size.x <= 80 || size.y <= 80) return;
     const pad = 40.0;
     final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
+    if (!scale.isFinite || scale <= 0) return;
     final w = b * scale, ht = h * scale;
     final ox = (size.x - w) / 2, oy = (size.y - ht) / 2;
     final ink = ReportShell.ink;

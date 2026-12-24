@@ -20,7 +20,9 @@ void enterProjectValues() {
   project.setValue('slab', 'fcu', 30.0);
   project.setValue('slab', 'fy', 400.0);
   AppState.instance.reseedFootingsFromChain();
-  FootingsProject.shared.setAllowableBearing(250);
+  FootingsProject.shared
+    ..setAllowableBearing(250)
+    ..setFoundingDepth(1.5);
   FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
   FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
   AppState.instance.saveFootings();
@@ -135,8 +137,11 @@ void main() {
     CombinedFootingProject.shared.update(
       CombinedFootingProject.shared.input.copyWith(p1Kn: 1400),
     );
+    // The stair is detailed on the project's two grades: a thickness and a
+    // concrete grade with no steel grade is a stair the detailer refuses to
+    // draw, so f_y is set here beside fcu, as the cap's own two grades are.
     StairsProject.shared.setBase(
-      StairsProject.shared.base.copyWith(fcu: 30, coverMm: 20),
+      StairsProject.shared.base.copyWith(fcu: 30, fy: 400, coverMm: 20),
     );
     StairsProject.shared.setBase(
       StairsProject.shared.base.copyWith(thicknessMm: 180),

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
@@ -17,9 +18,26 @@ import 'package:astruct/walls_screen.dart';
 
 import 'fixtures/his_project.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
 // The set: the same drawings the element modules make, on one sheet, each in its
 // own cell with its own name, and nothing cropped.
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test('the set carries every drawing, in its own cell', () {
     final model = hisProject().model;
     final columns = SectionsPdfReport(
@@ -27,7 +45,10 @@ void main() {
       revision: 'A',
       date: DateTime(2026, 12, 23),
       isDemo: true,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       schedule: scheduleForModel(model),
       footings: footingsForModel(model),
       walls: designWalls(demoWalls, demoWallConfig),

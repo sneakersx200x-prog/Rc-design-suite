@@ -60,7 +60,7 @@ void main() {
   });
 
   test('the column sheet draws every word inside the page', () async {
-    final design = workbookDesign();
+    final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
     final g = design.groups.reduce(
       (a, b) =>
           (a.axialUtil > a.bendingUtil ? a.axialUtil : a.bendingUtil) >=

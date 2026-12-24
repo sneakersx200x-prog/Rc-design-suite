@@ -20,6 +20,7 @@ import 'app_frame.dart';
 // and no title taller than two lines.
 
 const List<String> _ids = [
+  'tools',
   'loads',
   'wind',
   'seismic',

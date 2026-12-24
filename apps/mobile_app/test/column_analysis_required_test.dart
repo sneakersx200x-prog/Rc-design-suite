@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/line_frame.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 // Rule: a value the analysis has not produced is absent, never zero.
 //
@@ -12,13 +14,27 @@ import 'package:astruct/line_frame.dart';
 // columns and names them, and these tests hold it to that.
 
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test(
     'with no analysis at all, no column is designed and every one is named',
     () {
       final model = BuildingModel();
       final design = modelColumnDesign(
         model,
-        const ColumnsConfig(),
+        const ColumnsConfig(fcu: 30, fy: 400),
         const {},
         null,
         null,
@@ -44,7 +60,7 @@ void main() {
       };
       final design = modelColumnDesign(
         model,
-        const ColumnsConfig(),
+        const ColumnsConfig(fcu: 30, fy: 400),
         const {},
         null,
         null,
@@ -70,7 +86,10 @@ void main() {
 
   test('the design the app runs covers every column', () {
     final model = BuildingModel();
-    final design = modelColumnDesign(model);
+    final design = modelColumnDesign(
+      model,
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     expect(design.everyColumnAnalysed, isTrue);
     expect(design.unanalysed, isEmpty);
     final designed = {for (final g in design.groups) g.code.split('-').first};
@@ -86,7 +105,7 @@ void main() {
     final model = BuildingModel();
     final design = modelColumnDesign(
       model,
-      const ColumnsConfig(),
+      const ColumnsConfig(fcu: 30, fy: 400),
       const {},
       null,
       null,

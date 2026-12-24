@@ -1,0 +1,1390 @@
+// The plan editor: its own screen, its own workspace.
+//
+// He asked for the plan to be drawn the way a drawing is drawn, not filled in
+// field by field: a wall is two taps, a column is one, the grid and the wall
+// ends catch the point, the dimension is on the sheet while he draws, and undo,
+// zoom and pan are where his hand already is. So this screen has no scrolling
+// form: the sheet fills it, the tools sit over the sheet, and the numbers sit
+// under it.
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../app_state.dart';
+import '../beams_store.dart';
+import '../columns_store.dart';
+import '../drawing_units.dart';
+import '../design/sheet_scaffold.dart';
+import '../design/tokens.dart';
+import '../l10n.dart';
+import '../load_chain.dart' show SlabOpening;
+import '../plan_draw_section.dart' show wallFromLine;
+import '../plan_editor.dart' show PlanDrawnLine, PlanLineKind;
+import '../wall_engine.dart';
+import '../walls_store.dart';
+import 'plan_canvas.dart';
+import 'plan_doc.dart';
+import 'plan_geometry.dart';
+import 'plan_layers.dart';
+import 'plan_legend.dart';
+
+class PlanEditorScreen extends StatefulWidget {
+  const PlanEditorScreen({super.key, required this.initial, this.onChanged});
+
+  final PlanDoc initial;
+
+  /// Called on every edit, so a drawing survives leaving the screen by any
+  /// route, not only the one button that returns it.
+  final ValueChanged<PlanDoc>? onChanged;
+
+  @override
+  State<PlanEditorScreen> createState() => _PlanEditorScreenState();
+}
+
+class _PlanEditorScreenState extends State<PlanEditorScreen> {
+  late final PlanHistory _history = PlanHistory(
+    // The project's own list when the caller has nothing: the screen opens on
+    // what was saved, and the store is the only thing that survives a restart.
+    widget.initial.isEmpty
+        ? _PlanEditorScreenState.docFromStore()
+        : widget.initial,
+  );
+
+  PlanTool _tool = PlanTool.wall;
+  PlanViewport _viewport = const PlanViewport(pxPerM: 40);
+  SnapSettings _snap = const SnapSettings();
+  Offset? _anchor;
+  Offset? _cursorRaw;
+  SnapHit? _snapHit;
+  String? _selectedId;
+  double _wallThicknessM = 0.25;
+  double _columnSizeM = 0.50;
+  double _beamWidthM = 0.25;
+
+  Size _canvasSize = Size.zero;
+  String? _note;
+  final Set<PlanLayer> _hidden = <PlanLayer>{};
+  final Set<PlanLayer> _locked = <PlanLayer>{};
+  bool _fitted = false;
+
+  /// The list of what this screen does not do yet, opened by a tap: a screen
+  /// that reads out its own gaps every time it opens greets him with what is
+  /// missing instead of with the sheet.
+  bool _showMissing = false;
+
+  PlanDoc get _doc => _history.doc;
+
+  static const List<double> _wallSteps = [0.12, 0.20, 0.25, 0.30];
+  static const List<double> _columnSteps = [0.30, 0.40, 0.50, 0.60];
+  static const List<double> _gridSteps = [0.25, 0.50, 1.00];
+
+  /// The drawing the project holds, read from its own list: the screen opens on
+  /// what was saved, not on what the last session kept in memory. A wall drawn
+  /// and not written is a wall that is not there after a restart, and a screen
+  /// that shows it anyway is a screen that lies about its own file.
+  static PlanDoc docFromStore() {
+    var doc = PlanDoc.empty;
+    for (final w in projectWalls() ?? const <WallInput>[]) {
+      if (!w.placed) continue;
+      doc = doc.addWall(
+        Offset(w.x0!, w.y0!),
+        Offset(w.x1!, w.y1!),
+        thicknessM: (w.t ?? 200) / 1000,
+      );
+      doc = doc.withStoreId(doc.walls.last.id, w.id);
+    }
+    for (final c in projectColumns() ?? const <ColumnInput>[]) {
+      doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50);
+      doc = doc.withColumnStoreId(doc.columns.last.id, c.id);
+    }
+    for (final o in AppState.instance.openings) {
+      doc = doc.addOpening(Offset(o.x0, o.y0), Offset(o.x1, o.y1));
+    }
+    return doc;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initial.isEmpty) {
+      // A new drawing opens on a 12 x 8 m sheet, so the first wall has somewhere
+      // to go and the grid is visible before anything is drawn.
+      _viewport = const PlanViewport(pxPerM: 34, origin: Offset(30, 240));
+    }
+  }
+
+  /// Writes one wall into the project and records the name the project gave
+  /// it. The drawing's own id stays the drawing's: a line drawn on a sheet must
+  /// never take the name of a wall somebody designed.
+  void _storeWall(String id) => _syncRun(id);
+
+  /// Writes one run where it belongs: a run on the beams layer is a member and
+  /// goes to the members' list, a run on the walls layer is a wall. The layer
+  /// is the only thing that decides, so there is no way to write a beam as a
+  /// wall or a wall as a beam.
+  void _syncRun(String id, {bool asNew = false}) {
+    final run = _doc.runById(id);
+    if (run == null) return;
+    if (run.isBeam) {
+      _syncBeam(run, asNew: asNew);
+    } else {
+      _syncWall(id, asNew: asNew);
+    }
+  }
+
+  /// Writes one member to the project's own list of members, with the name that
+  /// list gives it. A member that moves is the same member.
+  void _syncBeam(PlanRun run, {bool asNew = false}) {
+    final held = asNew ? null : run.storeId;
+    final name = held ?? nextBeamId();
+    saveBeamRow(
+      BeamInput(
+        id: name,
+        x0: run.a.dx,
+        y0: run.a.dy,
+        x1: run.b.dx,
+        y1: run.b.dy,
+      ),
+    );
+    final after = projectBeams() ?? const <BeamInput>[];
+    if (!after.any((b) => b.id == name)) {
+      setState(() => _note = tr('no project open: the member was not written'));
+      return;
+    }
+    if (held == null) _commit(_doc.withStoreId(run.id, name));
+  }
+
+  /// Writes one column to the project's own list, with the name that list
+  /// gives it. A column that exists only on the drawing is a column that exists
+  /// nowhere: the model reads the project's list, not this screen.
+  void _syncColumn(String id, {bool asNew = false}) {
+    final column = _doc.columnById(id);
+    if (column == null) return;
+    final held = asNew ? null : column.storeId;
+    final name = held ?? nextColumnId();
+    saveColumnRow(ColumnInput(id: name, x: column.at.dx, y: column.at.dy));
+    final after = projectColumns() ?? const <ColumnInput>[];
+    if (!after.any((c) => c.id == name)) {
+      setState(() => _note = tr('no project open: the column was not written'));
+      return;
+    }
+    if (held == null) _commit(_doc.withColumnStoreId(id, name));
+  }
+
+  /// The holes belong to the project, not to this drawing.
+  ///
+  /// The drawing reads them from the one list that holds them and writes one
+  /// change at a time - this hole added, this hole moved, this hole gone. A
+  /// drawing that kept its own copy of the list and wrote the whole thing back
+  /// is a drawing that brings back a hole somebody deleted while it was open,
+  /// which is worse than not deleting it at all.
+  void _reloadHoles() {
+    final rows = AppState.instance.openings;
+    _commit(
+      _doc.withOpenings([
+        for (var i = 0; i < rows.length; i++)
+          PlanOpening(
+            id: 'O${i + 1}',
+            a: Offset(rows[i].x0, rows[i].y0),
+            b: Offset(rows[i].x1, rows[i].y1),
+            storeIndex: i,
+          ),
+      ]),
+    );
+  }
+
+  /// Adds one hole to the list, and shows the list as it now is.
+  void _addHole(Offset a, Offset b) {
+    final held = [...AppState.instance.openings];
+    held.add(
+      SlabOpening(
+        x0: math.min(a.dx, b.dx),
+        y0: math.min(a.dy, b.dy),
+        x1: math.max(a.dx, b.dx),
+        y1: math.max(a.dy, b.dy),
+      ),
+    );
+    AppState.instance.setOpenings(held);
+    _reloadHoles();
+  }
+
+  /// Moves one hole by its place in the list.
+  void _moveHole(int index, Offset delta) {
+    final held = [...AppState.instance.openings];
+    if (index < 0 || index >= held.length) return;
+    final o = held[index];
+    held[index] = SlabOpening(
+      x0: o.x0 + delta.dx,
+      y0: o.y0 + delta.dy,
+      x1: o.x1 + delta.dx,
+      y1: o.y1 + delta.dy,
+    );
+    AppState.instance.setOpenings(held);
+    _reloadHoles();
+  }
+
+  /// Takes one hole out of the list by its place in it.
+  void _removeHole(int index) {
+    final held = [...AppState.instance.openings];
+    if (index < 0 || index >= held.length) return;
+    held.removeAt(index);
+    AppState.instance.setOpenings(held);
+    _reloadHoles();
+  }
+
+  /// Writes one wall to the project: as its own row when it has no name there
+  /// yet, and over the row it already owns when it has. A wall that moves is
+  /// the same wall, so it keeps its name and its steel.
+  void _syncWall(String id, {bool asNew = false}) {
+    final wall = _doc.runById(id);
+    if (wall == null || wall.isBeam) return;
+    final held = wall.storeId;
+    if (!asNew && held != null) {
+      final name = held;
+      saveWallRow(
+        wallFromLine(
+          PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
+          name,
+        ),
+      );
+      return;
+    }
+    final row = wallFromLine(
+      PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
+      nextWallId(),
+    );
+    saveWallRow(row);
+    final after = projectWalls() ?? const <WallInput>[];
+    if (!after.any((w) => w.id == row.id)) {
+      setState(() => _note = tr('no project open: the wall was not written'));
+      return;
+    }
+    _commit(_doc.withStoreId(id, row.id));
+  }
+
+  void _moveSelection(Offset delta) {
+    final id = _selectedId;
+    if (id == null) return;
+    final hole = _doc.openingById(id);
+    if (hole != null && hole.storeIndex != null) {
+      _moveHole(hole.storeIndex!, delta);
+      return;
+    }
+    _commit(_doc.move(id, delta));
+    if (_doc.columnById(id) != null) {
+      _syncColumn(id);
+      return;
+    }
+    _syncRun(id);
+  }
+
+  void _copySelection() {
+    final id = _selectedId;
+    if (id == null) return;
+    final next = _doc.duplicate(id, const Offset(0.5, 0.5));
+    if (identical(next, _doc)) return;
+    _commit(next);
+    final made = next.runs.length > _doc.runs.length
+        ? next.runs.last.id
+        : next.columns.length > _doc.columns.length
+        ? next.columns.last.id
+        : next.openings.last.id;
+    setState(() => _selectedId = made);
+    if (next.columns.length > _doc.columns.length) {
+      _syncColumn(made, asNew: true);
+    } else {
+      _syncRun(made, asNew: true);
+    }
+    if (next.openings.length > _doc.openings.length) {
+      final o = next.openings.last;
+      _addHole(o.a, o.b);
+    }
+  }
+
+  void _rotateSelection() {
+    final id = _selectedId;
+    if (id == null) return;
+    final next = _doc.rotate(id, 90);
+    if (identical(next, _doc)) return;
+    _commit(next);
+    _syncRun(id);
+  }
+
+  void _commit(PlanDoc next) {
+    if (identical(next, _doc)) return;
+    _history.push(next);
+    widget.onChanged?.call(next);
+    setState(() {});
+  }
+
+  SnapHit _resolve(Offset raw) => resolveSnap(
+    raw: raw,
+    anchor: _anchor,
+    segments: _doc.segments,
+    points: _doc.snapPoints,
+    // ORTHO and PERP hold a *direction*: the second point of a run is kept
+    // on the first one's axis, which is what makes a wall square. A
+    // rectangle is not a direction - it is two free corners - so on the hole
+    // tool the right angle is off for the second corner. With it on, the
+    // second corner was pulled onto the first one's axis and every hole came
+    // out as a line, which the drawing then refused as too small, rightly.
+    //
+    // This is off for the hole tool and for nothing else: a wall, a beam and
+    // a column still snap square. Do not widen it to them, and do not remove
+    // it on the grounds that a snap should work everywhere - it works
+    // everywhere it describes the geometry, and a rectangle is the case it
+    // does not describe.
+    settings: _tool == PlanTool.opening
+        ? _snap.copyWith(ortho: false, perpendicular: false)
+        : _snap,
+    pxPerM: _viewport.pxPerM,
+  );
+
+  void _onCursor(Offset? raw) {
+    setState(() {
+      _cursorRaw = raw;
+      _snapHit = raw == null ? null : _resolve(raw);
+    });
+  }
+
+  void _onPlace(Offset raw) {
+    final hit = _resolve(raw);
+    final p = hit.point;
+    switch (_tool) {
+      case PlanTool.beam:
+        if (_anchor == null) {
+          setState(() {
+            _anchor = p;
+            _snapHit = hit;
+          });
+          return;
+        }
+        if ((p - _anchor!).distance < 0.05) {
+          setState(() => _anchor = null);
+          return;
+        }
+        final next = _doc.addBeam(_anchor!, p, widthM: _beamWidthM);
+        _anchor = p;
+        _selectedId = next.runs.isEmpty ? null : next.runs.last.id;
+        _snapHit = hit;
+        _commit(next);
+        if (_selectedId != null) _syncRun(_selectedId!);
+      case PlanTool.opening:
+        if (_anchor == null) {
+          setState(() {
+            _anchor = p;
+            _snapHit = hit;
+          });
+          return;
+        }
+        final a0 = _anchor!;
+        _anchor = null;
+        final next = _doc.addOpening(a0, p);
+        if (identical(next, _doc)) {
+          setState(
+            () => _note = tr('a hole that size is a slip of the finger'),
+          );
+          return;
+        }
+        _addHole(a0, p);
+        setState(
+          () => _selectedId = _doc.openings.isEmpty
+              ? null
+              : _doc.openings.last.id,
+        );
+      case PlanTool.wall:
+        if (_anchor == null) {
+          setState(() {
+            _anchor = p;
+            _snapHit = hit;
+          });
+          return;
+        }
+        if ((p - _anchor!).distance < 0.05) {
+          setState(() => _anchor = null); // a zero-length wall is a cancel
+          return;
+        }
+        final next = _doc.addWall(_anchor!, p, thicknessM: _wallThicknessM);
+        _anchor = p; // the chain carries on from the point just placed
+        _selectedId = next.walls.isEmpty ? null : next.walls.last.id;
+        _snapHit = hit;
+        _commit(next);
+        // Written as it is drawn, one row at a time, with the name the store
+        // gives it. A drawing that waits for a Save button is a drawing that
+        // loses everything on the one route that does not press it.
+        _storeWall(_selectedId!);
+      case PlanTool.column:
+        final next = _doc.addColumn(p, sizeM: _columnSizeM);
+        if (identical(next, _doc)) return; // a column already stands here
+        _selectedId = next.columns.last.id;
+        _commit(next);
+        _syncColumn(_selectedId!);
+      case PlanTool.select:
+        final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        setState(() => _selectedId = h?.id);
+      case PlanTool.erase:
+        final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        if (h == null) return;
+        // A wall that carries a design is not deleted by a tap on a drawing:
+        // its steel is in the schedule, and the refusal says so where the tap
+        // was made.
+        final run = _doc.runById(h.id);
+        if (run?.storeId != null) {
+          if (run!.isBeam) {
+            deleteBeamRow(run.storeId!);
+          } else {
+            final refusal = deleteWallRow(run.storeId!);
+            if (refusal != null) {
+              setState(() => _note = refusal);
+              return;
+            }
+          }
+        }
+        final column = _doc.columnById(h.id);
+        if (column?.storeId != null) deleteColumnRow(column!.storeId!);
+        if (h.kind == PlanHitKind.opening) {
+          final hole = _doc.openingById(h.id);
+          setState(() => _selectedId = null);
+          if (hole?.storeIndex != null) _removeHole(hole!.storeIndex!);
+          return;
+        }
+        setState(() => _selectedId = null);
+        _commit(_doc.remove(h.id));
+    }
+  }
+
+  void _chooseTool(PlanTool t) {
+    setState(() {
+      _tool = t;
+      _anchor = null;
+      if (t != PlanTool.select) _selectedId = null;
+    });
+  }
+
+  void _undo() {
+    if (!_history.undo()) return;
+    setState(() {
+      _anchor = null;
+      _selectedId = null;
+    });
+    widget.onChanged?.call(_doc);
+  }
+
+  void _redo() {
+    if (!_history.redo()) return;
+    setState(() {
+      _anchor = null;
+      _selectedId = null;
+    });
+    widget.onChanged?.call(_doc);
+  }
+
+  void _zoom(double factor) {
+    if (_canvasSize.isEmpty) return;
+    setState(() {
+      _viewport = _viewport.withScale(
+        _viewport.pxPerM * factor,
+        _canvasSize.center(Offset.zero),
+      );
+    });
+  }
+
+  void _fit() {
+    if (_canvasSize.isEmpty) return;
+    final b = _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
+    setState(() => _viewport = PlanViewport.fit(b, _canvasSize));
+    _fitted = true;
+  }
+
+  void _onSize(Size s) {
+    if (s == _canvasSize) return;
+    _canvasSize = s;
+    if (!_fitted && s.width > 0) {
+      _fitted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _fit();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The drawing sheet is black, and this screen is the drawing sheet: the
+    // chrome, the tools and the bars are painted on the same ground as the
+    // drawing, from the one palette that says so. It used to take the ambient
+    // sheet palette, which is the navy dark theme - so the canvas was black and
+    // the header, the tools and the bars were navy, and the screen was two
+    // screens stacked.
+    final p = SheetPalette.cad;
+    final drawing = _anchor != null;
+
+    return Scaffold(
+      backgroundColor: p.ground,
+      body: Container(
+        decoration: BoxDecoration(
+          // The chrome is one step above the drawing ground, not the same
+          // black: the sheet is the deepest level on the screen, and a header
+          // that is the same black as the sheet has no edge.
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [MColors.surfaceDeep, MColors.surfaceDeepAlt],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _topBar(),
+              _toolRow(),
+              const SizedBox(height: 5),
+              _layerRow(),
+              _snapRow(),
+              Expanded(child: _sheet()),
+              _statusBar(drawing),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _topBar() {
+    final p = SheetPalette.cad;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 10, 4),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(Icons.arrow_back_ios_new, size: 15, color: p.muted),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            tooltip: tr('Back'),
+          ),
+          const SizedBox(width: 2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Plan'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MTypeSheet.of(context).screen.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tr('DRAWING SHEET · METRES'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MTypeSheet.of(context).eyebrow.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _IconAction(
+            icon: Icons.undo,
+            tooltip: tr('Undo'),
+            onTap: _history.canUndo ? _undo : null,
+          ),
+          _IconAction(
+            icon: Icons.redo,
+            tooltip: tr('Redo'),
+            onTap: _history.canRedo ? _redo : null,
+          ),
+          const SizedBox(width: 4),
+          StateChip(
+            word: [
+              for (final c in planCounts(_doc))
+                if (c.shown) '${c.count}${tr(c.letter)}',
+            ].join(' · '),
+            color: _doc.isEmpty ? p.muted : MColors.selection,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The layers: a tap with something selected moves it there, a tap with
+  /// nothing selected shows or hides the layer, and a long press locks it.
+  Widget _layerRow() {
+    final p = SheetPalette.cad;
+    final sel = _selectedId;
+    final selectedLayer = sel == null
+        ? null
+        : _doc.runById(sel)?.layer ??
+              _doc.columns.where((c) => c.id == sel).firstOrNull?.layer;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final l in PlanLayer.values)
+            Padding(
+              padding: const EdgeInsets.only(right: 5),
+              child: GestureDetector(
+                onLongPress: () => setState(() {
+                  if (!_locked.remove(l)) _locked.add(l);
+                }),
+                child: InkWell(
+                  onTap: () {
+                    if (sel != null) {
+                      _moveToLayer(sel, l);
+                      return;
+                    }
+                    setState(() {
+                      if (!_hidden.remove(l)) _hidden.add(l);
+                    });
+                  },
+                  borderRadius: BorderRadius.circular(5),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(5),
+                      border: Border.all(
+                        color: selectedLayer == l
+                            ? p.brand
+                            : p.fill.withValues(alpha: 0.16),
+                        width: selectedLayer == l ? 1.2 : 1,
+                      ),
+                      color: _hidden.contains(l)
+                          ? p.fill.withValues(alpha: 0.03)
+                          : p.fill.withValues(alpha: 0.06),
+                    ),
+                    child: Row(
+                      children: [
+                        if (_locked.contains(l)) ...[
+                          Icon(Icons.lock_outline, size: 9, color: p.review),
+                          const SizedBox(width: 3),
+                        ],
+                        Text(
+                          l.label,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontSize: 7.2,
+                            letterSpacing: 0.9,
+                            fontWeight: FontWeight.w800,
+                            color: _hidden.contains(l)
+                                ? p.mutedDeep
+                                : p.inkSoft,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Moves what is selected to a layer, in the drawing and in the project's own
+  /// row: a wall moved to another layer that only moves on the screen is a wall
+  /// that is back on the old layer the next time the drawing is opened.
+  void _moveToLayer(String id, PlanLayer layer) {
+    if (_locked.contains(layer)) {
+      setState(() => _note = tr('that layer is locked'));
+      return;
+    }
+    final run = _doc.runById(id);
+    if (run == null) {
+      setState(() => _note = tr('a column or a hole stays on its own layer'));
+      return;
+    }
+    final crossing =
+        (run.layer == PlanLayer.beams) != (layer == PlanLayer.beams);
+    if (crossing && run.storeId != null) {
+      // The row belongs to the kind it was written as. Changing the kind makes
+      // a different member, so the old row goes and the new one is written with
+      // the name the other list gives it - never a wall's steel on a beam.
+      if (run.isBeam) {
+        deleteBeamRow(run.storeId!);
+      } else {
+        final refusal = deleteWallRow(run.storeId!);
+        if (refusal != null) {
+          setState(() => _note = refusal);
+          return;
+        }
+      }
+    }
+    _commit(_doc.withLayer(id, layer));
+    _syncRun(id);
+    setState(() => _note = trf('moved to {0}', [tr(layer.label)]));
+  }
+
+  Widget _toolRow() {
+    final p = SheetPalette.cad;
+    Widget tool(PlanTool t, IconData icon, String label) {
+      final on = _tool == t;
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: InkWell(
+            onTap: () => _chooseTool(t),
+            borderRadius: BorderRadius.circular(9),
+            child: Container(
+              height: 42,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(9),
+                color: on
+                    ? MColors.selection.withValues(alpha: 0.16)
+                    : p.fill.withValues(alpha: 0.035),
+                border: Border.all(
+                  color: on
+                      ? MColors.selection
+                      : p.fill.withValues(alpha: 0.10),
+                  width: on ? 1.4 : 1,
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 16, color: on ? MColors.selection : p.muted),
+                  const SizedBox(height: 2),
+                  Text(
+                    tr(label),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 8,
+                      letterSpacing: 0.8,
+                      fontWeight: FontWeight.w700,
+                      color: on ? MColors.selection : p.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+      child: Row(
+        children: [
+          tool(PlanTool.select, Icons.near_me_outlined, 'SELECT'),
+          tool(PlanTool.wall, Icons.horizontal_rule, 'WALL'),
+          tool(PlanTool.beam, Icons.more_horiz, 'BEAM'),
+          tool(PlanTool.column, Icons.crop_square, 'COLUMN'),
+          tool(PlanTool.opening, Icons.highlight_alt, 'HOLE'),
+          tool(PlanTool.erase, Icons.backspace_outlined, 'ERASE'),
+        ],
+      ),
+    );
+  }
+
+  Widget _snapRow() {
+    Widget chip(
+      String label, {
+      bool on = false,
+      VoidCallback? onTap,
+      bool strong = false,
+    }) => Padding(
+      padding: const EdgeInsets.only(right: 5),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            color: on
+                ? MColors.selection.withValues(alpha: 0.14)
+                : Colors.transparent,
+            border: Border.all(
+              color: on
+                  ? MColors.selection.withValues(alpha: 0.8)
+                  : SheetPalette.cad.fill.withValues(alpha: 0.14),
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8,
+              letterSpacing: 0.9,
+              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+              color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            chip(
+              'GRID',
+              on: _snap.grid,
+              onTap: () => setState(() {
+                _snap = _snap.copyWith(grid: !_snap.grid);
+              }),
+            ),
+            chip(
+              '${_snap.gridStepM.toStringAsFixed(2)} m',
+              on: _snap.grid,
+              onTap: () => setState(() {
+                final i = _gridSteps.indexOf(_snap.gridStepM);
+                final next =
+                    _gridSteps[(i < 0 ? 0 : i + 1) % _gridSteps.length];
+                _snap = _snap.copyWith(gridStepM: next, grid: true);
+              }),
+            ),
+            chip(
+              'END',
+              on: _snap.endpoint,
+              onTap: () => setState(() {
+                _snap = _snap.copyWith(endpoint: !_snap.endpoint);
+              }),
+            ),
+            chip(
+              'MID',
+              on: _snap.midpoint,
+              onTap: () => setState(() {
+                _snap = _snap.copyWith(midpoint: !_snap.midpoint);
+              }),
+            ),
+            chip(
+              'PERP',
+              on: _snap.perpendicular,
+              onTap: () => setState(() {
+                _snap = _snap.copyWith(perpendicular: !_snap.perpendicular);
+              }),
+            ),
+            chip(
+              'ORTHO',
+              on: _snap.ortho,
+              onTap: () => setState(() {
+                _snap = _snap.copyWith(ortho: !_snap.ortho);
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sheet() {
+    final p = SheetPalette.cad;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: p.fill.withValues(alpha: 0.035),
+                border: Border.all(color: p.fill.withValues(alpha: 0.10)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: PlanCanvas(
+                doc: _doc,
+                tool: _tool,
+                hidden: _hidden,
+                viewport: _viewport,
+                settings: _snap,
+                anchor: _anchor,
+                cursor: _cursorRaw,
+                snap: _snapHit,
+                selectedId: _selectedId,
+                wallThicknessM: _wallThicknessM,
+                columnSizeM: _columnSizeM,
+                onViewport: (v) => setState(() => _viewport = v),
+                onCursor: _onCursor,
+                onPlace: _onPlace,
+                onSize: _onSize,
+              ),
+            ),
+          ),
+          Positioned(
+            right: 8,
+            top: 8,
+            child: Column(
+              children: [
+                _ZoomButton(
+                  icon: Icons.add,
+                  onTap: () => _zoom(1.35),
+                  tooltip: tr('Zoom in'),
+                ),
+                const SizedBox(height: 5),
+                _ZoomButton(
+                  icon: Icons.remove,
+                  onTap: () => _zoom(1 / 1.35),
+                  tooltip: tr('Zoom out'),
+                ),
+                const SizedBox(height: 5),
+                _ZoomButton(
+                  icon: Icons.fullscreen,
+                  onTap: _fit,
+                  tooltip: tr('Fit'),
+                ),
+              ],
+            ),
+          ),
+          if (_doc.isEmpty && _anchor == null)
+            Positioned(
+              left: 12,
+              top: 12,
+              right: 56,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(9),
+                    color: SheetPalette.cad.ground.withValues(alpha: 0.75),
+                    border: Border.all(
+                      color: SheetPalette.cad.fill.withValues(alpha: 0.10),
+                    ),
+                  ),
+                  child: Text(
+                    tr(
+                      'Tap once for the start of a wall and once for its end. A column is one tap. The grid, the wall ends and the right angle catch the point for you.',
+                    ),
+                    style: MTypeSheet.of(context).meta.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9,
+                      height: 1.45,
+                      letterSpacing: 0.2,
+                      color: SheetPalette.cad.inkSoft,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusBar(bool drawing) {
+    final p = SheetPalette.cad;
+    final snap = _snapHit;
+    final anchor = _anchor;
+    final cursor = snap?.point ?? _cursorRaw;
+
+    final String sizeWord = switch (_tool) {
+      // The same unit as the dimensions on the sheet: a chip that says 25 cm
+      // beside a dimension that says 250 is two spellings of one thickness.
+      PlanTool.wall => '${dimTextOfMetres(_wallThicknessM)} mm',
+      PlanTool.beam => '${dimTextOfMetres(_beamWidthM)} mm',
+      PlanTool.column => '${dimTextOfMetres(_columnSizeM)} mm',
+      _ => '',
+    };
+
+    void cycleSize() {
+      setState(() {
+        if (_tool == PlanTool.wall) {
+          final i = _wallSteps.indexOf(_wallThicknessM);
+          _wallThicknessM = _wallSteps[(i < 0 ? 0 : i + 1) % _wallSteps.length];
+        } else if (_tool == PlanTool.beam) {
+          final i = _wallSteps.indexOf(_beamWidthM);
+          _beamWidthM = _wallSteps[(i < 0 ? 0 : i + 1) % _wallSteps.length];
+        } else if (_tool == PlanTool.column) {
+          final i = _columnSteps.indexOf(_columnSizeM);
+          _columnSizeM =
+              _columnSteps[(i < 0 ? 0 : i + 1) % _columnSteps.length];
+        }
+      });
+    }
+
+    final hint =
+        _note ??
+        (drawing
+            ? tr('Next point, or DONE to end the wall.')
+            : switch (_tool) {
+                PlanTool.wall => tr('Two taps draw a wall.'),
+                PlanTool.beam => tr(
+                  'Two taps draw a beam: a member the grid cannot place.',
+                ),
+                PlanTool.opening => tr('Two taps draw a hole in the floor.'),
+                PlanTool.column => tr('One tap places a column.'),
+                PlanTool.select => tr(
+                  'Tap a wall, a beam, a column or a hole to pick it.',
+                ),
+                PlanTool.erase => tr('Tap what should go.'),
+              });
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 7, 12, 8),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: p.fill.withValues(alpha: 0.09))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _Readout(
+                label: 'X',
+                value: cursor == null ? '—' : cursor.dx.toStringAsFixed(2),
+              ),
+              const SizedBox(width: 10),
+              _Readout(
+                label: 'Y',
+                value: cursor == null ? '—' : cursor.dy.toStringAsFixed(2),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: (snap?.isSnap ?? false)
+                        ? MColors.selection.withValues(alpha: 0.7)
+                        : p.fill.withValues(alpha: 0.12),
+                  ),
+                ),
+                child: Text(
+                  snap?.label ?? tr('FREE'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 7.5,
+                    letterSpacing: 1,
+                    fontWeight: FontWeight.w800,
+                    color: (snap?.isSnap ?? false)
+                        ? MColors.selection
+                        : p.mutedDeep,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              if (drawing && anchor != null && cursor != null) ...[
+                Text(
+                  lengthText(segmentLength(anchor, cursor)),
+                  style: MTypeSheet.of(context).value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Text(
+                  'mm',
+                  style: MTypeSheet.of(context).unit
+                      .copyWith(fontFamily: 'Manrope'),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${angleText(segmentAngleDeg(anchor, cursor))}°',
+                  style: MTypeSheet.of(context).value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 13,
+                    color: MColors.selection,
+                  ),
+                ),
+              ] else if (_tool == PlanTool.select && _selectedId != null) ...[
+                // Six actions beside two readouts and a snap chip do not fit a
+                // 336 px row: the row overflowed by 22 px and the last buttons
+                // were drawn off the edge, where nothing can be tapped. The
+                // group scrolls inside the space the row has left, so every
+                // action stays reachable on a narrow phone.
+                Flexible(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      reverse: true,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_left,
+                            tooltip: tr('Move 0.25 m left'),
+                            onTap: () => _moveSelection(const Offset(-0.25, 0)),
+                          ),
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_right,
+                            tooltip: tr('Move 0.25 m right'),
+                            onTap: () => _moveSelection(const Offset(0.25, 0)),
+                          ),
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_down,
+                            tooltip: tr('Move 0.25 m down'),
+                            onTap: () => _moveSelection(const Offset(0, -0.25)),
+                          ),
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_up,
+                            tooltip: tr('Move 0.25 m up'),
+                            onTap: () => _moveSelection(const Offset(0, 0.25)),
+                          ),
+                          const SizedBox(width: 4),
+                          _IconAction(
+                            icon: Icons.copy_all_outlined,
+                            tooltip: tr('Copy'),
+                            onTap: _copySelection,
+                          ),
+                          _IconAction(
+                            icon: Icons.rotate_90_degrees_cw_outlined,
+                            tooltip: tr('Rotate 90°'),
+                            onTap: _rotateSelection,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ] else if (sizeWord.isNotEmpty)
+                InkWell(
+                  onTap: cycleSize,
+                  borderRadius: BorderRadius.circular(5),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(5),
+                      border: Border.all(color: p.fill.withValues(alpha: 0.14)),
+                    ),
+                    child: Text(
+                      '${switch (_tool) {
+                        PlanTool.wall => tr('WALL'),
+                        PlanTool.beam => tr('BEAM'),
+                        _ => tr('COLUMN'),
+                      }} $sizeWord',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 8,
+                        letterSpacing: 0.8,
+                        fontWeight: FontWeight.w700,
+                        color: p.inkSoft,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  hint,
+                  maxLines: 2,
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8.5,
+                    letterSpacing: 0.3,
+                    height: 1.35,
+                    color: p.mutedDeep,
+                  ),
+                ),
+              ),
+              if (drawing) ...[
+                const SizedBox(width: 8),
+                _Pill(
+                  label: tr('DONE'),
+                  onTap: () => setState(() => _anchor = null),
+                  filled: true,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 4),
+          // What this screen does not do, on the screen and not in a report. He
+          // opens it and tries it, and a tool that is not there has to say so
+          // where he looks for it. Every line here is a capability that was asked
+          // for and is not built yet; when one is built its line leaves this list.
+          GestureDetector(
+            onTap: () => setState(() => _showMissing = !_showMissing),
+            child: Text(
+              tr(
+                    'ALL DIMENSIONS IN mm · every wall, beam and hole is written to '
+                    'the project as it is drawn. ',
+                  ) +
+                  (_showMissing
+                      ? tr(
+                          'NOT IN THIS BUILD: slabs · stairs · chained and '
+                          'angular dimensions · properties · DXF and PDF out of '
+                          'this drawing',
+                        )
+                      : tr('Tap for what this screen does not do yet.')),
+              style: MTypeSheet.of(context).meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 7.5,
+                letterSpacing: 0.2,
+                height: 1.3,
+                color: p.review.withValues(alpha: 0.95),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Readout extends StatelessWidget {
+  const _Readout({required this.label, required this.value});
+  final String label, value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 8,
+            letterSpacing: 1,
+            fontWeight: FontWeight.w700,
+            color: SheetPalette.cad.mutedDeep,
+          ),
+        ),
+        const SizedBox(width: 3),
+        SizedBox(
+          width: 38,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: MTypeSheet.of(context).value.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12,
+              color: SheetPalette.cad.inkSoft,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.label, this.onTap, this.filled = false});
+  final String label;
+  final VoidCallback? onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          color: filled ? MColors.selection : Colors.transparent,
+          border: Border.all(
+            color: filled
+                ? MColors.selection
+                : SheetPalette.cad.fill.withValues(alpha: 0.16),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 8.5,
+            letterSpacing: 1.1,
+            fontWeight: FontWeight.w800,
+            color: filled ? Colors.white : SheetPalette.cad.muted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _IconAction extends StatelessWidget {
+  const _IconAction({required this.icon, required this.tooltip, this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = onTap != null;
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(7),
+        child: Container(
+          width: 30,
+          height: 30,
+          margin: const EdgeInsets.only(right: 4),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(
+              color: SheetPalette.cad.fill.withValues(alpha: on ? 0.18 : 0.07),
+            ),
+          ),
+          child: Icon(
+            icon,
+            size: 15,
+            color: on
+                ? SheetPalette.cad.inkSoft
+                : SheetPalette.cad.mutedDeep.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ZoomButton extends StatelessWidget {
+  const _ZoomButton({
+    required this.icon,
+    required this.onTap,
+    required this.tooltip,
+  });
+  final IconData icon;
+  final VoidCallback onTap;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(7),
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            color: SheetPalette.cad.ground.withValues(alpha: 0.8),
+            border: Border.all(
+              color: SheetPalette.cad.fill.withValues(alpha: 0.14),
+            ),
+          ),
+          child: Icon(icon, size: 15, color: SheetPalette.cad.inkSoft),
+        ),
+      ),
+    );
+  }
+}

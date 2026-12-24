@@ -226,7 +226,7 @@ String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
 }
 
 /// What one slab sheet claims. The plate coefficient table is now identified in
-/// the approved 2025 print (Table 6-1, clause 6-3-1-2-6) and the model's live
+/// the approved 2025 print (Table 6-1, clause 6-3-1-2) and the model's live
 /// load is inside the clause limit, so the row is verified rather than OPEN.
 String slabSheetStatus() =>
     'REVIEW: the minimum-steel rule is cited (cl 6-2-1-2-3) but two points of it are not applied as '

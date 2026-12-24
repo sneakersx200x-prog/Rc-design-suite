@@ -5,6 +5,7 @@ import 'package:astruct/building_model.dart';
 
 import 'dart:math' as math;
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/influence/building_frame.dart';
@@ -12,6 +13,16 @@ import 'package:astruct/influence/frame_model.dart';
 import 'package:astruct/influence/frame_solver.dart';
 
 void main() {
+  // The engines read the project's grades, and this test designs a column and a
+  // beam through them: the project holds the 30/400 the assertions below name,
+  // so the sections are the engines' own and not the model's placeholder.
+  setUpAll(() {
+    final p = AppState.instance.startProjectIfNone('building frame');
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
+  });
+  tearDownAll(() => AppState.instance.project = null);
+
   final building = BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],
@@ -45,7 +56,13 @@ void main() {
   test('the sections are the engines\' own, not a placeholder', () {
     final f = buildBuildingFrame(building, axis: 'X', lineIndex: 0);
     // the column engine's own group-1 size at this column
-    final cfg = ColumnsConfig(nFloors: 3, hGroundM: 3.0, hTypicalM: 3.0);
+    final cfg = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      nFloors: 3,
+      hGroundM: 3.0,
+      hTypicalM: 3.0,
+    );
     final design = modelColumnDesign(building, cfg);
     final k = building.columns.indexWhere((c) => c.i == 0 && c.j == 0);
     final g1 = design.byLocation[k].firstWhere((r) => r.group == 1);

@@ -70,7 +70,11 @@ void main() {
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
     // One slabs screen now: the module tile and the card both open it, and it
-    // opens on the panel list.
+    // opens on the panel list. The entry is below the fold once the tools
+    // section is on the home screen, and the home screen scrolls - so the test
+    // scrolls to it rather than assuming an 800x600 window shows everything.
+    await tester.ensureVisible(find.text('Panel by panel'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Panel by panel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('PANELS'), findsWidgets);

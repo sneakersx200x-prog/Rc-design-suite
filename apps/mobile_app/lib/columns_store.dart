@@ -8,7 +8,9 @@
 //
 // One row in, one row out, for the same reason as the walls: more than one
 // screen writes this key, and a screen that saves a whole list it read earlier
-// writes over the other writer's row.
+// writes over the other writer's row. An id taken from a drawing's own counter
+// replaces the column that already has that name - see the id trap at the top
+// of walls_store.dart, which applies here word for word.
 
 import 'dart:convert';
 
@@ -44,6 +46,21 @@ List<ColumnInput>? projectColumns() {
   } catch (_) {
     return null;
   }
+}
+
+/// The next column name: C1, C2 ... counted from the names the project holds.
+/// The drawing's own ids are the drawing's; a row's name comes from here at the
+/// moment of the write, so a drawn column can never take the name of a column
+/// somebody placed before it.
+String nextColumnId() {
+  var highest = 0;
+  for (final c in projectColumns() ?? const <ColumnInput>[]) {
+    final m = RegExp(r'^C(\d+)$').firstMatch(c.id);
+    if (m == null) continue;
+    final n = int.tryParse(m.group(1)!) ?? 0;
+    if (n > highest) highest = n;
+  }
+  return 'C${highest + 1}';
 }
 
 /// Writes one column: the row with this name replaces the one already there,

@@ -84,13 +84,13 @@ void main() {
         longContinuity: 1,
         thicknessOverrideMm: 140,
       )!;
-      final columns = workbookDesign();
+      final columns = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
       final line = ContinuousBeam([
         const BeamSpan(lengthM: 5, wKnm: 38.6),
         const BeamSpan(lengthM: 5, wKnm: 38.6),
         const BeamSpan(lengthM: 5, wKnm: 38.6),
       ]).solve();
-      const beamInputs = BeamDesignInputs();
+      const beamInputs = BeamDesignInputs(fcu: 30, fy: 400);
       final beam = designBeamLine(line, beamInputs);
 
       final set = SetPdfReport(

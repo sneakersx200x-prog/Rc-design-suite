@@ -1,0 +1,15 @@
+# The floor: what the register holds today, so a merge cannot quietly drop it.
+#
+# rows: capabilities in tool/capabilities.tsv. Adding a capability raises it;
+#       the gate fails when the count falls below this number.
+# gaps: capabilities with no proof. This may only fall. It is four today, each
+#       with its reason in tool/capability-gaps.tsv.
+#
+# Moving either number is a commit of its own, and the message says why.
+rows=77
+gaps=4
+# Engineering numbers in tool/engineering-literals.tsv whose source is still
+# `bare`. The list only falls: a new number that decides something fails.
+literals=311
+# Computed functions with no caller, declared in tool/orphan-functions.tsv.
+orphans=9

@@ -6,8 +6,7 @@ import 'app_state.dart';
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'design/home_premium.dart';
-import 'design/splash_vector.dart';
-import 'launch_intro.dart';
+import 'design/start_screen.dart';
 import 'app_route.dart';
 import 'update/update_gate.dart';
 import 'app_identity.dart';
@@ -37,23 +36,20 @@ Future<void> main() async {
   runApp(const RcDesignSuiteApp());
 }
 
-/// Splash, then home. The splash carries the drawing; the home is the same
-/// sheet.
+/// The first screen, then home.
+///
+/// The first screen is the letter and one button, and its opening is a layer
+/// over the content that takes no pointer: the button works while the letter is
+/// still turning. Nothing here waits on an animation to let the reader in.
 class _Entry extends StatelessWidget {
   const _Entry();
 
   @override
   Widget build(BuildContext context) {
-    // The splash is built first and always, and the opening film is laid over
-    // it. So a video that fails to load, or a platform that has none, leaves a
-    // finished splash on screen instead of a black frame, and nothing waits on
-    // the film to finish starting.
-    return LaunchIntro(
-      child: SplashVector(
-        onStart: () =>
-            Navigator.of(context)
-                .pushReplacement(appRoute<void>((_) => const HomePremium())),
-      ),
+    return StartScreen(
+      onStart: () =>
+          Navigator.of(context)
+              .pushReplacement(appRoute<void>((_) => const HomePremium())),
     );
   }
 }

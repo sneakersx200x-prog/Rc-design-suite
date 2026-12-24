@@ -36,15 +36,24 @@ class EquationSource {
   /// The beam guide carries these: Eq 4-29 p.4-19, Eq 4-30 p.4-21.
   static const String concreteShear = 'ECP 203 Eq 4-29 / 4-30, p.4-19 / p.4-21';
 
-  /// Eq 4-27 is the engine's own name for the ceiling; its page is not checked.
-  static const String shearCeiling = 'ECP 203 Eq 4-27; page UNVERIFIED';
+  /// Eq 4-27 is the ceiling on the shear stress. Read on page 4-18: the
+  /// equation is q_umax = 0.70 sqrt(f_cu / gamma_c) N/mm2, with a cap of
+  /// 4.4 N/mm2 and Table (4-4) on the same page giving the values by f_cu.
+  /// The engine's `qUmaxMPa` is exactly that, cap included.
+  static const String shearCeiling = 'ECP 203 Eq 4-27, p.4-18';
 
-  /// The flexural relation, with the clause number not read in this branch.
-  static const String flexure = 'ECP 203 flexure; clause number UNVERIFIED';
+  /// The flexural relation. Read on page 4-4, clause 4-2-1-2-ح, Eq. [4-1]:
+  /// M_u = (A_s f_y / gamma_s)(d - a/2) >= M_u(applied), with a = 0.8c under the
+  /// equivalent rectangular stress block drawn on the same page.
+  static const String flexure = 'ECP 203 Eq 4-1, p.4-4 (cl. 4-2-1-2-ح)';
 
-  /// The material reduction factors, with the clause not read in this branch.
+  /// The material reduction factors. The two divisors were read on p.4-4: the
+  /// block is 0.67 f_cu / gamma_c and Eq 4-1 divides the steel by gamma_s. The
+  /// values 1.5 and 1.15 are read on page 3-5, clause 3-2-1-2-3, Eq [3-15-a]
+  /// and Eq [3-15-b]: gamma_c = 1.50 and gamma_s = 1.15.
   static const String strengths =
-      'UNVERIFIED: 0.67 f_cu/1.5 and f_y/1.15, clause not checked';
+      'ECP 203 Eq 3-15-a/b, p.3-5 (gamma_c 1.50, gamma_s 1.15); '
+      'the block 0.67 f_cu/gamma_c and f_y/gamma_s on p.4-4';
 
   /// His sheet, not the code.
   static const String office = 'office rule: his sheet';
@@ -53,9 +62,12 @@ class EquationSource {
   static const String section =
       'office rule: the sheet\'s DG-DL section model, swept';
 
-  /// The axial capacity the design path prints and checks.
+  /// The axial capacity the design path prints and checks. Read on page 4-11:
+  /// P_u = 0.35 f_cu (A_c - A_sc) + 0.67 f_y A_sc >= P_u(applied), the equation
+  /// for a section with separated ties, under clause 4-2-1-2-ح. It was labelled
+  /// an office rule here only because the page had not been opened.
   static const String axialCapacity =
-      'office rule: the axial capacity the design path prints';
+      'ECP 203 Eq 4-12-a, p.4-11 (cl. 4-2-1-2-ح)';
 }
 
 /// One line of the arithmetic: what it is, what it says, this project's numbers

@@ -7,27 +7,41 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/dxf/stair_sheet.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/stair_engine.dart';
+
+import 'schedule_materials_fixture.dart';
+
 import 'package:astruct/stairs_project.dart';
 
 import 'dxf_guard.dart';
 import 'fixtures/his_project.dart';
 
 void main() {
+  // The grades and the loads the schedule designs from: the engines refuse a
+  // building whose grade is not entered rather than designing it on their own
+  // 30/400, so a test that walks the rows hands the project what the app hands
+  // it. Without this every row is a refusal and the schedule is empty.
+  setUp(projectWithMaterials);
+
   final model = hisProject().model;
   final covers = const CoverInputs(durabilityCoverMm: 35);
-  final stair = StairsProject(base: const StairInput(fcu: 30, coverMm: 20))
-    ..covers = covers;
+  final stair = StairsProject(
+    base: const StairInput(fy: 400, fcu: 30, coverMm: 20),
+  )..covers = covers;
   // A footing is sized on the soil report's capacity, so a project without one has no footings.
   final footings = footingsForModel(model, config: sampleFootingsConfig);
   final sheets = builtShopSheets(
     model: model,
-    columns: convergeColumns(model).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     footings: footings,
     projectName: 'Set guard',
     levelNote: '-1.500 m',

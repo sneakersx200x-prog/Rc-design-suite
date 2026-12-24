@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import 'tokens.dart';
 import '../app_identity.dart';
 
@@ -250,13 +251,13 @@ class _PrimaryActionState extends State<_PrimaryAction> {
                   ),
                 ),
               ),
-              const Center(
+              Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Get started',
-                      style: TextStyle(
+                      tr('Get started'),
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 17,
@@ -265,8 +266,12 @@ class _PrimaryActionState extends State<_PrimaryAction> {
                         letterSpacing: 0.1,
                       ),
                     ),
-                    SizedBox(width: 10),
-                    Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                    const SizedBox(width: 10),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ],
                 ),
               ),

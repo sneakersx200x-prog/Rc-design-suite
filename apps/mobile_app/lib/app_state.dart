@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
+import 'bar_schedule.dart';
 import 'load_model.dart';
 import 'pile_cap_project.dart';
 import 'load_chain.dart';
@@ -11,6 +12,8 @@ import 'building_model.dart';
 import 'column_engine.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
+import 'seismic_project.dart';
+import 'seismic_engine.dart';
 import 'model_footings.dart';
 import 'model_walls.dart';
 import 'walls_store.dart';
@@ -86,6 +89,7 @@ class AppState {
       store.setActive(projects.first);
     }
     adoptStoredTheme();
+    adoptStoredLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -116,6 +120,7 @@ class AppState {
       );
       project = p;
       adoptStoredTheme();
+      adoptStoredLanguage();
       adoptFootings();
       loadStairs();
       seedFootingsFromModel();
@@ -144,6 +149,7 @@ class AppState {
     project = p;
     store.setActive(p);
     adoptStoredTheme();
+    adoptStoredLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -179,6 +185,7 @@ class AppState {
     p.setValue('model', 'slabThicknessM', 0.14);
     project = p;
     adoptStoredTheme();
+    adoptStoredLanguage();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -785,9 +792,28 @@ class AppState {
     await store.flush(p);
   }
 
-  /// The interface language, persisted with the project so it survives a
-  /// restart. Arabic is right to left and English is left to right.
-  String get language => project?.value<String>('app', 'language') ?? 'en';
+  /// The interface language. Arabic is right to left and English is left to
+  /// right.
+  ///
+  /// It is a session field with the project's value as its starting point, the
+  /// same way the theme is, and for a sharper reason: a refusal that is written
+  /// before a project exists has to print in the language he chose. Reading it
+  /// out of the project alone made every such sentence English, because a
+  /// project that is not open has no value to read.
+  String? _languageOverride;
+
+  /// The language: the one he picked this session if he picked one, and the
+  /// project's own value until then.
+  ///
+  /// A plain session field defaulting to English took the language away from
+  /// every project that carries 'ar' in its file: assigning the project never
+  /// ran the adopt step, so six update-line tests and the Arabic refusals read
+  /// English over an Arabic project. The field is the override, not the value.
+  String get language {
+    final picked = _languageOverride;
+    if (picked != null) return picked;
+    return project?.value<String>('app', 'language') == 'ar' ? 'ar' : 'en';
+  }
 
   /// The theme the app opened on: read from the project once, when the project
   /// is loaded or opened, and held here from then on.
@@ -816,7 +842,7 @@ class AppState {
   double? get projectFireHours =>
       project?.value<num>('cover', 'fireHours')?.toDouble();
 
-  /// cl 6-8-2-2-3: whether the beams are part of a seismic frame, as a word in
+  /// cl 6-8-2-2-2: whether the beams are part of a seismic frame, as a word in
   /// the project: 'seismic', 'gravity', or absent. Absent is nobody having
   /// said, and it is not 'gravity': one is a question nobody answered, the
   /// other is an answer, and the beam row prints the difference.
@@ -832,6 +858,45 @@ class AppState {
 
   void setBeamSeismic(String state) {
     touch('beams', 'seismic', state);
+    _bump();
+  }
+
+  /// The frame's ductility grade, from the seismic module's own input.
+  ///
+  /// This is not [beamSeismic] asked twice. That flag says whether the beam is
+  /// in a seismic frame at all; this says which clause the frame's detailing
+  /// follows, and cl 6-8-2-2-2 (limited) and cl 6-8-2-3-1 (adequate) ask for
+  /// different numbers. Null is the seismic page never having stated one, and
+  /// it is not 'limited'.
+  DuctilityLevel? get frameDuctility => decodeSeismicInput(
+    project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+  )?.ductility;
+
+  /// cl 6-8-2-2-3, printed p.6-84, and cl 6-8-2-3-2, printed p.6-87: the
+  /// columns of a limited-ductility frame and of an adequate one. Whether the
+  /// columns are part of a seismic frame is asked in the same three states as
+  /// the beams. Absent is nobody having said, and it is not 'gravity'.
+  ///
+  /// The clause number that stood here alongside 6-8-2-2-3 was 6-8-2-2-1, which
+  /// is the flat slab of the same section (printed p.6-82) and says nothing
+  /// about columns.
+  ///
+  /// One answer, three rules waiting on it: the confinement of 6-8-2-2-3, the
+  /// ΣM_c ≥ 1.2 ΣM_g check of the strong-column weak-beam rule, and the top
+  /// steel a footing needs over a column that can reverse into tension
+  /// (6-7-5-1-3). None of the three can be computed while the answer is absent,
+  /// and all three say so rather than passing.
+  String get columnSeismicState =>
+      project?.value<String>('columns', 'seismic') ?? 'not stated';
+
+  bool? get columnSeismic => switch (columnSeismicState) {
+    'seismic' => true,
+    'gravity' => false,
+    _ => null,
+  };
+
+  void setColumnSeismic(String state) {
+    touch('columns', 'seismic', state);
     _bump();
   }
 
@@ -854,8 +919,21 @@ class AppState {
   }
 
   void setLanguage(String code) {
+    // The session field first, so the frame after the tap paints in the
+    // language he picked whether or not a project is open to write it into.
+    _languageOverride = code;
     touch('app', 'language', code);
     _bump();
+  }
+
+  /// The language the app opens on, read once when a project is loaded or
+  /// opened. It used to be read on every build, which made it depend on when
+  /// it was read rather than on what he chose.
+  void adoptStoredLanguage() {
+    final stored =
+        AppSettings.instance['language'] ??
+        project?.value<String>('app', 'language');
+    _languageOverride = stored == 'ar' ? 'ar' : 'en';
   }
 
   void setThemeMode(String mode) {
@@ -1162,11 +1240,37 @@ ServiceRatio? serviceRatioFromAppState() {
   return loads == null ? null : serviceRatioOf(loads);
 }
 
+/// The demo building's numbers, declared once and named as the app's.
+///
+/// The app opens on a demo building when no project is open. Those grades are
+/// the app's own, not a fallback for a project that has not set them: they are
+/// written here under a name that says whose they are, and the screens that
+/// show them say they are the demo's. A project's missing grade is still a
+/// refusal - this is only the demo.
+class DemoMaterials {
+  const DemoMaterials._();
+
+  static const double fcu = 30;
+  static const double fy = 400;
+  static const double coverMm = 20;
+  static const double barMm = 10;
+}
+
 MaterialsReadiness materialsFromAppState() {
   final p = AppState.instance.project;
   if (p == null) {
-    // The demo building: the app's own values, and the screens say so.
-    return const MaterialsReadiness(fcu: 30, fy: 400, unset: [], demo: true);
+    // No project, no grades. This used to hand back the app's own 30/400 with
+    // demo: true, and a screen that did not read the flag designed a column, a
+    // footing and a pile cap for a building nobody had entered - the numbers
+    // looked plausible and nothing on the page said which building they were
+    // for. A flag nobody reads is not a disclosure: the values are absent, and
+    // the screen names them.
+    return const MaterialsReadiness(
+      fcu: null,
+      fy: null,
+      unset: ['f_cu', 'f_y'],
+      demo: true,
+    );
   }
   final fcu = p.value<num>('slab', 'fcu')?.toDouble();
   final fy = p.value<num>('slab', 'fy')?.toDouble();
@@ -1181,6 +1285,28 @@ MaterialsReadiness materialsFromAppState() {
   );
 }
 
+/// The beam's two bar diameters: the project's own when it holds them, the
+/// sheet's value when it does not.
+///
+/// The design and the schedule used to read the diameter from two places - the
+/// design from BeamDesignInputs' own 16, the schedule from hisBeamTopMm (12) -
+/// so the card designed at one diameter and printed the other. One function per
+/// layer, called by both, is the only way a page can carry one number.
+double beamBottomBarMmFromAppState() =>
+    _beamBarMm('beamBottomBarMm', hisBeamBottomMm.first);
+
+double beamTopBarMmFromAppState() =>
+    _beamBarMm('beamTopBarMm', hisBeamTopMm.first);
+
+double _beamBarMm(String key, double sheetMm) {
+  final p = AppState.instance.project;
+  final v = p?.value<num>('beam', key)?.toDouble();
+  if (v != null && v > 0) return v;
+  // Nothing entered: the sheet's diameter, which is what the drawing was built
+  // on, and which the note beside it names as the sheet's and not the project's.
+  return sheetMm;
+}
+
 /// The footings' config, from the project and from nowhere else.
 ///
 /// The soil report's bearing pressure, the project's two grades, the dead/live
@@ -1188,12 +1314,29 @@ MaterialsReadiness materialsFromAppState() {
 /// caller that designs footings - the schedule, the report, the DXF, the
 /// building view - takes it from here, so no two of them can design the same
 /// footing on different numbers, and none of them can design on a default.
+/// The columns' config, from the project's materials and from nowhere else.
+///
+/// The convergence reads f_cu and f_y from here: a set that designs its columns
+/// on the engine's own grades is a set for another building, and the columns
+/// refused in the set and in the DXF because nothing handed them the project's.
+ColumnsConfig columnsConfigFromAppState() => ColumnsConfig(
+  fcu: materialsFromAppState().fcu,
+  fy: materialsFromAppState().fy,
+  // The same three states the screen uses: a DXF or a schedule that does not
+  // carry this flag draws the ordinary tie spacing on a column the screen
+  // detailed as seismic, and the two documents disagree about one column.
+  seismic: AppState.instance.columnSeismic,
+);
+
 FootingsConfig footingsConfigFromAppState() {
   final c = FootingsProject.shared.config;
   final m = materialsFromAppState();
   final ratio = serviceRatioFromAppState();
   return FootingsConfig(
     qAllow: c.qAllow,
+    // The founding depth is the project's too: it is the overburden the net
+    // pressure is taken with and the excavation the quantities are counted on.
+    foundingDepth: c.foundingDepth,
     fcu: m.fcu,
     fy: m.fy,
     serviceRatio: ratio?.ratio ?? c.serviceRatio,

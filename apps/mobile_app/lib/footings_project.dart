@@ -131,6 +131,35 @@ class FootingsProject {
   /// project has not entered one; the screen then refuses, because the only
   /// default the app could use is table (3-16), which the number register
   /// refuses.
+  /// The sheet's three assumptions, as fields rather than constants.
+  ///
+  /// They were engine defaults equal to his workbook's values - 0.30 m of
+  /// working space, 100 mm of blinding, 0.60 m of assumed thickness - which is
+  /// worse than a wrong default: the numbers are right today by coincidence, so
+  /// nothing ever reports the gap. A visible assumption he can change is the
+  /// right state; a forced entry would make him retype his own sheet on every
+  /// project, so the fields start at the sheet's values.
+  void setWorkingSpace(double metres) {
+    config = _copyConfig(workingSpaceM: metres);
+  }
+
+  void setLeanThickness(double mm) {
+    config = _copyConfig(leanThicknessMm: mm);
+  }
+
+  /// The thickness the net allowable pressure is computed on. It is an
+  /// assumption, not the designed thickness, and the screen says so in his own
+  /// words from the sheet: «مفترض لحساب الوزن».
+  void setAssumedThickness(double metres) {
+    config = _copyConfig(assumedThicknessM: metres);
+  }
+
+  /// The founding depth below ground, m. An input, not a default: the
+  /// overburden and the excavation both scale with it.
+  void setFoundingDepth(double? metres) {
+    config = _copyConfig(foundingDepth: metres);
+  }
+
   void setAllowableBearing(double? kpa) {
     config = FootingsConfig(
       qAllow: kpa,
@@ -208,15 +237,19 @@ class FootingsProject {
     double? fcu,
     double? fy,
     bool clearMaterials = false,
+    double? assumedThicknessM,
+    double? leanThicknessMm,
+    double? workingSpaceM,
+    double? foundingDepth,
   }) {
     return FootingsConfig(
       qAllow: config.qAllow,
       soilDensity: config.soilDensity,
-      foundingDepth: config.foundingDepth,
-      assumedThicknessM: config.assumedThicknessM,
+      foundingDepth: foundingDepth ?? config.foundingDepth,
+      assumedThicknessM: assumedThicknessM ?? config.assumedThicknessM,
       minThicknessMm: config.minThicknessMm,
-      leanThicknessMm: config.leanThicknessMm,
-      workingSpaceM: config.workingSpaceM,
+      leanThicknessMm: leanThicknessMm ?? config.leanThicknessMm,
+      workingSpaceM: workingSpaceM ?? config.workingSpaceM,
       concreteDensity: config.concreteDensity,
       exposureClass: exposureClass ?? config.exposureClass,
       coverOverrideMm: config.coverOverrideMm,
@@ -280,6 +313,7 @@ class FootingsProject {
   /// because the value was gone.
   Map<String, dynamic> configJson() => {
     'qAllow': config.qAllow,
+    'foundingDepth': config.foundingDepth,
     'exposureClass': config.exposureClass,
     'coverOverrideMm': config.coverOverrideMm,
     'correctedCover': config.correctedCover,
@@ -299,6 +333,7 @@ class FootingsProject {
     if (raw is! Map) return base;
     return FootingsConfig(
       qAllow: (raw['qAllow'] as num?)?.toDouble(),
+      foundingDepth: (raw['foundingDepth'] as num?)?.toDouble(),
       exposureClass:
           (raw['exposureClass'] as num?)?.toInt() ?? base.exposureClass,
       coverOverrideMm: (raw['coverOverrideMm'] as num?)?.toDouble(),

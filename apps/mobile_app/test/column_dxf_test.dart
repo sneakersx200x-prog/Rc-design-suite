@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/dxf/column_dxf.dart';
@@ -37,7 +38,10 @@ SectionsPdfReport _report(BuildingModel model) {
     revision: 'A',
     date: DateTime(2026, 12, 23),
     isDemo: true,
-    columns: convergeColumns(model).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     schedule: schedule,
     footings: footingsForModel(model),
     walls: designWalls(demoWalls, demoWallConfig),

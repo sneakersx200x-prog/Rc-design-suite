@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/charts_screen.dart';
 import 'package:astruct/column_convergence.dart';
@@ -36,15 +37,32 @@ void main() {
     AppState.instance.store.dispose();
     AppState.instance.store = ProjectStore(root: tmp);
     AppState.instance.project = await AppState.instance.store.create('charts');
-    // The seven loads his workbook holds: the chart draws the column the
-    // project designs, and a project with no loads designs nothing.
-    putHisLoads(AppState.instance.project!);
+    // The grades and the seven loads: the chart draws the column the project
+    // designs, and a project with no grades designs nothing - the grades are the
+    // project's, and the screen reads its config from the project, so a test
+    // that wants a curve has to give it a building to draw. Written into the
+    // store's own project, so an edit the screen saves lands where the store
+    // reads it.
+    final project = AppState.instance.project!;
+    project.setValue('slab', 'fcu', 30);
+    project.setValue('slab', 'fy', 400);
+    putHisLoads(project);
+    // The grades as well as the loads. The column engine refuses a building
+    // whose grade is not entered - there is no fallback to the app's own 30/400
+    // any more, on purpose - so a project with the loads and no grade draws a
+    // refusal card where the curve should be, and every finder below is empty.
+    AppState.instance.project!
+      ..setValue('slab', 'fcu', 30)
+      ..setValue('slab', 'fy', 400);
   });
 
   testWidgets('opens on the governing column and draws its curve', (
     tester,
   ) async {
-    final design = convergeColumns(BuildingModel()).design;
+    final design = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design;
     var worst = design.groups.first;
     var worstU = 0.0;
     for (final g in design.groups) {
@@ -113,7 +131,10 @@ void main() {
   testWidgets('the header and the badge print one reading of one demand', (
     tester,
   ) async {
-    final design = convergeColumns(BuildingModel()).design;
+    final design = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design;
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

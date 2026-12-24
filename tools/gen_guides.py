@@ -83,6 +83,12 @@ def status_map(prefix, statuses):
 def emit_steps(steps, cls, status_prefix, list_name, extra_fields=()):
     lines = ['const List<%s> %s = [' % (cls, list_name)]
     for s in steps:
+        # A hand-written reason above a step belongs to the source, not to the
+        # generated file: a comment that only exists in the output is deleted by
+        # the next regeneration and nobody remembers it was there.
+        if s.get('comment'):
+            for ln in str(s['comment']).split('\n'):
+                lines.append('  // %s' % ln if ln else '  //')
         lines.append('  %s(' % cls)
         lines.append('    id: %s,' % dart_str(str(s.get('id', ''))))
         for f in ('key', 'n', 'title', 'check'):
@@ -163,6 +169,10 @@ class BeamGuideStep {
   /// The law this step applies, as parts, with its clause and page. A step the
   /// guide has no equation for carries none, and the card draws nothing.
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const BeamGuideStep({
     this.id = '',
     required this.key,
@@ -174,6 +184,7 @@ class BeamGuideStep {
     required this.clauses,
     required this.status,
     this.eq,
+    this.numbers = const [],
   });
 }
 
@@ -205,6 +216,10 @@ class ColumnGuideStep {
   final List<ColumnClause> clauses;
   final ColumnStepStatus status;
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const ColumnGuideStep({
     this.id = '',
     required this.key,
@@ -216,6 +231,7 @@ class ColumnGuideStep {
     required this.clauses,
     required this.status,
     this.eq,
+    this.numbers = const [],
   });
 }
 
@@ -247,6 +263,10 @@ class FootingGuideStep {
   final List<FootingClause> clauses;
   final FootingStepStatus status;
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const FootingGuideStep({
     this.id = '',
     required this.key,
@@ -258,6 +278,7 @@ class FootingGuideStep {
     required this.clauses,
     required this.status,
     this.eq,
+    this.numbers = const [],
   });
 }
 
@@ -296,6 +317,10 @@ class WallGuideStep {
   final WallStepStatus status;
   final bool assumption;
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const WallGuideStep({
     this.id = '',
     required this.key,
@@ -308,6 +333,7 @@ class WallGuideStep {
     required this.status,
     this.assumption = false,
     this.eq,
+    this.numbers = const [],
   });
 }
 ''',
@@ -403,6 +429,10 @@ class SlabGuideStep {
   final SlabStepStatus status;
   final bool assumption;
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const SlabGuideStep({
     this.id = '',
     required this.key,
@@ -415,6 +445,7 @@ class SlabGuideStep {
     required this.status,
     this.assumption = false,
     this.eq,
+    this.numbers = const [],
   });
 }
 
@@ -430,6 +461,54 @@ class SlabMove {
 """
 
 
+STAIR_HEADER = """// GENERATED from stairs-guide.json - do not hand-edit.
+// Source: ECP 203/2025 where a clause was read, the 2013 stair reference where
+// it was not, and the building code 119/2008 where the limit is its own.
+// Regenerate with: python3 tools/gen_guides.py --stairs <file.json>
+
+enum StairStepStatus { missing, sheetOnly, partial, inApp, assumption, notRead }
+
+class StairClause {
+  final String ref;
+  final String page;
+  const StairClause(this.ref, this.page);
+}
+
+class StairGuideStep {
+  final String id;
+  final String key;
+  final String n, title, check;
+  final String? cell, note;
+  final List<StairClause> clauses;
+  final StairStepStatus status;
+  final EqRef? eq;
+  const StairGuideStep({
+    this.id = '',
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.eq,
+  });
+}
+
+class StairGap {
+  final String title, clause, app, why;
+  const StairGap(this.title, this.clause, this.app, this.why);
+}
+
+class StairMove {
+  final String ref, was, now;
+  const StairMove(this.ref, this.was, this.now);
+}
+"""
+
+HEADERS['stair'] = STAIR_HEADER
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--beams')
@@ -437,6 +516,7 @@ def main():
     ap.add_argument('--footings')
     ap.add_argument('--walls')
     ap.add_argument('--slabs')
+    ap.add_argument('--stairs')
     ap.add_argument('--out', default='apps/mobile_app/lib')
     a = ap.parse_args()
 
@@ -444,7 +524,7 @@ def main():
         d = json.load(open(a.beams, encoding='utf8'))
         hdr = header_with_enum(
             'beam', 'BeamStepStatus', statuses_used(d['steps']))
-        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('beamGuideIntro', d.get('intro', []))
         parts += emit_steps(d['steps'], 'BeamGuideStep', 'BeamStepStatus', 'beamGuideSteps')
         parts += emit_gaps(d.get('gaps', []), 'BeamGap', 'beamGuideGaps')
@@ -456,7 +536,7 @@ def main():
         d = json.load(open(a.columns, encoding='utf8'))
         hdr = header_with_enum(
             'column', 'ColumnStepStatus', statuses_used(d['steps']))
-        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('columnGuideIntro', d.get('intro', []))
         parts += emit_steps(d['steps'], 'ColumnGuideStep', 'ColumnStepStatus', 'columnGuideSteps')
         parts += emit_gaps(d.get('gaps', []), 'ColumnGap', 'columnGuideGaps')
@@ -470,7 +550,7 @@ def main():
         c = els['caps']
         hdr = header_with_enum(
             'footing', 'FootingStepStatus', statuses_used(f['steps'], c['steps']))
-        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('footingGuideIntro', d.get('intro', []))
         parts += emit_steps(f['steps'], 'FootingGuideStep', 'FootingStepStatus', 'footingGuideSteps')
         parts += emit_steps(c['steps'], 'FootingGuideStep', 'FootingStepStatus', 'capGuideSteps')
@@ -489,7 +569,7 @@ def main():
             r'enum SlabStepStatus \{[^}]*\}',
             'enum SlabStepStatus { %s }' % ', '.join(statuses_used(d['steps'])),
             SLAB_HEADER)
-        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('slabGuideIntro', d.get('intro', []))
         parts += emit_steps(d['steps'], 'SlabGuideStep', 'SlabStepStatus', 'slabGuideSteps')
         parts += emit_gaps(d.get('gaps', []), 'SlabGap', 'slabGuideGaps')
@@ -497,11 +577,23 @@ def main():
         parts += emit_strings('slabGuideNotRead', d.get('not_read', []))
         write(a.out + '/slab_guide.dart', parts)
 
+    if a.stairs:
+        d = json.load(open(a.stairs, encoding='utf8'))
+        hdr = header_with_enum(
+            'stair', 'StairStepStatus', statuses_used(d['steps']))
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts += emit_strings('stairGuideIntro', d.get('intro', []))
+        parts += emit_steps(
+            d['steps'], 'StairGuideStep', 'StairStepStatus', 'stairGuideSteps')
+        parts += emit_gaps(d.get('gaps', []), 'StairGap', 'stairGuideGaps')
+        parts += emit_moves(d.get('moves', []), 'StairMove', 'stairGuideMoves')
+        write(a.out + '/stair_guide.dart', parts)
+
     if a.walls:
         d = json.load(open(a.walls, encoding='utf8'))
         hdr = header_with_enum(
             'wall', 'WallStepStatus', statuses_used(d['steps']))
-        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('wallGuideIntro', d.get('intro', []))
         parts += emit_steps(
             d['steps'], 'WallGuideStep', 'WallStepStatus', 'wallGuideSteps',

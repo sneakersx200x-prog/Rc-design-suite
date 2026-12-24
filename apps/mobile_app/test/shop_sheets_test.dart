@@ -13,6 +13,8 @@ import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/footing_engine.dart';
 
 import 'dxf_guard.dart';
+
+import 'schedule_materials_fixture.dart';
 import 'fixtures/his_project.dart';
 
 // The building's own sheets: the cover indexes them, the notes sheet carries
@@ -27,6 +29,12 @@ const List<({String number, String title})> builtSheets = [
 ];
 
 void main() {
+  // The grades and the loads the schedule designs from: the engines refuse a
+  // building whose grade is not entered rather than designing it on their own
+  // 30/400, so a test that walks the rows hands the project what the app hands
+  // it. Without this every row is a refusal and the schedule is empty.
+  setUp(projectWithMaterials);
+
   final model = hisProject().model;
   // A footing is sized on the soil report's capacity, so a project without one has no footings.
   final footings = footingsForModel(model, config: sampleFootingsConfig);
@@ -49,7 +57,10 @@ void main() {
     ),
     columns: columnPlanSheet(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       projectName: 'Test project',
       levelNote: '-1.500 m',
       coverNote: '40 mm',
@@ -65,8 +76,11 @@ void main() {
     ),
     columnDetails: columnDetailsSheet(
       model: model,
-      columns: convergeColumns(model).design,
-      config: const ColumnsConfig(),
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
       projectName: 'Test project',
       levelNote: '-1.500 m',
       coverNote: '40 mm',
@@ -342,7 +356,10 @@ void main() {
   test('the set carries the sheets it was given, in order, and no others', () {
     final sheets = builtShopSheets(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       footings: footings,
       projectName: 'Test project',
       levelNote: '-1.500 m',
@@ -385,7 +402,10 @@ void main() {
     // With it, S-09 is in the file and in the index.
     final withStair = builtShopSheets(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       footings: footings,
       projectName: 'Test project',
       levelNote: '-1.500 m',
@@ -438,7 +458,10 @@ void main() {
     );
     final sheets = builtShopSheets(
       model: model,
-      columns: convergeColumns(model).design,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
       footings: footings,
       projectName: 'Test project',
       levelNote: '-1.500 m',

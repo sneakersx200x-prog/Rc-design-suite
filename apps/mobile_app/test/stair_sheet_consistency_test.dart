@@ -19,7 +19,7 @@ void main() {
     );
     final d = StairDetailer.detail(
       spaceInput: room,
-      base: const StairInput(fcu: 25, coverMm: 20),
+      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
       space: StairSpaceSolver.solve(room),
     );
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
@@ -54,7 +54,7 @@ void main() {
     );
     final d = StairDetailer.detail(
       spaceInput: room,
-      base: const StairInput(fcu: 25, coverMm: 20),
+      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
       space: StairSpaceSolver.solve(room),
     );
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');

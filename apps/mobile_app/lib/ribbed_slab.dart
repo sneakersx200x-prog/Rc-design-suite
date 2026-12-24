@@ -77,9 +77,26 @@ class RibbedDimensions {
 
   final RibbedKind kind;
 
-  /// Clear space between ribs, e (ribbed), or the spacing between rib centres,
-  /// a or b (waffle).
+  /// The spacing as this kind of panel states it: the clear space between ribs,
+  /// e, for a ribbed slab; the spacing between rib centres, S, for a waffle.
+  ///
+  /// One field with two meanings is a trap, and it caught this engine twice:
+  /// the rib's own steel took its tributary width from this number (so a ribbed
+  /// panel at e = 250 was designed for 250 mm of load instead of the 400 mm
+  /// between centres), and the sub-slab subtracted the rib width from it (so
+  /// the slab between ribs was designed for 250 - 120 = 130 mm when the clear
+  /// space was 250). Both are read through the two getters below now, and the
+  /// screen shows both numbers with their names on them.
   final double ribSpacingMm;
+
+  /// The clear space between two ribs, e, whatever the kind was entered as.
+  double get clearSpaceMm =>
+      kind == RibbedKind.ribbed ? ribSpacingMm : ribSpacingMm - ribWidthMm;
+
+  /// The spacing between rib centres, S = e + b, whatever the kind was entered
+  /// as. This is the width of slab one rib carries.
+  double get centreSpacingMm =>
+      kind == RibbedKind.ribbed ? ribSpacingMm + ribWidthMm : ribSpacingMm;
 
   /// The rib's own width, b.
   final double ribWidthMm;
@@ -379,8 +396,14 @@ class HollowBlockSubSlab {
 }
 
 /// The sub-slab between two ribs.
+///
+/// It spans the CLEAR space between two ribs, e - the slab between the blocks -
+/// so this takes e and does not subtract the rib width again. It used to be
+/// handed the spacing field and subtract b from it, which on a ribbed panel at
+/// e = 500 gave 380 mm: a sub-slab designed for a span 120 mm shorter than the
+/// one it has, in the unconservative direction.
 HollowBlockSubSlab? hollowBlockSubSlabFor({
-  required double ribSpacingMm,
+  required double clearSpaceMm,
   required double ribWidthMm,
   required double toppingMm,
   required double wuKnm2,
@@ -389,7 +412,7 @@ HollowBlockSubSlab? hollowBlockSubSlabFor({
   required double fcu,
   required double fy,
 }) {
-  final clearMm = ribSpacingMm - ribWidthMm;
+  final clearMm = clearSpaceMm;
   if (clearMm <= 0 || toppingMm <= 0 || wuKnm2 <= 0) return null;
   final clearM = clearMm / 1000;
   final moment = wuKnm2 * clearM * clearM / 8;
@@ -711,39 +734,44 @@ RibbedSpanCheck? ribbedSpanCheck({
   );
 }
 
-/// A transverse rib requirement and the caveat that goes with it.
+/// A transverse rib requirement and the clause line that goes with it.
 class TransverseRibs {
-  const TransverseRibs({required this.count, required this.caveat});
+  const TransverseRibs({required this.count, required this.basis});
 
   /// How many transverse ribs the clause asks for at mid-span.
   final int count;
 
-  /// What the sheet must say beside the count. Never empty: the clause prints
-  /// its spans in millimetres where it means metres, so the thresholds below are
-  /// read as metres, and that reading is an inference, not a printed number.
-  final String caveat;
+  /// The clause and page the count comes from. The clause prints its spans in
+  /// METRES - «٥٫٠٠ م», and «٤٫٠٠ م و٧٫٠٠ م» - so there is no reading to warn
+  /// about here: this is the code's own sentence, printed as it prints it.
+  final String basis;
 }
 
-/// The transverse ribs of 6-2-2-2 p.6-15, from the live load and the span.
+/// The transverse ribs of 6-2-2-2, printed pp.6-14 and 6-15, from the live load
+/// and the span.
 ///
 /// One rib at mid-span when the live load is 3 kN/m² or less. Above it, one rib
 /// for a span of 4.00 to 7.00 m and three for a span over 7.00 m.
+///
+/// CODE, not an inference: the clause prints ٣ كيلو نيوتن/م٢ and the spans
+/// ٥٫٠٠ م / ٤٫٠٠ م و٧٫٠٠ م, and these thresholds are that sentence. An earlier
+/// version carried a caveat saying the print was in millimetres and that
+/// reading it as metres was an inference; the print is in metres, so the caveat
+/// was wrong and it is gone.
 TransverseRibs transverseRibsFor({
   required double liveLoadKnm2,
   required double spanM,
 }) {
-  const caveat =
-      '6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
-      'spans, so they are read here as 5.00 m, 4.00 m and 7.00 m. That reading '
-      'is an inference from the clause, not a printed number: confirm it against '
-      'a clearer copy before the count goes on a sheet.';
+  const basis =
+      'CODE | 6-2-2-2 pp.6-14, 6-15: live load 3 kN/m² or less, one transverse '
+      'rib at mid-span; above it, one rib for 4.00-7.00 m and three over 7.00 m.';
   if (liveLoadKnm2 <= 3.0) {
-    return const TransverseRibs(count: 1, caveat: caveat);
+    return const TransverseRibs(count: 1, basis: basis);
   }
   if (spanM > 7.0) {
-    return const TransverseRibs(count: 3, caveat: caveat);
+    return const TransverseRibs(count: 3, basis: basis);
   }
-  return const TransverseRibs(count: 1, caveat: caveat);
+  return const TransverseRibs(count: 1, basis: basis);
 }
 
 /// The steel of one rib, and whether the minimum governs it.
@@ -1054,9 +1082,18 @@ class TransverseRib {
     required this.widthMm,
     required this.depthMm,
     required this.caveat,
+    required this.spanM,
+    required this.spanLabel,
   });
 
   final int count;
+
+  /// The span the count was taken on, in metres, and which span that is in
+  /// words: 6-2-2-2 counts on the span of the MAIN ribs, and in a one-way slab
+  /// the ribs run the short way. The screen prints this, because a count with
+  /// no span beside it is a count the reader has to guess at.
+  final double spanM;
+  final String spanLabel;
   final double bottomSteelMm2;
   final double topSteelMm2;
   final double widthMm;
@@ -1074,6 +1111,7 @@ TransverseRib? transverseRibFor({
   required double mainRibDepthMm,
   required double liveLoadKnm2,
   required double spanM,
+  String spanLabel = 'the span of the main ribs',
 }) {
   if (mainRib.overStressed || !mainRib.asRequiredMm2.isFinite) return null;
   if (mainRibWidthMm <= 0 || mainRibDepthMm <= 0) return null;
@@ -1084,7 +1122,9 @@ TransverseRib? transverseRibFor({
     topSteelMm2: mainRib.asRequiredMm2 / 2,
     widthMm: mainRibWidthMm,
     depthMm: mainRibDepthMm,
-    caveat: ribs.caveat,
+    caveat: ribs.basis,
+    spanM: spanM,
+    spanLabel: spanLabel,
   );
 }
 
@@ -1268,7 +1308,7 @@ RibbedPanelDesign ribbedPanelDesign({
   final rib = oneWay || moments != null
       ? ribSteelFor(
           momentKNmPerM: momentPerM,
-          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribSpacingM: dimensions.centreSpacingMm / 1000,
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
@@ -1301,7 +1341,7 @@ RibbedPanelDesign ribbedPanelDesign({
       ? null
       : ribSteelFor(
           momentKNmPerM: hoggingPerM,
-          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribSpacingM: dimensions.centreSpacingMm / 1000,
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
@@ -1316,7 +1356,7 @@ RibbedPanelDesign ribbedPanelDesign({
           barMm: barMm,
           spanMm: designShortM * 1000,
           wuKnm2: wuKnm2,
-          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribSpacingM: dimensions.centreSpacingMm / 1000,
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
@@ -1326,7 +1366,7 @@ RibbedPanelDesign ribbedPanelDesign({
           continuous: support == RibbedSupportState.continuous,
         );
   final subSlab = hollowBlockSubSlabFor(
-    ribSpacingMm: dimensions.ribSpacingMm,
+    clearSpaceMm: dimensions.clearSpaceMm,
     ribWidthMm: dimensions.ribWidthMm,
     toppingMm: toppingMm,
     wuKnm2: wuKnm2,
@@ -1336,7 +1376,7 @@ RibbedPanelDesign ribbedPanelDesign({
     fy: fy,
   );
   final topping = toppingSteelFor(
-    clearBetweenRibsM: dimensions.ribSpacingMm / 1000,
+    clearBetweenRibsM: dimensions.clearSpaceMm / 1000,
     toppingMm: toppingMm,
     coverMm: coverMm,
     barMm: barMm,
@@ -1359,7 +1399,16 @@ RibbedPanelDesign ribbedPanelDesign({
             mainRibWidthMm: dimensions.ribWidthMm,
             mainRibDepthMm: dimensions.depthMm,
             liveLoadKnm2: liveLoadKnm2,
-            spanM: longSpanM,
+            // 6-2-2-2 counts the transverse ribs on the span of the MAIN ribs,
+            // and in a one-way panel the ribs run the SHORT way. This passed
+            // longSpanM unconditionally, so a one-way slab 5 m by 9 m was
+            // counted on 9 m - the span its ribs do not span - and got three
+            // ribs where the clause asks for one.
+            spanM: oneWay ? shortSpanM : longSpanM,
+            spanLabel: oneWay
+                ? 'the short span, which is the way the ribs run in a one-way '
+                      'panel'
+                : 'the long span, which is the way the main ribs run',
           ),
     oneWay: oneWay,
     spanCheck: spanCheck,

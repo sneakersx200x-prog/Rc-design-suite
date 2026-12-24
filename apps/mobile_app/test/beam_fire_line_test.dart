@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/cover_inputs.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 // The beam card's fire line is the cover model's own verdict, not a sentence
 // written into the design file. His 25 mm beam is below the 30 mm the table asks
@@ -9,6 +11,20 @@ import 'package:astruct/cover_inputs.dart';
 // number required.
 
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   final model = BuildingModel();
   final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
 

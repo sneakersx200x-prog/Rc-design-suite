@@ -10,9 +10,9 @@
 // This file used the T limits for both shapes, which overstates b_e on every
 // edge beam and weakens the check the width is printed against.
 //
-// The clause was cited here as 6-1-3-8, which is a transposition: the number
+// The clause was cited here as 6-3-1-8, which is a transposition: the number
 // came from a note in his workbook (Inputs!L323) that itself reads the 2025
-// print as 6-1-3-8. The page says 6-3-1-8, and the three other files that carry
+// print as 6-3-1-8. The page says 6-3-1-8, and the three other files that carry
 // it were right.
 //
 // T: b_e = MIN(b + L2/5, b + 16 ts, b + s/2).

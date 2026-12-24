@@ -70,6 +70,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
   ];
   int _beamRow = 0;
 
+  /// The axial the Mx–My contours are drawn at, as a fraction of the section's
+  /// axial capacity. 0.5 opens on a contour a reader can see; the design axial
+  /// is on the same picture as its own point, so the two are never confused.
+  double _biaxialN = 0.5;
+
   /// Which steel the beam chart is drawn for. The engine sizes two: the bottom
   /// for the sagging moment and the top for the hogging, at two different
   /// effective depths. Drawing one and hiding the other would hide the one that
@@ -112,8 +117,19 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// The design before anything he typed, which is where the override keys
   /// come from. Reading them off [design] would ask for the design to build
   /// itself to find out what to build.
+  ///
+  /// It carries the project's grade and steel, because [ColumnsConfig] has no
+  /// defaults for them on purpose: built on a bare config the engine refuses the
+  /// whole building, this design came back with no groups, and the override map
+  /// built from it was empty however many sections he typed. The chart drew the
+  /// section the engine sized and ignored his number, which is the failure the
+  /// charts test was written for.
   late final ColumnsDesign _base = modelColumnDesign(
     widget.model ?? AppState.instance.model,
+    ColumnsConfig(
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
+    ),
   );
 
   /// What he typed on this screen and on the columns screen: one set of
@@ -133,8 +149,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
     widget.model ?? AppState.instance.model,
     overrides: _overrides,
     config: ColumnsConfig(
-      fcu: materialsFromAppState().fcu ?? 30,
-      fy: materialsFromAppState().fy ?? 400,
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
     ),
   );
 
@@ -174,8 +190,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
       faceBars: ring.$2,
       sideBars: ring.$1,
       barDiaMm: g.barDiaMm,
-      fcu: c.fcu,
-      fy: c.fy,
+      fcu: c.fcu!,
+      fy: c.fy!,
     );
   }
 
@@ -337,7 +353,14 @@ class _ChartsScreenState extends State<ChartsScreen> {
             onReset: _reset,
           )
         else if (_tab == 1)
-          _BiaxialPanel(group: g, config: design.config, curve: c)
+          _BiaxialPanel(
+            group: g,
+            config: design.config,
+            curve: c,
+            section: _section,
+            nFraction: _biaxialN,
+            onNFraction: (f) => setState(() => _biaxialN = f),
+          )
         else if (_tab == 3)
           _WallsPanel(
             walls: _walls,
@@ -410,7 +433,7 @@ class _ColumnPickerState extends State<_ColumnPicker> {
     final on = i == widget.selected;
     final g = widget.groups[i];
     final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
-    final edge = u >= 0.95;
+    final edge = DemandBand.of(u).isEdge;
     return TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -527,7 +550,7 @@ class _ColumnPickerState extends State<_ColumnPicker> {
                     final u = g.axialUtil > g.bendingUtil
                         ? g.axialUtil
                         : g.bendingUtil;
-                    final edge = u >= 0.95;
+                    final edge = DemandBand.of(u).isEdge;
                     return GestureDetector(
                       onTap: () => widget.onPick(i),
                       child: Container(
@@ -642,6 +665,9 @@ class _MnPanel extends StatelessWidget {
           );
     // Only a change that carries the force *and* can be built is offered as
     // the way out.
+    // Cheapest first, and the ones that would not work last: the order answers
+    // the question the list is there for.
+    final ranked = rankOptions(options);
     final fix = options
         .where((o) => o.works)
         .cast<InteractionOption?>()
@@ -666,6 +692,9 @@ class _MnPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: inside,
+                  band: inside
+                      ? DemandBand.of(read.utilisation)
+                      : DemandBand.outside,
                   text: badge,
                   // Two different failures, two different words and colours:
                   // a section that cannot carry the force is OUTSIDE; a ring
@@ -719,7 +748,8 @@ class _MnPanel extends StatelessWidget {
                           '${curve.axialCapacityKN.toStringAsFixed(1)} kN'
                     : '${tr('The section carries at this axial')}: '
                           '${capAtN.toStringAsFixed(1)} kN·m  ·  '
-                          '${tr('axial capacity')} ${curve.axialCapacityKN.toStringAsFixed(1)} kN',
+                          '${tr('axial capacity')} ${curve.axialCapacityKN.toStringAsFixed(1)} kN  ·  '
+                          'Eq 4-12-a, p. 4-11',
               ),
               _Line(
                 text:
@@ -977,21 +1007,25 @@ class _MnPanel extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 6),
-                for (final o in [
-                  ...options.where((o) => o.kind == 'steel').take(2),
-                  ...options.where((o) => o.kind == 'section').take(2),
-                ])
+                for (var i = 0; i < ranked.length; i++)
                   _Line(
+                    // The nearest one is the first, and it says so: the list is
+                    // ordered by what each change spends, so the answer to
+                    // "which is nearer" is the top row, not a judgement the
+                    // reader has to make by comparing four lines.
                     text:
-                        '· ${o.kind == 'steel' ? tr('steel') : tr('section')} '
-                        '${o.bMm.round()}×${o.hMm.round()} ${o.barCount}Φ'
-                        '· ${tr('steel')} ${o.steelPct.toStringAsFixed(2)}%'
-                        '  ${o.steelOverMax
-                            ? '${tr('over')} ${o.maxSteelPct.toStringAsFixed(0)}% ${tr('maximum, not a solution')}'
-                            : o.inside
+                        '${i == 0 && ranked[i].works ? '◆ ${tr('NEAREST')} · ' : '· '}'
+                        '${ranked[i].kind == 'steel' ? tr('steel') : tr('section')} '
+                        '${ranked[i].bMm.round()}×${ranked[i].hMm.round()} ${ranked[i].barCount}Φ'
+                        ' · ${ranked[i].kind == 'steel' ? tr('more steel') : tr('more concrete')} '
+                        '${(ranked[i].cost * 100).toStringAsFixed(0)}%'
+                        ' · ${tr('steel')} ${ranked[i].steelPct.toStringAsFixed(2)}%'
+                        '  ${ranked[i].steelOverMax
+                            ? '${tr('over')} ${ranked[i].maxSteelPct.toStringAsFixed(0)}% ${tr('maximum, not a solution')}'
+                            : ranked[i].inside
                             ? tr('inside at')
                             : tr('still outside at')}'
-                        '${o.steelOverMax ? '' : ' ${o.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'}',
+                        '${ranked[i].steelOverMax ? '' : ' ${ranked[i].utilisation.toStringAsFixed(2)}× ${tr('capacity')}'}',
                     small: true,
                   ),
               ],
@@ -1010,16 +1044,43 @@ class _BiaxialPanel extends StatelessWidget {
     required this.group,
     required this.config,
     required this.curve,
+    required this.section,
+    required this.nFraction,
+    required this.onNFraction,
   });
 
   final ColumnGroupResult group;
   final ColumnsConfig config;
   final ColumnInteractionCurve curve;
+  final ColumnSectionInput section;
+
+  /// Where the contours are drawn, as a fraction of the axial capacity.
+  final double nFraction;
+  final ValueChanged<double> onNFraction;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final contour = BiaxialContour.of(group, config);
+    final cap = curve.axialCapacityKN;
+    // The reference is the design axial's own contour: every other contour is
+    // divided by the same two numbers, so the picture is one ratio space and
+    // the design point keeps its place as the axial slider moves.
+    final reference = biaxialContourAtN(section, group.puKN);
+    final refX = reference.m0xKNm > 1e-9 ? reference.m0xKNm : 1.0;
+    final refY = reference.m0yKNm > 1e-9 ? reference.m0yKNm : 1.0;
+    const fractions = [0.0, 0.1, 0.3, 0.5, 0.7, 0.9];
+    final contours = <_NContour>[
+      for (final f in fractions)
+        () {
+          final c = biaxialContourAtN(section, cap * f);
+          return _NContour(
+            label: 'N = ${(cap * f).round()}',
+            selected: (f - nFraction).abs() < 1e-9,
+            points: [for (final p in c.points) (p.$1 / refX, p.$2 / refY)],
+          );
+        }(),
+    ];
     final badge = demandWords(
       DemandReadout(
         inside: contour.inside,
@@ -1052,13 +1113,21 @@ class _BiaxialPanel extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: _Verdict(inside: contour.inside, text: badge),
+                child: _Verdict(
+                  inside: contour.inside,
+                  band: DemandBand.of(contour.utilisation),
+                  text: badge,
+                ),
               ),
               const SizedBox(height: 10),
               AspectRatio(
                 aspectRatio: 0.95,
                 child: CustomPaint(
-                  painter: BiaxialPainter(palette: p, contour: contour),
+                  painter: BiaxialPainter(
+                    palette: p,
+                    contour: contour,
+                    contours: contours,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1067,6 +1136,46 @@ class _BiaxialPanel extends StatelessWidget {
                     'M0x ${contour.m0xKNm.toStringAsFixed(1)} kN·m  ·  '
                     'M0y ${contour.m0yKNm.toStringAsFixed(1)} kN·m  ·  '
                     'β ${contour.beta.toStringAsFixed(3)}',
+              ),
+              const SizedBox(height: 8),
+              SectionLabel(
+                tr('CONTOURS AT A FIXED AXIAL'),
+                trailing: tr('tap one'),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 30,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: fractions.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
+                  itemBuilder: (context, i) {
+                    final f = fractions[i];
+                    final on = (f - nFraction).abs() < 1e-9;
+                    return GestureDetector(
+                      onTap: () => onNFraction(f),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: on ? p.brand.withValues(alpha: 0.16) : p.card,
+                          border: Border.all(color: on ? p.brand : p.hairline),
+                        ),
+                        child: Text(
+                          'N = ${(cap * f).round()} kN',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontSize: 10,
+                            fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                            color: on ? p.brand : p.inkSoft,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
               _Line(
                 text:
@@ -1084,7 +1193,7 @@ class _BiaxialPanel extends StatelessWidget {
             contour: contour,
             bMm: group.bMm,
             hMm: group.hMm,
-            fcu: config.fcu,
+            fcu: config.fcu!,
           ),
         ),
       ],
@@ -1212,16 +1321,23 @@ class _BeamsPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: point.carries && point.inRange,
-                  text: point.carries && point.inRange
-                      ? (point.utilisation >= 0.995
-                            ? '${tr('AT CAPACITY')} · ${tr('demand')} '
-                                  '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
-                            : '${tr('INSIDE')} · ${tr('demand')} '
-                                  '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}')
-                      : point.inRange
-                      ? '${tr('OUTSIDE')} · ${tr('demand')} '
-                            '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
-                      : '${tr('OUTSIDE')} · ${tr('steel outside the minimum and maximum')}',
+                  band: DemandBand.of(point.utilisation),
+                  text: () {
+                    // The same four words as every other badge on the screen.
+                    // This one was still deciding between two on its own, so a
+                    // beam at 0.99 read a green INSIDE while the column beside
+                    // it read NEAR THE LIMIT.
+                    final b = DemandBand.of(point.utilisation);
+                    if (!point.carries || !point.inRange) {
+                      return point.inRange
+                          ? '${b.word} · ${tr('demand')} '
+                                '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                          : '${tr('OUTSIDE')} · ${tr('steel outside the minimum and maximum')}';
+                    }
+                    return '${b.word} · ${tr('demand')} '
+                        '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                        '${b.isEdge ? ' · ${_marginWords(point.utilisation)}' : ''}';
+                  }(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -1270,11 +1386,16 @@ class _BeamsPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: atSpacing >= demandKN - 1e-6,
-                  text: atSpacing >= demandKN - 1e-6
-                      ? '${tr('INSIDE')} · ${tr('demand')} '
-                            '${(demandKN / atSpacing).toStringAsFixed(2)}× ${tr('capacity')}'
-                      : '${tr('OUTSIDE')} · ${tr('demand')} '
-                            '${(demandKN / atSpacing).toStringAsFixed(2)}× ${tr('capacity')}',
+                  band: DemandBand.of(demandKN / atSpacing),
+                  text: () {
+                    // The shear check is a ratio like the others, so it speaks
+                    // the same four words instead of two.
+                    final u = demandKN / atSpacing;
+                    final b = DemandBand.of(u);
+                    return '${b.word} · ${tr('demand')} '
+                        '${u.toStringAsFixed(2)}× ${tr('capacity')}'
+                        '${b.isEdge ? ' · ${_marginWords(u)}' : ''}';
+                  }(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -1412,6 +1533,7 @@ class _WallsPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: read.inside,
+                  band: DemandBand.of(read.utilisation),
                   text: demandWords(read, utilisation: read.utilisation),
                 ),
               ),
@@ -1950,11 +2072,33 @@ class BeamShearPainter extends CustomPainter {
       old.demandKN != demandKN;
 }
 
+/// One Mx–My contour at a fixed axial, in the ratio space of the design axial.
+class _NContour {
+  const _NContour({
+    required this.label,
+    required this.selected,
+    required this.points,
+  });
+  final String label;
+  final bool selected;
+  final List<(double, double)> points;
+}
+
 class BiaxialPainter extends CustomPainter {
-  BiaxialPainter({required this.palette, required this.contour});
+  BiaxialPainter({
+    required this.palette,
+    required this.contour,
+    this.contours = const [],
+  });
 
   final SheetPalette palette;
   final BiaxialContour contour;
+
+  /// The contours at fixed axials, from the code's load-contour method. The
+  /// chord below is the straight-line form of the same inequality, so the two
+  /// are drawn together: the chord is the check, these are the curves it
+  /// approximates.
+  final List<_NContour> contours;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1965,13 +2109,21 @@ class BiaxialPainter extends CustomPainter {
 
     // The range has to hold the chord's own end as well as the point, or the
     // chord leaves the frame and reads as a line with no end.
-    final maxR = math.max(
+    var maxR = math.max(
       1.15,
       math.max(
         math.max(contour.ratioX, contour.ratioY) * 1.08,
         math.min(contour.contourIntercept, 1.6) * 1.04,
       ),
     );
+    // A contour at a low axial reaches past the chord: the frame has to hold the
+    // whole family, or the lowest one leaves the picture and reads as a line
+    // with no end.
+    for (final c in contours) {
+      for (final p in c.points) {
+        maxR = math.max(maxR, math.max(p.$1, p.$2) * 1.04);
+      }
+    }
     double x(double r) => padL + w * r / maxR;
     double y(double r) => padT + h * (1 - r / maxR);
 
@@ -2002,6 +2154,39 @@ class BiaxialPainter extends CustomPainter {
         ..color = palette.mutedDeep.withValues(alpha: 0.5)
         ..strokeWidth = 1,
     );
+
+    // The contours at fixed axials, faint, with the chosen one on top.
+    for (final c in contours) {
+      if (c.points.length < 2) continue;
+      final path = Path()..moveTo(x(c.points.first.$1), y(c.points.first.$2));
+      for (final p in c.points.skip(1)) {
+        path.lineTo(x(p.$1), y(p.$2));
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = c.selected
+              ? palette.brand
+              : palette.inkSoft.withValues(alpha: 0.30)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = c.selected ? 2.0 : 1.0,
+      );
+      if (c.selected) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: '${c.label} kN',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 8.5,
+              fontWeight: FontWeight.w700,
+              color: palette.brand,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(padL + 4, padT + 2));
+      }
+    }
 
     // The engine's chord.
     final end = contour.contourIntercept;
@@ -2044,10 +2229,61 @@ class BiaxialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(BiaxialPainter old) => old.contour != contour;
+  bool shouldRepaint(BiaxialPainter old) =>
+      old.contour != contour ||
+      old.contours.length != contours.length ||
+      !identical(old.contours, contours);
 }
 
 // ---- small pieces ---------------------------------------------------------
+
+/// Where a demand sits, in four bands rather than two.
+///
+/// The two middle bands are the point. Between 0.95 and 1.00 the section
+/// carries the force with almost nothing left over, and between 1.00 and 1.05
+/// it misses by less than the spread in the loads it was computed from. A green
+/// INSIDE on the first, or a flat OUTSIDE on the second, is the sentence that
+/// lets a man walk away from a column with no margin left, so both get their
+/// own word and the review colour. The picker on this same screen has treated
+/// 0.95 as an edge since it was written; this is the badge agreeing with it.
+enum DemandBand {
+  inside,
+  nearLimit,
+  justOutside,
+  outside;
+
+  static DemandBand of(double u) {
+    if (!u.isFinite) return DemandBand.outside;
+    if (u < 0.95) return DemandBand.inside;
+    if (u < 1.0) return DemandBand.nearLimit;
+    if (u <= 1.05) return DemandBand.justOutside;
+    return DemandBand.outside;
+  }
+
+  bool get carries => this == DemandBand.inside || this == DemandBand.nearLimit;
+  bool get isEdge =>
+      this == DemandBand.nearLimit || this == DemandBand.justOutside;
+
+  String get word => switch (this) {
+    DemandBand.inside => tr('INSIDE'),
+    DemandBand.nearLimit => tr('NEAR THE LIMIT'),
+    DemandBand.justOutside => tr('OUTSIDE, MARGINALLY'),
+    DemandBand.outside => tr('OUTSIDE'),
+  };
+}
+
+/// The margin left on the section, in per cent of the capacity, written out
+/// rather than left to be read off a ratio: at 0.97 the number that matters is
+/// the 3% that is left, not the 0.97.
+String _marginWords(double u) {
+  if (!u.isFinite) return '';
+  if (u < 1.0) {
+    return trf('{0}% of the capacity is left', [
+      ((1 - u) * 100).toStringAsFixed(1),
+    ]);
+  }
+  return trf('{0}% over the capacity', [((u - 1) * 100).toStringAsFixed(1)]);
+}
 
 /// The demand, in words a reader can act on.
 ///
@@ -2056,10 +2292,15 @@ class BiaxialPainter extends CustomPainter {
 /// ratio to take and the only true sentence is that the axial alone is over.
 String demandWords(DemandReadout r, {required double utilisation}) {
   final u = utilisation.isFinite ? utilisation.toStringAsFixed(2) : null;
+  final band = DemandBand.of(r.utilisation);
   if (r.inside) {
-    // Exactly on the line is not the same sentence as comfortably inside: a
-    // section at 1.00 carries the force and has nothing left over.
-    final word = r.utilisation >= 0.995 ? tr('AT CAPACITY') : tr('INSIDE');
+    // A section at 0.97 is not the same sentence as one at 0.60: the first has
+    // nothing left over, and the band says so in its own word and its margin.
+    if (band == DemandBand.nearLimit) {
+      return '${band.word} · ${tr('demand')} $u× ${tr('capacity')}'
+          ' · ${_marginWords(r.utilisation)}';
+    }
+    final word = band.word;
     return u == null ? word : '$word · ${tr('demand')} $u× ${tr('capacity')}';
   }
   final over = r.overPct.isFinite ? r.overPct.toStringAsFixed(0) : null;
@@ -2071,7 +2312,8 @@ String demandWords(DemandReadout r, {required double utilisation}) {
     return '${tr('OUTSIDE')} · ${tr('the axial is')} $u× ${tr('its capacity')}'
         '${over == null ? '' : ' ($over% ${tr('over')})'}';
   }
-  return '${tr('OUTSIDE')} · ${tr('demand')} $u× ${tr('capacity')}'
+  final word = DemandBand.of(r.utilisation).word;
+  return '$word · ${tr('demand')} $u× ${tr('capacity')}'
       '${over == null ? '' : ' ($over% ${tr('over')})'}';
 }
 
@@ -2136,8 +2378,16 @@ class _Verdict extends StatelessWidget {
     required this.inside,
     required this.text,
     this.steel = false,
+    this.band,
   });
+
+  /// Kept for the callers that only know inside or outside; [band] wins when
+  /// it is given, because the band is the finer answer.
   final bool inside;
+
+  /// Where the demand sits. The two middle bands are drawn as a warning rather
+  /// than as a quiet green pass.
+  final DemandBand? band;
 
   /// The failure is the ring, not the capacity.
   final bool steel;
@@ -2149,13 +2399,27 @@ class _Verdict extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = steel ? p.review : (inside ? p.pass : p.fail);
+    final b = band ?? (inside ? DemandBand.inside : DemandBand.outside);
+    final color = steel
+        ? p.review
+        : switch (b) {
+            DemandBand.inside => p.pass,
+            DemandBand.nearLimit => p.review,
+            DemandBand.justOutside => p.fail,
+            DemandBand.outside => p.fail,
+          };
+    // An edge band is not a small note: it gets a heavier fill and a full
+    // border, so the eye lands on it before it lands on the number beside it.
+    final loud = b.isEdge;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: loud ? 7 : 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: loud ? 0.24 : 0.14),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: color.withValues(alpha: loud ? 0.95 : 0.5),
+          width: loud ? 1.4 : 1.0,
+        ),
       ),
       child: Text(
         text,
@@ -2533,9 +2797,15 @@ class _EditFieldState extends State<_EditField> {
     super.dispose();
   }
 
+  /// The last number this field handed up, so a field that is built again, or
+  /// loses focus twice, does not write the same edit into the project again.
+  double? _sent;
+
   void _commit() {
     final v = double.tryParse(_c.text.trim());
-    if (v != null && v > 0) widget.onChanged(v);
+    if (v == null || v <= 0 || v == _sent) return;
+    _sent = v;
+    widget.onChanged(v);
   }
 
   @override
@@ -2562,7 +2832,18 @@ class _EditFieldState extends State<_EditField> {
             controller: _c,
             textAlign: TextAlign.right,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // A number typed into a field on a phone is committed three ways,
+            // because the first one is not always available: the keyboard's own
+            // done key, a tap anywhere outside the field, and losing focus. The
+            // done key alone lost edits - he types 600, the keyboard closes by
+            // the back gesture or by tapping the drawing, and the number is
+            // never handed up, so the design keeps the section it had.
             onSubmitted: (_) => _commit(),
+            onEditingComplete: _commit,
+            onTapOutside: (_) {
+              _commit();
+              FocusScope.of(context).unfocus();
+            },
             style: TextStyle(fontFamily: 'Manrope', fontSize: 13, color: p.ink),
             decoration: InputDecoration(
               isDense: true,

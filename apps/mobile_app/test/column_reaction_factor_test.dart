@@ -8,7 +8,22 @@ import 'package:astruct/column_engine.dart';
 // hold the factor to its own definition, hold the reaction to the factor, and
 // record where the app's own geometry lands against his two values.
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
 void main() {
+  // The project's grades, set once: the app has no fallback for f_cu and f_y,
+  // because a design on grades nobody entered belongs to another building.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   final model = BuildingModel();
 
   test('the factor is the ratio of its own loads, not a constant', () {
@@ -52,7 +67,10 @@ void main() {
   test('the factor is what the reaction is scaled by, not a display value', () {
     // The reaction is the beam's own envelope times the factor, so changing the
     // factor changes the reaction. Held here by recomputing both.
-    final design = modelColumnDesign(model);
+    final design = modelColumnDesign(
+      model,
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
     final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
     final dx = designBeamLineWithLoads(model, x2)!;

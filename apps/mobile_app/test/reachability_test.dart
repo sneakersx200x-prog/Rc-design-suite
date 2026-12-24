@@ -11,9 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Screens that are deliberately not reachable from inside the app.
 ///
-/// SplashScreen: replaced by SplashVector in main.dart; kept, not deleted.
-/// DesignSystemScreen: the style sheet for whoever works on the app.
-const Set<String> allowedWithoutAWayIn = {'SplashScreen', 'DesignSystemScreen'};
+/// Nothing is on it. The two that were - SplashScreen and DesignSystemScreen -
+/// are deleted: an unimported file is not a spare part, it is a file that will
+/// be edited by mistake one day and will never be tested.
+const Set<String> allowedWithoutAWayIn = <String>{};
 
 void main() {
   test('every screen has a way in', () {

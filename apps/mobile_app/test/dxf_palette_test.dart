@@ -9,6 +9,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
@@ -21,7 +22,10 @@ void main() {
   final model = hisProject().model;
   final sheets = builtShopSheets(
     model: model,
-    columns: convergeColumns(model).design,
+    columns: convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design,
     footings: footingsForModel(model),
     projectName: 'Palette test',
     levelNote: '-1.500 m',

@@ -178,8 +178,14 @@ LineFrameMesh buildLineFrame(
 /// split into its dead and live parts so the live load can be patterned.
 ({List<double> dead, List<double> live})? spanLoads(
   BuildingModel model,
-  BeamLine line,
-) {
+  BeamLine line, {
+  // The grades the beam on this line is designed with. Named by the caller that
+  // holds a config (the column convergence), so a design that was handed its
+  // grades does not fall back to reading the project and refusing over a number
+  // the caller already stated.
+  double? fcu,
+  double? fy,
+}) {
   final inputs = FrameLoadInputs.ofLoads(model.loads);
   // No loads, no frame: a span loaded with a dead load nobody entered is a
   // frame for another building. The caller refuses by name instead.
@@ -195,7 +201,7 @@ LineFrameMesh buildLineFrame(
   // The live part stays the frame screen's own, because the pattern cases vary
   // it; the dead part takes the rest, so the two still add to the design load
   // and a span with its live removed is the dead case of that span.
-  final design = designBeamLineWithLoads(model, line);
+  final design = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy);
   // A frame solved on a load that does not exist is not a frame: every column
   // above it is sized on nothing, and the design that comes back looks like an
   // answer. Refused by name instead, with the input it is missing, because a
@@ -204,10 +210,15 @@ LineFrameMesh buildLineFrame(
   // engine will not design is the same refusal, so both arrive here.
   final designLoad = design?.designLoadKNm;
 
-  if (designLoad == null || !designLoad.isFinite || designLoad <= 0) {
+  // The beam did not design at all - no grades, no loads: a refusal, not a
+  // crash. The line is left out of the frame set and the column under it is
+  // refused by name, which is the sentence a reader can act on. Throwing here
+  // reached the screen as a red error page: a refusal nobody can read.
+  if (designLoad == null) return null;
+  if (!designLoad.isFinite || designLoad <= 0) {
     throw StateError(
       'line ${line.name}: the beam has no design load '
-      '(${designLoad == null ? 'it did not design' : designLoad} kN/m). '
+      '($designLoad kN/m). '
       'The frame stands for the beam that is built, so it cannot be solved on '
       'nothing. What it is computed from is the line\'s cover period and the '
       'project\'s concrete and steel: if either is missing, the beam has no '
@@ -435,6 +446,8 @@ LineFrameResult? solveLineFrameEnveloped(
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
   Map<String, LineFrameResult>? cache,
+  double? fcu,
+  double? fy,
 }) {
   // The convergence solves the same line again in every pass, and most lines do
   // not change between passes. The cache is keyed on everything that can change
@@ -444,7 +457,7 @@ LineFrameResult? solveLineFrameEnveloped(
   // that were never built, which is the defect this whole loop exists to
   // prevent. It lives only inside one convergeColumns call, so it cannot carry
   // a result from one model to another.
-  final base = spanLoads(model, line);
+  final base = spanLoads(model, line, fcu: fcu, fy: fy);
   if (base == null) return null;
   // The key carries everything that can change this line's answer: the band
   // sections, the floors-per-group that decides which band a storey belongs to,

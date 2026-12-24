@@ -69,7 +69,7 @@ class StairInput {
     // null until the project gives them, and a stair with either missing is
     // refused instead of designed.
     this.fcu,
-    this.fy = 400,
+    this.fy,
     this.barMm = 12,
     // Required, with no default. 20 mm was a number no table asked for, sitting
     // beside a cover module that decides the real one; every caller now passes
@@ -79,6 +79,8 @@ class StairInput {
     this.landingBeam = false,
     this.landingSupport = LandingSupport.notStated,
     this.cantileverSupportMm,
+    this.supportWidthMm,
+    this.dropMm,
     this.type = StairType.waistSlab,
     this.thicknessMode = StairThicknessMode.auto,
   });
@@ -94,8 +96,30 @@ class StairInput {
   /// support, so its depth is not a number this app may invent: null means the
   /// model does not have it, and the detailing says so instead of guessing.
   final double? cantileverSupportMm;
+
+  /// The width of the beam or wall the landing sits on, in mm, taken from the
+  /// project. Null means the project has not said, and the landing's anchorage
+  /// check then fails and names it.
+  ///
+  /// This was `const supportWidth = 350.0` inside the detailer: a number no
+  /// table asked for, no model gave and nobody typed. L_d is developed from the
+  /// support face, so bearing plus this width is exactly the length the check
+  /// judges - and the invented 350 made a 450 mm anchorage look like 550, which
+  /// turned the real failure into a pass. A missing width is not 350; it is a
+  /// refusal with a name.
+  final double? supportWidthMm;
+
+  /// How far the bottom landing sits below the floor level, in mm. Null means
+  /// the stair has no drop: the first flight starts at floor level, and the
+  /// screen says so in words rather than leaving a zero to be read as one.
+  ///
+  /// A drop is an architectural dimension of his building, not a number this
+  /// module may pick. When it is entered, the bottom bars turn down into it and
+  /// their anchorage is vertical, measured from the face of the beam at the
+  /// drop - the same rule the landing uses horizontally.
+  final double? dropMm;
   final StairLoading loading;
-  final double finishesKnm2, liveKnm2, fy;
+  final double finishesKnm2, liveKnm2;
   final double barMm;
   final double coverMm;
 
@@ -103,8 +127,15 @@ class StairInput {
   /// not given it, and then there is no design.
   final double? fcu;
 
+  /// The steel grade the flight is designed to. Null when the project has not
+  /// given it, and then there is no design - the same rule as the concrete.
+  final double? fy;
+
   /// What this input is missing, named. Empty means it can be designed.
-  List<String> get missing => [if (fcu == null) 'the concrete grade f_cu'];
+  List<String> get missing => [
+    if (fcu == null) 'the concrete grade f_cu',
+    if (fy == null) 'the steel grade f_y',
+  ];
 
   /// Whether a beam sits at the landing level under the landing edge. The
   /// reference says one is always there, whether or not it carries stair load;
@@ -136,6 +167,10 @@ class StairInput {
     bool? landingBeam,
     LandingSupport? landingSupport,
     double? cantileverSupportMm,
+    double? supportWidthMm,
+    bool clearSupportWidth = false,
+    double? dropMm,
+    bool clearDrop = false,
     StairType? type,
     StairThicknessMode? thicknessMode,
   }) => StairInput(
@@ -157,6 +192,10 @@ class StairInput {
     landingBeam: landingBeam ?? this.landingBeam,
     landingSupport: landingSupport ?? this.landingSupport,
     cantileverSupportMm: cantileverSupportMm ?? this.cantileverSupportMm,
+    supportWidthMm: clearSupportWidth
+        ? null
+        : (supportWidthMm ?? this.supportWidthMm),
+    dropMm: clearDrop ? null : (dropMm ?? this.dropMm),
     type: type ?? this.type,
     thicknessMode: thicknessMode ?? this.thicknessMode,
   );
@@ -180,6 +219,8 @@ class StairInput {
     'landingBeam': landingBeam,
     'landingSupport': landingSupport.name,
     'cantileverSupportMm': cantileverSupportMm,
+    'supportWidthMm': supportWidthMm,
+    'dropMm': dropMm,
     'type': type.name,
     'thicknessMode': thicknessMode.name,
   };
@@ -206,7 +247,7 @@ class StairInput {
     // the stair is refused until the grade is there. `?? 25` was a design on a
     // grade nobody entered, restored silently on every load.
     fcu: (j['fcu'] as num?)?.toDouble(),
-    fy: (j['fy'] as num?)?.toDouble() ?? 400,
+    fy: (j['fy'] as num?)?.toDouble(),
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
     coverMm:
         (j['coverMm'] as num?)?.toDouble() ??
@@ -217,6 +258,14 @@ class StairInput {
       orElse: () => LandingSupport.notStated,
     ),
     cantileverSupportMm: (j['cantileverSupportMm'] as num?)?.toDouble(),
+    // No fallback to 350 or to any other number: a project saved before this
+    // field existed comes back without a width, and the anchorage check says so
+    // instead of passing on a support nobody measured.
+    supportWidthMm: (j['supportWidthMm'] as num?)?.toDouble(),
+    // No fallback: a project saved before this field existed comes back with no
+    // drop, which is the same as no drop - and the screen says "no drop" in
+    // words instead of printing a zero.
+    dropMm: (j['dropMm'] as num?)?.toDouble(),
     type: StairType.values.firstWhere(
       (e) => e.name == j['type'],
       orElse: () => StairType.waistSlab,
@@ -407,7 +456,7 @@ class StairEngine {
     final mDesign = m * math.cos(theta);
     final d = i.thicknessMm - i.coverMm - i.barMm / 2;
     final fcd = i.fcu! / 1.5;
-    final fyd = i.fy / 1.15;
+    final fyd = i.fy! / 1.15;
     final asCalc =
         fcd *
         1000 *
@@ -417,13 +466,13 @@ class StairEngine {
             )) /
         fyd;
 
-    final pct = i.fy <= 240
+    final pct = i.fy! <= 240
         ? 0.0025
         : (i.fcu! <= 30
               ? 0.0015
               : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
     final asMinPerMetreMm2 = math.max(
-      0.6 / i.fy * 1000 * i.thicknessMm,
+      0.6 / i.fy! * 1000 * i.thicknessMm,
       pct * 1000 * i.thicknessMm,
     );
     final as = math.max(asCalc, asMinPerMetreMm2);

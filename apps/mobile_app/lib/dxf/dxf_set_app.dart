@@ -44,7 +44,11 @@ DxfSet appDxfSet({DateTime? date}) {
 
   final set = DxfSet(projectName: name, columns: 0);
 
-  final columns = convergeColumns(model);
+  final columns = convergeColumns(
+    model,
+    overrides: AppState.instance.columnOverrides,
+    config: columnsConfigFromAppState(),
+  );
   for (final g in columns.design.groups) {
     set.add(
       'Column ${g.code}',
@@ -203,8 +207,9 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
   final coverNote = covers.durabilityCoverMm > 0
       ? '${covers.durabilityCoverMm.toStringAsFixed(0)} mm'
       : 'not set in the project';
-  final levelNote =
-      '-${footings.config.foundingDepth.toStringAsFixed(2)} m (founding depth)';
+  final levelNote = footings.config.foundingDepth == null
+      ? 'founding depth not entered in the project'
+      : '-${footings.config.foundingDepth!.toStringAsFixed(2)} m (founding depth)';
   final concreteNote = footings.config.fcu == null
       ? 'fcu not entered in the project'
       : 'fcu ${footings.config.fcu!.toStringAsFixed(0)} N/mm2';
@@ -228,7 +233,11 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
 
   final sheets = builtShopSheets(
     model: model,
-    columns: convergeColumns(model).design,
+    columns: convergeColumns(
+      model,
+      overrides: AppState.instance.columnOverrides,
+      config: columnsConfigFromAppState(),
+    ).design,
     footings: footings,
     projectName: name,
     levelNote: levelNote,

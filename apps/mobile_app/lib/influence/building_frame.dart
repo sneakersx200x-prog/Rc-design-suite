@@ -17,6 +17,7 @@ import '../building_model.dart';
 import '../column_engine.dart';
 import 'frame_model.dart';
 import 'frame_solver.dart';
+import '../app_state.dart';
 
 /// A real concrete section, as the design engine sized it.
 class FrameSection {
@@ -119,6 +120,13 @@ BuildingFrame buildBuildingFrame(
   int lineIndex = 0,
   FrameSupport baseSupport = FrameSupport.fixed,
   Map<String, double> columnOverrides = const {},
+
+  /// The project's two grades. Null means the project's own, read from the app
+  /// state; a caller that has them in hand passes them and the engine stays
+  /// testable. Without them the column design refuses and the frame falls back
+  /// to the model's placeholder section, which is not a section anybody chose.
+  double? fcu,
+  double? fy,
 }) {
   final spans = axis == 'X' ? building.xSpans : building.ySpans;
   final floors = building.floors;
@@ -130,7 +138,14 @@ BuildingFrame buildBuildingFrame(
   }
 
   // --- the sections, from the design engines -------------------------------
-  final config = ColumnsConfig(nFloors: floors, hGroundM: h, hTypicalM: h);
+  final materials = materialsFromAppState();
+  final config = ColumnsConfig(
+    fcu: fcu ?? materials.fcu,
+    fy: fy ?? materials.fy,
+    nFloors: floors,
+    hGroundM: h,
+    hTypicalM: h,
+  );
   final columns = modelColumnDesign(building, config, columnOverrides);
   final lineName = '${axis == 'X' ? 'X' : 'Y'}${lineIndex + 1}';
   final line = building.beamLines.firstWhere(

@@ -24,6 +24,7 @@ import 'k_limits.dart';
 
 import 'slab_engine.dart' show flexureAs;
 import 'slab_thickness_path.dart';
+import 'slab_thickness_verdict.dart';
 import 'slab_two_way_tables.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
@@ -127,7 +128,13 @@ class TwoWayDesign {
   final int caseNumber;
   final List<String> reviews;
 
-  bool get thicknessOk => thickness >= thicknessRequired - 1e-9;
+  /// The verdict comes from slabThicknessVerdict, not from a comparison written
+  /// here: the screen, the PDF and the report all read this one answer.
+  bool get thicknessOk => slabThicknessVerdict(
+    thicknessMm: thickness,
+    requiredMm: thicknessRequired,
+    clause: thicknessPath.basis.isEmpty ? '6-2-1-3-2' : thicknessPath.basis,
+  ).meets;
 
   /// Deflection is controlled by the span/depth rule that set the thickness, so
   /// it stands or falls with the thickness. Stated, not recalculated by a second
@@ -436,7 +443,7 @@ TwoWayDesign? designTwoWaySolid({
     dLongMm: dLong,
     caseNumber: caseNumber,
     reviews: [
-      'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2-6 (pp 6-8), divisors '
+      'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors '
           'Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the '
           'live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives '
           '${mPosShortCode.toStringAsFixed(2)} and ${mPosLongCode.toStringAsFixed(2)} sagging; the table '

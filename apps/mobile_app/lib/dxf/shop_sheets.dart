@@ -931,7 +931,13 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         sheet: columnStoreySheet(
           model: model,
           columns: columns,
-          config: ColumnsConfig(coverMm: columnCoverMm),
+          // The grades the columns were designed with: a shop sheet drawn on a
+          // config without them prints bars for a section nobody designed.
+          config: ColumnsConfig(
+            fcu: columns.config.fcu,
+            fy: columns.config.fy,
+            coverMm: columnCoverMm,
+          ),
           projectName: projectName,
           levelNote: levelFor('FFL floor $floor', levels?.storeyLevelM(floor)),
           coverNote: coverFor('column'),
@@ -1457,7 +1463,9 @@ DxfDocument footingDetailsSheet({
       'One plan and section per distinct size: footings of the same size share '
           'a drawing, and the schedule lists every footing by its own mark.',
       'The level is the underside of the footing; the lean concrete is below it.',
-      'The bars are bottom only: no top steel is designed for these footings.',
+      'The bars are bottom only: no top steel for gravity (6-7-2-2-6). Seismic '
+          'uplift is not checked (6-7-5-1-3), and a column that can go into '
+          'tension needs a top mat.',
     ],
   );
 

@@ -1,0 +1,85 @@
+# id	kind	title	where	proof	status
+# One row per capability the app carries. `proof` is a test file and
+# a test name (test/x_test.dart::the name), a walk that lands on a
+# screen (test/screens_from_home_test.dart::walk:SlabScreen), or a
+# tool that tool/preflight.sh runs. Two proofs are separated by " ; ".
+# status is proven or gap; a gap is listed in tool/capability-gaps.tsv.
+module.beams	module	Beams	lib/beams_screen.dart	test/screens_from_home_test.dart::walk:BeamsScreen; test/beams_standalone_test.dart::beams render from the model with no workbook	proven
+module.slabs	module	Slabs	lib/slab_screen.dart	test/screens_from_home_test.dart::walk:SlabScreen; test/slabs_screen_test.dart::the one slabs screen opens on the panel list	proven
+module.punching	module	Punching	lib/punching_screen.dart	test/screens_from_home_test.dart::walk:PunchingScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
+module.columns	module	Columns	lib/column_screen.dart	test/screens_from_home_test.dart::walk:ColumnScreen; test/column_screen_test.dart::opens on the governing column and follows a tap	proven
+module.rigid-frame	module	Rigid frame	lib/portal_frame_screen.dart	test/screens_from_home_test.dart::walk:PortalFrameScreen; test/portal_frame_screen_test.dart::the screen opens with its guide, its sliders and its drawing	proven
+module.walls	module	Walls	lib/walls_screen.dart	test/screens_from_home_test.dart::walk:WallsScreen; test/walls_two_writers_test.dart::a wall drawn in the plan survives the walls screen saving	proven
+module.footings	module	Footings	lib/footing_screen.dart	test/screens_from_home_test.dart::walk:FootingScreen; test/footing_screen_test.dart::opens on the governing footing and follows a tap	proven
+module.pile-cap	module	Pile cap	lib/pile_cap_screen.dart	test/screens_from_home_test.dart::walk:PileCapScreen; test/pile_cap_screen_test.dart::opens on the engine design of the starter cap	proven
+module.stairs	module	Stairs	lib/stairs_screen.dart	test/screens_from_home_test.dart::walk:StairsScreen; test/stairs_result_first_test.dart::the claim is one line, and the answer is close behind it	proven
+module.levels	module	Levels	lib/levels_screen.dart	test/screens_from_home_test.dart::walk:LevelsScreen; test/levels_test.dart::instrument height is the benchmark plus the backsight	proven
+module.load-chain	module	Load chain	lib/load_chain_screen.dart	test/screens_from_home_test.dart::walk:LoadChainScreen; test/load_chain_add_footings_test.dart::every column without a footing gets one, on the chain load	proven
+module.schedules	module	Schedules	lib/schedule_screen.dart	test/screens_from_home_test.dart::walk:ScheduleScreen; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all	proven
+module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_test.dart::walk:AnalysisScreen; test/tools_screen_test.dart::the analysis card carries the straining actions inside it	proven
+module.influence	module	Influence	lib/influence/influence_screen.dart	test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x	proven
+module.reports	module	Reports	lib/reports_screen.dart	test/screens_from_home_test.dart::walk:ReportsScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
+page.tools	module	Tools	lib/tools_screen.dart	test/tools_screen_test.dart::the section is reachable from the home page	proven
+page.loads	module	Loads	lib/loads_screen.dart	test/screens_from_home_test.dart::walk:LoadsScreen; test/loads_screen_saved_values_test.dart::the Loads screen opens on the project\'s loads	proven
+page.wind	module	Wind	lib/wind_screen.dart	test/screens_from_home_test.dart::walk:WindScreen; test/wind_result_first_test.dart::the page opens on its numbers, above the list of what is missing	proven
+page.seismic	module	Seismic	lib/seismic_screen.dart	test/screens_from_home_test.dart::walk:SeismicScreen; test/seismic_screen_test.dart::the caveat is above the answer, its sentence one tap behind	proven
+page.slabs	module	Slabs	lib/slab_screen.dart	test/screens_from_home_test.dart::walk:SlabScreen; test/slabs_screen_test.dart::the one slabs screen opens on the panel list	proven
+page.bars	module	Bars	lib/bar_schedules_screen.dart	test/screens_from_home_test.dart::walk:BarSchedulesScreen; test/bar_schedule_chain_test.dart::every element is the sum of its rows, and the set is the sum of its elements	proven
+page.inputs	module	Inputs	lib/inputs_screen.dart	test/screens_from_home_test.dart::walk:InputsScreen; test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable	proven
+page.model	module	Model	lib/plan_screen.dart	test/screens_from_home_test.dart::walk:PlanScreen; test/plan_column_judge_test.dart::a column placed on the plan stands there in the model and in the 3D	proven
+page.charts	module	Charts	lib/charts_screen.dart	test/screens_from_home_test.dart::walk:ChartsScreen; test/charts_hit_test.dart::every control is reachable at 360x640, text $scale	proven
+page.geotech	module	Geotech	lib/geotech_screen.dart	test/screens_from_home_test.dart::walk:GeotechScreen; test/geotech_sample_test.dart::a sample hole says it is a sample, and his own does not	proven
+page.aggregate	module	Aggregate	lib/aggregate_screen.dart	test/screens_from_home_test.dart::walk:AggregateScreen; test/aggregate_screen_red_test.dart::a clear spacing under the minimum is red on the screen	proven
+page.building	module	Building	lib/building_screen.dart	test/screens_from_home_test.dart::walk:BuildingScreen; test/building_view_follows_model_test.dart::a changed model redraws the building	proven
+page.combined-footing	module	Combined footing	lib/combined_footing_screen.dart	test/screens_from_home_test.dart::walk:CombinedFootingScreen; test/combined_footing_result_first_test.dart::the strip is above the first section, and names the worst ratio	proven
+page.ribbed	module	Hollow block	lib/ribbed_screen.dart	test/screens_from_home_test.dart::walk:RibbedScreen; test/ribbed_screen_test.dart::no panel: refused, and the inputs it names are listed	proven
+screen.ownership	screen	AboutScreen	lib/ownership.dart	test/screens_from_home_test.dart::walk:AboutScreen; test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven
+screen.beam_line_screen	screen	BeamLineScreen	lib/beam_line_screen.dart	test/screens_from_home_test.dart::walk:BeamLineScreen; test/beam_line_verdict_test.dart::the strip prints the verdict the check returned, on the screen	proven
+screen.force_line_screen	screen	ForceLineScreen	lib/force_line_screen.dart		gap
+screen.frame_actions_screen	screen	FrameActionsScreen	lib/frame_actions_screen.dart	test/screens_from_home_test.dart::walk:FrameActionsScreen; test/project_without_loads_test.dart::a project with nothing entered opens without throwing	proven
+screen.frame_loads_screen	screen	FrameLoadsScreen	lib/frame_loads_screen.dart	test/screens_from_home_test.dart::walk:FrameLoadsScreen; test/frame_loads_test.dart::every beam of the grid gets its own line, each load separate	proven
+screen.guide_steps	screen	GuideStepsScreen	lib/guide_steps.dart	test/screens_from_home_test.dart::walk:GuideStepsScreen; test/bidi_guide_text_test.dart::a pure Arabic line is left alone	proven
+screen.layout_screen	screen	LayoutScreen	lib/layout_screen.dart	test/screens_from_home_test.dart::walk:LayoutScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
+screen.new_project_screen	screen	NewProjectScreen	lib/new_project_screen.dart	test/screens_from_home_test.dart::walk:NewProjectScreen; test/new_project_arabic_digits_test.dart::a project typed on an Arabic keyboard is created and stored	proven
+screen.panel_screen	screen	PanelScreen	lib/panel_screen.dart	test/screens_from_home_test.dart::walk:PanelScreen	proven
+screen.projects_screen	screen	ProjectsScreen	lib/projects_screen.dart	test/screens_from_home_test.dart::walk:ProjectsScreen; test/projects_actions_flow_test.dart::RENAME: the new name is on the row and in the store	proven
+screen.settings_screen	screen	SettingsScreen	lib/settings_screen.dart	test/screens_from_home_test.dart::walk:SettingsScreen; test/update_status_line_test.dart::nothing newer says so, with the build he is running	proven
+screen.design_usage_guide_screen	screen	UsageGuideScreen	lib/design/usage_guide_screen.dart		gap
+screen.wall_guide_screen	screen	WallGuideScreen	lib/wall_guide_screen.dart	test/screens_from_home_test.dart::walk:WallGuideScreen; test/wall_guide_foot_test.dart::every guide step is in exactly one of the foot groups	proven
+engine.aggregate_engine	engine	aggregate	lib/aggregate_engine.dart	test/aggregate_engine_test.dart::a 20 mm aggregate in a 250 mm beam with 45 mm clear spacing passes	proven
+engine.beam_engine	engine	beam	lib/beam_engine.dart	test/beam_seismic_stirrups_test.dart::a 600 deep beam with 16 mm bars and 8 mm links	proven
+engine.column_engine	engine	column	lib/column_engine.dart	test/column_analysis_required_test.dart::with no analysis at all, no column is designed and every one is named	proven
+engine.combination_engine	engine	combination	lib/combination_engine.dart	test/combination_engine_test.dart::the (3-1) floor raises a combination that came out lower	proven
+engine.combined_footing_engine	engine	combined footing	lib/combined_footing_engine.dart	test/combined_footing_dxf_test.dart::the sheet carries the engine geometry	proven
+engine.footing_engine	engine	footing	lib/footing_engine.dart	test/footing_engine_test.dart::twelve active footings	proven
+engine.geotech_engine	engine	geotech	lib/geotech_engine.dart	test/geotech_engine_test.dart::a good site gets isolated footings, with the area stated	proven
+engine.layout_engine	engine	layout	lib/layout_engine.dart	test/layout_engine_test.dart::a narrower column tightens the limit and the layout follows it	proven
+engine.loads_engine	engine	loads	lib/loads_engine.dart	test/project_values_not_defaults_test.dart::the project sets it from its own loads	proven
+engine.pile_cap_engine	engine	pile cap	lib/pile_cap_engine.dart	test/pile_cap_dxf_test.dart::the pile cap DXF carries the design it was drawn from	proven
+engine.portal_frame_engine	engine	portal frame	lib/portal_frame_engine.dart	test/portal_frame_hoops_test.dart::the hoops are the column tie at the end-zone spacing	proven
+engine.punching_engine	engine	punching	lib/punching_engine.dart	test/punching_engine_test.dart::bo, alpha and lambda_s match Fig 4-13 and Eq 4-46	proven
+engine.schedule_engine	engine	schedule	lib/schedule_engine.dart	test/schedule_engine_test.dart::the slab marks join the schedule, each naming its sheet	proven
+engine.seismic_engine	engine	seismic	lib/seismic_engine.dart	test/seismic_engine_test.dart::the building use is asked: no use, no seismic mass	proven
+engine.slab_engine	engine	slab	lib/slab_engine.dart	test/slab_min_thickness_test.dart::a 60 mm slab on a short span is caught by the 80 mm floor	proven
+engine.stair_engine	engine	stair	lib/stair_engine.dart	test/stair_dxf_test.dart::the sheet prints the numbers the stair screen prints	proven
+engine.torsion_engine	engine	torsion	lib/torsion_engine.dart	test/beam_torsion_review_test.dart::no torsion is not a review: the row designs	proven
+engine.wall_engine	engine	wall	lib/wall_engine.dart	test/walls_in_plan_test.dart::a wall with a place becomes a wall in the model	proven
+engine.walls_engine	engine	walls	lib/walls_engine.dart	test/walls_screen_seismic_state_test.dart::a project with no walls says so, and not as a failure	proven
+engine.wind_engine	engine	wind	lib/wind_engine.dart	test/wind_test.dart::the sign rule of p. 7-84: 0.1 on the windward face, 1.2 leeward	proven
+tool.citecheck	tool	the citation checker	tool/citecheck.py	tool/citecheck.py	proven
+tool.citecheck-selftest	tool	the citation checker, checked against a fixture	tool/citecheck.py	tool/citecheck.py --selftest	proven
+tool.pending-clauses	tool	the pending-clause list matches its source	tool/gen_pending_clauses.py	tool/gen_pending_clauses.py	proven
+tool.app-version	tool	the printed version matches the pubspec	tool/gen_app_version.py	tool/gen_app_version.py	proven
+tool.row-sources	tool	every row says where its number came from	tool/row_sources.py	tool/row_sources.py	proven
+tool.capability-gate	tool	this register, checked	tool/capability_gate.py	tool/capability_gate.py	proven
+tool.tree-regression	tool	no file behind train	tool/tree_regression.py	tool/tree_regression.py	proven
+check.stair-landing-bearing	check	the landing bars are anchored in the support the sheet prints	lib/stair_detailing.dart	test/stair_numbers_test.dart::the landing anchorage is one set of numbers, and the check reads them	proven
+check.ld-by-grade	check	Ld is read at the project grade, not at a stand-in 30 MPa	lib/ld_rule.dart	test/ld_rule_test.dart::the fcu bands are the nested IF in his cell; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all	proven
+check.demand-band	check	the badge on a section says the same words as the column beside it	lib/charts_screen.dart	test/demand_band_test.dart::1.02 says OUTSIDE, MARGINALLY, not the same word as 1.4	proven
+check.beam-steel-percent	check	the steel percentage is of the section the beam has	lib/beam_interaction.dart	test/beam_interaction_test.dart::the curve and the engine are one relation, solved both ways	gap
+check.planned-modules	check	the built count on the home page is of a plan that is computed	lib/design/home_premium.dart	test/widget_test.dart::home screen opens and marks the built modules ready	gap
+check.walks-cover-screens	check	the walk table covers every screen the audit claims	test/screens_from_home_test.dart	test/screens_from_home_test.dart::the walks cover every screen the audit claims	proven
+check.screens-open-empty	check	every designing screen opens on a project that holds nothing	test/engine_screens_no_crash_test.dart	test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
+tool.tests-alone	tool	a changed test file passes on its own	tool/tests_alone.sh	tool/tests_alone.sh	proven
+screen.start_screen	screen	StartScreen	lib/design/start_screen.dart	test/start_screen_test.dart::the button works from the first frame, mid opening; test/start_screen_test.dart::with animations off there is no turn	proven
+page.plan_editor	module	Plan editor	lib/plan_editor/plan_editor_screen.dart	test/plan_editor_writes_store_test.dart::the drawing is there when the screen is opened again; test/plan_editor_members_test.dart::a beam drawn on the screen is a member row, not a wall	proven

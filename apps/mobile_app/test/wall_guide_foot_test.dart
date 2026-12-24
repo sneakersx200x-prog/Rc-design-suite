@@ -57,7 +57,9 @@ void main() {
   // screen. The guide agent owns the list and is fixing it; this test comes
   // back on the moment the list adds up. Do not re-record anything to quiet it.
   testWidgets('the foot sentence adds up to the step count', (t) async {
-    t.view.physicalSize = const Size(360, 14000);
+    // The list is lazy, and the foot is its last child: the six rows of
+    // cl 6-8-3-3 made the guide taller, so the viewport has to hold them.
+    t.view.physicalSize = const Size(360, 30000);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     const i = WallInput(

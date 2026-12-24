@@ -22,7 +22,9 @@ void main() {
     AppState.instance.touch('slab', 'fy', 400.0);
     AppState.instance.reseedFootingsFromChain();
     // A footing is sized on the soil report's capacity, so a project without one has no footings.
-    FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
     FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
     FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
     AppState.instance.saveFootings();
@@ -73,10 +75,15 @@ void main() {
     enterLoads();
     enterFootingInputs();
     AppState.instance.touch('levels', 'slopeX', 0.0);
-    expect(
-      AppState.instance.levels.columnLengthAt(0, 0),
-      closeTo(16.696, 1e-9),
-    );
+    // 27.515 roof - 10.105 bottom of footing - 0.500 footing = 16.91. The 0.500
+    // is the footing thickness of cl. 6-7-1 (p.6-69), max(300, the column's
+    // least side, 400 mm floor, ceil(d_required + cover + barDepth)), on this
+    // project's loads. This read 16.696 while the thickness was 0.714: that
+    // 714 came from 40 phi, which cl. 4-2-5-1-c (p.4-51) sets as a limit on
+    // the dowel's anchorage, not on the depth of the concrete. It is a
+    // detailing output now (dowelEmbedRequiredMm), so the column is 214 mm
+    // longer than the number this test was written against.
+    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.91, 1e-9));
 
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -96,13 +103,10 @@ void main() {
     // The ground at x = 15 is 0.30 m lower, so the column there is 0.30 m
     // longer and the one at the origin is unchanged.
     expect(AppState.instance.levelsInput.groundSlopeX, closeTo(-0.02, 1e-9));
-    expect(
-      AppState.instance.levels.columnLengthAt(0, 0),
-      closeTo(16.696, 1e-9),
-    );
+    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.91, 1e-9));
     expect(
       AppState.instance.levels.columnLengthAt(15, 0),
-      closeTo(16.996, 1e-9),
+      closeTo(17.21, 1e-9),
     );
     // The project save is debounced; let its timer run out before the test
     // ends, or the framework reports it as a leak.

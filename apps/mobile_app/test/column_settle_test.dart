@@ -9,7 +9,10 @@ import 'package:astruct/column_engine.dart';
 
 void main() {
   test('every group settles, and the size it settles on carries its own demand', () {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     expect(design.groups, isNotEmpty);
     for (final g in design.groups) {
       expect(g.bMm, greaterThan(0), reason: '${g.code} has no section');
@@ -44,7 +47,10 @@ void main() {
   });
 
   test('a group is never smaller than the group above it', () {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     for (final rows in design.byLocation) {
       for (var i = 0; i + 1 < rows.length; i++) {
         // Group 1 is the lowest; it may not be smaller than group 2 above it.

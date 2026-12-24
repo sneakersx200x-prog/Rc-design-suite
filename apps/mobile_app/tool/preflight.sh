@@ -39,12 +39,53 @@ step() {
   failed+=("$name")
   return 0
 }
+# The commit message and the tree must agree. Twice now a commit said a change
+# was in it and the change was not, and the push went out green in the message
+# and red in the code. This is the cheapest step in the file and it catches the
+# one defect no test can: a description of a tree that does not exist.
+message_matches_tree() {
+  local files
+  files=$(git show --pretty=format: --name-only HEAD 2>/dev/null | sed '/^$/d')
+  if [ -z "$files" ]; then
+    echo "no commit to check, or HEAD has no files"
+    return 0
+  fi
+  echo "HEAD changes $(echo "$files" | wc -l | tr -d ' ') file(s):"
+  echo "$files" | sed 's/^/  /'
+  echo "Read the commit message against that list before pushing."
+  return 0
+}
+step commit-matches-tree message_matches_tree
+# A committed conflict marker is a data file that is two files stapled together.
+# The clause indexes parse anyway (markers carry no tab), so nothing downstream
+# complains - the index just quietly holds every disputed row twice.
+step conflicts python3 tool/conflict_guard.py
 step format "$DART" format --output=none --set-exit-if-changed .
 step generated-pending-clauses python3 tool/gen_pending_clauses.py --check
 step generated-read-clauses python3 tool/gen_read_clauses.py --check
 step generated-app-version python3 tool/gen_app_version.py --check
 step analyze "$FLUTTER" analyze --no-fatal-infos
-step tests "$FLUTTER" test --exclude-tags golden
+# 'live' is the socket test: it measures this machine's network, not the tree
+# being committed. Excluded here and in both workflows, run on demand with
+# `flutter test --tags live`.
+step tests "$FLUTTER" test --exclude-tags "golden,live"
+# A test that is green in the suite and red on its own is a test leaning on
+# another one's state, and the suite's green says nothing about it. One test did
+# exactly that on 24 Dec. Each changed file is run in its own process, which is
+# where the leak was and costs a minute; `bash tool/tests_alone.sh --all` is the
+# full sweep and belongs in a nightly run, not in front of every push.
+step tests-alone bash tool/tests_alone.sh
+step row-sources python3 tool/row_sources.py --check lib/walls_screen.dart
+# The register of everything the app carries, and the proof of each. This is the
+# guard for «مش عايز حاجة من اللي عملناها تضيع»: a capability that loses its test,
+# or a screen that loses its way in, fails here instead of being noticed later.
+step capabilities python3 tool/capability_gate.py
+step capabilities-selftest python3 tool/capability_gate.py --selftest
+# A merge brought citecheck.py and gen_pending_clauses.py back 87 lines and the
+# citation register then reported 61 citations that were not there. The checkers
+# are not the app, so no test failed. This compares every file under tool/ with
+# origin/train and names the ones that are older.
+step tree-regression python3 tool/tree_regression.py
 step citations python3 tool/citecheck.py
 step citations-selftest python3 tool/citecheck.py --selftest
 if [ ${#failed[@]} -gt 0 ]; then

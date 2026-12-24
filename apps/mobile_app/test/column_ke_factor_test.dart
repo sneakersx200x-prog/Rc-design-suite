@@ -30,12 +30,22 @@ void main() {
     // and hide the effect being measured.
     const held = {'C1-G1': 400};
     final low = ColumnsDesign(
-      const ColumnsConfig(effectiveLengthFactor: 1.2, hTypicalM: 6),
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        effectiveLengthFactor: 1.2,
+        hTypicalM: 6,
+      ),
       [_one(400)],
       heldMm: held,
     ).groups.first;
     final high = ColumnsDesign(
-      const ColumnsConfig(effectiveLengthFactor: 1.6, hTypicalM: 6),
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        effectiveLengthFactor: 1.6,
+        hTypicalM: 6,
+      ),
       [_one(400)],
       heldMm: held,
     ).groups.first;

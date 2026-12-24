@@ -18,9 +18,14 @@ void main() {
     // A beam's load comes off the slabs, and the slabs' load is the project's
     // own: without the survey and the seven loads there is no design load, and
     // the screen says so instead of printing a line designed on nothing.
-    AppState.instance.startProjectIfNone('beams standalone');
+    final p = AppState.instance.startProjectIfNone('beams standalone');
     enterSurvey();
     enterLoads();
+    // And the grades: the section depth and the steel come off them, and a
+    // project without them has no beam to show - which is the refusal working,
+    // not the standalone screen failing.
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
     await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
     // The loads were written just before this frame and the project store
     // saves them on a timer; let it run so the test does not end with a timer

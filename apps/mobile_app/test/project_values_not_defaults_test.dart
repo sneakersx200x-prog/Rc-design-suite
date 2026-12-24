@@ -36,6 +36,7 @@ FootingsConfig configAt({
   double? serviceRatio = 1.4,
 }) => FootingsConfig(
   qAllow: qAllow,
+  foundingDepth: 1.5,
   fcu: fcu,
   fy: fy,
   serviceRatio: serviceRatio,
@@ -59,10 +60,18 @@ void main() {
     test(
       'a schedule with no soil report prints no pad and names the input',
       () {
+        // Built from l10n in the interface language: Arabic is set before the
+        // sentence is read, then the same refusal is read in English.
+        AppState.instance.setLanguage('ar');
         final schedule = footingsRefusedSchedule(configAt(qAllow: null));
         expect(schedule.rows, hasLength(1));
         expect(schedule.rows.single.cannotCount, contains('قدرة التحمّل'));
         expect(schedule.rows.single.cannotCount, contains('مش مدخلة'));
+        AppState.instance.setLanguage('en');
+        final english = footingsRefusedSchedule(configAt(qAllow: null));
+        expect(english.rows.single.cannotCount, contains('Not entered:'));
+        expect(english.rows.single.cannotCount, contains('قدرة التحمّل'));
+        AppState.instance.setLanguage('en');
       },
     );
 
@@ -158,7 +167,7 @@ void main() {
 
   group('D11/D12 · the stair is designed on the project\'s grade', () {
     test('a stair with no grade is refused, not designed on 25 MPa', () {
-      expect(const StairInput(coverMm: 20).fcu, isNull);
+      expect(const StairInput(fy: 400, coverMm: 20).fcu, isNull);
       final space = StairSpaceSolver.solve(
         const StairSpaceInput(floorHeightMm: 3100, openingLengthMm: 4200),
       );
@@ -167,7 +176,7 @@ void main() {
           floorHeightMm: 3100,
           openingLengthMm: 4200,
         ),
-        base: const StairInput(coverMm: 20),
+        base: const StairInput(fy: 400, coverMm: 20),
         space: space,
       );
       expect(d.refused, isTrue);

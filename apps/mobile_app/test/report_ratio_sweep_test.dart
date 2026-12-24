@@ -1,3 +1,4 @@
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,8 @@ import 'package:astruct/report/slab_pdf.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_engine.dart';
 
+import 'engine_fixtures.dart';
+
 /// The fixture the report used to hard-code; a test states it now.
 const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);
 
@@ -19,6 +22,11 @@ const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);
 // be reported rather than claimed.
 
 void main() {
+  // The grades are the project's, and the app has no fallback for them: a test
+  // with no project gets a refusal from every engine it asks.
+  setUp(installFixtureProject);
+  tearDown(clearFixtureProject);
+
   // The report builds its PDF from the fonts in the app's asset bundle,
   // and loading an asset needs the binding. Without this the test dies on
   // the build machine with "Binding has not yet been initialized", which
@@ -26,7 +34,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('every ratio on every sheet of the floor divides', () {
     final model = BuildingModel();
-    final columns = convergeColumns(model);
+    final columns = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final failures = <String>[];
     final checked = <String>[];
     var sheets = 0;

@@ -7,8 +7,8 @@
 // rather than a second opinion.
 
 import 'building_model.dart';
-import 'column_engine.dart';
 import 'line_frame.dart';
+import 'app_state.dart';
 
 /// One grid line's frame, as the columns were designed from it.
 class AnalysisLine {
@@ -27,7 +27,10 @@ class AnalysisLine {
 ({List<AnalysisLine> lines, String? refusal}) analysisForModel(
   BuildingModel model,
 ) {
-  const config = ColumnsConfig();
+  // The project's grades: the frame's stiffness and the column design under it
+  // come off them, and a config without them refuses - which reads on the
+  // analysis page as a table of frames built on nothing.
+  final config = columnsConfigFromAppState();
   final cache = <String, LineFrameResult>{};
   final lines = <AnalysisLine>[];
   for (final l in model.beamLines) {

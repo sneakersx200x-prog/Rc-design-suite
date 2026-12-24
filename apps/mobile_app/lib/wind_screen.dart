@@ -274,7 +274,7 @@ class _WindScreenState extends State<WindScreen> {
           options: WindRoute.values,
           labelOf: (v) => v == WindRoute.ordinary
               ? tr('An ordinary building, 7-3')
-              : tr('An unusual or vibrating structure, 7-1-4'),
+              : tr('An unusual or vibrating structure'),
           selected: _route,
           onPick: (v) => setState(() => _route = v),
         ),

@@ -28,6 +28,7 @@ void main() {
       columns: [],
       config: const FootingsConfig(
         qAllow: 250,
+        foundingDepth: 1.5,
         fcu: 30,
         fy: 400,
         serviceRatio: 1.44496908375492,

@@ -104,6 +104,7 @@ class _FootingScreenState extends State<FootingScreen> {
         // that has not entered one gets no design.
         if (design.config.qAllow == null)
           'allowable bearing pressure (table 3-16 is refused)',
+        if (design.config.foundingDepth == null) 'founding depth',
       ],
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
@@ -597,6 +598,53 @@ class _FootingScreenState extends State<FootingScreen> {
   /// The inputs the design comes from: one row per column, each number the
   /// engineer's own. A field that does not parse keeps the value it had and the
   /// row says so rather than designing on a number nobody typed.
+  /// One of the sheet's assumptions: a label, the number, its unit, the cell it
+  /// comes from and what it drives. The cell is printed because a value that
+  /// came from his workbook should be checkable against it in one look.
+  Widget _assumptionRow(
+    String label,
+    String unit,
+    double value,
+    String cell,
+    String drives,
+    void Function(double) onChanged,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    color: context.palette.ink,
+                  ),
+                ),
+              ),
+              _numField(unit, value, onChanged),
+            ],
+          ),
+          Text(
+            '$cell · $drives',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              height: 1.35,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
@@ -605,15 +653,23 @@ class _FootingScreenState extends State<FootingScreen> {
       // field starts empty and the design waits for it.
       SectionLabel(tr('The soil'), trailing: tr('FROM THE REPORT')),
       const SizedBox(height: 6),
+      // A Row, with the label taking the room that is left and the field at its
+      // own width. It was a Wrap with an Expanded inside it, and an Expanded
+      // inside a Wrap is not a layout the framework accepts: it threw
+      // ParentDataWidget on every frame, so the whole tab failed to draw. The
+      // note that overflowed at 360 dp now sits on its own line below, which is
+      // what the Wrap was there for; the label and a 92 mm field fit.
       Row(
         children: [
-          Text(
-            tr('Allowable bearing kN/m2'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              color: context.palette.ink,
+          Expanded(
+            child: Text(
+              tr('Allowable bearing kN/m2'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: context.palette.ink,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -622,21 +678,60 @@ class _FootingScreenState extends State<FootingScreen> {
             _project.config.qAllow ?? 0,
             (v) => setState(() => _project.setAllowableBearing(v)),
           ),
-          if (_project.config.qAllow == null)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                tr('not entered: no footing is designed'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9,
-                  color: context.palette.fail,
-                ),
-              ),
-            ),
         ],
       ),
+      if (_project.config.qAllow == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            tr('not entered: no footing is designed'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              color: context.palette.fail,
+            ),
+          ),
+        ),
+      const SizedBox(height: 8),
+      // The founding depth is the same kind of number: it comes from the
+      // drawings or from the engineer's decision, and 1.5 m used to stand in
+      // for it. It sets the overburden and the excavation, so a default here
+      // sizes a footing for another site.
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              tr('Founding depth m'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: context.palette.ink,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          _numField(
+            tr('Df'),
+            _project.config.foundingDepth ?? 0,
+            (v) => setState(() => _project.setFoundingDepth(v)),
+          ),
+        ],
+      ),
+      if (_project.config.foundingDepth == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            tr('not entered: no footing is designed'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              color: context.palette.fail,
+            ),
+          ),
+        ),
       const SizedBox(height: 12),
       SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 6),
@@ -682,6 +777,43 @@ class _FootingScreenState extends State<FootingScreen> {
         trf('{0} COLUMNS', ['${rows.length}']),
         trailing: tr('the design follows these'),
       ),
+      const SizedBox(height: 12),
+      // The sheet's three assumptions, as fields rather than engine constants.
+      // They were defaults equal to his workbook's values, which is worse than
+      // a wrong default: the numbers were right by coincidence and nothing on
+      // the screen said the value had never been asked for.
+      SectionLabel(
+        tr('The sheet\'s assumptions'),
+        trailing: tr('FROM HIS WORKBOOK'),
+      ),
+      const SizedBox(height: 6),
+      _assumptionRow(
+        tr('Working space'),
+        tr('m'),
+        _project.config.workingSpaceM,
+        'Inputs!C96',
+        tr('drives the excavation and the backfill'),
+        (v) => setState(() => _project.setWorkingSpace(v)),
+      ),
+      _assumptionRow(
+        tr('Blinding thickness'),
+        tr('mm'),
+        _project.config.leanThicknessMm,
+        'Inputs!C95',
+        tr('drives the plain concrete quantity'),
+        (v) => setState(() => _project.setLeanThickness(v)),
+      ),
+      _assumptionRow(
+        tr('Assumed thickness for soil pressure'),
+        tr('m'),
+        _project.config.assumedThicknessM,
+        'Inputs!C93',
+        tr(
+          'Assumed for the weight: the net allowable pressure is computed on '
+          'this, not on the designed thickness',
+        ),
+        (v) => setState(() => _project.setAssumedThickness(v)),
+      ),
       const SizedBox(height: 8),
       for (var i = 0; i < rows.length; i++) _inputRow(i, rows[i]),
       const SizedBox(height: 10),
@@ -716,6 +848,8 @@ class _FootingScreenState extends State<FootingScreen> {
   List<String> get _missingLabels => [
     if (design.config.qAllow == null)
       tr('the bearing pressure from the soil report'),
+    if (design.config.foundingDepth == null)
+      tr('the founding depth from the drawings'),
     if (design.config.fcu == null) tr('the concrete grade f_cu'),
     if (design.config.fy == null) tr('the steel grade f_y'),
     if (design.config.serviceRatio == null)
@@ -787,6 +921,27 @@ class _FootingScreenState extends State<FootingScreen> {
               );
               _redesign();
             }, blank: value == null),
+            // The combined footing's haunch, beside the single one because it
+            // is the same number for a different base. It had a field nowhere:
+            // the combined footing screen refused on it and the reader had no
+            // way to clear it, which is a wall with no door.
+            _numField(
+              tr('Haunch mm, combined'),
+              h.combinedFootingMm ?? 0,
+              (v) {
+                AppState.instance.project?.setValue(
+                  'footings',
+                  'haunchCombined',
+                  v,
+                );
+                _redesign();
+              },
+              blank: h.combinedFootingMm == null,
+              // Wider than the others: its label names which haunch it is, and
+              // at 92 px it was clipped to «Haunch, combi...», which is a field
+              // a reader cannot identify.
+              width: 160,
+            ),
             if (value == null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -949,6 +1104,7 @@ class _FootingScreenState extends State<FootingScreen> {
     double value,
     ValueChanged<double> onValue, {
     bool blank = false,
+    double width = 92,
   }) {
     final text = blank
         ? ''
@@ -956,7 +1112,7 @@ class _FootingScreenState extends State<FootingScreen> {
         ? value.toStringAsFixed(0)
         : value.toString();
     return SizedBox(
-      width: 92,
+      width: width,
       child: TextFormField(
         initialValue: text,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -990,15 +1146,21 @@ class _FootingScreenState extends State<FootingScreen> {
       SectionLabel('SECTION', trailing: f.code),
       const SizedBox(height: 10),
       Container(
-        height: 190,
+        height: 320,
         decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
-        child: FootingSectionDrawing(
+        child: FootingDrawing(
           sizeBM: f.sizeBM,
           sizeLM: f.sizeLM,
           thicknessMm: f.thicknessMm,
           columnBMm: f.columnBMm,
           columnHMm: f.columnHMm,
+          // The mesh is the design's: the bar diameter and the two spacings
+          // the footing engine chose, on the cover the design was made with.
+          barDiaMm: design.config.footingBarMm,
+          spacingBMm: f.spacingB,
+          spacingLMm: f.spacingL,
+          coverMm: design.config.coverMm,
         ),
       ),
       const SizedBox(height: 18),
@@ -1113,6 +1275,34 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Tension lap',
         value: f.dowelTensionMm.toStringAsFixed(0),
         unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Anchorage used',
+        value: f.anchorageMm.toStringAsFixed(0),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Dowel state',
+        value: f.dowelInTension ? 'tension' : 'compression',
+      ),
+      if (f.anchorageMm > f.dowelEmbedAvailableMm)
+        SheetValue(
+          label: 'Anchorage short by',
+          value: (f.anchorageMm - f.dowelEmbedAvailableMm).toStringAsFixed(0),
+          unit: 'mm',
+        ),
+      const SizedBox(height: 6),
+      Text(
+        f.anchorageRoute,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 11,
+          height: 1.45,
+          color: f.anchorageMm > f.dowelEmbedAvailableMm
+              ? context.palette.review
+              : context.palette.muted,
+        ),
       ),
       const SizedBox(height: 16),
       const SectionLabel('QUANTITIES', trailing: 'per footing'),

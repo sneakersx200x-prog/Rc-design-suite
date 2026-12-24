@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/wall_engine.dart';
 
-// 6-5-2-2-1-2, printed p.6-61: the total vertical steel may not exceed 4 % of
+// 6-5-2-2-1, printed p.6-61: the total vertical steel may not exceed 4 % of
 // the actual concrete section. The engine computed that maximum, carried it on
 // the design and printed it beside the steel — and compared it with nothing, so
 // a wall at 6 % read as if it passed. These tests are about the verdict, not

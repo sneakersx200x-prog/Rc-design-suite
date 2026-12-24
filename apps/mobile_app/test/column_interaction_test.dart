@@ -20,14 +20,17 @@ ColumnSectionInput sectionOf(ColumnGroupResult row, ColumnsConfig config) {
     faceBars: row.barsPerFaceH,
     sideBars: row.barsPerFaceB,
     barDiaMm: row.barDiaMm,
-    fcu: config.fcu,
-    fy: config.fy,
+    fcu: config.fcu!,
+    fy: config.fy!,
   );
 }
 
 void main() {
   final model = BuildingModel();
-  final design = modelColumnDesign(model);
+  final design = modelColumnDesign(
+    model,
+    const ColumnsConfig(fcu: 30, fy: 400),
+  );
 
   test('the top of the diagram is the engine\'s axial capacity, number for number', () {
     expect(design.groups, isNotEmpty);
@@ -311,7 +314,7 @@ void main() {
   test('the steel ceiling the row is held to follows the column position', () {
     // ECP 203 cl. 6-4-7-b, p.6-55: 4% interior, 5% edge, 6% corner. One flat
     // number for every column held an edge column to the interior ceiling.
-    const c = ColumnsConfig();
+    const c = ColumnsConfig(fcu: 30, fy: 400);
     expect(c.muMaxFor(ColumnType.interior), 0.04);
     expect(c.muMaxFor(ColumnType.edge), 0.05);
     expect(c.muMaxFor(ColumnType.corner), 0.06);

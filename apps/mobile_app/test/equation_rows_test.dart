@@ -140,6 +140,7 @@ void main() {
     final flexure = BeamFlexureCurve(
       widthMm: 250,
       depthMm: 457,
+      grossDepthMm: 500,
       fcu: 30,
       fy: 360,
       asMinMm2: 200,

@@ -13,6 +13,10 @@ import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/design/slab_drawings.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
+import 'schedule_materials_fixture.dart';
 
 /// The group the DETAIL tab says it is showing, read from its section label
 /// rather than from the list behind it.
@@ -65,10 +69,27 @@ Future<void> _loadManrope() async {
 void main() {
   setUpAll(_loadManrope);
 
+  // The screen reads its grades from the project. A project with none has no
+  // column to draw - that is the refusal working - so a test that wants a
+  // governing row gives it the two grades and the seven loads.
+  setUp(() async {
+    final tmp = await Directory.systemTemp.createTemp('column-screen');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+    final project = await AppState.instance.store.create('columns');
+    project.setValue('slab', 'fcu', 30);
+    project.setValue('slab', 'fy', 400);
+    putHisLoads(project);
+    AppState.instance.project = project;
+  });
+
   testWidgets('opens on the governing column and follows a tap', (
     tester,
   ) async {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     var worst = design.groups.first;
     var worstU = 0.0;
     for (final g in design.groups) {
@@ -104,7 +125,10 @@ void main() {
   });
 
   testWidgets('the detail card names the selected column', (tester) async {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400),
+    );
     final target = design.groups[3];
 
     tester.view.physicalSize = const Size(1080, 7200);

@@ -12,6 +12,8 @@ import 'column_convergence.dart';
 import 'column_brace_checklist.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
+import 'column_seismic_checklist.dart';
+import 'column_seismic_detail.dart';
 import 'family_verdict.dart';
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
@@ -28,6 +30,7 @@ import 'guide_steps.dart';
 import 'report/column_pdf.dart';
 import 'report/report_action.dart';
 import 'number_input.dart';
+import 'seismic_engine.dart' show DuctilityLevel;
 import 'stirrup_detail.dart';
 
 // ---- columns --------------------------------------------------------------
@@ -133,8 +136,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // The project's concrete and steel, not the engine's 30/400.
     config: ColumnsConfig(
       floorsPerGroup: widget.floorsPerGroup ?? 3,
-      fcu: materialsFromAppState().fcu ?? 30,
-      fy: materialsFromAppState().fy ?? 400,
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
+      // cl 6-8-2-2-3 (p.6-84) and cl 6-8-2-3-2 (p.6-87) turn on this flag:
+      // without it the engine sized the ties on the ordinary rule and the
+      // seismic block below had nothing to check. Null stays 'nobody said'.
+      seismic: AppState.instance.columnSeismic,
       braceWallsConcrete: _braceWalls,
       braceSymmetric: _braceSymmetric,
       braceNoLargeOpenings: _braceNoLargeOpenings,
@@ -267,10 +274,64 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           const SizedBox(height: 6),
         ],
-        ...(_tab == 0 ? _groups() : _detail()),
+        ..._body(),
       ],
     );
   }
+
+  /// The screen's content for the project that is actually loaded.
+  ///
+  /// A project with no storeys and no spans has no column at any grid point, so
+  /// there is no group to select and nothing to design. The screen used to read
+  /// the first group of an empty list and fall over: the app closed on a new
+  /// project, which is the one moment a reader has done nothing wrong yet.
+  List<Widget> _body() {
+    if (design.groups.isEmpty) {
+      // The seismic classification is an answer about the project, not about a
+      // designed column: it is what the columns will be detailed against when
+      // they exist. Kept inside the groups tab, it was unreachable on exactly
+      // the project where a reader has a frame to classify and no design yet,
+      // so it renders here too.
+      return [
+        NoticeStrip(
+          text: tr(
+            'No column is designed yet: this project has no spans or no storeys. Set the plan and the floors, and every grid point brings its column here.',
+          ),
+        ),
+        const SizedBox(height: 10),
+        const _ColumnSeismicControl(),
+      ];
+    }
+    return _tab == 0 ? _groups() : _detail();
+  }
+
+  /// This group's seismic detailing, held to the clause the frame's grade
+  /// selects: cl 6-8-2-2-3, p.6-84 for limited ductility, cl 6-8-2-3-2, p.6-87
+  /// for adequate. The grade comes from the seismic screen and nowhere else,
+  /// and the two beam diameters are the project's own - the largest bar
+  /// through the joint is what item (ب) of the adequate clause counts.
+  ColumnSeismicDetail _seismicDetail(ColumnGroupResult g) =>
+      columnSeismicDetail(
+        seismic: AppState.instance.columnSeismic,
+        grade: AppState.instance.frameDuctility,
+        bMm: g.bMm,
+        hMm: g.hMm,
+        clearHeightMm: g.clearHeightM * 1000,
+        barDiaMm: g.barDiaMm,
+        stirrupDiaMm: g.stirrupDiaMm,
+        fyMpa: materialsFromAppState().fy ?? 0,
+        fcuMpa: materialsFromAppState().fcu ?? 0,
+        puKN: g.puKN,
+        barsOnFaceB: g.barsPerFaceB,
+        barsOnFaceH: g.barsPerFaceH,
+        tieEndMm: g.stirrupEndMm,
+        tieMidMm: g.stirrupMidMm,
+        confineLengthMm: g.confineLengthMm,
+        beamBarDiaMm: math.max(
+          beamBottomBarMmFromAppState(),
+          beamTopBarMmFromAppState(),
+        ),
+      );
 
   /// One tap and this group's sheet exists as a PDF, named after his project.
   Widget _reportButton(ColumnGroupResult g) {
@@ -572,17 +633,36 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         const SizedBox(height: 4),
       ],
+      // The cover on this line is the number the design used, in mm. It was
+      // printed as the field object itself, so the sheet said
+      // "cover Instance of 'CoverField' mm": a number a man reads as a design
+      // cannot be a debug toString. A cover card with nothing entered has no
+      // number to print, so the line says that instead of printing a
+      // placeholder as if it were his.
       _reasonLine(
-        trf(
-          'Designed for {0} storeys: {1} m at the ground floor, {2} m '
-          'typical, cover {3} mm.',
-          [
-            '${_model.floors}',
-            _groundHeight.toStringAsFixed(2),
-            _typicalHeight.toStringAsFixed(2),
-            '${coverInputsFromAppState().column}',
-          ],
-        ),
+        coverReadinessFromAppState().unset.any(
+              (u) => u.toLowerCase().contains('column'),
+            )
+            ? trf(
+                'Designed for {0} storeys: {1} m at the ground floor, {2} m '
+                'typical; the cover card has no column cover entered, so none '
+                'is shown.',
+                [
+                  '${_model.floors}',
+                  _groundHeight.toStringAsFixed(2),
+                  _typicalHeight.toStringAsFixed(2),
+                ],
+              )
+            : trf(
+                'Designed for {0} storeys: {1} m at the ground floor, {2} m '
+                'typical, cover {3} mm.',
+                [
+                  '${_model.floors}',
+                  _groundHeight.toStringAsFixed(2),
+                  _typicalHeight.toStringAsFixed(2),
+                  coverInputsFromAppState().column.mm.toStringAsFixed(0),
+                ],
+              ),
       ),
       // Why the strip says REVIEW, when every row says the same thing, is the
       // same kind of sentence: the reason the status exists, not detail.
@@ -612,7 +692,29 @@ class _ColumnScreenState extends State<ColumnScreen> {
         verdict: FamilyVerdict.of(groups.map(_statusOf)),
         label: trf('{0} groups', ['${groups.length}']),
       ),
-      const SizedBox(height: 4),
+      // What the word above is about. A reader who sees REVIEW over a card that
+      // says the design settled will take it for doubt about the sections, so
+      // the reason is printed: on this screen it is the cover, every group, at
+      // the same 25 against 40 his own sheet prints.
+      if (_reviewReason() != null) ...[
+        const SizedBox(height: 4),
+        Text(
+          _reviewReason()!,
+          textAlign: TextAlign.start,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.4,
+            color: context.palette.muted,
+          ),
+        ),
+      ],
+      // The classification the three seismic rules wait on, and the rule the
+      // engine does not implement, both said on the surface and not only in the
+      // register.
+      const _ColumnSeismicControl(),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(
@@ -892,6 +994,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
         },
       ),
       const SizedBox(height: 10),
+      // One row per requirement of the clause the grade selects, each with its
+      // page. This is the block the todo was about: the detailing was in the
+      // engine as a spacing and on the screen as a sentence.
+      ColumnSeismicChecklist(detail: _seismicDetail(g)),
+      const SizedBox(height: 10),
       _reportButton(g),
       const SizedBox(height: 8),
       _dxfButton(g),
@@ -1151,8 +1258,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
           bMm: g.bMm,
           hMm: g.hMm,
           bars: g.barCount,
+          // Where the bars go is the design's own distribution, not a count the
+          // painter spreads: a 6-bar column is 3 on each long face, not 4.
+          barsPerFaceB: g.barsPerFaceB,
+          barsPerFaceH: g.barsPerFaceH,
           barDiaMm: g.barDiaMm,
           stirrupDiaMm: g.stirrupDiaMm,
+          linkSpacingMm: g.stirrupEndMm,
+          linkSpacingMidMm: g.stirrupMidMm,
           // The cover is the design's, not this drawing's default: the tie has
           // to sit where the engine put it or the picture is of another column.
           coverMm: design.config.coverMm,
@@ -1654,8 +1767,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
       barsFaceB: g.barsPerFaceB,
       barsFaceH: g.barsPerFaceH,
       barDiaMm: g.barDiaMm,
-      fcu: c.fcu,
-      fy: c.fy,
+      fcu: c.fcu!,
+      fy: c.fy!,
       puKN: g.puKN,
       mEqXKNm: g.mEqXKNm,
       mEqYKNm: g.mEqYKNm,
@@ -2040,5 +2153,141 @@ class _EditRowState extends State<_EditRow> {
       return;
     }
     widget.onChanged(v);
+  }
+}
+
+/// cl 6-8-2-2-3 needs to know whether the columns are in a seismic frame, and
+/// the app had no way to say. Three answers, and the third is the default: not
+/// stated is not "not seismic" - one is nobody having answered, the other is an
+/// answer - and the note under it prints which one it got.
+class _ColumnSeismicControl extends StatefulWidget {
+  const _ColumnSeismicControl();
+
+  @override
+  State<_ColumnSeismicControl> createState() => _ColumnSeismicControlState();
+}
+
+class _ColumnSeismicControlState extends State<_ColumnSeismicControl> {
+  @override
+  Widget build(BuildContext context) {
+    final state = AppState.instance.columnSeismicState;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Seismic frame? cl 6-8-2-2-3'),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          SegmentedButton<String>(
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: [
+              ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
+              ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
+              ButtonSegment(value: 'not stated', label: Text(tr('not stated'))),
+            ],
+            selected: {state},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) {
+              AppState.instance.setColumnSeismic(v.first);
+              setState(() {});
+            },
+          ),
+          // The note lives inside this widget on purpose: it is built from the
+          // state above, so the control's own setState rebuilds it. As a
+          // sibling it kept the state it was built with, and a reader could
+          // choose 'seismic' and still be told 'nobody has said'.
+          _ColumnConfinementNote(
+            state: state,
+            grade: AppState.instance.frameDuctility,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the confinement on these rows is, by the state the project is in.
+///
+/// cl 6-8-2-2-3 (printed p.6-84) asks for s0 in the critical region: the least
+/// of 8 d_b at fy 420 and 6 d_b at fy 500, 24 d_s, half the least section
+/// dimension, and 150 mm. The engine computes none of it. So the sentence has
+/// to say which case the rows are in AND what the number on them actually is,
+/// or an engineer reads the ordinary spacing as the seismic one.
+/// What the tie spacing on these rows is, by the state the project is in and
+/// the grade the seismic screen holds.
+///
+/// cl 6-8-2-2-3, printed p.6-84, is the limited grade's column clause and it is
+/// the one the engine applies; cl 6-8-2-3-2, p.6-87, is the adequate one. The
+/// DETAIL tab carries one row per requirement of whichever clause the grade
+/// selects, so this line says only which of the two the rows are on. The
+/// sentence it used to print - that the confinement was not implemented - was
+/// true of the screen and false of the engine from the day the engine got s0,
+/// and it sent a reader to the ordinary spacing on a row that no longer carried
+/// it.
+class _ColumnConfinementNote extends StatelessWidget {
+  const _ColumnConfinementNote({required this.state, required this.grade});
+
+  final String state;
+  final DuctilityLevel? grade;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = switch (state) {
+      'seismic' =>
+        grade == null
+            ? tr(
+                'Stated as seismic: the rows carry s0 of cl 6-8-2-2-3, p.6-84, '
+                'and the frame ductility grade is not stated, so which clause '
+                'they are held to is not decided. The seismic screen is where '
+                'the grade is set.',
+              )
+            : grade == DuctilityLevel.limited
+            ? tr(
+                'Stated as seismic, grade limited: the rows carry s0 of '
+                'cl 6-8-2-2-3, p.6-84, and the DETAIL tab carries one row per '
+                'requirement of that clause.',
+              )
+            : grade == DuctilityLevel.adequate
+            ? tr(
+                'Stated as seismic, grade adequate: the rows carry s0 of '
+                'cl 6-8-2-2-3 as the tighter of the two, and the DETAIL tab '
+                'holds the column to cl 6-8-2-3-2, p.6-87 - the clause the '
+                'frame R = 7.0 is for.',
+              )
+            : tr(
+                'Stated as seismic, grade below limited: neither column clause '
+                "applies, and cl 6-8-2-1, p.6-81 takes 85 per cent of the "
+                'limited grade R. The DETAIL tab says so row by row.',
+              ),
+      'gravity' => tr(
+        'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the ordinary '
+        'stirrup spacing on these rows is the rule.',
+      ),
+      _ => tr(
+        'Nobody has said whether these columns are in a seismic frame: the '
+        'ordinary stirrup spacing is the rule on these rows, and neither '
+        'column clause is claimed.',
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Text(
+        text,
+        textAlign: TextAlign.start,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: state == 'seismic' && grade != null
+              ? context.palette.pass
+              : context.palette.review,
+        ),
+      ),
+    );
   }
 }

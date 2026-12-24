@@ -30,6 +30,7 @@ import 'slab_two_way.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
 import 'walls_store.dart';
+import 'torsion_input.dart';
 
 class BarSchedulesScreen extends StatefulWidget {
   const BarSchedulesScreen({super.key});
@@ -429,14 +430,19 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           color: context.palette.muted,
         ),
       ),
-      Text(
-        sym(value),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
-          color: context.palette.ink,
+      // Flexible: 'Counted so far' carries a whole sentence as its value, and
+      // at 1.5 text scale on a 360 dp phone a bare Row overflowed by 73 pixels
+      // and cut the end of the sentence off the screen.
+      Flexible(
+        child: Text(
+          sym(value),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: context.palette.ink,
+          ),
         ),
       ),
     ],
@@ -744,8 +750,8 @@ _ScheduleSet _buildScheduleSet(
         spanM: short,
         otherSpanM: long,
         wu: loads.ultimate,
-        fcu: materials.fcu ?? 30,
-        fy: materials.fy ?? 400,
+        fcu: fcu,
+        fy: fy,
         thickness: thicknessMm,
         cover: covers.covers.slabMm,
         barDiameter: 10,
@@ -767,8 +773,8 @@ _ScheduleSet _buildScheduleSet(
       wuKnm2: loads.ultimate,
       wDeadKnm2: loads.deadFloor,
       wLiveKnm2: loads.liveFloor,
-      fcu: materials.fcu ?? 30,
-      fy: materials.fy ?? 400,
+      fcu: fcu,
+      fy: fy,
       coverMm: covers.covers.slabMm,
       barMm: 10,
       shortContinuity: 1,
@@ -783,11 +789,28 @@ _ScheduleSet _buildScheduleSet(
 
   final beams = <ElementSchedule>[];
   for (final line in model.beamLines) {
-    final lineDesign = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy);
+    // The torque the line carries, from the project: without it the schedule
+    // prints a beam with no torsion steel and looks complete.
+    final tIn = readBeamTorsion(AppState.instance.project, line.name);
+    final lineDesign = designBeamLineWithLoads(
+      model,
+      line,
+      fcu: fcu,
+      fy: fy,
+      torsionKnm: tIn?.tKNm ?? 0,
+      torsionType: tIn?.type,
+    );
     // No design load: the line is left out, and the page's own guard has
     // already printed the reason in place of a schedule.
     if (lineDesign == null) continue;
-    beams.addAll(beamElementSchedules(model, line, lineDesign));
+    beams.addAll(
+      beamElementSchedules(
+        model,
+        line,
+        lineDesign,
+        torsion: torsionForLine(lineDesign: lineDesign, line: line, input: tIn),
+      ),
+    );
   }
 
   final columns = <ElementSchedule>[];

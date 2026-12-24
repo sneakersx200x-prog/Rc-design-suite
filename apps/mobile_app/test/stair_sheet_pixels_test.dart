@@ -1,6 +1,19 @@
-// No view may draw outside its own cell. The clip in the painter is what makes
-// that true; this test is what keeps it true, because a clip nobody checks is
-// one refactor away from being dropped.
+// No view may draw outside its own cell.
+//
+// This was skipped over 2662 dark pixels, and the pixels were never the
+// drawing: the painter recorded its cells in its own coordinates, ten points in
+// from the page corner, and the check read them as page coordinates. What it
+// counted was the right-hand frame line of the three section cells plus the
+// sheet's own caption under them - 2662 pixels of a ten-point offset, and the
+// count moved by one between two machines, because it was measuring
+// antialiasing and not a leak. stair_pdf.dart records page coordinates now
+// (kSheetMargin) and this sheet has no ink outside a cell.
+//
+// What this does NOT prove: that the clip is doing the work. Dropping
+// clipPath() from _view leaves this sheet at zero as well - every view scales
+// itself to fit its cell, so on these numbers nothing wants to leave. The clip
+// stays as the guard for the view that does; proving it needs an input whose
+// ink overflows, and none of the six openings tried produces one.
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,14 +26,14 @@ import 'package:astruct/stair_space.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('nothing is drawn outside a view cell', skip: '2662 dark pixels about 2 pt below the bottom edge of each of the three top cells, one cluster per cell; three candidate sources were moved and the count did not change, so the cause is not known. Not green until it is.', () async {
+  test('nothing is drawn outside a view cell', () async {
     final d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(
         openingLengthMm: 4000,
         openingWidthMm: 2800,
         floorHeightMm: 4900,
       ),
-      base: const StairInput(fcu: 25, coverMm: 20),
+      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
       space: StairSpaceSolver.solve(
         const StairSpaceInput(
           openingLengthMm: 4000,

@@ -1,6 +1,6 @@
 // The combined footing of two columns, and the strap beam when he asks for one.
 //
-// The chain is his Combined Footing sheet's: geometry and centroid (cl 6-7-1-1),
+// The chain is his Combined Footing sheet's: geometry and centroid (cl 6-7-1),
 // the bearing pressure (6-7-2), the rigidity gate that decides whether a linear
 // pressure may be used at all (6-2-7-3-2, Eq [6-60-a] and [6-60-b]), then the
 // ultimate pressure and the section table. This file carries the first three
@@ -136,7 +136,17 @@ class CombinedFootingDesign {
   /// Private on purpose: this object runs the whole design in its constructor,
   /// so a footing without the soil report's pressure or without its grades
   /// cannot be a design. Every caller goes through [tryFrom], which refuses.
-  CombinedFootingDesign._(this.i) {
+  CombinedFootingDesign._(CombinedFootingInput input)
+    // The haunch the project holds is a minimum on the depth, and the engine
+    // read it nowhere: `minThicknessMm` was a field with a default of 300 that
+    // no expression touched, so the screen refused until the project set it and
+    // then designed on whatever thickness the input happened to carry. The
+    // adopted depth is the greater of the two, in one place, before anything
+    // else runs - so every number below, and the drawing, is the depth the
+    // footing actually has.
+    : i = input.copyWith(
+        thicknessMm: math.max(input.thicknessMm, input.minThicknessMm),
+      ) {
     _run();
   }
 
@@ -306,7 +316,13 @@ class CombinedFootingDesign {
         .toDouble();
     spanLimitMm = betaPerM == 0 ? 0 : 1.75 / betaPerM * 1000;
     adjacentSpacingMm = i.spacingMm;
-    rigid = relativeStiffnessKr >= 0.050 && adjacentSpacingMm < spanLimitMm;
+    // 6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
+    // the span limit - the page says either condition. The engine had 0.050, a
+    // factor of ten the unsafe way: a strip that is not stiff was declared
+    // stiff, and a stiff strip is designed on a linear pressure distribution the
+    // clause only allows for one. It also required both conditions, which is a
+    // gate stricter than the clause bolted onto a distribution looser than it.
+    rigid = relativeStiffnessKr >= 0.50 || adjacentSpacingMm < spanLimitMm;
 
     totalUltimateKn = i.gammaF * totalServiceKn;
     quMaxKnm2 = i.gammaF * qMaxKnm2;
@@ -428,6 +444,10 @@ class CombinedFootingDesign {
     // one that designs it, and that label does not match his own arithmetic
     // (2905.731 is the M+ value, not the M- one). The engine follows the
     // arithmetic: bottom steel from M+, and the top steel his sheet does not
+    // design. cl 6-7-5-1-3 (printed p.6-77) requires top steel over a column
+    // that can go into tension under seismic action; this engine cannot tell
+    // whether the column can, so the sheet states the scope rather than the
+    // conclusion.
     // design is left as a REVIEW rather than invented.
     // The critical stations are not on the twenty-point grid: the largest
     // sagging moment sits over each column, which is where the cantilever's own
@@ -458,7 +478,7 @@ class CombinedFootingDesign {
     }
 
     asBottomRequiredMm2 = asFrom(maxSaggingKnm);
-    // cl 6-7-1-2: 0.15 percent for high strength steel on the gross section, and
+    // cl 6-7-1: 0.15 percent for high strength steel on the gross section, and
     // the strip minimum of 5 bars of 12 per metre across B.
     asMinMm2 = 0.0015 * i.widthMm * i.thicknessMm;
     stripMinMm2 = 5 * math.pi * 12 * 12 / 4 * (i.widthMm / 1000);

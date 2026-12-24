@@ -93,9 +93,14 @@ class _BeamsScreenState extends State<BeamsScreen> {
       // Every other design screen passes this; the beams screen was the one that
       // did not, so it designed on the app's own cover values.
       unsetInputs: coverReadinessFromAppState().unset,
-      stateWord: worst?.verdict.en,
+      // A list that shows every line without saying the sheet is refused reads
+      // as a sheet where everything is fine. With no verdict at all - no
+      // grades, no loads - the strip says so and names the missing input.
+      stateWord:
+          worst?.verdict.en ??
+          (lines.isEmpty ? null : ElementStatus.invalid.label()),
       stateColor: worst == null
-          ? null
+          ? (lines.isEmpty ? null : ElementStatus.invalid.colour(context))
           : switch (worst.verdict) {
               BeamVerdict.pass => ElementStatus.working.colour(context),
               BeamVerdict.review => ElementStatus.review.colour(context),
@@ -103,7 +108,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
               BeamVerdict.inputBlocked => ElementStatus.fail.colour(context),
             },
       stateHint: worst == null
-          ? null
+          ? (lines.isEmpty
+                ? null
+                : 'not designed: ${beamLineRefusal(model, lines.first) ?? 'the loads are not entered'}.')
           : '${worst.verdict.en}: ${worst.reason}. '
                 '${failing.isEmpty ? 'All ${verdicts.length} lines pass.' : '${failing.length} of ${verdicts.length} lines ask something; the first is: ${failing.first.reason}.'}',
       tabs: const ['BEAMS'],
@@ -183,10 +190,66 @@ class _BeamsScreenState extends State<BeamsScreen> {
               onTap: () => Navigator.of(context).push(
                 appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
               ),
+            )
+          else
+            // A line that cannot be designed is a row that says so. Leaving it
+            // out of the list made the sheet look complete: the line existed in
+            // the model, the reader counted nine rows and the tenth was gone.
+            _RefusedLineRow(
+              line: line,
+              why: beamLineRefusal(model, line) ?? 'the loads are not entered',
+              // A refused line still has a page, and that page says what is
+              // missing: the row is the way to it, not a dead end.
+              onTap: () => Navigator.of(context).push(
+                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+              ),
             ),
           const SizedBox(height: Space.sm),
         ],
       ],
+    );
+  }
+}
+
+/// A line the engine refused, in the list where it belongs: its name, and the
+/// input that is missing, in the same words the line's own page prints.
+class _RefusedLineRow extends StatelessWidget {
+  const _RefusedLineRow({required this.line, required this.why, this.onTap});
+
+  final BeamLine line;
+  final String why;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+        decoration: BoxDecoration(
+          color: p.surfaceAlt,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: ElementStatus.invalid.colour(context)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Beam ${line.name}',
+              style: Type.value(p).copyWith(fontSize: 13),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              tr('not designed: $why'),
+              style: Type.caption(p)
+                  .copyWith(color: p.textPrimary, height: 1.4),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

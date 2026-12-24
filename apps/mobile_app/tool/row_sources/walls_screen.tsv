@@ -32,3 +32,13 @@ Mcb	codeUnverified	6-4-4
 P0	codeUnverified	6-4-6
 Mcap	codeUnverified	6-4-4 / 6-4-6
 check	workbook	AQ
+bar / face	code	6-8-3-3-1
+As provided / face	code	6-8-3-3-1
+spacing check	code	6-8-3-3-1
+As,vert (6-8-3-3-1)	code	6-8-3-3-1
+vert bar / spacing	code	6-8-3-3-1
+As,h (6-8-3-3-2)	code	6-8-3-3-2
+horiz bar / spacing	code	6-8-3-3-2
+ties	code	6-8-3-3-2
+vert total >= 0.40 %	code	6-5-2-2-1
+concentrated	code	6-8-3-3-3

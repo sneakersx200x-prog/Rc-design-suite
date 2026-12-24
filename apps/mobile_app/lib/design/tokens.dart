@@ -1,18 +1,13 @@
 // The app's design system, in one place.
 //
-// The palette is his: an absolute black ground, a raised surface one step off
-// it, grey for what is quiet, amber for what needs a second look, white for
-// what he has selected, red for what failed and green for the day the sheet
-// itself says pass. There is no blue in it, no amber-brown and no olive: the
-// navy shell and the blue accent of the first mockup are gone, and the olive he
-// refused by name is gone with them.
+// The palette comes from his mockup: deep navy for the shell, a blue accent for
+// action, light cards on a pale page for the content screens. The drawing
+// colours in theme.dart stay where they are, because a section drawing is not
+// a card.
 //
-// The status colours carry meaning and are not decoration. Red is FAIL - a full
-// dot and the word in red. REVIEW is the amber, a red ring with the word in the
-// amber the app always used, because what needs a second look must not shout as
-// loudly as what failed and must not disappear either. Green exists only for the
-// day the sheet itself says pass. No screen invents a verdict, so no screen
-// invents a green.
+// The status colours carry meaning and are not decoration: amber is REVIEW, red
+// is FAIL, and green exists only for the day the sheet itself says pass. No
+// screen invents a verdict, so no screen invents a green.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -32,6 +27,30 @@ class MColors {
   static const blue500 = Color(0xFF2F82FF);
   static const blue100 = Color(0xFFDCE9FF);
 
+  // What the user picked, and nothing else.
+  //
+  // The user chose this accent himself (24 Dec): white on a black ground. It is
+  // for the selected thing - the open tab, the chosen row, the field under the
+  // cursor - and for nothing else. A blue that meant "selected" in one screen
+  // and "this is a suggestion" in the next made the reader look for a selection
+  // that was not there.
+  static const selection = Color(0xFFF2F2EE);
+  static const onSelection = Color(0xFF000000);
+
+  /// The ground of a drawing space: absolute black, the user's own word for
+  /// it. A dark grey is not black on an OLED screen - it reads as grey.
+  static const black = Color(0xFF000000);
+
+  /// One step above the drawing ground, for the chrome that sits around it.
+  /// The canvas is the deepest level on the screen; the bars above it are a
+  /// step up so the eye can tell where the sheet ends.
+  static const surfaceDeep = Color(0xFF0D0D0C);
+  static const surfaceDeepAlt = Color(0xFF141413);
+  static const borderDeep = Color(0xFF2A2A26);
+
+  /// The sheet's secondary ink, for the design-system palette that aliases it.
+  static const mutedSheet = Color(0xFF9C9C9C);
+
   // Content
   static const page = Color(0xFFF3F6FB);
   static const card = Color(0xFFFFFFFF);
@@ -48,7 +67,44 @@ class MColors {
   static const pass = Color(0xFF17794B);
   static const passSoft = Color(0xFFE3F5EC);
 
+  /// Steel.
+  ///
+  /// Its own colour, not the brand and not the accent: a bar means "this is
+  /// steel", and tying it to the app's identity would repaint every bar the day
+  /// the identity changes. Light enough to hold on a black sheet, and darker on
+  /// paper so a bar is not a pale line on white. Two brightnesses, one meaning,
+  /// declared here so no painter carries a copy.
+  static const rebar = SheetPalette.rebarInk;
+  static const rebarOnPaper = SheetPalette.rebarOnPaperInk;
+
+  /// The link round the bar. Not the bar's blue, and not in the yellow family:
+  /// yellow is the app's REVIEW, and a colour that carries a meaning cannot be
+  /// spent on decoration. A dark teal is told from the bar by hue and from a
+  /// verdict by being neither green, amber nor red.
+  /// The link takes the drawing's own grey line, declared once in
+  /// SheetPalette: the colour belongs to the bar, the link is detail, and a
+  /// second teal here was a seventh definition of a colour the app already had.
+  static const stirrup = SheetPalette.linkInk;
+  static const stirrupOnPaper = SheetPalette.linkInk;
+
+  /// The concrete the steel sits in: a quiet mass, and the face line that is
+  /// the heaviest line on the drawing.
+  ///
+  /// Neutral, with no cast at all. A grey that leans blue reads as navy on a
+  /// black sheet, which is the thing every screen is being moved away from.
+  static const concrete = SheetPalette.concreteInk;
+  static const concreteEdge = SheetPalette.concreteEdgeInk;
+
+  /// The cover face and the dimension ink.
+  static const coverFace = Color(0xFF7E93A8);
+  static const dimension = Color(0xFFB9C7D4);
+
   // One colour per element type, and nowhere else.
+  //
+  // Tuned for absolute black: saturation at 80% of the old set and the
+  // difference between elements carried in lightness rather than in loudness.
+  // The cap gold moved from #C9A227 to #D2B36A on purpose: the old gold sat ten
+  // degrees from the review yellow, and a symbol must not read as a state.
   //
   // Every module drew in the same blue: a slab tile, a beam tile and a footing
   // tile were the same colour, and the only thing that told them apart was the
@@ -56,16 +112,16 @@ class MColors {
   // the three status colours on purpose - a slab is not a verdict, and a screen
   // that paints a slab amber makes the reader look for what failed.
   static const _elementDark = <String, Color>{
-    'slab': Color(0xFF3FC7B4),
-    'beam': Color(0xFF4C9BFF),
-    'column': Color(0xFFA98BFF),
-    'footing': Color(0xFFE0709A),
-    'wall': Color(0xFF8FA6BD),
-    'stair': Color(0xFF59C1E8),
-    'cap': Color(0xFFC9A227),
-    'combined': Color(0xFFD98C4A),
-    'schedule': Color(0xFF7FB2C9),
-    'other': Color(0xFF9AA9B8),
+    'slab': Color(0xFF65C3B6),
+    'beam': Color(0xFF88AEDD),
+    'column': Color(0xFF8B71D6),
+    'footing': Color(0xFFD57C9D),
+    'wall': Color(0xFF8499AE),
+    'stair': Color(0xFF98CDE1),
+    'cap': Color(0xFFD2B36A),
+    'combined': Color(0xFFD6A57B),
+    'schedule': Color(0xFF93B7C8),
+    'other': Color(0xFF8B99A7),
   };
 
   static const _elementLight = <String, Color>{
@@ -121,15 +177,27 @@ class SheetPalette {
     required this.card,
     required this.fill,
     required this.brand,
+    required this.rebar,
     required this.review,
     required this.fail,
     required this.pass,
+    required this.open,
+    required this.label,
+    required this.online,
     required this.brightness,
   });
 
   final Color ground, groundTop, groundBottom, grid;
   final Color ink, inkSoft, muted, mutedDeep;
   final Color hairline, fill, brand;
+
+  /// The longitudinal steel: the one colour a bar is drawn in.
+  ///
+  /// Ice blue, and it belongs to the bar alone - a link and a dimension line are
+  /// grey, so a reader counts bars by the colour and not by the shape. It sits
+  /// clear of the three chart colours the diagrams use (moment, shear, axial),
+  /// which are all duller and further from cyan.
+  final Color rebar;
 
   /// The raised surface a card sits on: one step off the ground in the dark
   /// theme and white on paper, so a card reads as a card in both.
@@ -140,10 +208,55 @@ class SheetPalette {
   /// paper and does not fade into the ground.
   final Color review, fail, pass;
 
+  /// The fourth state: a value the engine computed but whose reference has not
+  /// been read yet, and a value the inputs have not reached at all. It is not a
+  /// verdict, so it is not green, amber or red: it is the blue-grey of a thing
+  /// that is waiting.
+  ///
+  /// Declared here rather than in a screen, because a colour that means "not
+  /// decided yet" appearing in three screens in three greys is the reader
+  /// being told three different things about the same state.
+  final Color open;
+
+  /// The small print on the sheet: the line under the button on the first
+  /// screen. One step above [mutedDeep] and one below [muted], so a caption is
+  /// readable without competing with the name above it.
+  final Color label;
+
+  /// The dot that says the app works with no connection. It is the one green on
+  /// the first screen, and it is a state, not decoration.
+  final Color online;
+
   /// Which theme this palette is. A block drawn inside a sheet needs it to
   /// hand the design-system [Palette] the brightness it is actually painted
   /// in, rather than asking the Material theme, which can be a different one.
   final Brightness brightness;
+
+  /// The drawing sheet, black: the plan editor's own canvas, the way a drawing
+  /// space looks in the CAD he already uses. Not a dark theme - a drawing
+  /// ground - so the lines are bright on it and nothing is black on black.
+  static const SheetPalette cad = SheetPalette(
+    ground: Color(0xFF000000),
+    groundTop: Color(0xFF0D0D0C),
+    groundBottom: Color(0xFF0D0D0C),
+    grid: Color(0xFF242424),
+    ink: Color(0xFFF4F4F4),
+    inkSoft: Color(0xFFD6D6D6),
+    muted: Color(0xFF9C9C9C),
+    mutedDeep: Color(0xFF7C7C7C),
+    hairline: Color(0xFF2A2A26),
+    card: Color(0xFF141413),
+    fill: Color(0xFFFFFFFF),
+    brand: Color(0xFFFF9A4D),
+    review: Color(0xFFFFC24B),
+    fail: Color(0xFFFF6B6B),
+    pass: Color(0xFF4CD97B),
+    rebar: Color(0xFF9FE0F0),
+    open: Color(0xFF8C93A8),
+    label: Color(0xFF9C9C98),
+    online: Color(0xFF4CD97B),
+    brightness: Brightness.dark,
+  );
 
   /// The palette in force where [context] is drawn: the only reader of the
   /// palette in the app.
@@ -175,42 +288,43 @@ class SheetPalette {
     brightness: brightness,
   );
 
-  /// The palette he chose, in his own numbers: the ground #000000, the surfaces
-  /// #0D0D0C, #141413 and #1B1B19, the borders #2A2A26, the grey #A6A6A0, the
-  /// accent #F2F2EE, the green #43B072, the red #E25348, the review amber
-  /// #C77700.
+  /// The dark sheet, in the colours the user chose on 24 Dec: an absolute
+  /// black ground, a white accent, and nothing blue.
   ///
-  /// The ground is absolute black, not a very dark grey: on an OLED panel
-  /// #0B0B0A reads as dark grey beside the pixels that are actually off, and he
-  /// said «أسود مطلق». The sheet has no gradient for the same reason - a wash
-  /// from #141413 to #0D0D0C is a dark grey sheet with a black word for it. The
-  /// surfaces sit above it: #1B1B19 for a card, #141413 and #0D0D0C for the two
-  /// quieter layers a card's own fills make.
-  ///
-  /// The accent is white and it is SELECTION - the tab he is on, the option he
-  /// picked, the field he is in. It is `brand` because brand is what the app
-  /// draws a selected thing with; it is never a warning, and a warning that wore
-  /// it would say «this is the one you chose» about a caveat.
-  ///
-  /// `review` is the app's amber, not a colour invented for this palette: he
-  /// asked for the review to stay yellow as it always was. The red ring beside
-  /// it is drawn where the row is, so the two marks still read as two states.
+  /// Twenty files read this palette, and every one of them was navy - 0x06121F
+  /// measured off the corner of the beam screen, pixel by pixel, after the
+  /// token had already been changed somewhere else. The ground is the ground:
+  /// it is zero here, so it is zero on the screen.
+
+  /// The bar colour, declared once for the whole app. On a black sheet it is
+  /// the ice blue the drawing was asked for; on paper it is the same hue deep
+  /// enough to read, because a pale cyan on white is not a bar, it is a gap.
+  static const Color linkInk = Color(0xFF9AA3AC);
+  static const Color concreteInk = Color(0xFF2E2E2C);
+  static const Color concreteEdgeInk = Color(0xFFD5D3CD);
+  static const Color rebarInk = Color(0xFF9FE0F0);
+  static const Color rebarOnPaperInk = Color(0xFF2C8CA6);
+
   static const dark = SheetPalette(
     ground: Color(0xFF000000),
     groundTop: Color(0xFF000000),
     groundBottom: Color(0xFF000000),
-    grid: Color(0x1F2A2A26),
+    grid: Color(0x0DFFFFFF),
     ink: Color(0xFFFFFFFF),
-    inkSoft: Color(0xFFC8C8C2),
-    muted: Color(0xFFA6A6A0),
-    mutedDeep: Color(0xFF7C7C77),
-    hairline: Color(0xFF2A2A26),
-    card: Color(0xFF1B1B19),
-    fill: Color(0xFFFFFFFF),
-    brand: Color(0xFFF2F2EE),
-    review: Color(0xFFC77700),
-    fail: Color(0xFFE25348),
-    pass: Color(0xFF43B072),
+    inkSoft: Color(0xFFA8B0B8),
+    muted: Color(0xFF6E767E),
+    mutedDeep: Color(0xFF4C5359),
+    hairline: Color(0x1FFFFFFF),
+    card: Color(0xFF15181C),
+    fill: Color(0xFF1D2227),
+    brand: MColors.selection,
+    review: MColors.review,
+    fail: MColors.fail,
+    pass: MColors.pass,
+    open: Color(0xFF8C93A8),
+    label: Color(0xFF9C9C98),
+    online: Color(0xFF43B072),
+    rebar: rebarInk,
     brightness: Brightness.dark,
   );
 
@@ -230,9 +344,13 @@ class SheetPalette {
     card: Color(0xFFFFFFFF),
     fill: Color(0xFF0C1A2A),
     brand: Color(0xFF1E6FF3),
+    rebar: rebarOnPaperInk,
     review: Color(0xFF8A5200),
     fail: Color(0xFFA62B1D),
     pass: Color(0xFF0F6B41),
+    open: Color(0xFF5C6675),
+    label: Color(0xFF5F5F5C),
+    online: Color(0xFF2E8A56),
     brightness: Brightness.light,
   );
 }

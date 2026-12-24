@@ -1,22 +1,44 @@
-// The hero as line work: an isometric reinforced-concrete frame, drawn at the
-// device's own resolution so it is sharp at any DPI.
+// The first screen: the picture, his name, one word to start, his credit.
 //
-// Two versions for him to compare: the same frame over the photograph held
-// back to a heavily blurred quarter, and the frame alone on the navy gradient.
+// The picture is drawn whole and nothing is laid over the drawing. The type
+// sits in the black the pictures already carry — above the roof and below the
+// building — which is why there is no scrim, no shadow and no plate behind it.
+//
+// His name is not pinned to the top of the screen. It sits a fixed distance
+// above the roof, measured from the picture, so it is in the same place
+// relative to the building on every plate: the three of them carry different
+// amounts of black above the roof, and a name placed by a fraction of the
+// screen would drift from one to the next.
+//
+// The ground is the plate's own edge colour, and the ink follows it: light ink
+// on a dark edge, dark ink on a light one. Both move with the plate, over the
+// same crossfade, so the ground cannot jump from black to white in one frame
+// while the picture is still dissolving.
 
-import 'dart:ui' as ui;
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../ownership.dart';
-
-import 'iso_frame.dart';
-import 'tokens.dart';
 import '../app_identity.dart';
+import '../l10n.dart';
+import '../ownership.dart';
+import 'hero_asset.dart';
+
+/// The ink on a plate with a dark edge.
+const Color _inkLight = Color(0xFFF2F2F2);
+
+/// The ink on a plate with a light edge.
+const Color _inkDark = Color(0xFF0E0E0E);
+
+/// The gap between his name and the roof, in logical pixels.
+const double _nameGap = 28;
 
 class SplashVector extends StatefulWidget {
   const SplashVector({super.key, this.onStart, this.withPhoto = false});
+
   final VoidCallback? onStart;
+
+  /// Kept so callers do not break; the plate carries the photography now.
   final bool withPhoto;
 
   @override
@@ -30,6 +52,19 @@ class _SplashVectorState extends State<SplashVector>
     duration: const Duration(milliseconds: 600),
   )..forward();
 
+  /// The plate the rotator is on. Fixed once here and handed to the rotator,
+  /// so the ink and the ground can never disagree about which plate is up.
+  late final int _start = heroStartIndex(DateTime.now());
+  late int _i = _start;
+
+  /// False while a plate is turning. The type goes with the picture: the turn
+  /// passes through black, and type left hanging over an empty black card
+  /// would be the only thing on screen that did not turn.
+  bool _typeOn = true;
+
+  static const Duration _fadeOut = Duration(milliseconds: 200);
+  static const Duration _fadeIn = Duration(milliseconds: 300);
+
   @override
   void dispose() {
     _settle.dispose();
@@ -39,78 +74,37 @@ class _SplashVectorState extends State<SplashVector>
   @override
   Widget build(BuildContext context) {
     final settle = CurvedAnimation(parent: _settle, curve: Curves.easeOutCubic);
+    final plate = HeroPlates.all[_i % HeroPlates.all.length];
+    final target = plate.light ? _inkLight : _inkDark;
     return Scaffold(
-      backgroundColor: MColors.navy950,
+      backgroundColor: HeroPlates.fallbackGround,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF07172A),
-                  Color(0xFF0B2440),
-                  Color(0xFF050E19),
-                ],
-              ),
-            ),
+          // The picture, whole, on its own ground, and nothing over the
+          // drawing.
+          HeroRotator(
+            startIndex: _start,
+            onPlateChanged: (i) => setState(() => _i = i),
+            onTurn: (on) => setState(() => _typeOn = on),
           ),
-          if (widget.withPhoto)
-            Opacity(
-              opacity: 0.25,
-              child: ImageFiltered(
-                imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                child: Image.asset('assets/brand/hero.jpg', fit: BoxFit.cover),
-              ),
-            ),
-          const Positioned.fill(
-            top: 24,
-            bottom: 348,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: IsoFrame(),
-            ),
-          ),
-          const CustomPaint(painter: _Backdrop()),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    kAppName,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 11,
-                      letterSpacing: 2.4,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF9FB3C8),
-                    ),
+          Positioned.fill(
+            child: FadeTransition(
+              opacity: settle,
+              child: AnimatedOpacity(
+                opacity: _typeOn ? 1 : 0,
+                duration: _typeOn ? _fadeIn : _fadeOut,
+                curve: _typeOn ? Curves.easeOut : Curves.easeIn,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: target),
+                  duration: _fadeIn,
+                  curve: Curves.easeInOut,
+                  builder: (context, ink, _) => _Type(
+                    ink: ink ?? target,
+                    plate: plate,
+                    onStart: widget.onStart,
                   ),
-                  const Spacer(),
-                  FadeTransition(
-                    opacity: settle,
-                    child: ScaleTransition(
-                      scale: Tween(begin: 0.96, end: 1.0).animate(settle),
-                      child: const _Lockup(),
-                    ),
-                  ),
-                  const SizedBox(height: 26),
-                  FadeTransition(
-                    opacity: settle,
-                    child: _Action(onPressed: widget.onStart),
-                  ),
-                  const SizedBox(height: 18),
-                  // The notice is on the launch surface, exactly as he wrote it.
-                  const FadeTransition(
-                    opacity: kAlwaysCompleteAnimation,
-                    child: OwnershipNotice(compact: true, onDark: true),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -120,201 +114,165 @@ class _SplashVectorState extends State<SplashVector>
   }
 }
 
-/// The blueprint grid and the corner ticks the sheet sits on. The drawing
-/// itself is IsoFrame, so it stays sharp at any DPI.
-class _Backdrop extends CustomPainter {
-  const _Backdrop();
+/// His name over the roof, one word to start and his credit under the
+/// building — all in one ink, no second tone.
+class _Type extends StatelessWidget {
+  const _Type({required this.ink, required this.plate, this.onStart});
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Blueprint grid at 4%.
-    final grid = Paint()
-      ..color = Colors.white.withValues(alpha: 0.04)
-      ..strokeWidth = 1;
-    const step = 24.0;
-    for (var x = 0.0; x <= size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (var y = 0.0; y <= size.height; y += step) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-
-    final tick = Paint()
-      ..color = Colors.white.withValues(alpha: 0.35)
-      ..strokeWidth = 1.2;
-    for (var y = 96.0; y < size.height - 96; y += 64) {
-      canvas.drawLine(Offset(0, y), Offset(9, y), tick);
-    }
-    for (final o in [
-      Offset.zero,
-      Offset(size.width, 0),
-      Offset(0, size.height),
-      Offset(size.width, size.height),
-    ]) {
-      final dx = o.dx == 0 ? 14.0 : -14.0;
-      final dy = o.dy == 0 ? 14.0 : -14.0;
-      canvas.drawLine(o, Offset(o.dx + dx, o.dy), tick);
-      canvas.drawLine(o, Offset(o.dx, o.dy + dy), tick);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _Lockup extends StatelessWidget {
-  const _Lockup();
+  final Color ink;
+  final HeroPlate plate;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0x24FFFFFF), Color(0x05FFFFFF)],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
-            blurRadius: 60,
-            offset: const Offset(0, 24),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(1),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(23),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-            decoration: BoxDecoration(
-              color: const Color(0xFF06121F).withValues(alpha: 0.38),
-              borderRadius: BorderRadius.circular(23),
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  top: 0,
-                  child: Container(
-                    height: 1,
-                    color: Colors.white.withValues(alpha: 0.22),
-                  ),
-                ),
-                Row(
-                  children: [
-                    Image.asset('assets/brand/mark.png', width: 88, height: 88),
-                    const SizedBox(width: 16),
-                    const Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          kAppName,
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
-                            fontSize: 44,
-                            height: 1.0,
-                            letterSpacing: -1.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Action extends StatefulWidget {
-  const _Action({this.onPressed});
-  final VoidCallback? onPressed;
-
-  @override
-  State<_Action> createState() => _ActionState();
-}
-
-class _ActionState extends State<_Action> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _down = true),
-      onTapCancel: () => setState(() => _down = false),
-      onTapUp: (_) => setState(() => _down = false),
-      onTap: widget.onPressed ?? () {},
-      child: AnimatedScale(
-        scale: _down ? 0.98 : 1.0,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [MColors.blue500, Color(0xFF1257D6)],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: MColors.blue600.withValues(alpha: 0.35),
-                blurRadius: 30,
-                offset: const Offset(0, 12),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: 1,
-                right: 1,
-                top: 1,
-                child: Container(
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Where the picture actually is, under `contain`.
+        final drawnHeight = math.min(
+          box.maxHeight,
+          box.maxWidth * HeroPlates.aspect,
+        );
+        final drawnTop = (box.maxHeight - drawnHeight) / 2;
+        final roofTop = drawnTop + plate.contentTop * drawnHeight;
+        return Stack(
+          children: [
+            // His name, a fixed distance above the roof. Anchored by its own
+            // bottom edge so the text's height cannot move it.
+            AnimatedPositioned(
+              duration: _SplashVectorState._fadeIn,
+              curve: Curves.easeInOut,
+              left: 26,
+              bottom: box.maxHeight - roofTop + _nameGap,
+              // The wordmark as it was drawn on the first entry designs: set
+              // solid at 34, tracked a hair, in the heaviest weight the family
+              // has. `fontVariations` is not decoration — Manrope is one
+              // variable file whose default instance is 200, so without it
+              // Flutter draws the lightest weight and the word comes out thin.
+              child: Text(
+                kAppName,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 34,
                   height: 1,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    color: Colors.white.withValues(alpha: 0.35),
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w800,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  color: ink,
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 22),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _StartWord(ink: ink, onStart: onStart),
+                        const SizedBox(height: 12),
+                        _Credit(ink: ink),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              const Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Get started',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(width: 10),
-                    Icon(Icons.arrow_forward, size: 18, color: Colors.white),
-                  ],
-                ),
-              ),
-            ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _StartWord extends StatelessWidget {
+  const _StartWord({required this.ink, this.onStart});
+
+  final Color ink;
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tr('Get started'),
+      child: InkWell(
+        onTap: onStart ?? () {},
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Text(
+            tr('Get started'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2,
+              color: ink,
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// His line, once: the Arabic as he wrote it, the Latin under it in a smaller
+/// size. Each line is a FittedBox with maxLines 1, so it shrinks rather than
+/// wrapping and the build number cannot fall off the end.
+///
+/// Both lines are set in the same ink as his name — no second, dimmer tone.
+class _Credit extends StatelessWidget {
+  const _Credit({required this.ink});
+
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text(
+              Ownership.creditAr,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.5,
+                color: ink,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: Text(
+            Ownership.creditEn,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.35,
+              color: ink,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

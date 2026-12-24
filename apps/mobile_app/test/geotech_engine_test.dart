@@ -42,7 +42,7 @@ void main() {
         columnSpacingM: 5,
         columnCount: 12,
       ),
-    );
+    )!;
     expect(r.kind, FoundationKind.isolated);
     expect(r.requiredAreaM2, closeTo(100, 1e-9));
     expect(r.areaFraction, closeTo(100 / 600, 1e-9));
@@ -78,7 +78,7 @@ void main() {
         columnSpacingM: 5,
         columnCount: 12,
       ),
-    );
+    )!;
     expect(r.kind, FoundationKind.piles);
     expect(r.reasons.any((x) => x.text.contains('15')), isTrue);
   });
@@ -86,7 +86,7 @@ void main() {
   test('an allowable pressure under 100 kPa sends it to piles', () {
     final r = recommendFoundation(
       const FoundationInputs(
-        boreholes: const [_borehole],
+        boreholes: [_borehole],
         foundingDepthM: 2.0,
         allowableBearingKpa: 80,
         totalServiceLoadKN: 20000,
@@ -94,14 +94,14 @@ void main() {
         columnCount: 12,
         columnSpacingM: 5,
       ),
-    );
+    )!;
     expect(r.kind, FoundationKind.piles);
   });
 
   test('footings that do not fit become a raft', () {
     final r = recommendFoundation(
       const FoundationInputs(
-        boreholes: const [_borehole],
+        boreholes: [_borehole],
         foundingDepthM: 2.0,
         allowableBearingKpa: 120,
         totalServiceLoadKN: 40000,
@@ -109,7 +109,7 @@ void main() {
         columnCount: 12,
         columnSpacingM: 5,
       ),
-    );
+    )!;
     expect(r.kind, FoundationKind.raft);
     expect(r.areaFraction, greaterThan(0.5));
   });
@@ -136,7 +136,7 @@ void main() {
         columnCount: 8,
         columnSpacingM: 6,
       ),
-    );
+    )!;
     expect(r.kind, FoundationKind.isolated);
     expect(r.reasons.first.text, contains('الصخر'));
   });
@@ -182,7 +182,7 @@ void main() {
       expect(b.boreholeId, 'BH-2');
       expect(b.note, contains('BH-2'));
 
-      final flat = bearingAtFounding(const [_borehole], 2.0, flatQAllKpa: 200);
+      final flat = bearingAtFounding([_borehole], 2.0, flatQAllKpa: 200);
       expect(flat.fromLayers, isFalse);
       expect(flat.qAllKpa, 200);
       expect(flat.note, contains('رقم واحد'));
@@ -311,5 +311,35 @@ void main() {
       ),
     );
     expect(p.notes.any((n) => n.contains('خارج المدى')), isTrue);
+  });
+
+  test('no founding level, no verdict: the layer is read off the depth', () {
+    const soil = [
+      Borehole(
+        id: 'BH-1',
+        xM: 0,
+        yM: 0,
+        gwtDepthM: 4,
+        layers: [
+          SoilLayer(fromM: 0, toM: 6, kind: SoilKind.clay, cuKpa: 80),
+          SoilLayer(fromM: 6, toM: 15, kind: SoilKind.sand, phiDeg: 32),
+        ],
+      ),
+    ];
+    FoundationRecommendation? at(double depth) => recommendFoundation(
+      FoundationInputs(
+        boreholes: soil,
+        foundingDepthM: depth,
+        allowableBearingKpa: 200,
+      ),
+    );
+    // 2 m sits in the clay, 8 m in the sand: the depth decides the verdict,
+    // which is why it cannot be supplied by the code.
+    expect(at(0), isNull);
+    expect(at(-1), isNull);
+    expect(at(2), isNotNull);
+    // And the depth chooses the layer the verdict stands on.
+    expect(at(2)!.bearingLayer!.kind, SoilKind.clay);
+    expect(at(8)!.bearingLayer!.kind, SoilKind.sand);
   });
 }

@@ -81,6 +81,12 @@ class ColumnSectionInput {
 
   /// The axial capacity the design path prints and checks: 0.35 fcu (A − As) +
   /// 0.67 fy As. Written once here, and the curve closes on it.
+  ///
+  /// That is Eq. 4-12-a, read from ECP 203/2025 page 4-11 (cl. 4-2-1-2-ح):
+  /// P_u = 0.35 f_cu (A_c − A_sc) + 0.67 f_y A_sc ≥ P_u(applied), for a section
+  /// with separated ties. The page was opened and read, not quoted from a
+  /// summary: the equation sits under clause 4-2-1-2-ح with 4-12-b (spiral) and
+  /// 4-12-c (the 1.14 spiral form) beneath it.
   double get axialCapacityKN =>
       (0.35 * fcu * (grossAreaMm2 - steelAreaMm2) + 0.67 * fy * steelAreaMm2) /
       1000;
@@ -416,6 +422,7 @@ class InteractionOption {
     required this.utilisation,
     required this.steelPct,
     required this.maxSteelPct,
+    required this.cost,
   });
 
   /// 'steel' or 'section'.
@@ -446,6 +453,16 @@ class InteractionOption {
   /// A change that would actually work: it carries the force and it can be
   /// built.
   bool get works => inside && !steelOverMax;
+
+  /// What this change spends, as a fraction of the section it started from:
+  /// concrete area for a bigger section, steel area for a heavier ring.
+  ///
+  /// The two are not the same material, so the fraction is what makes them
+  /// comparable: 12% more concrete against 40% more steel is the sentence the
+  /// engineer can act on, and the smaller of the two is the nearer answer to
+  /// "which one costs less". It is not a price - there is no price list here -
+  /// and the screen says so.
+  final double cost;
 }
 
 /// What would bring this point inside, computed rather than guessed.
@@ -485,6 +502,9 @@ List<InteractionOption> optionsToFit({
       utilisation: util,
       steelPct: s.steelAreaMm2 / s.grossAreaMm2 * 100,
       maxSteelPct: maxSteelPct,
+      cost: kind == 'steel'
+          ? s.steelAreaMm2 / section.steelAreaMm2 - 1
+          : s.grossAreaMm2 / section.grossAreaMm2 - 1,
     );
   }
 
@@ -518,6 +538,114 @@ List<InteractionOption> optionsToFit({
   }
 
   return out;
+}
+
+/// The suggestions in the order the question asks for: the ones that would
+/// actually work first, cheapest first, and the ones that would not last.
+///
+/// "Which is nearer" is then the top row, which is a fact about the list rather
+/// than a judgement the reader has to make by comparing four lines of numbers.
+List<InteractionOption> rankOptions(
+  List<InteractionOption> all, {
+  int limit = 4,
+}) {
+  final list = [...all]
+    ..sort((a, b) {
+      if (a.works != b.works) return a.works ? -1 : 1;
+      return a.cost.compareTo(b.cost);
+    });
+  return list.take(limit).toList();
+}
+
+/// The exponent in the code's load-contour method.
+///
+/// Table (6-12-ج), p.6-54, by the applied axial over the section's axial
+/// capacity: 1.20 up to 0.40, 1.25 to 0.60, 1.30 to 0.80, 1.40 above it. Read on
+/// the page, with Eq [6-47] beside it.
+double contourExponentFor(double axialRatio) {
+  if (!axialRatio.isFinite) return 1.40;
+  if (axialRatio <= 0.40) return 1.20;
+  if (axialRatio <= 0.60) return 1.25;
+  if (axialRatio <= 0.80) return 1.30;
+  return 1.40;
+}
+
+/// One Mx–My contour at a fixed axial, from the code's own load-contour method.
+///
+/// Cl. 6-4-6, p.6-54, Eq [6-47]:
+///   (M_x / M'_x)^alpha_c + (M_y / M'_y)^alpha_c <= 1
+/// with M'_x and M'_y what the section carries on each axis alone at that axial,
+/// taken from the same curve the design uses, and alpha_c from Table (6-12-ج).
+/// The design path's chord is the straight-line approximation of this same
+/// inequality, so the two are drawn together rather than one instead of the
+/// other.
+class BiaxialContourAtN {
+  const BiaxialContourAtN({
+    required this.nKN,
+    required this.axialRatio,
+    required this.m0xKNm,
+    required this.m0yKNm,
+    required this.alpha,
+    required this.points,
+  });
+
+  final double nKN;
+
+  /// The applied axial over the section's axial capacity: what picks alpha_c.
+  final double axialRatio;
+
+  /// What the section carries on each axis alone at this axial.
+  final double m0xKNm;
+  final double m0yKNm;
+
+  final double alpha;
+
+  /// The contour, from the x axis round to the y axis: (Mx, My) in kN·m.
+  final List<(double, double)> points;
+
+  /// At or above the axial capacity there is no contour left: the section has
+  /// nothing for a moment, and drawing a point at the origin would read as a
+  /// section that carries zero rather than one the code does not allow.
+  bool get degenerate => m0xKNm <= 1e-9 || m0yKNm <= 1e-9;
+}
+
+/// The contour at [nKN] for a section, both directions.
+BiaxialContourAtN biaxialContourAtN(
+  ColumnSectionInput section,
+  double nKN, {
+  int steps = 36,
+}) {
+  final curveX = ColumnInteractionCurve.of(section);
+  final curveY = ColumnInteractionCurve.of(section.transposed);
+  final m0x = curveX.momentCapacityAt(nKN);
+  final m0y = curveY.momentCapacityAt(nKN);
+  final cap = curveX.axialCapacityKN;
+  final ratio = cap <= 1e-9 ? double.infinity : nKN / cap;
+  final alpha = contourExponentFor(ratio);
+  final points = <(double, double)>[];
+  if (m0x > 1e-9 && m0y > 1e-9) {
+    for (var i = 0; i <= steps; i++) {
+      final t = i / steps * math.pi / 2;
+      // The contour in polar form: for each direction, the radius that lands on
+      // the equality, so the polyline is the curve itself and not a guess at it.
+      final c = math.cos(t).abs();
+      final sn = math.sin(t).abs();
+      final denom = math.pow(
+        math.pow(c / m0x, alpha) + math.pow(sn / m0y, alpha),
+        1 / alpha,
+      );
+      final r = denom <= 1e-12 ? 0.0 : 1 / denom.toDouble();
+      points.add((r * c, r * sn));
+    }
+  }
+  return BiaxialContourAtN(
+    nKN: nKN,
+    axialRatio: ratio,
+    m0xKNm: m0x,
+    m0yKNm: m0y,
+    alpha: alpha,
+    points: points,
+  );
 }
 
 /// The ring for a given number of bars, split the way the engine splits it:
@@ -644,7 +772,7 @@ class BiaxialContour {
       0.8,
       math.max(
         0.6,
-        0.9 - row.puKN * 1000 / (row.bMm * row.hMm * config.fcu) / 2,
+        0.9 - row.puKN * 1000 / (row.bMm * row.hMm * config.fcu!) / 2,
       ),
     );
     return BiaxialContour(

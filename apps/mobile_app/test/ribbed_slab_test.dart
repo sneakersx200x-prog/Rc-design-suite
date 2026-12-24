@@ -86,10 +86,17 @@ void _momentsAndRibs() {
   });
 
   group('the transverse ribs of 6-2-2-2', () {
-    test('light live load: one rib, and the caveat always travels', () {
+    test('light live load: one rib, and the clause line travels', () {
       final t = transverseRibsFor(liveLoadKnm2: 2.0, spanM: 9);
       expect(t.count, 1);
-      expect(t.caveat, contains('inference'));
+      // The clause prints its spans in metres («٥٫٠٠ م», «٤٫٠٠ م و٧٫٠٠ م»), so
+      // the count is the code's own sentence. This used to carry a caveat
+      // calling it an inference from a millimetre print; that caveat was wrong
+      // and is gone, and what travels now is the clause and its pages.
+      expect(t.basis, startsWith('CODE |'));
+      expect(t.basis, contains('6-2-2-2'));
+      expect(t.basis, contains('6-14'));
+      expect(t.basis, isNot(contains('inference')));
     });
 
     test('heavy live load: one rib to 7 m, three above it', () {
@@ -373,7 +380,7 @@ void _transverseRib() {
     });
 
     test(
-      'the count comes from the live load and the span, with its caveat',
+      'the count comes from the live load and the span, with its clause line',
       () {
         final t = transverseRibFor(
           mainRib: main(),
@@ -383,7 +390,7 @@ void _transverseRib() {
           spanM: 8,
         )!;
         expect(t.count, 3);
-        expect(t.caveat, contains('inference'));
+        expect(t.caveat, startsWith('CODE |'));
       },
     );
   });
@@ -410,7 +417,7 @@ void _panel() {
   );
 
   group('what the sheet must say above the numbers', () {
-    test('the caveats carry the missing clause and the metres inference', () {
+    test('the caveats carry the missing clause, and no metres inference', () {
       final d = ribbedPanelDesign(
         dimensions: _dims(e: 500, b: 120, ts: 70, t: 300),
         shortSpanM: 5,
@@ -429,7 +436,9 @@ void _panel() {
         d.caveats.any((c) => c.contains('distribution-steel rule of 6-1')),
         isTrue,
       );
-      expect(d.caveats.any((c) => c.contains('inference')), isTrue);
+      // The metres reading is not a caveat any more: the clause prints its
+      // spans in metres, so a warning that it might be millimetres was wrong.
+      expect(d.caveats.any((c) => c.contains('inference')), isFalse);
     });
 
     test(
@@ -478,7 +487,13 @@ void _panel() {
       expect(d.branch, isNull);
       expect(d.moments, isNull);
       expect(d.refused, isFalse);
-      expect(d.rib!.momentPerRibKNm, closeTo(12 * 25 / 8 * 0.5, 1e-9));
+      // The rib carries the slab between CENTRES, S = e + b = 500 + 120 = 620
+      // mm, not the clear space between them: w L^2/8 per metre times 0.620.
+      // This read 0.500 - the clear space - and a rib was designed for a strip
+      // of slab narrower than the one it holds.
+      expect(d.rib!.momentPerRibKNm, closeTo(12 * 25 / 8 * 0.620, 1e-9));
+      expect(d.dimensions.centreSpacingMm, closeTo(620, 1e-9));
+      expect(d.dimensions.clearSpaceMm, closeTo(500, 1e-9));
     });
 
     test('a case with no printed table is refused, with its reason', () {
@@ -673,6 +688,59 @@ void main() {
       expect(incomplete.sum, closeTo(1.0, 1e-9));
       expect(incomplete.basis, 'Table 6-2-b, p.6-15');
       expect(light.basis, 'Table 6-2-a, p.6-9');
+    });
+  });
+
+  group('the transverse rib count is taken on the span the ribs run over', () {
+    RibbedPanelDesign panel({required bool oneWay}) => ribbedPanelDesign(
+      dimensions: _dims(e: 500, b: 120, ts: 70, t: 300),
+      shortSpanM: 5,
+      longSpanM: 9,
+      wuKnm2: 12,
+      liveLoadKnm2: 4,
+      flangeComplete: true,
+      toppingMm: 70,
+      coverMm: 25,
+      barMm: 12,
+      fcu: 30,
+      fy: 400,
+      oneWay: oneWay,
+    );
+
+    test('a one-way panel is counted on its short span', () {
+      final d = panel(oneWay: true);
+      expect(d.transverse, isNotNull);
+      expect(d.transverse!.spanM, 5, reason: 'the ribs run the short way');
+      // 4 kN/m2 over 5.00 m is the clause's one rib, not the three a 9 m span
+      // would have given.
+      expect(d.transverse!.count, 1);
+      expect(d.transverse!.spanLabel, contains('short span'));
+    });
+
+    test('a two-way panel is counted on the long span', () {
+      final d = panel(oneWay: false);
+      expect(d.transverse, isNotNull);
+      expect(d.transverse!.spanM, 9);
+      expect(d.transverse!.count, 3);
+      expect(d.transverse!.spanLabel, contains('long span'));
+    });
+  });
+
+  group('e and S are two numbers, and the engine reads each where it belongs', () {
+    test('the rib carries the slab between centres, the sub-slab spans the clear space', () {
+      final dims = _dims(e: 400, b: 120, ts: 70, t: 300);
+      expect(dims.clearSpaceMm, closeTo(400, 1e-9));
+      expect(dims.centreSpacingMm, closeTo(520, 1e-9));
+      // A waffle states centres: the same two numbers come back the other way.
+      final waffle = RibbedDimensions(
+        kind: RibbedKind.waffle,
+        ribSpacingMm: 520,
+        ribWidthMm: 120,
+        toppingMm: 70,
+        depthMm: 300,
+      );
+      expect(waffle.centreSpacingMm, closeTo(520, 1e-9));
+      expect(waffle.clearSpaceMm, closeTo(400, 1e-9));
     });
   });
 }

@@ -95,8 +95,12 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     if (line == null) return;
     final walls = projectWalls() ?? const <WallInput>[];
     // One row at a time, read at the moment of the write: the walls screen
-    // writes the same key, and a list held across screens loses a row.
-    saveWallRow(wallFromLine(line, walls.length + 1));
+    // writes the same key, and a list held across screens loses a row. And the
+    // name comes from the store, not from how many rows it holds: a project
+    // with W1 to W4 and W6 has five rows, and the fifth row's name is W6 - a
+    // wall somebody designed, which a line drawn here would replace.
+    final row = wallFromLine(line, nextWallId());
+    saveWallRow(row);
     // A write with no project open is a write nowhere, and the section says so
     // rather than reporting a wall that is not there.
     final after = projectWalls();
@@ -109,7 +113,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     setState(() {
       _drawn = const [];
       _note = trf('written as {0}, {1} m long', [
-        wallFromLine(line, walls.length + 1).id,
+        row.id,
         line.lengthM.toStringAsFixed(2),
       ]);
       _reload();
@@ -152,7 +156,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
         b: Offset(b.x, b.y),
         kind: PlanLineKind.wall,
       );
-      final row = wallFromLine(line, walls.length + added.length + 1);
+      final row = wallFromLine(line, nextWallId());
       added.add(row);
       // Each side is its own row, written on its own: the same store call the
       // walls screen makes, so neither can write over the other's row.
@@ -174,15 +178,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
   }
 
   /// The next member name: D1, D2 ... counted from the names the project holds.
-  String _nextBeamId() {
-    var most = 0;
-    for (final b in projectBeams() ?? const <BeamInput>[]) {
-      final n = int.tryParse(b.id.replaceFirst(RegExp('^D'), ''));
-      if (n != null && n > most) most = n;
-    }
-    return 'D${most + 1}';
-  }
-
   /// Writes the last line as a member of the project: a row of its own, not a
   /// grid beam generated from the spans. This is the only thing that can reach a
   /// column the grid does not place.
@@ -190,7 +185,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     final line = _drawn.isEmpty ? null : _drawn.last;
     if (line == null) return;
     final held = projectBeams() ?? const <BeamInput>[];
-    final id = _nextBeamId();
+    final id = nextBeamId();
     saveBeamRow(
       BeamInput(
         id: id,
@@ -341,7 +336,11 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette.asPalette;
+    // The drawing surface is the drawing sheet, not the screen's theme: it
+    // takes the sheet palette, which is black. It used to take the design
+    // system's dark palette - the navy one - so the same drawing came out navy
+    // in this surface and black in the full-screen editor.
+    final p = SheetPalette.cad.asPalette;
     final pending = _drawn.isEmpty ? null : _drawn.last;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,21 +602,23 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
 /// place it was drawn at and the defaults a new row starts with. Its length is
 /// the line's own, in millimetres, so the drawing and the design cannot
 /// disagree about how long the wall is.
-WallInput wallFromLine(PlanDrawnLine line, int n) => WallInput(
-  id: 'W$n',
-  x0: line.a.dx,
-  y0: line.a.dy,
-  x1: line.b.dx,
-  y1: line.b.dy,
-  t: 200,
-  length: line.lengthM * 1000,
-  height: 3000,
-  lf: 3000,
-  bracing: 1,
-  support: 1,
-  rhoPct: 0.6,
-  puKn: 0,
-  m2Knm: 0,
-  m1Knm: 0,
-  k: 0.8,
-);
+WallInput wallFromLine(PlanDrawnLine line, String id, {String? layer}) =>
+    WallInput(
+      id: id,
+      layer: layer,
+      x0: line.a.dx,
+      y0: line.a.dy,
+      x1: line.b.dx,
+      y1: line.b.dy,
+      t: 200,
+      length: line.lengthM * 1000,
+      height: 3000,
+      lf: 3000,
+      bracing: 1,
+      support: 1,
+      rhoPct: 0.6,
+      puKn: 0,
+      m2Knm: 0,
+      m1Knm: 0,
+      k: 0.8,
+    );

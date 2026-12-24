@@ -1,5 +1,10 @@
+@Tags(['live'])
+// Tagged 'live' because it opens a real socket to the release endpoint: it
+// measures the runner's network, not this commit. The gate excludes the tag;
+// run it on demand with: flutter test --tags live
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/update/release_check.dart';
 import 'package:astruct/update/release_source.dart';
 
 // The app's own socket against the live endpoint: the one question a machine
@@ -20,6 +25,18 @@ void main() {
       'SOCKET ok=${check.isOk} failure=${check.failure} '
       'version=${check.release?.version} build=${check.release?.build}',
     );
+    // No network and no answer are facts about this machine, not about the
+    // commit: report them as skipped so a laptop in a tunnel and a runner
+    // behind a rate limit do not read as a broken build. Every other failure
+    // (notfound, server, malformed) is the endpoint answering wrongly, and
+    // that stays a failure.
+    if (check.failure == CheckFailure.noNetwork ||
+        check.failure == CheckFailure.timeout) {
+      markTestSkipped(
+        'this machine could not reach the endpoint (${check.failure})',
+      );
+      return;
+    }
     expect(check.isOk, isTrue, reason: 'socket: ${check.failure}');
   });
 }

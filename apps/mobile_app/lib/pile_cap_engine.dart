@@ -370,7 +370,7 @@ class PileCapDesign {
         i.gammaC /
         1e6;
 
-    // Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
+    // Minimum steel, cl 6-7-1: 0.15 percent at fcu 30, rising to 0.18 at
     // 40, and never less than 5 phi 12 per metre.
     rhoMin = i.fy! <= 350
         ? 0.0025
@@ -1140,7 +1140,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         name: 'الشديلة STRUT AND TIE',
         verdict: CapVerdict.notComputed,
         unit: '-',
-        note: 'The strut and node stress is not computed: this print of the code sets no limit (4-2-7-2 is not in it and 6-7-4-4 permits the model without one). The tie is sized from statics only.',
+        note: 'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-4-4 permits the model without one. The tie is sized from statics only.',
       ),
       check(
         'تباعد الخوازيق PILE SPACING',

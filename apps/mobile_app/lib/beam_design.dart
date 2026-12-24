@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 
+import 'bar_schedule.dart';
 import 'beam_engine.dart';
+import 'seismic_engine.dart';
 import 'stirrup_detail.dart';
 import 'torsion_engine.dart';
 import 'cover_inputs.dart';
@@ -20,8 +22,11 @@ import 'continuous_beam.dart';
 class BeamDesignInputs {
   const BeamDesignInputs({
     this.widthMm = 250,
-    this.fcu = 30,
-    this.fy = 400,
+    // Required, not defaulted: the section depth, the steel and the lever arm
+    // all come off the two grades, so a beam designed on the engine's own
+    // 30/400 is a beam for another building that prints a plausible number.
+    required this.fcu,
+    required this.fy,
     this.coverMm = 25,
     this.bottomBarMm = 16,
     this.topBarMm = 16,
@@ -44,7 +49,13 @@ class BeamDesignInputs {
     this.torsionWallMm = 0,
     this.torsionLongBarMm = 16,
     this.seismicBeam,
+    this.ductility,
   });
+
+  /// The frame's ductility grade, from the seismic module. Null is not stated,
+  /// and a beam stated as seismic with no grade gets no critical-region spacing
+  /// rather than the limited grade's.
+  final DuctilityLevel? ductility;
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
 
@@ -116,7 +127,7 @@ class BeamDesignInputs {
   /// The diameter of the additional longitudinal torsion bars.
   final double torsionLongBarMm;
 
-  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is
+  /// cl 6-8-2-2-2: whether this beam is part of a seismic frame. Null is
   /// nobody having said, and it is not false: false is someone having said it
   /// is not seismic, and the row prints the difference. A beam whose frame
   /// nobody stated gets no critical-region spacing claimed for it.
@@ -130,6 +141,7 @@ class BeamDesign {
     required this.asNegMm2,
     required this.asMinMm2,
     required this.muLimKNm,
+    required this.muLimHogKNm,
     required this.muKNm,
     required this.qMPa,
     required this.qcuMPa,
@@ -161,7 +173,11 @@ class BeamDesign {
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
-  final double muLimKNm, muKNm;
+
+  /// The sagging limit at the bottom face and the hogging limit at the top
+  /// face. Both are checked: a beam whose support moment governs is not
+  /// accepted on its span moment alone.
+  final double muLimKNm, muLimHogKNm, muKNm;
   final double qMPa, qcuMPa;
 
   /// Eq 4-27's ceiling on the shear stress, shown beside q on the card whether
@@ -225,7 +241,7 @@ class BeamDesign {
 
   final bool lateralOk, bearingOk;
 
-  /// cl 6-8-2-2-3: the critical-region stirrup limits, or null when the beam's
+  /// cl 6-8-2-2-2: the critical-region stirrup limits, or null when the beam's
   /// frame was not stated or a dimension they need was not held. The row prints
   /// [SeismicStirrupLimits.note] either way, so "nobody said" and "not seismic"
   /// and "no links needed" never look alike.
@@ -234,7 +250,7 @@ class BeamDesign {
   /// The clause's own sentence for this row, never empty.
   String get seismicLine =>
       seismicStirrups?.note ??
-      'cl 6-8-2-2-3: no seismic stirrup limits were computed for this row.';
+      'cl 6-8-2-2-2: no seismic stirrup limits were computed for this row.';
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
@@ -397,7 +413,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     final legsFrom = w >= 400 ? 4.0 : 2.0;
     for (final legs in legOptions.where((l) => l >= legsFrom)) {
       for (final bar in barOptions) {
-        final r = designBeam(
+        BeamResult run({double? dB, double? dT}) => designBeam(
           width: w,
           depth: depth,
           fcu: inp.fcu,
@@ -414,6 +430,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           muNegRight: asNegRight.abs(),
           qSupport: q,
           seismicBeam: inp.seismicBeam,
+          ductility: inp.ductility,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -429,7 +446,57 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           unbracedAssumed: !unbracedHeld,
           supportWidthMm: inp.supportWidthMm,
           bearingReactionKN: bearingKN,
+          dBottomOverride: dB,
+          dTopOverride: dT,
         );
+        var r = run();
+        // The bars a design asks for may need two rows, and a two-row layer sits
+        // lower than the one-row assumption the engine carries. Lay them out, and
+        // design again at the depth they give - until the depth the design reports
+        // is the depth its own bars produce, which is the only way one page can
+        // carry one number. Three passes at most: the areas move a few per cent
+        // and a loop that never settles would be a design that never settles.
+        for (var pass = 0; pass < 3; pass++) {
+          // A design in REVIEW can carry an area that is not a number (a torque
+          // with no type yet), and a layout of NaN is not a layout: skip the pass
+          // and let the REVIEW stand on its own number.
+          final topNeed =
+              (r.asNegLeft > r.asNegRight ? r.asNegLeft : r.asNegRight) >
+                  r.asMinTotalMm2
+              ? (r.asNegLeft > r.asNegRight ? r.asNegLeft : r.asNegRight)
+              : r.asMinTotalMm2;
+          if (!r.asPos.isFinite || !topNeed.isFinite) break;
+          // A bar diameter of zero is a section nobody has stated yet: there is
+          // no row to lay out and no depth to read off it.
+          if (inp.bottomBarMm <= 0 || inp.topBarMm <= 0) break;
+          final bottomLayout = beamBarLayout(
+            requiredMm2: r.asPos,
+            widthMm: w,
+            coverMm: inp.coverMm,
+            stirrupMm: bar,
+            sheetMm: [inp.bottomBarMm],
+          );
+          final topLayout = beamBarLayout(
+            requiredMm2: topNeed,
+            widthMm: w,
+            coverMm: inp.coverMm,
+            stirrupMm: bar,
+            sheetMm: [inp.topBarMm],
+          );
+          final dB = beamLayerDepthMm(
+            depthMm: depth,
+            coverMm: inp.coverMm,
+            layout: bottomLayout,
+          );
+          final dT = beamLayerDepthMm(
+            depthMm: depth,
+            coverMm: inp.coverMm,
+            layout: topLayout,
+          );
+          if ((dB - r.dBottom).abs() < 0.5 && (dT - r.dTop).abs() < 0.5) break;
+          r = run(dB: dB, dT: dT);
+        }
+
         // A row with no designed spacing has nothing to check against the
         // buildable minimum: it is skipped here, not given the maximum.
         final spacing = (r.sSupport ?? 0) > 0 ? r.sSupport! : r.sMax;
@@ -446,7 +513,15 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
                 r.torsion!.steel == null)) {
           continue;
         }
-        if (r.muLimTop >= mu && spacing >= minBuildableSpacingMm) {
+        // Two moments, two faces. The sagging moment is carried on the bottom
+        // steel, so it is read against the limit at dB; the hogging moment is
+        // carried on the top steel, so it is read against the limit at dT. Only
+        // the sagging one used to be compared, and it was compared at the wrong
+        // face - so a section could be accepted for a hogging moment nobody
+        // checked, on a beam where the support moment governs.
+        final saggingOk = r.muLimBottom >= mu;
+        final hoggingOk = r.muLimTop >= asNeg;
+        if (saggingOk && hoggingOk && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
       }
@@ -473,6 +548,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         topBar: inp.topBarMm,
         stirrup: inp.stirrupMm,
         seismicBeam: inp.seismicBeam,
+        ductility: inp.ductility,
         muPos: result.maxSagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),
@@ -481,7 +557,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         flangeLimitMm: inp.flangeLimitMm,
         flangeThicknessMm: inp.flangeThicknessMm,
       );
-      if (probe.muLimTop >= mu) flexureOnly = depth;
+      if (probe.muLimBottom >= mu && probe.muLimTop >= asNeg) {
+        flexureOnly = depth;
+      }
     }
     if (inp.maxDepthMm > 0 && depth > inp.maxDepthMm) continue;
     for (final w in widths) {
@@ -527,6 +605,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       asNegMm2: 0,
       asMinMm2: 0,
       muLimKNm: 0,
+      muLimHogKNm: 0,
       muKNm: mu,
       qMPa: 0,
       qcuMPa: 0,
@@ -547,7 +626,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       shearKN: q,
       lateralLine:
           'not checked: no section was sized, so there is no section to '
-          'check for lateral slenderness (cl 6-3-1-7, p.6-3-8)',
+          'check for lateral slenderness (cl 6-3-1-7, p.6-3-1-7)',
       bearingLine:
           'not checked: no section was sized, so there is no loaded area to '
           'check for bearing (cl 4-2-4-1, p.4-49)',
@@ -604,7 +683,11 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         ? chosen.asNegLeft
         : chosen.asNegRight,
     asMinMm2: chosen.asMinTotalMm2,
-    muLimKNm: chosen.muLimTop,
+    // The moment is sagging: it is carried on the bottom steel, so the limit it
+    // is read against is the one at dB. `muLimTop` here made flexureOk true for
+    // a section whose bottom face was short.
+    muLimKNm: chosen.muLimBottom,
+    muLimHogKNm: chosen.muLimTop,
     muKNm: mu,
     qMPa: chosen.q,
     qUmaxMPa: chosen.qUmax,
@@ -654,6 +737,7 @@ final _dummy = BeamResult(
   0, // asNegLeft
   0, // asNegRight
   0, // muLimTop
+  0, // muLimBottom
   0, // q
   0, // qcu
   '', // qBoundary

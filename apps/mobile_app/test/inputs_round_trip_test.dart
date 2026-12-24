@@ -58,7 +58,9 @@ void main() {
   test('the footings soil he enters is in the file after close and reopen', () {
     AppState.instance.startProjectIfNone('round trip');
     AppState.instance.adoptFootings();
-    FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
     AppState.instance.saveFootings();
     AppState.instance.project = reopen();
     AppState.instance.adoptFootings();

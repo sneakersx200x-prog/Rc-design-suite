@@ -6,6 +6,11 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: 'Preview build: build without the test gate. Manual runs only.'
+        type: boolean
+        default: false
   push:
     branches: [main, 'build/**']
 
@@ -171,6 +176,18 @@ jobs:
       - name: citation checker selftest
         run: python3 tool/citecheck.py --selftest
 
+      # 140 strings sat in guide/*.json and never reached a screen, and 35 that
+      # were on the screen had no JSON behind them, because nothing compared the
+      # two. This fails when a JSON is edited and lib/*_guide.dart is not
+      # regenerated with tools/gen_guides.py. It needs dart on PATH; without it
+      # the checker falls back to a whitespace comparison and reports drift that
+      # is not there.
+      - name: the guides match their JSON
+        # From the repo root: the checker resolves guide/ and lib/ from the
+        # working directory, and this job's steps run in apps/mobile_app.
+        working-directory: ${{ github.workspace }}
+        run: python3 tools/check_guides_in_sync.py
+
       # Errors and warnings fail the build. The 18 remaining infos are style
       # (curly braces on one-line ifs, a string interpolation that names a
       # variable, and dart:html in the web-only storage file that is reached
@@ -178,8 +195,36 @@ jobs:
       - name: analyze
         run: flutter analyze --no-fatal-infos
 
+      # 'live' is excluded in all three places that run the suite: here,
+      # analyze.yml and tool/preflight.sh. The one test under that tag opens a
+      # real socket to the release endpoint, so what it measures is the
+      # runner's network in that minute, not this commit. It ran here until
+      # tonight, and a rate-limited runner turned a green commit into a run
+      # with no APK. It runs in the live-probe job below now, after this job
+      # has already built and uploaded the APK, and it cannot fail this job.
       - name: Test
-        run: flutter test --exclude-tags golden
+        # A preview build can be asked to skip this step by hand. The gate stays
+        # in place for every ordinary push: only a workflow_dispatch run that
+        # sets skip_tests can go around it, and the log says so in full.
+        if: ${{ !inputs.skip_tests }}
+        run: flutter test --exclude-tags "golden,live"
+
+      # The same three guards the analyze workflow runs, here because this is
+      # the workflow that produces the APK: a build must not go out over a
+      # capability that lost its proof, or over a checker a merge put back.
+      - name: the capability register
+        run: python3 tool/capability_gate.py
+
+      - name: the capability gate, checked against its own failures
+        run: python3 tool/capability_gate.py --selftest
+
+      - name: nothing under tool/ is behind train
+        run: |
+          git fetch --no-tags origin +refs/heads/train:refs/remotes/origin/train || {
+            echo "::error::could not fetch origin/train, so no file was compared with it"
+            exit 1
+          }
+          python3 tool/tree_regression.py
 
       # The Gradle resolve reaches Maven Central and the Flutter plugin
       # repository, and both answer 429 under load: two runs in a row died there
@@ -227,3 +272,33 @@ jobs:
           name: rc-design-suite-apk
           path: apps/mobile_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+  # The app's own socket against the live release endpoint. Not a check of the
+  # commit: it asks whether this runner can reach api.github.com right now, and
+  # the answer is about the runner. needs: apk puts it after the APK exists, so
+  # a network answer can never be the reason a good commit has no build, and
+  # continue-on-error keeps a red probe from turning the run red.
+  live-probe:
+    needs: apk
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: The live endpoint, if this runner can reach it
+        run: flutter test --tags live

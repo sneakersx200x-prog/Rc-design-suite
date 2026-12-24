@@ -7,6 +7,7 @@
 // assumption a man builds from.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/combined_footing_engine.dart';
 
@@ -59,10 +60,21 @@ void main() {
     });
 
     test('a footing the project set but gave no values for is refused', () {
+      // The refusal is built from l10n in the interface language, so the
+      // language is set before the sentence is read, and the same facts are
+      // read again in English.
+      AppState.instance.setLanguage('ar');
       final row = noCombinedFootingValuesSchedule(const CombinedFootingInput());
       expect(row.rows, hasLength(1));
       expect(row.rows.single.cannotCount, contains('مش مدخلة'));
       expect(row.rows.single.cannotCount, contains('قدرة التحمّل'));
+      AppState.instance.setLanguage('en');
+      final english = noCombinedFootingValuesSchedule(
+        const CombinedFootingInput(),
+      );
+      expect(english.rows.single.cannotCount, contains('Not entered:'));
+      expect(english.rows.single.cannotCount, contains('قدرة التحمّل'));
+      AppState.instance.setLanguage('en');
     });
   });
 }

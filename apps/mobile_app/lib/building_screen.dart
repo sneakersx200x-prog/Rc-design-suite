@@ -56,7 +56,16 @@ class BuildingScreen extends StatelessWidget {
       ),
       actions: [_SetReportButton(model: model)],
     ),
-    body: BuildingModelView(model: model),
+    // The model is read from the project on every call, so a wall drawn on the
+    // plan sheet is in it the moment its row is written. This screen did not
+    // listen for that: it built once and showed the building as it stood when
+    // it was opened, so an edit made elsewhere needed a trip out and back to be
+    // seen. It listens to the project's own revision now, and a change on any
+    // screen is this screen's change.
+    body: ValueListenableBuilder<int>(
+      valueListenable: AppState.instance.valueRevision,
+      builder: (context, _, __) => BuildingModelView(model: model),
+    ),
   );
 }
 
@@ -259,8 +268,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         m,
         overrides: AppState.instance.columnOverrides,
         config: ColumnsConfig(
-          fcu: materialsFromAppState().fcu ?? 30,
-          fy: materialsFromAppState().fy ?? 400,
+          fcu: materialsFromAppState().fcu,
+          fy: materialsFromAppState().fy,
         ),
       );
     }

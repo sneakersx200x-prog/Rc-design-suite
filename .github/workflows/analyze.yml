@@ -126,17 +126,14 @@ jobs:
             echo "lib/pending_clauses.dart is stale: run python3 tool/gen_pending_clauses.py and commit the result"
             exit 1
           }
-      # The readings file is the record of what was read on the print, and the
-      # verdict on each clause lives there. This regenerates the app's copy of
-      # it and fails when the two disagree, so a verdict cannot be edited in one
-      # place and left stale in the other, and a verdict on a clause with no
-      # five-field reading behind it is a red build rather than a complete
-      # looking table.
-      - name: the readings record matches the generated one
+      # The code each file cites is generated from tool/citation-codes.txt, the
+      # one place that fact lives. A screen that prints a code it guessed is how
+      # an ECP 201 project came to be labelled 203 on the home card.
+      - name: the generated citation codes match the committed ones
         run: |
-          python3 tool/gen_read_clauses.py
-          git diff --exit-code -- lib/read_clauses.dart || {
-            echo "lib/read_clauses.dart is stale: run python3 tool/gen_read_clauses.py and commit the result"
+          python3 tool/gen_citation_codes.py
+          git diff --exit-code -- lib/citation_codes.dart || {
+            echo "lib/citation_codes.dart is stale: run python3 tool/gen_citation_codes.py and commit the result"
             exit 1
           }
       # The version the binary prints is generated from pubspec.yaml, the one
@@ -177,7 +174,39 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Tests
-        run: flutter test --exclude-tags golden
+        run: flutter test --exclude-tags "golden,live"
+
+      # A test that is green in the suite and red on its own is a test leaning
+      # on another one's state. One was exactly that on 24 Dec. Each test file
+      # this push changed is run in its own process: the whole sweep (530 files)
+      # is `bash tool/tests_alone.sh --all` and belongs in a nightly run.
+      - name: a changed test file passes on its own
+        run: bash tool/tests_alone.sh
+
+      # The register of everything the app carries, and the proof of each one.
+      # This is «مش عايز حاجة من اللي عملناها تضيع» as a gate: a capability that
+      # loses its test, a screen that loses its way in, a catalog entry with no
+      # builder, or a tool that lost half its body in a merge all fail here.
+      - name: the capability register
+        run: python3 tool/capability_gate.py
+
+      # A guard that cannot fail is worse than no guard, so the gate is handed
+      # the mutation each of its rules exists for and must go red for that
+      # reason. Its own answers are pinned, the way citecheck's are.
+      - name: the capability gate, checked against its own failures
+        run: python3 tool/capability_gate.py --selftest
+
+      # Every file under tool/ or tools/, compared with origin/train. A merge
+      # brought citecheck.py and gen_pending_clauses.py back 87 lines, and the
+      # citation register then reported 61 citations that were not there: the
+      # checkers are not the app, so no test could see it.
+      - name: nothing under tool/ is behind train
+        run: |
+          git fetch --no-tags origin +refs/heads/train:refs/remotes/origin/train || {
+            echo "::error::could not fetch origin/train, so no file was compared with it"
+            exit 1
+          }
+          python3 tool/tree_regression.py
 
       # Whitespace last, on purpose. This step used to run before analyze, and a
       # merge that left one file unformatted turned four runs red at the format

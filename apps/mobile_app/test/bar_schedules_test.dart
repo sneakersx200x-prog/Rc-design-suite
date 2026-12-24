@@ -3,6 +3,7 @@
 // has none. These tests hold that line: no row may be counted from a typed
 // number, and no row may be quietly missing.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
@@ -71,7 +72,7 @@ void main() {
   test('a beam span carries its design\'s bottom, top and links', () {
     final model = BuildingModel();
     final line = model.beamLines.first;
-    final design = designBeamLineWithLoads(model, line)!;
+    final design = designBeamLineWithLoads(model, line, fcu: 30, fy: 420)!;
     final set = beamElementSchedules(model, line, design);
 
     expect(set.length, line.beams.length);
@@ -100,7 +101,10 @@ void main() {
   });
 
   test('a column group is counted from the group, per column', () {
-    final g = convergeColumns(BuildingModel()).design.groups.first;
+    final g = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design.groups.first;
     final s = columnElementSchedule(g);
     final main = s.rows[0];
     final links = s.rows[1];
@@ -231,9 +235,19 @@ void main() {
       ...beamElementSchedules(
         model,
         model.beamLines.first,
-        designBeamLineWithLoads(model, model.beamLines.first)!,
+        designBeamLineWithLoads(
+          model,
+          model.beamLines.first,
+          fcu: 30,
+          fy: 420,
+        )!,
       ),
-      columnElementSchedule(convergeColumns(model).design.groups.first),
+      columnElementSchedule(
+        convergeColumns(
+          model,
+          config: const ColumnsConfig(fcu: 30, fy: 400),
+        ).design.groups.first,
+      ),
       footingElementSchedule(
         sampleFootings().config,
         sampleFootings().results.first,

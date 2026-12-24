@@ -43,6 +43,13 @@ class StairsProject {
   /// designed to a number no table asked for.
   CoverInputs? covers;
 
+  /// The width of the beams in the project's own model, in mm. The landing's
+  /// anchorage is developed into the bearing plus the support, so the support
+  /// width is the project's number: this is where it comes from when the stair
+  /// has not been given one of its own. Null means the project has not stated a
+  /// beam width either, and then the check fails and names it.
+  double? modelBeamWidthMm;
+
   /// The cover this stair is designed to, and what decided it.
   StairCover get cover => covers == null
       ? StairCover(
@@ -79,7 +86,16 @@ class StairsProject {
     // holds the covers, its governing value is used; when it does not, the
     // value he typed is used and [cover] says 'input'.
     final governing = cover.mm;
-    return governing > 0 ? base.copyWith(coverMm: governing) : base;
+    final withCover = governing > 0 ? base.copyWith(coverMm: governing) : base;
+    // The landing's support width is the project's beam, not a constant in the
+    // detailer: `const supportWidth = 350.0` there was a number nobody
+    // measured, and at bearing 200 it made a 450 mm anchorage read as 550 and
+    // turned the real failure into a pass.
+    if (withCover.supportWidthMm != null) return withCover;
+    final fromModel = modelBeamWidthMm;
+    return fromModel == null || fromModel <= 0
+        ? withCover
+        : withCover.copyWith(supportWidthMm: fromModel);
   }
 
   StairSheets get sheets {

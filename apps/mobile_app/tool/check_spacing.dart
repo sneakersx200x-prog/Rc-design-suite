@@ -16,7 +16,7 @@ var checks = 0;
 /// The number of checks this file is written to run. A check that silently
 /// stops executing - because an edit missed its anchor, because a case was
 /// dropped - makes this fail instead of printing a shorter green line.
-const int expectedChecks = 59;
+const int expectedChecks = 71;
 
 void near(String what, double got, double want, [double tol = 1e-6]) {
   checks++;
@@ -49,6 +49,64 @@ void isFalse(String what, bool got) {
 }
 
 void main() {
+  // ---- the cover table, cell by cell -------------------------------------
+  //
+  // جدول ٢-٢٨ as the code prints it: exposure 1 to 4, and 25 N/mm2 as the
+  // line between the two columns. Every cell is written here by hand, because
+  // a mutation of any one of them used to leave this harness green: the engine
+  // could return a different cover for a whole exposure class and nothing said
+  // so.
+  for (final e in [1, 2, 3, 4]) {
+    for (final above in [true, false]) {
+      final want = switch ((e, above)) {
+        (1, _) => 20.0,
+        (2, true) => 20.0,
+        (2, false) => 25.0,
+        (3, true) => 25.0,
+        (3, false) => 30.0,
+        (_, true) => 35.0,
+        (_, false) => 40.0,
+      };
+      near(
+        'cover exposure $e, fcu ${above ? 'above' : 'at or under'} 25',
+        codeCover(exposure: e, fcu: above ? 30 : 25, largestBarMm: 0).tableMm,
+        want,
+      );
+    }
+  }
+  near(
+    'and a bar larger than the table raises the cover',
+    codeCover(exposure: 1, fcu: 30, largestBarMm: 25).requiredMm,
+    25,
+  );
+
+  // ---- the aggregate cap, both concretes ---------------------------------
+  //
+  // 38 mm reinforced and 25 mm prestressed, from the aggregate clause. A
+  // mutation of either number used to pass: the cap was only ever exercised
+  // through one of them.
+  AggregateCheck capOf({required bool prestressed}) => computeAggregate(
+    AggregateInputs(
+      nominalMaxMm: 10,
+      kind: AggregateType.carbonate,
+      member: AggregateMember.beam,
+      prestressed: prestressed,
+    ),
+  ).checks.firstWhere((c) => c.id == 'cap');
+  near('the reinforced cap is 38', capOf(prestressed: false).limitMm!, 38);
+  near('the prestressed cap is 25', capOf(prestressed: true).limitMm!, 25);
+  isTrue(
+    'a 40 mm aggregate fails the reinforced cap',
+    computeAggregate(
+          const AggregateInputs(
+            nominalMaxMm: 40,
+            kind: AggregateType.carbonate,
+            member: AggregateMember.beam,
+          ),
+        ).checks.firstWhere((c) => c.id == 'cap').state ==
+        CheckState.fail,
+  );
+
   print('-- clause 7-3-3-1, single bars: max(phi, 1.5 D)');
   near(
     'phi 16, D 10',

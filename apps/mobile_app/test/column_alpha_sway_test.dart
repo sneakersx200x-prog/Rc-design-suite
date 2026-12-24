@@ -59,7 +59,7 @@ void main() {
 
 void braceTests() {
   test('unknown takes the tighter limit, and says so', () {
-    const c = ColumnsConfig();
+    const c = ColumnsConfig(fcu: 30, fy: 400);
     expect(c.brace, BraceState.unknown);
     expect(c.isBraced, isFalse);
     expect(c.lambdaLimit, c.lambdaUnbraced);
@@ -68,8 +68,25 @@ void braceTests() {
   });
 
   test('braced and unbraced are the caller\'s word, not a default', () {
-    expect(const ColumnsConfig(brace: BraceState.braced).lambdaLimit, 15);
-    expect(const ColumnsConfig(brace: BraceState.unbraced).lambdaLimit, 10);
-    expect(const ColumnsConfig(brace: BraceState.braced).braceNote, isNull);
+    expect(
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        brace: BraceState.braced,
+      ).lambdaLimit,
+      15,
+    );
+    expect(
+      const ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        brace: BraceState.unbraced,
+      ).lambdaLimit,
+      10,
+    );
+    expect(
+      const ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.braced).braceNote,
+      isNull,
+    );
   });
 }

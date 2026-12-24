@@ -2,13 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'bar_schedules.dart';
+import 'aggregate_screen.dart';
+import 'app_route.dart';
 import 'combined_footing_engine.dart';
+import 'combined_footing_guide.dart';
 import 'combined_footing_project.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/usage_guide.dart';
+import 'footing_screen.dart';
+import 'slab_screen.dart';
 import 'dxf/combined_footing_dxf.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
+import 'design/combined_footing_drawing.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
@@ -35,8 +42,17 @@ class CombinedFootingScreen extends StatefulWidget {
 class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   final CombinedFootingProject _project = CombinedFootingProject.shared;
 
-  /// The design, or null when the soil report or the grades are missing.
-  late CombinedFootingDesign? _d = _project.design();
+  /// The design, and the key it was built from.
+  ///
+  /// A design built once and kept is a cached answer to a question whose inputs
+  /// can change, and this screen showed the refusal from before the reader went
+  /// to the footings screen and entered the number. So the cache is invalidated
+  /// by the values that feed it - the bearing pressure, the grades, the haunch,
+  /// and the screen's own footing - and rebuilt in `build` when any of them has
+  /// moved. A stored value that looks computed is the defect; a cache that
+  /// carries its own key is the fix.
+  CombinedFootingDesign? _d;
+  Object? _dKey;
 
   /// The design, for the sheet. Only reached when it exists: [build] returns
   /// the refusal before the numbers.
@@ -45,11 +61,54 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   bool get _noInputs => _d == null;
   int _tab = 0;
 
-  CombinedFootingInput get input => _project.input;
+  /// The input the design runs on.
+  ///
+  /// Until he edits this screen, the footing's numbers are the project's: the
+  /// bearing pressure, the two grades and the haunch come from the same config
+  /// every other footing screen designs from, so the refusal's «Open» routes
+  /// actually clear it. They did not before: the rows pointed at the footings
+  /// and concrete mix screens, those screens wrote the project, and this screen
+  /// went on reading its own starter footing - a refusal that could never be
+  /// cleared by following its own instructions.
+  ///
+  /// Once he edits a field here, his numbers win: the screen is then designing
+  /// what he typed, and the project's values are what it started from.
+  CombinedFootingInput get input {
+    if (_project.edited) return _project.input;
+    final c = footingsConfigFromAppState();
+    final haunch = haunchFromAppState().combinedFootingMm;
+    return _project.input.copyWith(
+      qAllKnm2: c.qAllow,
+      fcu: c.fcu,
+      fy: c.fy,
+      minThicknessMm: haunch ?? _project.input.minThicknessMm,
+    );
+  }
 
   void _set(CombinedFootingInput next) {
     _project.update(next);
-    setState(() => _d = _project.design());
+    setState(_syncDesign);
+  }
+
+  /// Rebuild the design when anything it is built from has moved.
+  void _syncDesign() {
+    final i = input;
+    final key = (
+      i.qAllKnm2,
+      i.fcu,
+      i.fy,
+      i.minThicknessMm,
+      identityHashCode(_project.input),
+    );
+    if (_dKey == key) return;
+    _dKey = key;
+    _d = CombinedFootingDesign.tryFrom(i);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncDesign();
   }
 
   bool get _fails =>
@@ -68,16 +127,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _syncDesign();
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
-      unsetInputs: [
-        if (haunchFromAppState().combinedFootingMm == null)
-          'combined footing haunch thickness',
-        ...coverReadinessFromAppState().unset,
-        // f_cu and f_y: the engine would design on its own 30/400 otherwise.
-        ...materialsFromAppState().unset,
-      ],
+      unsetInputs: _missingSummary,
       title: 'Combined footing',
       subtitle: 'OWN DESIGN',
       stateWord: _word,
@@ -113,18 +167,72 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             ).build(),
           ),
       ],
-      children: _tab == 0 ? (_noInputs ? [_refusal()] : _design()) : _inputs(),
+      children: [
+        UsageGuideRow(guide: combinedFootingGuide),
+        const SizedBox(height: 8),
+        ...(_tab == 0 ? (_noInputs ? [_refusal()] : _design()) : _inputs()),
+      ],
     );
   }
 
-  /// What the footing is waiting for, named, with where the project holds it.
+  /// What the footing is waiting for: one row per missing input, the screen
+  /// that holds it, and a button that goes there.
+  ///
+  /// One list, two readers: the rows below draw from it, and the strip above the
+  /// card takes its names from it. The strip used to join `unsetInputs` raw, so
+  /// it printed key names in English inside an Arabic sentence while the rows
+  /// printed the Arabic labels someone had written - two sources for one label,
+  /// and whichever the reader saw was luck.
+  List<({String what, String where, Widget Function() screen})>
+  get _missing => [
+    if (input.qAllKnm2 == null)
+      (
+        what: tr('Allowable bearing pressure'),
+        where: tr('Footings screen'),
+        screen: () => const FootingScreen(),
+      ),
+    if (haunchFromAppState().combinedFootingMm == null)
+      (
+        what: tr('Combined footing haunch thickness'),
+        where: tr('Footings screen, beside the single footing haunch'),
+        screen: () => const FootingScreen(),
+      ),
+    // One row, one key, one writer, one reader. The row that named both
+    // grades pointed at the concrete mix screen, which writes f_cu and not
+    // f_y - so it cleared half of what it named, and the steel grade is
+    // written on the slab screen. Two rows, two doors.
+    if (input.fcu == null)
+      (
+        what: tr('Concrete grade f_cu'),
+        where: tr('Concrete mix screen'),
+        screen: () => const AggregateScreen(),
+      ),
+    if (input.fy == null)
+      (
+        what: tr('Steel grade f_y'),
+        where: tr('Slab screen'),
+        screen: () => const SlabScreen(),
+      ),
+    // The cover the design will use. It was a name in the strip with no door,
+    // which is the family this screen has been shedding all day: the reader
+    // reads «cover» and has nowhere to go. The exposure class and the bar are
+    // entered on the concrete mix screen.
+    if (coverReadinessFromAppState().unset.isNotEmpty)
+      (
+        what: tr('Cover and bar diameter'),
+        where: tr('Concrete mix screen'),
+        screen: () => const AggregateScreen(),
+      ),
+  ];
+
+  /// The strip's one-line summary, from the same rows: name and address, the
+  /// words the reader will find on the row that clears it.
+  List<String> get _missingSummary => [
+    for (final r in _missing) '${r.what} — ${r.where}',
+  ];
+
   Widget _refusal() {
-    final missing = [
-      if (input.qAllKnm2 == null)
-        'قدرة التحمّل من تقرير الجسات (شاشة القواعد المنفصلة)',
-      if (input.fcu == null) 'رتبة الخرسانة f_cu',
-      if (input.fy == null) 'رتبة الحديد f_y',
-    ];
+    final rows = _missing;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -132,23 +240,62 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
       ),
-      child: Text(
-        trf(
-          'مش مدخلة: {0}.\n'
-          'No combined footing is designed. The bearing pressure is the soil '
-          'report\'s and the project holds it once, on the footings screen; the '
-          'two grades are the project\'s. A footing sized on an assumed pressure '
-          'is an assumption a man builds from, so nothing is drawn until they '
-          'are entered.',
-          [missing.join(' · ')],
-        ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 11.5,
-          height: 1.45,
-          color: context.palette.ink,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('No combined footing is designed: {0} missing.')
+                .replaceFirst('{0}', '${rows.length}'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${r.what} — ${r.where}',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                        height: 1.4,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        Navigator.of(context)
+                            .push(appRoute<void>((_) => r.screen())),
+                    child: Text(tr('Open')),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          Text(
+            tr(
+              'A footing sized on an assumed pressure is an assumption a man '
+              'builds from, so nothing is drawn until these are entered.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -165,6 +312,48 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       // row of twelve inside the first section, and a reader had to compare
       // four ratios across four sections to know which one governs.
       _designStrip(context),
+      const SizedBox(height: 16),
+      // The picture before the numbers: the two columns, the base, and the
+      // resultant marked where it falls, with the middle third shaded. He reads
+      // whether the pressure is the linear one the engine used without doing
+      // the arithmetic the screen would otherwise ask of him.
+      SectionLabel(
+        'THE FOOTING',
+        trailing:
+            (d.a1Mm + d.resultantFromC1Mm) >= d.lengthMm / 3 &&
+                (d.a1Mm + d.resultantFromC1Mm) <= 2 * d.lengthMm / 3
+            ? tr('resultant inside the middle third')
+            : tr('resultant outside the middle third'),
+      ),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: context.palette.ink.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: context.palette.muted.withValues(alpha: 0.28),
+          ),
+        ),
+        child: SizedBox(
+          height: 300,
+          child: CombinedFootingDrawing(
+            lengthMm: d.lengthMm,
+            widthMm: d.i.widthMm,
+            thicknessMm: d.i.thicknessMm,
+            c1xMm: d.i.c1xMm,
+            c1yMm: d.i.c1yMm,
+            c2xMm: d.i.c2xMm,
+            c2yMm: d.i.c2yMm,
+            a1Mm: d.a1Mm,
+            a2Mm: d.a2Mm,
+            spacingMm: d.i.spacingMm,
+            resultantFromC1Mm: d.resultantFromC1Mm,
+            qMaxKnm2: d.qMaxKnm2,
+            qMinKnm2: d.qMinKnm2,
+          ),
+        ),
+      ),
       const SizedBox(height: 18),
       const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
       const SizedBox(height: 6),

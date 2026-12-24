@@ -1,3 +1,5 @@
+# OPEN, unresolved: 4-2-5 sits on 4-33 (confirmed at 1200 dpi) and 4-2-4 sits on 4-49 (confirmed at 1200 dpi). Clause numbers should increase with pages inside one chapter, so one of these two is misplaced or the book breaks its own order. Do not change either number until one of the two pages is tied to an independent internal cross-reference.
+# Chapter 4: printed 4-N = PDF N+80, and this offset was checked on 4-25, 4-29, 4-30, 4-31, 4-32, 4-33, 4-34, 4-35 and 4-36 - it is constant through the chapter. PDF 191 is NOT chapter 4: its header reads الباب الخامس and its footer reads 5-64, so chapter 5 runs at +127.
 # ECP 203/2025 clause map, read from the code itself.
 #
 # SOURCE  ECP 203/2025, the Egyptian code the app designs to.
@@ -20,9 +22,25 @@
 #         reversed: the footer reads «صفحة رقم: ٩٠-٦» for page 6-90, and clause
 #         6-8-3-2 prints as «٢-٣-٨-٦». Read RTL before trusting a "not found".
 #
-# PAGE ORDER IS NOT MONOTONIC  The scan duplicates and reorders pages: PDF 275 and
-#         277 both print 6-84, PDF 276 and 278 both print 6-85. A printed page
-#         number alone does not identify a PDF page, so this map carries both.
+# PAGE ORDER IS NOT MONOTONIC  The scan duplicates pages: PDF 277 repeats printed
+#         6-84 (same body as PDF 275, footer «صفحة رقم: ٨٤-٦»), and PDF 278 repeats
+#         printed 6-85 (same body as PDF 276, footer «صفحة رقم: ٨٥-٦»). A printed
+#         page number alone does not identify a PDF page, so this map carries both.
+#
+# PAGE OFFSET CHANGES TWICE  +191 from PDF 255 (printed 6-64) through PDF 276
+#         (printed 6-85), then +193 from PDF 279 (printed 6-86) onward, because of
+#         the two duplicate scans. Applying +191 to printed 6-86 lands on PDF 277,
+#         which is the duplicate of 6-84: the reader finds the wrong page and
+#         concludes the clause is missing.
+#         All 445 pages are the same A4 sheet (pdfinfo: 841.92 x 595.32 pt for
+#         273-281; 400 dpi renders every one at 3308 x 4678 px). The duplicates are
+#         re-scans of printed pages, not inserted pages of another size - a report
+#         that called them "extra pages of different size" was reading render
+#         pixels at different dpi, not page geometry.
+#         Both copies carry the same printed number, and they are not the same
+#         scan: one can be lighter or darker than the other. So a clause on printed
+#         6-84 or 6-85 has two chances to be legible - if one copy reads badly, try
+#         the other before calling the clause unreadable.
 #         Duplicated front matter is not specific to this file: the ECP 201 scan
 #         repeats its own preface (its PDF 7 and PDF 9 are the same page).
 #
@@ -40,7 +58,7 @@
 6-4-2 | 6-41 | 232 | clause | المباني المقيدة جانبياً وغير المقيدة جانبياً: four numbered lateral-restraint conditions, and the clause is 6-4-2 itself - the contents page has no 6-4-2-1
 7-3-3-1 | 7-6 | 311 | clause | الحد الأدنى للمسافات بين الأسياخ: the minimum clear spacing between bars
 6-8-2-2-2 | 6-83 | 274 | clause | كمرات الإطارات ذات المطاولية المحدودة: heading on 6-83, items ج/د/ه on 6-84
-6-8-2-2-3 | 6-84 | 277 | clause | أعمدة الإطارات ذات المطاولية المحدودة: link spacing s0, least of 8db, 24d, half the smaller column dimension, 150 mm
+6-8-2-2-3 | 6-84 | 275 | clause | أعمدة الإطارات ذات المطاولية المحدودة: link spacing s0, least of 8db at fy 420 and 6db at fy 500, 24d, half the smaller column dimension, 150 mm; three longitudinal bars minimum on every face (PDF 277 is the duplicate of this page)
 6-8-2-3-1 | 6-86 | 279 | clause | كمرات الإطارات ذات المطاولية الكافية: critical-region links 50 mm first, least of h/4, 8db, 6db for fy 500, 24d, 150 mm; rest of span half the depth or 200 mm
 6-8-3-1 | 6-90 | 283 | clause | المجال
 6-8-3-2 | 6-90 | 283 | clause | الأبعاد الخرسانية: wall thickness not less than 1/10 of the clear storey height in the critical region, figure 6-42
@@ -51,3 +69,58 @@
 6-7 | 6-69 | 260 | clause | الأساسات, heading of the foundations chapter section
 6-9-5 | 6-97 | 290 | clause | تصميم الوصلات ومناطق الارتكاز
 6-65 | 6-92 | 285 | equation | Eq [6-65]: q_umax = 0.9 αc √(fcu/γc) + μ_st fy/γs ≤ 0.55 √(fcu/γc)
+6-7-2-3 | 6-71 | 262 | clause | تصميم القواعد وهامات الخوازيق لمقاومة قوى القص وقوى الثقب
+6-7-2-3-1 | 6-71 | 262 | clause | footing shear resistance per 4-2-4-2 and punching per 4-2-4-3
+6-7-2-3-2 | 6-71 | 262 | clause | critical sections for shear taken per 4-2-1-2 and figure 6-33
+6-7-2-3-3 | 6-71 | 262 | clause | critical sections for punching per 4-2-4-3 and figure 6-33; where column fixing bars are used the section is at d/2 from the column face, per 6-7-1-2-2
+4-2-4 | 4-49 | 129 | clause | حالة حد المقاومة القصوى للتحمل (الارتكاز) Ultimate Bearing Strength Limit State - this is what 4-2-4 is, and it is why the 4-25 family is 4-2-2-x
+4-2-4-1 | 4-49 | 129 | clause | الحد التصميمي الأقصى لحمل الارتكاز: not more than 0.67 A_1 f_cu/gamma_c, with the sqrt(A_2/A_1) factor when the bearing area is larger than the loaded area
+4-2-2-2 | 4-25 | 105 | clause | البلاطات والقواعد Slabs and Footings: thickness for shear resistance by concrete alone per Eq 4-29; punching checked per 4-2-4-3
+4-2-2-3 | 4-25 | 105 | clause | القص الثاقب Punching Shear: concrete alone without shear reinforcement; applies to all solid slabs and slabs under 250 mm at the critical section. Continues on 4-26 to 4-31 - q_up = Q_up/(b_o d) Eq [4-44], critical sections at d/2, q_up max 0.45 sqrt(f_cu/gamma_c) Eq [4-47-c]
+4-2-2-4 | 4-32 | 112 | clause | قص الاحتكاك Shear Friction: concrete shear ignored, all shear carried by reinforcement; A_sf = Q_u/(mu f (f_y/gamma_s)) + N_u/(f_y/gamma_s) Eq [4-48-a], with Eq [4-48-b] for bars at an angle alpha_f; mu = 1.20 monolithic, 0.80 for a deliberately roughened construction joint about 6 mm deep, 0.50 for the same under 6 mm
+4-2-5 | 4-33 | 113 | clause | الكوابيل القصيرة Brackets and Corbles (Short Cantilevers): items 1-4, Eqs 4-49 to 4-53, A_s = A_n + A_f, A_s = A_n + (2/3)A_sf, mu = A_s/(bd) not less than 0.03 f_cu/f_y
+4-2-5-1 | 4-36 | 116 | clause | وصلات الارتكاز المفصلية: hinge bearing joints, Q_u = n A_h f_y/gamma_s Eq [4-54]
+6-6-2 | 6-65 | 256 | clause | تصميم الوصلات: Q_uh from Eqs 6-57a/6-57b, and lambda is defined here - 1.0 for type (1) joints and 1.25 for type (II) joints. This is where the lambda that 6-6-1 is cited for actually lives
+6-7 | 6-69 | 260 | clause | الأساسات Foundation
+6-7-1 | 6-69 | 260 | clause | اعتبارات عامة: footing area from allowable bearing, minimum reinforcement 0.15 percent (A_c) for mild steel or 0.18 percent for high grade, 10 mm bars at 12 mm spacing for strip footings, minimum 300 mm thickness and 400 mm least column dimension
+6-7-2 | 6-69 | 260 | clause | القواعد والهياكل المنفصلة
+6-7-2-1 | 6-69 | 260 | clause | عام: eccentric load may be treated as uniformly distributed soil pressure
+6-7-2-2 | 6-69 | 260 | clause | تصميم القواعد والهياكل لمقاومة عزوم الانحناء
+6-7-2-2-1 | 6-69 | 260 | clause | design for moments by the limit state method or by the working stress method of Appendix (1)
+6-7-2-2-2 | 6-70 | 261 | clause | critical sections for moment at column face, at halfway between column face and footing edge, and at halfway to a wall
+6-7-2-2-3 | 6-70 | 261 | clause | critical section moments take all forces acting on the footing on one side of the section
+6-7-2-2-4 | 6-70 | 261 | clause | rectangular footings: reinforcement distributed uniformly across the full width
+6-7-2-2-5 | 6-70 | 261 | clause | rectangular footings: reinforcement distributed per the bending moment curve; A_sm/A_s = 2B'/(A+B') Eq [6-59]
+6-8-2-3-2 | 6-87 | 280 | clause | أعمدة الإطارات ذات المطاولية الكافية: 300 mm least dimension and 0.40 ratio, 20 bar diameters along the beam, and where the axial compression exceeds 0.04 A_g f_cu the strong-column rule ΣM_c >= 1.2 ΣM_g (Eq 6-62). There is no clause 6-8-2-4: 6-8-2 has -1 general, -2 limited, -3 adequate, then 6-8-3 walls on 6-90
+6-8-2-3 | 6-86 | 279 | clause | اشتراطات الإطارات ذات المطاولية الكافية: flat slabs may not be used as part of an adequate-ductility frame
+6-8-2-2-4 | 6-85 | 278 | clause | وصلات الكمرات والأعمدة ذات المطاولية المحدودة: λ = 1.00 - the print calls it معامل تكبير الاجهاد in the steel - splice type (1) of table 6-15, column links continue through the joint
+6-8-2-3-3 | 6-89 | 282 | clause | وصلات الكمرات والأعمدة ذات المطاولية الكافية: λ = 1.25, splice type (II) of table 6-15, and A_st at least the larger of Eqs [6-63a] and [6-63b]
+6-2-1-2 | 6-4 | 195 | clause | البلاطات المصمتة ذات الاتجاه الواحد: definition in two items, the second covers l_a/l_b > 2
+6-2-1-2-1 | 6-4 | 195 | clause | السمك الأدنى: t_min = L/30, L/35, L/40; 80 mm static and 120 mm dynamic loads; table (١٠-٤)
+6-2-1-2-2 | 6-4 | 195 | clause | عزوم الانحناء: continuous-beam analysis on rigid freely-rotating supports, M1 parabolic reduction of negative moments, figure 6-1
+4-2-5-4|4-56|136|توقف أسياخ التسليح للعزوم الموجبة - Eq [4-69] alpha(Mu/Qu)+la >= ld+0.3d - items a,b
+4-2-5-3-2|4-56|136|before 4-2-5-4 on the same page - bar layers, code cites 4-2-5-3-2-a
+4-2-5-2|4-37|117|العناصر الخرسانية المركبة المعرضة لعزوم الانحناء - follows 4-2-5-1 which ends p.4-36
+4-2-3|4-43|123|حالة حد المقاومة القصوى في اللي - Ultimate Torsion Strength Limit State
+4-2-3-1|4-43|123|القطاعات الحرجة لعزوم اللي - critical sections at d/2 from the face of the support
+4-2-3-2|4-43|123|إجهادات القص الاعتبارية الناتجة عن عزوم لي - item a Eq [4-57] q_tu = M_tu/(2 A_o t_e)
+4-2-3-3|4-46|126|figure 4-21 detailing torsion+shear reinforcement; text cross-refers to clause 4-2-3-3 for the stirrup area
+4-2-3-3|4-45|125|صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص - وجدول ٤-٥ التسليح العرضي لمقاومة عزوم اللي وقوى القص - 0.06 sqrt(fcu/gamma_c) threshold
+4-2-5-3|4-38|118|الشدات والركائز للعناصر الخرسانية القائمة
+4-2-5-4|4-38|118|المقاومة القصوى لقوى القص الرأسية
+4-2-5-2|4-53|133|تثبيت صلب تسليح القص - item a cites 4-2-5-1-b and Eq 4-66; footer confirms p.4-53
+6-8-3-6|6-93|286|العناصر الإنشائية التي لا تعتبر جزءاً من النظام المقاوم للزلازل - item a ductility requirement
+6-8-2-2-3|6-84|275|أعمدة الإطارات ذات المطاولة المحدودة - item a s_o limits: 8x smallest bar, 24x column stirrup dia, half the smaller column dimension. Above it items د,ه give the beam critical-region stirrup limits (quarter depth, 8 bar dia, 24 stirrup dia, 200 mm)
+4-2-3-4|4-47|127|إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكياً - item a equilibrium torsion may not be redistributed; item b compatibility torsion may be reduced to Eq [4-64] M_tu = 0.316 (A_cp^2/p_cp) sqrt(f_cu/gamma_c)
+4-2-5-3|4-48|128|جساءة القطاع الخرساني في اللي - G C taken as 42% of the concrete modulus per 4-3-3-2, Eq [4-65-a], [4-65-b]
+4-2-2-2|4-25|125|البلاطات والقواعد (Slabs and Footings) - item 1 depth by Eq (4-29) with concrete alone; item 2 refers punching to clause 4-2-2-3
+4-2-2-3|4-25|125|القص الثاقب (Punching Shear) - item 1: resisted by concrete alone without reinforcement; applies to solid slabs and flat slabs thinner than 250 mm at the critical section; continues p.4-26 with Eq [4-44]
+4-3|4-23|103|heading read off the page; footer 4-23 confirmed
+4-4|4-28|108|heading read off the page; footer 4-28 confirmed
+4-4|4-29|109|heading read off the page; footer 4-29 confirmed
+4-2-2-1-7|4-25|125|مناطق عدم الاستمرارية (D-Regions) - FIVE groups, read at 1200 dpi: visual ٧-١-٢-٢-٤ reversed = ٤-٢-٢-١-٧. So 4-2-2-1 exists as the parent clause and -7 is its last sub-item; item أ allows strut-and-tie per (4-1-6), item ب الكمرات ذات الفتحات في الجلد
+4-2-2-1-4|4-21|101|clause on p.4-21 whose last equation is 4-33 - identified from the app's own citation (beam_guide.dart BeamMove ٤-٢-٢-١-٤) and the page sequence, not from a clean digit read
+4-2-2-1-5|4-21|101|«التسليح الجذعي في الكمرات» - heading on p.4-21, the Eq [4-39] ceiling sits above it on p.4-23; same identification route
+4-2-2-1-6|4-23|103|«متطلبات عامة في اختيار وترتيب التسليح الجذعي» - heading mid-page p.4-23, items أ..و, Eqs [4-40],[4-41]; app cites -1-6-ب and -1-6-و on p.4-23
+4-2-2-4|4-32|112|قص الاحتكاك (Shear Friction) - heading mid-page p.4-32; item أ applies in construction joints, item ب concrete resists no shear and the whole shear is transferred through reinforcement per Eq [4-48-a] A_sf; cross-referred from p.4-24 item ي
+4-2-2-5|4-33|113|الكوابيل القصيرة (Brackets and Corbels / Short Cantilevers) - heading mid-page p.4-33, items 1-3, cites البند (4-2-4-4); continues on p.4-34/4-35 with Eqs [4-49],[4-50],[4-51],[4-52],[4-53]

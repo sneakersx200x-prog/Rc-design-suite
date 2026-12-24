@@ -10,7 +10,10 @@
 
 /// The ladder and the check, for one concrete strength.
 class LdRule {
-  const LdRule({this.fcu = 30});
+  /// The concrete grade the K band is read at. Required: the band moves L_d by
+  /// up to 50 %, and 30 MPa standing in for it is a length for another
+  /// building.
+  const LdRule({required this.fcu});
 
   final double fcu;
 

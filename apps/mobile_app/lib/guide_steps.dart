@@ -6,6 +6,8 @@
 // the check line, the sheet cell it comes from, the note, and the clauses with
 // their pages. Three guides that look like three different documents would make
 // the reader learn the format twice.
+import 'guide_numbers.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'beam_guide.dart';
@@ -15,6 +17,7 @@ export 'text/bidi.dart' show citeNumber, directionOf, isolateRuns, mixesScripts;
 import 'eq/eq_node.dart';
 import 'column_guide.dart';
 import 'footing_guide.dart';
+import 'stair_guide.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
@@ -95,6 +98,7 @@ class GuideStepData {
     this.cell,
     this.note,
     this.eq,
+    this.numbers = const [],
   });
 
   final String n, title, check;
@@ -108,6 +112,10 @@ class GuideStepData {
   /// from. A step the guide has no equation for simply has none, and the card
   /// draws no equation area at all: no placeholder, no empty fraction.
   final EqRef? eq;
+
+  /// The numbers this step prints, each with the clause and page it came from.
+  /// Empty when the step prints none, which is most of them.
+  final List<GuideNumber> numbers;
 }
 
 /// A generated guide's status, matched by name against the renderer's own
@@ -127,6 +135,8 @@ GuideStatus _footingStatus(FootingStepStatus s) => _statusOf(s);
 
 GuideStatus _columnStatus(ColumnStepStatus s) => _statusOf(s);
 
+GuideStatus _stairStatus(StairStepStatus s) => _statusOf(s);
+
 List<GuideStepData> beamGuideStepData() => [
   for (final s in beamGuideSteps)
     GuideStepData(
@@ -137,6 +147,20 @@ List<GuideStepData> beamGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _beamStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
+List<GuideStepData> stairGuideStepData() => [
+  for (final s in stairGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _stairStatus(s.status),
       eq: s.eq,
     ),
 ];
@@ -152,6 +176,7 @@ List<GuideStepData> columnGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _columnStatus(s.status),
       eq: s.eq,
+      numbers: s.numbers,
     ),
 ];
 
@@ -166,6 +191,7 @@ List<GuideStepData> footingGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
       eq: s.eq,
+      numbers: s.numbers,
     ),
 ];
 
@@ -180,6 +206,7 @@ List<GuideStepData> capGuideStepData() => [
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
       eq: s.eq,
+      numbers: s.numbers,
     ),
 ];
 
@@ -292,7 +319,7 @@ class GuideGapCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  tr('مش منفّذ'),
+                  tr('NOT DONE'),
                   style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -341,7 +368,7 @@ class GuideGapCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${tr('التطبيق دلوقتي')}: ${plain(tr(gap.app))}',
+            '${tr('THE APP NOW')}: ${plain(tr(gap.app))}',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -670,6 +697,51 @@ class GuideStepCard extends StatelessWidget {
               ],
             ),
           ],
+          // The numbers this step prints, each with the clause and page it came
+          // from. A refused number is drawn in the review colour and says it is
+          // refused: the step needs a value the app does not produce, and that
+          // is a gap to see, not a blank to fill.
+          if (step.numbers.isNotEmpty) ...[
+            const SizedBox(height: 7),
+            for (final num in step.numbers)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      num.value,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: arabic,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: num.kind == NumberKind.refused
+                            ? p.review
+                            : p.fill,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        // A word as well as a colour: orange reads as
+                        // "warning" to one reader and "error" to another, and a
+                        // colour is a label only for people who already know
+                        // the convention.
+                        '${num.label} · ${num.cite}'
+                        '${num.kind == NumberKind.refused ? ' · مرفوض' : ''}',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: arabic,
+                          fontSize: 9.5,
+                          color: p.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -716,7 +788,7 @@ class _FoldableNoteState extends State<_FoldableNote> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    _open ? tr('أقل') : tr('الباقي'),
+                    _open ? tr('LESS') : tr('THE REST'),
                     style: widget.style.copyWith(
                       fontWeight: FontWeight.w700,
                       color: context.palette.muted,

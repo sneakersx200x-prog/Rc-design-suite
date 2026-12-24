@@ -14,6 +14,7 @@ import 'dxf/dxf_export_button.dart';
 import 'dxf/wall_dxf.dart';
 import 'family_verdict.dart';
 import 'design/element_status.dart';
+import 'design/wall_drawings.dart';
 import 'l10n.dart';
 import 'source_ref.dart';
 import 'wall_engine.dart';
@@ -143,11 +144,20 @@ class _WallsScreenState extends State<WallsScreen> {
   String _statusOf(WallDesign w) {
     if (w.capacityCheck.startsWith('FAIL')) return statusText(w.capacityCheck);
     if (w.momentCheck.startsWith('FAIL')) return statusText(w.momentCheck);
+    // The seismic minimum is the third way a wall fails, and it is the one this
+    // clause exists for: a wall can clear 6-5 on both routes and still be under
+    // the 0.25 % of 6-8-3-3-1, because Table 6-14's own row goes down to
+    // 0.15 % with high-strength steel. A PASS that ignores it is the trap the
+    // clause was read to close.
+    if (w.seismicVerticalCheck.startsWith('FAIL')) {
+      return statusText(w.seismicVerticalCheck);
+    }
     if (w.capacityCheck.startsWith('REVIEW') ||
-        w.momentCheck.startsWith('REVIEW')) {
-      return w.capacityCheck.startsWith('REVIEW')
-          ? w.capacityCheck
-          : w.momentCheck;
+        w.momentCheck.startsWith('REVIEW') ||
+        w.seismicVerticalCheck.startsWith('REVIEW')) {
+      if (w.capacityCheck.startsWith('REVIEW')) return w.capacityCheck;
+      if (w.momentCheck.startsWith('REVIEW')) return w.momentCheck;
+      return w.seismicVerticalCheck;
     }
     return tr('PASS on both routes; wall code/model not otherwise verified');
   }
@@ -191,8 +201,16 @@ class _WallsScreenState extends State<WallsScreen> {
       qU: w.qU,
       exposureClass: w.exposureClass,
       fireMin: w.fireMin,
-      // cl 6-8-1: what the editor says, or null when it says nothing.
+      // cl 6-8-3-1(ب): what the editor says, or null when it says nothing.
       seismicWall: w.seismicWall,
+      // The clear storey height, which the seismic thickness floor is taken
+      // on. Null until the editor holds it, and then the floor says it needs it.
+      huMm: w.huMm,
+      // The four numbers 6-8-3-3 needs and a steel percentage does not give.
+      verticalBarMm: w.barDiaMm,
+      verticalSpacingMm: w.barSpacingMm,
+      horizontalBarMm: w.hBarDiaMm,
+      horizontalSpacingMm: w.hBarSpacingMm,
     );
   }
 
@@ -544,15 +562,28 @@ class _WallsScreenState extends State<WallsScreen> {
       ),
     );
     if (result == null) return;
-    setState(() {
-      // One row in, one row out. The screen used to hold the whole list and
-      // write it back, which erased any wall the plan editor added while this
-      // screen was open - and the plan editor is the other writer of this key.
-      if (result.deleted) {
-        deleteWallRow(_walls[index!].id);
-      } else {
-        saveWallRow(result.wall!);
+    // One row in, one row out. The screen used to hold the whole list and write
+    // it back, which erased any wall the plan editor added while this screen was
+    // open - and the plan editor is the other writer of this key.
+    if (result.deleted) {
+      // A wall that carries a design is not deleted: its steel is in the
+      // schedule, and a delete here would take a designed wall out of the
+      // building with nothing on the screen to say so. The refusal says why.
+      final refusal = deleteWallRow(
+        _walls[index!].id,
+        // The design is on the screen this tap is made on: the man is deleting
+        // the wall he is looking at, not a row a drawing wrote over.
+        fromDesignScreen: true,
+      );
+      if (refusal != null) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr(refusal))));
+        return;
       }
+    } else {
+      saveWallRow(result.wall!);
+    }
+    setState(() {
       // The demo rows are placeholders, not his building: the first wall he
       // saves starts the project's own list, and the placeholders were never
       // written, so they simply stop being shown.
@@ -603,6 +634,24 @@ class _WallsScreenState extends State<WallsScreen> {
     return [
       SectionLabel(trf('WALL {0}', [i.id])),
       const SizedBox(height: 8),
+      // The wall drawn: its elevation and the cut through it, from this wall's
+      // own thickness, length and height and the project's cover. A wall screen
+      // that printed rows of numbers and no drawing asked the reader to build
+      // the picture himself.
+      Container(
+        height: 190,
+        decoration: sheetCard(context.palette),
+        padding: const EdgeInsets.all(6),
+        child: WallDrawing(
+          thicknessMm: i.t,
+          lengthMm: i.length,
+          heightMm: i.height,
+          coverMm: _config.cover,
+          asPerFaceMm2: w.asPerFace,
+          slendernessCheck: w.slendernessCheck,
+        ),
+      ),
+      const SizedBox(height: 10),
       Row(
         children: [
           OutlinedButton(
@@ -663,6 +712,22 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('As,min', _f(w.asMinTotalMm2, 1), 'mm²', 'AB'),
       _kv('As,max', _f(w.asMax, 1), 'mm²', 'AC'),
       _kv('As,max check', w.steelMaxCheck, '', 'AC/AJ'),
+      // The bar the engine chose for the wall's vertical steel, and the area it
+      // actually provides. The area beside it is the arrangement's own: a wall
+      // detailed with more steel than the design asked for is right, and the row
+      // says so instead of hiding the difference.
+      _kv(
+        'bar / face',
+        w.barDiaMm == null
+            ? '—'
+            : 'T${_f(w.barDiaMm, 0)}@${_f(w.barSpacingMm, 0)}',
+        'mm',
+        // The arrangement the engine chose is held to cl 6-8-3-3-1 (ب) on the
+        // bar and the spacing, so that is the row's source - not a blank cell.
+        'S2',
+      ),
+      _kv('As provided / face', _f(w.asProvidedPerFaceMm2, 0), 'mm²', 'S1'),
+      _kv('spacing check', w.steelSpacingCheck, '', 'S2'),
       _kv('capacity', _f(w.capacityKn, 1), 'kN', 'AD'),
       _kv('utilisation', _f(w.utilisation, 3), '', 'AE'),
       _kv('check', w.capacityCheck, '', 'AF'),
@@ -686,6 +751,19 @@ class _WallsScreenState extends State<WallsScreen> {
         '',
         'AQ',
       ),
+      const SizedBox(height: 10),
+      // cl 6-8-3-3, printed p.6-91: the seismic minimum reinforcement, one row
+      // per requirement. They sit after the two routes because they are a floor
+      // beside them, not a third route: 6-8-3-1 (ب) on printed 6-90 keeps 6-5
+      // inside 6-8, and the larger of the two governs.
+      SectionLabel(tr('SEISMIC MINIMUM, 6-8-3-3')),
+      _kv('As,vert (6-8-3-3-1)', w.seismicVerticalCheck, '', 'S1'),
+      _kv('vert bar / spacing', w.seismicVerticalBarCheck, '', 'S2'),
+      _kv('As,h (6-8-3-3-2)', w.seismicHorizontalCheck, '', 'S3'),
+      _kv('horiz bar / spacing', w.seismicHorizontalBarCheck, '', 'S4'),
+      _kv('ties', w.seismicTieCheck, '', 'S5'),
+      _kv('vert total >= 0.40 %', w.seismicTotalVerticalCheck, '', 'S7'),
+      _kv('concentrated', w.seismicConcentratedCheck, '', 'S6'),
     ];
   }
 
@@ -715,29 +793,45 @@ class _WallsScreenState extends State<WallsScreen> {
     'T': SourceRef.workbook('T'),
     'AQ': SourceRef.workbook('AQ'),
     // read on printed p.6-61 and p.6-46
-    'AB': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
-    'AC': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
-    'AC/AJ': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
+    'AB': SourceRef.code('6-5-2-2-1', page: '6-61'),
+    'AC': SourceRef.code('6-5-2-2-1', page: '6-61'),
+    'AC/AJ': SourceRef.code('6-5-2-2-1', page: '6-61'),
     'U': SourceRef.code('6-37a', page: '6-46'),
     'V': SourceRef.code('6-37a', page: '6-46'),
     // from the workbook, not read against the print
-    'L': SourceRef.codeUnverified('6-56'),
+    'L': SourceRef.code('6-56', page: '6-61'),
     'N': SourceRef.codeUnverified('6-54 / 6-55'),
-    'O': SourceRef.codeUnverified('6-56'),
-    'P': SourceRef.codeUnverified('6-56'),
-    'AA': SourceRef.codeUnverified('6-56'),
-    'AD': SourceRef.codeUnverified('6-56'),
-    'AE': SourceRef.codeUnverified('6-56'),
-    'AF': SourceRef.codeUnverified('6-56'),
-    'W': SourceRef.codeUnverified('6-38 / 6-39'),
+    'O': SourceRef.code('6-56', page: '6-61'),
+    'P': SourceRef.code('6-56', page: '6-61'),
+    'AA': SourceRef.code('6-56', page: '6-61'),
+    'AD': SourceRef.code('6-56', page: '6-61'),
+    'AE': SourceRef.code('6-56', page: '6-61'),
+    'AF': SourceRef.code('6-56', page: '6-61'),
+    // Eqs 6-38 and 6-39 read on printed p.6-46: the design moment as the
+    // largest of M2, M1 + Madd, M1 + Madd/2 and P e_min, and Mi = 0.4 M1 +
+    // 0.6 M2 >= 0.4 M2.
+    'W': SourceRef.code('6-38 / 6-39', page: '6-46'),
     'X': SourceRef.codeUnverified('6-4-3'),
-    'Y': SourceRef.codeUnverified('6-38 / 6-39'),
+    'Y': SourceRef.code('6-38 / 6-39', page: '6-46'),
     'AH': SourceRef.codeUnverified('6-4-4'),
     'AI': SourceRef.codeUnverified('6-4-4'),
     'AL': SourceRef.codeUnverified('6-4-4'),
     'AM': SourceRef.codeUnverified('6-4-4'),
     'AN': SourceRef.codeUnverified('6-4-6'),
-    'AO': SourceRef.codeUnverified('6-4-4 / 6-4-6'),
+    'AO': SourceRef.codeUnverified(
+      '6-4-4',
+      note:
+          '6-4-6 is the biaxial column clause, printed p.6-50, and this wall '
+          'bends on one axis',
+    ),
+    // cl 6-8-3-3, read on printed p.6-91 (PDF 284). One entry per row above.
+    'S1': SourceRef.code('6-8-3-3-1', page: '6-91'),
+    'S2': SourceRef.code('6-8-3-3-1', page: '6-91'),
+    'S3': SourceRef.code('6-8-3-3-2', page: '6-91'),
+    'S4': SourceRef.code('6-8-3-3-2', page: '6-91'),
+    'S5': SourceRef.code('6-8-3-3-2', page: '6-91'),
+    'S6': SourceRef.code('6-8-3-3-3', page: '6-91'),
+    'S7': SourceRef.code('6-5-2-2-1', page: '6-61'),
   };
 
   Widget _kv(String label, String value, String unit, String cell) {

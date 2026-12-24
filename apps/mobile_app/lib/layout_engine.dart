@@ -24,6 +24,9 @@
 import 'dart:math' as math;
 
 import 'design/site_geometry.dart';
+import 'slab_thickness_verdict.dart';
+import 'slab_thickness_path.dart'
+    show kOneWaySpanDepthDivisor, kSpanDepthDivisor;
 
 // One SitePoint for the app: anything that reads the layout gets the site's
 // own point, with its level, rather than a second type of the same name.
@@ -267,7 +270,8 @@ double _extent(List<SitePoint> pts, SitePoint axis) {
 /// gives this minimum and Eq 4-82 together: a panel has to satisfy both.
 const List<double> kMinThicknessDivisor = [35, 40, 45];
 
-/// The absolute minimum thickness of a site-cast solid slab, cl. 6-2-1-2-2
+/// The absolute minimum thickness of a site-cast solid slab, cl. 6-2-1-2-1
+/// item 3 (printed p.6-4)
 /// para 3 (p. 6-4): "80 mm for slabs cast in place and subject to static loads,
 /// 120 mm for slabs subject to dynamic or moving loads". The code defines
 /// neither term and has no loads chapter of its own - cl. 1-3-2 sends the load
@@ -303,11 +307,19 @@ const Map<String, double> kDeflectionWaiverRatio = {
 
 /// What table (4-10) asks of one solid slab, and whether it applies at all.
 ///
-/// The conditions of cl. 4-3-1-3 have to hold together: ordinary buildings,
+/// The conditions of cl. 4-3-1-3-1 have to hold together: ordinary buildings,
 /// uniform loads that are not heavy, a live load up to 5 kN/m2, spans up to 6 m
-/// and cantilevers up to 2 m. Where one fails the table does not apply and the
-/// deflection is calculated: the effective moment of inertia of cl. 4-3-4
-/// (p. 4-60) with the limits of pp. 4-63 and 4-64.
+/// and cantilevers up to 2 m. They are read on p. 4-64, under the heading
+/// «الكمرات والبلاطات ذات الاتجاه الواحد والكوابل»: the parent clause
+/// 4-3-1-3 «نسبة البحر الخالص إلى العمق الكلي» is the heading above it on the
+/// same page, so the conditions are the sub-clause's, not the parent's.
+/// Where one fails the table does not apply and the
+/// deflection is calculated: the effective moment of inertia of cl. 4-3-2
+/// (p. 4-66) with the limits of pp. 4-63 and 4-64.
+///
+/// The clause number here was 4-3-4, taken from the code's own index, which
+/// lists the effective moment of inertia under 4-3-4. The index is wrong: the
+/// clause is 4-3-2, «حالات حدود التشخير», and the page that prints it is 4-66.
 ///
 /// At exactly 6.00 m the clause contradicts itself: para (a) says under 6 m,
 /// para (d) says over 6 m, and the table's own title says up to and including
@@ -414,7 +426,7 @@ deflectionWaiver({
 
 /// What one panel needs: Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) where the clause
 /// covers the panel at all, the unconditional a/divisor minimum of 6-2-1-3-2,
-/// and the absolute floor of 6-2-1-2-2, whichever is largest.
+/// and the absolute floor of 6-2-1-2-1 item 3, whichever is largest.
 ///
 ///   Eq 4-82: t = a (0.85 + fy/1600) / (15 + 25/(b/a) + 10 beta_p)
 ///
@@ -457,7 +469,14 @@ panelThickness({
       (2 * (a + b));
   final eq =
       a * 1000 * (0.85 + fyMpa / 1600) / (15 + 25 / (b / a) + 10 * betaP);
-  final ratio = a * 1000 / kMinThicknessDivisor[shortContinuity.clamp(0, 2)];
+  // Which list: 6-2-1-2-1 item 2 is the mandatory minimum for a ONE-WAY slab -
+  // L/30 simply supported, L/35 one end, L/40 both - and 6-2-1-3-2 is the
+  // span/depth rule for a two-way slab, a/35 to a/45. This function applied the
+  // two-way list to every panel, so a simply supported one-way slab was sized
+  // at L/35 when the clause's floor is L/30: 30/35 = 0.857 of what it needs.
+  final twoWayPanel = b / a < kTwoWayRatioLimit;
+  final divisorList = twoWayPanel ? kSpanDepthDivisor : kOneWaySpanDepthDivisor;
+  final ratio = a * 1000 / divisorList[shortContinuity.clamp(0, 2)];
   final floor = dynamicOrMovingLoads
       ? kAbsoluteMinThicknessLiveMm
       : kAbsoluteMinThicknessMm;
@@ -470,7 +489,7 @@ panelThickness({
       ? 'floor'
       : (required == eqUsed
             ? 'Eq 4-82'
-            : 'a/${kMinThicknessDivisor[shortContinuity.clamp(0, 2)].toStringAsFixed(0)}');
+            : 'a/${divisorList[shortContinuity.clamp(0, 2)].toStringAsFixed(0)}');
   return (
     eqMm: eq,
     ratioMm: ratio,
@@ -1651,7 +1670,11 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
           atSixMetreBoundary: w.atSixMetreBoundary,
           waiverFyCorrectionPending: w.fyCorrectionPending,
           thicknessRequiredMm: tReq,
-          thicknessOk: tReq <= thickness + 1e-6,
+          thicknessOk: slabThicknessVerdict(
+            thicknessMm: thickness,
+            requiredMm: tReq,
+            clause: 'cl. 6-2-1-3-2',
+          ).meets,
           twoWay: l / s <= kTwoWayRatioLimit + 1e-9,
           cutByBoundary: cellArea < 0.9 * (bu * bv),
         ),
@@ -1666,7 +1689,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     LayoutReason(
       'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab '
           'meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of '
-          'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity), and never below the 80 mm of cl. 6-2-1-2-2. The conditions are spans under 6 m, '
+          'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity) for a two-way panel, cl. 6-2-1-2-1 item 2 (p. 6-4, L/30 to L/40) for a one-way one, and never below the 80 mm of cl. 6-2-1-2-1 item 3. The conditions are spans under 6 m, '
           'a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module '
           'reads the first two from your inputs, declares the third, and does not check the fourth. The span it is '
           'held to is the bay centre to centre, not the effective span: the project carries no beam widths yet, so the '

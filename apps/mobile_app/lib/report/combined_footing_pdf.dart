@@ -66,8 +66,7 @@ class CombinedFootingPdfReport {
       sheetCount: sheetCount,
       f: f,
       member: 'Combined footing',
-      subtitle:
-          'ECP 203-2025 · combined footing · cl 6-7-1-1, 6-7-2, 6-2-7-3-2',
+      subtitle: 'ECP 203-2025 · combined footing · cl 6-7-1, 6-7-2, 6-2-7-3-2',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -83,7 +82,7 @@ class CombinedFootingPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'GEOMETRY AND CENTROID, CL 6-7-1-1', [
+        ReportShell.section(f, 'GEOMETRY AND CENTROID, CL 6-7-1', [
           ReportShell.row(
             f,
             'Sum of service loads',
@@ -366,7 +365,7 @@ class CombinedFootingPdfReport {
       sheetCount: sheetCount,
       f: f,
       member: 'Combined footing, steel',
-      subtitle: 'ECP 203-2025 · flexure cl 4-2-1, minimum steel 6-7-1-2, strap beam block 12',
+      subtitle: 'ECP 203-2025 · flexure cl 4-2-1, minimum steel 6-7-1, strap beam block 12',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -385,7 +384,7 @@ class CombinedFootingPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'FLEXURE, CL 4-2-1 AND 6-7-1-2', [
+        ReportShell.section(f, 'FLEXURE, CL 4-2-1 AND 6-7-1', [
           ReportShell.row(
             f,
             'Moments, strip basis',

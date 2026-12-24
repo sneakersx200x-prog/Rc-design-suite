@@ -9,8 +9,19 @@ import 'building_model.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'beam_loads.dart';
+import 'design/element_status.dart';
 import 'schedule_engine.dart';
 import 'app_state.dart';
+
+/// Where the schedule stands, from its own rows: no row at all is a page that
+/// could not start, one row short of its anchorage is a failing sheet, and the
+/// rest is open - the note lists what the rows leave out.
+ElementStatus scheduleStatus(List<ScheduleRow> rows) {
+  if (rows.isEmpty) return ElementStatus.invalid;
+  if (rows.any((r) => r.ldLeftMm < r.ldRequiredMm)) return ElementStatus.fail;
+  return ElementStatus.review;
+}
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key, this.model});
@@ -24,9 +35,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   // The project's building, not the app's default one: a schedule page that
   // opened on `BuildingModel()` printed bars for five 5 m bays whatever the
   // project held.
-  late final BarSchedule _schedule = scheduleForModel(
-    widget.model ?? AppState.instance.model,
-  );
+  late final BuildingModel _model = widget.model ?? AppState.instance.model;
+  late final BarSchedule _schedule = scheduleForModel(_model);
+
+  /// Why there are no rows, when there are none: the grades, or the loads. A
+  /// page that says "0 LINES" and stops reads as a page with nothing to count,
+  /// when in fact it could not start.
+  String? get _emptyWhy {
+    final lines = _model.beamLines;
+    if (lines.isEmpty) return null;
+    return beamLineRefusal(_model, lines.first);
+  }
+
   int _tab = 0;
 
   @override
@@ -34,8 +54,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return SheetScaffold(
       title: tr('Schedules'),
       subtitle: 'SCHEDULES / BARS',
-      stateWord: 'OPEN',
-      stateColor: context.palette.review,
+      // The word is read off the rows, not written by the page: a row whose
+      // available anchorage is under what the clause needs is a failing row,
+      // and a sheet carrying one cannot say OPEN.
+      stateWord: scheduleStatus(_schedule.rows).label(),
+      stateColor: scheduleStatus(_schedule.rows).colour(context),
       tabs: const ['SCHEDULE', 'TOTALS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -49,6 +72,26 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       trailing: tr('one row per member'),
     ),
     const SizedBox(height: 8),
+    if (_schedule.rows.isEmpty && _emptyWhy != null)
+      Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: ElementStatus.invalid.colour(context)),
+          color: context.palette.fill.withValues(alpha: 0.05),
+        ),
+        child: Text(
+          tr('nothing is scheduled: ${_emptyWhy!}.'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11,
+            height: 1.45,
+            color: context.palette.ink,
+          ),
+        ),
+      ),
     for (final r in _schedule.rows) _row(r),
     const SizedBox(height: 12),
     _note(),
@@ -115,12 +158,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         const SizedBox(height: 3),
         Row(
           children: [
+            // His ladder's Ld, which is a different rule from the clause's and
+            // is not the number the check below compares against: named so a
+            // reader cannot take it for the requirement.
             _cell(
-              tr('Ld bottom / top'),
+              tr('Ld, his ladder: bottom / top'),
               '${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)}',
-              flex: 4,
+              flex: 5,
             ),
-            _cell(tr('ld, code'), r.ldCodeMm.toStringAsFixed(0), flex: 3),
+            _cell(
+              tr('ld, cl 4-2-5-3-1'),
+              r.ldCodeMm.toStringAsFixed(0),
+              flex: 3,
+            ),
             _cell(
               tr('needs ld + 0.30d'),
               r.ldRequiredMm.toStringAsFixed(0),

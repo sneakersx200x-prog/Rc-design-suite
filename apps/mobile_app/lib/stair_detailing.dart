@@ -122,6 +122,20 @@ class StairFlight {
   double get minimumThicknessMm => design.minThicknessMm;
 }
 
+/// The tag every number on the stair screen carries.
+///
+/// Two values, no third: a number either rests on a clause that was read at its
+/// printed page, or it is arithmetic whose clause was not read. "Practice" is
+/// not a third tag - it is an ARITHMETIC ONLY number whose source says
+/// `practice`, so a reader can always tell which of the two he is looking at.
+enum StairTag {
+  codeVerified('CODE-VERIFIED'),
+  arithmeticOnly('ARITHMETIC ONLY');
+
+  const StairTag(this.label);
+  final String label;
+}
+
 /// A check with a verdict and the numbers behind it.
 class StairCheck {
   const StairCheck({
@@ -130,9 +144,15 @@ class StairCheck {
     required this.detail,
     required this.source,
     this.unverified = false,
+    this.tag = StairTag.arithmeticOnly,
   });
 
   final String name;
+
+  /// CODE-VERIFIED only when the rule behind the number was read at its printed
+  /// page; everything else is ARITHMETIC ONLY. The default is the weaker tag on
+  /// purpose: a check added without thinking about it must not claim the code.
+  final StairTag tag;
   final bool passes;
 
   /// True when the number behind the check rests on something the app has not
@@ -219,6 +239,7 @@ class StairDetail {
     required this.ldHookedMm,
     required this.bearingMm,
     required this.supportMm,
+    required this.supportWidthMm,
     required this.hookAngleDeg,
     required this.availableMm,
     required this.totalMassKg,
@@ -254,7 +275,15 @@ class StairDetail {
   /// values, so it prints the number the check passed on.
   final double ldHookedMm;
   final double bearingMm;
+
+  /// The beam depth a cantilever's top bars are anchored into, when the model
+  /// gives it. Zero when it does not.
   final double supportMm;
+
+  /// The width of the support the landing sits on, from the project. Null when
+  /// the project has not said, and then the anchorage check fails rather than
+  /// judging a support nobody measured.
+  final double? supportWidthMm;
   final double hookAngleDeg;
 
   /// Bearing plus the support: what the bar has to develop its force in.
@@ -317,6 +346,7 @@ class StairDetail {
     ldHookedMm: 0,
     bearingMm: 0,
     supportMm: 0,
+    supportWidthMm: null,
     hookAngleDeg: 0,
     availableMm: 0,
     totalMassKg: 0,
@@ -382,6 +412,16 @@ class StairDetailer {
         ),
       );
     }
+    // A saw-tooth is not a different section. In Egyptian practice it is the
+    // inclined stair slab itself: a straight soffit parallel to the nosing line,
+    // with the steps cast on top of it. What differs is the weight - counted per
+    // step, with no fill, which the engine already does - and the drawing, which
+    // draws the steps over the soffit exactly as this one does. So it is
+    // detailed with the same marks as the waist slab, and the marks are not
+    // duplicated for it.
+    //
+    // The one thing still refused is the cantilever landing detail, which is a
+    // different question and has no clause in what we hold.
     // A cantilever flight carries its steel over the support, not under
     // midspan, so it is detailed on its own path: top bars over the support,
     // top distribution, a nominal bottom mesh, and the top bar turned down at
@@ -421,7 +461,7 @@ class StairDetailer {
 
     final ld = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.straight,
@@ -431,13 +471,13 @@ class StairDetailer {
     // in 0.75 L_d, table 4-7, the same factor the landing bars use.
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.hookU,
       position: BarPosition.other,
     );
-    final bendRadius = 2 * base.barMm;
+    final bendRadius = bendDiameterFor(phiMm: base.barMm, fy: base.fy!) / 2;
     final inclined = space.flightRunMm / math.cos(theta);
     // The free end: the top bar turns down 90 degrees into the edge, which is
     // engineering practice with no clause behind it.
@@ -560,7 +600,9 @@ class StairDetailer {
             '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
             ' mm needed for cover, bar and the 90 deg bend, '
             '${waist.toStringAsFixed(0)} mm waist',
-        source: 'practice: 4 phi internal bend diameter',
+        source:
+            'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
+            '4 phi at a 240 grade, 8 phi from 25 mm',
       ),
       // The same practice rule read backwards: Lc / 10 for the waist is the
       // same statement as Lc = 10 t for how far a waist can reach. Printing
@@ -597,6 +639,7 @@ class StairDetailer {
       flights: flights,
       marks: marks,
       checks: checks,
+      supportWidthMm: null,
       crank: StairCrank(
         angleDeg: space.slopeDeg,
         bendRadiusMm: bendRadius,
@@ -651,7 +694,7 @@ class StairDetailer {
     // compression, which a stair flight never is: every bar here is in tension.
     final ld = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.straight,
@@ -660,7 +703,7 @@ class StairDetailer {
 
     // The bar is bent to 4φ internally, which is detailing practice for a bar
     // up to 16 mm.
-    final bendRadius = 2 * base.barMm;
+    final bendRadius = bendDiameterFor(phiMm: base.barMm, fy: base.fy!) / 2;
     final theta = math.atan2(space.riserMm, space.treadMm);
     final bendProjection = bendRadius * math.tan(theta / 2);
     final depthNeeded = base.coverMm + base.barMm + 2 * bendRadius;
@@ -699,7 +742,7 @@ class StairDetailer {
         width: 250,
         depth: depth,
         fcu: base.fcu!,
-        fy: base.fy,
+        fy: base.fy!,
         cover: 25,
         bottomBar: 16,
         topBar: 16,
@@ -1096,47 +1139,68 @@ class StairDetailer {
     );
     // The landing's bars reach the beam or the wall that carries it: L_d is
     // developed from the support face, so the bearing plus the support's own
-    // width has to be at least L_d, or the bar needs a hook.
+    // width is the length the check judges, and a bar that cannot develop there
+    // needs a hook or a wider support.
     //
-    // A check that only fails is half a check. This one works out the smallest
-    // change that passes: the narrowest support, with and without a 90 degree
-    // hook (a hook carries 8 phi of anchorage), and reports that one.
-    // The landing sits on a support 350 mm wide, and its bottom bars end in a
-    // 90 degree hook there - the ordinary way a landing bar is anchored. A
-    // hooked bar develops in 0.75 L_d (table 4-7, alpha in tension), so the
-    // length to cover is that, not the straight L_d.
-    const supportWidth = 350.0;
+    // That width is the project's, never this module's. It used to be
+    // `const supportWidth = 350.0` right here: a number no table asked for and
+    // no model gave. At bearing 200 it made the available anchorage 550 mm
+    // instead of the 450 a 250 mm beam gives, which is the whole difference
+    // between the pass this printed and the failure that is really there. An
+    // unstated width now fails the check and says which number is missing.
     const hookAngleDeg = 90.0;
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
-      fy: base.fy,
+      fy: base.fy!,
       fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.hookU,
       position: BarPosition.other,
     );
-    final availableIntoSupport = base.bearingMm + supportWidth;
-    final hookMm = 8 * base.barMm;
-    final fix = _smallestFix(bearing: base.bearingMm, hookMm: hookMm, ldMm: ld);
+    final supportWidth = base.supportWidthMm;
+    final availableIntoSupport = supportWidth == null
+        ? null
+        : base.bearingMm + supportWidth;
+    final fix = supportWidth == null
+        ? null
+        : _smallestFix(
+            bearing: base.bearingMm,
+            support: supportWidth,
+            ldMm: ld,
+            ldHookedMm: ldHooked,
+          );
     checks.add(
       StairCheck(
         name: 'Landing bars anchored into their support',
-        passes: availableIntoSupport + 1e-6 >= ldHooked,
-        detail: availableIntoSupport + 1e-6 >= ldHooked
+        passes:
+            availableIntoSupport != null &&
+            availableIntoSupport + 1e-6 >= ldHooked,
+        detail: availableIntoSupport == null
+            ? 'the width of the support the landing sits on is not stated. '
+                  'L_d runs from the support face: '
+                  '${ld.toStringAsFixed(0)} mm straight, '
+                  '${ldHooked.toStringAsFixed(0)} mm with a '
+                  '${hookAngleDeg.toStringAsFixed(0)} deg hook, measured from '
+                  'the bearing (${base.bearingMm.toStringAsFixed(0)} mm) into '
+                  'the beam or wall. Enter that width in the project and the '
+                  'check judges it.'
+            : availableIntoSupport + 1e-6 >= ldHooked
             ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
                   '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
-                  'support ${supportWidth.toStringAsFixed(0)}), '
+                  'support ${supportWidth!.toStringAsFixed(0)}), '
                   '${ldHooked.toStringAsFixed(0)} mm needed with a '
                   '${hookAngleDeg.toStringAsFixed(0)} deg hook '
                   '(${ld.toStringAsFixed(0)} straight)'
             : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
                   '${ldHooked.toStringAsFixed(0)} mm with a '
                   '${hookAngleDeg.toStringAsFixed(0)} deg hook '
-                  '(${ld.toStringAsFixed(0)} straight). The least that passes: '
-                  '$fix',
+                  '(${ld.toStringAsFixed(0)} straight): short by '
+                  '${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm. '
+                  'The least that passes: $fix',
         source:
             'Eq 4-66 (4-50): L_d is developed from the support face. '
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
+        tag: StairTag.codeVerified,
       ),
     );
     if (landingBeamDesign != null) {
@@ -1165,17 +1229,23 @@ class StairDetailer {
         base.landingSupport == LandingSupport.notStated && base.landingBeam
         ? LandingSupport.beam
         : base.landingSupport;
+    // The beam at the landing level is not optional and it is not this app's
+    // judgement: the reference lists it first among the four things a stair's
+    // beam system carries, and says why - it must carry the stair's load even
+    // where the flat slab beside it needs no beam of its own (reference pp.200,
+    // 202). So an unstated support is a failure with a name, not an amber
+    // "cannot tell": a stair landing on the slab alone is a stair whose edge is
+    // carried by nothing.
     checks.add(
       StairCheck(
-        name: 'What the landing sits on',
+        name: 'Beam at the landing level',
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
-        unverified: support == LandingSupport.notStated,
         detail: switch (support) {
           LandingSupport.notStated =>
-            'the landing\'s support is not stated. What does it sit on: a beam, '
-                'a wall, or the slab alone? The app cannot tell from the '
-                'numbers, and the answer decides whether this passes.',
+            'no support at the landing level is stated. It has to be a beam or '
+                'a wall, even where the flat slab at that level carries no stair '
+                'load. Say which one it is.',
           LandingSupport.beam =>
             'a beam at the landing level: the landing edge is carried, and the '
                 'flat slab at that level gets its beam even where it carries no '
@@ -1184,12 +1254,14 @@ class StairDetailer {
             'a wall at the landing level: the landing edge is carried on the '
                 'wall, and no beam is needed there',
           LandingSupport.slabOnly =>
-            'the slab alone: a landing slab cannot carry a flight, so the '
-                'landing edge has nothing to sit on',
+            'the slab alone: a landing slab cannot carry a flight, and the '
+                'reference requires the beam at floor level even where the slab '
+                'beside it carries nothing from the stair',
         },
         source:
-            'Stair practice: the landing edge is carried, at floor level, '
-            'whether or not the flat slab there needs a beam',
+            'Reference pp.200, 202: a beam at floor level carries the stair even '
+            'where the flat slab beside it needs none. Practice - ECP 2025 has '
+            'no stair chapter',
       ),
     );
     checks.add(
@@ -1202,6 +1274,7 @@ class StairDetailer {
         source:
             'Eq 4-66 (4-50), minimum item ج (4-51). gamma_s 1.15 · gamma_c 1.50 '
             '- ECP p.3-5, Eq 3-15',
+        tag: StairTag.codeVerified,
       ),
     );
     checks.add(
@@ -1211,9 +1284,75 @@ class StairDetailer {
         detail:
             '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
             'bend, ${base.thicknessMm.toStringAsFixed(0)} mm waist',
-        source: 'practice: 4 phi internal bend diameter',
+        source:
+            'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
+            '4 phi at a 240 grade, 8 phi from 25 mm',
       ),
     );
+
+    // The drop: the bottom landing sits below the floor level and the main bars
+    // turn down into it, so their anchorage there is VERTICAL and measured from
+    // the face of the beam at the drop - the same rule the landing uses
+    // horizontally.
+    //
+    // No drop entered is not a zero to divide by: it is the ordinary stair, and
+    // the row says so in words so nobody reads a silent zero as a measurement.
+    final drop = base.dropMm;
+    if (drop == null || drop <= 0) {
+      checks.add(
+        StairCheck(
+          name: 'Drop at the bottom landing',
+          passes: true,
+          detail:
+              'no drop is entered: the first flight starts at floor level. If '
+              'it starts below, enter the depth and this row checks the vertical '
+              'anchorage into it.',
+          source: 'the project: the drop is an architectural dimension',
+        ),
+      );
+    } else {
+      // The bar turns down 90 degrees, so it develops in 0.75 L_d (table 4-7 on
+      // printed 4-52), and the floor of item ج (40 phi or 300, printed 4-51)
+      // still applies.
+      final verticalMm = drop - base.coverMm;
+      final fits = verticalMm + 1e-6 >= ldHooked;
+      // The least change that passes, in the same model the check judges: the
+      // drop that just covers the hooked length, and the largest standard bar
+      // that develops in what is there.
+      final dropNeeded = ldHooked + base.coverMm;
+      final barFits = base.barMm * verticalMm / ldHooked;
+      final smallerBar = [
+        20.0,
+        16.0,
+        12.0,
+        10.0,
+        8.0,
+      ].where((d) => d < base.barMm && d <= barFits).fold<double>(0, math.max);
+      checks.add(
+        StairCheck(
+          name: 'Anchorage in the drop',
+          passes: fits,
+          detail: fits
+              ? '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
+                    'the ${drop.toStringAsFixed(0)} mm drop (less the cover), '
+                    '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg '
+                    'bend (${ld.toStringAsFixed(0)} straight)'
+              : '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
+                    'the ${drop.toStringAsFixed(0)} mm drop against '
+                    '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend '
+                    '(${ld.toStringAsFixed(0)} straight): short by '
+                    '${(ldHooked - verticalMm).toStringAsFixed(0)} mm. What '
+                    'passes: a drop of ${dropNeeded.toStringAsFixed(0)} mm, or a '
+                    'bar of ${smallerBar > 0 ? '${smallerBar.toStringAsFixed(0)} mm' : 'no standard size'}, '
+                    'which develops in what is there.',
+          source:
+              'Eq 4-66 (4-50) with the 90 deg factor of table 4-7 (4-52), '
+              'measured from the face of the beam at the drop; the minimum of '
+              'item ج (4-51) still applies',
+          tag: StairTag.codeVerified,
+        ),
+      );
+    }
 
     final total = marks.fold<double>(0, (s, m) => s + m.massKg);
 
@@ -1227,9 +1366,10 @@ class StairDetailer {
       ldMm: ld,
       ldHookedMm: ldHooked,
       bearingMm: base.bearingMm,
-      supportMm: supportWidth,
+      supportMm: 0,
+      supportWidthMm: supportWidth,
       hookAngleDeg: hookAngleDeg,
-      availableMm: availableIntoSupport,
+      availableMm: availableIntoSupport ?? 0,
       totalMassKg: total,
       landingMm: landing,
       waistMm: flights.where((f) => f.isWorst).first.thicknessMm,
@@ -1256,12 +1396,10 @@ class StairDetailer {
         'The landing bottom bars are anchored into their support with a '
             '${hookAngleDeg.toStringAsFixed(0)} deg hook: '
             '${ldHooked.toStringAsFixed(0)} mm of anchorage needed against '
-            '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing '
-            '${base.bearingMm.toStringAsFixed(0)} plus a '
-            '${supportWidth.toStringAsFixed(0)} mm support). Without the hook '
-            'the same bar needs ${ld.toStringAsFixed(0)} mm. L_d is developed '
-            'from the support face, Eq 4-66 (4-50); the hook factor 0.75 is '
-            'table 4-7.',
+            '${availableIntoSupport == null ? 'a support width the project has not stated' : '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing ${base.bearingMm.toStringAsFixed(0)} plus a ${supportWidth!.toStringAsFixed(0)} mm support)'}. '
+            'Without the hook the same bar needs ${ld.toStringAsFixed(0)} mm. '
+            'L_d is developed from the support face, Eq 4-66 (4-50); the hook '
+            'factor 0.75 is table 4-7.',
         'WARNING: The reference notes allow riser 180 mm and going 260 mm '
             '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
             'BC 119/2008, so a stair built to those notes alone is not '
@@ -1433,26 +1571,32 @@ class StairDetailer {
     return math.min(capMm, math.max(50.0, stepped));
   }
 
-  /// The smallest support width, and whether a hook is needed, that develops
-  /// [ldMm] from the bearing. Reported as one answer, not a list of options.
+  /// The least change that develops [ldMm] from the bearing, in one model.
+  ///
+  /// The check and this answer have to judge the same rule, or the message
+  /// tells an engineer to build something the check still fails. The old
+  /// version added 8 phi to the available length and judged it against the
+  /// straight L_d, while the check compared the plain bearing-plus-support
+  /// against 0.75 L_d: two rules, one message. A 90 degree hook develops a
+  /// tension bar in 0.75 L_d (table 4-7), so 0.75 L_d is the length to cover
+  /// and nothing is added to the concrete.
   static String _smallestFix({
     required double bearing,
-    required double hookMm,
+    required double support,
     required double ldMm,
+    required double ldHookedMm,
   }) {
-    for (var width = 200.0; width <= 600; width += 50) {
-      final plain = bearing + width;
-      if (plain + 1e-6 >= ldMm) {
-        return 'a ${width.round()} mm support, no hook (${plain.round()} mm)';
-      }
-      final hooked = bearing + width + hookMm;
-      if (hooked + 1e-6 >= ldMm) {
-        return 'a ${width.round()} mm support with a 90 deg hook '
-            '(${hooked.round()} mm = ${(bearing + width).round()} + '
-            '${hookMm.round()})';
-      }
-    }
-    return 'more than a 600 mm support, or a bar of smaller diameter';
+    // The support width that just covers the hooked length, rounded up to the
+    // next 10 mm so the answer is a dimension a shutter can be set to.
+    final withHook = (math.max(0, ldHookedMm - bearing) / 10).ceil() * 10.0;
+    final plain = (math.max(0, ldMm - bearing) / 10).ceil() * 10.0;
+    final short = ldHookedMm - (bearing + support);
+    final hookSpare = bearing + withHook - ldHookedMm;
+    return 'a ${withHook.round()} mm support with a 90 deg hook '
+        '(${(bearing + withHook).round()} mm, ${hookSpare.round()} mm spare), '
+        'the support growing ${(withHook - support).round()} mm. The hook on '
+        'the ${support.round()} mm support leaves it ${short.round()} mm short, '
+        'and with no hook the support would have to be ${plain.round()} mm.';
   }
 
   static double _areaFor(double diaMm, double spacingMm) =>

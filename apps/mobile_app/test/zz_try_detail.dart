@@ -7,7 +7,7 @@ void main() {
   final space = StairSpaceSolver.solve(si);
   final det = StairDetailer.detail(
     spaceInput: si,
-    base: const StairInput(fcu: 25, coverMm: 20),
+    base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
     space: space,
   );
   print(

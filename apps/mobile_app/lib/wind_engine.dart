@@ -531,10 +531,10 @@ WindResult windFor(WindInputs i) {
       _missing(
         'WIND_ROUTE_NOT_SET',
         'the design method',
-        'the chapter has two routes: an ordinary building by 7-3, and an '
-            'unusual shape or a roof that can vibrate by 7-1-4, which reads '
-            'the hourly mean from the nearest weather station instead of '
-            'table (7-1)',
+        'the chapter has two routes: an ordinary building, and a special '
+            'route for an unusual shape or a roof that can vibrate, which '
+            'reads the hourly mean from the nearest weather station instead '
+            'of table (7-1)',
         'every number on the page',
       ),
     );
@@ -544,12 +544,10 @@ WindResult windFor(WindInputs i) {
         code: 'WIND_ROUTE_SPECIAL_STRUCTURE',
         what: 'the design method',
         why:
-            'clause 7-1-4 sends an unusual shape, a suspended roof or a '
+            'the special route sends an unusual shape, a suspended roof or a '
             'non-rigid roof to the hourly mean wind speed at the nearest '
             'weather station over all its years of record; table (7-1) is not '
             'its source and this app does not offer it as one',
-        clause: '7-1-4',
-        page: '7-81',
         effect: 'the ordinary path, which is the only one this page computes',
       ),
     );

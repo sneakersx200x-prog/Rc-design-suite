@@ -115,7 +115,7 @@ List<SeismicRow> seismicGateRows(List<SeismicGate> gates, {Translate t = tr}) =>
       for (final g in gates)
         SeismicRow(
           label: g.printed,
-          value: '${g.clause} · ${g.page}',
+          value: g.source,
           note: g.message,
           kind: g.codeRefusal ? SeismicRowKind.refused : SeismicRowKind.unset,
         ),

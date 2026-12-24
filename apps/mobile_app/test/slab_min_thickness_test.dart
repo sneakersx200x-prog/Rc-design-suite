@@ -1,11 +1,17 @@
 // The minimum thickness of a solid slab, from the two clauses that set one.
 //
-// One-way: cl. 6-2-1-2-2, p. 6-4 - L/30 simply supported, L/35 continuous one
+// One-way: cl. 6-2-1-2-1 item 2, p. 6-4 - L/30 simply supported, L/35 continuous one
 // end, L/40 continuous both ends, on the effective span, with an absolute
 // minimum of 80 mm for a slab cast in place under static loads and 120 mm under
 // dynamic or moving loads.
 // Two-way: cl. 6-2-1-3-2, pp. 6-7 and 6-8 - a/35, a/40, a/45 by end continuity
 // on the effective short span, required in any case.
+//
+// The clause number was 6-2-1-2-1 everywhere in this app, and that is the
+// clause for bending moments on the same page - a reader who followed it found
+// a real clause and believed the citation. The minimum thickness is 6-2-1-2-1,
+// read on printed p.6-4: item 1 lets the deflection calculation be skipped
+// against Table 4-10, item 2 is the floor that applies in any case.
 //
 // These tests hold the clause's own numbers, not the engine's rounding: the
 // engine had no thickness check at all before this file existed, and a 60 mm
@@ -33,7 +39,7 @@ void main() {
     dynamicLoads: dynamic,
   );
 
-  group('one-way minimum thickness, cl. 6-2-1-2-2, p. 6-4', () {
+  group('one-way minimum thickness, cl. 6-2-1-2-1, p. 6-4', () {
     test('L/35 on a 5 m span continuous one end: 140 mm is under it', () {
       final r = panel();
       expect(r.minThickness.requiredMm, closeTo(5000 / 35, 1e-9));
@@ -42,7 +48,7 @@ void main() {
       // The verdict names the required thickness, not only the failure.
       expect(r.thicknessVerdict, startsWith('FAIL'));
       expect(r.thicknessVerdict, contains('143'));
-      expect(r.thicknessVerdict, contains('6-2-1-2-2'));
+      expect(r.thicknessVerdict, contains('6-2-1-2-1'));
       expect(r.thicknessVerdict, contains('p 6-4'));
     });
 

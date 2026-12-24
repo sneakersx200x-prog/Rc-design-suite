@@ -1,6 +1,7 @@
 import 'slab_engine.dart';
 import 'k_limits.dart';
 import 'stirrup_detail.dart';
+import 'seismic_engine.dart';
 import 'torsion_engine.dart';
 
 // ---- beam flexure and shear, rectangular section (Beams rows 8..93) --------
@@ -21,7 +22,7 @@ import 'torsion_engine.dart';
 // sits on. Both are stated with their clause, and a check whose inputs are not
 // held says so instead of passing quietly.
 
-/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-3-8.
+/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-3-1-7.
 ///
 /// The unbraced lateral length may not exceed MIN(40 b_c, 200 b_c^2 / d) for a
 /// simply supported or continuous beam, and MIN(20 b_c, 80 b_c^2 / d) for a
@@ -132,6 +133,7 @@ class BeamResult {
     this.asNegLeft,
     this.asNegRight,
     this.muLimTop,
+    this.muLimBottom,
     this.q,
     this.qcu,
     this.qBoundary,
@@ -159,7 +161,14 @@ class BeamResult {
     this.seismicStirrups,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
-  final double muLimTop, q, qcu;
+
+  /// The moment the section can take at each face, at the lever arm its own
+  /// steel leaves. They are different numbers - the top steel sits lower in the
+  /// section than the bottom steel, so dT is larger than dB - and a sagging
+  /// moment is carried on the bottom face, a hogging one on the top. Comparing
+  /// a sagging moment against [muLimTop] accepted a 350 mm web for a moment its
+  /// bottom face could not carry.
+  final double muLimTop, muLimBottom, q, qcu;
   final String qBoundary, asBoundary;
   final double sCalc, sMax, asv, stirrupKg;
 
@@ -213,7 +222,7 @@ class BeamResult {
   /// not part of the beam's longitudinal steel and carries its own mark.
   final String? flangeSteelLine;
 
-  /// cl 6-8-2-2-3: the critical-region spacing limits, or null when the engine
+  /// cl 6-8-2-2-2: the critical-region spacing limits, or null when the engine
   /// was not told the beam is seismic or was not given a dimension they need.
   final SeismicStirrupLimits? seismicStirrups;
 
@@ -245,7 +254,7 @@ class BeamResult {
     final l = lateral;
     if (l == null) {
       return 'not checked: the unbraced lateral length is not held '
-          '(cl 6-3-1-7, p.6-3-8)';
+          '(cl 6-3-1-7, p.6-3-1-7)';
     }
     final span = l.cantilever ? 'a cantilever' : 'a span';
     final head = l.ok ? 'PASS' : 'FAIL';
@@ -255,7 +264,7 @@ class BeamResult {
               'support the beam does not have';
     return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
         '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
-        '(cl 6-3-1-7, p.6-3-8): $tail';
+        '(cl 6-3-1-7, p.6-3-1-7): $tail';
   }
 
   /// What the bearing check says, in words, including when it was not
@@ -291,7 +300,7 @@ String? torsionReviewLine({
   return 'REVIEW | torsion: the beam carries '
       '${torsionKnm.toStringAsFixed(1)} kNm and no torsion steel was '
       'designed. No stirrup spacing is designed for this section, and the '
-      'shear links on this row are not a design (cl 4-3-4, torsion)';
+      'shear links on this row are not a design (torsion, cl 4-2-3, p.4-43)';
 }
 
 String? _firstUnmet(List<FlangeCondition> c, {bool skipThinFlange = false}) {
@@ -320,7 +329,7 @@ class FlangeCondition {
   final String text;
 }
 
-/// cl 6-8-2-2-3, printed p.6-84: in a seismic beam the first link sits 50 mm
+/// cl 6-8-2-2-2, printed p.6-84: in a seismic beam the first link sits 50 mm
 /// from the face of the support, and the links in the critical region are no
 /// further apart than the least of h/4, 8 × the smallest longitudinal bar, 24 ×
 /// the link diameter and 200 mm; over the rest of the span, no more than the
@@ -330,12 +339,32 @@ class FlangeCondition {
 /// given, or a beam whose frame nobody stated. A zero would read as "no links
 /// needed", which is the opposite of what the clause asks, and a guessed
 /// dimension is a spacing nobody can check.
+/// One line of the seismic stirrup table: what the clause asks, the number for
+/// this beam, and the clause and page it is printed on. The source is a field,
+/// not a comment, because a table without one turns into an opinion.
+class SeismicStirrupRow {
+  const SeismicStirrupRow({
+    required this.requirement,
+    required this.value,
+    required this.source,
+  });
+
+  final String requirement;
+
+  /// The number with its unit, or 'not applicable' with the reason.
+  final String value;
+
+  /// The clause and the printed page, e.g. 'cl 6-8-2-2-2 (د), p.6-84'.
+  final String source;
+}
+
 class SeismicStirrupLimits {
   const SeismicStirrupLimits({
     required this.endMm,
     required this.midMm,
     required this.governing,
     required this.note,
+    this.table = const [],
   });
 
   /// The first link's distance from the face of the support, mm. The clause
@@ -348,6 +377,12 @@ class SeismicStirrupLimits {
   /// Which of the four terms set [endMm], by the clause's own names.
   final String? governing;
 
+  /// One row per requirement the clause sets, each with the clause and page it
+  /// is printed on. A requirement that does not apply to this grade carries
+  /// 'not applicable' rather than a number, so a reader can see the difference
+  /// between a rule that is met and a rule that does not exist here.
+  final List<SeismicStirrupRow> table;
+
   /// Why the numbers are absent, or what they are. Never empty.
   final String note;
 
@@ -356,6 +391,8 @@ class SeismicStirrupLimits {
 
 SeismicStirrupLimits seismicStirrupLimits({
   required bool? seismic,
+  required DuctilityLevel? ductility,
+  required double fyMpa,
   required double depthMm,
   required double smallestLongitudinalMm,
   required double stirrupMm,
@@ -366,7 +403,7 @@ SeismicStirrupLimits seismicStirrupLimits({
       midMm: null,
       governing: null,
       note:
-          'cl 6-8-2-2-3: the beam is not stated as part of a seismic frame, so '
+          'cl 6-8-2-2-2: the beam is not stated as part of a seismic frame, so '
           'the critical-region spacing is not claimed. Stating it is what '
           'brings the check in.',
     );
@@ -377,7 +414,7 @@ SeismicStirrupLimits seismicStirrupLimits({
       midMm: null,
       governing: null,
       note:
-          'cl 6-8-2-2-3: not a seismic beam, so the critical-region spacing '
+          'cl 6-8-2-2-2: not a seismic beam, so the critical-region spacing '
           'does not apply. The ordinary shear spacing is the one on the row.',
     );
   }
@@ -392,19 +429,58 @@ SeismicStirrupLimits seismicStirrupLimits({
       midMm: null,
       governing: null,
       note:
-          'cl 6-8-2-2-3: needs $missing, which the section did not hold. No '
+          'cl 6-8-2-2-2: needs $missing, which the section did not hold. No '
           'spacing is printed rather than a spacing with a guessed term in it.',
     );
   }
+  if (ductility == null) {
+    return const SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'the beam is stated as seismic, but the frame ductility grade is not '
+          'stated: cl 6-8-2-2-2 (limited) caps the critical region at 200 mm '
+          'and cl 6-8-2-3-1 (adequate) at 150 mm, and the engine will not pick '
+          'one of two clauses for the reader.',
+    );
+  }
+  if (ductility == DuctilityLevel.belowLimited) {
+    return const SeismicStirrupLimits(
+      endMm: null,
+      midMm: null,
+      governing: null,
+      note:
+          'the frame is detailed below limited ductility, so neither beam '
+          'clause applies: cl 6-8-2-2-2 is written for limited ductility '
+          'frames and cl 6-8-2-3-1 for adequate ones. The ordinary shear '
+          'spacing is the one on the row.',
+    );
+  }
+
+  // The two grades differ in four places, and only one of them is a cap:
+  //
+  //   limited, cl 6-8-2-2-2 (د), p.6-84: h/4, 8 d_b, 24 d_s, 200 mm
+  //   adequate, cl 6-8-2-3-1 (هـ), p.6-86: h/4, 8 d_b at f_y 420 or 6 d_b at
+  //                                         f_y 500, 24 d_s, 150 mm
+  //
+  // The f_y split is the one that runs the other way: at f_y 500 the adequate
+  // clause allows 6 d_b where the limited clause keeps 8 d_b, so adequate is
+  // the wider rule there while it is the tighter one on the cap. A table that
+  // says 'adequate is always stricter' is wrong at 500.
+  final adequate = ductility == DuctilityLevel.adequate;
   final quarter = depthMm / 4;
-  final eightBars = 8 * smallestLongitudinalMm;
+  final barTerm = adequate && fyMpa >= 500
+      ? 6 * smallestLongitudinalMm
+      : 8 * smallestLongitudinalMm;
+  final barTermName = adequate && fyMpa >= 500 ? '6 d_b' : '8 d_b';
   final twentyFourLinks = 24 * stirrupMm;
-  const twoHundred = 200.0;
+  final cap = adequate ? 150.0 : 200.0;
   final terms = <String, double>{
     'h/4': quarter,
-    '8 d_b': eightBars,
+    barTermName: barTerm,
     '24 d_s': twentyFourLinks,
-    '200 mm': twoHundred,
+    '${cap.toStringAsFixed(0)} mm': cap,
   };
   var governing = 'h/4';
   var end = quarter;
@@ -414,16 +490,194 @@ SeismicStirrupLimits seismicStirrupLimits({
       governing = e.key;
     }
   }
-  final mid = depthMm / 2 < twoHundred ? depthMm / 2 : twoHundred;
+  final mid = depthMm / 2 < 200.0 ? depthMm / 2 : 200.0;
+  final clause = adequate ? '6-8-2-3-1' : '6-8-2-2-2';
+  final page = adequate ? '6-86' : '6-84';
   return SeismicStirrupLimits(
     endMm: end,
     midMm: mid,
     governing: governing,
     note:
-        'cl 6-8-2-2-3: first link 50 mm from the face of the support; '
+        'cl $clause, p.$page: first link 50 mm from the face of the support; '
         'critical region <= ${end.toStringAsFixed(0)} mm (set by $governing, '
-        'the least of h/4, 8 d_b, 24 d_s and 200); rest of the span '
-        '<= ${mid.toStringAsFixed(0)} mm (the lesser of h/2 and 200).',
+        'the least of h/4, $barTermName, 24 d_s and ${cap.toStringAsFixed(0)}); '
+        'rest of the span <= ${mid.toStringAsFixed(0)} mm (the lesser of h/2 '
+        'and 200).',
+    table: [
+      SeismicStirrupRow(
+        requirement: 'first link from the face of the support',
+        value: '${SeismicStirrupLimits.firstFromFaceMm.toStringAsFixed(0)} mm',
+        source: 'cl $clause ${adequate ? '(هـ)' : '(د)'}, p.$page',
+      ),
+      SeismicStirrupRow(
+        requirement: 'critical-region link spacing, the least of',
+        value:
+            'h/4 = ${quarter.toStringAsFixed(0)}, $barTermName = '
+            '${barTerm.toStringAsFixed(0)}, 24 d_s = '
+            '${twentyFourLinks.toStringAsFixed(0)}, cap '
+            '${cap.toStringAsFixed(0)} -> ${end.toStringAsFixed(0)} mm',
+        source: 'cl $clause ${adequate ? '(هـ)' : '(د)'}, p.$page',
+      ),
+      SeismicStirrupRow(
+        requirement: 'link spacing over the rest of the span',
+        value: 'the lesser of h/2 and 200 -> ${mid.toStringAsFixed(0)} mm',
+        source: 'cl $clause ${adequate ? '(و)' : '(هـ)'}, p.$page',
+      ),
+      SeismicStirrupRow(
+        requirement: 'concrete shear resistance in the critical region',
+        value: adequate
+            ? 'neglected: the shear is carried by the links alone'
+            : 'counted, as the ordinary shear check does',
+        source: adequate
+            ? 'cl 6-8-2-3-1 (د), p.6-86'
+            : 'cl 6-8-2-2-2 has no such item; the shear check stands',
+      ),
+      SeismicStirrupRow(
+        requirement: 'beam width and depth',
+        value: adequate
+            ? 'b >= 300 mm, h >= 250 mm'
+            : 'not applicable: the clause sets no minimum section',
+        source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+      ),
+      SeismicStirrupRow(
+        requirement: 'laps',
+        value: adequate
+            ? 'all laps on a tension basis; links in the lap at the lesser of '
+                  'h/4 and 100 mm; no lap inside the beam-column connection or '
+                  'the critical regions'
+            : 'not applicable: the clause sets no lap rule',
+        source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+      ),
+      // The line below is the one that keeps getting reapplied to beams. It is
+      // a column rule: cl 6-8-2-2-3 (أ), p.6-84 takes s0 from half the smallest
+      // section dimension, and no beam clause does. It is printed here, as a
+      // row that says it does not apply, so that the next reader sees the
+      // difference instead of re-deriving the confusion.
+      SeismicStirrupRow(
+        requirement: 'half the smallest section dimension',
+        value:
+            'not applicable: this is a column rule, cl 6-8-2-2-3(a), '
+            'p.6-84; it does not apply to beams',
+        source: 'cl 6-8-2-2-3 (أ), p.6-84',
+      ),
+    ],
+  );
+}
+
+/// cl ٤-٢-١-٢-٤-ج, ص.٤-١٠: the percentage floor on the actual concrete
+/// section. The clause gives it per steel: 0.25 percent for mild steel, and for
+/// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
+/// and a straight line between the two.
+///
+/// mildSteel null is the caller not having said which steel this beam is. The
+/// clause has no third percentage for an unknown steel, so the mild figure is
+/// taken: it is the larger of the two, and the note says it is a stand-in
+/// rather than an answer (a beam designed as mild is heavier, never lighter).
+double beamMinSteelPercent(double fcu, {bool? mildSteel}) {
+  if (mildSteel == null || mildSteel) return 0.25;
+  if (fcu <= 30) return 0.15;
+  if (fcu >= 40) return 0.18;
+  return 0.15 + (fcu - 30) / 10 * (0.18 - 0.15);
+}
+
+/// The actual concrete area A_c the percentage floor is taken on. It is the
+/// rectangle b x h plus the slab overhang when the flange is held and wider
+/// than the web. This is the correction: the engine took b·d, which is the
+/// area the steel acts on, not the area the concrete has.
+double beamConcreteAreaMm2({
+  required double widthMm,
+  required double depthMm,
+  double flangeWidthMm = 0,
+  double flangeThicknessMm = 0,
+}) {
+  final web = widthMm * depthMm;
+  if (flangeWidthMm <= widthMm || flangeThicknessMm <= 0) return web;
+  return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
+}
+
+/// The minimum steel of cl ٤-٢-١-٢-٤-ج, all three parts of it, kept separate
+/// so that a test can say which part it is checking:
+///
+///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
+///     over f_cu alone, not over the ratio.
+///  2. where the computed ratio mu = As/(b·d) is below mu_min, the ratio taken
+///     is mu + 0.30 percent, and that result does not exceed mu_min itself.
+///  3. the percentage floor of [beamMinSteelPercent], on A_c, not on b·d.
+///
+/// Part 2 is a cap, and it is written as the print writes it. At every f_cu and
+/// f_y the app designs for, 0.30 percent is larger than mu_min (mu_min is 0.281
+/// percent at f_cu 25 / f_y 400 and 0.225 percent at f_cu 25 / f_y 500), so the
+/// cap binds and the ratio floor is mu_min·b·d. The test says so in the open
+/// instead of leaving a term nobody can see working.
+class BeamMinSteel {
+  const BeamMinSteel({
+    required this.mm2,
+    required this.ratioFloorMm2,
+    required this.percentFloorMm2,
+    required this.muMin,
+    required this.mu,
+    required this.percent,
+    required this.acMm2,
+    required this.governing,
+    required this.note,
+  });
+
+  final double mm2, ratioFloorMm2, percentFloorMm2, muMin, mu, percent, acMm2;
+  final String governing;
+  final String note;
+}
+
+BeamMinSteel beamAsMinMm2({
+  required double widthMm,
+  required double effectiveDepthMm,
+  required double depthMm,
+  required double fcu,
+  required double fy,
+  required double asFlexMm2,
+  double flangeWidthMm = 0,
+  double flangeThicknessMm = 0,
+  bool? mildSteel,
+}) {
+  final bd = widthMm * effectiveDepthMm;
+  final muMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy);
+  final mu = bd <= 0 ? 0.0 : asFlexMm2 / bd;
+  // Part 2, written as the print writes it: where the computed ratio is below
+  // mu_min the ratio taken is the computed plus 0.30 percent, and the result
+  // does not pass mu_min. Above mu_min the clause's floor is mu_min·b·d and the
+  // flexure is already larger, so this floor stays the clause's number and is
+  // not restated as the flexural steel.
+  final ratio = mu < muMin ? minOf2(mu + 0.003, muMin) : muMin;
+  final ratioFloorMm2 = ratio * bd;
+  final acMm2 = beamConcreteAreaMm2(
+    widthMm: widthMm,
+    depthMm: depthMm,
+    flangeWidthMm: flangeWidthMm,
+    flangeThicknessMm: flangeThicknessMm,
+  );
+  final percent = beamMinSteelPercent(fcu, mildSteel: mildSteel);
+  final percentFloorMm2 = percent / 100 * acMm2;
+  final ratioGoverns = ratioFloorMm2 >= percentFloorMm2;
+  final mm2 = ratioGoverns ? ratioFloorMm2 : percentFloorMm2;
+  final steelWord = mildSteel == null
+      ? 'steel not said, so the mild 0.25 percent stands in for it'
+      : mildSteel
+      ? 'mild steel, 0.25 percent'
+      : 'deformed steel, $percent percent at f_cu $fcu';
+  return BeamMinSteel(
+    mm2: mm2,
+    ratioFloorMm2: ratioFloorMm2,
+    percentFloorMm2: percentFloorMm2,
+    muMin: muMin,
+    mu: mu,
+    percent: percent,
+    acMm2: acMm2,
+    governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
+    note:
+        'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
+        '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
+        'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
+        '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
+        '${acMm2.toStringAsFixed(0)} mm2 (${percentFloorMm2.toStringAsFixed(0)} mm2)',
   );
 }
 
@@ -447,6 +701,13 @@ BeamResult designBeam({
   /// width entered by hand is not used: a flange the engine cannot bound is
   /// not a flange it will design on.
   double flangeLimitMm = 0,
+
+  /// The frame's ductility grade, from the seismic project. Null means it was
+  /// not stated, and then a beam stated as seismic gets no critical-region
+  /// spacing rather than the limited grade's: cl 6-8-2-2-2 and cl 6-8-2-3-1
+  /// ask for different numbers, and the engine does not choose between two
+  /// clauses on the reader's behalf.
+  DuctilityLevel? ductility,
 
   /// The flange (slab) thickness over this beam, mm. 0 means it was not held,
   /// and then the conditions of cl 6-3-1-9 that need it are not claimed.
@@ -480,22 +741,51 @@ BeamResult designBeam({
   double bearingReactionKN = 0,
   double resistingAreaMm2 = 0,
 
-  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is the
+  /// cl 6-8-2-2-2: whether this beam is part of a seismic frame. Null is the
   /// caller not having said, and then the critical-region spacing is not
   /// claimed - the clause's limits are not applied to a beam nobody said was
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
+
+  /// cl ٤-٢-١-٢-٤-ج: which steel the beam is, because the percentage floor is
+  /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
+  /// caller not having said, and then the mild figure stands in and the note
+  /// says so.
+  bool? mildSteel,
+
+  /// The effective depths the laid-out bars give, when the caller has laid
+  /// them out. Null keeps the assumption below, which is what a caller with no
+  /// layout has to work with.
+  double? dBottomOverride,
+  double? dTopOverride,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  final dB = depth - cover - stirrup - bottomBar / 2;
+  // Read off the bars when the caller laid them out. The assumption it falls
+  // back to is one row at the bottom and two at the top, and neither is what
+  // the drawing shows: see beamLayerDepthMm in bar_schedule.dart.
+  final dB = dBottomOverride ?? depth - cover - stirrup - bottomBar / 2;
   final dT =
+      dTopOverride ??
       depth -
-      cover -
-      stirrup -
-      (topBar > stirrup ? topBar : stirrup) -
-      (25 > topBar ? 25 : topBar) / 2;
-  final asMinTotalMm2 = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy) * width * dB;
+          cover -
+          stirrup -
+          (topBar > stirrup ? topBar : stirrup) -
+          (25 > topBar ? 25 : topBar) / 2;
+  // cl ٤-٢-١-٢-٤-ج, all three parts of it. asMinFor is the floor for a given
+  // flexural requirement, because part 2 of the clause is stated against the
+  // computed ratio: the floor is not a constant of the section.
+  BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(
+    widthMm: width,
+    effectiveDepthMm: dB,
+    depthMm: depth,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asFlexMm2,
+    flangeWidthMm: flangeWidth,
+    flangeThicknessMm: flangeThicknessMm,
+    mildSteel: mildSteel,
+  );
   final q = qSupport * 1000 / (width * dB);
   final sqFc = sqrtOf(fcu / 1.5);
   // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
@@ -512,6 +802,12 @@ BeamResult designBeam({
   // slab does not deliver.
   final String? flangeReview = flangeWidth <= 0
       ? null
+      : flangeThicknessMm <= 0
+      ? 'REVIEW | flange: a width of ${flangeWidth.toStringAsFixed(0)} mm was '
+            'entered and the flange thickness was not, so the section is '
+            'designed as a rectangle of the web width (cl 6-3-1-9 (4), '
+            'printed p.6-39: a flange thinner than half the web is not a '
+            'T beam, and an unstated thickness is not a stated one)'
       : flangeLimitMm <= 0
       ? 'REVIEW | flange: a width of ${flangeWidth.toStringAsFixed(0)} mm was '
             'entered and the clause limit was not computed for this line, so the '
@@ -537,8 +833,13 @@ BeamResult designBeam({
   // cl 6-3-1-9 (4): a flange thinner than half the web does not make the beam
   // a T beam. The design then falls back to the rectangle, which is a design,
   // not a refusal: counting the flange anyway would be the error.
+  // A thickness of zero is not a thin flange: it is a flange whose thickness
+  // nobody stated, and cl 6-3-1-9 (4) only lets the flange be counted when it
+  // is at least half the web. Reading "zero" as "not thin" counted a flange
+  // that was never stated and designed the beam on a slab depth that does not
+  // exist in the project.
   final bool flangeThin =
-      flangeThicknessMm > 0 && flangeThicknessMm < width / 2;
+      flangeThicknessMm <= 0 || flangeThicknessMm < width / 2;
   final bool flanged = flangeWidth > 0 && !flangeThin;
   bf = !flanged
       ? width
@@ -634,6 +935,8 @@ BeamResult designBeam({
     final x = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
   }
+  final asMin = asMinFor(asPosFlex);
+  final asMinTotalMm2 = asMin.mm2;
   // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
   // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
   final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
@@ -686,6 +989,7 @@ BeamResult designBeam({
       flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
+      kKlimFor(fy) * fcd * width * dB * dB / 1e6,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -825,6 +1129,7 @@ BeamResult designBeam({
     flexureAs(muNegLeft, dT, fcd, fyd, b: width),
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
+    kKlimFor(fy) * fcd * width * dB * dB / 1e6,
     q,
     qcu,
     q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
@@ -859,6 +1164,8 @@ BeamResult designBeam({
     unbracedNote,
     seismicStirrupLimits(
       seismic: seismicBeam,
+      ductility: ductility,
+      fyMpa: fy,
       depthMm: depth,
       smallestLongitudinalMm: bottomBar < topBar ? bottomBar : topBar,
       stirrupMm: stirrupBar,

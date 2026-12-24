@@ -48,6 +48,7 @@ import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
 import '../charts_screen.dart';
+import '../tools_screen.dart';
 import '../app_identity.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
@@ -95,6 +96,7 @@ class _HomePremiumState extends State<HomePremium> {
     // The tile opens the app's own beam lines, so the tile says what it is. The
     // workbook comparison lives inside a line's screen when a file is open.
     _Module(
+      'beams',
       'Beams',
       'Flexure, shear, stirrups',
       GlyphKind.beam,
@@ -102,6 +104,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const BeamsScreen(),
     ),
     _Module(
+      'slabs',
       'Slabs',
       'Solid, flat, panel tables',
       GlyphKind.slab,
@@ -109,6 +112,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const SlabScreen(),
     ),
     _Module(
+      'punching',
       'Punching',
       'Critical perimeter, both methods',
       GlyphKind.punch,
@@ -116,6 +120,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PunchingScreen(),
     ),
     _Module(
+      'columns',
       'Columns',
       'Axial and biaxial',
       GlyphKind.column,
@@ -123,6 +128,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(ColumnScreen()),
     ),
     _Module(
+      'rigid-frame',
       'Rigid frame',
       'One bay, monolithic joint',
       GlyphKind.analysis,
@@ -130,6 +136,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PortalFrameScreen(),
     ),
     _Module(
+      'walls',
       'Walls',
       'Shear walls, both routes',
       GlyphKind.wall,
@@ -137,6 +144,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const WallsScreen(),
     ),
     _Module(
+      'footings',
       'Footings',
       'Isolated footings',
       GlyphKind.footing,
@@ -144,6 +152,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(FootingScreen()),
     ),
     _Module(
+      'pile-cap',
       'Pile cap',
       'Caps and anchorage',
       GlyphKind.pileCap,
@@ -151,6 +160,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(PileCapScreen()),
     ),
     _Module(
+      'stairs',
       'Stairs',
       'One flight, one-way slab',
       GlyphKind.slab,
@@ -158,6 +168,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const StairsScreen(),
     ),
     _Module(
+      'levels',
       'Levels',
       'Benchmark and the survey',
       GlyphKind.slab,
@@ -165,6 +176,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LevelsScreen(),
     ),
     _Module(
+      'load-chain',
       'Load chain',
       'Slab to beam to column to soil',
       GlyphKind.analysis,
@@ -172,6 +184,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LoadChainScreen(),
     ),
     _Module(
+      'schedules',
       'Schedules',
       'Bars, counts, weights',
       GlyphKind.schedule,
@@ -179,6 +192,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const ScheduleScreen(),
     ),
     _Module(
+      'analysis',
       'Analysis',
       'The frame, line by line',
       GlyphKind.analysis,
@@ -189,6 +203,7 @@ class _HomePremiumState extends State<HomePremium> {
     // a truss or the project's own frame, and the unit-load line that goes with
     // them. It reads the open project, so it sits beside Analysis.
     _Module(
+      'influence',
       'Influence',
       'N, Q, M and influence lines',
       GlyphKind.analysis,
@@ -196,6 +211,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const InfluenceScreen(),
     ),
     _Module(
+      'reports',
       'Reports',
       'The set, as one PDF',
       GlyphKind.reports,
@@ -207,6 +223,20 @@ class _HomePremiumState extends State<HomePremium> {
   /// The design pages he can enter now, two to a row. They are not part of his
   /// module grid, so the count on that grid stays his.
   List<Widget> _designPages(BuildContext context) => [
+    // The tools section he asked for. It leads the grid because it is the page
+    // he reaches for when he wants to work a number out rather than design an
+    // element, and the bar below carries the same door for a thumb.
+    _DesignPage(
+      key: const ValueKey('home-page-tools'),
+      title: tr('Tools'),
+      subtitle: tr('Analysis, loads, checks, charts'),
+      icon: Icons.calculate_outlined,
+      glyph: GlyphKind.tools,
+      accent: MColors.blue500,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const ToolsScreen())),
+    ),
     _DesignPage(
       key: const ValueKey('home-page-loads'),
       title: tr('Loads'),
@@ -391,6 +421,8 @@ class _HomePremiumState extends State<HomePremium> {
                 padding: const EdgeInsets.fromLTRB(22, 14, 22, 96),
                 children: [
                   _Header(),
+                  const SizedBox(height: 14),
+                  const _PreviewBanner(),
                   if (AppState.instance.storageError != null) ...[
                     const SizedBox(height: 14),
                     _StorageBanner(message: AppState.instance.storageError!),
@@ -478,7 +510,15 @@ class _HomePremiumState extends State<HomePremium> {
                           for (final m in _modules)
                             SizedBox(
                               width: w,
-                              child: _Tile(module: m),
+                              // A tile carries a name a test can hold: the
+                              // audit that asks "can he get to this screen"
+                              // taps the tile, and a tile found by its title
+                              // text is ambiguous where two tiles share a
+                              // title (the Slabs module and the Slabs page).
+                              child: _Tile(
+                                key: ValueKey<String>('home-module-${m.id}'),
+                                module: m,
+                              ),
                             ),
                         ],
                       );
@@ -520,6 +560,69 @@ class _StorageBanner extends StatefulWidget {
 
   @override
   State<_StorageBanner> createState() => _StorageBannerState();
+}
+
+/// The strip that says this binary is a preview, first thing on the page and
+/// in both languages whatever language the app is in. A preview that reads like
+/// a release is the one thing this build must not be: the numbers on these
+/// screens are still being checked against his sheet, and a person who takes one
+/// of them to site has to see on the page itself that he must not.
+class _PreviewBanner extends StatelessWidget {
+  const _PreviewBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.palette.review;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: accent.withValues(alpha: 0.55)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 5),
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'نسخة تجريبية، مش للاستخدام في التنفيذ',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.45,
+                    color: accent,
+                  ),
+                ),
+                Text(
+                  'PREVIEW BUILD · NOT FOR CONSTRUCTION USE',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                    height: 1.45,
+                    color: accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _StorageBannerState extends State<_StorageBanner> {
@@ -948,12 +1051,21 @@ enum _Engine { evaluator, ownEngine, none }
 
 class _Module {
   const _Module(
+    this.id,
     this.title,
     this.subtitle,
     this.glyph,
     this.engine,
     this.builder,
   );
+
+  /// A name the code and the tests hold, separate from the title he reads.
+  ///
+  /// The tile's key is built from this, not from the title: a key built from a
+  /// title breaks the moment the title is reworded, and the test that walks to
+  /// the screen would then fail for a reason that has nothing to do with
+  /// whether he can open it.
+  final String id;
   final String title, subtitle;
   final GlyphKind glyph;
   final _Engine engine;
@@ -987,7 +1099,7 @@ class _Module {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.module});
+  const _Tile({super.key, required this.module});
   final _Module module;
 
   @override
@@ -1248,9 +1360,16 @@ class _Bar extends StatelessWidget {
                     Navigator.of(context)
                         .push(appRoute<void>((_) => const ProjectsScreen())),
               ),
-              // No screen sits behind Tools yet, so the item stays inert
-              // rather than pretending to go somewhere.
-              _BarItem(icon: Icons.build_outlined, label: tr('Tools')),
+              // The tools section: every aid that helps work a number out.
+              // The item was inert until the section existed; a bar item with
+              // no screen behind it is a label, and this one has a screen now.
+              _BarItem(
+                icon: Icons.build_outlined,
+                label: tr('Tools'),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const ToolsScreen())),
+              ),
               _BarItem(
                 icon: Icons.settings_outlined,
                 label: tr('Settings'),
