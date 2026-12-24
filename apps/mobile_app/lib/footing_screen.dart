@@ -597,6 +597,53 @@ class _FootingScreenState extends State<FootingScreen> {
   /// The inputs the design comes from: one row per column, each number the
   /// engineer's own. A field that does not parse keeps the value it had and the
   /// row says so rather than designing on a number nobody typed.
+  /// One of the sheet's assumptions: a label, the number, its unit, the cell it
+  /// comes from and what it drives. The cell is printed because a value that
+  /// came from his workbook should be checkable against it in one look.
+  Widget _assumptionRow(
+    String label,
+    String unit,
+    double value,
+    String cell,
+    String drives,
+    void Function(double) onChanged,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    color: context.palette.ink,
+                  ),
+                ),
+              ),
+              _numField(unit, value, onChanged),
+            ],
+          ),
+          Text(
+            '$cell · $drives',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              height: 1.35,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
@@ -607,13 +654,18 @@ class _FootingScreenState extends State<FootingScreen> {
       const SizedBox(height: 6),
       Row(
         children: [
-          Text(
-            tr('Allowable bearing kN/m2'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              color: context.palette.ink,
+          // The label takes the room that is left rather than pushing the row
+          // past the screen edge: with the refusal note beside it, this row
+          // overflowed by 73 px at 360 dp.
+          Expanded(
+            child: Text(
+              tr('Allowable bearing kN/m2'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: context.palette.ink,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -622,21 +674,21 @@ class _FootingScreenState extends State<FootingScreen> {
             _project.config.qAllow ?? 0,
             (v) => setState(() => _project.setAllowableBearing(v)),
           ),
-          if (_project.config.qAllow == null)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                tr('not entered: no footing is designed'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9,
-                  color: context.palette.fail,
-                ),
-              ),
-            ),
         ],
       ),
+      if (_project.config.qAllow == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            tr('not entered: no footing is designed'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              color: context.palette.fail,
+            ),
+          ),
+        ),
       const SizedBox(height: 12),
       SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 6),
@@ -681,6 +733,43 @@ class _FootingScreenState extends State<FootingScreen> {
       SectionLabel(
         trf('{0} COLUMNS', ['${rows.length}']),
         trailing: tr('the design follows these'),
+      ),
+      const SizedBox(height: 12),
+      // The sheet's three assumptions, as fields rather than engine constants.
+      // They were defaults equal to his workbook's values, which is worse than
+      // a wrong default: the numbers were right by coincidence and nothing on
+      // the screen said the value had never been asked for.
+      SectionLabel(
+        tr('The sheet\'s assumptions'),
+        trailing: tr('FROM HIS WORKBOOK'),
+      ),
+      const SizedBox(height: 6),
+      _assumptionRow(
+        tr('Working space'),
+        tr('m'),
+        _project.config.workingSpaceM,
+        'Inputs!C96',
+        tr('drives the excavation and the backfill'),
+        (v) => setState(() => _project.setWorkingSpace(v)),
+      ),
+      _assumptionRow(
+        tr('Blinding thickness'),
+        tr('mm'),
+        _project.config.leanThicknessMm,
+        'Inputs!C95',
+        tr('drives the plain concrete quantity'),
+        (v) => setState(() => _project.setLeanThickness(v)),
+      ),
+      _assumptionRow(
+        tr('Assumed thickness for soil pressure'),
+        tr('m'),
+        _project.config.assumedThicknessM,
+        'Inputs!C93',
+        tr(
+          'مفترض لحساب الوزن: the net allowable pressure is computed on this, '
+          'not on the designed thickness',
+        ),
+        (v) => setState(() => _project.setAssumedThickness(v)),
       ),
       const SizedBox(height: 8),
       for (var i = 0; i < rows.length; i++) _inputRow(i, rows[i]),
