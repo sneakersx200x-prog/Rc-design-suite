@@ -133,8 +133,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
     widget.model ?? AppState.instance.model,
     overrides: _overrides,
     config: ColumnsConfig(
-      fcu: materialsFromAppState().fcu ?? 30,
-      fy: materialsFromAppState().fy ?? 400,
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
     ),
   );
 

@@ -133,8 +133,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // The project's concrete and steel, not the engine's 30/400.
     config: ColumnsConfig(
       floorsPerGroup: widget.floorsPerGroup ?? 3,
-      fcu: materialsFromAppState().fcu ?? 30,
-      fy: materialsFromAppState().fy ?? 400,
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
       braceWallsConcrete: _braceWalls,
       braceSymmetric: _braceSymmetric,
       braceNoLargeOpenings: _braceNoLargeOpenings,

@@ -38,8 +38,6 @@ const Set<String> projectOwned = {
 const Set<String> knownDefaults = {
   'lib/beam_design.dart fcu',
   'lib/beam_design.dart fy',
-  'lib/column_engine.dart fcu',
-  'lib/column_engine.dart fy',
   'lib/ld_code.dart fcu',
   'lib/ld_code.dart fy',
   'lib/ld_rule.dart fcu',
