@@ -9,17 +9,23 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/model_footings.dart';
-import 'package:astruct/project_store.dart';
+
+import 'app_frame.dart';
 
 void main() {
   // The pads are the project's design, so the test gives the app a project that
   // holds them: a project with no footings of its own draws none.
   setUp(() {
     FootingsProject.resetShared();
-    AppState.instance.project = Project(name: 'test');
-    // The soil has to be able to carry something, or the design refuses and no
-    // pad reaches the model.
+    AppState.instance.startProjectIfNone('model footings test');
+    enterLoads();
+    AppState.instance.touch('model', 'fcu', 30.0);
+    AppState.instance.touch('model', 'fy', 400.0);
+    AppState.instance.reseedFootingsFromChain();
+    // A footing is sized on the soil report's capacity, so a project without one has no footings.
     FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+    FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
     AppState.instance.saveFootings();
   });
   tearDown(() {
