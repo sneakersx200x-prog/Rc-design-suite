@@ -12,6 +12,7 @@ import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/dxf/stair_sheet.dart';
 import 'package:astruct/footing_engine.dart';
+import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stairs_project.dart';
 
 import 'dxf_guard.dart';
@@ -20,11 +21,15 @@ import 'fixtures/his_project.dart';
 void main() {
   final model = hisProject().model;
   final covers = const CoverInputs(durabilityCoverMm: 35);
-  final stair = StairsProject()..covers = covers;
+  final stair = StairsProject(
+    base: const StairInput(fcu: 30, coverMm: 20),
+  )..covers = covers;
+  // A footing is sized on the soil report's capacity, so a project without one has no footings.
+  final footings = footingsForModel(model, config: sampleFootingsConfig);
   final sheets = builtShopSheets(
     model: model,
     columns: convergeColumns(model).design,
-    footings: footingsForModel(model),
+    footings: footings,
     projectName: 'Set guard',
     levelNote: '-1.500 m',
     coverNote: '50 mm',
