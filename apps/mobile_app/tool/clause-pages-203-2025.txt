@@ -112,3 +112,4 @@
 4-2-5-4|4-38|118|المقاومة القصوى لقوى القص الرأسية
 4-2-5-2|4-53|133|تثبيت صلب تسليح القص - item a cites 4-2-5-1-b and Eq 4-66; footer confirms p.4-53
 6-8-3-6|6-93|286|العناصر الإنشائية التي لا تعتبر جزءاً من النظام المقاوم للزلازل - item a ductility requirement
+6-8-2-2-3|6-84|275|أعمدة الإطارات ذات المطاولة المحدودة - item a s_o limits: 8x smallest bar, 24x column stirrup dia, half the smaller column dimension. Above it items د,ه give the beam critical-region stirrup limits (quarter depth, 8 bar dia, 24 stirrup dia, 200 mm)
