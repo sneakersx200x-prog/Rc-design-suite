@@ -44,7 +44,8 @@ class ProjectVerdict {
   int get review =>
       _elements.values.where((s) => s == ElementStatus.review).length;
 
-  int get failed => _elements.values.where((s) => s == ElementStatus.fail).length;
+  int get failed =>
+      _elements.values.where((s) => s == ElementStatus.fail).length;
 
   /// Records what a screen just computed for one element. The key is the
   /// screen's own name for the element, so a second computation of the same

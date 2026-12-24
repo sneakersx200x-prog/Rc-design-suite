@@ -907,9 +907,8 @@ class _ProjectCard extends StatelessWidget {
                     label: tr('Open the 3D model'),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(context).push(
-                        appRoute<void>((_) => const Model3DScreen()),
-                      ),
+                      onTap: () => Navigator.of(context)
+                          .push(appRoute<void>((_) => const Model3DScreen())),
                       child: Stack(
                         children: [
                           Positioned.fill(
@@ -952,10 +951,7 @@ class _ProjectCard extends StatelessWidget {
                   )
                 : Opacity(
                     opacity: 0.55,
-                    child: const IsoFrame(
-                      showDimensions: false,
-                      compact: true,
-                    ),
+                    child: const IsoFrame(showDimensions: false, compact: true),
                   ),
           ),
         ],
@@ -1117,9 +1113,7 @@ class _GuideTile extends StatelessWidget {
         appRoute<void>(
           (_) => GuideStepsScreen(
             title: tr('The design guide'),
-            subtitle: tr(
-              'ECP 203/2025 · every step, its clause and its page',
-            ),
+            subtitle: tr('ECP 203/2025 · every step, its clause and its page'),
             // The steps are the four guides the app already carries, read
             // through the functions that build them - not a list written here.
             steps: [
@@ -1205,42 +1199,41 @@ class _ProjectVerdict extends StatelessWidget {
     final fail = v.failed;
 
     Widget cell(String label, Color tone, int? n) => Expanded(
-          child: Column(
+      child: Column(
+        children: [
+          Text(
+            n == null ? '\u2014' : '$n',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: nothingComputed ? p.mutedDeep : p.ink,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
               Text(
-                n == null ? '\u2014' : '$n',
+                label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: nothingComputed ? p.mutedDeep : p.ink,
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  color: p.muted,
                 ),
-              ),
-              const SizedBox(height: 5),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 5,
-                    height: 5,
-                    decoration:
-                        BoxDecoration(color: tone, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 10.5,
-                      color: p.muted,
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
-        );
+        ],
+      ),
+    );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),

@@ -365,42 +365,42 @@ class _ChoiceRow<T> extends StatelessWidget {
         border: Border.all(color: p.border, width: 0.5),
       ),
       child: Row(
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 12.5,
-            color: p.textPrimary,
-          ),
-        ),
-        const Spacer(),
-        GestureDetector(
-          onTap: () {
-            final i = options.indexOf(value);
-            onChanged(options[(i + 1) % options.length]);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(color: p.border),
-              color: p.surfaceAlt,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12.5,
+              color: p.textPrimary,
             ),
-            child: Text(
-              text(value),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: p.textPrimary,
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap: () {
+              final i = options.indexOf(value);
+              onChanged(options[(i + 1) % options.length]);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(color: p.border),
+                color: p.surfaceAlt,
+              ),
+              child: Text(
+                text(value),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: p.textPrimary,
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
       ),
     );
   }
