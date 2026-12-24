@@ -50,11 +50,11 @@ class EquationSource {
 
   /// The material reduction factors. The two divisors were read on p.4-4: the
   /// block is 0.67 f_cu / gamma_c and Eq 4-1 divides the steel by gamma_s. The
-  /// values 1.5 and 1.15 are the code's own, but their page (the materials
-  /// chapter) has not been opened, so they are still marked as unchecked.
+  /// values 1.5 and 1.15 are read on page 3-5, clause 3-2-1-2-3, Eq [3-15-a]
+  /// and Eq [3-15-b]: gamma_c = 1.50 and gamma_s = 1.15.
   static const String strengths =
-      'ECP 203 p.4-4 (0.67 f_cu/gamma_c, f_y/gamma_s); '
-      'the values 1.5 and 1.15 UNVERIFIED';
+      'ECP 203 Eq 3-15-a/b, p.3-5 (gamma_c 1.50, gamma_s 1.15); '
+      'the block 0.67 f_cu/gamma_c and f_y/gamma_s on p.4-4';
 
   /// His sheet, not the code.
   static const String office = 'office rule: his sheet';

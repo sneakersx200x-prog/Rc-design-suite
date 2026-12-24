@@ -30,6 +30,11 @@
 #   p.4-11. The equation number and the page were both read; the clause number
 #   is written here in the form the register uses (ح for 8, not 4).
 4-2-1-2
+# verified - read on printed p.3-5 (PDF 79) in the 2025 copy: 3-2-1-2-3 is the
+#   resistance-reduction-factor clause, and it prints gamma_c = 1.50 as Eq
+#   [3-15-a] and gamma_s = 1.15 as Eq [3-15-b], with the e/t increase for members
+#   under axial compression and bending as [3-16-a] and [3-16-b].
+3-2-1-2-3
 # text prints. A number in this group is a claim this repository stands behind.
 #
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
