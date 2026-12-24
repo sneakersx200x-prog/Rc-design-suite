@@ -1764,12 +1764,6 @@ const Map<String, String> _ar = {
   'The frame, solved and drawn, before anything is designed on it.':
       'الإطار محلول ومرسوم، قبل ما يتصمم عليه أي عنصر.',
   'Influence lines': 'خطوط التأثير',
-  'Influence': 'خطوط التأثير',
-  'Wind': 'الرياح',
-  'Load chain': 'سلسلة الحمل',
-  'Aggregate': 'الركام',
-  'Levels': 'المناسيب',
-  'Geotech': 'الجيوتقني',
   // The tools page's own lines and its entries' subtitles.
   'Everything that helps work a number out, and is not the design of a member.':
       'كل اللي بيساعد في الحساب، ومش تصميم عنصر.',
@@ -2040,7 +2034,6 @@ const Map<String, String> _ar = {
   'no, see the five below': 'لأ، بص على الخمسة اللي تحت',
   'V to q to the pressure': 'من V لـ q للضغط',
   'Boreholes, piles': 'الجسات والخوازيق',
-  'Building': 'المبنى',
   'Elevation, floors, loads': 'المناسيب والأدوار والأحمال',
   'Two columns, one base': 'عمودين وقاعدة واحدة',
   'Hollow block': 'بلوك مفرغ',

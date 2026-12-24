@@ -1,3 +1,4 @@
+import 'dart:io';
 // Home, drawn on the splash's sheet: the same hairlines, the same blueprint
 // grid, the same dimension and bubble vocabulary. The project card carries a
 // miniature of the elevation, the tiles carry drawn marks, and every module
@@ -7,6 +8,7 @@
 // and says NOT AVAILABLE, and the only verdict words on the screen are the
 // sheet's own.
 
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../influence/influence_screen.dart';
@@ -346,7 +348,7 @@ class _HomePremiumState extends State<HomePremium> {
                 // The bottom padding clears the navigation bar and adds a
                 // margin, so the last row of modules is reachable in full
                 // instead of being cut off mid-title.
-                padding: const EdgeInsets.fromLTRB(22, 14, 22, 96),
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 132),
                 children: [
                   _Header(),
                   if (AppState.instance.storageError != null) ...[
@@ -831,7 +833,15 @@ class _GuideTile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_left, size: 18, color: p.muted),
+            // The arrow points the way the page reads: right in English, left
+            // in Arabic. A left arrow in an English page points backwards.
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left
+                  : Icons.chevron_right,
+              size: 18,
+              color: p.muted,
+            ),
           ],
         ),
       ),
@@ -958,11 +968,49 @@ class _Hero extends StatelessWidget {
 
   final VoidCallback? onTap;
 
+  /// The two dimensions drawn over the picture, in metres, or null when the
+  /// project has not been given a grid: a project with no bays has no size, and
+  /// a size printed on it would be the app's own arithmetic, not his building.
+  static ({double along, double across})? _size(Project? project) {
+    if (project == null) return null;
+    if (!project.has('model', 'xSpans') || !project.has('model', 'ySpans')) {
+      return null;
+    }
+    final xs = project.numbers('model', 'xSpans', const <double>[]);
+    final ys = project.numbers('model', 'ySpans', const <double>[]);
+    if (xs.isEmpty || ys.isEmpty) return null;
+    final along = xs.fold<double>(0, (a, b) => a + b);
+    final across = ys.fold<double>(0, (a, b) => a + b);
+    if (along <= 0 || across <= 0) return null;
+    return (along: along, across: across);
+  }
+
+  /// The engineer's own picture when he chose one, the app's otherwise. A path
+  /// that no longer resolves falls back to the app's picture instead of a
+  /// blank card, because a file he moved is not a project without a picture.
+  static ImageProvider _picture(Project? project) {
+    final path = project?.imagePath;
+    if (path != null && path.isNotEmpty) return FileImage(File(path));
+    return const AssetImage('assets/brand/hero.jpg');
+  }
+
+  Future<void> _choosePicture(BuildContext context) async {
+    final project = AppState.instance.project;
+    if (project == null) return;
+    final picked = await FilePicker.pickFiles(type: FileType.image);
+    final path = picked.isEmpty ? null : picked.first.path;
+    if (path == null) return;
+    project.imagePath = path;
+    await AppState.instance.store.save(project);
+    AppState.instance.revision.value++;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final project = AppState.instance.project;
     final name = project?.name;
+    final size = _size(project);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -970,6 +1018,10 @@ class _Hero extends StatelessWidget {
           flex: 5,
           child: GestureDetector(
             onTap: onTap,
+            // A long press on the picture chooses the project's own picture.
+            // The short press stays the way into the 3D, which is what the
+            // picture is for; the long one is the only way to change it.
+            onLongPress: () => _choosePicture(context),
             behavior: HitTestBehavior.opaque,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
@@ -978,14 +1030,12 @@ class _Hero extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(
-                      'assets/brand/hero.jpg',
+                    Image(
+                      image: _picture(project),
                       fit: BoxFit.cover,
-                      // The picture is the entry to the 3D, so it says so: a
-                      // frame and a cube in the corner, the same mark the tiles
-                      // use for the model.
                       errorBuilder: (_, __, ___) => ColoredBox(color: p.card),
                     ),
+                    if (size != null) ..._dimensions(p, size),
                     Positioned(
                       left: 4,
                       bottom: 4,
@@ -1031,9 +1081,6 @@ class _Hero extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                // The code is always there; the site and the type are printed
-                // when the project carries them, and nothing is left behind for
-                // the ones it does not.
                 _heroLine(project),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -1051,6 +1098,74 @@ class _Hero extends StatelessWidget {
       ],
     );
   }
+
+  /// The plan's two overall dimensions, drawn the way a sheet draws them: the
+  /// length along the top and the width down the side, each on its own
+  /// dimension line with a tick at both ends. They are the sums of the project's
+  /// own bays, computed here rather than typed, so a bay he edits moves them.
+  List<Widget> _dimensions(
+    SheetPalette p,
+    ({double along, double across}) size,
+  ) {
+    final label = TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: 8.5,
+      height: 1,
+      color: p.ink,
+    );
+    return [
+      Positioned(
+        top: 2,
+        left: 14,
+        right: 14,
+        child: Column(
+          children: [
+            // A chip behind the figure: a dimension printed straight onto a
+            // photograph is unreadable wherever the picture is busy.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+              decoration: BoxDecoration(
+                color: p.card.withValues(alpha: 0.88),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: Text(_metres(size.along), style: label),
+            ),
+            const SizedBox(height: 1),
+            Container(height: 0.7, color: p.ink.withValues(alpha: 0.55)),
+          ],
+        ),
+      ),
+      Positioned(
+        top: 16,
+        bottom: 16,
+        right: 3,
+        child: RotatedBox(
+          quarterTurns: 3,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                decoration: BoxDecoration(
+                  color: p.card.withValues(alpha: 0.88),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: Text(_metres(size.across), style: label),
+              ),
+              const SizedBox(height: 1),
+              Container(
+                height: 0.7,
+                width: 34,
+                color: p.ink.withValues(alpha: 0.55),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  static String _metres(double v) => '${v.toStringAsFixed(2)} ${tr('m')}';
 }
 
 String _heroLine(Project? project) {

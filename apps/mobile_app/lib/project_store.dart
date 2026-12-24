@@ -48,6 +48,7 @@ class Project {
     this.sourceSha,
     this.site,
     this.type,
+    this.imagePath,
     DateTime? created,
     DateTime? modified,
   }) : modules = modules ?? <String, Map<String, dynamic>>{},
@@ -74,6 +75,10 @@ class Project {
 
   /// One of the kinds the new-project screen offers, or null.
   String? type;
+
+  /// The picture the engineer chose for this project, as a path on this phone.
+  /// Absent means he never chose one, and the app's own hero is drawn instead.
+  String? imagePath;
 
   /// The other projects on this phone that carry this one's numbers, when the
   /// old rename left two files for one project. Empty for a project that is
@@ -154,6 +159,7 @@ class Project {
     'modified': modified.toIso8601String(),
     'source': {'build': sourceBuild, 'sha': sourceSha},
     if (site != null) 'site': site,
+    if (imagePath != null) 'image': imagePath,
     if (type != null) 'type': type,
     'modules': modules,
   };
@@ -185,6 +191,7 @@ class Project {
       engineVersion: (json['engine'] as num?)?.toInt() ?? 1,
       site: json['site'] as String?,
       type: json['type'] as String?,
+      imagePath: json['image'] as String?,
       modules: modules,
       sourceBuild: src is Map ? src['build'] as String? : null,
       sourceSha: src is Map ? src['sha'] as String? : null,
