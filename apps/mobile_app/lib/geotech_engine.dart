@@ -1102,6 +1102,20 @@ PileCapacityResult pileCapacity(PileInputs i) {
   var skin = 0.0;
   var review = false;
 
+  // A layer with no unit weight has no vertical stress, so its skin and the
+  // toe pressure over it are short - the same shape as a sand layer with SPT
+  // and no phi, and it is said out loud for the same reason.
+  final noGamma = i.layers.where((l) => l.gammaKnm3 <= 0).toList();
+  if (noGamma.isNotEmpty) {
+    review = true;
+    notes.add(
+      'طبقة ${noGamma.map((l) => '${l.fromM.toStringAsFixed(1)}–'
+          '${l.toM.toStringAsFixed(1)} م').join('، ')}: مفيش γ (وزن الحجم)، '
+      'والإجهاد الرأسي فيها اتحسب صفر، فالاحتكاك والارتكاز ناقصين — إدخل γ '
+      'من تقرير الجسات قبل ما تعتمد الرقم',
+    );
+  }
+
   for (final l in i.layers) {
     final from = math.max(l.fromM, 0.0);
     final to = math.min(l.toM, i.lengthM);
@@ -1236,7 +1250,12 @@ double _sigmaV(List<SoilLayer> layers, double depthM, double gwtDepthM) {
     final from = l.fromM;
     final to = math.min(l.toM, depthM);
     if (to <= from) continue;
-    final gamma = l.gammaKnm3 > 0 ? l.gammaKnm3 : 18.0;
+    // The layer's own unit weight, or nothing. This used to fall back to
+    // 18 kN/m3, which is a plausible number for ground nobody weighed: the
+    // vertical stress, the skin friction and the toe all came out looking like
+    // a result. A layer with no gamma now contributes no stress, and
+    // [pileCapacity] says so and marks the capacity short.
+    final gamma = l.gammaKnm3;
     final above = math.max(0.0, math.min(to, gwtDepthM) - from);
     final below = math.max(0.0, to - math.max(from, gwtDepthM));
     sigma += gamma * above + (gamma - 9.81) * below;

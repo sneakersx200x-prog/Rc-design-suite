@@ -128,7 +128,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           toM: 6,
           kind: SoilKind.clay,
           cuKpa: 80,
-          gammaKnm3: 18,
+          gammaKnm3: 0,
         ),
         SoilLayer(
           fromM: 6,
@@ -136,7 +136,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           kind: SoilKind.sand,
           sptN: 20,
           phiDeg: 32,
-          gammaKnm3: 19,
+          gammaKnm3: 0,
         ),
       ],
     ),
@@ -452,7 +452,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                             kind: SoilKind.sand,
                             sptN: 10,
                             phiDeg: 30,
-                            gammaKnm3: 18,
+                            gammaKnm3: 0,
                           ),
                         ],
                       ),
@@ -517,6 +517,50 @@ class _GeotechScreenState extends State<GeotechScreen> {
               ),
             ),
           ),
+          // Where the hole is on the plan. The model has carried x and y since
+          // the first version and there was no field for them, so every hole
+          // sat at the origin: a plan with one borehole on it, all of them.
+          Row(
+            children: [
+              Expanded(
+                child: _NumField(
+                  key: ValueKey('x-${_current.id}'),
+                  label: 'إحداثي x (م)',
+                  value: _current.xM,
+                  source: 'من تقرير الجسات — موقع الجسة على المسقط',
+                  onChanged: (v) => _replaceHole(
+                    Borehole(
+                      id: _current.id,
+                      xM: v,
+                      yM: _current.yM,
+                      gwtDepthM: _current.gwtDepthM,
+                      groundLevelM: _current.groundLevelM,
+                      layers: _current.layers,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: MSpace.sm),
+              Expanded(
+                child: _NumField(
+                  key: ValueKey('y-${_current.id}'),
+                  label: 'إحداثي y (م)',
+                  value: _current.yM,
+                  source: 'من تقرير الجسات — موقع الجسة على المسقط',
+                  onChanged: (v) => _replaceHole(
+                    Borehole(
+                      id: _current.id,
+                      xM: _current.xM,
+                      yM: v,
+                      gwtDepthM: _current.gwtDepthM,
+                      groundLevelM: _current.groundLevelM,
+                      layers: _current.layers,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           for (var i = 0; i < _current.layers.length; i++) ...[
             _LayerRow(
               key: ValueKey('layer-${_current.id}-$i'),
@@ -554,6 +598,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               onSpt: (v) => _editLayer(i, spt: v),
               onQAll: (v) => _editLayer(i, qAll: v),
               onQAllSource: (v) => _editLayer(i, qAllSource: v),
+              onGamma: (v) => _editLayer(i, gamma: v),
               onRemove: () {
                 final layers = [..._current.layers]..removeAt(i);
                 _replaceHole(
@@ -587,7 +632,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                     toM: from + 3,
                     kind: SoilKind.sand,
                     phiDeg: 30,
-                    gammaKnm3: 18,
+                    gammaKnm3: 0,
                   ),
                 ];
                 _replaceHole(
@@ -1056,6 +1101,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
     double? qAll,
     QAllSource? qAllSource,
     int? spt,
+    double? gamma,
   }) {
     final layers = [..._current.layers];
     final l = layers[i];
@@ -1066,7 +1112,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
       sptN: spt ?? l.sptN,
       cuKpa: strength != null && l.kind.cohesive ? strength : l.cuKpa,
       phiDeg: strength != null && !l.kind.cohesive ? strength : l.phiDeg,
-      gammaKnm3: l.gammaKnm3,
+      gammaKnm3: gamma ?? l.gammaKnm3,
       qAllKpa: qAll ?? l.qAllKpa,
       qAllSource: qAllSource ?? l.qAllSource,
     );
@@ -1218,6 +1264,7 @@ class _LayerRow extends StatelessWidget {
     required this.onSpt,
     required this.onQAll,
     required this.onQAllSource,
+    required this.onGamma,
     required this.onRemove,
     required this.p,
   });
@@ -1226,7 +1273,7 @@ class _LayerRow extends StatelessWidget {
   final SoilLayer layer;
   final double groundLevelM;
   final ValueChanged<SoilKind> onKind;
-  final ValueChanged<double> onFrom, onTo, onStrength, onQAll;
+  final ValueChanged<double> onFrom, onTo, onStrength, onQAll, onGamma;
   final ValueChanged<int> onSpt;
   final ValueChanged<QAllSource> onQAllSource;
   final VoidCallback onRemove;
@@ -1333,6 +1380,15 @@ class _LayerRow extends StatelessWidget {
                   label: 'SPT (N)',
                   value: layer.sptN.toDouble(),
                   onChanged: (v) => onSpt(v.round()),
+                ),
+              ),
+              const SizedBox(width: MSpace.sm),
+              Expanded(
+                child: _MiniNum(
+                  key: ValueKey('gamma-$index'),
+                  label: 'γ (kN/m³)',
+                  value: layer.gammaKnm3,
+                  onChanged: onGamma,
                 ),
               ),
               const SizedBox(width: MSpace.sm),

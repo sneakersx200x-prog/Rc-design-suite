@@ -114,6 +114,33 @@ void main() {
     );
   });
 
+  test('no layer is given a unit weight nobody entered', () {
+    // gamma is the same defect as a grade: it feeds the vertical stress, and
+    // 18 kN/m3 for ground nobody weighed makes the skin and the toe look like
+    // a result. Zero is the word for «not entered», and the engine flags it.
+    final offenders = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      for (final line in f.readAsLinesSync()) {
+        if (!line.contains('gammaKnm3')) continue;
+        final ctor = RegExp(r'this\.gammaKnm3\s*=\s*(\d+(?:\.\d+)?)').firstMatch(line);
+        final call = RegExp(r'gammaKnm3:\s*(\d+(?:\.\d+)?)').firstMatch(line);
+        final m = ctor ?? call;
+        if (m == null) continue;
+        if (double.parse(m.group(1)!) == 0) continue;
+        offenders.add('${f.path}  ${line.trim()}');
+      }
+    }
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'A unit weight was given a number the project does not hold. A '
+          'layer without gamma is flagged by the engine; a literal here is a '
+          'weight for soil nobody weighed.\n${offenders.join('\n')}',
+    );
+  });
+
   test('no call site stands in a number for a grade the project has not entered',
       () {
     // A grade followed by `?? <non-zero>`: a plausible number for another

@@ -719,7 +719,16 @@ void main() {
     lengthM: 15,
     gwtDepthM: 4,
     layers: [
-      SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+      // The fill carries a unit weight and no phi: this case is about the
+      // missing phi being ordinary, so the weight must not be missing too or
+      // the capacity is flagged for a different reason.
+      SoilLayer(
+        fromM: 0,
+        toM: 1.5,
+        kind: SoilKind.fill,
+        sptN: 3,
+        gammaKnm3: 18,
+      ),
       SoilLayer(
         fromM: 1.5,
         toM: 15,

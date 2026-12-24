@@ -179,6 +179,56 @@ void main() {
     expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);
   });
 
+  test('a layer with no gamma is flagged, not weighted at 18', () {
+    final pile = pileCapacity(
+      const PileInputs(
+        type: PileType.boredCastInSitu,
+        diameterMm: 600,
+        lengthM: 10,
+        gwtDepthM: 50,
+        layers: [
+          SoilLayer(fromM: 0, toM: 10, kind: SoilKind.sand, phiDeg: 30),
+        ],
+      ),
+    );
+    expect(pile.review, isTrue);
+    expect(pile.notes.any((n) => n.contains('γ')), isTrue);
+    // No weight, no stress: the skin is zero rather than computed on 18.
+    expect(pile.skinKN, 0);
+  });
+
+  test('the layer\'s own gamma is the one the stress uses', () {
+    PileCapacityResult withGamma(double g) => pileCapacity(
+      PileInputs(
+        type: PileType.boredCastInSitu,
+        diameterMm: 600,
+        lengthM: 10,
+        gwtDepthM: 50,
+        layers: [
+          SoilLayer(fromM: 0, toM: 10, kind: SoilKind.sand, phiDeg: 30, gammaKnm3: g),
+        ],
+      ),
+    );
+    final a = withGamma(18);
+    final b = withGamma(20);
+    expect(a.skinKN, greaterThan(0));
+    expect(b.skinKN, greaterThan(a.skinKN));
+    expect(b.skinKN / a.skinKN, closeTo(20 / 18, 1e-6));
+  });
+
+  testWidgets('the screen offers x, y and gamma, and gamma reaches the engine',
+      (tester) async {
+    await _pump(tester);
+    expect(find.byKey(const ValueKey('x-BH-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('y-BH-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('gamma-0')), findsOneWidget);
+    // The sample's layers now open with no unit weight at all.
+    await tester.enterText(find.byKey(const ValueKey('gamma-0')), '19');
+    await tester.pumpAndSettle();
+    // Typing a soil number is what makes the layers his.
+    expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);
+  });
+
   test('the refusal sentence names what is wrong and what fixes it', () {
     expect(kSampleSoilRefusalAr, contains('عيّنة'));
     expect(kSampleSoilRefusalAr, contains('مش موقعك'));
