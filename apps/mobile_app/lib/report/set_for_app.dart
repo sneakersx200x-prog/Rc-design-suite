@@ -42,5 +42,9 @@ SetPdfReport appSet({DateTime? date}) {
 /// the same shape every other export uses.
 String appSetFileName() {
   final name = AppState.instance.projectName ?? 'Default model (demo)';
-  return 'Design report - $name.pdf';
+  // The language is in the name because the two files are different papers with
+  // the same title: two "Design report - X.pdf" in the downloads folder is one
+  // file the reader has to open to tell from the other.
+  final lang = AppState.instance.documentLanguage;
+  return 'Design report - $name - $lang.pdf';
 }

@@ -9,6 +9,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'sheet_scaffold.dart';
+
 import '../influence/influence_screen.dart';
 import '../levels_screen.dart';
 import '../load_chain_screen.dart';
@@ -1278,39 +1280,15 @@ class _Legend extends StatelessWidget {
   );
 }
 
+/// The barrier on the home screen. It is the shared notice strip in its
+/// severe tone, not a second hand-built copy of it: two copies of the line that
+/// stops a number being used are two chances for one of them to soften.
 class _NoticeStrip extends StatelessWidget {
   const _NoticeStrip();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: context.palette.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.hairline),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10,
-                letterSpacing: 0.8,
-                height: 1.4,
-                color: Color(0xFFC7D4E4),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const NoticeStrip(tone: NoticeTone.severe);
 }
 
 class _Bar extends StatelessWidget {

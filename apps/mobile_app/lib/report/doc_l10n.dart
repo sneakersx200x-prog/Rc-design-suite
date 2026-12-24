@@ -1171,6 +1171,11 @@ const Map<String, String> docAr = {
   'ARITHMETIC ONLY': 'حساب فقط',
   'REVIEW': 'مراجعة',
   'VERDICT': 'الحكم',
+  'Dimension lines print the section in millimetres. The link is the dashed line, hooked at {} degrees; the bars are the filled circles, each at the cover, the link and half a bar from the face, and the four ringed circles are the corner bars.':
+      'خطوط الأبعاد بترسم القطاع بالمليمتر. الكانة هي الخط المتقطع، وليّتها على {} درجة؛ والأسياخ هي الدواير المليانة، كل واحد على الغطا والكانة ونص سيخ من السطح، والدواير الأربعة المحلوقة هي أسياخ الأركان.',
+  'To scale: the bars as placed, the link hooked at {} degrees, the corner bars ringed. HIS SHEET = his own cell, reproduced · ARITHMETIC ONLY = arithmetic checked, clause not · REVIEW = a value not established, nothing assumed. The bars are drawn where the layout puts them, not to their own scale.':
+      'بمقياس الرسم: الأسياخ زي ما اتحطت، والكانة ليّتها على {} درجة، وأسياخ الأركان محلوقة. «ورقته» = خليته منقولة زي ما هي · «حساب فقط» = الحساب اتراجع والبند لأ · «مراجعة» = قيمة مش اتأسست ومفيش حاجة افترضت. الأسياخ مرسومة في مكانها اللي التوزيع بيحطه، مش بمقياسها.',
+
   'not designed: the project has not entered f_cu and f_y':
       'مش متصمَّم: المشروع مفيهوش f_cu و f_y',
   'Thickness {0} the required {1} mm; flexure {2}, shear {3}, deflection {4} on the span/depth rule that set the thickness.{5}{6}': 'السماكة {0} المطلوب {1} مم؛ الانحناء {2}، القص {3}، الترخيم {4} على قاعدة البحر/العمق اللي حددت السماكة.{5}{6}',

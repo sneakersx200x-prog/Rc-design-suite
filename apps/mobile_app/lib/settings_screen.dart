@@ -71,6 +71,21 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 8),
+          // The report's language is his choice and not the interface's: an
+          // Arabic app that can only print Arabic sheets is the same defect the
+          // other way round. It is stored in the app's settings file, so the
+          // choice outlives the session.
+          _ChoiceRow<String>(
+            label: t('Report language', 'لغة التقرير'),
+            value: AppState.instance.documentLanguage,
+            options: const ['ar', 'en'],
+            text: (v) => v == 'ar' ? 'العربية' : 'English',
+            onChanged: (v) {
+              AppState.instance.setDocumentLanguage(v);
+              AppState.instance.flush();
+            },
+          ),
+          const SizedBox(height: 8),
           _ChoiceRow<String>(
             label: t('Theme', 'المظهر'),
             value: AppState.instance.themeMode,
