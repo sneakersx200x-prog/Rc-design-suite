@@ -73,7 +73,7 @@ class _PanelScreenState extends State<PanelScreen> {
         foregroundColor: context.palette.ink,
         elevation: 0,
         title: Text(
-          tr('لوحة البحور | Panel table'),
+          tr('Panel table'),
           style: TextStyle(fontSize: 16, color: context.palette.ink),
         ),
       ),
