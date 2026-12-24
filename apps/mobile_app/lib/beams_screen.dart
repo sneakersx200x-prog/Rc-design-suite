@@ -84,9 +84,6 @@ class _BeamsScreenState extends State<BeamsScreen> {
     // and does not reduce it to one word, and a chip that says WORKING because
     // the screen happens to look fine is a claim nobody measured.
     return SheetScaffold(
-      // A value the project has not set is not a design: the strip names it
-      // and the state chip reads INVALID INPUT.
-      unsetInputs: coverReadinessFromAppState().unset,
       title: 'Beams',
       subtitle: 'BEAMS / BY LINE',
       stateWord: worst?.verdict.en,

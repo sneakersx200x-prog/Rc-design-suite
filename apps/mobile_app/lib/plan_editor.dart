@@ -50,6 +50,16 @@ enum PlanLineKind {
   final String label;
 }
 
+/// A column on the surface: where it stands and what the project calls it.
+///
+/// A column is a point, not a line: the finger holds where the column stands.
+class PlanColumnMark {
+  const PlanColumnMark({required this.at, required this.id});
+
+  final Offset at;
+  final String id;
+}
+
 /// The plan he draws on: a grid with the metre on it, a finger that draws a
 /// snapped line, the length in numbers while the line is being drawn, and an
 /// undo that takes back the last line.
@@ -61,7 +71,10 @@ class PlanEditor extends StatefulWidget {
   const PlanEditor({
     super.key,
     this.initial = const <PlanDrawnLine>[],
+    this.initialColumns = const <PlanColumnMark>[],
+    this.columnSideM = 0.50,
     this.onChanged,
+    this.onPoint,
     this.metresAcross = 20,
     this.metresDeep = 15,
     this.snapM = 0.25,
@@ -70,8 +83,18 @@ class PlanEditor extends StatefulWidget {
   /// The lines already drawn, so the surface can be reopened on them.
   final List<PlanDrawnLine> initial;
 
+  /// The columns the project already holds, so the surface opens on them.
+  final List<PlanColumnMark> initialColumns;
+
+  /// The side of a column, in metres, from the project: the square drawn is the
+  /// column the project designs, not a mark of its own size.
+  final double columnSideM;
+
   /// Every change to the drawing: a line added, a line named, a line undone.
   final ValueChanged<List<PlanDrawnLine>>? onChanged;
+
+  /// A hold that did not move: a point, which is where a column would stand.
+  final ValueChanged<Offset?>? onPoint;
 
   /// How much ground the surface shows before it is zoomed or panned.
   final double metresAcross, metresDeep;
@@ -86,6 +109,10 @@ class PlanEditor extends StatefulWidget {
 
 /// The room the numbers take on each side of the drawing. The ground is fitted
 /// inside these, so no number is ever printed off the edge of the surface.
+/// How near the chain's first point the end has to come before it is that
+/// point: 0.30 m at plan scale is the width of a thumb.
+const double kChainSnapM = 0.30;
+
 const double kPlanLeft = 34;
 const double kPlanTop = 14;
 const double kPlanRight = 24;
@@ -113,6 +140,35 @@ class PlanEditorState extends State<PlanEditor> {
   /// The line under the finger, before it is let go.
   Offset? _from;
   Offset? _to;
+
+  /// The first point of the chain being drawn, and the last one it reached.
+  /// A side starts where the last side ended, so an outline is drawn without
+  /// re-picking its start every time, and it closes when the finger comes back
+  /// to the first point.
+  Offset? _chainStart;
+  Offset? _chainEnd;
+
+  /// Whether the live end is on the chain's first point: the ring says it will
+  /// close before the finger is lifted.
+  bool _snapToStart = false;
+
+  /// The point the last hold left: a hold that does not move draws no line, and
+  /// the place it happened is where a column would stand.
+  Offset? _point;
+
+  /// The point of the last hold, when it did not move. Null once a line is
+  /// drawn: the line is the drawing's answer, not the point.
+  Offset? get lastPoint => _point;
+
+  /// Forgets the point, after it has been written or dropped.
+  void clearPoint() {
+    if (_point == null) return;
+    setState(() => _point = null);
+    widget.onPoint?.call(null);
+  }
+
+  /// Whether a chain is open, and where it started.
+  bool get chainOpen => _chainStart != null;
 
   /// Whether the finger has been held long enough that the surface is drawing.
   /// A drag that starts moving at once belongs to the page: the surface is one
@@ -198,6 +254,10 @@ class PlanEditorState extends State<PlanEditor> {
   /// Takes back the last line. The undo is the reason the drawing surface does
   /// not write to the project: a line drawn wrong is drawn again, not edited.
   void undo() {
+    if (_point != null) {
+      clearPoint();
+      return;
+    }
     if (!canUndo) return;
     _undone.add(_lines.removeLast());
     _emit();
@@ -222,6 +282,7 @@ class PlanEditorState extends State<PlanEditor> {
       _lines = [...lines];
       _floor = _lines.length;
       _undone.clear();
+      _point = null;
     });
   }
 
@@ -234,7 +295,10 @@ class PlanEditorState extends State<PlanEditor> {
 
   /// The finger has been held: the surface starts drawing here.
   void _arm(Offset local, Size size) {
-    final at = _snap(_toPlan(local, size));
+    // A side starts at the end of the last one. The finger says which way it
+    // goes, not where it starts: picking the start again every time is a corner
+    // he has to hit twice.
+    final at = _chainEnd ?? _snap(_toPlan(local, size));
     HapticFeedback.selectionClick();
     setState(() {
       _armed = true;
@@ -245,21 +309,58 @@ class PlanEditorState extends State<PlanEditor> {
 
   void _drag(Offset local, Size size) {
     if (!_armed) return;
-    setState(() => _to = _snap(_toPlan(local, size)));
+    final raw = _snap(_toPlan(local, size));
+    // Near the chain's first point, the end is that point: the outline closes,
+    // and the ring says so before the finger is lifted.
+    final start = _chainStart;
+    final closing = start != null && (raw - start).distance <= kChainSnapM;
+    setState(() {
+      _to = closing ? start : raw;
+      _snapToStart = closing;
+    });
   }
 
   void _letGo() {
     final from = _from, to = _to;
+    final closing = _snapToStart;
     setState(() {
       _armed = false;
       _from = null;
       _to = null;
+      _snapToStart = false;
     });
-    // A hold is not a line: a line with no length is not drawn.
-    if (from == null || to == null || (to - from).distance < 1e-9) return;
+    // A hold is not a line: a line with no length is not drawn. Where it
+    // happened is a point, and a point is what a column stands on - but only
+    // when no chain is open, because a hold in the middle of an outline is the
+    // finger resting, not a column.
+    if (from == null || to == null || (to - from).distance < 1e-9) {
+      if (from != null && _chainStart == null && _chainEnd == null) {
+        setState(() => _point = from);
+        widget.onPoint?.call(from);
+      }
+      return;
+    }
+    if (_point != null) {
+      setState(() => _point = null);
+      widget.onPoint?.call(null);
+    }
     _lines.add(PlanDrawnLine(a: from, b: to));
     _undone.clear();
+    _chainStart ??= from;
+    _chainEnd = closing ? null : to;
+    if (closing) _chainStart = null;
     _emit();
+  }
+
+  /// Ends the chain where it is: the next side starts where the finger lands,
+  /// so a plan made of several separate outlines is possible.
+  void endChain() {
+    if (_chainStart == null && _chainEnd == null) return;
+    setState(() {
+      _chainStart = null;
+      _chainEnd = null;
+      _snapToStart = false;
+    });
   }
 
   void _fingerDown(PointerDownEvent e) {
@@ -345,6 +446,11 @@ class PlanEditorState extends State<PlanEditor> {
                 from: _from,
                 to: _to,
                 armed: _armed,
+                chainStart: _chainStart,
+                snapToStart: _snapToStart,
+                columns: widget.initialColumns,
+                columnSideM: widget.columnSideM,
+                point: _point,
                 toScreen: _toScreen,
                 pixelsPerMetre: pixelsPerMetre,
                 snapM: widget.snapM,
@@ -368,6 +474,11 @@ class PlanEditorPainter extends CustomPainter {
     required this.from,
     required this.to,
     this.armed = false,
+    this.chainStart,
+    this.snapToStart = false,
+    this.columns = const <PlanColumnMark>[],
+    this.columnSideM = 0.50,
+    this.point,
     required this.toScreen,
     required this.pixelsPerMetre,
     required this.snapM,
@@ -382,6 +493,23 @@ class PlanEditorPainter extends CustomPainter {
 
   /// Whether the finger has been held long enough that this is a line.
   final bool armed;
+
+  /// The first point of the chain being drawn, when one is open: the ring there
+  /// is where the outline will close.
+  final Offset? chainStart;
+
+  /// Whether the live end is on that point, which is the moment before it
+  /// closes.
+  final bool snapToStart;
+
+  /// The columns the project holds, and the side they are drawn at.
+  final List<PlanColumnMark> columns;
+  final double columnSideM;
+
+  /// The point the last hold left, when it did not move: where a column would
+  /// stand if he places one.
+  final Offset? point;
+
   final Offset Function(Offset m, Size size) toScreen;
 
   /// Pixels to the metre: the scale the grid is drawn at, and the one a drawn
@@ -485,18 +613,71 @@ class PlanEditorPainter extends CustomPainter {
       _label(canvas, '${m.toStringAsFixed(0)}', Offset(6, y), soft);
     }
 
+    // The columns the project holds: a square of the project's column size,
+    // because the plan is a view of the building and a column drawn at some
+    // other size would be a different building.
+    final half = columnSideM / 2 * pixelsPerMetre;
+    for (final c in columns) {
+      final at = toScreen(c.at, size);
+      final rect = Rect.fromCenter(
+        center: at,
+        width: half * 2,
+        height: half * 2,
+      );
+      canvas.drawRect(rect, Paint()..color = ink.withValues(alpha: 0.18));
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
+      _label(canvas, c.id, Offset(rect.left, rect.bottom + 2), soft);
+    }
+
+    // The point a hold left, which is where a column would stand: a square the
+    // size of the column the project designs, so the mark is the column.
+    final pt = point;
+    if (pt != null) {
+      final at = toScreen(pt, size);
+      final rect = Rect.fromCenter(
+        center: at,
+        width: half * 2,
+        height: half * 2,
+      );
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..color = grid
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+      canvas.drawCircle(at, 2.0, Paint()..color = grid);
+    }
+
     // The drawn lines, in the ink of the page, with their lengths on them.
     for (final l in lines) {
       final a = toScreen(l.a, size);
       final b = toScreen(l.b, size);
-      canvas.drawLine(
-        a,
-        b,
-        Paint()
-          ..color = ink
-          ..strokeWidth = 2.0
-          ..strokeCap = StrokeCap.round,
-      );
+      final paint = Paint()
+        ..color = ink
+        ..strokeWidth = l.kind == PlanLineKind.beam ? 1.4 : 2.0
+        ..strokeCap = StrokeCap.round;
+      if (l.kind == PlanLineKind.beam) {
+        // Dashed: a member is not a wall, and the plan he draws on says which
+        // line is which without a legend.
+        final run = (b - a).distance;
+        if (run > 1e-9) {
+          final dir = (b - a) / run;
+          const dash = 6.0, gap = 4.0;
+          for (var t = 0.0; t < run; t += dash + gap) {
+            final e = (t + dash).clamp(0.0, run);
+            canvas.drawLine(a + dir * t, a + dir * e, paint);
+          }
+        }
+      } else {
+        canvas.drawLine(a, b, paint);
+      }
       canvas.drawCircle(a, 2.4, Paint()..color = ink);
       canvas.drawCircle(b, 2.4, Paint()..color = ink);
       // Above the line, and never on the axis: a length printed on the metre
@@ -518,6 +699,22 @@ class PlanEditorPainter extends CustomPainter {
         ),
         ink,
       );
+    }
+
+    // The chain's first point, and a bigger ring on it when the end is there:
+    // the outline says it will close before the finger is lifted.
+    final start = chainStart;
+    if (start != null) {
+      final at = toScreen(start, size);
+      canvas.drawCircle(
+        at,
+        snapToStart ? 12 : 7,
+        Paint()
+          ..color = grid.withValues(alpha: snapToStart ? 0.95 : 0.5)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+      if (snapToStart) canvas.drawCircle(at, 3.0, Paint()..color = grid);
     }
 
     // The line under the finger: the length while it is being drawn, not after.
@@ -590,5 +787,10 @@ class PlanEditorPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant PlanEditorPainter old) =>
-      old.lines != lines || old.from != from || old.to != to;
+      old.lines != lines ||
+      old.from != from ||
+      old.to != to ||
+      old.point != point ||
+      old.columns != columns ||
+      old.columnSideM != columnSideM;
 }

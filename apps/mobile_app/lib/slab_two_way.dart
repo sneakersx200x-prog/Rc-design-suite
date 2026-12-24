@@ -304,7 +304,7 @@ TwoWayDesign? designTwoWaySolid({
   final fyd = fy / 1.15;
 
   // beta_p is the length of the panel's continuous edges over its perimeter,
-  // as the page puts it (cl. 4-3-1-3-2, p. 4-66). It is the ratio of continuous
+  // as the page puts it (cl. 4-3-1-5-2, p. 4-66). It is the ratio of continuous
   // edge, not one minus it: inverted, a panel with no continuous edge came out
   // with beta_p 1, which is a fully continuous panel, and sized it thinner than
   // the code asks in exactly the case the code protects most.

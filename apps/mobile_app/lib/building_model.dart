@@ -186,6 +186,51 @@ class BuildingOpening {
   );
 }
 
+/// A member the plan drew: the run it makes between two columns.
+///
+/// The grid's beams are generated from the spans, one per bay per line. This is
+/// the other kind: a member whose ends are where he put them, which is what a
+/// column off the grid needs to be reachable at all.
+class DrawnBeam {
+  const DrawnBeam({
+    required this.id,
+    required this.x0,
+    required this.y0,
+    required this.x1,
+    required this.y1,
+  });
+
+  final String id;
+  final double x0, y0, x1, y1;
+}
+
+/// A column the plan placed by hand: where it stands and the ground it carries.
+///
+/// It is a column of the building - the drawing places it, the 3D draws it and
+/// the footing schedule sees it - but it is not in [BuildingModel.columns],
+/// because that list is the grid and every entry in it has a frame. A column
+/// off the grid has no frame, and the column engine reads one from the grid
+/// indices; giving it the nearest frame would be the app choosing which frame
+/// carries his column.
+class DrawnColumn {
+  const DrawnColumn({
+    required this.id,
+    required this.xM,
+    required this.yM,
+    required this.cellM2,
+    required this.kind,
+  });
+
+  final String id;
+  final double xM, yM;
+
+  /// The area of its cell: the plot closer to this column than to any other.
+  final double cellM2;
+
+  /// corner, edge or interior, read from where it stands on the plot.
+  final String kind;
+}
+
 enum OpeningKind { lightwell, stair, shaft }
 
 class BuildingModel {
@@ -209,6 +254,8 @@ class BuildingModel {
     this.site,
     this.openings = const [],
     this.explicitColumns,
+    this.drawnColumns,
+    this.drawnBeams,
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
        loads = loads ?? const LoadModel(),
@@ -260,6 +307,17 @@ class BuildingModel {
   /// Openings in the slab (a light well, a shaft). A column inside one is not a
   /// column: it is removed from the model.
   final List<List<SitePoint>> openings;
+
+  /// The columns the plan placed by hand, with their cells. Null when the
+  /// drawing placed none, and then the grid's own columns are the whole list.
+  /// The 3D draws these where he put them, and the screens say the source: a
+  /// model that silently switched from the grid to the drawing would be a
+  /// building nobody can name.
+  final List<DrawnColumn>? drawnColumns;
+
+  /// The members the plan drew. Null when it drew none, and then every member
+  /// in the building is a grid beam generated from the spans.
+  final List<DrawnBeam>? drawnBeams;
 
   /// The columns the site layout put down, when a grid was taken from it. A grid
   /// the engine placed on a plot that is not a rectangle cannot be written as

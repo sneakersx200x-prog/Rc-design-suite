@@ -209,6 +209,33 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
         const SizedBox(height: 6),
+        // A column the plan placed off the grid is in the model and drawn in the
+        // 3D, and it is not designed here. Saying so is the difference between a
+        // column that is waiting for a frame and a column that silently is not
+        // there - and the plan is where he looks to see what he has.
+        if ((AppState.instance.model.drawnColumns ?? const []).isNotEmpty) ...[
+          NoticeStrip(
+            text: trf(
+              'The plan placed {0} off the grid: {1}. They are in the model and '
+              'drawn in the 3D, and they are not designed on this sheet: no '
+              'frame carries them. The frames are one plane per grid line, and '
+              'the beams run on the grid, so no beam reaches these.',
+              [
+                (AppState.instance.model.drawnColumns!.length == 1)
+                    ? tr('one column')
+                    : trf('{0} columns', [
+                        '${AppState.instance.model.drawnColumns!.length}',
+                      ]),
+                [
+                  for (final c in AppState.instance.model.drawnColumns!)
+                    '${c.id} at ${c.xM.toStringAsFixed(2)}, '
+                        '${c.yM.toStringAsFixed(2)}',
+                ].join(' · '),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         ...(_tab == 0 ? _groups() : _detail()),
       ],
     );

@@ -524,18 +524,21 @@ class _WallsScreenState extends State<WallsScreen> {
     );
     if (result == null) return;
     setState(() {
-      // The demo rows are placeholders, not his building: the first wall he
-      // saves starts the project's own list, and the placeholders go.
-      if (_isDemo) _walls = [];
+      // One row in, one row out. The screen used to hold the whole list and
+      // write it back, which erased any wall the plan editor added while this
+      // screen was open - and the plan editor is the other writer of this key.
       if (result.deleted) {
-        _walls.removeAt(index!);
-      } else if (index == null) {
-        _walls.add(result.wall!);
+        deleteWallRow(_walls[index!].id);
       } else {
-        _walls[index] = result.wall!;
+        saveWallRow(result.wall!);
       }
+      // The demo rows are placeholders, not his building: the first wall he
+      // saves starts the project's own list, and the placeholders were never
+      // written, so they simply stop being shown.
       _isDemo = false;
-      saveWalls(_walls);
+      // What the project holds now, not what this screen remembered: a row
+      // another writer added is on the screen the moment it exists.
+      _walls = [...(projectWalls() ?? const <WallInput>[])];
       _rows = designWalls(_walls, _config);
       if (_rows.isEmpty) {
         _tab = 0;

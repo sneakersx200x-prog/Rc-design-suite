@@ -47,9 +47,45 @@ List<WallInput>? projectWalls() {
   }
 }
 
-/// Write the project's walls back: walls/list, the same shape [projectWalls]
-/// reads. A row the user typed is his, so it is kept as typed, blanks and all.
-void saveWalls(List<WallInput> walls) {
+/// Writes one row into the project's walls: the row with this name replaces the
+/// one already there, and a row with a new name is added at the end.
+///
+/// This is the only way a wall is written, and the reason is not tidiness. Two
+/// writers write this key - the walls screen and the plan editor - and a screen
+/// that saves a whole list it read when it opened writes over every row the
+/// other writer added since. The wall that disappears was drawn on the plan and
+/// designed from it: not a merge conflict, a wall that is not there. Reading the
+/// list at the moment of the write is what makes the two writers safe.
+void saveWallRow(WallInput wall) {
+  final held = projectWalls() ?? const <WallInput>[];
+  final out = <WallInput>[];
+  var replaced = false;
+  for (final w in held) {
+    if (w.id == wall.id) {
+      out.add(wall);
+      replaced = true;
+    } else {
+      out.add(w);
+    }
+  }
+  if (!replaced) out.add(wall);
+  _writeWalls(out);
+}
+
+/// Takes one row out of the project's walls, by name. A name the project does
+/// not hold is not an error: the row is already gone, and the screen reads the
+/// list back and shows what is really there.
+void deleteWallRow(String id) {
+  final held = projectWalls() ?? const <WallInput>[];
+  _writeWalls([
+    for (final w in held)
+      if (w.id != id) w,
+  ]);
+}
+
+/// The one writer of walls/list: the same shape [projectWalls] reads. A row the
+/// user typed is his, so it is kept as typed, blanks and all.
+void _writeWalls(List<WallInput> walls) {
   AppState.instance.touch(
     'walls',
     'list',

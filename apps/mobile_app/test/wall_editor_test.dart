@@ -9,6 +9,14 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/walls_store.dart';
 
+/// Seeding for a test: rows go in one at a time, through the only writer the
+/// app has, so a test cannot set up a state the app could not reach.
+void seedWalls(List<WallInput> walls) {
+  for (final w in walls) {
+    saveWallRow(w);
+  }
+}
+
 // The wall editor, walked the way a phone walks it: a project with no walls,
 // add one, and check what reached the store, not what the screen looked like.
 // A row that appears on the screen and not in the file is the failure this test
@@ -107,7 +115,7 @@ void main() {
   testWidgets('deleting the last wall leaves a project with none, not a demo', (
     tester,
   ) async {
-    saveWalls([
+    seedWalls([
       const WallInput(
         id: 'W1',
         t: 200,
