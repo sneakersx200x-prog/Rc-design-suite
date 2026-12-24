@@ -53,14 +53,10 @@ const Set<String> knownDefaults = {
 /// This list only shrinks. Every module that lands takes its own lines off it
 /// and lowers [knownCallSiteDefaultCount]; adding a line here is the thing the
 /// test exists to prevent.
-const List<String> knownCallSiteDefaults = [
-  // The layout screen's steel partial factor, on a steel grade it does not
-  // hold. Not this module's line, but the same shape.
-  'lib/layout_screen.dart  (0.40 + (s.input.fyMpa ?? 420) / 700).toStringAsFixed(3),',
-];
+const List<String> knownCallSiteDefaults = [];
 
 /// The count above, as a number that may only go down.
-const int knownCallSiteDefaultCount = 1;
+const int knownCallSiteDefaultCount = 0;
 
 void main() {
   test('no engine constructor defaults a grade or a bearing pressure', () {
