@@ -86,6 +86,10 @@ class _StairsScreenState extends State<StairsScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
+        // The guide, as a button in the header: as a row above the answer it
+        // pushed the answer 47 px down, and this screen's own test holds the
+        // answer close behind the claim.
+        UsageGuideButton(guide: stairsGuide),
         // The sheet for the flight on the screen, from the same engine the
         // screen's numbers come from. A stair the space refused has no flight
         // to export, so the button is not offered rather than crashing when it
@@ -108,8 +112,7 @@ class _StairsScreenState extends State<StairsScreen> {
       ],
       footer: null,
       children: [
-        UsageGuideRow(guide: stairsGuide),
-        const SizedBox(height: 8),
+
         ...switch (_tab) {
         0 => _spaceTab(context),
         // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A

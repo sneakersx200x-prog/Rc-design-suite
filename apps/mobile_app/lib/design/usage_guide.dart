@@ -55,6 +55,31 @@ class UsageGuide {
 
 /// The row that opens the guide, written where a reader looks for content:
 /// under the title, before the first number.
+/// The guide as a button in the sheet's header.
+///
+/// The row costs about fifty pixels of vertical space above the answer, and the
+/// stairs sheet has a test that says the answer sits close behind the claim -
+/// he asked for that, and the row pushed it from 226 to 273. A header button
+/// keeps the guide one tap away and gives the space back to the answer, which
+/// is the thing the screen exists to show.
+class UsageGuideButton extends StatelessWidget {
+  const UsageGuideButton({super.key, required this.guide, this.label});
+
+  final UsageGuide guide;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: label ?? guide.title,
+      icon: const Icon(Icons.menu_book_outlined, size: 20),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => UsageGuideScreen(guide: guide)),
+      ),
+    );
+  }
+}
+
 class UsageGuideRow extends StatelessWidget {
   const UsageGuideRow({super.key, required this.guide, this.label});
 

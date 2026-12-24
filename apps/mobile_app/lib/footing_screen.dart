@@ -791,14 +791,23 @@ class _FootingScreenState extends State<FootingScreen> {
             // is the same number for a different base. It had a field nowhere:
             // the combined footing screen refused on it and the reader had no
             // way to clear it, which is a wall with no door.
-            _numField(tr('Haunch mm, combined'), h.combinedFootingMm ?? 0, (v) {
-              AppState.instance.project?.setValue(
-                'footings',
-                'haunchCombined',
-                v,
-              );
-              _redesign();
-            }, blank: h.combinedFootingMm == null),
+            _numField(
+              tr('Haunch mm, combined'),
+              h.combinedFootingMm ?? 0,
+              (v) {
+                AppState.instance.project?.setValue(
+                  'footings',
+                  'haunchCombined',
+                  v,
+                );
+                _redesign();
+              },
+              blank: h.combinedFootingMm == null,
+              // Wider than the others: its label names which haunch it is, and
+              // at 92 px it was clipped to «Haunch, combi...», which is a field
+              // a reader cannot identify.
+              width: 160,
+            ),
             if (value == null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -961,6 +970,7 @@ class _FootingScreenState extends State<FootingScreen> {
     double value,
     ValueChanged<double> onValue, {
     bool blank = false,
+    double width = 92,
   }) {
     final text = blank
         ? ''
@@ -968,7 +978,7 @@ class _FootingScreenState extends State<FootingScreen> {
         ? value.toStringAsFixed(0)
         : value.toString();
     return SizedBox(
-      width: 92,
+      width: width,
       child: TextFormField(
         initialValue: text,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
