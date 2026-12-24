@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
+import 'design/dashboard_screen.dart';
+import 'footing_engine.dart';
+import 'building_model.dart';
 import 'design/home_premium.dart';
 import 'design/start_screen.dart';
 import 'app_route.dart';
@@ -212,10 +215,17 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // recorded, and the "dark and white do not work" he reported. A new
           // key gives a new element, so the whole home tree is built again in
           // the new theme on the same frame.
-          home: KeyedSubtree(
-            key: ValueKey('${AppState.instance.language}-${mode}'),
-            child: const _Entry(),
-          ),
+          home: DashboardScreen.enabled
+              ? DashboardScreen(
+                  concreteM3: _dashConcrete(),
+                  steelKg: _dashSteel(),
+                  formworkM2: _dashFormwork(),
+                  footings: _dashFootings(),
+                )
+              : KeyedSubtree(
+                  key: ValueKey('${AppState.instance.language}-${mode}'),
+                  child: const _Entry(),
+                ),
         );
       },
     );
@@ -293,3 +303,13 @@ class _BuildFailure extends StatelessWidget {
     );
   }
 }
+
+// The dashboard's first slice reads the footings engine, not a mock: the same
+// numbers the app's own screens print. Removed when the dashboard replaces the
+// home screen and takes its project from AppState directly.
+double _dashConcrete() => _dashDesign().fold(0.0, (a, r) => a + r.concreteM3);
+double _dashSteel() => _dashDesign().fold(0.0, (a, r) => a + r.kgTotal);
+double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
+int _dashFootings() => _dashDesign().length;
+List<FootingResult> _dashDesign() =>
+    footingsForModel(BuildingModel(), config: sampleFootingsConfig).results;
