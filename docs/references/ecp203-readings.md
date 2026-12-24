@@ -145,3 +145,126 @@ is printed under **6-8-2-4**, on p.6-87, not under 6-8-2-3-2. The module and the
 case contract cite 6-8-2-3-2 for the joint-capacity convention; the equation
 they describe is this one, one clause number along. That is for whoever owns the
 contract to decide, and it is recorded here rather than edited.
+
+---
+
+# Second batch: the four clauses that change a number
+
+Same five fields, same print and sha. The offset is measured on each page's own
+footer and is not carried from a neighbouring page.
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-3-1-8 (Eq 6-27-a) | 6-38 | 229 | +191 |
+| 6-3-1-8 (Eq 6-27-b) | 6-39 | 230 | +191 |
+| 6-5-3-7 | 6-64 | 255 | +191 |
+| 6-8-3-6 | 6-93 | 286 | +193 |
+| 6-8-3-7 | 6-93 | 286 | +193 |
+
+## 6-3-1-8, printed 6-38 and 6-39, PDF 229 and 230, offset +191
+
+Heading as printed on p.6-38: «٦-٣-١-٨ العرض الفعال لشفة القطاعات على شكل حرف T أو L».
+The clause body, p.6-38:
+
+> عند تحديد المقاومة القصوى للكمرات على شكل حرف T أو L يقدر العرض الفعال في البلاطة
+> بأصغر قيمة مما يلي:
+> (16t_s + b) للكمرات على شكل حرف T أو (L₂/5 + b)   Eq. [6-27a]
+
+and the continuation on p.6-39:
+
+> (6t_s + b) للكمرات على شكل حرف L أو (L₂/10 + b)   Eq. [6-27b]
+
+L₂ as printed on p.6-39:
+
+> حيث L₂ هي المسافة بين نقطتي الانقلاب ويمكن تقديرها بقيمة ٠.٧٠ من البحر الفعال في
+> الكمرات المستمرة من الطرفين، ٠.٨٠ من البحر الفعال في الكمرات المستمرة من طرف واحد
+> … ولا يزيد العرض الفعال لشفة القطاع على عرض الجذع، وذلك لضمان الفعل الميلي بين الشفة
+> والجذع … وفي حالة مشاركة الأسقف الخرسانية المتصلة بالكمرات في مقاومة قوى الضغط …
+> يجب ألا يقل سمك البلاطة عن ٨٠ مم.
+
+**Two things this changes in the code, and one it does not.** First, the L case is
+not a clause of its own: it is Eq **[6-27b]** on p.6-39, inside **6-3-1-8**. The
+header of `lib/flange_width.dart` cites the L limits as «ECP 203 cl 6-3-1-9
+(printed 6-39)», and 6-3-1-9 is «شروط عامة» — a general-conditions clause that
+does not carry these limits. Second, the numbers themselves are already right in
+that file: the L branch takes 6t_s and L₂/10, so the engine no longer applies the
+T limits to an edge beam. The five-field record is what is missing, not the fix.
+
+Worked on the engine's own two rules, a 250 mm web with a 150 mm slab, 6.00 m
+span, both ends continuous (L₂ = 0.70 × 6000 = 4200 mm):
+
+- T limits, which the file used for every shape: min(16×150 + 250, 4200/5 + 250)
+  = min(2650, 1090) = **1090 mm**
+- L limits, Eq [6-27b]: min(6×150 + 250, 4200/10 + 250) = min(1150, 670) =
+  **670 mm**
+
+The flange width falls by 420 mm, 38.5 %. This is arithmetic on the clause and
+the engine's own formula, not a beam from the user's project: no workbook is in
+this clone, so the steel before and after on one of his L beams still needs the
+workbook.
+
+## 6-5-3-7, printed 6-64, PDF 255, offset +191
+
+Heading as printed: «٦-٥-٣-٧ أدنى نسبة تسليح في الحوائط الخرسانية التي تعتبر في حكم
+غير المسلحة»:
+
+> يتطلب الأمر تزويد الحوائط الخرسانية التي تعتبر في حكم غير المسلحة سواء كانت داخلية
+> أو خارجية بصلب تسليح للتحكم في الشروخ الناشئة عن الانحناء والانكماش أو فروق درجات
+> الحرارة، وبحيث لا تقل مساحة صلب التسليح الكلى في كل من الاتجاهين الرأسى والأفقى عن
+> ٠.٣٠ % من القطاع الخرسانى في حالة استخدام صلب طرى وعن ٠.٢٠ % في حالة استخدام صلب
+> عالى المقاومة أو شبك التسليح وبحيث لا يقل الغطاء الخرسانى عن القيم الواردة بالبند
+> (٤-٣-٢-٣-٤).
+
+Then, on the same page, the opening rule:
+
+> وفى حالة استخدام صلب عالى المقاومة أو شبك التسليح … لا يقل صلب التسليح على جانبى
+> الفتحة عن نصف مساحة الصلب غير المستخدم بسبب الفتحة … ويجب وضع صلب التسليح على جانبى
+> الحائط إذا زاد السمك عن ١٥٠ مم.
+
+**The two percentages are not a direction split.** 0.30 % and 0.20 % are the same
+figure in *each* direction, and which one applies is decided by the steel: mild
+steel 0.30 %, high-strength steel or mesh 0.20 %. Reading them as 0.30 % vertical
+and 0.20 % horizontal, as the note in circulation does, would under-reinforce the
+horizontal direction of a mild-steel wall by a third.
+
+For the record on the same subject: Table 6-14 (printed 6-62, PDF 253) gives the
+minimum vertical ratio for a *loaded* wall as 0.45 % / 0.45 % / 0.80 % by steel
+grade and load case, and 6-5-2-2 on the same page gives the distributed horizontal
+minimum as 0.30 % for f_y = 240 and 0.25 % for f_y ≥ 350. Three different numbers
+for three different walls, and 6-5-3-7 is the one that governs a wall the code
+treats as unreinforced.
+
+## 6-8-3-6, printed 6-93, PDF 286, offset +193
+
+Heading as printed: «٦-٨-٣-٦ العناصر الإنشائية التى لا تعتبر جزءاً من النظام المقاوم
+للزلازل»:
+
+> أ. يجب أن يتوفر حد أدنى من المطلوبية في العناصر الإنشائية التى لم يتم اعتبارها
+> كجزء من النظام المقاوم للزلازل ولكنها في نفس الوقت معرضة لنفس تشكلات هذا النظام.
+> ب. تُصمم العناصر الإنشائية التى لا تعتبر جزءاً من النظام المقاوم للزلازل لمقاومة
+> العزوم والقوى القصوى الناتجة من تأثير الإزاحة الجانبية نتيجة للزلازل، أو عمل
+> التصميم والتفاصيل التى تسمح بتكوين مفصلات لدنة في هذه العناصر.
+> ج. يجب أن تتوفر كانات عرضية طبقاً للبند (٦-٢-٢-٨-٢-٦) أو البند (٦-٢-٢-٨-٢-٦-٣) حتى
+> يمكن تكوين مفصلة لدنة في العناصر الإنشائية التى لا تعتبر جزءاً من النظام المقاوم
+> للزلازل.
+
+## 6-8-3-7, printed 6-93, PDF 286, offset +193
+
+Heading as printed: «٦-٨-٣-٧ الكمرات الرابطة بين حوائط القص المترابطة»:
+
+> أ. الكمرات الرابطة التى تكون فيها نسبة البحر الصافى إلى السمك تساوى أو تزيد على ٤
+> يجب أن تفي بالاشتراطات الواردة بالبند (٦-٢-٨-٣-١-٣).
+> ب. الكمرات الرابطة التى تكون فيها نسبة البحر الصافى إلى السمك تساوى أو تقل عن ٢ يتم
+> تسليحها باستخدام مجموعتين متقاطعتين من التسليح القطرى المتماثل حول منتصف البحر كما
+> هو موضح بالشكل (٤٤-٦).
+
+Both references are quoted as printed: 6-8-3-7 (أ) points at «٦-٢-٨-٣-١-٣», whose
+digits are not in clause order, and 6-8-3-6 (ج) points at two numbers that differ
+only in their last group. Neither is corrected here; a reader with the print can
+see the same characters.
+
+**On the same page, one line that decides a check the engine makes:** 6-8-3-5 (ج)
+says the concrete's share may be ignored when computing the shear capacity of a
+wall in the critical region «إذا كانت قوة الضغط المحورية القصوى على أسياخ التسليح في
+مقاومة قوى القص التصميمية في حالة ما إذا كانت قوة الضغط المحورية القصوى في حالة
+التحميل المتضمنة أحمال الزلازل تقل عن 0.05 f_cu A_c».
