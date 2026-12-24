@@ -165,8 +165,15 @@ jobs:
       - name: analyze
         run: flutter analyze --no-fatal-infos
 
+      # 'live' is excluded in all three places that run the suite: here,
+      # analyze.yml and tool/preflight.sh. The one test under that tag opens a
+      # real socket to the release endpoint, so what it measures is the
+      # runner's network in that minute, not this commit. It ran here until
+      # tonight, and a rate-limited runner turned a green commit into a run
+      # with no APK. It runs in the live-probe job below now, after this job
+      # has already built and uploaded the APK, and it cannot fail this job.
       - name: Test
-        run: flutter test --exclude-tags golden
+        run: flutter test --exclude-tags "golden,live"
 
       # The Gradle resolve reaches Maven Central and the Flutter plugin
       # repository, and both answer 429 under load: two runs in a row died there
@@ -214,3 +221,33 @@ jobs:
           name: rc-design-suite-apk
           path: apps/mobile_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+  # The app's own socket against the live release endpoint. Not a check of the
+  # commit: it asks whether this runner can reach api.github.com right now, and
+  # the answer is about the runner. needs: apk puts it after the APK exists, so
+  # a network answer can never be the reason a good commit has no build, and
+  # continue-on-error keeps a red probe from turning the run red.
+  live-probe:
+    needs: apk
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: The live endpoint, if this runner can reach it
+        run: flutter test --tags live
