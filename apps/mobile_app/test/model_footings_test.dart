@@ -17,6 +17,9 @@ void main() {
   setUp(() {
     FootingsProject.resetShared();
     AppState.instance.project = Project(name: 'test');
+    // The soil has to be able to carry something, or the design refuses and no
+    // pad reaches the model.
+    FootingsProject.shared.setAllowableBearing(250);
     AppState.instance.saveFootings();
   });
   tearDown(() {

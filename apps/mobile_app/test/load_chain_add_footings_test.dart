@@ -20,6 +20,10 @@ void main() {
     enterSurvey();
     // A project with no footings at all, so every column is missing one.
     FootingsProject.shared = FootingsProject(columns: []);
+    // And a soil that can carry something: without an allowable bearing the
+    // footings design refuses, so the chain has no footing to close on and the
+    // rows this test adds would be the only ones it ever sees.
+    FootingsProject.shared.setAllowableBearing(250);
 
     final before = AppState.instance.loadChain;
     expect(before.noPathKN, greaterThan(0));
