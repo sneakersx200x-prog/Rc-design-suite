@@ -49,8 +49,8 @@ class MColors {
   /// the identity changes. Light enough to hold on a black sheet, and darker on
   /// paper so a bar is not a pale line on white. Two brightnesses, one meaning,
   /// declared here so no painter carries a copy.
-  static const rebar = Color(0xFF6EA8FF);
-  static const rebarOnPaper = Color(0xFF1E5FD0);
+  static const rebar = SheetPalette.rebarInk;
+  static const rebarOnPaper = SheetPalette.rebarOnPaperInk;
 
   /// The link round the bar. Not the bar's blue, and not in the yellow family:
   /// yellow is the app's REVIEW, and a colour that carries a meaning cannot be
@@ -144,6 +144,7 @@ class SheetPalette {
     required this.card,
     required this.fill,
     required this.brand,
+    required this.rebar,
     required this.review,
     required this.fail,
     required this.pass,
@@ -153,6 +154,14 @@ class SheetPalette {
   final Color ground, groundTop, groundBottom, grid;
   final Color ink, inkSoft, muted, mutedDeep;
   final Color hairline, fill, brand;
+
+  /// The longitudinal steel: the one colour a bar is drawn in.
+  ///
+  /// Ice blue, and it belongs to the bar alone - a link and a dimension line are
+  /// grey, so a reader counts bars by the colour and not by the shape. It sits
+  /// clear of the three chart colours the diagrams use (moment, shear, axial),
+  /// which are all duller and further from cyan.
+  final Color rebar;
 
   /// The raised surface a card sits on: one step off the ground in the dark
   /// theme and white on paper, so a card reads as a card in both.
@@ -198,6 +207,12 @@ class SheetPalette {
     brightness: brightness,
   );
 
+  /// The bar colour, declared once for the whole app. On a black sheet it is
+  /// the ice blue the drawing was asked for; on paper it is the same hue deep
+  /// enough to read, because a pale cyan on white is not a bar, it is a gap.
+  static const Color rebarInk = Color(0xFF9FE0F0);
+  static const Color rebarOnPaperInk = Color(0xFF2C8CA6);
+
   static const dark = SheetPalette(
     ground: Color(0xFF06121F),
     groundTop: Color(0xFF07172A),
@@ -211,6 +226,7 @@ class SheetPalette {
     card: Color(0xFF0E1A28),
     fill: Color(0xFFFFFFFF),
     brand: Color(0xFF2F82FF),
+    rebar: rebarInk,
     review: Color(0xFFC77700),
     fail: Color(0xFFC0392B),
     pass: Color(0xFF17794B),
@@ -233,6 +249,7 @@ class SheetPalette {
     card: Color(0xFFFFFFFF),
     fill: Color(0xFF0C1A2A),
     brand: Color(0xFF1E6FF3),
+    rebar: rebarOnPaperInk,
     review: Color(0xFF8A5200),
     fail: Color(0xFFA62B1D),
     pass: Color(0xFF0F6B41),

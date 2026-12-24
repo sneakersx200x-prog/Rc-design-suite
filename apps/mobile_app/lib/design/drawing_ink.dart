@@ -76,8 +76,9 @@ class DrawingInk {
         // is not concrete, it is a hint of one.
         face: on.withValues(alpha: 0.96),
         hatch: on.withValues(alpha: 0.20),
-        mainBar: MColors.rebar,
-        link: MColors.rebar.withValues(alpha: 0.80),
+        mainBar: sheet.rebar,
+        // A link is grey: the bar owns the colour, the link owns the shape.
+        link: on.withValues(alpha: 0.72),
         dim: on.withValues(alpha: 0.60),
         text: on.withValues(alpha: 0.92),
       );
@@ -85,8 +86,8 @@ class DrawingInk {
     return DrawingInk(
       face: on.withValues(alpha: 0.95),
       hatch: on.withValues(alpha: 0.16),
-      mainBar: MColors.rebarOnPaper,
-      link: MColors.rebarOnPaper.withValues(alpha: 0.80),
+      mainBar: sheet.rebar,
+      link: on.withValues(alpha: 0.70),
       dim: on.withValues(alpha: 0.58),
       text: on.withValues(alpha: 0.92),
     );
