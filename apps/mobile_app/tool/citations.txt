@@ -23,6 +23,12 @@
 #   be reduced near the supports. Read as an image; the heading prints reversed
 #   as «٤-٣-١-٢-٦».
 6-2-1-3-4
+#   ECP 203/2025 printed p.6-78 (PDF 269): «8-6 الاشتراطات الخاصة لمقاومة أحمال
+#   الزلازل», «6-8-1 عام» and «6-8-1-1 تعريف العناصر الإنشائية» (the definitions of
+#   beam, column, frame, shear wall, ductile and low-rise shear walls); printed
+#   p.6-79 (PDF 270) carries «6-8-1-2 النظم الإنشائية المقاومة لأحمال الزلازل» and
+#   «6-8-1-3 مفاهيم التصميم». Read as images.
+6-8-1
 #   ECP 203/2025 printed p.4-57 (PDF 137): «4-2-5-4-4 وصل أسياخ التسليح»
 #   (Reinforcement Splices) and «4-2-5-4-1 الوصلات بالتراكب» (Lap Splices) with
 #   figure (4-28); printed p.4-56 (PDF 136) carries 4-2-5-4-3, 4-2-5-4-2 and
@@ -249,7 +255,6 @@
 4-2-4-5-4-1
 6-5-1
 6-5-2-6
-6-8-1
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
