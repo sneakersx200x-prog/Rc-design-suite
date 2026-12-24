@@ -194,6 +194,24 @@ void main() {
     expect(short, isNot(equals(long)));
   });
 
+  testWidgets('a 200 slab and a 350 slab are two drawings', (tester) async {
+    Widget slab(double t, double cover, double barDia) => SlabSectionDrawing(
+      thicknessMm: t,
+      coverMm: cover,
+      barDiaMm: barDia,
+      spacingMm: 150,
+      spanMm: 6000,
+      beamWidthMm: 250,
+      beamDepthMm: 500,
+      topDiaMm: 12,
+      topSpacingMm: 200,
+    );
+
+    final thin = await _render(tester, slab(200, 20, 12));
+    final thick = await _render(tester, slab(350, 30, 16));
+    expect(thin, isNot(equals(thick)));
+  });
+
   testWidgets('two footing sections are two drawings', (tester) async {
     Widget section(double thicknessMm, double coverMm, double barDiaMm) =>
         FootingSectionDrawing(
