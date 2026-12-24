@@ -45,7 +45,7 @@ void main() {
     'Meq', 'Mi', 'Mu', 'Mx', 'My', 'Pb', 'Pd', 'Pu', 'Qup', 'ap', 'ax',
     'beta', 'bo', 'cu', 'd', 'emin', 'fcu', 'fy', 'gamma', 'kH', 'kN', 'lambda',
     'phi', 'prov', 'qcup', 'qup', 'rho', 'sigma', 'theta', 'He', 'min', 'max',
-    'prime', 'cs', 'ok',
+    'prime', 'cs', 'kg', 'lim', 'legs',
   };
   const names = <String>{
     'ECP', 'ACI', 'AISC', 'ASTM', 'ISO', 'DIN', 'Inputs', 'Loads', 'ASTRUCT',
@@ -129,7 +129,7 @@ void main() {
       // function word is prose even on its own.
       final prose = proseOf(text);
       for (var i = 0; i < prose.length; i++) {
-        if (functionWords.contains(prose[i].toLowerCase())) out.add(prose[i]);
+        out.add(prose[i]);
         if (i + 1 < prose.length) out.add('${prose[i]} ${prose[i + 1]}');
       }
     }
