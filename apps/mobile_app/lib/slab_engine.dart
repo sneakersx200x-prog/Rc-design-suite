@@ -6,6 +6,8 @@ import 'slab_thickness_path.dart'
         kOneWaySpanDepthDivisor,
         kSpanDepthDivisor;
 import 'slab_thickness_verdict.dart';
+// The deflection waiver of Table 4-10, so the two paths read one function.
+import 'layout_engine.dart' show deflectionWaiver;
 
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
 //
@@ -147,6 +149,8 @@ class PanelResult {
     required this.qcu,
     required this.minThickness,
     required this.thickness,
+    this.waiverApplies = false,
+    this.waiverRequiredMm = 0,
   });
   final double spanM;
   final double ratio;
@@ -187,7 +191,21 @@ class PanelResult {
   ).meets;
 
   /// The thickness verdict, naming the required thickness when it fails.
-  String get thicknessVerdict => minThickness.verdict(thickness);
+  /// Table 4-10's waiver, computed by the same function the layout engine
+  /// uses: true when the slab is thick enough to skip the deflection
+  /// calculation, and the thickness that would earn it.
+  final bool waiverApplies;
+  final double waiverRequiredMm;
+
+  String get thicknessVerdict {
+    final base = minThickness.verdict(thickness);
+    if (waiverApplies) {
+      return '$base  ·  Table 4-10 lets the deflection calculation be skipped at '
+          '${waiverRequiredMm.toStringAsFixed(0)} mm';
+    }
+    return '$base  ·  the deflection calculation is not waived: Table 4-10 '
+        'would need ${waiverRequiredMm.toStringAsFixed(0)} mm';
+  }
 }
 
 double flexureAs(
@@ -256,6 +274,16 @@ PanelResult designOneWayPanel({
     twoWay: twoWay,
     dynamicLoads: dynamicLoads,
   );
+  // cl. 6-2-1-2-1 item 1: the deflection calculation may be skipped when the
+  // slab is at least as thick as Table 4-10 says. The layout engine has had
+  // this since the table was read; this path had nothing, so the same slab got
+  // a verdict from one engine that the other never computed. One function now,
+  // called from both.
+  final waiver = deflectionWaiver(
+    shortSpanM: spanM,
+    fyMpa: fy,
+    shortContinuity: continuity,
+  );
   if (twoWay) {
     return PanelResult(
       spanM: spanM,
@@ -275,6 +303,8 @@ PanelResult designOneWayPanel({
       q: 0,
       qcu: 0,
       minThickness: minThickness,
+      waiverApplies: waiver.applies,
+      waiverRequiredMm: waiver.requiredMm,
       thickness: thickness,
     );
   }
@@ -306,6 +336,10 @@ PanelResult designOneWayPanel({
     q: qNmm,
     qcu: qcu,
     minThickness: minThickness,
+    // `applies` from the waiver means the table covers this slab, not that
+    // this slab is thick enough for it: the comparison is here, once.
+    waiverApplies: waiver.applies && thickness + 1e-9 >= waiver.requiredMm,
+    waiverRequiredMm: waiver.requiredMm,
     thickness: thickness,
   );
 }
