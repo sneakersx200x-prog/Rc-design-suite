@@ -250,21 +250,16 @@ class FootingDxf {
         );
       }
     }
-    // No top steel, and the sheet says WHICH CASE it is in: cl. 6-7-2-2-6 gives
-    // the isolated footing its mat at the bottom, but cl. 6-7-5-1-3 (printed
-    // p.6-77) requires top steel over a column that can go into tension under
-    // seismic action, and the app has no way to say whether this column can.
-    // A bare 'NO TOP STEEL (6-7-2-2-6)' read as a code-backed conclusion; the
-    // note states its own scope instead.
-    doc.text(
-      'NO TOP STEEL FOR GRAVITY ONLY (6-7-2-2-6); SEISMIC UPLIFT NOT CHECKED (6-7-5-1-3)',
-      x: x,
-      y: y + t + 90,
-      // 60, not 55: the sheet scales this drawing up, and at 55 the note
-      // landed at 246 units on S-03 - four short of the 2.5 mm it must print at.
-      heightMm: 60,
-      layer: DxfLayers.text,
-    );
+    // The two sentences this note carried - cl. 6-7-2-2-6 gives the isolated
+    // footing its mat at the bottom, cl. 6-7-5-1-3 (p.6-77) asks for top steel
+    // over a column that can go into tension, and the app cannot say whether
+    // this column can - are already the third line of the sheet's own notes
+    // (shop_sheets.dart, footingDetailsSheet), printed at the sheet's fixed
+    // text size. Drawn here as well they were a second copy inside the fitted
+    // drawing, where the size is heightMm times the fit: it printed at 224
+    // units on S-03 against the 250 the acceptance gate asks for, and raising
+    // it did not help, because a taller text makes the drawing taller and the
+    // fit smaller. One copy, where the size is fixed.
 
     doc.dimension(
       a: DxfPoint(x, y),
