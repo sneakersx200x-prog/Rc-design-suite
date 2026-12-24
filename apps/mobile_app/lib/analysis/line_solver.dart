@@ -642,7 +642,8 @@ LineSolution solveLineModel(LineModel model) {
       }
       // Two limits that are the same value are one point, not two: a diagram
       // that is continuous here must not print its label twice.
-      final jumped = values.length == 2 &&
+      final jumped =
+          values.length == 2 &&
           ((values[0].shearKN - values[1].shearKN).abs() > 1e-9 ||
               (values[0].momentKNm - values[1].momentKNm).abs() > 1e-9 ||
               (values[0].axialKN - values[1].axialKN).abs() > 1e-9);
@@ -668,7 +669,9 @@ LineSolution solveLineModel(LineModel model) {
       qPts.add(DiagramPoint(xz, sz.shearKN));
       mPts.add(DiagramPoint(xz, sz.momentKNm));
     }
-    axial.add(MemberDiagram(points: _dedupe(_sorted(aPts)), extremes: const []));
+    axial.add(
+      MemberDiagram(points: _dedupe(_sorted(aPts)), extremes: const []),
+    );
     shear.add(
       MemberDiagram(
         points: _dedupe(_sorted(qPts)),

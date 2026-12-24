@@ -551,29 +551,29 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
             ),
           )
         else
-        Container(
-          decoration: BoxDecoration(
-            color: context.palette.fill.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: context.palette.hairline),
-          ),
-          padding: const EdgeInsets.all(6),
-          child: SizedBox(
-            height: 170,
-            width: double.infinity,
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: LineDiagramPainter(
-                points: points,
-                unit: unit,
-                fill: color,
-                labelEveryPoint: labelEveryPoint,
-                stroke: stroke,
-                palette: context.palette,
+          Container(
+            decoration: BoxDecoration(
+              color: context.palette.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: SizedBox(
+              height: 170,
+              width: double.infinity,
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: LineDiagramPainter(
+                  points: points,
+                  unit: unit,
+                  fill: color,
+                  labelEveryPoint: labelEveryPoint,
+                  stroke: stroke,
+                  palette: context.palette,
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

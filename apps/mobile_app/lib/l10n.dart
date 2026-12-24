@@ -2479,8 +2479,10 @@ const Map<String, String> _ar = {
   'No wall is drawn: the project has not entered {0}.':
       'مفيش حيطة مرسومة: المشروع مادخلش {0}.',
   'N is zero everywhere: this line carries no axial load, so there is no axial diagram to draw.': 'قوة النون صفر على طول الخط: مفيش حمل محوري مطبق، فمفيش رسمة محورية تترسم.',
-  'Q is zero everywhere: this line carries no transverse load, so there is no shear diagram to draw.': 'قوة القص صفر على طول الخط: مفيش حمل عرضي مطبق، فمفيش رسمة قص تترسم.',
-  'M is zero everywhere: this line carries no load, so there is no bending diagram to draw.': 'عزم الانحناء صفر على طول الخط: مفيش حمل مطبق، فمفيش رسمة عزم تترسم.',
+  'Q is zero everywhere: this line carries no transverse load, so there is no shear diagram to draw.':
+      'قوة القص صفر على طول الخط: مفيش حمل عرضي مطبق، فمفيش رسمة قص تترسم.',
+  'M is zero everywhere: this line carries no load, so there is no bending diagram to draw.':
+      'عزم الانحناء صفر على طول الخط: مفيش حمل مطبق، فمفيش رسمة عزم تترسم.',
   'No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.': 'مفيش حيطة متصممة: المشروع مادخلش {0}. والحيطة اللي بتتحسب على رتبة محدش دخلها هي حيطة مبنى تاني.',
 };
 

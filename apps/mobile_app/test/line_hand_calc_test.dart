@@ -71,9 +71,8 @@ void main() {
     //   M(2.58+) = -55.9 + 130      = +74.1
     //   jump     = 130, exactly the applied moment
     const m0 = 130.0, a = 2.58, l = 6.0;
-    final model = _span(l).withLoads(const [
-      PointMoment(member: 0, atM: a, kNm: m0),
-    ]);
+    final model = _span(l)
+        .withLoads(const [PointMoment(member: 0, atM: a, kNm: m0)]);
     final s = solveLineModel(model);
 
     expect(s.reactions[0][1], closeTo(-m0 / l, 1e-6), reason: 'R_A');
