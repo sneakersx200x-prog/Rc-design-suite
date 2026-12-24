@@ -1,0 +1,341 @@
+import os
+import re
+import subprocess
+import sys
+
+APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LIB = os.path.join(APP, 'lib')
+
+# Files that draw or lay out. A 12.0 in one of these is the gap between two
+# cards, not a number that decides anything.
+UI = re.compile(
+    r'(design/(tokens|module_glyphs|splash_vector|splash_premium|hero_asset|widgets|'
+    r'sheet_scaffold|sheet_dialog|value_row|line_weights|usage_guide|iso_frame|'
+    r'model_3d|model_solids|site_plan|site_geometry|rectangle_plan|polygon_plan|'
+    r'beam_drawings|beam_diagram_drawing|continuous_beam_diagrams|slab_drawings|'
+    r'footing_drawings|pile_cap_drawing|combined_footing_drawing|column_sections|'
+    r'stair_view|force_line_painters|element_status|eq_view|building_3d|bar_shapes)'
+    r'|painters|app_theme|theme|tokens|l10n|launch_intro|module_glyphs|'
+    r'text/|app_identity|ownership|port_notice|guide_steps)\.dart$')
+
+DECISION = re.compile(r'passes|verdict|ratio|status|fail|limit|ok\b|check', re.I)
+COMPARE = re.compile(r'(>=|<=|(?<![<>=!])\s[<>]\s)')
+NUMBER = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])')
+LAYOUT = re.compile(r'SizedBox|EdgeInsets|fontSize|padding|radius|opacity|duration|'
+                    r'Duration|letterSpacing|width:|height:|Icon|Color|offset|'
+                    r'BorderRadius|Spacer|gap|minHeight|maxWidth|lineHeight|elevation|'
+                    r'fontWeight|strokeWidth|blurRadius|TextStyle|Sized|margin')
+
+# A conversion, a tolerance or a half: not a number anyone decided.
+BENIGN = {'0', '1', '2', '3', '4', '6', '8', '12', '100', '1000', '1e6', '1e9',
+          '0.5', '1e-3', '1e-6', '1e-8', '1e-9', '1e-12'}
+
+# Where the number is decided decides how much it matters.
+COMPUTATION = re.compile(r'(engine|_design|interaction|_check|check_|rule|punch|slab_|'
+                         r'beam_|column_|stair_|footing_|wall_|wind_|seismic_|loads_|'
+                         r'ld_|spacing|development|bar_schedule|boq|schedule|analysis/|'
+                         r'influence/|eval/|tables|_gates|_chain|k_limits|flange|torsion)')
+
+LIFECYCLE = {'build', 'createState', 'initState', 'dispose', 'didChangeDependencies',
+             'didUpdateWidget', 'paint', 'shouldRepaint', 'toString', 'main',
+             'operator', 'hashCode', 'equals', 'compareTo', 'noSuchMethod',
+             'didChangeAppLifecycleState', 'onGenerateRoute'}
+
+
+def _read(path):
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        return fh.read()
+
+
+def sources():
+    out = {}
+    for root, _, files in os.walk(LIB):
+        for name in files:
+            if name.endswith('.dart'):
+                path = os.path.join(root, name)
+                out[os.path.relpath(path, LIB).replace(os.sep, '/')] = _read(path)
+    return out
+
+
+def strip_code(line):
+    line = re.sub(r'//.*$', '', line)
+    line = re.sub(r"'([^'\\]|\\.)*'", "''", line)
+    line = re.sub(r'"([^"\\]|\\.)*"', '""', line)
+    return line
+
+
+def _function_at(lines, index):
+    for i in range(index, -1, -1):
+        m = re.search(r'\b(?:double|bool|int|String|num)\s+([a-zA-Z_][a-zA-Z0-9_]*)'
+                      r'\s*[({]|([a-zA-Z_][a-zA-Z0-9_]*)\s*=>', lines[i])
+        if m:
+            return m.group(1) or m.group(2)
+    return '?'
+
+
+def literal_rows():
+    """Every engineering literal that sits in a decision or a printed number.
+
+    The rule is not "a number is bad". It is "a number that decides something
+    has to say where it came from": the project's own input, a clause in the
+    code, or a comment with a date and a reason. A number nobody can source is
+    how `350`, `30`, `0.995`, `18` and `60` each printed a confident answer.
+    """
+    rows = []
+    for rel, text in sorted(sources().items()):
+        if UI.search(rel):
+            continue
+        lines = text.splitlines()
+        for i, raw in enumerate(lines):
+            code = strip_code(raw)
+            if not code.strip() or code.lstrip().startswith('*'):
+                continue
+            if LAYOUT.search(code):
+                continue
+            # A loop bound and an index are the shape of the code, not a number
+            # anyone decided: `for (var r = 0; r < 6; r++)` is six degrees.
+            if re.search(r'\bfor\s*\(', code) or re.search(r'\[[^\]]*\]\s*\[', code):
+                continue
+            decided = bool(DECISION.search(code) or COMPARE.search(code))
+            if not decided:
+                continue
+            for m in NUMBER.finditer(code):
+                literal = m.group(1)
+                if literal in BENIGN:
+                    continue
+                rows.append({
+                    'file': rel,
+                    'literal': literal,
+                    'fn': _function_at(lines, i),
+                    'line': i + 1,
+                    'code': raw.strip()[:160],
+                    'compare': bool(COMPARE.search(code)),
+                    'computes': bool(COMPUTATION.search(rel)),
+                })
+    return rows
+
+
+def literal_ledger():
+    """(file, literal) -> source, from tool/engineering-literals.tsv."""
+    path = os.path.join(APP, 'tool', 'engineering-literals.tsv')
+    ledger = {}
+    if not os.path.exists(path):
+        return ledger
+    for line in _read(path).splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        fields = line.split('\t')
+        if len(fields) < 4:
+            continue
+        ledger[(fields[0], fields[1])] = {'count': fields[2], 'source': fields[3]}
+    return ledger
+
+
+def literal_failures():
+    rows = literal_rows()
+    ledger = literal_ledger()
+    failures = []
+    seen = {}
+    for row in rows:
+        key = (row['file'], row['literal'])
+        seen[key] = seen.get(key, 0) + 1
+        if key not in ledger:
+            failures.append('%s:%d: the number %s decides something (%s) and is '
+                            'in no row of tool/engineering-literals.tsv'
+                            % (row['file'], row['line'], row['literal'],
+                               row['code'][:80]))
+    for key in ledger:
+        if key not in seen:
+            failures.append('tool/engineering-literals.tsv lists %s in %s, and '
+                            'the file no longer has it: a ledger row that '
+                            'outlives its number is a row nobody reads'
+                            % (key[1], key[0]))
+    return failures, rows, ledger
+
+
+def write_literal_ledger():
+    rows = literal_rows()
+    old = literal_ledger()
+    counted = {}
+    for row in rows:
+        key = (row['file'], row['literal'])
+        counted[key] = counted.get(key, 0) + 1
+    path = os.path.join(APP, 'tool', 'engineering-literals.tsv')
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write('# file\tliteral\tplaces\tsource\n')
+        fh.write('# Every number that decides something, and where it comes from.\n')
+        fh.write('# source is one of:\n')
+        fh.write('#   input:<name>      read from the project, or from an input on a screen\n')
+        fh.write('#   code:<clause>     a factor or a limit the code gives, with its clause\n')
+        fh.write('#   unit              a conversion or a tolerance (1000, 1e-6, a half)\n')
+        fh.write('#   bare              nobody has said yet. Counted in tool/capability-floor.txt\n')
+        fh.write('#                     and may only fall.\n')
+        for key in sorted(counted):
+            source = old.get(key, {}).get('source') or 'bare'
+            fh.write('%s\t%s\t%d\t%s\n' % (key[0], key[1], counted[key], source))
+    print('engineering-literals.tsv: %d rows, %d bare'
+          % (len(counted), sum(1 for k in counted
+                               if (old.get(k, {}).get('source') or 'bare') == 'bare')))
+
+
+def ranked_literals(limit=40):
+    """The open numbers, worst first: a comparison in a computation file."""
+    rows = literal_rows()
+    ledger = literal_ledger()
+    open_rows = [r for r in rows
+                 if (ledger.get((r['file'], r['literal']), {}).get('source')
+                     or 'bare') == 'bare']
+    def score(r):
+        return (-(3 if r['compare'] else 1) - (3 if r['computes'] else 1), r['file'])
+    open_rows.sort(key=score)
+    print('open engineering literals: %d in %d files'
+          % (len(open_rows), len({r['file'] for r in open_rows})))
+    for r in open_rows[:limit]:
+        print('  %-34s %-8s %-28s %s' % (r['file'], r['literal'], r['fn'][:28],
+                                         r['code'][:90]))
+
+
+# --------------------------------------------------------------------------
+# a computed function with no caller
+
+
+def _declared_functions(text):
+    """(name, line) for a `static` computed function in an engine file."""
+    found = []
+    for i, line in enumerate(text.splitlines(), 1):
+        m = re.search(r'\bstatic\s+(?:const\s+)?(?:double|bool|int|num|String|'
+                      r'List<[^>]+>|Map<[^>]+>|void)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*[(<]',
+                      line)
+        if m and m.group(1) not in LIFECYCLE:
+            found.append((m.group(1), i))
+    return found
+
+
+def orphan_rows():
+    """Functions a scan finds defined once and called nowhere.
+
+    The scan is the one the seismics agent wrote down in
+    /downloads/orphan-functions-c03ce738.md: count every identifier of eight
+    characters or more across lib/, and a name whose count is one appears only
+    where it is defined. Tests are not a caller. A caller that is itself an
+    orphan is no caller, so the check runs until nothing new falls out.
+    """
+    text = sources()
+    engine_files = [rel for rel in text
+                    if re.search(r'(engine|seismic)', rel)]
+    counts = {}
+    for body in text.values():
+        for m in re.finditer(r'[A-Za-z_][A-Za-z0-9_]{7,}', body):
+            counts[m.group(0)] = counts.get(m.group(0), 0) + 1
+
+    declared = {}
+    for rel in engine_files:
+        for name, line in _declared_functions(text[rel]):
+            declared.setdefault(name, (rel, line))
+
+    orphans = {}
+    for name, (rel, line) in declared.items():
+        if counts.get(name, 0) <= 1:
+            orphans[name] = (rel, line)
+
+    # A caller that is itself an orphan is no caller. A call is attributed to
+    # the function whose body holds it: the body runs from its declaration to
+    # the next declaration in the same file. A call that lands in no body is
+    # left alone - an unread call counts as a caller, because a false orphan is
+    # noise in a list that has to be read.
+    bodies = {}
+    for rel in engine_files:
+        lines = text[rel].splitlines()
+        marks = sorted(_declared_functions(text[rel]), key=lambda d: d[1])
+        for i, (name, line) in enumerate(marks):
+            end = marks[i + 1][1] - 1 if i + 1 < len(marks) else len(lines)
+            bodies.setdefault(name, []).append((rel, line, end))
+
+    changed = True
+    while changed:
+        changed = False
+        for name, (rel, line) in list(declared.items()):
+            if name in orphans:
+                continue
+            callers = set()
+            for other, spans in bodies.items():
+                if other == name:
+                    continue
+                for file_rel, start, end in spans:
+                    for body_line in text[file_rel].splitlines()[start - 1:end]:
+                        if re.search(r'\b%s\s*\(' % re.escape(name), body_line):
+                            callers.add(other)
+            if callers and all(c in orphans for c in callers):
+                orphans[name] = (rel, line)
+                changed = True
+    return orphans
+
+
+def orphan_exceptions():
+    path = os.path.join(APP, 'tool', 'orphan-functions.tsv')
+    rows = {}
+    if not os.path.exists(path):
+        return rows
+    for line in _read(path).splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        fields = line.split('\t')
+        if len(fields) < 4:
+            continue
+        rows[fields[0]] = {'file': fields[1], 'reason': fields[2],
+                           'since': fields[3]}
+    return rows
+
+
+def app_version():
+    path = os.path.join(APP, 'pubspec.yaml')
+    m = re.search(r'^version:\s*([0-9]+)\.([0-9]+)', _read(path), re.M)
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+
+def orphan_failures():
+    orphans = orphan_rows()
+    listed = orphan_exceptions()
+    failures = []
+    for name, (rel, line) in sorted(orphans.items()):
+        if name not in listed:
+            failures.append('lib/%s:%d: %s computes something and nothing calls '
+                            'it. Give it a caller, or list it in '
+                            'tool/orphan-functions.tsv with a dated reason'
+                            % (rel, line, name))
+    major, minor = app_version()
+    for name, row in sorted(listed.items()):
+        if name not in orphans:
+            failures.append('tool/orphan-functions.tsv lists %s, which now has '
+                            'a caller: take the row out' % name)
+            continue
+        if not re.search(r'\d{4}-\d{2}-\d{2}', row['reason']):
+            failures.append('%s: the exception carries no dated reason' % name)
+        since = re.match(r'([0-9]+)\.([0-9]+)', row['since'])
+        if since:
+            old = (int(since.group(1)), int(since.group(2)))
+            if (major, minor) > (old[0], old[1] + 1):
+                failures.append('%s has been an exception since %s and the app '
+                                'is at %d.%d: an exception older than one '
+                                'release is a decision nobody made'
+                                % (name, row['since'], major, minor))
+    return failures, orphans
+
+
+def write_orphan_list():
+    orphans = orphan_rows()
+    old = orphan_exceptions()
+    path = os.path.join(APP, 'tool', 'orphan-functions.tsv')
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write('# name\tfile\treason\tsince\n')
+        fh.write('# A computed function nothing calls. Each row carries a dated\n')
+        fh.write('# reason and the version it was written at; the gate fails when\n')
+        fh.write('# a row outlives a release, or when a row gains a caller and\n')
+        fh.write('# stays. The list may only shrink.\n')
+        for name in sorted(orphans):
+            rel, line = orphans[name]
+            row = old.get(name)
+            reason = row['reason'] if row else 'UNREVIEWED'
+            since = row['since'] if row else '0.0'
+            fh.write('%s\tlib/%s:%d\t%s\t%s\n' % (name, rel, line, reason, since))
+    print('orphan-functions.tsv: %d rows' % len(orphans))

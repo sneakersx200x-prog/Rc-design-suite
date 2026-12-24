@@ -242,7 +242,7 @@ def floor():
         return None
     values = {}
     for line in _read(FLOOR).splitlines():
-        m = re.match(r'\s*(rows|gaps)\s*=\s*(\d+)', line)
+        m = re.match(r'\s*(rows|gaps|literals|orphans)\s*=\s*(\d+)', line)
         if m:
             values[m.group(1)] = int(m.group(2))
     return values or None
@@ -400,6 +400,28 @@ def check():
 
     recorded = floor()
     gaps = sum(1 for r in rows if r['status'] == 'gap')
+
+    # The numbers and the functions that decide something. Both are ratchets:
+    # a new bare number or a new orphan fails, and the recorded count may only
+    # fall. `bare` is not a verdict on the number - it is the work list, and a
+    # number that nobody has sourced yet still prints.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from number_guard import (literal_failures, literal_ledger, orphan_failures,
+                              orphan_exceptions)
+    literal_problems, _, _ = literal_failures()
+    failures.extend(literal_problems)
+    orphan_problems, _ = orphan_failures()
+    failures.extend(orphan_problems)
+    bare = sum(1 for v in literal_ledger().values() if v['source'] == 'bare')
+    orphans = len(orphan_exceptions())
+    if recorded:
+        if bare > recorded.get('literals', 0):
+            failures.append('%d engineering numbers are bare and the floor '
+                            'allows %d: a number nobody can source entered a '
+                            'decision' % (bare, recorded['literals']))
+        if orphans > recorded.get('orphans', 0):
+            failures.append('%d orphan functions are declared and the floor '
+                            'allows %d' % (orphans, recorded['orphans']))
     if recorded is None:
         failures.append('tool/capability-floor.txt is missing: without it a '
                         'merge can drop rows and this gate stays green')
