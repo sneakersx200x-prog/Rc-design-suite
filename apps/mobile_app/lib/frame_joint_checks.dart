@@ -45,7 +45,7 @@ class FrameJointCheck {
     this.unit = '',
     this.decimals = 0,
     this.clause = '6-8-2-3-2',
-    this.page = '6-87',
+    this.page = 'p.6-87',
     this.atMost = false,
   });
 
@@ -326,7 +326,7 @@ List<FrameJointCheck> limitedColumnChecks({
   required double? providedSpacingMm,
 }) {
   const String clause = '6-8-2-2-3';
-  const String page = '6-84';
+  const String page = 'p.6-84';
 
   if (grade != DuctilityLevel.limited) {
     final why = grade == DuctilityLevel.adequate
