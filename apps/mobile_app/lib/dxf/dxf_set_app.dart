@@ -131,7 +131,7 @@ DxfSet appDxfSet({DateTime? date}) {
 
   // The three the engineer designs on their own screens. Each is drawn only
   // when he has set it: the untouched starter is not his building.
-  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.input);
+  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
   // A cap with no grades has no plan to draw, and drawing one anyway would put
   // a pad on a shop drawing for a cap nobody designed.
   if (pileCapIsSet() && capDesign != null) {

@@ -1,7 +1,7 @@
 // «Has he set this» is a flag the writing path sets, not a reference test
 // against a literal.
 //
-// `identical(input, const PileCapInput(fcu: 30, fy: 400))` holds only while the input is the
+// `identical(input, const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20))` holds only while the input is the
 // canonical const the project opens with. The first copy built at run time -
 // the starter numbers rebuilt, or a project grade put on the object - reads as
 // «he set this», and the DXF set then draws a cap or a combined footing nobody
@@ -28,14 +28,14 @@ void main() {
   test('the starter numbers built at run time are still not a set cap', () {
     // The same nine-pile cap as the starter, as a new object: the old identity
     // test answered TRUE here, and the set would have drawn it.
-    PileCapProject.shared.input = PileCapInput(fcu: 30, fy: 400, pileCount: 9);
+    PileCapProject.shared.input = PileCapInput(fcu: 30, fy: 400, pileCount: 9, maxAggregateMm: 20);
     // What the old predicate answers for this very object, asserted here so the
     // trap is proved rather than described: the reference test says "he set
     // this" about a cap carrying the starter numbers.
     expect(
       identical(
         PileCapProject.shared.input,
-        const PileCapInput(fcu: 30, fy: 400),
+        const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
       ),
       isFalse,
       reason: 'the old test would have called this cap his',
@@ -67,13 +67,12 @@ void main() {
     PileCapProject.shared.input = PileCapInput(
       pileCount: starter.pileCount,
       fcu: 40,
-      fy: 500,
-    );
+      fy: 500,, maxAggregateMm: 20);
     expect(pileCapIsSet(), isFalse);
   });
 
   test('the screen\'s own edit is what sets it', () {
-    PileCapProject.shared.update(PileCapInput(fcu: 30, fy: 400, pileCount: 12));
+    PileCapProject.shared.update(PileCapInput(fcu: 30, fy: 400, pileCount: 12, maxAggregateMm: 20));
     expect(pileCapIsSet(), isTrue);
 
     CombinedFootingProject.shared.update(
@@ -84,7 +83,7 @@ void main() {
 
   test('a project built on a cap of its own is set from the start', () {
     expect(
-      PileCapProject(input: PileCapInput(fcu: 30, fy: 400, pileCount: 4))
+      PileCapProject(input: PileCapInput(fcu: 30, fy: 400, pileCount: 4, maxAggregateMm: 20))
           .edited,
       isTrue,
     );

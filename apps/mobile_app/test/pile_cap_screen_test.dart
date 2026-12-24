@@ -26,7 +26,7 @@ void main() {
   // grades the engine's expected numbers were computed at.
   setUp(() {
     PileCapProject.resetShared();
-    PileCapProject.shared.update(const PileCapInput(fcu: 30, fy: 400));
+    PileCapProject.shared.update(const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20));
   });
   setUpAll(_loadManrope);
 
@@ -39,7 +39,7 @@ void main() {
   }
 
   testWidgets('opens on the engine design of the starter cap', (tester) async {
-    final design = designPileCap(const PileCapInput(fcu: 30, fy: 400))!;
+    final design = designPileCap(const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20))!;
     await open(tester);
 
     // The screen shows the engine's own answers, not a table read from a file.
@@ -58,7 +58,7 @@ void main() {
     await tester.tap(find.text('INPUTS'));
     await tester.pumpAndSettle();
 
-    final input = const PileCapInput(fcu: 30, fy: 400);
+    final input = const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
     expect(find.text('${input.lengthMm.toStringAsFixed(0)}'), findsWidgets);
     expect(find.text('${input.puKn.toStringAsFixed(0)}'), findsWidgets);
   });
@@ -74,10 +74,10 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    final before = designPileCap(const PileCapInput(fcu: 30, fy: 400))!
+    final before = designPileCap(const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20))!
         .pileLoadMaxKn;
     final after = designPileCap(
-      const PileCapInput(fcu: 30, fy: 400).copyWith(puKn: 12000),
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20).copyWith(puKn: 12000),
     )!.pileLoadMaxKn;
     expect(after, greaterThan(before));
 

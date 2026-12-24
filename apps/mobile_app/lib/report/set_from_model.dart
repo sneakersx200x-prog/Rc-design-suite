@@ -107,7 +107,7 @@ SetPdfReport setForModel(
   final stairDetail = StairsProject.shared.detail;
   // The cap's design, built once. The three branches below ask the same
   // question of the same object, and none of them unwraps a null.
-  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.input);
+  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
 
   return SetPdfReport(
     lang: lang,

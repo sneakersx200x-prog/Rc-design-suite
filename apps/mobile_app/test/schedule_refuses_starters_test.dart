@@ -77,7 +77,7 @@ void main() {
 
   test('a cap the engineer set prints its rows, and the footing too', () {
     PileCapProject.shared.update(
-      const PileCapInput(fcu: 30, fy: 400, pileCount: 6, pileCapacityKn: 1800),
+      const PileCapInput(fcu: 30, fy: 400, pileCount: 6, pileCapacityKn: 1800, maxAggregateMm: 20),
     );
     CombinedFootingProject.shared.update(
       const CombinedFootingInput(

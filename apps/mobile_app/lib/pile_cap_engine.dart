@@ -53,7 +53,7 @@ class PileCapInput {
     ],
     this.bottomBarMm = 20,
     this.topBarMm,
-    this.maxAggregateMm = 20,
+    this.maxAggregateMm,
     this.exposureWmaxMm = 0.2,
   });
 
@@ -70,6 +70,7 @@ class PileCapInput {
   List<String> get missing => [
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
+    if (maxAggregateMm == null) 'the nominal maximum aggregate size',
   ];
 
   /// The column's position on the cap: 1 interior, 2 edge, 3 corner. It selects
@@ -87,7 +88,12 @@ class PileCapInput {
   final double pileDiameterMm, pileCapacityKn;
   final int pileCount;
   final List<(double, double)> pileFractions;
-  final double bottomBarMm, maxAggregateMm, exposureWmaxMm;
+  final double bottomBarMm, exposureWmaxMm;
+
+  /// The nominal maximum aggregate size, mm. It comes from the project's cover
+  /// inputs; it has no default here, because a floor computed on an invented
+  /// 20 mm is an answer to a question nobody asked.
+  final double? maxAggregateMm;
 
   /// The top bar diameter, when the engineer names one. Null otherwise, and the
   /// engine then chooses it from the area cl. 6-7-2-2-6 requires (0.10% of the
@@ -136,6 +142,7 @@ class PileCapInput {
     int? pileCount,
     double? bottomBarMm,
     double? topBarMm,
+    double? maxAggregateMm,
   }) => PileCapInput(
     lengthMm: lengthMm ?? this.lengthMm,
     widthMm: widthMm ?? this.widthMm,
@@ -162,7 +169,7 @@ class PileCapInput {
     pileFractions: pileFractions,
     bottomBarMm: bottomBarMm ?? this.bottomBarMm,
     topBarMm: topBarMm ?? this.topBarMm,
-    maxAggregateMm: maxAggregateMm,
+    maxAggregateMm: maxAggregateMm ?? this.maxAggregateMm,
     exposureWmaxMm: exposureWmaxMm,
   );
   List<double> get pileX => [
@@ -398,7 +405,7 @@ class PileCapDesign {
     // aggregate and still leave a distance no vibrator reaches.
     final clearFloor = math.max(
       25.0,
-      math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm),
+      math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm!),
     );
     bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
     bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
@@ -650,7 +657,7 @@ class PileCapDesign {
   bool get crackOk => crackRatio <= 1;
   bool get clearSpacingOk =>
       spacingX - i.bottomBarMm >=
-      math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm);
+      math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm!);
 
   /// His C277 to C280, recomputed here so the page can print the path to the
   /// adopted diameter and not only its result.
@@ -695,7 +702,7 @@ class PileCapDesign {
       wkMm: wk,
       ldMm: ld,
       clearSpacingOk: spacing - dia >=
-          math.max(25.0, math.max(dia, 1.5 * i.maxAggregateMm)),
+          math.max(25.0, math.max(dia, 1.5 * i.maxAggregateMm!)),
       anchorageOk: ldAdopted <= availableAnchorage,
     );
   }
@@ -921,7 +928,7 @@ class PileCapResult {
 bool clearSpacingOk(PileCapResult r, PileCapInput input) {
   final floor = math.max(
     25.0,
-    math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm),
+    math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm!),
   );
   return r.clearSpacing >= floor;
 }
@@ -1133,9 +1140,10 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('CLEAR SPACING'),
-        input.bottomBarMm > 1.5 * input.maxAggregateMm
-            ? input.bottomBarMm
-            : 1.5 * input.maxAggregateMm,
+        math.max(
+          25.0,
+          math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm!),
+        ),
         d.spacingX - input.bottomBarMm,
         'mm',
         note: tr(
