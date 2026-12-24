@@ -21,9 +21,8 @@ import 'fixtures/his_project.dart';
 void main() {
   final model = hisProject().model;
   final covers = const CoverInputs(durabilityCoverMm: 35);
-  final stair = StairsProject(
-    base: const StairInput(fcu: 30, coverMm: 20),
-  )..covers = covers;
+  final stair = StairsProject(base: const StairInput(fcu: 30, coverMm: 20))
+    ..covers = covers;
   // A footing is sized on the soil report's capacity, so a project without one has no footings.
   final footings = footingsForModel(model, config: sampleFootingsConfig);
   final sheets = builtShopSheets(

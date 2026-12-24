@@ -8,7 +8,6 @@ import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/project_store.dart';
-import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stairs_project.dart';
 
 import 'dxf_guard.dart';
