@@ -23,7 +23,8 @@ Widget _host({int start = 0, bool still = false}) {
     plates: _plates,
     startIndex: start,
     hold: const Duration(seconds: 5),
-    fade: const Duration(milliseconds: 1200),
+    fadeOut: const Duration(milliseconds: 200),
+    fadeIn: const Duration(milliseconds: 300),
     fallback: const SizedBox.shrink(),
     loader: (context, plates) async {},
   );

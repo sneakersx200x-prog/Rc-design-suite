@@ -126,7 +126,8 @@ class HeroRotator extends StatefulWidget {
     super.key,
     this.fallback = const IsoFrame(showDimensions: false),
     this.hold = const Duration(seconds: 5),
-    this.fade = const Duration(milliseconds: 1200),
+    this.fadeOut = const Duration(milliseconds: 200),
+    this.fadeIn = const Duration(milliseconds: 300),
     this.startIndex,
     this.plates = HeroPlates.all,
     this.loader,
@@ -135,7 +136,19 @@ class HeroRotator extends StatefulWidget {
 
   final Widget fallback;
   final Duration hold;
-  final Duration fade;
+
+  /// Out and in are not the same length on purpose. The eye reads the darker
+  /// one as a disappearance and the longer one as an arrival, so the pair
+  /// feels like a cut rather than a dissolve.
+  ///
+  /// The plate goes out to the ground and the next one comes up from it. A
+  /// straight crossfade was wrong here: the sketch's paper starts at 31% of
+  /// its height while the night plate's black runs to 40%, so half way
+  /// through, white paper sat on top of black and the paper's lower edge cut
+  /// the building in two. Passing through the ground removes the seam and the
+  /// ghosting between any two plates.
+  final Duration fadeOut;
+  final Duration fadeIn;
 
   /// Overrides the hour-based choice. Used by tests.
   final int? startIndex;
@@ -166,7 +179,9 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   late int _i = widget.startIndex ?? heroStartIndex(DateTime.now());
   bool _ready = false;
   bool _failed = false;
+  bool _visible = true;
   Timer? _timer;
+  Timer? _swap;
 
   HeroPlate get _plate => widget.plates[_i % widget.plates.length];
 
@@ -180,6 +195,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   @override
   void dispose() {
     _timer?.cancel();
+    _swap?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -219,9 +235,25 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     if (!_ready || _failed) return;
     // A device that has turned animation off gets one plate, still.
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
-    _timer = Timer.periodic(widget.hold, (_) {
-      if (!mounted) return;
+    _timer = Timer.periodic(widget.hold, (_) => _advance());
+  }
+
+  /// Out to the ground, swap at the bottom, in from the ground.
+  void _advance() {
+    if (!mounted) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       setState(() => _i = (_i + 1) % widget.plates.length);
+      widget.onPlateChanged?.call(_i);
+      return;
+    }
+    setState(() => _visible = false);
+    _swap?.cancel();
+    _swap = Timer(widget.fadeOut, () {
+      if (!mounted) return;
+      setState(() {
+        _i = (_i + 1) % widget.plates.length;
+        _visible = true;
+      });
       widget.onPlateChanged?.call(_i);
     });
   }
@@ -229,24 +261,18 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (_failed) return widget.fallback;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final duration = still ? Duration.zero : widget.fade;
     if (!_ready) {
       // Nothing is shown until every plate is in memory.
       return ColoredBox(color: _plate.ground);
     }
     return AnimatedContainer(
-      duration: duration,
+      duration: widget.fadeIn,
       curve: Curves.easeInOut,
       color: _plate.ground,
-      child: AnimatedSwitcher(
-        duration: duration,
-        switchInCurve: Curves.easeInOut,
-        switchOutCurve: Curves.easeInOut,
-        layoutBuilder: (current, previous) => Stack(
-          fit: StackFit.expand,
-          children: [...previous, if (current != null) current],
-        ),
+      child: AnimatedOpacity(
+        opacity: _visible ? 1 : 0,
+        duration: _visible ? widget.fadeIn : widget.fadeOut,
+        curve: _visible ? Curves.easeOut : Curves.easeIn,
         child: Image.asset(
           _plate.asset,
           key: ValueKey<int>(_i),
