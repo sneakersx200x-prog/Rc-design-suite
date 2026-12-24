@@ -27,6 +27,9 @@ jobs:
         working-directory: apps/mobile_app
     steps:
       - uses: actions/checkout@v4
+
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
         with:
           # The string-table guard below diffs against the commit this push
           # replaced, so the whole history has to be there.
@@ -136,12 +139,6 @@ jobs:
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
-
-      # The page tests read what they wrote with pdftotext, and the runner image
-      # has no poppler: they failed on the missing reader rather than skipping,
-      # which is the right failure for a test whose job is to read the page.
-      - name: the PDF reader the page tests read with
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: Tests
         run: flutter test --exclude-tags golden

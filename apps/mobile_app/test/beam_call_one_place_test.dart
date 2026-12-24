@@ -70,7 +70,18 @@ void main() {
           '/beam-one-call-${line.name}.pdf';
       File(path).writeAsBytesSync(bytes);
       final page = _pdfText(path);
-      expect(page, isNotNull, reason: 'pdftotext is not here to read the page');
+      // A reader missing from the machine is not a defect in the drawing, and
+      // a bare null here read as one for an hour tonight. The failure names the
+      // missing binary and says what it is, so the next person does not go
+      // looking through the beam engine for it.
+      if (page == null) {
+        fail(
+          'pdftotext is not installed on this machine, so the page this test '
+          'wrote could not be read. The page itself is at $path. Install '
+          'poppler-utils (the workflows install it) and run this test again: '
+          'nothing here says the drawing is wrong.',
+        );
+      }
       expect(
         page!.replaceAll(RegExp(r'\s+'), ' '),
         contains(calls.bottomLabel),

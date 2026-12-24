@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
+
       - name: Reference workbook and the evaluator gate
         # The workbook is a release asset, never a file in the tree or the
         # history. It is fetched with the token, its sha is checked against the
@@ -161,14 +164,6 @@ jobs:
       # through a conditional import), and they do not stop a build.
       - name: analyze
         run: flutter analyze --no-fatal-infos
-
-      # One test reads the page it just wrote with pdftotext, and the runner
-      # image does not carry poppler: the test found no reader and failed on the
-      # null instead of skipping, which is the right failure for a test that is
-      # there to read the page. The reader is installed rather than the test
-      # skipped.
-      - name: the PDF reader the page tests read with
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: Test
         run: flutter test --exclude-tags golden

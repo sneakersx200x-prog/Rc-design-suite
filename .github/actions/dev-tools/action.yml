@@ -1,0 +1,20 @@
+name: the tools the tests need
+description: >
+  Installs the programs the test suite calls, in one place. Both workflows use
+  this action: two workflow files that each install their own set drifted apart
+  tonight, and the same test passed in one and failed in the other on a missing
+  pdftotext.
+
+runs:
+  using: composite
+  steps:
+    - name: poppler
+      shell: bash
+      # pdftotext: the page tests write a PDF and read it back, which is the
+      # only check that what was drawn is what is printed.
+      run: |
+        if ! command -v pdftotext >/dev/null 2>&1; then
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+        fi
+        pdftotext -v 2>&1 | head -1
