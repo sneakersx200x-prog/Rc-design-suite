@@ -795,15 +795,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
         onChanged: (code, v) {
           setState(() {
             switch (code) {
-              case '6-4-2-و':
+              case '6-4-2 · و':
                 _braceWalls = v;
-              case '6-4-2-1':
+              case '6-4-2 · ١':
                 _braceSymmetric = v;
-              case '6-4-2-2':
+              case '6-4-2 · ٢':
                 _braceNoLargeOpenings = v;
-              case '6-4-2-3':
+              case '6-4-2 · ٣':
                 _braceNoSuddenStiffness = v;
-              case '6-4-2-4':
+              case '6-4-2 · ٤':
                 _braceUniformLoads = v;
             }
           });

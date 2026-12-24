@@ -193,29 +193,29 @@ class ColumnsConfig {
   /// gets ticked by someone who does not know what it means.
   List<BraceCondition> get braceChecklist => [
     BraceCondition(
-      code: '6-4-2-و',
+      code: '6-4-2 · و',
       clause:
           'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
           'القوى الأفقية',
       confirmed: braceWallsConcrete,
     ),
     BraceCondition(
-      code: '6-4-2-1',
+      code: '6-4-2 · ١',
       clause: 'توزيع متماثل تقريباً في المسقط',
       confirmed: braceSymmetric,
     ),
     BraceCondition(
-      code: '6-4-2-2',
+      code: '6-4-2 · ٢',
       clause: 'لا فتحات كبيرة تؤثر على تشكلات القص',
       confirmed: braceNoLargeOpenings,
     ),
     BraceCondition(
-      code: '6-4-2-3',
+      code: '6-4-2 · ٣',
       clause: 'لا تغيّر فجائي في الجساءة على الارتفاع',
       confirmed: braceNoSuddenStiffness,
     ),
     BraceCondition(
-      code: '6-4-2-4',
+      code: '6-4-2 · ٤',
       clause: 'انتظام الأحمال على كامل الارتفاع',
       confirmed: braceUniformLoads,
     ),

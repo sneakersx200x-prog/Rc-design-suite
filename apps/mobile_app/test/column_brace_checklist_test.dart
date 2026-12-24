@@ -67,7 +67,7 @@ void main() {
       braceUniformLoads: true,
     );
     expect(brick.braceResolved, BraceState.unknown);
-    expect(brick.braceUnconfirmed.single.code, '6-4-2-و');
+    expect(brick.braceUnconfirmed.single.code, '6-4-2 · و');
   });
 
   test('a declared state beats the checklist both ways', () {
