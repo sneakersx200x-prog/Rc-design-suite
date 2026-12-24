@@ -65,6 +65,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   final Set<PlanLayer> _locked = <PlanLayer>{};
   bool _fitted = false;
 
+  /// The list of what this screen does not do yet, opened by a tap: a screen
+  /// that reads out its own gaps every time it opens greets him with what is
+  /// missing instead of with the sheet.
+  bool _showMissing = false;
+
   PlanDoc get _doc => _history.doc;
 
   static const List<double> _wallSteps = [0.12, 0.20, 0.25, 0.30];
@@ -564,7 +569,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               '${cols}C',
               if (holes > 0) '${holes}O',
             ].join(' · '),
-            color: _doc.isEmpty ? p.muted : MColors.blue500),
+            color: _doc.isEmpty ? p.muted : MColors.olive),
       ]),
     );
   }
@@ -685,13 +690,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               height: 42,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(9),
-                color: on ? MColors.blue500.withValues(alpha: 0.16) : p.fill.withValues(alpha: 0.035),
+                color: on ? MColors.olive.withValues(alpha: 0.16) : p.fill.withValues(alpha: 0.035),
                 border: Border.all(
-                    color: on ? MColors.blue500 : p.fill.withValues(alpha: 0.10),
+                    color: on ? MColors.olive : p.fill.withValues(alpha: 0.10),
                     width: on ? 1.4 : 1),
               ),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 16, color: on ? MColors.blue500 : p.muted),
+                Icon(icon, size: 16, color: on ? MColors.olive : p.muted),
                 const SizedBox(height: 2),
                 Text(tr(label),
                     maxLines: 1,
@@ -701,7 +706,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         fontSize: 8,
                         letterSpacing: 0.8,
                         fontWeight: FontWeight.w700,
-                        color: on ? MColors.blue500 : p.muted)),
+                        color: on ? MColors.olive : p.muted)),
               ]),
             ),
           ),
@@ -732,10 +737,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
-                color: on ? MColors.blue500.withValues(alpha: 0.14) : Colors.transparent,
+                color: on ? MColors.olive.withValues(alpha: 0.14) : Colors.transparent,
                 border: Border.all(
                     color: on
-                        ? MColors.blue500.withValues(alpha: 0.8)
+                        ? MColors.olive.withValues(alpha: 0.8)
                         : SheetPalette.of(context).fill.withValues(alpha: 0.14)),
               ),
               child: Text(label,
@@ -745,7 +750,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontSize: 8,
                       letterSpacing: 0.9,
                       fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-                      color: on ? MColors.blue500 : SheetPalette.of(context).mutedDeep)),
+                      color: on ? MColors.olive : SheetPalette.of(context).mutedDeep)),
             ),
           ),
         );
@@ -920,7 +925,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
                   color: (snap?.isSnap ?? false)
-                      ? MColors.blue500.withValues(alpha: 0.7)
+                      ? MColors.olive.withValues(alpha: 0.7)
                       : p.fill.withValues(alpha: 0.12)),
             ),
             child: Text(snap?.label ?? tr('FREE'),
@@ -930,7 +935,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontSize: 7.5,
                     letterSpacing: 1,
                     fontWeight: FontWeight.w800,
-                    color: (snap?.isSnap ?? false) ? MColors.blue500 : p.mutedDeep)),
+                    color: (snap?.isSnap ?? false) ? MColors.olive : p.mutedDeep)),
           ),
           const Spacer(),
           if (drawing && anchor != null && cursor != null) ...[
@@ -947,7 +952,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 13,
-                    color: MColors.blue500)),
+                    color: MColors.olive)),
           ] else if (_tool == PlanTool.select && _selectedId != null) ...[
             // What can be done to what is selected, where the selection is:
             // moved by a snap step, copied, turned. A move keeps the wall's name
@@ -1036,22 +1041,24 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // opens it and tries it, and a tool that is not there has to say so
         // where he looks for it. Every line here is a capability that was asked
         // for and is not built yet; when one is built its line leaves this list.
-        Text(
-          tr('ALL DIMENSIONS IN mm: the numbers on this screen are the numbers '
-                  'the sheet prints. ') +
-              tr('SAVED: every wall, beam and hole is written to the project as it '
-                  'is drawn. ') +
-              tr('SELECT moves, copies and turns what it holds. ') +
-              tr('A layer tap moves the selection there; long press locks. ') +
-              tr('NOT IN THIS BUILD: slabs · stairs · chained and angular '
-              'dimensions · properties · DXF and PDF out of this drawing'),
+        GestureDetector(
+          onTap: () => setState(() => _showMissing = !_showMissing),
+          child: Text(
+            tr('ALL DIMENSIONS IN mm · every wall, beam and hole is written to '
+                    'the project as it is drawn. ') +
+                (_showMissing
+                    ? tr('NOT IN THIS BUILD: slabs · stairs · chained and '
+                        'angular dimensions · properties · DXF and PDF out of '
+                        'this drawing')
+                    : tr('Tap for what this screen does not do yet.')),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 7.5,
             letterSpacing: 0.2,
             height: 1.3,
-            color: p.review.withValues(alpha: 0.95),
+              color: p.review.withValues(alpha: 0.95),
+            ),
           ),
         ),
       ]),
@@ -1103,8 +1110,8 @@ class _Pill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
-          color: filled ? MColors.blue500 : Colors.transparent,
-          border: Border.all(color: filled ? MColors.blue500 : SheetPalette.of(context).fill.withValues(alpha: 0.16)),
+          color: filled ? MColors.olive : Colors.transparent,
+          border: Border.all(color: filled ? MColors.olive : SheetPalette.of(context).fill.withValues(alpha: 0.16)),
         ),
         child: Text(label,
             style: TextStyle(

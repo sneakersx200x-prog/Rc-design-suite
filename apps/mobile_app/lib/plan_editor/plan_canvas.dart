@@ -56,7 +56,7 @@ class PlanViewport {
 
   /// The view that shows [model] whole, with room around it for the dimension
   /// lines that sit outside the plan.
-  static PlanViewport fit(PlanBox model, Size size, {double pad = 44}) {
+  static PlanViewport fit(PlanBox model, Size size, {double pad = 22}) {
     final w = math.max(model.width, 0.5);
     final h = math.max(model.height, 0.5);
     final sw = math.max(size.width - 2 * pad, 40.0);
@@ -381,7 +381,7 @@ class PlanPainter extends CustomPainter {
 
   void _axes(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = palette.brand.withValues(alpha: 0.22)
+      ..color = MColors.olive.withValues(alpha: 0.22)
       ..strokeWidth = 1.2;
     final o = viewport.toScreen(Offset.zero);
     if (o.dy >= 0 && o.dy <= size.height) {
@@ -410,7 +410,7 @@ class PlanPainter extends CustomPainter {
     if (hidden.contains(PlanLayer.beams)) return;
     for (final b in doc.beams) {
       final selected = b.id == selectedId;
-      final colour = selected ? palette.brand : palette.ink.withValues(alpha: 0.75);
+      final colour = selected ? MColors.olive : palette.ink.withValues(alpha: 0.75);
       final edge = Paint()
         ..color = colour
         ..strokeWidth = selected ? 1.8 : 1.0
@@ -438,7 +438,7 @@ class PlanPainter extends CustomPainter {
     if (hidden.contains(PlanLayer.openings)) return;
     for (final o in doc.openings) {
       final selected = o.id == selectedId;
-      final colour = selected ? palette.brand : palette.ink.withValues(alpha: 0.65);
+      final colour = selected ? MColors.olive : palette.ink.withValues(alpha: 0.65);
       final r = Rect.fromPoints(
         viewport.toScreen(o.box.bottomLeft),
         viewport.toScreen(o.box.topRight),
@@ -473,14 +473,14 @@ class PlanPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = (selected ? palette.brand : palette.ink).withValues(alpha: selected ? 0.20 : 0.12),
+          ..color = (selected ? MColors.olive : palette.ink).withValues(alpha: selected ? 0.20 : 0.12),
       );
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = selected ? 2.0 : 1.1
-          ..color = selected ? palette.brand : palette.ink.withValues(alpha: 0.80),
+          ..color = selected ? MColors.olive : palette.ink.withValues(alpha: 0.80),
       );
     }
   }
@@ -496,14 +496,14 @@ class PlanPainter extends CustomPainter {
         r,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = (selected ? palette.brand : palette.ink).withValues(alpha: selected ? 0.85 : 0.78),
+          ..color = (selected ? MColors.olive : palette.ink).withValues(alpha: selected ? 0.85 : 0.78),
       );
       canvas.drawRect(
         r,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = selected ? 2.0 : 1.0
-          ..color = selected ? palette.brand : palette.ink,
+          ..color = selected ? MColors.olive : palette.ink,
       );
     }
   }
@@ -527,7 +527,7 @@ class PlanPainter extends CustomPainter {
       }
       final off = n * (w.thicknessM * viewport.pxPerM / 2 + 12);
       _dimension(canvas, a, b, off, lengthText(w.lengthM),
-          color: w.id == selectedId ? palette.brand : palette.muted);
+          color: w.id == selectedId ? MColors.olive : palette.ink.withValues(alpha: 0.62));
     }
 
     final bounds = doc.bounds;
@@ -537,9 +537,9 @@ class PlanPainter extends CustomPainter {
     // Overall width along the bottom, overall depth up the left, in the accent
     // colour so the two numbers that set the building out read first.
     _dimension(canvas, bl, Offset(tr.dx, bl.dy), const Offset(0, 26),
-        lengthText(bounds.width), color: palette.brand, fontSize: 9.5, tick: true);
+        lengthText(bounds.width), color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5, tick: true);
     _dimension(canvas, bl, Offset(bl.dx, tr.dy), const Offset(-26, 0),
-        lengthText(bounds.height), color: palette.brand, fontSize: 9.5, tick: true);
+        lengthText(bounds.height), color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5, tick: true);
   }
 
   void _dimension(
@@ -637,10 +637,10 @@ class PlanPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = palette.brand.withValues(alpha: 0.10),
+          ..color = MColors.olive.withValues(alpha: 0.10),
       );
       _dashed(canvas, a, b, Paint()
-        ..color = palette.brand
+        ..color = MColors.olive
         ..strokeWidth = 1.5
         ..style = PaintingStyle.stroke);
 
@@ -650,7 +650,8 @@ class PlanPainter extends CustomPainter {
       final n = Offset(-d.dy / len, d.dx / len);
       final label = '${lengthText(segmentLength(a0, c0))}  ·  ${angleText(segmentAngleDeg(a0, c0))}°';
       final off = n * 20;
-      _dimension(canvas, a, b, off, label, color: palette.brand, fontSize: 9.5);
+      _dimension(canvas, a, b, off, label,
+          color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5);
     } else if (tool == PlanTool.beam) {
       final preview =
           PlanRun(id: '_', a: a0, b: c0, thicknessM: wallThicknessM, layer: PlanLayer.beams);
@@ -659,11 +660,11 @@ class PlanPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = palette.brand.withValues(alpha: 0.08),
+          ..color = MColors.olive.withValues(alpha: 0.08),
       );
       _dashed(canvas, a, b,
           Paint()
-            ..color = palette.brand
+            ..color = MColors.olive
             ..strokeWidth = 1.4
             ..style = PaintingStyle.stroke,
           dash: 7, gap: 3.5);
@@ -671,7 +672,7 @@ class PlanPainter extends CustomPainter {
       final len = d.distance;
       final n = Offset(-d.dy / len, d.dx / len);
       _dimension(canvas, a, b, n * 20, lengthText(segmentLength(a0, c0)),
-          color: palette.brand, fontSize: 9.5);
+          color: palette.ink.withValues(alpha: 0.78), fontSize: 9.5);
     } else if (tool == PlanTool.opening) {
       final r = Rect.fromPoints(a, b);
       canvas.drawRect(
@@ -679,26 +680,26 @@ class PlanPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.3
-          ..color = palette.brand,
+          ..color = MColors.olive,
       );
-      canvas.drawLine(r.topLeft, r.bottomRight, Paint()..color = palette.brand.withValues(alpha: 0.7));
-      canvas.drawLine(r.topRight, r.bottomLeft, Paint()..color = palette.brand.withValues(alpha: 0.7));
+      canvas.drawLine(r.topLeft, r.bottomRight, Paint()..color = MColors.olive.withValues(alpha: 0.7));
+      canvas.drawLine(r.topRight, r.bottomLeft, Paint()..color = MColors.olive.withValues(alpha: 0.7));
       _text(canvas, lengthText(segmentLength(a0, c0)),
-          palette.brand, 9, mask: palette.ground);
+          MColors.olive, 9, mask: palette.ground);
     } else {
       _dashed(canvas, a, b, Paint()
-        ..color = palette.brand.withValues(alpha: 0.6)
+        ..color = MColors.olive.withValues(alpha: 0.6)
         ..strokeWidth = 1
         ..style = PaintingStyle.stroke);
     }
 
     // The point the wall starts from.
-    canvas.drawCircle(a, 3.2, Paint()..color = palette.brand);
+    canvas.drawCircle(a, 3.2, Paint()..color = MColors.olive);
     canvas.drawCircle(
       a,
       6,
       Paint()
-        ..color = palette.brand.withValues(alpha: 0.7)
+        ..color = MColors.olive.withValues(alpha: 0.7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2,
     );
@@ -822,7 +823,7 @@ class PlanPainter extends CustomPainter {
     final kind = snap?.kind ?? SnapKind.free;
     final at = snap?.point != null ? viewport.toScreen(snap!.point) : p;
     final paint = Paint()
-      ..color = palette.brand
+      ..color = MColors.olive
       ..strokeWidth = 1.6
       ..style = PaintingStyle.stroke;
 
@@ -849,7 +850,7 @@ class PlanPainter extends CustomPainter {
         break;
     }
     // The exact point, always, so a snap is never a guess.
-    canvas.drawCircle(at, 1.6, Paint()..color = palette.brand);
+    canvas.drawCircle(at, 1.6, Paint()..color = MColors.olive);
   }
 
   @override
