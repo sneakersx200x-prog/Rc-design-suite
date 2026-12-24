@@ -44,11 +44,11 @@ void main() {
         floors: 5,
         storeyHeightM: 3.1,
       );
-      // The loads are entered: the design load is their result now, and a
-      // project with none designs nothing.
+      AppState.instance.project = p;
+      // The loads are entered on the open project: the design load is their
+      // result now, and a project with none designs nothing.
       enterLoads();
       await AppState.instance.store.flush(p);
-      AppState.instance.project = p;
 
       final before = convergeColumns(AppState.instance.model).design;
       final beforeAs = before.groups.map((g) => g.asProvidedMm2).toList();
@@ -92,8 +92,9 @@ void main() {
         floors: 5,
         storeyHeightM: 3.1,
       );
-      await AppState.instance.store.flush(p);
       AppState.instance.project = p;
+      enterLoads();
+      await AppState.instance.store.flush(p);
 
       final plain = convergeColumns(AppState.instance.model).design;
       final code = plain.groups.first.code;
