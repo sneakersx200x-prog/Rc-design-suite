@@ -743,7 +743,7 @@ class FootingsDesign {
     // 6-7-1 «اعتبارات عامة» p.6-69 DOES have numbered items 1 to 5 - the comment
     // here used to say it had none, which was wrong and was the reason the rule
     // below went unapplied. Item 3 is the shrinkage and temperature steel:
-    // 0.10 % and not less than 20 % of the main steel. Item 2 is the five bars
+    // 0.10% and not less than 20 % of the main steel. Item 2 is the five bars
     // of 12 mm per metre, which asMinTotalMm2 already carries.
     //
     // So the secondary direction is held to a quarter of the main one below,
