@@ -467,7 +467,17 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
         _row(tr('b_j'), d.joint.bjMm, 'mm'),
         _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm2'),
-        _row(tr('k_j, table 6-15'), d.joint.kj, ''),
+        _note(
+          tr(
+            'b_j and A_j: computed from the joint geometry, not a clause value.',
+          ),
+          stateColour,
+        ),
+        _row(
+          tr('k_j, table 6-15, p.6-67, type (${d.joint.type.number})'),
+          d.joint.kj,
+          '',
+        ),
         _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
         _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
         SectionLabel('THE HOOPS IN THE JOINT', trailing: 'OWN ENGINE'),

@@ -25,6 +25,33 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the joint says which of its numbers are not from a clause', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    // b_j and A_j are geometry, not a clause value, and the screen has to say
+    // so: a number with no source beside it reads as if the code printed it.
+    // k_j is a clause value, so it carries its table, its page and its type.
+    // The list builds as it scrolls, so each line is scrolled to by its own
+    // text rather than assuming the rows above the target are already built.
+    await tester.scrollUntilVisible(
+      find.textContaining('not a clause value'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
+    expect(find.textContaining('not a clause value'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('table 6-15'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
+    expect(find.textContaining('table 6-15'), findsOneWidget);
+    expect(find.textContaining('p.6-67'), findsOneWidget);
+  });
+
   testWidgets('the screen opens with its guide, its sliders and its drawing', (
     tester,
   ) async {
