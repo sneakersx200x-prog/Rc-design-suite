@@ -607,8 +607,10 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
 /// place it was drawn at and the defaults a new row starts with. Its length is
 /// the line's own, in millimetres, so the drawing and the design cannot
 /// disagree about how long the wall is.
-WallInput wallFromLine(PlanDrawnLine line, String id) => WallInput(
+WallInput wallFromLine(PlanDrawnLine line, String id, {String? layer}) =>
+    WallInput(
   id: id,
+  layer: layer,
   x0: line.a.dx,
   y0: line.a.dy,
   x1: line.b.dx,

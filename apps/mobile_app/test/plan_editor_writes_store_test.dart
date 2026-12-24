@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
+import 'package:astruct/plan_draw_section.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
+import 'package:astruct/plan_editor/plan_layers.dart';
+import 'package:astruct/plan_editor.dart' show PlanDrawnLine, PlanLineKind;
 import 'package:astruct/project_store.dart';
 import 'package:astruct/walls_store.dart';
 
@@ -97,6 +100,36 @@ void main() {
     d = d.remove('W2');
     d = d.addWall(const Offset(0, 3), const Offset(1, 3), thicknessM: 0.25);
     expect(d.walls.map((w) => w.id), ['W1', 'W3', 'W4']);
+  });
+
+  test('a wall is saved on its layer, and moves layer in the row', () {
+    // The layer is part of the wall, not a screen filter: it is written with
+    // the row, and moving the wall to another layer moves the row.
+    var d = PlanDoc.empty.addWall(
+      const Offset(0, 0),
+      const Offset(5, 0),
+      thicknessM: 0.25,
+    );
+    expect(d.walls.single.layer, PlanLayer.walls);
+
+    final id = d.walls.single.id;
+    final row = wallFromLine(
+      PlanDrawnLine(a: const Offset(0, 0), b: const Offset(5, 0), kind: PlanLineKind.wall),
+      'W1',
+      layer: d.walls.single.layer.label,
+    );
+    saveWallRow(row);
+    expect(projectWalls()!.single.layer, 'WALLS');
+
+    d = d.withLayer(id, PlanLayer.columns);
+    saveWallRow(wallFromLine(
+      PlanDrawnLine(a: const Offset(0, 0), b: const Offset(5, 0), kind: PlanLineKind.wall),
+      'W1',
+      layer: d.walls.single.layer.label,
+    ));
+    final back = projectWalls()!.single;
+    expect(back.layer, 'COLUMNS', reason: 'the row moved layer with the wall');
+    expect(back.id, 'W1', reason: 'and it is still the same wall');
   });
 
   testWidgets('a wall drawn on the screen is a row in the project', (

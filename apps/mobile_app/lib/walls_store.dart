@@ -61,6 +61,10 @@ List<WallInput>? projectWalls() {
             hBarSpacingMm: (e['hBarSpacing'] as num?)?.toDouble(),
             endBarCount: (e['endBars'] as num?)?.toInt(),
             endBarDiaMm: (e['endBarDia'] as num?)?.toDouble(),
+            // And the layer the drawing put it on, which came with the plan
+            // editor. Both fields belong: one is the seismic requirement the
+            // walls screen reads, the other is where the drawing put the wall.
+            layer: e['layer'] as String?,
           ),
     ];
   } catch (_) {
@@ -170,6 +174,9 @@ void _writeWalls(List<WallInput> walls) {
           'hBarSpacing': w.hBarSpacingMm,
           'endBars': w.endBarCount,
           'endBarDia': w.endBarDiaMm,
+          // The layer the drawing put it on, so opening the drawing again
+          // finds the wall where it was put and not on a default.
+          if (w.layer != null) 'layer': w.layer,
         },
     ]),
   );

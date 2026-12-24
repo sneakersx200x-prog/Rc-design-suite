@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'plan_geometry.dart';
+import 'plan_layers.dart';
 
 /// One wall: a straight run between two points, with the thickness it is drawn
 /// at. The thickness is a drawing property, not a design result: it comes from
@@ -23,6 +24,7 @@ class PlanWall {
     required this.b,
     this.thicknessM = 0.25,
     this.storeId,
+    this.layer = PlanLayer.walls,
   });
 
   final String id;
@@ -36,17 +38,27 @@ class PlanWall {
   /// own rows is how a line drawn on a sheet replaced a wall somebody designed.
   final String? storeId;
 
+  /// The layer this wall is drawn on, and the layer it is saved on.
+  final PlanLayer layer;
+
   double get lengthM => segmentLength(a, b);
   double get angleDeg => segmentAngleDeg(a, b);
   Offset get mid => (a + b) / 2;
 
-  PlanWall copyWith({Offset? a, Offset? b, double? thicknessM, String? storeId}) =>
+  PlanWall copyWith({
+    Offset? a,
+    Offset? b,
+    double? thicknessM,
+    String? storeId,
+    PlanLayer? layer,
+  }) =>
       PlanWall(
         id: id,
         a: a ?? this.a,
         b: b ?? this.b,
         thicknessM: thicknessM ?? this.thicknessM,
         storeId: storeId ?? this.storeId,
+        layer: layer ?? this.layer,
       );
 
   Map<String, Object?> toJson() => {
@@ -55,6 +67,7 @@ class PlanWall {
         'b': [b.dx, b.dy],
         't': thicknessM,
         if (storeId != null) 'storeId': storeId,
+        'layer': layer.label,
       };
 
   static PlanWall fromJson(Map<String, Object?> j) {
@@ -66,6 +79,7 @@ class PlanWall {
       b: Offset(b[0].toDouble(), b[1].toDouble()),
       thicknessM: (j['t'] as num?)?.toDouble() ?? 0.25,
       storeId: j['storeId'] as String?,
+      layer: PlanLayer.byLabel('${j['layer'] ?? ''}') ?? PlanLayer.walls,
     );
   }
 }
@@ -73,11 +87,19 @@ class PlanWall {
 /// One column, placed by its centre. The size is the section drawn in plan,
 /// which is his schedule's 500 mm until a column engine sizes it.
 class PlanColumn {
-  const PlanColumn({required this.id, required this.at, this.sizeM = 0.50});
+  const PlanColumn({
+    required this.id,
+    required this.at,
+    this.sizeM = 0.50,
+    this.layer = PlanLayer.columns,
+  });
 
   final String id;
   final Offset at;
   final double sizeM;
+
+  /// The layer this column is drawn on.
+  final PlanLayer layer;
 
   Map<String, Object?> toJson() => {
         'id': id,
@@ -227,6 +249,16 @@ class PlanDoc {
     }
     return highest;
   }
+
+  /// The same drawing with one wall on another layer.
+  PlanDoc withLayer(String id, PlanLayer layer) => PlanDoc(
+        walls: [
+          for (final w in walls)
+            if (w.id == id) w.copyWith(layer: layer) else w,
+        ],
+        columns: columns,
+        seq: seq,
+      );
 
   /// The same drawing with one wall's name in the project recorded.
   PlanDoc withStoreId(String id, String storeId) => PlanDoc(

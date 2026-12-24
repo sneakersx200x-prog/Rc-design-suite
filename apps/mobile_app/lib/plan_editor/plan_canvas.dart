@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
 import 'plan_doc.dart';
+import 'plan_layers.dart';
 import 'plan_geometry.dart';
 
 /// What a finger does on the canvas.
@@ -85,6 +86,7 @@ class PlanCanvas extends StatefulWidget {
     this.snap,
     this.selectedId,
     this.showGrid = true,
+    this.hidden = const <PlanLayer>{},
   });
 
   final PlanDoc doc;
@@ -98,6 +100,11 @@ class PlanCanvas extends StatefulWidget {
   final SnapHit? snap;
   final String? selectedId;
   final bool showGrid;
+
+  /// The layers switched off. An element on a hidden layer is not drawn, and
+  /// nothing on it can be tapped: a layer that hides a wall but still answers
+  /// for it is a layer that loses things.
+  final Set<PlanLayer> hidden;
 
   final ValueChanged<PlanViewport> onViewport;
   final ValueChanged<Offset?> onCursor;
@@ -260,6 +267,7 @@ class _PlanCanvasState extends State<PlanCanvas> {
               // the same palette on every theme, so a line that is visible in
               // one build is visible in all of them.
               palette: SheetPalette.cad,
+              hidden: widget.hidden,
               showGrid: widget.showGrid,
             ),
           ),
@@ -284,6 +292,7 @@ class PlanPainter extends CustomPainter {
     this.snap,
     this.selectedId,
     this.showGrid = true,
+    this.hidden = const <PlanLayer>{},
   });
 
   final PlanDoc doc;
@@ -298,6 +307,11 @@ class PlanPainter extends CustomPainter {
   final SnapHit? snap;
   final String? selectedId;
   final bool showGrid;
+
+  /// The layers switched off. An element on a hidden layer is not drawn, and
+  /// nothing on it can be tapped: a layer that hides a wall but still answers
+  /// for it is a layer that loses things.
+  final Set<PlanLayer> hidden;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -385,6 +399,7 @@ class PlanPainter extends CustomPainter {
   }
 
   void _walls(Canvas canvas) {
+    if (hidden.contains(PlanLayer.walls)) return;
     for (final w in doc.walls) {
       final selected = w.id == selectedId;
       final path = _wallPath(w);
@@ -405,6 +420,7 @@ class PlanPainter extends CustomPainter {
   }
 
   void _columns(Canvas canvas) {
+    if (hidden.contains(PlanLayer.columns)) return;
     for (final c in doc.columns) {
       final selected = c.id == selectedId;
       final p = viewport.toScreen(c.at);

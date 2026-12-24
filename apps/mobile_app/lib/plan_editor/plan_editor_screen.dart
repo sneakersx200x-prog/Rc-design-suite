@@ -20,6 +20,7 @@ import '../walls_store.dart';
 import 'plan_canvas.dart';
 import 'plan_doc.dart';
 import 'plan_geometry.dart';
+import 'plan_layers.dart';
 
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key, required this.initial, this.onChanged});
@@ -52,6 +53,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   double _columnSizeM = 0.50;
   Size _canvasSize = Size.zero;
   String? _note;
+  final Set<PlanLayer> _hidden = <PlanLayer>{};
+  final Set<PlanLayer> _locked = <PlanLayer>{};
   bool _fitted = false;
 
   PlanDoc get _doc => _history.doc;
@@ -301,6 +304,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           child: Column(children: [
             _topBar(walls, cols),
             _toolRow(),
+        const SizedBox(height: 5),
+        _layerRow(),
             _snapRow(),
             Expanded(child: _sheet()),
             _statusBar(drawing),
@@ -353,6 +358,90 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             word: '${walls}W · ${cols}C', color: _doc.isEmpty ? p.muted : MColors.blue500),
       ]),
     );
+  }
+
+  /// The layers: a tap with something selected moves it there, a tap with
+  /// nothing selected shows or hides the layer, and a long press locks it.
+  Widget _layerRow() {
+    final p = SheetPalette.cad;
+    final sel = _selectedId;
+    final selectedLayer = sel == null
+        ? null
+        : _doc.walls.where((w) => w.id == sel).firstOrNull?.layer ??
+            _doc.columns.where((c) => c.id == sel).firstOrNull?.layer;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (final l in PlanLayer.values)
+          Padding(
+            padding: const EdgeInsets.only(right: 5),
+            child: GestureDetector(
+              onLongPress: () => setState(() {
+                if (!_locked.remove(l)) _locked.add(l);
+              }),
+              child: InkWell(
+                onTap: () {
+                  if (sel != null) {
+                    _moveToLayer(sel, l);
+                    return;
+                  }
+                  setState(() {
+                    if (!_hidden.remove(l)) _hidden.add(l);
+                  });
+                },
+                borderRadius: BorderRadius.circular(5),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(
+                      color: selectedLayer == l
+                          ? p.brand
+                          : p.fill.withValues(alpha: 0.16),
+                      width: selectedLayer == l ? 1.2 : 1,
+                    ),
+                    color: _hidden.contains(l)
+                        ? p.fill.withValues(alpha: 0.03)
+                        : p.fill.withValues(alpha: 0.06),
+                  ),
+                  child: Row(children: [
+                    if (_locked.contains(l)) ...[
+                      Icon(Icons.lock_outline, size: 9, color: p.review),
+                      const SizedBox(width: 3),
+                    ],
+                    Text(
+                      l.label,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 7.2,
+                        letterSpacing: 0.9,
+                        fontWeight: FontWeight.w800,
+                        color: _hidden.contains(l) ? p.mutedDeep : p.inkSoft,
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  /// Moves what is selected to a layer, in the drawing and in the project's own
+  /// row: a wall moved to another layer that only moves on the screen is a wall
+  /// that is back on the old layer the next time the drawing is opened.
+  void _moveToLayer(String id, PlanLayer layer) {
+    if (_locked.contains(layer)) {
+      setState(() => _note = tr('that layer is locked'));
+      return;
+    }
+    final wall = _doc.walls.where((w) => w.id == id).firstOrNull;
+    if (wall == null) return;
+    _commit(_doc.withLayer(id, layer));
+    _syncWall(id);
+    setState(() => _note = tr('moved to ${layer.label}'));
   }
 
   Widget _toolRow() {
@@ -480,6 +569,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             child: PlanCanvas(
               doc: _doc,
               tool: _tool,
+              hidden: _hidden,
               viewport: _viewport,
               settings: _snap,
               anchor: _anchor,
@@ -708,8 +798,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         Text(
           tr('SAVED: every wall is written to the project as it is drawn. ') +
               tr('SELECT moves, copies and turns what it holds. ') +
+              tr('A layer tap moves the selection there; long press locks. ') +
               tr('NOT IN THIS BUILD: beams · slabs · stairs · openings · '
-              'chained and angular dimensions · layers · properties · '
+              'chained and angular dimensions · properties · '
               'DXF and PDF out of this drawing'),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
