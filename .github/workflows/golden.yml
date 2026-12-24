@@ -11,7 +11,7 @@ name: Golden
 
 on:
   push:
-    branches: ['train']
+    branches: ['train', 'materials']
     paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 
