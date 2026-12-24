@@ -133,6 +133,7 @@ class BeamResult {
     this.asNegLeft,
     this.asNegRight,
     this.muLimTop,
+    this.muLimBottom,
     this.q,
     this.qcu,
     this.qBoundary,
@@ -160,7 +161,14 @@ class BeamResult {
     this.seismicStirrups,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
-  final double muLimTop, q, qcu;
+
+  /// The moment the section can take at each face, at the lever arm its own
+  /// steel leaves. They are different numbers - the top steel sits lower in the
+  /// section than the bottom steel, so dT is larger than dB - and a sagging
+  /// moment is carried on the bottom face, a hogging one on the top. Comparing
+  /// a sagging moment against [muLimTop] accepted a 350 mm web for a moment its
+  /// bottom face could not carry.
+  final double muLimTop, muLimBottom, q, qcu;
   final String qBoundary, asBoundary;
   final double sCalc, sMax, asv, stirrupKg;
 
@@ -970,6 +978,7 @@ BeamResult designBeam({
       flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
+      kKlimFor(fy) * fcd * width * dB * dB / 1e6,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -1109,6 +1118,7 @@ BeamResult designBeam({
     flexureAs(muNegLeft, dT, fcd, fyd, b: width),
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
+    kKlimFor(fy) * fcd * width * dB * dB / 1e6,
     q,
     qcu,
     q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',

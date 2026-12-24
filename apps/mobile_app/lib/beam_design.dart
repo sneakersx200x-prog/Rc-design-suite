@@ -508,7 +508,11 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
                 r.torsion!.steel == null)) {
           continue;
         }
-        if (r.muLimTop >= mu && spacing >= minBuildableSpacingMm) {
+        // The design moment here is sagging: the concrete's compression block
+        // is at the top and the steel that carries the tension is the bottom
+        // steel, so the limit is the one taken at dB. Read at the top face it
+        // was 0.4 % above a moment the bottom face could not take.
+        if (r.muLimBottom >= mu && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
       }
@@ -544,7 +548,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         flangeLimitMm: inp.flangeLimitMm,
         flangeThicknessMm: inp.flangeThicknessMm,
       );
-      if (probe.muLimTop >= mu) flexureOnly = depth;
+      if (probe.muLimBottom >= mu) flexureOnly = depth;
     }
     if (inp.maxDepthMm > 0 && depth > inp.maxDepthMm) continue;
     for (final w in widths) {
@@ -717,6 +721,7 @@ final _dummy = BeamResult(
   0, // asNegLeft
   0, // asNegRight
   0, // muLimTop
+  0, // muLimBottom
   0, // q
   0, // qcu
   '', // qBoundary
