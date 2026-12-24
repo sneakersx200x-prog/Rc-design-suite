@@ -1171,6 +1171,8 @@ const Map<String, String> docAr = {
   'ARITHMETIC ONLY': 'حساب فقط',
   'REVIEW': 'مراجعة',
   'VERDICT': 'الحكم',
+  'not designed: the project has not entered f_cu and f_y':
+      'مش متصمَّم: المشروع مفيهوش f_cu و f_y',
   'Thickness {0} the required {1} mm; flexure {2}, shear {3}, deflection {4} on the span/depth rule that set the thickness.{5}{6}':
       'السماكة {0} المطلوب {1} مم؛ الانحناء {2}، القص {3}، الترخيم {4} على قاعدة البحر/العمق اللي حددت السماكة.{5}{6}',
   'meets': 'مستوفية',
