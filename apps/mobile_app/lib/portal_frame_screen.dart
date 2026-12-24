@@ -511,11 +511,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         _note(
           tr(
             'The joint is the part of the column inside the beam\'s depth, '
-            '6-6 on printed 6-64. k_j is table (6-15) on printed 6-67, read '
-            'on continuity and on the faces the beams surround - two separate '
-            'questions, and the type (1) or (2) of 6-6-1 is a third: it sets '
-            'lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b], never 1.5, '
-            'which belongs to the shear walls of 6-8-3.',
+            '6-6 on printed 6-64.',
           ),
           p.muted,
         ),

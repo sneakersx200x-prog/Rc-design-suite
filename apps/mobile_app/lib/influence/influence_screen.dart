@@ -420,7 +420,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 2, bottom: 2),
             child: Text(
-              'دوس على أي ركيزة في الرسمة تغيّر نوعها لوحدها. المفصلية والبعجل بيدّوا نفس الأرقام في كمرة بأحمال رأسية — الفرق بيظهر في الإطار.',
+              'دوس على ركيزة تغيّر نوعها، وعلى حمل تحدده.',
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
@@ -505,11 +505,6 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _card(p, [
           _title(p, 'خطوط التأثير — حِمل وحدة بيمشي على البحر'),
           const SizedBox(height: 2),
-          Text(
-            'كل رسمة لوحدها بمقياسها: ردود الأفعال، ثم القص، ثم العزم.',
-            style: TextStyle(color: p.textSecondary, fontSize: 11),
-          ),
-          const SizedBox(height: 4),
           _slider(
             p,
             'مقطع القراءة',
@@ -691,10 +686,6 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         'engine: V_A = ${fmt(vaEngine)} · V_B = ${fmt(vbEngine)} · M = ${fmt(mEngine)}',
         textDirection: TextDirection.ltr,
         style: TextStyle(color: p.textSecondary, fontSize: 9.5, height: 1.4),
-      ),
-      Text(
-        'قيم المحرك من نفس خط التأثير المرسوم فوق — الفرق لازم يبقى صفر.',
-        style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
       ),
     ]);
   }
@@ -1122,10 +1113,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
 
   Widget _footnote(Palette p) => _card(p, [
     Text(
-      'الأرقام دي من نفس المحرك اللي بيتقارن بالحلول المغلقة '
-      '\u2066(M = PL/4)\u2069، \u2066(R = P(L-a)/L)\u2069، \u2066(5wL/8)\u2069 '
-      'في الاختبار الآلي، والنتيجة مطابقة لحد \u20661e-15\u2069. '
-      'الكمرة محمّلة عمودي بس، فـ \u2066N = 0\u2069.',
+      'من محرك التطبيق، ومقارنته بالحلول المغلقة في الاختبار الآلي.',
       style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.6),
     ),
   ]);
