@@ -1415,6 +1415,14 @@ const Map<String, String> _ar = {
   'still open: {0}': 'لسه مفتوح: {0}',
   'all five confirmed - braced limits': 'الخمسة متأكدين - حدود المقيد',
   'Seismic frame? cl 6-8-2-2-2': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٢',
+  'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
+          'for s0 in the critical region, and the app has no way to say a '
+          'column is in a seismic frame. The stirrup spacing on these rows is '
+          'the ordinary rule, not that one.':
+      'الكانات الزلزالية مش منفّذة: بند ٦-٨-٢-٢-٣ ص.٦-٨٤ بيطلب s₀ في المنطقة '
+          'الحرجة، والتطبيق مالوش طريقة يقول إن العمود في إطار زلزالي. التباعد '
+          'المطبوع في السطور دي هو القاعدة العادية، مش القاعدة دي.',
+
   'seismic': 'زلزالي',
   'not seismic': 'مش زلزالي',
   'not stated': 'مش متقال',
