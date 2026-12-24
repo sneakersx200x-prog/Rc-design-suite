@@ -39,7 +39,7 @@ enum Support { multiple, single }
 /// effective height and the wall length, and never below 120 mm. That is a
 /// condition on a method, not a floor on the dimension.
 ///
-/// **cl 6-8-3-2 (printed p.6-99, with figure 6-42)** is a floor on the
+/// **cl 6-8-3-2 (printed p.6-90, with figure 6-42)** is a floor on the
 /// dimension: in the critical region the thickness may not be below one tenth
 /// of the clear storey height. The workbook states the same rule and computes
 /// it (Inputs!B496 hu/10, 280 mm for hu = 2800).
@@ -148,7 +148,7 @@ class WallInput {
   // step says what it needs, never a default.
   final double? qU; // design shear, kN — from the analysis, no sheet column
 
-  /// cl 6-8-3-1(ب), printed p.6-99: whether this wall is part of the
+  /// cl 6-8-3-1(ب), printed p.6-90: whether this wall is part of the
   /// seismic-resisting system. The clause says the provisions of 6-5 may be
   /// used only within the limits of 6-8.
   /// Null is nobody having said, and it is not false: false is someone having
@@ -479,7 +479,7 @@ class WallsEngine {
       ),
     );
 
-    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-99 with
+    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-90 with
     // figure 6-42: in the critical region the thickness may not be below one
     // tenth of the clear storey height. It is a floor on the dimension, and the
     // gate above is a condition on the method, so they are two rows and each
