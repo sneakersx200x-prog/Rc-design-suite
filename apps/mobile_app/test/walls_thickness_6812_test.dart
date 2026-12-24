@@ -18,7 +18,7 @@ void main() {
   test('clear height 3000, length 1000: gate 120, floor 300, 2.5x', () {
     final r = wallThickness(
       tMm: 120,
-      clearHeightMm: 3000,
+      clearStoreyHeightMm: 3000,
       effectiveHeightMm: 3000,
       lengthMm: 1000,
       seismic: true,
@@ -38,7 +38,7 @@ void main() {
   test('clear height 6000, length 2000: gate 120, floor 600, 5x', () {
     final r = wallThickness(
       tMm: 120,
-      clearHeightMm: 6000,
+      clearStoreyHeightMm: 6000,
       effectiveHeightMm: 6000,
       lengthMm: 2000,
       seismic: true,
@@ -56,7 +56,7 @@ void main() {
     // The gate follows the effective height; the floor follows the clear one.
     final r = wallThickness(
       tMm: 150,
-      clearHeightMm: 3000,
+      clearStoreyHeightMm: 3000,
       effectiveHeightMm: 1500,
       lengthMm: 4000,
       seismic: true,
@@ -69,7 +69,7 @@ void main() {
   test('a wall stated as not seismic keeps the gate alone', () {
     final r = wallThickness(
       tMm: 150,
-      clearHeightMm: 3000,
+      clearStoreyHeightMm: 3000,
       effectiveHeightMm: 3000,
       lengthMm: 1000,
       seismic: false,
@@ -84,7 +84,7 @@ void main() {
   test('an unstated wall takes the floor as a stand-in and says so', () {
     final r = wallThickness(
       tMm: 150,
-      clearHeightMm: 3000,
+      clearStoreyHeightMm: 3000,
       effectiveHeightMm: 3000,
       lengthMm: 1000,
       seismic: null,
@@ -96,6 +96,23 @@ void main() {
     // The sentence names the stand-in and what would replace it.
     expect(r.note, contains('بديل'));
     expect(r.note, contains('١٢٠'));
+  });
+
+  test('without the clear storey height the floor is not computed', () {
+    // The wall's total height is not a stand-in: a 15 m wall would demand a
+    // 1.5 m thickness. Missing hu means the floor is null and the row says so.
+    final r = wallThickness(
+      tMm: 200,
+      clearStoreyHeightMm: null,
+      effectiveHeightMm: 3000,
+      lengthMm: 1000,
+      seismic: true,
+    );
+    expect(r.floorMm, isNull);
+    expect(r.governing, 120);
+    expect(r.governingClause, '6-5-2-1-2-ج');
+    expect(r.note, contains('مش محسوب'));
+    expect(r.note, contains('hu'));
   });
 
   test('the wall row carries the row and the two clauses', () {
@@ -113,6 +130,7 @@ void main() {
         fcu: 30,
         fy: 240,
         seismicWall: true,
+        huMm: 3000,
       ),
     );
     final row = rows.firstWhere((s) => s.key == 'thickness_6812');

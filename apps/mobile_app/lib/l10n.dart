@@ -1429,6 +1429,7 @@ const Map<String, String> _ar = {
   '1 seismic · 2 not · empty = not stated':
       '١ زلزالي · ٢ مش زلزالي · فاضي = مش متقال',
   'No walls yet': 'لسه مفيش حوائط',
+  'Clear storey height hu': 'الارتفاع الصافي للدور hu',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

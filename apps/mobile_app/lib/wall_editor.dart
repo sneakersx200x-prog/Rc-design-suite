@@ -54,6 +54,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
     null => null,
   };
   late final _qU = TextEditingController(text: _t0(widget.wall?.qU));
+  late final _hu = TextEditingController(text: _t0(widget.wall?.huMm));
 
   // Where the wall stands, in plan. Empty means the row says nothing about
   // where it is, and the 3D draws no wall for it: an invented place is a wrong
@@ -126,6 +127,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           bracing: _num(_bracing)?.toInt(),
           support: _supportCase,
           qU: _num(_qU),
+          huMm: _num(_hu),
           exposureClass: _exposure,
           fireMin: _fire,
           rhoPct: _num(_rho),
@@ -449,6 +451,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             _field(tr('M2'), _m2, 'kN·m', 'J'),
             _field(tr('M1'), _m1, 'kN·m', 'K'),
             _field(tr('qU'), _qU, 'kN', '—'),
+            _field(tr('Clear storey height hu'), _hu, 'mm', '—'),
             _pick(
               tr('Exposure class'),
               _exposure,

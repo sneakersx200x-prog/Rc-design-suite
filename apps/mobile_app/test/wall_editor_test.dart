@@ -76,10 +76,12 @@ void main() {
     final fields = find.byType(TextField);
     expect(
       fields,
-      findsNWidgets(16),
+      findsNWidgets(17),
       reason:
-          'name, the ten sheet inputs, qU, and the four that place the wall '
-          'in the plan',
+          'name, the ten sheet inputs, qU, the clear storey height hu, and the '
+          'four that place the wall in the plan. hu is its own field because '
+          'the seismic thickness floor is taken on it and not on the wall\'s '
+          'total height',
     );
     await tester.enterText(fields.at(1), '250'); // t
     await tester.enterText(fields.at(2), '4000'); // L

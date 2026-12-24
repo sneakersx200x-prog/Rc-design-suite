@@ -51,6 +51,12 @@ class WallInput {
     /// told apart by the arithmetic, and null takes the seismic floor of
     /// cl 6-8-3-2 and says it did.
     this.seismicWall,
+
+    /// The clear storey height hu, mm. The seismic thickness floor of cl 6-8-3-2
+    /// is taken on this, not on the wall's total height: the two are different
+    /// numbers for the same wall, and a 15 m wall floored on its total height
+    /// would demand a 1.5 m thickness.
+    this.huMm,
   });
 
   /// "W1", "W2" ... the wall's own name.
@@ -119,6 +125,12 @@ class WallInput {
 
   /// cl 6-8-1: null when nobody said, which is not the same as false.
   final bool? seismicWall;
+
+  /// The clear storey height hu, mm. The seismic thickness floor of cl 6-8-3-2
+  /// is taken on this, not on the wall's total height: the two are different
+  /// numbers for the same wall, and a 15 m wall floored on its total height
+  /// would demand a 1.5 m thickness.
+  final double? huMm;
 }
 
 /// The design constants the sheet reads from other sheets.

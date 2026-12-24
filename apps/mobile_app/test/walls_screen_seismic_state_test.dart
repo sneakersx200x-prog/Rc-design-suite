@@ -21,7 +21,8 @@ void _project() {
   AppState.instance.revision.value++;
 }
 
-guide.WallInput engineWall({bool? seismic}) => guide.WallInput(
+guide.WallInput engineWall({bool? seismic, double? hu = 3000}) =>
+    guide.WallInput(
   t: 200,
   hw: 3000,
   lw: 1000,
@@ -34,6 +35,7 @@ guide.WallInput engineWall({bool? seismic}) => guide.WallInput(
   fcu: 30,
   fy: 240,
   seismicWall: seismic,
+  huMm: hu,
 );
 
 void main() {

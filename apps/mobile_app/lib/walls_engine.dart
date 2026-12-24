@@ -83,7 +83,7 @@ class WallThickness {
 
 WallThickness wallThickness({
   required double tMm,
-  required double clearHeightMm,
+  required double? clearStoreyHeightMm,
   required double effectiveHeightMm,
   required double lengthMm,
   required bool? seismic,
@@ -93,10 +93,11 @@ WallThickness wallThickness({
     minThicknessMm,
     0.04 * math.min(effectiveHeightMm, lengthMm),
   );
-  final floor = 0.1 * clearHeightMm;
+  final floor = clearStoreyHeightMm == null ? null : 0.1 * clearStoreyHeightMm;
   final applies = seismic != false;
-  final governing = applies && floor > gate ? floor : gate;
-  final governingClause = applies && floor > gate
+  final floorApplies = applies && floor != null;
+  final governing = floorApplies && floor > gate ? floor : gate;
+  final governingClause = floorApplies && floor > gate
       ? '6-8-3-2 (hu/10)'
       : '6-5-2-1-2-ج';
   final stated = seismic != null;
@@ -104,30 +105,90 @@ WallThickness wallThickness({
   if (seismic == false) {
     note =
         'بند ٦-٨-٣-٢ مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم '
-        'للزلازل (٦-٨-١)، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
+        'للزلازل (٦-٨-٣-١(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
         '٦-٥-٢-١-٢-ج: ${ar(gate.toStringAsFixed(0))} مم.';
+  } else if (floor == null) {
+    note =
+        'بند ٦-٨-٣-٢ مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي '
+        'معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ '
+        'hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على '
+        'الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، '
+        'والبوابة ${ar(gate.toStringAsFixed(0))} مم هي شرط السمك الوحيد دلوقتي.';
   } else if (!stated) {
     note =
         'بند ٦-٨-٣-٢ مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
         'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (٠٫١ × الارتفاع '
-        'الصافي ${ar(clearHeightMm.toStringAsFixed(0))}) بيتطبّق بدل البوابة '
-        'الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة ٦-٥-٢-١-٢-ج '
+        'الصافي ${ar(clearStoreyHeightMm!.toStringAsFixed(0))}) بيتطبّق بدل '
+        'البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة ٦-٥-٢-١-٢-ج '
         '(${ar(gate.toStringAsFixed(0))} مم).';
   } else {
     note =
         'بند ٦-٨-٣-٢ واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
-        'ما يقلش عن ٠٫١ × الارتفاع الصافي = ${ar(floor.toStringAsFixed(0))} مم، '
-        'والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
+        'ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = ${ar(floor.toStringAsFixed(0))} '
+        'مم، والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
         '(٦-٥-٢-١-٢-ج).';
   }
   return WallThickness(
     gateMm: gate,
-    floorMm: applies ? floor : null,
+    floorMm: floorApplies ? floor : null,
     seismic: applies,
     stated: stated,
     governing: governing,
     governingClause: governingClause,
     note: note,
+  );
+}
+
+/// The critical-region length of a ductile wall, with the cap the clause puts
+/// on it.
+///
+/// Read from the critical-region definition in the seismic chapter, printed
+/// p.6-78 with figure 6-5, in the OCR index at PDF page 271: the length is not
+/// less than the greater of one sixth of the wall's total height and the wall's
+/// length, **and may not exceed twice the wall's length**.
+///
+/// The engine applied the first half and not the cap, so a long wall got a
+/// critical region longer than the clause allows: 30000 long and 1000 thick
+/// gave 5000 where the cap is 2000. The direction is conservative - a longer
+/// critical region is more confinement steel, not less - but a rule the engine
+/// states in its own row and does not apply is a defect of the same class as a
+/// wrong citation, and the cap is applied here.
+class CriticalRegion {
+  const CriticalRegion({
+    required this.lengthMm,
+    required this.governedBy,
+    required this.capped,
+  });
+
+  final double lengthMm;
+
+  /// Which of the three numbers produced [lengthMm], named for the row: a
+  /// number that comes out the same in two cases for two different reasons is a
+  /// number the reader cannot check.
+  final String governedBy;
+
+  /// True when the cap was the limit that governed.
+  final bool capped;
+}
+
+CriticalRegion criticalRegionLength({
+  required double totalHeightMm,
+  required double wallLengthMm,
+}) {
+  final sixth = totalHeightMm / 6.0;
+  final cap = 2.0 * wallLengthMm;
+  final withoutCap = sixth > wallLengthMm ? sixth : wallLengthMm;
+  if (withoutCap > cap) {
+    return CriticalRegion(
+      lengthMm: cap,
+      governedBy: 'سقف ٢ × L_w',
+      capped: true,
+    );
+  }
+  return CriticalRegion(
+    lengthMm: withoutCap,
+    governedBy: sixth > wallLengthMm ? 'سُدس الارتفاع h_w/6' : 'طول الحائط L_w',
+    capped: false,
   );
 }
 
@@ -147,6 +208,11 @@ class WallInput {
   // The three inputs the walls sheet never had. All optional: absent means the
   // step says what it needs, never a default.
   final double? qU; // design shear, kN — from the analysis, no sheet column
+
+  /// The clear storey height hu, mm. Null when it was not held, and then the
+  /// seismic thickness floor is not computed - the wall's total height is not a
+  /// stand-in for it, because a 15 m wall would then demand a 1.5 m thickness.
+  final double? huMm;
 
   /// cl 6-8-3-1(ب), printed p.6-99: whether this wall is part of the
   /// seismic-resisting system. The clause says the provisions of 6-5 may be
@@ -173,6 +239,13 @@ class WallInput {
     this.exposureClass,
     this.fireMin,
     this.seismicWall,
+
+    /// The clear storey height hu, mm - not the wall's total height. cl 6-8-3-2
+    /// takes the thickness floor on the clear storey height in the critical
+    /// region, while the critical-region *length* takes the wall's total height.
+    /// They are two numbers and one field cannot carry both: the workbook keeps
+    /// hw = 15000 (total) and hu = 2800 (clear) apart for the same wall.
+    this.huMm,
   });
 }
 
@@ -441,7 +514,7 @@ class WallsEngine {
     // because it is a floor on the dimension and not a condition on a method.
     final thickness = wallThickness(
       tMm: i.t,
-      clearHeightMm: i.hw,
+      clearStoreyHeightMm: i.huMm,
       effectiveHeightMm: he,
       lengthMm: i.lw,
       seismic: i.seismicWall,
@@ -712,12 +785,16 @@ class WallsEngine {
     // ١٥ — seismic, 6-8-1 p.6-80 p.6-80. The critical-region length is written
     // for ductile walls; whether this wall is one comes from step ٢.
     final gradeOk = i.fcu >= 25.0;
-    final criticalLen = math.max(i.hw / 6.0, i.lw);
+    final critical = criticalRegionLength(
+      totalHeightMm: i.hw,
+      wallLengthMm: i.lw,
+    );
+    final criticalLen = critical.lengthMm;
     out.add(
       StepValue.computed(
         'seismic',
         ductile
-            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، وبسقف ٢ × الطول = ${fmt(2.0 * i.lw, 0)} مم · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥'
+            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبّق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥'
             : 'حائط قصير (خطوة ٢): الكود بيصنّفه ص.٦-٧٨ ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
                   ' · تسليح ٦-٨-٣-٣ العام ينطبق (رأسي وأفقي ≥ ٠٫٢٥٪ وتباعد ≤ ٢٠٠، وتركيز عند النهايات ≥ ١٢ مم)'
                   ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (ص.٦-٨٠ وص.٦-٩٣)'
