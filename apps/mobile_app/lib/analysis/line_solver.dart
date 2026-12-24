@@ -629,7 +629,7 @@ LineSolution solveLineModel(LineModel model) {
     for (var i = 0; i < sorted.length; i++) {
       final x2 = sorted[i];
       final probes = <double>[
-        if (i > 0) x2 - eps,
+        if (i > 0 && i + 1 < sorted.length) x2 - eps,
         if (i > 0 && i + 1 < sorted.length) x2 + eps,
         if (i == 0 || i + 1 == sorted.length) x2,
       ];

@@ -45,6 +45,15 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
   double? _sectionM;
   int _tab = 0;
 
+  /// A drag runs a solve per pointer move, and the influence line costs about
+  /// forty times a solve: at sixty samples the screen dropped to a few frames a
+  /// second under the finger, which reads as a frozen screen. While the finger
+  /// is down the line is sampled coarsely - the shape is the same, the ordinate
+  /// is the same, only the resolution between breakpoints is lower - and the
+  /// full line is computed again when the finger lifts.
+  bool _dragging = false;
+  int get _influenceSamples => _dragging ? 12 : 60;
+
   LineShape get _shape => buildShape(_kind, spanM: _spanM);
 
   @override
@@ -203,6 +212,9 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
             return GestureDetector(
               key: const ValueKey('force-line-drag'),
               behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (_) => setState(() => _dragging = true),
+              onHorizontalDragEnd: (_) => setState(() => _dragging = false),
+              onHorizontalDragCancel: () => setState(() => _dragging = false),
               onHorizontalDragUpdate: (d) {
                 if (shape.isTruss) return;
                 final len = shape.model.memberLength(shape.path.first);
@@ -720,11 +732,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           model,
           supportNodes.first,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.reactionB => influenceOfReaction(
           model,
           supportNodes.last,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.shear => influenceAtSection(
           model,
@@ -732,6 +746,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.shear,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.moment => influenceAtSection(
           model,
@@ -739,6 +754,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.moment,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.axial => influenceAtSection(
           model,
@@ -746,6 +762,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.axial,
           path: shape.path,
+          samples: _influenceSamples,
         ),
       };
     } on UnstableStructure catch (e) {
