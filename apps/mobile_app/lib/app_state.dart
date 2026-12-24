@@ -797,9 +797,20 @@ class AppState {
   /// before a project exists has to print in the language he chose. Reading it
   /// out of the project alone made every such sentence English, because a
   /// project that is not open has no value to read.
-  String _language = 'en';
+  String? _languageOverride;
 
-  String get language => _language;
+  /// The language: the one he picked this session if he picked one, and the
+  /// project's own value until then.
+  ///
+  /// A plain session field defaulting to English took the language away from
+  /// every project that carries 'ar' in its file: assigning the project never
+  /// ran the adopt step, so six update-line tests and the Arabic refusals read
+  /// English over an Arabic project. The field is the override, not the value.
+  String get language {
+    final picked = _languageOverride;
+    if (picked != null) return picked;
+    return project?.value<String>('app', 'language') == 'ar' ? 'ar' : 'en';
+  }
 
   /// The theme the app opened on: read from the project once, when the project
   /// is loaded or opened, and held here from then on.
@@ -868,7 +879,7 @@ class AppState {
   void setLanguage(String code) {
     // The session field first, so the frame after the tap paints in the
     // language he picked whether or not a project is open to write it into.
-    _language = code;
+    _languageOverride = code;
     touch('app', 'language', code);
     _bump();
   }
@@ -880,7 +891,7 @@ class AppState {
     final stored =
         AppSettings.instance['language'] ??
         project?.value<String>('app', 'language');
-    _language = stored == 'ar' ? 'ar' : 'en';
+    _languageOverride = stored == 'ar' ? 'ar' : 'en';
   }
 
   void setThemeMode(String mode) {
