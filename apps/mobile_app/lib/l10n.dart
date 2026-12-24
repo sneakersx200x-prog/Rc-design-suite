@@ -2143,7 +2143,7 @@ const Map<String, String> _ar = {
   'Stair type':
       'نوع السلم',
   'Waist':
-      'الصدر',
+      'صدر السلم',
   'Saw-tooth':
       'مسنّن',
   'What does the landing sit on?':
