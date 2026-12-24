@@ -2,8 +2,6 @@
 # A computed function nothing calls. The gate fails when a new one appears, when
 # a row here gains a caller and stays, or when a row outlives a release. The
 # list may only shrink. Rule: work-rules.md; the scan: tool/number_guard.py.
-verticalElastic	lib/seismic_engine.dart:643	Eq (8-6) to (8-9) p.124: the elastic vertical spectrum on table (8-5) T_B 0.05, T_C 0.15, T_D 1.0 and factor 3.0. Nothing calls it; the page prints the row «مش منفّذ» under 8-5, which is the honest label and not the work. 2026-12-24	1.17
-verticalAgRatio	lib/seismic_engine.dart:546	Table (8-5): the vertical a_g as 0.45 or 0.90 of the horizontal. Orphan by the same call - its only caller is verticalElastic. 2026-12-24	1.17
 ultimate	lib/combination_engine.dart:174	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed: either the combinations list on the screen should use it, or it goes. 2026-12-24	1.17
 service	lib/combination_engine.dart:274	No caller in lib/ or test/ as of 2026-12-24. The service pair to ultimate above: the screen prints one set and this is the other. Not yet reviewed. 2026-12-24	1.17
 kFactor	lib/walls_engine.dart:274	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed. 2026-12-24	1.17
