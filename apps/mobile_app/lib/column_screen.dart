@@ -664,12 +664,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 ],
               ),
       ),
-      // Why the strip says REVIEW, when every row says the same thing, is the
-      // same kind of sentence: the reason the status exists, not detail.
-      if (_reviewReason() != null) ...[
-        _reasonLine(_reviewReason()!),
-        const SizedBox(height: 4),
-      ],
+      // The review reason is not printed here. It is printed once, under the
+      // verdict strip that says REVIEW - beside the word that raises the
+      // question, not above a row where the reader has not met the word yet.
       const SizedBox(height: 6),
       _notesRow(),
       if (_notesOpen) ...[
@@ -677,10 +674,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
         _convergenceLine(groups),
         const SizedBox(height: 4),
         _basisLine(),
-        // The review reason is not repeated here. It sits above the notes, in
-        // the reader's sight without a tap, because it is why the strip says
-        // REVIEW and not detail; printing it again inside the disclosure said
-        // the same thing twice, one line apart.
+        // The review reason is not repeated here either. It is printed once,
+        // under the verdict strip, where the word REVIEW is: that is the line
+        // that raises the question. It used to be printed twice - once above
+        // this row and once under the strip - and the sheet said the same
+        // sentence twice, one screen apart.
       ],
       const SizedBox(height: 6),
       SectionLabel(
