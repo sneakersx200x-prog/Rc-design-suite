@@ -12,7 +12,10 @@
 import 'pile_cap_engine.dart';
 
 class PileCapProject {
-  PileCapProject({PileCapInput? input}) : input = input ?? const PileCapInput();
+  PileCapProject({PileCapInput? input})
+    : input = input ?? const PileCapInput(),
+      // Built with a cap in hand is a cap somebody chose; the starter is not.
+      edited = input != null;
 
   /// The cap the app is working on. One instance, so the screen, the schedule
   /// and the report all design the same cap - a second copy would let them
@@ -25,7 +28,23 @@ class PileCapProject {
 
   PileCapInput input;
 
+  /// True once the cap has been written to - by the screen's own edit or by a
+  /// caller that built this project on a cap of its own.
+  ///
+  /// The set used to ask whether the input was the untouched starter by
+  /// comparing it to `const PileCapInput()` with `identical()`. A const literal
+  /// is canonicalised, so that test held right up until the cap was built some
+  /// other way - a copy of the starter numbers made at run time, or, the moment
+  /// it happens, a project grade put on it. Then «he never set this» turned
+  /// false and nothing failed: the set would draw a cap an engineer never
+  /// entered, silently, on a shop drawing. A flag written by the one path that
+  /// changes the cap cannot be wrong in that direction.
+  bool edited;
+
   PileCapResult design() => designPileCap(input);
 
-  void update(PileCapInput next) => input = next;
+  void update(PileCapInput next) {
+    input = next;
+    edited = true;
+  }
 }
