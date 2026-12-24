@@ -470,6 +470,32 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         _row(tr('k_j, table 6-15'), d.joint.kj, ''),
         _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
         _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
+        SectionLabel('THE HOOPS IN THE JOINT', trailing: 'OWN ENGINE'),
+        _row(tr('Hoop diameter'), d.hoops.diaMm, 'mm'),
+        _row(tr('Hoop spacing'), d.hoops.spacingMm, 'mm'),
+        _row(tr('Legs per hoop'), d.hoops.legs.toDouble(), ''),
+        _row(tr('Hoops across the joint'), d.hoops.count.toDouble(), ''),
+        _row(tr('Joint depth tied'), d.hoops.depthMm, 'mm'),
+        _word(
+          tr('Confinement, 0.75 of the joint face'),
+          d.joint.confined
+              ? tr('Met')
+              : '${(d.joint.confinementRatio * 100).toStringAsFixed(0)}%',
+          d.joint.confined,
+        ),
+        if (!d.joint.passes) ...[
+          const SizedBox(height: 6),
+          _note(
+            '${tr('Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.')} '
+            '${trf('It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.', [
+              d.hoops.ajNeededMm2.toStringAsFixed(0),
+              d.hoops.bjNeededMm.toStringAsFixed(0),
+              d.hoops.beamWidthNeededMm.toStringAsFixed(0),
+              (d.hoops.bjNeededMm - d.input.beamWidthMm).toStringAsFixed(0),
+            ])}',
+            p.fail,
+          ),
+        ],
         SectionLabel('THE CAGE, CONTINUOUS', trailing: 'OWN ENGINE'),
         _row(tr('Beam bar L_d, eta 1.30'), d.continuity.beamTopLdMm, 'mm'),
         _row(

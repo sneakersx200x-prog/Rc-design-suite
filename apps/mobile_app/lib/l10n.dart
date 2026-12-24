@@ -9,6 +9,15 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
+  'Hoop diameter': 'قطر الكانة',
+  'Hoop spacing': 'تباعد الكانات',
+  'Legs per hoop': 'أرجل الكانة',
+  'Hoops across the joint': 'عدد الكانات على عمق الوصلة',
+  'Joint depth tied': 'عمق الوصلة المربوط',
+  'Confinement, 0.75 of the joint face': 'الإحاطة، ٠٫٧٥ من وش الوصلة',
+  'Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.': 'معادلة [٦-٥٨] مش متحققة: حل البند هو توسيع الوصلة، مش زيادة حديد.',
+  'It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.': 'محتاجة A_j = {0} مم²، يعني b_j = {1} مم، واللي عند عمق العمود ده معناه كمرة بعرض {2} مم أو عمود بعمق {3} مم.',
   'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، بند ٦-٦ في ص.٦-٦٤.',
   'INFLUENCE LINES': 'خطوط التأثير',
   'LOAD DISTRIBUTION': 'توزيع الأحمال',
