@@ -862,3 +862,15 @@ and opens 6-9 «الخرسانة سابقة الصب», p.6-95 opens 6-9-1 «ع�
 Also transcribed from the pages: 6-8-3-3 «تسليح حوائط القص» and 6-8-3-3-1 «التسليح الرأسي
 الموزع» on p.6-91 (PDF 284), the latter setting 0.25 % minimum vertical steel on each
 face, bar diameter not less than 10 mm and spacing not more than 200 mm.
+CHAPTER 2 REVERSAL CONFIRMED BY PAGE, 24 Dec 14:03 EET. p.2-38 (PDF 66 - found by reading the
+footer band of PDFs 66-76 at 300 dpi: 2-38, 2-39, 2-40, 2-41, 2-42, 2-43, 2-44, 2-45, 2-46,
+then p.3-1 at PDF 75) prints the heading 4-4-3-2 = 2-3-4-4 «الكمرات», with the sentence
+«يؤخذ السمك الأدنى للغطاء الخرساني لصلب تسليح الكمرات المسلحة المستمرة أو البسيطة استرشاداً
+بالقيم المذكورة في جدول (2-26)» and the fire cover values. So chapter 2 prints its groups
+reversed exactly as chapters 4 and 6 do, and the fire family is 2-3-4-4:
+  2-3-4-4-1 البلاطات p.2-38 · 2-3-4-4-2 الكمرات p.2-38 (heading read) ·
+  2-3-4-4-3 الكمرات الخرسانية سابقة الإجهاد p.2-40 · 2-3-4-4-4 الأعمدة p.2-40 ·
+  2-3-4-4-5 الحوائط p.2-40 (the one walls_engine.dart:698 cites as 2-4-4-3-2-5).
+The app's 2-4-4-3-2-1, -2, -4 and -5 cite the right printed pages for the right subjects;
+only the number is written the wrong way round. Verdict recorded for -2 (page read); -1, -4
+and -5 follow the same family and the same list, and their own page reads are still owed.
