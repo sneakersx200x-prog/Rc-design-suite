@@ -662,9 +662,54 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'horizontal_steel',
-        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ٨ مم · تباعد ≤ ٢٠٠ مم',
+        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (٦-٨-٣-٣-٢-ب ص.٦-٩١)',
         StepBasis.code,
       ),
+    );
+
+    // ١٠ب — central vertical steel, 6-8-3-3-3 printed p.6-91: at each end of
+    // the wall, in the corners and where walls meet, bar not below 12 mm and the
+    // steel not below 0.1 per cent of the gross section outside the critical
+    // region and 0.2 per cent inside it. It was a sentence in this engine and
+    // not a number; a sentence is not a design.
+    final centralOutsideMm2 = 0.001 * ac;
+    final centralInsideMm2 = 0.002 * ac;
+    out.add(
+      StepValue.computed(
+        'central_steel',
+        'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ ١٢ مم · خارج المنطقة الحرجة '
+        '≥ ٠٫١٪ من المقطع ${fmt(ac, 0)} مم² = ${fmt(centralOutsideMm2, 0)} مم² '
+        'لكل نهاية · جوه المنطقة الحرجة ≥ ٠٫٢٪ = ${fmt(centralInsideMm2, 0)} مم² '
+        'لكل نهاية · البند ٦-٨-٣-٣-٣ ص.٦-٩١ (أ/ب/ج)',
+        StepBasis.code,
+      ),
+    );
+
+    // ١٠ج — 6-8-3-3-2-ج printed p.6-91, and the clause asks for **ties, not
+    // more horizontal steel**: when the vertical distributed steel is above 1
+    // per cent of the section, a closed hoop of not less than 8 mm or a quarter
+    // of the vertical bar, whichever is larger, ties the vertical and the
+    // horizontal steel together across the wall, at four points per square
+    // metre at least.
+    final tiesRequired = asProvided > 0.01 * ac;
+    out.add(
+      tiesRequired
+          ? StepValue.computed(
+              'wall_ties',
+              'كانات ربط مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
+              'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
+              '٨ مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
+              'على جانبي الحائط · ٦-٨-٣-٣-٢-ج ص.٦-٩١ · '
+              '⚠ قطر السيخ الرأسي مش مدخل في المحرك، فالقطر الحاكم مش محسوب',
+              StepBasis.code,
+            )
+          : StepValue.computed(
+              'wall_ties',
+              'كانات الربط مش مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
+              'مش أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
+              '٦-٨-٣-٣-٢-ج ص.٦-٩١',
+              StepBasis.code,
+            ),
     );
 
     // ١١ — axial capacity, eq 6-56 p.6-61.
