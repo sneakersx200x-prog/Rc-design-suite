@@ -190,7 +190,7 @@
 | `6-8-2-3` | read | 7 | 6-86 | 279 | 6-81 -> 6-89 | `apps/mobile_app/lib/seismic_card.dart:487` |
 | `4-2-2-2` | read | 5 | 4-25 | 105 | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:535` |
 | `4-2-3-2` | read | 5 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
-| `4-2-3-3` | read | 5 | 4-46 | 126 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
+| `4-2-3-3` | read | 5 | 4-45 | 125 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-3` | read | 4 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:278` |
 | `6-2-5` | read | 3 | — | — | — | `apps/mobile_app/lib/slab_guide.dart:314` |
 | `6-5-3-6` | read | 3 | — | — | — | `apps/mobile_app/lib/l10n.dart:247` |

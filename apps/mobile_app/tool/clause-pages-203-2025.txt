@@ -107,3 +107,4 @@
 4-2-3-2|4-43|123|إجهادات القص الاعتبارية الناتجة عن عزوم لي - item a Eq [4-57] q_tu = M_tu/(2 A_o t_e)
 4-2-3-3|4-46|126|figure 4-21 detailing torsion+shear reinforcement; text cross-refers to clause 4-2-3-3 for the stirrup area
 4-2-3-4|4-47|127|Eq [4-63-b] A_sl,min and the distribution of longitudinal torsion steel - heading itself not yet seen on a page
+4-2-3-3|4-45|125|صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص - وجدول ٤-٥ التسليح العرضي لمقاومة عزوم اللي وقوى القص - 0.06 sqrt(fcu/gamma_c) threshold

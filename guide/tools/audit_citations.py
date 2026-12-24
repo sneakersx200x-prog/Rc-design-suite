@@ -96,6 +96,13 @@ MISSING = {
 TOKEN = re.compile(r'(?<![\d\-.])([2-8](?:-\d{1,2}){1,4})(?![\d\-.])')
 
 
+# States, worst first:
+#   missing        the clause number does not exist in the printed code
+#   partly         the clause exists but covers only part of what the code uses it for
+#   neighbour      the clause exists with a different subject
+#   content-only   the page carries the governing content, but the clause heading
+#                  was not seen - accurate, and weaker than verified
+#   verified       heading seen on the page at readable resolution
 FAMILY_RANGE = {
     '4-2-2': '4-25 -> 4-32',
     '4-2-4': '4-49 -> 4-55',
