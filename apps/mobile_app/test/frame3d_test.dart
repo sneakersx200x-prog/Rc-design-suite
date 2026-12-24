@@ -395,4 +395,92 @@ void main() {
       expect(sum, closeTo(w * span, 1e-6));
     });
   });
+
+  group('rigid floor', () {
+    // Four columns at the corners of a 5 by 6 plan, one storey, a perimeter
+    // ring of beams, fixed bases. Y is vertical, so the floor is the X-Z plane.
+    const h = 3.0;
+    final plan = [(0.0, 0.0), (5.0, 0.0), (0.0, 6.0), (5.0, 6.0)];
+
+    Frame3 building({bool withFloor = true, double loadX = 50, int atNode = 4}) {
+      final nodes = <Frame3Node>[
+        for (final p in plan) _fixed(p.$1, 0, p.$2),
+        for (final p in plan) Frame3Node(x: p.$1, y: h, z: p.$2),
+      ];
+      final members = <Frame3Member>[
+        for (var i = 0; i < 4; i++) _member(i, 4 + i),
+        _member(4, 5),
+        _member(5, 7),
+        _member(7, 6),
+        _member(6, 4),
+      ];
+      return Frame3(
+        nodes: nodes,
+        members: members,
+        loads: [Frame3Load(atNode, fx: loadX)],
+        diaphragms: withFloor
+            ? const [Frame3Diaphragm(nodes: [4, 5, 6, 7])]
+            : const [],
+      );
+    }
+
+    test('the floor moves as one rigid plate in its own plane', () {
+      final r = building().solve();
+      final tops = [for (var i = 4; i < 8; i++) r.displacements[i]];
+      final ry = tops[0][4];
+      // The load is at a corner, so the plate rotates as well as translating,
+      // and the rotation is one number for the whole floor.
+      expect(ry.abs(), greaterThan(1e-9));
+      for (var i = 0; i < 4; i++) {
+        expect(tops[i][4], closeTo(ry, 1e-12), reason: 'one rotation');
+        // The rigid body motion of a plate in its own plane, with the signs of
+        // a rotation about +Y: it takes +Z towards +X.
+        final dx = plan[i].$1 - plan[0].$1;
+        final dz = plan[i].$2 - plan[0].$2;
+        expect(tops[i][0], closeTo(tops[0][0] + dz * ry, 1e-12));
+        expect(tops[i][2], closeTo(tops[0][2] - dx * ry, 1e-12));
+      }
+    });
+
+    test('the floor ties the plan, and a frame without one does not', () {
+      final tied = building().solve();
+      final free = building(withFloor: false).solve();
+      // The same relation, checked on both: it holds to rounding with the floor
+      // and it fails without it. That is the whole difference a diaphragm makes,
+      // stated as an equation rather than as a picture.
+      double worst(Frame3Result r) {
+        final tops = [for (var i = 4; i < 8; i++) r.displacements[i]];
+        final ry = tops[0][4];
+        var w = 0.0;
+        for (var i = 0; i < 4; i++) {
+          final dz = plan[i].$2 - plan[0].$2;
+          final d = (tops[i][0] - (tops[0][0] + dz * ry)).abs();
+          if (d > w) w = d;
+        }
+        return w;
+      }
+
+      expect(worst(tied), lessThan(1e-12));
+      expect(worst(free), greaterThan(1e-7));
+      // Both are in equilibrium: the floor changes how the load is shared, not
+      // whether it is carried.
+      for (final r in [tied, free]) {
+        final sum = r.reactions.values.fold(0.0, (a, x) => a + x[0]);
+        expect(sum.abs(), closeTo(50, 1e-6));
+      }
+    });
+
+    test('an eccentric load turns the floor, and the corner columns share it',
+        () {
+      // The same load, applied at a corner node of the floor: the plan rotates
+      // about its own stiffness centre and the columns take different shares.
+      final r = building().solve();
+      final baseX = [for (var i = 0; i < 4; i++) r.reactions[i]![0]];
+      // Not all the same: an eccentric load is not shared equally.
+      final spread = baseX.reduce((a, b) => a > b ? a : b) -
+          baseX.reduce((a, b) => a < b ? a : b);
+      expect(spread.abs(), greaterThan(1.0));
+      expect(baseX.reduce((a, b) => a + b), closeTo(50, 1e-6));
+    });
+  });
 }

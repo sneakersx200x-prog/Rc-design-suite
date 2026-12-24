@@ -140,11 +140,39 @@ class Frame3Result {
   final List<double> lengths;
 }
 
+/// A rigid floor: the nodes at one level move together in plan.
+///
+/// A slab is not a set of independent column tops. It is a plate that is very
+/// much stiffer in its own plane than the columns are, so the tops of the
+/// columns at one level translate and rotate as one rigid body, and a lateral
+/// load applied anywhere on that floor reaches every column at that level. That
+/// is what a diaphragm is, and without it a lateral load reaches only the
+/// members it is bolted to, which is not the building.
+///
+/// The plane of the diaphragm is the horizontal one: X and Z are in the floor,
+/// Y is vertical, the same vertical axis the member loads use. Each node's X
+/// translation, Z translation and rotation about Y are tied to the first node
+/// in [nodes]; its vertical translation and its two tilts stay its own.
+class Frame3Diaphragm {
+  const Frame3Diaphragm({required this.nodes});
+
+  final List<int> nodes;
+}
+
 class Frame3 {
-  Frame3({required this.nodes, required this.members, this.loads = const []});
+  Frame3({
+    required this.nodes,
+    required this.members,
+    this.loads = const [],
+    this.diaphragms = const [],
+  });
 
   final List<Frame3Node> nodes;
   final List<Frame3Member> members;
+
+  /// The rigid floors, if any. Empty means every joint moves on its own, which
+  /// is a frame without a slab.
+  final List<Frame3Diaphragm> diaphragms;
   final List<Frame3Load> loads;
 
   late final List<double> _lengths = [
@@ -281,6 +309,90 @@ class Frame3 {
     return k;
   }
 
+  /// Solves the assembled system with the rigid floors tied.
+  ///
+  /// A node at (x, z) on a floor whose master is at (x0, z0) has
+  ///   ux = ux0 + (z - z0) * ry0
+  ///   uz = uz0 - (x - x0) * ry0
+  ///   ry = ry0
+  /// the signs being those of a rotation about +Y in a right handed frame: it
+  /// takes +Z towards +X.
+  /// which is the rigid body motion of a plate in its own plane. The vertical
+  /// translation and the two tilts are not tied: a floor is rigid in its plane,
+  /// it is not a rigid body in space.
+  List<double> _solveWithDiaphragms(
+    List<List<double>> k,
+    List<double> f,
+    int ndof,
+  ) {
+    // Which full degree of freedom is independent, and which is tied.
+    final reduced = List<int>.filled(ndof, -1);
+    final tied = List<bool>.filled(ndof, false);
+    var nred = 0;
+    for (final d in diaphragms) {
+      if (d.nodes.isEmpty) continue;
+      final master = nodes[d.nodes.first];
+      for (final ni in d.nodes) {
+        final n = nodes[ni];
+        for (final dof in [0, 2, 4]) {
+          final full = n.dofs[dof];
+          if (full < 0) continue;
+          if (full != master.dofs[dof]) tied[full] = true;
+        }
+      }
+    }
+    for (var i = 0; i < ndof; i++) {
+      if (!tied[i]) reduced[i] = nred++;
+    }
+    // The reduction matrix: full degree of freedom against independent one.
+    final t = List.generate(ndof, (_) => List<double>.filled(nred, 0));
+    for (var i = 0; i < ndof; i++) {
+      if (reduced[i] >= 0) t[i][reduced[i]] = 1;
+    }
+    for (final d in diaphragms) {
+      if (d.nodes.isEmpty) continue;
+      final master = nodes[d.nodes.first];
+      for (final ni in d.nodes) {
+        final n = nodes[ni];
+        if (identical(n, master)) continue;
+        final dx = n.x - master.x, dz = n.z - master.z;
+        final ux = n.dofs[0], uz = n.dofs[2], ry = n.dofs[4];
+        final mux = master.dofs[0], muz = master.dofs[2], mry = master.dofs[4];
+        if (ux >= 0 && mux >= 0) t[ux][reduced[mux]] = 1;
+        if (ux >= 0 && mry >= 0) t[ux][reduced[mry]] += dz;
+        if (uz >= 0 && muz >= 0) t[uz][reduced[muz]] = 1;
+        if (uz >= 0 && mry >= 0) t[uz][reduced[mry]] += -dx;
+        if (ry >= 0 && mry >= 0) t[ry][reduced[mry]] = 1;
+      }
+    }
+    final kr = List.generate(nred, (_) => List<double>.filled(nred, 0));
+    final fr = List<double>.filled(nred, 0);
+    for (var a = 0; a < ndof; a++) {
+      for (var i = 0; i < nred; i++) {
+        final ta = t[a][i];
+        if (ta == 0) continue;
+        fr[i] += ta * f[a];
+        for (var b = 0; b < ndof; b++) {
+          for (var j = 0; j < nred; j++) {
+            final tb = t[b][j];
+            if (tb == 0 || k[a][b] == 0) continue;
+            kr[i][j] += ta * k[a][b] * tb;
+          }
+        }
+      }
+    }
+    final ur = gaussSolve(kr, fr);
+    final u = List<double>.filled(ndof, 0);
+    for (var a = 0; a < ndof; a++) {
+      var sum = 0.0;
+      for (var i = 0; i < nred; i++) {
+        sum += t[a][i] * ur[i];
+      }
+      u[a] = sum;
+    }
+    return u;
+  }
+
   Frame3Result solve() {
     var ndof = 0;
     for (final n in nodes) {
@@ -367,7 +479,13 @@ class Frame3 {
       }
     }
 
-    final u = gaussSolve(k, f);
+    // The rigid floors, as a reduction from the full set of degrees of freedom
+    // to the independent ones. A tied degree of freedom is written as a
+    // combination of its floor's master degrees of freedom, the stiffness and
+    // the load are reduced through that, and the answer is expanded back.
+    final u = diaphragms.isEmpty
+        ? gaussSolve(k, f)
+        : _solveWithDiaphragms(k, f, ndof);
 
     final displacement = <List<double>>[];
     for (final n in nodes) {
