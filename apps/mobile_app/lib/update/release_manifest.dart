@@ -66,8 +66,20 @@ class ReleaseInfo {
       return null;
     }
     if (decoded is! Map) return null;
+    // The tag is the release's own name for itself, and it is what the check has
+    // always read. A tag with no number in it - v1.18.0-rc1, a date, a word -
+    // would silence the notice for that whole release, and silence is the one
+    // failure nobody sees. So the title is read next: "ASTRUCT v1.18.0+22"
+    // carries the same two numbers. If neither has a version, the answer is no
+    // notice, which is what an unreadable release has always meant.
     final tag = decoded['tag_name'];
-    if (tag is! String || parseVersion(tag) == null) return null;
+    String? source = tag is String && parseVersion(tag) != null ? tag : null;
+    if (source == null) {
+      final title = decoded['name'];
+      final found = title is String ? versionInTitle(title) : null;
+      if (found != null && parseVersion(found) != null) source = found;
+    }
+    if (source == null) return null;
     final assets = decoded['assets'];
     if (assets is! List) return null;
     String? apk;
@@ -92,8 +104,8 @@ class ReleaseInfo {
     final notes = decoded['body'];
     final page = decoded['html_url'];
     return ReleaseInfo(
-      version: tagVersion(tag),
-      build: parseBuild(tag),
+      version: tagVersion(source),
+      build: parseBuild(source),
       downloadUrl: apk,
       sha256: digest,
       notes: notes is String ? notes : '',
@@ -130,6 +142,19 @@ String bareVersion(String text) {
 /// "1.13.0", which is what the screens print and what the version comparison
 /// reads.
 String tagVersion(String tag) => bareVersion(tag.split('+').first);
+
+/// A version written inside a title, or null when there is none.
+///
+/// Three parts and an optional build, so "ASTRUCT v1.17.0+22" gives
+/// "1.17.0+22" while a date or a year in a title is not mistaken for a
+/// version.
+final RegExp _versionInTitle = RegExp(r'[vV]?(\d+\.\d+\.\d+(?:\+\d+)?)');
+
+/// The version a title carries: "ASTRUCT v1.17.0+22" gives "1.17.0+22".
+String? versionInTitle(String title) {
+  final match = _versionInTitle.firstMatch(title);
+  return match?.group(1);
+}
 
 /// The build a tag carries after "+", or null when it carries none or the
 /// number cannot be read. "v1.13.0+14" gives 14, "v1.13.0" gives null.

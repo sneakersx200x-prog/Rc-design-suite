@@ -77,6 +77,38 @@ void main() {
     expect(isNewerRelease('nightly', '1.12.3'), isFalse);
   });
 
+  test('a tag with no number in it is read from the title instead', () {
+    // A tag like v1.18.0-rc1 has no readable version, and the release would go
+    // out with the notice silenced for it. The title carries the same numbers.
+    final body = _latest
+        .replaceAll('"tag_name": "v1.13.0"', '"tag_name": "v1.13.0-rc1"')
+        .replaceAll(
+          '"name": "v1.13.0 (build 14)"',
+          '"name": "ASTRUCT v1.14.0+15"',
+        );
+    final release = ReleaseInfo.fromLatestReleaseJson(body);
+    expect(release, isNotNull);
+    expect(release!.version, '1.14.0');
+    expect(release.build, 15);
+  });
+
+  test('a release with no version in the tag or the title is no notice', () {
+    final body = _latest
+        .replaceAll('"tag_name": "v1.13.0"', '"tag_name": "nightly"')
+        .replaceAll('"name": "v1.13.0 (build 14)"', '"name": "nightly build"');
+    expect(ReleaseInfo.fromLatestReleaseJson(body), isNull);
+  });
+
+  test('a title with a year in it is not read as a version', () {
+    final body = _latest
+        .replaceAll('"tag_name": "v1.13.0"', '"tag_name": "release-2024"')
+        .replaceAll(
+          '"name": "v1.13.0 (build 14)"',
+          '"name": "the 2024 release"',
+        );
+    expect(ReleaseInfo.fromLatestReleaseJson(body), isNull);
+  });
+
   test('the build he has is not gated by the release it was made from', () {
     expect(isNewerRelease('1.12.3', '1.12.3'), isFalse);
     expect(isNewerRelease('1.12.2', '1.12.3'), isFalse);
