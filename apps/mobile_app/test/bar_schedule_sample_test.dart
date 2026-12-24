@@ -13,6 +13,7 @@ import 'package:astruct/bar_schedules_screen.dart';
 
 import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/pile_cap_project.dart';
 
@@ -26,6 +27,11 @@ void main() {
   // Set here and not in the shared fixture: the test that proves an untouched
   // starter prints no steel needs them untouched.
   setUp(() {
+    FootingsProject.resetShared();
+    // A footing is sized on the soil report's capacity, so a project without one has no footings.
+    FootingsProject.shared.setAllowableBearing(250);
+  });
+  setUp(() {
     PileCapProject.shared.update(const PileCapInput(thicknessMm: 1400));
     CombinedFootingProject.shared.update(
       const CombinedFootingInput(p1Kn: 1600),
@@ -34,6 +40,7 @@ void main() {
   tearDown(() {
     PileCapProject.resetShared();
     CombinedFootingProject.resetShared();
+    FootingsProject.resetShared();
   });
 
   test('the sample elements are not in the building list', () {
