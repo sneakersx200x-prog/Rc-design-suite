@@ -123,6 +123,10 @@ EQ = re.compile(r"-[a-z]\b")
 # A figure is not a clause. "figure 6-40, p.6-96" cites a drawing, and reading
 # it as a clause number made the checker call a correct citation wrong.
 FIGURE = re.compile(r"\b(figure|fig\.?)\s*$", re.I)
+# An equation is not a clause either. The guide cards cite them as 'Eq [6-40]'
+# and 'Eq [6-41]', and reading those as clause numbers made the gate call a
+# correct equation reference wrong - the same class as reading a figure.
+EQUATION_REF = re.compile(r"\b(Eq|Eqs|equation|equations)\.?\s*\[?\s*$", re.I)
 
 
 def _is_page_or_equation(line, m):
@@ -130,6 +134,8 @@ def _is_page_or_equation(line, m):
     if PAGE.search(before):
         return True
     if FIGURE.search(before):
+        return True
+    if EQUATION_REF.search(before):
         return True
     return bool(EQ.match(line[m.end() :]))
 

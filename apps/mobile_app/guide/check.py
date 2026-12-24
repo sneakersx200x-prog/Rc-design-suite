@@ -11,7 +11,9 @@ Two checks, both on strings, never on pixels:
    letters, different order), the card is telling two stories about one
    reference: fail and name both.
 """
-import json, re, sys, glob, importlib, os.path as _osp
+import json
+import re, sys, glob, importlib, os.path as _osp
+from collections import Counter
 
 bidi = importlib.import_module('bidi')
 
@@ -53,6 +55,35 @@ def read_index():
     return pages, clauses
 
 
+def clause_pages():
+    """Which page each clause number was recorded against.
+
+    A clause is read on a page. The readings files are written page by page, so
+    a clause number that appears inside a page's section belongs to that page.
+    A card that cites the clause on a different page is citing a page nobody
+    read for that clause - the signature of a reversed number.
+    """
+    cp = {}
+    for f in glob.glob(_osp.join(bidi.HERE, '*.md')) + glob.glob(_osp.join(bidi.HERE, 'elements', '*.md')):
+        cur = None
+        for line in open(f, encoding='utf-8'):
+            if line.startswith('#'):
+                m = PAGE.search(line)
+                cur = re.sub(r'\s+', '', m.group(1)) if m else None
+                if cur:
+                    cp.setdefault(cur, set())
+                continue
+            # a body line may open with its own page ("- ص.٦-٤٩ = PDF ٢٤٠ ...")
+            m0 = re.match(r'^\s*(?:[-*]\s*)?\**\s*ص\.\s*([\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+)', line)
+            if m0:
+                cur = re.sub(r'\s+', '', m0.group(1))
+                cp.setdefault(cur, set())
+            if cur:
+                for m in TOKEN.finditer(line):
+                    cp.setdefault(cur, set()).add(re.sub(r'\s+', '', m.group(0)))
+    return cp
+
+
 FILES = ['walls-guide.json', 'beams-guide.json', 'columns-guide.json',
          'slabs-guide.json', 'footings-guide.json']
 
@@ -75,9 +106,22 @@ def norm(t):
     return re.sub(r'\s+', '', t)
 
 
+NOT_IN_CODE = ('مفيش في المحرك', 'مفيش في الكود', 'مش موجود في المحرك', 'مش موجود في الكود',
+              'مفيش له خطوة', 'مفيش خطوة', 'مفيش في المحرك', 'مابيعملهاش', 'مابيعمله',
+              'مابيحسبهاش', 'مابيحسبه', 'مش منفّذ', 'مش منفذ', 'مابيتحسبش', 'مابيتعملش',
+              'مابيشتغلش', 'مفيش في المحرك خطوة', 'مفيش خطوة في المحرك')
+
+PREFIX = {'walls': 'WALL', 'beams': 'BEAM', 'columns': 'COL', 'footings': 'FOOT',
+          'caps': 'CAP', 'slabs': 'SLAB'}
+
+
+STATUSES = {'inApp', 'missing', 'assumption', 'partial', 'sheetOnly', 'notRead'}
+
+
 def main():
     bad = 0
     pages, clauses = read_index()
+    cp = clause_pages()
     if len(pages) < 20:
         print('read index looks empty: %d pages' % len(pages))
         return 1
@@ -94,6 +138,23 @@ def main():
                 print('%s: divider after %s matches no card' % (f, _dv.get('after')))
         # intro is shared, not per card
         for el in elements:
+            # one status per step, from a closed set, and every assumption states its reason
+            _sts = [st.get('status') for st in el.get('steps', [])]
+            _bad = [x for x in _sts if x not in STATUSES]
+            if _bad:
+                bad += 1
+                print('%s %s: status outside the set: %s' % (f, el.get('element'), sorted(set(map(str, _bad)))))
+            _c = Counter(_sts)
+            if sum(_c.values()) != len(el.get('steps', [])):
+                bad += 1
+                print('%s %s: statuses cover %d of %d steps' % (f, el.get('element'), sum(_c.values()), len(el.get('steps', []))))
+            print('%s %s: %d steps — %d in app · %d not implemented · %d engineering assumption · %d partial · %d sheet only'
+                  % (f, el.get('element'), len(el.get('steps', [])), _c.get('inApp', 0), _c.get('missing', 0),
+                     _c.get('assumption', 0), _c.get('partial', 0), _c.get('sheetOnly', 0)))
+            for _st in el.get('steps', []):
+                if _st.get('status') == 'assumption' and 'سبب الافتراض' not in (_st.get('note') or ''):
+                    bad += 1
+                    print('%s %s card %s: assumption without a stated reason' % (f, el.get('element'), _st.get('n')))
             for i, card in enumerate(el.get('steps', []), 1):
                 # provenance: every reference must exist in the recorded readings
                 for pair in (card.get('clauses') or []):
@@ -126,15 +187,50 @@ def main():
                             bad += 1
                             print('%s %s card %d: page ref %s is not a recorded page'
                                   % (f, el.get('element'), i, page))
+                # every clause is a clause AND a page: the page is what lets a
+                # reader check the claim, and a clause number alone cannot.
+                for c in (card.get('clauses') or []):
+                    ref, pg = (c + ['', ''])[:2] if isinstance(c, list) else (c.get('ref', ''), c.get('page', ''))
+                    if not str(pg).strip():
+                        bad += 1
+                        print('%s %s card %d: clause %s has no page'
+                              % (f, el.get('element'), i, ref))
+                    # the page must be a page this clause was actually read on
+                    r0 = re.sub(r'\s+', '', str(ref))
+                    p0 = re.sub(r'\s+', '', str(pg))
+                    if r0 in cp and p0 and not re.search(r'[\u0621-\u064A]', p0):
+                        if p0 not in cp[r0] and not any(
+                                re.sub(r'\s+', '', x) in cp and p0 in cp[re.sub(r'\s+', '', x)]
+                                for x in re.findall(r'[\u0660-\u0669]+(?:-[\u0660-\u0669]+)+', p0)):
+                            bad += 1
+                            print('%s %s card %d: clause %s is recorded on %s, not on the cited page %s'
+                                  % (f, el.get('element'), i, r0,
+                                     '/'.join(sorted(cp[r0])[:4]) or 'no page', p0))
+                # a card the code does not cover says so, in words, in the note
+                if card.get('status') == 'missing':
+                    n0 = card.get('note') or ''
+                    if not any(p in n0 for p in NOT_IN_CODE):
+                        bad += 1
+                        print('%s %s card %d: status مش منفّذ and the note does not say the code has no step'
+                              % (f, el.get('element'), i))
                 # a green pill may not sit on a note that says the check is missing
                 if card.get('status') == 'inApp':
                     note = card.get('note') or ''
-                    for phrase in ('ناقص', 'لا يفحص', 'مابيفحص', 'ما بيفحص', 'مش متغطي', 'مش بيغطي'):
+                    for phrase in ('ناقص', 'لا يفحص', 'مابيفحص', 'ما بيفحص', 'مش متغطي', 'مش بيغطي',
+                                  'مابيطبقش', 'مش متطبق', 'مش مطبق', 'مش بينفذ', 'مابينفذش',
+                                  'مفيش في المحرك', 'مش موجود في المحرك'):
                         if phrase in note:
                             bad += 1
                             print('%s %s card %d: status منفّذ but the note says %s'
                                   % (f, el.get('element'), i, phrase))
                             break
+                _el = el.get('element')
+                _pref = PREFIX.get(_el) or PREFIX.get(f.replace('-guide.json', ''), 'X')
+                want = '%s-%02d' % (_pref, i)
+                if card.get('id') != want:
+                    bad += 1
+                    print('%s %s card %d: id %r should be %s'
+                          % (f, el.get('element'), i, card.get('id'), want))
                 ncell = re.sub(r'[\s.،]+', '', card.get('cell') or '')
                 ncheck = re.sub(r'[\s.،]+', '', card.get('check') or '')
                 if ncell and ncell == ncheck:
@@ -178,8 +274,47 @@ def main():
                         bad += 1
                         print('%s %s card %d: one number, two shapes: %s'
                               % (f, el.get('element'), i, ' | '.join(pairs[0])))
+    bad = check_withdrawn(bad)
     print('cards checked, problems:', bad)
     return 1 if bad else 0
+
+
+
+def check_withdrawn(bad):
+    """A withdrawn number may survive only where the withdrawal is recorded.
+
+    The rule the file encodes: a withdrawal is a commit that touches every file
+    the number appears in. A grep is the check - after the withdrawal commit
+    the number returns hits only in the files that say it was withdrawn.
+    """
+    base = _osp.dirname(_osp.abspath(__file__))
+    reg = _osp.join(base, 'withdrawn.txt')
+    if not _osp.exists(reg):
+        return bad
+    files = sorted(glob.glob(_osp.join(base, '*.md'))) + \
+        sorted(glob.glob(_osp.join(base, 'elements', '*.md')))
+    marks = ('اتسحبت', 'اتسحب', 'سحب', '~~')
+    for line in open(reg, encoding='utf-8'):
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        num, _, allow = line.partition('|')
+        num = num.strip()
+        allowed = {a.strip() for a in allow.split(',') if a.strip()}
+        if not num:
+            continue
+        phrase = num.startswith('نص:')
+        if phrase:
+            num = num[3:].strip()
+        for f in files:
+            if _osp.basename(f) in allowed:
+                continue
+            for i, ln in enumerate(open(f, encoding='utf-8'), 1):
+                if num in ln and not any(m in ln for m in marks):
+                    bad += 1
+                    print('%s:%d: withdrawn number %s still asserted'
+                          % (_osp.basename(f), i, num))
+    return bad
 
 
 if __name__ == '__main__':

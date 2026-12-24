@@ -38,7 +38,10 @@ void main() {
   test('every column step becomes a card with its clauses', () {
     final steps = columnGuideStepData();
     expect(steps.length, columnGuideSteps.length);
-    expect(steps.length, 15);
+    // 16 since the yield-stress ceiling (fy <= 420, clause 4-12-a, p.4-12)
+    // became its own card: the code has no check for it, so it is a step the
+    // guide must show rather than fold into the minimum-steel card.
+    expect(steps.length, 16);
     for (var i = 0; i < steps.length; i++) {
       final s = steps[i];
       expect(s.n, isNotEmpty);
