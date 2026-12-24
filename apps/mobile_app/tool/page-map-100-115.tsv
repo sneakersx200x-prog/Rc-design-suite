@@ -7,11 +7,11 @@ pdf	printed_page	first_heading_on_page	last_heading_on_page	middle_read	state
 103	4-23	Eq [4-39] q_sub ≤ 0.24√(f_cu/γ_c) at top; 4-2-2-1-6 متطلبات عامة في اختيار وترتيب التسليح الجذعي (mid)	none (items هـ, و under it)	whole page	heading number provisional
 104	4-24	none - no heading anywhere on the page (item ز at top, fig 4-10, items ط/ي/ك, fig 4-11)	none - no heading anywhere on the page	whole page	verified (whole page read)
 105	4-25	none (tail of the D-Regions text)	4-2-2-3 القص الثاقب (mid-low), item 1 أ under it	yes	verified
-106	4-26	none (item ب of 4-2-2-3, fig 4-12)	none	no	footer only
-107	4-27	none (figures, d/2 dimensioning)	none (Eq [4-45] q_cup(uncracked) ≥ q_up)	no	footer only
-108	4-28	Eq [4-46-a] at top	none (Eq [4-46-b] under it)	no	footer only
-109	4-29	Eq [4-47-c] q_up-max ≤ 0.45√(f_cu/γ_c) at top	none (body cites البند 4-2-5-6)	no	footer only
-110	4-30	none (fig 4-14 صلب التسليح المقاوم للقص الثاقب لعمود خارجي)	none	no	footer only
+106	4-26	item ب of 4-2-2-3 at top; figure 4-12 صلب تسليح القص الثاقب	none - item 2 with Eq [4-44] q_up=Q_up/(b_o d), then item 3 القطاعات الحرجة	whole page	verified (whole page read)
+107	4-27	figure (4-13) القطاعات الحرجة للقص الثاقب, cases أ-د	none - item 4, Eq [4-45] q_cup(uncracked) ≥ q_up	whole page	verified (whole page read)
+108	4-28	Eq [4-46-a], Eq [4-46-b]	none - λ_s definition, Eq [4-46-c], item 5, Eq [4-47-a], Eq [4-47-b]	whole page	verified (whole page read)
+109	4-29	Eq [4-47-c] q_up-max ≤ 0.45√(f_cu/γ_c)	none - item 6, item 7 توصيات لمنع الانهيار الكلي للبلاطات المسطحة	whole page	verified (whole page read)
+110	4-30	figure (4-14) صلب التسليح المقاوم للقص الثاقب لعمود خارجي	none	whole page	verified (whole page read)
 111	4-31	none (figures only)	none	no	footer only
 112	4-32	none (body cites البند 4-2-5-1 and شكل 4-7)	none	no	footer only
 113	4-33	none (Eq [4-48-b] A_sf at top)	none (items 2,3 cite البند 4-2-4)	no	footer only

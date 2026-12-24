@@ -594,3 +594,5 @@ FAMILY 4-2-2-1 (settled 24 Dec 13:39 EET, cross-checked, no digit read relied on
   Identification route: the app's own citations (beam_guide.dart BeamMove and beamGuideNotRead list 4-2-2-1-1..-1-6) + the closing sequence, NOT the zoom.
   NOTE ASKED FOR BY PARENT: «الرقم ده اتقرا تلات مرات بشكل مختلف. الحكم النهائي مبني على التسلسل ومقارنة شكل الحرف، مش على الزووم.»
   WITHDRAWN READINGS, kept on the record: 4-2-1-2-4 = D-Regions (13:32), 4-2-1-2-7 = D-Regions (13:36). Both were four-group readings of a five-group number.
+RULE 5 (parent, 24 Dec 13:38 EET): a number that reads as four groups may be five; five may be six. A number's identity is settled by the app citations and the sequence, never by the eye alone. Evidence for the rule: the same number on p.4-25 was read three different ways in one day (4-2-1-2-4, then 4-2-1-2-7, then 4-2-2-1-7).
+4-2-2-4 = قص الاحتكاك (shear friction), cross-referred from p.4-24 item ي; its own page not yet read.
