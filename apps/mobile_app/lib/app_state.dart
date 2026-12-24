@@ -1201,8 +1201,13 @@ ServiceRatio? serviceRatioFromAppState() {
 MaterialsReadiness materialsFromAppState() {
   final p = AppState.instance.project;
   if (p == null) {
-    // The demo building: the app's own values, and the screens say so.
-    return const MaterialsReadiness(fcu: 30, fy: 400, unset: [], demo: true);
+    // No project, no grades. This used to hand back the app's own 30/400 with
+    // demo: true, and a screen that did not read the flag designed a column, a
+    // footing and a pile cap for a building nobody had entered - the numbers
+    // looked plausible and nothing on the page said which building they were
+    // for. A flag nobody reads is not a disclosure: the values are absent, and
+    // the screen names them.
+    return const MaterialsReadiness(fcu: null, fy: null, unset: ['f_cu', 'f_y'], demo: true);
   }
   final fcu = p.value<num>('slab', 'fcu')?.toDouble();
   final fy = p.value<num>('slab', 'fy')?.toDouble();
