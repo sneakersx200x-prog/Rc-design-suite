@@ -6,6 +6,7 @@ import 'design/tokens.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
 import 'load_chain.dart';
+import 'l10n.dart';
 
 // The load chain screen: one graph, read from two ends.
 //
@@ -35,6 +36,31 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
   @override
   Widget build(BuildContext context) {
     final chain = AppState.instance.loadChain;
+    // A chain with no elements has nothing to draw, and this screen indexes the
+    // first column and the first panel. The chain starts at the loads, so until
+    // they are entered there is no edge to show: the screen names the missing
+    // input instead of throwing on an empty list.
+    if (chain.elements.isEmpty) {
+      return Scaffold(
+        backgroundColor: context.palette.ground,
+        appBar: AppBar(
+          backgroundColor: context.palette.ground,
+          elevation: 0,
+          foregroundColor: context.palette.ink,
+          title: Text(tr('Load chain')),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'The chain is not drawn: '
+            '${AppState.instance.model.designLoadMissing ?? "the model has no elements"}. '
+            'Enter the loads on the Loads screen and the chain builds itself '
+            'from them.',
+            style: TextStyle(color: context.palette.review, height: 1.5),
+          ),
+        ),
+      );
+    }
     final diff = chain.differenceKN;
     final conserved = chain.conserved;
     final unfounded = chain.noPathKN > LoadChain.toleranceKN;
