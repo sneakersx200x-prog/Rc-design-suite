@@ -232,14 +232,15 @@ class AppState {
   /// and the starter rows are what a screen opens on, not something to draw
   /// under his floors and call his.
   bool get projectHasFootings =>
-      FootingsProject.fromJson(project?.modules['footings']?['list']) != null;
+      FootingsProject.fromProjectJson(project?.modules['footings']?['list']) !=
+      null;
 
   /// The project's footings become the ones the screens and the drawing work
   /// from. A project that has none opens on the starter rows, which is the same
   /// thing the footings screen has always opened on, and nothing is drawn from
   /// them until he edits one and it is saved.
   void adoptFootings() {
-    final saved = FootingsProject.fromJson(
+    final saved = FootingsProject.fromProjectJson(
       project?.modules['footings']?['list'],
     );
     // A list the project kept is his: it is not the starter example, and the
@@ -254,7 +255,13 @@ class AppState {
   void saveFootings() {
     final p = project;
     if (p == null) return;
-    p.setValue('footings', 'list', jsonEncode(FootingsProject.shared.toJson()));
+    // The columns and the inputs he set, together: a project that keeps the
+    // rows and forgets the soil reopens on a design that refuses.
+    p.setValue(
+      'footings',
+      'list',
+      jsonEncode(FootingsProject.shared.toProjectJson()),
+    );
     store.saveSoon(p);
     valueRevision.value++;
   }

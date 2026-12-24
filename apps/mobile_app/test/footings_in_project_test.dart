@@ -18,6 +18,11 @@ void main() {
   test('save, close, open: the footings are the project\'s own', () {
     AppState.instance.project = Project(name: 'مشروع');
     AppState.instance.adoptFootings();
+    // The soil's allowable bearing is his input, and the design refuses without
+    // it. It is set before the save so the round trip this test is about has
+    // something to carry: the inputs are saved with the columns now, and a
+    // project that kept only the rows reopened on a design that refused.
+    FootingsProject.shared.setAllowableBearing(250);
     FootingsProject.shared.update(0, puKN: 2222, columnBMm: 500, mxKNm: 77);
     AppState.instance.saveFootings();
 

@@ -247,6 +247,72 @@ class FootingsProject {
       },
   ];
 
+  /// The inputs the engineer set on the footings screen, kept with the project.
+  ///
+  /// Only the ones that are his. The rest of FootingsConfig - the dowel factors,
+  /// the gammas and betas, the mu minimums, the 40 and 50 phi of cl. 4-2-5-1 - is
+  /// the code, and a project file that froze them would keep an old reading after
+  /// the code was corrected. His soil, his exposure, his bars and his loads'
+  /// service ratio are not the code, and until this existed they died with the
+  /// screen: he set an allowable bearing, saved, reopened, and the design refused
+  /// because the value was gone.
+  Map<String, dynamic> configJson() => {
+    'qAllow': config.qAllow,
+    'exposureClass': config.exposureClass,
+    'coverOverrideMm': config.coverOverrideMm,
+    'correctedCover': config.correctedCover,
+    'columnBarMm': config.columnBarMm,
+    'footingBarMm': config.footingBarMm,
+    'serviceRatio': config.serviceRatio,
+    'serviceRatioCapped': config.serviceRatioCapped,
+  };
+
+  static FootingsConfig _configFromJson(Object? raw) {
+    const base = FootingsConfig();
+    if (raw is! Map) return base;
+    return FootingsConfig(
+      qAllow: (raw['qAllow'] as num?)?.toDouble(),
+      exposureClass:
+          (raw['exposureClass'] as num?)?.toInt() ?? base.exposureClass,
+      coverOverrideMm: (raw['coverOverrideMm'] as num?)?.toDouble(),
+      correctedCover: raw['correctedCover'] as bool? ?? base.correctedCover,
+      columnBarMm: (raw['columnBarMm'] as num?)?.toDouble() ?? base.columnBarMm,
+      footingBarMm:
+          (raw['footingBarMm'] as num?)?.toDouble() ?? base.footingBarMm,
+      serviceRatio:
+          (raw['serviceRatio'] as num?)?.toDouble() ?? base.serviceRatio,
+      serviceRatioCapped:
+          raw['serviceRatioCapped'] as bool? ?? base.serviceRatioCapped,
+    );
+  }
+
+  /// The columns and the inputs together, as the project file keeps them.
+  Map<String, dynamic> toProjectJson() => {
+    'list': toJson(),
+    'config': configJson(),
+  };
+
+  /// Reads either shape: this map, or the bare list older projects hold. A
+  /// project saved before the inputs were kept comes back with no allowable
+  /// bearing, which makes the design refuse and say so - it must not come back
+  /// with a number nobody entered.
+  static FootingsProject? fromProjectJson(Object? raw) {
+    if (raw == null) return null;
+    Object? decoded;
+    try {
+      decoded = raw is String ? jsonDecode(raw) : raw;
+    } catch (_) {
+      return null;
+    }
+    if (decoded is Map) {
+      final out = fromJson(decoded['list']);
+      if (out == null) return null;
+      out.config = _configFromJson(decoded['config']);
+      return out;
+    }
+    return fromJson(decoded);
+  }
+
   /// Null when the project holds no readable list: a missing key is a project
   /// that never saved footings, and a broken one is not a design either. The
   /// caller decides what to open on; this never invents a column.
