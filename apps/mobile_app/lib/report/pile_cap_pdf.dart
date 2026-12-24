@@ -202,7 +202,7 @@ class PileCapPdfReport {
           ReportShell.row(
             f,
             'Q max / Q min',
-            '${_f(d.qMax, 1)} / ${_f(d.qMin, 1)}',
+            '${_f(d.pileLoadMaxKn, 1)} / ${_f(d.pileLoadMinKn, 1)}',
             'kN',
             'rigid distribution, every pile equal',
             'ARITHMETIC',
@@ -758,9 +758,19 @@ class PileCapPdfReport {
             'Top steel',
             _f(d.steelTopKg, 0),
             'kg',
-            '${d.barsTopEachWay} φ${_f(d.topBarMmChosen, 0)} at '
-                '${_f(d.topSpacingMm, 0)} each way, from 0.10% of the section '
-                '(6-7-2-2-6)',
+            // The count is the sheet's; the bar and the spacing are the
+            // engine's. Where they disagree the row prints both, because a row
+            // that mixes a copied number with a computed one hides which half
+            // is which.
+            d.barsTopFromSpacing == d.barsTopEachWay
+                ? '${d.barsTopEachWay} φ${_f(d.topBarMmChosen, 0)} at '
+                      '${_f(d.topSpacingMm, 0)} each way, from 0.10% of the '
+                      'section (6-7-2-2-6)'
+                : '${d.barsTopEachWay} bars: his count. φ${_f(d.topBarMmChosen, 0)} '
+                      'at ${_f(d.topSpacingMm, 0)} mm gives '
+                      '${d.barsTopFromSpacing} each way, from 0.10% of the '
+                      'section (6-7-2-2-6). The count is his, the bar and the '
+                      'spacing are the engine\'s.',
             'ARITHMETIC',
           ),
           ReportShell.row(

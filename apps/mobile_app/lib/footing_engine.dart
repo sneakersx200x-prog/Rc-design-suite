@@ -270,7 +270,7 @@ class FootingResult {
     required this.dRequired,
     required this.thicknessMm,
     required this.dActualMm,
-    required this.asMin,
+    required this.asMinTotalMm2,
     required this.asB,
     required this.asL,
     required this.spacingB,
@@ -339,7 +339,7 @@ class FootingResult {
   final double dRequired;
   final double thicknessMm;
   final double dActualMm;
-  final double asMin;
+  final double asMinTotalMm2;
   final double asB;
   final double asL;
   final double spacingB;
@@ -602,7 +602,7 @@ class FootingsDesign {
     // looked like a clause. It never governed outside 280 < f_y < 400, where it
     // asked up to a third more steel than the clause (0.200% against 0.150% at
     // f_y 300, f_cu 25). Removed; the clause term below is the whole of it.
-    final asMin = [
+    final asMinTotalMm2 = [
       // The slab's 6-1-3-6 minimum, kept because the workbook's Inputs block
       // carries it. It does not govern at any config in the sheet's range, and
       // it is not a footing clause.
@@ -623,15 +623,15 @@ class FootingsDesign {
       return c.fcd * 1000 * (dActual - math.sqrt(math.max(0, disc))) / c.fyd;
     }
 
-    final asB = math.max(flexuralSteel(momentB), asMin);
-    final asL = math.max(flexuralSteel(momentL), asMin);
+    final asB = math.max(flexuralSteel(momentB), asMinTotalMm2);
+    final asL = math.max(flexuralSteel(momentL), asMinTotalMm2);
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
     // The 200 mm cap is cl. 6-2-1-3-4-a, p.6-9 - a SLAB clause. Section 6-7
     // carries no spacing cap for footings, so this is the app's own assumption,
     // and it is stricter than the code. It is named as an assumption, not
     // claimed as a check.
     //
-    // asMin above is the same in both directions. cl. 6-7-1-3 asks 0.10% for
+    // asMinTotalMm2 above is the same in both directions. cl. 6-7-1-3 asks 0.10% for
     // shrinkage and temperature steel and not less than 20% of the main steel;
     // applying the main-steel minimum to both directions covers that by
     // over-providing, which is an assumption and not a match with the clause.
@@ -708,7 +708,7 @@ class FootingsDesign {
       dRequired: dRequired,
       thicknessMm: thickness,
       dActualMm: dActual,
-      asMin: asMin,
+      asMinTotalMm2: asMinTotalMm2,
       asB: asB,
       asL: asL,
       spacingB: spacingB,
@@ -749,8 +749,8 @@ class FootingsDesign {
         f,
         c,
       ),
-      steelGovernsB: asB > asMin + 1e-9,
-      steelGovernsL: asL > asMin + 1e-9,
+      steelGovernsB: asB > asMinTotalMm2 + 1e-9,
+      steelGovernsL: asL > asMinTotalMm2 + 1e-9,
       columnBMm: f.columnBMm,
       columnHMm: f.columnHMm,
       kernMm: math.min(sizeB, sizeL) * 1000 / 6,

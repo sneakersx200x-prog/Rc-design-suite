@@ -267,12 +267,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
       const SizedBox(height: 6),
       SheetValue(
         label: 'Maximum pile load  Qmax',
-        value: r.qMax.toStringAsFixed(1),
+        value: r.pileLoadMaxKn.toStringAsFixed(1),
         unit: 'kN',
       ),
       SheetValue(
         label: 'Minimum pile load  Qmin',
-        value: r.qMin.toStringAsFixed(1),
+        value: r.pileLoadMinKn.toStringAsFixed(1),
         unit: 'kN',
       ),
       SheetValue(

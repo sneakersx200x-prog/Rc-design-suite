@@ -16,8 +16,8 @@ void main() {
     expect(r.centroidY, closeTo(2600, 1e-9));
     expect(r.sumX2, closeTo(19874400, 1e-3));
     expect(r.sumY2, closeTo(19874400, 1e-3));
-    expect(r.qMax, closeTo(666.666666666667, 1e-9));
-    expect(r.qMin, closeTo(666.666666666667, 1e-9));
+    expect(r.pileLoadMaxKn, closeTo(666.666666666667, 1e-9));
+    expect(r.pileLoadMinKn, closeTo(666.666666666667, 1e-9));
     expect(r.sumQ, closeTo(6000, 1e-9));
   });
 
@@ -162,10 +162,10 @@ void main() {
         sumX2: full.sumX2,
         sumY2: full.sumY2,
         pileLoads: full.pileLoads,
-        qMax: full.qMax,
-        qMin: full.qMin,
-        qMaxService: full.qMaxService,
-        qMinService: full.qMinService,
+        pileLoadMaxKn: full.pileLoadMaxKn,
+        pileLoadMinKn: full.pileLoadMinKn,
+        pileLoadMaxServiceKn: full.pileLoadMaxServiceKn,
+        pileLoadMinServiceKn: full.pileLoadMinServiceKn,
         pileRatio: full.pileRatio,
         sumQ: full.sumQ,
         dPunch: full.dPunch,

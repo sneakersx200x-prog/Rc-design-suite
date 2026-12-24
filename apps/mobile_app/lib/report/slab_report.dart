@@ -136,7 +136,7 @@ ReportDoc slabReportDoc({
         ),
         ReportRow(
           label: 'Minimum',
-          value: d.asMin.toStringAsFixed(0),
+          value: d.asMinPerMetreMm2.toStringAsFixed(0),
           source: 'the sheet\'s minimum-steel MAX',
         ),
       ]),

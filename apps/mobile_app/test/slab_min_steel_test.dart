@@ -53,7 +53,7 @@ void main() {
     test(
       'one-way As,min at fcu $fcu is ${rho * 100}% of the gross section',
       () {
-        final asMin = oneWay(fcu).asMin;
+        final asMin = oneWay(fcu).asMinPerMetreMm2;
         expect(asMin, closeTo(rho * gross, 0.5));
         // And not the d1 reading, which is 157.5 against 210 at fcu 30.
         expect(asMin, isNot(closeTo(0.0015 * 1000 * 105, 0.5)));
@@ -63,7 +63,7 @@ void main() {
     test(
       'two-way As,min at fcu $fcu is ${rho * 100}% of the gross section',
       () {
-        expect(twoWay(fcu).asMin, closeTo(rho * gross, 0.5));
+        expect(twoWay(fcu).asMinPerMetreMm2, closeTo(rho * gross, 0.5));
       },
     );
   }
@@ -71,22 +71,40 @@ void main() {
   test('the 0.6/fy floor still governs on its own at a low grade', () {
     // 0.6 x 140000 / 280 = 300, above every percentage term at these grades.
     final floor = 0.6 * gross / 280;
-    expect(oneWay(30, fy: 280).asMin, closeTo(floor, 0.5));
-    expect(twoWay(30, fy: 280).asMin, closeTo(floor, 0.5));
+    expect(oneWay(30, fy: 280).asMinPerMetreMm2, closeTo(floor, 0.5));
+    expect(twoWay(30, fy: 280).asMinPerMetreMm2, closeTo(floor, 0.5));
     expect(floor, greaterThan(0.0015 * gross));
 
     // At fy 400 the two readings are equal, which is why the d-versus-t error
     // was invisible at the default inputs. At fy 280 it is 27.3%: the wrong
     // area gives 0.6 x 1000 x 105 / 280 = 225 against 300.
     expect(floor / (0.6 * 1000 * 105 / 280), closeTo(1.333, 0.001));
-    expect(oneWay(30, fy: 280).asMin, greaterThan(0.6 * 1000 * 105 / 280));
-    expect(twoWay(30, fy: 280).asMin, greaterThan(0.6 * 1000 * 105 / 280));
+    expect(
+      oneWay(30, fy: 280).asMinPerMetreMm2,
+      greaterThan(0.6 * 1000 * 105 / 280),
+    );
+    expect(
+      twoWay(30, fy: 280).asMinPerMetreMm2,
+      greaterThan(0.6 * 1000 * 105 / 280),
+    );
   });
 
   test('the grade does not change the floor below fcu 30 or above 40', () {
-    expect(oneWay(25).asMin, closeTo(oneWay(30).asMin, 0.5));
-    expect(oneWay(45).asMin, closeTo(oneWay(40).asMin, 0.5));
-    expect(twoWay(25).asMin, closeTo(twoWay(30).asMin, 0.5));
-    expect(twoWay(45).asMin, closeTo(twoWay(40).asMin, 0.5));
+    expect(
+      oneWay(25).asMinPerMetreMm2,
+      closeTo(oneWay(30).asMinPerMetreMm2, 0.5),
+    );
+    expect(
+      oneWay(45).asMinPerMetreMm2,
+      closeTo(oneWay(40).asMinPerMetreMm2, 0.5),
+    );
+    expect(
+      twoWay(25).asMinPerMetreMm2,
+      closeTo(twoWay(30).asMinPerMetreMm2, 0.5),
+    );
+    expect(
+      twoWay(45).asMinPerMetreMm2,
+      closeTo(twoWay(40).asMinPerMetreMm2, 0.5),
+    );
   });
 }

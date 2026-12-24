@@ -17,8 +17,8 @@ void main() {
   });
 
   test('pile reactions reproduce his C68 to C71', () {
-    expect(d.qMax, closeTo(666.667, 0.01)); // C68
-    expect(d.qMin, closeTo(666.667, 0.01)); // C69
+    expect(d.pileLoadMaxKn, closeTo(666.667, 0.01)); // C68
+    expect(d.pileLoadMinKn, closeTo(666.667, 0.01)); // C69
     expect(d.sumQ, closeTo(6000, 0.01)); // C70
     // C71 is his sheet's 0.4444, and it is the ultimate pile load over the
     // allowable capacity: two different levels divided by each other. The
@@ -26,7 +26,10 @@ void main() {
     // a service load and this input has none. His pile LOADS above are still
     // reproduced cell for cell; it is the ratio that was wrong.
     expect(d.pileRatio, isNull);
-    expect(d.qMax, closeTo(666.6666666666666, 1e-6)); // C68-C70, unchanged
+    expect(
+      d.pileLoadMaxKn,
+      closeTo(666.6666666666666, 1e-6),
+    ); // C68-C70, unchanged
     // His sheet says the piles are within capacity, comparing the ultimate
     // pile load with the allowable capacity. Without a service load the engine
     // cannot say, and null is the honest answer: false would report a failed

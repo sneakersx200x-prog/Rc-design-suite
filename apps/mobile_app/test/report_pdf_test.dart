@@ -52,7 +52,7 @@ void main() {
       'screen fields: asPosShort=${d.asPosShort.toStringAsFixed(1)} '
       'asNegShort=${d.asNegShort.toStringAsFixed(1)} '
       'asPosLong=${d.asPosLong.toStringAsFixed(1)} '
-      'asNegLong=${d.asNegLong.toStringAsFixed(1)} asMin=${d.asMin.toStringAsFixed(1)} '
+      'asNegLong=${d.asNegLong.toStringAsFixed(1)} asMin=${d.asMinPerMetreMm2.toStringAsFixed(1)} '
       'thickness=${d.thickness.toStringAsFixed(1)}',
     );
     final bytes = await SlabPdfReport(

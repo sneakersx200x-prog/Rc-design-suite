@@ -70,7 +70,7 @@ class TwoWayDesign {
     required this.asNegShort,
     required this.asPosLong,
     required this.asNegLong,
-    required this.asMin,
+    required this.asMinPerMetreMm2,
     required this.muLim,
     required this.qu,
     required this.qcu,
@@ -106,7 +106,7 @@ class TwoWayDesign {
   final double mPosShortCode, mPosLongCode;
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
-  final double asPosShort, asNegShort, asPosLong, asNegLong, asMin;
+  final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
   final double muLim, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -376,12 +376,12 @@ TwoWayDesign? designTwoWaySolid({
   // between, against the 0.6/fy floor. Both are ratios of Ac, 1000 t, not of
   // the effective depth.
   final rhoMin = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
-  final asMin = math.max(
+  final asMinPerMetreMm2 = math.max(
     0.6 * 1000 * thickness / fy,
     rhoMin * 1000 * thickness,
   );
   double steel(double m, double d) =>
-      m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMin);
+      m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMinPerMetreMm2);
 
   final asPosShort = steel(mPosShort, dShort);
   final asNegShort = steel(mNegShort, dShort);
@@ -425,7 +425,7 @@ TwoWayDesign? designTwoWaySolid({
     asNegShort: asNegShort,
     asPosLong: asPosLong,
     asNegLong: asNegLong,
-    asMin: asMin,
+    asMinPerMetreMm2: asMinPerMetreMm2,
     muLim: muLim,
     qu: qu,
     qcu: qcu,

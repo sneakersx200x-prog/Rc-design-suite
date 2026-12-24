@@ -19,7 +19,7 @@ class ExpectedFooting {
     this.dShear,
     this.dFlex,
     this.t,
-    this.asMin,
+    this.asMinTotalMm2,
     this.asB,
     this.asL,
     this.spB,
@@ -43,7 +43,7 @@ class ExpectedFooting {
       dShear,
       dFlex,
       t,
-      asMin,
+      asMinTotalMm2,
       asB,
       asL,
       spB,
@@ -417,7 +417,7 @@ void main() {
       _near(f.dShear, e.dShear, '${e.code} d shear');
       _near(f.dFlexure, e.dFlex, '${e.code} d flexure');
       _near(f.thicknessMm, e.t, '${e.code} thickness');
-      _near(f.asMin, e.asMin, '${e.code} As min');
+      _near(f.asMinTotalMm2, e.asMinTotalMm2, '${e.code} As min');
       _near(f.asB, e.asB, '${e.code} As B');
       _near(f.asL, e.asL, '${e.code} As L');
       _near(f.spacingB, e.spB, '${e.code} spacing B');

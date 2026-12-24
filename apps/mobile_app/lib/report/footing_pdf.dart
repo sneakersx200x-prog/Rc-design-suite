@@ -259,7 +259,7 @@ class FootingPdfReport {
               '${g.barsB} φ${_f(design.config.footingBarMm, 0)}',
               'no.',
               'at ${_f(g.spacingB, 0)} mm, ${_f(g.asB, 0)} mm²/m against '
-                  '${_f(g.asMin, 0)} minimum',
+                  '${_f(g.asMinTotalMm2, 0)} minimum',
               'ARITHMETIC',
             ),
             ReportShell.row(
@@ -268,7 +268,7 @@ class FootingPdfReport {
               '${g.barsL} φ${_f(design.config.footingBarMm, 0)}',
               'no.',
               'at ${_f(g.spacingL, 0)} mm, ${_f(g.asL, 0)} mm²/m against '
-                  '${_f(g.asMin, 0)} minimum',
+                  '${_f(g.asMinTotalMm2, 0)} minimum',
               'ARITHMETIC',
             ),
             ReportShell.row(

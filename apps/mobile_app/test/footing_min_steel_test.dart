@@ -18,7 +18,7 @@ void main() {
   double asMinPercent({required double fy, required double fcu}) {
     final d = hisFootings(FootingsConfig(fy: fy, fcu: fcu));
     final r = d.results.first;
-    return r.asMin / (r.thicknessMm * 1000) * 100;
+    return r.asMinTotalMm2 / (r.thicknessMm * 1000) * 100;
   }
 
   test('high-strength steel at f_cu 30 asks 0.15%', () {
@@ -54,7 +54,7 @@ void main() {
     // 400 mm2, so the bar floor is what a thin footing gets.
     final d = hisFootings(const FootingsConfig(fy: 400, fcu: 30));
     for (final r in d.results) {
-      expect(r.asMin, greaterThanOrEqualTo(5 * 3.141592653589793 * 36));
+      expect(r.asMinTotalMm2, greaterThanOrEqualTo(5 * 3.141592653589793 * 36));
     }
   });
 }

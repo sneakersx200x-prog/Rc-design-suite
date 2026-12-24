@@ -114,8 +114,8 @@ void main() {
 
   test('a panel of ratio 1.2 is two-way and both directions are designed', () {
     expect(d.twoWay, isTrue);
-    expect(d.asPosShort, greaterThan(d.asMin - 1e-9));
-    expect(d.asPosLong, greaterThan(d.asMin - 1e-9));
+    expect(d.asPosShort, greaterThan(d.asMinPerMetreMm2 - 1e-9));
+    expect(d.asPosLong, greaterThan(d.asMinPerMetreMm2 - 1e-9));
     expect(d.flexureOk, isTrue);
     expect(d.shearOk, isTrue);
   });

@@ -246,7 +246,7 @@ class SlabDxf {
     row(
       'As top long     ${_whole(design.asNegLong)} mm2/m  ->  ${chooseBar(design.asNegLong).call}',
     );
-    row('As min ${_whole(design.asMin)} mm2/m');
+    row('As min ${_whole(design.asMinPerMetreMm2)} mm2/m');
   }
 
   void _title(DxfDocument doc, {required double width}) {
