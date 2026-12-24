@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'ribbed_project.dart';
 import 'ribbed_slab.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
@@ -25,123 +26,32 @@ class RibbedScreen extends StatefulWidget {
 class _RibbedScreenState extends State<RibbedScreen> {
   int _tab = 0;
 
+  /// The panel the project holds, from the one function that assembles it: the
+  /// schedule reads the same function, so the two cannot design two panels.
+  RibbedPanelDesign? get _design => ribbedPanelFromProject();
+
+  /// The names of this module's inputs that the project has not set, and the
+  /// loads it cannot design without: the ribbed panel used to be designed on the
+  /// workbook's reference loads, so it was a panel for the sheet's building
+  /// rather than this one.
+  List<String> get _unset => ribbedUnsetInputs();
+
   /// A number the project holds for this module, or null when it holds none.
-  double? _in(String key) =>
-      AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
+  double? _in(String key) => ribbedValue(key);
 
   /// The support state the engineer entered, or null when the field is empty.
   /// Null is not a default: a panel whose support is not entered has no support
   /// moment, and the screen asks for the field.
-  RibbedSupportState? get _support {
-    final raw = AppState.instance.project?.value<String>('ribbed', 'support');
-    if (raw == null || raw.isEmpty) return null;
-    for (final st in RibbedSupportState.values) {
-      if (st.name == raw) return st;
-    }
-    return null;
-  }
+  RibbedSupportState? get _support => ribbedSupport();
 
   bool get _flangeComplete =>
       (AppState.instance.project?.value<String>('ribbed', 'flange') ??
           'incomplete') ==
       'complete';
 
-  /// The spacings the project's own grid carries in one direction, in metres.
-  ///
-  /// Read from what the project stores, not from [AppState.model]: that getter
-  /// falls back to a default grid, and a default grid is not the engineer's
-  /// building. Empty when the project has no grid of its own in this direction.
-  List<double> _storedSpans(String key) {
-    final p = AppState.instance.project;
-    if (p == null) return const [];
-    final values = p.numbers('model', key, const []).where((e) => e > 0);
-    final distinct = <double>[];
-    for (final v in values) {
-      if (!distinct.any((d) => (d - v).abs() < 1e-6)) distinct.add(v);
-    }
-    return distinct;
-  }
-
-  /// The centre-to-centre span the grid gives one direction, or null.
-  ///
-  /// Only when the direction carries a single spacing: a grid with several
-  /// spacings does not say which bay this panel is, and picking one would be a
-  /// guess dressed as a project value.
-  double? _gridCc(String key) {
-    final spans = _storedSpans(key);
-    return spans.length == 1 ? spans.first : null;
-  }
-
   /// Where the centre-to-centre span of a direction came from.
-  String _ccSource(String gridKey, String typedKey) {
-    if (_gridCc(gridKey) != null) return 'the project grid';
-    if (_in(typedKey) != null) return 'entered on this screen';
-    return 'not set';
-  }
-
-  /// The names of this screen's own inputs that the project has not set.
-  /// The names of this screen's own inputs that the project has not set, and
-  /// the loads it cannot design without: the ribbed panel used to be designed
-  /// on the workbook's reference loads, so it was a panel for the sheet's
-  /// building rather than this one.
-  List<String> get _unset => [
-    if (AppState.instance.loadsResult == null) 'the design load',
-    if (_in('shortSpanM') == null) 'short span',
-    if (_in('longSpanM') == null) 'long span',
-    if (_in('liveKnm2') == null) 'live load',
-    if (_in('ribSpacingMm') == null) 'rib spacing',
-    if (_in('ribWidthMm') == null) 'rib width',
-    if (_in('toppingMm') == null) 'topping thickness',
-    if (_in('depthMm') == null) 'overall depth',
-    if (_gridCc('xSpans') == null && _in('ccShortSpanM') == null)
-      'centre-to-centre span, short direction',
-    if (_gridCc('ySpans') == null && _in('ccLongSpanM') == null)
-      'centre-to-centre span, long direction',
-    if (_in('bearingMm') == null) 'bearing',
-    if (_in('colAMm') == null) 'column width A',
-    if (_in('colBMm') == null) 'column width B',
-    if (_support == null) 'support state',
-  ];
-
-  /// The panel, or null when this screen's own inputs are not all set.
-  RibbedPanelDesign? get _design {
-    final materials = materialsFromAppState();
-    final covers = coverReadinessFromAppState();
-    if (_unset.isNotEmpty || !materials.complete) return null;
-    final short = _in('shortSpanM')!;
-    final long = _in('longSpanM')!;
-    return ribbedPanelDesign(
-      dimensions: RibbedDimensions(
-        kind: RibbedKind.ribbed,
-        ribSpacingMm: _in('ribSpacingMm')!,
-        ribWidthMm: _in('ribWidthMm')!,
-        toppingMm: _in('toppingMm')!,
-        depthMm: _in('depthMm')!,
-      ),
-      shortSpanM: short,
-      longSpanM: long,
-      wuKnm2: AppState.instance.loadsResult!.ultimate,
-      liveLoadKnm2: _in('liveKnm2')!,
-      flangeComplete: _flangeComplete,
-      toppingMm: _in('toppingMm')!,
-      coverMm: covers.covers.slabMm,
-      barMm: 12,
-      fcu: materials.fcu!,
-      fy: materials.fy!,
-      // The grid's own spacing wins over a number typed here: it is the
-      // project's, and the panel is one of its bays. A typed value is used only
-      // when the grid does not give one.
-      ccSpanShortM: _gridCc('xSpans') ?? _in('ccShortSpanM'),
-      ccSpanLongM: _gridCc('ySpans') ?? _in('ccLongSpanM'),
-      bearingMm: _in('bearingMm'),
-      // The widths only check that the clear span and the centre-to-centre
-      // span agree; they never replace the centre-to-centre span.
-      columnWidthsShortMm: [_in('colAMm')!, _in('colBMm')!],
-      columnWidthsLongMm: [_in('colAMm')!, _in('colBMm')!],
-      oneWay: long / short >= 2,
-      support: _support,
-    );
-  }
+  String _ccSource(String gridKey, String typedKey) =>
+      ribbedCcSource(gridKey, typedKey);
 
   /// Whether the caveats after the first are open.
   bool _caveatsOpen = false;
