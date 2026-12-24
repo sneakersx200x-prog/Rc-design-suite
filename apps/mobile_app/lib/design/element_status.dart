@@ -74,11 +74,23 @@ enum ElementStatus {
   /// element is closed when a code check on it has never run.
   static ElementStatus forPanel({
     required ElementStatus design,
+
+    /// Whether the clause that permits skipping the deflection calculation
+    /// applies. It no longer turns a missing calculation into a pass: it is
+    /// kept because the screens print it beside the badge, and a caller that
+    /// stops passing it would lose that line.
     required bool clauseApplies,
     required bool hasDeflectionPath,
   }) {
     if (design != ElementStatus.working) return design;
-    if (!clauseApplies && !hasDeflectionPath) return ElementStatus.partial;
+    // A required check that was never performed cannot pass. The deflection of
+    // a slab is a required check, so while no deflection path exists the panel
+    // is PARTIAL whatever the thickness clause says: a badge that reads WORKING
+    // on an unchecked panel is a claim the app has not earned, and an absent
+    // check looks exactly like a passing one.
+    if (!hasDeflectionPath) return ElementStatus.partial;
+    // With a deflection path computed, the panel decides on that path and the
+    // clause is only what let it skip a calculation nobody skipped.
     return ElementStatus.working;
   }
 

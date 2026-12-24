@@ -779,6 +779,16 @@ class _SlabPanelListState extends State<SlabPanelList> {
     return (m: span.mm / 1000, measured: true);
   }
 
+  /// The panel's badge, with the check that is missing said in words: PARTIAL
+  /// alone leaves a reader asking which part, and the answer is always the same
+  /// one on this screen until a deflection path exists.
+  String _panelWord(PanelNode p, double thickness) {
+    final status = _panelStatus(p, thickness);
+    if (status != ElementStatus.partial) return status.label();
+    if (_missing.isNotEmpty) return status.label();
+    return '${status.label()} · deflection not computed';
+  }
+
   Widget _panelRow(PanelNode p, int index, double thickness) {
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
@@ -926,7 +936,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             't ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm',
                             'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
                             'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m'
-                                '  ${_panelStatus(p, thickness).label()}',
+                                '  ${_panelWord(p, thickness)}',
                           ]
                         : r.applicable
                         ? <String>[
@@ -935,7 +945,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             'M+ ${r.mPos.toStringAsFixed(1)} kN.m',
                             'As ${r.asPos.toStringAsFixed(0)} mm²/m',
                             'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'
-                                '  ${_panelStatus(p, thickness).label()}',
+                                '  ${_panelWord(p, thickness)}',
                           ]
                         : <String>[
                             'L/S ${ratio.toStringAsFixed(2)}',

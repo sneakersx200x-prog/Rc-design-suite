@@ -72,14 +72,20 @@ void main() {
       ),
       ElementStatus.partial,
     );
-    // Inside the clause, a passing design is WORKING.
+    // Inside the clause with no deflection path it is still PARTIAL. The
+    // clause is a permission to skip the deflection calculation, not a
+    // calculation: a badge that reads WORKING on a panel whose deflection was
+    // never computed says a required check passed when it was never run, and an
+    // absent check looks exactly like a passing one. This expectation used to
+    // read WORKING; the decision that changed it is the user's, and it applies
+    // to every element whose deflection is not computed, not only to slabs.
     expect(
       ElementStatus.forPanel(
         design: ElementStatus.working,
         clauseApplies: true,
         hasDeflectionPath: false,
       ),
-      ElementStatus.working,
+      ElementStatus.partial,
     );
     // Once a deflection path is computed, the panel decides on it and is not
     // held back by the clause.
