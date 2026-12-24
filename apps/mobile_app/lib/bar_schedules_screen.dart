@@ -429,14 +429,19 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           color: context.palette.muted,
         ),
       ),
-      Text(
-        sym(value),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
-          color: context.palette.ink,
+      // Flexible: 'Counted so far' carries a whole sentence as its value, and
+      // at 1.5 text scale on a 360 dp phone a bare Row overflowed by 73 pixels
+      // and cut the end of the sentence off the screen.
+      Flexible(
+        child: Text(
+          sym(value),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: context.palette.ink,
+          ),
         ),
       ),
     ],
