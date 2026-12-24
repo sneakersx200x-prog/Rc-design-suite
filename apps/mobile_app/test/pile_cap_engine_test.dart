@@ -115,17 +115,23 @@ void main() {
     expect(r.checks[10].ratio!, closeTo(0.864180860869484, 1e-12));
   });
 
-  test(
-    'strut geometry, and the stress limit stays uncomputed (cells C150..C158)',
-    () {
-      expect(r.strutArm, closeTo(2620, 1e-9));
-      expect(r.strutTan, closeTo(0.540076335877863, 1e-12));
-      expect(r.strutTension, closeTo(1234.39340400471, 1e-9));
-      final strut = r.checks.firstWhere((c) => c.name.contains('الشديلة'));
-      expect(strut.verdict, CapVerdict.notComputed);
-      expect(strut.note, contains('4-2-7-2'));
-    },
-  );
+  test('strut geometry, and the stress limit stays uncomputed (cells C150..C158)', () {
+    expect(r.strutArm, closeTo(2620, 1e-9));
+    expect(r.strutTan, closeTo(0.540076335877863, 1e-12));
+    expect(r.strutTension, closeTo(1234.39340400471, 1e-9));
+    final strut = r.checks.firstWhere((c) => c.name.contains('الشديلة'));
+    expect(strut.verdict, CapVerdict.notComputed);
+    // The clause that permits the model is 6-7-2-4 (item 3), printed p.6-73:
+    // "يمكن استخدام طريقة الضاغط والشداد في تصميم الأساسات والهامات طبقاً
+    // لبند (١-٦)". It is not 4-2-7-2: section 4-2-7 is punching shear, read on
+    // printed p.4-27 and p.4-28 (Eq [4-46-a/b/c], Eq [4-47-a/b]), and it says
+    // nothing about a strut. The note cited 6-7-4-4 until now, which is the
+    // same four digits with the last two groups the wrong way round - the
+    // print is Arabic and its clause numbers render right to left.
+    expect(strut.note, contains('6-7-2-4'));
+    expect(strut.note, contains('6-73'));
+    expect(strut.note, isNot(contains('4-2-7-2')));
+  });
 
   test('geometry: edge distance 780, pile spacing 1820 against 3 phi 1800 (C51, C53)', () {
     expect(r.minEdge, closeTo(780, 1e-9));

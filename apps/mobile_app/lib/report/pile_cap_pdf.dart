@@ -691,7 +691,8 @@ class PileCapPdfReport {
             'not computed',
             '',
             'this edition prints no strut or node stress limit, and '
-                '6-7-4-4 permits the model without one. Closing it needs a limit from another print',
+                '6-7-2-4 (item 3, printed p.6-73) permits the model without '
+                'one. Closing it needs a limit from another print',
             'REVIEW',
           ),
         ]),
