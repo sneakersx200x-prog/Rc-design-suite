@@ -244,4 +244,35 @@ void main() {
     // or the framework reports it as a leak.
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets(
+    'with no grades the screen refuses in words, not with an empty table',
+    (t) async {
+      // The engine returns no design when a grade is missing, and an empty
+      // result is a number nobody can read. The screen turns it into INVALID
+      // INPUT and names what is missing; without this test the turn is
+      // unguarded, and a silent zero would look like a project with no
+      // footings rather than a project that is not ready to have any.
+      AppState.instance.project = null;
+      FootingsProject.resetShared();
+      t.view.physicalSize = const Size(1080, 2400);
+      t.view.devicePixelRatio = 3.0;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(const MaterialApp(home: FootingScreen()));
+      await t.pump(const Duration(milliseconds: 50));
+
+      final text = t
+          .widgetList<Text>(find.byType(Text))
+          .map((w) => w.data ?? '')
+          .join(' | ');
+      expect(text, contains('INVALID INPUT'));
+      expect(text, contains('Not computed:'));
+      expect(text, contains('concrete grade f_cu'));
+      expect(text, contains('steel grade f_y'));
+      expect(text, contains('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'));
+      // And no footing row is offered for a design that was never made.
+      expect(find.byType(FootingSectionDrawing), findsNothing);
+    },
+  );
 }
