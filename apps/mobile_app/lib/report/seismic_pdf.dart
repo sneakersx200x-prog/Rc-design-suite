@@ -27,10 +27,11 @@ class SeismicPdfReport {
     required this.isDemo,
     required this.report,
     this.gates = const [],
+    this.input,
   });
 
   /// How many sheets this report prints.
-  static const int sheetCount = 3;
+  static const int sheetCount = 2;
 
   final String projectName;
   final String revision;
@@ -42,6 +43,13 @@ class SeismicPdfReport {
   /// source, and a storey row left half entered. They travel with the sheet,
   /// because on the screen they are what stands between him and a number.
   final List<SeismicGate> gates;
+
+  /// What was typed into the page. The sheet prints it under the chain, so a
+  /// reviewer can check the numbers above against the entry that produced
+  /// them: a sheet that prints S_d without the soil class that set it is a
+  /// sheet nobody can check. Null when the report is built without it, and
+  /// then the section is left out rather than printed empty.
+  final SeismicInput? input;
 
   List<(String, String)> _meta() {
     final v = report.values;
@@ -63,24 +71,93 @@ class SeismicPdfReport {
     ];
   }
 
-  /// The two sheets of this member.
+  /// The entry, as rows. The screen shows these as its own fields; on paper
+  /// they are a table, because a printed answer without its entry cannot be
+  /// reviewed. Each row keeps the clause that asks for the value, so a reader
+  /// can go to the chapter for the table it came from.
+  List<SeismicRow> _inputRows() {
+    final i = input;
+    if (i == null) return const [];
+    final soil = i.soil;
+    final imp = i.importance;
+    final type = i.spectralType;
+    final duct = i.ductility;
+    final heights = i.storeys.map((s) => s.heightM).toSet();
+    final storeys = i.storeys.isEmpty
+        ? '-'
+        : heights.length == 1
+        ? '${i.storeys.length} x ${heights.first.toStringAsFixed(2)} m'
+        : '${i.storeys.length} storeys';
+    final l = i.planLengthM;
+    final b = i.planWidthM;
+    return [
+      SeismicRow(
+        label: 'The place',
+        value: i.place ?? 'read from the map',
+        source: i.place == null ? 'Figure 8-1 p.118' : 'Table (8-2-b) p.119',
+      ),
+      SeismicRow(
+        label: 'The soil class',
+        value: soil == null ? '-' : soil.name.toUpperCase(),
+        source: 'Table (8-3) p.123',
+      ),
+      SeismicRow(
+        label: 'The importance group',
+        value: imp == null ? '-' : const ['I', 'II', 'III', 'IV'][imp.index],
+        source: 'Table (8-9) p.149',
+      ),
+      SeismicRow(
+        label: 'The spectral type',
+        value: type == null
+            ? '-'
+            : (type == SpectralType.type1 ? '(1)' : '(2)'),
+        source: '8-4-2-1-3 p.120',
+      ),
+      SeismicRow(
+        label: 'The ductility',
+        value: duct == null
+            ? '-'
+            : switch (duct) {
+                DuctilityLevel.adequate => 'adequate',
+                DuctilityLevel.limited => 'limited',
+                DuctilityLevel.belowLimited => 'below limited',
+              },
+        source: 'Table (8-8) p.155',
+      ),
+      SeismicRow(label: 'The storeys', value: storeys, source: '8-7-1 p.134'),
+      SeismicRow(
+        label: 'The plan',
+        value: l == null || b == null
+            ? '-'
+            : 'L ${l.toStringAsFixed(1)} x B ${b.toStringAsFixed(1)} m',
+        source: 'eq (8-15) p.135 and 8-8-2-6 p.152',
+      ),
+      SeismicRow(
+        label: 'The period from',
+        value: i.periodSource == PeriodSource.codeFormula
+            ? 'the code formula'
+            : 'the analysis',
+        source: 'annex 8-B p.156 and 8-4-2-6 p.126',
+      ),
+    ];
+  }
+
+  /// The two sheets of this member: the numbers, then what the run concluded
+  /// and what it does not carry. Two, not three: a sheet with six storey rows
+  /// and three checks on it was four-fifths white, and a page that is mostly
+  /// white reads as a page that failed to fill.
   List<pw.Page> pages(
     ReportFonts f,
     pw.Document doc, {
     int firstSheet = 1,
-    int sheetCount = 3,
+    int sheetCount = 2,
   }) {
     final v = report.values;
-    final rows = seismicCardRows(report, gates: gates, t: (s) => s);
-    final chain = rows.where((r) => r.kind != SeismicRowKind.notBuilt).toList();
-    final limits = rows
-        .where((r) => r.kind == SeismicRowKind.notBuilt)
-        .toList();
+    final limits = seismicLimitRows(t: (s) => s);
 
     // The screen wraps every Latin run in an isolate pair so the bidi
     // algorithm cannot reorder it. Neither report font has those code points,
-    // so on paper they would print as boxes; they are formatting, not text, and
-    // the sheet drops them.
+    // so on paper they would print as boxes; they are formatting, not text.
     String paper(String s) => shapeArabic(
       s
           .replaceAll('\u2066', '')
@@ -99,6 +176,10 @@ class SeismicPdfReport {
       [r.source, r.note].where((x) => x.isNotEmpty).map(paper).join('  ·  '),
       seismicTagOf(r),
     );
+
+    final numbers = v == null
+        ? seismicGateRows(gates, t: (s) => s)
+        : seismicChainRows(report, t: (s) => s);
 
     return [
       ReportShell.page(
@@ -122,16 +203,20 @@ class SeismicPdfReport {
             'under it was filled in with a plausible number.',
         flow: [
           ReportShell.section(f, 'THE CHAIN', [
-            for (final r in chain) rowOf(r),
+            for (final r in numbers) rowOf(r),
           ]),
+          if (_inputRows().isNotEmpty)
+            ReportShell.section(f, 'THE INPUTS', [
+              for (final r in _inputRows()) rowOf(r),
+            ]),
         ],
       ),
       ReportShell.page(
         sheetNumber: firstSheet + 1,
         sheetCount: sheetCount,
         f: f,
-        member: 'Seismic (storeys and checks)',
-        subtitle: 'ECP 201-2012 · chapter 8 · the storey forces and the checks',
+        member: 'Seismic (storeys, checks and limits)',
+        subtitle: 'ECP 201-2012 · chapter 8 · the storey forces, the checks, and what is not carried',
         projectName: projectName,
         revision: revision,
         date: date,
@@ -142,8 +227,9 @@ class SeismicPdfReport {
         meta: _meta(),
         note:
             'The storey forces are printed top down, one line per storey, and '
-            'the checks carry the limit the chapter states. A check that fails '
-            'is printed in the same row as the number that failed.',
+            'each check carries the limit the chapter states. The assumptions '
+            'the run recorded are here in its own words, and the parts of the '
+            'chapter this sheet does not carry are named every time.',
         flow: [
           if (v != null)
             ReportShell.section(f, 'THE STOREYS', [
@@ -153,6 +239,10 @@ class SeismicPdfReport {
           if (report.checks.isNotEmpty) ...[
             pw.SizedBox(height: 8),
             ReportShell.section(f, 'THE CHECKS', [
+              // The verdict and the description are both Latin here: a line
+              // that mixes Arabic with a Latin symbol is a line the PDF writer
+              // jumbles, and the check description is the one that carries the
+              // numbers he checks.
               for (final r in seismicCheckRows(
                 report,
                 t: (s) => s,
@@ -161,36 +251,30 @@ class SeismicPdfReport {
                 rowOf(r),
             ]),
           ],
-        ],
-      ),
-      ReportShell.page(
-        sheetNumber: firstSheet + 2,
-        sheetCount: sheetCount,
-        f: f,
-        member: 'Seismic (assumptions and limits)',
-        subtitle: 'ECP 201-2012 · chapter 8 · what the run assumed and what it does not carry',
-        projectName: projectName,
-        revision: revision,
-        date: date,
-        isDemo: isDemo,
-        documentTitle: 'Seismic',
-        showDrawing: false,
-        drawing: (height) => pw.SizedBox(),
-        meta: _meta(),
-        note:
-            'The assumptions the run recorded are printed here in its own '
-            'words, and the parts of the chapter this sheet does not carry are '
-            'named every time: a page that prints a base shear and drops what '
-            'it did not check reads as complete.',
-        flow: [
-          if (report.notes.isNotEmpty)
+          if (report.notes.isNotEmpty) ...[
+            pw.SizedBox(height: 8),
             ReportShell.section(f, 'ASSUMPTIONS ON THE RECORD', [
               for (final n in report.notes)
                 ReportShell.row(f, 'Note', paper(n), '', '', 'REVIEW'),
             ]),
+          ],
           pw.SizedBox(height: 8),
           ReportShell.section(f, 'WHAT THIS SHEET DOES NOT DO', [
             for (final r in limits) rowOf(r),
+            // The language, said out loud on the paper: this sheet prints its
+            // own words in English because the PDF writer shapes Arabic letter
+            // by letter and is not a bidi engine.
+            ReportShell.row(
+              f,
+              'The Arabic page',
+              '',
+              '',
+              'This sheet prints its own words in English: the PDF writer '
+                  'shapes Arabic letter by letter and is not a bidi engine, so '
+                  'a mixed line comes out jumbled. The screen carries the '
+                  'Arabic.',
+              'REVIEW',
+            ),
           ]),
         ],
       ),

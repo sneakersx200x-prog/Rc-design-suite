@@ -97,12 +97,12 @@ void main() {
         date: DateTime(2026, 12, 24),
         isDemo: false,
       );
-      expect(members.first.count, 3);
+      expect(members.first.count, 2);
 
       final fonts = await ReportFonts.load();
       final doc = pw.Document();
-      final pages = members.first.page!(fonts, doc, 1, 3);
-      expect(pages, hasLength(3));
+      final pages = members.first.page!(fonts, doc, 1, 2);
+      expect(pages, hasLength(2));
       for (final p in pages) {
         doc.addPage(p);
       }

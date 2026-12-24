@@ -531,6 +531,7 @@ TwoWayDesign? twoWayDesignFor(
     thicknessOverrideMm: slab.thicknessMm ?? model.slabThicknessM * 1000,
   );
 }
+
 /// The seismic sheet, or its absence. The input comes from the project, so the
 /// sheet prints what the page holds and not a second opinion: the same engine,
 /// the same rows, the same clause and page on every step.
@@ -576,8 +577,8 @@ List<ReportMember> seismicMembers({
         date: date,
         isDemo: isDemo,
         report: report,
+        input: input,
       ).pages(f, doc, firstSheet: first, sheetCount: total),
     ),
   ];
 }
-

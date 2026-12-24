@@ -91,6 +91,34 @@ List<SeismicRow> seismicCheckRows(
     ),
 ];
 
+/// The gates the run stopped on, as rows: the first says how many stand
+/// between the reader and a base shear, and each one keeps the clause that
+/// asked it and the reason in the engine's own words.
+List<SeismicRow> seismicGateRows(List<SeismicGate> gates, {Translate t = tr}) =>
+    [
+      SeismicRow(
+        label: t('The chapter stops the run'),
+        value: '',
+        note: _fill(
+          t,
+          '{0} questions or refusals stand between this page and a base shear. '
+          'Nothing under them was computed, and none of it was filled in with '
+          'a plausible number.',
+          ['${gates.length}'],
+        ),
+        kind: gates.any((g) => g.codeRefusal)
+            ? SeismicRowKind.refused
+            : SeismicRowKind.unset,
+      ),
+      for (final g in gates)
+        SeismicRow(
+          label: g.printed,
+          value: '${g.clause} · ${g.page}',
+          note: g.message,
+          kind: g.codeRefusal ? SeismicRowKind.refused : SeismicRowKind.unset,
+        ),
+    ];
+
 /// The whole page as rows, in the order a reader takes it: the gates when the
 /// run stopped, or the chain, the storeys and the checks when it did not, and
 /// then what the page does not do - every time, in both cases.
@@ -101,30 +129,7 @@ List<SeismicRow> seismicCardRows(
 }) {
   final rows = <SeismicRow>[];
   if (gates.isNotEmpty) {
-    rows.add(
-      SeismicRow(
-        label: t('The chapter stops the run'),
-        value: '',
-        note: _fill(
-          t,
-          '{0} questions or refusals stand between this page and a base shear. Nothing under them was computed, and none of it was filled in with a plausible number.',
-          ['${gates.length}'],
-        ),
-        kind: gates.any((g) => g.codeRefusal)
-            ? SeismicRowKind.refused
-            : SeismicRowKind.unset,
-      ),
-    );
-    for (final g in gates) {
-      rows.add(
-        SeismicRow(
-          label: g.printed,
-          value: '${g.clause} · ${g.page}',
-          note: g.message,
-          kind: g.codeRefusal ? SeismicRowKind.refused : SeismicRowKind.unset,
-        ),
-      );
-    }
+    rows.addAll(seismicGateRows(gates, t: t));
   } else {
     rows.addAll(seismicChainRows(report, t: t));
     rows.addAll(seismicStoreyRows(report, t: t));
@@ -213,15 +218,15 @@ List<SeismicRow> seismicChainRows(SeismicReport report, {Translate t = tr}) {
     ),
     SeismicRow(
       label: t('The spectrum factors'),
-      value: sym(
-        'S ${v.factors.s.toStringAsFixed(2)} · '
-        'T_C ${v.factors.tc.toStringAsFixed(2)} s',
-      ),
+      // S alone in the value: the other five numbers are a table, and a
+      // table set in a column this narrow wraps across three lines and
+      // prints on top of the row under it. They sit in the note, which is
+      // one left-to-right run so the Arabic line around them cannot reverse
+      // it.
+      value: sym('S ${v.factors.s.toStringAsFixed(2)}'),
       source: cite('spectrum'),
-      // One left-to-right run: five symbols separated by dots are a table,
-      // and a table reversed by the Arabic line around it reads as another
-      // table.
       note: sym(
+        'T_C ${v.factors.tc.toStringAsFixed(2)} s · '
         'T_B ${v.factors.tb.toStringAsFixed(2)} s · '
         'T_D ${v.factors.td.toStringAsFixed(2)} s · '
         'γ_I ${v.gammaI.toStringAsFixed(2)} · '
