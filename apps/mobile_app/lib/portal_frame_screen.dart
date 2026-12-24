@@ -1106,12 +1106,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
               switch (c.state) {
                 FrameJointCheckState.passed => c.displayLine,
                 FrameJointCheckState.failed => c.displayLine,
+                FrameJointCheckState.advisory => c.displayLine,
                 FrameJointCheckState.notAsked => tr('not asked'),
                 FrameJointCheckState.notComputed => tr('not computed'),
               },
               style: _style(10.5, switch (c.state) {
                 FrameJointCheckState.passed => context.palette.pass,
                 FrameJointCheckState.failed => context.palette.fail,
+                FrameJointCheckState.advisory => context.palette.review,
                 _ => context.palette.muted,
               }),
             ),

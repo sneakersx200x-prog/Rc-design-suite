@@ -77,11 +77,17 @@ void main() {
       );
     });
 
-    test('(أ) the ratio: 300 x 900 is big enough and still fails 0.40', () {
+    test('(أ) the ratio: 300 x 900 meets the size and only misses a '
+        'recommendation', () {
       final checks = base(leastMm: 300, largestMm: 900);
       expect(byKey(checks, 'a1').state, FrameJointCheckState.passed);
       final a2 = byKey(checks, 'a2');
-      expect(a2.state, FrameJointCheckState.failed);
+      // The page says «ويفضل ألا تقل ... عن ٠.٤٠»: a preference, so a section
+      // that misses it is reported and not failed. The row still carries both
+      // numbers, because a reader has to see what it is being compared with.
+      expect(a2.state, FrameJointCheckState.advisory);
+      expect(a2.note, contains('يفضل'));
+      expect(a2.note, contains('توصية'));
       expect(a2.value, closeTo(300 / 900, 1e-9));
       expect(a2.valueLine, '0.33 < 0.40');
     });

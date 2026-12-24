@@ -24,6 +24,12 @@ enum FrameJointCheckState {
   /// Both numbers are there and it does not.
   failed,
 
+  /// The clause prefers it (يفضل) rather than requires it. The number is
+  /// printed and reported, and it does not fail the design: a verdict of
+  /// «فشل» on a recommendation tells an engineer his design is wrong when it
+  /// is not, which is worse than leaving the recommendation unmet.
+  advisory,
+
   /// The clause does not ask this of this member - a limited frame, or a
   /// compression below 0.04 A_g f_cu. Not asked is not a pass.
   notAsked,
@@ -94,7 +100,8 @@ class FrameJointCheck {
     // A row the clause did not ask has two numbers that are not a comparison:
     // printing them with a relation would read as a verdict nobody gave.
     if (state != FrameJointCheckState.passed &&
-        state != FrameJointCheckState.failed) {
+        state != FrameJointCheckState.failed &&
+        state != FrameJointCheckState.advisory) {
       return '';
     }
     final u = unit.isEmpty ? '' : ' $unit';
@@ -173,7 +180,7 @@ List<FrameJointCheck> frameJointChecks({
     FrameJointCheck(
       key: 'a2',
       item: 'أ',
-      text: 'نسبة أصغر بعد إلى أكبر بعد لا تقل عن ٠٫٤٠',
+      text: 'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن ٠٫٤٠',
       value: ratio,
       limit: ratioLimit,
       decimals: 2,
@@ -181,14 +188,20 @@ List<FrameJointCheck> frameJointChecks({
           ? FrameJointCheckState.notComputed
           : (ratio >= ratioLimit
                 ? FrameJointCheckState.passed
-                : FrameJointCheckState.failed),
+                : FrameJointCheckState.advisory),
       note: ratio == null
           ? 'أكبر بعد في القطاع مش مدخل، فالنسبة مش محسوبة.'
-          : 'النسبة ${ratio.toStringAsFixed(2)} على قطاع '
+          : ratio >= ratioLimit
+          ? 'النسبة ${ratio.toStringAsFixed(2)} على قطاع '
                 '${columnLeastMm.toStringAsFixed(0)} × '
                 '${columnLargestMm.toStringAsFixed(0)} مم مقابل '
-                '${ratioLimit.toStringAsFixed(2)}؛ الحد بيسأل عن النسبة مش عن '
-                'المساحة، فمقطع كبير ورفيع بيسقط.',
+                '${ratioLimit.toStringAsFixed(2)}؛ البند بيسأل عن النسبة مش عن '
+                'المساحة، فمقطع كبير ورفيع يخالف التوصية.'
+          : 'توصية: يفضل ألا تقل النسبة عن ${ratioLimit.toStringAsFixed(2)}. '
+                'النسبة ${ratio.toStringAsFixed(2)} على قطاع '
+                '${columnLeastMm.toStringAsFixed(0)} × '
+                '${columnLargestMm.toStringAsFixed(0)} مم. البند بيقول «يفضل» '
+                'مش «يجب»، فالسطر ملاحظة مش فشل.',
     ),
   );
 
