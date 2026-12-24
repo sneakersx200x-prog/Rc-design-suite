@@ -57,7 +57,13 @@ class _SplashVectorState extends State<SplashVector>
   late final int _start = heroStartIndex(DateTime.now());
   late int _i = _start;
 
-  static const Duration _fade = Duration(milliseconds: 1200);
+  /// False while a plate is turning. The type goes with the picture: the turn
+  /// passes through black, and type left hanging over an empty black card
+  /// would be the only thing on screen that did not turn.
+  bool _typeOn = true;
+
+  static const Duration _fadeOut = Duration(milliseconds: 200);
+  static const Duration _fadeIn = Duration(milliseconds: 300);
 
   @override
   void dispose() {
@@ -80,18 +86,24 @@ class _SplashVectorState extends State<SplashVector>
           HeroRotator(
             startIndex: _start,
             onPlateChanged: (i) => setState(() => _i = i),
+            onTurn: (on) => setState(() => _typeOn = on),
           ),
           Positioned.fill(
             child: FadeTransition(
               opacity: settle,
-              child: TweenAnimationBuilder<Color?>(
-                tween: ColorTween(end: target),
-                duration: _fade,
-                curve: Curves.easeInOut,
-                builder: (context, ink, _) => _Type(
-                  ink: ink ?? target,
-                  plate: plate,
-                  onStart: widget.onStart,
+              child: AnimatedOpacity(
+                opacity: _typeOn ? 1 : 0,
+                duration: _typeOn ? _fadeIn : _fadeOut,
+                curve: _typeOn ? Curves.easeOut : Curves.easeIn,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: target),
+                  duration: _fadeIn,
+                  curve: Curves.easeInOut,
+                  builder: (context, ink, _) => _Type(
+                    ink: ink ?? target,
+                    plate: plate,
+                    onStart: widget.onStart,
+                  ),
                 ),
               ),
             ),
@@ -125,7 +137,7 @@ class _Type extends StatelessWidget {
             // His name, a fixed distance above the roof. Anchored by its own
             // bottom edge so the text's height cannot move it.
             AnimatedPositioned(
-              duration: _SplashVectorState._fade,
+              duration: _SplashVectorState._fadeIn,
               curve: Curves.easeInOut,
               left: 26,
               bottom: box.maxHeight - roofTop + _nameGap,

@@ -1,16 +1,15 @@
 // The plates the entry screen opens on.
 //
-// The pictures are drawn whole, and the type sits in the black they already
-// carry above and below the building. Nothing is laid over the drawing: no
-// scrim, no shadow, no plate, no gradient.
+// Each plate is one of his pictures, drawn whole. The black bands the pictures
+// carry above and below the drawing are covered at draw time with the paper's
+// own colour, so the file is never touched and the drawing has no rectangle
+// around it: the page and the screen are the same white.
 //
-// Each plate carries the colour of its own edge, measured once from the file
-// and written down here beside it. The screen's ground takes that colour, so
-// the strip `contain` leaves above and below the picture is the picture's own
-// black and the join cannot be seen. The ink follows the ground: light ink on
-// a dark edge, dark ink on a light one.
+// The ground takes the colour of the plate's own edge, measured once from the
+// file and written down here beside it, and the ink follows the ground.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -24,58 +23,57 @@ int heroStartIndex(DateTime now) {
   return night ? 1 : 0;
 }
 
-/// One plate, with the colour of its own outer edge.
-///
-/// [ground] is the median of the frame the picture's outer two per cent makes
-/// — not the mean of the whole picture, which a building lit from below would
-/// pull upwards, and not the mean of the frame either, because two of these
-/// pictures have a gradient in it. The median is the colour the eye reads at
-/// the edge, and it is the colour the strip beside it has to be.
+/// One plate: its file, the colour of its own edge, and where its drawing
+/// starts and ends inside it.
 class HeroPlate {
   const HeroPlate({
     required this.asset,
     required this.ground,
     required this.light,
     required this.contentTop,
+    this.bandTop,
+    this.bandBottom,
   });
 
   final String asset;
 
-  /// The measured edge colour. See the table in [HeroPlates].
+  /// The colour of the plate's own edge, and of the screen behind it.
   final Color ground;
 
-  /// Whether the ink on this plate is light. True for a dark edge.
+  /// Whether the ink on this plate is light. True for a dark ground.
   final bool light;
 
-  /// Where the picture's content starts, as a fraction of its own height.
+  /// Where the drawing starts, as a fraction of the plate's own height.
   ///
-  /// The three plates do not carry the same amount of black above the roof —
-  /// 31%, 40% and 41% — so a name placed by a fraction of the screen would sit
-  /// somewhere different on each one. Measured from the picture, it sits the
-  /// same distance above the roof on all three.
+  /// The three plates carry different amounts of black above the roof — 41%,
+  /// 40% and 31% — so his name, placed by a fraction of the screen, would sit
+  /// somewhere different on each one. Read from the picture, it sits the same
+  /// distance above the roof on all three.
   final double contentTop;
+
+  /// The band to paint over, as fractions of the plate's height. Null on a
+  /// plate whose black is already the colour of the screen behind it.
+  final double? bandTop;
+  final double? bandBottom;
 }
 
 /// The plates, in the order they take turns.
 ///
-/// Measured off the files as delivered, outer 2% frame, median per channel:
+/// As delivered, 720 x 1280 each, bands kept in the file:
 ///
-/// | plate  | 720x1280          | median  | mean    | dark share |
-/// |--------|-------------------|---------|---------|------------|
-/// | day    | image-65b688e5    | #000000 | #000000 | 100%       |
-/// | night  | image-9fa99471    | #000000 | #000000 | 100%       |
-/// | sketch | image-2189a754    | #000000 | #2E2E2E | 81%        |
+/// | plate  | source         | paper / ground      | drawing rows |
+/// |--------|----------------|---------------------|--------------|
+/// | day    | image-65b688e5 | #000000             | 520..1020    |
+/// | night  | image-9fa99471 | #000000             | 517..1012    |
+/// | sketch | image-2189a754 | #F8F8F8 (measured)  | 400..879     |
 ///
-/// Where the roof starts, also measured, as a fraction of the picture's own
-/// height: 41% day, 40% night, 31% sketch.
-///
-/// The first two are pure black at the edge, so the strip `contain` leaves is
-/// already the same colour and nothing had to change for them. The sketch is
-/// the one that is not one colour: its top and bottom edges are black bands
-/// and its side edges, at mid height, are white paper (#F8F8F8). Its median is
-/// still black, because the bands are 62% of the height and the frame samples
-/// them twice over — so by the rule the sketch grounds on black too, and its
-/// white page reads as a page on a black card.
+/// The sketch is the one that needs the cover: its bands are #000000 and its
+/// paper is #F8F8F8, so on a white screen they would read as a black card
+/// around a page. Covering rows 0..402 and 878..1280 with the paper's own
+/// colour removes the card and leaves the drawing exactly where it was. The
+/// cover overlaps two rows into the paper's blank margin on purpose, so no
+/// antialiased grey survives at the join; the overlap cannot be seen because
+/// it is the same colour as what it covers.
 class HeroPlates {
   const HeroPlates._();
 
@@ -95,21 +93,26 @@ class HeroPlates {
     contentTop: 0.403,
   );
 
-  /// The pencil drawing.
+  /// The pencil drawing, on the paper's own white.
   static const HeroPlate sketch = HeroPlate(
     asset: 'assets/brand/entry_hero_3_sketch.webp',
-    ground: Color(0xFF000000),
-    light: true,
-    contentTop: 0.312,
+    ground: Color(0xFFF8F8F8),
+    light: false,
+    contentTop: 0.3125,
+    bandTop: 402 / 1280,
+    bandBottom: 878 / 1280,
   );
 
   static const List<HeroPlate> all = [day, night, sketch];
 
+  /// Every plate is 720 x 1280 as delivered.
+  static const double aspect = 16 / 9;
+
+  /// The colour the screen goes while one plate is turning into the next.
+  static const Color dip = Color(0xFF000000);
+
   /// The colour of the ground when the plates cannot be read at all.
   static const Color fallbackGround = Color(0xFF000000);
-
-  /// Width over height of every plate, as delivered: 720 x 1280.
-  static const double aspect = 16 / 9;
 }
 
 /// The hero slot: the plates on a slow rotation, each drawn whole, on a ground
@@ -132,6 +135,7 @@ class HeroRotator extends StatefulWidget {
     this.plates = HeroPlates.all,
     this.loader,
     this.onPlateChanged,
+    this.onTurn,
   });
 
   final Widget fallback;
@@ -141,12 +145,12 @@ class HeroRotator extends StatefulWidget {
   /// one as a disappearance and the longer one as an arrival, so the pair
   /// feels like a cut rather than a dissolve.
   ///
-  /// The plate goes out to the ground and the next one comes up from it. A
-  /// straight crossfade was wrong here: the sketch's paper starts at 31% of
-  /// its height while the night plate's black runs to 40%, so half way
-  /// through, white paper sat on top of black and the paper's lower edge cut
-  /// the building in two. Passing through the ground removes the seam and the
-  /// ghosting between any two plates.
+  /// The plate goes out to black and the next one comes up from it. A straight
+  /// crossfade was wrong here: the sketch's paper starts at 31% of its height
+  /// while the night plate's black runs to 40%, so half way through, white
+  /// paper sat on top of black and the paper's lower edge cut the building in
+  /// two. Passing through black removes the seam and the ghosting between any
+  /// two plates.
   final Duration fadeOut;
   final Duration fadeIn;
 
@@ -170,6 +174,10 @@ class HeroRotator extends StatefulWidget {
   /// Told the new index whenever the plate turns, so the ink above it can
   /// follow the ground underneath it.
   final ValueChanged<int>? onPlateChanged;
+
+  /// Told when the turn starts (false) and when the next plate is up (true),
+  /// so the type can go with it instead of hanging over an empty screen.
+  final ValueChanged<bool>? onTurn;
 
   @override
   State<HeroRotator> createState() => _HeroRotatorState();
@@ -238,7 +246,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     _timer = Timer.periodic(widget.hold, (_) => _advance());
   }
 
-  /// Out to the ground, swap at the bottom, in from the ground.
+  /// Out to black, swap at the bottom, in from black.
   void _advance() {
     if (!mounted) return;
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
@@ -247,6 +255,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
       return;
     }
     setState(() => _visible = false);
+    widget.onTurn?.call(false);
     _swap?.cancel();
     _swap = Timer(widget.fadeOut, () {
       if (!mounted) return;
@@ -255,6 +264,7 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
         _visible = true;
       });
       widget.onPlateChanged?.call(_i);
+      widget.onTurn?.call(true);
     });
   }
 
@@ -268,23 +278,59 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
     return AnimatedContainer(
       duration: widget.fadeIn,
       curve: Curves.easeInOut,
-      color: _plate.ground,
+      // The turn goes through black, not through the next plate's ground: a
+      // white page arriving out of black reads as a cut, and nothing is ever
+      // seen dissolving into a shape it does not share.
+      color: _visible ? _plate.ground : HeroPlates.dip,
       child: AnimatedOpacity(
         opacity: _visible ? 1 : 0,
         duration: _visible ? widget.fadeIn : widget.fadeOut,
         curve: _visible ? Curves.easeOut : Curves.easeIn,
-        child: Image.asset(
-          _plate.asset,
-          key: ValueKey<int>(_i),
-          // Whole, never cropped. The plates are 9:16 and a phone is closer to
-          // 9:20, so `contain` leaves a strip of black above and below — and
-          // the plates carry their own black bands, so the two blacks meet and
-          // the strip is invisible. `cover` would instead scale the picture up
-          // by a fifth and cut the corner signature, which is his mark.
-          fit: BoxFit.contain,
-          alignment: Alignment.center,
-          filterQuality: FilterQuality.medium,
-          errorBuilder: (context, error, stack) => widget.fallback,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // Where the plate actually lands, under `contain`.
+            final drawnHeight =
+                math.min(box.maxHeight, box.maxWidth * HeroPlates.aspect);
+            final drawnTop = (box.maxHeight - drawnHeight) / 2;
+            final top = _plate.bandTop;
+            final bottom = _plate.bandBottom;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  _plate.asset,
+                  key: ValueKey<int>(_i),
+                  // Whole, never cropped. The plates are 9:16 and a phone is
+                  // closer to 9:20, so `contain` leaves a strip above and
+                  // below — and the strip is painted the plate's own colour,
+                  // so the two meet without a seam. `cover` would instead
+                  // scale the picture up by a fifth and cut the corner
+                  // signature, which is his mark.
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (context, error, stack) => widget.fallback,
+                ),
+                if (top != null && bottom != null) ...[
+                  // The bands, painted out in the paper's own colour.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: drawnTop + top * drawnHeight,
+                    child: ColoredBox(color: _plate.ground),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: drawnTop + bottom * drawnHeight,
+                    height: box.maxHeight - drawnTop - bottom * drawnHeight,
+                    child: ColoredBox(color: _plate.ground),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );
