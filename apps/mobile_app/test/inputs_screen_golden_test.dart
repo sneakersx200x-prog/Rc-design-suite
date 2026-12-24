@@ -16,7 +16,7 @@ Future<void> _loadFonts() async {
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
     // The icon font ships with the engine; a golden without it draws boxes
     // where the status icons are.
-    'MaterialIcons': '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
   }.entries) {
     final file = File(entry.value);
     if (!file.existsSync()) continue;

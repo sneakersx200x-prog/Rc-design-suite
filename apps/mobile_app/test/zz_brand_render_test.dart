@@ -13,7 +13,7 @@ import 'package:astruct/ownership.dart';
 
 Future<void> _fonts() async {
   final icons = File(
-    '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'test/fixtures/fonts/MaterialIcons-Regular.otf',
   );
   if (icons.existsSync()) {
     final l = FontLoader('MaterialIcons');

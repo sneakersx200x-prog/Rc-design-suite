@@ -16,7 +16,7 @@ Future<void> _loadFonts() async {
   for (final e in {
     'Manrope': 'assets/fonts/Manrope.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-    'MaterialIcons': '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
   }.entries) {
     final f = File(e.value);
     if (!f.existsSync()) continue;

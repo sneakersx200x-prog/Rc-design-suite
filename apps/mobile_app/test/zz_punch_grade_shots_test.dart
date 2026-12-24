@@ -19,7 +19,7 @@ Future<void> _loadFonts() async {
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
     'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
     'MaterialIcons': [
-      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      'test/fixtures/fonts/MaterialIcons-Regular.otf',
     ].firstWhere((p) => File(p).existsSync(), orElse: () => ''),
   }.entries) {
     final f = File(e.value);

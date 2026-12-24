@@ -37,7 +37,7 @@ Future<void> loadAppFonts() async {
   await load('NotoSansMath', ['assets/fonts/NotoSansMath-Regular.ttf']);
   await load('MaterialIcons', [
     'test/fixtures/fonts/MaterialIcons-Regular.otf',
-    '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'test/fixtures/fonts/MaterialIcons-Regular.otf',
   ]);
   // The default family a MaterialApp falls back to when a style names none.
   await load('Roboto', [

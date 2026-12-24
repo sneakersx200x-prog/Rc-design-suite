@@ -73,7 +73,7 @@ Future<void> _loadFonts() async {
   // Icon font, so the back arrow renders instead of a box.
   final icons = pick(
     'test/fixtures/fonts/MaterialIcons-Regular.otf',
-    '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'test/fixtures/fonts/MaterialIcons-Regular.otf',
   );
   final iconFile = File(icons);
   if (iconFile.existsSync()) {

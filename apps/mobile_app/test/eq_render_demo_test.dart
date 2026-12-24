@@ -43,7 +43,7 @@ Future<void> _loadFonts() async {
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
     'MaterialIcons': pick(
       'test/fixtures/fonts/MaterialIcons-Regular.otf',
-      '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      'test/fixtures/fonts/MaterialIcons-Regular.otf',
     ),
   }.entries) {
     final f = File(e.value);
