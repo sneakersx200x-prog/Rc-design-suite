@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/frame3_for_model.dart';
 import 'package:astruct/frame3d.dart';
+
+import 'app_frame.dart';
+import 'loads_fixture.dart';
 
 // The building as one space frame, and the two laws it has to obey.
 //
@@ -14,8 +18,23 @@ import 'package:astruct/frame3d.dart';
 // cannot be told nothing happened.
 
 void main() {
+  // A bare BuildingModel has no loads and no grades: no line gets a section, no
+  // beam is built, and the frame comes back as the twelve columns alone with
+  // nothing on them - 60 members and a total load of zero, which balances
+  // perfectly and is not a building. His grades, his cover and his loads, so
+  // the frame that is solved is the one this file is about.
+  setUp(() {
+    AppState.instance.project = null;
+    final p = AppState.instance.startProjectIfNone('frame3 for model');
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
+    enterCover();
+  });
+
+  BuildingModel building() => BuildingModel(loads: loadsFor(12.853));
+
   test('the frame carries the building\'s own load and balances it', () {
-    final model = BuildingModel();
+    final model = building();
     final mf = frame3ForModel(model);
     final r = mf.frame.solve();
 
@@ -33,14 +52,18 @@ void main() {
     expect(sumY, closeTo(mf.totalLoadKN, 0.5), reason: 'gravity must balance');
     expect(sumX, closeTo(0, 0.5), reason: 'nothing pushes sideways yet');
     expect(sumZ, closeTo(0, 0.5));
-    // His Q, not the tributary: 18,675.8 kN over six levels, against the
+    // His Q, not the tributary: 18,623.33 kN over six levels, against the
     // 21,368.3 the full-tributary line loads put on it. Both balance here,
     // which is why the balance alone could never find the double count.
-    expect(mf.totalLoadKN, closeTo(18675.8, 1.0));
+    //
+    // 18,623.33 is computed on 24 Dec 2026 at the sections the design gives
+    // this building (the seven lines at their designed depths); the 18,675.8
+    // this number was before was at the provisional 700 mm on every line.
+    expect(mf.totalLoadKN, closeTo(18623.33, 1.0));
   });
 
   test('a push at one corner of the roof reaches every column', () {
-    final model = BuildingModel();
+    final model = building();
     final probe = frame3ForModel(model);
     final roof = probe.nodeOf.last;
     final pushed = frame3ForModel(
