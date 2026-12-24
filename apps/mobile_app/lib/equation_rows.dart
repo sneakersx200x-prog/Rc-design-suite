@@ -36,8 +36,11 @@ class EquationSource {
   /// The beam guide carries these: Eq 4-29 p.4-19, Eq 4-30 p.4-21.
   static const String concreteShear = 'ECP 203 Eq 4-29 / 4-30, p.4-19 / p.4-21';
 
-  /// Eq 4-27 is the engine's own name for the ceiling; its page is not checked.
-  static const String shearCeiling = 'ECP 203 Eq 4-27; page UNVERIFIED';
+  /// Eq 4-27 is the ceiling on the shear stress. Read on page 4-18: the
+  /// equation is q_umax = 0.70 sqrt(f_cu / gamma_c) N/mm2, with a cap of
+  /// 4.4 N/mm2 and Table (4-4) on the same page giving the values by f_cu.
+  /// The engine's `qUmaxMPa` is exactly that, cap included.
+  static const String shearCeiling = 'ECP 203 Eq 4-27, p.4-18';
 
   /// The flexural relation, with the clause number not read in this branch.
   static const String flexure = 'ECP 203 flexure; clause number UNVERIFIED';
@@ -53,9 +56,12 @@ class EquationSource {
   static const String section =
       'office rule: the sheet\'s DG-DL section model, swept';
 
-  /// The axial capacity the design path prints and checks.
+  /// The axial capacity the design path prints and checks. Read on page 4-11:
+  /// P_u = 0.35 f_cu (A_c - A_sc) + 0.67 f_y A_sc >= P_u(applied), the equation
+  /// for a section with separated ties, under clause 4-2-1-2-4. It was labelled
+  /// an office rule here only because the page had not been opened.
   static const String axialCapacity =
-      'office rule: the axial capacity the design path prints';
+      'ECP 203 Eq 4-12-a, p.4-11 (cl. 4-2-1-2-4)';
 }
 
 /// One line of the arithmetic: what it is, what it says, this project's numbers
