@@ -218,11 +218,17 @@ List<ElementSchedule> beamElementSchedules(
 
     // The call comes from the one function that works out its own rows, with
     // the diameters his sheet lists for this layer.
+    //
+    // The link is the design's own, not the schedule's default: the link eats
+    // into the clear width, so a schedule counted inside an 8 mm link while
+    // the beam carries a 10 mm one is counting bars into room the section does
+    // not have.
     final bottom = beamBarLayout(
       requiredMm2: d.asPosMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
       coverMm: coverMm,
       sheetMm: hisBeamBottomMm,
+      stirrupMm: d.stirrupBarMm,
     );
     rows.add(
       !bottom.counted
@@ -255,6 +261,7 @@ List<ElementSchedule> beamElementSchedules(
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
       coverMm: coverMm,
       sheetMm: hisBeamTopMm,
+      stirrupMm: d.stirrupBarMm,
     );
     rows.add(
       !top.counted
