@@ -240,6 +240,7 @@ class PlanScreenState extends State<PlanScreen> {
       // field too, and a field left out is a column in the project that the tab
       // he draws on does not show.
       drawnColumns: appModel.drawnColumns,
+      drawnBeams: appModel.drawnBeams,
       openings: _appliedOpenings,
     );
   }

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'member_graph.dart';
 import 'app_state.dart';
+import 'beams_store.dart';
 import 'building_model.dart';
 import 'columns_store.dart';
 import 'plan_editor.dart';
@@ -75,6 +77,14 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
             b: Offset(w.x1!, w.y1!),
             kind: PlanLineKind.wall,
           ),
+      // The members he drew: on the surface with the walls, drawn dashed, so a
+      // member is not read as a wall on the plan he draws on.
+      for (final b in projectBeams() ?? const <BeamInput>[])
+        PlanDrawnLine(
+          a: Offset(b.x0, b.y0),
+          b: Offset(b.x1, b.y1),
+          kind: PlanLineKind.beam,
+        ),
     ];
   }
 
@@ -161,6 +171,68 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
       _reload();
     });
     _editorKey.currentState?.reset(_fromProject);
+  }
+
+  /// The next member name: D1, D2 ... counted from the names the project holds.
+  String _nextBeamId() {
+    var most = 0;
+    for (final b in projectBeams() ?? const <BeamInput>[]) {
+      final n = int.tryParse(b.id.replaceFirst(RegExp('^D'), ''));
+      if (n != null && n > most) most = n;
+    }
+    return 'D${most + 1}';
+  }
+
+  /// Writes the last line as a member of the project: a row of its own, not a
+  /// grid beam generated from the spans. This is the only thing that can reach a
+  /// column the grid does not place.
+  void _writeBeam() {
+    final line = _drawn.isEmpty ? null : _drawn.last;
+    if (line == null) return;
+    final held = projectBeams() ?? const <BeamInput>[];
+    final id = _nextBeamId();
+    saveBeamRow(
+      BeamInput(
+        id: id,
+        x0: line.a.dx,
+        y0: line.a.dy,
+        x1: line.b.dx,
+        y1: line.b.dy,
+      ),
+    );
+    final after = projectBeams();
+    if (after == null || after.length == held.length) {
+      setState(() => _note = tr('no project open: the member was not written'));
+      return;
+    }
+    setState(() {
+      _drawn = const [];
+      _note = trf('written as {0}, {1} m long', [
+        id,
+        line.lengthM.toStringAsFixed(2),
+      ]);
+    });
+    _reload();
+    _editorKey.currentState?.reset(_fromProject);
+  }
+
+  /// What the members he drew reach: every end on a column, or the first end
+  /// that stands on nothing, by coordinate. The frame work reads this graph, and
+  /// it must not be told a member is connected when it is not.
+  String? _membersLine() {
+    final g = memberGraph(AppState.instance.model);
+    if (g == null) return null;
+    if (g.gaps.isEmpty) {
+      return trf('members drawn: {0}, every end on a column', [
+        '${g.members.length}',
+      ]);
+    }
+    final gap = g.gaps.first;
+    return trf(
+      'the member {0} ends at ({1}, {2}) with no column there: nothing carries '
+      'that end',
+      [gap.member, gap.x.toStringAsFixed(2), gap.y.toStringAsFixed(2)],
+    );
   }
 
   /// The next column name: P1, P2 ... counted from the names the project holds,
@@ -357,7 +429,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               ),
               _kindChip(p, tr('wall'), () => _writeWall()),
               _kindChip(p, tr('column'), () => _notStored(PlanLineKind.column)),
-              _kindChip(p, tr('beam'), () => _notStored(PlanLineKind.beam)),
+              _kindChip(p, tr('beam'), () => _writeBeam()),
             ],
           )
         else
@@ -369,6 +441,23 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: p.textSecondary,
+            ),
+          ),
+        if (_membersLine() != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              _membersLine()!,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color:
+                    (memberGraph(AppState.instance.model)?.gaps.isEmpty ?? true)
+                    ? p.textSecondary
+                    : p.error,
+              ),
             ),
           ),
         // The source of the columns, said every time: the grid, or the grid and

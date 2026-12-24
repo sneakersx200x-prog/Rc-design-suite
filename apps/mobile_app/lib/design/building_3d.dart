@@ -375,6 +375,45 @@ List<B3Box> buildBuildingBoxes(
       }
     }
 
+    // The members the plan drew, at the project's beam width and the depth the
+    // design gives the heaviest line: a drawn member has no line of its own, so
+    // there is no designed depth to read, and the model's depth is what is
+    // drawn. It is drawn where he drew it, or not at all.
+    for (final b in model.drawnBeams ?? const <DrawnBeam>[]) {
+      final dx = b.x1 - b.x0, dy = b.y1 - b.y0;
+      final run = math.sqrt(dx * dx + dy * dy);
+      if (run < 1e-9) continue;
+      if (soffit <= below) continue;
+      final bw = model.beamWidthM / 2;
+      final dep = model.beamDepthM;
+      final mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+      if (!plan.inPlan(mx, my)) continue;
+      // A box is axis aligned, so a member along the grid is one box and a
+      // member off it is a chain of short ones along the run: a member drawn
+      // across the plan is drawn across the plan, not boxed around.
+      final offAxis = dx.abs() > 1e-9 && dy.abs() > 1e-9;
+      final steps = offAxis ? (run / 0.25).ceil().clamp(1, 400) : 1;
+      for (var k = 0; k < steps; k++) {
+        final t0 = k / steps, t1 = (k + 1) / steps;
+        final xa = b.x0 + dx * t0, ya = b.y0 + dy * t0;
+        final xb = b.x0 + dx * t1, yb = b.y0 + dy * t1;
+        // The width goes across the run, not around it: a member along the grid
+        // is 2.25 m long and 0.25 m wide, not 2.50 by 0.50.
+        final alongX = (xb - xa).abs() >= (yb - ya).abs();
+        out.add(
+          B3Box(
+            'beam',
+            math.min(xa, xb) - (alongX ? 0 : bw),
+            math.max(xa, xb) + (alongX ? 0 : bw),
+            math.min(ya, yb) - (alongX ? bw : 0),
+            math.max(ya, yb) + (alongX ? bw : 0),
+            soffit - dep,
+            soffit,
+          ),
+        );
+      }
+    }
+
     // The columns the plan placed by hand, at the project's column size: no
     // design covers them, so there is no designed section to draw, and drawing
     // one would be a section the app made up. They stand where he put them, or

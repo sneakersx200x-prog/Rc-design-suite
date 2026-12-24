@@ -16,6 +16,7 @@ import 'walls_store.dart';
 import 'cover_inputs.dart';
 import 'stairs_project.dart';
 import 'app_settings.dart';
+import 'beams_store.dart';
 import 'plan_columns.dart';
 import 'columns_store.dart';
 import 'project_store.dart';
@@ -174,6 +175,15 @@ class AppState {
     final p = project;
     if (p == null) return _withFootings(BuildingModel());
 
+    // The members the plan drew, one list read once: they are not generated
+    // from the spans, so nothing else in the model can stand in for them.
+    final beams = projectBeams();
+    final drawnBeams = beams == null
+        ? null
+        : [
+            for (final b in beams)
+              DrawnBeam(id: b.id, x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1),
+          ];
     BuildingModel build(List<DrawnColumn>? drawn) => BuildingModel(
       walls: modelWalls(projectWalls()),
       xSpans: p.numbers('model', 'xSpans', const [5, 5, 5]),
@@ -199,6 +209,7 @@ class AppState {
       // The cells are cut against the grid's own columns, so the two sources
       // share one rule instead of standing next to each other as two lists.
       drawnColumns: drawn,
+      drawnBeams: drawnBeams,
     );
 
     final grid = build(null);
@@ -266,6 +277,7 @@ class AppState {
     stairJ: m.stairJ,
     walls: m.walls,
     drawnColumns: m.drawnColumns,
+    drawnBeams: m.drawnBeams,
     footings: projectHasFootings
         ? modelFootings(m, FootingsProject.shared.design())
         : null,

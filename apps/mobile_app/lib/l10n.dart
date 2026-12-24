@@ -736,6 +736,13 @@ const Map<String, String> _ar = {
           'the grid, so no beam reaches these.':
       'الرسم حاطط ⁨{0}⁩ برّه الشبكة: ⁨{1}⁩. موجودين في الموديل ومرسومين في 3D، ومش مصمّمين في الصفحة دي: مفيش إطار شايلهم. الإطارات مستوى واحد لكل خط شبكة، والكمرات ماشية على الشبكة، فمفيش كمرة واصلة لهم.',
   'one column': 'عمود واحد',
+  'no project open: the member was not written':
+      'مفيش مشروع مفتوح: الكمرة مش اتكتبت',
+  'members drawn: {0}, every end on a column':
+      'كمرات مرسومة: \u2068{0}\u2069، وكل نهاية على عمود',
+  'the member {0} ends at ({1}, {2}) with no column there: nothing carries '
+          'that end':
+      'الكمرة \u2068{0}\u2069 بتنتهي عند (\u2068{1}\u2069، \u2068{2}\u2069) ومفيش عمود هناك: مفيش حاجة شايلة النهاية دي',
   '{0} columns': '⁨{0}⁩ أعمدة',
   'stair': 'سلم',
   'one-way slab panel': 'بلاطة باتجاه واحد',

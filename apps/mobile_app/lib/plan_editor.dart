@@ -659,14 +659,25 @@ class PlanEditorPainter extends CustomPainter {
     for (final l in lines) {
       final a = toScreen(l.a, size);
       final b = toScreen(l.b, size);
-      canvas.drawLine(
-        a,
-        b,
-        Paint()
-          ..color = ink
-          ..strokeWidth = 2.0
-          ..strokeCap = StrokeCap.round,
-      );
+      final paint = Paint()
+        ..color = ink
+        ..strokeWidth = l.kind == PlanLineKind.beam ? 1.4 : 2.0
+        ..strokeCap = StrokeCap.round;
+      if (l.kind == PlanLineKind.beam) {
+        // Dashed: a member is not a wall, and the plan he draws on says which
+        // line is which without a legend.
+        final run = (b - a).distance;
+        if (run > 1e-9) {
+          final dir = (b - a) / run;
+          const dash = 6.0, gap = 4.0;
+          for (var t = 0.0; t < run; t += dash + gap) {
+            final e = (t + dash).clamp(0.0, run);
+            canvas.drawLine(a + dir * t, a + dir * e, paint);
+          }
+        }
+      } else {
+        canvas.drawLine(a, b, paint);
+      }
       canvas.drawCircle(a, 2.4, Paint()..color = ink);
       canvas.drawCircle(b, 2.4, Paint()..color = ink);
       // Above the line, and never on the axis: a length printed on the metre
