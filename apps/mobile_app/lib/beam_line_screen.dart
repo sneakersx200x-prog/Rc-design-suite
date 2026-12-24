@@ -235,7 +235,7 @@ class BeamLineScreen extends StatelessWidget {
     // judged against one hour, and the verdict says the row is not transcribed
     // rather than passing it on a number he never entered.
     firePeriodHours: AppState.instance.beamFirePeriodHours,
-    // cl 6-8-2-2-3: the frame the project says this beam is in. Not stated is
+    // cl 6-8-2-2-2: the frame the project says this beam is in. Not stated is
     // null, and then no critical-region spacing is claimed for the line.
     seismicBeam: AppState.instance.beamSeismic,
   );
@@ -552,7 +552,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
-            'Seismic stirrups, cl 6-8-2-2-3',
+            'Seismic stirrups, cl 6-8-2-2-2',
             markClauses(d.seismicLine),
           ),
           _line(
@@ -850,7 +850,7 @@ class BeamReviewBlock extends StatelessWidget {
   );
 }
 
-/// cl 6-8-2-2-3 needs to know whether the beam is in a seismic frame, and the
+/// cl 6-8-2-2-2 needs to know whether the beam is in a seismic frame, and the
 /// app had no way to say. Three answers, and the third is the default: not
 /// stated is not "not seismic" - one is nobody having answered, the other is an
 /// answer - and the row prints which one it got.
@@ -871,7 +871,7 @@ class _SeismicControlState extends State<_SeismicControl> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Seismic frame? cl 6-8-2-2-3'),
+            tr('Seismic frame? cl 6-8-2-2-2'),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),

@@ -213,7 +213,7 @@ class BeamResult {
   /// not part of the beam's longitudinal steel and carries its own mark.
   final String? flangeSteelLine;
 
-  /// cl 6-8-2-2-3: the critical-region spacing limits, or null when the engine
+  /// cl 6-8-2-2-2: the critical-region spacing limits, or null when the engine
   /// was not told the beam is seismic or was not given a dimension they need.
   final SeismicStirrupLimits? seismicStirrups;
 
@@ -320,7 +320,7 @@ class FlangeCondition {
   final String text;
 }
 
-/// cl 6-8-2-2-3, printed p.6-84: in a seismic beam the first link sits 50 mm
+/// cl 6-8-2-2-2, printed p.6-84: in a seismic beam the first link sits 50 mm
 /// from the face of the support, and the links in the critical region are no
 /// further apart than the least of h/4, 8 × the smallest longitudinal bar, 24 ×
 /// the link diameter and 200 mm; over the rest of the span, no more than the
@@ -366,7 +366,7 @@ SeismicStirrupLimits seismicStirrupLimits({
       midMm: null,
       governing: null,
       note:
-          'cl 6-8-2-2-3: the beam is not stated as part of a seismic frame, so '
+          'cl 6-8-2-2-2: the beam is not stated as part of a seismic frame, so '
           'the critical-region spacing is not claimed. Stating it is what '
           'brings the check in.',
     );
@@ -377,7 +377,7 @@ SeismicStirrupLimits seismicStirrupLimits({
       midMm: null,
       governing: null,
       note:
-          'cl 6-8-2-2-3: not a seismic beam, so the critical-region spacing '
+          'cl 6-8-2-2-2: not a seismic beam, so the critical-region spacing '
           'does not apply. The ordinary shear spacing is the one on the row.',
     );
   }
@@ -392,7 +392,7 @@ SeismicStirrupLimits seismicStirrupLimits({
       midMm: null,
       governing: null,
       note:
-          'cl 6-8-2-2-3: needs $missing, which the section did not hold. No '
+          'cl 6-8-2-2-2: needs $missing, which the section did not hold. No '
           'spacing is printed rather than a spacing with a guessed term in it.',
     );
   }
@@ -420,7 +420,7 @@ SeismicStirrupLimits seismicStirrupLimits({
     midMm: mid,
     governing: governing,
     note:
-        'cl 6-8-2-2-3: first link 50 mm from the face of the support; '
+        'cl 6-8-2-2-2: first link 50 mm from the face of the support; '
         'critical region <= ${end.toStringAsFixed(0)} mm (set by $governing, '
         'the least of h/4, 8 d_b, 24 d_s and 200); rest of the span '
         '<= ${mid.toStringAsFixed(0)} mm (the lesser of h/2 and 200).',
@@ -480,7 +480,7 @@ BeamResult designBeam({
   double bearingReactionKN = 0,
   double resistingAreaMm2 = 0,
 
-  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is the
+  /// cl 6-8-2-2-2: whether this beam is part of a seismic frame. Null is the
   /// caller not having said, and then the critical-region spacing is not
   /// claimed - the clause's limits are not applied to a beam nobody said was
   /// seismic, and not hidden from one that is.

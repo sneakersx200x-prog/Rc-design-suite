@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_engine.dart';
 
-// cl 6-8-2-2-3, printed p.6-84: in a seismic beam the first link sits 50 mm
+// cl 6-8-2-2-2, printed p.6-84: in a seismic beam the first link sits 50 mm
 // from the face of the support; the critical region takes the least of h/4,
 // 8 × the smallest longitudinal bar, 24 × the link diameter and 200 mm; the
 // rest of the span takes the lesser of h/2 and 200 mm.

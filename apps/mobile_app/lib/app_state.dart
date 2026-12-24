@@ -779,7 +779,7 @@ class AppState {
   double? get projectFireHours =>
       project?.value<num>('cover', 'fireHours')?.toDouble();
 
-  /// cl 6-8-2-2-3: whether the beams are part of a seismic frame, as a word in
+  /// cl 6-8-2-2-2: whether the beams are part of a seismic frame, as a word in
   /// the project: 'seismic', 'gravity', or absent. Absent is nobody having
   /// said, and it is not 'gravity': one is a question nobody answered, the
   /// other is an answer, and the beam row prints the difference.
