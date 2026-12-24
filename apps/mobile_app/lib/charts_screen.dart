@@ -410,7 +410,7 @@ class _ColumnPickerState extends State<_ColumnPicker> {
     final on = i == widget.selected;
     final g = widget.groups[i];
     final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
-    final edge = u >= 0.95;
+    final edge = DemandBand.of(u).isEdge;
     return TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -527,7 +527,7 @@ class _ColumnPickerState extends State<_ColumnPicker> {
                     final u = g.axialUtil > g.bendingUtil
                         ? g.axialUtil
                         : g.bendingUtil;
-                    final edge = u >= 0.95;
+                    final edge = DemandBand.of(u).isEdge;
                     return GestureDetector(
                       onTap: () => widget.onPick(i),
                       child: Container(
@@ -666,6 +666,7 @@ class _MnPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: inside,
+                  band: inside ? DemandBand.of(read.utilisation) : DemandBand.outside,
                   text: badge,
                   // Two different failures, two different words and colours:
                   // a section that cannot carry the force is OUTSIDE; a ring
@@ -1053,7 +1054,11 @@ class _BiaxialPanel extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: _Verdict(inside: contour.inside, text: badge),
+                child: _Verdict(
+                  inside: contour.inside,
+                  band: DemandBand.of(contour.utilisation),
+                  text: badge,
+                ),
               ),
               const SizedBox(height: 10),
               AspectRatio(
@@ -1213,6 +1218,7 @@ class _BeamsPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: point.carries && point.inRange,
+                  band: DemandBand.of(point.utilisation),
                   text: point.carries && point.inRange
                       ? (point.utilisation >= 0.995
                             ? '${tr('AT CAPACITY')} · ${tr('demand')} '
@@ -1271,11 +1277,16 @@ class _BeamsPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: atSpacing >= demandKN - 1e-6,
-                  text: atSpacing >= demandKN - 1e-6
-                      ? '${tr('INSIDE')} · ${tr('demand')} '
-                            '${(demandKN / atSpacing).toStringAsFixed(2)}× ${tr('capacity')}'
-                      : '${tr('OUTSIDE')} · ${tr('demand')} '
-                            '${(demandKN / atSpacing).toStringAsFixed(2)}× ${tr('capacity')}',
+                  band: DemandBand.of(demandKN / atSpacing),
+                  text: () {
+                    // The shear check is a ratio like the others, so it speaks
+                    // the same four words instead of two.
+                    final u = demandKN / atSpacing;
+                    final b = DemandBand.of(u);
+                    return '${b.word} · ${tr('demand')} '
+                        '${u.toStringAsFixed(2)}× ${tr('capacity')}'
+                        '${b.isEdge ? ' · ${_marginWords(u)}' : ''}';
+                  }(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -1413,6 +1424,7 @@ class _WallsPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: read.inside,
+                  band: DemandBand.of(read.utilisation),
                   text: demandWords(read, utilisation: read.utilisation),
                 ),
               ),
@@ -2050,6 +2062,52 @@ class BiaxialPainter extends CustomPainter {
 
 // ---- small pieces ---------------------------------------------------------
 
+/// Where a demand sits, in four bands rather than two.
+///
+/// The two middle bands are the point. Between 0.95 and 1.00 the section
+/// carries the force with almost nothing left over, and between 1.00 and 1.05
+/// it misses by less than the spread in the loads it was computed from. A green
+/// INSIDE on the first, or a flat OUTSIDE on the second, is the sentence that
+/// lets a man walk away from a column with no margin left, so both get their
+/// own word and the review colour. The picker on this same screen has treated
+/// 0.95 as an edge since it was written; this is the badge agreeing with it.
+enum DemandBand {
+  inside,
+  nearLimit,
+  justOutside,
+  outside;
+
+  static DemandBand of(double u) {
+    if (!u.isFinite) return DemandBand.outside;
+    if (u < 0.95) return DemandBand.inside;
+    if (u < 1.0) return DemandBand.nearLimit;
+    if (u <= 1.05) return DemandBand.justOutside;
+    return DemandBand.outside;
+  }
+
+  bool get carries => this == DemandBand.inside || this == DemandBand.nearLimit;
+  bool get isEdge =>
+      this == DemandBand.nearLimit || this == DemandBand.justOutside;
+
+  String get word => switch (this) {
+        DemandBand.inside => tr('INSIDE'),
+        DemandBand.nearLimit => tr('NEAR THE LIMIT'),
+        DemandBand.justOutside => tr('OUTSIDE, MARGINALLY'),
+        DemandBand.outside => tr('OUTSIDE'),
+      };
+}
+
+/// The margin left on the section, in per cent of the capacity, written out
+/// rather than left to be read off a ratio: at 0.97 the number that matters is
+/// the 3% that is left, not the 0.97.
+String _marginWords(double u) {
+  if (!u.isFinite) return '';
+  if (u < 1.0) {
+    return trf('{0}% of the capacity is left', [((1 - u) * 100).toStringAsFixed(1)]);
+  }
+  return trf('{0}% over the capacity', [((u - 1) * 100).toStringAsFixed(1)]);
+}
+
 /// The demand, in words a reader can act on.
 ///
 /// Three cases, and the third is the one that used to print an infinity: above
@@ -2057,10 +2115,15 @@ class BiaxialPainter extends CustomPainter {
 /// ratio to take and the only true sentence is that the axial alone is over.
 String demandWords(DemandReadout r, {required double utilisation}) {
   final u = utilisation.isFinite ? utilisation.toStringAsFixed(2) : null;
+  final band = DemandBand.of(r.utilisation);
   if (r.inside) {
-    // Exactly on the line is not the same sentence as comfortably inside: a
-    // section at 1.00 carries the force and has nothing left over.
-    final word = r.utilisation >= 0.995 ? tr('AT CAPACITY') : tr('INSIDE');
+    // A section at 0.97 is not the same sentence as one at 0.60: the first has
+    // nothing left over, and the band says so in its own word and its margin.
+    if (band == DemandBand.nearLimit) {
+      return '${band.word} · ${tr('demand')} $u× ${tr('capacity')}'
+          ' · ${_marginWords(r.utilisation)}';
+    }
+    final word = band.word;
     return u == null ? word : '$word · ${tr('demand')} $u× ${tr('capacity')}';
   }
   final over = r.overPct.isFinite ? r.overPct.toStringAsFixed(0) : null;
@@ -2072,7 +2135,8 @@ String demandWords(DemandReadout r, {required double utilisation}) {
     return '${tr('OUTSIDE')} · ${tr('the axial is')} $u× ${tr('its capacity')}'
         '${over == null ? '' : ' ($over% ${tr('over')})'}';
   }
-  return '${tr('OUTSIDE')} · ${tr('demand')} $u× ${tr('capacity')}'
+  final word = DemandBand.of(r.utilisation).word;
+  return '$word · ${tr('demand')} $u× ${tr('capacity')}'
       '${over == null ? '' : ' ($over% ${tr('over')})'}';
 }
 
@@ -2137,8 +2201,16 @@ class _Verdict extends StatelessWidget {
     required this.inside,
     required this.text,
     this.steel = false,
+    this.band,
   });
+
+  /// Kept for the callers that only know inside or outside; [band] wins when
+  /// it is given, because the band is the finer answer.
   final bool inside;
+
+  /// Where the demand sits. The two middle bands are drawn as a warning rather
+  /// than as a quiet green pass.
+  final DemandBand? band;
 
   /// The failure is the ring, not the capacity.
   final bool steel;
@@ -2150,13 +2222,27 @@ class _Verdict extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = steel ? p.review : (inside ? p.pass : p.fail);
+    final b = band ?? (inside ? DemandBand.inside : DemandBand.outside);
+    final color = steel
+        ? p.review
+        : switch (b) {
+            DemandBand.inside => p.pass,
+            DemandBand.nearLimit => p.review,
+            DemandBand.justOutside => p.fail,
+            DemandBand.outside => p.fail,
+          };
+    // An edge band is not a small note: it gets a heavier fill and a full
+    // border, so the eye lands on it before it lands on the number beside it.
+    final loud = b.isEdge;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: loud ? 7 : 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: loud ? 0.24 : 0.14),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: color.withValues(alpha: loud ? 0.95 : 0.5),
+          width: loud ? 1.4 : 1.0,
+        ),
       ),
       child: Text(
         text,
