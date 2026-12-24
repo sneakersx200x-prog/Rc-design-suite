@@ -1640,22 +1640,22 @@ class _DesignPage extends StatelessWidget {
               // row of them lines up.
               height: 32,
               child: Text(
-              title,
-              // Two lines, cut with three dots. A word broken in the middle is
-              // worse than a word cut short: 'Geot ech' is read twice.
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                // 13.5, not 15: at 15 the longest single word in the row
-                // ('Aggregate') is wider than the slot it is given, and Flutter
-                // breaks a word it cannot fit. A word is the unit; the size is
-                // what moves.
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: context.palette.ink,
-              ),
+                title,
+                // Two lines, cut with three dots. A word broken in the middle is
+                // worse than a word cut short: 'Geot ech' is read twice.
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  // 13.5, not 15: at 15 the longest single word in the row
+                  // ('Aggregate') is wider than the slot it is given, and Flutter
+                  // breaks a word it cannot fit. A word is the unit; the size is
+                  // what moves.
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.ink,
+                ),
               ),
             ),
             const SizedBox(height: 3),
@@ -1664,16 +1664,16 @@ class _DesignPage extends StatelessWidget {
               // long description does not leave its neighbour short.
               height: 26,
               child: Text(
-              subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 9.5,
-                height: 1.35,
-                color: context.palette.muted,
-              ),
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  height: 1.35,
+                  color: context.palette.muted,
+                ),
               ),
             ),
           ],
