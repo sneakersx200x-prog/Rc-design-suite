@@ -22,26 +22,15 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import 'aggregate_screen.dart';
 import 'analysis_screen.dart';
 import 'app_route.dart';
-import 'charts_screen.dart';
 import 'design/iso_frame.dart';
 import 'design/module_glyphs.dart';
 import 'design/tokens.dart';
 import 'frame_actions_screen.dart';
-import 'frame_loads_screen.dart';
-import 'geotech_screen.dart';
 import 'influence/influence_screen.dart';
-import 'levels_screen.dart';
-import 'load_chain_screen.dart';
-import 'loads_screen.dart';
 import 'l10n.dart';
-import 'portal_frame_screen.dart';
-import 'punching_screen.dart';
-import 'seismic_screen.dart';
 import 'source_ref.dart';
-import 'wind_screen.dart';
 
 /// One entry of the section.
 ///
@@ -91,8 +80,17 @@ class _Group {
   final List<ToolEntry> entries;
 }
 
-/// The section, in three groups: the analysis, the loads that feed it, and the
-/// calculations and charts that stand on their own.
+/// The section. Two things, and nothing else: the structural analysis and the
+/// influence-line calculation. He named those two by hand and said the rest of
+/// the app stays where it is, so the other twelve screens that were listed here
+/// are out of the section and keep the routes they already had.
+///
+/// The analysis heading carries two rows, and the second one is a different
+/// screen, not a tab of the first: `FrameActionsScreen` has its own route (it
+/// is opened from the frame loads), its own input (which grid line), and its
+/// own computation (the envelope over the live patterns, in frame_diagrams).
+/// `AnalysisScreen` prints one row per grid line from analysisForModel and
+/// draws no diagram. Two screens, two doors, one subject.
 ///
 /// Built per build rather than held in a top-level final: a source reference is
 /// the app's own words and follows the page's language, and a list built once
@@ -122,16 +120,12 @@ List<_Group> _toolGroups() => [
         source: SourceRef.method(tr('the same solution')),
         open: (_) => const FrameActionsScreen(),
       ),
-      ToolEntry(
-        id: 'rigid-frame',
-        title: 'Standalone rigid frame',
-        subtitle: 'One bay, one storey, monolithic joint',
-        glyph: GlyphKind.frame,
-        icon: Icons.crop_portrait,
-        accent: 'other',
-        source: const SourceRef.code('6-6-1', page: '6-64'),
-        open: (_) => const PortalFrameScreen(),
-      ),
+    ],
+  ),
+  _Group(
+    'Influence lines',
+    'One load moving over a span, and the line it draws.',
+    [
       ToolEntry(
         id: 'influence',
         title: 'Influence lines',
@@ -141,118 +135,6 @@ List<_Group> _toolGroups() => [
         accent: 'other',
         source: SourceRef.method(tr('unit-load theorem')),
         open: (_) => const InfluenceScreen(),
-      ),
-    ],
-  ),
-  _Group(
-    'Loads',
-    'What the building carries, before a member is sized for it.',
-    [
-      ToolEntry(
-        id: 'frame-loads',
-        title: 'Frame loads',
-        subtitle: 'Every load, and the joint it lands on',
-        glyph: GlyphKind.loads,
-        icon: Icons.download_outlined,
-        accent: 'beam',
-        source: SourceRef.method(tr("the project's loads")),
-        open: (_) => const FrameLoadsScreen(),
-      ),
-      ToolEntry(
-        id: 'loads',
-        title: 'Loads',
-        subtitle: 'Self weight, finishes, live',
-        glyph: GlyphKind.slab,
-        icon: Icons.layers_outlined,
-        accent: 'slab',
-        source: SourceRef.entered(tr('the unit weights he enters')),
-        open: (_) => const LoadsScreen(),
-      ),
-      ToolEntry(
-        id: 'wind',
-        title: 'Wind',
-        subtitle: 'ECP 201-2012 ch. 7: V, q, k, pressure',
-        glyph: GlyphKind.wind,
-        icon: Icons.air,
-        accent: 'wall',
-        source: const SourceRef.code201('chapter 7'),
-        open: (_) => const WindScreen(),
-      ),
-      ToolEntry(
-        id: 'seismic',
-        title: 'Seismic',
-        subtitle: 'The zone to the base shear',
-        glyph: GlyphKind.seismic,
-        icon: Icons.vibration,
-        accent: 'wall',
-        source: const SourceRef.code201('chapter 8'),
-        open: (_) => const SeismicScreen(),
-      ),
-      ToolEntry(
-        id: 'load-chain',
-        title: 'Load chain',
-        subtitle: 'Slab to beam to column to soil',
-        glyph: GlyphKind.chain,
-        icon: Icons.link,
-        accent: 'schedule',
-        source: SourceRef.method(tr('the load path sum')),
-        open: (_) => const LoadChainScreen(),
-      ),
-    ],
-  ),
-  _Group(
-    'Calculations and charts',
-    'The checks that stand on their own, and the diagrams they are read on.',
-    [
-      ToolEntry(
-        id: 'punching',
-        title: 'Punching',
-        subtitle: 'Critical perimeter, both methods',
-        glyph: GlyphKind.punch,
-        icon: Icons.adjust,
-        accent: 'footing',
-        source: const SourceRef.code('4-2-2-3', page: '4-25'),
-        open: (_) => const PunchingScreen(),
-      ),
-      ToolEntry(
-        id: 'charts',
-        title: 'Charts',
-        subtitle: 'The interaction diagram, live',
-        glyph: GlyphKind.chart,
-        icon: Icons.insights,
-        accent: 'column',
-        source: SourceRef.method(tr('the design section')),
-        open: (_) => const ChartsScreen(),
-      ),
-      ToolEntry(
-        id: 'aggregate',
-        title: 'Aggregate',
-        subtitle: 'Size, type, clear spacing',
-        glyph: GlyphKind.aggregate,
-        icon: Icons.grain,
-        accent: 'other',
-        source: const SourceRef.code('7-3-3-1', page: '7-6'),
-        open: (_) => const AggregateScreen(),
-      ),
-      ToolEntry(
-        id: 'levels',
-        title: 'Levels',
-        subtitle: 'The benchmark and the survey',
-        glyph: GlyphKind.levels,
-        icon: Icons.height,
-        accent: 'other',
-        source: SourceRef.entered(tr('the benchmark and the readings')),
-        open: (_) => const LevelsScreen(),
-      ),
-      ToolEntry(
-        id: 'geotech',
-        title: 'Geotech',
-        subtitle: 'Boreholes and piles',
-        glyph: GlyphKind.borehole,
-        icon: Icons.terrain_outlined,
-        accent: 'footing',
-        source: SourceRef.entered(tr('the boreholes')),
-        open: (_) => const GeotechScreen(),
       ),
     ],
   ),
@@ -302,7 +184,7 @@ class ToolsScreen extends StatelessWidget {
                       ],
                       const SizedBox(height: 12),
                     ],
-                    _ToolsFooter(count: _count()),
+                    const _ToolsFooter(),
                   ],
                 ),
               ),
@@ -312,9 +194,6 @@ class ToolsScreen extends StatelessWidget {
       ),
     );
   }
-
-  int _count() =>
-      _toolGroups().fold(0, (sum, group) => sum + group.entries.length);
 }
 
 class _ToolsHeader extends StatelessWidget {
@@ -527,9 +406,7 @@ class _ToolCard extends StatelessWidget {
 }
 
 class _ToolsFooter extends StatelessWidget {
-  const _ToolsFooter({required this.count});
-
-  final int count;
+  const _ToolsFooter();
 
   @override
   Widget build(BuildContext context) {
@@ -547,11 +424,10 @@ class _ToolsFooter extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              trf(
-                '{0} tools. Each one opens its own screen, and every screen '
-                'keeps its own way in from the home page: this section is a '
-                'second door, not a move.',
-                ['$count'],
+              tr(
+                'Two tools: the analysis and the influence lines. Every other '
+                'screen in the app keeps the way in it already had from the '
+                'home page.',
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',

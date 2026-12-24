@@ -1804,6 +1804,9 @@ const Map<String, String> _ar = {
   'the boreholes': 'الجسات',
   'the unit weights he enters': 'الأوزان النوعية اللي بيدخلها',
   'the benchmark and the readings': 'الروبير والقراءات',
+  'One load moving over a span, and the line it draws.':
+      'حمل واحد ماشي على بحر، والخط اللي بيرسمه.',
+  'Two tools: the analysis and the influence lines. Every other screen in the app keeps the way in it already had from the home page.': 'أداتين: التحليل الإنشائي وخطوط التأثير. وأي شاشة تانية في التطبيق ليها طريقها اللي كان من الرئيسية.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

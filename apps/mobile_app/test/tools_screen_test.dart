@@ -9,24 +9,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/aggregate_screen.dart';
 import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/app_state.dart';
-import 'package:astruct/charts_screen.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/frame_actions_screen.dart';
-import 'package:astruct/frame_loads_screen.dart';
-import 'package:astruct/geotech_screen.dart';
 import 'package:astruct/influence/influence_screen.dart';
-import 'package:astruct/levels_screen.dart';
-import 'package:astruct/load_chain_screen.dart';
-import 'package:astruct/loads_screen.dart';
-import 'package:astruct/portal_frame_screen.dart';
 import 'package:astruct/project_store.dart';
-import 'package:astruct/punching_screen.dart';
-import 'package:astruct/seismic_screen.dart';
 import 'package:astruct/tools_screen.dart';
-import 'package:astruct/wind_screen.dart';
 
 import 'app_frame.dart';
 
@@ -35,18 +24,7 @@ import 'app_frame.dart';
 const Map<String, Type> _doors = {
   'analysis': AnalysisScreen,
   'straining-actions': FrameActionsScreen,
-  'rigid-frame': PortalFrameScreen,
   'influence': InfluenceScreen,
-  'frame-loads': FrameLoadsScreen,
-  'loads': LoadsScreen,
-  'wind': WindScreen,
-  'seismic': SeismicScreen,
-  'load-chain': LoadChainScreen,
-  'punching': PunchingScreen,
-  'charts': ChartsScreen,
-  'aggregate': AggregateScreen,
-  'levels': LevelsScreen,
-  'geotech': GeotechScreen,
 };
 
 Future<void> _fonts() async {
@@ -194,7 +172,9 @@ void main() {
     await tester.pumpWidget(appFrame(const ToolsScreen()));
     await tester.pumpAndSettle();
     expect(find.text('التحليل الإنشائي'), findsOneWidget);
-    expect(find.text('خطوط التأثير'), findsOneWidget);
+    // The heading and the entry say the same words, which is the point: the
+    // section is two subjects and one of them has a single door.
+    expect(find.text('خطوط التأثير'), findsNWidgets(2));
     // No entry is left in English on the Arabic page.
     for (final title in ['Structural analysis', 'Influence lines', 'Wind']) {
       expect(find.text(title), findsNothing, reason: '$title stayed English');
