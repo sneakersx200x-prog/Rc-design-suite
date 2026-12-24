@@ -269,6 +269,10 @@ SetPdfReport setForModel(
           'ARITHMETIC: the governing footing depth and dowels, and this model summary',
         ],
         page: (f, doc, first, total) => [
+          // Both sheets print even when nothing is designed: the detail page
+          // then says which input is missing. A member that dropped its sheets
+          // made the set emit fewer pages than its own footers promised, which
+          // the set caught and refused.
           FootingPdfReport(
             projectName: projectName,
             revision: revision,
@@ -405,20 +409,20 @@ SetPdfReport setForModel(
         verdicts: [for (final _ in beams) beamSheetStatus()],
         page: (f, doc, first, total) => [
           for (var i = 0; i < beams.length; i++)
-            BeamPdfReport(
+            if (_drawnCallsForLine(model, model.beamLines[i], beams[i].design)
+                case final calls?)
+              BeamPdfReport(
               projectName: projectName,
               revision: revision,
               date: date,
               member: 'Beam ${beams[i].name}',
               inputs: beams[i].design.inputs,
               design: beams[i].design.design,
-              calls: drawnBeamCalls(
-                beamElementSchedules(
-                  model,
-                  model.beamLines[i],
-                  beams[i].design,
-                ).first,
-              ),
+              // The bar marks come from the line's own schedule row. A line
+              // with no row - a project whose loads are not entered designs no
+              // beam - used to throw while the report was being built, which is
+              // the report failing on a project that is simply empty.
+              calls: calls,
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first + i, sheetCount: total),
         ],
@@ -525,4 +529,19 @@ TwoWayDesign? twoWayDesignFor(
     longContinuity: 1,
     thicknessOverrideMm: slab.thicknessMm ?? model.slabThicknessM * 1000,
   );
+}
+
+/// The bar marks for one line, or null when the line has no schedule row.
+///
+/// A line with no row is a line that was not designed - a project whose loads
+/// are not entered designs no beam - and the sheet is left out rather than
+/// built with empty marks, or thrown away while the report is being assembled,
+/// which is what it did: the report failed on a project that is simply empty.
+DrawnCalls? _drawnCallsForLine(
+  BuildingModel model,
+  BeamLine line,
+  BeamLineDesign design,
+) {
+  final rows = beamElementSchedules(model, line, design);
+  return rows.isEmpty ? null : drawnBeamCalls(rows.first);
 }

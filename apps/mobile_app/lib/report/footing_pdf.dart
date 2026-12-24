@@ -179,6 +179,37 @@ class FootingPdfReport {
     int sheetCount = 3,
   }) {
     final results = design.results;
+    // No footing is designed: the loads or the allowable bearing pressure are
+    // not entered. The page says that in one line - a sheet that reduced an
+    // empty list threw while the whole set was being built, which is the report
+    // failing on a project that is simply empty.
+    if (results.isEmpty) {
+      return ReportShell.page(
+        f: f,
+        member: 'Footings, detail',
+        subtitle:
+            'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+        documentTitle: 'Footings, detail',
+        meta: const [],
+        flow: [
+          pw.Text(
+            'No footing is designed: the loads or the allowable bearing '
+            'pressure are not entered. Enter them and this sheet prints the '
+            'governing footing, its depth check and its dowels.',
+            style: pw.TextStyle(font: f.latin, fontSize: 9),
+          ),
+        ],
+        drawing: (_) => pw.SizedBox(),
+        note: 'not entered',
+        showDrawing: false,
+        sheetNumber: sheetNumber,
+        sheetCount: sheetCount,
+      );
+    }
     final g = results.reduce((a, b) => a.utilisation >= b.utilisation ? a : b);
     final t = _totals(design);
     return ReportShell.page(
