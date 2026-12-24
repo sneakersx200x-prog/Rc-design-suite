@@ -397,7 +397,7 @@ void main() {
 
     test('says why, and warns only about the fy correction it did not make', () {
       expect(s.reasons, isNotEmpty);
-      expect(s.reasons.any((r) => r.source.contains('4-3-1-3-2')), isTrue);
+      expect(s.reasons.any((r) => r.source.contains('4-3-1-5-2')), isTrue);
       expect(s.hasSevereWarning, isFalse);
       // The project is at fy 400, not the 420 the table is stated for, so the
       // one warning is the correction that has not been applied - not a defect
