@@ -73,8 +73,10 @@ class BeamNode {
 /// A wall the project holds: a straight run in plan, the thickness it stands
 /// at, and how high it goes.
 ///
-/// The model carries no size for walls yet, so [BuildingModel.walls] is null
-/// until something fills it. Nothing here invents a wall: a screen that draws
+/// The model's walls are filled from the project the engineer holds -
+/// `app_state.dart` builds them with `modelWalls(projectWalls())` - so
+/// [BuildingModel.walls] is null only until the project has walls, not because
+/// the app cannot carry them. Nothing here invents a wall: a screen that draws
 /// walls draws the ones the project has, and a model without them draws none.
 class WallNode {
   const WallNode({
