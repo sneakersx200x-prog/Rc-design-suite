@@ -131,6 +131,7 @@ class _FrameViewState extends State<FrameView> {
       p.textSecondary,
       p.accent,
       p.warning,
+      palette: p,
     );
     final model = _model;
     final solution = solveFrame(model);

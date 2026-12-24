@@ -91,6 +91,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
       p.textSecondary,
       p.accent,
       p.warning,
+      palette: p,
     );
     if (!_hasProject) return _missingInputs(p);
     final building = _building;

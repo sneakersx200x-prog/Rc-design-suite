@@ -336,6 +336,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       p.textSecondary,
       p.accent,
       p.warning,
+      palette: p,
     );
 
     return Scaffold(
