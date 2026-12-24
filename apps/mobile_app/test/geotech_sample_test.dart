@@ -150,6 +150,23 @@ void main() {
     expect(find.textContaining('التوصية'), findsWidgets);
   });
 
+  testWidgets('the button clears the sample and leaves the sheet empty',
+      (tester) async {
+    await _pump(tester);
+    expect(find.textContaining('امسح العيّنة'), findsOneWidget);
+
+    await tester.tap(find.textContaining('امسح العيّنة'));
+    await tester.pumpAndSettle();
+
+    // The hole and its layers are gone: no sample chip, no layer rows, no
+    // sample refusal - the empty state instead.
+    expect(find.textContaining('عيّنة'), findsNothing);
+    expect(find.textContaining('مفيش جسات على المشروع'), findsOneWidget);
+    expect(find.byKey(const ValueKey('spt-0')), findsNothing);
+    // And it stays cleared: the sample is not re-seeded from the saved state.
+    expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);
+  });
+
   test('the refusal sentence names what is wrong and what fixes it', () {
     expect(kSampleSoilRefusalAr, contains('عيّنة'));
     expect(kSampleSoilRefusalAr, contains('مش موقعك'));

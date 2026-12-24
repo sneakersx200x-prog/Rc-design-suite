@@ -81,7 +81,10 @@ class _GeotechScreenState extends State<GeotechScreen> {
     super.initState();
     final raw = AppState.instance.text('geotech', 'state', '');
     final decoded = raw.isEmpty ? null : _decode(raw);
-    _holes = [...(decoded?.holes ?? _sampleHoles())];
+    // The sample is the screen's opening state, not the project's: a project
+    // that has holes has them, and a project that cleared the sample opens
+    // empty and waits for his.
+    _holes = [...(decoded == null ? _sampleHoles() : decoded.holes)];
     _founding = decoded?.founding ?? 2.0;
     _qAll = decoded?.qAll ?? 0;
     _load = decoded?.load ?? 0;
@@ -180,7 +183,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
         );
       }
       return _Stored(
-        holes: holes.isEmpty ? _sampleHoles() : holes,
+        holes: holes,
         founding: (m['founding'] as num?)?.toDouble() ?? 2.0,
         qAll: (m['qAll'] as num?)?.toDouble() ?? 0,
         load: (m['load'] as num?)?.toDouble() ?? 0,
@@ -264,7 +267,21 @@ class _GeotechScreenState extends State<GeotechScreen> {
     _persist();
   }
 
+  /// The hole on screen. Only read where there is one: the empty state is a
+  /// real state now that the sample can be cleared.
   Borehole get _current => _holes[_hole.clamp(0, _holes.length - 1)];
+
+  bool get _noHoles => _holes.isEmpty;
+
+  /// The one-press way out of the sample: the hole and its layers go, and the
+  /// screen is left empty and waiting for his own report.
+  void _clearSample() {
+    setState(() {
+      _holes.removeWhere((h) => h.isSample);
+      _hole = 0;
+    });
+    _persist();
+  }
 
   /// Every field on the screen goes through here. The sample flag clears only
   /// on a [soilEdit] - a change to the layer data itself: its kind, its depths,
@@ -309,13 +326,16 @@ class _GeotechScreenState extends State<GeotechScreen> {
     ),
   );
 
+  /// The pile on the hole on screen. With no hole there are no layers, so this
+  /// is the arithmetic on nothing - it is not shown; the sheet's empty state
+  /// is, and no number off it is printed.
   PileCapacityResult get _pile => pileCapacity(
     PileInputs(
       type: _type,
       diameterMm: _diameter,
       lengthM: _length,
-      layers: _current.layers,
-      gwtDepthM: _current.gwtDepthM,
+      layers: _noHoles ? const [] : _current.layers,
+      gwtDepthM: _noHoles ? 0 : _current.gwtDepthM,
       alphaOverride: _alpha,
       kOverride: _k,
       safetyFactor: _fs,
@@ -329,6 +349,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
   /// capacity means the number is not ready to be used, and otherwise the
   /// screen is working.
   ElementStatus get _status {
+    if (_noHoles) return ElementStatus.invalid;
     if (_sample) return ElementStatus.invalid;
     if (_bearing.qAllKpa <= 0) return ElementStatus.invalid;
     final r = _recommendation;
@@ -369,7 +390,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
               const SizedBox(width: MSpace.sm),
               Expanded(
                 child: Text(
-                  r?.kind.labelAr ?? 'عيّنة — مفيش توصية',
+                  _noHoles
+                      ? 'مفيش جسات — مفيش توصية'
+                      : _sample
+                      ? 'عيّنة — مفيش توصية'
+                      : r?.kind.labelAr ?? 'مفيش توصية',
                   style: MTypeSheet.of(context).item
                       .copyWith(color: p.ink, fontWeight: FontWeight.w700),
                 ),
@@ -397,14 +422,19 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   selected: i == _hole,
                   onTap: () => setState(() => _hole = i),
                 ),
+              if (_sample)
+                _Chip(
+                  text: 'امسح العيّنة',
+                  selected: false,
+                  onTap: _clearSample,
+                ),
               _Chip(
                 text: '+ جسة',
                 selected: false,
                 onTap: () {
                   setState(() {
                     // His own hole replaces the sample: leaving the sample in
-                    // the list would keep the whole sheet refused, and there is
-                    // no other way to take it out.
+                    // the list would keep the whole sheet refused.
                     _holes.removeWhere((h) => h.isSample);
                     _holes.add(
                       Borehole(
@@ -432,6 +462,25 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ],
           ),
           const SizedBox(height: MSpace.md),
+          // No hole, no fields: the empty state is a state, not a broken one.
+          if (_noHoles)
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(MRadius.md),
+                border: Border.all(color: p.review),
+              ),
+              child: Text(
+                isolateRuns(
+                  'مفيش جسات على المشروع — ضيف جسة واكتب طبقاتها من تقرير '
+                  'الجسات. لحد ما تدخلها مفيش توصية ولا تصميم.',
+                ),
+                style: MTypeSheet.of(context).item
+                    .copyWith(color: p.ink, height: 1.5),
+              ),
+            ),
+          if (!_noHoles) ...[
           _NumField(
             key: ValueKey('gwt-${_current.id}'),
             label: 'منسوب المياه الجوفية (م)',
@@ -550,6 +599,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               },
             ),
           ),
+          ],
           const SizedBox(height: MSpace.lg),
 
           // ---- the decision inputs ---------------------------------------
@@ -620,11 +670,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
           // A sample soil has no recommendation and no pile: the two sections
           // below are the design, and there is no site to design for. The
           // refusal is what the screen shows instead.
-          if (r == null) ...[
-            _SampleRefusalCard(p: p),
+          if (r == null || _noHoles) ...[
+            _SampleRefusalCard(p: p, noHoles: _noHoles, onClear: _clearSample),
             const SizedBox(height: MSpace.lg),
           ],
-          if (r != null) ...[
+          if (r != null && !_noHoles) ...[
           SectionLabel('التوصية'),
           Container(
             padding: const EdgeInsets.all(MSpace.md),
@@ -1637,9 +1687,21 @@ class _NumFieldState extends State<_NumField> {
 /// what it replaces: a type and a capacity computed from the app's own sample
 /// layers, printed as if they were his site.
 class _SampleRefusalCard extends StatelessWidget {
-  const _SampleRefusalCard({required this.p});
+  const _SampleRefusalCard({
+    required this.p,
+    this.noHoles = false,
+    this.onClear,
+  });
 
   final SheetPalette p;
+
+  /// The way out, on the card itself: the refusal and what to do about it in
+  /// the same place, not one on the sheet and the other in a tab.
+  final VoidCallback? onClear;
+
+  /// True where there is no soil at all: a different sentence from the sample,
+  /// because the way out is different.
+  final bool noHoles;
 
   @override
   Widget build(BuildContext context) {
@@ -1654,7 +1716,9 @@ class _SampleRefusalCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'الطبقات لسه عيّنة — عدّل بيانات طبقة أو ضيف جستك',
+            noHoles
+                ? 'مفيش جسات — ضيف جستك'
+                : 'الطبقات لسه عيّنة — عدّل بيانات طبقة أو ضيف جستك',
             style: MTypeSheet.of(context).item.copyWith(
               color: p.review,
               fontWeight: FontWeight.w700,
@@ -1662,9 +1726,27 @@ class _SampleRefusalCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            isolateRuns(kSampleSoilRefusalAr),
+            isolateRuns(
+              noHoles
+                  ? 'مفيش توصية ولا سعة خازوق من غير جسة: ضيف جسة واكتب طبقاتها '
+                        'من تقرير الجسات، وساعتها بس يبدأ التصميم.'
+                  : kSampleSoilRefusalAr,
+            ),
             style: MTypeSheet.of(context).item.copyWith(color: p.ink, height: 1.5),
           ),
+          // The way out, on the card: one press, and the refusal and the thing
+          // that ends it are in the same place.
+          if (!noHoles && onClear != null) ...[
+            const SizedBox(height: MSpace.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _Chip(
+                text: 'امسح العيّنة',
+                selected: false,
+                onTap: onClear!,
+              ),
+            ),
+          ],
         ],
       ),
     );
