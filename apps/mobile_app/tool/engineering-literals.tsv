@@ -459,6 +459,11 @@ wall_engine.dart	2000	1	code:'FAIL λ ${lambda.toStringAsFixed(2)} > ${_n(lambda
 wall_engine.dart	30	1	bare
 wall_engine.dart	40	1	bare
 wall_engine.dart	45	1	bare
+wall_engine.dart	10	1	code:cl 6-8-3-3-1 (ب) and 6-8-3-3-2 (ب), printed p.6-91: the distributed bar in each direction is not below 10 mm
+wall_engine.dart	200	1	code:cl 6-8-3-3-1 (ب) and 6-8-3-3-2 (ب), printed p.6-91: the distributed bar spacing in each direction is not above 200 mm
+wall_engine.dart	350	1	code:cl 6-5-2-2-1, printed p.6-61: the horizontal steel floor is 0.25 per cent at fy 350 and above, and 0.30 per cent for mild steel
+wall_engine.dart	0.25	1	code:cl 6-5-2-2-1, printed p.6-61: the horizontal distributed steel floor where fy is 350 N/mm2 or more
+wall_engine.dart	0.30	1	code:cl 6-5-2-2-1, printed p.6-61: the horizontal distributed steel floor for mild steel, below fy 350
 wall_interaction.dart	26	2	bare
 walls_engine.dart	0.03	1	code:Table 6-14 has three cases, and which one applies is the state of the
 walls_engine.dart	0.047	1	code:Eq 6-65, printed p.6-92 (the heading reads ٦-٨-٤-٣ on paper): the shear

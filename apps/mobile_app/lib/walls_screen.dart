@@ -144,11 +144,20 @@ class _WallsScreenState extends State<WallsScreen> {
   String _statusOf(WallDesign w) {
     if (w.capacityCheck.startsWith('FAIL')) return statusText(w.capacityCheck);
     if (w.momentCheck.startsWith('FAIL')) return statusText(w.momentCheck);
+    // The seismic minimum is the third way a wall fails, and it is the one this
+    // clause exists for: a wall can clear 6-5 on both routes and still be under
+    // the 0.25 % of 6-8-3-3-1, because Table 6-14's own row goes down to
+    // 0.15 % with high-strength steel. A PASS that ignores it is the trap the
+    // clause was read to close.
+    if (w.seismicVerticalCheck.startsWith('FAIL')) {
+      return statusText(w.seismicVerticalCheck);
+    }
     if (w.capacityCheck.startsWith('REVIEW') ||
-        w.momentCheck.startsWith('REVIEW')) {
-      return w.capacityCheck.startsWith('REVIEW')
-          ? w.capacityCheck
-          : w.momentCheck;
+        w.momentCheck.startsWith('REVIEW') ||
+        w.seismicVerticalCheck.startsWith('REVIEW')) {
+      if (w.capacityCheck.startsWith('REVIEW')) return w.capacityCheck;
+      if (w.momentCheck.startsWith('REVIEW')) return w.momentCheck;
+      return w.seismicVerticalCheck;
     }
     return tr('PASS on both routes; wall code/model not otherwise verified');
   }
@@ -197,6 +206,11 @@ class _WallsScreenState extends State<WallsScreen> {
       // The clear storey height, which the seismic thickness floor is taken
       // on. Null until the editor holds it, and then the floor says it needs it.
       huMm: w.huMm,
+      // The four numbers 6-8-3-3 needs and a steel percentage does not give.
+      verticalBarMm: w.barDiaMm,
+      verticalSpacingMm: w.barSpacingMm,
+      horizontalBarMm: w.hBarDiaMm,
+      horizontalSpacingMm: w.hBarSpacingMm,
     );
   }
 
@@ -722,6 +736,19 @@ class _WallsScreenState extends State<WallsScreen> {
         '',
         'AQ',
       ),
+      const SizedBox(height: 10),
+      // cl 6-8-3-3, printed p.6-91: the seismic minimum reinforcement, one row
+      // per requirement. They sit after the two routes because they are a floor
+      // beside them, not a third route: 6-8-3-1 (ب) on printed 6-90 keeps 6-5
+      // inside 6-8, and the larger of the two governs.
+      SectionLabel(tr('SEISMIC MINIMUM, 6-8-3-3')),
+      _kv('As,vert (6-8-3-3-1)', w.seismicVerticalCheck, '', 'S1'),
+      _kv('vert bar / spacing', w.seismicVerticalBarCheck, '', 'S2'),
+      _kv('As,h (6-8-3-3-2)', w.seismicHorizontalCheck, '', 'S3'),
+      _kv('horiz bar / spacing', w.seismicHorizontalBarCheck, '', 'S4'),
+      _kv('ties', w.seismicTieCheck, '', 'S5'),
+      _kv('vert total >= 0.40 %', w.seismicTotalVerticalCheck, '', 'S7'),
+      _kv('concentrated', w.seismicConcentratedCheck, '', 'S6'),
     ];
   }
 
@@ -757,14 +784,14 @@ class _WallsScreenState extends State<WallsScreen> {
     'U': SourceRef.code('6-37a', page: '6-46'),
     'V': SourceRef.code('6-37a', page: '6-46'),
     // from the workbook, not read against the print
-    'L': SourceRef.codeUnverified('6-56'),
+    'L': SourceRef.code('6-56', page: '6-61'),
     'N': SourceRef.codeUnverified('6-54 / 6-55'),
-    'O': SourceRef.codeUnverified('6-56'),
-    'P': SourceRef.codeUnverified('6-56'),
-    'AA': SourceRef.codeUnverified('6-56'),
-    'AD': SourceRef.codeUnverified('6-56'),
-    'AE': SourceRef.codeUnverified('6-56'),
-    'AF': SourceRef.codeUnverified('6-56'),
+    'O': SourceRef.code('6-56', page: '6-61'),
+    'P': SourceRef.code('6-56', page: '6-61'),
+    'AA': SourceRef.code('6-56', page: '6-61'),
+    'AD': SourceRef.code('6-56', page: '6-61'),
+    'AE': SourceRef.code('6-56', page: '6-61'),
+    'AF': SourceRef.code('6-56', page: '6-61'),
     'W': SourceRef.codeUnverified('6-38 / 6-39'),
     'X': SourceRef.codeUnverified('6-4-3'),
     'Y': SourceRef.codeUnverified('6-38 / 6-39'),
@@ -774,6 +801,14 @@ class _WallsScreenState extends State<WallsScreen> {
     'AM': SourceRef.codeUnverified('6-4-4'),
     'AN': SourceRef.codeUnverified('6-4-6'),
     'AO': SourceRef.codeUnverified('6-4-4 / 6-4-6'),
+    // cl 6-8-3-3, read on printed p.6-91 (PDF 284). One entry per row above.
+    'S1': SourceRef.code('6-8-3-3-1', page: '6-91'),
+    'S2': SourceRef.code('6-8-3-3-1', page: '6-91'),
+    'S3': SourceRef.code('6-8-3-3-2', page: '6-91'),
+    'S4': SourceRef.code('6-8-3-3-2', page: '6-91'),
+    'S5': SourceRef.code('6-8-3-3-2', page: '6-91'),
+    'S6': SourceRef.code('6-8-3-3-3', page: '6-91'),
+    'S7': SourceRef.code('6-5-2-2-1', page: '6-61'),
   };
 
   Widget _kv(String label, String value, String unit, String cell) {

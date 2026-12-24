@@ -22,6 +22,11 @@
 import 'dart:math' as math;
 
 import 'l10n.dart';
+// The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
+// reads them rather than computing a second version: two computations of one
+// minimum would be two truths about one wall.
+import 'walls_engine.dart'
+    show WallSeismicMinimums, wallSeismicMinimums, SixFiveSteel, sixFiveSteel;
 
 /// The inputs the walls sheet reads, with the units printed on its header row.
 class WallInput {
@@ -57,6 +62,25 @@ class WallInput {
     /// numbers for the same wall, and a 15 m wall floored on its total height
     /// would demand a 1.5 m thickness.
     this.huMm,
+
+    /// The bar diameter and the spacing of the distributed steel, in each
+    /// direction, in mm. cl 6-8-3-3-1 (ب) and 6-8-3-3-2 (ب) put a floor and a
+    /// cap on them, and a steel percentage does not fix either: 0.30 % of a
+    /// 200 mm wall is six 12 mm bars a metre or nine 10 mm ones. Null until
+    /// typed, and the row for that requirement says what it needs.
+    this.barDiaMm,
+    this.barSpacingMm,
+    this.hBarDiaMm,
+    this.hBarSpacingMm,
+
+    /// The concentrated bars at ONE end of the wall: how many, and how thick.
+    /// cl 6-8-3-3-3 (أ) asks for them at every end, corner and intersection,
+    /// and 6-5-2-2-1 (printed p.6-61) counts them in the total vertical steel
+    /// whose floor is 0.40 % of Ac. The engine places no bars, so it asks what
+    /// was placed rather than assuming none: a zero here would quietly drop
+    /// steel the detail carries.
+    this.endBarCount,
+    this.endBarDiaMm,
   });
 
   /// "W1", "W2" ... the wall's own name.
@@ -131,6 +155,32 @@ class WallInput {
   /// numbers for the same wall, and a 15 m wall floored on its total height
   /// would demand a 1.5 m thickness.
   final double? huMm;
+
+  /// Vertical distributed bar diameter (mm), cl 6-8-3-3-1 (ب).
+  final double? barDiaMm;
+
+  /// Vertical spacing of the distributed bars (mm), cl 6-8-3-3-1 (ب).
+  final double? barSpacingMm;
+
+  /// Horizontal distributed bar diameter (mm), cl 6-8-3-3-2 (ب).
+  final double? hBarDiaMm;
+
+  /// Horizontal spacing of the distributed bars (mm), cl 6-8-3-3-2 (ب).
+  final double? hBarSpacingMm;
+
+  /// Concentrated bars at one end of the wall, cl 6-8-3-3-3 (أ).
+  final int? endBarCount;
+
+  /// Diameter of the concentrated end bars (mm).
+  final double? endBarDiaMm;
+
+  /// The steel the two ends carry between them, mm², or null when the row has
+  /// not said what the ends hold. Two ends, because a wall has two.
+  double? get endSteelMm2 {
+    final n = endBarCount, d = endBarDiaMm;
+    if (n == null || d == null || n <= 0 || d <= 0) return null;
+    return 2 * n * math.pi * d * d / 4.0;
+  }
 }
 
 /// The design constants the sheet reads from other sheets.
@@ -211,6 +261,14 @@ class WallDesign {
     required this.barSpacingMm,
     required this.asProvidedPerFaceMm2,
     required this.steelSpacingCheck,
+    required this.seismic,
+    required this.seismicVerticalCheck,
+    required this.seismicVerticalBarCheck,
+    required this.seismicHorizontalCheck,
+    required this.seismicHorizontalBarCheck,
+    required this.seismicTieCheck,
+    required this.seismicTotalVerticalCheck,
+    required this.seismicConcentratedCheck,
   });
 
   final WallInput input;
@@ -323,6 +381,34 @@ class WallDesign {
 
   /// The spacing rule and the arrangement's verdict, in words.
   final String steelSpacingCheck;
+
+  /// The seismic minimums of cl 6-8-3-3, with the governing comparison against
+  /// 6-5 inside them. Carried as numbers as well as sentences so a schedule or
+  /// a report can read the value without parsing the words.
+  final WallSeismicMinimums? seismic;
+
+  /// 6-8-3-3-1 (أ): the vertical distributed steel against the larger of the
+  /// 6-5 minimum and the 0.25 % seismic floor.
+  final String seismicVerticalCheck;
+
+  /// 6-8-3-3-1 (ب): bar ≥ 10 mm and spacing ≤ 200 mm.
+  final String seismicVerticalBarCheck;
+
+  /// 6-8-3-3-2 (أ): the horizontal steel the wall has to carry, and which
+  /// clause produced that number.
+  final String seismicHorizontalCheck;
+
+  /// 6-8-3-3-2 (ب).
+  final String seismicHorizontalBarCheck;
+
+  /// 6-8-3-3-2 (ج): the ties and the 1 % line that turns them on.
+  final String seismicTieCheck;
+
+  /// 6-5-2-2-1, p.6-61: the 0.40 % floor on the TOTAL vertical steel.
+  final String seismicTotalVerticalCheck;
+
+  /// 6-8-3-3-3: the concentrated steel at the ends, corners and intersections.
+  final String seismicConcentratedCheck;
 }
 
 String _n(double v) => v.toStringAsFixed(0);
@@ -435,7 +521,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
       (k == 0.8 || k == 1 || k == 2) &&
       kFactor != null &&
       kFactor > 0) {
-    areq = w.puKn! / (0.8 * 0.35 * c.fcu * kFactor);
+    // Pu is in kN and 0.8 x 0.35 x fcu is N/mm2, so the quotient is in
+    // thousands of mm2 until the kN becomes N. Without the x1000 the wall sheet
+    // printed As,min = 0.2 mm2 where the 0.5 % floor on A_creq is 131 mm2.
+    areq = w.puKn! * 1000.0 / (0.8 * 0.35 * c.fcu * kFactor);
   }
 
   // AB, AC: the steel limits, 0.50 % and 4 %.
@@ -510,6 +599,165 @@ WallDesign designWall(WallInput w, WallConfig c) {
         '${(asProvided / ac! * 100).toStringAsFixed(2)} % of Ac over 4 % '
         '(6-5-2-2-1, p 6-61)';
   }
+
+  // 6-8-3-3: the seismic minimums, and the governing comparison against 6-5.
+  //
+  // The wall is designed by 6-5 and carries these minimums: 6-8-3-1 (b) on
+  // printed 6-90 lets the provisions of 6-5 be used only within the limits of
+  // 6-8. Nothing here replaces the numbers above - the larger of the two
+  // governs, and each row says which one it was. The walls this changes are
+  // the ones whose Table 6-14 row is under a quarter of a per cent, which is
+  // where high-strength steel lands at 0.15 % to 0.18 %.
+  // 6-5's own minimum, from the same function the guide asks, so the
+  // comparison is between two numbers in one unit. The engine's own
+  // asMinTotalMm2 is NOT used here: it carries 0.005 × areq with areq in the
+  // sheet's units (kN over MPa), which is a thousandth of the square-millimetre
+  // figure, and comparing a wall's steel against it would make every wall look
+  // governed by the seismic floor.
+  final SixFiveSteel? sixFive =
+      (w.t != null &&
+          w.t! > 0 &&
+          w.length != null &&
+          w.length! > 0 &&
+          w.puKn != null &&
+          w.m2Knm != null &&
+          w.height != null &&
+          k != null)
+      ? sixFiveSteel(
+          t: w.t!,
+          lw: w.length!,
+          n: w.puKn!,
+          m: w.m2Knm!,
+          fcu: c.fcu,
+          fy: c.fy,
+          k: k,
+          hw: w.height!,
+        )
+      : null;
+  final WallSeismicMinimums? seismic =
+      (ac != null && asProvided != null && sixFive != null)
+      ? wallSeismicMinimums(
+          acMm2: ac,
+          verticalProvidedMm2: asProvided,
+          vertical65Mm2: sixFive.asMinTotalMm2,
+          // 6-5-2-2, printed p.6-62: 0.30 % for mild steel, 0.25 % for
+          // high-strength, which is the same split the guide's step 10 uses.
+          horizontal65Pct: c.fy >= 350 ? 0.25 : 0.30,
+          verticalBarMm: w.barDiaMm,
+          verticalSpacingMm: w.barSpacingMm,
+          horizontalBarMm: w.hBarDiaMm,
+          horizontalSpacingMm: w.hBarSpacingMm,
+        )
+      : null;
+
+  String seismicVerticalCheck;
+  if (seismic == null) {
+    seismicVerticalCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-1, p.6-91';
+  } else {
+    final governs = seismic.verticalFromSeismic ? '6-8-3-3-1' : '6-5';
+    seismicVerticalCheck =
+        '${seismic.verticalOk ? 'OK' : 'FAIL'} ${_n(asProvided!)} vs '
+        '${_n(seismic.verticalRequiredMm2)} mm2 - $governs governs; 6-5 asks '
+        '${_n(seismic.vertical65Mm2)} mm2 ('
+        '${sixFive!.floorGoverns ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}), '
+        '6-8-3-3-1 asks 0.25 % = ${_n(seismic.verticalSeismicMm2)} mm2 (p.6-91)';
+  }
+
+  final vBar = w.barDiaMm, vSpace = w.barSpacingMm;
+  final String seismicVerticalBarCheck;
+  if (vBar == null || vSpace == null) {
+    seismicVerticalBarCheck =
+        'REVIEW: enter the vertical bar diameter and spacing (mm) - '
+        '6-8-3-3-1, p.6-91: bar >= 10 mm, spacing <= 200 mm';
+  } else {
+    final ok = vBar >= 10 && vSpace <= 200;
+    seismicVerticalBarCheck =
+        '${ok ? 'OK' : 'FAIL'} bar ${_n(vBar)} mm, spacing ${_n(vSpace)} mm - '
+        '6-8-3-3-1, p.6-91: >= 10 mm and <= 200 mm';
+  }
+
+  final String seismicHorizontalCheck;
+  if (seismic == null) {
+    seismicHorizontalCheck = 'REVIEW: enter t and L | 6-8-3-3-2, p.6-91';
+  } else {
+    final governs = seismic.horizontalFromSeismic ? '6-8-3-3-2' : '6-5-2-2';
+    seismicHorizontalCheck =
+        'As,h >= ${_n(seismic.horizontalRequiredMm2)} mm2 - $governs governs; '
+        '6-5-2-2 asks ${seismic.horizontal65Pct.toStringAsFixed(2)} % (p 6-62), '
+        '6-8-3-3-2 asks 0.25 % (p.6-91). Not checked against a provided area: '
+        'the wall row carries no horizontal steel';
+  }
+
+  final hBar = w.hBarDiaMm, hSpace = w.hBarSpacingMm;
+  final String seismicHorizontalBarCheck;
+  if (hBar == null || hSpace == null) {
+    seismicHorizontalBarCheck =
+        'REVIEW: enter the horizontal bar diameter and spacing (mm) - '
+        '6-8-3-3-2, p.6-91: bar >= 10 mm, spacing <= 200 mm';
+  } else {
+    final ok = hBar >= 10 && hSpace <= 200;
+    seismicHorizontalBarCheck =
+        '${ok ? 'OK' : 'FAIL'} bar ${_n(hBar)} mm, spacing ${_n(hSpace)} mm - '
+        '6-8-3-3-2, p.6-91: >= 10 mm and <= 200 mm';
+  }
+
+  final String seismicTieCheck;
+  if (seismic == null) {
+    seismicTieCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-2, p.6-91';
+  } else if (!seismic.tieApplies) {
+    seismicTieCheck =
+        'not required: the vertical distributed steel is '
+        '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, not over '
+        '1 % - 6-8-3-3-2 (ties item), p.6-91';
+  } else {
+    seismicTieCheck =
+        'REQUIRED: closed ties >= ${_n(seismic.tieMinMm)} mm '
+        '${seismic.tieFromBar ? '(0.25 d_b, above the 8 mm floor)' : '(the 8 mm floor; 0.25 d_b needs the bar)'}, '
+        'crossing the wall thickness, >= ${seismic.tiePointsPerM2} points per '
+        'm2 - the vertical steel is over 1 % (6-8-3-3-2, p.6-91)';
+  }
+
+  // 6-5-2-2-1, printed p.6-61: «على ألا تقل نسبة التسليح الرأسي الكلي عن
+  // ٠٫٤٠٪» - a floor on the TOTAL vertical steel, the distributed bars plus the
+  // concentrated ones at the ends. It is not a floor on the distributed steel,
+  // so the two are separate rows: the distributed steel has its own minimum
+  // (Table 6-14 and the seismic floor of 6-8-3-3-1), and this one is on their
+  // sum with the concentrated steel.
+  final double? totalVerticalMinMm2 = ac != null ? 0.004 * ac : null;
+  final double? endSteelMm2 = w.endSteelMm2;
+  final String seismicTotalVerticalCheck;
+  if (totalVerticalMinMm2 == null || asProvided == null) {
+    seismicTotalVerticalCheck =
+        'REVIEW: enter t, L and rho | 6-5-2-2-1, p.6-61';
+  } else if (asProvided >= totalVerticalMinMm2) {
+    seismicTotalVerticalCheck =
+        'OK the distributed steel alone is ${_n(asProvided)} mm2, over the '
+        '${_n(totalVerticalMinMm2)} mm2 that 0.40 % of Ac asks for the whole '
+        'vertical steel (6-5-2-2-1, p.6-61)';
+  } else if (endSteelMm2 == null) {
+    seismicTotalVerticalCheck =
+        'REVIEW: the distributed steel is ${_n(asProvided)} mm2 of the '
+        '${_n(totalVerticalMinMm2)} mm2 that 0.40 % of Ac asks for the total '
+        'vertical steel (6-5-2-2-1, p.6-61). Enter the concentrated bars at the '
+        'ends: they count toward it, and nothing here assumes the ends hold none';
+  } else {
+    final total = asProvided + endSteelMm2;
+    seismicTotalVerticalCheck =
+        '${total >= totalVerticalMinMm2 ? 'OK' : 'FAIL'} distributed '
+        '${_n(asProvided)} + the two ends ${_n(endSteelMm2)} = ${_n(total)} mm2 '
+        'against ${_n(totalVerticalMinMm2)} mm2, 0.40 % of Ac for the total '
+        'vertical steel (6-5-2-2-1, p.6-61)';
+  }
+
+  // 6-8-3-3-3 prints no ratio and no diameter: it points at figure (6-43). The
+  // engine places no bars and the row has no plan to read corners and
+  // intersections from, so this is a requirement the reader has to detail, and
+  // it says so instead of printing a number nothing derives.
+  const seismicConcentratedCheck =
+      'REVIEW: concentrated vertical steel at every wall end, at corners and '
+      'where walls intersect, per figure 6-43, with its ties per 6-8-2-3-2 - '
+      '6-8-3-3-3, p.6-91. The clause prints no ratio for it and the engine '
+      'places no bars';
 
   // AL, AM, AN: the interaction points, on the section as a column.
   final kaCbd = c.ka * c.cbd;
@@ -652,6 +900,14 @@ WallDesign designWall(WallInput w, WallConfig c) {
     barSpacingMm: barSpacingMm,
     asProvidedPerFaceMm2: asProvidedPerFace,
     steelSpacingCheck: steelSpacingCheck,
+    seismic: seismic,
+    seismicVerticalCheck: seismicVerticalCheck,
+    seismicVerticalBarCheck: seismicVerticalBarCheck,
+    seismicHorizontalCheck: seismicHorizontalCheck,
+    seismicHorizontalBarCheck: seismicHorizontalBarCheck,
+    seismicTieCheck: seismicTieCheck,
+    seismicTotalVerticalCheck: seismicTotalVerticalCheck,
+    seismicConcentratedCheck: seismicConcentratedCheck,
   );
 }
 

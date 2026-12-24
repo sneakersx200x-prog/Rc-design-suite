@@ -141,6 +141,435 @@ WallThickness wallThickness({
 
 /// The critical-region length of a ductile wall, with the cap the clause puts
 /// on it.
+/// The seismic minimum reinforcement of a shear wall: cl 6-8-3-3 «تسليح حوائط
+/// القص» on printed p.6-91 (PDF 284, offset +193), with its three sub-clauses.
+///
+/// The numbers, as the page prints them:
+///   6-8-3-3-1 (أ)  vertical distributed steel, both faces, ≥ 0.25 % of the
+///                  section — «أدنى نسبة للتسليح الرأسي الكلى الموزع بالوجهين»
+///   6-8-3-3-1 (ب)  vertical bar ≥ 10 mm, vertical spacing ≤ 200 mm
+///   6-8-3-3-2 (أ)  horizontal distributed steel, total, ≥ 0.25 %
+///   6-8-3-3-2 (ب)  horizontal bar ≥ 10 mm, horizontal spacing ≤ 200 mm
+///   6-8-3-3-2 (ج)  when the vertical distributed steel is over 1 % of the
+///                  section: closed ties not smaller than 8 mm or 0.25 of the
+///                  vertical bar, whichever is larger, crossing the wall's
+///                  thickness, at least 4 points per square metre
+///   6-8-3-3-3 (أ)  concentrated vertical steel at every wall end, at corners
+///                  and where walls intersect, per figure (6-43)
+///   6-8-3-3-3 (د)  the concentrated bars' ties per 6-8-2-3-2
+///
+/// **This is a floor, and it is not a replacement for 6-5.** 6-8-3-1 (ب) on
+/// printed 6-90 lets a seismic wall use the provisions of 6-5 only within the
+/// limits of 6-8, so the wall is designed by 6-5 *and* carries these minimums,
+/// and where the two ask for different amounts of steel the larger governs.
+/// Dropping 6-5 because 6-8-3-3 exists would be the same error in the other
+/// direction: a quarter of a per cent is far below what 6-5 usually asks, so in
+/// most walls 6-5 governs and this changes nothing. The walls it does change
+/// are the ones whose Table 6-14 row is below 0.25 % — with high-strength steel
+/// that row is 0.15 % to 0.18 % — and those are exactly the walls a 6-5-only
+/// check passes while the seismic clause refuses them.
+///
+/// Two of the numbers cannot be read off the section: a bar diameter and a
+/// spacing are not fixed by a steel percentage. Those come in as optional
+/// inputs and, when nobody has given them, the row says what it needs instead
+/// of assuming 10 mm or 200 mm.
+class WallSeismicMinimums {
+  const WallSeismicMinimums({
+    required this.acMm2,
+    required this.verticalSeismicMm2,
+    required this.vertical65Mm2,
+    required this.verticalRequiredMm2,
+    required this.verticalFromSeismic,
+    required this.verticalProvidedMm2,
+    required this.verticalOk,
+    required this.verticalBarMm,
+    required this.verticalSpacingMm,
+    required this.verticalBarOk,
+    required this.verticalSpacingOk,
+    required this.horizontal65Pct,
+    required this.horizontal65Mm2,
+    required this.horizontalSeismicMm2,
+    required this.horizontalRequiredMm2,
+    required this.horizontalFromSeismic,
+    required this.horizontalBarMm,
+    required this.horizontalSpacingMm,
+    required this.horizontalBarOk,
+    required this.horizontalSpacingOk,
+    required this.tieApplies,
+    required this.tieTriggerMm2,
+    required this.tieMinMm,
+    required this.tieFromBar,
+    required this.tiePointsPerM2,
+  });
+
+  /// The gross wall section the percentages are taken on, t × Lw, mm².
+  final double acMm2;
+
+  /// 6-8-3-3-1 (أ): the seismic floor itself, 0.25 % of [acMm2].
+  final double verticalSeismicMm2;
+
+  /// What 6-5 asks for the same steel, from the same clause the engine already
+  /// computes (Table 6-14 p.6-62, or the 0.5 % floor on A_creq of 6-5-2-2).
+  final double vertical65Mm2;
+
+  /// The larger of the two, which is the number the wall has to meet.
+  final double verticalRequiredMm2;
+
+  /// True when the seismic floor is the one that governs, false when 6-5 is.
+  final bool verticalFromSeismic;
+
+  /// The steel the row's ρ gives, both faces together.
+  final double verticalProvidedMm2;
+  final bool verticalOk;
+
+  /// 6-8-3-3-1 (ب): null until someone gives the bar, because a percentage does
+  /// not fix a diameter or a spacing.
+  final double? verticalBarMm;
+  final double? verticalSpacingMm;
+  final bool? verticalBarOk;
+  final bool? verticalSpacingOk;
+
+  /// 6-8-3-3-2 (أ): the horizontal requirement of 6-5-2-2 (0.30 % mild steel,
+  /// 0.25 % high-strength) against the 0.25 % seismic floor.
+  final double horizontal65Pct;
+  final double horizontal65Mm2;
+  final double horizontalSeismicMm2;
+  final double horizontalRequiredMm2;
+  final bool horizontalFromSeismic;
+
+  /// 6-8-3-3-2 (ب).
+  final double? horizontalBarMm;
+  final double? horizontalSpacingMm;
+  final bool? horizontalBarOk;
+  final bool? horizontalSpacingOk;
+
+  /// 6-8-3-3-2 (ج): the ties are required when the vertical distributed steel
+  /// is over 1 % of the section, and 1 % of [acMm2] is where that line falls.
+  final bool tieApplies;
+  final double tieTriggerMm2;
+
+  /// The tie diameter: 8 mm, or 0.25 of the vertical bar when that is larger.
+  final double tieMinMm;
+
+  /// True when the 0.25 d_b term is the one above 8 mm, so the row can say
+  /// which of the two it printed.
+  final bool tieFromBar;
+  final int tiePointsPerM2;
+}
+
+/// The seismic minimums of a wall, and the governing comparison against 6-5.
+///
+/// [vertical65Mm2] and [horizontal65Pct] are the 6-5 numbers the caller has
+/// already computed; this function does not recompute them, because two
+/// computations of the same minimum would be two truths about one wall.
+WallSeismicMinimums wallSeismicMinimums({
+  required double acMm2,
+  required double verticalProvidedMm2,
+  required double vertical65Mm2,
+  required double horizontal65Pct,
+  double? verticalBarMm,
+  double? verticalSpacingMm,
+  double? horizontalBarMm,
+  double? horizontalSpacingMm,
+}) {
+  final verticalSeismic = WallsEngine.seismicVerticalMinPct / 100.0 * acMm2;
+  final verticalRequired = math.max(vertical65Mm2, verticalSeismic);
+  final horizontalSeismic = WallsEngine.seismicHorizontalMinPct / 100.0 * acMm2;
+  final horizontal65 = horizontal65Pct / 100.0 * acMm2;
+  final horizontalRequired = math.max(horizontal65, horizontalSeismic);
+  final tieTrigger = WallsEngine.seismicTieTriggerPct / 100.0 * acMm2;
+  final tieFromBar =
+      verticalBarMm != null &&
+      WallsEngine.seismicTieBarFraction * verticalBarMm >
+          WallsEngine.seismicTieMinMm;
+  return WallSeismicMinimums(
+    acMm2: acMm2,
+    verticalSeismicMm2: verticalSeismic,
+    vertical65Mm2: vertical65Mm2,
+    verticalRequiredMm2: verticalRequired,
+    verticalFromSeismic: verticalSeismic > vertical65Mm2,
+    verticalProvidedMm2: verticalProvidedMm2,
+    verticalOk: verticalProvidedMm2 >= verticalRequired,
+    verticalBarMm: verticalBarMm,
+    verticalSpacingMm: verticalSpacingMm,
+    verticalBarOk: verticalBarMm == null
+        ? null
+        : verticalBarMm >= WallsEngine.seismicMinBarMm,
+    verticalSpacingOk: verticalSpacingMm == null
+        ? null
+        : verticalSpacingMm <= WallsEngine.seismicMaxSpacingMm,
+    horizontal65Pct: horizontal65Pct,
+    horizontal65Mm2: horizontal65,
+    horizontalSeismicMm2: horizontalSeismic,
+    horizontalRequiredMm2: horizontalRequired,
+    horizontalFromSeismic: horizontalSeismic > horizontal65,
+    horizontalBarMm: horizontalBarMm,
+    horizontalSpacingMm: horizontalSpacingMm,
+    horizontalBarOk: horizontalBarMm == null
+        ? null
+        : horizontalBarMm >= WallsEngine.seismicMinBarMm,
+    horizontalSpacingOk: horizontalSpacingMm == null
+        ? null
+        : horizontalSpacingMm <= WallsEngine.seismicMaxSpacingMm,
+    tieApplies: verticalProvidedMm2 > tieTrigger,
+    tieTriggerMm2: tieTrigger,
+    tieMinMm: tieFromBar
+        ? WallsEngine.seismicTieBarFraction * verticalBarMm
+        : WallsEngine.seismicTieMinMm,
+    tieFromBar: tieFromBar,
+    tiePointsPerM2: WallsEngine.seismicTiePointsPerM2,
+  );
+}
+
+/// What 6-5 asks for the wall's steel, in mm², with the case that decided it.
+///
+/// Table 6-14 has three cases, and which one applies is the state of the
+/// section, not the sign of the moment. The stress at each face decides it: a
+/// section in full tension, a section in full compression, or a section bent on
+/// one face. Reading only the moment's sign put every wall on the third row,
+/// and the first row asks for 0.80 per cent against its 0.25.
+///
+/// Two requirements on two different areas are kept apart, so a screen can say
+/// which one governs: the table row is a percentage of the gross wall section
+/// (Ac), and the 0.5 per cent floor of 6-5-2-2 is a percentage of A_creq, the
+/// concrete area the axial capacity needs — which is what the walls sheet's own
+/// As_min multiplies (0.005 × areq). Putting the floor on Ac instead would ask
+/// for steel the sheet never asked for, and hiding the two behind one ratio
+/// would print a percentage that belongs to neither area.
+class SixFiveSteel {
+  const SixFiveSteel({
+    required this.ac,
+    required this.caseRatio,
+    required this.caseName,
+    required this.aCreq,
+    required this.asMinCase,
+    required this.asMinFloor,
+    required this.asMinTotalMm2,
+    required this.floorGoverns,
+    required this.axialFactor,
+  });
+
+  final double ac;
+  final double caseRatio;
+  final String caseName;
+  final double aCreq;
+  final double asMinCase;
+  final double asMinFloor;
+  final double asMinTotalMm2;
+  final bool floorGoverns;
+  final double axialFactor;
+}
+
+SixFiveSteel sixFiveSteel({
+  required double t,
+  required double lw,
+  required double n,
+  required double m,
+  required double fcu,
+  required double fy,
+  required double k,
+  required double hw,
+}) {
+  final ac = t * lw;
+  final highStrength = fy >= 350.0;
+  final zGross = t * lw * lw / 6.0; // mm3
+  final sigmaAxial = n * 1000.0 / ac; // N/mm2, positive compression
+  final sigmaBend = m.abs() * 1e6 / zGross;
+  final sigmaOne = sigmaAxial - sigmaBend;
+  final sigmaTwo = sigmaAxial + sigmaBend;
+  final fullTension = sigmaOne <= 0 && sigmaTwo <= 0;
+  final fullCompression = sigmaOne > 0 && sigmaTwo > 0;
+  final double caseRatio;
+  if (fullTension) {
+    // 0.80 per cent for mild steel, 0.45 for high strength, both ways.
+    caseRatio = highStrength ? 0.45 : 0.80;
+  } else if (fullCompression) {
+    caseRatio = 0.40;
+  } else if (!highStrength) {
+    caseRatio = 0.25;
+  } else if (fcu <= 30.0) {
+    caseRatio = 0.15;
+  } else if (fcu >= 40.0) {
+    caseRatio = 0.18;
+  } else {
+    caseRatio = 0.15 + 0.03 * (fcu - 30.0) / 10.0;
+  }
+  final caseName = fullTension
+      ? 'the whole section in tension'
+      : fullCompression
+      ? 'the whole section in compression'
+      : 'the section bent on one face';
+  final slendernessRatio = k * hw / (32.0 * t);
+  final axialFactor = 1.0 - slendernessRatio * slendernessRatio;
+  final aCreq = n > 0
+      ? n * 1000.0 / (0.8 * 0.35 * fcu * axialFactor)
+      : 0.0; // mm2, eq 6-56 inverted for the area
+  final asMinCase = caseRatio / 100.0 * ac;
+  final asMinFloor = 0.5 / 100.0 * aCreq;
+  return SixFiveSteel(
+    ac: ac,
+    caseRatio: caseRatio,
+    caseName: caseName,
+    aCreq: aCreq,
+    asMinCase: asMinCase,
+    asMinFloor: asMinFloor,
+    asMinTotalMm2: math.max(asMinCase, asMinFloor),
+    floorGoverns: asMinFloor >= asMinCase,
+    axialFactor: axialFactor,
+  );
+}
+
+/// The six rows of cl 6-8-3-3, one per requirement, each carrying its clause
+/// and page. Kept beside the numbers so a screen cannot print a requirement
+/// without the clause that asks it.
+List<StepValue> seismicMinimumSteps(
+  WallSeismicMinimums m, {
+  required double rhoPct,
+  required bool? seismicWall,
+}) {
+  final out = <StepValue>[];
+  // Whether the clause is required at all is a question about the wall, not
+  // about the steel: cl 6-8-1 and 6-8-3-1 (ب) scope 6-8 to the seismic system.
+  // A wall stated as not seismic still gets the numbers, and the row says they
+  // are what the clause would ask.
+  final scope = seismicWall == false
+      ? ' · والحائط متقال إنه مش جزء من النظام المقاوم للزلازل (6-8-1)، فالبند مش واجب عليه والأرقام دي اللي كان هيطلبها'
+      : '';
+
+  // 6-8-3-3-1 (أ) — vertical distributed steel, and the governing comparison
+  // against 6-5 in the same sentence, because the wall has to meet both.
+  final vShort = m.verticalRequiredMm2 - m.verticalProvidedMm2;
+  out.add(
+    StepValue.computed(
+      'seismic_vertical',
+      '6-8-3-3-1 (أ) ص.٦-٩١: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
+          '${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
+          ' · و6-5 طالب ${fmt(m.vertical65Mm2, 0)} مم²'
+          ' · الحاكم: ${m.verticalFromSeismic ? "الحد الزلزالي 6-8-3-3-1" : "بند 6-5"}'
+          ' = ${fmt(m.verticalRequiredMm2, 0)} مم²'
+          ' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
+          '${m.verticalOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
+          '$scope',
+      StepBasis.code,
+    ),
+  );
+
+  // 6-8-3-3-1 (ب) — the bar and the spacing.
+  final vb = m.verticalBarMm, vs = m.verticalSpacingMm;
+  if (vb == null || vs == null) {
+    out.add(
+      const StepValue.notComputed(
+        'seismic_vertical_bar',
+        'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) ص.٦-٩١: القطر ≥ ١٠ مم '
+            'والتباعد ≤ ٢٠٠ مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
+      ),
+    );
+  } else {
+    final ok = m.verticalBarOk! && m.verticalSpacingOk!;
+    out.add(
+      StepValue.computed(
+        'seismic_vertical_bar',
+        '6-8-3-3-1 (ب) ص.٦-٩١: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} ١٠ مم'
+            ' · التباعد ${fmt(vs, 0)} مم ${m.verticalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
+            ' — ${ok ? "مقبول" : "مرفوض"}',
+        StepBasis.code,
+      ),
+    );
+  }
+
+  // 6-8-3-3-2 (أ) — horizontal distributed steel. The sheet carries no column
+  // for the horizontal steel provided, so this row is the requirement and says
+  // which clause produced it; it is not a check against an entered area.
+  out.add(
+    StepValue.computed(
+      'seismic_horizontal',
+      '6-8-3-3-2 (أ) ص.٦-٩١: الأفقي الموزع الكلي ≥ ٠٫٢٥٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
+          ' · و6-5-2-2 طالب ${fmt(m.horizontal65Pct, 2)}٪ = ${fmt(m.horizontal65Mm2, 0)} مم²'
+          ' · الحاكم: ${m.horizontalFromSeismic ? "الحد الزلزالي 6-8-3-3-2" : "بند 6-5-2-2"}'
+          ' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
+          ' · والشيت مفيهوش خانة للتسليح الأفقي المُدخل، فالسطر بيقول المطلوب ومش بيقارنه بمُدخل'
+          '$scope',
+      StepBasis.code,
+    ),
+  );
+
+  // 6-8-3-3-2 (ب).
+  final hb = m.horizontalBarMm, hs = m.horizontalSpacingMm;
+  if (hb == null || hs == null) {
+    out.add(
+      const StepValue.notComputed(
+        'seismic_horizontal_bar',
+        'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) ص.٦-٩١: القطر ≥ ١٠ مم '
+            'والتباعد ≤ ٢٠٠ مم.',
+      ),
+    );
+  } else {
+    final ok = m.horizontalBarOk! && m.horizontalSpacingOk!;
+    out.add(
+      StepValue.computed(
+        'seismic_horizontal_bar',
+        '6-8-3-3-2 (ب) ص.٦-٩١: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} ١٠ مم'
+            ' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
+            ' — ${ok ? "مقبول" : "مرفوض"}',
+        StepBasis.code,
+      ),
+    );
+  }
+
+  // 6-8-3-3-2 (ج) — the ties, and the 1 % line that turns them on.
+  if (!m.tieApplies) {
+    out.add(
+      StepValue.computed(
+        'seismic_ties',
+        '6-8-3-3-2 (ج) ص.٦-٩١: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن ١٪ من المقطع، '
+            'والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² مقابل ١٪ = '
+            '${fmt(m.tieTriggerMm2, 0)} مم²'
+            ' · ولو زاد: كانتون مغلق ≥ ٨ مم أو ٠٫٢٥ من قطر السيخ الرأسي أيهما أكبر، مخترق لسمك الحائط، '
+            'بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
+            '$scope',
+        StepBasis.code,
+      ),
+    );
+  } else {
+    final which = m.tieFromBar
+        ? '٠٫٢٥ × قطر السيخ ${fmt(m.verticalBarMm!, 0)} = ${fmt(m.tieMinMm, 0)} مم، أكبر من ٨ مم'
+        : (m.verticalBarMm == null
+              ? 'الحد ٨ مم؛ و٠٫٢٥ × قطر السيخ مش معروف لأن القطر مش مُدخل'
+              : 'الحد ٨ مم، و٠٫٢٥ × قطر السيخ ${fmt(WallsEngine.seismicTieBarFraction * m.verticalBarMm!, 1)} مم أقل منه');
+    out.add(
+      StepValue.computed(
+        'seismic_ties',
+        '6-8-3-3-2 (ج) ص.٦-٩١: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من ١٪ '
+            '(${fmt(m.verticalProvidedMm2, 0)} > ${fmt(m.tieTriggerMm2, 0)} مم²)'
+            ' · كانتون مغلق ≥ ${fmt(m.tieMinMm, 0)} مم ($which)'
+            ' · مخترق لسمك الحائط بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
+            '$scope',
+        StepBasis.code,
+      ),
+    );
+  }
+
+  // 6-8-3-3-3 — the concentrated steel at the ends, the corners and the
+  // intersections, and its ties. The clause prints no ratio and no diameter for
+  // it: it points at figure (6-43). The engine does not place bars, and the
+  // guide's input has no plan to read corners and intersections from, so this
+  // row states the requirement and says what is not computed. Writing 12 mm
+  // here would be a number with no page behind it.
+  out.add(
+    const StepValue.notComputed(
+      'seismic_concentrated',
+      'REVIEW: 6-8-3-3-3 (أ) ص.٦-٩١ بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
+          'وكذلك عند الأركان وأماكن تقاطعات الحوائط حسب شكل (٦-٤٣)، و(د) بيربط أسياخ التركيز '
+          'بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحرك مش بيوزّع أسياخ، '
+          'ومدخلات الدليل مفيهاش مخطط يقرأ منه الأركان والتقاطعات — فالسطر بيسمّي الشرط ومش بيحسب أسياخ.',
+    ),
+  );
+
+  return out;
+}
+
+/// The guide's step list for a wall: what each clause asks and what the numbers
+/// in front of you answer.
 ///
 /// Read from the critical-region definition in the seismic chapter, printed
 /// p.6-78 with figure 6-5, in the OCR index at PDF page 271: the length is not
@@ -248,6 +677,16 @@ class WallInput {
   final bool? seismicWall;
   final int? exposureClass; // 1..4, Table 4-13 p.4-72
   final int? fireMin; // minutes, Table 2-29 p.2-41
+
+  // The four numbers the seismic minimums of 6-8-3-3 need and a steel
+  // percentage does not give: the bar diameter and the spacing of the
+  // distributed steel, in each direction. Null means nobody has said, and the
+  // row for that requirement says so instead of reading 10 mm or 200 mm into
+  // the blank.
+  final double? verticalBarMm; // 6-8-3-3-1 (ب)
+  final double? verticalSpacingMm; // 6-8-3-3-1 (ب)
+  final double? horizontalBarMm; // 6-8-3-3-2 (ب)
+  final double? horizontalSpacingMm; // 6-8-3-3-2 (ب)
   const WallInput({
     required this.t,
     required this.hw,
@@ -271,6 +710,10 @@ class WallInput {
     /// They are two numbers and one field cannot carry both: the workbook keeps
     /// hw = 15000 (total) and hu = 2800 (clear) apart for the same wall.
     this.huMm,
+    this.verticalBarMm,
+    this.verticalSpacingMm,
+    this.horizontalBarMm,
+    this.horizontalSpacingMm,
   });
 }
 
@@ -294,6 +737,18 @@ class WallsEngine {
   // The sheet's clear cover for walls, cov_w: AH10 = 41 = cov_w + d_cs + d_c/2
   // with d_cs = 8 and d_c = 16, so cov_w = 25 mm.
   static const clearCover = 25.0;
+
+  // The seismic minimums of a shear wall, cl 6-8-3-3 printed p.6-91. One
+  // constant per printed number, so the sentence that prints a number and the
+  // comparison that uses it cannot drift apart.
+  static const seismicVerticalMinPct = 0.25; // 6-8-3-3-1 (أ)
+  static const seismicHorizontalMinPct = 0.25; // 6-8-3-3-2 (أ)
+  static const seismicMinBarMm = 10.0; // 6-8-3-3-1 (ب) و 6-8-3-3-2 (ب)
+  static const seismicMaxSpacingMm = 200.0; // 6-8-3-3-1 (ب) و 6-8-3-3-2 (ب)
+  static const seismicTieMinMm = 8.0; // 6-8-3-3-2 (ج)
+  static const seismicTieBarFraction = 0.25; // 6-8-3-3-2 (ج)
+  static const seismicTiePointsPerM2 = 4; // 6-8-3-3-2 (ج)
+  static const seismicTieTriggerPct = 1.0; // 6-8-3-3-2 (ج)
 
   /// k from eq 6-54-a/b/c (more than one horizontal support) or 6-55-a/b/c
   /// (a single support wall), pages 6-59 and 6-60.
@@ -471,58 +926,30 @@ class WallsEngine {
 
     // The wall's own steel rules, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
     // They are needed by the method gate (٥) as well as by steps ٩ and ١٠.
+    // The wall's own steel rules, 6-5-2-2-1-2 printed p.6-61 and Table 6-14
+    // p.6-62. They are needed by the method gate (٥) as well as by steps ٩ and
+    // ١٠, and they are computed once, in sixFiveSteel, because the design
+    // engine asks the same question and the seismic row compares against it.
     final ac = i.t * i.lw; // gross wall section, mm2
     final highStrength = i.fy >= 350.0;
-    // Table 6-14 has three cases, and which one applies is the state of the
-    // section, not the sign of the moment. The stress at each face decides it:
-    // a section in full tension, a section in full compression, or a section
-    // bent on one face. Reading only the moment's sign put every wall on the
-    // third row, and the first row asks for 0.80 per cent against its 0.25.
-    final zGross = i.t * i.lw * i.lw / 6.0; // mm3
-    final sigmaAxial = i.n * 1000.0 / ac; // N/mm2, positive compression
-    final sigmaBend = i.m.abs() * 1e6 / zGross;
-    final sigmaOne = sigmaAxial - sigmaBend;
-    final sigmaTwo = sigmaAxial + sigmaBend;
-    final bool fullTension = sigmaOne <= 0 && sigmaTwo <= 0;
-    final bool fullCompression = sigmaOne > 0 && sigmaTwo > 0;
-    final double caseRatio;
-    if (fullTension) {
-      // 0.80 per cent for mild steel, 0.45 for high strength, both ways.
-      caseRatio = highStrength ? 0.45 : 0.80;
-    } else if (fullCompression) {
-      caseRatio = 0.40;
-    } else if (!highStrength) {
-      caseRatio = 0.25;
-    } else if (i.fcu <= 30.0) {
-      caseRatio = 0.15;
-    } else if (i.fcu >= 40.0) {
-      caseRatio = 0.18;
-    } else {
-      caseRatio = 0.15 + 0.03 * (i.fcu - 30.0) / 10.0;
-    }
-    final caseName = fullTension
-        ? 'the whole section in tension'
-        : fullCompression
-        ? 'the whole section in compression'
-        : 'the section bent on one face';
-    // Two requirements, on two different areas, and they are kept apart so the
-    // screen can say which one governs:
-    //   the table row is a percentage of the gross wall section (Ac), and
-    //   the 0.5 per cent floor is the minimum-steel clause's (6-5-2-2) and it
-    //   is a percentage of A_creq, the concrete area the axial capacity needs,
-    //   which is what the walls sheet's own As_min multiplies (0.005 * areq).
-    // Putting the floor on Ac instead would ask for steel the sheet never
-    // asked for, and hiding the two behind one ratio would print a percentage
-    // that belongs to neither area.
-    final slendernessRatio = k * i.hw / (32.0 * i.t);
-    final axialFactor = 1.0 - slendernessRatio * slendernessRatio;
-    final aCreq = i.n > 0
-        ? i.n * 1000.0 / (0.8 * 0.35 * i.fcu * axialFactor)
-        : 0.0; // mm2, eq 6-56 inverted for the area
-    final asMinCase = caseRatio / 100.0 * ac;
-    final asMinFloor = 0.5 / 100.0 * aCreq;
-    final asMinTotalMm2 = math.max(asMinCase, asMinFloor);
-    final floorGoverns = asMinFloor >= asMinCase;
+    final s65 = sixFiveSteel(
+      t: i.t,
+      lw: i.lw,
+      n: i.n,
+      m: i.m,
+      fcu: i.fcu,
+      fy: i.fy,
+      k: k,
+      hw: i.hw,
+    );
+    final caseRatio = s65.caseRatio;
+    final caseName = s65.caseName;
+    final aCreq = s65.aCreq;
+    final asMinCase = s65.asMinCase;
+    final asMinFloor = s65.asMinFloor;
+    final asMinTotalMm2 = s65.asMinTotalMm2;
+    final floorGoverns = s65.floorGoverns;
+    final axialFactor = s65.axialFactor;
     final asProvided = i.rho / 100.0 * ac;
 
     // ٥ — simplified method gate, 6-5-2-1-2 p.6-60. Its verdict is carried
@@ -890,11 +1317,33 @@ class WallsEngine {
         ductile
             ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبّق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥ (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
             : 'حائط قصير (خطوة ٢): الكود بيصنّفه ص.٦-٧٨ ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
-                  ' · تسليح ٦-٨-٣-٣ العام ينطبق (رأسي وأفقي ≥ ٠٫٢٥٪ وتباعد ≤ ٢٠٠، وتركيز عند النهايات ≥ ١٢ مم)'
+                  ' · تسليح 6-8-3-3 العام ينطبق: الستة سطور اللي بعده، كل شرط بسنده (ص.٦-٩١)'
                   ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (ص.٦-٨٠ وص.٦-٩٣)'
                   ' · مفيش بند تفصيلي للحوائط القصيرة بعد ص.٦-٨٠'
                   ' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥',
         StepBasis.code,
+      ),
+    );
+
+    // ١٥ب — الحد الأدنى الزلزالي للتسليح، 6-8-3-3 على ص.٦-٩١: ستة سطور، سطر
+    // لكل شرط، والسطر الأول بيحكم بينه وبين 6-5. البند ده مش بديل عن 6-5:
+    // 6-8-3-1 (ب) على ص.٦-٩٠ بيسمح باستخدام 6-5 جوه حدود 6-8، فالحيط
+    // بيتصمم بـ6-5 وبيشيل الحد الزلزالي، والأكبر بيحكم. الأرقام بتاعة 6-5
+    // اللي فوق زي ما هي — مفيش سطر هنا بيشيلها ولا بيضعّفها.
+    out.addAll(
+      seismicMinimumSteps(
+        wallSeismicMinimums(
+          acMm2: ac,
+          verticalProvidedMm2: asProvided,
+          vertical65Mm2: asMinTotalMm2,
+          horizontal65Pct: hRatio,
+          verticalBarMm: i.verticalBarMm,
+          verticalSpacingMm: i.verticalSpacingMm,
+          horizontalBarMm: i.horizontalBarMm,
+          horizontalSpacingMm: i.horizontalSpacingMm,
+        ),
+        rhoPct: i.rho,
+        seismicWall: i.seismicWall,
       ),
     );
 

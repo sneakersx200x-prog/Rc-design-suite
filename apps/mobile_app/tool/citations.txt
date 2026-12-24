@@ -467,6 +467,43 @@
 #   6-8-3-1 is «المجال»: (أ) the field, (ب) 6-9 may be used only within this
 #   clause's limits. 6-8-3-2 is «الأبعاد الخرسانية»: not less than 1/10 of the
 #   clear storey height in the critical region, with 6-1-2-5.
+6-8-3-1
+6-8-3-2
+# verified - 203 6-8-3-3, read on printed p.6-91 (PDF 284, offset +193) from 300
+#   dpi crops of the page, sha256 of the print
+#   322001330e316b4caf0adf09b9f7bf982b8e13e37f5956961f548957b4a8ec84. The
+#   reading is recorded in docs/references/wall-seismic-minimums-2025.md, made
+#   by the seismic-engine pass that owns the wall clauses; this file cites it.
+#   «تسليح حوائط القص»: two layers of steel on both faces, the distributed
+#   vertical and horizontal steel per 6-8-3-3-1 and 6-8-3-3-2, and concentrated
+#   vertical steel per 6-8-3-3-3. 6-8-3-3-1: total vertical distributed steel on
+#   both faces >= 0.25 % of the section, bar >= 10 mm, vertical spacing
+#   <= 200 mm. 6-8-3-3-2: horizontal distributed >= 0.25 %, bar >= 10 mm,
+#   spacing <= 200 mm; and where the vertical distributed steel is over 1 % of
+#   the section, closed ties >= 8 mm or 0.25 d_b (the larger), through the
+#   thickness, >= 4 points per square metre. 6-8-3-3-3: concentrated vertical
+#   steel at every wall end, at corners and at wall intersections, figure 6-43,
+#   its ties per 6-8-2-3-2.
+6-8-3-3
+6-8-3-3-1
+6-8-3-3-2
+6-8-3-3-3
+# verified - 203 6-56, read on printed p.6-61: Pu = 0.8 [0.35 f_cu A_c
+#   (1 - (kH/32t)^2)], and the k here is the end-restraint factor with three
+#   printed values (0.8 / 1.0 / 2.0), NOT the k of Eqs 6-54/6-55, which is the
+#   effective-length factor. The reading is in apps/mobile_app/guide/READINGS.md
+#   (p.6-61) and the wall guide's card WALL-11 carries the equation. This row
+#   was owed because the wall screen marked the equation unverified while the
+#   repository already held the page and the text.
+6-56
+# verified - 203 6-5-2-2-1, read on printed p.6-61 (PDF 252, footer ٦-٦١): the
+#   heading «التسليح الرأسي» under 6-5-2-2, whose items are the 0.50 % floor on
+#   A_c,req and the 4 % ceiling, the Table (6-14) cases, the 10 mm bar and the
+#   200 mm spacing, and - the line this row is registered for - «على ألا تقل نسبة
+#   التسليح الرأسي الكلي عن ٠٫٤٠٪», a 0.40 % floor on the TOTAL vertical steel
+#   (distributed plus the concentrated bars at the ends), not on the distributed
+#   part alone.
+6-5-2-2-1
 6-9-4
 6-9-4-2
 #   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed
