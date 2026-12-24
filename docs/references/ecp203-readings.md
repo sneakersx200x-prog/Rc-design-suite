@@ -359,16 +359,21 @@ millimetres of the page: the scan cuts it. At 600 dpi the visible part is
 
 > … عما هو مذكور بالبند (٤-٢-١-٢-…
 
-and the last group of the number is past the edge of the paper. **The letter is
-not read, and it is not written here.** The clause it points at is a lettered
-sub-clause of 4-2-1-2, the branch that prints letters: «٤-٢-١-٢-ج» on p.4-10 and
-«٤-٢-١-٢-د» referred to in the body of p.4-62.
+and the last group of the number is past the edge of the paper. **The last group
+is not read, and it is not written here: the target is غير محدد — الرقم مقصوص.**
+The clause it points at is a lettered sub-clause of 4-2-1-2, the branch that prints
+letters: «٤-٢-١-٢-ج» on p.4-10 and «٤-٢-١-٢-د» referred to in the body of p.4-62.
+That tells the reader which branch to look in. It does not tell them which letter.
 
 **Correction, 24 December.** This note first wrote the cross-reference as
-`4-2-1-2-ج` and called it legible at 400 dpi. It was not legible: the tail of
-the line is cut off, and the `-4-` was filled in from the shape of the fragment
-rather than read from it. The clause is **4-2-1-2-ج** (p.4-10), and the sixth
-batch below is recorded under that number.
+`4-2-1-2-ج` and called it legible at 400 dpi. It was not legible: the tail of the
+line is cut off, and the `-4-` was filled in from the shape of the fragment rather
+than read from it. The second correction on the same note: with the tail off the
+paper, the `ج` was then filled in from the lettered-branch rule, which is a guess
+wearing the clothes of an inference. **The record now says the target is not
+determined, and says why.** Nothing is recorded under 4-2-1-2-ج on the strength
+of this cross-reference; that clause was read on its own page (p.4-10) and its
+entry stands on that reading, not on this one.
 
 ## 6-5-1, printed 6-58, PDF 249, offset +191
 
@@ -590,7 +595,7 @@ agent who owns it.
 | 6-8-3-7 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
 | 6-3-1-7 | 6-38 | مطبّق | — |
 | 6-3-1-9 | 6-39 | مطبّق | البنود ١-٦ في `beam_engine.dart`؛ بند ٢ موقوف على سمك البلاطة، وبيقول كده |
-| 6-3-1-10 | 6-39 | جزء | بيحيل على 4-2-1-2-ج (اتقرا على 400 dpi)؛ القاعدة مطبقة، وناقص منها زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
+| 6-3-1-10 | 6-39 | جزء | بيحيل على بند **غير محدد — الرقم مقصوص على الورق**؛ القاعدة نفسها مطبقة، وناقص منها زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
 | 6-5-1 | 6-58 | جزء | سمك ١٢٠ مم مطبّق؛ بند ٣ (٢٫٥٪ من الأحمال الرأسية) مش في الكود |
 | 6-5-3 | 6-63 | مش مطبّق | المحرك بيرفض الفئة بـREVIEW ومبيحسبش حاجة |
 | 6-2-1-3-2 | 6-7 و 6-8 | مطبّق | — |

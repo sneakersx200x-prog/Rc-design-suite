@@ -20,6 +20,21 @@ and page-level «not on this page» calls, all taken from full pages looked at a
 day's rule was stated by the owner of the work: «الحكم بالسلب بيحتاج نفس دقة
 الحكم بالإيجاب، وأعلى».
 
+## A cut-off number is unknown, not inferred
+
+When the print runs off the paper in the middle of a number, that number is
+unknown. A rule about how a branch numbers its levels is not a reading of the
+number: it can suggest a candidate, and it never fills the blank. The record says
+«غير محدد — الرقم مقصوص» and stops. An expected clause sitting in a «verified»
+column is worse than an empty one, because the empty one makes the reader ask and
+the expected one lets them trust it.
+
+Where it came from: the cross-reference inside 6-3-1-10 sits on the last
+millimetre of PDF 230 and the scan cuts its last group. The missing letter was
+filled in as «ج» from the lettered-branch rule of 4-2-1-2 — a guess wearing the
+clothes of an inference. Stated by the owner of the work: «الرقم المقصوص مجهول،
+مش مستنتج. مفيش هدف يتكتب من قاعدة — الهدف يتكتب من صفحة.»
+
 ## A real number on the wrong subject is worse than a number that is not there
 
 The missing number gets caught: a reader looks it up and finds nothing. The real
