@@ -1,12 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 // The slab load on a line must come out of his Beams sheet's own reduction,
 // not a textbook spread. His file prints 49.39 kN/m for Y2 (two 5.0 x 6.0
 // panels at 12.853 kN/m2), so that is the number these tests hold the code to.
 
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   final model = BuildingModel();
 
   test('Y line between two panels matches his 49.39 kN/m', () {

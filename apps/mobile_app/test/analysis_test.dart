@@ -2,11 +2,27 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/analysis_for_model.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 // The Analysis module shows the frames the columns are designed on. What it
 // must never do is show a frame that does not balance: the load put on it and
 // the reactions it gives back have to agree, on every line.
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test('every line has a frame, and every frame balances', () {
     final model = BuildingModel();
     final lines = analysisForModel(model).lines;

@@ -7,12 +7,29 @@ import 'package:astruct/building_model.dart';
 
 import 'loads_fixture.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
 const Map<String, List<String>> targets = {
   'heavy 24': ['Y2', 'Y3'],
   'wide bays': ['X2', 'Y2', 'Y3'],
 };
 
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test('the page agrees with the sweep for the five 400 mm lines', () {
     final cases = <String, BuildingModel>{
       'demo': BuildingModel(),

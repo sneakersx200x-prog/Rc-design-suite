@@ -9,10 +9,27 @@ import 'package:astruct/dxf/column_dxf.dart';
 
 import 'fixtures/his_project.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
 // The beam DXF against the design it was drawn from: the section on the sheet
 // is the section the engine chose, the span is the span in the model, and the
 // links are the design's own spacing.
 void main() {
+  // The project's grades, set once. The app has no fallback for f_cu and f_y:
+  // it was removed on purpose, because a design on grades nobody entered is a
+  // design for another building. A test that wants a designed element has to
+  // give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test('the beam DXF carries the design it was drawn from', () {
     final model = hisProject().model;
     final line = model.beamLines.first;
