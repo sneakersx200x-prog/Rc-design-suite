@@ -262,7 +262,8 @@ double _extent(List<SitePoint> pts, SitePoint axis) {
 
 /// ------------------------------------------------------- the slab bound --
 
-/// The span/depth minimum of 6-2-1-3-2 (p.6-7) (p. 6-7): a/35 simply supported,
+/// The span/depth minimum of 6-2-1-3-2 (p.6-6 carries a/35; p.6-8 carries a/40
+/// and a/45): a/35 simply supported,
 /// a/40 one end continuous, a/45 both ends, with a the shorter side. The clause
 /// gives this minimum and Eq 4-82 together: a panel has to satisfy both.
 const List<double> kMinThicknessDivisor = [35, 40, 45];
@@ -1666,7 +1667,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     LayoutReason(
       'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab '
           'meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of '
-          'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity), and never below the 80 mm of cl. 6-2-1-2-2. The conditions are spans under 6 m, '
+          'cl. 6-2-1-3-2 (p. 6-6 and p. 6-8, a/35 to a/45 by continuity), and never below the 80 mm of cl. 6-2-1-2-2. The conditions are spans under 6 m, '
           'a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module '
           'reads the first two from your inputs, declares the third, and does not check the fourth. The span it is '
           'held to is the bay centre to centre, not the effective span: this module is not given the beam widths, so '
@@ -1677,7 +1678,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         gridRatio.toStringAsFixed(2),
         governingBetaP.toStringAsFixed(2),
       ],
-      'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)',
+      'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-6 and p.6-8, a/35..45)',
     ),
   );
   if (spanLimit != null) {

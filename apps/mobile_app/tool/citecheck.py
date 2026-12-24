@@ -1,6 +1,21 @@
 #!/usr/bin/env python3
 """Check the clause numbers the app cites against a list we have verified.
 
+THE LIST'S FORMAT IS LOAD-BEARING, and two rules in it are not obvious:
+
+  * only a comment in the first column is a group header. A note indented by
+    three spaces ("#   ...") is prose, so evidence can sit under a number
+    without being read as the next group's header.
+  * in the verified and pending groups the whole line is the key, so a number
+    there is a bare number on its own line, with any evidence in indented
+    comments above it. In the workbook, printed and absent groups the key is
+    the part before the first pipe.
+
+Both rules were learned by getting them wrong: a long
+"6-2-1-3-2 | page 6-6 carries a/35" line under verified registered nothing and
+moved four numbers into UNREAD, because the key was the whole line. That is why
+the format is written down here rather than in the memory of whoever hit it.
+
 Why this exists: the app cited the punching clause as 4-2-4-2-3, and there is no
 such clause - the text is 4-2-2-3. The same wrong number was in the workbook, so
 neither was caught by reading the other, and inside one program two files cited
