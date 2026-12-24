@@ -15,8 +15,20 @@
 ///
 /// [level] is 0 for the storey between the base and the first floor, which is
 /// the convention both frames already use.
-int columnBandFor(int level, int floorsPerGroup) =>
-    (level ~/ (floorsPerGroup < 1 ? 1 : floorsPerGroup)) + 1;
+int columnBandFor(int level, int floorsPerGroup) {
+  // A group of zero floors is not a group. A caller that passes 0 is either
+  // uninitialised or means "no grouping", and those are not the same building;
+  // guessing "no grouping" hands back a frame nobody asked for. Pass 1 for one
+  // storey per band.
+  if (floorsPerGroup < 1) {
+    throw ArgumentError.value(
+      floorsPerGroup,
+      'floorsPerGroup',
+      'a storey band needs at least one storey: pass 1 for one storey per band',
+    );
+  }
+  return (level ~/ floorsPerGroup) + 1;
+}
 
 /// The key a column's section is stored under: `C3-G2`, column C3 in band 2.
 String columnSectionKey(String columnId, int level, int floorsPerGroup) =>

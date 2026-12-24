@@ -28,13 +28,18 @@ void main() {
     );
   });
 
+  test('a band of zero floors is refused, not read as one', () {
+    // It used to fall back to one storey a band. That is a zero meaning two
+    // things: an uninitialised value, and "no grouping". They are not the same
+    // building, and a caller that meant one of them would get the other.
+    expect(() => columnBandFor(0, 0), throwsArgumentError);
+    expect(() => columnSectionKey('C1', 3, -2), throwsArgumentError);
+  });
+
   test('the key is the column and its band, and nothing else', () {
     expect(columnSectionKey('C3', 0, 2), 'C3-G1');
     expect(columnSectionKey('C3', 1, 2), 'C3-G1');
     expect(columnSectionKey('C3', 2, 2), 'C3-G2');
-    // A floors-per-group of zero is not a cut at all, and it must not divide
-    // by zero: it is the same as one storey a band.
-    expect(columnSectionKey('C12', 4, 0), 'C12-G5');
     expect(columnSectionKey('C12', 4, 1), 'C12-G5');
   });
 }
