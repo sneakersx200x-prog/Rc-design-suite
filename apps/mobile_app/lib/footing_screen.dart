@@ -597,6 +597,53 @@ class _FootingScreenState extends State<FootingScreen> {
   /// The inputs the design comes from: one row per column, each number the
   /// engineer's own. A field that does not parse keeps the value it had and the
   /// row says so rather than designing on a number nobody typed.
+  /// One of the sheet's assumptions: a label, the number, its unit, the cell it
+  /// comes from and what it drives. The cell is printed because a value that
+  /// came from his workbook should be checkable against it in one look.
+  Widget _assumptionRow(
+    String label,
+    String unit,
+    double value,
+    String cell,
+    String drives,
+    void Function(double) onChanged,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    color: context.palette.ink,
+                  ),
+                ),
+              ),
+              _numField(unit, value, onChanged),
+            ],
+          ),
+          Text(
+            '$cell · $drives',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              height: 1.35,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
@@ -681,6 +728,43 @@ class _FootingScreenState extends State<FootingScreen> {
       SectionLabel(
         trf('{0} COLUMNS', ['${rows.length}']),
         trailing: tr('the design follows these'),
+      ),
+      const SizedBox(height: 12),
+      // The sheet's three assumptions, as fields rather than engine constants.
+      // They were defaults equal to his workbook's values, which is worse than
+      // a wrong default: the numbers were right by coincidence and nothing on
+      // the screen said the value had never been asked for.
+      SectionLabel(
+        tr('The sheet\'s assumptions'),
+        trailing: tr('FROM HIS WORKBOOK'),
+      ),
+      const SizedBox(height: 6),
+      _assumptionRow(
+        tr('Working space'),
+        tr('m'),
+        _project.config.workingSpaceM,
+        'Inputs!C96',
+        tr('drives the excavation and the backfill'),
+        (v) => setState(() => _project.setWorkingSpace(v)),
+      ),
+      _assumptionRow(
+        tr('Blinding thickness'),
+        tr('mm'),
+        _project.config.leanThicknessMm,
+        'Inputs!C95',
+        tr('drives the plain concrete quantity'),
+        (v) => setState(() => _project.setLeanThickness(v)),
+      ),
+      _assumptionRow(
+        tr('Assumed thickness for soil pressure'),
+        tr('m'),
+        _project.config.assumedThicknessM,
+        'Inputs!C93',
+        tr(
+          'مفترض لحساب الوزن: the net allowable pressure is computed on this, '
+          'not on the designed thickness',
+        ),
+        (v) => setState(() => _project.setAssumedThickness(v)),
       ),
       const SizedBox(height: 8),
       for (var i = 0; i < rows.length; i++) _inputRow(i, rows[i]),
