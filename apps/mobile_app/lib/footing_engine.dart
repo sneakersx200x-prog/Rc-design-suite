@@ -1090,14 +1090,21 @@ double _punchDepth(
 FootingsDesign bandFootings([
   FootingsConfig config = const FootingsConfig(qAllow: 200),
 ]) => FootingsDesign(config, [
+  // FB1: the band when the SHORT SIDE governs its width. 2500 kN on a 300 x
+  // 600 column at 200 kPa gives 2.45 x 4.90 x 650, with flexure in charge of
+  // the steel - which is what makes the band bite: at the minimum steel the
+  // 200 mm cap governs the uniform spacing and the clause's share of it comes
+  // out looser than the cap, so there is no band to print. The first version of
+  // this fixture was 1200 kN, and it stopped banding the moment the thickness
+  // became the clause's instead of the anchorage's.
   FootingInput(
     code: 'FB1',
     type: FootingType.interior,
-    puKN: 1200,
+    puKN: 2500,
     columnBMm: 300,
     columnHMm: 600,
-    mxKNm: 60,
-    myKNm: 20,
+    mxKNm: 125,
+    myKNm: 50,
   ),
   // FB2 is the other side of the band's width rule: a 900 x 1800 column with a
   // footing thick enough that the column's dimension plus the thickness is

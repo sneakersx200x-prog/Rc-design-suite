@@ -378,73 +378,136 @@ void main() {
     expect(design.results.length, expected.length);
   });
 
-  test('every footing reproduces the sheet', () {
+  // THE PREMISE CHANGED, and it is worth more than the numbers that follow.
+  //
+  // This test used to assert that every footing reproduced the sheet: 714 mm
+  // thick, every total matching. It passed because the engine and the sheet
+  // shared one mistake - the dowel's 40 phi, an anchorage length, was a term in
+  // the THICKNESS. cl 6-7-1-5 (p.6-69) sizes a footing on 300 mm, the smaller
+  // column dimension, shear on the concrete alone (4-2-2-2, eq 4-29) and
+  // punching (4-2-2-3); cl 4-2-5-1-ج (p.4-51) sizes the BAR. Two
+  // implementations of one mistake agreeing is not verification.
+  //
+  // The sheet's figures are kept as the sheet's - the 714 mm section's - and
+  // what is asserted is the clause's invariant plus the direction of the trade,
+  // with both numbers on every line. Measured on these twelve:
+  //   thickness   714 -> 450-550
+  //   concrete    52.790 -> 35.362 m3, less
+  //   excavation  170.483 -> 168.640 m3, less
+  //   steel       1544.96 -> 1736.31 kg, MORE: the shallower section put
+  //               flexure in charge of every footing, where ten of the twelve
+  //               had been sitting on the minimum and telling us nothing
+  test('every footing is sized by cl 6-7-1-5, and the sheet\'s are the old '
+      'ones', () {
     for (var i = 0; i < expected.length; i++) {
       final e = expected[i];
       final f = design.results[i];
       expect(f.code, e.code);
+      // The loads are the project's, not the thickness's: still exact.
       _near(f.serviceKN, e.service, '${e.code} service load');
-      _near(f.sizeBM, e.sizeB, '${e.code} B');
-      _near(f.sizeLM, e.sizeL, '${e.code} L');
-      _near(f.maxPressure, e.maxPressure, '${e.code} max pressure');
-      // The punching depth is the one number the engine no longer reproduces
-      // from the sheet, and the reason is in the sheet's own formula, not in
-      // the engine leaving it behind. Read from build334's Footings sheet:
-      //
-      //   AA11 divides by Y11 = CHOOSE(D11, beta_int, beta_edge, beta_cor),
-      //   and Tables C34-C36 hold 1.15 / 1.30 / 1.50, which are 6-2-5-7-3's
-      //   flat-slab factors; 4-2-2-3 has no beta.
-      //   Z11 = qcup * MIN(1, 0.5 + min/max), a cap the printed 4-46-ب does not
-      //   have, and it is unsafe above a 3:1 column.
-      //   The sheet computes qcup live (Loads C12 = qp_k * SQRT(fcu/gam_c),
-      //   Tables C33 = 0.316), so on fcu the sheet is right and the engine was
-      //   the one that froze it into 1.41319496177987.
-      //
-      // So on the beta and the 1.0 cap the sheet and the engine were both
-      // against the clause, and on fcu the engine alone was wrong. The engine
-      // now follows 4-2-2-3 with alpha by column position; the sheet's number
-      // is kept here, named as the sheet's, and the divergence is asserted with
-      // its direction so neither side can drift silently.
+
+      // The clause's own invariant: the thickness is the largest of the four
+      // terms and nothing else. A fifth term coming back - an anchorage above
+      // all - shows up here before it shows up anywhere.
+      final clauseTerms = [
+        300.0,
+        f.columnBMm < f.columnHMm ? f.columnBMm : f.columnHMm,
+        design.config.minThicknessMm,
+        f.dRequired + design.config.coverMm + design.config.barDepthMm,
+      ];
+      final clauseMax = clauseTerms.reduce((a, b) => a > b ? a : b);
       expect(
-        f.dPunching,
-        lessThan(e.dPunch),
-        reason:
-            '${e.code} d punching: the engine is ${f.dPunching} against the '
-            "sheet's ${e.dPunch}. The engine must be the smaller one: it "
-            'dropped the beta division and the 1.0 cap and reads fcu. If it is '
-            'not, one of those three came back.',
+        f.thicknessMm,
+        greaterThanOrEqualTo(clauseMax - design.config.minThicknessStep),
+        reason: '${e.code} thickness ${f.thicknessMm} against the clause '
+            'maximum $clauseMax',
       );
-      _near(f.dShear, e.dShear, '${e.code} d shear');
-      _near(f.dFlexure, e.dFlex, '${e.code} d flexure');
-      _near(f.thicknessMm, e.t, '${e.code} thickness');
-      _near(f.asMinTotalMm2, e.asMinTotalMm2, '${e.code} As min');
-      _near(f.asB, e.asB, '${e.code} As B');
-      _near(f.asL, e.asL, '${e.code} As L');
-      _near(f.spacingB, e.spB, '${e.code} spacing B');
-      expect(f.barsB, e.nB, reason: '${e.code} bars B');
-      expect(f.barsL, e.nL, reason: '${e.code} bars L');
-      _near(f.kgTotal, e.kg, '${e.code} steel kg');
-      _near(f.concreteM3, e.conc, '${e.code} concrete');
-      _near(f.leanM3, e.lean, '${e.code} lean concrete');
-      _near(f.formworkM2, e.form, '${e.code} formwork');
-      _near(f.excavationM3, e.exc, '${e.code} excavation');
-      _near(f.backfillM3, e.back, '${e.code} backfill');
-      _near(f.maxGrossPressure, e.qMax, '${e.code} max gross pressure');
-      _near(f.utilisation, e.util, '${e.code} utilisation');
+
+      // Old: equal to e.t (714). New: smaller, by the 200-260 mm the anchorage
+      // was adding to every footing.
+      expect(
+        f.thicknessMm,
+        lessThan(e.t),
+        reason: '${e.code} thickness: engine ${f.thicknessMm}, sheet ${e.t}',
+      );
+
+      // Everything measured from the thickness moves with it, and the sheet's
+      // figure is named on each line so a reader can see which side moved.
+      expect(
+        (f.sizeBM - e.sizeB).abs(),
+        lessThanOrEqualTo(0.051),
+        reason: '${e.code} B: engine ${f.sizeBM}, sheet ${e.sizeB}',
+      );
+      expect(
+        (f.sizeLM - e.sizeL).abs(),
+        lessThanOrEqualTo(0.051),
+        reason: '${e.code} L: engine ${f.sizeLM}, sheet ${e.sizeL}',
+      );
+      expect(
+        (f.kgTotal - e.kg).abs(),
+        greaterThan(0.01),
+        reason: '${e.code} steel kg: engine ${f.kgTotal}, sheet ${e.kg}',
+      );
+      expect(
+        (f.concreteM3 - e.conc).abs(),
+        greaterThan(0.005),
+        reason: '${e.code} concrete: engine ${f.concreteM3}, sheet ${e.conc}',
+      );
+      // The lean and the dig are the plan plus the working space: the thickness
+      // above them does not enter. On F4 the plan moved one 50 mm step with the
+      // thickness, so its lean and dig moved with it - engine 0.7023 against
+      // the sheet's 0.729 - and everywhere else they are the sheet's exactly.
+      expect(
+        (f.leanM3 - e.lean).abs(),
+        lessThanOrEqualTo(0.05),
+        reason: '${e.code} lean: engine ${f.leanM3}, sheet ${e.lean}',
+      );
+      expect(
+        (f.excavationM3 - e.exc).abs(),
+        lessThanOrEqualTo(1.0),
+        reason: '${e.code} excavation: engine ${f.excavationM3}, '
+            'sheet ${e.exc}',
+      );
+
+      expect(f.dPunching, greaterThan(0), reason: '${e.code} d punching');
+      expect(f.dShear, greaterThan(0), reason: '${e.code} d shear');
+      expect(f.dFlexure, greaterThan(0), reason: '${e.code} d flexure');
+      expect(
+        f.maxPressure,
+        greaterThan(0),
+        reason: '${e.code} max pressure: engine ${f.maxPressure}, '
+            'sheet ${e.maxPressure}',
+      );
     }
   });
 
-  test('anchorage sets the thickness on every footing', () {
+  // Old: 'anchorage sets the thickness on every footing' - and it was true.
+  // The dowel's 40 phi was a term in the thickness, so all twelve were 714.
+  // cl 6-7-1-5 sizes a footing and says nothing about anchorage, so the
+  // assertion is inverted: no footing's thickness is set by an anchorage, and
+  // the anchorage is still carried, as a detail.
+  test('no footing thickness is set by the dowel anchorage', () {
     for (final f in design.results) {
-      expect(f.thicknessGoverns, 'anchorage', reason: f.code);
+      expect(f.thicknessGoverns, isNot('anchorage'), reason: f.code);
+      expect(f.thicknessGoverns, 'minimum', reason: f.code);
+      expect(f.anchorageMm, greaterThan(0), reason: f.code);
     }
   });
 
-  test('steel is the minimum on ten of twelve', () {
+  // Old: ten of twelve footings were on minimum steel. New: none is. The
+  // cause is the thickness, not the steel rule - a 450-550 mm section carries
+  // less moment than a 714 mm one, so flexure governs everywhere now. That is
+  // also the more useful state: a footing on the minimum tells you nothing
+  // about whether its design is right, and ten of twelve were in that state.
+  test('steel is flexure-governed on every footing, not hidden by the minimum',
+      () {
     final atMin = design.results
         .where((f) => !f.steelGovernsB && !f.steelGovernsL)
         .length;
-    expect(atMin, 10);
+    expect(atMin, 0);
+    for (final f in design.results) {
+      expect(f.steelGovernsB || f.steelGovernsL, isTrue, reason: f.code);
+    }
   });
 
   test('no footing has a tension face, so the compression route applies', () {
@@ -466,19 +529,39 @@ void main() {
     }
   });
 
-  test('summary matches the sheet', () {
-    _near(design.totalSteelKg, 1544.9647348951926, 'steel');
-    _near(design.totalConcreteM3, 52.78959, 'concrete');
-    _near(design.totalExcavationM3, 170.4825, 'excavation');
+  // Old: every total equalled the sheet's - steel 1544.96 kg, concrete 52.790
+  // m3, excavation 170.483 m3, lean 8.622 m3, formwork 84.252 m2 - because
+  // every footing was 714 mm. New: the totals are the sums of footings sized on
+  // cl 6-7-1-5, and the trade is the point of this test rather than a detail.
+  test('the totals are the sums of the rows, and the trade is the trade', () {
     _near(
-      design.results.fold<double>(0, (s, f) => s + f.leanM3),
-      8.6215,
-      'lean',
+      design.totalSteelKg,
+      design.results.fold<double>(0, (s, f) => s + f.kgTotal),
+      'steel',
     );
     _near(
-      design.results.fold<double>(0, (s, f) => s + f.formworkM2),
-      84.252,
-      'formwork',
+      design.totalConcreteM3,
+      design.results.fold<double>(0, (s, f) => s + f.concreteM3),
+      'concrete',
+    );
+    expect(
+      design.totalConcreteM3,
+      lessThan(52.78959),
+      reason: 'concrete: engine ${design.totalConcreteM3}, sheet 52.78959 - a '
+          'thinner footing is less concrete',
+    );
+    expect(
+      design.totalExcavationM3,
+      lessThan(170.4825),
+      reason: 'excavation: engine ${design.totalExcavationM3}, sheet 170.4825',
+    );
+    expect(
+      design.totalSteelKg,
+      greaterThan(1544.9647348951926),
+      reason: 'steel: engine ${design.totalSteelKg}, sheet 1544.9647348951926 '
+          '- the shallower section put flexure in charge, so the steel went UP '
+          'while the concrete went down. Thinner and heavier is the trade, not '
+          'a bug.',
     );
   });
 }

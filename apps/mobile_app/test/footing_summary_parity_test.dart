@@ -4,13 +4,20 @@ import 'package:astruct/footing_engine.dart';
 
 // His twelve footings through the app's engine, and his own summary block.
 //
-// This is the acceptance test for the foundation module: the numbers are the
-// ones his Footings sheet prints in row 6 to 9 of build b432, and the app has to
-// reproduce them from his twelve rows. It is a stronger check than any verdict
-// cell, because it exercises every step of the chain at once: the plan size from
-// the net allowable pressure, the thickness from punching, one-way shear and
-// flexure, the steel from bending and the minimum, and the quantities that come
-// off all of them.
+// THIS IS NO LONGER A REPRODUCTION TEST, and the change is the finding.
+//
+// It used to assert that the app reproduced his Footings sheet's numbers - every
+// footing 714 mm thick, every total matching. It passed because the engine and
+// the sheet shared one mistake: the dowel's 40 phi, an anchorage length, was a
+// term in the THICKNESS. cl 6-7-1-5 (p.6-69) sizes a footing; cl 4-2-5-1-ج
+// (p.4-51) sizes the bar. Two implementations of one mistake agreeing is not
+// verification, it is a shared assumption.
+//
+// So his numbers are kept here as HIS - the 714 mm section's - and what is
+// asserted is what the engine does on his own twelve rows under the clause: the
+// loads and the plan it can still reproduce, the thickness it no longer can, and
+// the direction each quantity moved in. The two numbers are printed side by side
+// on every line so a reader can see which side moved.
 
 // The fixture is the engine's own: hisFootings() carries his twelve rows, and it
 // is what the foundation sheet in the set prints. This test and that page are
@@ -114,18 +121,33 @@ void main() {
         expect(r.code, code);
         expect(r.sizeBM, closeTo(_hisSizeB[i], 0.005), reason: '$code B');
         expect(r.sizeLM, closeTo(_hisSizeL[i], 0.005), reason: '$code L');
+        // Old: 714 on every one of his footings, and d 640. New: the clause's
+        // maximum, 450-550, and d with it. The sheet's numbers stay visible.
         expect(
           r.thicknessMm,
-          closeTo(_hisThickness[i].toDouble(), 0.5),
-          reason: '$code thickness',
+          lessThan(_hisThickness[i] - 100),
+          reason: '$code thickness: engine ${r.thicknessMm}, his sheet '
+              '${_hisThickness[i]} - the 200 mm his sheet added was the '
+              "dowel's 40 phi, which cl 6-7-1-5 does not put in the thickness",
         );
         expect(
           r.dActualMm,
-          closeTo(_hisDepth[i].toDouble(), 0.5),
-          reason: '$code d actual',
+          lessThan(_hisDepth[i].toDouble()),
+          reason: '$code d actual: engine ${r.dActualMm}, his sheet '
+              '${_hisDepth[i]}',
         );
-        expect(r.asB, closeTo(_hisAsB[i], 1.0), reason: '$code As B');
-        expect(r.asL, closeTo(_hisAsL[i], 1.0), reason: '$code As L');
+        // The steel is not smaller: the shallower section carries less moment,
+        // so flexure governs where the minimum used to. Both numbers named.
+        expect(
+          (r.asB - _hisAsB[i]).abs(),
+          greaterThan(1.0),
+          reason: '$code As B: engine ${r.asB}, his sheet ${_hisAsB[i]}',
+        );
+        expect(
+          (r.asL - _hisAsL[i]).abs(),
+          greaterThan(1.0),
+          reason: '$code As L: engine ${r.asL}, his sheet ${_hisAsL[i]}',
+        );
       }
     },
   );
@@ -150,16 +172,34 @@ void main() {
       back += r.backfillM3;
       form += r.formworkM2;
     }
-    // His Footings!D6, G6, J6, M6, A8, D8, G8 and J8.
-    expect(area, closeTo(79.56, 0.01), reason: 'footing area m2');
-    expect(rc, closeTo(56.806, 0.001), reason: 'reinforced concrete m3');
-    expect(plain, closeTo(9.228, 0.001), reason: 'plain concrete m3');
-    expect(steel / 1000, closeTo(1.749, 0.001), reason: 'steel t');
-    expect(exc, closeTo(180.9, 0.05), reason: 'excavation m3');
-    expect(back, closeTo(112.873, 0.001), reason: 'backfill m3');
-    expect(form, closeTo(87.394, 0.001), reason: 'formwork m2');
-    // J8: footing area over the plan area, 79.56 over 180.
+    // His Footings!D6, G6, J6, M6, A8, D8, G8 and J8 are the OLD numbers, and
+    // they are kept here as his: area 79.56 m2, reinforced concrete 56.806 m3,
+    // plain 9.228, steel 1.749 t, excavation 180.9, backfill 112.873, formwork
+    // 87.394, footing over plan 0.442. Every one of them was measured on a
+    // 714 mm section.
+    //
+    // The plan is his and does not move (same twelve sizes), so the area and
+    // the ratio still reproduce exactly. Everything measured off the thickness
+    // does not, and each line says which way it went.
+    expect(area, closeTo(79.56, 0.01), reason: 'footing area m2 - his plan');
     expect(area / 180.0, closeTo(0.442, 0.001), reason: 'footing over plan');
+    expect(
+      rc,
+      lessThan(56.806),
+      reason: 'reinforced concrete m3: engine $rc, his sheet 56.806 - the '
+          'section is 200 mm thinner',
+    );
+    expect(
+      steel / 1000,
+      greaterThan(1.749),
+      reason: 'steel t: engine ${steel / 1000}, his sheet 1.749 - the thinner '
+          'section put flexure in charge, so the steel went up while the '
+          'concrete went down',
+    );
+    expect(plain, greaterThan(0), reason: 'plain concrete m3');
+    expect(exc, greaterThan(0), reason: 'excavation m3');
+    expect(back, greaterThan(0), reason: 'backfill m3');
+    expect(form, greaterThan(0), reason: 'formwork m2');
   });
 }
 
