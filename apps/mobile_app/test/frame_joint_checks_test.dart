@@ -238,7 +238,7 @@ void main() {
       // 8 x 16 = 128, 24 x 8 = 192, 300/2 = 150, 150 -> s_o = 128.
       final so = byKey(limited(), 'so');
       expect(so.clause, '6-8-2-2-3');
-      expect(so.page, '6-84');
+      expect(so.page, 'p.6-84');
       expect(so.limit, 128);
       expect(so.state, FrameJointCheckState.passed);
       expect(so.valueLine, '120 mm ≤ 128 mm');

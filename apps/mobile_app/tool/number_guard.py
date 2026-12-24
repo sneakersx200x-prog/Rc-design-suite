@@ -304,6 +304,18 @@ def orphan_rows():
         marks = sorted(_declared_functions(text[rel]), key=lambda d: d[1])
         for i, (name, line) in enumerate(marks):
             end = marks[i + 1][1] - 1 if i + 1 < len(marks) else len(lines)
+            # A `static` inside a class does not own the rest of the file. The
+            # enclosing class's closing brace at column 0 ends its body; without
+            # that, every class written after a static helper was read as part
+            # of the helper's body, and a call inside a build() was credited to
+            # the helper. `responseFactorReason` was reported as an orphan for
+            # exactly that reason: its only caller sits in `_RWarning.build`,
+            # which the span of `_roman` (a 6-character name the count pass
+            # cannot see) swallowed to the end of the file.
+            for j in range(line, end):
+                if lines[j] == '}':
+                    end = j + 1
+                    break
             bodies.setdefault(name, []).append((rel, line, end))
 
     changed = True

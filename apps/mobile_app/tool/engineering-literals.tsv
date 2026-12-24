@@ -213,7 +213,7 @@ frame3d.dart	1.0	2	bare
 frame_actions_screen.dart	0.06	2	bare
 frame_actions_screen.dart	1.0	2	bare
 frame_diagrams.dart	9	1	bare
-frame_joint_checks.dart	0.40	1	code:ECP 203 6-8-2-3-2 (أ), printed p.6-87: the least side over the largest is not less than 0.40, so the limit is the shape of the section and not its area
+frame_joint_checks.dart	0.40	1	code:ECP 203 6-8-2-3-2 (أ), printed p.6-87: the least side over the largest is not less than 0.40, so the limit is the shape of the section and not its area — but the page says «ويفضل ألا تقل نسبة البعد الأصغر إلى البعد الأكبر لقطاع العمود عن ٠.٤٠»: a preference, and the row prints a failure on it. Behaviour, not sourcing; the number is the page's.
 frame_joint_checks.dart	20	2	code:ECP 203 6-8-2-3-2 (ب), printed p.6-87: the column depth along the beam is not less than 20 bar diameters, 20 x the largest bar passing through the joint
 frame_joint_checks.dart	200	1	code:ECP 203 6-8-2-2-3, printed p.6-84: over the rest of the height the spacing is twice s_o and never more than 200 mm
 frame_joint_checks.dart	200.0	1	code:ECP 203 6-8-2-2-3, printed p.6-84: the same 200 mm ceiling, taken as the governing limit where 2 s_o is the larger of the two
@@ -402,6 +402,7 @@ ribbed_slab.dart	50.0	1	bare
 ribbed_slab.dart	7.0	1	code:'6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
 ribbed_slab.dart	700	1	bare
 ribbed_slab.dart	9	2	bare
+seismic_detailing.dart	5.0	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81: kLimitedResponseFactor, the R of the limited grade. 4.25 is this x 0.85 and is computed, so it has no literal and no row
 seismic_engine.dart	0.0	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
 seismic_engine.dart	0.0075	1	code:as gamma_I (table 8-10 p.154).
 seismic_engine.dart	0.010	1	code:as gamma_I (table 8-10 p.154).
@@ -419,8 +420,6 @@ seismic_engine.dart	2.0	4	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of
 seismic_engine.dart	2.5	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
 seismic_engine.dart	3.0	2	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
 seismic_engine.dart	4.0	2	code:No equation past 4 s (8-5 p.122, 8-14 p.125).
-seismic_engine.dart	4.25	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81. A moment frame without a ductility
-seismic_engine.dart	5.0	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81. A moment frame without a ductility
 seismic_engine.dart	60.0	1	code:6-8-2-3 p.6-86: a flat slab inside a frame of adequate ductility is not
 seismic_screen.dart	22	1	bare
 slab_deflection.dart	0.37	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.

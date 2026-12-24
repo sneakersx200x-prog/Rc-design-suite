@@ -2,10 +2,9 @@
 # A computed function nothing calls. The gate fails when a new one appears, when
 # a row here gains a caller and stays, or when a row outlives a release. The
 # list may only shrink. Rule: work-rules.md; the scan: tool/number_guard.py.
-ultimate	lib/combination_engine.dart:174	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed: either the combinations list on the screen should use it, or it goes. 2026-12-24	1.17
-service	lib/combination_engine.dart:274	No caller in lib/ or test/ as of 2026-12-24. The service pair to ultimate above: the screen prints one set and this is the other. Not yet reviewed. 2026-12-24	1.17
+service	lib/combination_engine.dart:274	Called at combination_engine.dart:426 (...LoadCombinations.service(alpha: alpha)). Seven characters, below the eight the scan counts, so the scan cannot see the caller: a hole in the scan, not a dead function. 2026-12-24	1.17
 kFactor	lib/walls_engine.dart:274	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed. 2026-12-24	1.17
 run	lib/walls_engine.dart:321	No caller in lib/ or test/ as of 2026-12-24. A whole wall step list with nothing calling it: if the walls screen builds its own steps, this is a second route to the same numbers. 2026-12-24	1.17
 _rMax	lib/pile_cap_engine.dart:745	No caller in lib/ or test/ as of 2026-12-24. Found by the scan, not yet reviewed. 2026-12-24	1.17
-_plain	lib/seismic_screen.dart:161	No caller in lib/ or test/ as of 2026-12-24. A text helper on the seismic screen with no use. 2026-12-24	1.17
-_roman	lib/seismic_screen.dart:621	No caller in lib/ or test/ as of 2026-12-24. A numeral helper with no use. 2026-12-24	1.17
+_plain	lib/seismic_screen.dart:168	Called at seismic_screen.dart:103-142, the six seeded fields. Six characters, below the eight the scan counts, so the scan cannot see the caller. 2026-12-24	1.17
+_roman	lib/seismic_screen.dart:650	Called at seismic_screen.dart:489 (labelOf on the importance group). Six characters, below the eight the scan counts. 2026-12-24	1.17
