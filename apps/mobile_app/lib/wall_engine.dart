@@ -465,7 +465,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
       (k == 0.8 || k == 1 || k == 2) &&
       kFactor != null &&
       kFactor > 0) {
-    areq = w.puKn! / (0.8 * 0.35 * c.fcu * kFactor);
+    // Pu is in kN and 0.8 x 0.35 x fcu is N/mm2, so the quotient is in
+    // thousands of mm2 until the kN becomes N. Without the x1000 the wall sheet
+    // printed As,min = 0.2 mm2 where the 0.5 % floor on A_creq is 131 mm2.
+    areq = w.puKn! * 1000.0 / (0.8 * 0.35 * c.fcu * kFactor);
   }
 
   // AB, AC: the steel limits, 0.50 % and 4 %.
@@ -599,8 +602,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
     seismicVerticalCheck =
         '${seismic.verticalOk ? 'OK' : 'FAIL'} ${_n(asProvided!)} vs '
         '${_n(seismic.verticalRequiredMm2)} mm2 - $governs governs; 6-5 asks '
-        '${_n(seismic.vertical65Mm2)} mm2, 6-8-3-3-1 asks 0.25 % = '
-        '${_n(seismic.verticalSeismicMm2)} mm2 (p.6-91)';
+        '${_n(seismic.vertical65Mm2)} mm2 ('
+        '${sixFive!.floorGoverns ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}), '
+        '6-8-3-3-1 asks 0.25 % = ${_n(seismic.verticalSeismicMm2)} mm2 (p.6-91)';
   }
 
   final vBar = w.barDiaMm, vSpace = w.barSpacingMm;
