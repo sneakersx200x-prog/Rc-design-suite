@@ -11,6 +11,7 @@ import 'beam_engine.dart';
 import 'beam_verdict.dart';
 import 'pending_clauses_mark.dart';
 import 'building_model.dart';
+import 'seismic_frame_geometry.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
@@ -549,6 +550,23 @@ class BeamLineScreen extends StatelessWidget {
                             '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm centres is what the minimum shear '
                             'reinforcement would allow, and the design above is closer')
                 : 'not sized',
+          ),
+          _line(
+            context.palette,
+            'Seismic frame geometry, cl 6-8-2-1-1',
+            markClauses(
+              seismicFrameWidth(
+                beamWidthMm: d.widthMm,
+                beamDepthMm: d.depthMm,
+                // The model's own column side: the line does not carry its two
+                // end columns, and a per-column check needs them. The row says
+                // which dimension it used so the reader can see the bound.
+                columnWidthMm: model.columnSideM * 1000,
+                alongX: line.name.startsWith('X'),
+              ).note,
+            ) +
+                '\n' +
+                markClauses(seismicFrameOffsetNotRepresented),
           ),
           _line(
             context.palette,
