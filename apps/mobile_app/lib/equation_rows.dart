@@ -45,8 +45,7 @@ class EquationSource {
   /// The flexural relation. Read on page 4-4, clause 4-2-1-2-ح, Eq. [4-1]:
   /// M_u = (A_s f_y / gamma_s)(d - a/2) >= M_u(applied), with a = 0.8c under the
   /// equivalent rectangular stress block drawn on the same page.
-  static const String flexure =
-      'ECP 203 Eq 4-1, p.4-4 (cl. 4-2-1-2-ح)';
+  static const String flexure = 'ECP 203 Eq 4-1, p.4-4 (cl. 4-2-1-2-ح)';
 
   /// The material reduction factors. The two divisors were read on p.4-4: the
   /// block is 0.67 f_cu / gamma_c and Eq 4-1 divides the steel by gamma_s. The

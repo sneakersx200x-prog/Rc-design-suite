@@ -23,7 +23,11 @@ class CheckRow {
 }
 
 class ClosedFormCheck {
-  const ClosedFormCheck({required this.caseKey, required this.rows, required this.expression});
+  const ClosedFormCheck({
+    required this.caseKey,
+    required this.rows,
+    required this.expression,
+  });
   final String caseKey;
   final List<CheckRow> rows;
 
@@ -31,14 +35,19 @@ class ClosedFormCheck {
   /// the answer and not only its numbers.
   final String expression;
 
-  double get maxDifference => rows.fold<double>(0, (a, r) => math.max(a, r.difference));
+  double get maxDifference =>
+      rows.fold<double>(0, (a, r) => math.max(a, r.difference));
   bool get agrees => maxDifference < 1e-6;
 }
 
 /// The check for what is on the screen, or null when no closed form covers this
 /// shape and this load: a null is said out loud on the screen, never filled with
 /// a number from a different case.
-ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution solved) {
+ClosedFormCheck? closedFormCheck(
+  LineShape shape,
+  ShapeLoad load,
+  LineSolution solved,
+) {
   final l = shape.model.memberLength(shape.path.first);
   final isPoint = load.kind == LoadKind.point;
   final isUniform = load.kind == LoadKind.uniform;
@@ -47,11 +56,15 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
   final b = l - a;
   // The continuous-beam coefficients below are for every span loaded, so the
   // check is only offered when the model actually has every span loaded.
-  final allSpansLoaded = shape.path.every((m) => solved.model.loads.any((x) =>
-      x is UniformLoad &&
-      x.member == m &&
-      x.fromM < 1e-9 &&
-      (x.toM - shape.model.memberLength(m)).abs() < 1e-9));
+  final allSpansLoaded = shape.path.every(
+    (m) => solved.model.loads.any(
+      (x) =>
+          x is UniformLoad &&
+          x.member == m &&
+          x.fromM < 1e-9 &&
+          (x.toM - shape.model.memberLength(m)).abs() < 1e-9,
+    ),
+  );
 
   switch (shape.kind) {
     case LineShapeKind.simple:
@@ -60,7 +73,11 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           caseKey: 'Simple beam, point load',
           expression: 'M = P a b / L,  R = P b / L and P a / L',
           rows: [
-            CheckRow('M under the load', p * a * b / l, solved.at(0, a).momentKNm),
+            CheckRow(
+              'M under the load',
+              p * a * b / l,
+              solved.at(0, a).momentKNm,
+            ),
             CheckRow('Reaction A', p * b / l, solved.reactions[0][1]),
             CheckRow('Reaction B', p * a / l, solved.reactions[1][1]),
           ],
@@ -71,7 +88,11 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           caseKey: 'Simple beam, uniform load',
           expression: 'M = w L² / 8,  R = w L / 2',
           rows: [
-            CheckRow('M at midspan', p * l * l / 8, solved.at(0, l / 2).momentKNm),
+            CheckRow(
+              'M at midspan',
+              p * l * l / 8,
+              solved.at(0, l / 2).momentKNm,
+            ),
             CheckRow('Reaction A', p * l / 2, solved.reactions[0][1]),
             CheckRow('Reaction B', p * l / 2, solved.reactions[1][1]),
           ],
@@ -95,7 +116,11 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           caseKey: 'Cantilever, uniform load',
           expression: 'M = -w L² / 2 at the root,  R = w L',
           rows: [
-            CheckRow('M at the root', -p * l * l / 2, solved.at(0, 0).momentKNm),
+            CheckRow(
+              'M at the root',
+              -p * l * l / 2,
+              solved.at(0, 0).momentKNm,
+            ),
             CheckRow('Reaction', p * l, solved.reactions[0][1]),
           ],
         );
@@ -108,8 +133,16 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           caseKey: 'Fixed-ended beam, point load at midspan',
           expression: 'M = -P L / 8 at each end,  P L / 8 at midspan',
           rows: [
-            CheckRow('M at the left end', -p * l / 8, solved.at(0, 0).momentKNm),
-            CheckRow('M at the right end', -p * l / 8, solved.at(0, l).momentKNm),
+            CheckRow(
+              'M at the left end',
+              -p * l / 8,
+              solved.at(0, 0).momentKNm,
+            ),
+            CheckRow(
+              'M at the right end',
+              -p * l / 8,
+              solved.at(0, l).momentKNm,
+            ),
             CheckRow('M at midspan', p * l / 8, solved.at(0, l / 2).momentKNm),
           ],
         );
@@ -119,9 +152,21 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           caseKey: 'Fixed-ended beam, uniform load',
           expression: 'M = -w L² / 12 at each end,  w L² / 24 at midspan',
           rows: [
-            CheckRow('M at the left end', -p * l * l / 12, solved.at(0, 0).momentKNm),
-            CheckRow('M at the right end', -p * l * l / 12, solved.at(0, l).momentKNm),
-            CheckRow('M at midspan', p * l * l / 24, solved.at(0, l / 2).momentKNm),
+            CheckRow(
+              'M at the left end',
+              -p * l * l / 12,
+              solved.at(0, 0).momentKNm,
+            ),
+            CheckRow(
+              'M at the right end',
+              -p * l * l / 12,
+              solved.at(0, l).momentKNm,
+            ),
+            CheckRow(
+              'M at midspan',
+              p * l * l / 24,
+              solved.at(0, l / 2).momentKNm,
+            ),
           ],
         );
       }
@@ -139,7 +184,11 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           rows: [
             CheckRow('M at the middle support', mb, solved.at(0, l).momentKNm),
             CheckRow('Reaction A', p * b / l + mb / l, solved.reactions[0][1]),
-            CheckRow('Reaction B', p * a / l - 2 * mb / l, solved.reactions[1][1]),
+            CheckRow(
+              'Reaction B',
+              p * a / l - 2 * mb / l,
+              solved.reactions[1][1],
+            ),
             CheckRow('Reaction C', mb / l, solved.reactions[2][1]),
           ],
         );
@@ -149,7 +198,11 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           caseKey: 'Two equal spans, uniform load on both',
           expression: 'M_B = -w L² / 8,  R = 3wL/8, 10wL/8, 3wL/8',
           rows: [
-            CheckRow('M at the middle support', -p * l * l / 8, solved.at(0, l).momentKNm),
+            CheckRow(
+              'M at the middle support',
+              -p * l * l / 8,
+              solved.at(0, l).momentKNm,
+            ),
             CheckRow('Reaction A', 3 * p * l / 8, solved.reactions[0][1]),
             CheckRow('Reaction B', 10 * p * l / 8, solved.reactions[1][1]),
             CheckRow('Reaction C', 3 * p * l / 8, solved.reactions[2][1]),
@@ -167,13 +220,22 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
         final mc = -mb / 4;
         return ClosedFormCheck(
           caseKey: 'Three equal spans, point load in the first',
-          expression: 'three-moment: 4L M_B + L M_C = -6 I / L,  L M_B + 4L M_C = 0',
+          expression:
+              'three-moment: 4L M_B + L M_C = -6 I / L,  L M_B + 4L M_C = 0',
           rows: [
             CheckRow('M at the second support', mb, solved.at(0, l).momentKNm),
             CheckRow('M at the third support', mc, solved.at(1, l).momentKNm),
             CheckRow('Reaction A', p * b / l + mb / l, solved.reactions[0][1]),
-            CheckRow('Reaction B', (mc - mb) / l + p * a / l - mb / l, solved.reactions[1][1]),
-            CheckRow('Reaction C', (0 - mc) / l - (mc - mb) / l, solved.reactions[2][1]),
+            CheckRow(
+              'Reaction B',
+              (mc - mb) / l + p * a / l - mb / l,
+              solved.reactions[1][1],
+            ),
+            CheckRow(
+              'Reaction C',
+              (0 - mc) / l - (mc - mb) / l,
+              solved.reactions[2][1],
+            ),
             CheckRow('Reaction D', -(0 - mc) / l, solved.reactions[3][1]),
           ],
         );
@@ -183,8 +245,16 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
           caseKey: 'Three equal spans, uniform load on all',
           expression: 'M_B = M_C = -w L² / 10,  R = 0.4, 1.1, 1.1, 0.4 wL',
           rows: [
-            CheckRow('M at the second support', -p * l * l / 10, solved.at(0, l).momentKNm),
-            CheckRow('M at the third support', -p * l * l / 10, solved.at(1, l).momentKNm),
+            CheckRow(
+              'M at the second support',
+              -p * l * l / 10,
+              solved.at(0, l).momentKNm,
+            ),
+            CheckRow(
+              'M at the third support',
+              -p * l * l / 10,
+              solved.at(1, l).momentKNm,
+            ),
             CheckRow('Reaction A', 0.4 * p * l, solved.reactions[0][1]),
             CheckRow('Reaction B', 1.1 * p * l, solved.reactions[1][1]),
             CheckRow('Reaction C', 1.1 * p * l, solved.reactions[2][1]),
@@ -206,6 +276,7 @@ ClosedFormCheck? closedFormCheck(LineShape shape, ShapeLoad load, LineSolution s
 double _integral(double l, double a, double p) {
   final b = l - a;
   final left = p * b * a * a * a / (3 * l);
-  final right = p * a / l * (l * (l * l - a * a) / 2 - (l * l * l - a * a * a) / 3);
+  final right =
+      p * a / l * (l * (l * l - a * a) / 2 - (l * l * l - a * a * a) / 3);
   return left + right;
 }

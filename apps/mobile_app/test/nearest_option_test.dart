@@ -55,7 +55,11 @@ void main() {
       maxSteelPct: 4,
     );
     final ranked = rankOptions(options);
-    expect(ranked.first.works, isTrue, reason: 'the first row has to be an answer');
+    expect(
+      ranked.first.works,
+      isTrue,
+      reason: 'the first row has to be an answer',
+    );
     final working = options.where((o) => o.works).toList()
       ..sort((a, b) => a.cost.compareTo(b.cost));
     expect(ranked.first.cost, closeTo(working.first.cost, 1e-12));

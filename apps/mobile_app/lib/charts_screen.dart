@@ -681,7 +681,9 @@ class _MnPanel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: _Verdict(
                   inside: inside,
-                  band: inside ? DemandBand.of(read.utilisation) : DemandBand.outside,
+                  band: inside
+                      ? DemandBand.of(read.utilisation)
+                      : DemandBand.outside,
                   text: badge,
                   // Two different failures, two different words and colours:
                   // a section that cannot carry the force is OUTSIDE; a ring
@@ -1064,9 +1066,7 @@ class _BiaxialPanel extends StatelessWidget {
           return _NContour(
             label: 'N = ${(cap * f).round()}',
             selected: (f - nFraction).abs() < 1e-9,
-            points: [
-              for (final p in c.points) (p.$1 / refX, p.$2 / refY),
-            ],
+            points: [for (final p in c.points) (p.$1 / refX, p.$2 / refY)],
           );
         }(),
     ];
@@ -1127,8 +1127,10 @@ class _BiaxialPanel extends StatelessWidget {
                     'β ${contour.beta.toStringAsFixed(3)}',
               ),
               const SizedBox(height: 8),
-              SectionLabel(tr('CONTOURS AT A FIXED AXIAL'),
-                  trailing: tr('tap one')),
+              SectionLabel(
+                tr('CONTOURS AT A FIXED AXIAL'),
+                trailing: tr('tap one'),
+              ),
               const SizedBox(height: 6),
               SizedBox(
                 height: 30,
@@ -1146,18 +1148,19 @@ class _BiaxialPanel extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          color: on
-                              ? p.brand.withValues(alpha: 0.16)
-                              : p.card,
+                          color: on ? p.brand.withValues(alpha: 0.16) : p.card,
                           border: Border.all(color: on ? p.brand : p.hairline),
                         ),
-                        child: Text('N = ${(cap * f).round()} kN',
-                            style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontFamilyFallback: const ['NotoSansArabic'],
-                                fontSize: 10,
-                                fontWeight: on ? FontWeight.w800 : FontWeight.w600,
-                                color: on ? p.brand : p.inkSoft)),
+                        child: Text(
+                          'N = ${(cap * f).round()} kN',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontSize: 10,
+                            fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                            color: on ? p.brand : p.inkSoft,
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -2144,8 +2147,7 @@ class BiaxialPainter extends CustomPainter {
     // The contours at fixed axials, faint, with the chosen one on top.
     for (final c in contours) {
       if (c.points.length < 2) continue;
-      final path = Path()
-        ..moveTo(x(c.points.first.$1), y(c.points.first.$2));
+      final path = Path()..moveTo(x(c.points.first.$1), y(c.points.first.$2));
       for (final p in c.points.skip(1)) {
         path.lineTo(x(p.$1), y(p.$2));
       }
@@ -2252,11 +2254,11 @@ enum DemandBand {
       this == DemandBand.nearLimit || this == DemandBand.justOutside;
 
   String get word => switch (this) {
-        DemandBand.inside => tr('INSIDE'),
-        DemandBand.nearLimit => tr('NEAR THE LIMIT'),
-        DemandBand.justOutside => tr('OUTSIDE, MARGINALLY'),
-        DemandBand.outside => tr('OUTSIDE'),
-      };
+    DemandBand.inside => tr('INSIDE'),
+    DemandBand.nearLimit => tr('NEAR THE LIMIT'),
+    DemandBand.justOutside => tr('OUTSIDE, MARGINALLY'),
+    DemandBand.outside => tr('OUTSIDE'),
+  };
 }
 
 /// The margin left on the section, in per cent of the capacity, written out
@@ -2265,7 +2267,9 @@ enum DemandBand {
 String _marginWords(double u) {
   if (!u.isFinite) return '';
   if (u < 1.0) {
-    return trf('{0}% of the capacity is left', [((1 - u) * 100).toStringAsFixed(1)]);
+    return trf('{0}% of the capacity is left', [
+      ((1 - u) * 100).toStringAsFixed(1),
+    ]);
   }
   return trf('{0}% over the capacity', [((u - 1) * 100).toStringAsFixed(1)]);
 }

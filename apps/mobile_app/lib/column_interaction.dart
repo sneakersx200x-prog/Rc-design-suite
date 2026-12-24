@@ -545,8 +545,12 @@ List<InteractionOption> optionsToFit({
 ///
 /// "Which is nearer" is then the top row, which is a fact about the list rather
 /// than a judgement the reader has to make by comparing four lines of numbers.
-List<InteractionOption> rankOptions(List<InteractionOption> all, {int limit = 4}) {
-  final list = [...all]..sort((a, b) {
+List<InteractionOption> rankOptions(
+  List<InteractionOption> all, {
+  int limit = 4,
+}) {
+  final list = [...all]
+    ..sort((a, b) {
       if (a.works != b.works) return a.works ? -1 : 1;
       return a.cost.compareTo(b.cost);
     });
@@ -626,8 +630,10 @@ BiaxialContourAtN biaxialContourAtN(
       // the equality, so the polyline is the curve itself and not a guess at it.
       final c = math.cos(t).abs();
       final sn = math.sin(t).abs();
-      final denom = math.pow(math.pow(c / m0x, alpha) + math.pow(sn / m0y, alpha),
-          1 / alpha);
+      final denom = math.pow(
+        math.pow(c / m0x, alpha) + math.pow(sn / m0y, alpha),
+        1 / alpha,
+      );
       final r = denom <= 1e-12 ? 0.0 : 1 / denom.toDouble();
       points.add((r * c, r * sn));
     }

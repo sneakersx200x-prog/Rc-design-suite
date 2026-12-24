@@ -1293,9 +1293,11 @@ const Map<String, String> _ar = {
   'Partial': 'منتظم جزئي',
   '{0} · {1} kN · at {2} m': '{0} · {1} kN · عند {2} م',
   'NO RESULT': 'لا نتيجة',
-  'A truss carries its load at a joint, not between two joints. Move the load to a joint.': 'الجمالون يحمل حمله عند العقدة، مش بين عقدتين. حرّك الحمل على عقدة.',
+  'A truss carries its load at a joint, not between two joints. Move the load to a joint.':
+      'الجمالون يحمل حمله عند العقدة، مش بين عقدتين. حرّك الحمل على عقدة.',
   'Unstable: {0}': 'غير مستقر: {0}',
-  'A missing value is not zero: the structure is not solved, so nothing is drawn.': 'القيمة الناقصة مش صفر: الشكل مش محلول، فمفيش حاجة ترسم.',
+  'A missing value is not zero: the structure is not solved, so nothing is drawn.':
+      'القيمة الناقصة مش صفر: الشكل مش محلول، فمفيش حاجة ترسم.',
   'Axial force N': 'قوة محورية N',
   'Shear Q': 'قص Q',
   'Bending moment M': 'عزم انحناء M',
@@ -1333,9 +1335,12 @@ const Map<String, String> _ar = {
   'Fixed-ended beam, point load at midspan': 'مثبتة الطرفين، حمل في النص',
   'Fixed-ended beam, uniform load': 'مثبتة الطرفين، حمل منتظم',
   'Two equal spans, point load in the first': 'بحرين متساويين، حمل في الأول',
-  'Two equal spans, uniform load on both': 'بحرين متساويين، حمل منتظم على الاتنين',
-  'Three equal spans, point load in the first': 'تلات بحور متساوية، حمل في الأول',
-  'Three equal spans, uniform load on all': 'تلات بحور متساوية، حمل منتظم على الكل',
+  'Two equal spans, uniform load on both':
+      'بحرين متساويين، حمل منتظم على الاتنين',
+  'Three equal spans, point load in the first':
+      'تلات بحور متساوية، حمل في الأول',
+  'Three equal spans, uniform load on all':
+      'تلات بحور متساوية، حمل منتظم على الكل',
   'M under the load': 'العزم تحت الحمل',
   'Reaction C': 'تفاعل C',
   'Reaction D': 'تفاعل D',

@@ -33,7 +33,9 @@ Future<void> _loadFonts() async {
     await l.load();
   }
 
-  final icons = File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final icons = File(
+    '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final l = FontLoader('MaterialIcons');
     l.addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -41,22 +43,30 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<void> _pump(WidgetTester tester, Widget child, {Size size = const Size(360, 1750)}) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  Size size = const Size(360, 1750),
+}) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: buildAstructTheme(Brightness.dark),
-    home: child,
-  ));
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildAstructTheme(Brightness.dark),
+      home: child,
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('the screen draws the reference case and states its numbers', (tester) async {
+  testWidgets('the screen draws the reference case and states its numbers', (
+    tester,
+  ) async {
     await _pump(tester, const ForceLineScreen());
     // A simple beam, 6 m, 100 kN at midspan: PL/4 = 150 kN.m, V = 50 kN.
     expect(find.textContaining('150.0'), findsWidgets);
@@ -66,9 +76,14 @@ void main() {
   testWidgets('dragging the load moves it and every panel follows in the same '
       'frame', (tester) async {
     await _pump(tester, const ForceLineScreen());
-    final before = tester.widget<Text>(find.textContaining('at 3.00 m').first).data!;
+    final before = tester
+        .widget<Text>(find.textContaining('at 3.00 m').first)
+        .data!;
 
-    await tester.drag(find.byKey(const ValueKey('force-line-drag')), const Offset(-70, 0));
+    await tester.drag(
+      find.byKey(const ValueKey('force-line-drag')),
+      const Offset(-70, 0),
+    );
     await tester.pump();
 
     final after = tester.widget<Text>(find.textContaining('kN ·').first).data!;
@@ -78,8 +93,13 @@ void main() {
     expect(find.textContaining('150.0'), findsNothing);
   });
 
-  testWidgets('a continuous three-span beam, drawn after a real solve', (tester) async {
-    await _pump(tester, const ForceLineScreen(initialKind: LineShapeKind.continuous3));
+  testWidgets('a continuous three-span beam, drawn after a real solve', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ForceLineScreen(initialKind: LineShapeKind.continuous3),
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/force_line_screen.png'),
@@ -87,7 +107,10 @@ void main() {
   });
 
   testWidgets('the influence-line tab, on a continuous beam', (tester) async {
-    await _pump(tester, const ForceLineScreen(initialKind: LineShapeKind.continuous3));
+    await _pump(
+      tester,
+      const ForceLineScreen(initialKind: LineShapeKind.continuous3),
+    );
     await tester.tap(find.text('INFLUENCE LINES'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Influence line'), findsWidgets);

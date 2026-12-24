@@ -4,7 +4,16 @@
 
 import 'line_solver.dart';
 
-enum LineShapeKind { simple, cantilever, propped, fixedFixed, overhang, continuous2, continuous3, truss }
+enum LineShapeKind {
+  simple,
+  cantilever,
+  propped,
+  fixedFixed,
+  overhang,
+  continuous2,
+  continuous3,
+  truss,
+}
 
 /// A ready shape: the model, the chain of members a unit load travels along,
 /// and where the section sits by default.
@@ -28,7 +37,8 @@ class LineShape {
   final double sectionM;
   final bool isTruss;
 
-  double get totalLengthM => path.fold(0.0, (a, m) => a + model.memberLength(m));
+  double get totalLengthM =>
+      path.fold(0.0, (a, m) => a + model.memberLength(m));
 }
 
 const _e = 210e6; // kN/m2, steel; the elastic forces do not depend on it
@@ -39,14 +49,14 @@ LineMember _beamMember(int i, int j) =>
     LineMember(i: i, j: j, eModulusKNm2: _e, areaM2: _a, inertiaM4: _i);
 
 LineMember _trussMember(int i, int j) => LineMember(
-      i: i,
-      j: j,
-      eModulusKNm2: _e,
-      areaM2: 0.01,
-      inertiaM4: 1e-6,
-      hingeI: true,
-      hingeJ: true,
-    );
+  i: i,
+  j: j,
+  eModulusKNm2: _e,
+  areaM2: 0.01,
+  inertiaM4: 1e-6,
+  hingeI: true,
+  hingeJ: true,
+);
 
 /// Build one ready shape. [supports] overrides the shape's own supports when the
 /// user changes one on screen; a null entry keeps the shape's default.
@@ -163,7 +173,9 @@ LineShape buildShape(
   if (supports != null) {
     nodes = [
       for (var n = 0; n < nodes.length; n++)
-        nodes[n].withSupport(n < supports.length ? supports[n] : nodes[n].support),
+        nodes[n].withSupport(
+          n < supports.length ? supports[n] : nodes[n].support,
+        ),
     ];
   }
 
@@ -193,18 +205,28 @@ class ShapeLoad {
   final double atM;
   final double lengthM;
 
-  ShapeLoad copyWith({LoadKind? kind, double? kN, double? atM, double? lengthM}) => ShapeLoad(
-        kind: kind ?? this.kind,
-        kN: kN ?? this.kN,
-        atM: atM ?? this.atM,
-        lengthM: lengthM ?? this.lengthM,
-      );
+  ShapeLoad copyWith({
+    LoadKind? kind,
+    double? kN,
+    double? atM,
+    double? lengthM,
+  }) => ShapeLoad(
+    kind: kind ?? this.kind,
+    kN: kN ?? this.kN,
+    atM: atM ?? this.atM,
+    lengthM: lengthM ?? this.lengthM,
+  );
 }
 
 /// The load as a member load on [member] of [model]. A truss carries its load at
 /// a joint and nowhere else, so a load between joints is refused by name rather
 /// than accepted and dropped.
-MemberLoad? loadOn(LineShape shape, ShapeLoad load, int member, {required String Function(String) tr}) {
+MemberLoad? loadOn(
+  LineShape shape,
+  ShapeLoad load,
+  int member, {
+  required String Function(String) tr,
+}) {
   final len = shape.model.memberLength(member);
   if (shape.isTruss) {
     // A truss carries its load at a joint: a load between two joints has
@@ -216,9 +238,17 @@ MemberLoad? loadOn(LineShape shape, ShapeLoad load, int member, {required String
   }
   switch (load.kind) {
     case LoadKind.point:
-      return PointLoad(member: member, atM: load.atM.clamp(0.0, len), kN: load.kN);
+      return PointLoad(
+        member: member,
+        atM: load.atM.clamp(0.0, len),
+        kN: load.kN,
+      );
     case LoadKind.moment:
-      return PointMoment(member: member, atM: load.atM.clamp(0.0, len), kNm: load.kN);
+      return PointMoment(
+        member: member,
+        atM: load.atM.clamp(0.0, len),
+        kNm: load.kN,
+      );
     case LoadKind.uniform:
       return UniformLoad(member: member, fromM: 0, toM: len, kNPerM: load.kN);
     case LoadKind.partial:

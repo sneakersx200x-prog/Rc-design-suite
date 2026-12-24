@@ -11,21 +11,21 @@ const _i = 1.0e-3;
 
 /// A simple beam of length [l] on a pin at the left and a roller at the right.
 LineModel simpleBeam(double l) => LineModel(
-      nodes: [
-        const LineNode(x: 0, y: 0, support: SupportKind.pin),
-        LineNode(x: l, y: 0, support: SupportKind.roller),
-      ],
-      members: const [
-        LineMember(i: 0, j: 1, eModulusKNm2: _e, areaM2: _a, inertiaM4: _i),
-      ],
-    );
+  nodes: [
+    const LineNode(x: 0, y: 0, support: SupportKind.pin),
+    LineNode(x: l, y: 0, support: SupportKind.roller),
+  ],
+  members: const [
+    LineMember(i: 0, j: 1, eModulusKNm2: _e, areaM2: _a, inertiaM4: _i),
+  ],
+);
 
 void main() {
   test('simple beam, point load at midspan: M = PL/4, V = P/2, R = P/2', () {
     const l = 6.0, p = 100.0;
-    final s = solveLineModel(simpleBeam(l).withLoads([
-      const PointLoad(member: 0, atM: 3, kN: p),
-    ]));
+    final s = solveLineModel(
+      simpleBeam(l).withLoads([const PointLoad(member: 0, atM: 3, kN: p)]),
+    );
 
     expect(s.reactions[0][1], closeTo(p / 2, 1e-6));
     expect(s.reactions[1][1], closeTo(p / 2, 1e-6));
@@ -38,9 +38,11 @@ void main() {
 
   test('simple beam, uniform load: M = wL^2/8, V = wL/2, R = wL/2', () {
     const l = 6.0, w = 20.0;
-    final s = solveLineModel(simpleBeam(l).withLoads([
-      const UniformLoad(member: 0, fromM: 0, toM: l, kNPerM: w),
-    ]));
+    final s = solveLineModel(
+      simpleBeam(
+        l,
+      ).withLoads([const UniformLoad(member: 0, fromM: 0, toM: l, kNPerM: w)]),
+    );
 
     expect(s.reactions[0][1], closeTo(w * l / 2, 1e-6));
     expect(s.reactions[1][1], closeTo(w * l / 2, 1e-6));
@@ -64,7 +66,10 @@ void main() {
     final s = solveLineModel(model);
 
     expect(s.reactions[0][1], closeTo(p, 1e-6));
-    expect(s.reactions[0][2], closeTo(p * l, 1e-6)); // the wall's moment, counter-clockwise
+    expect(
+      s.reactions[0][2],
+      closeTo(p * l, 1e-6),
+    ); // the wall's moment, counter-clockwise
     expect(s.at(0, 0).momentKNm, closeTo(-p * l, 1e-6));
     expect(s.at(0, 0).shearKN, closeTo(p, 1e-6));
     expect(s.at(0, l).momentKNm, closeTo(0, 1e-6));
@@ -151,7 +156,12 @@ void main() {
   test('influence line of a simple beam midspan moment: 1 at the section, 0 at '
       'both supports, a triangle in between', () {
     const l = 6.0;
-    final line = influenceAtSection(simpleBeam(l), 0, l / 2, ResponseKind.moment);
+    final line = influenceAtSection(
+      simpleBeam(l),
+      0,
+      l / 2,
+      ResponseKind.moment,
+    );
 
     expect(line.at(0), closeTo(0, 1e-9));
     expect(line.at(l), closeTo(0, 1e-9));
@@ -187,7 +197,13 @@ void main() {
     );
     expect(
       () => solveLineModel(model),
-      throwsA(isA<UnstableStructure>().having((e) => e.toString(), 'reason', contains('horizontal'))),
+      throwsA(
+        isA<UnstableStructure>().having(
+          (e) => e.toString(),
+          'reason',
+          contains('horizontal'),
+        ),
+      ),
     );
   });
 
@@ -201,11 +217,37 @@ void main() {
         LineNode(x: 2, y: 2),
       ],
       members: const [
-        LineMember(i: 0, j: 2, eModulusKNm2: e, areaM2: 0.01, inertiaM4: 1e-6, hingeI: true, hingeJ: true),
-        LineMember(i: 1, j: 2, eModulusKNm2: e, areaM2: 0.01, inertiaM4: 1e-6, hingeI: true, hingeJ: true),
-        LineMember(i: 0, j: 1, eModulusKNm2: e, areaM2: 0.01, inertiaM4: 1e-6, hingeI: true, hingeJ: true),
+        LineMember(
+          i: 0,
+          j: 2,
+          eModulusKNm2: e,
+          areaM2: 0.01,
+          inertiaM4: 1e-6,
+          hingeI: true,
+          hingeJ: true,
+        ),
+        LineMember(
+          i: 1,
+          j: 2,
+          eModulusKNm2: e,
+          areaM2: 0.01,
+          inertiaM4: 1e-6,
+          hingeI: true,
+          hingeJ: true,
+        ),
+        LineMember(
+          i: 0,
+          j: 1,
+          eModulusKNm2: e,
+          areaM2: 0.01,
+          inertiaM4: 1e-6,
+          hingeI: true,
+          hingeJ: true,
+        ),
       ],
-      loads: const [PointLoad(member: 0, atM: 2.8284271247461903, kN: 0, axialKN: 0)],
+      loads: const [
+        PointLoad(member: 0, atM: 2.8284271247461903, kN: 0, axialKN: 0),
+      ],
     );
     // No load: everything is zero, and the solve is still defined.
     final s = solveLineModel(model);

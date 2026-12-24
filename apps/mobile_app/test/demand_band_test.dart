@@ -49,16 +49,20 @@ void main() {
 
   test('1.02 says OUTSIDE, MARGINALLY, not the same word as 1.4', () {
     DemandReadout over(double u) => DemandReadout(
-          inside: false,
-          measured: DemandMeasure.moment,
-          utilisation: u,
-          overPct: (u - 1) * 100,
-        );
-    expect(demandWords(over(1.02), utilisation: 1.02),
-        contains('OUTSIDE, MARGINALLY'));
+      inside: false,
+      measured: DemandMeasure.moment,
+      utilisation: u,
+      overPct: (u - 1) * 100,
+    );
+    expect(
+      demandWords(over(1.02), utilisation: 1.02),
+      contains('OUTSIDE, MARGINALLY'),
+    );
     expect(demandWords(over(1.4), utilisation: 1.4), contains('OUTSIDE ·'));
-    expect(demandWords(over(1.4), utilisation: 1.4),
-        isNot(contains('MARGINALLY')));
+    expect(
+      demandWords(over(1.4), utilisation: 1.4),
+      isNot(contains('MARGINALLY')),
+    );
   });
 
   test('a comfortable pass keeps the plain word', () {

@@ -24,7 +24,11 @@ import 'dart:math' as math;
 enum SupportKind { fixed, pin, roller, free }
 
 class LineNode {
-  const LineNode({required this.x, required this.y, this.support = SupportKind.free});
+  const LineNode({
+    required this.x,
+    required this.y,
+    this.support = SupportKind.free,
+  });
   final double x, y;
   final SupportKind support;
 
@@ -56,14 +60,14 @@ class LineMember {
   bool get isTrussMember => hingeI && hingeJ;
 
   LineMember copyWith({bool? hingeI, bool? hingeJ}) => LineMember(
-        i: i,
-        j: j,
-        eModulusKNm2: eModulusKNm2,
-        areaM2: areaM2,
-        inertiaM4: inertiaM4,
-        hingeI: hingeI ?? this.hingeI,
-        hingeJ: hingeJ ?? this.hingeJ,
-      );
+    i: i,
+    j: j,
+    eModulusKNm2: eModulusKNm2,
+    areaM2: areaM2,
+    inertiaM4: inertiaM4,
+    hingeI: hingeI ?? this.hingeI,
+    hingeJ: hingeJ ?? this.hingeJ,
+  );
 }
 
 /// One load on one member, in the member's own local frame: transverse (local
@@ -96,7 +100,12 @@ class PointLoad extends MemberLoad {
 
 /// A uniform load over [fromM]..[toM], kN/m, positive downward.
 class UniformLoad extends MemberLoad {
-  const UniformLoad({required super.member, required this.fromM, required this.toM, required this.kNPerM});
+  const UniformLoad({
+    required super.member,
+    required this.fromM,
+    required this.toM,
+    required this.kNPerM,
+  });
   @override
   final double fromM;
   @override
@@ -107,7 +116,11 @@ class UniformLoad extends MemberLoad {
 /// A concentrated moment at [atM] from the member's i end, kN.m, positive
 /// counter-clockwise.
 class PointMoment extends MemberLoad {
-  const PointMoment({required super.member, required this.atM, required this.kNm});
+  const PointMoment({
+    required super.member,
+    required this.atM,
+    required this.kNm,
+  });
   final double atM;
   final double kNm;
   @override
@@ -118,12 +131,17 @@ class PointMoment extends MemberLoad {
 
 /// A model the solver can take: nodes, members, loads.
 class LineModel {
-  const LineModel({required this.nodes, required this.members, this.loads = const []});
+  const LineModel({
+    required this.nodes,
+    required this.members,
+    this.loads = const [],
+  });
   final List<LineNode> nodes;
   final List<LineMember> members;
   final List<MemberLoad> loads;
 
-  LineModel withLoads(List<MemberLoad> l) => LineModel(nodes: nodes, members: members, loads: l);
+  LineModel withLoads(List<MemberLoad> l) =>
+      LineModel(nodes: nodes, members: members, loads: l);
 
   double memberLength(int m) {
     final a = nodes[members[m].i], b = nodes[members[m].j];
@@ -148,7 +166,11 @@ class UnstableStructure implements Exception {
 
 /// The member forces at one section.
 class SectionForces {
-  const SectionForces({required this.axialKN, required this.shearKN, required this.momentKNm});
+  const SectionForces({
+    required this.axialKN,
+    required this.shearKN,
+    required this.momentKNm,
+  });
   final double axialKN, shearKN, momentKNm;
 }
 
@@ -161,8 +183,10 @@ class MemberDiagram {
   /// Indexes into [points] of the extremes (largest magnitude of each sign).
   final List<int> extremes;
 
-  double get maxValue => points.map((p) => p.value).fold(double.negativeInfinity, math.max);
-  double get minValue => points.map((p) => p.value).fold(double.infinity, math.min);
+  double get maxValue =>
+      points.map((p) => p.value).fold(double.negativeInfinity, math.max);
+  double get minValue =>
+      points.map((p) => p.value).fold(double.infinity, math.min);
 }
 
 class DiagramPoint {
@@ -267,7 +291,9 @@ List<double> _zeros(int n) => List<double>.filled(n, 0);
 LineSolution solveLineModel(LineModel model) {
   final nn = model.nodes.length;
   if (nn == 0 || model.members.isEmpty) {
-    throw UnstableStructure('the model has no members, so nothing carries the load');
+    throw UnstableStructure(
+      'the model has no members, so nothing carries the load',
+    );
   }
 
   final elements = <_Element>[];
@@ -300,7 +326,10 @@ LineSolution solveLineModel(LineModel model) {
     final l = e.length;
     final ea = mem.eModulusKNm2 * mem.areaM2 / l;
     final ei = mem.eModulusKNm2 * mem.inertiaM4;
-    final b = 12 * ei / (l * l * l), c = 6 * ei / (l * l), d = 4 * ei / l, e2 = 2 * ei / l;
+    final b = 12 * ei / (l * l * l),
+        c = 6 * ei / (l * l),
+        d = 4 * ei / l,
+        e2 = 2 * ei / l;
     final kl = <List<double>>[
       [ea, 0, 0, -ea, 0, 0],
       [0, b, c, 0, -b, c],
@@ -324,7 +353,8 @@ LineSolution solveLineModel(LineModel model) {
         if (r == p) continue;
         for (var c2 = 0; c2 < 6; c2++) {
           if (c2 == p) continue;
-          next[r][c2] = condensed[r][c2] - condensed[r][p] * condensed[p][c2] / kpp;
+          next[r][c2] =
+              condensed[r][c2] - condensed[r][p] * condensed[p][c2] / kpp;
         }
       }
       for (var r = 0; r < 6; r++) {
@@ -372,12 +402,22 @@ LineSolution solveLineModel(LineModel model) {
           if (a1 <= a0) break;
           final w = load.kNPerM;
           // Integrals of the shape functions over [a0, a1], exact.
-          double iN1(double a, double b) => (b - a) - (b * b * b - a * a * a) / (l * l) + (b * b * b * b - a * a * a * a) / (2 * l * l * l);
+          double iN1(double a, double b) =>
+              (b - a) -
+              (b * b * b - a * a * a) / (l * l) +
+              (b * b * b * b - a * a * a * a) / (2 * l * l * l);
           double iN2(double a, double b) =>
-              l * ((b * b - a * a) / (2 * l) - 2 * (b * b * b - a * a * a) / (3 * l * l) + (b * b * b * b - a * a * a * a) / (4 * l * l * l));
-          double iN3(double a, double b) => (b * b * b - a * a * a) / (l * l) - (b * b * b * b - a * a * a * a) / (2 * l * l * l);
+              l *
+              ((b * b - a * a) / (2 * l) -
+                  2 * (b * b * b - a * a * a) / (3 * l * l) +
+                  (b * b * b * b - a * a * a * a) / (4 * l * l * l));
+          double iN3(double a, double b) =>
+              (b * b * b - a * a * a) / (l * l) -
+              (b * b * b * b - a * a * a * a) / (2 * l * l * l);
           double iN4(double a, double b) =>
-              l * (-(b * b * b - a * a * a) / (3 * l * l) + (b * b * b * b - a * a * a * a) / (4 * l * l * l));
+              l *
+              (-(b * b * b - a * a * a) / (3 * l * l) +
+                  (b * b * b * b - a * a * a * a) / (4 * l * l * l));
           v[1] -= w * iN1(a0, a1);
           v[2] -= w * iN2(a0, a1);
           v[4] -= w * iN3(a0, a1);
@@ -429,7 +469,7 @@ LineSolution solveLineModel(LineModel model) {
             sum += _t(p1, r, c, s) * fl[p1];
           }
           return sum;
-        })()
+        })(),
     ];
     final idx = [
       dof(e.member.i, 0),
@@ -437,7 +477,7 @@ LineSolution solveLineModel(LineModel model) {
       dof(e.member.i, 2),
       dof(e.member.j, 0),
       dof(e.member.j, 1),
-      dof(e.member.j, 2)
+      dof(e.member.j, 2),
     ];
     for (var r = 0; r < 6; r++) {
       f[idx[r]] += fg[r];
@@ -449,7 +489,8 @@ LineSolution solveLineModel(LineModel model) {
 
   // Reduce: free DOFs are solved, held DOFs are prescribed zero.
   // ignore: avoid_print
-  if (const bool.fromEnvironment('DBG')) print('diag ${[for (var d = 0; d < nn*3; d++) k[d][d]]}');
+  if (const bool.fromEnvironment('DBG'))
+    print('diag ${[for (var d = 0; d < nn * 3; d++) k[d][d]]}');
   // A degree of freedom nothing gives stiffness to (a node where every member
   // is hinged carries no rotation) is not a mechanism: it simply has no
   // displacement and no load. It is set to zero and left out of the solve. If
@@ -479,7 +520,10 @@ LineSolution solveLineModel(LineModel model) {
     free.add(d);
   }
   final n = free.length;
-  final a = List.generate(n, (r) => List.generate(n, (c) => k[free[r]][free[c]]));
+  final a = List.generate(
+    n,
+    (r) => List.generate(n, (c) => k[free[r]][free[c]]),
+  );
   final b = List.generate(n, (r) => f[free[r]]);
   final x = _gauss(a, b, model, free);
   final d = _zeros(nn * 3);
@@ -490,7 +534,8 @@ LineSolution solveLineModel(LineModel model) {
   // Member end forces, local: k_local u_local - f_local.
   final endForces = <List<double>>[];
   final displacements = <List<double>>[
-    for (var node = 0; node < nn; node++) [d[dof(node, 0)], d[dof(node, 1)], d[dof(node, 2)]]
+    for (var node = 0; node < nn; node++)
+      [d[dof(node, 0)], d[dof(node, 1)], d[dof(node, 2)]],
   ];
   for (var m = 0; m < elements.length; m++) {
     final e = elements[m];
@@ -507,13 +552,16 @@ LineSolution solveLineModel(LineModel model) {
     ];
     final kl = localK(e);
     final fl = elementF[m];
-    endForces.add([for (var r = 0; r < 6; r++) (() {
-      var sum = 0.0;
-      for (var c2 = 0; c2 < 6; c2++) {
-        sum += kl[r][c2] * u[c2];
-      }
-      return sum - fl[r];
-    })()]);
+    endForces.add([
+      for (var r = 0; r < 6; r++)
+        (() {
+          var sum = 0.0;
+          for (var c2 = 0; c2 < 6; c2++) {
+            sum += kl[r][c2] * u[c2];
+          }
+          return sum - fl[r];
+        })(),
+    ]);
   }
 
   // Reactions: the sum of the element end forces at a held node.
@@ -523,16 +571,8 @@ LineSolution solveLineModel(LineModel model) {
     final ef = endForces[m];
     final c = e.c, s = e.s;
     // Local end forces to global.
-    final gi = <double>[
-      c * ef[0] - s * ef[1],
-      s * ef[0] + c * ef[1],
-      ef[2],
-    ];
-    final gj = <double>[
-      c * ef[3] - s * ef[4],
-      s * ef[3] + c * ef[4],
-      ef[5],
-    ];
+    final gi = <double>[c * ef[0] - s * ef[1], s * ef[0] + c * ef[1], ef[2]];
+    final gj = <double>[c * ef[3] - s * ef[4], s * ef[3] + c * ef[4], ef[5]];
     for (var k2 = 0; k2 < 3; k2++) {
       reactions[e.member.i][k2] += gi[k2];
       reactions[e.member.j][k2] += gj[k2];
@@ -546,7 +586,9 @@ LineSolution solveLineModel(LineModel model) {
     }
   }
 
-  final axial = <MemberDiagram>[], shear = <MemberDiagram>[], moment = <MemberDiagram>[];
+  final axial = <MemberDiagram>[],
+      shear = <MemberDiagram>[],
+      moment = <MemberDiagram>[];
   final partial = LineSolution(
     model: model,
     displacements: displacements,
@@ -565,7 +607,9 @@ LineSolution solveLineModel(LineModel model) {
       xs.add(load.toM.clamp(0.0, l));
     }
     final sorted = xs.toList()..sort();
-    final aPts = <DiagramPoint>[], qPts = <DiagramPoint>[], mPts = <DiagramPoint>[];
+    final aPts = <DiagramPoint>[],
+        qPts = <DiagramPoint>[],
+        mPts = <DiagramPoint>[];
     for (final x2 in sorted) {
       final s0 = partial.at(m, x2);
       aPts.add(DiagramPoint(x2, s0.axialKN));
@@ -579,7 +623,8 @@ LineSolution solveLineModel(LineModel model) {
       // Just inside the segment on both sides, so a jump at a point load is
       // not crossed as if it were a zero.
       final eps = (x1 - x0) * 1e-6;
-      final v0 = partial.at(m, x0 + eps).shearKN, v1 = partial.at(m, x1 - eps).shearKN;
+      final v0 = partial.at(m, x0 + eps).shearKN,
+          v1 = partial.at(m, x1 - eps).shearKN;
       if (v0 == 0) continue;
       if (v0.sign == v1.sign) continue;
       final xz = x0 + (x1 - x0) * v0.abs() / (v0.abs() + v1.abs());
@@ -588,8 +633,12 @@ LineSolution solveLineModel(LineModel model) {
       mPts.add(DiagramPoint(xz, sz.momentKNm));
     }
     axial.add(MemberDiagram(points: aPts, extremes: const []));
-    shear.add(MemberDiagram(points: _sorted(qPts), extremes: _extremeIndexes(qPts)));
-    moment.add(MemberDiagram(points: _sorted(mPts), extremes: _extremeIndexes(mPts)));
+    shear.add(
+      MemberDiagram(points: _sorted(qPts), extremes: _extremeIndexes(qPts)),
+    );
+    moment.add(
+      MemberDiagram(points: _sorted(mPts), extremes: _extremeIndexes(mPts)),
+    );
   }
 
   return LineSolution(
@@ -603,7 +652,8 @@ LineSolution solveLineModel(LineModel model) {
   );
 }
 
-List<DiagramPoint> _sorted(List<DiagramPoint> p) => p.toList()..sort((a, b) => a.atM.compareTo(b.atM));
+List<DiagramPoint> _sorted(List<DiagramPoint> p) =>
+    p.toList()..sort((a, b) => a.atM.compareTo(b.atM));
 
 List<int> _extremeIndexes(List<DiagramPoint> p) {
   if (p.isEmpty) return const [];
@@ -618,7 +668,12 @@ List<int> _extremeIndexes(List<DiagramPoint> p) {
   return out;
 }
 
-List<double> _gauss(List<List<double>> a, List<double> b, LineModel model, List<int> free) {
+List<double> _gauss(
+  List<List<double>> a,
+  List<double> b,
+  LineModel model,
+  List<int> free,
+) {
   final n = b.length;
   for (var col = 0; col < n; col++) {
     var pivot = col;
@@ -661,7 +716,6 @@ List<double> _gauss(List<List<double>> a, List<double> b, LineModel model, List<
   }
   return x;
 }
-
 
 // ---------------------------------------------------------------------------
 // Influence lines
@@ -728,7 +782,9 @@ InfluenceLine influenceAtSection(
     // An influence line is a property of the bare structure: the moving unit
     // load is the only load on it, so the ordinate is per unit and nothing else
     // is baked in.
-    final loaded = model.withLoads([PointLoad(member: stop.$1, atM: stop.$3, kN: 1)]);
+    final loaded = model.withLoads([
+      PointLoad(member: stop.$1, atM: stop.$3, kN: 1),
+    ]);
     final solved = solveLineModel(loaded);
     final f = solved.at(member, atM);
     values.add(switch (kind) {
@@ -752,7 +808,9 @@ InfluenceLine influenceOfReaction(
   final stops = _routeStops(model, route, samples);
   final values = <double>[];
   for (final stop in stops) {
-    final loaded = model.withLoads([PointLoad(member: stop.$1, atM: stop.$3, kN: 1)]);
+    final loaded = model.withLoads([
+      PointLoad(member: stop.$1, atM: stop.$3, kN: 1),
+    ]);
     values.add(solveLineModel(loaded).reactions[node][1]);
   }
   return _line(route.first, 0, stops.map((e) => e.$2).toList(), values);
@@ -798,7 +856,12 @@ List<(int, double, double)> _routeStops(
   return stops;
 }
 
-InfluenceLine _line(int member, double atM, List<double> xs, List<double> values) {
+InfluenceLine _line(
+  int member,
+  double atM,
+  List<double> xs,
+  List<double> values,
+) {
   var maxI = 0, minI = 0;
   for (var i = 1; i < values.length; i++) {
     if (values[i] > values[maxI]) maxI = i;

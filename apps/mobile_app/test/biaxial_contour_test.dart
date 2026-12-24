@@ -62,7 +62,8 @@ void main() {
     final s = _section();
     final c = biaxialContourAtN(s, 600);
     for (final p in c.points) {
-      final lhs = math.pow(p.$1 / c.m0xKNm, c.alpha) +
+      final lhs =
+          math.pow(p.$1 / c.m0xKNm, c.alpha) +
           math.pow(p.$2 / c.m0yKNm, c.alpha);
       expect(lhs.toDouble(), closeTo(1.0, 1e-9));
     }

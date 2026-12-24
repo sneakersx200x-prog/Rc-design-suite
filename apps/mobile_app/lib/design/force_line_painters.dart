@@ -12,26 +12,40 @@ import '../analysis/line_solver.dart';
 import 'tokens.dart';
 
 class _Style {
-  const _Style(this.ink, this.soft, this.grid, this.brand, this.fail, this.ground);
+  const _Style(
+    this.ink,
+    this.soft,
+    this.grid,
+    this.brand,
+    this.fail,
+    this.ground,
+  );
   final Color ink, soft, grid, brand, fail, ground;
 }
 
-_Style _style(SheetPalette p) => _Style(p.ink, p.muted, p.hairline, p.brand, p.fail, p.ground);
+_Style _style(SheetPalette p) =>
+    _Style(p.ink, p.muted, p.hairline, p.brand, p.fail, p.ground);
 
-TextPainter _text(String s, Color c, double size, {FontWeight w = FontWeight.w500}) {
+TextPainter _text(
+  String s,
+  Color c,
+  double size, {
+  FontWeight w = FontWeight.w500,
+}) {
   final tp = TextPainter(
     text: TextSpan(
-        text: s,
-        style: TextStyle(
-          fontSize: size,
-          color: c,
-          fontWeight: w,
-          height: 1,
-          // The same face the screen draws with, so a value on a diagram is
-          // not a row of boxes in a headless render.
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic', 'Roboto'],
-        )),
+      text: s,
+      style: TextStyle(
+        fontSize: size,
+        color: c,
+        fontWeight: w,
+        height: 1,
+        // The same face the screen draws with, so a value on a diagram is
+        // not a row of boxes in a headless render.
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic', 'Roboto'],
+      ),
+    ),
     textDirection: TextDirection.ltr,
   )..layout();
   return tp;
@@ -85,17 +99,28 @@ class LineStructurePainter extends CustomPainter {
 
     for (var m = 0; m < shape.model.members.length; m++) {
       final mem = shape.model.members[m];
-      canvas.drawLine(at(nodes[mem.i].x, nodes[mem.i].y), at(nodes[mem.j].x, nodes[mem.j].y), line);
+      canvas.drawLine(
+        at(nodes[mem.i].x, nodes[mem.i].y),
+        at(nodes[mem.j].x, nodes[mem.j].y),
+        line,
+      );
       if (mem.isTrussMember) {
         // A hinge at each end, drawn as a small circle: the drawing says what
         // the model says.
         for (final n in [mem.i, mem.j]) {
-          canvas.drawCircle(at(nodes[n].x, nodes[n].y), 2.6, Paint()..color = palette.ground);
           canvas.drawCircle(
-              at(nodes[n].x, nodes[n].y), 2.6, Paint()
-                ..color = st.ink
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1.2);
+            at(nodes[n].x, nodes[n].y),
+            2.6,
+            Paint()..color = palette.ground,
+          );
+          canvas.drawCircle(
+            at(nodes[n].x, nodes[n].y),
+            2.6,
+            Paint()
+              ..color = st.ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2,
+          );
         }
       }
     }
@@ -116,14 +141,30 @@ class LineStructurePainter extends CustomPainter {
             ..lineTo(p.dx + 7, p.dy + 12)
             ..close();
           canvas.drawPath(path, supportPaint);
-          canvas.drawLine(Offset(p.dx - 9, p.dy + 12), Offset(p.dx + 9, p.dy + 12), supportPaint);
+          canvas.drawLine(
+            Offset(p.dx - 9, p.dy + 12),
+            Offset(p.dx + 9, p.dy + 12),
+            supportPaint,
+          );
         case SupportKind.roller:
           canvas.drawCircle(Offset(p.dx, p.dy + 7), 4, supportPaint);
-          canvas.drawLine(Offset(p.dx - 8, p.dy + 12), Offset(p.dx + 8, p.dy + 12), supportPaint);
+          canvas.drawLine(
+            Offset(p.dx - 8, p.dy + 12),
+            Offset(p.dx + 8, p.dy + 12),
+            supportPaint,
+          );
         case SupportKind.fixed:
-          canvas.drawLine(Offset(p.dx, p.dy), Offset(p.dx, p.dy + 14), supportPaint);
+          canvas.drawLine(
+            Offset(p.dx, p.dy),
+            Offset(p.dx, p.dy + 14),
+            supportPaint,
+          );
           for (var k = -3; k <= 3; k++) {
-            canvas.drawLine(Offset(p.dx + k * 4.0, p.dy + 14), Offset(p.dx + k * 4.0 - 3, p.dy + 19), supportPaint);
+            canvas.drawLine(
+              Offset(p.dx + k * 4.0, p.dy + 14),
+              Offset(p.dx + k * 4.0 - 3, p.dy + 19),
+              supportPaint,
+            );
           }
         case SupportKind.free:
           canvas.drawCircle(p, 2.2, Paint()..color = st.soft);
@@ -143,8 +184,10 @@ class LineStructurePainter extends CustomPainter {
     final member = shape.model.members[shape.path.first];
     final a = nodes[member.i], b = nodes[member.j];
     final len = shape.model.memberLength(shape.path.first);
-    Offset onLine(double x) => at(a.x + (b.x - a.x) * (len == 0 ? 0 : x / len),
-        a.y + (b.y - a.y) * (len == 0 ? 0 : x / len));
+    Offset onLine(double x) => at(
+      a.x + (b.x - a.x) * (len == 0 ? 0 : x / len),
+      a.y + (b.y - a.y) * (len == 0 ? 0 : x / len),
+    );
 
     final arrow = Paint()
       ..color = st.brand
@@ -155,26 +198,53 @@ class LineStructurePainter extends CustomPainter {
       case LoadKind.point:
         final p = onLine(l.atM);
         _arrow(canvas, arrow, p, 26);
-        final t = _text('${l.kN.toStringAsFixed(0)} kN', st.brand, 9, w: FontWeight.w700);
+        final t = _text(
+          '${l.kN.toStringAsFixed(0)} kN',
+          st.brand,
+          9,
+          w: FontWeight.w700,
+        );
         t.paint(canvas, Offset(p.dx - t.width / 2, p.dy - 40));
-        canvas.drawCircle(p, 6, Paint()..color = st.brand.withValues(alpha: 0.25));
+        canvas.drawCircle(
+          p,
+          6,
+          Paint()..color = st.brand.withValues(alpha: 0.25),
+        );
         canvas.drawCircle(p, 3, Paint()..color = st.brand);
       case LoadKind.uniform:
       case LoadKind.partial:
         final from = l.kind == LoadKind.uniform ? 0.0 : l.atM;
-        final to = l.kind == LoadKind.uniform ? len : math.min(len, l.atM + l.lengthM);
+        final to = l.kind == LoadKind.uniform
+            ? len
+            : math.min(len, l.atM + l.lengthM);
         final steps = math.max(2, ((to - from) / len * 14).round());
         for (var i = 0; i <= steps; i++) {
           final x = from + (to - from) * i / steps;
           _arrow(canvas, arrow, onLine(x), 22);
         }
         final mid = onLine((from + to) / 2);
-        final t = _text('${l.kN.toStringAsFixed(1)} kN/m', st.brand, 9, w: FontWeight.w700);
+        final t = _text(
+          '${l.kN.toStringAsFixed(1)} kN/m',
+          st.brand,
+          9,
+          w: FontWeight.w700,
+        );
         t.paint(canvas, Offset(mid.dx - t.width / 2, mid.dy - 38));
       case LoadKind.moment:
         final p = onLine(l.atM);
-        canvas.drawArc(Rect.fromCircle(center: p, radius: 11), -2.2, 3.6, false, arrow);
-        final t = _text('${l.kN.toStringAsFixed(0)} kN·m', st.brand, 9, w: FontWeight.w700);
+        canvas.drawArc(
+          Rect.fromCircle(center: p, radius: 11),
+          -2.2,
+          3.6,
+          false,
+          arrow,
+        );
+        final t = _text(
+          '${l.kN.toStringAsFixed(0)} kN·m',
+          st.brand,
+          9,
+          w: FontWeight.w700,
+        );
         t.paint(canvas, Offset(p.dx - t.width / 2, p.dy - 34));
     }
   }
@@ -257,11 +327,12 @@ class LineDiagramPainter extends CustomPainter {
       ..close();
     canvas.drawPath(area, Paint()..color = fill.withValues(alpha: 0.16));
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = fill
-          ..strokeWidth = 2
-          ..strokeJoin = StrokeJoin.round);
+      path,
+      Paint()
+        ..color = fill
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
 
     // The value at every point the solver returned, and every extreme, written
     // on the drawing. A label that would land on one already written is moved
@@ -276,7 +347,9 @@ class LineDiagramPainter extends CustomPainter {
       final changesSign = i > 0 && points[i - 1].value.sign != p.value.sign;
       if (!labelEveryPoint && !isExtreme && !changesSign) continue;
       final label = _text(_num(p.value), st.ink, 8, w: FontWeight.w700);
-      final lx = (x - label.width / 2).clamp(0.0, math.max(0.0, size.width - label.width)).toDouble();
+      final lx = (x - label.width / 2)
+          .clamp(0.0, math.max(0.0, size.width - label.width))
+          .toDouble();
       final candidates = [
         y - label.height - 5,
         y + 4,
@@ -285,7 +358,9 @@ class LineDiagramPainter extends CustomPainter {
       ];
       var painted = false;
       for (final ly0 in candidates) {
-        final ly = ly0.clamp(0.0, math.max(0.0, size.height - label.height)).toDouble();
+        final ly = ly0
+            .clamp(0.0, math.max(0.0, size.height - label.height))
+            .toDouble();
         final r = Rect.fromLTWH(lx, ly, label.width, label.height).inflate(1.5);
         if (placed.any((o) => o.overlaps(r))) continue;
         placed.add(r);
@@ -304,7 +379,10 @@ class LineDiagramPainter extends CustomPainter {
       canvas.drawLine(Offset(x, padT - 6), Offset(x, mid + height / 2), dash);
       if (markerValue != null) {
         final t = _text(_num(markerValue!), st.brand, 8, w: FontWeight.w700);
-        t.paint(canvas, Offset((x - t.width / 2).clamp(0.0, size.width - t.width), 2));
+        t.paint(
+          canvas,
+          Offset((x - t.width / 2).clamp(0.0, size.width - t.width), 2),
+        );
       }
     }
   }
