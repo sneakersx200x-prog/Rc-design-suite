@@ -194,6 +194,24 @@ void main() {
     expect(short, isNot(equals(long)));
   });
 
+  testWidgets('two footing sections are two drawings', (tester) async {
+    Widget section(double thicknessMm, double coverMm, double barDiaMm) =>
+        FootingSectionDrawing(
+          sizeBM: 1500,
+          sizeLM: 1500,
+          thicknessMm: thicknessMm,
+          columnBMm: 400,
+          columnHMm: 400,
+          barDiaMm: barDiaMm,
+          spacingBMm: 150,
+          coverMm: coverMm,
+        );
+
+    final thin = await _render(tester, section(300, 50, 12));
+    final thick = await _render(tester, section(700, 75, 16));
+    expect(thin, isNot(equals(thick)));
+  });
+
   testWidgets('two pile caps are two drawings, and their steel is on them', (
     tester,
   ) async {

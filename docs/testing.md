@@ -31,6 +31,20 @@ painter. `test/drawing_data_changes_test.dart` renders each drawing twice, with
 two real designs, and fails when the two PNGs are identical. Any new drawing
 needs a pair in that file.
 
+## A golden guards the shape; the data test guards the reading
+
+They answer different questions and neither replaces the other:
+
+- A **golden** (`test/shot_*_test.dart`) fails when the picture changes. It
+  cannot tell a drawing that reads its input from one that ignores it, because
+  the golden was taken from the same painter. A cap drawn with 54 bars at
+  42.5 mm passed its golden without a flicker.
+- A **data test** (`test/drawing_data_changes_test.dart`) renders the same
+  drawing twice from two real designs and fails when the two pictures are
+  identical. That is the only check that proves the drawing reads its data.
+
+So: a golden for review, a pair in the data test for correctness.
+
 ## Goldens for review
 
 `test/shot_*_test.dart` render one drawing at 360 px wide with
