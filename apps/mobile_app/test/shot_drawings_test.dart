@@ -20,7 +20,10 @@ import 'package:astruct/design/footing_drawings.dart';
 import 'package:astruct/design/slab_drawings.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/design/system/tokens.dart';
+
+import 'fixtures/his_project.dart';
 
 // The column section as the app draws it, from the design's own numbers: the
 // bars per face the engine placed, the cover the design uses, the link spacing
@@ -43,7 +46,10 @@ void main() {
   setUpAll(_loadFonts);
 
   testWidgets('the column section, drawn from the design', (tester) async {
-    final design = modelColumnDesign(BuildingModel());
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(fcu: 30, fy: 400, nFloors: 3, hGroundM: 3.0, hTypicalM: 3.0),
+    );
     final g = design.groups.firstWhere((g) => g.code == 'C1-G1');
 
     // ignore: avoid_print
@@ -98,6 +104,7 @@ void main() {
     final design = FootingsProject(
       config: const FootingsConfig(
         qAllow: 250,
+        foundingDepth: 1.5,
         fcu: 30,
         fy: 400,
         serviceRatio: 1.44496908375492,
@@ -157,7 +164,7 @@ void main() {
       const BeamSpan(lengthM: 5, wKnm: 38.6),
       const BeamSpan(lengthM: 5, wKnm: 38.6),
     ]).solve();
-    const inp = BeamDesignInputs();
+    const inp = BeamDesignInputs(fcu: 30, fy: 400);
     final d = designBeamLine(line, inp);
     // The engine's own layout, not a bare count: it is the one that knows how
     // many bars stand in a row across this web.
@@ -327,7 +334,14 @@ void main() {
   });
 
   testWidgets('the beam page carries the section and the cage', (tester) async {
-    final model = BuildingModel();
+    // The project's grades and loads: the beam page refuses to draw a section
+    // on numbers nobody entered, so the test enters them the way the app does.
+    AppState.instance.project = null;
+    final project = AppState.instance.startProjectIfNone('beam page');
+    project.setValue('slab', 'fcu', 30);
+    project.setValue('slab', 'fy', 400);
+    addTearDown(() => AppState.instance.project = null);
+    final model = hisProject().model;
     final line = model.beamLines.first;
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;

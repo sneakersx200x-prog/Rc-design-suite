@@ -170,64 +170,288 @@ class SlabSectionPainter extends _Base {
       oldDelegate.showDimensions != showDimensions;
 }
 
-/// Beam: section with stirrup, main bars and the cover face.
-class BeamSectionPainter extends _Base {
-  const BeamSectionPainter({this.widthMm, this.depthMm});
-  final double? widthMm;
-  final double? depthMm;
-  @override
-  void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(
-      s.width * .16,
-      s.height * .22,
-      s.width * .84,
-      s.height * .78,
-    );
-    c.drawRect(r, fillOf(MColors.concrete));
-    c.drawRect(r, strokeOf(MColors.concreteEdge));
-    c.drawRect(r.deflate(3), strokeOf(MColors.coverFace, 1.4));
-    final inner = r.deflate(7);
-    c.drawRect(inner, strokeOf(MColors.stirrup, 1.2));
-    for (final p in [
-      Offset(inner.left + 3, inner.top + 3),
-      Offset(inner.right - 3, inner.top + 3),
-      Offset(inner.left + 3, inner.bottom - 3),
-      Offset(inner.right - 3, inner.bottom - 3),
-    ]) {
-      c.drawCircle(p, 2.4, fillOf(MColors.rebar));
-    }
-    if (widthMm != null) {
-      dimLine(
-        c,
-        Offset(r.left, r.bottom + 12),
-        Offset(r.right, r.bottom + 12),
-        widthMm!.toStringAsFixed(0),
-      );
-    }
+/// One layer of steel in a section: how many bars the engine placed, how thick,
+/// the call that names them, and the dots that draw them.
+///
+/// The call and the dots are read from the same object. A section cannot print
+/// seven bars and draw four: it draws `count` dots and its call says `count`, or
+/// it draws nothing and the call is a dash. That rule is checked in
+/// `test/painter_callouts_test.dart`.
+class BarLayer {
+  const BarLayer({this.count, this.diaMm});
+
+  final int? count;
+  final double? diaMm;
+
+  bool get known => count != null && count! > 0 && diaMm != null && diaMm! > 0;
+
+  /// 3T16, or a dash when the design has not given this layer.
+  String get call => known ? '${count}T${_mm(diaMm!)}' : '—';
+
+  /// The dots this layer is drawn with, inside the link.
+  List<Offset> dotsIn(Rect inner, {required bool atTop}) {
+    if (!known) return const [];
+    final n = count!;
+    final y = atTop ? inner.top + 5 : inner.bottom - 5;
+    final left = inner.left + 5, right = inner.right - 5;
+    if (n == 1) return [Offset((left + right) / 2, y)];
+    return [
+      for (var i = 0; i < n; i++)
+        Offset(left + (right - left) * i / (n - 1), y),
+    ];
   }
 }
 
-/// Column: section with the bar cage.
-class ColumnSectionPainter extends _Base {
-  const ColumnSectionPainter();
+String _mm(double v) =>
+    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+/// Where a beam section's lines and dots fall, worked out away from the canvas
+/// so a test can count them without reading pixels.
+class BeamSectionGeometry {
+  const BeamSectionGeometry({
+    required this.rect,
+    required this.inner,
+    required this.bottom,
+    required this.top,
+    required this.bottomDots,
+    required this.topDots,
+  });
+
+  final Rect rect, inner;
+  final BarLayer bottom, top;
+  final List<Offset> bottomDots, topDots;
+
+  List<Offset> get dots => [...bottomDots, ...topDots];
+}
+
+BeamSectionGeometry beamSectionGeometry(
+  Size s, {
+  BarLayer bottom = const BarLayer(),
+  BarLayer top = const BarLayer(),
+}) {
+  final r = Rect.fromLTRB(
+    s.width * .18,
+    s.height * .18,
+    s.width * .82,
+    s.height * .70,
+  );
+  final inner = r.deflate(7);
+  return BeamSectionGeometry(
+    rect: r,
+    inner: inner,
+    bottom: bottom,
+    top: top,
+    bottomDots: bottom.dotsIn(inner, atTop: false),
+    topDots: top.dotsIn(inner, atTop: true),
+  );
+}
+
+/// Beam: section with the link, the two layers of steel, the cover face and the
+/// dimensions the section was designed to.
+class BeamSectionPainter extends _Base {
+  const BeamSectionPainter({
+    this.widthMm,
+    this.depthMm,
+    this.coverMm,
+    this.bottom = const BarLayer(),
+    this.top = const BarLayer(),
+    this.linkDiaMm,
+    this.linkSpacingMm,
+  });
+
+  final double? widthMm;
+  final double? depthMm;
+  final double? coverMm;
+  final BarLayer bottom, top;
+  final double? linkDiaMm;
+  final double? linkSpacingMm;
+
+  String get linkCall => (linkDiaMm == null || linkDiaMm! <= 0)
+      ? '—'
+      : 'T${_mm(linkDiaMm!)}'
+            '${linkSpacingMm != null && linkSpacingMm! > 0 ? '@${_mm(linkSpacingMm!)}' : ''}';
+
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(
-      s.width * .24,
-      s.height * .12,
-      s.width * .76,
-      s.height * .88,
-    );
+    final g = beamSectionGeometry(s, bottom: bottom, top: top);
+    final r = g.rect;
     c.drawRect(r, fillOf(MColors.concrete));
     c.drawRect(r, strokeOf(MColors.concreteEdge));
-    final inner = r.deflate(6);
-    c.drawRect(inner, strokeOf(MColors.stirrup, 1.2));
-    for (final x in [inner.left, inner.center.dx, inner.right]) {
-      for (final y in [inner.top, inner.center.dy, inner.bottom]) {
-        if (x == inner.center.dx && y == inner.center.dy) continue;
-        c.drawCircle(Offset(x, y), 2.2, fillOf(MColors.rebar));
-      }
+    c.drawRect(r.deflate(3), strokeOf(MColors.coverFace, 1.4));
+    c.drawRect(g.inner, strokeOf(MColors.stirrup, 1.2));
+    for (final p in g.dots) {
+      c.drawCircle(p, 2.4, fillOf(MColors.rebar));
     }
+
+    // b under the section, h at its left, the cover from the face to the link.
+    if (widthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left, r.bottom + 24),
+        Offset(r.right, r.bottom + 24),
+        'b = ${_mm(widthMm!)}',
+      );
+    }
+    if (depthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left - 14, r.top),
+        Offset(r.left - 14, r.bottom),
+        'h = ${_mm(depthMm!)}',
+        horizontal: false,
+      );
+    }
+    if (coverMm != null) {
+      dimText(c, 'c = ${_mm(coverMm!)}', Offset(r.right + 5, r.bottom + 4), size: 8);
+    }
+
+    // The calls, each beside the layer it names.
+    dimText(c, g.top.call, Offset(r.left, r.top - 11), size: 9);
+    dimText(c, g.bottom.call, Offset(r.left, r.bottom + 3), size: 9);
+    dimText(c, linkCall, Offset(r.right - 34, r.top - 11), size: 9);
+  }
+}
+
+/// Where a column section's lines and dots fall.
+class ColumnSectionGeometry {
+  const ColumnSectionGeometry({
+    required this.rect,
+    required this.inner,
+    required this.barsPerFaceB,
+    required this.barsPerFaceH,
+    required this.barDiaMm,
+    required this.dots,
+  });
+
+  final Rect rect, inner;
+  final int? barsPerFaceB, barsPerFaceH;
+  final double? barDiaMm;
+  final List<Offset> dots;
+
+  bool get known =>
+      barsPerFaceB != null &&
+      barsPerFaceH != null &&
+      barsPerFaceB! > 1 &&
+      barsPerFaceH! > 1 &&
+      barDiaMm != null &&
+      barDiaMm! > 0;
+
+  /// The perimeter count the cage is made of: a corner is counted once.
+  int? get count =>
+      known ? 2 * barsPerFaceB! + 2 * barsPerFaceH! - 4 : null;
+
+  /// 8T16, or a dash when the design has not given the cage.
+  String get call => count == null ? '—' : '${count}T${_mm(barDiaMm!)}';
+}
+
+ColumnSectionGeometry columnSectionGeometry(
+  Size s, {
+  int? barsPerFaceB,
+  int? barsPerFaceH,
+  double? barDiaMm,
+}) {
+  final r = Rect.fromLTRB(
+    s.width * .26,
+    s.height * .14,
+    s.width * .74,
+    s.height * .70,
+  );
+  final inner = r.deflate(6);
+  final dots = <Offset>[];
+  final nB = barsPerFaceB, nH = barsPerFaceH;
+  if (nB != null &&
+      nH != null &&
+      nB > 1 &&
+      nH > 1 &&
+      barDiaMm != null &&
+      barDiaMm > 0) {
+    for (var i = 0; i < nB; i++) {
+      final x = inner.left + inner.width * i / (nB - 1);
+      dots.add(Offset(x, inner.top));
+      dots.add(Offset(x, inner.bottom));
+    }
+    for (var i = 1; i < nH - 1; i++) {
+      final y = inner.top + inner.height * i / (nH - 1);
+      dots.add(Offset(inner.left, y));
+      dots.add(Offset(inner.right, y));
+    }
+  }
+  return ColumnSectionGeometry(
+    rect: r,
+    inner: inner,
+    barsPerFaceB: barsPerFaceB,
+    barsPerFaceH: barsPerFaceH,
+    barDiaMm: barDiaMm,
+    dots: dots,
+  );
+}
+
+/// Column: section with the cage, the cover face and the dimensions.
+class ColumnSectionPainter extends _Base {
+  const ColumnSectionPainter({
+    this.widthMm,
+    this.depthMm,
+    this.coverMm,
+    this.barsPerFaceB,
+    this.barsPerFaceH,
+    this.barDiaMm,
+    this.linkDiaMm,
+    this.linkSpacingMm,
+  });
+
+  final double? widthMm;
+  final double? depthMm;
+  final double? coverMm;
+  final int? barsPerFaceB;
+  final int? barsPerFaceH;
+  final double? barDiaMm;
+  final double? linkDiaMm;
+  final double? linkSpacingMm;
+
+  String get linkCall => (linkDiaMm == null || linkDiaMm! <= 0)
+      ? '—'
+      : 'T${_mm(linkDiaMm!)}'
+            '${linkSpacingMm != null && linkSpacingMm! > 0 ? '@${_mm(linkSpacingMm!)}' : ''}';
+
+  @override
+  void paint(Canvas c, Size s) {
+    final g = columnSectionGeometry(
+      s,
+      barsPerFaceB: barsPerFaceB,
+      barsPerFaceH: barsPerFaceH,
+      barDiaMm: barDiaMm,
+    );
+    final r = g.rect;
+    c.drawRect(r, fillOf(MColors.concrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
+    c.drawRect(r.deflate(3), strokeOf(MColors.coverFace, 1.4));
+    c.drawRect(g.inner, strokeOf(MColors.stirrup, 1.2));
+    for (final p in g.dots) {
+      c.drawCircle(p, 2.2, fillOf(MColors.rebar));
+    }
+
+    if (widthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left, r.bottom + 24),
+        Offset(r.right, r.bottom + 24),
+        'b = ${_mm(widthMm!)}',
+      );
+    }
+    if (depthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left - 14, r.top),
+        Offset(r.left - 14, r.bottom),
+        'h = ${_mm(depthMm!)}',
+        horizontal: false,
+      );
+    }
+    if (coverMm != null) {
+      dimText(c, 'c = ${_mm(coverMm!)}', Offset(r.right + 5, r.bottom + 4), size: 8);
+    }
+    dimText(c, g.call, Offset(r.left, r.top - 11), size: 9);
+    dimText(c, linkCall, Offset(r.right - 34, r.top - 11), size: 9);
   }
 }
 
