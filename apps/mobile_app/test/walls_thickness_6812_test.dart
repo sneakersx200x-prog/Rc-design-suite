@@ -118,6 +118,8 @@ void main() {
     final row = rows.firstWhere((s) => s.key == 'thickness_6812');
     expect(row.computed, isTrue);
     expect(row.value, contains('6-8-3-2'));
-    expect(row.value, contains('٦-٥-٢-١-٢'));
+    // Clause numbers are Latin: in Arabic-Indic digits they cannot be matched
+    // against the register or read by the citation checker.
+    expect(row.value, contains('6-5-2-1-2'));
   });
 }

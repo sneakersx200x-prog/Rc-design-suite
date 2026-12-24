@@ -1717,7 +1717,15 @@ String statusText(String s) {
 
 /// The status words on their own. 'OPEN' is a button word in the projects list
 /// and a status word on a row, and one key cannot carry both meanings.
-const Map<String, String> _statusAr = {};
+const Map<String, String> _statusAr = {
+  // The column card's two lines: the reason a column needs review, and the
+  // building the design is for. Both are read by the engineer before he trusts
+  // a size, so both are translated.
+  '{0} alternates between {1} mm and {2} mm; the design did not settle on one section.':
+      '{0} بيتردد بين {1} مم و{2} مم؛ التصميم ما استقرش على قطاع واحد.',
+  'Designed for {0} storeys: {1} m at the ground floor, {2} m typical, cover {3} mm.':
+      'محسوب على {0} أدوار: {1} م في الأرضي، و{2} م النموذجي، والغطاء {3} مم.',
+};
 
 bool get isArabic => AppState.instance.language == 'ar';
 
