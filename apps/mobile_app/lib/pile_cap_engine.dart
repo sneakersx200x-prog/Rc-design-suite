@@ -108,9 +108,6 @@ class PileCapInput {
   double get qAll => pileCapacityKn;
   double get barDia => bottomBarMm;
 
-  /// The starter cap: 5200 square, 1500 thick, nine piles.
-  factory PileCapInput.sampleCap() => const PileCapInput(fcu: 30, fy: 400);
-
   /// The same cap with some numbers replaced. The screen edits one field at a
   /// time and the engine takes a whole input, so every edit comes through here.
   PileCapInput copyWith({

@@ -17,6 +17,8 @@ import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'pile_cap_fixture.dart';
+
 import 'schedule_materials_fixture.dart';
 
 import 'wall_fixture.dart';
@@ -149,7 +151,7 @@ void main() {
   test(
     'the pile cap counts its bottom bars and says the top mesh has no count',
     () {
-      final input = PileCapInput.sampleCap();
+      final input = samplePileCapInput();
       final r = designPileCap(input)!;
       final s = pileCapElementSchedule(input, r);
       expect(s.rows[0].count, r.barCount);
@@ -261,8 +263,8 @@ void main() {
         sampleFootings().results.first,
       ),
       pileCapElementSchedule(
-        PileCapInput.sampleCap(),
-        designPileCap(PileCapInput.sampleCap())!,
+        samplePileCapInput(),
+        designPileCap(samplePileCapInput())!,
       ),
     ];
     for (final s in set) {
