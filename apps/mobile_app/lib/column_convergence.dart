@@ -204,6 +204,21 @@ ColumnConvergence convergeColumns(
   Map<String, double> overrides = const {},
   int maxPasses = 6,
 }) {
+  // The storey count and the two storey heights are the building's. They are
+  // read from the model here, not from the config, because a config default of
+  // five storeys at 3.5 and 3.0 designed a seven-storey model as five and no
+  // card said so. The config's own values for these three are ignored on
+  // purpose: a caller cannot state a building the model does not have.
+  final heights = model.storeyHeights;
+  final cfg = config.withBuilding(
+    nFloors: model.floors,
+    hGroundM: heights != null && heights.isNotEmpty
+        ? heights.first
+        : model.storeyHeightM,
+    hTypicalM: heights != null && heights.isNotEmpty
+        ? heights.last
+        : model.storeyHeightM,
+  );
   final columns = model.columns;
 
   /// A refusal: the loop has no design to report, and it says why in one
@@ -221,7 +236,7 @@ ColumnConvergence convergeColumns(
     return ColumnConvergence(
       refused: codes,
       passes: passes,
-      design: designed ?? ColumnsDesign(config, const [], overrides: overrides),
+      design: designed ?? ColumnsDesign(cfg, const [], overrides: overrides),
       sectionsMm: const {},
       converged: false,
       maxPasses: maxPasses,
@@ -250,7 +265,7 @@ ColumnConvergence convergeColumns(
   // down between bands has two of them.
   var used = <String, int>{
     for (final c in columns)
-      for (var g = 1; g <= config.groupCount; g++)
+      for (var g = 1; g <= cfg.groupCount; g++)
         '${c.id}-G$g': (model.columnSideM * 1000).round(),
   };
   final frameCache = <String, LineFrameResult>{};
@@ -280,7 +295,7 @@ ColumnConvergence convergeColumns(
     for (var k = 0; k < columns.length; k++) {
       final rows = k < d.byLocation.length ? d.byLocation[k] : const [];
       final id = columns[k].id;
-      for (var g = 1; g <= config.groupCount; g++) {
+      for (var g = 1; g <= cfg.groupCount; g++) {
         final code = '$id-G$g';
         ColumnGroupResult? row;
         for (final r in rows) {
@@ -315,7 +330,7 @@ ColumnConvergence convergeColumns(
   final undesigned = <String>[];
 
   for (var p = 1; p <= maxPasses; p++) {
-    design = modelColumnDesign(model, config, overrides, used, frameCache);
+    design = modelColumnDesign(model, cfg, overrides, used, frameCache);
     final adopted = adopt(used, undesigned);
     // A column the frame did not reach, or one the design has no row for, means
     // this pass is not a pass over the whole building: refuse now, naming it,
@@ -355,7 +370,7 @@ ColumnConvergence convergeColumns(
       final holdAt = <String, int>{...adopted, ...held};
       design = modelColumnDesign(
         model,
-        config,
+        cfg,
         overrides,
         holdAt,
         frameCache,
@@ -388,7 +403,7 @@ ColumnConvergence convergeColumns(
   // most rather than the first six in alphabetical order.
   final ceilingPairs = <(String, int)>[
     for (final e in used.entries)
-      if (e.value >= config.maxDimMm) (e.key, e.value),
+      if (e.value >= cfg.maxDimMm) (e.key, e.value),
   ]..sort((a, b) => b.$2.compareTo(a.$2));
   final atCeiling = <String>[for (final p in ceilingPairs) p.$1];
   // A section that does not carry its own demand is a section that failed,
@@ -411,7 +426,7 @@ ColumnConvergence convergeColumns(
     refusal =
         'no column design: $shown$more '
         '${atCeiling.length == 1 ? 'sits' : 'sit'} at the largest section the '
-        'design allows (${config.maxDimMm.round()} mm). A section that only '
+        'design allows (${cfg.maxDimMm.round()} mm). A section that only '
         'fits at the cap is a section that failed, not one that settled, so the '
         'design is refused and no section is published for it.';
   } else if (notCarrying.isNotEmpty) {

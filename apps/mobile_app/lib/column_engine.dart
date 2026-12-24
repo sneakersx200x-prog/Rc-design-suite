@@ -328,6 +328,59 @@ class ColumnsConfig {
     3 => 45,
     _ => 50,
   };
+
+  /// The same config, with the three numbers that belong to the building taken
+  /// from the building. A storey count, a ground-floor height and a typical
+  /// height are not engine constants: a default of five storeys at 3.5 and 3.0
+  /// designed a seven-storey model as five and nothing on any card said so.
+  ColumnsConfig withBuilding({
+    required int nFloors,
+    required double hGroundM,
+    required double hTypicalM,
+  }) => ColumnsConfig(
+    fcu: fcu,
+    fy: fy,
+    coverMm: coverMm,
+    barDiaMm: barDiaMm,
+    stirrupDiaMm: stirrupDiaMm,
+    nFloors: nFloors,
+    floorsPerGroup: floorsPerGroup,
+    hGroundM: hGroundM,
+    hTypicalM: hTypicalM,
+    beamMaxDepthMm: beamMaxDepthMm,
+    brace: brace,
+    braceWallsConcrete: braceWallsConcrete,
+    braceSymmetric: braceSymmetric,
+    braceNoLargeOpenings: braceNoLargeOpenings,
+    braceNoSuddenStiffness: braceNoSuddenStiffness,
+    braceUniformLoads: braceUniformLoads,
+    braced: braced,
+    lambdaBraced: lambdaBraced,
+    lambdaUnbraced: lambdaUnbraced,
+    muMin: muMin,
+    muActive: muActive,
+    muMax: muMax,
+    minDimMm: minDimMm,
+    maxDimMm: maxDimMm,
+    k1: k1,
+    k2: k2,
+    rhoTrial: rhoTrial,
+    areaRatio: areaRatio,
+    deadFactor: deadFactor,
+    concreteDensity: concreteDensity,
+    effectiveLengthFactor: effectiveLengthFactor,
+    stirrupFactor: stirrupFactor,
+    stirrupMaxMm: stirrupMaxMm,
+    stirrupEndMm: stirrupEndMm,
+    confineMinMm: confineMinMm,
+    minBars: minBars,
+    momentInterior: momentInterior,
+    momentEdge: momentEdge,
+    momentCorner: momentCorner,
+    firstStoreyFactor: firstStoreyFactor,
+    floorFactor: floorFactor,
+    fireHours: fireHours,
+  );
 }
 
 /// One column location: the reaction and moments the beam analysis gives it.
