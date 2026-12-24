@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../family_verdict.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
+import '../app_identity.dart';
 
 /// One sheet of a set: a name for the contents list and the page itself.
 class ReportMember {
@@ -69,7 +70,7 @@ class SetPdfReport {
   /// The document information the file is stamped with. Named here once, so the
   /// export test can assert the identity the file carries rather than guess it.
   static const String author = 'Abdelrahman Mamdouh Khalaf';
-  static const String creator = 'ASTRUCT';
+  static const String creator = kAppName;
 
   /// The number of sheets the set will have, cover included. The footers, the
   /// cover's counts and its closing line all read this one number.
@@ -80,7 +81,7 @@ class SetPdfReport {
     final doc = pw.Document(
       title: '$title — $projectName',
       author: author,
-      subject: 'ASTRUCT design report',
+      subject: '$kAppName design report',
       creator: creator,
     );
     final total = sheetCount;

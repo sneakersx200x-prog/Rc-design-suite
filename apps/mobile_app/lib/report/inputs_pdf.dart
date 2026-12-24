@@ -26,6 +26,7 @@ import '../wall_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
+import '../app_identity.dart';
 
 class InputsPdfReport {
   const InputsPdfReport({
@@ -82,7 +83,7 @@ class InputsPdfReport {
     final doc = pw.Document(
       title: 'Inputs and loads — $projectName',
       author: SetPdfReport.author,
-      subject: 'ASTRUCT design report',
+      subject: '$kAppName design report',
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));

@@ -152,6 +152,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
   List<Widget> _checks() {
     final checks = r.checks;
     return [
+      // The answer tab opens on the three numbers, not on the first of nine
+      // check cards. The other tabs are the working parts of the sheet - the
+      // cap, the bars, the inputs - and a result strip on top of them would be
+      // the same defect this fixes, one tab over.
+      _capStrip(context),
+      const SizedBox(height: 14),
       SectionLabel(
         trf('{0} CHECKS', ['${checks.length}']),
         trailing: tr('demand against capacity'),
@@ -159,17 +165,68 @@ class _PileCapScreenState extends State<PileCapScreen> {
       const SizedBox(height: 8),
       for (final c in checks) _checkRow(c),
       const SizedBox(height: 12),
-      Text(
-        '${r.overLimit} over limit, ${r.notComputed} not computed.',
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9.5,
-          color: context.palette.muted,
-        ),
-      ),
       const SeismicNote(),
     ];
+  }
+
+  /// The three numbers the cap is judged by, at the top of the sheet.
+  ///
+  /// The checks are the answer and they were already the first tab, but the
+  /// sheet opened on a list of them and the only summary - how many are over
+  /// limit - was a 9.5 px grey line at the bottom, under every card. A reader
+  /// who scrolls to the end of nine checks to learn the verdict has read nine
+  /// checks to learn what one line could have told him.
+  Widget _capStrip(BuildContext context) {
+    final p = context.palette;
+    // The worst computed check by its own ratio, not by its verdict: two checks
+    // can both be within limit and one of them be at 0.98.
+    CapCheck? worst;
+    var worstRatio = -1.0;
+    for (final c in r.checks) {
+      final d = c.demand, k = c.capacity;
+      if (d == null || k == null || k == 0) continue;
+      final ratio = d / k;
+      if (ratio > worstRatio) {
+        worstRatio = ratio;
+        worst = c;
+      }
+    }
+    final over = r.overLimit;
+    final tone = over > 0
+        ? p.fail
+        : r.notComputed > 0
+        ? p.review
+        : p.pass;
+    return _CapTiles(
+      tiles: [
+        (
+          'Pile load, max',
+          r.pileLoadMaxKn.toStringAsFixed(0),
+          'kN',
+          'the heaviest pile in the group',
+          p.ink,
+        ),
+        (
+          'Governing',
+          worst == null ? '\u2014' : worstRatio.toStringAsFixed(2),
+          '',
+          worst == null ? 'no check computed' : englishOnly(worst.name),
+          p.ink,
+        ),
+        (
+          'Over limit',
+          '$over',
+          'of ${r.checks.length}',
+          r.notComputed > 0 ? '${r.notComputed} not computed' : 'all computed',
+          tone,
+        ),
+      ],
+      footer: over > 0
+          ? trf('{0} checks are over their limit; every one of them is named below.', ['$over'])
+          : r.notComputed > 0
+          ? trf('Nothing is over its limit; {0} could not be computed and are named below.', ['${r.notComputed}'])
+          : tr('Every check is within its limit, and every one is named below.'),
+    );
   }
 
   Widget _checkRow(CapCheck c) {
@@ -750,4 +807,121 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   String _fmt(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+}
+
+/// Three numbers on a card at the top of the sheet: what it is, what it is
+/// worth, and where it came from.
+class _CapTiles extends StatelessWidget {
+  const _CapTiles({required this.tiles, required this.footer});
+
+  final List<(String, String, String, String, Color)> tiles;
+  final String footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final type = MTypeSheet.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr(tiles[i].$1),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.meta.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 9.5,
+                          letterSpacing: 1.1,
+                          fontWeight: FontWeight.w700,
+                          color: p.mutedDeep,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                tiles[i].$2,
+                                maxLines: 1,
+                                style: type.item.copyWith(
+                                  fontFamily: 'Manrope',
+                                  fontFamilyFallback: const ['NotoSansArabic'],
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                  color: tiles[i].$5,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (tiles[i].$3.isNotEmpty) ...[
+                            const SizedBox(width: 3),
+                            Text(
+                              tiles[i].$3,
+                              style: type.meta.copyWith(
+                                fontFamily: 'Manrope',
+                                fontFamilyFallback: const ['NotoSansArabic'],
+                                fontSize: 10,
+                                color: p.mutedDeep,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        tiles[i].$4,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.meta.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 9.5,
+                          height: 1.25,
+                          color: p.mutedDeep,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            footer,
+            style: type.meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              color: p.mutedDeep,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

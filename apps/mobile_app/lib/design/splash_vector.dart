@@ -12,6 +12,7 @@ import '../ownership.dart';
 
 import 'iso_frame.dart';
 import 'tokens.dart';
+import '../app_identity.dart';
 
 class SplashVector extends StatefulWidget {
   const SplashVector({super.key, this.onStart, this.withPhoto = false});
@@ -80,7 +81,7 @@ class _SplashVectorState extends State<SplashVector>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'ASTRUCT',
+                    kAppName,
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -107,7 +108,7 @@ class _SplashVectorState extends State<SplashVector>
                   // The notice is on the launch surface, exactly as he wrote it.
                   const FadeTransition(
                     opacity: kAlwaysCompleteAnimation,
-                    child: OwnershipNotice(compact: true),
+                    child: OwnershipNotice(compact: true, onDark: true),
                   ),
                 ],
               ),
@@ -213,7 +214,7 @@ class _Lockup extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'ASTRUCT',
+                          kAppName,
                           maxLines: 1,
                           style: TextStyle(
                             fontFamily: 'Manrope',

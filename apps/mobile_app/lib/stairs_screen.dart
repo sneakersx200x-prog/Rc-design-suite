@@ -107,6 +107,74 @@ class _StairsScreenState extends State<StairsScreen> {
     );
   }
 
+  /// Whether the standing caveat is open. Closed by default: the claim is on
+  /// the line, the reasoning is behind it.
+  bool _caveatOpen = false;
+
+  /// The caveat that has to be read before the numbers, on one line.
+  ///
+  /// The sentence under it is the one this sheet has always printed first, and
+  /// it stays first: what changed is that the claim is the row and the
+  /// explanation is behind the row. At 1.5 text on a 360 dp phone the paragraph
+  /// was six lines, which put 'THE ANSWER' at 290 px and the first number under
+  /// it - a warning that pushes the answer off the screen is a warning the
+  /// reader scrolls past.
+  Widget _caveatRow(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => setState(() => _caveatOpen = !_caveatOpen),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: p.fill.withValues(alpha: 0.12)),
+              color: p.fill.withValues(alpha: 0.03),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline, size: 15, color: p.review),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tr('Not a code check: the 2025 print has no design clause for stairs'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11.5,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: p.ink,
+                    ),
+                  ),
+                ),
+                Icon(
+                  _caveatOpen ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                  color: p.muted,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_caveatOpen) ...[
+          const SizedBox(height: 6),
+          _note(
+            context,
+            tr(
+              'THE 2025 PRINT HAS NO DESIGN CLAUSE FOR STAIRS. The flight is designed '
+              'as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Nothing '
+              'here is a code check for a stair, and no clause is cited that those '
+              'slab clauses do not say.',
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // A REFUSED STAIR — the number the opening has to reach, on every tab that
   // would otherwise draw one.
@@ -138,16 +206,10 @@ class _StairsScreenState extends State<StairsScreen> {
     return [
       // The first thing on the screen, before any number: this edition has no
       // design clause for a stair. A reader who starts at the numbers is a
-      // reader who may quote them as code-compliant.
-      _note(
-        context,
-        tr(
-          'THE 2025 PRINT HAS NO DESIGN CLAUSE FOR STAIRS. The flight is designed '
-          'as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Nothing '
-          'here is a code check for a stair, and no clause is cited that those '
-          'slab clauses do not say.',
-        ),
-      ),
+      // reader who may quote them as code-compliant. The claim is the one line;
+      // the sentence that explains it is one tap away, because at 1.5 text the
+      // paragraph ran to six lines and pushed the answer down the screen.
+      _caveatRow(context),
       const SizedBox(height: 6),
       const SectionLabel('THE ANSWER', trailing: 'ONE COMPUTED STAIR'),
       _verdictCard(context, l),

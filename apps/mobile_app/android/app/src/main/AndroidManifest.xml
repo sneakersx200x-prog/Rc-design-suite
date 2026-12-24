@@ -15,7 +15,7 @@
     <!-- Alarms do not survive a reboot, so the check re-schedules itself. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
-        android:label="ASTRUCT"
+        android:label="Monsha"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round">

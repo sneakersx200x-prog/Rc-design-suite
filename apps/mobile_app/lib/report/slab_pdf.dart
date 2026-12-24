@@ -6,6 +6,7 @@ import '../slab_two_way.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
+import '../app_identity.dart';
 
 /// The slab's page as a PDF: vector text, a vector drawing, selectable words.
 ///
@@ -115,8 +116,8 @@ class SlabPdfReport {
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
-      subject: 'ASTRUCT design report',
-      creator: 'ASTRUCT',
+      subject: '$kAppName design report',
+      creator: kAppName,
     );
 
     doc.addPage(page(f, doc));

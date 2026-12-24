@@ -30,6 +30,7 @@ import 'dart:math' as math;
 import '../column_engine.dart';
 import '../report/column_drawing.dart';
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 /// The layer names. A man opening the file in AutoCAD sees these names in the
 /// layer manager, so they are the names of the things he thinks in.
@@ -689,7 +690,7 @@ class ColumnDxf {
       layer: DxfLayers.title,
     );
     doc.text(
-      'ECP 203-2025   ASTRUCT',
+      'ECP 203-2025   $kAppName',
       x: 0,
       y: y - 740,
       heightMm: 75,

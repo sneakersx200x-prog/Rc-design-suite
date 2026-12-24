@@ -27,6 +27,7 @@ class SheetScaffold extends StatelessWidget {
     this.notice = true,
     this.footer,
     this.unsetInputs = const [],
+    this.beforeUnset,
   });
 
   /// The standing warning belongs on a screen that shows an engineering
@@ -43,6 +44,37 @@ class SheetScaffold extends StatelessWidget {
   /// state chip reads INVALID INPUT whatever the screen computed, because
   /// nothing under a missing input was computed from the engineer's numbers.
   final List<String> unsetInputs;
+
+  /// A widget drawn above the unset panel: the sheet's answer, when it has one.
+  /// The panel names what is missing; this says what is already known, so the
+  /// screen opens on its result instead of on a list of gaps.
+  ///
+  /// The four clauses below are the whole of the rule, written here because
+  /// this widget is where the first of them lives. They were earned one screen
+  /// at a time, and each of the last three cost a real defect:
+  ///
+  /// 1. A sheet opens on its answer. A sheet with one tab puts the strip above
+  ///    the unset panel, through this parameter - Wind and its three tiles.
+  ///    A sheet with several tabs puts the strip on the tab that answers, not
+  ///    above the whole sheet: pile cap's checks tab. Hanging pile cap's strip
+  ///    here instead pushed the inputs tab's fields below the lazy build, which
+  ///    is the failure that made the distinction.
+  /// 2. Groups read as groups. A section header is not a field label, and the
+  ///    gap between two sections is larger than the gap inside one. Measured on
+  ///    Wind: 28 px header to first field, 90.5 px for a field's block, 142 px
+  ///    from one section to the next.
+  /// 3. Anything computable from what is entered is shown, and the next missing
+  ///    input is named. Wind's strip fills a tile per pick; pile cap names the
+  ///    worst computed ratio rather than the worst verdict. The seismic page
+  ///    goes further and cites the next input's clause and page - 'Next: ...
+  ///    8-4-2-2 p.123' - and that is better than the reference, so the next
+  ///    strip written should carry it.
+  /// 4. A caveat that says 'not verified, not for final design' goes above the
+  ///    answer, not at the foot of the sheet. The strongest warning on a screen
+  ///    must not be the least reachable thing on it: the seismic page carried
+  ///    it as the footer, under nine gates, and a finder for it returns nothing
+  ///    until the reader scrolls.
+  final Widget? beforeUnset;
 
   final String title, subtitle;
 
@@ -111,8 +143,19 @@ class SheetScaffold extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
                       children: [
+                        if (beforeUnset != null) ...[
+                          beforeUnset!,
+                          const SizedBox(height: 12),
+                        ],
                         if (unsetInputs.isNotEmpty) ...[
-                          _UnsetInputs(unset: unsetInputs),
+                          // With a strip above it the count is already on the
+                          // screen, in the strip's own words and with the next
+                          // step beside it. Two voices counting the same gap is
+                          // one voice too many.
+                          _UnsetInputs(
+                            unset: unsetInputs,
+                            counted: beforeUnset == null,
+                          ),
                           const SizedBox(height: 14),
                         ],
                         ...children,
@@ -134,6 +177,14 @@ class SheetScaffold extends StatelessWidget {
 }
 
 class SheetTopBar extends StatelessWidget {
+  /// The widest the state chip is allowed to draw, padding included. Measured
+  /// on 'INVALID INPUT', the longest word the vocabulary has, with three
+  /// actions in the bar: 117.3 px at 1.5 text and 150.8 at 2.0, the two sizes
+  /// a phone offers. 172 clears the 2.0 word and its 18 px of padding, so both
+  /// of those draw exactly as they did; past 2.5 the word scales down inside
+  /// this box instead of the row running 20 px off the edge.
+  static const double _maxStateChipWidth = 172;
+
   const SheetTopBar({
     super.key,
     required this.title,
@@ -230,10 +281,17 @@ class SheetTopBar extends StatelessWidget {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
             ),
+          // The chip has a ceiling, so the bar cannot run off its edge and the
+          // title cannot be squeezed to nothing: at 3.0 text the row used to
+          // overflow by 20 px with the title at 0 width, which is not a
+          // degraded bar but a bar with no name on it.
           if (stateWord != null && stateColor != null)
-            Tooltip(
-              message: stateHint == null ? '' : tr(stateHint!),
-              child: StateChip(word: stateWord!, color: stateColor!),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
+              child: Tooltip(
+                message: stateHint == null ? '' : tr(stateHint!),
+                child: StateChip(word: stateWord!, color: stateColor!),
+              ),
             ),
         ],
       ),
@@ -255,18 +313,24 @@ class StateChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
         color: color.withValues(alpha: 0.10),
       ),
-      child: Text(
-        statusText(word),
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.visible,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9.5,
-          letterSpacing: 1.3,
-          fontWeight: FontWeight.w800,
-          color: color,
+      // Scale the word down rather than let it run past the bar: at the text
+      // sizes a phone offers this box is wide enough for the word as drawn,
+      // so the scale is 1.0 and nothing moves.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(
+          statusText(word),
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 9.5,
+            letterSpacing: 1.3,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
         ),
       ),
     );
@@ -313,11 +377,15 @@ class SheetTabs extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOut,
           style: _style(context, i),
-          child: Text(
-            tr(tabs[i]),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            softWrap: false,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: Text(
+              tr(tabs[i]),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+            ),
           ),
         ),
       ),
@@ -337,43 +405,26 @@ class SheetTabs extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       // The bar is as wide as the screen, and the labels are not: on a 360 dp
-      // phone at 1.5 or 2.0 text, four tabs do not fit in equal shares and the
-      // ellipsis turns "COLUMN M-N" into "COLUMN...". Measured first, then the
-      // bar scrolls rather than cutting the words - a label that is cut is a
-      // tab he cannot read.
-      child: LayoutBuilder(
-        builder: (context, cons) {
-          var needed = 0.0;
-          for (var i = 0; i < tabs.length; i++) {
-            final tp = TextPainter(
-              text: TextSpan(text: tr(tabs[i]), style: _style(context, i)),
-              textDirection: Directionality.of(context),
-              // The measure has to use the reader's text size, or the bar
-              // decides it fits and then cuts the label at 1.5 and 2.0.
-              textScaler: MediaQuery.textScalerOf(context),
-              maxLines: 1,
-            )..layout();
-            needed += tp.width + 24;
-          }
-          if (needed <= cons.maxWidth || tabs.isEmpty) {
-            return Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  _tab(context, i, expanded: true),
-              ],
-            );
-          }
-          // The bar scrolls rather than cutting a label: on a phone the next
-          // tab peeking past the edge is the sign that there is more to the
-          // right, which a half-drawn word with an ellipsis never was.
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  _tab(context, i, expanded: false),
-              ],
-            ),
+      // phone at 1.5 or 2.0 text, four tabs do not fit their own words. The bar
+      // used to measure them and scroll when they did not fit, which cut
+      // 'DRAWINGS' at the edge and put 'INPUTS' past it - a tab that exists and
+      // cannot be seen. The measure is gone with the scroll: every tab takes an
+      // equal share and every label scales down inside its own share, so the
+      // bar cannot overflow and cannot hide a tab.
+      child: Builder(
+        builder: (context) {
+          // Every tab is on the screen at every text size. The bar used to
+          // scroll when the labels did not fit, and a scrolling bar at 1.5 text
+          // on a 360 dp phone cut 'DRAWINGS' at the edge and put 'INPUTS' past
+          // it: a tab that exists and cannot be seen is a defect that looks
+          // like a design. Each label now scales down inside its own share, so
+          // the last tab is always drawn, always inside the screen, and always
+          // tappable.
+          return Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                _tab(context, i, expanded: true),
+            ],
           );
         },
       ),
@@ -938,8 +989,12 @@ class GuideRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
+        // One line, not two. The guide is the least informative thing on the
+        // sheet and it sat as a two-line card above the first result: the code,
+        // the clause and the page are worth a line, and the line is what keeps
+        // the numbers on the first screen.
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: p.fill.withValues(alpha: 0.12)),
@@ -947,40 +1002,34 @@ class GuideRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.menu_book_outlined, size: 18, color: p.brand),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr(title),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: p.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tr(subtitle),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 10,
-                        color: p.muted,
-                      ),
-                    ),
-                  ],
+              Icon(Icons.menu_book_outlined, size: 15, color: p.brand),
+              const SizedBox(width: 8),
+              Text(
+                tr(title),
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: p.ink,
                 ),
               ),
-              Icon(Icons.chevron_right, size: 18, color: p.muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr(subtitle),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: p.muted,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 16, color: p.muted),
             ],
           ),
         ),
@@ -991,12 +1040,36 @@ class GuideRow extends StatelessWidget {
 
 /// The strip a screen shows when the project has not set the values it designs
 /// on: what is missing, and what the screen did about it.
-class _UnsetInputs extends StatelessWidget {
-  const _UnsetInputs({required this.unset});
+class _UnsetInputs extends StatefulWidget {
+  const _UnsetInputs({required this.unset, this.counted = true});
+
   final List<String> unset;
+
+  /// Whether this line carries the count. False when the sheet already says how
+  /// many are missing above it.
+  final bool counted;
+
+  @override
+  State<_UnsetInputs> createState() => _UnsetInputsState();
+}
+
+class _UnsetInputsState extends State<_UnsetInputs> {
+  /// Whether the list of what is missing is open. Closed by default: the count
+  /// is the fact, and the names are what he opens when he is ready to type.
+  bool _open = false;
+
+  List<String> get unset => widget.unset;
 
   @override
   Widget build(BuildContext context) {
+    final line = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 11,
+      height: 1.45,
+      fontWeight: FontWeight.w700,
+      color: context.palette.ink,
+    );
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -1007,66 +1080,90 @@ class _UnsetInputs extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            tr('Not computed: the project has not set:'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              height: 1.45,
-              fontWeight: FontWeight.w700,
-              color: context.palette.ink,
+          GestureDetector(
+            onTap: () => setState(() => _open = !_open),
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 15,
+                  color: context.palette.fail,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    widget.counted
+                        ? trf('Not computed: {0} inputs are not set', [
+                            '${unset.length}',
+                          ])
+                        : tr('What is not set'),
+                    style: line,
+                  ),
+                ),
+                Icon(
+                  _open ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                  color: context.palette.fail,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 6),
-          // One name per line behind a box. A comma list of twelve names is a
-          // sentence nobody reads: the reader has to count on his fingers to
-          // find the one he has not set.
-          for (final u in unset)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 9,
-                    height: 9,
-                    margin: const EdgeInsets.only(top: 3),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: context.palette.fail,
-                        width: 1.2,
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tr(u),
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 11,
-                        height: 1.3,
-                        color: context.palette.ink,
-                      ),
-                    ),
-                  ),
-                ],
+          if (!_open) ...[
+            const SizedBox(height: 2),
+            Text(
+              tr('Nothing on this sheet is a design until these are entered.'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                height: 1.4,
+                color: context.palette.ink,
               ),
             ),
-          const SizedBox(height: 4),
-          Text(
-            tr('Nothing on this sheet is a design until these are entered.'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              height: 1.45,
-              color: context.palette.ink,
-            ),
-          ),
+          ],
+          if (_open) ...[
+            const SizedBox(height: 6),
+            Text(tr('Not computed: the project has not set:'), style: line),
+            const SizedBox(height: 6),
+            // One name per line behind a box. A comma list of twelve names is a
+            // sentence nobody reads: the reader has to count on his fingers to
+            // find the one he has not set.
+            for (final u in unset)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 9,
+                      height: 9,
+                      margin: const EdgeInsets.only(top: 3),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: context.palette.fail,
+                          width: 1.2,
+                        ),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tr(u),
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 11,
+                          height: 1.3,
+                          color: context.palette.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );

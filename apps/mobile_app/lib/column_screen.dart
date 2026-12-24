@@ -322,6 +322,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   bool _making = false;
 
+  /// Whether the sheet is explaining itself. The narration - how the analysis
+  /// settled, what the frame basis is, why the strip says REVIEW - is worth
+  /// keeping and is not worth putting between the engineer and his numbers: it
+  /// sits behind one line, one tap away.
+  bool _notesOpen = false;
+
   Future<void> _makeReport(ColumnGroupResult g, String? project) async {
     setState(() => _making = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -349,6 +355,45 @@ class _ColumnScreenState extends State<ColumnScreen> {
       if (mounted) setState(() => _making = false);
     }
   }
+
+  /// The one line the narration hides behind: how the analysis settled, what the
+  /// frame basis is, and why the strip says REVIEW. Closed by default, because
+  /// none of it answers the question the engineer opened the screen with - is it
+  /// safe, what size, what steel.
+  Widget _notesRow() => GestureDetector(
+    onTap: () => setState(() => _notesOpen = !_notesOpen),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.12)),
+        color: context.palette.fill.withValues(alpha: 0.03),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, size: 15, color: context.palette.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              tr('How this was computed'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: context.palette.ink,
+              ),
+            ),
+          ),
+          Icon(
+            _notesOpen ? Icons.expand_less : Icons.expand_more,
+            size: 18,
+            color: context.palette.muted,
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// The pass count, whether it settled, and whether the moments the design was
   /// built on came from the sections it adopted.
@@ -506,9 +551,32 @@ class _ColumnScreenState extends State<ColumnScreen> {
   List<Widget> _groups() {
     final groups = design.groups;
     return [
-      _convergenceLine(groups),
-      const SizedBox(height: 4),
-      _basisLine(),
+      _notesRow(),
+      if (_notesOpen) ...[
+        const SizedBox(height: 6),
+        _convergenceLine(groups),
+        const SizedBox(height: 4),
+        _basisLine(),
+        // What the word above is about. A reader who sees REVIEW over a card
+        // that says the design settled will take it for doubt about the
+        // sections, so the reason is printed: on this screen it is the cover,
+        // every group, at the same 25 against 40 his own sheet prints.
+        if (_reviewReason() != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            _reviewReason()!,
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
+      ],
       const SizedBox(height: 6),
       SectionLabel(
         trf('{0} GROUPS', ['${groups.length}']),
@@ -519,25 +587,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         verdict: FamilyVerdict.of(groups.map(_statusOf)),
         label: trf('{0} groups', ['${groups.length}']),
       ),
-      // What the word above is about. A reader who sees REVIEW over a card that
-      // says the design settled will take it for doubt about the sections, so
-      // the reason is printed: on this screen it is the cover, every group, at
-      // the same 25 against 40 his own sheet prints.
-      if (_reviewReason() != null) ...[
-        const SizedBox(height: 4),
-        Text(
-          _reviewReason()!,
-          textAlign: TextAlign.start,
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
-            height: 1.4,
-            color: context.palette.muted,
-          ),
-        ),
-      ],
+      const SizedBox(height: 4),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(

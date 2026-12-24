@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 import 'widgets.dart';
+import '../app_identity.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key, this.onStart});
@@ -44,7 +45,7 @@ class SplashScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: MSpace.xl),
                 const Text(
-                  'ASTRUCT',
+                  kAppName,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 34,

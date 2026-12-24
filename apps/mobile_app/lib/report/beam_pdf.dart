@@ -8,6 +8,7 @@ import 'report_fonts.dart';
 import '../bar_schedules.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
+import '../app_identity.dart';
 
 /// One beam as a sheet: the loads it carries, the section that came out, the
 /// steel, the shear route and the fire line, with a section drawn to scale.
@@ -135,8 +136,8 @@ class BeamPdfReport {
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
-      subject: 'ASTRUCT design report',
-      creator: 'ASTRUCT',
+      subject: '$kAppName design report',
+      creator: kAppName,
     );
 
     doc.addPage(page(f, doc));

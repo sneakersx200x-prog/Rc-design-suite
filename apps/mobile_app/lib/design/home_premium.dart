@@ -48,6 +48,7 @@ import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
 import '../charts_screen.dart';
+import '../app_identity.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -242,6 +243,8 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Slabs'),
       subtitle: tr('Panel by panel'),
       icon: Icons.dashboard_customize_outlined,
+      glyph: GlyphKind.slab,
+      accent: MColors.element('slab', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const SlabScreen())),
     ),
@@ -250,6 +253,8 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Bars'),
       subtitle: tr('A schedule per element'),
       icon: Icons.table_rows_outlined,
+      glyph: GlyphKind.schedule,
+      accent: MColors.element('schedule', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const BarSchedulesScreen())),
@@ -268,6 +273,8 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Model'),
       subtitle: tr('Grid, columns, floors'),
       icon: Icons.grid_on_outlined,
+      glyph: GlyphKind.column,
+      accent: MColors.element('column', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const PlanScreen())),
     ),
@@ -276,6 +283,7 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Charts'),
       subtitle: tr('Interaction, live'),
       icon: Icons.show_chart,
+      glyph: GlyphKind.analysis,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const ChartsScreen())),
@@ -312,6 +320,8 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Combined footing'),
       subtitle: tr('Two columns, one base'),
       icon: Icons.crop_landscape_outlined,
+      glyph: GlyphKind.footing,
+      accent: MColors.element('combined', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const CombinedFootingScreen())),
@@ -323,6 +333,7 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Hollow block'),
       subtitle: tr('Ribbed slab, 6-2-2'),
       icon: Icons.grid_on_outlined,
+      glyph: GlyphKind.slab,
       accent: MColors.element('slab', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
@@ -602,7 +613,7 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Text(
-              tr('ASTRUCT'),
+              tr(kAppName),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -1308,11 +1319,18 @@ class _DesignPage extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.accent,
+    this.glyph,
   });
 
   /// The element's colour, when this page is about an element. A tool page has
   /// none and draws in the palette's own ink.
   final Color? accent;
+
+  /// The drawing of the thing this page designs, when it designs an element.
+  /// The module grid above has drawn its marks since the splash; the page grid
+  /// beside it drew a Material icon, which is the vocabulary of a settings
+  /// menu. A tool page keeps its icon: a drawing of a load is not a load.
+  final GlyphKind? glyph;
   final String title, subtitle;
   final IconData icon;
   final VoidCallback onTap;
@@ -1334,8 +1352,29 @@ class _DesignPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: accent ?? MColors.blue500),
-            const SizedBox(height: 10),
+            if (glyph != null) ...[
+              // The drawing sits in a chip of its own element's colour: at 24 px
+              // the glyph's hairline alone reads as a faint mark, and the chip is
+              // what gives the row a head without changing the card's height.
+              Container(
+                width: 24,
+                height: 24,
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(
+                  color: (accent ?? MColors.blue500).withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: ModuleGlyph(
+                  glyph!,
+                  size: 19,
+                  accent: accent ?? MColors.blue500,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ] else ...[
+              Icon(icon, size: 20, color: accent ?? MColors.blue500),
+              const SizedBox(height: 10),
+            ],
             Text(
               title,
               // Two lines, cut with three dots. A word broken in the middle is

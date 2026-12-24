@@ -14,6 +14,7 @@ import '../stair_bars.dart';
 import '../stair_engine.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
+import '../app_identity.dart';
 
 class StairDxf {
   const StairDxf({
@@ -360,7 +361,7 @@ class StairDxf {
       layer: DxfLayers.title,
     );
     doc.text(
-      'ECP 203-2025   ASTRUCT',
+      'ECP 203-2025   $kAppName',
       x: 0,
       y: y - 740,
       heightMm: 75,
