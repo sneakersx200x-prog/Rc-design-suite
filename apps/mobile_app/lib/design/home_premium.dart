@@ -41,6 +41,7 @@ import '../portal_frame_screen.dart';
 import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
+import '../seismic_screen.dart';
 import '../wind_screen.dart';
 import '../plan_screen.dart';
 import 'tokens.dart';
@@ -224,6 +225,17 @@ class _HomePremiumState extends State<HomePremium> {
       icon: Icons.air,
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const WindScreen())),
+    ),
+    // Seismic sits beside Wind: both are the lateral load the chapter gives
+    // the building, and the engineer looking for one looks here.
+    _DesignPage(
+      key: const ValueKey('home-page-seismic'),
+      title: tr('Seismic'),
+      subtitle: tr('Zone to the base shear'),
+      icon: Icons.vibration,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const SeismicScreen())),
     ),
     _DesignPage(
       key: const ValueKey('home-page-slabs'),

@@ -22,6 +22,7 @@ import 'app_frame.dart';
 const List<String> _ids = [
   'loads',
   'wind',
+  'seismic',
   'slabs',
   'bars',
   'inputs',
