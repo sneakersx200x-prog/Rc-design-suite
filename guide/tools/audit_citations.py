@@ -40,6 +40,15 @@ What it does, and what it does not do
     6-6-2 p.6-65 is the primary source for lambda; 6-8-2-2-4 p.6-85 and
     6-8-2-3-3 p.6-89 say which ductility degree is which joint type.
 
+    Two checks before any verdict on a number, both learned the hard way:
+    (1) Look for the book citing itself. On p.4-24 item (ي) sends shear friction
+    to (4-2-2-4), which is where it actually is on p.4-32 - that one line
+    settles 4-2-2-x against 4-2-4-x. A printed code does not cite a clause that
+    does not exist, so an internal cross-reference outranks any crop.
+    (2) Compare the glyph, not the zoom. 4-2-4 is bearing on p.4-49, so the
+    p.4-25 family cannot also be 4-2-4-x. Zooming harder does not separate ٢
+    from ٤; another page that fixes the number does.
+
     Order of work: neighbours before unaccounted. A neighbour is one step from
     a clause we have read, which is the shape of the 6-2-1-2-1 / 6-2-1-2-2
     mistake and the likeliest place for a citation that points at a real clause
