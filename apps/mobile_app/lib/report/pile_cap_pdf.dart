@@ -169,7 +169,9 @@ class PileCapPdfReport {
             _f(d.i.pileCapacityKn * d.i.pileCount, 0),
             'kN',
             'n times Qall against Pu ${_f(d.i.puKn, 0)} kN',
-            d.pilesWithinCapacity ? 'WITHIN' : 'REVIEW',
+            d.pilesWithinCapacity == null
+                ? 'REVIEW'
+                : (d.pilesWithinCapacity! ? 'WITHIN' : 'OVER'),
           ),
           ReportShell.row(
             f,
@@ -205,13 +207,20 @@ class PileCapPdfReport {
             'rigid distribution, every pile equal',
             'ARITHMETIC',
           ),
+          // The allowable is a service value, so this ratio exists only when a
+          // service load was entered. No ratio is printed for a conversion.
           ReportShell.row(
             f,
             'Q max / Q allowable',
-            _f(d.pileRatio, 3),
+            d.pileRatio == null ? 'not computed' : _f(d.pileRatio!, 3),
             '',
-            'Q max against the pile capacity',
-            d.pileRatio <= 1 ? 'WITHIN' : 'OVER',
+            d.pileRatio == null
+                ? 'no service load entered: Q allowable is a service value and '
+                      'Q max here is the ultimate one'
+                : 'Q max at the service load against the pile capacity',
+            d.pileRatio == null
+                ? 'REVIEW'
+                : (d.pileRatio! <= 1 ? 'WITHIN' : 'OVER'),
           ),
         ]),
         ReportShell.section(f, 'PUNCHING AT THE COLUMN', [

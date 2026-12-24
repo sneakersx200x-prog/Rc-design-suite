@@ -24,6 +24,15 @@ class PileCapInput {
     this.puKn = 6000,
     this.mxKnm = 0,
     this.myKnm = 0,
+    // The service load and moments, beside the ultimate ones. Null until the
+    // engineer enters them: the allowable pile capacity is a service value, so
+    // a comparison against it needs a service pile load, and converting the
+    // ultimate one is a guess dressed as a number. This engine divided by 1.4
+    // and the footing engine divides by 1.445, two answers to one physical
+    // relationship, neither printed on any sheet.
+    this.psKn,
+    this.msXKnm,
+    this.msYKnm,
     this.pileDiameterMm = 600,
     this.pileCapacityKn = 1500,
     this.pileCount = 9,
@@ -56,6 +65,9 @@ class PileCapInput {
 
   final double columnXMm, columnYMm, columnCentreXMm, columnCentreYMm;
   final double puKn, mxKnm, myKnm;
+
+  /// The service axial load and the service moments. Null when not entered.
+  final double? psKn, msXKnm, msYKnm;
   final double pileDiameterMm, pileCapacityKn;
   final int pileCount;
   final List<(double, double)> pileFractions;
@@ -95,6 +107,9 @@ class PileCapInput {
     double? mxKnm,
     double? myKnm,
     double? pileDiameterMm,
+    double? psKn,
+    double? msXKnm,
+    double? msYKnm,
     double? pileCapacityKn,
     int? pileCount,
     double? bottomBarMm,
@@ -117,6 +132,9 @@ class PileCapInput {
     mxKnm: mxKnm ?? this.mxKnm,
     myKnm: myKnm ?? this.myKnm,
     pileDiameterMm: pileDiameterMm ?? this.pileDiameterMm,
+    psKn: psKn ?? this.psKn,
+    msXKnm: msXKnm ?? this.msXKnm,
+    msYKnm: msYKnm ?? this.msYKnm,
     pileCapacityKn: pileCapacityKn ?? this.pileCapacityKn,
     pileCount: pileCount ?? this.pileCount,
     pileFractions: pileFractions,
@@ -196,7 +214,29 @@ class PileCapDesign {
     qMax = pileQ.reduce(math.max);
     qMin = pileQ.reduce(math.min);
     sumQ = pileQ.reduce((a, b) => a + b);
-    pileRatio = i.pileCapacityKn == 0 ? 0 : qMax / i.pileCapacityKn;
+
+    // The same distribution at the service load, built only from numbers the
+    // engineer entered. A zero ultimate moment is a zero service moment at
+    // every load level, so it needs no second input; a non-zero one does, and
+    // when it is missing the service pile load is unknown rather than derived.
+    final smx = i.msXKnm ?? (i.mxKnm == 0 ? 0.0 : null);
+    final smy = i.msYKnm ?? (i.myKnm == 0 ? 0.0 : null);
+    pileQService = (i.psKn == null || smx == null || smy == null)
+        ? null
+        : [
+            for (var k = 0; k < pileX.length; k++)
+              i.psKn! / i.pileCount +
+                  smx * 1000 * (pileY[k] - centroidY) / sumDy2 +
+                  smy * 1000 * (pileX[k] - centroidX) / sumDx2,
+          ];
+    qMaxService = pileQService?.reduce(math.max);
+    qMinService = pileQService?.reduce(math.min);
+    // The allowable capacity is a service value, so the ratio against it is
+    // the service ratio. Null, not a converted ultimate: a converted service
+    // load is a guessed service load.
+    pileRatio = (qMaxService == null || i.pileCapacityKn == 0)
+        ? null
+        : qMaxService! / i.pileCapacityKn;
 
     // Punching at the column: his C77 to C89.
     criticalPerimeter = 2 * (i.columnXMm + i.columnYMm) + 4 * d;
@@ -404,7 +444,16 @@ class PileCapDesign {
   late final double d;
   late final List<double> pileX, pileY, pileQ;
   late final double centroidX, centroidY, sumDx2, sumDy2;
-  late final double qMax, qMin, sumQ, pileRatio;
+  late final double qMax, qMin, sumQ;
+
+  /// The pile loads at the service load, null when the service load or the
+  /// service moments were not entered.
+  late final List<double>? pileQService;
+  late final double? qMaxService, qMinService;
+
+  /// The governing pile against the allowable capacity. Null when there is no
+  /// service pile load to compare, which is a stated gap and not a zero.
+  late final double? pileRatio;
 
   late final double criticalPerimeter, pilesDeducted, qUpColumn;
   late final double qUpColumnStress, lambdaS;
@@ -466,8 +515,15 @@ class PileCapDesign {
   late final double steelBottomKg, steelTopKg, concreteM3, formworkM2;
   late final double minEdgeDistance, minSpacing, exMm, eyMm;
 
-  bool get pilesWithinCapacity => qMax <= i.pileCapacityKn;
-  bool get noTension => qMin >= 0;
+  /// True when no pile is in uplift, false when one is, null when the service
+  /// pile load is unknown. It was defined and never read: the engine knew the
+  /// answer and nobody asked it, so a cap with a pile in uplift passed.
+  bool? get noTension => qMinService == null ? null : qMinService! >= 0;
+
+  /// Null when there is no service pile load to compare, which is a gap and
+  /// not a pass: false would have said the cap failed a check it never ran.
+  bool? get pilesWithinCapacity =>
+      qMaxService == null ? null : qMaxService! <= i.pileCapacityKn;
   bool get insideKern =>
       exMm.abs() <= i.lengthMm / 6 && eyMm.abs() <= i.widthMm / 6;
   bool get spacingOk => minSpacing >= i.pileDiameterMm * 3;
@@ -659,6 +715,9 @@ class PileCapResult {
     required this.pileLoads,
     required this.qMax,
     required this.qMin,
+    required this.qMaxService,
+    required this.qMinService,
+    required this.pileRatio,
     required this.sumQ,
     required this.dPunch,
     required this.boColumn,
@@ -707,6 +766,14 @@ class PileCapResult {
   final double centroidX, centroidY, sumX2, sumY2;
   final List<double> pileLoads;
   final double qMax, qMin, sumQ;
+
+  /// The service pile loads and the ratio against the allowable capacity. All
+  /// null when no service load was entered.
+  final double? qMaxService, qMinService, pileRatio;
+
+  /// True when no pile is in uplift at the service load, null when that load
+  /// was not entered. The engine's own answer, now read by the uplift row.
+  bool? get noTension => qMinService == null ? null : qMinService! >= 0;
   final double dPunch, boColumn, pilesDeducted, qUpColumn, lambdaS, qCupColumn;
   final double qUpPile, boPile, qCupPile;
   final double shearSectionX, shearSectionY, vX, vY, qUx, qUy, qCu;
@@ -785,6 +852,9 @@ PileCapResult designPileCap(PileCapInput input) {
     pileLoads: d.pileQ,
     qMax: d.qMax,
     qMin: d.qMin,
+    qMaxService: d.qMaxService,
+    qMinService: d.qMinService,
+    pileRatio: d.pileRatio,
     sumQ: d.sumQ,
     dPunch: d.d,
     boColumn: d.criticalPerimeter,
@@ -828,15 +898,75 @@ PileCapResult designPileCap(PileCapInput input) {
     minEdge: d.minEdgeDistance,
     minSpacing: d.minSpacing,
     checks: [
-      check(
-        tr('PILE CAPACITY'),
-        d.qMax,
-        input.pileCapacityKn,
-        'kN',
-        note: tr(
-          'Q max against Q allowable. The allowable is a geotechnical input.',
+      // The allowable capacity is a service value, so this row is the service
+      // pile load against it. When the service load has not been entered the
+      // row is not computed and says which input is missing: the ultimate load
+      // is not a service load, and dividing it by a factor is a guess.
+      if (d.qMaxService != null)
+        check(
+          tr('PILE CAPACITY'),
+          d.qMaxService!,
+          input.pileCapacityKn,
+          'kN',
+          note: tr(
+            'Q max at the service load against Q allowable. The allowable is a '
+            'geotechnical input and the service load is an input, so nothing '
+            'here is converted.',
+          ),
+        )
+      else
+        CapCheck(
+          name: tr('PILE CAPACITY'),
+          verdict: CapVerdict.notComputed,
+          unit: 'kN',
+          capacity: input.pileCapacityKn,
+          demand: d.qMax,
+          note: trf(
+            'No service load: the allowable capacity is a service value and the '
+            'ultimate load is not one. Q max is {0} kN at the ultimate load. '
+            'Enter P_s (and M_s when there is a moment); converting P_u is a '
+            'guessed service load.',
+            [d.qMax.toStringAsFixed(1)],
+          ),
         ),
-      ),
+      // cl. 6-7-5-1-3: a pile in uplift needs top steel for the tension moment.
+      // The engine has never designed that steel, and this row is where it
+      // stops passing silently.
+      if (d.qMinService == null)
+        CapCheck(
+          name: tr('PILE IN UPLIFT'),
+          verdict: CapVerdict.notComputed,
+          unit: 'kN',
+          note: tr(
+            'No service pile load, so uplift cannot be read. The ultimate load '
+            'does not settle it either: uplift is a service phenomenon.',
+          ),
+        )
+      else if (d.noTension == true)
+        CapCheck(
+          name: tr('PILE IN UPLIFT'),
+          verdict: CapVerdict.notApplicable,
+          demand: 0,
+          unit: 'kN',
+          note: trf(
+            'Every pile is in compression; the least loaded is {0} kN.',
+            [d.qMinService!.toStringAsFixed(1)],
+          ),
+        )
+      else
+        CapCheck(
+          name: tr('PILE IN UPLIFT'),
+          verdict: CapVerdict.overLimit,
+          demand: -d.qMinService!,
+          unit: 'kN',
+          note: trf(
+            'A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel '
+            'for the tension moment, and this engine does not design it: the '
+            'cap is not checked until that steel is designed or the uplift is '
+            'removed.',
+            [(-d.qMinService!).toStringAsFixed(1)],
+          ),
+        ),
       check(
         tr('PUNCHING AT COLUMN'),
         d.qUpColumnStress,

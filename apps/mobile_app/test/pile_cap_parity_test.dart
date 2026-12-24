@@ -20,8 +20,18 @@ void main() {
     expect(d.qMax, closeTo(666.667, 0.01)); // C68
     expect(d.qMin, closeTo(666.667, 0.01)); // C69
     expect(d.sumQ, closeTo(6000, 0.01)); // C70
-    expect(d.pileRatio, closeTo(0.444444, 1e-5)); // C71
-    expect(d.pilesWithinCapacity, isTrue);
+    // C71 is his sheet's 0.4444, and it is the ultimate pile load over the
+    // allowable capacity: two different levels divided by each other. The
+    // engine no longer produces it, because a ratio against an allowable needs
+    // a service load and this input has none. His pile LOADS above are still
+    // reproduced cell for cell; it is the ratio that was wrong.
+    expect(d.pileRatio, isNull);
+    expect(d.qMax, closeTo(666.6666666666666, 1e-6)); // C68-C70, unchanged
+    // His sheet says the piles are within capacity, comparing the ultimate
+    // pile load with the allowable capacity. Without a service load the engine
+    // cannot say, and null is the honest answer: false would report a failed
+    // check that was never run.
+    expect(d.pilesWithinCapacity, isNull);
   });
 
   test('validation reproduces his C51, C53 and C57 to C59', () {

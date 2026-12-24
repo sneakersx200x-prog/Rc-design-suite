@@ -38,7 +38,7 @@ void main() {
       closeTo(1.70, 1e-12),
       reason: 'the 1.70 ceiling of 4-46-c, not the sheet\'s C87',
     );
-    expect(r.checks[1].ratio!, closeTo(0.27804600655508577, 1e-12));
+    expect(r.checks[2].ratio!, closeTo(0.27804600655508577, 1e-12));
   });
 
   test('punching at the pile (cells C95..C101)', () {
@@ -49,7 +49,7 @@ void main() {
       closeTo(1.70, 1e-12),
       reason: 'the same 4-46-c ceiling applies at the pile',
     );
-    expect(r.checks[2].ratio!, closeTo(0.04431178507346742, 1e-12));
+    expect(r.checks[3].ratio!, closeTo(0.04431178507346742, 1e-12));
   });
 
   test('one-way shear both directions (cells C106..C123)', () {
@@ -60,7 +60,7 @@ void main() {
     expect(r.qUx, closeTo(0.273747604708459, 1e-12));
     expect(r.qUy, closeTo(0.273747604708459, 1e-12));
     expect(r.qCu, closeTo(0.715541752799933, 1e-12));
-    expect(r.checks[3].ratio!, closeTo(0.38257390800366, 1e-12));
+    expect(r.checks[4].ratio!, closeTo(0.38257390800366, 1e-12));
   });
 
   test('flexure at the column faces (cells C129..C144)', () {
@@ -87,8 +87,8 @@ void main() {
     expect(r.sRm, closeTo(143.79531312882364, 1e-9));
     expect(r.fs, closeTo(162.8238354364334, 1e-9));
     expect(r.wk, closeTo(0.19901308741205292, 1e-12));
-    expect(r.checks[7].ratio!, closeTo(0.9950654370602646, 1e-12));
-    expect(r.checks[7].verdict, CapVerdict.withinLimit);
+    expect(r.checks[8].ratio!, closeTo(0.9950654370602646, 1e-12));
+    expect(r.checks[8].verdict, CapVerdict.withinLimit);
   });
 
   test('sized on flexure alone the same cap fails at 0.458 (cell C271)', () {
@@ -111,8 +111,8 @@ void main() {
     expect(r.bearingCapacity, closeTo(9648, 1e-9));
     expect(r.ld, closeTo(972.203468478169, 1e-9));
     expect(r.ldAvailable, closeTo(1125, 1e-9));
-    expect(r.checks[8].ratio!, closeTo(0.621890547263682, 1e-12));
-    expect(r.checks[9].ratio!, closeTo(0.864180860869484, 1e-12));
+    expect(r.checks[9].ratio!, closeTo(0.621890547263682, 1e-12));
+    expect(r.checks[10].ratio!, closeTo(0.864180860869484, 1e-12));
   });
 
   test(
@@ -130,14 +130,19 @@ void main() {
   test('geometry: edge distance 780, pile spacing 1820 against 3 phi 1800 (C51, C53)', () {
     expect(r.minEdge, closeTo(780, 1e-9));
     expect(r.minSpacing, closeTo(1820, 1e-9));
-    expect(r.checks[11].ratio!, closeTo(0.989010989010989, 1e-12));
+    expect(r.checks[12].ratio!, closeTo(0.989010989010989, 1e-12));
   });
 
   test(
     'overall is REVIEW because one check is uncomputed, and nothing is over',
     () {
       expect(r.overLimit, 0);
-      expect(r.notComputed, 1);
+      // Three not computed, not one. The strut-and-tie stress limit was the
+      // only one before; now the pile capacity row and the uplift row are also
+      // uncomputed, because this input carries no service load and the
+      // allowable capacity is a service value. The capacity row used to pass on
+      // the ultimate load with no conversion at all.
+      expect(r.notComputed, 3);
       expect(r.overall, startsWith('REVIEW'));
     },
   );
@@ -159,6 +164,9 @@ void main() {
         pileLoads: full.pileLoads,
         qMax: full.qMax,
         qMin: full.qMin,
+        qMaxService: full.qMaxService,
+        qMinService: full.qMinService,
+        pileRatio: full.pileRatio,
         sumQ: full.sumQ,
         dPunch: full.dPunch,
         boColumn: full.boColumn,

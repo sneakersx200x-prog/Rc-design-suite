@@ -570,6 +570,20 @@ class _PileCapScreenState extends State<PileCapScreen> {
         _numField(tr('Pu kN'), i.puKn, (v) => _set(i.copyWith(puKn: v))),
         _numField(tr('Mx kNm'), i.mxKnm, (v) => _set(i.copyWith(mxKnm: v))),
         _numField(tr('My kNm'), i.myKnm, (v) => _set(i.copyWith(myKnm: v))),
+        // The service load, beside the ultimate one. The allowable pile
+        // capacity is a service value: without these the cap cannot compare
+        // against it, and it says so instead of converting P_u.
+        _numField(tr('Ps kN'), i.psKn ?? 0, (v) => _set(i.copyWith(psKn: v))),
+        _numField(
+          tr('Msx kNm'),
+          i.msXKnm ?? 0,
+          (v) => _set(i.copyWith(msXKnm: v)),
+        ),
+        _numField(
+          tr('Msy kNm'),
+          i.msYKnm ?? 0,
+          (v) => _set(i.copyWith(msYKnm: v)),
+        ),
       ]),
       _inputCard(tr('PILES'), [
         _numField(
