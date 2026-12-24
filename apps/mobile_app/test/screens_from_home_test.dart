@@ -77,32 +77,54 @@ const int kWalks = 40;
 enum _Kind { key, text, contains, tooltip }
 
 class _Step {
-  const _Step.key(this.value) : kind = _Kind.key;
-  const _Step.text(this.value) : kind = _Kind.text;
-  const _Step.contains(this.value) : kind = _Kind.contains;
-  const _Step.tooltip(this.value) : kind = _Kind.tooltip;
+  const _Step.key(this.value, {this.settle = true}) : kind = _Kind.key;
+  const _Step.text(this.value, {this.settle = true}) : kind = _Kind.text;
+  const _Step.contains(this.value, {this.settle = true}) : kind = _Kind.contains;
+  const _Step.tooltip(this.value, {this.settle = true}) : kind = _Kind.tooltip;
   final String value;
   final _Kind kind;
+
+  /// Whether the screen that opens comes to rest. The Reports screen reads the
+  /// export folder and spins until it answers, which is a real state and not a
+  /// hang: the walk pumps past it instead of waiting for a quiet that the real
+  /// screen reaches only once the disk has replied.
+  final bool settle;
 }
 
 class _Walk {
-  const _Walk(this.screen, this.route, this.steps);
+  const _Walk(this.screen, this.route, this.steps, {this.project = true});
   final Type screen;
   final String route;
   final List<_Step> steps;
+
+  /// Whether a project is open before the walk starts. One walk needs it shut:
+  /// the card's "Create a project" control is what a man with no project sees,
+  /// and it is hidden once one is open.
+  final bool project;
   String get name => 'reachable: $screen from $route';
 }
 
-Future<void> _home(WidgetTester t) async {
+/// Home, with a project open and the survey, the cover and the seven loads in
+/// it - the state a man is in after five minutes of using the app, and the one
+/// where the screens that design something have something to design. A walk
+/// that started from an empty project would fail on a screen that is refusing
+/// to invent numbers, and that refusal is correct.
+Future<void> _home(WidgetTester t, {bool project = true}) async {
   t.view.physicalSize = const Size(1080, 2600);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
-  AppState.instance.project = Project(
-    name: 'Audit',
-    modules: {
-      'app': {'language': 'en', 'theme': 'dark'},
-    },
-  );
+  if (project) {
+    AppState.instance.project = Project(
+      name: 'Audit',
+      modules: {
+        'app': {'language': 'en', 'theme': 'dark'},
+      },
+    );
+    enterSurvey();
+    enterCover();
+    enterLoads();
+    enterFootingInputs();
+  }
   await t.pumpWidget(appFrame(const HomePremium()));
   await t.pumpAndSettle();
 }
@@ -132,7 +154,12 @@ Future<void> _press(WidgetTester t, _Step step) async {
   await t.ensureVisible(f.first);
   await t.pumpAndSettle();
   await t.tap(f.first);
-  await t.pumpAndSettle();
+  if (step.settle) {
+    await t.pumpAndSettle();
+  } else {
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+  }
 }
 
 void main() {
@@ -191,7 +218,7 @@ void main() {
       const _Step.key('home-module-influence'),
     ]),
     _Walk(ReportsScreen, 'the Reports tile', [
-      const _Step.key('home-module-reports'),
+      const _Step.key('home-module-reports', settle: false),
     ]),
 
     // ---- the design pages: the cards he asked for ----------------------
@@ -236,11 +263,11 @@ void main() {
     ]),
     _Walk(ReportsScreen, 'Settings', [
       const _Step.text('Settings'),
-      const _Step.text('Reports you have made'),
+      const _Step.text('Reports you have made', settle: false),
     ]),
     _Walk(NewProjectScreen, 'the project card', [
       const _Step.text('Create a project'),
-    ]),
+    ], project: false),
 
     // ---- inside the element sheets ------------------------------------
     _Walk(FrameLoadsScreen, 'the Beams action', [
@@ -276,7 +303,7 @@ void main() {
 
   for (final w in walks) {
     testWidgets(w.name, (t) async {
-      await _home(t);
+      await _home(t, project: w.project);
       for (final s in w.steps) {
         await _press(t, s);
       }
@@ -285,6 +312,10 @@ void main() {
         findsOneWidget,
         reason: '${w.screen} is not reachable from ${w.route}',
       );
+      // A screen that starts a timer (Settings asks the release feed) leaves
+      // it pending at teardown, and a pending timer is a failed test in this
+      // framework. Pumping past it is what the phone does by itself.
+      await t.pump(const Duration(seconds: 3));
     });
   }
 

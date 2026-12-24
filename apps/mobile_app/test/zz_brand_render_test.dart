@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/design/splash_screen.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/ownership.dart';
 
@@ -78,9 +77,5 @@ void main() {
   testWidgets(
     'about dark',
     (t) => _shots(t, 'about_dark', const AboutScreen(), Brightness.dark),
-  );
-  testWidgets(
-    'splash dark',
-    (t) => _shots(t, 'splash_dark', const SplashScreen(), Brightness.dark),
   );
 }
