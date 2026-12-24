@@ -157,7 +157,7 @@ const List<B498Row> b498 = [
 ];
 
 void main() {
-  final design = FootingsDesign(const FootingsConfig(), [
+  final design = FootingsDesign(const FootingsConfig(qAllow: 250), [
     for (final r in b498)
       FootingInput(
         code: r.code,

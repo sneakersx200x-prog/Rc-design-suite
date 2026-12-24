@@ -16,7 +16,7 @@ import 'package:astruct/footing_engine.dart';
 void main() {
   /// The minimum percentage the engine asks, over the thickness it adopted.
   double asMinPercent({required double fy, required double fcu}) {
-    final d = hisFootings(FootingsConfig(fy: fy, fcu: fcu));
+    final d = hisFootings(FootingsConfig(qAllow: 250, fy: fy, fcu: fcu));
     final r = d.results.first;
     return r.asMinTotalMm2 / (r.thicknessMm * 1000) * 100;
   }
@@ -52,7 +52,7 @@ void main() {
   test('the five-bar floor holds where the percentage is small', () {
     // 565 mm2/m is 5 bars of 12 mm. On a 400 mm footing 0.10% would be
     // 400 mm2, so the bar floor is what a thin footing gets.
-    final d = hisFootings(const FootingsConfig(fy: 400, fcu: 30));
+    final d = hisFootings(const FootingsConfig(qAllow: 250, fy: 400, fcu: 30));
     for (final r in d.results) {
       expect(r.asMinTotalMm2, greaterThanOrEqualTo(5 * 3.141592653589793 * 36));
     }

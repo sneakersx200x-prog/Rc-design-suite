@@ -126,6 +126,43 @@ class FootingsProject {
   /// Which cover rule the design follows. Off is his workbook's rule and the
   /// default; on is the corrected Table 4-13 reading. The choice is his, and it
   /// is held with the project so the sheet and the screen stay on one rule.
+  /// The allowable bearing pressure from the soil report, kN/m². Null when the
+  /// project has not entered one; the screen then refuses, because the only
+  /// default the app could use is table (3-16), which the number register
+  /// refuses.
+  void setAllowableBearing(double? kpa) {
+    config = FootingsConfig(
+      qAllow: kpa,
+      soilDensity: config.soilDensity,
+      foundingDepth: config.foundingDepth,
+      assumedThicknessM: config.assumedThicknessM,
+      minThicknessMm: config.minThicknessMm,
+      leanThicknessMm: config.leanThicknessMm,
+      workingSpaceM: config.workingSpaceM,
+      concreteDensity: config.concreteDensity,
+      exposureClass: config.exposureClass,
+      coverOverrideMm: config.coverOverrideMm,
+      correctedCover: config.correctedCover,
+      columnBarMm: config.columnBarMm,
+      footingBarMm: config.footingBarMm,
+      dowelCompressionFactor: config.dowelCompressionFactor,
+      dowelTensionFactor: config.dowelTensionFactor,
+      slabK: config.slabK,
+      muMinPlain: config.muMinPlain,
+      muMinDeformed: config.muMinDeformed,
+      maxSizeM: config.maxSizeM,
+      fcu: config.fcu,
+      fy: config.fy,
+      betaInterior: config.betaInterior,
+      betaEdge: config.betaEdge,
+      betaCorner: config.betaCorner,
+      gammaC: config.gammaC,
+      serviceRatio: config.serviceRatio,
+      minThicknessStep: config.minThicknessStep,
+      iterateSizing: config.iterateSizing,
+    );
+  }
+
   void setCorrectedCover(bool corrected) {
     config = _copyConfig(correctedCover: corrected);
   }

@@ -90,6 +90,11 @@ class _FootingScreenState extends State<FootingScreen> {
         // value it never uses.
         if (haunchFromAppState().singleFootingMm == null)
           'footing haunch thickness',
+        // cl. 3-5-3-10, table (3-16), p.12 is refused by the number register:
+        // there is no default allowable pressure to fall back on, so a project
+        // that has not entered one gets no design.
+        if (design.config.qAllow == null)
+          'allowable bearing pressure (table 3-16 is refused)',
       ],
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
@@ -152,7 +157,8 @@ class _FootingScreenState extends State<FootingScreen> {
       // one tap away and the screen is not a dead end.
       children: _tab == 2
           ? _inputs()
-          : (haunchFromAppState().singleFootingMm == null
+          : (design.config.qAllow == null ||
+                    haunchFromAppState().singleFootingMm == null
                 ? [_haunchRefusal()]
                 : (_tab == 0 ? _list() : _detail())),
     );
@@ -492,6 +498,44 @@ class _FootingScreenState extends State<FootingScreen> {
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
+      // The soil report's own number. There is no default: table (3-16) is a
+      // preliminary design table and the number register refuses it, so the
+      // field starts empty and the design waits for it.
+      SectionLabel(tr('The soil'), trailing: tr('FROM THE REPORT')),
+      const SizedBox(height: 6),
+      Row(
+        children: [
+          Text(
+            tr('Allowable bearing kN/m2'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(width: 10),
+          _numField(
+            tr('q all'),
+            _project.config.qAllow ?? 0,
+            (v) => setState(() => _project.setAllowableBearing(v)),
+          ),
+          if (_project.config.qAllow == null)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                tr('not entered: no footing is designed'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  color: context.palette.fail,
+                ),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
       SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 6),
       _ruleRow(),
@@ -857,7 +901,9 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       SheetValue(
         label: 'Allowable gross',
-        value: design.config.qAllow.toStringAsFixed(1),
+        value: design.config.qAllow == null
+            ? tr('not entered')
+            : design.config.qAllow!.toStringAsFixed(1),
         unit: 'kPa',
       ),
       SheetValue(
