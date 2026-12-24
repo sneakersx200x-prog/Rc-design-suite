@@ -725,7 +725,7 @@ class ToppingSteel {
 /// clear space between ribs.
 ///
 /// The distribution mesh is the clause's own floor of 3 φ6 per metre. The
-/// clause also points at 6-1-3-6-10 for the perpendicular distribution steel,
+/// clause also points at the distribution-steel rule of 6-1 (one clause with lettered items, no numbered sub-clauses) for the perpendicular distribution steel,
 /// and that clause is not read here, so the result says so rather than taking a
 /// number for it.
 ToppingSteel? toppingSteelFor({
@@ -769,7 +769,7 @@ ToppingSteel? toppingSteelFor({
         'space between ribs, ${f.clause}; mesh: 6-2-2-2 p.6-14, 3 phi 6 per '
         'metre',
     missing:
-        'the distribution steel perpendicular to the ribs is 6-1-3-6-10 and '
+        'the distribution steel perpendicular to the ribs is the distribution-steel rule of 6-1 (one clause with lettered items, no numbered sub-clauses) and '
         'that clause is not read in this app, so it is not included',
   );
 }

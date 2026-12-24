@@ -262,7 +262,7 @@ double _extent(List<SitePoint> pts, SitePoint axis) {
 
 /// ------------------------------------------------------- the slab bound --
 
-/// The span/depth minimum of 6-2-3-1-2-2 (p. 6-7): a/35 simply supported,
+/// The span/depth minimum of 6-2-1-3-2 (p.6-7) (p. 6-7): a/35 simply supported,
 /// a/40 one end continuous, a/45 both ends, with a the shorter side. The clause
 /// gives this minimum and Eq 4-82 together: a panel has to satisfy both.
 const List<double> kMinThicknessDivisor = [35, 40, 45];
@@ -719,7 +719,7 @@ class LayoutPanel {
   final int shortContinuity, longContinuity;
 
   /// The two limits this panel was held to, and which of them set the number:
-  /// Eq 4-82 (cl. 4-3-1-3-2) and a/divisor (cl. 6-2-3-1-2-4).
+  /// Eq 4-82 (cl. 4-3-1-3-2) and a/divisor (cl. 6-2-1-3-4 (p.6-9)).
   final double eqThicknessMm, ratioThicknessMm;
 
   /// Table (4-10) of cl. 4-3-1-3: the L/t thickness at which no deflection
@@ -1659,7 +1659,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         gridRatio.toStringAsFixed(2),
         governingBetaP.toStringAsFixed(2),
       ],
-      'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-3-1-2-2, p. 6-7 (a/35..45)',
+      'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)',
     ),
   );
   if (spanLimit != null) {

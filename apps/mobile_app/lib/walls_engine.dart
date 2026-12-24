@@ -75,7 +75,7 @@ String fmt(double v, [int d = 1]) =>
     ar(v.toStringAsFixed(d)).replaceAll('.', '٫');
 
 class WallsEngine {
-  static const minThickness = 120.0; // 6-5-1-1, p.6-58
+  static const minThickness = 120.0; // 6-5-1 general (a single clause, no sub-clauses, p.6-58), p.6-58
   static const shortBraced = 15.0; // Table 6-13-a, p.6-59
   static const shortUnbraced = 10.0; // Table 6-13-a, p.6-59
   static const slenderBracedHighSteel = 40.0; // Table 6-13-b, p.6-59, rho > 1%
@@ -108,7 +108,7 @@ class WallsEngine {
     final he = k * i.hw; // effective height
     final lambda = he / i.t; // slenderness on the effective height
 
-    // ١ — thickness, 6-5-1-1 p.6-58
+    // ١ — thickness, 6-5-1 general (a single clause, no sub-clauses, p.6-58) p.6-58
     out.add(
       StepValue.computed(
         't',
@@ -154,7 +154,7 @@ class WallsEngine {
       ),
     );
 
-    // The wall's own steel rules, 6-5-2-6-2 p.6-61 and Table 6-14 p.6-62.
+    // The wall's own steel rules, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
     // They are needed by the method gate (٥) as well as by steps ٩ and ١٠.
     final ac = i.t * i.lw; // gross wall section, mm2
     final highStrength = i.fy >= 350.0;
@@ -252,7 +252,7 @@ class WallsEngine {
       );
     }
 
-    // ٩ — vertical steel, 6-5-2-6-2 p.6-61 and Table 6-14 p.6-62.
+    // ٩ — vertical steel, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
     final asMin = minRatio / 100.0 * ac;
     final asMinPerM = minRatio / 100.0 * i.t * 1000.0;
     out.add(
@@ -423,7 +423,7 @@ class WallsEngine {
         );
       }
     }
-    // ١٥ — seismic, 6-8-1-3-1 p.6-80. The critical-region length is written
+    // ١٥ — seismic, 6-8-1 p.6-80 p.6-80. The critical-region length is written
     // for ductile walls; whether this wall is one comes from step ٢.
     final gradeOk = i.fcu >= 25.0;
     final criticalLen = math.max(i.hw / 6.0, i.lw);
