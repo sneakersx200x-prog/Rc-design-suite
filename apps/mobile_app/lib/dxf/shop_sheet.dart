@@ -11,6 +11,7 @@ import 'dart:math' as math;
 // millimetres, and a 2.5 mm note is 250 units high. Nothing here scales a
 // drawing after it is made; the sheet is the size it prints.
 
+import '../l10n.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
 import '../app_identity.dart';
@@ -201,8 +202,13 @@ class ShopSheet {
   /// actually has (drawingAreaFor) rather than the empty one.
   double get smallMm => 2.5 * scale;
 
-  double get margin => 6.0 * scale;
-  double get titleW => 100.0 * scale;
+  double get margin => 7.0 * scale;
+  double get marginLeft => 28.0 * scale;
+
+  /// The notes column down the right-hand edge: a defined zone, not a strip at
+  /// the foot. The notes are numbered downward from its top.
+  double get notesW => 88.0 * scale;
+  double get titleW => 180.0 * scale;
   double get titleH => 40.0 * scale;
 
   /// The strip at the foot that carries the notes, the level and the title
@@ -222,12 +228,27 @@ class ShopSheet {
   /// The bar schedule's strip, from [barCount]. It is as tall as the rows need
   /// and no taller than a third of the sheet: a schedule that fills half the
   /// sheet is a schedule nobody can read the drawing past.
+  /// The width the schedule panel has: from the binding margin to the title
+  /// block's left edge.
+  double get schedulePanelWidth => (w - margin - titleW) - marginLeft;
+
+  /// How many blocks the rows are spread over at this width. The panel and the
+  /// table must agree, or the table runs out of its own panel.
+  int blocksFor(int barCount) {
+    final neededBlockW = smallMm * (notToScale ? 70 : 96);
+    final maxBlocks = (schedulePanelWidth / neededBlockW).floor().clamp(1, 4);
+    return math.min(tableBlocks(barCount), maxBlocks);
+  }
+
   double tableStripH(int barCount) {
-    final blocks = tableBlocks(barCount);
+    final blocks = blocksFor(barCount);
     final perBlock = (barCount / blocks).ceil();
-    final rowH = smallMm * 1.5;
-    final needed = rowH * (perBlock + 3) + smallMm;
-    final cap = h * 0.30;
+    final rowH = smallMm * (notToScale ? 1.25 : 1.6);
+    // The panel is its content: the header block above the first row, one row
+    // per mark, the rule and the subtotal under them. Anything positioned by a
+    // multiple of the text size breaks the next time a row height changes.
+    final needed = smallMm * 5.4 + perBlock * rowH;
+    final cap = h * (notToScale ? 0.78 : 0.30);
     return needed > cap ? cap : needed;
   }
 
@@ -245,9 +266,10 @@ class ShopSheet {
     int barCount, {
     int noteCount = 3,
   }) {
-    final tableTop =
-        margin + notesStripH(noteCount) + tableStripH(barCount) + smallMm * 2;
-    return (x0: margin, y0: tableTop, x1: w - margin, y1: h - margin);
+    final gap = smallMm * 1;
+    final notesX0 = w - margin - notesW;
+    final tableTop = margin + tableStripH(barCount) + gap;
+    return (x0: marginLeft, y0: tableTop, x1: notesX0 - gap, y1: h - margin);
   }
 
   /// The drawing area for a sheet whose schedule and notes are not known yet:
@@ -268,6 +290,7 @@ class ShopSheet {
 
   DxfDocument build({
     List<BarRow> bars = const [],
+    List<String>? sheetNumbers,
     List<String> notes = const [],
     String? levelLine,
     String? coverLine,
@@ -277,14 +300,20 @@ class ShopSheet {
     doc.layer('SHEET', kDxfBlack, lineWeightMm: 0.25);
 
     doc.rect(0, 0, w, h, layer: DxfLayers.title);
-    doc.rect(margin, margin, w - 2 * margin, h - 2 * margin, layer: 'SHEET');
+    doc.rect(
+      marginLeft,
+      margin,
+      w - marginLeft - margin,
+      h - 2 * margin,
+      layer: 'SHEET',
+    );
 
     _noteCount = notes.length;
     _builtBars = bars.length;
     _builtNotes = notes.length;
     sheetBarRows[number] = bars;
     _titleBlock(doc);
-    _schedule(doc, bars);
+    _schedule(doc, bars, sheetNumbers: sheetNumbers);
     _notes(doc, notes, levelLine: levelLine, coverLine: coverLine);
     return doc;
   }
@@ -306,7 +335,11 @@ class ShopSheet {
     isDemo: isDemo,
   );
 
-  void _schedule(DxfDocument doc, List<BarRow> bars) {
+  void _schedule(
+    DxfDocument doc,
+    List<BarRow> bars, {
+    List<String>? sheetNumbers,
+  }) {
     // No rows, no table: a schedule header over nothing and a total of 0 kg is
     // a sheet telling a man there is no steel in the stair.
     if (bars.isEmpty) {
@@ -329,37 +362,44 @@ class ShopSheet {
       );
       return;
     }
-    final top = margin + notesStripH(_noteCount) + tableStripH(bars.length);
-    final bottom = margin + notesStripH(_noteCount);
-    final x0 = margin;
-    final width = w - 2 * margin;
-
+    final panelH = tableStripH(bars.length);
+    final top = margin + panelH;
+    final bottom = margin;
+    final x0 = marginLeft;
+    final width = (w - margin - titleW) - marginLeft;
+    doc.rect(x0, margin, width, panelH, layer: 'SHEET');
     doc.text(
       'BAR SCHEDULE',
-      x: x0,
-      y: top - smallMm * 1.6,
+      x: x0 + smallMm * 1.2,
+      y: top - smallMm * 1.8,
       heightMm: textMm,
       layer: DxfLayers.title,
     );
+    doc.text(
+      translations['BAR SCHEDULE']!,
+      x: x0 + width - smallMm * 1.2,
+      y: top - smallMm * 1.8,
+      heightMm: textMm,
+      layer: DxfLayers.title,
+      align: DxfAlign.right,
+    );
     doc.line(
       x0,
-      top - smallMm * 2.2,
+      top - smallMm * 2.8,
       x0 + width,
-      top - smallMm * 2.2,
-      layer: DxfLayers.title,
+      top - smallMm * 2.8,
+      layer: DxfLayers.concrete,
     );
 
-    final blocks = tableBlocks(bars.length);
+    // As many blocks as the width can hold at the columns' own width, never
+    // more: a second block drawn over the first is a table nobody can read.
+    final blocks = blocksFor(bars.length);
     final perBlock = (bars.length / blocks).ceil();
     // The block is as wide as its columns need and no wider: a five-row table
     // stretched across an A3 puts a hand's width between SPACING and LENGTH,
     // and a table read across a gap is a table read twice.
-    final wanted = smallMm * 0.62 * 96; // the columns' own widths, in text
-    final blockW = math.min(
-      width / blocks,
-      math.max(wanted, width / blocks * 0.55),
-    );
-    final rowH = smallMm * 1.5;
+    final blockW = width / blocks;
+    final rowH = smallMm * (notToScale ? 1.25 : 1.6);
 
     // The rows read across the sheet in blocks: the first block is the first
     // group of marks, the next beside it, each with its own heading and its own
@@ -369,7 +409,7 @@ class ShopSheet {
       final to = math.min(bars.length, from + perBlock);
       if (from >= to) break;
       final bx = x0 + b * blockW;
-      var y = top - smallMm * 3.4;
+      var y = top - smallMm * 3.9;
 
       // The numbers are right-aligned under their headings and the mark is
       // left, so a column of figures reads as a column and not as a ragged
@@ -378,6 +418,7 @@ class ShopSheet {
       // text heights: the mark needs a share of the width whether the text is
       // 1.8 mm or 2.5 mm, and a fixed distance in text heights is what made the
       // mark run into the bar when the text grew.
+      final withSheet = sheetNumbers != null;
       void cell(String s, double at, {bool right = false, double? size}) {
         if (s.isEmpty) return;
         doc.text(
@@ -390,13 +431,36 @@ class ShopSheet {
         );
       }
 
-      cell('MARK', 0.01);
-      cell('SHAPE', 0.245, right: true);
-      cell('BAR', 0.36, right: true);
-      cell('No', 0.47, right: true);
-      cell('SPACING', 0.62, right: true);
-      cell('LENGTH', 0.78, right: true);
-      cell('WEIGHT', 0.99, right: true);
+      void head(String s, double at, {bool right = false}) {
+        final ar = translations[s];
+        if (ar != null) {
+          doc.text(
+            ar,
+            x: bx + blockW * at,
+            y: y + smallMm * 1.15,
+            heightMm: smallMm,
+            layer: DxfLayers.text,
+            align: right ? DxfAlign.right : DxfAlign.left,
+          );
+        }
+        cell(s, at, right: right);
+      }
+
+      head('MARK', 0.01);
+      if (withSheet) head('SHEET', 0.155, right: true);
+      head('SHAPE', withSheet ? 0.30 : 0.245, right: true);
+      head('BAR', withSheet ? 0.40 : 0.36, right: true);
+      head('No', withSheet ? 0.49 : 0.47, right: true);
+      head('SPACING', 0.62, right: true);
+      head('LENGTH', withSheet ? 0.77 : 0.78, right: true);
+      head('WEIGHT', 0.99, right: true);
+      doc.line(
+        bx,
+        y - smallMm * 0.7,
+        bx + blockW * 0.995,
+        y - smallMm * 0.7,
+        layer: DxfLayers.concrete,
+      );
       y -= rowH * 0.9;
 
       var subtotal = 0.0;
@@ -404,21 +468,58 @@ class ShopSheet {
         final r = bars[i];
         subtotal += r.weightKg;
         cell(r.printedMark, 0.01, size: smallMm);
+        if (withSheet) {
+          cell(
+            from + (i - from) < sheetNumbers.length
+                ? sheetNumbers[from + (i - from)]
+                : '',
+            0.155,
+            right: true,
+          );
+        }
         // The bar's own shape, drawn at the row's height: a straight bar is a
         // line, a cranked one is the two legs and the slope between them.
-        drawBarShape(doc, r.shape, x: bx + blockW * 0.20, y: y, h: rowH * 0.55);
-        cell('phi ${r.diaMm.toStringAsFixed(0)}', 0.36, right: true);
-        cell('${r.count}', 0.47, right: true);
+        drawBarShape(
+          doc,
+          r.shape,
+          x: bx + blockW * (withSheet ? 0.255 : 0.20),
+          y: y,
+          h: rowH * 0.55,
+        );
+        cell(
+          'phi ${r.diaMm.toStringAsFixed(0)}',
+          withSheet ? 0.40 : 0.36,
+          right: true,
+        );
+        cell('${r.count}', withSheet ? 0.49 : 0.47, right: true);
         cell(
           r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-',
           0.62,
           right: true,
         );
-        cell(r.lengthMm.toStringAsFixed(0), 0.78, right: true);
+        cell(
+          r.lengthMm.toStringAsFixed(0),
+          withSheet ? 0.77 : 0.78,
+          right: true,
+        );
         cell(r.weightKg.toStringAsFixed(1), 0.99, right: true);
         y -= rowH;
+        doc.line(
+          bx,
+          y + rowH * 0.25,
+          bx + blockW * 0.995,
+          y + rowH * 0.25,
+          layer: DxfLayers.dims,
+        );
       }
       y -= rowH * 0.4;
+      doc.line(
+        bx,
+        y + rowH * 0.55,
+        bx + blockW * 0.995,
+        y + rowH * 0.55,
+        layer: DxfLayers.concrete,
+      );
       doc.text(
         'SUBTOTAL ${subtotal.toStringAsFixed(1)} kg',
         x: bx + blockW * 0.62,
@@ -433,8 +534,8 @@ class ShopSheet {
     // it does not land on the last block's subtotal.
     doc.text(
       'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
-      x: x0 + textMm,
-      y: bottom + smallMm * 0.4,
+      x: x0 + smallMm * 1.2,
+      y: bottom + smallMm * 0.5,
       heightMm: smallMm,
       layer: DxfLayers.title,
     );
@@ -446,47 +547,108 @@ class ShopSheet {
     String? levelLine,
     String? coverLine,
   }) {
-    var y = margin + smallMm * 1.2;
-    final x = margin + textMm;
-    // The notes live in the foot strip, left of the title block: a note that
-    // runs under the title block is a note nobody prints.
+    final x0 = w - margin - notesW;
+    final yTop = h - margin;
+    final y0 = margin + titleH + smallMm * 2;
+    doc.rect(x0, y0, notesW, yTop - y0, layer: 'SHEET');
+    var y = yTop - smallMm * 2.2;
+    final x = x0 + smallMm * 1.2;
+    doc.text('NOTES', x: x, y: y, heightMm: textMm, layer: DxfLayers.title);
+    doc.text(
+      translations['NOTES']!,
+      x: x + notesW - smallMm * 2.4,
+      y: y,
+      heightMm: textMm,
+      layer: DxfLayers.title,
+      align: DxfAlign.right,
+    );
+    doc.line(
+      x0,
+      y - smallMm * 1.0,
+      x0 + notesW,
+      y - smallMm * 1.0,
+      layer: DxfLayers.concrete,
+    );
+    y -= smallMm * 2.4;
+    final charsPerLine = ((notesW - smallMm * 9) / (smallMm * 0.64))
+        .floor()
+        .clamp(14, 200);
+    List<String> wrap(String s) {
+      final words = s.split(' ');
+      final lines = <String>[];
+      var line = '';
+      for (final w in words) {
+        final next = line.isEmpty ? w : '$line $w';
+        if (next.length > charsPerLine) {
+          if (line.isNotEmpty) lines.add(line);
+          line = w;
+        } else {
+          line = next;
+        }
+      }
+      if (line.isNotEmpty) lines.add(line);
+      return lines;
+    }
 
-    // The bottom-up order: the notes sit at the foot, and the level and cover
-    // above them, so a man reading the sheet's foot reads what it was built
-    // from before he reads what to watch for.
-    if (coverLine != null) {
+    for (var i = 0; i < notes.length; i++) {
+      final lines = wrap(notes[i]);
       doc.text(
-        'COVER: $coverLine',
+        '${i + 1}. ${lines.first}',
         x: x,
         y: y,
         heightMm: smallMm,
         layer: DxfLayers.text,
       );
-      y += smallMm * 2.2;
-    }
-    if (levelLine != null) {
-      doc.text(
-        'LEVEL: $levelLine',
-        x: x,
-        y: y,
-        heightMm: smallMm,
-        layer: DxfLayers.text,
-      );
-      y += smallMm * 2.2;
-    }
-    if (notes.isNotEmpty) {
-      doc.text('NOTES', x: x, y: y, heightMm: smallMm, layer: DxfLayers.title);
-      y += smallMm * 2.0;
-      for (var i = 0; i < notes.length; i++) {
+      for (final extra in lines.skip(1)) {
+        y -= smallMm * 1.6;
         doc.text(
-          '${i + 1}. ${notes[i]}',
-          x: x,
+          extra,
+          x: x + smallMm * 1.6,
           y: y,
           heightMm: smallMm,
           layer: DxfLayers.text,
         );
-        y += smallMm * 1.8;
       }
+      final ar = translations[notes[i]];
+      if (ar != null) {
+        doc.text(
+          '${i + 1}. $ar',
+          x: x + notesW - smallMm * 2.4,
+          y: y - smallMm * 1.25,
+          heightMm: smallMm,
+          layer: DxfLayers.text,
+          align: DxfAlign.right,
+        );
+        y -= smallMm * 1.6;
+      }
+      y -= smallMm * 1.9;
+    }
+    y -= smallMm * 1.4;
+    doc.line(
+      x0,
+      y + smallMm * 1.1,
+      x0 + notesW,
+      y + smallMm * 1.1,
+      layer: DxfLayers.concrete,
+    );
+    if (levelLine != null) {
+      doc.text(
+        'LEVEL: $levelLine',
+        x: x,
+        y: y - smallMm * 0.6,
+        heightMm: smallMm,
+        layer: DxfLayers.text,
+      );
+      y -= smallMm * 2.0;
+    }
+    if (coverLine != null) {
+      doc.text(
+        'COVER: $coverLine',
+        x: x,
+        y: y - smallMm * 0.6,
+        heightMm: smallMm,
+        layer: DxfLayers.text,
+      );
     }
   }
 }
@@ -514,34 +676,130 @@ void drawTitleBlock(
   DateTime? date,
   bool isDemo = true,
 }) {
-  final textMm = 2.5 * scale;
-  doc.rect(x, y, width, height, layer: DxfLayers.title);
-  var at = y + height - textMm * 1.9;
-  void row(String s, {double? size}) {
-    doc.text(
-      s,
-      x: x + textMm,
-      y: at,
-      heightMm: size ?? textMm,
-      layer: DxfLayers.title,
-    );
-    at -= (size ?? textMm) * 1.7;
-  }
-
-  row(projectName, size: textMm * 1.3);
-  row('$number   $title');
+  final t = 2.5 * scale;
   final d = date;
   final stamp = d == null
       ? ''
       : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
             '${d.day.toString().padLeft(2, '0')}';
-  // The paper is part of the drawing's identity: a sheet printed on the wrong
-  // size is a drawing at the wrong scale, and the block has to say which it is.
-  row(
-    '${notToScale ? 'N.T.S.' : 'SCALE 1:$scale'}   ${paper.label}   '
-    'Rev $revision   $stamp',
+  doc.rect(x, y, width, height, layer: DxfLayers.title);
+
+  const bands = 5;
+  final bandH = height / bands;
+  for (var i = 1; i < bands; i++) {
+    doc.line(
+      x,
+      y + bandH * i,
+      x + width,
+      y + bandH * i,
+      layer: DxfLayers.title,
+    );
+  }
+  final logoW = height * 0.9;
+  final logoX = x + width - logoW;
+  doc.line(
+    logoX,
+    y + height - bandH,
+    logoX,
+    y + height,
+    layer: DxfLayers.title,
   );
-  row('ECP 203-2025   $kAppName');
+  doc.text(
+    'منشأ',
+    x: logoX + logoW / 2,
+    y: y + height - bandH * 0.5,
+    heightMm: t * 1.1,
+    layer: DxfLayers.title,
+    align: DxfAlign.centre,
+  );
+  doc.text(
+    kAppName,
+    x: logoX + logoW / 2,
+    y: y + height - bandH * 0.9,
+    heightMm: t,
+    layer: DxfLayers.title,
+    align: DxfAlign.centre,
+  );
+
+  void cell(
+    int band,
+    double from,
+    double to,
+    String label,
+    String value, {
+    double? size,
+  }) {
+    final cx = x + width * from;
+    final cw = width * (to - from);
+    final top = y + height - bandH * (band - 1);
+    doc.text(
+      label,
+      x: cx + t * 0.6,
+      y: top - t * 0.85,
+      heightMm: t,
+      layer: DxfLayers.title,
+    );
+    doc.text(
+      value,
+      x: cx + t * 0.6,
+      y: top - bandH + t * 0.8,
+      heightMm: size ?? t,
+      layer: DxfLayers.title,
+    );
+    doc.line(cx, top, cx, top - bandH, layer: DxfLayers.title);
+    doc.line(cx + cw, top, cx + cw, top - bandH, layer: DxfLayers.title);
+  }
+
+  final right = 1.0 - logoW / width;
+  cell(1, 0, 0.55, 'المشروع / PROJECT', projectName);
+  cell(1, 0.55, right, 'المالك / OWNER', isDemo ? '—' : projectName);
+  cell(2, 0, right, 'اسم اللوحة / SHEET', '$number   $title');
+  cell(3, 0, 0.34, 'الراسم / DRAWN', kAppName);
+  cell(3, 0.34, 0.67, 'المراجع / CHECKED', '—');
+  cell(3, 0.67, right, 'التاريخ / DATE', stamp);
+  cell(4, 0, 0.34, 'مقياس الرسم / SCALE', notToScale ? 'N.T.S.' : '1:$scale');
+  cell(4, 0.34, 0.67, 'رقم اللوحة / SHEET No.', number);
+  cell(4, 0.67, right, 'الإصدار / REV', revision);
+  cell(5, 0, 0.5, 'الكود / CODE', 'ECP 203-2025');
+  cell(5, 0.5, right, 'المقاس / SIZE', paper.label);
+}
+
+/// A scale bar: the printed scale drawn, not only written.
+void drawScaleBar(
+  DxfDocument doc, {
+  required double x,
+  required double y,
+  required int scaleDenominator,
+  double paperMm = 20,
+}) {
+  const unit = 1000.0;
+  final steps = (paperMm * scaleDenominator / unit).floor().clamp(1, 10);
+  final t = 250.0;
+  for (var i = 0; i < steps; i++) {
+    final x0 = x + i * unit / scaleDenominator;
+    final x1 = x0 + unit / scaleDenominator;
+    doc.rect(x0, y, x1 - x0, t * 0.9, layer: DxfLayers.dims);
+    if (i.isEven) {
+      doc.line(x0, y, x1, y + t * 0.9, layer: DxfLayers.dims);
+    } else {
+      doc.line(x0, y + t * 0.9, x1, y, layer: DxfLayers.dims);
+    }
+    doc.text(
+      '${i + 1}',
+      x: x0,
+      y: y + t * 1.9,
+      heightMm: t,
+      layer: DxfLayers.dims,
+      align: DxfAlign.centre,
+    );
+  }
+  doc.text(
+    'SCALE 1:$scaleDenominator',
+    x: x + steps * unit / scaleDenominator + t,
+    y: y + t * 0.3,
+    heightMm: t,
+    layer: DxfLayers.dims,
+  );
 }
 
 /// The shape a scheduled bar is bent to, drawn beside its row: a line for a

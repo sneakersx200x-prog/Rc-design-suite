@@ -77,6 +77,11 @@ class DxfLayers {
   /// one shade, so a man who sees olive on a sheet knows the drawing is telling
   /// him something rather than describing something.
   static const warn = 'WARN';
+
+  /// The grid axes. Dash-dot, 0.18 mm: the pattern identifies the line, and
+  /// the weight sits between the steel and the dimensions so a greyscale print
+  /// still separates an axis from a dimension line.
+  static const centre = 'CENTRE';
 }
 
 /// Declares the layers every element drawing uses, with a colour and a printed
@@ -88,30 +93,40 @@ class DxfLayers {
 /// here carries meaning, so a man reading a black-and-white copy still sees the
 /// steel as the heavier line and the concrete as the thin one.
 void addElementLayers(DxfDocument doc) {
-  doc.layer(DxfLayers.concrete, kDxfBlack, lineWeightMm: 0.25);
-  doc.layer(DxfLayers.bars, kDxfMainBarColor, lineWeightMm: 0.50);
+  // The weight hierarchy, in millimetres at plot scale, as he asked for it:
+  // the geometry is the heaviest class, the steel one class thinner, and the
+  // dimensions and the hatching the thinnest. It has to hold in a greyscale
+  // print, where the colour is gone and the weight is all that is left.
+  doc.layer(DxfLayers.concrete, kDxfBlack, lineWeightMm: 0.35);
+  doc.layer(DxfLayers.bars, kDxfMainBarColor, lineWeightMm: 0.25);
   doc.layer(
     DxfLayers.links,
     kDxfLinkColor,
-    lineWeightMm: 0.35,
+    lineWeightMm: 0.25,
     trueColor: kDxfLinkRgb,
   );
-  doc.layer(DxfLayers.mesh, kDxfMeshColor, lineWeightMm: 0.30);
+  doc.layer(DxfLayers.mesh, kDxfMeshColor, lineWeightMm: 0.25);
   doc.layer(
     DxfLayers.hidden,
     kDxfBlack,
     lineType: 'DASHED',
+    lineWeightMm: 0.13,
+  );
+  doc.layer(DxfLayers.dims, kDxfBlack, lineWeightMm: 0.13);
+  doc.layer(DxfLayers.text, kDxfBlack, lineWeightMm: 0.13);
+  doc.layer(DxfLayers.title, kDxfBlack, lineWeightMm: 0.25);
+  doc.layer(DxfLayers.column, kDxfBlack, lineWeightMm: 0.50);
+  doc.layer(DxfLayers.notes, kDxfNoteColor, lineWeightMm: 0.13);
+  doc.layer(
+    DxfLayers.centre,
+    kDxfBlack,
+    lineType: 'DASHDOT',
     lineWeightMm: 0.18,
   );
-  doc.layer(DxfLayers.dims, kDxfBlack, lineWeightMm: 0.18);
-  doc.layer(DxfLayers.text, kDxfBlack, lineWeightMm: 0.25);
-  doc.layer(DxfLayers.title, kDxfBlack, lineWeightMm: 0.35);
-  doc.layer(DxfLayers.column, kDxfBlack, lineWeightMm: 0.50);
-  doc.layer(DxfLayers.notes, kDxfNoteColor, lineWeightMm: 0.25);
   doc.layer(
     DxfLayers.warn,
     kDxfWarnColor,
-    lineWeightMm: 0.35,
+    lineWeightMm: 0.25,
     trueColor: kDxfWarnRgb,
   );
 }
@@ -197,7 +212,7 @@ class ColumnDxf {
   final bool titleStrip;
 
   /// The block of words under the section: the mark, the bars, the link zones,
-  /// the section checks and where ℓ_conf comes from. A sheet that prints those
+  /// the section checks and where L_conf comes from. A sheet that prints those
   /// in its own schedule turns it off, so the drawing's own extent is its
   /// geometry and the numbers stay at the sheet's text size instead of being
   /// shrunk with the drawing.
@@ -358,7 +373,7 @@ class ColumnDxf {
       note(
         y + endZone / 2,
         'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(endSpacing)}',
-        'top & bottom, ℓ_conf = ${_whole(group.confineLengthMm)}',
+        'top & bottom, L_conf = ${_whole(group.confineLengthMm)}',
       );
       note(
         y + view.breakStartDrawnMm / 2,
@@ -633,7 +648,7 @@ class ColumnDxf {
     if (drawing.linkSpacingEndMm != drawing.linkSpacingMidMm) {
       line(
         '   @ ${_whole(drawing.linkSpacingEndMm)} at top & bottom over '
-        'ℓ_conf = ${_whole(group.confineLengthMm)}',
+        'L_conf = ${_whole(group.confineLengthMm)}',
         size: 140,
       );
       line('   @ ${_whole(drawing.linkSpacingMidMm)} between', size: 65);
@@ -652,7 +667,7 @@ class ColumnDxf {
     // Two short lines, because one long one runs off the detail and over the
     // schedule: the number, then where the number comes from.
     line(
-      'ℓ_conf = ${_whole(group.confineLengthMm)} = max(b, h, clear/6, 450)',
+      'L_conf = ${_whole(group.confineLengthMm)} = max(b, h, clear/6, 450)',
       size: 140,
     );
     line('450 is the app default; Fig 6-35 leaves it as l', size: 140);

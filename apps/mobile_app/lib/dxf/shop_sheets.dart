@@ -929,6 +929,9 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
             : 'S-05${String.fromCharCode(96 + floor - 1)}',
         title: 'COLUMNS - FLOOR $floor',
         sheet: columnStoreySheet(
+          sheetNumber: floor == 1
+              ? 'S-05'
+              : 'S-05${String.fromCharCode(96 + floor - 1)}',
           model: model,
           columns: columns,
           // The grades the columns were designed with: a shop sheet drawn on a
@@ -1563,6 +1566,7 @@ DxfDocument footingDetailsSheet({
 /// site work one floor at a time. So the sheet is one storey - its elevation at
 /// the storey's own height, its section, its bars, and the lap zone at its head.
 DxfDocument columnStoreySheet({
+  String sheetNumber = 'S-05',
   required BuildingModel model,
   required ColumnsDesign columns,
   required ColumnsConfig config,
@@ -1629,7 +1633,7 @@ DxfDocument columnStoreySheet({
 
   final sheet = ShopSheet(
     projectName: projectName,
-    number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
+    number: sheetNumber,
     title:
         'COLUMNS - FLOOR $storey '
         '(levels ${lowLevel.toStringAsFixed(2)} to '

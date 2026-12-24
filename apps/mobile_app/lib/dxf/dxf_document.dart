@@ -967,6 +967,13 @@ class _DxfBuilder {
     for (final pattern in const [
       (name: 'DASHED', description: 'Dashed __ __ __', dashes: [12.0, -6.0]),
       (name: 'HIDDEN', description: 'Hidden _ _ _', dashes: [6.0, -3.0]),
+      // The centre line: long dash, dot, long dash. The pattern, not the
+      // weight, is what says "this is an axis" on a sheet with no colour.
+      (
+        name: 'DASHDOT',
+        description: 'Centre ____ . ____',
+        dashes: [18.0, -4.0, 1.5, -4.0],
+      ),
     ]) {
       _g(0, 'LTYPE');
       _g(5, _h());
