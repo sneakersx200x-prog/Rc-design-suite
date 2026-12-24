@@ -14,9 +14,9 @@ import 'aggregate_engine.dart';
 import 'aggregate_iso.dart';
 import 'app_state.dart';
 import 'cover_inputs.dart' show AggregateType, CoverInputs;
+import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
-import 'design/widgets.dart';
 
 class AggregateScreen extends StatefulWidget {
   const AggregateScreen({super.key});
@@ -40,6 +40,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
   late double _bar;
   late int _exposure;
   late double _fcu;
+  late double _fireHours;
   late ExposureCondition _condition;
   late bool _conditionTouched;
 
@@ -65,6 +66,11 @@ class _AggregateScreenState extends State<AggregateScreen> {
         .clamp(1, 4)
         .toInt();
     _fcu = a.number('model', 'fcu', 30);
+    // The fire period is the project's, not the screen's: the column's least
+    // dimension is read off جدول ٢-٢٨ for that period, and a screen that asked
+    // the table for two hours while the project says three was answering a
+    // question nobody asked.
+    _fireHours = a.number('cover', 'fireHours', 2);
     final savedCondition = ExposureCondition.byId(
       a.text('aggregate', 'exposureCondition', ''),
     );
@@ -116,6 +122,51 @@ class _AggregateScreenState extends State<AggregateScreen> {
     CheckState.review => p.review,
   };
 
+  /// The screen's state, in the words every other screen uses.
+  ///
+  /// A refusal comes first here and not the missing input: the app's precedence
+  /// (an invalid input outranks everything) exists for a screen whose numbers
+  /// all hang on the missing input. On this screen each limit is computed on its
+  /// own, so a size over the 38 mm cap is a refusal the engineer has to read
+  /// even while another field is still empty — burying it under «مدخلات ناقصة»
+  /// would let a failing size pass as an unfinished form.
+  static ElementStatus _statusOf(AggregateResult r) {
+    if (r.state == CheckState.fail) return ElementStatus.fail;
+    if (r.missingInputChecks.isNotEmpty) return ElementStatus.invalid;
+    if (r.unimplementedChecks.isNotEmpty || r.fire.state == CheckState.review) {
+      return ElementStatus.partial;
+    }
+    return ElementStatus.working;
+  }
+
+  /// The field a check is waiting for, in the words its own label uses. The
+  /// check's title is the clause's sentence ('خُمس أصغر بُعد في الشدة'); the
+  /// reader looking for the box to fill wants the box's name.
+  static String _fieldOf(AggregateCheck c) => switch (c.id) {
+    'formwork' => 'أصغر بُعد في الشدة',
+    'slab' => 'سمك البلاطة',
+    'clear' => 'المسافة الصافية',
+    'spacing' => 'أكبر قطر سيخ',
+    _ => c.title,
+  };
+
+  /// What the state means here, naming the checks that produced it: a word is
+  /// not information, and «مدخلات ناقصة» alone does not say which field.
+  static String _stateLine(AggregateResult r) {
+    if (r.state == CheckState.fail) {
+      return 'المقاس مش هيتصب بالشبكة اللي تحته: ${r.failures.map((c) => c.title).join('، ')}';
+    }
+    if (r.missingInputChecks.isNotEmpty) {
+      return 'مش محسوب لحد ما تدخل: ${r.missingInputChecks.map(_fieldOf).join('، ')}';
+    }
+    final notBuilt = r.unimplementedChecks.map((c) => c.title).toList();
+    if (r.fire.state == CheckState.review) notBuilt.add(r.fire.table);
+    if (notBuilt.isNotEmpty) {
+      return 'مش منفّذ في البرنامج: ${notBuilt.join('، ')} — البند مش مقروء، فمفيش حكم';
+    }
+    return 'المقاس داخل تحت كل الحدود';
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = SheetPalette.of(context);
@@ -140,19 +191,13 @@ class _AggregateScreenState extends State<AggregateScreen> {
         ),
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MStatusChip(
-                text:
-                    '${r.stateWordAr} | ${r.nominalMaxMm.toStringAsFixed(0)} مم',
-              ),
+              _StateChip(status: _statusOf(r), sizeMm: r.nominalMaxMm),
               const SizedBox(width: MSpace.sm),
               Expanded(
                 child: Text(
-                  r.state == CheckState.fail
-                      ? 'المقاس مش هيتصب بالشبكة اللي تحته'
-                      : r.state == CheckState.review
-                      ? 'فيه حد مش محسوب — كمّل مدخلاته'
-                      : 'المقاس داخل تحت كل الحدود',
+                  _stateLine(r),
                   style: MTypeSheet.of(context).item.copyWith(color: p.muted),
                 ),
               ),
@@ -215,8 +260,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
             padding: const EdgeInsets.only(top: MSpace.sm),
             child: Text(
               '${_market.labelAr}: ${_market.noteAr}. '
-              'الاسم العملي PRACTICE ومش بيغذّي أي جدول حريق — اللي بيغذّي الحريق هو '
-              'نوع الكود اللي تحت لما تأكده.',
+              'الاسم العملي هو اللي بتطلبه من المحجر، ومش بيغذّي أي جدول حريق — اللي '
+              'بيغذّي الحريق هو نوع الكود اللي تحت لما تأكده.',
               style: MTypeSheet.of(context).meta
                   .copyWith(color: p.muted, height: 1.5),
             ),
@@ -227,7 +272,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: MSpace.sm),
               child: Text(
-                'الاقتراح الحالي: ${_kind.label}. اضغط على النوع اللي تأكده من تقرير المحجر.',
+                'الاقتراح الحالي: ${_kind.labelAr}. اضغط على النوع اللي تأكده من تقرير المحجر.',
                 style: MTypeSheet.of(context).meta
                     .copyWith(color: p.review, height: 1.5),
               ),
@@ -407,7 +452,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
                 .copyWith(color: p.inkSoft, height: 1.5),
           ),
           const SizedBox(height: MSpace.lg),
-          const SectionLabel('الحد الأدنى للتماسك (bond) — جدول ٤-١٣'),
+          const SectionLabel('الحد الأدنى للتماسك — جدول ٤-١٣'),
           Text(
             'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول ٤-١١ والغطاء من '
             'جدول ٤-١٣ (ص.٤-٧٢) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu. '
@@ -421,7 +466,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             children: [
               for (var e = 1; e <= 4; e++)
                 _Chip(
-                  text: 'قسم $e',
+                  text: 'قسم ${'٠١٢٣٤'[e]}',
                   selected: e == _exposure,
                   onTap: () {
                     setState(() => _exposure = e);
@@ -466,7 +511,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               return Container(
                 padding: const EdgeInsets.all(MSpace.md),
                 decoration: BoxDecoration(
-                  color: p.fill,
+                  color: p.fill.withValues(alpha: 0.03),
                   borderRadius: BorderRadius.circular(MRadius.sm),
                   border: Border.all(color: p.hairline),
                 ),
@@ -535,12 +580,12 @@ class _AggregateScreenState extends State<AggregateScreen> {
                 final dim = columnDimensionCheck(
                   leastMm: _formwork,
                   kind: _kind,
-                  fireHours: 2,
+                  fireHours: _fireHours,
                 );
                 return Container(
                   padding: const EdgeInsets.all(MSpace.md),
                   decoration: BoxDecoration(
-                    color: p.fill,
+                    color: p.fill.withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(MRadius.sm),
                     border: Border.all(
                       color: dim.leastMm <= 0
@@ -567,7 +612,9 @@ class _AggregateScreenState extends State<AggregateScreen> {
                             .copyWith(color: p.inkSoft, height: 1.4),
                       ),
                       Text(
-                        '${ColumnDimensionCheck.table} — ${ColumnDimensionCheck.page}',
+                        '${ColumnDimensionCheck.table} عند '
+                        '${'٠١٢٣٤٥٦٧٨٩'[_fireHours.round().clamp(0, 9)]} ساعة — '
+                        '${ColumnDimensionCheck.page}',
                         style: MTypeSheet.of(context).meta
                             .copyWith(color: p.muted),
                       ),
@@ -581,7 +628,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           Container(
             padding: const EdgeInsets.all(MSpace.md),
             decoration: BoxDecoration(
-              color: p.fill,
+              color: p.fill.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(MRadius.md),
               border: Border.all(color: p.hairline),
             ),
@@ -595,6 +642,44 @@ class _AggregateScreenState extends State<AggregateScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The state word, in the app's palette and its own words: «شغال» · «راسب» ·
+/// «مدخلات ناقصة» · «جزئي». It replaces a chip that read the Arabic sentence
+/// looking for the English word REVIEW, found none, and printed OPEN on every
+/// state — a passing size and a refused one both opened as "not started".
+class _StateChip extends StatelessWidget {
+  const _StateChip({required this.status, required this.sizeMm});
+
+  final ElementStatus status;
+  final double sizeMm;
+
+  @override
+  Widget build(BuildContext context) {
+    // «مدخلات ناقصة» is amber here, not the fail red it carries elsewhere in
+    // the app: on this screen the red is already saying «راسب» one row below,
+    // and two different states in one colour is the defect this chip exists to
+    // fix. A missing input is a question; a refused size is a finding.
+    final c = status == ElementStatus.invalid
+        ? SheetPalette.of(context).review
+        : status.colour(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: MSpace.md,
+        vertical: MSpace.xs,
+      ),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(MRadius.sm),
+        border: Border.all(color: c.withValues(alpha: 0.40)),
+      ),
+      child: Text(
+        '${status.ar} · ${sizeMm.toStringAsFixed(0)} مم',
+        style: MTypeSheet.of(context).item
+            .copyWith(color: c, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -630,7 +715,7 @@ class _KindCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(MSpace.md),
         decoration: BoxDecoration(
-          color: p.fill,
+          color: p.fill.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(MRadius.md),
           border: Border.all(
             color: selected ? p.brand : p.hairline,
@@ -652,7 +737,7 @@ class _KindCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isDefault ? '${kind.label} (افتراضي)' : kind.label,
+                    isDefault ? '${kind.labelAr} (افتراضي)' : kind.labelAr,
                     style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 2),
@@ -692,7 +777,7 @@ class _CheckRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(MSpace.md),
       decoration: BoxDecoration(
-        color: p.fill,
+        color: p.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(MRadius.sm),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
@@ -707,8 +792,12 @@ class _CheckRow extends StatelessWidget {
                   style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                 ),
               ),
+              // The limit is a length: without its unit the 38.0 beside a
+              // 20 mm size reads as a ratio.
               Text(
-                check.limitMm == null ? '—' : check.limitMm!.toStringAsFixed(1),
+                check.limitMm == null
+                    ? '—'
+                    : '${check.limitMm!.toStringAsFixed(1)} مم',
                 style: MTypeSheet.of(context).value.copyWith(color: color),
               ),
             ],
@@ -720,9 +809,22 @@ class _CheckRow extends StatelessWidget {
                 .copyWith(color: p.inkSoft, height: 1.5),
           ),
           const SizedBox(height: 2),
-          Text(
-            '${check.clause} — ${check.page}',
-            style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                check.stateWordAr,
+                style: MTypeSheet.of(context).meta
+                    .copyWith(color: color, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(width: MSpace.xs),
+              Expanded(
+                child: Text(
+                  '· ${check.clause} — ${check.page}',
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -746,7 +848,7 @@ class _FireCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(MSpace.md),
       decoration: BoxDecoration(
-        color: p.fill,
+        color: p.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(MRadius.sm),
         border: Border.all(color: p.hairline),
       ),
@@ -797,15 +899,28 @@ class _Chip extends StatelessWidget {
           vertical: MSpace.sm,
         ),
         decoration: BoxDecoration(
-          color: selected ? p.brand : p.fill,
+          color: selected ? p.brand : p.fill.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(MSpace.xl),
           border: Border.all(color: selected ? p.brand : p.hairline),
         ),
-        child: Text(
-          text,
-          style: MTypeSheet.of(context).item.copyWith(
-            color: selected ? Colors.white : p.ink,
-            fontWeight: FontWeight.w600,
+        // A chip is a label, and a label longer than the phone has to wrap
+        // inside it. Left to itself the chip takes its text's full width and
+        // the screen clips the end: at 1.5 text the exposure row read
+        // «رطوبة معتدلة · ٣٥ مم · ٢٠» with the rest off the edge.
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth:
+                MediaQuery.sizeOf(context).width -
+                2 * MSpace.lg -
+                2 * MSpace.md,
+          ),
+          child: Text(
+            text,
+            softWrap: true,
+            style: MTypeSheet.of(context).item.copyWith(
+              color: selected ? Colors.white : p.ink,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -881,7 +996,13 @@ class _NumFieldState extends State<_NumField> {
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
-                fillColor: p.fill,
+                // An empty box with nothing in it reads as a box that failed to
+                // draw. The dash says the field is waiting for a number, which
+                // is what the engine means by zero here.
+                hintText: '—',
+                hintStyle: MTypeSheet.of(context).value
+                    .copyWith(color: p.mutedDeep),
+                fillColor: p.fill.withValues(alpha: 0.06),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(MRadius.sm),
                 ),

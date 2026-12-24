@@ -100,6 +100,7 @@ class AggregateCheck {
     required this.page,
     required this.state,
     required this.reason,
+    this.missingInput = false,
   });
 
   final String id;
@@ -113,8 +114,22 @@ class AggregateCheck {
   final CheckState state;
   final String reason;
 
+  /// True where the check is a REVIEW because an input it needs has not been
+  /// entered, rather than because the print has not been read. The two are not
+  /// the same sentence to the reader: one says «مدخلات ناقصة» and asks him for a
+  /// number, the other says «مش منفّذ» and asks the app for a page. A screen that
+  /// prints one word for both sends him to fill in a form that is already full.
+  final bool missingInput;
+
   /// Room left under the limit, in mm. Negative on a failure.
   double? get marginMm => limitMm == null ? null : limitMm! - actualMm;
+
+  /// The state of this one check, in the app's words.
+  String get stateWordAr => switch (state) {
+    CheckState.pass => 'مطابق',
+    CheckState.fail => 'مرفوض',
+    CheckState.review => missingInput ? 'مدخل ناقص' : 'مش منفّذ',
+  };
 }
 
 class AggregateInputs {
@@ -196,8 +211,9 @@ class AggregateResult {
 
   CheckState get state {
     if (checks.any((c) => c.state == CheckState.fail)) return CheckState.fail;
-    if (checks.any((c) => c.state == CheckState.review))
+    if (checks.any((c) => c.state == CheckState.review)) {
       return CheckState.review;
+    }
     return CheckState.pass;
   }
 
@@ -228,10 +244,21 @@ class AggregateResult {
   List<AggregateCheck> get failures =>
       checks.where((c) => c.state == CheckState.fail).toList();
 
+  /// The limits that are waiting for a number from the engineer.
+  List<AggregateCheck> get missingInputChecks =>
+      checks.where((c) => c.missingInput).toList();
+
+  /// The limits that are waiting for a page of the print, or for a rule the
+  /// app has not built: a different sentence, and a different ask.
+  List<AggregateCheck> get unimplementedChecks => checks
+      .where((c) => c.state == CheckState.review && !c.missingInput)
+      .toList();
+
   String get stateWordAr => switch (state) {
     CheckState.pass => 'مطابق',
     CheckState.fail => 'مرفوض',
-    CheckState.review => 'مراجعة',
+    CheckState.review =>
+      missingInputChecks.isNotEmpty ? 'مدخلات ناقصة' : 'مش منفّذ',
   };
 }
 
@@ -299,6 +326,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
         clause: kAggregateClause,
         page: kAggregatePage,
         state: CheckState.review,
+        missingInput: true,
         reason: 'أصغر بُعد في الشدة غير مُدخل، فالحد مش محسوب',
       ),
     );
@@ -333,6 +361,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
           clause: kAggregateClause,
           page: kAggregatePage,
           state: CheckState.review,
+          missingInput: true,
           reason: 'سمك البلاطة غير مُدخل، فالحد مش محسوب',
         ),
       );
@@ -368,6 +397,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
         clause: kAggregateClause,
         page: kAggregatePage,
         state: CheckState.review,
+        missingInput: true,
         reason: 'المسافة الصافية بين الأسياخ غير مُدخلة، فالحد مش محسوب',
       ),
     );
@@ -391,6 +421,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
         clause: kSpacingClause,
         page: kSpacingPage,
         state: CheckState.review,
+        missingInput: true,
         reason: 'أكبر قطر سيخ غير مُدخل، فالحد مش محسوب',
       ),
     );
@@ -404,6 +435,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       AggregateCheck(
         id: 'spacing',
+        missingInput: actual <= 0,
         title: i.bundle
             ? 'أقل مسافة صافية بين الحزم (a)'
             : 'أقل مسافة صافية بين الأسياخ (b)',
@@ -644,7 +676,7 @@ GoverningCover coverGoverns({
     if (absoluteMinMm > 0)
       CoverContributor(
         mm: absoluteMinMm,
-        what: 'التماسك (bond)',
+        what: 'التماسك',
         source: 'جدول ٤-١٣ — حسب fcu',
       ),
     if (largestBarMm > 0)
@@ -1040,9 +1072,9 @@ ColumnDimensionCheck columnDimensionCheck({
     pass: leastMm >= required,
     line: leastMm >= required
         ? 'أقل بُعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.label})'
+              '(${kind.labelAr})'
         : 'أقل بُعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.label}) — القطاع نفسه صغير، مش الغطاء',
+              '(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
   );
 }
 

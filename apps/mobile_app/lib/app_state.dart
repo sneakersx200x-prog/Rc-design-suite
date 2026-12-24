@@ -130,6 +130,29 @@ class AppState {
     }
   }
 
+  /// Make a project the one the app is working on.
+  ///
+  /// The Projects list used to mark the row active in the store and stop there:
+  /// the chip said CURRENT, and every screen went on reading the project it was
+  /// already on, because nothing had made this one the open project. Opening a
+  /// project is the whole app switching to it - the numbers its screens read,
+  /// the theme it was saved with, the footings and the stair, which live outside
+  /// the project file - and the revision bump is what builds the page behind the
+  /// list again. The write still owed to the project being left is landed first,
+  /// so a keystroke from the last 400 ms is not dropped on the way out.
+  Future<void> openProject(Project p) async {
+    if (!identical(project, p)) await flush();
+    project = p;
+    store.setActive(p);
+    adoptStoredTheme();
+    adoptFootings();
+    loadStairs();
+    seedFootingsFromModel();
+    startedOnOpen = false;
+    lastActionError = null;
+    _bump();
+  }
+
   /// True when the open project was started because a module was opened with
   /// nothing open, so the module screen can say so in one line.
   bool startedOnOpen = false;

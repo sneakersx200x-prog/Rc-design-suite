@@ -41,6 +41,15 @@ enum AggregateType {
     AggregateType.siliceous => 'siliceous',
     AggregateType.mediumWeight => 'medium weight',
   };
+
+  /// The same three types in the interface's own language. The fire tables name
+  /// them in Arabic, so a card titled 'carbonate' beside a row of «كربوناتي»
+  /// reads as two different things.
+  String get labelAr => switch (this) {
+    AggregateType.carbonate => 'كربوناتي',
+    AggregateType.siliceous => 'سيليسي',
+    AggregateType.mediumWeight => 'متوسط الوزن',
+  };
 }
 
 /// The exposure classes of Tables 2-1 to 2-3, with the cover range each one

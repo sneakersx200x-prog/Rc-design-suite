@@ -259,117 +259,124 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
           top: Radius.circular(MRadius.lg),
         ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'الركام — الشكل والمقاس',
-            style: type.item.copyWith(
-              color: p.ink,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: MSpace.sm),
-          Text(
-            'الحبيبة جنب مكعب ٢٠ مم بنفس المقياس. المقاس مش درجة من الكود — '
-            'الكود مبيديش قايمة مقاسات، فالمقاس مكتوب بإيدك.',
-            style: type.meta.copyWith(color: p.muted, height: 1.5),
-          ),
-          const SizedBox(height: MSpace.md),
-          SizedBox(
-            height: 220,
-            child: CustomPaint(
-              painter: AggregateIsoPainter(
-                sizeMm: _sizeMm,
-                angular: _angular,
-                ink: p.ink,
-                soft: p.muted,
-                fill: p.fill,
-                accent: p.brand,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'الركام — الشكل والمقاس',
+              style: type.item.copyWith(
+                color: p.ink,
+                fontWeight: FontWeight.w700,
               ),
-              child: const SizedBox.expand(),
             ),
-          ),
-          const SizedBox(height: MSpace.md),
-          Row(
-            children: [
-              for (final m in MarketAggregate.values) ...[
-                GestureDetector(
-                  key: ValueKey('iso-market-${m.name}'),
-                  onTap: () => setState(() => _market = m),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: MSpace.md,
-                      vertical: MSpace.sm,
-                    ),
-                    margin: const EdgeInsets.only(left: MSpace.sm),
-                    decoration: BoxDecoration(
-                      color: m == _market ? p.brand : p.fill,
-                      borderRadius: BorderRadius.circular(MSpace.xl),
-                      border: Border.all(
-                        color: m == _market ? p.brand : p.hairline,
+            const SizedBox(height: MSpace.sm),
+            Text(
+              'الحبيبة جنب مكعب ٢٠ مم بنفس المقياس. المقاس مش درجة من الكود — '
+              'الكود مبيديش قايمة مقاسات، فالمقاس مكتوب بإيدك.',
+              style: type.meta.copyWith(color: p.muted, height: 1.5),
+            ),
+            const SizedBox(height: MSpace.md),
+            SizedBox(
+              height: 220,
+              child: CustomPaint(
+                painter: AggregateIsoPainter(
+                  sizeMm: _sizeMm,
+                  angular: _angular,
+                  ink: p.ink,
+                  soft: p.muted,
+                  // A wash, not the solid token: a cube filled with the sheet's
+                  // white covered the two grains behind it, and a reference box
+                  // that hides what it is measuring is not a reference.
+                  fill: p.ink.withValues(alpha: 0.07),
+                  accent: p.brand,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            const SizedBox(height: MSpace.md),
+            Row(
+              children: [
+                for (final m in MarketAggregate.values) ...[
+                  GestureDetector(
+                    key: ValueKey('iso-market-${m.name}'),
+                    onTap: () => setState(() => _market = m),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: MSpace.md,
+                        vertical: MSpace.sm,
+                      ),
+                      margin: const EdgeInsets.only(left: MSpace.sm),
+                      decoration: BoxDecoration(
+                        color: m == _market
+                            ? p.brand
+                            : p.fill.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(MSpace.xl),
+                        border: Border.all(
+                          color: m == _market ? p.brand : p.hairline,
+                        ),
+                      ),
+                      child: Text(
+                        m.labelAr,
+                        style: type.item.copyWith(
+                          color: m == _market ? Colors.white : p.ink,
+                        ),
                       ),
                     ),
-                    child: Text(
-                      m.labelAr,
-                      style: type.item.copyWith(
-                        color: m == _market ? Colors.white : p.ink,
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: MSpace.sm),
+            Text(_market.noteAr, style: type.meta.copyWith(color: p.muted)),
+            const SizedBox(height: MSpace.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'أكبر مقاس اسمي (مم)',
+                    style: type.item.copyWith(color: p.ink),
+                  ),
+                ),
+                SizedBox(
+                  width: 90,
+                  child: TextField(
+                    key: const ValueKey('iso-size'),
+                    controller: _size,
+                    textAlign: TextAlign.center,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    style: type.item.copyWith(color: p.ink),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
                       ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(MRadius.sm),
+                      ),
+                    ),
+                    onChanged: (v) => setState(
+                      () => _sizeMm = double.tryParse(v.trim()) ?? _sizeMm,
                     ),
                   ),
                 ),
               ],
-            ],
-          ),
-          const SizedBox(height: MSpace.sm),
-          Text(_market.noteAr, style: type.meta.copyWith(color: p.muted)),
-          const SizedBox(height: MSpace.md),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'أكبر مقاس اسمي (مم)',
-                  style: type.item.copyWith(color: p.ink),
-                ),
-              ),
-              SizedBox(
-                width: 90,
-                child: TextField(
-                  key: const ValueKey('iso-size'),
-                  controller: _size,
-                  textAlign: TextAlign.center,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  style: type.item.copyWith(color: p.ink),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(MRadius.sm),
-                    ),
-                  ),
-                  onChanged: (v) => setState(
-                    () => _sizeMm = double.tryParse(v.trim()) ?? _sizeMm,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: MSpace.md),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: const ValueKey('iso-commit'),
-              onPressed: _commit,
-              child: const Text('استخدم الاختيار'),
             ),
-          ),
-        ],
+            const SizedBox(height: MSpace.md),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: const ValueKey('iso-commit'),
+                onPressed: _commit,
+                child: const Text('استخدم الاختيار'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

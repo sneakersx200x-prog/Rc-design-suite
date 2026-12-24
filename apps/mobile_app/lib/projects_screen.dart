@@ -334,9 +334,20 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   bool get _opensCard => widget.cardOpens ?? kProjectCardOpens;
 
+  /// Opens the project: it becomes the one the app is working on, and the list
+  /// is left behind.
+  ///
+  /// It used to be `_store.setActive(p)` and a refresh, which is the whole bug
+  /// he reported: the CURRENT chip moved to the row he tapped, the store agreed
+  /// that project was active, and nothing else in the app changed - the screen
+  /// stayed, and every module went on reading the project it was already on.
+  /// Marking a row is not opening it.
   Future<void> _openProject(Project p) async {
-    _store.setActive(p);
-    await _refresh();
+    await AppState.instance.openProject(p);
+    if (!mounted) return;
+    // The list is the way in, not the place he works: he tapped a project to be
+    // in it, so the page that shows it is the one that comes back.
+    Navigator.of(context).pop();
   }
 
   List<Widget> _projectList() {

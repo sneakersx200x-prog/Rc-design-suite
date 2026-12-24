@@ -320,6 +320,21 @@ class _HomePremiumState extends State<HomePremium> {
 
   @override
   Widget build(BuildContext context) {
+    // The page prints the open project's name and, through the modules, its
+    // numbers - and a project is opened, renamed or deleted on the Projects
+    // list, which is pushed on top of this page. Coming back from that list
+    // landed on a page that was built before the choice and was never built
+    // again, so the card still carried the old name and read as the open not
+    // having happened. revision is bumped on exactly those changes (a project
+    // opened, created, renamed, deleted, a theme or a language), so the page
+    // follows them without a restart.
+    return ValueListenableBuilder<int>(
+      valueListenable: AppState.instance.revision,
+      builder: (context, _, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       backgroundColor: context.palette.ground,
       // Not const: a const child is the same instance on every rebuild, so the
