@@ -78,6 +78,13 @@ workflows:
       - name: Get packages
         script: flutter pub get
 
+      - name: Format
+        # analyze.yml fails on an unformatted file and this path did not check
+        # it, so a release could be built from a tree the merge gate would have
+        # rejected. The check is the same one the gate runs: no rewrite, just a
+        # non-zero exit when something would change.
+        script: dart format --output=none --set-exit-if-changed .
+
       - name: Analyze
         script: flutter analyze
 
