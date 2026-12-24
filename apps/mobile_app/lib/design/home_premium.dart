@@ -232,13 +232,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const SeismicScreen(),
     ),
     _Module(
-      'Bars',
-      '',
-      GlyphKind.steel,
-      _Engine.ownEngine,
-      (_) => const BarSchedulesScreen(),
-    ),
-    _Module(
       'Inputs',
       '',
       GlyphKind.inputs,
@@ -294,144 +287,17 @@ class _HomePremiumState extends State<HomePremium> {
       _Engine.ownEngine,
       (_) => const RibbedScreen(),
     ),
+    _Module(
+      'Bar schedules',
+      'A schedule per element',
+      GlyphKind.steel,
+      _Engine.ownEngine,
+      (_) => const BarSchedulesScreen(),
+    ),
   ];
 
   /// The design pages he can enter now, two to a row. They are not part of his
   /// module grid, so the count on that grid stays his.
-  List<Widget> _designPages(BuildContext context) => [
-    _DesignPage(
-      key: const ValueKey('home-page-loads'),
-      title: tr('Loads'),
-      subtitle: tr('Areal loads, computed'),
-      icon: Icons.calculate_outlined,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const LoadsScreen())),
-    ),
-    // Wind sits beside Loads because it is one: the same chapter of the code
-    // that gives the gravity load gives the lateral one, and the engineer
-    // looking for a load looks here.
-    _DesignPage(
-      key: const ValueKey('home-page-wind'),
-      title: tr('Wind'),
-      subtitle: tr('V to q to the pressure'),
-      icon: Icons.air,
-      onTap: () =>
-          Navigator.of(context).push(appRoute<void>((_) => const WindScreen())),
-    ),
-    // Seismic sits beside Wind: both are the lateral load the chapter gives
-    // the building, and the engineer looking for one looks here.
-    _DesignPage(
-      key: const ValueKey('home-page-seismic'),
-      title: tr('Seismic'),
-      subtitle: tr('Zone to the base shear'),
-      icon: Icons.vibration,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const SeismicScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-slabs'),
-      title: tr('Slabs'),
-      subtitle: tr('Panel by panel'),
-      icon: Icons.dashboard_customize_outlined,
-      glyph: GlyphKind.slab,
-      accent: MColors.element('slab', Theme.of(context).brightness),
-      onTap: () =>
-          Navigator.of(context).push(appRoute<void>((_) => const SlabScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-bars'),
-      title: tr('Bars'),
-      subtitle: tr('A schedule per element'),
-      icon: Icons.table_rows_outlined,
-      glyph: GlyphKind.schedule,
-      accent: MColors.element('schedule', Theme.of(context).brightness),
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const BarSchedulesScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-inputs'),
-      title: tr('Inputs'),
-      subtitle: tr('Cover and fire'),
-      icon: Icons.tune_outlined,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const InputsScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-model'),
-      title: tr('Model'),
-      subtitle: tr('Grid, columns, floors'),
-      icon: Icons.grid_on_outlined,
-      glyph: GlyphKind.model,
-      accent: MColors.element('column', Theme.of(context).brightness),
-      onTap: () =>
-          Navigator.of(context).push(appRoute<void>((_) => const PlanScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-charts'),
-      title: tr('Charts'),
-      subtitle: tr('Interaction, live'),
-      icon: Icons.show_chart,
-      glyph: GlyphKind.analysis,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const ChartsScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-geotech'),
-      title: tr('Geotech'),
-      subtitle: tr('Boreholes, piles'),
-      icon: Icons.terrain_outlined,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const GeotechScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-aggregate'),
-      title: tr('Aggregate'),
-      subtitle: tr('Size, type, clear spacing'),
-      icon: Icons.grain_outlined,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const AggregateScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-building'),
-      title: tr('Building'),
-      subtitle: tr('Elevation, floors, loads'),
-      icon: Icons.apartment_outlined,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const BuildingScreen())),
-    ),
-    _DesignPage(
-      key: const ValueKey('home-page-combined-footing'),
-      title: tr('Combined footing'),
-      subtitle: tr('Two columns, one base'),
-      icon: Icons.crop_landscape_outlined,
-      glyph: GlyphKind.footing,
-      accent: MColors.element('combined', Theme.of(context).brightness),
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const CombinedFootingScreen())),
-    ),
-    // A hollow block is a slab, so its tile carries the slab's colour; the
-    // other tools are not elements and stay neutral.
-    _DesignPage(
-      key: const ValueKey('home-page-ribbed'),
-      title: tr('Hollow block'),
-      subtitle: tr('Ribbed slab, 6-2-2'),
-      icon: Icons.grid_on_outlined,
-      glyph: GlyphKind.slab,
-      accent: MColors.element('slab', Theme.of(context).brightness),
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const RibbedScreen())),
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -501,26 +367,6 @@ class _HomePremiumState extends State<HomePremium> {
                   // Two to a row, the width of half the page less the gap: three
                   // and four to a row broke words in half ("Com bine d foo ting"),
                   // and a card whose title cannot be read is not a card.
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      const gap = 6.3;
-                      // Three to a row, not four: at a third of the page the
-                      // longest word in the set ("Aggregate", "Combined
-                      // footing") fits whole, and a word is the unit that may
-                      // not break. Four broke them mid-word - "Aggre/gate",
-                      // "Sei/smic" - and a title nobody can read is not a title.
-                      final w = (c.maxWidth - gap * 2) / 3;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final page in _designPages(context))
-                            SizedBox(width: w, child: page),
-                        ],
-                      );
-                    },
-                  ),
-
                   const SizedBox(height: 26),
                   Row(
                     children: [
@@ -543,10 +389,7 @@ class _HomePremiumState extends State<HomePremium> {
                         // that gains a screen moves it without anyone
                         // remembering to. The denominator is the plan, fixed in
                         // one place, so it does not grow with the numerator.
-                        trf('{0} BUILT / {1}', [
-                          '${_modules.where((m) => m.built).length}',
-                          '$kPlannedModules',
-                        ]),
+                        trf('{0}', ['${_modules.length}']),
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: ['NotoSansArabic'],
@@ -1491,115 +1334,3 @@ class _BarItem extends StatelessWidget {
 
 /// A page the app can already open. Two of them exist and they are the ones
 /// that compute rather than read, so they sit above his module grid.
-class _DesignPage extends StatelessWidget {
-  const _DesignPage({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-    this.accent,
-    this.glyph,
-  });
-
-  /// The element's colour, when this page is about an element. A tool page has
-  /// none and draws in the palette's own ink.
-  final Color? accent;
-
-  /// The drawing of the thing this page designs, when it designs an element.
-  /// The module grid above has drawn its marks since the splash; the page grid
-  /// beside it drew a Material icon, which is the vocabulary of a settings
-  /// menu. A tool page keeps its icon: a drawing of a load is not a load.
-  final GlyphKind? glyph;
-  final String title, subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
-        // The card is paper and a hairline; the colour belongs to the element
-        // it names, and to nothing else on the card. A blue wash behind every
-        // tile is colour spent where it says nothing.
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: context.palette.card,
-          border: Border.all(color: context.palette.hairline),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (glyph != null) ...[
-              // The drawing sits in a chip of its own element's colour: at 24 px
-              // the glyph's hairline alone reads as a faint mark, and the chip is
-              // what gives the row a head without changing the card's height.
-              Container(
-                width: 24,
-                height: 24,
-                padding: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  color: (accent ?? MColors.blue500).withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: ModuleGlyph(
-                  glyph!,
-                  size: 19,
-                  accent: accent ?? MColors.blue500,
-                ),
-              ),
-              const SizedBox(height: 6),
-            ] else ...[
-              Icon(icon, size: 20, color: accent ?? MColors.blue500),
-              const SizedBox(height: 10),
-            ],
-            SizedBox(
-              // Two lines' worth whatever the title needs: a card whose title
-              // wraps and one whose title does not are the same height, so a
-              // row of them lines up.
-              height: 32,
-              child: Text(
-                title,
-                // Two lines, cut with three dots. A word broken in the middle is
-                // worse than a word cut short: 'Geot ech' is read twice.
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  // 13.5, not 15: at 15 the longest single word in the row
-                  // ('Aggregate') is wider than the slot it is given, and Flutter
-                  // breaks a word it cannot fit. A word is the unit; the size is
-                  // what moves.
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: context.palette.ink,
-                ),
-              ),
-            ),
-            const SizedBox(height: 3),
-            SizedBox(
-              // Two lines again, so the row's cards end on the same line and a
-              // long description does not leave its neighbour short.
-              height: 26,
-              child: Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  height: 1.35,
-                  color: context.palette.muted,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
