@@ -179,7 +179,15 @@ class BeamPdfReport {
       flow: [
         if (review != null) ...[
           ReportShell.section(f, lang, 'REVIEW', [
-            ReportShell.row(f, lang, 'This row is not a design', '', '', review!, ''),
+            ReportShell.row(
+              f,
+              lang,
+              'This row is not a design',
+              '',
+              '',
+              review!,
+              '',
+            ),
           ]),
           pw.SizedBox(height: 8),
         ],

@@ -43,7 +43,7 @@ SetPdfReport _set(BuildingModel model) {
     momentKnm: 50,
   );
   return setForModel(
-                     lang: DocLang.english,
+    lang: DocLang.english,
     model,
     projectName: 'Villa Maadi / Block A',
     revision: 'B',

@@ -29,7 +29,7 @@ void main() {
       momentKnm: 50,
     );
     final set = setForModel(
-                            lang: DocLang.english,
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',

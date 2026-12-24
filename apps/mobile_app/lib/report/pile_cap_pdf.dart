@@ -869,7 +869,15 @@ class PileCapPdfReport {
           ),
         ]),
         ReportShell.section(f, lang, 'STATUS AND OPEN ITEMS', [
-          ReportShell.row(f, lang, 'Status', 'REVIEW', '', statusLine, 'REVIEW'),
+          ReportShell.row(
+            f,
+            lang,
+            'Status',
+            'REVIEW',
+            '',
+            statusLine,
+            'REVIEW',
+          ),
           ReportShell.row(
             f,
             lang,

@@ -121,8 +121,7 @@ class ReportShell {
   /// An Arabic sheet reads right to left, so the row's boxes are laid out from
   /// the right. The numbers inside a box keep their own direction: they are
   /// isolated by docTrSentence when the sentence is built.
-  static pw.Widget _dir(String lang, pw.Widget child) =>
-      DocLang.isArabic(lang)
+  static pw.Widget _dir(String lang, pw.Widget child) => DocLang.isArabic(lang)
       ? pw.Directionality(textDirection: pw.TextDirection.rtl, child: child)
       : child;
 
@@ -238,59 +237,55 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
-  }) =>
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.fromLTRB(
-          sideMargin,
-          topMargin,
-          sideMargin,
-          // The pinned footer is drawn in the bottom margin here, and it is
-          // four lines of his credit: 26 pt is the fixed sheet's reserve and
-          // not enough room to set them in.
-          64,
+  }) => pw.MultiPage(
+    pageFormat: PdfPageFormat.a4,
+    margin: const pw.EdgeInsets.fromLTRB(
+      sideMargin,
+      topMargin,
+      sideMargin,
+      // The pinned footer is drawn in the bottom margin here, and it is
+      // four lines of his credit: 26 pt is the fixed sheet's reserve and
+      // not enough room to set them in.
+      64,
+    ),
+    header: (ctx) => pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        titleBlock(
+          f,
+          lang: lang,
+          member: member,
+          subtitle: subtitle,
+          projectName: projectName,
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+          sheetNumber: sheetNumber,
+          sheetCount: sheetCount,
         ),
-        header: (ctx) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            titleBlock(
-              f,
-              lang: lang,
-              member: member,
-              subtitle: subtitle,
-              projectName: projectName,
-              revision: revision,
-              date: date,
-              isDemo: isDemo,
-              sheetNumber: sheetNumber,
-              sheetCount: sheetCount,
-            ),
-            pw.SizedBox(height: 8),
-            metaStrip(f, lang, meta),
-            pw.SizedBox(height: 10),
-          ],
-        ),
-        footer: (ctx) => footer(f, lang),
-        build: (ctx) => [
-          ...flow,
-          if (showDrawing) ...[
-            pw.SizedBox(height: 8),
-            heading(f, lang, 'DRAWING'),
-            pw.SizedBox(height: 2),
-            pw.SizedBox(
-              height: 190,
-              child: pw.LayoutBuilder(
-                builder: (ctx, box) => drawing(box?.maxHeight ?? 190),
-              ),
-            ),
-          ],
-          pw.SizedBox(height: 8),
-          pw.Text(
-            _s(lang, _cap(note)),
-            style: _style(f, lang, 6.8, color: muted),
+        pw.SizedBox(height: 8),
+        metaStrip(f, lang, meta),
+        pw.SizedBox(height: 10),
+      ],
+    ),
+    footer: (ctx) => footer(f, lang),
+    build: (ctx) => [
+      ...flow,
+      if (showDrawing) ...[
+        pw.SizedBox(height: 8),
+        heading(f, lang, 'DRAWING'),
+        pw.SizedBox(height: 2),
+        pw.SizedBox(
+          height: 190,
+          child: pw.LayoutBuilder(
+            builder: (ctx, box) => drawing(box?.maxHeight ?? 190),
           ),
-        ],
-      );
+        ),
+      ],
+      pw.SizedBox(height: 8),
+      pw.Text(_s(lang, _cap(note)), style: _style(f, lang, 6.8, color: muted)),
+    ],
+  );
 
   static pw.Page _fixedPage({
     required ReportFonts f,
@@ -376,12 +371,7 @@ class ReportShell {
               ],
             ),
           ),
-          pw.Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: footer(f, lang),
-          ),
+          pw.Positioned(left: 0, right: 0, bottom: 0, child: footer(f, lang)),
         ],
       ),
     );
@@ -431,10 +421,7 @@ class ReportShell {
         ],
       ),
       pw.SizedBox(height: 5),
-      pw.Text(
-        _s(lang, 'Project'),
-        style: _style(f, lang, 6.6, color: muted),
-      ),
+      pw.Text(_s(lang, 'Project'), style: _style(f, lang, 6.6, color: muted)),
       pw.SizedBox(height: 1),
       // A project name in Arabic is shaped and set in the Arabic face: the
       // writer does not join letters, so an unshaped name prints as loose
@@ -466,10 +453,7 @@ class ReportShell {
             style: _style(f, lang, 7.8),
           ),
           pw.SizedBox(width: 16),
-          pw.Text(
-            _s(lang, 'Revision  $revision'),
-            style: _style(f, lang, 7.8),
-          ),
+          pw.Text(_s(lang, 'Revision  $revision'), style: _style(f, lang, 7.8)),
           pw.Spacer(),
           pw.Text(
             _s(lang, 'Sheet $sheetNumber of $sheetCount'),
@@ -484,26 +468,25 @@ class ReportShell {
     ReportFonts f,
     String lang,
     List<(String, String)> entries,
-  ) =>
-      pw.Container(
-        width: double.infinity,
-        color: band,
-        padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 7),
-        child: pw.Wrap(
-          spacing: 16,
-          children: [
-            for (final e in entries)
-              // The label and the value are translated apart: a meta entry is
-              // a pair the writer built ('Factored areal', '12.853 kN/m²'), and
-              // the dictionary carries the two, not the pair joined.
-              _t(
-                lang,
-                _cap('${_s(lang, e.$1)}: ${_s(lang, e.$2)}'),
-                _style(f, lang, 7.6),
-              ),
-          ],
-        ),
-      );
+  ) => pw.Container(
+    width: double.infinity,
+    color: band,
+    padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 7),
+    child: pw.Wrap(
+      spacing: 16,
+      children: [
+        for (final e in entries)
+          // The label and the value are translated apart: a meta entry is
+          // a pair the writer built ('Factored areal', '12.853 kN/m²'), and
+          // the dictionary carries the two, not the pair joined.
+          _t(
+            lang,
+            _cap('${_s(lang, e.$1)}: ${_s(lang, e.$2)}'),
+            _style(f, lang, 7.6),
+          ),
+      ],
+    ),
+  );
 
   static pw.Widget heading(ReportFonts f, String lang, String text) => _dir(
     lang,

@@ -116,12 +116,13 @@ void main() {
   };
 
   test('every phrase of a finished writer is in the dictionary', () {
-    final files = Directory('lib/report')
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('_pdf.dart'))
-        .toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
+    final files =
+        Directory('lib/report')
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('_pdf.dart'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
     final missing = <_Phrase>[];
     var total = 0;
     for (final f in files) {
@@ -133,8 +134,10 @@ void main() {
     }
     final doneMissing = missing.where((m) => done.contains(m.file)).toList();
     final report = StringBuffer()
-      ..writeln('phrases: $total, translated: ${total - missing.length}, '
-          'missing: ${missing.length}');
+      ..writeln(
+        'phrases: $total, translated: ${total - missing.length}, '
+        'missing: ${missing.length}',
+      );
     for (final file in done) {
       final n = missing.where((m) => m.file == file).length;
       report.writeln('  $file: $n missing');
@@ -144,7 +147,8 @@ void main() {
     expect(
       doneMissing,
       isEmpty,
-      reason: 'a finished writer prints a phrase the dictionary does not carry:\n'
+      reason:
+          'a finished writer prints a phrase the dictionary does not carry:\n'
           '${doneMissing.map((m) => '${m.file}  ${m.key}').join('\n')}',
     );
   });

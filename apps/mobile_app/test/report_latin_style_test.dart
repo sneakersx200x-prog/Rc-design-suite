@@ -92,7 +92,7 @@ void main() {
       ..setAllowableBearing(250)
       ..setFoundingDepth(1.5);
     final set = setForModel(
-                            lang: DocLang.english,
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',

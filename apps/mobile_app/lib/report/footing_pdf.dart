@@ -142,20 +142,25 @@ class FootingPdfReport {
         ),
       ],
       flow: [
-        ReportShell.section(f, lang, 'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS', [
-          for (var i = 0; i < results.length; i++)
-            ReportShell.row(
-              f,
-              lang,
-              results[i].code,
-              _size(results[i]),
-              'm × mm',
-              '${_standing(results[i])} · d ${_f(results[i].dActualMm, 0)} · '
-                  'As ${_f(results[i].asB, 0)} / ${_f(results[i].asL, 0)} mm²/m · '
-                  'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m²',
-              _tag(results[i]),
-            ),
-        ]),
+        ReportShell.section(
+          f,
+          lang,
+          'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS',
+          [
+            for (var i = 0; i < results.length; i++)
+              ReportShell.row(
+                f,
+                lang,
+                results[i].code,
+                _size(results[i]),
+                'm × mm',
+                '${_standing(results[i])} · d ${_f(results[i].dActualMm, 0)} · '
+                    'As ${_f(results[i].asB, 0)} / ${_f(results[i].asL, 0)} mm²/m · '
+                    'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m²',
+                _tag(results[i]),
+              ),
+          ],
+        ),
       ],
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),

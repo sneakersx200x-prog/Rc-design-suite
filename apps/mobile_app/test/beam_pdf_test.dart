@@ -9,6 +9,7 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/report/beam_pdf.dart';
 
 import 'report_position.dart';
+
 import 'package:astruct/report/doc_l10n.dart';
 
 // The beam sheet: it builds, every word is drawn inside the page, and the

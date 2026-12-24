@@ -149,7 +149,15 @@ class WallPdfReport {
             'the same bracket, on Ac',
             'ARITHMETIC ONLY',
           ),
-          ReportShell.row(f, lang, 'Pu', _f(i.puKn, 1), 'kN', '', 'ARITHMETIC ONLY'),
+          ReportShell.row(
+            f,
+            lang,
+            'Pu',
+            _f(i.puKn, 1),
+            'kN',
+            '',
+            'ARITHMETIC ONLY',
+          ),
           ReportShell.row(
             f,
             lang,

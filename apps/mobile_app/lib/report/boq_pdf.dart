@@ -350,7 +350,15 @@ class BoqPdfReport {
           if (i > 0) pw.SizedBox(height: 6),
           ReportShell.section(f, lang, secs[i].heading, [
             for (final l in secs[i].lines)
-              ReportShell.row(f, lang, l.label, l.value, l.unit, l.source, l.tag),
+              ReportShell.row(
+                f,
+                lang,
+                l.label,
+                l.value,
+                l.unit,
+                l.source,
+                l.tag,
+              ),
           ]),
         ],
         pw.SizedBox(height: 8),

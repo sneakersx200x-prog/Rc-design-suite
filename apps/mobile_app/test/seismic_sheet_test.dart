@@ -61,7 +61,7 @@ void main() {
   test('no input in the project: no sheet, and the index says why', () {
     _project();
     final members = seismicMembers(
-                                   lang: DocLang.english,
+      lang: DocLang.english,
       projectName: 'p',
       revision: 'A',
       date: DateTime(2026, 12, 24),
@@ -94,7 +94,7 @@ void main() {
       expect(back.periodSource, PeriodSource.codeFormula);
 
       final members = seismicMembers(
-                                     lang: DocLang.english,
+        lang: DocLang.english,
         projectName: 'p',
         revision: 'A',
         date: DateTime(2026, 12, 24),

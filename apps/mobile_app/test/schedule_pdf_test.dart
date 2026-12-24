@@ -7,6 +7,7 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/app_state.dart';
 
 import 'schedule_materials_fixture.dart';
+
 import 'package:astruct/report/doc_l10n.dart';
 
 // The schedule sheet, in the set and on its own page: the rows must reach the
@@ -24,7 +25,7 @@ void main() {
     final model = BuildingModel();
     final schedule = scheduleForModel(model);
     final set = setForModel(
-                            lang: DocLang.english,
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',

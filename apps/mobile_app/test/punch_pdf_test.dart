@@ -35,7 +35,7 @@ void main() {
     );
 
     final without = setForModel(
-                                lang: DocLang.english,
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',
@@ -44,7 +44,7 @@ void main() {
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final withEdge = setForModel(
-                                 lang: DocLang.english,
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',
@@ -54,7 +54,7 @@ void main() {
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final withInterior = setForModel(
-                                     lang: DocLang.english,
+      lang: DocLang.english,
       model,
       projectName: 'Test project',
       revision: 'A',

@@ -122,7 +122,7 @@ class AppState {
       project = p;
       adoptStoredTheme();
       adoptStoredLanguage();
-    adoptStoredDocumentLanguage();
+      adoptStoredDocumentLanguage();
       adoptFootings();
       loadStairs();
       seedFootingsFromModel();
@@ -972,8 +972,8 @@ class AppState {
 
   String _storedLanguage() =>
       (AppSettings.instance['language'] ??
-          project?.value<String>('app', 'language')) ==
-      'ar'
+              project?.value<String>('app', 'language')) ==
+          'ar'
       ? 'ar'
       : 'en';
 

@@ -387,7 +387,7 @@ report/report_page.dart	7.6	1	bare
 report/report_shell.dart	90	1	bare
 report/slab_pdf.dart	0.002	1	bare
 report/slab_pdf.dart	0.51	1	bare
-report/slab_pdf.dart	120	1	bare
+report/slab_pdf.dart	60	1	layout: the smallest height in points left for the plan drawing before the page throws instead of pushing words off the sheet (see the comment at report/slab_pdf.dart:303)
 report/slab_report.dart	82	1	code:The span/depth ratio is the code's floor and Eq 4-82 its permission
 report/stair_pdf.dart	0.52	2	bare
 report/stair_pdf.dart	4.6	2	bare

@@ -13,6 +13,7 @@ import 'package:astruct/walls_screen.dart';
 import 'package:astruct/footing_engine.dart';
 
 import 'fixtures/his_project.dart';
+
 import 'package:astruct/report/doc_l10n.dart';
 
 // The DXF is checked the way a reader would read it: the group codes are parsed

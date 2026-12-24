@@ -18,6 +18,7 @@ import 'package:astruct/report/beam_pdf.dart';
 import 'package:astruct/report/drawing_palette.dart';
 
 import 'report_position.dart';
+
 import 'package:astruct/report/doc_l10n.dart';
 
 void main() {

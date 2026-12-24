@@ -158,7 +158,7 @@ void main() {
 
   test('the floor set cover counts each family in the four classes', () {
     final set = setForModel(
-                            lang: DocLang.english,
+      lang: DocLang.english,
       BuildingModel(),
       projectName: 'Villa',
       revision: 'A',
