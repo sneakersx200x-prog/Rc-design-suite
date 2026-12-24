@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain_screen.dart';
 import 'package:astruct/levels_screen.dart';
 
@@ -16,6 +17,10 @@ void main() {
     AppState.instance.startProjectIfNone('openings test');
     // The soil stage hangs off the column length, which hangs off the survey.
     enterSurvey();
+    // The soil carries 250 kPa: without an allowable bearing the footings design
+    // refuses, and the top-of-footing level falls back on the app's own 0.60 m
+    // instead of his sheet's 714 mm.
+    FootingsProject.shared.setAllowableBearing(250);
     AppState.instance.setOpenings(const []);
     final before = AppState.instance.loadChain;
     expect(before.openingAreaM2, closeTo(0, 1e-9));
@@ -58,6 +63,10 @@ void main() {
   ) async {
     AppState.instance.startProjectIfNone('slope test');
     enterSurvey();
+    // The soil carries 250 kPa: without an allowable bearing the footings design
+    // refuses, and the top-of-footing level falls back on the app's own 0.60 m
+    // instead of his sheet's 714 mm.
+    FootingsProject.shared.setAllowableBearing(250);
     AppState.instance.touch('levels', 'slopeX', 0.0);
     expect(
       AppState.instance.levels.columnLengthAt(0, 0),

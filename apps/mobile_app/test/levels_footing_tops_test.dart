@@ -48,6 +48,10 @@ void main() {
     // The survey is entered: the levels are his datum now, and a project with
     // no benchmark has no levels to print.
     enterSurvey();
+    // The soil carries 250 kPa: without an allowable bearing the footings design
+    // refuses, and the top-of-footing level falls back on the app's own 0.60 m
+    // instead of his sheet's 714 mm.
+    FootingsProject.shared.setAllowableBearing(250);
   });
 
   test('the top of a footing is its bottom plus its own thickness', () {
