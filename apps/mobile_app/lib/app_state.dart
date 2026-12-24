@@ -1207,7 +1207,12 @@ MaterialsReadiness materialsFromAppState() {
     // looked plausible and nothing on the page said which building they were
     // for. A flag nobody reads is not a disclosure: the values are absent, and
     // the screen names them.
-    return const MaterialsReadiness(fcu: null, fy: null, unset: ['f_cu', 'f_y'], demo: true);
+    return const MaterialsReadiness(
+      fcu: null,
+      fy: null,
+      unset: ['f_cu', 'f_y'],
+      demo: true,
+    );
   }
   final fcu = p.value<num>('slab', 'fcu')?.toDouble();
   final fy = p.value<num>('slab', 'fy')?.toDouble();

@@ -29,7 +29,9 @@ void main() {
     final tmp = await Directory.systemTemp.createTemp('materials');
     AppState.instance.store.dispose();
     AppState.instance.store = ProjectStore(root: tmp);
-    AppState.instance.project = await AppState.instance.store.create('materials');
+    AppState.instance.project = await AppState.instance.store.create(
+      'materials',
+    );
     final m = materialsFromAppState();
     expect(m.fcu, isNull);
     expect(m.fy, isNull);
