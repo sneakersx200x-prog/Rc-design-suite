@@ -951,39 +951,47 @@ class _Row extends StatelessWidget {
       SeismicRowKind.notBuilt => tr('not implemented'),
     };
     final style = MTypeSheet.of(context);
+    // A sentence in the value slot takes its own line under the label. Pushed
+    // into the narrow right-hand column it becomes a column of three words
+    // beside a label it has stopped belonging to, and the number it qualifies
+    // is the one that gets lost.
+    final long = word.length > 22;
+    final label = Text(
+      tr(row.label),
+      style: style.item.copyWith(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        color: row.kind == SeismicRowKind.value ? p.inkSoft : tone,
+      ),
+    );
+    final value = Text(
+      word,
+      textAlign: long ? TextAlign.start : TextAlign.right,
+      style: style.value.copyWith(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: row.kind == SeismicRowKind.value && !long ? 15 : 12,
+        color: tone,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  tr(row.label),
-                  style: style.item.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    color: row.kind == SeismicRowKind.value ? p.inkSoft : tone,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  word,
-                  textAlign: TextAlign.right,
-                  style: style.value.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: row.kind == SeismicRowKind.value ? 15 : 10.5,
-                    color: tone,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          if (long) ...[
+            label,
+            const SizedBox(height: 2),
+            value,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: label),
+                const SizedBox(width: 10),
+                Flexible(child: value),
+              ],
+            ),
           if (row.source.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
