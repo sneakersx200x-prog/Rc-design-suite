@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/load_chain.dart';
 
+import 'app_frame.dart';
+import 'design_beam_weight.dart';
 import 'loads_fixture.dart';
 
 // The chain is a chain, and this is the test that says so.
@@ -41,6 +44,20 @@ List<ChainFooting> _footings(BuildingModel m) => [
 ];
 
 void main() {
+  // The beams have to be designed for the chain to have a beam. With no project
+  // there are no grades, `designBeamLineWithLoads` returns null for every line,
+  // and the model falls back to the provisional 700 mm - so the depth is the
+  // same at every load and the hop this file is about (a heavier floor designs
+  // a deeper beam, and the beams' own weight follows) cannot happen at all.
+  // His grades and his cover, so the depth is a design and not a fallback.
+  setUp(() {
+    AppState.instance.project = null;
+    final p = AppState.instance.startProjectIfNone('chain end to end');
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
+    enterCover();
+  });
+
   test('one more kN/m2 at the slab reaches the soil, to the last kN', () {
     final m = _model();
     final a = LoadChain.build(m, footings: _footings(m));
@@ -48,14 +65,23 @@ void main() {
 
     // 180 m2 of slab, five floors: 900 m2, so 0.5 kN/m2 is 450 kN of slab at
     // the soil - and the chain does not stop there: a heavier floor designs a
-    // deeper beam, so the beams' own weight grows by 23.4375 as well and the
-    // soil takes 473.4375 more. Both hops are the chain working.
-    expect(b.soilTotalKN - a.soilTotalKN, closeTo(473.4375, 1e-6));
-    // Per floor: 4.6875, so 23.4375 over the five.
-    expect(b.beamWeightKN - a.beamWeightKN, closeTo(4.6875, 1e-6));
-    expect((b.beamWeightKN - a.beamWeightKN) * 5, closeTo(23.4375, 1e-6));
+    // deeper beam (X2 500 -> 550 mm, Y2 and Y3 700 -> 750), so the beams' own
+    // weight grows as well and the soil takes that much more. Both hops are the
+    // chain working, and the second one is worked from the two designs rather
+    // than written down: the depth is the beam design's to give.
+    const slabAtSoil = 5 * 180 * 0.5;
+    final beamsGrown = beamWeightPerFloor(_model(areal: 13.353)) -
+        beamWeightPerFloor(_model());
+    expect(beamsGrown, greaterThan(0), reason: 'a heavier floor designs a deeper beam');
+    expect(b.soilTotalKN - a.soilTotalKN, closeTo(slabAtSoil + 5 * beamsGrown, 1e-6));
+    // The same growth, per floor and over the five.
+    expect(b.beamWeightKN - a.beamWeightKN, closeTo(beamsGrown, 1e-6));
+    expect((b.beamWeightKN - a.beamWeightKN) * 5, closeTo(5 * beamsGrown, 1e-6));
     // And it arrives stage by stage, not in one jump at the end.
-    expect(b.columnTotalBaseKN - a.columnTotalBaseKN, closeTo(473.4375, 1e-6));
+    expect(
+      b.columnTotalBaseKN - a.columnTotalBaseKN,
+      closeTo(slabAtSoil + 5 * beamsGrown, 1e-6),
+    );
     expect(b.differenceKN, closeTo(0, 1e-6));
     expect(a.differenceKN, closeTo(0, 1e-6));
   });

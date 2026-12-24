@@ -7,6 +7,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_model.dart';
 
+import 'design_beam_weight.dart';
+
 // A thicker slab is a heavier building, and the weight has to arrive at every
 // element below it.
 //
@@ -84,9 +86,16 @@ void main() {
       // heavier - the two effects, as the chain computes them.
       expect(colB - colA, closeTo(3.515625, 1e-6));
       // The footing and the soil take the whole difference over five floors.
-      // The slabs add 630 kN over five floors; the beams give back 34.6875 as
-      // the thicker slab takes depth out of them: 595.3125 reaches the soil.
-      expect(b.soilTotalKN - a.soilTotalKN, closeTo(595.3125, 1e-6));
+      // The slabs add 630 kN over five floors, and the beams give some of it
+      // back: the thicker slab leaves 20 mm less net depth under it, so the
+      // beams weigh less, by 0.25 x 0.02 x 25 = 0.125 kN/m of every line over
+      // every floor. How much that is depends on the depth the design gives
+      // the lines, so it is worked from the two models rather than written
+      // down: 58.125 at the provisional 700 mm, and 34.6875 at the 500 mm the
+      // number here used to be pinned to.
+      final giveBack = 5 * (beamWeightPerFloor(thin) - beamWeightPerFloor(thick));
+      expect(giveBack, greaterThan(0));
+      expect(b.soilTotalKN - a.soilTotalKN, closeTo(630 - giveBack, 1e-6));
       expect(a.differenceKN, closeTo(0, 1e-6));
       expect(b.differenceKN, closeTo(0, 1e-6));
     },
