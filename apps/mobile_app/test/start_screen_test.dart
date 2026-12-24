@@ -127,6 +127,18 @@ void main() {
       expect(find.textContaining('v1.'), findsNothing);
     });
 
+    testWidgets('the build line sits at the top right, dash or not', (
+      tester,
+    ) async {
+      StartIntro.playedThisRun = true;
+      await tester.pumpWidget(_screen(playIntro: false));
+      await tester.pumpAndSettle();
+      final dash = tester.getCenter(find.text('—'));
+      final size = tester.getSize(find.byType(StartScreen));
+      expect(dash.dx, greaterThan(size.width * 0.6));
+      expect(dash.dy, lessThan(size.height * 0.15));
+    });
+
     testWidgets('the mark is drawn, not loaded', (tester) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));

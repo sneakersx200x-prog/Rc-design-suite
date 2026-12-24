@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
 
@@ -32,6 +33,19 @@ Widget _app({required bool playIntro}) => MaterialApp(
 
 void main() {
   setUpAll(_loadFonts);
+
+  setUp(() {
+    // The shot carries the build the phone would report, so the line at the top
+    // right is the line the app draws on a real install.
+    PackageInfo.setMockInitialValues(
+      appName: 'ASTRUCT',
+      packageName: 'com.astruct.astruct',
+      version: '1.17.1',
+      buildNumber: '24',
+      buildSignature: '',
+      installerStore: null,
+    );
+  });
 
   testWidgets('the start screen at rest', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

@@ -227,12 +227,15 @@ class _Content extends StatelessWidget {
               child: _StartButton(palette: p, onStart: onStart),
             ),
           ),
+          // The installed build, at the top right, in the dim grey the foot
+          // used. It is the one line that says which binary is on the phone, and
+          // it belongs where a reader looks for it rather than under his name.
           Positioned(
-            left: 16,
+            top: 10,
             right: 16,
-            bottom: 18,
-            child: _Foot(palette: p, installed: installed),
+            child: _Build(palette: p, installed: installed),
           ),
+          Positioned(left: 16, right: 16, bottom: 18, child: _Foot(palette: p)),
         ],
       ),
     );
@@ -280,9 +283,13 @@ class _StartButton extends StatelessWidget {
   }
 }
 
-/// His credit and the installed build, in one dim line at the foot.
-class _Foot extends StatelessWidget {
-  const _Foot({required this.palette, required this.installed});
+/// The installed build: the version and the build number the phone is running.
+///
+/// It is read from the platform, and a dash when the platform does not answer.
+/// The dash stays in this line, in this corner: a line that moves when it has
+/// nothing to say is a line a reader has to hunt for.
+class _Build extends StatelessWidget {
+  const _Build({required this.palette, required this.installed});
 
   final SheetPalette palette;
   final ({String version, String build})? installed;
@@ -291,6 +298,31 @@ class _Foot extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = installed;
     final stamp = v == null ? '—' : 'v${v.version} · build ${v.build}';
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Text(
+        stamp,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          height: 1.4,
+          fontWeight: FontWeight.w500,
+          color: palette.muted,
+        ),
+      ),
+    );
+  }
+}
+
+/// His credit, once, at the foot.
+class _Foot extends StatelessWidget {
+  const _Foot({required this.palette});
+
+  final SheetPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
     final style = TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -299,23 +331,13 @@ class _Foot extends StatelessWidget {
       fontWeight: FontWeight.w500,
       color: palette.mutedDeep,
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            '© ${DateTime.now().year} Abdulrahman Mamdouh',
-            maxLines: 1,
-            style: style,
-          ),
-        ),
-        const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(stamp, maxLines: 1, style: style),
-        ),
-      ],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        '© ${DateTime.now().year} Abdulrahman Mamdouh',
+        maxLines: 1,
+        style: style,
+      ),
     );
   }
 }
