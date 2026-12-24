@@ -303,3 +303,18 @@ The list to build next, so a person can see the ground they are standing on:
 bearing width, unbraced length, effective span (cl 6-3-1-2, whose rule in
 lib/beam_span.dart no engine calls), ke, and any other number an engine supplies
 for itself.
+
+## The beam's bar row was counted on a flat 25 mm - implemented
+
+cl 7-3-3-1 asks for max(bar diameter, 1.5 x the nominal maximum aggregate)
+clear between neighbours; aggregate_engine.spacingRequirement already said so,
+and its own comment says the clause has no flat 25 mm. The beam never called it:
+barsPerRow and beamBarLayout took clearSpacingMm = 25.
+
+Now barsPerRow takes nominalMaxAggMm and asks spacingRequirement; beamBarLayout
+refuses a row with no aggregate entered, the way a beam refuses without its
+steel, and bar_schedules reads the project's ('aggregate','nominalMaxMm') with
+the demo stating 20 mm. What moved: a 184 mm clear width at a 20 mm aggregate
+holds four O16, not five - the fifth needs 4x30 + 5x16 = 200 mm. O12 still holds
+five (4x30 + 5x12 = 180), so only the rows where the aggregate, not the bar, set
+the spacing changed.

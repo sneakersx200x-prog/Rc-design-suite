@@ -1174,6 +1174,23 @@ MaterialsReadiness materialsFromAppState() {
   );
 }
 
+/// The nominal maximum aggregate size the project holds, or null when it has
+/// not said.
+///
+/// cl 7-3-3-1 sets the clear spacing between bars at max(bar diameter, 1.5 x
+/// this), so a beam's bar count depends on it. There is no fallback here for a
+/// real project: the bar row is refused and says the size is missing, because a
+/// count worked out on a guessed size is a bar the web may not hold. The demo
+/// building states 20 mm as one of the app's own values.
+double? nominalMaxAggFromAppState() {
+  final p = AppState.instance.project;
+  if (p == null) return kDemoNominalMaxAggMm;
+  return p.value<num>('aggregate', 'nominalMaxMm')?.toDouble();
+}
+
+/// The demo building's aggregate, part of the app's own values.
+const double kDemoNominalMaxAggMm = 20;
+
 /// The covers as the project holds them, read in one place.
 ///
 /// Every screen that prints a fire or a durability verdict takes its numbers

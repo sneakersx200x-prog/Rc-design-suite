@@ -11,6 +11,7 @@ import 'dart:math' as math;
 
 import 'bar_schedule.dart';
 import 'beam_loads.dart';
+import 'app_state.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'cover_inputs.dart';
@@ -218,7 +219,13 @@ List<ElementSchedule> beamElementSchedules(
 
     // The call comes from the one function that works out its own rows, with
     // the diameters his sheet lists for this layer.
+    // cl 7-3-3-1: the clear spacing between bars is max(bar diameter, 1.5 x the
+    // nominal maximum aggregate), so the row cannot be counted without the
+    // aggregate. The project's size, and 0 when the project has not said - the
+    // row then says which value is missing instead of counting on a guess.
+    final aggMm = nominalMaxAggFromAppState() ?? 0;
     final bottom = beamBarLayout(
+      nominalMaxAggMm: aggMm,
       requiredMm2: d.asPosMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
       coverMm: coverMm,
@@ -251,6 +258,7 @@ List<ElementSchedule> beamElementSchedules(
     );
 
     final top = beamBarLayout(
+      nominalMaxAggMm: aggMm,
       requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
       coverMm: coverMm,

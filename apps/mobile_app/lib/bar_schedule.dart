@@ -11,6 +11,7 @@
 // transcribed for every element. A bar length that quietly carried a guessed Ld
 // would be worse than a bar length that says it stops at the support.
 
+import 'aggregate_engine.dart';
 import 'torsion_engine.dart';
 
 class BarChoice {
@@ -474,14 +475,25 @@ double beamClearWidthMm({
   required double stirrupMm,
 }) => widthMm - 2 * coverMm - 2 * stirrupMm;
 
-/// How many bars of [diameterMm] stand in one row across [clearMm], with
-/// [clearSpacingMm] clear between neighbours: (n-1)*s + n*d <= clear.
+/// How many bars of [diameterMm] stand in one row across [clearMm], with the
+/// clause's clear spacing between neighbours: (n-1)*s + n*d <= clear.
+///
+/// The spacing is cl 7-3-3-1's, max(bar diameter, 1.5 x the nominal maximum
+/// aggregate), from aggregate_engine.spacingRequirement. It used to be a flat
+/// 25 mm, and the clause has no flat 25 mm: at a 16 mm bar and a 20 mm aggregate
+/// the clause wants 30, so a row the app called four bars wide held three it
+/// could place. A zero aggregate is not entered and returns 0 bars: the answer
+/// is not a count, and the caller says so.
 int barsPerRow({
   required double clearMm,
   required double diameterMm,
-  double clearSpacingMm = 25,
+  required double nominalMaxAggMm,
 }) {
-  if (diameterMm <= 0) return 0;
+  if (diameterMm <= 0 || nominalMaxAggMm <= 0) return 0;
+  final clearSpacingMm = spacingRequirement(
+    barDiaMm: diameterMm,
+    nominalMaxAggMm: nominalMaxAggMm,
+  ).requiredMm;
   var n = 0;
   while (true) {
     final need = n * clearSpacingMm + (n + 1) * diameterMm;
@@ -505,10 +517,21 @@ BeamBarLayout beamBarLayout({
   required double coverMm,
   required List<double> sheetMm,
   double stirrupMm = hisBeamStirrupMm,
-  double clearSpacingMm = 25,
+  double nominalMaxAggMm = 0,
   int maxRows = 2,
   int minBars = 2,
 }) {
+  // cl 7-3-3-1 needs the aggregate size, and there is no default for it here:
+  // 1.5 x the aggregate sets the clear spacing between bars, so without it the
+  // row width is a guess and the count is a guess with it. The row is refused
+  // and says which value is missing, the way a beam refuses without its steel.
+  if (nominalMaxAggMm <= 0) {
+    return const BeamBarLayout.uncounted(
+      'the nominal maximum aggregate size is not entered, so cl 7-3-3-1\'s '
+      'clear spacing between bars - max(bar diameter, 1.5 x the aggregate) - is '
+      'not known, and the bars in a row cannot be counted',
+    );
+  }
   if (requiredMm2 <= 0) {
     return const BeamBarLayout.uncounted(
       'no steel is required here, so there is no layout to schedule',
@@ -539,13 +562,14 @@ BeamBarLayout beamBarLayout({
     final perRow = barsPerRow(
       clearMm: clear,
       diameterMm: d,
-      clearSpacingMm: clearSpacingMm,
+      nominalMaxAggMm: nominalMaxAggMm,
     );
     if (perRow <= 0) {
       reasons.add(
         'Ø${d.toStringAsFixed(0)} does not stand in a row: ${clear.toStringAsFixed(0)} mm '
-        'of clear width does not hold one bar with '
-        '${clearSpacingMm.toStringAsFixed(0)} mm clear beside the next',
+        'of clear width does not hold one bar with the clause\'s '
+        '${spacingRequirement(barDiaMm: d, nominalMaxAggMm: nominalMaxAggMm).requiredMm.toStringAsFixed(0)} '
+        'mm clear beside the next (cl 7-3-3-1)',
       );
       continue;
     }
