@@ -96,6 +96,23 @@ MISSING = {
 TOKEN = re.compile(r'(?<![\d\-.])([2-8](?:-\d{1,2}){1,4})(?![\d\-.])')
 
 
+FAMILY_RANGE = {
+    '4-2-2': '4-25 -> 4-32',
+    '4-2-4': '4-49',
+    '4-2-5': '4-33 -> 4-58+',
+    '6-8-2': '6-81 -> 6-89',
+    '6-7-2': '6-69 -> 6-71',
+}
+
+
+def family_of(tok):
+    best = ''
+    for k in FAMILY_RANGE:
+        if (tok == k or tok.startswith(k + '-')) and len(k) > len(best):
+            best = k
+    return best
+
+
 def latin(s):
     return s.translate(ARABIC)
 
@@ -235,14 +252,23 @@ def main():
             fh.write('# حالة كل بند بيستشهد بيه التطبيق\n\n')
             fh.write('مولّد بـ`guide/tools/audit_citations.py --report`. '
                      'متعدّلش بإيدك.\n\n')
-            fh.write('| البند | الحالة | استخدامات | صفحة مطبوعة | PDF | أول موضع |\n')
-            fh.write('|---|---|---|---|---|---|\n')
+            fh.write('| البند | الحالة | استخدامات | صفحة مطبوعة | PDF | المدى | أول موضع |\n')
+            fh.write('|---|---|---|---|---|---|---|\n')
             for pile, n, tok, first in rows:
                 if pile == 'eq-or-table':
                     continue
                 pg, pdf = pages.get(tok, ('—', '—'))
-                fh.write('| `%s` | %s | %d | %s | %s | `%s` |\n'
-                         % (tok, pile, n, pg, pdf, first))
+                fam = family_of(tok)
+                rng = FAMILY_RANGE.get(fam, '—')
+                fh.write('| `%s` | %s | %d | %s | %s | %s | `%s` |\n'
+                         % (tok, pile, n, pg, pdf, rng, first))
+            fh.write('\n## العائلات — الرقم لوحده مش عنوان\n\n')
+            fh.write('| العيلة | المدى | عدد الصفحات |\n|---|---|---|\n')
+            for k in sorted(FAMILY_RANGE):
+                r = FAMILY_RANGE[k]
+                fh.write('| `%s` | %s | — |\n' % (k, r))
+            fh.write('\n`4-2-5-2` مثلاً ممكن يبقى على أي صفحة من ٤-٣٥ لـ٤-٥٥. '
+                     'بادج بيوري الرقم من غير صفحة مش بيدل على حاجة في العيلة دي.\n')
             fh.write('\n## ملاحظات مفتوحة\n\n')
             fh.write('**ترتيب الباب الرابع:** `4-2-5` على ص.٤-٣٣ و`4-2-4` على '
                      'ص.٤-٤٩ — الاتنين مقروءين على ١٢٠٠ dpi. الترتيب مش ماشي '
