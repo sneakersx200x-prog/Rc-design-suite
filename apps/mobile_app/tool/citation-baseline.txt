@@ -13,6 +13,11 @@
 #     clause here is cited more times than it says, and when an entry vanishes
 #     without being registered.
 #
+# A number is real only if the contents page lists it. The page shows the shape;
+# the index decides the number. A numbered item on a page is sometimes a clause
+# and sometimes not - 6-4-2-1 is not, 6-4-5-1 is - so neither the page nor the
+# shape settles it alone.
+#
 # Regenerate with: python3 tool/citecheck.py --write-baseline
 201 7-1-3 2
 201 7-1-4 6

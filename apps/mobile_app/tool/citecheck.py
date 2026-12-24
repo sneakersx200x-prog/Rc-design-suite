@@ -33,6 +33,15 @@ FORBIDDEN = {
     "6-6-8-2-3": "not a clause in chapter 6; the walls' clauses are 6-6-8-1 to 6-6-8-3",
     "6-8-2-3-6": "not printed; the beam sub-clauses on 6-86 are 6-8-2-3-1 to 6-8-2-3-5",
     "6-40": "a figure number, not a clause: Figure 6-40 is on p. 6-49",
+    "6-4-2-1": "the contents page goes 6-4-2 then 6-4-3; the four bracing "
+    "conditions are numbered items under 6-4-2 (printed p. 6-41). Re-point by "
+    "subject: lateral restraint -> 6-4-2",
+    "6-4-2-2": "same: a numbered item under 6-4-2, not a clause. Lateral "
+    "restraint -> 6-4-2; minimum eccentricity -> 6-4-3",
+    "6-4-2-3": "same: a numbered item under 6-4-2, not a clause. Short columns "
+    "-> 6-4-4 (Eq 6-32a, 6-32b, Table 6-7)",
+    "6-4-2-4": "same: a numbered item under 6-4-2, not a clause. Slender "
+    "columns -> 6-4-5, with its own 6-4-5-1 and 6-4-5-2",
 }
 
 # A citation looks like 4-2-2-3, or 6-71 where the code prints it without the
