@@ -18,7 +18,6 @@ import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/pile_cap_project.dart';
 
-
 void main() {
   setUp(projectWithMaterials);
   // This test is about the page keeping the sample elements apart, so the
