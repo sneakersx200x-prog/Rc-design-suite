@@ -11,6 +11,8 @@ import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'loads_fixture.dart';
+
 // The element sheet and the cover card must print the same fire verdict.
 //
 // cover_drift_test holds the store to one reader. This one holds the screens to
@@ -38,6 +40,12 @@ void main() {
     AppState.instance.project = null;
     await AppState.instance.ensureLoaded();
     AppState.instance.setLanguage('en');
+    // The screen reads the open project, and a project with no loads designs
+    // no column: the design refuses by name instead of sizing on a number the
+    // app supplied. The inputs here produce 30 kN/m2, which is a design load
+    // the column engine will design on.
+    final p = AppState.instance.startProjectIfNone('cover drift');
+    putLoadsFor(p, 30.0);
   });
 
   tearDown(() async {
@@ -52,7 +60,10 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
     await tester.pumpAndSettle();
     // The fire block lives on the detail tab: open a column first.
-    final design = modelColumnDesign(BuildingModel());
+    // A bare model has no loads, and the column design refuses on that now
+    // rather than sizing on a number the app supplied. The screen itself runs
+    // on the project's model; this is only how the test finds the first code.
+    final design = modelColumnDesign(BuildingModel(loads: loadsFor(30)));
     await tester.tap(find.text(design.groups.first.code));
     await tester.pumpAndSettle();
   }

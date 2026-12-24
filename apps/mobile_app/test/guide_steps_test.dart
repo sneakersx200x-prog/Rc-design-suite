@@ -124,7 +124,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(GuideStepCard), findsWidgets);
-    expect(find.text('19 STEPS'), findsOneWidget);
+    expect(find.text('${beamGuideStepData().length} STEPS'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -143,7 +143,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(GuideStepCard), findsWidgets);
-    expect(find.text('15 STEPS'), findsOneWidget);
+    expect(find.text('${columnGuideStepData().length} STEPS'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -162,7 +162,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(GuideStepCard), findsWidgets);
-    expect(find.text('13 STEPS'), findsOneWidget);
+    expect(find.text('${footingGuideStepData().length} STEPS'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
