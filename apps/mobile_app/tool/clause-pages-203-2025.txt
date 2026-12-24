@@ -123,3 +123,4 @@
 4-2-2-1-5|4-21|101|«التسليح الجذعي في الكمرات» - heading on p.4-21, the Eq [4-39] ceiling sits above it on p.4-23; same identification route
 4-2-2-1-6|4-23|103|«متطلبات عامة في اختيار وترتيب التسليح الجذعي» - heading mid-page p.4-23, items أ..و, Eqs [4-40],[4-41]; app cites -1-6-ب and -1-6-و on p.4-23
 4-2-2-4|4-32|112|قص الاحتكاك (Shear Friction) - heading mid-page p.4-32; item أ applies in construction joints, item ب concrete resists no shear and the whole shear is transferred through reinforcement per Eq [4-48-a] A_sf; cross-referred from p.4-24 item ي
+4-2-2-5|4-33|113|الكوابيل القصيرة (Brackets and Corbels / Short Cantilevers) - heading mid-page p.4-33, items 1-3, cites البند (4-2-4-4); continues on p.4-34/4-35 with Eqs [4-49],[4-50],[4-51],[4-52],[4-53]

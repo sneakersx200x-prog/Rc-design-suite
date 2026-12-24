@@ -14,6 +14,6 @@ pdf	printed_page	first_heading_on_page	last_heading_on_page	middle_read	state
 110	4-30	figure (4-14) صلب التسليح المقاوم للقص الثاقب لعمود خارجي	none	whole page	verified (whole page read)
 111	4-31	figure (4-14-ب) صلب التسليح المقاوم للقص الثاقب لعمود داخلي	none	whole page	verified (whole page read)
 112	4-32	slab joint text citing البند 4-2-5-1 and شكل 4-7; figures (4-15-أ) and (4-15-ب)	4-2-2-4 قص الاحتكاك Shear Friction (mid), item أ and ب, Eq [4-48-a] A_sf	whole page	verified (whole page read)
-113	4-33	none (Eq [4-48-b] A_sf at top)	none (items 2,3 cite البند 4-2-4)	no	footer only
-114	4-34	none (figure, Eq [4-50] A_s = A_n + (2/3)A_sf)	none	no	footer only
-115	4-35	none (Eq [4-51] M_u = Q_u a + N_u(t+Δ-d) at top)	none	no	footer only
+113	4-33	Eq [4-48-b] A_sf at top, then μ_f values 1.20 / 0.80 / 0.50 and items د/هـ/و	4-2-2-5 الكوابيل القصيرة (Brackets and Corbels / Short Cantilevers) (mid), items 1-3	whole page	verified (whole page read)
+114	4-34	figures (4-16-أ) and (4-16-ب)	none - item 4, Eq [4-49], Eq [4-50]	whole page	verified (whole page read)
+115	4-35	Eq [4-51] M_u=Q_u·a+N_u(t+Δ-d)	none - A_n Eq [4-52], A_h Eq [4-53], items أ-هـ	whole page	verified (whole page read)
