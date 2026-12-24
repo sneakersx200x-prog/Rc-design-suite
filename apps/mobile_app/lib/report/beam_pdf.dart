@@ -420,7 +420,7 @@ class BeamPdfReport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'VERDICT',
+                ReportShell.say(lang, 'VERDICT'),
                 style: f.t(
                   7,
                   weight: pw.FontWeight.bold,
@@ -428,21 +428,30 @@ class BeamPdfReport {
                 ),
               ),
               pw.SizedBox(width: 8),
-              pw.Text('ARITHMETIC ONLY', style: f.t(10.5)),
+              pw.Text(
+                ReportShell.say(lang, 'ARITHMETIC ONLY'),
+                style: f.t(10.5),
+              ),
             ],
           ),
           pw.SizedBox(height: 3),
           pw.Text(
-            'The section, the steel and the stirrups are the beam engine\'s own route, and their '
-            'arithmetic was checked. Nothing on this sheet is claimed as verified against a code '
-            'clause. The fire line is his sheet\'s own words, printed as they are.',
+              ReportShell.say(
+                lang,
+                'The section, the steel and the stirrups are the beam engine\'s own route, and their '
+              'arithmetic was checked. Nothing on this sheet is claimed as verified against a code '
+              'clause. The fire line is his sheet\'s own words, printed as they are.',
+              ),
             style: f.t(7.6),
           ),
           pw.SizedBox(height: 3),
           pw.Text(
-            'ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. '
-            'HIS SHEET means the line is the workbook\'s own, reproduced. REVIEW would mean a value '
-            'could not be established and nothing was assumed to fill it.',
+              ReportShell.say(
+                lang,
+                'ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. '
+              'HIS SHEET means the line is the workbook\'s own, reproduced. REVIEW would mean a value '
+              'could not be established and nothing was assumed to fill it.',
+              ),
             style: f.t(6.6, color: ReportShell.muted),
           ),
         ],

@@ -204,38 +204,53 @@ class SetPdfReport {
                   ),
                 ),
               pw.SizedBox(height: 10),
-              pw.Text('$total sheets including this cover.', style: f.t(8)),
+              pw.Text(
+                ReportShell.sayf(lang, '{0} sheets including this cover.', [
+                  '$total',
+                ]),
+                style: f.t(8),
+              ),
               pw.SizedBox(height: 18),
               ReportShell.heading(f, lang, 'HOW TO READ A SHEET'),
               pw.SizedBox(height: 6),
               pw.Text(
-                'Every quantity on every sheet carries a tag. HIS SHEET means the workbook\'s own '
-                'cell or line, reproduced. CODE-VERIFIED means the check was made against the clause '
-                'named beside it. ARITHMETIC ONLY means the arithmetic was checked and the clause '
-                'behind it was not. REVIEW means a value could not be established and nothing was '
-                'assumed to fill it.',
+                  ReportShell.say(
+                    lang,
+                    'Every quantity on every sheet carries a tag. HIS SHEET means the workbook\'s own '
+                      'cell or line, reproduced. CODE-VERIFIED means the check was made against the clause '
+                      'named beside it. ARITHMETIC ONLY means the arithmetic was checked and the clause '
+                      'behind it was not. REVIEW means a value could not be established and nothing was '
+                      'assumed to fill it.',
+                  ),
                 style: f.t(7.8),
               ),
               pw.SizedBox(height: 8),
               pw.Text(
-                'Each sheet also checks itself: a cover, a bar diameter or a section that appears in '
-                'two places has to agree in both, and the arithmetic printed beside a number has to '
-                'reproduce that number.',
+                ReportShell.say(
+                  lang,
+                  'Each sheet also checks itself: a cover, a bar diameter or a '
+                      'section that appears in two places has to agree in both, '
+                      'and the arithmetic printed beside a number has to '
+                      'reproduce that number.',
+                ),
                 style: f.t(7.8),
               ),
               pw.SizedBox(height: 18),
               ReportShell.heading(f, lang, 'WHAT THIS SET IS NOT'),
               pw.SizedBox(height: 6),
               pw.Text(
-                'It is not a checked drawing set. What is in it is listed above and nothing else: the '
-                'members this set carries, the bar schedule built from their own designs, the punching '
-                'check when the project holds one, and the foundation sheet. The foundation sheet prints '
-                'the twelve footings of his workbook through the app engine, which reproduces his own '
-                'summary block; it is not a footing designed from this model yet, and it says so on the '
-                'page. The set carries no frame analysis, and the bar schedule carries no lap lengths. '
-                'The anchorage verdict on the bar schedule is pending the clause that says what a simple '
-                'support needs, so it is printed as pending and not as a verdict. Every number is the '
-                'app\'s own computation, written so a man can read it and check it by hand.',
+                  ReportShell.say(
+                    lang,
+                    'It is not a checked drawing set. What is in it is listed above and nothing else: the '
+                      'members this set carries, the bar schedule built from their own designs, the punching '
+                      'check when the project holds one, and the foundation sheet. The foundation sheet prints '
+                      'the twelve footings of his workbook through the app engine, which reproduces his own '
+                      'summary block; it is not a footing designed from this model yet, and it says so on the '
+                      'page. The set carries no frame analysis, and the bar schedule carries no lap lengths. '
+                      'The anchorage verdict on the bar schedule is pending the clause that says what a simple '
+                      'support needs, so it is printed as pending and not as a verdict. Every number is the '
+                      'app\'s own computation, written so a man can read it and check it by hand.',
+                  ),
                 style: f.t(7.8),
               ),
               pw.Spacer(),

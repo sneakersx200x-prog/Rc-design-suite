@@ -242,10 +242,14 @@ class SectionsPdfReport {
       ReportShell.heading(f, lang, 'SLABS'),
       pw.SizedBox(height: 2),
       pw.Text(
-        'The slab marks are on the bar schedule: $slabMarkCount bars across the '
-        'panels, each with its mark, its shape, its number and its cut length. '
-        'They are not repeated here, because the schedule is the sheet the fixer '
-        'works from and a second copy is a second thing to keep in step.',
+        ReportShell.sayf(
+          lang,
+          'The slab marks are on the bar schedule: {0} bars across the panels, '
+              'each with its mark, its shape, its number and its cut length. '
+              'They are not repeated here, because the schedule is the sheet the '
+              'fixer works from and a second copy is a second thing to keep in step.',
+          ['$slabMarkCount'],
+        ),
         style: f.t(7.4),
       ),
       pw.SizedBox(height: 8),
