@@ -1,9 +1,0 @@
-<svg viewBox="0 0 130 150" width="180" height="208" fill="none" stroke="#B4B4B0" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
-<path d="M34 44l64-15v82l-64 15z"/>
-<path d="M34 44l-18 11v82l18-15"/>
-<path d="M16 55l18-11"/>
-<path d="M34 63l64-15M34 84l64-15M34 105l64-15M34 126l64-15" stroke="#9C9C9C"/>
-<path d="M55 41v82M76 36v82M97 31v82" stroke="#6E6E6E"/>
-<path d="M16 55h-5M98 31h-5" stroke="#F2F2EE" stroke-width="1.76"/>
-<path d="M11 49v12M93 25v12" stroke="#F2F2EE" stroke-width="1.76"/>
-</svg>
