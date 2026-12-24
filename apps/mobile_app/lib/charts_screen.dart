@@ -117,8 +117,19 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// The design before anything he typed, which is where the override keys
   /// come from. Reading them off [design] would ask for the design to build
   /// itself to find out what to build.
+  ///
+  /// It carries the project's grade and steel, because [ColumnsConfig] has no
+  /// defaults for them on purpose: built on a bare config the engine refuses the
+  /// whole building, this design came back with no groups, and the override map
+  /// built from it was empty however many sections he typed. The chart drew the
+  /// section the engine sized and ignored his number, which is the failure the
+  /// charts test was written for.
   late final ColumnsDesign _base = modelColumnDesign(
     widget.model ?? AppState.instance.model,
+    ColumnsConfig(
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
+    ),
   );
 
   /// What he typed on this screen and on the columns screen: one set of
