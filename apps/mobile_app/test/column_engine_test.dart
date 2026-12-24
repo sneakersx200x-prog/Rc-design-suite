@@ -637,13 +637,15 @@ void main() {
         expect(
           g.mCapXKNm,
           lessThan(e.mCapX - 1e-6),
-          reason: '${e.code} mCapX: the engine put the steel where the moment '
+          reason:
+              '${e.code} mCapX: the engine put the steel where the moment '
               'is, so it must read under the sheet\'s even split',
         );
         expect(
           g.bendingUtil,
           lessThan(e.bendingUtil - 1e-6),
-          reason: '${e.code} bending: the X face carries less, so its own '
+          reason:
+              '${e.code} bending: the X face carries less, so its own '
               'utilisation is the smaller one',
         );
       } else {

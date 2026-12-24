@@ -25,12 +25,13 @@ void main() {
     ]) {
       final c = convergeColumns(m);
       for (final g in c.design.groups) {
-        final passesCapacity = g.bendingUtil <= 1.0 + 1e-9 &&
-            g.axialUtil <= 1.0 + 1e-9;
+        final passesCapacity =
+            g.bendingUtil <= 1.0 + 1e-9 && g.axialUtil <= 1.0 + 1e-9;
         expect(
           g.publishedCarriesDemand,
           passesCapacity,
-          reason: '${g.code} at ${g.bMm.round()} mm says it carries '
+          reason:
+              '${g.code} at ${g.bMm.round()} mm says it carries '
               '${g.publishedCarriesDemand} with bending ${g.bendingUtil} '
               'and axial ${g.axialUtil}',
         );

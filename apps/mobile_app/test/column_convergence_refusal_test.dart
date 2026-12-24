@@ -38,7 +38,8 @@ void main() {
     expect(
       c.converged,
       isFalse,
-      reason: 'a refused column is not a settled design, whatever the pass '
+      reason:
+          'a refused column is not a settled design, whatever the pass '
           'count says',
     );
   });
@@ -57,7 +58,8 @@ void main() {
     expect(
       c.converged,
       isFalse,
-      reason: 'a section at the cap is a section that failed, not one that '
+      reason:
+          'a section at the cap is a section that failed, not one that '
           'settled',
     );
   });

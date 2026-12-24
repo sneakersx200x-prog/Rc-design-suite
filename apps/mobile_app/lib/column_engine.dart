@@ -958,7 +958,9 @@ class ColumnsDesign {
       // proportion to what each pair of faces already carries, so the bending
       // steel a face was given for its own moment is never taken away from it.
       final extra = (bx - bv) ~/ 2;
-      final shareH = bt + bu == 0 ? extra ~/ 2 : (extra * bt / (bt + bu)).round();
+      final shareH = bt + bu == 0
+          ? extra ~/ 2
+          : (extra * bt / (bt + bu)).round();
       final barsH = bt + shareH;
       final barsB = bu + extra - shareH;
       final asProv = bx * barArea;
