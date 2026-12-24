@@ -31,7 +31,7 @@ void main() {
     });
 
     test('As,min matches AS8 = 353.537794539663', () {
-      expect(r.asMin, closeTo(353.537794539663, 1e-9));
+      expect(r.asMinTotalMm2, closeTo(353.537794539663, 1e-9));
     });
 
     test('Mu,lim top matches AZ8 = 143.7938966272', () {

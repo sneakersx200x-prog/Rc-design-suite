@@ -33,7 +33,7 @@ void main() {
       design.minThicknessMm,
       design.effectiveDepthMm,
       design.asRequired,
-      design.asMin,
+      design.asMinPerMetreMm2,
       design.asProvided,
       design.spacingMm,
       design.distribution,

@@ -12,6 +12,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
 import 'number_input.dart';
+import 'seismic_note.dart';
 import 'pile_cap_engine.dart';
 import 'pile_cap_project.dart';
 import 'dxf/dxf_document.dart';
@@ -167,6 +168,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           color: context.palette.muted,
         ),
       ),
+      const SeismicNote(),
     ];
   }
 
@@ -265,12 +267,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
       const SizedBox(height: 6),
       SheetValue(
         label: 'Maximum pile load  Qmax',
-        value: r.qMax.toStringAsFixed(1),
+        value: r.pileLoadMaxKn.toStringAsFixed(1),
         unit: 'kN',
       ),
       SheetValue(
         label: 'Minimum pile load  Qmin',
-        value: r.qMin.toStringAsFixed(1),
+        value: r.pileLoadMinKn.toStringAsFixed(1),
         unit: 'kN',
       ),
       SheetValue(
@@ -535,9 +537,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
           i.bottomBarMm,
           (v) => _set(i.copyWith(bottomBarMm: v)),
         ),
+        // Empty until the engineer names a bar: the engine chooses one from
+        // the area 6-7-2-2-6 requires, and the field shows what it chose.
         _numField(
           tr('top bar mm'),
-          i.topBarMm,
+          i.topBarMm ?? PileCapDesign(i).topBarMmChosen,
           (v) => _set(i.copyWith(topBarMm: v)),
         ),
       ]),
@@ -568,6 +572,20 @@ class _PileCapScreenState extends State<PileCapScreen> {
         _numField(tr('Pu kN'), i.puKn, (v) => _set(i.copyWith(puKn: v))),
         _numField(tr('Mx kNm'), i.mxKnm, (v) => _set(i.copyWith(mxKnm: v))),
         _numField(tr('My kNm'), i.myKnm, (v) => _set(i.copyWith(myKnm: v))),
+        // The service load, beside the ultimate one. The allowable pile
+        // capacity is a service value: without these the cap cannot compare
+        // against it, and it says so instead of converting P_u.
+        _numField(tr('Ps kN'), i.psKn ?? 0, (v) => _set(i.copyWith(psKn: v))),
+        _numField(
+          tr('Msx kNm'),
+          i.msXKnm ?? 0,
+          (v) => _set(i.copyWith(msXKnm: v)),
+        ),
+        _numField(
+          tr('Msy kNm'),
+          i.msYKnm ?? 0,
+          (v) => _set(i.copyWith(msYKnm: v)),
+        ),
       ]),
       _inputCard(tr('PILES'), [
         _numField(

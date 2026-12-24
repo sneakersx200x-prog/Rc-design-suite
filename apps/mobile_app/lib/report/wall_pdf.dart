@@ -124,7 +124,7 @@ class WallPdfReport {
           ReportShell.row(
             f,
             'As,min / As,max',
-            '${_f(w.asMin, 1)} / ${_f(w.asMax, 1)}',
+            '${_f(w.asMinTotalMm2, 1)} / ${_f(w.asMax, 1)}',
             'mm²',
             '0.50 % of Areq, 4 % of Ac',
             'ARITHMETIC ONLY',

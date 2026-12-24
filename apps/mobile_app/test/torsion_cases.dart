@@ -927,7 +927,7 @@ List<TorsionCase> torsionCases() {
         if (r.torsion != null)
           return 'a torsion design was attached to a beam with none';
         return _close('d', r.dBottom, 459, 1e-9) ??
-            _close('As,min', r.asMin, 353.537794539663, 1e-9) ??
+            _close('As,min', r.asMinTotalMm2, 353.537794539663, 1e-9) ??
             _close('Mu,lim', r.muLimTop, 143.7938966272, 1e-6) ??
             _close('qu', r.q, 0.83318411509484, 1e-12) ??
             _close('stirrup spacing', r.sSupport, 200, 1e-9);

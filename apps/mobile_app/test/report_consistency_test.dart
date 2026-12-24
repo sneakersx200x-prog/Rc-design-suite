@@ -62,7 +62,7 @@ void main() {
       shortContinuity: 1,
       longContinuity: 1,
       thicknessOverrideMm: 140,
-    );
+    )!;
     final r = SlabPdfReport(
       projectName: 'Default model (demo)',
       revision: 'A',

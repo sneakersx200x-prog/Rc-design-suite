@@ -239,7 +239,7 @@ class WallsEngine {
         : 0.0; // mm2, eq 6-56 inverted for the area
     final asMinCase = caseRatio / 100.0 * ac;
     final asMinFloor = 0.5 / 100.0 * aCreq;
-    final asMin = math.max(asMinCase, asMinFloor);
+    final asMinTotalMm2 = math.max(asMinCase, asMinFloor);
     final floorGoverns = asMinFloor >= asMinCase;
     final asProvided = i.rho / 100.0 * ac;
 
@@ -250,12 +250,12 @@ class WallsEngine {
     final inCore = e <= i.t / 6.0;
     final tNeeded = 0.04 * math.min(he, i.lw);
     final thickOk = i.t >= math.max(minThickness, tNeeded);
-    final steelOk = asProvided >= asMin;
+    final steelOk = asProvided >= asMinTotalMm2;
     final simplifiedOk = inCore && thickOk && steelOk;
     out.add(
       StepValue.computed(
         'method',
-        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMin, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (٦-٥-٢-١-٢)، والسعة من ٦-٥٦" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
+        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (٦-٥-٢-١-٢)، والسعة من ٦-٥٦" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
                   ? "أ (المحصلة برّه القلب)"
                   : !thickOk
                   ? "ج (السمك)"
@@ -325,13 +325,13 @@ class WallsEngine {
     }
 
     // ٩ — vertical steel, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
-    final asMinPerM = asMin / i.lw * 1000.0;
+    final asMinPerM = asMinTotalMm2 / i.lw * 1000.0;
     out.add(
       StepValue.computed(
         'vertical_steel',
-        'As ≥ ${fmt(asMin, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول ٦-١٤، ص.٦-٦٢) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+        'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول ٦-١٤، ص.٦-٦٢) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
             ' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى ٦-٥-٢-٢ على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
-            ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMin, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
+            ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMinTotalMm2, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
         StepBasis.code,
       ),
     );

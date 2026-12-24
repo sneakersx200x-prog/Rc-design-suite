@@ -9,7 +9,7 @@ import 'ribbed_slab.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
 // Ribbed and waffle slabs, designed by the app's own module from the engineer's
-// numbers: the dimensional limits of 6-2-2-1 and 6-2-2-5, the branch of
+// numbers: the dimensional limits of 6-2-2-1 and 6-2-3, the branch of
 // 6-2-2-3 that picks the α/β table, the moments, the rib's steel, the topping
 // with its 3 φ6 mesh, and the transverse ribs.
 //
@@ -30,10 +30,55 @@ class _RibbedScreenState extends State<RibbedScreen> {
   double? _in(String key) =>
       AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
 
+  /// The support state the engineer entered, or null when the field is empty.
+  /// Null is not a default: a panel whose support is not entered has no support
+  /// moment, and the screen asks for the field.
+  RibbedSupportState? get _support {
+    final raw = AppState.instance.project?.value<String>('ribbed', 'support');
+    if (raw == null || raw.isEmpty) return null;
+    for (final st in RibbedSupportState.values) {
+      if (st.name == raw) return st;
+    }
+    return null;
+  }
+
   bool get _flangeComplete =>
       (AppState.instance.project?.value<String>('ribbed', 'flange') ??
           'incomplete') ==
       'complete';
+
+  /// The spacings the project's own grid carries in one direction, in metres.
+  ///
+  /// Read from what the project stores, not from [AppState.model]: that getter
+  /// falls back to a default grid, and a default grid is not the engineer's
+  /// building. Empty when the project has no grid of its own in this direction.
+  List<double> _storedSpans(String key) {
+    final p = AppState.instance.project;
+    if (p == null) return const [];
+    final values = p.numbers('model', key, const []).where((e) => e > 0);
+    final distinct = <double>[];
+    for (final v in values) {
+      if (!distinct.any((d) => (d - v).abs() < 1e-6)) distinct.add(v);
+    }
+    return distinct;
+  }
+
+  /// The centre-to-centre span the grid gives one direction, or null.
+  ///
+  /// Only when the direction carries a single spacing: a grid with several
+  /// spacings does not say which bay this panel is, and picking one would be a
+  /// guess dressed as a project value.
+  double? _gridCc(String key) {
+    final spans = _storedSpans(key);
+    return spans.length == 1 ? spans.first : null;
+  }
+
+  /// Where the centre-to-centre span of a direction came from.
+  String _ccSource(String gridKey, String typedKey) {
+    if (_gridCc(gridKey) != null) return 'the project grid';
+    if (_in(typedKey) != null) return 'entered on this screen';
+    return 'not set';
+  }
 
   /// The names of this screen's own inputs that the project has not set.
   List<String> get _unset => [
@@ -44,11 +89,14 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_in('ribWidthMm') == null) 'rib width',
     if (_in('toppingMm') == null) 'topping thickness',
     if (_in('depthMm') == null) 'overall depth',
-    if (_in('ccShortSpanM') == null) 'centre-to-centre span, short direction',
-    if (_in('ccLongSpanM') == null) 'centre-to-centre span, long direction',
+    if (_gridCc('xSpans') == null && _in('ccShortSpanM') == null)
+      'centre-to-centre span, short direction',
+    if (_gridCc('ySpans') == null && _in('ccLongSpanM') == null)
+      'centre-to-centre span, long direction',
     if (_in('bearingMm') == null) 'bearing',
     if (_in('colAMm') == null) 'column width A',
     if (_in('colBMm') == null) 'column width B',
+    if (_support == null) 'support state',
   ];
 
   /// The panel, or null when this screen's own inputs are not all set.
@@ -76,14 +124,18 @@ class _RibbedScreenState extends State<RibbedScreen> {
       barMm: 12,
       fcu: materials.fcu!,
       fy: materials.fy!,
-      ccSpanShortM: _in('ccShortSpanM'),
-      ccSpanLongM: _in('ccLongSpanM'),
+      // The grid's own spacing wins over a number typed here: it is the
+      // project's, and the panel is one of its bays. A typed value is used only
+      // when the grid does not give one.
+      ccSpanShortM: _gridCc('xSpans') ?? _in('ccShortSpanM'),
+      ccSpanLongM: _gridCc('ySpans') ?? _in('ccLongSpanM'),
       bearingMm: _in('bearingMm'),
       // The widths only check that the clear span and the centre-to-centre
       // span agree; they never replace the centre-to-centre span.
       columnWidthsShortMm: [_in('colAMm')!, _in('colBMm')!],
       columnWidthsLongMm: [_in('colAMm')!, _in('colBMm')!],
       oneWay: long / short >= 2,
+      support: _support,
     );
   }
 
@@ -164,6 +216,16 @@ class _RibbedScreenState extends State<RibbedScreen> {
           label: tr('Table'),
           value: d.moments!.basis.contains('6-2-a') ? '6-2-a' : '6-2-b',
           source: d.moments!.basis,
+          note: d.branch!.caseInWords,
+        ),
+        SheetValue(
+          label: tr('Centre to centre'),
+          value: d.spanCheck == null
+              ? tr('not set')
+              : '${(d.spanCheck!.ccSpanM * 1000).toStringAsFixed(0)} mm',
+          note:
+              '${_ccSource('xSpans', 'ccShortSpanM')} / '
+              '${_ccSource('ySpans', 'ccLongSpanM')}',
         ),
         SheetValue(
           label: tr('alpha'),
@@ -201,6 +263,35 @@ class _RibbedScreenState extends State<RibbedScreen> {
             : tr('the moment governs'),
       ),
       SheetValue(
+        label: tr('Support state'),
+        value: d.support == null ? tr('not set') : tr(d.support!.label),
+        note: d.support == null
+            ? tr('no support moment is designed without it')
+            : tr(d.support!.clause),
+      ),
+      SheetValue(
+        label: tr('Top steel at the support'),
+        value: d.topSteel == null
+            ? tr('none')
+            : d.topSteel!.asRequiredMm2.toStringAsFixed(0),
+        unit: d.topSteel == null ? '' : 'mm²',
+        note: d.topSteel == null
+            ? tr('a simply supported panel has no support moment')
+            : 'M ${d.hoggingKNmPerM!.toStringAsFixed(1)} kNm/m',
+      ),
+      SheetValue(
+        label: tr('Bottom bars'),
+        value: d.curtailment == null
+            ? tr('not set')
+            : '${d.curtailment!.barsRequired} \u00d7 12',
+        note: d.curtailment == null
+            ? ''
+            : d.curtailment!.cutOffFromFaceMm == null
+            ? tr('every bar runs the whole span')
+            : 'stop at ${d.curtailment!.cutOffFromFaceMm!.toStringAsFixed(0)} '
+                  'mm from the face',
+      ),
+      SheetValue(
         label: tr('Moment on one rib'),
         value: d.rib!.momentPerRibKNm.toStringAsFixed(1),
         unit: 'kNm',
@@ -220,6 +311,17 @@ class _RibbedScreenState extends State<RibbedScreen> {
         note: d.topping!.governedByMinimum
             ? tr('the minimum governs')
             : tr('the moment governs'),
+      ),
+      SheetValue(
+        label: tr('Block sub-slab'),
+        value: d.subSlab == null
+            ? tr('not set')
+            : '${d.subSlab!.clearSpanMm.toStringAsFixed(0)} mm',
+        unit: '',
+        note: d.subSlab == null
+            ? ''
+            : 'w l²/8 = ${d.subSlab!.momentKNmPerM.toStringAsFixed(1)} kNm/m'
+                  ' \u00b7 ${d.subSlab!.steelMm2PerM.toStringAsFixed(0)} mm²/m',
       ),
       SheetValue(
         label: tr('Distribution mesh'),
@@ -280,6 +382,27 @@ class _RibbedScreenState extends State<RibbedScreen> {
           _num('Rib width mm', 'ribWidthMm'),
           _num('Topping mm', 'toppingMm'),
           _num('Depth mm', 'depthMm'),
+        ],
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('SUPPORT'), trailing: '6-2-2 p.6-5'),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final state in RibbedSupportState.values)
+            ChoiceChip(
+              label: Text(tr(state.label)),
+              selected: _support == state,
+              onSelected: (_) {
+                AppState.instance.project?.setValue(
+                  'ribbed',
+                  'support',
+                  state.name,
+                );
+                setState(() {});
+              },
+            ),
         ],
       ),
       const SizedBox(height: 12),
@@ -377,6 +500,8 @@ class _RibbedScreenState extends State<RibbedScreen> {
     final span = d.spanCheck?.caveat;
     return <String>[
       if (span != null) span,
+      if (d.curtailment != null) d.curtailment!.caveat,
+      if (d.subSlab != null) d.subSlab!.caveat,
       for (final c in d.caveats)
         if (c != span) c,
     ];

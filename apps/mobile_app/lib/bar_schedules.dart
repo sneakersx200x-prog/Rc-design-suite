@@ -501,7 +501,7 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 /// engine's own numbers, with the equation that governed its depth on the
 /// element so a reader can see which punching clause the thickness answers.
 ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
-  final minimumSteel = f.asB <= f.asMin + 0.5 && f.asL <= f.asMin + 0.5;
+  final minimumSteel = f.asB <= f.asMinTotalMm2 + 0.5 && f.asL <= f.asMinTotalMm2 + 0.5;
   // The dowel's embedment into the column is the compression development
   // length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
   // 4-58 makes a compression lap equal to it.
@@ -612,14 +612,14 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
       minimumSteel
           ? trf(
               'The steel is the minimum, {0} mm² each way; bending asked for less.',
-              [sym(f.asMin.toStringAsFixed(0))],
+              [sym(f.asMinTotalMm2.toStringAsFixed(0))],
             )
           : trf(
               'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
               [
                 sym(f.asB.toStringAsFixed(0)),
                 sym(f.asL.toStringAsFixed(0)),
-                sym(f.asMin.toStringAsFixed(0)),
+                sym(f.asMinTotalMm2.toStringAsFixed(0)),
               ],
             ),
     ],

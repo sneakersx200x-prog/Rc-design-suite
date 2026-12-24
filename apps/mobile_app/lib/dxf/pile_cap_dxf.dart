@@ -12,6 +12,7 @@
 
 import '../pile_cap_engine.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
+import '../seismic_note_text.dart';
 import 'dxf_document.dart';
 
 class PileCapDxf {
@@ -166,11 +167,14 @@ class PileCapDxf {
     // The top mat the sheet's own steel line counts (steelTopKg): same bar
     // count and spacing as the bottom mat, at the top cover.
     if (design.steelTopKg > 0) {
+      // The top mat the engine chose: 0.10% of the section at 6-7-2-2-6, and
+      // the bar that provides it. The input's diameter is null unless the
+      // engineer named one.
       mat(
-        design.barsX,
-        design.spacingX,
-        y + t - i.coverMm - i.topBarMm / 2,
-        i.topBarMm,
+        design.barsTopEachWay,
+        design.topSpacingMm,
+        y + t - i.coverMm - design.topBarMmChosen / 2,
+        design.topBarMmChosen,
       );
     }
 
@@ -218,6 +222,12 @@ class PileCapDxf {
     row(
       'COLUMN: ${_whole(design.i.columnXMm)} x ${_whole(design.i.columnYMm)}',
     );
+    // The same sentence the screen carries: the cap's numbers were not checked
+    // against a seismic action, because none reached them.
+    at -= 40;
+    for (final line in seismicNoteLines()) {
+      row(line, size: 55);
+    }
   }
 
   void _title(DxfDocument doc, {required double width}) {

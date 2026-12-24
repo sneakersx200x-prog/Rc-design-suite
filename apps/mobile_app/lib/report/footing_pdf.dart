@@ -12,6 +12,8 @@
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../seismic_note_text.dart';
+
 import '../footing_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -158,7 +160,11 @@ class FootingPdfReport {
           'wherever it prints, and the net allowable pressure is an input from the geotechnical '
           'report. Where a size differs from his, the row says by how many grid steps; where it is '
           'smaller than his, the row is REVIEW and says both plan areas rather than printing a '
-          'smaller footing. His own twelve are on the next sheet, through the same engine.',
+          'smaller footing. His own twelve are on the next sheet, through the same engine. '
+          // The same sentence the Footings screen carries, under the table it
+          // qualifies: a bearing number that does not say the seismic action
+          // never reached it is a number that looks sourced.
+          '$kSeismicNote',
     );
   }
 
@@ -253,7 +259,7 @@ class FootingPdfReport {
               '${g.barsB} φ${_f(design.config.footingBarMm, 0)}',
               'no.',
               'at ${_f(g.spacingB, 0)} mm, ${_f(g.asB, 0)} mm²/m against '
-                  '${_f(g.asMin, 0)} minimum',
+                  '${_f(g.asMinTotalMm2, 0)} minimum',
               'ARITHMETIC',
             ),
             ReportShell.row(
@@ -262,7 +268,7 @@ class FootingPdfReport {
               '${g.barsL} φ${_f(design.config.footingBarMm, 0)}',
               'no.',
               'at ${_f(g.spacingL, 0)} mm, ${_f(g.asL, 0)} mm²/m against '
-                  '${_f(g.asMin, 0)} minimum',
+                  '${_f(g.asMinTotalMm2, 0)} minimum',
               'ARITHMETIC',
             ),
             ReportShell.row(

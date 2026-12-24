@@ -171,7 +171,7 @@ class WallDesign {
     required this.md,
     required this.ac,
     required this.areq,
-    required this.asMin,
+    required this.asMinTotalMm2,
     required this.asMax,
     required this.capacityKn,
     required this.utilisation,
@@ -235,7 +235,7 @@ class WallDesign {
   final double? areq;
 
   /// As,min (mm²), AB.
-  final double? asMin;
+  final double? asMinTotalMm2;
 
   /// As,max (mm²), AC.
   final double? asMax;
@@ -391,7 +391,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   }
 
   // AB, AC: the steel limits, 0.50 % and 4 %.
-  final asMin = areq != null ? 0.005 * areq : null;
+  final asMinTotalMm2 = areq != null ? 0.005 * areq : null;
   final asMax = ac != null ? 0.04 * ac : null;
 
   // AD: the capacity of Eq 6-56 in kN.
@@ -513,7 +513,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     md: md,
     ac: ac,
     areq: areq,
-    asMin: asMin,
+    asMinTotalMm2: asMinTotalMm2,
     asMax: asMax,
     capacityKn: capacityKn,
     utilisation: utilisation,

@@ -134,7 +134,7 @@ class WallDxf {
       'As provided: ${wall.asProvided == null ? 'none' : '${_whole(wall.asProvided!)} mm2/m'}',
     );
     row(
-      'As min: ${wall.asMin == null ? 'not computed' : '${_whole(wall.asMin!)} mm2/m'}',
+      'As min: ${wall.asMinTotalMm2 == null ? 'not computed' : '${_whole(wall.asMinTotalMm2!)} mm2/m'}',
     );
     row('Slenderness: ${wall.slendernessCheck}');
     row(

@@ -585,7 +585,9 @@ void main() {
     });
   });
 
-  group('the waffle limits of 6-2-2-5', () {
+  // Changed on 24 Dec 2026: the waffle clause is printed 6-2-3 on p.6-15
+  // (3-2-6), not 6-2-2-5. There is no 6-2-2-5 on the page.
+  group('the waffle limits of 6-2-3', () {
     test('the spacing is 1500 mm, not 700', () {
       expect(
         _dims(kind: RibbedKind.waffle, e: 1400, ts: 120).failures(),

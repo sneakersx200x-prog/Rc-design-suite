@@ -48,7 +48,7 @@ void main() {
       shortContinuity: 1,
       longContinuity: 1,
       thicknessOverrideMm: 140,
-    );
+    )!;
     final bytes = await SlabPdfReport(
       projectName: 'Default model (demo)',
       revision: 'A',

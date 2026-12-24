@@ -230,7 +230,7 @@ class StairResult {
     required this.momentDesignKnmPerM,
     required this.effectiveDepthMm,
     required this.asRequired,
-    required this.asMin,
+    required this.asMinPerMetreMm2,
     required this.asProvided,
     required this.spacingCalcMm,
     required this.spacingMm,
@@ -270,7 +270,7 @@ class StairResult {
   final double selfWeightKnm2, deadKnm2, factoredKnm2;
   final bool coefficientRouteAllowed;
   final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
-  final double asRequired, asMin, asProvided;
+  final double asRequired, asMinPerMetreMm2, asProvided;
   final double spacingCalcMm, spacingMm;
   final double topMesh, distribution, bottomAtSupports;
 
@@ -392,11 +392,11 @@ class StairEngine {
         : (i.fcu <= 30
               ? 0.0015
               : (i.fcu >= 40 ? 0.0018 : 0.0015 + (i.fcu - 30) / 10 * 0.0003));
-    final asMin = math.max(
+    final asMinPerMetreMm2 = math.max(
       0.6 / i.fy * 1000 * i.thicknessMm,
       pct * 1000 * i.thicknessMm,
     );
-    final as = math.max(asCalc, asMin);
+    final as = math.max(asCalc, asMinPerMetreMm2);
 
     final spacingCalc = 1000 * (math.pi * i.barMm * i.barMm / 4) / as;
     final spacing = math.min(200.0, (spacingCalc / 25).ceil() * 25.0);
@@ -440,7 +440,7 @@ class StairEngine {
       momentDesignKnmPerM: mDesign,
       effectiveDepthMm: d,
       asRequired: asCalc,
-      asMin: asMin,
+      asMinPerMetreMm2: asMinPerMetreMm2,
       asProvided: as,
       spacingCalcMm: spacingCalc,
       spacingMm: spacing,

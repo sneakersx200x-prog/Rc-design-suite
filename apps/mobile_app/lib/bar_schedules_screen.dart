@@ -731,6 +731,9 @@ _ScheduleSet _buildScheduleSet(
       longContinuity: 1,
       thicknessOverrideMm: thicknessMm,
     );
+    // A panel the engine will not design has no schedule row: a row of numbers
+    // for a panel with no thickness or no effective depth is worse than no row.
+    if (design == null) continue;
     slabs.add(slabElementSchedule(design, code: p.id));
   }
 

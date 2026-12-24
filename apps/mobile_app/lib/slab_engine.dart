@@ -141,7 +141,7 @@ class PanelResult {
     required this.mNeg,
     required this.asPos,
     required this.asNeg,
-    required this.asMin,
+    required this.asMinPerMetreMm2,
     required this.muLim,
     required this.q,
     required this.qcu,
@@ -160,7 +160,7 @@ class PanelResult {
   /// The minimum steel the floor asks for, per metre, so a test can assert the
   /// floor itself rather than reading it off a panel whose flexure steel
   /// happens to be larger.
-  final double asMin;
+  final double asMinPerMetreMm2;
   final double muLim;
   final double q;
   final double qcu;
@@ -236,7 +236,7 @@ PanelResult designOneWayPanel({
   // The minimum-steel floor is a ratio of the gross concrete section, 1000 t
   // for a metre strip, not of d1: clause 6-2-1-2-3 names Ac. Both terms that
   // carry a ratio use the gross section; only the flexure steel uses d.
-  final asMin = maxOf4(
+  final asMinPerMetreMm2 = maxOf4(
     0.6 * 1000 * thickness / fy,
     0.0015 * 1000 * thickness,
     0.6 * 1000 * thickness / fy,
@@ -266,7 +266,7 @@ PanelResult designOneWayPanel({
       mNeg: 0,
       asPos: 0,
       asNeg: 0,
-      asMin: 0,
+      asMinPerMetreMm2: 0,
       muLim: 0,
       q: 0,
       qcu: 0,
@@ -277,8 +277,10 @@ PanelResult designOneWayPanel({
   final c = continuity.clamp(0, 2);
   final mPos = wu * spanM * spanM / kOcPos[c];
   final mNeg = c == 0 ? 0.0 : wu * spanM * spanM / kOcNeg[c];
-  final asPos = maxOf2(flexureAs(mPos, d, fcd, fyd), asMin);
-  final asNeg = mNeg <= 0 ? 0.0 : maxOf2(flexureAs(mNeg, d, fcd, fyd), asMin);
+  final asPos = maxOf2(flexureAs(mPos, d, fcd, fyd), asMinPerMetreMm2);
+  final asNeg = mNeg <= 0
+      ? 0.0
+      : maxOf2(flexureAs(mNeg, d, fcd, fyd), asMinPerMetreMm2);
   final muLim = kKlimFor(fy) * fcd * 1000 * d * d / 1e6;
   final q = wu * spanM / 2 * (c >= 1 ? 1.15 : 1.0);
   final qNmm = q * 1000 / (1000 * d);
@@ -295,7 +297,7 @@ PanelResult designOneWayPanel({
     mNeg: mNeg,
     asPos: asPos,
     asNeg: asNeg,
-    asMin: asMin,
+    asMinPerMetreMm2: asMinPerMetreMm2,
     muLim: muLim,
     q: qNmm,
     qcu: qcu,
@@ -407,7 +409,11 @@ class SlabInputs {
   double get d1 => d - barDiameter;
 
   /// Fire band index used by the cover table: 1, 1.5, 2, 3, 4 -> 1..5.
-  int get _fireBand {
+  ///
+  /// Null, not 0, for a fire period the table does not carry: 0 is not a band,
+  /// and a band of 0 would have read the first row of the table - a 20 mm cover
+  /// - for a fire period nobody looked up. The caller refuses on null.
+  int? get _fireBand {
     switch (firePeriodHours) {
       case 1:
         return 1;
@@ -420,7 +426,7 @@ class SlabInputs {
       case 4:
         return 5;
       default:
-        return 0;
+        return null;
     }
   }
 
@@ -431,7 +437,7 @@ class SlabInputs {
     const type1Aggregate1 = [20.0, 25.0, 30.0, 40.0, 50.0];
     const type1Aggregate2 = [20.0, 20.0, 25.0, 30.0, 40.0];
     final band = _fireBand;
-    if (band == 0) return null;
+    if (band == null) return null;
     if (slabType == 1 && aggregateType == 2) return type1Aggregate2[band - 1];
     if (slabType == 1 && aggregateType == 1) return type1Aggregate1[band - 1];
     return null; // slab type 2 table not transcribed yet
@@ -459,7 +465,7 @@ class SlabInputs {
     return base > variable ? base : variable;
   }
 
-  double? get asMin {
+  double? get asMinPerMetreMm2 {
     final rho = rhoS;
     if (rho == null) return null;
     const slK = 0.6;
@@ -487,7 +493,7 @@ class SlabInputs {
       ];
     }
     final covReq = requiredCover;
-    final as = asMin;
+    final as = asMinPerMetreMm2;
     return [
       Computed(
         'العمق الفعّال | Effective depth d',

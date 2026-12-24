@@ -70,7 +70,7 @@ class TwoWayDesign {
     required this.asNegShort,
     required this.asPosLong,
     required this.asNegLong,
-    required this.asMin,
+    required this.asMinPerMetreMm2,
     required this.muLim,
     required this.qu,
     required this.qcu,
@@ -78,6 +78,7 @@ class TwoWayDesign {
     this.shearShare = 0,
     this.shearFactor = 1,
     this.dShortMm = 0,
+    this.dLongMm = 0,
     required this.caseNumber,
     required this.reviews,
   });
@@ -105,7 +106,7 @@ class TwoWayDesign {
   final double mPosShortCode, mPosLongCode;
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
-  final double asPosShort, asNegShort, asPosLong, asNegLong, asMin;
+  final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
   final double muLim, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -118,6 +119,11 @@ class TwoWayDesign {
   /// the effective depth it divides by.
   final double shearFactor;
   final double dShortMm;
+
+  /// The long direction's depth, one bar lower than the short direction's. The
+  /// minimum-thickness guard tests this one, because it is the smallest depth
+  /// the panel uses.
+  final double dLongMm;
   final int caseNumber;
   final List<String> reviews;
 
@@ -269,7 +275,7 @@ double _coefficient(int caseNumber, double ratio, int column) {
   return a + w * (b - a);
 }
 
-TwoWayDesign designTwoWaySolid({
+TwoWayDesign? designTwoWaySolid({
   required double shortSpan,
   required double longSpan,
   required double wuKnm2,
@@ -286,6 +292,10 @@ TwoWayDesign designTwoWaySolid({
   bool finishesTolerate = true,
   bool stiffnessChecked = false,
 }) {
+  // A panel with no span is not a panel. The guard is here, before any of the
+  // arithmetic, because a zero span used to come back as a design with a zero
+  // moment and minimum steel, which reads as a pass.
+  if (shortSpan <= 0 || longSpan <= 0 || fcu <= 0 || fy <= 0) return null;
   final s = shortSpan, l = longSpan;
   final ratio = l / s;
   final n = shortContinuity.clamp(0, 2);
@@ -324,6 +334,14 @@ TwoWayDesign designTwoWaySolid({
       thicknessOverrideMm ??
       math.max(120.0, (thicknessRequired / 10).ceilToDouble() * 10);
 
+  // A thickness that leaves no effective depth is not a design either: the
+  // smallest depth this panel uses is the long direction's, one bar below the
+  // short direction's. Cover, bar and half a bar are 25 + 16 + 8 = 49 mm, so a
+  // 45 mm slab has no concrete above the steel. Before this guard it came back
+  // as a design with d = -4 mm and steel areas computed from it.
+  final leastDepthMm = thickness - coverMm - barMm - barMm / 2;
+  if (thickness <= 0 || leastDepthMm <= 0) return null;
+
   final alpha = _clamp(0.5 * ratio - 0.15, 0, 1);
   final beta = math.min(1.0, 0.35 / (ratio * ratio));
   final mPosShortCode = alpha * wuKnm2 * s * s / _spanDenominator[n];
@@ -358,12 +376,12 @@ TwoWayDesign designTwoWaySolid({
   // between, against the 0.6/fy floor. Both are ratios of Ac, 1000 t, not of
   // the effective depth.
   final rhoMin = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
-  final asMin = math.max(
+  final asMinPerMetreMm2 = math.max(
     0.6 * 1000 * thickness / fy,
     rhoMin * 1000 * thickness,
   );
   double steel(double m, double d) =>
-      m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMin);
+      m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMinPerMetreMm2);
 
   final asPosShort = steel(mPosShort, dShort);
   final asNegShort = steel(mNegShort, dShort);
@@ -407,7 +425,7 @@ TwoWayDesign designTwoWaySolid({
     asNegShort: asNegShort,
     asPosLong: asPosLong,
     asNegLong: asNegLong,
-    asMin: asMin,
+    asMinPerMetreMm2: asMinPerMetreMm2,
     muLim: muLim,
     qu: qu,
     qcu: qcu,
@@ -415,6 +433,7 @@ TwoWayDesign designTwoWaySolid({
     shearShare: share.toDouble(),
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
+    dLongMm: dLong,
     caseNumber: caseNumber,
     reviews: [
       'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2-6 (pp 6-8), divisors '

@@ -279,7 +279,7 @@ class SlabPdfReport {
                 _row(
                   f,
                   'Minimum',
-                  design.asMin.toStringAsFixed(0),
+                  design.asMinPerMetreMm2.toStringAsFixed(0),
                   '',
                   "the sheet's minimum-steel MAX",
                   '',

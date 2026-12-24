@@ -29,7 +29,7 @@ void main() {
       shortContinuity: 1,
       longContinuity: 1,
       thicknessOverrideMm: 140,
-    );
+    )!;
     final rows = slabBarSchedule(d);
     expect(rows.map((r) => r.mark), ['B1', 'B2', 'B3', 'B4']);
     // The drawing takes bottomShort: rows[0].bar ... topLong: rows[3].bar. The

@@ -14,6 +14,7 @@ import 'design/tokens.dart';
 import 'app_state.dart';
 import 'model_footings.dart';
 import 'family_verdict.dart';
+import 'seismic_note.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'dxf/footing_dxf.dart';
@@ -177,6 +178,9 @@ class _FootingScreenState extends State<FootingScreen> {
         label: '${rows.length} footings',
         hideZeroCounts: true,
       ),
+      // The screen's numbers are not checked against seismic actions, and it
+      // says so where the verdict is read, not in a footnote.
+      const SeismicNote(),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
       Text(

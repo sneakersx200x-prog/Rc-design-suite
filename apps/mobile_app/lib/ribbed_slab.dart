@@ -8,7 +8,7 @@
 //   6-2-2-1 p.6-14  ribbed: clear space between ribs e ≤ 700 mm;
 //                   rib width b ≥ 100 mm or t/3, whichever is larger;
 //                   topping ts ≥ 50 mm or e/10, whichever is larger.
-//   6-2-2-5 p.6-15  waffle: spacing between rib centres ≤ 1500 mm;
+//   6-2-3 p.6-15     waffle: spacing between rib centres ≤ 1500 mm;
 //                   ts ≥ 50 mm or e/12; b ≥ 100 mm or t/4.
 // A third of the depth in the ribbed slab and a quarter in the waffle: two
 // different numbers for the same dimension in two different slabs, and reading
@@ -24,6 +24,9 @@
 //   (6-3), and table (6-3) is the flat slab's minimum **thickness** table, not
 //   an α/β table. There is no printed α/β for it, so it is refused here rather
 //   than distributed with (6-2-a), which is a different assumption.
+import 'dart:math' as math;
+
+import 'development_length.dart';
 import 'slab_engine.dart';
 import 'slab_ribbed_two_way_tables.dart';
 
@@ -32,7 +35,7 @@ enum RibbedKind {
   /// 6-2-2-1: hollow blocks between ribs. Rib width a third of the depth.
   ribbed,
 
-  /// 6-2-2-5: waffle. Rib width a quarter of the depth.
+  /// 6-2-3 p.6-15: waffle. Rib width a quarter of the depth.
   waffle,
 }
 
@@ -104,7 +107,7 @@ class RibbedDimensions {
     final out = <RibLimitFailure>[];
     final clause = kind == RibbedKind.ribbed
         ? '6-2-2-1 p.6-14'
-        : '6-2-2-5 p.6-15';
+        : '6-2-3 p.6-15';
     if (ribSpacingMm > spacingLimitMm) {
       out.add(
         RibLimitFailure(
@@ -167,7 +170,12 @@ enum RibbedTwoWayTable {
 
 /// The branch, or the reason there is none.
 class RibbedTwoWayBranch {
-  const RibbedTwoWayBranch({this.table, this.refusal, required this.clause});
+  const RibbedTwoWayBranch({
+    this.table,
+    this.refusal,
+    required this.clause,
+    required this.caseInWords,
+  });
 
   /// Null when the code prints no α/β table for this case.
   final RibbedTwoWayTable? table;
@@ -175,8 +183,15 @@ class RibbedTwoWayBranch {
   /// Why there is no table, in words the screen can print.
   final String? refusal;
 
-  /// The clause the answer comes from.
+  /// The clause the answer comes from. The page prints 6-2-2-3 as «٣-٢-٢-٦»,
+  /// and the two cases under its item «ب» are numbered 1 and 2 in a plain list,
+  /// so there is no printed sub-item number to quote: the case is described in
+  /// words instead.
   final String clause;
+
+  /// The case in words, for the screen: which flange, which live load, which
+  /// table. A printed sub-item number does not exist for either case.
+  final String caseInWords;
 
   bool get hasTable => table != null;
 }
@@ -193,7 +208,9 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
     // Type 2: the incomplete flange, table (6-2-b), whatever the live load.
     return const RibbedTwoWayBranch(
       table: RibbedTwoWayTable.incompleteFlange,
-      clause: '6-2-2-3-b-2 p.6-15',
+      clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(2)',
+      caseInWords:
+          'incomplete compression flange, any live load \u2192 Table (6-2 b)',
     );
   }
   if (liveLoadKnm2 <= kRibbedHeavyLiveKnm2) {
@@ -204,14 +221,21 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
     // transcription row for row.
     return const RibbedTwoWayBranch(
       table: RibbedTwoWayTable.completeFlange,
-      clause: '6-2-2-3-b-1 p.6-15',
+      clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(1)',
+      caseInWords:
+          'full compression flange, live load 5 kN/m\u00b2 or less \u2192 '
+          'Table (6-2)',
     );
   }
-  // The heavy live load with a complete flange: 6-2-2-3-b-1 sends it to table
+  // The heavy live load with a complete flange: case (ب)(1) of 6-2-2-3
+  // sends it to table
   // (6-3), and (6-3) is the flat slab's minimum thickness table. No α/β is
   // printed for this case, and (6-2-a) is a different assumption.
   return const RibbedTwoWayBranch(
-    clause: '6-2-2-3-b-1 p.6-15',
+    clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(1)',
+    caseInWords:
+        'full compression flange, live load above 5 kN/m\u00b2 \u2192 '
+        'Table (6-3)',
     refusal:
         'The code sends a complete compression flange with a live load above '
         '5 kN/m² to table (6-3), and table (6-3) is the flat slab minimum '
@@ -322,6 +346,249 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
     momentCase: momentCase,
     momentClause: f.clause,
   );
+}
+
+/// The sub-slab the blocks sit under: the topping spanning between the ribs.
+///
+/// 6-2-2-1 p.6-14 says the blocks are not effective statically, so the load
+/// between ribs is carried by the topping over the clear width, designed as a
+/// one-way slab on that span. That is the same steel [toppingSteelFor] gives:
+/// this record names the span and the moment it is designed for, so the sheet
+/// can say which sub-slab it is. The note in 6-2-2-4 that the blocks must be
+/// designed as sub-slabs is not read in this app; what is designed is the
+/// topping, and the block carries nothing.
+class HollowBlockSubSlab {
+  const HollowBlockSubSlab({
+    required this.clearSpanMm,
+    required this.momentKNmPerM,
+    required this.steelMm2PerM,
+    required this.caveat,
+  });
+
+  /// The clear width between the faces of two ribs, mm.
+  final double clearSpanMm;
+
+  /// The moment per metre on that span: w l^2 / 8.
+  final double momentKNmPerM;
+
+  /// The steel the sub-slab needs, mm2/m.
+  final double steelMm2PerM;
+
+  /// What this is and what it is not. Never empty.
+  final String caveat;
+}
+
+/// The sub-slab between two ribs.
+HollowBlockSubSlab? hollowBlockSubSlabFor({
+  required double ribSpacingMm,
+  required double ribWidthMm,
+  required double toppingMm,
+  required double wuKnm2,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+}) {
+  final clearMm = ribSpacingMm - ribWidthMm;
+  if (clearMm <= 0 || toppingMm <= 0 || wuKnm2 <= 0) return null;
+  final clearM = clearMm / 1000;
+  final moment = wuKnm2 * clearM * clearM / 8;
+  final steel = toppingSteelFor(
+    clearBetweenRibsM: clearM,
+    toppingMm: toppingMm,
+    coverMm: coverMm,
+    barMm: barMm,
+    wuKnm2: wuKnm2,
+    fcu: fcu,
+    fy: fy,
+    momentCase: SlabMomentCase.simplySupported,
+  );
+  if (steel == null) return null;
+  final provided = steel.asFlexureMm2PerM > steel.asMinMm2PerM
+      ? steel.asFlexureMm2PerM
+      : steel.asMinMm2PerM;
+  return HollowBlockSubSlab(
+    clearSpanMm: clearMm,
+    momentKNmPerM: moment,
+    steelMm2PerM: provided,
+    caveat:
+        'The blocks are not effective statically (6-2-2-1 p.6-14), so the '
+        'sub-slab between two ribs is the topping: '
+        '${clearMm.toStringAsFixed(0)} mm clear, w l^2/8 = '
+        '${moment.toStringAsFixed(1)} kNm/m, and the steel above is what it '
+        'needs. The note in 6-2-2-4 that the blocks must be designed as '
+        'sub-slabs is not read in this app, so the block itself carries '
+        'nothing here.',
+  );
+}
+
+/// What the rib's bottom bars are, and where they may stop.
+///
+/// The note on curtailment in 6-2-2-4 is not read in this app, so nothing here
+/// is that note. What is computed is the bar count the steel asks for, the
+/// development length the app already has (4-2-5-4-1), and a cut-off point only
+/// where the moment along the span is known: a one-way panel on a uniform load
+/// has M(x) = w x (L - x) / 2, so a bar may stop where the bars that run on can
+/// still carry M(x), plus the development length. A two-way panel's α and β give
+/// the mid-span and support moments and not the distribution between them, so no
+/// cut-off is claimed there.
+class RibCurtailment {
+  const RibCurtailment({
+    required this.barsRequired,
+    required this.barsToSupport,
+    required this.developmentMm,
+    required this.cutOffFromFaceMm,
+    required this.caveat,
+  });
+
+  /// The bars one rib needs for the steel the design asks for.
+  final int barsRequired;
+
+  /// The bars that run the whole span to the support.
+  final int barsToSupport;
+
+  /// The development length of one bar, mm.
+  final double developmentMm;
+
+  /// Where the bars that do not run to the support may stop, measured from the
+  /// face of the support. Null when the app does not know the moment along the
+  /// span.
+  final double? cutOffFromFaceMm;
+
+  /// What this is and what it is not. Never empty.
+  final String caveat;
+}
+
+/// The bottom bars of a rib and where they may stop.
+RibCurtailment? ribCurtailment({
+  required double asRequiredMm2,
+  required double barMm,
+  required double spanMm,
+  required double wuKnm2,
+  required double ribSpacingM,
+  required double ribWidthMm,
+  required double depthMm,
+  required double coverMm,
+  required double fy,
+  required double fcu,
+  required bool oneWay,
+  required bool continuous,
+}) {
+  if (asRequiredMm2 <= 0 || barMm <= 0 || spanMm <= 0) return null;
+  final barArea = math.pi * barMm * barMm / 4;
+  final bars = (asRequiredMm2 / barArea).ceil();
+  if (bars <= 0) return null;
+  final ld = developmentLengthMm(
+    phiMm: barMm,
+    fy: fy,
+    fcu: fcu,
+    surface: BarSurface.deformed,
+  );
+  // Two bars run the whole span: the least this app can ask for without the
+  // clause that says how many must continue.
+  final toSupport = math.min(2, bars);
+  if (!oneWay || continuous) {
+    return RibCurtailment(
+      barsRequired: bars,
+      barsToSupport: bars,
+      developmentMm: ld,
+      cutOffFromFaceMm: null,
+      caveat:
+          'The note on curtailment in 6-2-2-4 is not read in this app, and a '
+          'two-way or continuous panel has no moment diagram along the span '
+          'here: the tables give the mid-span and support moments, not the '
+          'distribution between them. Every bar runs the whole span, and the '
+          'development length of ${ld.toStringAsFixed(0)} mm is the only '
+          'anchorage this app claims.',
+    );
+  }
+  // One-way, simply supported: the moment at x from the face is
+  // w x (L - x) / 2, and the bars that run on carry what is left at the point
+  // the others stop.
+  final capacity = _ribCapacityKNm(
+    bars: toSupport,
+    barArea: barArea,
+    ribWidthMm: ribWidthMm,
+    depthMm: depthMm,
+    coverMm: coverMm,
+    fcu: fcu,
+    fy: fy,
+  );
+  final wPerRib = wuKnm2 * ribSpacingM;
+  // Walk out from the face of the support: the moment rises towards mid-span,
+  // and the bars that run on stop being enough at the first point where it
+  // passes their capacity. The bars that stop are anchored past that point by
+  // the development length.
+  double? cutOff;
+  for (var x = 0.0; x <= spanMm / 2; x += 5) {
+    final m = wPerRib * (x / 1000) * ((spanMm - x) / 1000) / 2;
+    if (m > capacity) {
+      cutOff = math.max(0, x - 5) + ld;
+      break;
+    }
+  }
+  return RibCurtailment(
+    barsRequired: bars,
+    barsToSupport: toSupport,
+    developmentMm: ld,
+    cutOffFromFaceMm: cutOff == null ? null : math.min(cutOff, spanMm),
+    caveat:
+        'The note on curtailment in 6-2-2-4 is not read in this app. What is '
+        'computed is where the bars that do not run to the support stop '
+        'carrying the moment of a uniform load, plus the development length of '
+        '${ld.toStringAsFixed(0)} mm, on a span of '
+        '${(spanMm / 1000).toStringAsFixed(2)} m.',
+  );
+}
+
+/// The moment one rib carries with this many bars, kNm.
+double _ribCapacityKNm({
+  required int bars,
+  required double barArea,
+  required double ribWidthMm,
+  required double depthMm,
+  required double coverMm,
+  required double fcu,
+  required double fy,
+}) {
+  final as = bars * barArea;
+  final d = depthMm - coverMm;
+  final a = as * fy / (0.67 * fcu * ribWidthMm);
+  return as * fy / 1.15 * (d - a / 2) / 1e6;
+}
+
+/// How the panel's ends are held, as the engineer enters it.
+///
+/// The moment cases of 6-2-2 p.6-5 hang off this: a simply supported panel has
+/// no support moment, a continuous one has Eq [6-2] (-w l^2/16), and an end
+/// span partly fixed at one end has Eq [6-3] (-w l^2/24). The state is entered,
+/// never assumed: null here is a panel whose support is not known, and a panel
+/// whose support is not known has no support moment.
+enum RibbedSupportState {
+  simplySupported,
+  continuous,
+  endSpan;
+
+  /// The hogging case this state gives, or null when it has none.
+  SlabMomentCase? get hoggingCase => switch (this) {
+    RibbedSupportState.simplySupported => null,
+    RibbedSupportState.continuous => SlabMomentCase.continuousSupportHogging,
+    RibbedSupportState.endSpan => SlabMomentCase.partiallyFixedEndHogging,
+  };
+
+  /// The clause the case comes from.
+  String get clause => switch (this) {
+    RibbedSupportState.simplySupported => 'no support moment: 6-4-a p.6-5',
+    RibbedSupportState.continuous => 'Eq [6-2] p.6-5',
+    RibbedSupportState.endSpan => 'Eq [6-3] p.6-5',
+  };
+
+  /// The word the screen shows.
+  String get label => switch (this) {
+    RibbedSupportState.simplySupported => 'simply supported',
+    RibbedSupportState.continuous => 'continuous',
+    RibbedSupportState.endSpan => 'end span',
+  };
 }
 
 /// The least bearing 6-2-2-4 p.6-15 allows a ribbed slab to sit on, in mm.
@@ -834,6 +1101,11 @@ class RibbedPanelDesign {
     required this.oneWay,
     this.spanCheck,
     this.bearingMm,
+    this.support,
+    this.topSteel,
+    this.hoggingKNmPerM,
+    this.curtailment,
+    this.subSlab,
   });
 
   final RibbedDimensions dimensions;
@@ -849,6 +1121,22 @@ class RibbedPanelDesign {
 
   /// The bearing the panel sits on, when it is known. 6-2-2-4 asks for 200 mm.
   final double? bearingMm;
+
+  /// How the panel's ends are held, or null when it has not been entered.
+  final RibbedSupportState? support;
+
+  /// The steel over the support, from the hogging case the support state
+  /// gives. Null when the panel has no support moment, or no support is known.
+  final RibSteel? topSteel;
+
+  /// The hogging moment per metre over the support, or null.
+  final double? hoggingKNmPerM;
+
+  /// The rib's bottom bars and where they may stop.
+  final RibCurtailment? curtailment;
+
+  /// The sub-slab between two ribs: the topping over the clear width.
+  final HollowBlockSubSlab? subSlab;
 
   /// The two-way branch, when the panel is two-way. Null for a one-way panel.
   final RibbedTwoWayBranch? branch;
@@ -931,6 +1219,7 @@ RibbedPanelDesign ribbedPanelDesign({
   List<double> columnWidthsShortMm = const [],
   List<double> columnWidthsLongMm = const [],
   double? bearingMm,
+  RibbedSupportState? support,
 }) {
   final spanCheck = ccSpanShortM == null
       ? null
@@ -988,6 +1277,64 @@ RibbedPanelDesign ribbedPanelDesign({
           fy: fy,
         )
       : null;
+  // The support moment: the case the entered support state gives, and none
+  // when the state is not entered. A panel whose support is unknown has no
+  // support moment, and the screen names the missing field rather than
+  // designing the support on a guess.
+  final hoggingCase = support?.hoggingCase;
+  final hoggingPerM = hoggingCase == null
+      ? null
+      : oneWay
+      ? wuKnm2 *
+            designShortM *
+            designShortM *
+            slabMomentFactorFor(hoggingCase).factor.abs()
+      : ribbedTwoWayMoments(
+          shortSpanM: designShortM,
+          longSpanM: designLongM,
+          wuKnm2: wuKnm2,
+          liveLoadKnm2: liveLoadKnm2,
+          flangeComplete: flangeComplete,
+          momentCase: hoggingCase,
+        )?.mShortKNmPerM.abs();
+  final topSteel = hoggingPerM == null
+      ? null
+      : ribSteelFor(
+          momentKNmPerM: hoggingPerM,
+          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribWidthMm: dimensions.ribWidthMm,
+          depthMm: dimensions.depthMm,
+          coverMm: coverMm,
+          barMm: barMm,
+          fcu: fcu,
+          fy: fy,
+        );
+  final curtailment = rib == null
+      ? null
+      : ribCurtailment(
+          asRequiredMm2: rib.asRequiredMm2,
+          barMm: barMm,
+          spanMm: designShortM * 1000,
+          wuKnm2: wuKnm2,
+          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribWidthMm: dimensions.ribWidthMm,
+          depthMm: dimensions.depthMm,
+          coverMm: coverMm,
+          fy: fy,
+          fcu: fcu,
+          oneWay: oneWay,
+          continuous: support == RibbedSupportState.continuous,
+        );
+  final subSlab = hollowBlockSubSlabFor(
+    ribSpacingMm: dimensions.ribSpacingMm,
+    ribWidthMm: dimensions.ribWidthMm,
+    toppingMm: toppingMm,
+    wuKnm2: wuKnm2,
+    coverMm: coverMm,
+    barMm: barMm,
+    fcu: fcu,
+    fy: fy,
+  );
   final topping = toppingSteelFor(
     clearBetweenRibsM: dimensions.ribSpacingMm / 1000,
     toppingMm: toppingMm,
@@ -1017,5 +1364,10 @@ RibbedPanelDesign ribbedPanelDesign({
     oneWay: oneWay,
     spanCheck: spanCheck,
     bearingMm: bearingMm,
+    support: support,
+    topSteel: topSteel,
+    hoggingKNmPerM: hoggingPerM,
+    curtailment: curtailment,
+    subSlab: subSlab,
   );
 }

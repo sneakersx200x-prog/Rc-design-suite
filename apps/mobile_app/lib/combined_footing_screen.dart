@@ -12,6 +12,7 @@ import 'dxf/dxf_export_button.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
+import 'seismic_note.dart';
 import 'report/combined_footing_pdf.dart';
 import 'report/export_button.dart';
 
@@ -106,6 +107,9 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   List<Widget> _design() {
     final d = _d;
     return [
+      // The third of the three footing screens, and the one that was silent:
+      // same engine type, same absence of a seismic action.
+      const SeismicNote(),
       const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
       const SizedBox(height: 6),
       SheetValue(

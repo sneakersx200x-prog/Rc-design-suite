@@ -314,7 +314,7 @@ class StairDxf {
     row(
       'As = ${_whole(design.asProvided)} mm2/m   '
       'As req = ${_whole(design.asRequired)}   '
-      'As min = ${_whole(design.asMin)}',
+      'As min = ${_whole(design.asMinPerMetreMm2)}',
     );
     row(
       'Required: DIST ${_whole(design.distribution)} mm2/m, '

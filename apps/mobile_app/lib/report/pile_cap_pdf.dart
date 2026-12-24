@@ -12,6 +12,8 @@
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../seismic_note_text.dart';
+
 import '../pile_cap_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -167,7 +169,9 @@ class PileCapPdfReport {
             _f(d.i.pileCapacityKn * d.i.pileCount, 0),
             'kN',
             'n times Qall against Pu ${_f(d.i.puKn, 0)} kN',
-            d.pilesWithinCapacity ? 'WITHIN' : 'REVIEW',
+            d.pilesWithinCapacity == null
+                ? 'REVIEW'
+                : (d.pilesWithinCapacity! ? 'WITHIN' : 'OVER'),
           ),
           ReportShell.row(
             f,
@@ -198,18 +202,25 @@ class PileCapPdfReport {
           ReportShell.row(
             f,
             'Q max / Q min',
-            '${_f(d.qMax, 1)} / ${_f(d.qMin, 1)}',
+            '${_f(d.pileLoadMaxKn, 1)} / ${_f(d.pileLoadMinKn, 1)}',
             'kN',
             'rigid distribution, every pile equal',
             'ARITHMETIC',
           ),
+          // The allowable is a service value, so this ratio exists only when a
+          // service load was entered. No ratio is printed for a conversion.
           ReportShell.row(
             f,
             'Q max / Q allowable',
-            _f(d.pileRatio, 3),
+            d.pileRatio == null ? 'not computed' : _f(d.pileRatio!, 3),
             '',
-            'Q max against the pile capacity',
-            d.pileRatio <= 1 ? 'WITHIN' : 'OVER',
+            d.pileRatio == null
+                ? 'no service load entered: Q allowable is a service value and '
+                      'Q max here is the ultimate one'
+                : 'Q max at the service load against the pile capacity',
+            d.pileRatio == null
+                ? 'REVIEW'
+                : (d.pileRatio! <= 1 ? 'WITHIN' : 'OVER'),
           ),
         ]),
         ReportShell.section(f, 'PUNCHING AT THE COLUMN', [
@@ -375,7 +386,7 @@ class PileCapPdfReport {
           'Every figure here is computed by the app engine, and each row names where its number comes '
           'from. The reactions are a rigid distribution: the cap and the soil are not in '
           'the calculation. The punching perimeter is the sharp corner 2(b+h) + 4d of '
-          'Fig 4-13. $geoNote',
+          'Fig 4-13. $geoNote $kSeismicNote',
     );
   }
 
@@ -609,7 +620,7 @@ class PileCapPdfReport {
           'the spacing it lands on, its w_k, and whether it clears the clear-spacing floor and the '
           'anchorage length. φ16 and φ20 both pass the crack check, and φ16 is what the loop would choose '
           'on its own; the bar on this cap is φ20, which is the engineer\'s input, not a result of the '
-          'loop. $geoNote',
+          'loop. $geoNote $kSeismicNote',
     );
   }
 
@@ -747,7 +758,19 @@ class PileCapPdfReport {
             'Top steel',
             _f(d.steelTopKg, 0),
             'kg',
-            '39 φ${_f(d.i.topBarMm, 0)} each way',
+            // The count is the sheet's; the bar and the spacing are the
+            // engine's. Where they disagree the row prints both, because a row
+            // that mixes a copied number with a computed one hides which half
+            // is which.
+            d.barsTopFromSpacing == d.barsTopEachWay
+                ? '${d.barsTopEachWay} φ${_f(d.topBarMmChosen, 0)} at '
+                      '${_f(d.topSpacingMm, 0)} each way, from 0.10% of the '
+                      'section (6-7-2-2-6)'
+                : '${d.barsTopEachWay} bars: his count. φ${_f(d.topBarMmChosen, 0)} '
+                      'at ${_f(d.topSpacingMm, 0)} mm gives '
+                      '${d.barsTopFromSpacing} each way, from 0.10% of the '
+                      'section (6-7-2-2-6). The count is his, the bar and the '
+                      'spacing are the engine\'s.',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -834,7 +857,7 @@ class PileCapPdfReport {
           'The status is REVIEW, and the limits behind it are listed here one row each: a reader can '
           'act on a named gap and cannot act on a number. Nothing on this page is an app assumption '
           'except the 1.4 service factor, which is marked as an assumption and not as a code factor. '
-          '$geoNote',
+          '$geoNote $kSeismicNote',
     );
   }
 }

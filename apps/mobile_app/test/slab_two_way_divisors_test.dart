@@ -29,7 +29,7 @@ TwoWayDesign panel({
   shortContinuity: shortContinuity,
   longContinuity: longContinuity,
   thicknessOverrideMm: 140,
-);
+)!;
 
 void main() {
   test('a panel simply supported on its edges is designed for α w a² / 8', () {

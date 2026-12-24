@@ -2005,7 +2005,7 @@ DxfDocument wallsSheet({
       <String, ({double diaMm, double spacingMm, double providedMm2})>{};
   final rows = <BarRow>[];
   for (final w in walls) {
-    final a = w.asPerFace ?? w.asMin;
+    final a = w.asPerFace ?? w.asMinTotalMm2;
     if (a == null || a < 100) continue;
     final call = _wallBarCall(a);
     calls[w.input.id] = call;
@@ -2176,7 +2176,7 @@ DxfDocument wallsSheet({
     );
     doc.text(
       'As per face: ${w.asPerFace == null ? 'not computed' : '${w.asPerFace!.toStringAsFixed(0)} mm2/m'}'
-      '   As min: ${w.asMin == null ? 'not computed' : '${w.asMin!.toStringAsFixed(0)} mm2/m'}',
+      '   As min: ${w.asMinTotalMm2 == null ? 'not computed' : '${w.asMinTotalMm2!.toStringAsFixed(0)} mm2/m'}',
       x: cx,
       y: cy + drawH + hText * 0.9,
       heightMm: hText,
@@ -2187,7 +2187,7 @@ DxfDocument wallsSheet({
     // engine could not resolve is not a wall that needs no steel: a blank wall
     // with 0 kg in the schedule reads as "no steel required", which is the
     // opposite of the truth.
-    final engineArea = w.asPerFace ?? w.asMin;
+    final engineArea = w.asPerFace ?? w.asMinTotalMm2;
     final unresolved = engineArea == null || engineArea < 100;
     final lines = unresolved
         ? [

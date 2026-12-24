@@ -19,7 +19,7 @@ void main() {
     shortContinuity: 1,
     longContinuity: 1,
     thicknessOverrideMm: 140,
-  );
+  )!;
 
   test('beta_p by Eq 4-82 is the workbook 0.5', () {
     expect(d.betaP, closeTo(0.5, 1e-9)); // Slabs!BM24
@@ -114,8 +114,8 @@ void main() {
 
   test('a panel of ratio 1.2 is two-way and both directions are designed', () {
     expect(d.twoWay, isTrue);
-    expect(d.asPosShort, greaterThan(d.asMin - 1e-9));
-    expect(d.asPosLong, greaterThan(d.asMin - 1e-9));
+    expect(d.asPosShort, greaterThan(d.asMinPerMetreMm2 - 1e-9));
+    expect(d.asPosLong, greaterThan(d.asMinPerMetreMm2 - 1e-9));
     expect(d.flexureOk, isTrue);
     expect(d.shearOk, isTrue);
   });
@@ -137,7 +137,7 @@ void main() {
       barMm: 10,
       shortContinuity: shortC,
       longContinuity: longC,
-    );
+    )!;
 
     // No continuous edge at all: beta_p is 0 and the equation gives
     // 4400 / 35 = 125.7 mm. It used to give 100 mm here, because beta_p was

@@ -31,7 +31,7 @@ void main() {
       shortContinuity: 1,
       longContinuity: 1,
       thicknessOverrideMm: 140,
-    );
+    )!;
     final row = slabElementSchedule(d, code: 'S1').rows.first;
     final spacing = row.spacingMm;
     final spanMm = d.longSpan * 1000;

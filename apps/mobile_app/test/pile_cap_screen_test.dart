@@ -38,7 +38,10 @@ void main() {
 
     // The screen shows the engine's own answers, not a table read from a file.
     expect(find.textContaining('${design.checks.length} CHECKS'), findsWidgets);
-    expect(find.textContaining(design.qMax.toStringAsFixed(1)), findsWidgets);
+    expect(
+      find.textContaining(design.pileLoadMaxKn.toStringAsFixed(1)),
+      findsWidgets,
+    );
     expect(find.textContaining('REVIEW'), findsWidgets);
   });
 
@@ -65,9 +68,9 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    final before = designPileCap(const PileCapInput()).qMax;
+    final before = designPileCap(const PileCapInput()).pileLoadMaxKn;
     final after = designPileCap(const PileCapInput().copyWith(puKn: 12000))
-        .qMax;
+        .pileLoadMaxKn;
     expect(after, greaterThan(before));
 
     // The redesign is what the cap tab now shows.

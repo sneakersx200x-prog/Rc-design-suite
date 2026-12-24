@@ -9,6 +9,8 @@
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../seismic_note_text.dart';
+
 import '../combined_footing_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -343,7 +345,8 @@ class CombinedFootingPdfReport {
           'The pressure is uniform because the resultant sits at the centroid by geometry, not because the '
           'method cannot carry a trapezoid. The transverse arm difference and the moment it gives are on the '
           'next page, with the flexure and the strap beam. The soil pressure, the elastic modulus and the '
-          'subgrade modulus are inputs from the geotechnical report; nothing here derives them.',
+          'subgrade modulus are inputs from the geotechnical report; nothing here derives them. '
+          '$kSeismicNote',
     );
   }
 
