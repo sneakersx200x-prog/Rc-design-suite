@@ -4,30 +4,37 @@ import 'package:astruct/design/system/tokens.dart';
 
 // The design system's own contract. The palette values are the brief's, so a
 // change to one of them is a change to the identity and has to be deliberate.
+//
+// The brief these were written from was the blue one (background #F4F6F9, text
+// #172436). The identity moved to the sheet's warm paper - the palette the home
+// page, the splash and every design screen are drawn on now, and the one he has
+// seen and approved in screenshots - so the values below are the shipped ones.
+// `Palette` is no longer a second definition either: it is `SheetPalette`
+// through `asPalette`, and that is what one_palette_test guards.
 
 void main() {
   test('the light palette is the brief\'s, value for value', () {
     final p = Palette.light;
-    expect(p.background, const Color(0xFFF4F6F9));
-    expect(p.surface, const Color(0xFFFFFFFF));
-    expect(p.surfaceAlt, const Color(0xFFEDF1F5));
-    expect(p.textPrimary, const Color(0xFF172436));
-    expect(p.textSecondary, const Color(0xFF66758A));
-    expect(p.brand, const Color(0xFF2457A6));
+    expect(p.background, const Color(0xFFF4F2ED));
+    expect(p.surface, const Color(0xFFFCFBF8));
+    expect(p.surfaceAlt, const Color(0xFFFAF8F4));
+    expect(p.textPrimary, const Color(0xFF191814));
+    expect(p.textSecondary, const Color(0xFF3A3833));
+    expect(p.brand, const Color(0xFF191814));
     expect(p.accent, const Color(0xFF19A7A0));
-    expect(p.border, const Color(0xFFE2E8F0));
+    expect(p.border, const Color(0xFFDBD5C8));
   });
 
   test('the dark palette is the brief\'s, value for value', () {
     final p = Palette.dark;
-    expect(p.background, const Color(0xFF111827));
-    expect(p.surface, const Color(0xFF1B2636));
-    expect(p.surfaceAlt, const Color(0xFF243246));
-    expect(p.textPrimary, const Color(0xFFF1F5F9));
-    expect(p.textSecondary, const Color(0xFFA6B3C4));
-    expect(p.brand, const Color(0xFF6D9FEA));
+    expect(p.background, const Color(0xFF0B0B0A));
+    expect(p.surface, const Color(0xFF131312));
+    expect(p.surfaceAlt, const Color(0xFF111110));
+    expect(p.textPrimary, const Color(0xFFF3F0E8));
+    expect(p.textSecondary, const Color(0xFFB8B2A6));
+    expect(p.brand, const Color(0xFFE7E2D6));
     expect(p.accent, const Color(0xFF40C5B5));
-    expect(p.border, const Color(0xFF344256));
+    expect(p.border, const Color(0xFF262421));
   });
 
   test(
