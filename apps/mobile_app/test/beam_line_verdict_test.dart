@@ -9,12 +9,25 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
+import 'schedule_materials_fixture.dart';
 
 // The beam line screen says where the line stands, in the same words as the
 // beams list. A line that could not be designed must not open on a screen that
 // looks like it was, and a question must not look like a pass.
 
+/// A project that carries the grades and the fire period: the beam is designed
+/// and its cover is checked against the table, which is what a verdict needs.
+void projectWithFire({double hours = 2}) {
+  projectWithMaterials();
+  AppState.instance.project!.setValue('cover', 'fireHours', hours);
+}
+
 void main() {
+  // The grades are the project's: without them the line is not designed, and
+  // every screen below would be reading a refusal instead of a verdict.
+  setUp(projectWithFire);
+  tearDown(() => AppState.instance.project = null);
+
   Future<void> pumpScreen(WidgetTester tester, BuildingModel m) async {
     tester.view.physicalSize = const Size(360 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3.0;
@@ -113,13 +126,21 @@ void main() {
     expect(find.text('PASS'), findsNothing);
   });
 
-  testWidgets('with no project the screen keeps the app\'s own two hours', (
-    tester,
-  ) async {
-    AppState.instance.project = null;
+  testWidgets('a project with no fire period is blocked, not passed on the '
+      'app\'s own two hours', (tester) async {
+    // The app's two hours are the app's: beamFirePeriodHours hands them over
+    // only while there is no project at all, and a beam with no project has no
+    // grades and is not designed. Once the project exists, a fire period it
+    // does not state is a value nobody entered, and the strip names it instead
+    // of passing the line on the app's transcribed row.
+    projectWithMaterials();
     final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6]);
     await pumpScreen(tester, m);
-    expect(find.text('PASS'), findsOneWidget);
-    expect(find.text('REVIEW'), findsNothing);
+    expect(find.text('INPUT BLOCKED'), findsOneWidget);
+    expect(
+      find.textContaining('no fire period is set on the project'),
+      findsOneWidget,
+    );
+    expect(find.text('PASS'), findsNothing);
   });
 }
