@@ -8,6 +8,9 @@
 # and again p.4-56..4-58+, with 4-2-3 (torsion, 4-43..4-48) and 4-2-4
 # (bearing, 4-49) wedged between them. Page footers confirmed at both
 # ends (p.4-33 and p.4-56), so the offset is +80 throughout.
+# RULE: any number with a repeated digit run (4-2-2-2, 4-2-2-1) is read
+# digit by digit off the page and the four digits are written down before
+# the number is attached to a clause.
 # CORRECTION: the earlier claim that p.4-25 carries 4-2-2-1/2/3 is
 # withdrawn. PDF 105 prints "page 4-25" in its footer and its body is
 # beam-column joints, Eq [4-42]/[4-43]. Page assignments for 4-2-1-2-4,
