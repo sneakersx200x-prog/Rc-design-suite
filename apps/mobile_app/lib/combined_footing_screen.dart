@@ -416,6 +416,32 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         }),
         _numField(tr('fcu N/mm²'), i.fcu ?? 0, (v) => _set(i.copyWith(fcu: v))),
         _numField(tr('fy N/mm²'), i.fy ?? 0, (v) => _set(i.copyWith(fy: v))),
+        const SizedBox(height: 8),
+        // Which of these numbers are his and which are the code's. He has asked
+        // for that line about results since the first day («قولي إيه متحقق من
+        // الكود وإيه محسوب حسابي»); on inputs it matters more, because a code
+        // value he can edit is a code value he can get wrong.
+        //
+        // The bearing pressure says «entered by you», not «from the soil
+        // report», because that is what the code does: the pad, the cap and
+        // this footing all size on FootingsProject.config.qAllow, and the
+        // geotech module's per-layer pressure reaches no design yet. A label
+        // may only claim a source the code actually reads; one that claims
+        // more is worse than no label, because a reader stops checking it.
+        Text(
+          tr(
+            'q allowable: entered by you — the soil report\'s value belongs '
+            'here. f_cu, f_y: the project\'s. gamma_f 1.4, gamma_c 1.5: the '
+            'code\'s, not yours to set.',
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.4,
+            color: context.palette.muted,
+          ),
+        ),
       ]),
       _inputCard(tr('FOOTING'), [
         _numField(

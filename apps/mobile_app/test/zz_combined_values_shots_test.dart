@@ -65,4 +65,29 @@ void main() {
     );
     await _shoot(t, 'combined_values_360');
   });
+
+  testWidgets('combined footing: the inputs card says whose numbers they are',
+      (t) async {
+    CombinedFootingProject.shared.update(
+      const CombinedFootingInput(qAllKnm2: 150, fcu: 40, fy: 500),
+    );
+    t.view.physicalSize = const Size(360, 1200);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: CombinedFootingScreen(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('INPUTS'));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).first, const Offset(0, -600));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/combined_inputs_360.png'),
+    );
+  });
 }
