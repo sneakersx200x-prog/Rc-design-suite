@@ -2338,6 +2338,67 @@ const Map<String, String> _ar = {
   'Cover and bar diameter': 'الغطاء وقطر السيخ',
   'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is {1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries one 1040 mm for every diameter, which is this same rule at φ16 only': 'وصلة تراكب عند كل فاصل صب، تراكبين للسيخ: ١٫٣ L_d من ٤-٢-٥-٤-١ بند ج ص ٤-٥٨، محسوبة على φ{0} بتاع المجموعة دي. L_d عند φ{0} وfcu 30 وfy 400 = {1} مم، فالوصلة {2} مم والتراكبين {3} مم سيخ. الشيت بيحمل ١٠٤٠ مم لكل قطر، وهي نفس القاعدة عند φ16 بس',
   'Not entered: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: {0}.\nمفيش كاب متصمم: المقاومة q_cup ~ sqrt(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. دخّلهم في شاشة البلاطة مع f_y، والفحوصات تتملي.',
+
+  // The plan drawing sheet
+  'Plan':
+      'المسقط',
+  'Back':
+      'رجوع',
+  'Undo':
+      'تراجع',
+  'Redo':
+      'إعادة',
+  'SELECT':
+      'تحديد',
+  'WALL':
+      'حيطة',
+  'ERASE':
+      'مسح',
+  'GRID':
+      'شبكة',
+  'END':
+      'طرف',
+  'MID':
+      'منتصف',
+  'PERP':
+      'عمودي',
+  'ORTHO':
+      'قائم',
+  'FREE':
+      'حر',
+  'DONE':
+      'تم',
+  'Fit':
+      'ملء الشاشة',
+  'Zoom in':
+      'تكبير',
+  'Zoom out':
+      'تصغير',
+  'DRAWING SHEET · METRES':
+      'لوحة الرسم · بالمتر',
+  'Two taps draw a wall.':
+      'ضغطتان ترسمان حيطة.',
+  'One tap places a column.':
+      'ضغطة واحدة تحط عمود.',
+  'Tap a wall or a column to pick it.':
+      'اضغط حيطة أو عمود لتحديده.',
+  'Tap what should go.':
+      'اضغط اللي عايز تشيله.',
+  'Next point, or DONE to end the wall.':
+      'النقطة اللي بعدها، أو «تم» لإنهاء الحيطة.',
+  'Tap once for the start of a wall and once for its end. A column is one tap. The grid, the wall ends and the right angle catch the point for you.':
+      'اضغط مرة لبداية الحيطة ومرة لنهايتها. والعمود ضغطة واحدة. والشبكة وأطراف الحيطان والزاوية القائمة بيمسكوا النقطة بدالك.',
+  'DRAW THE PLAN':
+      'ارسم المسقط',
+  'walls':
+      'حيطة',
+  'columns':
+      'عمود',
+  'USE THE DRAWN COLUMNS':
+      'استخدم أعمدة الرسم',
+  'The drawn columns are not a complete grid':
+      'أعمدة الرسم مش شبكة كاملة',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
