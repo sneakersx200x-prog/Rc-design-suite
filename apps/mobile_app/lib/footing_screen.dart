@@ -654,13 +654,18 @@ class _FootingScreenState extends State<FootingScreen> {
       const SizedBox(height: 6),
       Row(
         children: [
-          Text(
-            tr('Allowable bearing kN/m2'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              color: context.palette.ink,
+          // The label takes the room that is left rather than pushing the row
+          // past the screen edge: with the refusal note beside it, this row
+          // overflowed by 73 px at 360 dp.
+          Expanded(
+            child: Text(
+              tr('Allowable bearing kN/m2'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: context.palette.ink,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -669,21 +674,21 @@ class _FootingScreenState extends State<FootingScreen> {
             _project.config.qAllow ?? 0,
             (v) => setState(() => _project.setAllowableBearing(v)),
           ),
-          if (_project.config.qAllow == null)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                tr('not entered: no footing is designed'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9,
-                  color: context.palette.fail,
-                ),
-              ),
-            ),
         ],
       ),
+      if (_project.config.qAllow == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            tr('not entered: no footing is designed'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              color: context.palette.fail,
+            ),
+          ),
+        ),
       const SizedBox(height: 12),
       SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 6),

@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/footing_screen.dart';
 
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
@@ -43,5 +46,37 @@ void main() {
     final a = FootingsConfig(assumedThicknessM: 0.60);
     final b = FootingsConfig(assumedThicknessM: 0.80);
     expect(a.assumedThicknessM, isNot(b.assumedThicknessM));
+  });
+
+  testWidgets('the three rows are on the INPUTS tab, with their cells', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
+    await tester.pumpAndSettle();
+    // The tab strip's own INPUTS is the only match on a fresh screen.
+    await tester.tap(find.text('INPUTS').first);
+    await tester.pumpAndSettle();
+
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .toList();
+    for (final label in [
+      'Working space',
+      'Blinding thickness',
+      'Assumed thickness for soil pressure',
+    ]) {
+      expect(texts.any((t) => t.contains(label)), isTrue, reason: label);
+    }
+    // Each row carries the cell it came from, so the number is checkable in one
+    // look against the workbook it came out of.
+    for (final cell in ['Inputs!C96', 'Inputs!C95', 'Inputs!C93']) {
+      expect(texts.any((t) => t.contains(cell)), isTrue, reason: cell);
+    }
+    // And the third says what it does in his own words from the sheet.
+    expect(texts.any((t) => t.contains('مفترض لحساب الوزن')), isTrue);
   });
 }
