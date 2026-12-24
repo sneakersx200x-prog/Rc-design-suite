@@ -26,6 +26,8 @@ import 'loads_fixture.dart';
 // tracks the hand solve only until a storey sits above the joint. These tests
 // are on the space frame, and they are the ones that would have caught it.
 void main() {
+  sectionMapTests();
+
   SpaceColumnMoment at(List<SpaceColumnMoment> m, int storey) =>
       m.firstWhere((e) => e.storey == storey);
 
@@ -87,6 +89,60 @@ void main() {
     expect(
       () => spaceColumnMoments(mf, other.frame.solve(), model),
       throwsArgumentError,
+    );
+  });
+}
+
+// The section map: the frame is solved on the sections the design is
+// converging on, and a band it cannot find is refused by name.
+void sectionMapTests() {
+  test('the frame takes its sections from the map it is given', () {
+    final model = BuildingModel(
+      xSpans: const [6.0],
+      ySpans: const [6.0],
+      floors: 2,
+      loads: loadsFor(2.0),
+    );
+    // Two storeys, a band of one storey each: C1-G1 and C1-G2.
+    final map = <String, int>{
+      for (final c in model.columns) '${c.id}-G1': 300,
+      for (final c in model.columns) '${c.id}-G2': 700,
+    };
+    final mf = frame3ForModel(model, columnSideMmByCode: map, floorsPerGroup: 1);
+    // A 300 mm column has I = 0.3^4/12 and a 700 mm one 0.7^4/12. The first
+    // storey's member must carry the first, the second storey's the second.
+    final first = mf.frame.members[mf.memberOfColumn[0][0]];
+    final second = mf.frame.members[mf.memberOfColumn[1][0]];
+    expect(first.inertiaY, closeTo(0.3 * 0.3 * 0.3 * 0.3 / 12, 1e-12));
+    expect(second.inertiaY, closeTo(0.7 * 0.7 * 0.7 * 0.7 / 12, 1e-12));
+    // And the area follows the same side, so the frame's axial stiffness is
+    // the design's column and not the model's default.
+    expect(first.areaM2, closeTo(0.09, 1e-12));
+    expect(second.areaM2, closeTo(0.49, 1e-12));
+  });
+
+  test('a band with no section is refused, with the column and the band named',
+      () {
+    final model = BuildingModel(
+      xSpans: const [6.0],
+      ySpans: const [6.0],
+      floors: 2,
+      loads: loadsFor(2.0),
+    );
+    // The second band is missing on purpose. A fallback to the model's default
+    // section is exactly what this refusal exists to stop.
+    final map = <String, int>{
+      for (final c in model.columns) '${c.id}-G1': 400,
+    };
+    expect(
+      () => frame3ForModel(model, columnSideMmByCode: map, floorsPerGroup: 1),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('storey 2'), contains('C1-G2')),
+        ),
+      ),
     );
   });
 }

@@ -1,5 +1,6 @@
 import 'beam_loads.dart';
 import 'building_model.dart';
+import 'column_sections.dart';
 import 'frame3d.dart';
 
 // The whole building as one 3D frame.
@@ -57,6 +58,14 @@ ModelFrame3 frame3ForModel(
   double fcuMpa = 30,
   double gRatio = 2.4,
   List<Frame3Load> loads = const [],
+  /// The column sections the design is converging on, keyed the way the plane
+  /// frame keys them: `C3-G2`, column C3 in storey band 2, cut by
+  /// [floorsPerGroup]. Passed in, they are the sections this frame is solved
+  /// with, and a band that is missing is refused by name: a frame solved on the
+  /// model's default section while the design converges on another one is a
+  /// frame that is not the frame it is designing.
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
 }) {
   final columns = model.columns;
   final levels = model.floors + 1;
@@ -106,9 +115,27 @@ ModelFrame3 frame3ForModel(
     final row = <int>[];
     for (var k = 0; k < columns.length; k++) {
       final c = columns[k];
-      final side = (model.columnSectionsMm['C${c.id}']?.$1 ??
-              model.columnSideM * 1000) /
-          1000;
+      final double side;
+      if (columnSideMmByCode != null) {
+        // The design's own sections, per storey band. The key comes from
+        // column_sections.dart, the same function the plane frame reads, so the
+        // two frames cannot look up different sections for one column.
+        final key = columnSectionKey(c.id, l, floorsPerGroup);
+        final mm = columnSideMmByCode[key];
+        if (mm == null || mm <= 0) {
+          throw StateError(
+            'column ${c.id}, storey ${l + 1} (band key "$key"): the section '
+            'map has no size for it. A frame solved on the default section '
+            'while the design converges on another is a frame that is not the '
+            'building being designed, so it is refused rather than guessed.',
+          );
+        }
+        side = mm / 1000.0;
+      } else {
+        side = (model.columnSectionsMm['C${c.id}']?.$1 ??
+                model.columnSideM * 1000) /
+            1000;
+      }
       final inertia = side * side * side * side / 12;
       row.add(members.length);
       members.add(
