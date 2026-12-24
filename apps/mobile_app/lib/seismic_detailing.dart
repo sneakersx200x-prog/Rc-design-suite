@@ -249,6 +249,19 @@ List<DetailingItem> detailingOpen(DuctilityLevel level) => [
       if (i.state != DetailingState.applied) i,
 ];
 
+/// How many of the grade's requirements this build carries, out of how many.
+/// The pair is printed beside R, because a number without its count reads as a
+/// verdict and a count reads as a list of work.
+({int applied, int all}) detailingCount(DuctilityLevel level) {
+  final items = [
+    for (final c in detailingClauses(level)) ...c.items,
+  ];
+  return (
+    applied: items.where((i) => i.state == DetailingState.applied).length,
+    all: items.length,
+  );
+}
+
 /// The sentence the page prints for a grade: the number, and the reason it is
 /// that number rather than the table's.
 String detailingReason(DuctilityLevel level) {
@@ -257,9 +270,8 @@ String detailingReason(DuctilityLevel level) {
     return 'كل اشتراطات $clauses محققة في هذه النسخة، فـ R بياخد قيمته من '
         'جدول (٨-٨) على ص١٥٥.';
   }
-  final open = detailingOpen(level).length;
-  final all = detailingClauses(level).fold<int>(0, (n, c) => n + c.items.length);
+  final c = detailingCount(level);
   return 'R = 4.25: البند ٦-٨-٢-١ بيربط R بالالتزام باشتراطات $clauses، و'
-      '$open من $all اشتراط مش منفّذ في البرنامج، فالالتزام مش موجود، واللي '
+      '${c.applied} من ${c.all} مطبّق في البرنامج، فالالتزام مش موجود، واللي '
       'ماحققش ٦-٨-٢-٢ بياخد ٨٥٪ من قيمة المطاولية المحدودة (٥٫٠ × ٠٫٨٥ = ٤٫٢٥).';
 }

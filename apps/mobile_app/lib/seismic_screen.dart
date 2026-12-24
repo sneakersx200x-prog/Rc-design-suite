@@ -21,6 +21,7 @@ import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
 import 'seismic_card.dart';
+import 'seismic_detailing.dart';
 import 'seismic_engine.dart';
 import 'seismic_project.dart';
 import 'seismic_zones.dart';
@@ -1974,8 +1975,10 @@ class _RWarning extends StatelessWidget {
                 child: Text(
                   held
                       ? tr('the grade and its detailing agree')
-                      : tr('{0} selected, and its detailing is not in the build')
-                          .replaceAll('{0}', gradeWord),
+                      : tr('{0}: {1} of {2} requirements met')
+                          .replaceAll('{0}', gradeWord)
+                          .replaceAll('{1}', '${detailingCount(level).applied}')
+                          .replaceAll('{2}', '${detailingCount(level).all}'),
                   style: style.meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
