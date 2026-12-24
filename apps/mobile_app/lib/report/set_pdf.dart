@@ -10,8 +10,9 @@ class ReportMember {
   const ReportMember({
     required this.title,
     required this.count,
-    required this.page,
+    this.page,
     this.verdicts = const [],
+    this.absentReason,
   });
 
   /// What the contents list calls this group of sheets.
@@ -31,8 +32,16 @@ class ReportMember {
     pw.Document doc,
     int firstSheet,
     int sheetCount,
-  )
+  )?
   page;
+
+  /// Set when the building has no such member: the set carries no sheet for it,
+  /// and the contents list says why. A set that silently has fewer pages cannot
+  /// be told from a set that lost one, and a page of nothing is a page of
+  /// nothing - so the absence is printed on the index and nowhere else.
+  final String? absentReason;
+
+  bool get absent => absentReason != null;
 }
 
 /// A whole floor as one document: a cover, then every sheet, numbered.
@@ -87,7 +96,8 @@ class SetPdfReport {
     doc.addPage(_cover(f, total, firstPage));
     var next = 2;
     for (final m in members) {
-      for (final page in m.page(f, doc, next, total)) {
+      if (m.absent) continue;
+      for (final page in (m.page ?? (_, __, ___, ____) => const [])(f, doc, next, total)) {
         doc.addPage(page);
         next++;
       }
@@ -148,7 +158,7 @@ class SetPdfReport {
                           // printed for it read "p 4 to 3": a number that is
                           // right about where the next group starts and wrong
                           // about this one. It says nothing instead.
-                          members[i].count == 0
+                          members[i].absent || members[i].count == 0
                               ? '—'
                               : members[i].count == 1
                               ? 'p ${firstPage[i]}'
@@ -159,11 +169,20 @@ class SetPdfReport {
                       pw.SizedBox(
                         width: 58,
                         child: pw.Text(
-                          '${members[i].count} ${members[i].count == 1 ? 'sheet' : 'sheets'}',
+                          members[i].absent
+                              ? 'not in set'
+                              : '${members[i].count} ${members[i].count == 1 ? 'sheet' : 'sheets'}',
                           style: f.t(8, color: ReportShell.muted),
                         ),
                       ),
-                      if (members[i].verdicts.isNotEmpty)
+                      if (members[i].absent)
+                        pw.Expanded(
+                          child: pw.Text(
+                            members[i].absentReason!,
+                            style: f.t(7.2, color: ReportShell.muted),
+                          ),
+                        )
+                      else if (members[i].verdicts.isNotEmpty)
                         // The counts run long, and a count clipped at the
                         // margin is a count nobody can read: it wraps.
                         pw.Expanded(
