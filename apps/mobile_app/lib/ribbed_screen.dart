@@ -35,8 +35,12 @@ class _RibbedScreenState extends State<RibbedScreen> {
           'incomplete') ==
       'complete';
 
-  /// The names of this screen's own inputs that the project has not set.
+  /// The names of this screen's own inputs that the project has not set, and
+  /// the loads it cannot design without: the ribbed panel used to be designed
+  /// on the workbook's reference loads, so it was a panel for the sheet's
+  /// building rather than this one.
   List<String> get _unset => [
+    if (AppState.instance.loadsResult == null) 'the design load',
     if (_in('shortSpanM') == null) 'short span',
     if (_in('longSpanM') == null) 'long span',
     if (_in('liveKnm2') == null) 'live load',
@@ -68,7 +72,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
       ),
       shortSpanM: short,
       longSpanM: long,
-      wuKnm2: computeLoads(referenceLoadsInputs())!.ultimate,
+      wuKnm2: AppState.instance.loadsResult!.ultimate,
       liveLoadKnm2: _in('liveKnm2')!,
       flangeComplete: _flangeComplete,
       toppingMm: _in('toppingMm')!,
