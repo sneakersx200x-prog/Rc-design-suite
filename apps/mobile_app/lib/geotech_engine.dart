@@ -497,6 +497,14 @@ const String kNoSoilRefusalAr =
     'مفيش جسات على المشروع — مفيش توصية ومفيش تصميم. ضيف جسة واكتب طبقاتها من '
     'تقرير الجسات، وساعتها بس يبدأ التصميم.';
 
+/// The sentence a sheet earns when the soil is his but the level is not: the
+/// bearing layer is *read off the founding level*, so without one there is no
+/// layer to name, and 2 m used to stand in for it and pick one anyway.
+const String kNoFoundingRefusalAr =
+    'منسوب التأسيس مش مدخل — التوصية متوقفة عليه، لأن طبقة الاستناد هي اللي عند '
+    'المنسوب ده. اكتب عمق التأسيس من رسومات المشروع أو من قرار المهندس، وساعتها '
+    'بس تطلع التوصية.';
+
 /// The rules, in order, first match wins. Each rule states its own basis so the
 /// screen can print it beside the result.
 ///
@@ -509,6 +517,9 @@ const String kNoSoilRefusalAr =
 FoundationRecommendation? recommendFoundation(FoundationInputs i) {
   if (i.boreholes.isEmpty) return null;
   if (soilIsSample(i.boreholes)) return null;
+  // No founding level, no layer to read: the whole verdict is read off this
+  // depth, so a default here is a verdict about another foundation.
+  if (i.foundingDepthM <= 0) return null;
   final reasons = <FoundationReason>[];
   final rejected = <FoundationReason>[];
   final gwt = i.boreholes.isEmpty

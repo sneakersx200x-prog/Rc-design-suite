@@ -302,14 +302,33 @@ void main() {
     // and opens the recommendation.
     await tester.enterText(find.byKey(const ValueKey('spt-0')), '7');
     await tester.pumpAndSettle();
-
-    // The recommendation is on the sheet as a chip, with the others beside it.
+    // The level is his too: the bearing layer is read off it, and nothing
+    // stands in for it.
+    final founding = find.byKey(const ValueKey('founding'));
     await tester.scrollUntilVisible(
-      find.text('لبشة'),
+      founding,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('لبشة').first);
+    await tester.enterText(founding, '2');
+    await tester.pumpAndSettle();
+
+    // The recommendation is on the sheet as a chip, with the others beside it.
+    // The chip is found by its key: the word alone also sits inside the reasons
+    // above it, and a tap on a sentence is not a tap on a control.
+    final raft = find.byKey(const ValueKey('pick-raft'));
+    await tester.scrollUntilVisible(
+      raft,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // The founding field still has the keyboard: the first tap after typing
+    // only takes the focus away, so it goes first and the chip gets the second.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(raft);
+    await tester.pumpAndSettle();
+    await tester.tap(raft);
     await tester.pumpAndSettle();
     expect(find.textContaining('اخترت'), findsWidgets);
     expect(find.byKey(const ValueKey('overrideReason')), findsOneWidget);
@@ -328,8 +347,35 @@ void main() {
     expect(saved, contains('المالك عايز لبشة'));
   });
 
+  testWidgets('soil without a founding level earns no recommendation', (
+    tester,
+  ) async {
+    final project = AppState.instance.startProjectIfNone('no founding');
+    project.setValue('slab', 'fcu', 35.0);
+    project.setValue('slab', 'fy', 460.0);
+    enterLoads();
+    enterCover();
+    // His own hole and his own numbers, and no founding level in the project
+    // at all: the field opens empty rather than on a depth nobody entered.
+    AppState.instance.touch(
+      'geotech',
+      'state',
+      '{"holes":[{"id":"BH-1","x":0,"y":0,"gwt":4,"groundLevel":12,'
+          '"layers":[{"from":0,"to":6,"kind":4,"cu":80,"gamma":18}]}],'
+          '"qAll":150}',
+    );
+    await _pump(tester);
+    expect(find.textContaining('منسوب التأسيس مش مدخل'), findsWidgets);
+    expect(find.text('مفيش توصية'), findsWidgets);
+    // And the field says so where he types, not only in a sentence above.
+    expect(find.textContaining('التوصية متوقفة عليه'), findsWidgets);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   test('the refusal sentence names what is wrong and what fixes it', () {
     expect(kSampleSoilRefusalAr, contains('عيّنة'));
     expect(kSampleSoilRefusalAr, contains('مش موقعك'));
+    expect(kNoFoundingRefusalAr, contains('منسوب التأسيس'));
+    expect(kNoFoundingRefusalAr, contains('طبقة الاستناد'));
   });
 }

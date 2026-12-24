@@ -95,7 +95,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
     // that has holes has them, and a project that cleared the sample opens
     // empty and waits for his.
     _holes = [...(decoded == null ? _sampleHoles() : decoded.holes)];
-    _founding = decoded?.founding ?? 2.0;
+    // No default: the bearing layer is read off this depth, so 2 m standing
+    // in for it picked a layer nobody asked for.
+    _founding = decoded?.founding ?? 0;
     _qAll = decoded?.qAll ?? 0;
     _load = decoded?.load ?? 0;
     _plan = decoded?.plan ?? 0;
@@ -208,7 +210,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
       }
       return _Stored(
         holes: holes,
-        founding: (m['founding'] as num?)?.toDouble() ?? 2.0,
+        founding: (m['founding'] as num?)?.toDouble() ?? 0,
         qAll: (m['qAll'] as num?)?.toDouble() ?? 0,
         load: (m['load'] as num?)?.toDouble() ?? 0,
         plan: (m['plan'] as num?)?.toDouble() ?? 0,
@@ -342,6 +344,17 @@ class _GeotechScreenState extends State<GeotechScreen> {
   /// True while the soil on the screen is the sample, not his site.
   bool get _sample => soilIsSample(_holes);
 
+  /// The one thing standing between him and a recommendation, in the order the
+  /// gates run. The sentence above the sheet and the card below it read the
+  /// same getter, so neither can name a reason the other does not have.
+  String get _refusalCause => _noHoles
+      ? kNoSoilRefusalAr
+      : _sample
+      ? kSampleSoilRefusalAr
+      : _founding <= 0
+      ? kNoFoundingRefusalAr
+      : '';
+
   FoundationRecommendation? get _recommendation => recommendFoundation(
     FoundationInputs(
       boreholes: _holes,
@@ -379,6 +392,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
   ElementStatus get _status {
     if (_noHoles) return ElementStatus.invalid;
     if (_sample) return ElementStatus.invalid;
+    if (_founding <= 0) return ElementStatus.invalid;
     if (_bearing.qAllKpa <= 0) return ElementStatus.invalid;
     final r = _recommendation;
     if (r == null) return ElementStatus.invalid;
@@ -431,9 +445,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           const SizedBox(height: MSpace.sm),
           Text(
-            isolateRuns(
-              r?.caveat ?? (_noHoles ? kNoSoilRefusalAr : kSampleSoilRefusalAr),
-            ),
+            isolateRuns(r?.caveat ?? _refusalCause),
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.6),
           ),
@@ -683,7 +695,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
             key: const ValueKey('founding'),
             label: 'عمق التأسيس (م)',
             value: _founding,
-            source: 'من اختيارك، وفوق منسوب المياه',
+            source: _founding <= 0
+                ? 'مش مدخل — التوصية متوقفة عليه'
+                : 'من اختيارك، وفوق منسوب المياه',
             onChanged: (v) {
               setState(() => _founding = v);
               _persist();
@@ -746,7 +760,12 @@ class _GeotechScreenState extends State<GeotechScreen> {
           // below are the design, and there is no site to design for. The
           // refusal is what the screen shows instead.
           if (r == null || _noHoles) ...[
-            _SampleRefusalCard(p: p, noHoles: _noHoles, onClear: _clearSample),
+            _RefusalCard(
+              p: p,
+              noHoles: _noHoles,
+              noFounding: !_noHoles && !_sample && _founding <= 0,
+              onClear: _sample ? _clearSample : null,
+            ),
             const SizedBox(height: MSpace.lg),
           ],
           if (r != null && !_noHoles) ...[
@@ -819,6 +838,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               children: [
                 for (final k in FoundationKind.values)
                   _Chip(
+                    key: ValueKey('pick-${k.name}'),
                     text: k == r.kind ? '${k.labelAr} · التوصية' : k.labelAr,
                     selected: _shownKind == k,
                     onTap: () {
@@ -1302,6 +1322,7 @@ class _StateChip extends StatelessWidget {
 
 class _Chip extends StatelessWidget {
   const _Chip({
+    super.key,
     required this.text,
     required this.selected,
     required this.onTap,
@@ -1833,14 +1854,21 @@ class _NumFieldState extends State<_NumField> {
 /// It sits where the recommendation and the pile would sit, because those are
 /// what it replaces: a type and a capacity computed from the app's own sample
 /// layers, printed as if they were his site.
-class _SampleRefusalCard extends StatelessWidget {
-  const _SampleRefusalCard({
+class _RefusalCard extends StatelessWidget {
+  const _RefusalCard({
     required this.p,
     this.noHoles = false,
+    this.noFounding = false,
     this.onClear,
   });
 
   final SheetPalette p;
+
+  /// True where his soil is on the screen and only the level is missing: a
+  /// third sentence, because the way out is the field above and not a button
+  /// here. Without it the card told a man with his own borehole that his
+  /// layers were the sample.
+  final bool noFounding;
 
   /// The way out, on the card itself: the refusal and what to do about it in
   /// the same place, not one on the sheet and the other in a tab.
@@ -1865,6 +1893,8 @@ class _SampleRefusalCard extends StatelessWidget {
           Text(
             noHoles
                 ? 'مفيش جسات — ضيف جستك'
+                : noFounding
+                ? 'منسوب التأسيس مش مدخل'
                 : 'الطبقات لسه عيّنة — عدّل بيانات طبقة أو ضيف جستك',
             style: MTypeSheet.of(context).item
                 .copyWith(color: p.review, fontWeight: FontWeight.w700),
@@ -1875,6 +1905,8 @@ class _SampleRefusalCard extends StatelessWidget {
               noHoles
                   ? 'مفيش توصية ولا سعة خازوق من غير جسة: ضيف جسة واكتب طبقاتها '
                         'من تقرير الجسات، وساعتها بس يبدأ التصميم.'
+                  : noFounding
+                  ? kNoFoundingRefusalAr
                   : kSampleSoilRefusalAr,
             ),
             style: MTypeSheet.of(context).item

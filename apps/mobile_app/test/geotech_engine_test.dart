@@ -312,4 +312,34 @@ void main() {
     );
     expect(p.notes.any((n) => n.contains('خارج المدى')), isTrue);
   });
+
+  test('no founding level, no verdict: the layer is read off the depth', () {
+    const soil = [
+      Borehole(
+        id: 'BH-1',
+        xM: 0,
+        yM: 0,
+        gwtDepthM: 4,
+        layers: [
+          SoilLayer(fromM: 0, toM: 6, kind: SoilKind.clay, cuKpa: 80),
+          SoilLayer(fromM: 6, toM: 15, kind: SoilKind.sand, phiDeg: 32),
+        ],
+      ),
+    ];
+    FoundationRecommendation? at(double depth) => recommendFoundation(
+      FoundationInputs(
+        boreholes: soil,
+        foundingDepthM: depth,
+        allowableBearingKpa: 200,
+      ),
+    );
+    // 2 m sits in the clay, 8 m in the sand: the depth decides the verdict,
+    // which is why it cannot be supplied by the code.
+    expect(at(0), isNull);
+    expect(at(-1), isNull);
+    expect(at(2), isNotNull);
+    // And the depth chooses the layer the verdict stands on.
+    expect(at(2)!.bearingLayer!.kind, SoilKind.clay);
+    expect(at(8)!.bearingLayer!.kind, SoilKind.sand);
+  });
 }

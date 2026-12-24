@@ -61,6 +61,7 @@ void main() {
     // His own soil, with no layer at the founding level: the one case where
     // the assumption line is the sentence that carries the weight.
     await tester.enterText(find.byKey(const ValueKey('spt-0')), '7');
+    await tester.enterText(find.byKey(const ValueKey('founding')), '2');
     await tester.pumpAndSettle();
 
     // The engine's sentence, as the sheet's caveat source.
@@ -172,5 +173,50 @@ void main() {
     // sentence; what is checked instead is that the sheet prints the engine's
     // line at all (below) and that every word it drew sits inside the page
     // box (above).
+  });
+
+  test('a sheet is not written without a founding level', () async {
+    AppState.instance.project = null;
+    final project = AppState.instance.startProjectIfNone('no founding sheet');
+    project.setValue('slab', 'fcu', 35.0);
+    project.setValue('slab', 'fy', 460.0);
+    enterLoads();
+    enterCover();
+    // His own hole, his own numbers, no founding level: the page would have to
+    // name a bearing layer at a depth nobody entered.
+    AppState.instance.touch(
+      'geotech',
+      'state',
+      '{"holes":[{"id":"BH-1","x":0,"y":0,"gwt":4,"groundLevel":12,'
+          '"layers":[{"from":0,"to":6,"kind":4,"cu":80,"gamma":18}]}],'
+          '"qAll":150}',
+    );
+    expect(
+      GeotechPdfReport.fromProject(
+        projectName: 'no founding sheet',
+        revision: 'A',
+        date: DateTime(2026, 1, 1),
+        isDemo: false,
+      ),
+      isNull,
+    );
+    // And with the level in the project, the page is written.
+    AppState.instance.touch(
+      'geotech',
+      'state',
+      '{"holes":[{"id":"BH-1","x":0,"y":0,"gwt":4,"groundLevel":12,'
+          '"layers":[{"from":0,"to":6,"kind":4,"cu":80,"gamma":18}]}],'
+          '"founding":2,"qAll":150}',
+    );
+    expect(
+      GeotechPdfReport.fromProject(
+        projectName: 'no founding sheet',
+        revision: 'A',
+        date: DateTime(2026, 1, 1),
+        isDemo: false,
+      ),
+      isNotNull,
+    );
+    await Future<void>.delayed(Duration.zero);
   });
 }

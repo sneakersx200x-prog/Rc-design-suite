@@ -93,7 +93,10 @@ class GeotechPdfReport {
       qbCapKpa: num_('pileQbCap', 0),
     );
     final pile = pileCapacity(inputs);
-    final founding = num_('founding', 2);
+    // No default: a sheet that names a bearing layer on a depth nobody entered
+    // is a sheet about another foundation.
+    final founding = num_('founding', 0);
+    if (founding <= 0) return null;
     // The soil's own verdict, from the same engine call the screen makes.
     final recommendation = recommendFoundation(
       FoundationInputs(
