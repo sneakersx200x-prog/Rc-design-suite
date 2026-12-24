@@ -10,7 +10,6 @@
 //
 // Pure Dart: no Flutter, no file, no screen state.
 
-import 'dart:math' as math;
 
 import 'beam_loads.dart';
 import 'building_model.dart';
@@ -233,44 +232,23 @@ double _tributary(double here, List<double> lines) {
   return total;
 }
 
-/// The yield-line share of one panel, per metre of a beam whose span is
-/// [spanM].
-///
-/// The panel is S by L with S the short side. The 45 degree lines leave the
-/// TRIANGLE against the short edge, so the beam whose span is the short
-/// dimension carries it: total w·S²/4, per metre w·S/4. The beam whose span is
-/// the long dimension carries the trapezoid: total w·S(2L − S)/4, per metre
-/// w·S(2L − S)/(4L). Two of each around a panel add up to the panel's own load
-/// to the digit.
-///
-/// Note what that closure cannot do: it holds for the swapped assignment too,
-/// because either way the two shares fill the panel. The floor balance below
-/// is therefore a guard against a lost or doubled panel, not evidence that the
-/// split is the right way round. What settles the split is the geometry of the
-/// region adjacent to each edge, which is what this function encodes.
-double yieldLinePerMetre(
-  double w,
-  double spanM,
-  double panelWidth,
-  double panelDepth,
-) {
-  final s = math.min(panelWidth, panelDepth);
-  final l = math.max(panelWidth, panelDepth);
-  if (s <= 0 || l <= 0) return 0;
-  final spanIsLong = (spanM - l).abs() <= (spanM - s).abs();
-  return spanIsLong ? w * s * (2 * l - s) / (4 * l) : w * s / 4;
-}
-
 /// The whole calculation, from the model's own geometry.
 ///
 /// A line does not carry its full tributary width. The slab is two-way, and
 /// loading both directions at full tributary counts the floor twice: his plan
 /// is 15 m by 12 m, and each direction's full tributary covers the whole
-/// 180 m2. What reaches a line is its shear share of the panel, his Q, which
-/// is the shear-equivalent: Qx and Qy add up to the panel's own load, so the
-/// sum of every line's load equals the floor's load. The beam design keeps
-/// using P, the moment-equivalent, because that is what a beam's moment is
-/// designed on. They are different quantities for different jobs.
+/// 180 m2. What reaches a line is his Beams!Q, the shear-equivalent share of
+/// the panels beside the span, computed by the one rule in
+/// slab_load_distribution.dart that the beam design and the model's own beam
+/// lines read too. The beam design keeps using P, the moment-equivalent,
+/// because that is what a beam's moment is designed on.
+///
+/// The balance below is a measurement, not a promise. Q adds up to the panel's
+/// own load only while its first branch governs: at r = L/S above about 1.06
+/// the r^4 branch is larger, and on this plan (5.0 x 6.0 panels, r = 1.2) the
+/// four edges of a panel sum to 1.091 times the panel. So a positive
+/// [FrameLoadResult.balancePercent] here is the sheet's own inflation, not a
+/// lost or doubled panel, and the two cases have to be told apart by size.
 FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   final xs = model.xLines, ys = model.yLines;
   final beamSelfKnm = model.beamWidthM * model.beamDepthM * 25.0;
@@ -301,33 +279,14 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
     final trib = alongX
         ? _tributary(ys[index - 1], ys)
         : _tributary(xs[index - 1], xs);
+    // The applied share, at the screen's own unfactored load: his Q from the
+    // one rule in slab_load_distribution.dart, the same function the beam
+    // design and the model's beam lines read. A line with no panel beside a
+    // span gets no share, and the balance check below is what says so.
+    final appliedShare = computeBeamLineLoads(model, beamLine, totalKnm2);
     var start = 0.0;
     for (var k = 0; k < beamLine.beams.length; k++) {
-      // Q, the shear-equivalent share of the panels beside this span. A line
-      // outside the slab falls back to its tributary, and says so.
-      // The share from the panels beside this span, by yield lines.
-      final spanStart = start;
-      final spanM = beamLine.beams[k].spanM;
-      var perMetre = 0.0;
-      var found = false;
-      for (final panel in model.panels) {
-        final adjacent = alongX
-            ? ((panel.y0 - ys[index - 1]).abs() < 1e-9 ||
-                      (panel.y1 - ys[index - 1]).abs() < 1e-9) &&
-                  (panel.x0 - spanStart).abs() < 1e-9
-            : ((panel.x0 - xs[index - 1]).abs() < 1e-9 ||
-                      (panel.x1 - xs[index - 1]).abs() < 1e-9) &&
-                  (panel.y0 - spanStart).abs() < 1e-9;
-        if (!adjacent) continue;
-        perMetre += yieldLinePerMetre(
-          totalKnm2,
-          spanM,
-          panel.x1 - panel.x0,
-          panel.y1 - panel.y0,
-        );
-        found = true;
-      }
-      if (!found) perMetre = trib * totalKnm2;
+      final perMetre = appliedShare?.shearKNm[k] ?? 0.0;
       lines.add(
         FrameLoadLine(
           name: '${beamLine.name}-${k + 1}',

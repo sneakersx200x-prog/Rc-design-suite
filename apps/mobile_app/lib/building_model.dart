@@ -8,6 +8,7 @@
 
 import 'beam_loads.dart';
 import 'design/site_geometry.dart';
+import 'slab_load_distribution.dart';
 import 'layout_engine.dart';
 import 'load_model.dart';
 
@@ -61,19 +62,41 @@ class BeamNode {
     required this.spanM,
     required this.tributaryWidthM,
     required this.lineLoadKNm,
+    this.slabMomentKNm,
+    this.slabShearKNm,
+    this.fromPanels = false,
   });
   final String id;
   final String axis;
   final double spanM;
   final double tributaryWidthM;
 
-  /// The line load, or null while the project has no design load.
+  /// The load that reaches the frame and the columns, kN/m: his Beams!Q, the
+  /// shear-equivalent share of the panels beside this span. It is the share
+  /// rather than the tributary width times the areal load, because the slab is
+  /// two-way and the full tributary in both directions counts the floor twice.
+  ///
+  /// Null while the project has no design load.
   final double? lineLoadKNm;
+
+  /// His Beams!P on this span, the moment-equivalent share, which is what the
+  /// beam's moment is designed on. Null with [lineLoadKNm].
+  final double? slabMomentKNm;
+
+  /// His Beams!Q on this span, the same number as [lineLoadKNm] where both are
+  /// computed, kept so the shear side reads the rule directly.
+  final double? slabShearKNm;
+
+  /// False when no panel touches the span: the shares are then absent rather
+  /// than zero, and a caller can say the line carries no slab.
+  final bool fromPanels;
 
   /// The moment a fully loaded simple span carries, w L² / 8, which is the
   /// number the beam design will start from. Null with the line load.
   double? get simpleMomentKNm {
-    final w = lineLoadKNm;
+    // The moment is designed on his P, not on the shear share that reaches the
+    // columns: two different equivalent loads for two different jobs.
+    final w = slabMomentKNm ?? lineLoadKNm;
     return w == null ? null : w * spanM * spanM / 8;
   }
 }
@@ -636,11 +659,26 @@ class BuildingModel {
     return out;
   }
 
-  /// A beam on a grid line between two adjacent lines of columns. Its tributary
-  /// width is half the bay on each side, which is where its line load comes
-  /// from; the span is the distance between the columns it sits on.
+  /// The panels as plain geometry, so the one distribution rule can be asked
+  /// about them without going back through the model.
+  List<SlabPanelGeometry> get slabPanels => [
+    for (final p in panels)
+      SlabPanelGeometry(x0: p.x0, x1: p.x1, y0: p.y0, y1: p.y1),
+  ];
+
+  /// A beam on a grid line between two adjacent lines of columns.
+  ///
+  /// Its load is not its tributary width times the areal load. The slab is
+  /// two-way: in this plan the X lines' tributaries add up to the whole depth
+  /// and the Y lines' to the whole width, so both directions at full tributary
+  /// carry the floor twice. What each line carries is his Beams!Q, the
+  /// shear-equivalent share of the panels beside the span, computed by
+  /// [slabShareOnBeam] in slab_load_distribution.dart. [tributaryWidthM] stays
+  /// as geometry, for the plan and for a line outside the slab.
   List<BeamNode> get beams {
     final xs = xLines, ys = yLines;
+    final geometry = slabPanels;
+    final wu = designLoadKnm2;
     final out = <BeamNode>[];
     var k = 1;
     // Beams running in X, one per grid line in Y, between adjacent X lines.
@@ -648,16 +686,26 @@ class BuildingModel {
       final down = j == 0 ? 0.0 : ySpans[j - 1] / 2;
       final up = j == ys.length - 1 ? 0.0 : ySpans[j] / 2;
       final width = down + up;
+      final shares = beamLineShares(
+        xLines: xs,
+        yLines: ys,
+        alongX: true,
+        gridIndex: j,
+        panels: geometry,
+        wuKnm2: wu,
+      );
       for (var i = 0; i < xSpans.length; i++) {
+        final share = shares[i];
         out.add(
           BeamNode(
             id: 'B$k',
             axis: 'X',
             spanM: xSpans[i],
             tributaryWidthM: width,
-            lineLoadKNm: designLoadKnm2 == null
-                ? null
-                : width * designLoadKnm2!,
+            lineLoadKNm: share.shearKnm,
+            slabMomentKNm: share.momentKnm,
+            slabShearKNm: share.shearKnm,
+            fromPanels: share.fromPanels,
           ),
         );
         k++;
@@ -668,16 +716,26 @@ class BuildingModel {
       final left = i == 0 ? 0.0 : xSpans[i - 1] / 2;
       final right = i == xs.length - 1 ? 0.0 : xSpans[i] / 2;
       final width = left + right;
+      final shares = beamLineShares(
+        xLines: xs,
+        yLines: ys,
+        alongX: false,
+        gridIndex: i,
+        panels: geometry,
+        wuKnm2: wu,
+      );
       for (var j = 0; j < ySpans.length; j++) {
+        final share = shares[j];
         out.add(
           BeamNode(
             id: 'B$k',
             axis: 'Y',
             spanM: ySpans[j],
             tributaryWidthM: width,
-            lineLoadKNm: designLoadKnm2 == null
-                ? null
-                : width * designLoadKnm2!,
+            lineLoadKNm: share.shearKnm,
+            slabMomentKNm: share.momentKnm,
+            slabShearKNm: share.shearKnm,
+            fromPanels: share.fromPanels,
           ),
         );
         k++;

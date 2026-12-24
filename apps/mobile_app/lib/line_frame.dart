@@ -208,7 +208,10 @@ LineFrameMesh buildLineFrame(
   // null here reaches the convergence loop as "nothing changed" and is read as
   // a settled design. The result is nullable in this tree, and a beam the
   // engine will not design is the same refusal, so both arrive here.
-  final designLoad = design?.designLoadKNm;
+  // The weight side, his Q, not the moment envelope: the frame carries what
+  // the building weighs, and P is inflated by 4/3 to preserve a peak moment.
+  // The space frame reads the same field, so the two can be put side by side.
+  final designLoad = design?.frameLoadKNm;
 
   // The beam did not design at all - no grades, no loads: a refusal, not a
   // crash. The line is left out of the frame set and the column under it is

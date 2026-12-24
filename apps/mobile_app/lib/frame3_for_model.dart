@@ -136,7 +136,8 @@ ModelFrame3 frame3ForModel(
     // than given zero: a beam carrying nothing is a beam that is not there, and
     // the column design refuses the whole model on that input anyway.
     if (design == null) continue;
-    final w = design.designLoadKNm;
+    // His Q, not P: the frame carries weight, and P is a moment envelope.
+    final w = design.frameLoadKNm;
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
     final inertia = beamB * depth * depth * depth / 12;
     final alongX = line.axis.toLowerCase().contains('x');

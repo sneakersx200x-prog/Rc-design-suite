@@ -38,13 +38,18 @@ void main() {
     final x1Share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
     final x2Share = 1.4 * x2.slabDeadKnm + 1.6 * x2.liveKnm;
     expect(x2Share, closeTo(2 * x1Share, 0.1));
-    // The Y line, whose span is the long side, takes the trapezoid:
-    // wu x S(2L - S) / (4L) = 12.853 x 5 x 7 / 24 = 18.74 kN/m.
+    // The Y line, whose span is the long side, takes his Q: the larger of the
+    // trapezoid wu x S(2L - S)/(4L) = 18.74 and the r^4 branch
+    // wu x S/2 x r^4/(1 + r^4) = 21.68 kN/m. On a 5.0 x 6.0 panel the r^4
+    // branch wins, which is the sheet's own expression and the reason the
+    // floor balance below is not zero.
     final y1 = r.lines.firstWhere((l) => l.name == 'Y1-1');
-    expect(1.4 * y1.slabDeadKnm + 1.6 * y1.liveKnm, closeTo(18.74, 0.05));
-    // His Q is right on X to the digit and 15.7 per cent high on Y.
+    expect(1.4 * y1.slabDeadKnm + 1.6 * y1.liveKnm, closeTo(21.68, 0.05));
+    // And what the screen prints beside it is the same number now, not a
+    // second answer: both come from the one rule.
     expect(x1.hisQKnm, closeTo(16.07, 0.05));
     expect(y1.hisQKnm, closeTo(21.68, 0.05));
+    expect(1.4 * y1.slabDeadKnm + 1.6 * y1.liveKnm, closeTo(y1.hisQKnm, 1e-9));
     expect(x2.wallKnm, 0);
   });
 
@@ -60,10 +65,14 @@ void main() {
     final y = r.lines.firstWhere((l) => l.name.startsWith('Y'));
     // The shares, unfactored, before the factors are applied.
     expect(x.slabDeadKnm + x.liveKnm, closeTo(w * 5 / 4, 0.01));
-    expect(y.slabDeadKnm + y.liveKnm, closeTo(w * 5 * 7 / 24, 0.01));
-    // And the floor balance closes with either assignment, which is why this
-    // per-line check is the guard and the floor total is not.
-    expect(r.appliedSlabKN, closeTo(r.expectedSlabKN, 0.01));
+    // The long direction takes the larger of the trapezoid and the r^4 branch:
+    // w x 5/2 x 2.0736/3.0736 = 15.00, against the trapezoid's 12.97.
+    expect(y.slabDeadKnm + y.liveKnm, closeTo(w * 5 / 2 * 2.0736 / 3.0736, 0.01));
+    // Which is why one panel's four edges do not add up to the panel: two
+    // short edges at 11.12 over 5 m plus two long edges at 15.00 over 6 m is
+    // 291.2 kN against the panel's 266.85, 1.091 times. The sheet's own
+    // expressions do that, and the number is measured, not tuned.
+    expect(r.appliedSlabKN / r.expectedSlabKN, closeTo(1.0913, 0.001));
   });
 
   test('the frame is loaded from the same load model as the beams', () {
@@ -86,9 +95,13 @@ void main() {
     // much rather than hiding it.
     expect(r.floorAreaM2, closeTo(180, 1e-9));
     expect(r.expectedSlabKN, closeTo(180 * 12.853, 0.1));
-    // The balance closes by construction on the yield-line split.
-    expect(r.appliedSlabKN, closeTo(r.expectedSlabKN, 0.01));
-    expect(r.balancePercent.abs(), lessThan(0.001));
+    // His Q is not the floor's load divided out. On 5.0 x 6.0 panels the r^4
+    // branch beats the trapezoid on the long edges, so the edges carry 1.091
+    // times the panel and the screen prints +9.1 per cent. Pinning the sign
+    // and the size: a balance that drifted to zero would mean the rule had
+    // been quietly replaced by one that divides the load out.
+    expect(r.appliedSlabKN / r.expectedSlabKN, closeTo(1.0913, 0.001));
+    expect(r.balancePercent, closeTo(9.13, 0.1));
   });
 
   test('dead and live are combined with the factors that are shown', () {

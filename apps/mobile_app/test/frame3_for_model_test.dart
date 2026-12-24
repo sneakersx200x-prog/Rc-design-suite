@@ -33,7 +33,10 @@ void main() {
     expect(sumY, closeTo(mf.totalLoadKN, 0.5), reason: 'gravity must balance');
     expect(sumX, closeTo(0, 0.5), reason: 'nothing pushes sideways yet');
     expect(sumZ, closeTo(0, 0.5));
-    expect(mf.totalLoadKN, greaterThan(20000));
+    // His Q, not the tributary: 18,675.8 kN over six levels, against the
+    // 21,368.3 the full-tributary line loads put on it. Both balance here,
+    // which is why the balance alone could never find the double count.
+    expect(mf.totalLoadKN, closeTo(18675.8, 1.0));
   });
 
   test('a push at one corner of the roof reaches every column', () {
