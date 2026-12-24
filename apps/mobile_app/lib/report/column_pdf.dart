@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -333,7 +335,8 @@ class ColumnPdfReport {
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
       note:
-          'The section to scale, the main bars as placed and the stirrup around them. '
+          'To scale: the bars as placed, the link hooked at 135 degrees, and the '
+          'corner bars ringed. '
           'The bars are drawn where the layout puts them, not to their own scale.',
     );
   }
@@ -432,7 +435,7 @@ class ColumnPdfReport {
   void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
     final g = group;
     final b = g.bMm, h = g.hMm;
-    const pad = 34.0;
+    const pad = 16.0;
     final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
     final w = b * scale, d = h * scale;
     final ox = (size.x - w) / 2, oy = (size.y - d) / 2;
@@ -452,6 +455,20 @@ class ColumnPdfReport {
       ..setColor(DrawingPalette.links)
       ..setLineWidth(DrawingPalette.strokeLinks)
       ..drawRect(ox + sInset, oy + sInset, w - 2 * sInset, d - 2 * sInset)
+      ..strokePath();
+
+    // The stirrup's hook, at 135 degrees: a closed rectangle reads as an open
+    // link, and the hook is the detail a bar bender works to.
+    final hookLen = math.max(6.0, 9 * g.stirrupDiaMm * scale);
+    final hx = ox + w - sInset;
+    final hy = oy + d - sInset;
+    canvas
+      ..setColor(DrawingPalette.links)
+      ..setLineWidth(DrawingPalette.strokeLinks)
+      ..moveTo(hx, hy)
+      ..lineTo(hx - hookLen, hy)
+      ..moveTo(hx - hookLen, hy)
+      ..lineTo(hx - hookLen + hookLen * 0.7071, hy - hookLen * 0.7071)
       ..strokePath();
 
     // Main bars: the ones along each face, inset a cover plus half a bar.
@@ -478,8 +495,32 @@ class ColumnPdfReport {
       }
     }
     canvas.fillPath();
+    // The four corner bars carry a second ring: the same bar in the corner and
+    // in the face are the same bar to the schedule and not the same bar to the
+    // man fixing them.
+    canvas
+      ..setColor(DrawingPalette.mainSteel)
+      ..setLineWidth(0.7);
+    for (final x in [ox + barInset, ox + w - barInset]) {
+      for (final y in [oy + barInset, oy + d - barInset]) {
+        canvas.drawEllipse(x, y, r * 2.2, r * 2.2);
+      }
+    }
+    canvas.strokePath();
 
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
+    // The ratio the section is printed at. "To scale" in a caption is not a
+    // scale: a reader who wants to measure the drawing needs to know what one
+    // millimetre of paper is.
+    canvas
+      ..setColor(ReportShell.muted)
+      ..drawString(
+        font,
+        6.6,
+        '1:${(1 / (scale * 0.3528)).round()}',
+        ox + 2,
+        oy - 10,
+      );
     canvas
       ..setColor(ink)
       ..setLineWidth(0.5)
