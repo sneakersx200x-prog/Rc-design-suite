@@ -6,6 +6,14 @@ import 'package:astruct/report/set_for_app.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_store.dart';
 
+/// Seeding for a test: rows go in one at a time, through the only writer the
+/// app has, so a test cannot set up a state the app could not reach.
+void seedWalls(List<WallInput> walls) {
+  for (final w in walls) {
+    saveWallRow(w);
+  }
+}
+
 // A default is what a screen opens on, not something a page prints as the
 // project's. The four demo walls were printed as his walls on the schedule page,
 // in the PDF set and in the DXF set; these tests hold the three shut.
@@ -31,7 +39,7 @@ void main() {
 
   test('the walls he typed are the ones scheduled', () {
     AppState.instance.project = Project(name: 'مشروع');
-    saveWalls([
+    seedWalls([
       const WallInput(
         id: 'W9',
         x0: 0,
@@ -67,7 +75,7 @@ void main() {
 
   test('the PDF set carries a page for the wall he typed', () {
     AppState.instance.project = Project(name: 'مشروع');
-    saveWalls([
+    seedWalls([
       const WallInput(
         id: 'W9',
         x0: 0,

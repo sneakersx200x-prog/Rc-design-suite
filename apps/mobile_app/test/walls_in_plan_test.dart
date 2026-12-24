@@ -9,6 +9,14 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_store.dart';
 
+/// Seeding for a test: rows go in one at a time, through the only writer the
+/// app has, so a test cannot set up a state the app could not reach.
+void seedWalls(List<WallInput> walls) {
+  for (final w in walls) {
+    saveWallRow(w);
+  }
+}
+
 // A wall is drawn where the plan says it stands, and nowhere else. A row with
 // no place is still designed - the code does not need to know where a wall is -
 // but the 3D does not invent a place for it.
@@ -95,7 +103,7 @@ void main() {
 
   test('the project keeps the place, and reads it back', () {
     AppState.instance.project = Project(name: 'test');
-    saveWalls([wall(x0: 1.5, y0: 0, x1: 4.5, y1: 0), wall(id: 'W2')]);
+    seedWalls([wall(x0: 1.5, y0: 0, x1: 4.5, y1: 0), wall(id: 'W2')]);
     final raw = AppState.instance.project!.modules['walls']!['list'] as String;
     final decoded = jsonDecode(raw) as List;
     expect(decoded.length, 2);

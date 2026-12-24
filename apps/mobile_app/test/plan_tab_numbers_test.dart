@@ -12,6 +12,14 @@ import 'package:astruct/walls_store.dart';
 
 import 'app_frame.dart';
 
+/// Seeding for a test: rows go in one at a time, through the only writer the
+/// app has, so a test cannot set up a state the app could not reach.
+void seedWalls(List<WallInput> walls) {
+  for (final w in walls) {
+    saveWallRow(w);
+  }
+}
+
 // Every number on the plan tab, held to the source it claims to come from. The
 // model the tab draws from is the model the test reads: the screen exposes it,
 // so the test is not a second copy of the arithmetic and cannot drift from it.
@@ -69,7 +77,7 @@ void main() {
       await AppState.instance.flush();
       // Two walls with a place and one without: the drawing shows two, the
       // project holds three, and the label has to say which it is counting.
-      saveWalls([_wall('W1'), _wall('W2'), _wall('W3', placed: false)]);
+      seedWalls([_wall('W1'), _wall('W2'), _wall('W3', placed: false)]);
     });
   }
 

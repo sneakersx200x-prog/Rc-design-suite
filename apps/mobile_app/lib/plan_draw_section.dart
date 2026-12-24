@@ -71,8 +71,9 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     final line = _drawn.isEmpty ? null : _drawn.last;
     if (line == null) return;
     final walls = projectWalls() ?? const <WallInput>[];
-    final written = [...walls, wallFromLine(line, walls.length + 1)];
-    saveWalls(written);
+    // One row at a time, read at the moment of the write: the walls screen
+    // writes the same key, and a list held across screens loses a row.
+    saveWallRow(wallFromLine(line, walls.length + 1));
     // A write with no project open is a write nowhere, and the section says so
     // rather than reporting a wall that is not there.
     final after = projectWalls();
@@ -128,9 +129,12 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
         b: Offset(b.x, b.y),
         kind: PlanLineKind.wall,
       );
-      added.add(wallFromLine(line, walls.length + added.length + 1));
+      final row = wallFromLine(line, walls.length + added.length + 1);
+      added.add(row);
+      // Each side is its own row, written on its own: the same store call the
+      // walls screen makes, so neither can write over the other's row.
+      saveWallRow(row);
     }
-    saveWalls([...walls, ...added]);
     final after = projectWalls();
     if (after == null || after.length == walls.length) {
       setState(() => _note = tr('no project open: the wall was not written'));
