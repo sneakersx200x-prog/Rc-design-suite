@@ -20,7 +20,18 @@ import 'package:astruct/footing_screen.dart';
 import 'app_frame.dart';
 
 /// The footing the DETAIL tab says it is showing, read from its section label.
-String _detailCode(WidgetTester tester) {
+///
+/// The card is long enough that its SECTION header is below the fold on this
+/// phone, and a ListView builds the rows it can see: the label is scrolled to
+/// rather than assumed to be built. A finder that misses a widget the screen
+/// does render is the same class of mistake as a test writing a key nothing
+/// reads - the test is looking at a thing that moved.
+Future<String> _detailCode(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text('SECTION'),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
   final label = tester
       .widgetList<SectionLabel>(find.byType(SectionLabel))
       .firstWhere((l) => l.text == 'SECTION');
@@ -106,7 +117,10 @@ void main() {
     );
     await tester.tap(find.text(worst.code).first);
     await tester.pumpAndSettle();
-    expect(_detailCode(tester), worst.code);
+    // The row opens on the footings tab; the section is the DETAIL tab's.
+    await tester.tap(find.text('DETAIL'));
+    await tester.pumpAndSettle();
+    expect(await _detailCode(tester), worst.code);
     expect(_drawnB(tester), closeTo(worst.sizeBM, 1e-9));
   });
 
@@ -118,7 +132,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('DETAIL'));
     await tester.pumpAndSettle();
-    expect(_detailCode(tester), isNotEmpty);
+    expect(await _detailCode(tester), isNotEmpty);
   });
 
   testWidgets('the inputs tab carries the columns the design came from', (
@@ -167,8 +181,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // The first row's load, doubled, with Arabic-Indic digits because that is
-    // what his keyboard types.
-    final field = find.text('1500').first;
+    // what his keyboard types. The number is the load chain's own for that
+    // column, not the 1500 the four starter rows used to carry.
+    final first = FootingsProject.shared.columns.first;
+    final field = find.text(first.puKN.toStringAsFixed(0)).first;
     await tester.enterText(field, '٣٠٠٠');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
