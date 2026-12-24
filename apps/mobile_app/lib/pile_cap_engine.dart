@@ -392,7 +392,14 @@ class PileCapDesign {
     spacingY = barsY <= 1 ? 0 : (i.lengthMm - 2 * i.coverMm) / (barsY - 1);
     asProvidedX = barsX * _barArea(i.bottomBarMm);
     asProvidedY = barsY * _barArea(i.bottomBarMm);
-    final clearFloor = math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm);
+    // cl 7-3-3-1 item ب: the clear distance is the greater of 25 mm, the bar
+    // diameter and 1.5 times the largest aggregate. The 25 mm is the floor the
+    // clause prints for a bar in a section; without it a cap could clear the
+    // aggregate and still leave a distance no vibrator reaches.
+    final clearFloor = math.max(
+      25.0,
+      math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm),
+    );
     bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
     bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
 
@@ -687,7 +694,8 @@ class PileCapDesign {
       asProvidedMm2: provided,
       wkMm: wk,
       ldMm: ld,
-      clearSpacingOk: spacing - dia >= math.max(dia, 1.5 * i.maxAggregateMm),
+      clearSpacingOk: spacing - dia >=
+          math.max(25.0, math.max(dia, 1.5 * i.maxAggregateMm)),
       anchorageOk: ldAdopted <= availableAnchorage,
     );
   }
@@ -910,11 +918,13 @@ class PileCapResult {
 /// The cl 7-3-3-1 clear-spacing floor: the greater of the bar and 1.5 times
 /// the largest aggregate. No code maximum applies to a cap bar; the crack
 /// check holds the upper side.
-bool clearSpacingOk(PileCapResult r, PileCapInput input) =>
-    r.clearSpacing >=
-    (input.bottomBarMm > 1.5 * input.maxAggregateMm
-        ? input.bottomBarMm
-        : 1.5 * input.maxAggregateMm);
+bool clearSpacingOk(PileCapResult r, PileCapInput input) {
+  final floor = math.max(
+    25.0,
+    math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm),
+  );
+  return r.clearSpacing >= floor;
+}
 
 /// The cap's design, or null when the project has not given the grades.
 PileCapResult? designPileCap(PileCapInput input) {
