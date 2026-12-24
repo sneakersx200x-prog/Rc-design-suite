@@ -138,7 +138,9 @@ class _LevelsScreenState extends State<LevelsScreen> {
           label: r.$1,
           value: levelText(tops[r.$1]),
           unit: 'm',
-          source: 'bottom of footing + ${(r.$2 / 1000).toStringAsFixed(3)}',
+          source: l.bottomOfFootingM == null
+              ? 'no bottom of footing yet'
+              : 'bottom of footing + ${(r.$2 / 1000).toStringAsFixed(3)}',
         ),
     ];
   }
@@ -237,10 +239,16 @@ class _LevelsScreenState extends State<LevelsScreen> {
             label: 'Instrument height',
             value: levelText(l.instrumentHeightM),
             unit: 'm',
-            source:
-                '${l.input.benchmarkLabel} '
-                '${levelText(l.input.benchmarkLevelM)} + backsight '
-                '${readingText(l.input.backsightM)}',
+            // The line under the number says how it was got, and when it
+            // cannot be got it says which of the two inputs is missing instead
+            // of printing two dashes and calling it arithmetic.
+            source: l.input.benchmarkLevelM == null
+                ? 'no level set on ${l.input.benchmarkLabel} yet'
+                : l.input.backsightM == null
+                ? 'no backsight on ${l.input.benchmarkLabel} yet'
+                : '${l.input.benchmarkLabel} '
+                      '${levelText(l.input.benchmarkLevelM)} + backsight '
+                      '${readingText(l.input.backsightM)}',
           ),
           SheetValue(
             label: 'Natural ground level',

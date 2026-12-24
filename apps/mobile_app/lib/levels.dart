@@ -325,7 +325,9 @@ class Levels {
       LevelEntry(
         name: 'Top of footing',
         levelM: topOfFootingM,
-        source: 'bottom of footing + ${readingText(footingThicknessM)}',
+        source: bottomOfFootingM == null
+            ? 'no bottom of footing yet'
+            : 'bottom of footing + ${readingText(footingThicknessM)}',
       ),
     ]);
     for (var s = 1; s <= floors; s++) {
@@ -342,7 +344,9 @@ class Levels {
         LevelEntry(
           name: 'Storey $s soffit',
           levelM: soffitOfM(s),
-          source: 'storey $s top \u2212 slab ${readingText(slabThicknessM)}',
+          source: storeyLevelM(s) == null
+              ? 'no storey level to take the slab from'
+              : 'storey $s top \u2212 slab ${readingText(slabThicknessM)}',
         ),
       );
     }
