@@ -1,0 +1,34 @@
+# The update check's rules, as data, so the two halves of the check cannot
+# drift apart: the app's own check (lib/update/release_manifest.dart) and the
+# alarm that runs while the app is closed (UpdateCheckReceiver.kt).
+#
+# Both are held to this table: test/update_build_cases_test.dart for the app,
+# and android/app/src/test/kotlin/.../UpdateBuildCasesTest.kt for the alarm.
+#
+# Columns, tab separated:
+#   latest version | latest build | installed version | installed build | newer
+#
+# A dash means the number is not there: a tag with no "+N", or a phone that
+# cannot read its own build. The last column is what the check must answer.
+#
+# The case this table was written for is the first one: two builds published
+# under one version, and the phone on the earlier one. Without the build, the
+# app tells him he is current while he is a build behind.
+
+# a release one build ahead of the phone is newer
+1.17.0	22	1.17.0	21	true
+
+# the same version and the same build is not newer
+1.17.0	22	1.17.0	22	false
+
+# an older release is never offered as a downgrade
+1.16.1	-	1.17.0	22	false
+
+# a phone on an older version still hears about a newer build
+1.17.0	22	1.16.1	20	true
+
+# a tag with no build is not newer than the same version
+1.17.0	-	1.17.0	-	false
+
+# a tag that drops the build cannot claim to be ahead of a phone that has one
+1.17.0	-	1.17.0	21	false

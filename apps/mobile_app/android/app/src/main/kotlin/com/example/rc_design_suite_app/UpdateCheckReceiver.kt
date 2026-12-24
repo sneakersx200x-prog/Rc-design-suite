@@ -287,19 +287,13 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         }
 
         /** True when [latest] is a release this build does not have. */
-        fun isNewer(latest: Release, installed: Installed): Boolean {
-            val a = numbers(latest.version) ?: return false
-            val b = numbers(installed.version) ?: return false
-            for (i in 0 until maxOf(a.size, b.size)) {
-                val x = if (i < a.size) a[i] else 0
-                val y = if (i < b.size) b[i] else 0
-                if (x != y) return x > y
-            }
-            // Same version: the build number decides, because two builds can be
-            // published under one version. A tag that carries no build is build
-            // 0, so it cannot claim to be ahead of a phone that has one.
-            return (latest.build ?: 0) > installed.build
-        }
+        fun isNewer(latest: Release, installed: Installed): Boolean =
+            isNewerRelease(
+                latestVersion = latest.version,
+                latestBuild = latest.build,
+                installedVersion = installed.version,
+                installedBuild = installed.build,
+            )
 
         /** The build a tag carries after "+", or null when it carries none. */
         private fun buildNumber(tag: String): Int? {
@@ -307,15 +301,50 @@ class UpdateCheckReceiver : BroadcastReceiver() {
             if (plus < 0) return null
             return tag.substring(plus + 1).trim().toIntOrNull()
         }
-
-        private fun numbers(version: String): List<Int>? {
-            val text = version.removePrefix("v").removePrefix("V").substringBefore("+")
-            if (text.isEmpty()) return null
-            val parts = mutableListOf<Int>()
-            for (piece in text.split(".")) {
-                parts.add(piece.toIntOrNull() ?: return null)
-            }
-            return parts
-        }
     }
+}
+
+/**
+ * The comparison both halves of the update check make: a published release
+ * against the build on the phone.
+ *
+ * The version decides first, compared as numbers. When the versions are equal
+ * the build number decides, because two builds can be published under one
+ * version and a phone on the earlier one has to hear about it. A tag that
+ * carries no build is build 0, so it can never claim to be ahead of a phone
+ * that has one; a phone whose own build cannot be read falls back to the
+ * version alone rather than going quiet for ever.
+ *
+ * It takes strings and numbers and returns a Boolean, so the cases in
+ * `src/test/resources/update_build_cases.txt` run against it without a phone,
+ * a network or an alarm. The app makes the same six decisions in
+ * `lib/update/release_manifest.dart`, and the table is what keeps the two from
+ * drifting apart.
+ */
+internal fun isNewerRelease(
+    latestVersion: String,
+    latestBuild: Int?,
+    installedVersion: String,
+    installedBuild: Int?,
+): Boolean {
+    val a = versionNumbers(latestVersion) ?: return false
+    val b = versionNumbers(installedVersion) ?: return false
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val x = if (i < a.size) a[i] else 0
+        val y = if (i < b.size) b[i] else 0
+        if (x != y) return x > y
+    }
+    if (installedBuild == null) return false
+    return (latestBuild ?: 0) > installedBuild
+}
+
+/** The dotted numbers of a version, or null when there is no number in it. */
+private fun versionNumbers(version: String): List<Int>? {
+    val text = version.removePrefix("v").removePrefix("V").substringBefore("+")
+    if (text.isEmpty()) return null
+    val parts = mutableListOf<Int>()
+    for (piece in text.split(".")) {
+        parts.add(piece.toIntOrNull() ?: return null)
+    }
+    return parts
 }
