@@ -26,13 +26,20 @@ void main() {
     AppState.instance.store.dispose();
   });
 
-  test('no project open: the demo values, and the reader says demo', () {
+  test('no project open: no grades at all, and the flag says why', () {
+    // The reader used to hand back the app's own 30/400 with demo: true, and a
+    // screen that did not read the flag designed a column, a footing and a pile
+    // cap for a building nobody had entered. A flag nobody reads is not a
+    // disclosure, so the values are absent now and both are named - and the
+    // flag still says the screen is on the app's numbers, which is what tells a
+    // reader there is no building behind them.
     AppState.instance.project = null;
     final m = materialsFromAppState();
     expect(m.demo, isTrue);
-    expect(m.fcu, 30);
-    expect(m.fy, 400);
-    expect(m.unset, isEmpty);
+    expect(m.fcu, isNull);
+    expect(m.fy, isNull);
+    expect(m.unset, containsAll(<String>['f_cu', 'f_y']));
+    expect(m.complete, isFalse);
   });
 
   test('a project that has set neither: f_cu and f_y are both named', () {
