@@ -696,3 +696,141 @@ goes into a check. What is on 4-25 is the principle (4-2-2-3 item 1-أ: the
 concrete alone resists punching, no steel), on 4-26 is the stress [4-44]
 q_up = Q_up/(b_o d) and the critical sections, on 4-27 is the condition [4-45],
 and the resistances are [4-46] and [4-47] on 4-28.
+
+---
+
+# Eighth batch: the two ductility grades, and what earns R
+
+The offset moves on this stretch: +191 up to PDF 276, then PDF 277 and 278 are
+duplicated pages and the offset is +193 from there. 6-86 is PDF 279, not 277.
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-8-2-1 | 6-81 | 272 | +191 |
+| 6-8-2-2 (beams, limited) | 6-83 and 6-84 | 274 and 275 | +191 |
+| 6-8-2-2-3 (columns, limited) | 6-84 | 275 | +191 |
+| 6-8-2-3-1 (beams, adequate) | 6-86 | 279 | +193 |
+| 6-8-2-4 (columns, adequate) | 6-87 | 280 | +193 |
+
+## 6-8-2-1, printed 6-81, PDF 272, offset +191
+
+> تنقسم الإطارات المقاومة للزلازل إلى إطارات ذات مطاولية محدودة وإطارات ذات
+> مطاولية كافية طبقاً للاشتراطات الواردة في كل من البند ٦-٨-٢-٢ الخاص بالإطارات ذات
+> المطاولية المحدودة والبند ٦-٨-٢-٣ الخاص بالإطارات ذات المطاولية الكافية ويتم
+> تحديد معامل تعديل ردود الأفعال (R) لكل منها طبقاً للكود المصري لحساب الأحمال على
+> المنشآت (كود رقم ٢٠١ وتعديلاته).
+>
+> ◆ في حالة عدم الالتزام بالاشتراطات الواردة بالبند ٦-٨-٢-٢ الخاص باشتراطات
+> الإطارات ذات المطاولية المحدودة يتم حساب أحمال الزلازل للإطار باستخدام ٨٥٪ من
+> قيمة معامل تعديل ردود الأفعال (R) الخاص بالإطارات المقاومة للزلازل ذات المطاولية
+> المحدودة …
+
+**R is tied to الالتزام بالاشتراطات — compliance with the requirements, not the
+declared intention.** The grade is a statement about detailing that exists. A
+frame that meets 6-8-2-3 has the 7.0 of table (8-8); one that meets 6-8-2-2 has
+5.0; one that meets neither takes 85 % of the limited value, 4.25.
+
+## 6-8-2-2, printed 6-83 and 6-84, PDF 274 and 275, offset +191
+
+Heading on p.6-83: «٦-٨-٢-٢ كمرات الإطارات ذات المطاولية المحدودة». Items أ and
+ب are on 6-83:
+
+> أ. بصمم قطاع الكمرة عند وجه الركيزة لمقاومة عزوم موجبة قصوى لا يقل مقدارها عن
+> ثلث العزوم السالبة القصوى الناتجة من التحليل الإنشائي للمبنى.
+> ب. يجب ألا يقل مقدار مقاومة القطاع لكل من العزوم السالبة أو الموجبة عند أي قطاع
+> في الكمرة عن خمس قيمة أكبر عزم عند وجه أي من الركيزتين.
+
+Items ج to هـ are on 6-84:
+
+> ج. يتم حساب قوى القص التصميمية القصوى بفرض تولد عزوم الانحناء القصوى بإشارتين
+> مختلفتين عند نهايتي الكمرة (شكل ٦-٣٩) مع أخذ تأثير الأحمال الرأسية المصاحبة
+> للزلازل في الاعتبار.
+> د. توزع الكانات في المناطق الحرجة بحيث لا تبعد أول كانة أكثر من ٥٠ مم من وجه
+> الركيزة، ولا تزيد المسافة بين الكانات على الأقل من: ربع عمق الكمرة · ثمانية أمثال
+> قطر أصغر سيخ طولي في قطاع الكمرة · ٢٤ مرة قطر الكانة · **٢٠٠ مم**
+> هـ. لا تزيد المسافة بين الكانات في باقي طول الكمرة على نصف عمق الكمرة أو ٢٠٠ مم
+> أيهما أقل.
+
+**Item ج does not say the concrete's shear share is ignored.** That sentence is in
+6-8-2-3-1 (د), the adequate grade, and nowhere in 6-8-2-2.
+
+## 6-8-2-2-3, printed 6-84, PDF 275, offset +191
+
+Heading as printed: «٦-٨-٢-٢-٣ أعمدة الإطارات ذات المطاولية المحدودة». Item أ:
+
+> يجب ألا تزيد المسافة بين الكانات على (s_o) وذلك في المناطق الحرجة، حيث (s_o)
+> تساوى القيمة الأصغر مما يلي كما هو موضح بشكل (٧-٧-١): ثمانية أمثال قطر أصغر سيخ
+> تسليح بالعمود عند استخدام صلب تسليح إجهاد خضوعه ٤٢٠ ن/مم² و٦ أمثال أصغر سيخ
+> تسليح بالعمود عند استخدام صلب تسليح إجهاد خضوعه ٥٠٠ ن/مم² …
+
+**A numbering note, recorded and not corrected:** the print numbers the limited
+beams **6-8-2-2** and the limited columns **6-8-2-2-3**, with no -2-1 or -2-2 on
+these pages. The number is written here as the page prints it.
+
+## 6-8-2-3-1, printed 6-86, PDF 279, offset +193
+
+Heading: «٦-٨-٢-٣-١ كمرات الإطارات ذات المطاولية الكافية», under 6-8-2-3 «اشتراطات
+الإطارات ذات المطاولية الكافية» whose opening is «تشتمل على اشتراطات كمرات وأعمدة
+الإطارات، ولا يسمح باستخدام البلاطات المسطحة كعنصر من عناصر الإطارات ذات المطاولية
+الكافية».
+
+> أ. لا يقل عرض الكمرة عن ٠.٣٠ من عمقها وبحد أدنى ٢٥٠ مم.
+> ب. لا تقل مقاومة القطاع للعزم الموجب عند وجه الركيزة عن ٥٠٪ من مقاومة القطاع
+> للعزم السالب عند وجه نفس الركيزة، وفي جميع الأحوال يجب ألا تقل مقاومة القطاع
+> للعزم (الموجب أو السالب) في بحر الكمرة عن ربع أكبر مقاومة متناظرة عند وجه
+> الركيزة.
+> ج. تصمم جميع وصلات التراكب على أساس وصلات تراكب شد، مع توافر الاشتراطات التالية:
+> ◆ التسليح العرضي للكمرة في منطقة الوصلة يتكون من كانتات مغلقة أو حلزونية.
+> ◆ لا تزيد المسافة بين الكانات في منطقة وصلة التراكب على ربع العمق الفعال للكمرة
+> أو ١٠٠ مم أيهما أقل.
+> ◆ لا يسمح بعمل وصلة التراكب داخل منطقة اتصال الكمرة بالعمود، وكذلك في المناطق
+> الحرجة.
+> د. يتم حساب قوى القص القصوى بفرض توزيع عزوم الانحناء المحتملة بإشارتين مختلفتين
+> عند نهايتي الكمرة (شكل ٦-٤٠) مع أخذ تأثير الأحمال الرأسية المصاحبة للزلازل في
+> الاعتبار. **وتهمل مقاومة الخرسانة في القص** عند حساب المقاومة القصوى للكمرات في
+> المناطق الحرجة **بلا اعتماد كليا على التسليح الجانبي** في مقاومة قوى القص
+> التصميمية.
+> هـ. توزع الكانات في المناطق الحرجة بحيث لا تبعد أول كانة أكثر من ٥٠ مم من وجه
+> الركيزة، ولا تزيد المسافة بين الكانات على الأقل من: ربع عمق الكمرة · ثمانية أمثال
+> قطر أصغر سيخ طولي في قطاع الكمرة عند استخدام صلب تسليح إجهاد خضوعه ٤٢٠ ن/مم²
+> وستة أمثال قطر أصغر سيخ تسليح بالعمود عند استخدام صلب تسليح إجهاد خضوعه ٥٠٠
+> ن/مم² · ٢٤ مرة قطر الكانة · **١٥٠ مم**
+> و. لا تزيد المسافة بين الكانات في باقي طول الكمرة على نصف عمق الكمرة أو ٢٠٠ مم
+> أيهما أقل.
+
+**The width is 0.30 of the depth with a 250 mm floor, not 300 mm.** The 300 mm on
+this page belongs to the column, in 6-8-2-4 (أ).
+
+**The two grades differ on the critical-region spacing cap: 200 mm for limited
+(6-8-2-2 د) and 150 mm for adequate (6-8-2-3-1 هـ).**
+
+## 6-8-2-4, printed 6-87, PDF 280, offset +193
+
+> أ. لا يقل أصغر بعد لقطاع العمود عن ٣٠٠ مم ويفضل ألا تقل نسبة البعد الأصغر إلى
+> البعد الأكبر لقطاع العمود عن ٠.٤٠.
+> ب. يجب ألا يقل بعد قطاع العمود في اتجاه طول الكمرة عن ٢٠ مثل قطر أكبر سيخ طولي
+> ممتد من الكمرة عبر الوصلة.
+> ج. إذا زادت قيمة الضغط المحوري في العمود عن ٠.٠٤A_g f_cu، يجب أن تحقق مقاومة
+> العزوم القصوى لأعمدة الإطارات المتصلة بكمرات العلاقة التالية:
+> ΣM_c ≥ 1.2 ΣM_g      Eq. [6-62]
+
+## What the app does with the grade
+
+- The grade **is** an input: `seismic_screen.dart:487` asks it whenever the system
+  is moment frames, and `seismic_engine.dart:884-891` refuses to run without it.
+- It reaches **R only**: `seismic_engine.dart:570-577`, adequate 7.0, limited 5.0,
+  below 4.25. No other file reads `DuctilityLevel`.
+- Beam detailing is not connected to it: `app_state.dart:818-830` holds a
+  per-project `beamSeismic` word, and `beam_engine.dart:339` turns it into
+  `seismicStirrupLimits`, which cites **6-8-2-2-3 only** (`beam_engine.dart:323`)
+  — the limited rules — whatever grade was chosen.
+- Columns have no seismic detailing at all: no occurrence of `6-8-2-2-3`,
+  `6-8-2-3-1` or `6-8-2-4` in `column_engine.dart`, `column_guide.dart` or
+  `column_screen.dart`.
+
+So a frame declared **adequate** takes R = 7.0, the largest reduction in the
+table, and is then detailed to the limited rules on its beams and to nothing on
+its columns. On 6-8-2-1 the reduction belongs to a frame that complies with
+6-8-2-3; a frame that complies with neither takes 85 % of the limited value,
+4.25. **The number the app can defend today is 4.25, not 7.0 and not 5.0**, and
+that is a reading of the clause, not arithmetic on it.
