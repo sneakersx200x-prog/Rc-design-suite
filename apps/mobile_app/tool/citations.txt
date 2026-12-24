@@ -904,3 +904,14 @@ With 2-3-4-4-2 «الكمرات» already read on p.2-38, three of the app's fou
 now verdicts: 2-4-4-3-2-2, -4 and -5 are all the same family written reversed, and the printed
 numbers are 2-3-4-4-2, -4 and -5. The slabs row 2-4-4-3-2-1 still needs its own page: p.2-38
 above the beams heading, or p.2-37.
+FIRE FAMILY FULLY CLOSED, 24 Dec 14:05 EET. p.2-38 (PDF 66) also carries, in the middle of the
+page, 1-4-4-3-2 = 2-3-4-4-1 «البلاطات»: «يؤخذ سمك الغطاء الخرساني للبلاطات المسلحة طبقاً للقيم
+الواردة بجدول (2-25)» - Table 2-25, exactly the table the app cites on pp.2-38 and 2-39. Above
+it the page gives the fire introduction and names the tables (2-25) to (2-29) as the source.
+So all four of the app's fire citations are the same family written reversed:
+  2-4-4-3-2-1 -> 2-3-4-4-1 البلاطات p.2-38 (Table 2-25)
+  2-4-4-3-2-2 -> 2-3-4-4-2 الكمرات p.2-38 (Table 2-26)
+  2-4-4-3-2-4 -> 2-3-4-4-4 الأعمدة p.2-40 (Table 2-28)
+  2-4-4-3-2-5 -> 2-3-4-4-5 الحوائط p.2-40 (Table 2-29 on p.2-41)
+  and 2-3-4-4-3 الكمرات الخرسانية سابقة الإجهاد p.2-40 carries Table 2-27.
+Four verdicts, each with its own page read. This is the reversal rule's first full family.
