@@ -64,8 +64,6 @@ python3 guide/tools/reverse_clause.py --repo . --scan --strict
 It runs in `apps/mobile_app/tool/preflight.sh` as the mandatory step
 `citation-reversal`, so every push reverses every number and looks it up. It fails
 only on a number listed in `clause-verdicts.tsv`.
-<<<<<<< HEAD
-=======
 
 ## Rule: when the page matches but the number does not, try the reverse first
 
@@ -105,4 +103,3 @@ rule cannot be applied at all; only the page can settle it.**
 
 This is the same principle as the rule above it, stated as a limit: the index, the contents list
 and the reversal tool all narrow the search. None of them decides. The page decides.
->>>>>>> guide-on-train
