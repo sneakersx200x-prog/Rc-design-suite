@@ -122,7 +122,14 @@ class SheetScaffold extends StatelessWidget {
                           const SizedBox(height: 12),
                         ],
                         if (unsetInputs.isNotEmpty) ...[
-                          _UnsetInputs(unset: unsetInputs),
+                          // With a strip above it the count is already on the
+                          // screen, in the strip's own words and with the next
+                          // step beside it. Two voices counting the same gap is
+                          // one voice too many.
+                          _UnsetInputs(
+                            unset: unsetInputs,
+                            counted: beforeUnset == null,
+                          ),
                           const SizedBox(height: 14),
                         ],
                         ...children,
@@ -1021,8 +1028,13 @@ class GuideRow extends StatelessWidget {
 /// The strip a screen shows when the project has not set the values it designs
 /// on: what is missing, and what the screen did about it.
 class _UnsetInputs extends StatefulWidget {
-  const _UnsetInputs({required this.unset});
+  const _UnsetInputs({required this.unset, this.counted = true});
+
   final List<String> unset;
+
+  /// Whether this line carries the count. False when the sheet already says how
+  /// many are missing above it.
+  final bool counted;
 
   @override
   State<_UnsetInputs> createState() => _UnsetInputsState();
@@ -1068,9 +1080,11 @@ class _UnsetInputsState extends State<_UnsetInputs> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    trf('Not computed: {0} inputs are not set', [
-                      '${unset.length}',
-                    ]),
+                    widget.counted
+                        ? trf('Not computed: {0} inputs are not set', [
+                            '${unset.length}',
+                          ])
+                        : tr('What is not set'),
                     style: line,
                   ),
                 ),

@@ -122,7 +122,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    expect(find.textContaining('10 inputs are not set'), findsOneWidget);
+    expect(find.textContaining('10 inputs still to set'), findsOneWidget);
 
     await tester.tap(find.text('Site, for the basic wind speed'));
     await tester.pumpAndSettle();
@@ -137,7 +137,7 @@ void main() {
     expect(find.text('33 m/s'), findsOneWidget);
 
     // The site stopped being one of the things the sheet cannot compute.
-    expect(find.textContaining('9 inputs are not set'), findsOneWidget);
+    expect(find.textContaining('9 inputs still to set'), findsOneWidget);
   });
 
   testWidgets('the field and the table fit 360 dp at 1.5 text', (tester) async {
@@ -182,7 +182,7 @@ void main() {
     // is named twice: on the field and under the C_t tile on the strip.
     expect(find.text('Mountain peaks and the tops of cliffs'), findsNWidgets(2));
     expect(find.text('C_t 1.80'), findsOneWidget);
-    expect(find.textContaining('9 inputs are not set'), findsOneWidget);
+    expect(find.textContaining('9 inputs still to set'), findsOneWidget);
   });
 
   testWidgets('a long row on the field does not run off a 360 dp screen', (

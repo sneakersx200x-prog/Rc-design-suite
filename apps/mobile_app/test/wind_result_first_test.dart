@@ -30,7 +30,7 @@ void main() {
 
     // Three tiles, at the top, before anything else on the sheet.
     final v = tester.getRect(find.text('V')).top;
-    final panel = tester.getRect(find.textContaining('inputs are not set')).top;
+    final panel = tester.getRect(find.textContaining('What is not set')).top;
     final form = tester.getRect(find.text('Design method')).top;
     expect(v, lessThan(panel));
     expect(v, lessThan(form));

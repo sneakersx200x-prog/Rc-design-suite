@@ -24,7 +24,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Closed: the count is on the screen, the names are not in the tree.
-    expect(find.textContaining('inputs are not set'), findsOneWidget);
+    expect(find.textContaining('What is not set'), findsOneWidget);
     expect(find.text('the design method'), findsNothing);
     expect(find.text('the exposure'), findsNothing);
 
@@ -34,12 +34,12 @@ void main() {
     final firstInput = tester.getRect(find.text('Design method').first).top;
     expect(firstInput, lessThan(400));
 
-    await tester.tap(find.textContaining('inputs are not set'));
+    await tester.tap(find.textContaining('What is not set'));
     await tester.pumpAndSettle();
     expect(find.text('the design method'), findsOneWidget);
     expect(find.text('the exposure'), findsOneWidget);
 
-    await tester.tap(find.textContaining('inputs are not set'));
+    await tester.tap(find.textContaining('What is not set'));
     await tester.pumpAndSettle();
     expect(find.text('the design method'), findsNothing);
   });

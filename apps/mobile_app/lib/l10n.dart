@@ -1682,6 +1682,7 @@ const Map<String, String> _ar = {
   'Total force': 'القوة الكلية',
   'Nothing is missing.': 'لا يوجد ناقص.',
 
+  'What is not set': 'اللي مش متحدد',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

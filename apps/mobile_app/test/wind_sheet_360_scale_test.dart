@@ -29,21 +29,22 @@ void _size(WidgetTester tester, {double scale = 1.5}) {
 void main() {
   // The control. A scale test that does not move the text proves nothing: this
   // measures the same line at 1.0 and at 1.5 and refuses to go on if the
-  // harness left the text where it was. Measured: 16.0 px tall at 1.0, 48.0 at
-  // 1.5, because the sentence wraps to three lines on a 360 dp phone.
+  // harness left the text where it was. Measured on the panel's one-line
+  // header: 16.0 px tall at 1.0 and 24.0 at 1.5. The sheet's strip above it now
+  // carries the count, so this line is short enough not to wrap.
   testWidgets('the harness really scales the text', (tester) async {
     _size(tester, scale: 1.0);
     await tester.pumpWidget(appFrame(const WindScreen()));
     await tester.pumpAndSettle();
-    final at1 = tester.getRect(find.textContaining('inputs are not set')).height;
+    final at1 = tester.getRect(find.textContaining('What is not set')).height;
 
     _size(tester, scale: 1.5);
     await tester.pumpWidget(appFrame(const WindScreen()));
     await tester.pumpAndSettle();
-    final at15 = tester.getRect(find.textContaining('inputs are not set')).height;
+    final at15 = tester.getRect(find.textContaining('What is not set')).height;
 
     expect(at1, closeTo(16.0, 0.6));
-    expect(at15, greaterThan(at1 * 2.0));
+    expect(at15, greaterThan(at1 * 1.4));
   });
 
   testWidgets('the unset panel fits a 360 dp phone at 1.5 text', (tester) async {
@@ -55,10 +56,10 @@ void main() {
 
     // The count line is there, and it is on one line: the panel's whole point
     // is that the closed state costs one line of the sheet.
-    expect(find.textContaining('inputs are not set'), findsOneWidget);
+    expect(find.textContaining('What is not set'), findsOneWidget);
 
     // Open it: every name is drawn, and nothing overflows while it is open.
-    await tester.tap(find.textContaining('inputs are not set'));
+    await tester.tap(find.textContaining('What is not set'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('the design method'), findsOneWidget);
@@ -70,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.textContaining('inputs are not set'));
+    await tester.tap(find.textContaining('What is not set'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
