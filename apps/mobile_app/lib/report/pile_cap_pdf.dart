@@ -10,6 +10,8 @@
 //
 // English only, the rule every sheet in this set follows.
 
+import 'dart:math' as math;
+
 import 'package:pdf/widgets.dart' as pw;
 
 import '../seismic_note_text.dart';
@@ -554,11 +556,13 @@ class PileCapPdfReport {
             f,
             lang,
             'Clear spacing',
-            _f(d.spacingX - d.i.bottomBarMm, 1),
+            _f(d.layerSpacingX - d.i.bottomBarMm, 1),
             'mm',
-            'the floor is the greater of the bar and 1.5 x the 20 mm aggregate, '
-                '${_f(d.i.bottomBarMm > 1.5 * d.i.maxAggregateMm! ? d.i.bottomBarMm : 1.5 * d.i.maxAggregateMm!, 0)} mm; no maximum applies',
-            d.clearSpacingOk ? 'WITHIN' : 'REVIEW',
+            'the floor is the greater of 25 mm, the bar and 1.5 x the '
+                '${_f(d.i.maxAggregateMm!, 0)} mm aggregate, '
+                '${_f(math.max(25.0, math.max(d.i.bottomBarMm, 1.5 * d.i.maxAggregateMm!)), 0)} mm; '
+                '${d.bottomLayers} layer(s) of ${d.barsPerLayerX} bars; no maximum applies',
+            d.bottomMatClearOk ? 'WITHIN' : 'FAIL',
           ),
         ]),
         ReportShell.section(f, lang, 'CRACKING', [
