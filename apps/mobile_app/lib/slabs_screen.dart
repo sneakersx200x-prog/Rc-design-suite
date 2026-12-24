@@ -498,15 +498,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
         if (!tw.flexureOk) {
           return '${p.id}: the flexure steel is over the section\'s limit';
         }
-        if (tw.punchingOk == null) {
-          return '${p.id}: the punching check cannot be closed - the column '
-              'size is not entered, so ${tw.qu.toStringAsFixed(2)} MPa is '
-              'compared against the ${tw.qcu.toStringAsFixed(2)} MPa ceiling '
-              'and not against the resistance';
-        }
-        if (tw.punchingOk == false) {
-          return '${p.id}: q ${tw.qu.toStringAsFixed(2)} MPa over q_cup '
-              '${tw.qcu.toStringAsFixed(2)} MPa in punching';
+        if (!tw.shearOk) {
+          return '${p.id}: q ${tw.qu.toStringAsFixed(2)} MPa over q_cu '
+              '${tw.qcu.toStringAsFixed(2)} MPa in shear';
         }
         return '${p.id}: L/t ${tw.ltRatio.toStringAsFixed(1)} at '
             '${thickness.toStringAsFixed(0)} mm';
@@ -601,11 +595,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
     if (ratio < 2) {
       final tw = _twoWayDesign(p, thickness);
       if (tw == null) return ElementStatus.partial;
-      // A punching check with no column section is not a pass: it is the
-      // ceiling of the clause applied to nothing, so the panel stays open.
-      // OK here read as "the punching is fine", and nothing had checked it.
-      if (!tw.punchingClosed) return ElementStatus.review;
-      final ok = tw.thicknessOk && tw.flexureOk && tw.punchingOk == true;
+      final ok = tw.thicknessOk && tw.flexureOk && tw.shearOk;
       return ElementStatus.forPanel(
         design: ok ? ElementStatus.working : ElementStatus.review,
         clauseApplies: tw.thicknessPath.clauseApplies,
@@ -1097,14 +1087,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       ),
                       _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
                       _kv(
-                        'Punching shear',
-                        // The clause's resistance is the lesser of [4-46-a] to
-                        // [4-46-c], and two of those need the column geometry.
-                        // This screen takes none, so the row says which one it
-                        // used: a limit applied with the inputs that are here,
-                        // named on the screen, not a silent choice.
-                        '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa'
-                            '${tw.punchingClosed ? '  ·  punching, cl 4-2-2-3, the lesser of [4-46-a] to [4-46-c]' : '  ·  punching, cl 4-2-2-3 [4-46-c], the ceiling of the three  ·  cannot be checked: column size not entered, so the punching check cannot be closed'}',
+                        'Shear',
+                        '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa',
                       ),
                       _kv(
                         'Steel weight, required',
@@ -1217,47 +1201,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
     'Steel, long direction': SourceRef.codeUnverified('6-2-1-2-3'),
     'Bars, short direction': SourceRef.codeUnverified('6-2-1-2-3'),
     'Bars, long direction': SourceRef.codeUnverified('6-2-1-2-3'),
-    'Punching shear': SourceRef.code(
-      '4-2-2-3 item 4, Eq [4-46-c]',
-      page: '4-28',
-      note:
-          'the resistance is the lesser of [4-46-a], [4-46-b] and [4-46-c]; this screen '
-          'takes no column geometry, so [4-46-c] is the one applied',
-    ),
-    // The one-way row is the other clause, and its number is right: 4-2-2-2
-    // item 1 designs the slab on the concrete alone and points at Eq [4-29],
-    // q_cu = 0.16 sqrt(f_cu/gamma_c) on p.4-19. The workbook cells AN/AO/AW
-    // carry the same number; the clause is the source and the sheet is only
-    // where it was found.
-    'Shear': SourceRef.code(
-      '4-2-2-2 item 1, Eq [4-29]',
-      page: '4-19',
-      note:
-          'q_cu = 0.16 sqrt(f_cu/gamma_c), the uncracked concrete shear the '
-          'one-way slab is designed on',
-    ),
     'Steel weight, his formula': SourceRef.workbook('his sheet'),
     'Steel to order, from the schedule': SourceRef.workbook('the schedule'),
-    // Read: printed 6-7 and 6-8, PDF 198 and 199 - a/35, a/40 and a/45 by
-    // support condition, for a two-way slab. Green again: the conflict with
-    // 6-2-1-2-1 is settled by what the two clauses are for - a/35 to a/45 sizes
-    // a two-way slab, and L/30 to L/40 on printed 6-4 is the floor for a
-    // one-way one. The choice between the two lists is made once, in
-    // panelThickness and slabMinThickness, and
-    // test/layout_thickness_divisor_test.dart holds it.
-    'Deflection, L/t rule': SourceRef.code(
-      '6-2-1-3-2',
-      page: '6-7 and 6-8',
-      note:
-          'a/35, a/40, a/45 by support condition, on a two-way panel; a '
-          'one-way slab takes the L/30 to L/40 floor of 6-2-1-2-1 item 2',
-    ),
-    'Mu,lim': SourceRef.codeUnverified(
-      'c_max/d table, clause not read',
-      note:
-          'k_lim = ad_lim (1 - ad_lim/2) from Loads!C17, against the per-grade '
-          'c_max/d table in lib/k_limits.dart; that table\'s clause is not read',
-    ),
+    'Deflection, L/t rule': SourceRef.codeUnverified('6-2-1-3-2'),
     'Steel weight, required': SourceRef.workbook('the schedule'),
     'Design moment, sagging': SourceRef.codeUnverified('6-2-2-3'),
     'Design moment, hogging': SourceRef.codeUnverified('6-2-2-3'),

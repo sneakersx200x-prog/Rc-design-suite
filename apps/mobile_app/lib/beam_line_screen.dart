@@ -523,14 +523,20 @@ class BeamLineScreen extends StatelessWidget {
           if (d.depthMm > 0)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
-              child: SizedBox(
-                height: 170,
-                child: BeamSectionDrawing(
-                  widthMm: d.widthMm,
-                  depthMm: d.depthMm,
-                  asBottomMm2: d.asPosMm2,
-                  asTopMm2: d.asNegMm2 < d.asMinMm2 ? d.asMinMm2 : d.asNegMm2,
-                  stirrupMm: d.stirrupBarMm,
+              // A box near the section's own proportion. The painter fits the
+              // section into whatever it is given, so a wide short box shrinks
+              // a 250 x 500 beam to a stamp in the middle of the row.
+              child: Center(
+                child: SizedBox(
+                  width: 210,
+                  height: 240,
+                  child: BeamSectionDrawing(
+                    widthMm: d.widthMm,
+                    depthMm: d.depthMm,
+                    asBottomMm2: d.asPosMm2,
+                    asTopMm2: d.asNegMm2 < d.asMinMm2 ? d.asMinMm2 : d.asNegMm2,
+                    stirrupMm: d.stirrupBarMm,
+                  ),
                 ),
               ),
             ),
