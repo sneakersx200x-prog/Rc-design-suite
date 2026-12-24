@@ -43,6 +43,12 @@ void main() {
         floors: 5,
         storeyHeightM: 3.1,
       );
+      // The project's grades, from his sheet (Inputs C27/C28). Without them no
+      // line is designed at all - the app holds no fallback for f_cu and f_y -
+      // and a line that was never designed cannot be INPUT BLOCKED on its fire
+      // period: it would be blocked on its grades, which is a different test.
+      AppState.instance.touch('slab', 'fcu', 30.0);
+      AppState.instance.touch('slab', 'fy', 400.0);
       await AppState.instance.flush();
     });
   }
