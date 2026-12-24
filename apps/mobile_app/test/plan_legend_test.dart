@@ -5,6 +5,7 @@
 // it cannot list a hole the building does not have.
 
 import 'package:astruct/plan_editor/plan_doc.dart';
+import 'package:astruct/l10n.dart' show tr;
 import 'package:astruct/plan_editor/plan_legend.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,21 @@ void main() {
     expect(planLegend(withHole).map((e) => e.symbol).last, PlanLegendSymbol.opening);
     final erased = withHole.remove(withHole.openings.single.id);
     expect(planLegend(erased).map((e) => e.symbol), isNot(contains(PlanLegendSymbol.opening)));
+  });
+
+  test('the screen reads the key through the dictionary, the sheet prints it', () {
+    // The key is one source and two surfaces: the screen in the app's language,
+    // the sheet in the drawing's. A label missing from the dictionary falls
+    // back to the English word, so a new entry is never a blank line.
+    final d = PlanDoc.empty
+        .addWall(Offset.zero, const Offset(6, 0), thicknessM: 0.25)
+        .addBeam(const Offset(0, 3), const Offset(6, 3), widthM: 0.3)
+        .addOpening(const Offset(1, 1), const Offset(2, 2));
+    for (final e in planLegend(d)) {
+      expect(tr(e.label), isNotEmpty);
+      expect(e.label, matches(RegExp(r'^[A-Za-z ]+$')),
+          reason: 'the sheet prints the drawing word, so it is Latin');
+    }
   });
 
   test('every entry says what its line is, in drawing words', () {

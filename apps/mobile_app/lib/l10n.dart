@@ -2352,6 +2352,8 @@ const Map<String, String> _ar = {
       'تحديد',
   'WALL':
       'حيطة',
+  'BEAM above slab': 'كمرة فوق البلاطة',
+  'OPENING': 'فتحة',
   'ERASE':
       'مسح',
   'GRID':

@@ -17,6 +17,7 @@ import '../design/tokens.dart';
 import 'plan_doc.dart';
 import 'plan_layers.dart';
 import 'plan_legend.dart';
+import '../l10n.dart' show tr;
 import 'plan_geometry.dart';
 
 /// What a finger does on the canvas.
@@ -790,7 +791,7 @@ class PlanPainter extends CustomPainter {
       }
       final tp = TextPainter(
         text: TextSpan(
-          text: e.label,
+          text: tr(e.label),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
