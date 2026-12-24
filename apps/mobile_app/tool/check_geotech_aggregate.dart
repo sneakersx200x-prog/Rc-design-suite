@@ -13,7 +13,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 100;
+const int expectedChecks = 101;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -471,19 +471,44 @@ void main() {
   check('source carried', src.qAllSource, QAllSource.user);
   check('source named in the note', src.note.contains('مُدخلة'), true);
 
-  // No boreholes is an assumption, and the recommendation says so.
+  // No boreholes is a refusal, not an assumption with a type attached.
+  //
+  // This used to pin the opposite: that the engine answered a project with no
+  // soil with a recommendation and an «on assumption» line. An assumption and a
+  // site look the same at the point of use, and the screen was the only thing
+  // refusing. The engine refuses now, and the sentence it refuses with is the
+  // one the sheet prints.
   final noneRec = recommendFoundation(
     const FoundationInputs(
       boreholes: [],
       foundingDepthM: 2.0,
       allowableBearingKpa: 150,
     ),
-  )!;
-  check('no boreholes is an assumption', noneRec.onAssumption, true);
-  check('and it says it', noneRec.assumptionLine.contains('افتراض'), true);
+  );
+  check('no boreholes is refused', noneRec, null);
+  check('and the refusal names what is missing', kNoSoilRefusalAr.contains('جسة'), true);
+  // The sample is refused on the same ground: a sample that computes is a site
+  // that is not his.
+  check(
+    'a sample borehole is refused',
+    recommendFoundation(
+      const FoundationInputs(
+        boreholes: [
+          Borehole(id: 'BH-1', xM: 0, yM: 0, gwtDepthM: 4, isSample: true, layers: []),
+        ],
+        foundingDepthM: 2.0,
+        allowableBearingKpa: 150,
+      ),
+    ),
+    null,
+  );
 
   // The pile capacity is practice, and every pile result says why.
-  check('pile basis is practice', kPileBasis.startsWith('PRACTICE'), true);
+  // The basis sentence is Arabic, and it says in its own words that 203 carries
+  // no pile clause. This check used to look for an English 'PRACTICE' prefix
+  // and had been failing on every run since the sentence was translated; a
+  // guard that always fails is a guard nobody reads.
+  check('pile basis says it is not a code clause', kPileBasis.contains('مفيهوش بند'), true);
   check('pile notes carry it', p1.notes.first == kPileBasis, true);
 
   // The pile type is part of the capacity: an under-reamed pile is its own type.

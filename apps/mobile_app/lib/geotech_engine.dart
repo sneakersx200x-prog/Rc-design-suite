@@ -441,12 +441,23 @@ const String kSampleSoilRefusalAr =
     'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلّوا التربة بتاعتك، '
     'لأنهم مش بيقولوا حاجة عن مقاومتها.';
 
+/// The one sentence an empty sheet earns, for the same reason as the sample's:
+/// a type on no ground is a type on somebody else's ground.
+const String kNoSoilRefusalAr =
+    'مفيش جسات على المشروع — مفيش توصية ومفيش تصميم. ضيف جسة واكتب طبقاتها من '
+    'تقرير الجسات، وساعتها بس يبدأ التصميم.';
+
 /// The rules, in order, first match wins. Each rule states its own basis so the
 /// screen can print it beside the result.
 ///
-/// Null where the soil is the sample: a recommendation is a judgement about a
-/// site, and there is no site yet.
+/// Null where there is no soil at all, and null where the soil is the sample: a
+/// recommendation is a judgement about a site, and there is no site yet. It
+/// used to answer with a type on an assumption in both cases, and an assumption
+/// and a site look the same at the point of use - the screen refused above it,
+/// but the engine is the source, and the next reader would have found a ready
+/// recommendation standing on ground nobody entered.
 FoundationRecommendation? recommendFoundation(FoundationInputs i) {
+  if (i.boreholes.isEmpty) return null;
   if (soilIsSample(i.boreholes)) return null;
   final reasons = <FoundationReason>[];
   final rejected = <FoundationReason>[];

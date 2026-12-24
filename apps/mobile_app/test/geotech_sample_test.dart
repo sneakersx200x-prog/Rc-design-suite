@@ -85,6 +85,18 @@ void main() {
     expect(soilIsSample(const []), isFalse);
   });
 
+  test('no soil at all is a refusal, not a recommendation on an assumption', () {
+    final r = recommendFoundation(
+      const FoundationInputs(
+        boreholes: [],
+        foundingDepthM: 2.0,
+        allowableBearingKpa: 150,
+      ),
+    );
+    expect(r, isNull);
+    expect(kNoSoilRefusalAr, contains('جسة'));
+  });
+
   test('the recommendation refuses on a sample, and gives none', () {
     final r = recommendFoundation(
       const FoundationInputs(
@@ -161,7 +173,7 @@ void main() {
     // The hole and its layers are gone: no sample chip, no layer rows, no
     // sample refusal - the empty state instead.
     expect(find.textContaining('عيّنة'), findsNothing);
-    expect(find.textContaining('مفيش جسات على المشروع'), findsOneWidget);
+    expect(find.textContaining('مفيش جسات على المشروع'), findsWidgets);
     expect(find.byKey(const ValueKey('spt-0')), findsNothing);
     // And it stays cleared: the sample is not re-seeded from the saved state.
     expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);

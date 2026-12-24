@@ -403,7 +403,10 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           const SizedBox(height: MSpace.sm),
           Text(
-            isolateRuns(r?.caveat ?? kSampleSoilRefusalAr),
+            isolateRuns(
+              r?.caveat ??
+                  (_noHoles ? kNoSoilRefusalAr : kSampleSoilRefusalAr),
+            ),
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.6),
           ),
