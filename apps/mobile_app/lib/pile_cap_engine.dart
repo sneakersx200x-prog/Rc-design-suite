@@ -220,8 +220,15 @@ class PileCapDesign {
   /// grades in its constructor, so a cap without them cannot be a design. Every
   /// caller goes through [tryFrom], which refuses - a rule kept in the
   /// constructor cannot be broken by the seventh call site.
-  PileCapDesign._(this.i) {
-    d = i.thicknessMm - i.coverMm - i.bottomBarMm;
+  PileCapDesign._(this.i, {this.bottomLayers = 1}) {
+    // Two layers put the second bar one diameter above the first, so the
+    // centroid of the steel rises by half a diameter and the effective depth
+    // falls by that much. Every check below reads this d, which is the point:
+    // a second layer buys clear spacing and pays for it in depth.
+    d = i.thicknessMm -
+        i.coverMm -
+        i.bottomBarMm -
+        (bottomLayers - 1) * i.bottomBarMm / 2;
     pileX = [
       for (final f in i.pileFractions.take(i.pileCount)) f.$1 * i.lengthMm,
     ];
@@ -407,8 +414,20 @@ class PileCapDesign {
       25.0,
       math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm!),
     );
-    bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
-    bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
+    // The bars are shared between the layers, so what stands on one layer is
+    // half the count and the spacing it leaves is that of the layer.
+    barsPerLayerX = (barsX / bottomLayers).ceil();
+    barsPerLayerY = (barsY / bottomLayers).ceil();
+    layerSpacingX = barsPerLayerX <= 1
+        ? 0.0
+        : (i.widthMm - 2 * i.coverMm) / (barsPerLayerX - 1);
+    layerSpacingY = barsPerLayerY <= 1
+        ? 0.0
+        : (i.lengthMm - 2 * i.coverMm) / (barsPerLayerY - 1);
+    bottomMatClearOkX =
+        barsPerLayerX <= 1 || layerSpacingX - i.bottomBarMm >= clearFloor;
+    bottomMatClearOkY =
+        barsPerLayerY <= 1 || layerSpacingY - i.bottomBarMm >= clearFloor;
 
     // Cracking, his C180 to C189.
     asPerMetre = asProvidedX / (i.widthMm / 1000);
@@ -513,12 +532,21 @@ class PileCapDesign {
     // stand, and cl 7-3-3-1 decides whether that distance can be built. When it
     // cannot, the answer is a larger bar, not more bars: more bars on the same
     // width stand closer, which is the one direction that makes it worse.
-    for (final dia in PileCapBarOption.diameters) {
-      if (dia < input.bottomBarMm) continue;
-      final d = PileCapDesign._(input.copyWith(bottomBarMm: dia));
-      if (d.bottomMatClearOk) return d;
+    PileCapDesign? last;
+    for (final layers in const [1, 2]) {
+      for (final dia in PileCapBarOption.diameters) {
+        if (dia < input.bottomBarMm) continue;
+        final d = PileCapDesign._(
+          input.copyWith(bottomBarMm: dia),
+          bottomLayers: layers,
+        );
+        last = d;
+        if (d.bottomMatClearOk) return d;
+      }
     }
-    return PileCapDesign._(input);
+    // Nothing in the library clears the clause in one layer or two. The design
+    // stands so the rest of the checks can be read, but it says so.
+    return last;
   }
 
   final PileCapInput i;
@@ -578,6 +606,13 @@ class PileCapDesign {
   /// asks for. A count taken from the area alone can land on a spacing no one
   /// can place a bar at; [tryFrom] widens the bar until this holds.
   late final bool bottomMatClearOkX, bottomMatClearOkY;
+
+  /// How many layers the bottom mat is built in. One unless a single layer
+  /// cannot leave cl 7-3-3-1's clear distance, in which case [tryFrom] asks for
+  /// two and this design's depth, shear, crack and anchorage all follow.
+  final int bottomLayers;
+  late final int barsPerLayerX, barsPerLayerY;
+  late final double layerSpacingX, layerSpacingY;
   bool get bottomMatClearOk => bottomMatClearOkX && bottomMatClearOkY;
 
   late final double asPerMetre,
@@ -1008,7 +1043,7 @@ PileCapResult? designPileCap(PileCapInput input) {
     barCount: d.barsX,
     barSpacing: d.spacingX,
     asProvidedPerM: d.asPerMetre,
-    clearSpacing: d.spacingX - input.bottomBarMm,
+    clearSpacing: d.layerSpacingX - input.bottomBarMm,
     sRm: d.sRm,
     fs: d.fs,
     wk: d.wk,
@@ -1143,13 +1178,40 @@ PileCapResult? designPileCap(PileCapInput input) {
         tr('CLEAR SPACING'),
         math.max(
           25.0,
-          math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm!),
+          math.max(d.i.bottomBarMm, 1.5 * input.maxAggregateMm!),
         ),
-        d.spacingX - input.bottomBarMm,
+        d.layerSpacingX - d.i.bottomBarMm,
         'mm',
-        note: tr(
-          'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.',
-        ),
+        note: d.bottomMatClearOk
+            ? trf(
+                'cl 7-3-3-1 floor against the clear spacing provided in '
+                '{0} layer(s): {1} bars of phi {2} per layer. No code maximum '
+                'applies; the crack check holds the upper side.',
+                [
+                  '${d.bottomLayers}',
+                  '${d.barsPerLayerX}',
+                  d.i.bottomBarMm.toStringAsFixed(0),
+                ],
+              )
+            : trf(
+                'FAIL: no bar size satisfies the clear spacing in one or two '
+                'layers at As = {0} mm2 across {1} mm. The widest bar the '
+                'library holds still leaves {2} mm clear against the {3} mm '
+                'the clause asks for, so the cap needs a wider section or a '
+                'smaller As, not more bars.',
+                [
+                  d.asRequiredX.toStringAsFixed(0),
+                  input.widthMm.toStringAsFixed(0),
+                  (d.layerSpacingX - d.i.bottomBarMm).toStringAsFixed(1),
+                  (math.max(
+                    25.0,
+                    math.max(
+                      input.bottomBarMm,
+                      1.5 * input.maxAggregateMm!,
+                    ),
+                  )).toStringAsFixed(0),
+                ],
+              ),
       ),
       check(
         tr('CRACK WIDTH'),
