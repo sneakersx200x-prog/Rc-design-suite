@@ -155,6 +155,21 @@ non-static linear) and its English gloss (`non-linear static analysis`) do not
 say the same thing either; both are on the page, and the discrepancy is the
 book's.
 
+**Ruling on that line, 24 December: the English decides.** The Arabic has the
+two words in the wrong order - «إستاتيكي غير خطى» is what the sentence means, and
+the printed English on the same line says it. So item 5 is read as: a non-linear
+static analysis may neglect the vertical component. The inversion is recorded
+here so that nobody after this reads the Arabic as printed and builds the
+opposite rule.
+
+**The two decimal numbers are recorded as printed and are not corrected.**
+«(٢٠.٠) متر» and «٥٠.٠ أمتار» are what the page shows, parenthesised decimal and
+all, and both are odd for a load code - a 50 m cantilever most of all. The build
+carries them as printed and shows them in the row; a reviewer decides whether
+the print is wrong. The engine's cantilever case carries `reviewNumber: true`
+for exactly this reason: the row says «الرقم المطبوع ٥٠.٠ م — راجعه» instead of
+choosing a smaller number.
+
 ### What the module has for it
 
 Nothing. The vertical functions were removed from `seismic_engine.dart` on 24

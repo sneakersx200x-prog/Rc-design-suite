@@ -513,6 +513,52 @@ class SdPoint {
 }
 
 /// The chapter's numbers and the path from the zone to the base shear.
+/// 8-7-3-5-2 p.145 item 1: the six cases in which the vertical component of the
+/// earthquake is applied at all. Five are properties of the element and one is
+/// the size of the vertical acceleration itself.
+enum VerticalCase {
+  /// a_vg, the vertical design ground acceleration, above 0.25g.
+  acceleration,
+
+  /// Horizontal and near-horizontal elements with spans of 20.0 m or more.
+  longSpan,
+
+  /// Horizontal and near-horizontal cantilevers over 50.0 m, as printed.
+  cantilever,
+
+  /// Prestressed horizontal and near-horizontal beams.
+  prestressed,
+
+  /// Beams carrying columns, for existing buildings.
+  beamCarryingColumn,
+
+  /// Base-isolated structures.
+  baseIsolated,
+}
+
+/// What 8-7-3-5-2 says about one building, and why.
+///
+/// `applies` is three-valued on purpose: true, false, and null where nothing
+/// the page names has been stated. A case nobody entered is not a «no», and a
+/// row that reads null as false has answered a question with silence.
+class VerticalGate {
+  const VerticalGate({
+    required this.applies,
+    required this.caseName,
+    required this.reason,
+    this.reviewNumber = false,
+  });
+
+  final bool? applies;
+  final VerticalCase? caseName;
+  final String reason;
+
+  /// True where the case turns on a printed number that looks like a
+  /// typographical error - the cantilever's 50.0 m. The row says the number and
+  /// asks the reader to check it; it does not choose a smaller one.
+  final bool reviewNumber;
+}
+
 class SeismicActions {
   const SeismicActions._();
 
@@ -549,6 +595,113 @@ class SeismicActions {
   // with no load case to enter is a number with no consumer. They come back
   // with the clause that consumes them - 8-7-3-5-2 p.145, the vertical component
   // in the six cases - which is read as a heading and not as text.
+
+  /// 8-7-3-5-2 p.145, item 1: the six cases in which the vertical component of
+  /// the earthquake is applied at all. Five are properties of the element and
+  /// one is the size of the vertical acceleration itself.
+  ///
+  /// The page reads: «يجب أن تؤخذ المركبة الرأسية ... في الحالات الآتية: جميع
+  /// المنشآت في حالة ما إذا كانت المركبة الرأسية للعجلة الأرضية التصميمية
+  /// (a_vg) أكبر من 0.25g · العناصر الأفقية وشبه الأفقية ذات بحور (٢٠.٠) متر
+  /// أو أكثر · الكوابيل ... التي تزيد على ٥٠.٠ أمتار · الكمرات سابقة الإجهاد ·
+  /// الكمرات الحاملة للأعمدة (للمباني القائمة) · المنشآت المعزولة زلزالياً».
+  ///
+  /// The gate is not the size of the vertical acceleration, it is whether the
+  /// acceleration is applied at all: a build that multiplies by 0.45 and stops
+  /// has answered this question with table (8-5)'s number.
+  static VerticalGate verticalGate({
+    bool nonLinearStatic = false,
+    double? avgOverG,
+    double? longestSpanM,
+    double? longestCantileverM,
+    bool? prestressedBeams,
+    bool? beamsCarryingColumns,
+    bool? baseIsolated,
+  }) {
+    if (nonLinearStatic) {
+      // Item 5: «في حالة عمل تحليل غير إستاتيكي خطى للمنشأ non-linear static
+      // analysis فإنه يمكن إهمال المركبة الرأسية». The Arabic is printed with
+      // two words swapped («غير إستاتيكي خطى» reads non-static linear); the
+      // English gloss on the same line says non-linear static, and the English
+      // decides: a non-linear static analysis may drop the vertical component.
+      return const VerticalGate(
+        applies: false,
+        caseName: null,
+        reason: 'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
+            'الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي '
+            'على نفس السطر بيحسم المعنى.)',
+      );
+    }
+    if (avgOverG != null && avgOverG > 0.25) {
+      return const VerticalGate(
+        applies: true,
+        caseName: VerticalCase.acceleration,
+        reason: 'a_vg أكبر من 0.25g، فالبند (١) بيطلب المركبة الرأسية لكل المنشآت.',
+      );
+    }
+    if (longestSpanM != null && longestSpanM >= 20.0) {
+      return VerticalGate(
+        applies: true,
+        caseName: VerticalCase.longSpan,
+        reason: 'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
+            'للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
+      );
+    }
+    if (longestCantileverM != null && longestCantileverM > 50.0) {
+      return VerticalGate(
+        applies: true,
+        caseName: VerticalCase.cantilever,
+        reason: 'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
+            'بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — '
+            'راجعه.',
+        reviewNumber: true,
+      );
+    }
+    if (prestressedBeams == true) {
+      return const VerticalGate(
+        applies: true,
+        caseName: VerticalCase.prestressed,
+        reason: 'كمرات سابقة الإجهاد: البند بيطلبها ليها بلا شرط.',
+      );
+    }
+    if (beamsCarryingColumns == true) {
+      return const VerticalGate(
+        applies: true,
+        caseName: VerticalCase.beamCarryingColumn,
+        reason: 'كمرات حاملة لأعمدة: البند بيطلبها للمباني القائمة.',
+      );
+    }
+    if (baseIsolated == true) {
+      return const VerticalGate(
+        applies: true,
+        caseName: VerticalCase.baseIsolated,
+        reason: 'منشأ معزول زلزالياً: البند بيطلبها له بلا شرط.',
+      );
+    }
+    final unstated = <String>[
+      if (avgOverG == null) 'a_vg',
+      if (longestSpanM == null) 'أطول بحر',
+      if (longestCantileverM == null) 'أطول كابولي',
+      if (prestressedBeams == null) 'الكمرات سابقة الإجهاد',
+      if (beamsCarryingColumns == null) 'الكمرات الحاملة للأعمدة',
+      if (baseIsolated == null) 'العزل الزلزالي',
+    ];
+    if (unstated.isNotEmpty) {
+      return VerticalGate(
+        applies: null,
+        caseName: null,
+        reason: 'مفيش حالة من الستة اتحققت من اللي دخل، و${unstated.join(' و')} '
+            'مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
+      );
+    }
+    return const VerticalGate(
+      applies: false,
+      caseName: null,
+      reason: 'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، '
+          'وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
+          'عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
+    );
+  }
 
   /// Table (8-9) p.149.
   static double importanceFactor(ImportanceGroup g) => switch (g) {
