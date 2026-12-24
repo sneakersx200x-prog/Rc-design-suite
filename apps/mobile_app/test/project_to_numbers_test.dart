@@ -12,9 +12,13 @@ import 'loads_fixture.dart';
 
 void main() {
   setUp(() {
+    // The project's grades, because the app holds no fallback for f_cu and f_y:
+    // a beam design on grades nobody entered is a design for another building.
+    // 30 and 420 are the grades analysis_test gives its project.
     final p = Project(
       name: 'his building',
       modules: {
+        'slab': {'fcu': 30, 'fy': 400},
         'model': {
           'xSpans': [4.0, 4.0],
           'ySpans': [7.0, 7.0],
@@ -52,7 +56,12 @@ void main() {
   testWidgets(
     'a project with no geometry still opens on the default building',
     (tester) async {
-      final empty = Project(name: 'empty');
+      final empty = Project(
+        name: 'empty',
+        modules: <String, Map<String, dynamic>>{
+          'slab': <String, dynamic>{'fcu': 30, 'fy': 400},
+        },
+      );
       putLoadsFor(empty, 10.0);
       AppState.instance.project = empty;
       tester.view.physicalSize = const Size(900, 3000);

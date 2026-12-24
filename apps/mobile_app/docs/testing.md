@@ -63,3 +63,17 @@ counted as pixels is a defect nobody is looking at.
 The two lists are not meant to be equal - a file may hold both kinds - but a
 file in the second list and not the first is rule 3 broken, and a file in the
 first whose tests never reach `matchesGoldenFile` is rule 2 broken.
+
+### Seen three times on 24 December
+
+`drawing_design_values`, `tie_render_test` and `zz_deflection_render_test` all
+failed the same way in one day: a widget below the fold of a `SheetScaffold`,
+reported as `Bad state: No element` or as a golden that could not be rendered
+because no widget was found. Before touching the screen, scroll:
+
+```dart
+for (var i = 0; i < 40 && find.byKey(theKey).evaluate().isEmpty; i++) {
+  await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+  await tester.pumpAndSettle();
+}
+```
