@@ -256,7 +256,10 @@ class _PlanCanvasState extends State<PlanCanvas> {
               wallThicknessM: widget.wallThicknessM,
               columnSizeM: widget.columnSizeM,
               tool: widget.tool,
-              palette: SheetPalette.of(context),
+              // The plan is drawn on the CAD ground, not on the app's paper:
+              // the same palette on every theme, so a line that is visible in
+              // one build is visible in all of them.
+              palette: SheetPalette.cad,
               showGrid: widget.showGrid,
             ),
           ),
@@ -298,6 +301,13 @@ class PlanPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // The drawing ground, painted by the drawing and not by the card behind it:
+    // the sheet is black whatever theme the rest of the app is in, and every
+    // line on it is drawn to be read against black.
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = palette.ground,
+    );
     if (showGrid) _grid(canvas, size);
     _axes(canvas, size);
     _walls(canvas);

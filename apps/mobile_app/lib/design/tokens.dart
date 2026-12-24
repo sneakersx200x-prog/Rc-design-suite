@@ -218,6 +218,28 @@ class SheetPalette {
   /// in, rather than asking the Material theme, which can be a different one.
   final Brightness brightness;
 
+  /// The drawing sheet, black: the plan editor's own canvas, the way a drawing
+  /// space looks in the CAD he already uses. Not a dark theme - a drawing
+  /// ground - so the lines are bright on it and nothing is black on black.
+  static const SheetPalette cad = SheetPalette(
+    ground: Color(0xFF0B0B0C),
+    groundTop: Color(0xFF0B0B0C),
+    groundBottom: Color(0xFF0B0B0C),
+    grid: Color(0xFF242424),
+    ink: Color(0xFFF4F4F4),
+    inkSoft: Color(0xFFD6D6D6),
+    muted: Color(0xFF9C9C9C),
+    mutedDeep: Color(0xFF7C7C7C),
+    hairline: Color(0xFF2C2C2C),
+    card: Color(0xFF151516),
+    fill: Color(0xFFFFFFFF),
+    brand: Color(0xFFFF9A4D),
+    review: Color(0xFFFFC24B),
+    fail: Color(0xFFFF6B6B),
+    pass: Color(0xFF4CD97B),
+    brightness: Brightness.dark,
+  );
+
   /// The palette in force where [context] is drawn: the only reader of the
   /// palette in the app.
   ///

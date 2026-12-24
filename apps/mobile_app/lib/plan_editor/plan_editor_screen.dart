@@ -556,6 +556,24 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             ),
           ],
         ]),
+        const SizedBox(height: 4),
+        // What this screen does not do, on the screen and not in a report. He
+        // opens it and tries it, and a tool that is not there has to say so
+        // where he looks for it. Every line here is a capability that was asked
+        // for and is not built yet; when one is built its line leaves this list.
+        Text(
+          tr('NOT IN THIS BUILD: beams · slabs · stairs · openings · '
+              'chained and angular dimensions · move, copy, rotate · layers · '
+              'properties · DXF and PDF out of this drawing'),
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 7.5,
+            letterSpacing: 0.2,
+            height: 1.3,
+            color: p.review.withValues(alpha: 0.95),
+          ),
+        ),
       ]),
     );
   }
