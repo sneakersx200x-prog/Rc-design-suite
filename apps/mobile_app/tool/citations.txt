@@ -651,3 +651,24 @@ every push reverses every number in lib/ and looks it up in
 docs/clause-index-ch<N>.tsv. It fails on a number that reverses to nothing. A
 chapter with no index file is skipped, so the gate tightens by itself as each
 chapter's contents list is published.
+RULE 7 (parent, 24 Dec 13:44 EET): a clause number in the code must be in the
+APPLICATION's own group order. If it is written in the print's order it is wrong
+even when it matches a page. Evidence: lib/ carries 6-1-3-6 and 6-1-3-8, which
+are the print order of 6-3-1-6 and 6-3-1-8. Reversing them again would be
+reversing a number that was never reversed. The reversal tool reports these as
+as-written matches only when the as-written string is also a real clause number;
+the audit flags them as wrong when the print order is not a clause of its own.
+CHAPTER 6, SECTION 6-8 SETTLED BY THE PAGES (24 Dec):
+  p.6-80 carries NO numbered heading. It is the tail of 6-8-1-3 (plastic hinge
+  region, items ه/ز/ح/ط, cross-references البند (6-9-6) and كود 2011). So 6-8-2
+  begins on p.6-81, exactly where the contents list puts it.
+  p.6-90 prints the heading 3-8-6 = 6-8-3 «اشتراطات حوائط القص», with children
+  1-3-8-6 = 6-8-3-1 «المجال» and 2-3-8-6 = 6-8-3-2 «الأبعاد الخرسانية».
+  The frames block therefore cannot also be 3-8-6. Re-read at 600 dpi, its rows
+  print 2-8-6, 1-2-8-6, 2-2-8-6, 1-2-2-8-6 ... 3-3-2-8-6, i.e. 6-8-2, 6-8-2-1,
+  6-8-2-2, 6-8-2-2-1 ... 6-8-2-3-3. My earlier 3-8-6 / 6-8-3-x transcription was
+  one wrong digit repeated across twelve rows (٢ read as ٣); the duplicate row
+  was the symptom. docs/clause-index-ch6.tsv corrected; the page governs.
+  Consequence for the app: 6-8-2, 6-8-2-1, 6-8-2-2-3, 6-8-2-3, 6-8-2-3-2 and
+  6-8-2-4 are all real citations now except 6-8-2-4, which is still not printed
+  (the number at that position is 6-8-2-3-2-ج, p.6-87).
