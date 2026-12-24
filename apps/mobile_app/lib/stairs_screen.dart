@@ -58,16 +58,28 @@ class _StairsScreenState extends State<StairsScreen> {
     // covers are read before the design is: the screen and the sheet then print
     // the same number for the same reason.
     _project.covers = coverInputsFromAppState();
+    // The project's own grades, before the design is read: a stair is not
+    // designed on the engine's 25 MPa, and a project without a grade gets the
+    // refusal below instead of a flight.
+    final materials = materialsFromAppState();
+    _project.applyProjectMaterials(fcu: materials.fcu, fy: materials.fy);
     final l = layout;
     return SheetScaffold(
       title: 'Stairs',
       subtitle: 'ONE-WAY SLAB',
-      stateWord: l.fits
-          ? (detail.passes ? 'CHECKS PASS' : 'REVIEW')
-          : 'DOES NOT FIT',
-      stateColor: l.fits
-          ? (detail.passes ? MColors.pass : MColors.review)
-          : MColors.fail,
+      // A stair with no design is not a stair that passed: the space may fit
+      // and the flight still not exist, because the project has not entered the
+      // grade. The word at the top says which of the three it is.
+      stateWord: !l.fits
+          ? 'DOES NOT FIT'
+          : (detail.refused
+                ? 'NOT DESIGNED'
+                : (detail.passes ? 'CHECKS PASS' : 'REVIEW')),
+      stateColor: !l.fits
+          ? MColors.fail
+          : (detail.refused
+                ? MColors.fail
+                : (detail.passes ? MColors.pass : MColors.review)),
       tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -76,7 +88,7 @@ class _StairsScreenState extends State<StairsScreen> {
         // screen's numbers come from. A stair the space refused has no flight
         // to export, so the button is not offered rather than crashing when it
         // is pressed.
-        if (l.fits)
+        if (l.fits && !detail.refused)
           ExportDxfButton(
             member: 'Stair ST1',
             project: null,
@@ -99,6 +111,10 @@ class _StairsScreenState extends State<StairsScreen> {
         // stair the space refused has none, so those three print the refusal
         // with its number instead of a schedule for a stair that is not there.
         _ when !l.fits => _refusedTab(context),
+        // The space fits and the materials do not: the tabs that read the
+        // design say which value is missing and where it is entered, rather
+        // than a flight designed on a grade nobody entered.
+        _ when detail.refused => _noMaterialsTab(context),
         1 => _designTab(context),
         2 => _steelTab(context),
         3 => _drawingsTab(context),
@@ -195,6 +211,25 @@ class _StairsScreenState extends State<StairsScreen> {
           'refused this one, and a schedule drawn for it would be a schedule '
           'for a stair the opening cannot hold. Change the opening or the '
           'floor height and the tabs fill in.',
+        ),
+      ),
+    ];
+  }
+
+  /// A stair the project's materials refused: named, and where to enter them.
+  List<Widget> _noMaterialsTab(BuildContext context) {
+    return [
+      const SectionLabel('NO STAIR IS DESIGNED', trailing: 'A VALUE IS MISSING'),
+      const SizedBox(height: 6),
+      _note(context, detail.refusal ?? ''),
+      const SizedBox(height: 10),
+      _note(
+        context,
+        tr(
+          'The concrete grade is the project\'s, entered once and read by every '
+          'element: it is on the slab screen with f_y. The cover is the cover '
+          'module\'s, on the inputs screen. Enter the grade and the flight is '
+          'designed; nothing here is designed on a default.',
         ),
       ),
     ];
@@ -1186,7 +1221,7 @@ class _StairsScreenState extends State<StairsScreen> {
       _numField(
         context,
         'fcu',
-        base.fcu,
+        base.fcu ?? 0,
         (v) => _setBase(base.copyWith(fcu: v)),
         'N/mm2',
       ),

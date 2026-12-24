@@ -17,7 +17,7 @@ StairDetail _detail({
   required double thicknessMm,
 }) => StairDetailer.detail(
   spaceInput: const StairSpaceInput(),
-  base: StairInput(thicknessMm: thicknessMm, thicknessMode: mode),
+  base: StairInput(fcu: 25, coverMm: 20, thicknessMm: thicknessMm, thicknessMode: mode),
   space: StairSpaceSolver.solve(const StairSpaceInput()),
 );
 

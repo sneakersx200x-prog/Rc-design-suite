@@ -614,10 +614,11 @@ ScheduleMaterials projectMaterialsForSchedule() {
     return m is num ? m.toDouble() : null;
   }
 
-  return ScheduleMaterials(
-    fcu: v('model', 'fcu') ?? v('slab', 'fcu'),
-    fy: v('model', 'fy') ?? v('slab', 'fy'),
-  );
+  // One key for one grade. The 'model' fallback used to sit first, which meant
+  // a grade the aggregate screen had written there was what this page cut steel
+  // on while every other screen read 'slab' and reported the grade as not
+  // entered. Module 'slab' is the project's grade; nothing writes 'model' now.
+  return ScheduleMaterials(fcu: v('slab', 'fcu'), fy: v('slab', 'fy'));
 }
 
 /// One element per family, none of them counted: the project has no materials,
@@ -800,24 +801,27 @@ _ScheduleSet _buildScheduleSet(
   // The footings are the model's own: one per active column location, from
   // that column's ground group. No file, no sample set.
   final footings = <ElementSchedule>[];
+  // The project's own soil, not a literal. This line carried `qAllow: 250` and
+  // built a config around it, which is how the schedule got past the engine's
+  // own refusal: the engine has no default bearing pressure, but a caller that
+  // constructs one hands it 250 kPa, and base area is service load / q, so on a
+  // 150 kPa soil report this schedule's pads came out 40 % small in area, with
+  // the depth and the steel of the smaller pad. The value is the one entered on
+  // the footings screen from the soil report, or there is no pad at all.
   final footingDesign = footingsForModel(
     model,
-    config: FootingsConfig(
-      // The sheet's own allowable, so a schedule is built from the same footing
-      // the sheet is. The app has no default: the project enters this number.
-      qAllow: 250,
-      fcu: fcu,
-      fy: fy,
-      // The project's haunch when it has one; the engine's 400 until a field
-      // exists to set it.
-      minThicknessMm: haunchFromAppState().singleFootingMm ?? 400,
-    ),
+    config: footingsConfigFromAppState(),
   );
-  for (final f in footingDesign.results) {
-    footings.add(footingElementSchedule(footingDesign.config, f));
-  }
-  if (footingDesign.results.isEmpty) {
+  if (footingDesign.refusal != null) {
+    footings.add(
+      footingsRefusedSchedule(footingDesign.config, reason: footingDesign.refusal),
+    );
+  } else if (footingDesign.results.isEmpty) {
     footings.add(noFootingsInModelSchedule());
+  } else {
+    for (final f in footingDesign.results) {
+      footings.add(footingElementSchedule(footingDesign.config, f));
+    }
   }
 
   // The cap only when the engineer has set one: the starter numbers are a
@@ -870,7 +874,14 @@ _ScheduleSet _buildScheduleSet(
           'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
           'on, so this is a gap in the app, not a feature the product never had',
     ),
-    stairScheduleForBuilding(floorHeightMm: model.storeyHeightM * 1000),
+    // The same two grades the beams and columns above were designed on: one
+    // set, one concrete. It used to take the engine's 30/400 defaults here
+    // while the beams took the project's, and its note said so.
+    stairScheduleForBuilding(
+      floorHeightMm: model.storeyHeightM * 1000,
+      fcu: fcu,
+      fy: fy,
+    ),
     notDesignedElementSchedule(
       'bar cut-off check',
       'CUT1',

@@ -80,6 +80,11 @@ class _FootingScreenState extends State<FootingScreen> {
     // carried as the constant the sheet gave on one project. Set before the
     // design is read, so every row below uses it.
     _project.setServiceRatio(serviceRatioFromAppState());
+    // And the grades: the engine designs on the project's f_cu and f_y, not on
+    // the 30/400 it used to carry. Missing means no design, and the strip above
+    // names which one is missing.
+    final materials = materialsFromAppState();
+    _project.setMaterials(fcu: materials.fcu, fy: materials.fy);
     final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
@@ -161,7 +166,7 @@ class _FootingScreenState extends State<FootingScreen> {
       // one tap away and the screen is not a dead end.
       children: _tab == 2
           ? _inputs()
-          : (design.config.qAllow == null ||
+          : (design.refusal != null ||
                     haunchFromAppState().singleFootingMm == null
                 ? [_haunchRefusal()]
                 : (_tab == 0 ? _list() : _detail())),
@@ -200,12 +205,12 @@ class _FootingScreenState extends State<FootingScreen> {
               ? trf(
                   'Service / factored ratio: {0} — this is the ceiling of '
                   'Tables!C101, not the ratio of this project\'s loads.',
-                  [design.config.serviceRatio.toStringAsFixed(4)],
+                  [design.config.serviceRatio?.toStringAsFixed(4) ?? 'not entered'],
                 )
               : trf(
                   'Service / factored ratio: {0} — from this project\'s own '
                   'loads (ultimate floor load / service floor load).',
-                  [design.config.serviceRatio.toStringAsFixed(4)],
+                  [design.config.serviceRatio?.toStringAsFixed(4) ?? 'not entered'],
                 ),
           style: TextStyle(
             fontFamily: 'Manrope',
@@ -642,6 +647,22 @@ class _FootingScreenState extends State<FootingScreen> {
   /// The names are not repeated here: the strip above the tabs already lists
   /// every one of them, one per line. Two blocks saying the same thing read as
   /// two problems, and the reader goes looking for the second.
+  /// What the design is missing, named one input at a time.
+  ///
+  /// A refusal that says «no design» and stops is a dead end; a refusal that
+  /// names the soil report is an instruction. The list is the engine's own
+  /// [FootingsDesign.missing], so the sentence on the screen cannot drift from
+  /// the reason the design came back empty.
+  List<String> get _missingInArabic => [
+    if (design.config.qAllow == null) 'قدرة التحمّل من تقرير الجسات',
+    if (design.config.fcu == null) 'رتبة الخرسانة f_cu',
+    if (design.config.fy == null) 'رتبة الحديد f_y',
+    if (design.config.serviceRatio == null)
+      'نسبة الأحمال الميتة إلى الحية (من صفحة الأحمال)',
+    if (haunchFromAppState().singleFootingMm == null)
+      'سماكة القاعدة (تبويب INPUTS)',
+  ];
+
   Widget _haunchRefusal() {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -651,10 +672,12 @@ class _FootingScreenState extends State<FootingScreen> {
         border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
       ),
       child: Text(
-        tr(
-          'No footing is designed yet. The depth, the steel and the pressure all '
-          'come from the values listed above. Enter them and the design appears; '
-          'the haunch thickness is on the INPUTS tab.',
+        trf(
+          'مش مدخلة: {0}.\n'
+          'No footing is designed yet: the depth, the steel and the pressure all '
+          'come from these values. Enter them and the design appears; the haunch '
+          'thickness is on the INPUTS tab.',
+          [_missingInArabic.join(' · ')],
         ),
         style: TextStyle(
           fontFamily: 'Manrope',

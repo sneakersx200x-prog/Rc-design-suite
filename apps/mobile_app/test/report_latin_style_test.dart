@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/loads_engine.dart';
 import 'package:astruct/punching_engine.dart';
 import 'package:astruct/report/report_shell.dart';
 import 'package:astruct/report/set_from_model.dart';
@@ -65,6 +67,12 @@ void main() {
       qKn: 300,
       momentKnm: 50,
     );
+    FootingsProject.shared
+      ..setMaterials(fcu: 30, fy: 400)
+      ..setServiceRatio(
+        const ServiceRatio(ratio: 1.44496908375492, raw: 1.44496908375492, capped: false),
+      )
+      ..setAllowableBearing(250);
     final set = setForModel(
       model,
       projectName: 'Test project',
@@ -72,6 +80,9 @@ void main() {
       date: DateTime(2026, 12, 22),
       isDemo: true,
       walls: designWalls(demoWalls, demoWallConfig),
+      // The schedule refuses a footing the project has no soil report for, so
+      // the set is built on a project that has one: without it the footing row
+      // is not there and the exemption below has nothing to fire on.
       schedule: scheduleForModel(model),
       punching: punch.design(),
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),

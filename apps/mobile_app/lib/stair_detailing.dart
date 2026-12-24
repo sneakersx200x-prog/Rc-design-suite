@@ -299,6 +299,7 @@ class StairDetail {
   factory StairDetail.refused({
     required StairSpaceResult space,
     required StairRestraint restraint,
+    String? why,
   }) => StairDetail(
     space: space,
     restraint: restraint,
@@ -326,7 +327,7 @@ class StairDetail {
     barDiaMm: 0,
     clearanceMm: 0,
     landingBeamDesign: null,
-    refusal: trf('This stair is not detailed: the space refused it. {0}', [
+    refusal: why ?? trf('This stair is not detailed: the space refused it. {0}', [
       space.verdict,
     ]),
   );
@@ -362,6 +363,22 @@ class StairDetailer {
     // crash, it is an answer, and it carries the limit that refused it.
     if (!space.fits) {
       return StairDetail.refused(space: space, restraint: base.restraint);
+    }
+    // A grade or a cover the project does not hold is a refusal, not a default:
+    // the flight's steel area is As ∝ 1/fy over a concrete of fcu, so a stair
+    // designed on 25 MPa and a 20 mm cover that nobody entered is a stair for
+    // another building, and it prints a number that looks certain.
+    if (base.missing.isNotEmpty) {
+      return StairDetail.refused(
+        space: space,
+        restraint: base.restraint,
+        why: trf(
+          'This stair is not detailed: {0} is not entered. The grade is the '
+          'project\'s and the cover is the cover module\'s, so the stair waits '
+          'for them rather than designing on a number of its own.',
+          [base.missing.join(' and ')],
+        ),
+      );
     }
     // A cantilever flight carries its steel over the support, not under
     // midspan, so it is detailed on its own path: top bars over the support,
@@ -403,7 +420,7 @@ class StairDetailer {
     final ld = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy,
-      fcu: base.fcu,
+      fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.straight,
       position: BarPosition.other,
@@ -413,7 +430,7 @@ class StairDetailer {
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy,
-      fcu: base.fcu,
+      fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.hookU,
       position: BarPosition.other,
@@ -633,7 +650,7 @@ class StairDetailer {
     final ld = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy,
-      fcu: base.fcu,
+      fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.straight,
       position: BarPosition.other,
@@ -679,7 +696,7 @@ class StairDetailer {
       final r = designBeam(
         width: 250,
         depth: depth,
-        fcu: base.fcu,
+        fcu: base.fcu!,
         fy: base.fy,
         cover: 25,
         bottomBar: 16,
@@ -1091,7 +1108,7 @@ class StairDetailer {
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy,
-      fcu: base.fcu,
+      fcu: base.fcu!,
       surface: BarSurface.deformed,
       end: BarEnd.hookU,
       position: BarPosition.other,

@@ -20,7 +20,7 @@ void main() {
         floorHeightMm: 3100,
         openingLengthMm: 3600,
       ),
-      base: const StairInput(),
+      base: const StairInput(fcu: 25, coverMm: 20),
       space: space,
     );
     // ignore: avoid_print
@@ -48,7 +48,7 @@ void main() {
         final space = spaceOf(i);
         final d = StairDetailer.detail(
           spaceInput: i,
-          base: const StairInput(),
+          base: const StairInput(fcu: 25, coverMm: 20),
           space: space,
         );
         expect(
@@ -75,7 +75,7 @@ void main() {
     final space = spaceOf(i);
     final d = StairDetailer.detail(
       spaceInput: i,
-      base: const StairInput(),
+      base: const StairInput(fcu: 25, coverMm: 20),
       space: space,
     );
     // ignore: avoid_print

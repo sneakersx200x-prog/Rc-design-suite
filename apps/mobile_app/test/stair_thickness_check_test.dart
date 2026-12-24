@@ -13,7 +13,7 @@ void main() {
     StairRestraint restraint = StairRestraint.simplySupported,
     StairLoading loading = StairLoading.static,
   }) => StairEngine.run(
-    StairInput(
+    StairInput(fcu: 25, coverMm: 20,
       thicknessMm: thicknessMm,
       restraint: restraint,
       loading: loading,

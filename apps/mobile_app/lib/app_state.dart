@@ -912,10 +912,22 @@ SlabSettings slabSettingsFromAppState() {
   }
 
   final covers = coverInputsFromAppState();
+  // The cover comes from the cover module - module 'cover', key 'slab' - which
+  // is what the cover card writes and what the stairs, the columns and the
+  // footings read. The slab screen used to write module 'slab' key 'cover', so
+  // the same cover had two keys and the app believed whichever one it read: the
+  // cover card said 30 and the slab screen went on designing at 20. The old key
+  // is read as a fallback so a project saved by the earlier build still opens,
+  // and both writers now write the module's key.
+  double? moduleCover() {
+    final m = p?.modules['cover']?['slab'];
+    return m is num ? m.toDouble() : null;
+  }
+
   return SlabSettings(
     fcu: v('fcu'),
     fy: v('fy'),
-    cover: v('cover'),
+    cover: moduleCover() ?? v('cover'),
     barDiameter: v('barDia'),
     thicknessMm: v('thickness'),
     durabilityCoverMm: covers.durabilityCoverMm > 0
@@ -1166,6 +1178,33 @@ MaterialsReadiness materialsFromAppState() {
       if (fy == null || fy <= 0) 'f_y',
     ],
     demo: false,
+  );
+}
+
+/// The footings' config, from the project and from nowhere else.
+///
+/// The soil report's bearing pressure, the project's two grades, the dead/live
+/// split its loads give, its exposure class, its bars and its haunch. Every
+/// caller that designs footings - the schedule, the report, the DXF, the
+/// building view - takes it from here, so no two of them can design the same
+/// footing on different numbers, and none of them can design on a default.
+FootingsConfig footingsConfigFromAppState() {
+  final c = FootingsProject.shared.config;
+  final m = materialsFromAppState();
+  final ratio = serviceRatioFromAppState();
+  return FootingsConfig(
+    qAllow: c.qAllow,
+    fcu: m.fcu,
+    fy: m.fy,
+    serviceRatio: ratio?.ratio ?? c.serviceRatio,
+    serviceRatioCapped: ratio?.capped ?? c.serviceRatioCapped,
+    exposureClass: c.exposureClass,
+    coverOverrideMm: c.coverOverrideMm,
+    correctedCover: c.correctedCover,
+    columnBarMm: c.columnBarMm,
+    footingBarMm: c.footingBarMm,
+    minThicknessMm:
+        haunchFromAppState().singleFootingMm ?? c.minThicknessMm,
   );
 }
 

@@ -503,10 +503,12 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   // The dowel's embedment into the column is the compression development
   // length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
   // 4-58 makes a compression lap equal to it.
+  // Only called for a design that exists, and a design exists only when the
+  // project gave both grades - the engine refuses otherwise.
   final dowelEmbedMm = developmentLengthMm(
     phiMm: c.columnBarMm,
-    fy: c.fy,
-    fcu: c.fcu,
+    fy: c.fy!,
+    fcu: c.fcu!,
     surface: BarSurface.deformed,
     tension: false,
   );
@@ -517,7 +519,7 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   // what tells a reader where to look if he wants to slim the footing.
   final toThickness = c.coverMm + 1.5 * c.footingBarMm;
   final anchorageMm =
-      (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
+      (c.fy! <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
       toThickness;
   final depthName = f.dPunching >= f.dRequired - 1e-6
       ? 'punching'
@@ -641,6 +643,50 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
     ),
   ],
 );
+
+/// The footings when the project has not given the design what it needs.
+///
+/// This is the row that replaced the `qAllow: 250` the schedule used to build a
+/// config with. Base area is service load over the allowable, so a pad designed
+/// on 250 kPa over a 150 kPa soil report is 40 % small in area and carries the
+/// depth and the steel of that smaller pad. Nothing is counted here: the row
+/// names the input the project is missing, in the words the screen uses, so a
+/// reader is told where to enter it instead of being handed a plausible pad.
+ElementSchedule footingsRefusedSchedule(
+  FootingsConfig config, {
+  String? reason,
+}) {
+  final missing = [
+    if (config.qAllow == null) 'قدرة التحمّل من تقرير الجسات',
+    if (config.fcu == null) 'رتبة الخرسانة f_cu',
+    if (config.fy == null) 'رتبة الحديد f_y',
+    if (config.serviceRatio == null) 'نسبة الأحمال الميتة إلى الحية',
+  ];
+  return ElementSchedule(
+    code: 'F—0',
+    kind: 'Footing',
+    gap: GapKind.noMaterials,
+    basis: tr('per footing'),
+    rows: [
+      BarScheduleRow.uncounted(
+        mark: 'F—01',
+        role: 'all footing bars',
+        gap: GapKind.noMaterials,
+        cannotCount: trf(
+          'مش مدخلة: {0}. No footing is scheduled, because a footing is sized '
+          'on a number the project does not hold: {1}. The bearing pressure '
+          'comes from the soil report and the grades from the project, and '
+          'both are entered on the footings screen. A pad printed on a value '
+          'nobody entered is a pad for another building, so none is printed.',
+          [
+            sym(missing.join(' · ')),
+            sym(reason ?? 'the design refuses without it'),
+          ],
+        ),
+      ),
+    ],
+  );
+}
 
 /// A project with no cap in it: the page says so rather than printing the
 /// starter cap as if the engineer had designed it.
@@ -1233,8 +1279,8 @@ ElementSchedule notDesignedElementSchedule(
 /// stair's own screens and drawings read.
 StairDetail stairDetailForSchedule({
   double floorHeightMm = 3100,
-  double fcu = 30,
-  double fy = 400,
+  required double fcu,
+  required double fy,
 }) {
   final space = StairSpaceInput(floorHeightMm: floorHeightMm);
   // The cover is the cover module's, not the stair's own default: the stair is
@@ -1251,10 +1297,17 @@ StairDetail stairDetailForSchedule({
 /// The stair's element for this building: the model's storey height, the app's
 /// own concrete, and the cover module's slab cover, all in one call so the rows
 /// and the notes that describe them cannot be built from different numbers.
+/// The stair's element for this building.
+///
+/// The grade is passed in, not defaulted. It used to default to 30/400 while
+/// the beams and columns of the same BBS were designed on the project's own
+/// grade, so one set counted two concretes and its own note admitted it («no
+/// fcu is read from the project file yet»). The caller now hands it the same
+/// values it hands the beams.
 ElementSchedule stairScheduleForBuilding({
   double floorHeightMm = 3100,
-  double fcu = 30,
-  double fy = 400,
+  required double fcu,
+  required double fy,
 }) {
   final space = StairSpaceInput(floorHeightMm: floorHeightMm);
   final base = StairInput(fcu: fcu, fy: fy, coverMm: slabCoverMm());
@@ -1296,7 +1349,7 @@ ElementSchedule stairScheduleForBuilding({
           ],
         ),
         trf(
-          'fcu {0} and fy {1} are the app\'s own values for every element in this set: no fcu is read from the project file yet.',
+          'fcu {0} and fy {1} are this project\'s grades, the same two the beams and columns of this set are designed on.',
           [sym(fcu.toStringAsFixed(0)), sym(fy.toStringAsFixed(0))],
         ),
       ],
@@ -1320,7 +1373,7 @@ double slabCoverMm() => slabCoverField().governingCoverMm;
 ElementSchedule stairElementSchedule(
   StairDetail d, {
   StairSpaceInput space = const StairSpaceInput(),
-  StairInput base = const StairInput(),
+  required StairInput base,
   String code = 'ST1',
 }) {
   final rows = <BarScheduleRow>[
@@ -1379,8 +1432,11 @@ ElementSchedule stairElementSchedule(
           ],
         ),
       trf(
-        'fcu {0} and fy {1} are the app\'s own values for every element in this set: no fcu is read from the project file yet, and the stair was carrying the engine\'s own 25 until it was given the same concrete as the rest.',
-        [sym(base.fcu.toStringAsFixed(0)), sym(base.fy.toStringAsFixed(0))],
+        'fcu {0} and fy {1} are this project\'s grades: the same two the beams, columns and slabs of this set are designed on, not a stair default.',
+        [
+          sym(base.fcu!.toStringAsFixed(0)),
+          sym(base.fy.toStringAsFixed(0)),
+        ],
       ),
       trf(
         'The stair is the app\'s own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module\'s own numbers and not a stair typed from this building.',
@@ -1389,7 +1445,7 @@ ElementSchedule stairElementSchedule(
           sym((space.openingLengthMm / 1000).toStringAsFixed(2)),
           sym(base.riserMm.toStringAsFixed(0)),
           sym(base.goingMm.toStringAsFixed(0)),
-          sym(base.fcu.toStringAsFixed(0)),
+          sym(base.fcu!.toStringAsFixed(0)),
           sym(base.fy.toStringAsFixed(0)),
           sym(d.barDiaMm.toStringAsFixed(0)),
           sym(d.coverMm.toStringAsFixed(0)),

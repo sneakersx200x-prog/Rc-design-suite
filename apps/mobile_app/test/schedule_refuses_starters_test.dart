@@ -130,7 +130,7 @@ void main() {
     // stairIsSet() asks the flight's own input, which is the base, not the
     // room: a stair whose room changed but whose flight is the starter is still
     // the starter.
-    StairsProject.shared.setBase(const StairInput(fcu: 35));
+    StairsProject.shared.setBase(const StairInput(coverMm: 20, fcu: 35));
     expect(stairIsSet(), isTrue);
     final set = setForModel(
       BuildingModel(),
@@ -150,7 +150,7 @@ void main() {
   test('a stair that does not fit its room is absent, not a crash', () async {
     // 3.3 m of floor in the starter opening leaves no flight that fits: the
     // sheet must say so on the index, not throw while the set is building.
-    StairsProject.shared.setBase(const StairInput(fcu: 35));
+    StairsProject.shared.setBase(const StairInput(coverMm: 20, fcu: 35));
     StairsProject.shared.setSpace(const StairSpaceInput(floorHeightMm: 3300));
     final set = setForModel(
       BuildingModel(),

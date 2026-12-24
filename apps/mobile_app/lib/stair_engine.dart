@@ -7,6 +7,8 @@
 // here invents a clause of its own.
 import 'dart:math' as math;
 
+import 'cover_inputs.dart';
+
 /// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
 /// number chooses the span-to-depth ratio: 30, 35, 40.
 /// How the flight is held. A cantilever is not a third kind of continuity: it
@@ -61,10 +63,19 @@ class StairInput {
     this.loading = StairLoading.static,
     this.finishesKnm2 = 1.5,
     this.liveKnm2 = 3.0,
-    this.fcu = 25,
+    // No defaults for the two the audit named. 25 MPa was the lowest grade in
+    // the app and it is not this project's; 20 mm was a cover no table asked
+    // for, sitting beside a cover module that decides the real one. Both are
+    // null until the project gives them, and a stair with either missing is
+    // refused instead of designed.
+    this.fcu,
     this.fy = 400,
     this.barMm = 12,
-    this.coverMm = 20,
+    // Required, with no default. 20 mm was a number no table asked for, sitting
+    // beside a cover module that decides the real one; every caller now passes
+    // the cover it actually builds to, and the module's own value is what the
+    // screen, the sheet and the schedule hand it.
+    required this.coverMm,
     this.landingBeam = false,
     this.landingSupport = LandingSupport.notStated,
     this.cantileverSupportMm,
@@ -84,8 +95,18 @@ class StairInput {
   /// model does not have it, and the detailing says so instead of guessing.
   final double? cantileverSupportMm;
   final StairLoading loading;
-  final double finishesKnm2, liveKnm2, fcu, fy;
-  final double barMm, coverMm;
+  final double finishesKnm2, liveKnm2, fy;
+  final double barMm;
+  final double coverMm;
+
+  /// The concrete grade the flight is designed to. Null when the project has
+  /// not given it, and then there is no design.
+  final double? fcu;
+
+  /// What this input is missing, named. Empty means it can be designed.
+  List<String> get missing => [
+    if (fcu == null) 'the concrete grade f_cu',
+  ];
 
   /// Whether a beam sits at the landing level under the landing edge. The
   /// reference says one is always there, whether or not it carries stair load;
@@ -183,10 +204,15 @@ class StairInput {
     ),
     finishesKnm2: (j['finishesKnm2'] as num?)?.toDouble() ?? 1.5,
     liveKnm2: (j['liveKnm2'] as num?)?.toDouble() ?? 3.0,
-    fcu: (j['fcu'] as num?)?.toDouble() ?? 25,
+    // No fallback: a project saved without a grade comes back without one, and
+    // the stair is refused until the grade is there. `?? 25` was a design on a
+    // grade nobody entered, restored silently on every load.
+    fcu: (j['fcu'] as num?)?.toDouble(),
     fy: (j['fy'] as num?)?.toDouble() ?? 400,
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
-    coverMm: (j['coverMm'] as num?)?.toDouble() ?? 20,
+    coverMm:
+        (j['coverMm'] as num?)?.toDouble() ??
+        const CoverInputs().slab.governingCoverMm,
     landingBeam: j['landingBeam'] == true,
     landingSupport: LandingSupport.values.firstWhere(
       (v) => v.name == j['landingSupport'],
@@ -376,7 +402,7 @@ class StairEngine {
         : wu * span * span / 8;
     final mDesign = m * math.cos(theta);
     final d = i.thicknessMm - i.coverMm - i.barMm / 2;
-    final fcd = i.fcu / 1.5;
+    final fcd = i.fcu! / 1.5;
     final fyd = i.fy / 1.15;
     final asCalc =
         fcd *
@@ -389,9 +415,11 @@ class StairEngine {
 
     final pct = i.fy <= 240
         ? 0.0025
-        : (i.fcu <= 30
+        : (i.fcu! <= 30
               ? 0.0015
-              : (i.fcu >= 40 ? 0.0018 : 0.0015 + (i.fcu - 30) / 10 * 0.0003));
+              : (i.fcu! >= 40
+                    ? 0.0018
+                    : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
     final asMinPerMetreMm2 = math.max(
       0.6 / i.fy * 1000 * i.thicknessMm,
       pct * 1000 * i.thicknessMm,

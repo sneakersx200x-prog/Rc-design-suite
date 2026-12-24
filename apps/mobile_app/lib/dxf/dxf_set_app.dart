@@ -81,7 +81,7 @@ DxfSet appDxfSet({DateTime? date}) {
     );
   }
 
-  final footings = footingsForModel(model);
+  final footings = footingsForModel(model, config: footingsConfigFromAppState());
   for (final f in footings.results) {
     set.add(
       'Footing ${f.code}',
@@ -177,14 +177,16 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
   final name = AppState.instance.projectName ?? 'Default model (demo)';
   final isDemo = AppState.instance.project == null;
   final stamp = date ?? DateTime.now();
-  final footings = footingsForModel(model);
+  final footings = footingsForModel(model, config: footingsConfigFromAppState());
   final covers = coverInputsFromAppState();
   final coverNote = covers.durabilityCoverMm > 0
       ? '${covers.durabilityCoverMm.toStringAsFixed(0)} mm'
       : 'not set in the project';
   final levelNote =
       '-${footings.config.foundingDepth.toStringAsFixed(2)} m (founding depth)';
-  final concreteNote = 'fcu ${footings.config.fcu.toStringAsFixed(0)} N/mm2';
+  final concreteNote = footings.config.fcu == null
+      ? 'fcu not entered in the project'
+      : 'fcu ${footings.config.fcu!.toStringAsFixed(0)} N/mm2';
 
   // The stair is the project's own: when it has been designed, S-09 is the
   // stair module's four views on this set's own sheet; until then the set says

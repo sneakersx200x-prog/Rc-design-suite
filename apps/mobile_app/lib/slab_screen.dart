@@ -30,8 +30,14 @@ class _SlabScreenState extends State<SlabScreen> {
   final _fy = TextEditingController(
     text: AppState.instance.text('slab', 'fy', 400),
   );
+  // The cover module's key, not a second key of the slab screen's own: the
+  // cover card writes 'cover'/'slab' and every other element reads it there.
   final _cover = TextEditingController(
-    text: AppState.instance.text('slab', 'cover', 20),
+    text: AppState.instance.text(
+      'cover',
+      'slab',
+      AppState.instance.number('slab', 'cover', 20),
+    ),
   );
   final _db = TextEditingController(
     text: AppState.instance.text('slab', 'barDia', 10),
@@ -264,7 +270,10 @@ class _SlabScreenState extends State<SlabScreen> {
         label: tr('Clear cover'),
         unit: 'mm',
         controller: _cover,
-        onChanged: (v) => _touch('cover', v),
+        onChanged: (v) {
+          AppState.instance.touch('cover', 'slab', parseNumber(v));
+          setState(() {});
+        },
       ),
       SheetField(
         label: tr('Main bar  db'),

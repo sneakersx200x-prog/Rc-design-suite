@@ -133,7 +133,9 @@ class FootingPdfReport {
         ),
         (
           'Service ratio',
-          'Pu / ${_f(const FootingsConfig().serviceRatio, 3)}, his method',
+          design.config.serviceRatio == null
+              ? 'Pu / not entered: the dead-to-live split comes from the loads'
+              : 'Pu / ${_f(design.config.serviceRatio!, 3)}, this project\'s loads',
         ),
       ],
       flow: [

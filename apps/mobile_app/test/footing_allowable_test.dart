@@ -8,6 +8,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/loads_engine.dart';
 
 void main() {
   setUp(FootingsProject.resetShared);
@@ -24,17 +25,23 @@ void main() {
   });
 
   test('an entered allowable designs, and zero is not the same as absent', () {
-    final entered = sampleFootings(const FootingsConfig(qAllow: 250));
+    final entered = sampleFootings(const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492));
     expect(entered.results, isNotEmpty);
     expect(entered.refusal, isNull);
 
     // Entered as zero is a value, not a gap: the engine designs on it and the
     // utilisation comes out over 1 rather than the screen going blank.
-    final zero = sampleFootings(const FootingsConfig(qAllow: 0));
+    final zero = sampleFootings(const FootingsConfig(qAllow: 250, fcu: 30, fy: 400, serviceRatio: 1.44496908375492));
     expect(zero.results, isNotEmpty);
   });
 
   test('the project setter carries it, and clearing it refuses again', () {
+    // The grades and the split are the project's too, so they are set here for
+    // the same reason the pressure is: the engine designs on none of its own.
+    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+    FootingsProject.shared.setServiceRatio(
+      const ServiceRatio(ratio: 1.44496908375492, raw: 1.44496908375492, capped: false),
+    );
     FootingsProject.shared.setAllowableBearing(180);
     expect(FootingsProject.shared.config.qAllow, 180);
     expect(FootingsProject.shared.design().results, isNotEmpty);
