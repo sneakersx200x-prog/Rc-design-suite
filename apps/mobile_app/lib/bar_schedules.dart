@@ -140,7 +140,9 @@ ElementSchedule slabElementSchedule(
 ///
 /// The bar lengths carry the code's end anchorage where it fits the column, and
 /// say so where it does not: L_d + 0.30d past the critical section, cl. 4-2-5-3
-/// on printed 4-54. The app has no hook detail read yet, so a bar that needs one
+/// on printed 4-54. The bend diameter and the quarter turn are in code
+/// ([bendDiameterMm], [hookBendMm]); what the app does not carry is the hook's
+/// own leg drawn as a detail, so a bar that needs one
 /// carries the number and the REVIEW rather than a length longer than its
 /// column.
 List<ElementSchedule> beamElementSchedules(
