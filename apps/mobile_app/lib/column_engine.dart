@@ -144,7 +144,7 @@ class ColumnsConfig {
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
     // The ordinary floor on the critical region. A column stated as seismic
-    // takes the clause's own 500 mm instead - cl 6-8-2, p.6-80 - so this
+    // takes the clause's own 500 mm instead - cl 6-8-1-3, p.6-80 - so this
     // number is the sheet's 450 for a column the clause does not govern.
     this.confineMinMm = 450,
     // cl 6-8-2-2-3 needs to know whether the column is in a seismic frame, and

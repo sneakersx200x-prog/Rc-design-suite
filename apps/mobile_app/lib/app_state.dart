@@ -1322,6 +1322,10 @@ double _beamBarMm(String key, double sheetMm) {
 ColumnsConfig columnsConfigFromAppState() => ColumnsConfig(
   fcu: materialsFromAppState().fcu,
   fy: materialsFromAppState().fy,
+  // The same three states the screen uses: a DXF or a schedule that does not
+  // carry this flag draws the ordinary tie spacing on a column the screen
+  // detailed as seismic, and the two documents disagree about one column.
+  seismic: AppState.instance.columnSeismic,
 );
 
 FootingsConfig footingsConfigFromAppState() {

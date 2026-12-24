@@ -522,3 +522,7 @@ design/start_screen.dart	3.0	1	bare
 design/start_screen.dart	0.0	1	bare
 design/start_screen.dart	1.0	1	bare
 design/start_screen.dart	0.008	1	spec:00_intro_motion.md sx = max(cos theta, 0.008), the letter edge on is a line and not a zero-width nothing
+column_seismic_detail.dart	25	1	code:cl 6-8-1-3, p.6-80: the concrete grade of an element in a seismic system is not below 25 N/mm2
+column_seismic_detail.dart	300	1	code:cl 6-8-2-3-2 (أ), p.6-87: the least dimension of a column of an adequate-ductility frame is not below 300 mm
+column_seismic_detail.dart	0.40	2	code:cl 6-8-2-3-2 (أ), p.6-87: the ratio of the smaller section dimension to the larger is preferably not below 0.40
+column_seismic_detail.dart	500	1	code:cl 6-8-2-2-3 (أ), p.6-84: at f_y 500 the bar term is 6 d_b, and at 420 it is 8 d_b

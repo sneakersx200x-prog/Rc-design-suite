@@ -1628,6 +1628,39 @@ const Map<String, String> _ar = {
       'الحرجة، ومحدش قال إن الأعمدة دي في إطار زلزالي ولا لأ. التباعد '
       'المطبوع في السطور دي هو القاعدة العادية، مش القاعدة دي.',
 
+  'SEISMIC DETAIL - cl 6-8-2': 'تفصيل الزلازل — بند ٦-٨-٢',
+  'GENERAL - cl 6-8-1-3': 'اشتراطات عامة — بند ٦-٨-١-٣',
+  'These hold every element of a seismic system, not this column alone. They are not what the ductility grade asks for, and they stand whether it is limited or adequate.':
+      'الاشتراطات دي على كل عنصر في النظام المقاوم للزلازل، مش على العمود ده '
+      'لوحده. وهي مش اللي درجة المطاولية بتطلبه، وواجبة سواء الدرجة محدودة '
+      'ولا كافية.',
+  'pass': 'مطابق',
+  'fail': 'مخالف',
+  'not read': 'مش مقروء',
+  'preferred': 'مُفضّل',
+  'NOT READ': 'مش مقروء',
+  'NOT STATED': 'مش متقال',
+  'Stated as seismic: the rows carry s0 of cl 6-8-2-2-3, p.6-84, and the frame ductility grade is not stated, so which clause they are held to is not decided. The seismic screen is where the grade is set.':
+      'متقال إنه زلزالي: السطور بتحمل s₀ من بند ٦-٨-٢-٢-٣ ص.٦-٨٤، ودرجة '
+      'المطاولية للإطار مش متقالة، فال بند اللي بيتحاسبوا عليه مش محسوم. '
+      'شاشة الزلازل هي اللي بتتحدد فيها الدرجة.',
+  'Stated as seismic, grade limited: the rows carry s0 of cl 6-8-2-2-3, p.6-84, and the DETAIL tab carries one row per requirement of that clause.':
+      'متقال إنه زلزالي، والدرجة محدودة: السطور بتحمل s₀ من بند ٦-٨-٢-٢-٣ '
+      'ص.٦-٨٤، وتبويب التفصيل فيه سطر لكل اشتراط في البند ده.',
+  'Stated as seismic, grade adequate: the rows carry s0 of cl 6-8-2-2-3 as the tighter of the two, and the DETAIL tab holds the column to cl 6-8-2-3-2, p.6-87 - the clause the frame R = 7.0 is for.':
+      'متقال إنه زلزالي، والدرجة كافية: السطور بتحمل s₀ من بند ٦-٨-٢-٢-٣ '
+      'كأشد الاثنين، وتبويب التفصيل بيحاسب العمود على بند ٦-٨-٢-٣-٢ ص.٦-٨٧ — '
+      'البند اللي معامل رد الفعل R = ٧٫٠ للإطار بسببه.',
+  'Stated as seismic, grade below limited: neither column clause applies, and cl 6-8-2-1, p.6-81 takes 85 per cent of the limited grade R. The DETAIL tab says so row by row.':
+      'متقال إنه زلزالي، والدرجة أقل من المحدودة: ولا واحد من بندَي الأعمدة '
+      'واجب، وبند ٦-٨-٢-١ ص.٦-٨١ بياخد ٨٥٪ من معامل R بتاع المطاولية '
+      'المحدودة. تبويب التفصيل بيقول ده سطر سطر.',
+  'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the ordinary stirrup spacing on these rows is the rule.':
+      'متقال إنه مش زلزالي: بند ٦-٨-٢-٢-٣ مش واجب، والتباعد العادي للكانات '
+      'في السطور دي هو القاعدة.',
+  'Nobody has said whether these columns are in a seismic frame: the ordinary stirrup spacing is the rule on these rows, and neither column clause is claimed.':
+      'محدش قال إن الأعمدة دي في إطار زلزالي ولا لأ: التباعد العادي للكانات هو '
+      'القاعدة في السطور دي، ولا واحد من بندَي الأعمدة مدّعى.',
   'seismic': 'زلزالي',
   'not seismic': 'مش زلزالي',
   'not stated': 'مش متقال',

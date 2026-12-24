@@ -19,6 +19,14 @@
 #   column ties). This entry said 6-8-2-4 for a while: that is the joints
 #   clause of the LIMITED grade, p.6-85, which asks for lambda = 1.00 and the
 #   type-1 confinement factor k - not this equation, and not this page.
+#   read again 2026-12-24 on the page image at 200 dpi: items (أ) 300 mm and
+#   the preferred 0.40, (ب) 20 d_b along the beam, (ج) Eq [6-62] above
+#   0.04 A_g f_cu, and (و), which sends the column's tie requirements to "the
+#   clause (6-8-2-3-2)" - this same clause. That is a self-reference in the
+#   print, not a second clause: the requirements it names are the ones printed
+#   under 6-8-2-2-3, and that is the clause the app holds an adequate frame's
+#   column ties to. Recorded here as a reading note; 6-8-2-3-2 is still the
+#   number of the column clause of the adequate grade.
 6-8-2-3-2
 # verified - read in the 2025 print and recorded in docs/references/
 #   ecp203-readings.md with the page, the offset and the text as printed:
@@ -879,3 +887,18 @@
 #   lists 8-4-1-1, 8-4-1-2 and 8-4-1-3 and nothing more, so 8-4-1-4 does not
 #   exist on any page. Nearest clause is 8-4-1-3 concrete core test, p.8-17.
 8-4-1-4
+
+# pending - 6-8-1-3 and 6-1-7, added 2026-12-24 with the column seismic block.
+#   The page p.6-80 (PDF 271) was read as an image at 200 dpi and it prints the
+#   requirements: the critical region of a column (the largest of a sixth of the
+#   clear height, the largest section dimension and 500 mm), no plain round bars
+#   in the longitudinal steel, and the concrete grade not below 25 N/mm2, with
+#   the effective stiffness sent to 6-1-7. What the page image does NOT carry is
+#   the clause heading: it starts mid-clause, and the register (guide/
+#   FIXES-SEISMIC.md) records the number as 6-8-1-3 on p.6-80 while 6-8-2's
+#   heading is read on p.6-81. So the text is read and the number is the
+#   register's, which is why the two sit here as pending and not as verified.
+#   column_engine.dart cites the same page as "cl 6-8-2, p.6-80"; that number
+#   belongs to the clause that starts on p.6-81.
+6-8-1-3
+6-1-7

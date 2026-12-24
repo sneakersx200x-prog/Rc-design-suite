@@ -58,8 +58,14 @@ void main() {
     await t.pumpAndSettle();
 
     // Nobody has said: the note says so, and says what the number is.
-    expect(find.textContaining('nobody has said'), findsOneWidget);
-    expect(find.textContaining('ordinary rule, not that one'), findsOneWidget);
+    expect(
+      find.textContaining('Nobody has said whether these columns'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('ordinary stirrup spacing is the rule on these rows'),
+      findsOneWidget,
+    );
 
     await t.tap(find.text('seismic'));
     await t.pumpAndSettle();
@@ -72,7 +78,12 @@ void main() {
     // confinement is not implemented", which was false: it is implemented, in
     // column_engine.dart, and the numbers it produces are held to the clause
     // in column_seismic_s0_test.dart. The sentence now names the real reason.
-    expect(find.textContaining('no column in the list'), findsOneWidget);
+    // The note now names the real gap: the state is stated and the grade is
+    // not, so the rows carry s0 and no clause is picked for them.
+    expect(
+      find.textContaining('the frame ductility grade is not stated'),
+      findsOneWidget,
+    );
     expect(find.textContaining('not implemented'), findsNothing);
     // And with nothing designed, nothing is claimed about the rows.
     expect(find.textContaining('the rows carry it'), findsNothing);

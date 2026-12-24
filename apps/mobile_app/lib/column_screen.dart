@@ -12,6 +12,8 @@ import 'column_convergence.dart';
 import 'column_brace_checklist.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
+import 'column_seismic_checklist.dart';
+import 'column_seismic_detail.dart';
 import 'family_verdict.dart';
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
@@ -28,6 +30,7 @@ import 'guide_steps.dart';
 import 'report/column_pdf.dart';
 import 'report/report_action.dart';
 import 'number_input.dart';
+import 'seismic_engine.dart' show DuctilityLevel;
 import 'stirrup_detail.dart';
 
 // ---- columns --------------------------------------------------------------
@@ -135,6 +138,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
       floorsPerGroup: widget.floorsPerGroup ?? 3,
       fcu: materialsFromAppState().fcu,
       fy: materialsFromAppState().fy,
+      // cl 6-8-2-2-3 (p.6-84) and cl 6-8-2-3-2 (p.6-87) turn on this flag:
+      // without it the engine sized the ties on the ordinary rule and the
+      // seismic block below had nothing to check. Null stays 'nobody said'.
+      seismic: AppState.instance.columnSeismic,
       braceWallsConcrete: _braceWalls,
       braceSymmetric: _braceSymmetric,
       braceNoLargeOpenings: _braceNoLargeOpenings,
@@ -280,16 +287,51 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// project, which is the one moment a reader has done nothing wrong yet.
   List<Widget> _body() {
     if (design.groups.isEmpty) {
+      // The seismic classification is an answer about the project, not about a
+      // designed column: it is what the columns will be detailed against when
+      // they exist. Kept inside the groups tab, it was unreachable on exactly
+      // the project where a reader has a frame to classify and no design yet,
+      // so it renders here too.
       return [
         NoticeStrip(
           text: tr(
             'No column is designed yet: this project has no spans or no storeys. Set the plan and the floors, and every grid point brings its column here.',
           ),
         ),
+        const SizedBox(height: 10),
+        const _ColumnSeismicControl(),
       ];
     }
     return _tab == 0 ? _groups() : _detail();
   }
+
+  /// This group's seismic detailing, held to the clause the frame's grade
+  /// selects: cl 6-8-2-2-3, p.6-84 for limited ductility, cl 6-8-2-3-2, p.6-87
+  /// for adequate. The grade comes from the seismic screen and nowhere else,
+  /// and the two beam diameters are the project's own - the largest bar
+  /// through the joint is what item (ب) of the adequate clause counts.
+  ColumnSeismicDetail _seismicDetail(ColumnGroupResult g) =>
+      columnSeismicDetail(
+        seismic: AppState.instance.columnSeismic,
+        grade: AppState.instance.frameDuctility,
+        bMm: g.bMm,
+        hMm: g.hMm,
+        clearHeightMm: g.clearHeightM * 1000,
+        barDiaMm: g.barDiaMm,
+        stirrupDiaMm: g.stirrupDiaMm,
+        fyMpa: materialsFromAppState().fy ?? 0,
+        fcuMpa: materialsFromAppState().fcu ?? 0,
+        puKN: g.puKN,
+        barsOnFaceB: g.barsPerFaceB,
+        barsOnFaceH: g.barsPerFaceH,
+        tieEndMm: g.stirrupEndMm,
+        tieMidMm: g.stirrupMidMm,
+        confineLengthMm: g.confineLengthMm,
+        beamBarDiaMm: math.max(
+          beamBottomBarMmFromAppState(),
+          beamTopBarMmFromAppState(),
+        ),
+      );
 
   /// One tap and this group's sheet exists as a PDF, named after his project.
   Widget _reportButton(ColumnGroupResult g) {
@@ -951,6 +993,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
           _recompute();
         },
       ),
+      const SizedBox(height: 10),
+      // One row per requirement of the clause the grade selects, each with its
+      // page. This is the block the todo was about: the detailing was in the
+      // engine as a spacing and on the screen as a sentence.
+      ColumnSeismicChecklist(detail: _seismicDetail(g)),
       const SizedBox(height: 10),
       _reportButton(g),
       const SizedBox(height: 8),
@@ -2152,7 +2199,10 @@ class _ColumnSeismicControlState extends State<_ColumnSeismicControl> {
           // state above, so the control's own setState rebuilds it. As a
           // sibling it kept the state it was built with, and a reader could
           // choose 'seismic' and still be told 'nobody has said'.
-          _ColumnConfinementNote(state: state),
+          _ColumnConfinementNote(
+            state: state,
+            grade: AppState.instance.frameDuctility,
+          ),
         ],
       ),
     );
@@ -2166,33 +2216,62 @@ class _ColumnSeismicControlState extends State<_ColumnSeismicControl> {
 /// dimension, and 150 mm. The engine computes none of it. So the sentence has
 /// to say which case the rows are in AND what the number on them actually is,
 /// or an engineer reads the ordinary spacing as the seismic one.
+/// What the tie spacing on these rows is, by the state the project is in and
+/// the grade the seismic screen holds.
+///
+/// cl 6-8-2-2-3, printed p.6-84, is the limited grade's column clause and it is
+/// the one the engine applies; cl 6-8-2-3-2, p.6-87, is the adequate one. The
+/// DETAIL tab carries one row per requirement of whichever clause the grade
+/// selects, so this line says only which of the two the rows are on. The
+/// sentence it used to print - that the confinement was not implemented - was
+/// true of the screen and false of the engine from the day the engine got s0,
+/// and it sent a reader to the ordinary spacing on a row that no longer carried
+/// it.
 class _ColumnConfinementNote extends StatelessWidget {
-  const _ColumnConfinementNote({required this.state});
+  const _ColumnConfinementNote({required this.state, required this.grade});
 
   final String state;
+  final DuctilityLevel? grade;
 
   @override
   Widget build(BuildContext context) {
-    final text = state == 'seismic'
-        ? tr(
-            'Stated as seismic, and the seismic confinement is not '
-            'implemented: cl 6-8-2-2-3, p.6-84 asks for s0 in the critical '
-            'region. The stirrup spacing on these rows is the ORDINARY rule '
-            'and is not the seismic one - do not use it as one.',
-          )
-        : state == 'gravity'
-        ? tr(
-            'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the '
-            'ordinary stirrup spacing on these rows is the rule. A column that '
-            'later joins a seismic frame needs s0, which the app does not '
-            'compute.',
-          )
-        : tr(
-            'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
-            'for s0 in the critical region, and nobody has said whether these '
-            'columns are in a seismic frame. The stirrup spacing on these rows '
-            'is the ordinary rule, not that one.',
-          );
+    final text = switch (state) {
+      'seismic' =>
+        grade == null
+            ? tr(
+                'Stated as seismic: the rows carry s0 of cl 6-8-2-2-3, p.6-84, '
+                'and the frame ductility grade is not stated, so which clause '
+                'they are held to is not decided. The seismic screen is where '
+                'the grade is set.',
+              )
+            : grade == DuctilityLevel.limited
+            ? tr(
+                'Stated as seismic, grade limited: the rows carry s0 of '
+                'cl 6-8-2-2-3, p.6-84, and the DETAIL tab carries one row per '
+                'requirement of that clause.',
+              )
+            : grade == DuctilityLevel.adequate
+            ? tr(
+                'Stated as seismic, grade adequate: the rows carry s0 of '
+                'cl 6-8-2-2-3 as the tighter of the two, and the DETAIL tab '
+                'holds the column to cl 6-8-2-3-2, p.6-87 - the clause the '
+                'frame R = 7.0 is for.',
+              )
+            : tr(
+                'Stated as seismic, grade below limited: neither column clause '
+                "applies, and cl 6-8-2-1, p.6-81 takes 85 per cent of the "
+                'limited grade R. The DETAIL tab says so row by row.',
+              ),
+      'gravity' => tr(
+        'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the ordinary '
+        'stirrup spacing on these rows is the rule.',
+      ),
+      _ => tr(
+        'Nobody has said whether these columns are in a seismic frame: the '
+        'ordinary stirrup spacing is the rule on these rows, and neither '
+        'column clause is claimed.',
+      ),
+    };
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 4),
       child: Text(
@@ -2204,8 +2283,8 @@ class _ColumnConfinementNote extends StatelessWidget {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: state == 'seismic'
-              ? context.palette.fail
+          color: state == 'seismic' && grade != null
+              ? context.palette.pass
               : context.palette.review,
         ),
       ),
