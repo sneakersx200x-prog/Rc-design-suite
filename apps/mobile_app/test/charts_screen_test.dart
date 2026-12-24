@@ -213,9 +213,16 @@ void main() {
 
       final plus = find.text('+');
       expect(plus, findsOneWidget);
-      for (var i = 0; i < 30; i++) {
+      // Up to the ceiling the row actually has, not a fixed number of taps.
+      // Thirty taps was a distance, and it reached 4% of the 500x500 the room
+      // used to open on and only 3.8% of the 450x450 it opens on now; the
+      // ceiling is the row's own steelMaxPct, which is not 4% for every column.
+      final overMax = find.textContaining('-column maximum');
+      var taps = 0;
+      while (overMax.evaluate().isEmpty && taps < 80) {
         await tester.tap(plus);
         await tester.pump();
+        taps++;
       }
       await tester.pumpAndSettle();
 
@@ -231,7 +238,10 @@ void main() {
       expect(pct, greaterThan(4.0));
       // The verdict is about the steel, and it says so in the same line.
       expect(
-        find.textContaining('interior-column maximum'),
+        // The sentence names the column's own position - interior, edge or
+        // corner - because the ceiling differs for each (cl. 6-4-7, Table 6-7).
+        // What the test is about is that the over-max ring is named at all.
+        find.textContaining('-column maximum'),
         findsWidgets,
         reason: 'a ring the code does not allow is not a section that carries',
       );
