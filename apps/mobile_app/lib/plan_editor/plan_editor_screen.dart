@@ -88,6 +88,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     }
     for (final c in projectColumns() ?? const <ColumnInput>[]) {
       doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50);
+      doc = doc.withColumnStoreId(doc.columns.last.id, c.id);
     }
     for (final o in AppState.instance.openings) {
       doc = doc.addOpening(Offset(o.x0, o.y0), Offset(o.x1, o.y1));
@@ -142,6 +143,23 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       return;
     }
     if (held == null) _commit(_doc.withStoreId(run.id, name));
+  }
+
+  /// Writes one column to the project's own list, with the name that list
+  /// gives it. A column that exists only on the drawing is a column that exists
+  /// nowhere: the model reads the project's list, not this screen.
+  void _syncColumn(String id, {bool asNew = false}) {
+    final column = _doc.columnById(id);
+    if (column == null) return;
+    final held = asNew ? null : column.storeId;
+    final name = held ?? nextColumnId();
+    saveColumnRow(ColumnInput(id: name, x: column.at.dx, y: column.at.dy));
+    final after = projectColumns() ?? const <ColumnInput>[];
+    if (!after.any((c) => c.id == name)) {
+      setState(() => _note = tr('no project open: the column was not written'));
+      return;
+    }
+    if (held == null) _commit(_doc.withColumnStoreId(id, name));
   }
 
   /// The holes belong to the project, not to this drawing.
@@ -238,6 +256,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       return;
     }
     _commit(_doc.move(id, delta));
+    if (_doc.columnById(id) != null) {
+      _syncColumn(id);
+      return;
+    }
     _syncRun(id);
   }
 
@@ -253,7 +275,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             ? next.columns.last.id
             : next.openings.last.id;
     setState(() => _selectedId = made);
-    _syncRun(made, asNew: true);
+    if (next.columns.length > _doc.columns.length) {
+      _syncColumn(made, asNew: true);
+    } else {
+      _syncRun(made, asNew: true);
+    }
     if (next.openings.length > _doc.openings.length) {
       final o = next.openings.last;
       _addHole(o.a, o.b);
@@ -371,6 +397,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         if (identical(next, _doc)) return; // a column already stands here
         _selectedId = next.columns.last.id;
         _commit(next);
+        _syncColumn(_selectedId!);
       case PlanTool.select:
         final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         setState(() => _selectedId = h?.id);
@@ -392,6 +419,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             }
           }
         }
+        final column = _doc.columnById(h.id);
+        if (column?.storeId != null) deleteColumnRow(column!.storeId!);
         if (h.kind == PlanHitKind.opening) {
           final hole = _doc.openingById(h.id);
           setState(() => _selectedId = null);

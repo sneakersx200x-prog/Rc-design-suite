@@ -100,6 +100,7 @@ class PlanColumn {
     required this.at,
     this.sizeM = 0.50,
     this.layer = PlanLayer.columns,
+    this.storeId,
   });
 
   final String id;
@@ -109,10 +110,16 @@ class PlanColumn {
   /// The layer this column is drawn on.
   final PlanLayer layer;
 
+  /// The name this column carries in the project's own list, once it has been
+  /// written there. A column that exists only on the drawing is a column that
+  /// exists nowhere: the model reads the project's list.
+  final String? storeId;
+
   Map<String, Object?> toJson() => {
         'id': id,
         'at': [at.dx, at.dy],
         's': sizeM,
+        if (storeId != null) 'storeId': storeId,
       };
 
   static PlanColumn fromJson(Map<String, Object?> j) {
@@ -121,6 +128,7 @@ class PlanColumn {
       id: j['id'] as String,
       at: Offset(at[0].toDouble(), at[1].toDouble()),
       sizeM: (j['s'] as num?)?.toDouble() ?? 0.50,
+      storeId: j['storeId'] as String?,
     );
   }
 }
@@ -432,6 +440,22 @@ class PlanDoc {
   /// drawing's: this is how the drawing shows what the list says.
   PlanDoc withOpenings(List<PlanOpening> rows) => _copy(openings: rows);
 
+  /// The same drawing with one column's name in the project recorded.
+  PlanDoc withColumnStoreId(String id, String storeId) => _copy(
+        columns: [
+          for (final c in columns)
+            if (c.id == id)
+              PlanColumn(
+                id: c.id,
+                at: c.at,
+                sizeM: c.sizeM,
+                storeId: storeId,
+              )
+            else
+              c,
+        ],
+      );
+
   /// The same drawing with one hole's place in the project's list recorded.
   PlanDoc withOpeningIndex(String id, int index) => _copy(
         openings: [
@@ -451,7 +475,12 @@ class PlanDoc {
         columns: [
           for (final c in columns)
             if (c.id == id)
-              PlanColumn(id: c.id, at: c.at + delta, sizeM: c.sizeM)
+              PlanColumn(
+                id: c.id,
+                at: c.at + delta,
+                sizeM: c.sizeM,
+                storeId: c.storeId,
+              )
             else
               c,
         ],

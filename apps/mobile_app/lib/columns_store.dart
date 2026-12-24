@@ -48,6 +48,21 @@ List<ColumnInput>? projectColumns() {
   }
 }
 
+/// The next column name: C1, C2 ... counted from the names the project holds.
+/// The drawing's own ids are the drawing's; a row's name comes from here at the
+/// moment of the write, so a drawn column can never take the name of a column
+/// somebody placed before it.
+String nextColumnId() {
+  var highest = 0;
+  for (final c in projectColumns() ?? const <ColumnInput>[]) {
+    final m = RegExp(r'^C(\d+)$').firstMatch(c.id);
+    if (m == null) continue;
+    final n = int.tryParse(m.group(1)!) ?? 0;
+    if (n > highest) highest = n;
+  }
+  return 'C${highest + 1}';
+}
+
 /// Writes one column: the row with this name replaces the one already there,
 /// and a column with a new name is added at the end.
 void saveColumnRow(ColumnInput column) {
