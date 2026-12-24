@@ -69,7 +69,12 @@ void main() {
     // factor changes the reaction. Held here by recomputing both.
     final design = modelColumnDesign(
       model,
-      const ColumnsConfig(fcu: 30, fy: 400),
+      // The project's grades, not a pair of the test's own: the beam side of
+      // this comparison is designed by designBeamLineWithLoads, which reads
+      // f_cu and f_y from the project (30 and 420 here, his workbook's steel).
+      // A column designed on 400 against beams designed on 420 is two buildings
+      // compared, and the reaction cannot match.
+      const ColumnsConfig(fcu: 30, fy: 420),
     );
     final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
     final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
