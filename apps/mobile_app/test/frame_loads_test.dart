@@ -67,7 +67,10 @@ void main() {
     expect(x.slabDeadKnm + x.liveKnm, closeTo(w * 5 / 4, 0.01));
     // The long direction takes the larger of the trapezoid and the r^4 branch:
     // w x 5/2 x 2.0736/3.0736 = 15.00, against the trapezoid's 12.97.
-    expect(y.slabDeadKnm + y.liveKnm, closeTo(w * 5 / 2 * 2.0736 / 3.0736, 0.01));
+    expect(
+      y.slabDeadKnm + y.liveKnm,
+      closeTo(w * 5 / 2 * 2.0736 / 3.0736, 0.01),
+    );
     // Which is why one panel's four edges do not add up to the panel: two
     // short edges at 11.12 over 5 m plus two long edges at 15.00 over 6 m is
     // 291.2 kN against the panel's 266.85, 1.091 times. The sheet's own

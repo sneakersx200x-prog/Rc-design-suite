@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/building_model.dart';
 import 'package:astruct/frame3_for_model.dart';
-import 'package:astruct/frame3d.dart';
 import 'package:astruct/line_frame.dart';
 
 import 'loads_fixture.dart';
@@ -39,42 +38,50 @@ void main() {
     expect(f.columnTopMomentEnvelopeKNm, greaterThan(2 * bottom));
   });
 
-  test('one storey is the case where the row and the envelope are the same', () {
-    final model = BuildingModel(
-      xSpans: const [6.0],
-      ySpans: const [6.0],
-      floors: 1,
-      loads: loadsFor(2.0),
-    );
-    final f = solveLineFrameEnveloped(model, model.beamLines.first)!;
-    // Which is exactly why nothing showed until a second storey existed.
-    expect(f.columnTopMomentEnvelopeKNm, closeTo(56.09, 0.5));
-    expect(
-      f.columnTopMomentEnvelopeKNm,
-      closeTo(
-        f.columnTopMomentsKNm.map((v) => v.abs()).reduce((a, b) => a > b ? a : b),
-        1e-9,
-      ),
-    );
-  });
+  test(
+    'one storey is the case where the row and the envelope are the same',
+    () {
+      final model = BuildingModel(
+        xSpans: const [6.0],
+        ySpans: const [6.0],
+        floors: 1,
+        loads: loadsFor(2.0),
+      );
+      final f = solveLineFrameEnveloped(model, model.beamLines.first)!;
+      // Which is exactly why nothing showed until a second storey existed.
+      expect(f.columnTopMomentEnvelopeKNm, closeTo(56.09, 0.5));
+      expect(
+        f.columnTopMomentEnvelopeKNm,
+        closeTo(
+          f.columnTopMomentsKNm
+              .map((v) => v.abs())
+              .reduce((a, b) => a > b ? a : b),
+          1e-9,
+        ),
+      );
+    },
+  );
 
-  test('the two solvers agree on the demo building once both are envelopes', () {
-    final model = BuildingModel();
-    final line = model.beamLines.first; // X1
-    final f = solveLineFrameEnveloped(model, line)!;
-    final mf = frame3ForModel(model);
-    final r = mf.frame.solve();
-    final space = spaceColumnMoments(mf, r, model)
-        .where((e) => e.columnId == model.columns.first.id)
-        .map((e) => e.momentXKNm)
-        .reduce((a, b) => a > b ? a : b);
+  test(
+    'the two solvers agree on the demo building once both are envelopes',
+    () {
+      final model = BuildingModel();
+      final line = model.beamLines.first; // X1
+      final f = solveLineFrameEnveloped(model, line)!;
+      final mf = frame3ForModel(model);
+      final r = mf.frame.solve();
+      final space = spaceColumnMoments(mf, r, model)
+          .where((e) => e.columnId == model.columns.first.id)
+          .map((e) => e.momentXKNm)
+          .reduce((a, b) => a > b ? a : b);
 
-    // 62.89 against 66.62: 5.9 per cent, which is the perpendicular beams in
-    // the space frame's joint and the plane frame's single line, not a defect
-    // in either. The ratio that used to be reported was 2.26, and it was the
-    // bottom storey's row against the space frame's maximum.
-    expect(f.columnTopMomentEnvelopeKNm, closeTo(62.89, 0.5));
-    expect(space, closeTo(66.62, 0.5));
-    expect(space / f.columnTopMomentEnvelopeKNm, lessThan(1.1));
-  });
+      // 62.89 against 66.62: 5.9 per cent, which is the perpendicular beams in
+      // the space frame's joint and the plane frame's single line, not a defect
+      // in either. The ratio that used to be reported was 2.26, and it was the
+      // bottom storey's row against the space frame's maximum.
+      expect(f.columnTopMomentEnvelopeKNm, closeTo(62.89, 0.5));
+      expect(space, closeTo(66.62, 0.5));
+      expect(space / f.columnTopMomentEnvelopeKNm, lessThan(1.1));
+    },
+  );
 }

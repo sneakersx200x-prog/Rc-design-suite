@@ -27,7 +27,17 @@ void main() {
 
   Frame3 cantilever({double loadKN = p, bool alongZ = false}) => Frame3(
     nodes: [
-      Frame3Node(x: 0, y: 0, z: 0, fixX: true, fixY: true, fixZ: true, fixRx: true, fixRy: true, fixRz: true),
+      Frame3Node(
+        x: 0,
+        y: 0,
+        z: 0,
+        fixX: true,
+        fixY: true,
+        fixZ: true,
+        fixRx: true,
+        fixRy: true,
+        fixRz: true,
+      ),
       Frame3Node(x: length, y: 0, z: 0),
     ],
     members: [
@@ -42,9 +52,7 @@ void main() {
         torsionJ: 0.0001,
       ),
     ],
-    loads: [
-      alongZ ? Frame3Load(1, fz: -loadKN) : Frame3Load(1, fy: -loadKN),
-    ],
+    loads: [alongZ ? Frame3Load(1, fz: -loadKN) : Frame3Load(1, fy: -loadKN)],
   );
 
   test('the tip moves PL^3/(3EI)', () {
@@ -66,7 +74,6 @@ void main() {
     final ends = [root.momentZI.abs(), root.momentZJ.abs()]..sort();
     expect(ends[1], closeTo(p * length, 0.001));
     expect(ends[0], lessThan(1e-6));
-
   });
 
   test('a load in the other plane gives the same deflection', () {

@@ -334,9 +334,8 @@ LineFrameResult? solveLineFrame(
     // The key comes from column_sections.dart, the same function the space
     // frame uses: a key format is a contract, and a contract with two
     // definitions is not one.
-    final mm = columnSideMmByCode?[
-        columnSectionKey(col.id, level, floorsPerGroup)
-    ];
+    final mm =
+        columnSideMmByCode?[columnSectionKey(col.id, level, floorsPerGroup)];
     return mm == null || mm <= 0 ? uniformWidth : mm / 1000.0;
   }
 

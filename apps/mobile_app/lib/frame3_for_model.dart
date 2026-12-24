@@ -58,6 +58,7 @@ ModelFrame3 frame3ForModel(
   double fcuMpa = 30,
   double gRatio = 2.4,
   List<Frame3Load> loads = const [],
+
   /// The column sections the design is converging on, keyed the way the plane
   /// frame keys them: `C3-G2`, column C3 in storey band 2, cut by
   /// [floorsPerGroup]. Passed in, they are the sections this frame is solved
@@ -66,11 +67,13 @@ ModelFrame3 frame3ForModel(
   /// frame that is not the frame it is designing.
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
+
   /// How much of a span's live load this case carries, 0 to 1. Null is the
   /// all-spans-loaded case. A patterned case puts 1 on the spans it loads and
   /// 0 on the rest, which is the only way an interior joint sees a moment at
   /// all under gravity: with every span loaded the two hogging moments cancel.
   double Function(String lineName, int span)? spanLiveFactor,
+
   /// The beam's grades. Left null, they are the project's, which is what a
   /// running app wants; a test with no project passes them so the beam can be
   /// designed at all, since a beam without grades has no section and no load.
@@ -142,7 +145,8 @@ ModelFrame3 frame3ForModel(
         }
         side = mm / 1000.0;
       } else {
-        side = (model.columnSectionsMm['C${c.id}']?.$1 ??
+        side =
+            (model.columnSectionsMm['C${c.id}']?.$1 ??
                 model.columnSideM * 1000) /
             1000;
       }
@@ -191,15 +195,16 @@ ModelFrame3 frame3ForModel(
     final livePart = (liveShare == null || fullLoad <= 0)
         ? 0.0
         : (design.shearLoadKNm *
-                  (lm.liveFactor * liveShare / (design.slabLoadKNm <= 0
-                          ? 1
-                          : design.slabLoadKNm)))
+                  (lm.liveFactor *
+                      liveShare /
+                      (design.slabLoadKNm <= 0 ? 1 : design.slabLoadKNm)))
               .clamp(0.0, design.shearLoadKNm);
     final deadPart = fullLoad - livePart;
     double wFor(int spanIndex) {
       final f = spanLiveFactor?.call(line.name, spanIndex) ?? 1.0;
       return deadPart + livePart * f;
     }
+
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
     final inertia = beamB * depth * depth * depth / 12;
     final alongX = line.axis.toLowerCase().contains('x');
@@ -255,15 +260,12 @@ ModelFrame3 frame3ForModel(
 }
 
 /// The index in [columns] of the column at (i, j), or null.
-int? _columnAt(
-  List<ColumnNode> columns,
-  bool alongX,
-  int fixed,
-  int moving,
-) {
+int? _columnAt(List<ColumnNode> columns, bool alongX, int fixed, int moving) {
   for (var k = 0; k < columns.length; k++) {
     final c = columns[k];
-    if (alongX ? (c.j == fixed && c.i == moving) : (c.i == fixed && c.j == moving)) {
+    if (alongX
+        ? (c.j == fixed && c.i == moving)
+        : (c.i == fixed && c.j == moving)) {
       return k;
     }
   }
@@ -452,9 +454,11 @@ Frame3Envelope frame3Envelope(
   }
 
   final moments = best.values.toList()
-    ..sort((a, b) => a.columnId == b.columnId
-        ? a.storey.compareTo(b.storey)
-        : a.columnId.compareTo(b.columnId));
+    ..sort(
+      (a, b) => a.columnId == b.columnId
+          ? a.storey.compareTo(b.storey)
+          : a.columnId.compareTo(b.columnId),
+    );
 
   return Frame3Envelope(
     moments: moments,
@@ -462,7 +466,8 @@ Frame3Envelope frame3Envelope(
     casesMissing: {
       // The lateral cases are not wired to this frame yet. Named here so the
       // design cannot take the gravity envelope and call it complete.
-      'wind, both directions': 'the wind cases are not applied to the space '
+      'wind, both directions':
+          'the wind cases are not applied to the space '
           'frame yet',
       'seismic': 'the seismic case is not applied to the space frame yet',
       ...extraMissingCases,

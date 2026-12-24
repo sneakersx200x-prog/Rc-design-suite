@@ -9,7 +9,6 @@
 import 'dart:math' as math;
 
 import 'building_model.dart';
-import 'column_engine.dart';
 import 'frame3_for_model.dart';
 import 'frame3d.dart';
 import 'line_frame.dart';
@@ -109,9 +108,12 @@ class AnalysisLine {
       AnalysisLine(
         l.name,
         f,
-        spaceTopKNm: top == null ? null : math.max(top.abs(), 0) * (top < 0 ? -1 : 1),
-        spaceBaseKNm:
-            base == null ? null : math.max(base.abs(), 0) * (base < 0 ? -1 : 1),
+        spaceTopKNm: top == null
+            ? null
+            : math.max(top.abs(), 0) * (top < 0 ? -1 : 1),
+        spaceBaseKNm: base == null
+            ? null
+            : math.max(base.abs(), 0) * (base < 0 ? -1 : 1),
       ),
     );
   }

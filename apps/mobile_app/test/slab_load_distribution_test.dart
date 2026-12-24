@@ -25,19 +25,22 @@ void main() {
   // of the app's own arithmetic, which would keep passing while the app drifts.
   const wu = 13.203;
 
-  test('a 5.0 x 6.0 panel gives his Beams!P8 and Q8 on the short direction', () {
-    final share = slabShareOnBeam(
-      wuKnm2: wu,
-      panelWidthM: 5,
-      panelDepthM: 6,
-      beamAlongX: true, // the X span is the short side of this panel
-    );
-    // Beams!P8 = 22.005 and Beams!Q8 = 16.50375, both stored values read from
-    // b501q. Not "about 22": the cells.
-    expect(share.momentKnm, closeTo(22.005, 1e-9));
-    expect(share.shearKnm, closeTo(16.50375, 1e-9));
-    expect(share.fromPanels, isTrue);
-  });
+  test(
+    'a 5.0 x 6.0 panel gives his Beams!P8 and Q8 on the short direction',
+    () {
+      final share = slabShareOnBeam(
+        wuKnm2: wu,
+        panelWidthM: 5,
+        panelDepthM: 6,
+        beamAlongX: true, // the X span is the short side of this panel
+      );
+      // Beams!P8 = 22.005 and Beams!Q8 = 16.50375, both stored values read from
+      // b501q. Not "about 22": the cells.
+      expect(share.momentKnm, closeTo(22.005, 1e-9));
+      expect(share.shearKnm, closeTo(16.50375, 1e-9));
+      expect(share.fromPanels, isTrue);
+    },
+  );
 
   test('the same panel gives his Beams!P50 and Q50 on the long direction', () {
     final share = slabShareOnBeam(
@@ -170,9 +173,7 @@ void main() {
       yLines: const [0, 6, 12],
       alongX: true,
       gridIndex: 1, // the line at y = 6, with no panel touching it
-      panels: const [
-        SlabPanelGeometry(x0: 0, x1: 5, y0: 0, y1: 6),
-      ],
+      panels: const [SlabPanelGeometry(x0: 0, x1: 5, y0: 0, y1: 6)],
       wuKnm2: wu,
     );
     // The line at y = 6 is the far edge of the only panel, so it does touch

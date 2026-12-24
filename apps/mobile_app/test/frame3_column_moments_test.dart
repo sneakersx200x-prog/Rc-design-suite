@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/building_model.dart';
 import 'package:astruct/frame3_for_model.dart';
-import 'package:astruct/frame3d.dart';
 import 'package:astruct/line_frame.dart';
 
 import 'loads_fixture.dart';
@@ -111,7 +110,11 @@ void sectionMapTests() {
       for (final c in model.columns) '${c.id}-G1': 300,
       for (final c in model.columns) '${c.id}-G2': 700,
     };
-    final mf = frame3ForModel(model, columnSideMmByCode: map, floorsPerGroup: 1);
+    final mf = frame3ForModel(
+      model,
+      columnSideMmByCode: map,
+      floorsPerGroup: 1,
+    );
     // A 300 mm column has I = 0.3^4/12 and a 700 mm one 0.7^4/12. The first
     // storey's member must carry the first, the second storey's the second.
     final first = mf.frame.members[mf.memberOfColumn[0][0]];
@@ -124,8 +127,7 @@ void sectionMapTests() {
     expect(second.areaM2, closeTo(0.49, 1e-12));
   });
 
-  test('a band with no section is refused, with the column and the band named',
-      () {
+  test('a band with no section is refused, with the column and the band named', () {
     final model = BuildingModel(
       xSpans: const [6.0],
       ySpans: const [6.0],
@@ -134,9 +136,7 @@ void sectionMapTests() {
     );
     // The second band is missing on purpose. A fallback to the model's default
     // section is exactly what this refusal exists to stop.
-    final map = <String, int>{
-      for (final c in model.columns) '${c.id}-G1': 400,
-    };
+    final map = <String, int>{for (final c in model.columns) '${c.id}-G1': 400};
     expect(
       () => frame3ForModel(model, columnSideMmByCode: map, floorsPerGroup: 1),
       throwsA(
@@ -167,10 +167,12 @@ void interiorJointTests() {
       floors: 1,
       loads: loadsFor(2.0),
     );
-    final map = <String, int>{
-      for (final c in model.columns) '${c.id}-G1': 400,
-    };
-    final mf = frame3ForModel(model, columnSideMmByCode: map, floorsPerGroup: 3);
+    final map = <String, int>{for (final c in model.columns) '${c.id}-G1': 400};
+    final mf = frame3ForModel(
+      model,
+      columnSideMmByCode: map,
+      floorsPerGroup: 3,
+    );
     final r = mf.frame.solve();
     final moments = spaceColumnMoments(mf, r, model);
 
@@ -178,7 +180,11 @@ void interiorJointTests() {
     final middle = model.columns.where((c) => c.xM == 5.0 && c.yM == 0.0);
     expect(middle, hasLength(1));
     final m = moments.firstWhere((e) => e.columnId == middle.first.id);
-    expect(m.momentXKNm, closeTo(0, 0.5), reason: 'the two hogging moments cancel');
+    expect(
+      m.momentXKNm,
+      closeTo(0, 0.5),
+      reason: 'the two hogging moments cancel',
+    );
 
     // And the end column takes the real one: the beam ends there, so nothing
     // balances it but the column.
@@ -200,46 +206,58 @@ void interiorJointTests() {
 
 // The envelope, which is what an interior column is actually designed on.
 void envelopeTests() {
-  test('the interior column has no gravity moment and a real patterned one', () {
-    final model = BuildingModel(
-      xSpans: const [5.0, 5.0],
-      ySpans: const [6.0],
-      floors: 1,
-      loads: loadsFor(2.0),
-    );
-    final map = <String, int>{
-      for (final c in model.columns) '${c.id}-G1': 400,
-    };
-    final env = frame3Envelope(model, columnSideMmByCode: map, floorsPerGroup: 3);
-    final middle = model.columns.firstWhere((c) => c.xM == 5.0 && c.yM == 0.0);
-    final row = env.moments.firstWhere((m) => m.columnId == middle.id);
+  test(
+    'the interior column has no gravity moment and a real patterned one',
+    () {
+      final model = BuildingModel(
+        xSpans: const [5.0, 5.0],
+        ySpans: const [6.0],
+        floors: 1,
+        loads: loadsFor(2.0),
+      );
+      final map = <String, int>{
+        for (final c in model.columns) '${c.id}-G1': 400,
+      };
+      final env = frame3Envelope(
+        model,
+        columnSideMmByCode: map,
+        floorsPerGroup: 3,
+      );
+      final middle = model.columns.firstWhere(
+        (c) => c.xM == 5.0 && c.yM == 0.0,
+      );
+      final row = env.moments.firstWhere((m) => m.columnId == middle.id);
 
-    // The two halves of the test the design depends on.
-    // 1. All spans loaded: the interior joint balances and the column carries
-    //    nothing, which is why a design read off that one case is a design on
-    //    zero.
-    final gravity = frame3ForModel(
-      model,
-      columnSideMmByCode: map,
-      floorsPerGroup: 3,
-    );
-    final gRow = spaceColumnMoments(gravity, gravity.frame.solve(), model)
-        .firstWhere((m) => m.columnId == middle.id);
-    expect(gRow.momentXKNm, closeTo(0, 0.5));
-    // 2. Live on one span only: the joint no longer balances and the column
-    //    carries a real moment, which the envelope must hold.
-    // 3.07 kNm: small, because the live load is a quarter of the design load
-    // on this building, but not zero, and it is the number the column is
-    // designed on once the envelope is wired. Pinned as measured rather than
-    // as "greater than zero", because a floor of zero would pass a test that
-    // could not tell a patterned case from a missing one.
-    expect(row.momentXKNm, closeTo(3.07, 0.05));
-    expect(row.governingCaseX, contains('live on'));
-    // And the envelope names the cases it could not compute rather than
-    // pretending they are zero.
-    expect(env.complete, isFalse);
-    expect(env.casesMissing.keys, contains('wind, both directions'));
-    expect(env.casesMissing.keys, contains('seismic'));
-    expect(env.casesSolved.first, 'gravity, all spans loaded');
-  });
+      // The two halves of the test the design depends on.
+      // 1. All spans loaded: the interior joint balances and the column carries
+      //    nothing, which is why a design read off that one case is a design on
+      //    zero.
+      final gravity = frame3ForModel(
+        model,
+        columnSideMmByCode: map,
+        floorsPerGroup: 3,
+      );
+      final gRow = spaceColumnMoments(
+        gravity,
+        gravity.frame.solve(),
+        model,
+      ).firstWhere((m) => m.columnId == middle.id);
+      expect(gRow.momentXKNm, closeTo(0, 0.5));
+      // 2. Live on one span only: the joint no longer balances and the column
+      //    carries a real moment, which the envelope must hold.
+      // 3.07 kNm: small, because the live load is a quarter of the design load
+      // on this building, but not zero, and it is the number the column is
+      // designed on once the envelope is wired. Pinned as measured rather than
+      // as "greater than zero", because a floor of zero would pass a test that
+      // could not tell a patterned case from a missing one.
+      expect(row.momentXKNm, closeTo(3.07, 0.05));
+      expect(row.governingCaseX, contains('live on'));
+      // And the envelope names the cases it could not compute rather than
+      // pretending they are zero.
+      expect(env.complete, isFalse);
+      expect(env.casesMissing.keys, contains('wind, both directions'));
+      expect(env.casesMissing.keys, contains('seismic'));
+      expect(env.casesSolved.first, 'gravity, all spans loaded');
+    },
+  );
 }

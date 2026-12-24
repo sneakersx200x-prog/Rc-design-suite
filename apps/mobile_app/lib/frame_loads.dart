@@ -10,7 +10,6 @@
 //
 // Pure Dart: no Flutter, no file, no screen state.
 
-
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'load_model.dart';

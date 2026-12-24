@@ -51,8 +51,11 @@ class SlabBeamShare {
   /// all rather than a zero one.
   final bool fromPanels;
 
-  static const SlabBeamShare none =
-      SlabBeamShare(momentKnm: null, shearKnm: null, fromPanels: false);
+  static const SlabBeamShare none = SlabBeamShare(
+    momentKnm: null,
+    shearKnm: null,
+    fromPanels: false,
+  );
 }
 
 /// One slab panel's plan geometry, so the rule can be applied without the
@@ -160,8 +163,7 @@ List<SlabBeamShare> beamLineShares({
   if (gridIndex < 0 || gridIndex >= perpendicular.length) return const [];
   final here = perpendicular[gridIndex];
   final spans = <double>[
-    for (var i = 0; i + 1 < parallel.length; i++)
-      parallel[i + 1] - parallel[i],
+    for (var i = 0; i + 1 < parallel.length; i++) parallel[i + 1] - parallel[i],
   ];
   final out = <SlabBeamShare>[];
   var start = parallel.first;
@@ -171,12 +173,12 @@ List<SlabBeamShare> beamLineShares({
     for (final p in panels) {
       final bool adjacent;
       if (alongX) {
-        adjacent = ((p.y0 - here).abs() < 1e-9 ||
-                (p.y1 - here).abs() < 1e-9) &&
+        adjacent =
+            ((p.y0 - here).abs() < 1e-9 || (p.y1 - here).abs() < 1e-9) &&
             (p.x0 - start).abs() < 1e-9;
       } else {
-        adjacent = ((p.x0 - here).abs() < 1e-9 ||
-                (p.x1 - here).abs() < 1e-9) &&
+        adjacent =
+            ((p.x0 - here).abs() < 1e-9 || (p.x1 - here).abs() < 1e-9) &&
             (p.y0 - start).abs() < 1e-9;
       }
       if (!adjacent) continue;

@@ -987,8 +987,7 @@ const Map<String, String> _ar = {
       'عزم العمود عند العقدة، أعلى {0} ك.ن.م، وأسفل {1} ك.ن.م',
   'beam end moment, worst {0} kNm': 'عزم نهاية الكمرة، الأقصى {0} ك.ن.م',
   'column axial, worst {0} kN': 'المحوري في العمود، الأقصى {0} ك.ن',
-  'the same joint in the 3D frame: top {0} kNm, base {1} kNm, against the plane frame\'s {2} kNm':
-      'نفس الوصلة في الإطار ثلاثي الأبعاد: أعلى {0} ك.ن.م، أسفل {1} ك.ن.م، مقابل {2} ك.ن.م في الإطار المستوي',
+  'the same joint in the 3D frame: top {0} kNm, base {1} kNm, against the plane frame\'s {2} kNm': 'نفس الوصلة في الإطار ثلاثي الأبعاد: أعلى {0} ك.ن.م، أسفل {1} ك.ن.م، مقابل {2} ك.ن.م في الإطار المستوي',
   'The shear and side-steel checks, as his sheet states them':
       'فحوص القص وحديد الجانب كما يذكرها الشيت',
   'DESIGN': 'التصميم',
