@@ -221,6 +221,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                   steelKg: _dashSteel(),
                   formworkM2: _dashFormwork(),
                   footings: _dashFootings(),
+                  checks: _dashChecks(),
                 )
               : KeyedSubtree(
                   key: ValueKey('${AppState.instance.language}-${mode}'),
@@ -313,3 +314,15 @@ double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
 int _dashFootings() => _dashDesign().length;
 List<FootingResult> _dashDesign() =>
     footingsForModel(BuildingModel(), config: sampleFootingsConfig).results;
+
+/// The checks panel's rows: every footing's own utilisation against the
+/// allowable pressure, named by the code the engine gave it.
+List<CheckRow> _dashChecks() => [
+  for (final r in _dashDesign())
+    CheckRow(
+      name: r.code,
+      detail:
+          '${r.puKN.toStringAsFixed(0)} kN on ${(r.sizeBM * r.sizeLM).toStringAsFixed(2)} m²',
+      utilisation: r.utilisation,
+    ),
+];
