@@ -62,10 +62,17 @@ from before it and is not true of this code.
 
 On the default model (5,5,5 by 6,6, five floors), `convergeColumns`:
 
-| row | app | sheet |
-| --- | --- | --- |
-| C8-G1 | 500 x 500, Pu 2935.7, mx 12.38, my 13.05 | 500 x 500, Pu 2633.8, mx 65.8, my 113.5 |
-| C8-G2 | 350 x 350, Pu 1121.8, mx 12.38, my 13.05 | 300 x 300, Pu 1000.6, mx 20.0, my 34.3 |
+| row | app | sheet, storey load before self weight (Columns P) | sheet, design axial (Columns AV) |
+| --- | --- | --- | --- |
+| C8-G1 | 500 x 500, Pu 2935.7, mx 12.38, my 13.05 | 2633.8 | 2897.1 |
+| C8-G2 | 350 x 350, Pu 1121.8, mx 12.38, my 13.05 | 1000.6 | 1102.3 |
+
+The middle column is the one the parity file carries as Pu, and it is not the
+number to compare the app's Pu with: it is his factored storey load before the
+column's own weight, which his sheet adds afterwards (Columns S, AU). Like for
+like the app is 1.8 per cent above his design axial at C8-G2 (1121.8 against
+1102.3), not 12 per cent. The per-floor reaction behind it is 576.90 against his
+Columns O 562.49, 2.6 per cent.
 
 The app's C8 is not 600 mm. Its upper group is one 50 mm step above the sheet's
 300, and the reason is the axial it carries (1121.8 against 1000.6), not the
