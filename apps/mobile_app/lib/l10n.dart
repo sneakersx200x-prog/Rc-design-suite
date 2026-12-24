@@ -1775,6 +1775,21 @@ const Map<String, String> _ar = {
   'The boreholes and the piles the capacity is read from':
       'الجسات والخوازيق اللي القدرة بتتقري منها',
   '{0} tools. Each one opens its own screen, and every screen keeps its own way in from the home page: this section is a second door, not a move.': '\u2068{0}\u2069 أداة. كل واحدة بتفتح شاشتها، وكل شاشة ليها طريقها من الرئيسية: القسم ده باب تاني، مش نقل.',
+  // The tools page's own lines and its entries' subtitles.
+  'Everything that helps work a number out, and is not the design of a member.':
+      'كل اللي بيساعد في الحساب، ومش تصميم عنصر.',
+  'M, Q and N on the frame': 'عزوم وقص ومحوري على الإطار',
+  'N, Q, M at a section, and the unit-load line':
+      'محوري وقص وعزم عند قطاع، وخط حمل الوحدة',
+  'Every load, and the joint it lands on': 'كل حمل، والوصلة اللي بينزل عليها',
+  'Self weight, finishes, live': 'الوزن الذاتي والتشطيبات والحي',
+  'ECP 201-2012 ch. 7: V, q, k, pressure':
+      'الكود ٢٠١-٢٠١٢ باب ٧: V وq وk والضغط',
+  'Slab to beam to column to soil': 'من البلاطة للكمرة للعمود للتربة',
+  'The interaction diagram, live': 'منحنى التفاعل، مباشر',
+  'Size, type, clear spacing': 'المقاس والنوع والتباعد الصافي',
+  'The benchmark and the survey': 'الروبير والقراءة',
+  'Boreholes and piles': 'الجسات والخوازيق',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

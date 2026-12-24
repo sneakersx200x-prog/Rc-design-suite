@@ -247,34 +247,32 @@ class _GlyphPainter extends CustomPainter {
           }
         }
       case GlyphKind.influence:
-        // A unit load travelling on a beam, and the triangle it draws below it:
-        // an influence line says where a load would do the most, not what a
-        // load is doing now.
-        canvas.drawLine(const Offset(4, 13), const Offset(40, 13), ink);
-        tri(const Offset(8, 13), 3.2);
-        tri(const Offset(36, 13), 3.2);
-        canvas.drawLine(const Offset(22, 3), const Offset(22, 12), accent);
-        canvas.drawLine(const Offset(19, 8), const Offset(22, 12), accent);
-        canvas.drawLine(const Offset(25, 8), const Offset(22, 12), accent);
-        canvas.drawLine(const Offset(4, 32), const Offset(40, 32), soft);
-        final line = Path()
-          ..moveTo(6, 32)
-          ..lineTo(22, 19)
-          ..lineTo(38, 32);
-        canvas.drawPath(line, ink);
-        canvas.drawLine(const Offset(22, 19), const Offset(22, 32), soft);
+        // The influence line itself, drawn large: a triangle over the span with
+        // the unit load standing at its apex. At 32 px the beam, the supports
+        // and the load arrow together read as a smudge, so the triangle is the
+        // drawing and the load is the one mark above it.
+        canvas.drawLine(const Offset(3, 34), const Offset(41, 34), soft);
+        final influence = Path()
+          ..moveTo(5, 34)
+          ..lineTo(22, 9)
+          ..lineTo(39, 34);
+        canvas.drawPath(influence, ink);
+        canvas.drawLine(const Offset(22, 9), const Offset(22, 34), soft);
+        canvas.drawLine(const Offset(22, 3), const Offset(22, 8), accent);
+        canvas.drawLine(const Offset(19.4, 5.6), const Offset(22, 8), accent);
+        canvas.drawLine(const Offset(24.6, 5.6), const Offset(22, 8), accent);
       case GlyphKind.chart:
-        // Two axes and the interaction curve between them, with the point the
-        // design sits at read off both: the chart room's own drawing.
-        canvas.drawLine(const Offset(8, 6), const Offset(8, 34), ink);
-        canvas.drawLine(const Offset(8, 34), const Offset(38, 34), ink);
+        // Two axes and the interaction curve, drawn to the edges of the box so
+        // the shape is what is seen first, with the design point read off both.
+        canvas.drawLine(const Offset(6, 4), const Offset(6, 38), ink);
+        canvas.drawLine(const Offset(6, 38), const Offset(40, 38), ink);
         final curve = Path()
-          ..moveTo(10, 8)
-          ..quadraticBezierTo(27, 19, 36, 32);
+          ..moveTo(8, 6)
+          ..quadraticBezierTo(30, 18, 38, 36);
         canvas.drawPath(curve, accent);
-        canvas.drawLine(const Offset(8, 25), const Offset(25, 25), soft);
-        canvas.drawLine(const Offset(25, 25), const Offset(25, 34), soft);
-        canvas.drawCircle(const Offset(25, 25), 1.9, accentFill);
+        canvas.drawLine(const Offset(6, 24), const Offset(24, 24), soft);
+        canvas.drawLine(const Offset(24, 24), const Offset(24, 38), soft);
+        canvas.drawCircle(const Offset(24, 24), 2.4, accentFill);
       case GlyphKind.loads:
         // A distributed load on a beam, with its two reactions: what the load
         // screen works out before anything is designed on it.
@@ -300,17 +298,16 @@ class _GlyphPainter extends CustomPainter {
         }
         canvas.drawLine(const Offset(18, 27), const Offset(29, 27), accent);
       case GlyphKind.aggregate:
-        // Graded particles in a box, with the size that decides the clear
-        // spacing read across the top: what the aggregate screen is asked.
-        canvas.drawRect(const Rect.fromLTRB(6, 13, 38, 35), soft);
-        canvas.drawCircle(const Offset(13, 21), 3.2, ink);
-        canvas.drawCircle(const Offset(24, 18), 2.0, soft);
-        canvas.drawCircle(const Offset(31, 26), 3.6, ink);
-        canvas.drawCircle(const Offset(18, 30), 1.8, soft);
-        canvas.drawCircle(const Offset(27, 31), 1.4, soft);
-        canvas.drawLine(const Offset(6, 6), const Offset(38, 6), accent);
-        canvas.drawLine(const Offset(6, 3.4), const Offset(6, 8.6), soft);
-        canvas.drawLine(const Offset(38, 3.4), const Offset(38, 8.6), soft);
+        // Three particles of different sizes inside the box, with the size
+        // measured across the top: at 32 px a scatter of dots reads as noise,
+        // and three graded circles read as a grading.
+        canvas.drawRect(const Rect.fromLTRB(5, 14, 39, 38), soft);
+        canvas.drawCircle(const Offset(14, 24), 5.0, ink);
+        canvas.drawCircle(const Offset(27, 21), 3.0, ink);
+        canvas.drawCircle(const Offset(30, 32), 4.0, soft);
+        canvas.drawLine(const Offset(5, 6), const Offset(39, 6), accent);
+        canvas.drawLine(const Offset(5, 3), const Offset(5, 9), accent);
+        canvas.drawLine(const Offset(39, 3), const Offset(39, 9), accent);
       case GlyphKind.diagram:
         // A member with its bending moment drawn above it and its shear below:
         // the two diagrams a straining action is read on.
@@ -351,22 +348,19 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(22, 8), const Offset(22, 36), soft);
         canvas.drawLine(const Offset(4, 40), const Offset(40, 40), soft);
       case GlyphKind.seismic:
-        // The ground moving under a fixed base: the arrow the base shear is
-        // read against, and the frame standing on it.
-        canvas.drawLine(const Offset(4, 36), const Offset(40, 36), ink);
-        canvas.drawLine(const Offset(16, 36), const Offset(16, 14), ink);
-        canvas.drawLine(const Offset(30, 36), const Offset(30, 14), ink);
-        canvas.drawLine(const Offset(16, 14), const Offset(30, 14), ink);
+        // A two-storey frame standing on the ground line with the motion under
+        // it. The frame is drawn to the edges of the box so the building is the
+        // mark, not the arrows.
+        canvas.drawLine(const Offset(3, 30), const Offset(41, 30), ink);
+        canvas.drawRect(const Rect.fromLTRB(12, 8, 32, 30), ink);
+        canvas.drawLine(const Offset(12, 19), const Offset(32, 19), soft);
+        canvas.drawLine(const Offset(22, 8), const Offset(22, 30), soft);
         final wave = Path()
-          ..moveTo(4, 41)
-          ..quadraticBezierTo(10, 38, 16, 41)
-          ..quadraticBezierTo(22, 44, 28, 41)
-          ..quadraticBezierTo(34, 38, 40, 41);
+          ..moveTo(3, 36)
+          ..quadraticBezierTo(9, 32, 15, 36)
+          ..quadraticBezierTo(21, 40, 27, 36)
+          ..quadraticBezierTo(33, 32, 41, 36);
         canvas.drawPath(wave, accent);
-        for (var i = 0; i < 3; i++) {
-          final x = 8.0 + i * 5.0;
-          canvas.drawLine(Offset(x, 30), Offset(x, 33), soft);
-        }
       case GlyphKind.chain:
         // Three links of one path, and the arrows between them: a load going
         // from the slab to the beam to the column to the soil.

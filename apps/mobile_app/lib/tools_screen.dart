@@ -15,10 +15,10 @@
 //     hairline language the home page has drawn its modules in since the
 //     splash, plus the one icon that names it in a word.
 //   * every entry carries where its numbers come from, and the field is
-//     required: an entry cannot be built without a [SourceRef]. A tool that
-//     prints a number with no clause beside it asks to be trusted; the ones
-//     here either cite the code they implement or say plainly that they are
-//     the app's own arithmetic and not a clause.
+//     required: an entry cannot be built without a [SourceRef]. The line says
+//     where the number comes from and nothing else - the sentence above it
+//     already says what the tool does, and a source line that repeats the
+//     description is a second paragraph nobody reads.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -101,31 +101,21 @@ final List<_Group> _toolGroups = [
       ToolEntry(
         id: 'analysis',
         title: 'Analysis',
-        subtitle: 'The frame, line by line, storey by storey',
+        subtitle: 'The frame, line by line',
         glyph: GlyphKind.analysis,
         icon: Icons.account_tree_outlined,
         accent: 'other',
-        // A stiffness solution is mechanics, not a clause: there is no code
-        // number to cite for it and inventing one would be worse than saying
-        // what it is.
-        source: SourceRef.office(
-          "the app's own plane-frame stiffness solution, one plane frame per "
-          'grid line, solved storey by storey',
-        ),
+        source: SourceRef.office('stiffness solution'),
         open: (_) => const AnalysisScreen(),
       ),
       ToolEntry(
         id: 'straining-actions',
         title: 'Straining actions',
-        subtitle: 'M, Q and N on the frame, enveloped over the live patterns',
+        subtitle: 'M, Q and N on the frame',
         glyph: GlyphKind.diagram,
         icon: Icons.multiline_chart,
         accent: 'other',
-        source: SourceRef.office(
-          'the same solver, enveloped over the live-load patterns: no clause '
-          'prints an envelope, the combinations are the code and the diagram '
-          'is the solution',
-        ),
+        source: SourceRef.office('the same solution'),
         open: (_) => const FrameActionsScreen(),
       ),
       ToolEntry(
@@ -135,24 +125,17 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.frame,
         icon: Icons.crop_portrait,
         accent: 'other',
-        source: const SourceRef.code(
-          '6-6-1',
-          page: '6-64',
-          note: 'the joint: k_j from table (6-15)',
-        ),
+        source: const SourceRef.code('6-6-1', page: '6-64'),
         open: (_) => const PortalFrameScreen(),
       ),
       ToolEntry(
         id: 'influence',
         title: 'Influence lines',
-        subtitle: 'N, Q and M at a section, and the unit-load line for each',
+        subtitle: 'N, Q, M at a section, and the unit-load line',
         glyph: GlyphKind.influence,
         icon: Icons.timeline,
         accent: 'other',
-        source: SourceRef.office(
-          'the unit-load theorem: an influence line is mechanics, not a code '
-          'check, and no clause of the code prints one',
-        ),
+        source: SourceRef.office('unit-load theorem'),
         open: (_) => const InfluenceScreen(),
       ),
     ],
@@ -164,40 +147,31 @@ final List<_Group> _toolGroups = [
       ToolEntry(
         id: 'frame-loads',
         title: 'Frame loads',
-        subtitle: 'Every load on its own line, and the joint it lands on',
+        subtitle: 'Every load, and the joint it lands on',
         glyph: GlyphKind.loads,
         icon: Icons.download_outlined,
         accent: 'beam',
-        source: SourceRef.office(
-          "the project's own loads and the code's factors, printed line by "
-          'line: the arithmetic is this app\'s',
-        ),
+        source: SourceRef.office("the project's loads"),
         open: (_) => const FrameLoadsScreen(),
       ),
       ToolEntry(
         id: 'loads',
         title: 'Loads',
-        subtitle: 'Areal loads: self weight, finishes, partitions, live',
+        subtitle: 'Self weight, finishes, live',
         glyph: GlyphKind.slab,
         icon: Icons.layers_outlined,
         accent: 'slab',
-        source: SourceRef.office(
-          'computed from the densities and thicknesses the project holds, not '
-          'read from a table',
-        ),
+        source: SourceRef.office('densities x depth'),
         open: (_) => const LoadsScreen(),
       ),
       ToolEntry(
         id: 'wind',
         title: 'Wind',
-        subtitle: 'ECP 201-2012 ch. 7: V, q, k, the pressure',
+        subtitle: 'ECP 201-2012 ch. 7: V, q, k, pressure',
         glyph: GlyphKind.wind,
         icon: Icons.air,
         accent: 'wall',
-        source: const SourceRef.code201(
-          'chapter 7',
-          note: 'tables (7-2), (7-3)',
-        ),
+        source: const SourceRef.code201('chapter 7'),
         open: (_) => const WindScreen(),
       ),
       ToolEntry(
@@ -213,15 +187,11 @@ final List<_Group> _toolGroups = [
       ToolEntry(
         id: 'load-chain',
         title: 'Load chain',
-        subtitle:
-            'Slab to beam to column to soil, one graph read from two ends',
+        subtitle: 'Slab to beam to column to soil',
         glyph: GlyphKind.chain,
         icon: Icons.link,
         accent: 'schedule',
-        source: SourceRef.office(
-          'the sum along the path the project draws: every edge is a number '
-          'the screens above produced',
-        ),
+        source: SourceRef.office('the load path sum'),
         open: (_) => const LoadChainScreen(),
       ),
     ],
@@ -233,7 +203,7 @@ final List<_Group> _toolGroups = [
       ToolEntry(
         id: 'punching',
         title: 'Punching',
-        subtitle: 'Critical perimeter, both methods, with the moment',
+        subtitle: 'Critical perimeter, both methods',
         glyph: GlyphKind.punch,
         icon: Icons.adjust,
         accent: 'footing',
@@ -243,20 +213,17 @@ final List<_Group> _toolGroups = [
       ToolEntry(
         id: 'charts',
         title: 'Charts',
-        subtitle: 'The interaction diagram, drawn from the design engine',
+        subtitle: 'The interaction diagram, live',
         glyph: GlyphKind.chart,
         icon: Icons.insights,
         accent: 'column',
-        source: SourceRef.office(
-          "the section model the design path carries: the curve is computed "
-          'from the same block and steel as the column row',
-        ),
+        source: SourceRef.office('the design section'),
         open: (_) => const ChartsScreen(),
       ),
       ToolEntry(
         id: 'aggregate',
         title: 'Aggregate',
-        subtitle: 'Size, type and the clear spacing between bars',
+        subtitle: 'Size, type, clear spacing',
         glyph: GlyphKind.aggregate,
         icon: Icons.grain,
         accent: 'other',
@@ -266,27 +233,21 @@ final List<_Group> _toolGroups = [
       ToolEntry(
         id: 'levels',
         title: 'Levels',
-        subtitle: 'The benchmark and the survey every elevation hangs off',
+        subtitle: 'The benchmark and the survey',
         glyph: GlyphKind.levels,
         icon: Icons.height,
         accent: 'other',
-        source: SourceRef.office(
-          'the survey arithmetic: instrument height and reduced levels from '
-          'the readings he enters',
-        ),
+        source: SourceRef.office('survey arithmetic'),
         open: (_) => const LevelsScreen(),
       ),
       ToolEntry(
         id: 'geotech',
         title: 'Geotech',
-        subtitle: 'The boreholes and the piles the capacity is read from',
+        subtitle: 'Boreholes and piles',
         glyph: GlyphKind.borehole,
         icon: Icons.terrain_outlined,
         accent: 'footing',
-        source: SourceRef.entered(
-          'the boreholes he enters: a capacity is a geotechnical input, not a '
-          'code value',
-        ),
+        source: SourceRef.entered('the boreholes'),
         open: (_) => const GeotechScreen(),
       ),
     ],
@@ -317,25 +278,25 @@ class ToolsScreen extends StatelessWidget {
             ),
             SafeArea(
               bottom: false,
-              // A column, not a lazy list: the section is fourteen cards and a
+              // A column, not a lazy list: the section is a list of doors and a
               // reader scrolls it whole. A lazy list would also mean half the
               // entries do not exist until they are scrolled to, which is how a
               // test that counts the doors counts seven.
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 32),
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const _ToolsHeader(),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
                     for (final group in _toolGroups) ...[
                       _GroupHeader(label: group.label, note: group.note),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 7),
                       for (final entry in group.entries) ...[
                         _ToolCard(entry: entry),
-                        const SizedBox(height: 9),
+                        const SizedBox(height: 6),
                       ],
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                     ],
                     _ToolsFooter(count: _count()),
                   ],
@@ -373,7 +334,7 @@ class _ToolsHeader extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 20,
+                  fontSize: 19,
                   fontWeight: FontWeight.w800,
                   color: p.ink,
                   letterSpacing: -0.2,
@@ -381,29 +342,28 @@ class _ToolsHeader extends StatelessWidget {
               ),
             ),
             Container(
-              width: 34,
-              height: 34,
-              padding: const EdgeInsets.all(4),
+              width: 32,
+              height: 32,
+              padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: MColors.blue500.withValues(alpha: 0.13),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(9),
               ),
               child: const ModuleGlyph(GlyphKind.tools, size: 26),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           tr(
             'Everything that helps work a number out, and is not the design of '
-            'a member: the analysis, the loads that feed it, the checks and the '
-            'charts.',
+            'a member.',
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 11.5,
-            height: 1.45,
+            fontSize: 11,
+            height: 1.4,
             color: p.muted,
           ),
         ),
@@ -431,24 +391,24 @@ class _GroupHeader extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10.5,
-                letterSpacing: 2.0,
+                fontSize: 10,
+                letterSpacing: 1.8,
                 fontWeight: FontWeight.w700,
                 color: p.muted,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(child: Container(height: 1, color: p.hairline)),
           ],
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 3),
         Text(
           tr(note),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 10.5,
-            height: 1.35,
+            fontSize: 10,
+            height: 1.3,
             color: p.mutedDeep,
           ),
         ),
@@ -470,88 +430,90 @@ class _ToolCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         key: ValueKey('tools-${entry.id}'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         onTap: () => Navigator.of(context).push(appRoute<void>(entry.open)),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(11, 11, 9, 11),
+          padding: const EdgeInsets.fromLTRB(8, 7, 4, 7),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             color: p.card,
             border: Border.all(color: p.hairline),
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The drawing, in a chip of the entry's own colour: at 34 px the
-              // hairline alone reads as a faint mark, and the chip is what
-              // gives the row a head without making the card taller.
+              // The drawing, at the largest size the row allows: a mark too
+              // small to read is worse than no mark, because it looks like
+              // information.
               Container(
-                width: 46,
-                height: 46,
-                padding: const EdgeInsets.all(6),
+                width: 44,
+                height: 44,
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: ModuleGlyph(entry.glyph, size: 34, accent: accent),
+                child: ModuleGlyph(entry.glyph, size: 36, accent: accent),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            tr(entry.title),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontFamilyFallback: const ['NotoSansArabic'],
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              height: 1.25,
-                              color: p.ink,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Icon(entry.icon, size: 15, color: accent),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
                     Text(
-                      tr(entry.subtitle),
-                      maxLines: 2,
+                      tr(entry.title),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 10.5,
-                        height: 1.35,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        color: p.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      tr(entry.subtitle),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 10,
+                        height: 1.25,
                         color: p.mutedDeep,
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    // Where the numbers come from. Required on the entry, so a
-                    // tool cannot be added to the section without it.
-                    SourceLine(entry.source, dense: true),
+                    const SizedBox(height: 2),
+                    // Where the number comes from, and nothing else: one line,
+                    // because the sentence above it already said what the tool
+                    // does.
+                    Text(
+                      entry.source.line,
+                      // Keyed so a test can hold the section to one source
+                      // line per entry: an entry without one is a number
+                      // asking to be trusted.
+                      key: ValueKey('tools-source-${entry.id}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 9.5,
+                        height: 1.25,
+                        color: entry.source.colour(p),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 4, top: 13),
-                child: Icon(
-                  // The arrow points the way the page reads: towards the next
-                  // screen on the right in English, on the left in Arabic.
-                  isArabic ? Icons.chevron_left : Icons.chevron_right,
-                  size: 16,
-                  color: p.muted,
-                ),
+              Icon(
+                isArabic ? Icons.chevron_left : Icons.chevron_right,
+                size: 15,
+                color: p.muted,
               ),
+              Icon(entry.icon, size: 14, color: accent),
             ],
           ),
         ),
@@ -569,16 +531,16 @@ class _ToolsFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: p.hairline),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 15, color: p.muted),
-          const SizedBox(width: 8),
+          Icon(Icons.info_outline, size: 14, color: p.muted),
+          const SizedBox(width: 7),
           Expanded(
             child: Text(
               trf(

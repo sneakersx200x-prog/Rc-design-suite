@@ -17,6 +17,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
+import 'l10n.dart';
 
 /// Which of the kinds a number's source is.
 enum SourceKind {
@@ -193,12 +194,17 @@ class SourceRef {
       case SourceKind.workbook:
         return 'Workbook $reference';
       case SourceKind.entered:
-        // What was entered, not only that something was: a row that says
-        // "entered" and nothing else tells the reader the number is his and
-        // not what it is.
+        // What was entered, not only that something was, and in the language
+        // of the page: an Arabic gloss inside an English line was a string that
+        // was never finished, and he has flagged that before.
+        if (isArabic) {
+          return reference.isEmpty
+              ? 'مُدخل على الشاشة'
+              : 'مُدخل على الشاشة: $reference';
+        }
         return reference.isEmpty
-            ? 'مُدخل على الشاشة (entered on this screen)'
-            : 'مُدخل على الشاشة (entered): $reference';
+            ? 'entered on this screen'
+            : 'entered: $reference';
       case SourceKind.office:
         return 'NO SOURCE - office value: $reference';
     }
@@ -215,10 +221,23 @@ class SourceRef {
   /// reference. The office badge already says NO SOURCE, and the office label
   /// began with the same two words, so the row read "NO SOURCE · NO SOURCE -
   /// office value: ...". The line says it once.
-  String get line => kind == SourceKind.office
-      ? '$badge  ·  office value: $reference'
-            '${note.isEmpty ? '' : ' ($note)'}'
-      : '$badge  ·  $labelWithNote';
+  /// The whole line a screen prints under a number: the badge, then the
+  /// reference. The office badge already says NO SOURCE, and the office label
+  /// began with the same two words, so the row read "NO SOURCE · NO SOURCE -
+  /// office value: ...". The line says it once.
+  String get line {
+    switch (kind) {
+      case SourceKind.office:
+        return '$badge  ·  office value: $reference'
+            '${note.isEmpty ? '' : ' ($note)'}';
+      case SourceKind.entered:
+        // The badge already says entered, and the label began with the same
+        // word: the row read "entered · entered: the boreholes".
+        return '$badge  ·  $reference';
+      default:
+        return '$badge  ·  $labelWithNote';
+    }
+  }
 
   /// The colour the badge prints in. It is never the same colour as a verified
   /// clause, so an office value cannot be mistaken for one at a glance.

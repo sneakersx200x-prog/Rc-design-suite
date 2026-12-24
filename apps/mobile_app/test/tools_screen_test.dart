@@ -25,7 +25,6 @@ import 'package:astruct/portal_frame_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/punching_screen.dart';
 import 'package:astruct/seismic_screen.dart';
-import 'package:astruct/source_ref.dart';
 import 'package:astruct/tools_screen.dart';
 import 'package:astruct/wind_screen.dart';
 
@@ -94,10 +93,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The doors: every key of the form `tools-<id>`, and not the source line's
+  /// own `tools-source-<id>` key underneath it.
   Finder cards() => find.byWidgetPredicate(
     (w) =>
         w.key is ValueKey<String> &&
-        (w.key as ValueKey<String>).value.startsWith('tools-'),
+        (w.key as ValueKey<String>).value.startsWith('tools-') &&
+        !(w.key as ValueKey<String>).value.startsWith('tools-source-'),
   );
 
   testWidgets('the section is reachable from the home page', (tester) async {
@@ -152,11 +154,33 @@ void main() {
 
   testWidgets('every entry says where its numbers come from', (tester) async {
     await open(tester, const ToolsScreen());
+    final sources = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key as ValueKey<String>).value.startsWith('tools-source-'),
+    );
     expect(
-      find.byType(SourceLine),
+      sources,
       findsNWidgets(_doors.length),
       reason: 'an entry with no source is a number asking to be trusted',
     );
+    // And each says which kind of source it is, in a word.
+    for (final door in _doors.keys) {
+      final line = find.byKey(ValueKey('tools-source-${door}'));
+      final text = tester.widget<Text>(line).data ?? '';
+      expect(
+        text,
+        anyOf([
+          startsWith('● code'),
+          startsWith('◇ NO SOURCE'),
+          startsWith('▷ entered'),
+          startsWith('◐ code'),
+          startsWith('▣ book'),
+          startsWith('○ workbook'),
+        ]),
+        reason: 'tools-$door has no source kind',
+      );
+    }
   });
 
   testWidgets('the page reads in Arabic and in English', (tester) async {
