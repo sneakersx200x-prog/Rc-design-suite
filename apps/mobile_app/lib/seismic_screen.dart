@@ -314,6 +314,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         const _CaveatRow(),
         const SizedBox(height: 10),
         _AnswerStrip(values: values, colour: colour, word: word),
+        const _FoundationGapRow(),
         const SizedBox(height: 12),
         _Line(
           text: blocked
@@ -2002,6 +2003,54 @@ class _RWarning extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The line that keeps the number above it honest. The base shear on this page
+/// is a real number, and the footings, the caps and the combined footings are
+/// designed without it: a reader who carries F_b to the footing screen and
+/// finds no seismic case there has been told two different things by one app.
+/// This row sits in the same view as the number, in the warning colour, and
+/// points at the list below that says the same thing in full.
+class _FoundationGapRow extends StatelessWidget {
+  const _FoundationGapRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      key: const ValueKey('foundation-gap'),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+      decoration: BoxDecoration(
+        color: p.review.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.review.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, size: 14, color: p.review),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              tr(
+                'Foundations, footings and piles are not designed for this: no '
+                'seismic case reaches them, so their design carries gravity '
+                'alone. The detail is in the list below.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.45,
+                color: p.review,
+              ),
+            ),
+          ),
         ],
       ),
     );

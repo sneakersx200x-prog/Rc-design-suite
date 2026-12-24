@@ -1516,6 +1516,11 @@ const Map<String, String> _ar = {
   'Adequate': 'كافية',
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',
+  'Foundations, footings and piles are not designed for this: no seismic case '
+      'reaches them, so their design carries gravity alone. The detail is in '
+      'the list below.':
+      'الأساسات والقواعد والخوازيق مش واخدة زلزال: مفيش حالة زلزالية واصلة لهم، '
+      'فتصميمهم على الجاذبية بس. التفصيل في القائمة اللي تحت.',
   'A flat slab inside the system': 'بلاطة مسطحة داخل النظام',
   'Regular in plan, 8-6-3-2': 'منتظم في المسقط الأفقي، ٨-٦-٣-٢',
   'Regular in elevation, 8-6-3-3': 'منتظم في المسقط الرأسي، ٨-٦-٣-٣',
