@@ -52,6 +52,6 @@ void main() {
   test('the open gaps are named, not closed by a number', () {
     expect(text, contains('إزاحة العمود'));
     expect(text, contains('قطر كانة الربط'));
-    expect(text, contains('α_c'));
+    expect(text, contains('A_sm/A_s'));
   });
 }
