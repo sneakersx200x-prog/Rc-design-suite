@@ -1,0 +1,230 @@
+// A drawing that does not change when its data changes is not drawing the data.
+//
+// The workbook painters were all `const` with no fields: a 1.5 x 1.5 footing and
+// a 3.0 x 2.4 footing came out as the same picture, and the only thing that
+// differed was the number printed under it. These tests render each drawing
+// twice, with two real designs, and fail if the two pictures are identical.
+
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/bar_schedule.dart';
+import 'package:astruct/design/bar_layer.dart';
+import 'package:astruct/design/beam_drawings.dart';
+import 'package:astruct/design/combined_footing_drawing.dart';
+import 'package:astruct/design/footing_drawings.dart';
+import 'package:astruct/design/slab_drawings.dart';
+import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/design/tokens.dart' show SheetPalette;
+import 'package:astruct/painters.dart' as painters;
+
+Future<Uint8List> _render(WidgetTester tester, Widget child) async {
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildAstructTheme(Brightness.dark),
+      home: Scaffold(
+        backgroundColor: SheetPalette.dark.ground,
+        body: Center(
+          child: RepaintBoundary(
+            key: key,
+            child: Container(
+              width: 340,
+              height: 260,
+              color: SheetPalette.dark.ground,
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  // toImage needs a real async gap, which the widget tester's fake clock does
+  // not give it: without runAsync the await never completes.
+  final png = await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return bytes!.buffer.asUint8List();
+  });
+  return png!;
+}
+
+void main() {
+  testWidgets('a 1.5 x 1.5 footing and a 3.0 x 2.4 footing are two drawings', (
+    tester,
+  ) async {
+    final small = await _render(
+      tester,
+      const FootingPlanDrawing(
+        sizeBM: 1500,
+        sizeLM: 1500,
+        columnBMm: 400,
+        columnHMm: 400,
+        barDiaMm: 16,
+        spacingBMm: 150,
+        spacingLMm: 150,
+        coverMm: 50,
+      ),
+    );
+    final big = await _render(
+      tester,
+      const FootingPlanDrawing(
+        sizeBM: 2400,
+        sizeLM: 3000,
+        columnBMm: 400,
+        columnHMm: 400,
+        barDiaMm: 16,
+        spacingBMm: 150,
+        spacingLMm: 150,
+        coverMm: 50,
+      ),
+    );
+    expect(small, isNot(equals(big)));
+  });
+
+  testWidgets('a 250 x 500 beam and a 300 x 700 beam are two drawings', (
+    tester,
+  ) async {
+    BeamBarLayout layer(double mm2, double width, List<double> sheet) =>
+        beamBarLayout(
+          requiredMm2: mm2,
+          widthMm: width,
+          coverMm: 25,
+          sheetMm: sheet,
+          stirrupMm: 10,
+        );
+
+    final shallow = await _render(
+      tester,
+      BeamSectionDrawing(
+        widthMm: 250,
+        depthMm: 500,
+        coverMm: 25,
+        stirrupDiaMm: 10,
+        stirrupSpacingMm: 200,
+        bottom: layer(516, 250, const [16]),
+        top: layer(720, 250, const [12]),
+      ),
+    );
+    final deep = await _render(
+      tester,
+      BeamSectionDrawing(
+        widthMm: 300,
+        depthMm: 700,
+        coverMm: 25,
+        stirrupDiaMm: 10,
+        stirrupSpacingMm: 200,
+        bottom: layer(516, 300, const [16]),
+        top: layer(720, 300, const [12]),
+      ),
+    );
+    expect(shallow, isNot(equals(deep)));
+  });
+
+  testWidgets('a 450 square column and a 300 x 600 column are two drawings', (
+    tester,
+  ) async {
+    final square = await _render(
+      tester,
+      const ColumnSectionDrawing(
+        bMm: 450,
+        hMm: 450,
+        bars: 10,
+        barsPerFaceB: 5,
+        barsPerFaceH: 2,
+        coverMm: 25,
+        barDiaMm: 16,
+        stirrupDiaMm: 8,
+        linkSpacingMm: 100,
+      ),
+    );
+    final oblong = await _render(
+      tester,
+      const ColumnSectionDrawing(
+        bMm: 300,
+        hMm: 600,
+        bars: 10,
+        barsPerFaceB: 5,
+        barsPerFaceH: 2,
+        coverMm: 25,
+        barDiaMm: 16,
+        stirrupDiaMm: 8,
+        linkSpacingMm: 100,
+      ),
+    );
+    expect(square, isNot(equals(oblong)));
+  });
+
+  testWidgets('two combined footings of different length are two drawings', (
+    tester,
+  ) async {
+    Widget combined(double lengthMm) => CombinedFootingDrawing(
+      lengthMm: lengthMm,
+      widthMm: 2400,
+      thicknessMm: 900,
+      c1xMm: 500,
+      c1yMm: 400,
+      c2xMm: 500,
+      c2yMm: 400,
+      a1Mm: 1200,
+      a2Mm: 1200,
+      spacingMm: 5000,
+      resultantFromC1Mm: 2400,
+      qMaxKnm2: 220,
+      qMinKnm2: 140,
+      coverMm: 75,
+      bottomBar: const BarLayer(count: 12, diaMm: 16),
+      bottomSpacingMm: 150,
+      topBar: const BarLayer(count: 5, diaMm: 12),
+      topSpacingMm: 200,
+      transverseAsPerM2: 1200,
+    );
+
+    final short = await _render(tester, combined(6000));
+    final long = await _render(tester, combined(9000));
+    expect(short, isNot(equals(long)));
+  });
+
+  testWidgets('the workbook painters draw their data, not a frame', (
+    tester,
+  ) async {
+    final small = await _render(
+      tester,
+      CustomPaint(
+        painter: const painters.BeamSectionPainter(
+          widthMm: 250,
+          depthMm: 500,
+          coverMm: 25,
+          bottom: BarLayer(count: 3, diaMm: 16),
+          top: BarLayer(count: 4, diaMm: 12),
+          linkDiaMm: 10,
+          linkSpacingMm: 200,
+        ),
+        size: const Size(340, 260),
+      ),
+    );
+    final large = await _render(
+      tester,
+      CustomPaint(
+        painter: const painters.BeamSectionPainter(
+          widthMm: 400,
+          depthMm: 900,
+          coverMm: 40,
+          bottom: BarLayer(count: 6, diaMm: 20),
+          top: BarLayer(count: 6, diaMm: 16),
+          linkDiaMm: 12,
+          linkSpacingMm: 150,
+        ),
+        size: const Size(340, 260),
+      ),
+    );
+    expect(small, isNot(equals(large)));
+  });
+}

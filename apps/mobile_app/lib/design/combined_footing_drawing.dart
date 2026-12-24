@@ -15,6 +15,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'bar_layer.dart';
 import 'line_weights.dart';
 import 'tokens.dart';
 
@@ -34,6 +35,12 @@ class CombinedFootingDrawing extends StatelessWidget {
     required this.resultantFromC1Mm,
     required this.qMaxKnm2,
     required this.qMinKnm2,
+    required this.coverMm,
+    required this.bottomBar,
+    required this.bottomSpacingMm,
+    required this.topBar,
+    required this.topSpacingMm,
+    required this.transverseAsPerM2,
   });
 
   final double lengthMm, widthMm, thicknessMm;
@@ -43,6 +50,15 @@ class CombinedFootingDrawing extends StatelessWidget {
   /// Where the resultant sits, measured from column 1's centre towards column 2.
   final double resultantFromC1Mm;
   final double qMaxKnm2, qMinKnm2;
+
+  /// The steel the engine designed for this base, layer by layer. Nothing here
+  /// is defaulted: a layer the design has not given is a dash on the drawing,
+  /// and the transverse direction has no diameter in the engine, so it prints
+  /// the area it does have rather than a bar it does not.
+  final double coverMm;
+  final BarLayer bottomBar, topBar;
+  final double bottomSpacingMm, topSpacingMm;
+  final double transverseAsPerM2;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +81,13 @@ class CombinedFootingDrawing extends StatelessWidget {
         accent: p.review,
         fail: p.fail,
         band: p.review.withValues(alpha: 0.22),
+        rebar: p.rebar,
+        coverMm: coverMm,
+        bottomBar: bottomBar,
+        bottomSpacingMm: bottomSpacingMm,
+        topBar: topBar,
+        topSpacingMm: topSpacingMm,
+        transverseAsPerM2: transverseAsPerM2,
       ),
       child: const SizedBox.expand(),
     );
@@ -84,6 +107,13 @@ class _CombinedPainter extends CustomPainter {
     required this.resultantFromC1Mm,
     required this.qMaxKnm2,
     required this.qMinKnm2,
+    required this.rebar,
+    required this.coverMm,
+    required this.bottomBar,
+    required this.bottomSpacingMm,
+    required this.topBar,
+    required this.topSpacingMm,
+    required this.transverseAsPerM2,
     required this.ink,
     required this.muted,
     required this.accent,
@@ -94,7 +124,9 @@ class _CombinedPainter extends CustomPainter {
   final double lengthMm, widthMm, thicknessMm;
   final double c1xMm, c2xMm, a1Mm, a2Mm, spacingMm, resultantFromC1Mm;
   final double qMaxKnm2, qMinKnm2;
-  final Color ink, muted, accent, fail, band;
+  final Color ink, muted, accent, fail, band, rebar;
+  final double coverMm, bottomSpacingMm, topSpacingMm, transverseAsPerM2;
+  final BarLayer bottomBar, topBar;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -139,6 +171,62 @@ class _CombinedPainter extends CustomPainter {
     final baseRect = Rect.fromLTRB(ox, baseTop, xOf(lMm), baseBottom);
     canvas.drawRect(baseRect, Paint()..color = ink.withValues(alpha: 0.10));
     canvas.drawRect(baseRect, stroke);
+
+    // The steel the engine designed, where it sits: the bottom layer on the
+    // cover, the top layer the same distance off the top face, both at the
+    // spacing the engine gave. A layer with no design is not drawn and its call
+    // is a dash - the picture and the call cannot disagree.
+    final coverPx = math.max(3.0, coverMm * s);
+    final bottomY = baseBottom - coverPx;
+    final topY = baseTop + coverPx;
+    final dotPaint = Paint()..color = rebar;
+    void layer(BarLayer l, double y, double spacingMm) {
+      if (!l.known) return;
+      final raw = spacingMm <= 0 ? 2 : (lMm / spacingMm).floor() + 1;
+      final n = raw.clamp(2, 80);
+      for (var k = 0; k < n; k++) {
+        final x = ox + (xOf(lMm) - ox) * k / (n - 1);
+        canvas.drawCircle(Offset(x, y), 1.6, dotPaint);
+      }
+    }
+
+    layer(bottomBar, bottomY, bottomSpacingMm);
+    layer(topBar, topY, topSpacingMm);
+
+    // The cover, from the base's bottom face to the bar it holds off it.
+    final cxd = ox + 7;
+    canvas.drawLine(Offset(cxd, baseBottom), Offset(cxd, bottomY), soft);
+    _text(
+      canvas,
+      'c = ${mmText(coverMm)}',
+      Offset(ox + 2, baseBottom + 10),
+      size: 8,
+      color: muted,
+    );
+
+    // The thickness at the right end, and the length under everything.
+    final tx = xOf(lMm) + 10;
+    canvas.drawLine(Offset(tx, baseTop), Offset(tx, baseBottom), soft);
+    canvas.drawLine(Offset(tx - 3, baseTop), Offset(tx + 3, baseTop), soft);
+    canvas.drawLine(Offset(tx - 3, baseBottom), Offset(tx + 3, baseBottom), soft);
+    _text(
+      canvas,
+      't = ${mmText(thicknessMm)}',
+      Offset(size.width - 4, 34),
+      size: 8.5,
+      color: muted,
+      alignRight: true,
+    );
+
+    // The width, as a note: this is an elevation, so B is out of the picture.
+    _text(
+      canvas,
+      'B = ${mmText(widthMm)}',
+      Offset(size.width - 4, 22),
+      size: 8.5,
+      color: muted,
+      alignRight: true,
+    );
 
     // The two columns, standing on the base at their edge distances.
     // a1 and a2 are measured to the column **centres**, which is the engine's
@@ -330,6 +418,21 @@ class _CombinedPainter extends CustomPainter {
       soft,
       resColour,
     );
+
+    // The three layers, named. A direction the engine gives only an area for
+    // prints the area: it is the engine's own number, and a bar invented for it
+    // would be a number nobody designed.
+    final legend = [
+      '${bottomBar.callAt(bottomSpacingMm)}  bottom',
+      '${topBar.callAt(topSpacingMm)}  top',
+      'As = ${transverseAsPerM2.toStringAsFixed(0)} mm²/m  transverse',
+    ];
+    var ly2 = math.min(dimY + 26, size.height - 32);
+    for (final line in legend) {
+      _text(canvas, line, Offset(ox, ly2), size: 8.5, color: ink.withValues(alpha: 0.85));
+      ly2 += 10;
+    }
+
   }
 
   String _f(double v, [int places = 0]) => v.toStringAsFixed(places);

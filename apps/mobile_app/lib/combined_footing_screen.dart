@@ -15,6 +15,7 @@ import 'slab_screen.dart';
 import 'dxf/combined_footing_dxf.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
+import 'design/bar_layer.dart';
 import 'design/combined_footing_drawing.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
@@ -352,6 +353,18 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             resultantFromC1Mm: d.resultantFromC1Mm,
             qMaxKnm2: d.qMaxKnm2,
             qMinKnm2: d.qMinKnm2,
+            // The engine's own steel: the longitudinal layer top and bottom,
+            // and the transverse direction, which it designs as an area per
+            // metre and not as a bar.
+            coverMm: d.i.coverMm,
+            bottomBar: BarLayer(
+              count: d.barsLongitudinal,
+              diaMm: d.i.bottomBarMm,
+            ),
+            bottomSpacingMm: d.barSpacingMm,
+            topBar: BarLayer(count: d.barsTop, diaMm: d.i.topBarMm),
+            topSpacingMm: d.barSpacingTopMm,
+            transverseAsPerM2: d.asTransverseAdoptedPerM,
           ),
         ),
       ),

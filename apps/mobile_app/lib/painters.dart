@@ -2,7 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'design/bar_layer.dart';
 import 'design/tokens.dart';
+
+// The layer model is the drawings' too: one class for a layer of steel, so a
+// painter and a drawing cannot disagree about what a call means.
+export 'design/bar_layer.dart';
 
 // ---- element schematics ---------------------------------------------------
 // Line work only, no assets and no icon fonts. Colours separate the components
@@ -239,40 +244,7 @@ class SlabSectionPainter extends _Base {
       oldDelegate.topSpacingMm != topSpacingMm;
 }
 
-/// One layer of steel in a section: how many bars the engine placed, how thick,
-/// the call that names them, and the dots that draw them.
-///
-/// The call and the dots are read from the same object. A section cannot print
-/// seven bars and draw four: it draws `count` dots and its call says `count`, or
-/// it draws nothing and the call is a dash. That rule is checked in
-/// `test/painter_callouts_test.dart`.
-class BarLayer {
-  const BarLayer({this.count, this.diaMm});
-
-  final int? count;
-  final double? diaMm;
-
-  bool get known => count != null && count! > 0 && diaMm != null && diaMm! > 0;
-
-  /// 3T16, or a dash when the design has not given this layer.
-  String get call => known ? '${count}T${_mm(diaMm!)}' : '—';
-
-  /// The dots this layer is drawn with, inside the link.
-  List<Offset> dotsIn(Rect inner, {required bool atTop}) {
-    if (!known) return const [];
-    final n = count!;
-    final y = atTop ? inner.top + 5 : inner.bottom - 5;
-    final left = inner.left + 5, right = inner.right - 5;
-    if (n == 1) return [Offset((left + right) / 2, y)];
-    return [
-      for (var i = 0; i < n; i++)
-        Offset(left + (right - left) * i / (n - 1), y),
-    ];
-  }
-}
-
-String _mm(double v) =>
-    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+String _mm(double v) => mmText(v);
 
 /// Where a beam section's lines and dots fall, worked out away from the canvas
 /// so a test can count them without reading pixels.
