@@ -915,3 +915,19 @@ So all four of the app's fire citations are the same family written reversed:
   2-4-4-3-2-5 -> 2-3-4-4-5 الحوائط p.2-40 (Table 2-29 on p.2-41)
   and 2-3-4-4-3 الكمرات الخرسانية سابقة الإجهاد p.2-40 carries Table 2-27.
 Four verdicts, each with its own page read. This is the reversal rule's first full family.
+FIRE TABLES READ AGAINST THE APP'S NUMBERS, 24 Dec 14:10 EET. docs/fire-tables-203.md holds the
+full transcription of Tables 2-25, 2-26, 2-28, 2-29 with their printed pages. Against lib/:
+  - Table 2-25 slab at 2 h: siliceous 30, carbonate or medium weight 25 - the app's 30/25 match.
+  - Table 2-25 thickness: 100 mm for 1, 1.5 and 2 h; 150 mm for 3 and 4 h - the app matches.
+  - Table 2-26 beam at 2 h: 30 mm at width 180 continuous or 250 simply supported, and the 120 mm
+    band prints a dash at 2 h - the app's 30 / dash match, and its width bands match.
+  - Table 2-28 column cover: 40 at 2 h, 45 at 3 h, 50 at 4 h - the app matches. Least dimension at
+    2 h: carbonate 250, siliceous 300, medium weight 250 - the app's 250/300 match.
+  - Table 2-29 walls p.2-41: thickness by μ, cover 20/20/25/25/30/30 - the app's page field is "-".
+THREE "NOT READ IN OUR COPY" CLAIMS ARE CONTRADICTED BY THE PAGE:
+  - slab siliceous row (lib/aggregate_engine.dart fireEffectOf, slab): legible on p.2-39 as
+    20/20/30/40/50. The app forces REVIEW for a siliceous slab; the row exists.
+  - column medium-weight row (same function, column): legible on p.2-41 as 200/200/250/250/300/400.
+    The app forces REVIEW and a zero least dimension; the row exists.
+  - walls (same function, wall): Table 2-29 is legible on p.2-41, page field "-" and REVIEW.
+No code was written: this is a report of the page against the code, for the app owner.
