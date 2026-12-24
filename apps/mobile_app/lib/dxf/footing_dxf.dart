@@ -303,7 +303,7 @@ class FootingDxf {
       row(
         'Band B: ${footing.bandBarsB} phi ${_whole(config.footingBarMm)} @ '
         '${_whole(footing.bandSpacingBMm)} over the middle '
-        '${_whole(footing.bandWidthBMm)} (${(footing.bandShareB * 100).toStringAsFixed(0)}% of the B steel, cl 6-59)',
+        '${_whole(footing.bandWidthBMm)} (${(footing.bandShareB * 100).toStringAsFixed(0)}% of the B steel: cl 6-7-2-2-5, Eq [6-59], p.6-70)',
         size: 70,
       );
     }
@@ -311,7 +311,7 @@ class FootingDxf {
       row(
         'Band L: ${footing.bandBarsL} phi ${_whole(config.footingBarMm)} @ '
         '${_whole(footing.bandSpacingLMm)} over the middle '
-        '${_whole(footing.bandWidthLMm)} (${(footing.bandShareL * 100).toStringAsFixed(0)}% of the L steel, cl 6-59)',
+        '${_whole(footing.bandWidthLMm)} (${(footing.bandShareL * 100).toStringAsFixed(0)}% of the L steel: cl 6-7-2-2-5, Eq [6-59], p.6-70)',
         size: 70,
       );
     }

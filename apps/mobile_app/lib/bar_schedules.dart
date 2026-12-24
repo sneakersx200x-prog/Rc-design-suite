@@ -596,7 +596,7 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
           count: f.bandBarsB,
           shape: ScheduleShape.hookedBoth,
           rule: trf(
-            'Eq [6-59] p.6-70: the central band of the short side carries '
+            'cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the short side carries '
             '{0} of the short-direction steel, banded rather than spread '
             'evenly. In the strip that is {1} mm²/m against the {2} mm²/m a '
             'uniform mesh gives there, {3} more; the steel comes out of the '
@@ -619,7 +619,7 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
           count: f.bandBarsL,
           shape: ScheduleShape.hookedBoth,
           rule: trf(
-            'Eq [6-59] p.6-70: the central band of the other side carries '
+            'cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the other side carries '
             '{0} of the L-direction steel: {1} mm²/m in the strip against '
             '{2} mm²/m spread evenly.',
             [

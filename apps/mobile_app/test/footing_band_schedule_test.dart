@@ -69,6 +69,19 @@ void main() {
     expect(f.bandEdgeSpacingBMm, greaterThan(f.spacingB));
   });
 
+  // The strip's extent is what tells a band from a mistake. Banding the long
+  // direction put a strip the length of the footing down its middle, and no
+  // entity assertion noticed because nothing said how wide a band may be. At
+  // A/B = 2 the band is exactly half the footing; more than half means the
+  // wrong direction was banded.
+  test('the band never spans the footing', () {
+    final f = _nonSquare().results.first;
+    expect(f.bandWidthBMm, lessThan(f.sizeLM * 1000));
+    expect(f.bandWidthBMm, lessThanOrEqualTo(f.sizeLM * 1000 / 2 + 1e-9));
+    expect(f.bandWidthBMm, closeTo(f.sizeBM * 1000, 1e-9),
+        reason: 'the band is a strip of the short side\'s width');
+  });
+
   test('the band is tighter than the mesh, never looser', () {
     final f = _nonSquare().results.first;
     expect(f.bandSpacingBMm, lessThan(f.spacingB));
@@ -95,7 +108,11 @@ void main() {
       projectName: 'test',
     ).build().toDxf();
     expect(dxf, contains('Band B:'));
-    expect(dxf, contains('cl 6-59'));
+    expect(dxf, contains('cl 6-7-2-2-5'));
+    expect(dxf, contains('Eq [6-59]'));
+    // A citation has to be checkable: the clause, the equation and the page.
+    expect(dxf, contains('p.6-70'));
+    expect(dxf, isNot(contains('cl 6-59')));
     // The band's own spacing appears in the drawing, not only the uniform one.
     expect(dxf, contains('@ ${f.bandSpacingBMm.toStringAsFixed(0)}'));
     // And the strip is drawn: its outline is a rectangle on the hidden layer.
