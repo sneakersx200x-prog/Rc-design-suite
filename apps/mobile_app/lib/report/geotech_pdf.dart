@@ -200,9 +200,11 @@ class GeotechPdfReport {
           ReportShell.row(
             f,
             'Capacity source',
-            basisLine,
+            // A cell is a value, not a paragraph: the whole sentence in here
+            // broke a word on every line. The basis is the sheet's note.
+            'engineering practice, not a clause',
             '',
-            'practice',
+            'see the note above',
             'PRACTICE',
           ),
         ]),
