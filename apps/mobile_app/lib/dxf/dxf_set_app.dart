@@ -144,17 +144,28 @@ DxfSet appDxfSet({DateTime? date}) {
     );
   }
 
-  if (combinedFootingIsSet()) {
+  final combined = CombinedFootingProject.shared.input;
+  final combinedDesign = CombinedFootingDesign.tryFrom(combined);
+  if (combinedDesign != null) {
     set.add(
       'Combined footing',
       CombinedFootingDxf(
-        design: CombinedFootingDesign.tryFrom(
-          CombinedFootingProject.shared.input,
-        )!,
+        design: combinedDesign,
         projectName: name,
         date: stamp,
         isDemo: isDemo,
       ).build(),
+    );
+  } else if (CombinedFootingProject.shared.edited) {
+    // Set and not buildable: the member stays in the set and says what it is
+    // waiting for. Dropping it silently is a man who thinks he sent it.
+    set.add(
+      'Combined footing',
+      combinedFootingRefusalSheet(
+        missing: combined.missing,
+        projectName: name,
+        date: stamp,
+      ),
     );
   }
 
@@ -232,4 +243,43 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
     isDemo: isDemo,
   );
   return shopSet(sheets, projectName: name);
+}
+
+/// The sheet a set carries for a combined footing that is set and cannot be
+/// designed: the same rule the screen follows, on paper.
+DxfDocument combinedFootingRefusalSheet({
+  required List<String> missing,
+  required String projectName,
+  required DateTime date,
+}) {
+  final doc = DxfDocument(title: 'Combined footing');
+  doc.text(projectName, x: 0, y: 40, heightMm: 5, layer: DxfLayers.text);
+  doc.text(
+    'COMBINED FOOTING - NOT DRAWN',
+    x: 0,
+    y: 24,
+    heightMm: 7,
+    layer: DxfLayers.text,
+  );
+  doc.text(
+    'The design is waiting for:',
+    x: 0,
+    y: 12,
+    heightMm: 4,
+    layer: DxfLayers.text,
+  );
+  var y = 4.0;
+  for (final m in missing) {
+    doc.text('- $m', x: 5, y: y, heightMm: 4, layer: DxfLayers.text);
+    y -= 7;
+  }
+  doc.text(
+    'A footing sized on a value nobody entered is a footing for another '
+    'building, so none is drawn.',
+    x: 0,
+    y: y - 8,
+    heightMm: 3.5,
+    layer: DxfLayers.text,
+  );
+  return doc;
 }

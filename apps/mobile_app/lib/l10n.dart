@@ -1758,7 +1758,6 @@ const Map<String, String> _statusAr = {
   // The column card's two lines: the reason a column needs review, and the
   // building the design is for. Both are read by the engineer before he trusts
   // a size, so both are translated.
-
 };
 
 bool get isArabic => AppState.instance.language == 'ar';

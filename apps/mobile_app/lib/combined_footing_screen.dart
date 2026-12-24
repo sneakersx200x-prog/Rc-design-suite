@@ -86,30 +86,32 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
-        ExportDxfButton(
-          member: 'Combined footing',
-          project: AppState.instance.projectName,
-          build: (name, isDemo) async => dxfBytes(
-            CombinedFootingDxf(
-              design: CombinedFootingDesign.tryFrom(input)!,
+        if (!_noInputs)
+          ExportDxfButton(
+            member: 'Combined footing',
+            project: AppState.instance.projectName,
+            build: (name, isDemo) async => dxfBytes(
+              CombinedFootingDxf(
+                design: d,
+                projectName: name,
+                revision: 'A',
+                date: DateTime.now(),
+                isDemo: isDemo,
+              ).build(),
+            ),
+          ),
+        if (!_noInputs)
+          ExportPdfButton(
+            member: 'Combined footing',
+            project: AppState.instance.projectName,
+            build: (name, isDemo) => CombinedFootingPdfReport(
               projectName: name,
               revision: 'A',
               date: DateTime.now(),
+              design: d,
               isDemo: isDemo,
             ).build(),
           ),
-        ),
-        ExportPdfButton(
-          member: 'Combined footing',
-          project: AppState.instance.projectName,
-          build: (name, isDemo) => CombinedFootingPdfReport(
-            projectName: name,
-            revision: 'A',
-            date: DateTime.now(),
-            design: CombinedFootingDesign.tryFrom(input)!,
-            isDemo: isDemo,
-          ).build(),
-        ),
       ],
       children: _tab == 0 ? (_noInputs ? [_refusal()] : _design()) : _inputs(),
     );
@@ -229,7 +231,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         note: 'allowable ${_f(d.i.qAllKnm2!, 0)} kN/m²',
       ),
       const SizedBox(height: 16),
-      const SectionLabel('RIGIDITY', trailing: 'cl 6-7-3-2'),
+      const SectionLabel('RIGIDITY', trailing: 'cl 6-2-7-3-2'),
       const SizedBox(height: 6),
       SheetValue(
         label: 'Inertia per metre',
@@ -376,11 +378,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             : 'the resultant sits at the centre, so there is no eccentricity for the beam to carry',
       ),
       const SizedBox(height: 18),
-      ScheduleBlock(
-        schedule: combinedFootingElementSchedule(
-          CombinedFootingDesign.tryFrom(input)!,
-        ),
-      ),
+      ScheduleBlock(schedule: combinedFootingElementSchedule(d)),
     ];
   }
 

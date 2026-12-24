@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/combined_footing_screen.dart';
 
 import 'app_frame.dart';
@@ -23,6 +25,20 @@ Future<void> _pump(
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  // The screen refuses to design until the project holds the pressure and both
+  // grades, so the fixture supplies them before the pump. Without them the file
+  // was testing the refusal, which is correct and is not what it is named for.
+  // The numbers are the parity sample's: 200 kN/m2, C30, 400.
+  CombinedFootingProject.shared.update(
+    const CombinedFootingInput(
+      qAllKnm2: 200,
+      fcu: 30,
+      fy: 400,
+      p1Kn: 1600,
+      p2Kn: 1600,
+    ),
+  );
+  addTearDown(CombinedFootingProject.resetShared);
   await tester.pumpWidget(appFrame(const CombinedFootingScreen()));
   await tester.pumpAndSettle();
 }
@@ -37,13 +53,28 @@ void main() {
       final bearing = tester.getRect(find.text('BEARING')).top;
       expect(governing, lessThan(bearing));
 
-      // The worst of the four, and its name under it: on the starter footing the
-      // bearing ratio is the governing one, and the strip says so instead of
-      // leaving the reader to compare four sections.
-      expect(find.text('0.998'), findsWidgets);
-      expect(find.text('bearing'), findsOneWidget);
+      // The worst of the four, and its name under it, taken from the engine on
+      // the seeded footing rather than from the starter's numbers: the strip is
+      // right when it prints what the design says, not when it prints 0.998.
+      final d = CombinedFootingDesign.tryFrom(
+        CombinedFootingProject.shared.input,
+      )!;
+      final ratios = <String, double>{
+        'bearing': d.utilisation,
+        'shear, length': d.shearRatioLongitudinal,
+        'shear, transverse': d.shearRatioTransverse,
+        'punching': d.punchingRatio,
+      };
+      final worst = ratios.entries.reduce((a, b) => b.value > a.value ? b : a);
+      expect(find.text(worst.value.toStringAsFixed(3)), findsWidgets);
+      expect(find.text(worst.key), findsOneWidget);
+      final over = ratios.values.where((v) => v > 1.0).length;
       expect(
-        find.textContaining('All four ratios are within 1.00'),
+        find.textContaining(
+          over == 0
+              ? 'All four ratios are within 1.00'
+              : '$over of the four ratios are over 1.00',
+        ),
         findsOneWidget,
       );
     },

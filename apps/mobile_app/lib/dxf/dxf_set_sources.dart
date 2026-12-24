@@ -24,8 +24,16 @@ import '../stairs_project.dart';
 /// True once the engineer has changed the cap away from its starter numbers.
 bool pileCapIsSet() => PileCapProject.shared.edited;
 
-/// True once the engineer has changed the combined footing.
-bool combinedFootingIsSet() => CombinedFootingProject.shared.edited;
+/// True once the engineer has changed the combined footing and its design can
+/// be built.
+///
+/// It used to be `edited` alone, and the set then unwrapped
+/// `CombinedFootingDesign.tryFrom(input)!`: an edit that left the pressure or a
+/// grade out passed the predicate and crashed the export. The predicate and the
+/// builder ask the same question now, so nothing downstream can reach that null.
+bool combinedFootingIsSet() =>
+    CombinedFootingProject.shared.edited &&
+    CombinedFootingProject.shared.input.missing.isEmpty;
 
 /// True once the engineer has changed the flight.
 ///

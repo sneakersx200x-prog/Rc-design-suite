@@ -88,6 +88,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // One design, built once: the exports and the schedule read the same
+    // object, and the null the builder returns is handled here rather than
+    // unwrapped at the point of use.
+    final capDesign = PileCapDesign.tryFrom(input);
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
@@ -103,7 +107,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       stateWord: _word,
       stateColor: _tone,
       actions: [
-        if (!_noGrades)
+        if (capDesign != null)
           ExportPdfButton(
             member: 'Pile cap',
             project: AppState.instance.projectName,
@@ -111,19 +115,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
               projectName: name,
               revision: 'A',
               date: DateTime.now(),
-              design: PileCapDesign.tryFrom(input)!,
+              design: capDesign,
               isDemo: isDemo,
             ).build(),
           ),
         // The same cap as a DXF: plan with the piles and both mats, section
         // with the thickness and the piles under it.
-        if (!_noGrades)
+        if (capDesign != null)
           ExportDxfButton(
             member: 'Pile cap',
             project: AppState.instance.projectName,
             build: (name, isDemo) async => dxfBytes(
               PileCapDxf(
-                design: PileCapDesign.tryFrom(input)!,
+                design: capDesign,
                 name: 'PC1',
                 projectName: name,
                 revision: 'A',

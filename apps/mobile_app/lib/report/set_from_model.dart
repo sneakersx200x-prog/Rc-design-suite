@@ -88,6 +88,9 @@ SetPdfReport setForModel(
   // The stair's detail once, so the two questions below - is there a stair, and
   // does it fit the room it has - are asked of the same object.
   final stairDetail = StairsProject.shared.detail;
+  // The cap's design, built once. The three branches below ask the same
+  // question of the same object, and none of them unwraps a null.
+  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.input);
 
   return SetPdfReport(
     projectName: projectName,
@@ -424,8 +427,7 @@ SetPdfReport setForModel(
       // cap the project set but gave no grades for has no capacity and no
       // steel, and the set says so in the cap's place rather than leaving the
       // reader to notice a missing group.
-      if (pileCapIsSet() &&
-          PileCapDesign.tryFrom(PileCapProject.shared.input) == null)
+      if (pileCapIsSet() && capDesign == null)
         ReportMember(
           title: 'Pile cap',
           count: 1,
@@ -465,8 +467,7 @@ SetPdfReport setForModel(
             ),
           ],
         ),
-      if (pileCapIsSet() &&
-          PileCapDesign.tryFrom(PileCapProject.shared.input) != null)
+      if (pileCapIsSet() && capDesign != null)
         ReportMember(
           title: 'Pile cap',
           count: 3,
@@ -480,21 +481,21 @@ SetPdfReport setForModel(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: PileCapDesign.tryFrom(PileCapProject.shared.input)!,
+              design: capDesign,
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first, sheetCount: total),
             PileCapPdfReport(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: PileCapDesign.tryFrom(PileCapProject.shared.input)!,
+              design: capDesign,
               isDemo: isDemo,
             ).steelPage(f, doc, sheetNumber: first + 1, sheetCount: total),
             PileCapPdfReport(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: PileCapDesign.tryFrom(PileCapProject.shared.input)!,
+              design: capDesign,
               isDemo: isDemo,
             ).statusPage(f, doc, sheetNumber: first + 2, sheetCount: total),
           ],

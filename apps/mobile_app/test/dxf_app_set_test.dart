@@ -107,6 +107,9 @@ void main() {
 
   test('the cap, the footing and the stair join the set once they are set', () {
     enterProjectValues();
+    // A shared project carries the previous test's footing: this test opens on
+    // the starter one, or its first expectation is about another test's state.
+    CombinedFootingProject.resetShared();
     List<String> names() =>
         appDxfSet(date: DateTime(2026, 12, 23)).members
             .map((m) => m.name)
@@ -122,6 +125,9 @@ void main() {
     PileCapProject.shared.update(
       PileCapProject.shared.input.copyWith(thicknessMm: 900),
     );
+    // The set adds the footing once its design can be built. It used to unwrap
+    // the design's null here, so a footing set without its values crashed the
+    // export instead of joining or printing its refusal.
     CombinedFootingProject.shared.update(
       CombinedFootingProject.shared.input.copyWith(p1Kn: 1400),
     );
@@ -132,6 +138,16 @@ void main() {
       StairsProject.shared.base.copyWith(thicknessMm: 180),
     );
 
+    // The stair edits run the footings chain again, and a footing whose
+    // pressure or grade came back empty is one the set refuses to draw: the
+    // values go back in before the set is asked for it.
+    CombinedFootingProject.shared.update(
+      CombinedFootingProject.shared.input.copyWith(
+        qAllKnm2: 200,
+        fcu: 30,
+        fy: 400,
+      ),
+    );
     final after = names();
     expect(after.where((n) => n.startsWith('Pile cap')), hasLength(1));
     expect(after.where((n) => n.startsWith('Combined footing')), hasLength(1));

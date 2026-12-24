@@ -2,7 +2,7 @@
 //
 // The chain is his Combined Footing sheet's: geometry and centroid (cl 6-7-1-1),
 // the bearing pressure (6-7-2), the rigidity gate that decides whether a linear
-// pressure may be used at all (6-7-3-2, Eq [6-60-a] and [6-60-b]), then the
+// pressure may be used at all (6-2-7-3-2, Eq [6-60-a] and [6-60-b]), then the
 // ultimate pressure and the section table. This file carries the first three
 // blocks; the section table, shear, punching and flexure follow.
 //
@@ -165,7 +165,7 @@ class CombinedFootingDesign {
   late final double utilisation;
   late final double effectiveDepthMm;
 
-  // Rigidity gate, cl 6-7-3-2.
+  // Rigidity gate, cl 6-2-7-3-2.
   late final double inertiaPerM;
   late final double relativeStiffnessKr;
   late final double betaPerM;
