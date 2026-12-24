@@ -41,6 +41,17 @@ DxfDocument stairSheetDxf({
   /// outside the cell of the view it belongs to is a bar that ends in the air.
   List<String>? audit,
 }) {
+  // A stair with no bar marks has no steel: its grades are not entered, so
+  // nothing was designed and there is no sheet to lay out. The four views draw
+  // their geometry, but the schedule across the foot has no row and the sheet
+  // has nothing to be a shop drawing of. Naming it here is what keeps a caller
+  // from laying out a sheet of empty cells.
+  if (detail.marks.isEmpty) {
+    throw const StairDetailUnsupported(
+      'this stair has no steel to draw: the concrete grade and the steel grade '
+      'are not entered in the project, so no bar is designed',
+    );
+  }
   final space = detail.space;
   final arrangement = switch (space.flights) {
     1 => 'ONE FLIGHT',

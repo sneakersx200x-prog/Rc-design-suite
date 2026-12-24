@@ -330,9 +330,11 @@ class StairDrawing {
   /// instead of an empty frame, and the note names the missing input.
   /// The mark with this name, or null when the schedule does not carry one.
   ///
-  /// The views used `firstWhere` and threw when a mark was absent. A drawing
-  /// that annotates one bar and not another is a drawing that says less than
-  /// the schedule; a drawing that throws is a screen with nothing on it.
+  /// The views used `firstWhere` and threw when a mark was absent, which is a
+  /// crash in the library on a stair a user can make: a stair whose grades are
+  /// not entered has no marks at all. A drawing that annotates one bar and not
+  /// another says less than the schedule; a drawing that throws is a screen with
+  /// nothing on it.
   static StairBarMark? _markOrNull(StairDetail detail, String mark) {
     for (final m in detail.marks) {
       if (m.mark == mark) return m;
@@ -340,22 +342,7 @@ class StairDrawing {
     return null;
   }
 
-  static StairView _noSteel(String title) => StairView(
-    title: title,
-    segs: const [],
-    texts: const [],
-    arrows: const [],
-    dims: const [],
-    widthMm: 0,
-    heightMm: 0,
-    note:
-        'no steel is drawn for this stair: its grade is not entered, so no bar '
-        'is designed and nothing is dimensioned',
-    direction: 0,
-  );
-
   static StairView planView(StairDetail detail) {
-    if (detail.marks.isEmpty) return _noSteel('PLAN');
     if (detail.restraint == StairRestraint.cantilever) {
       return _cantileverPlan(detail);
     }
@@ -730,7 +717,6 @@ class StairDrawing {
   }
 
   static StairView sideView(StairDetail detail) {
-    if (detail.marks.isEmpty) return _noSteel('SIDE');
     if (detail.restraint == StairRestraint.cantilever) {
       return _cantileverSideView(detail);
     }
@@ -1041,7 +1027,6 @@ class StairDrawing {
   // ELEVATION — the stair seen from the front: both flights and the landing.
   // ---------------------------------------------------------------------------
   static StairView elevationView(StairDetail detail) {
-    if (detail.marks.isEmpty) return _noSteel('ELEVATION');
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -1228,7 +1213,6 @@ class StairDrawing {
   // SECTION — across the flight: the waist, the cover, the bars.
   // ---------------------------------------------------------------------------
   static StairView sectionView(StairDetail detail) {
-    if (detail.marks.isEmpty) return _noSteel('SECTION');
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -1239,7 +1223,9 @@ class StairDrawing {
     final waist = detail.waistMm;
     final cover = detail.coverMm;
     final phi = detail.barDiaMm;
-    final spacing = detail.marks.first.spacingMm;
+    // A stair whose grades are not entered has no marks: its spacing is not
+    // zero, it is unknown, and the number that hangs off it is not printed.
+    final spacing = detail.marks.isEmpty ? 0.0 : detail.marks.first.spacingMm;
     final rise = space.riserMm;
     final tread = space.treadMm;
 

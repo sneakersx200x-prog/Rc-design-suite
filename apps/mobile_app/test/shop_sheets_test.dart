@@ -395,7 +395,11 @@ void main() {
       // element drawing is a drawing at 1:1, not a sheet, and passing it here
       // put 1.2 mm text into a set that is checked for 2.5 mm.
       stairSheet: stairSheetDxf(
-        detail: StairsProject().detail,
+        // The stair's steel is designed on the project's grades: a stair with
+        // none has no marks and no shop drawing, and this set is about the
+        // sheet, not about that refusal.
+        detail:
+            (StairsProject()..applyProjectMaterials(fcu: 30, fy: 400)).detail,
         projectName: 'Test project',
         levelNote: '3.100 m',
         date: DateTime(2026, 12, 23),
@@ -425,7 +429,7 @@ void main() {
         .writeAsStringSync(sheets.beamDetails.toDxf());
   });
   test('the stair is S-09 when the project has one', () {
-    final project = StairsProject();
+    final project = StairsProject()..applyProjectMaterials(fcu: 30, fy: 400);
     final stair = stairSheetDxf(
       detail: project.detail,
       projectName: 'Test project',
