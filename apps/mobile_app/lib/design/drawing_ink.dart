@@ -76,8 +76,8 @@ class DrawingInk {
         // is not concrete, it is a hint of one.
         face: on.withValues(alpha: 0.96),
         hatch: on.withValues(alpha: 0.20),
-        mainBar: const Color(0xFF6EA8FF),
-        link: const Color(0xFF6EA8FF).withValues(alpha: 0.80),
+        mainBar: MColors.rebar,
+        link: MColors.rebar.withValues(alpha: 0.80),
         dim: on.withValues(alpha: 0.60),
         text: on.withValues(alpha: 0.92),
       );
@@ -85,8 +85,8 @@ class DrawingInk {
     return DrawingInk(
       face: on.withValues(alpha: 0.95),
       hatch: on.withValues(alpha: 0.16),
-      mainBar: const Color(0xFF1E5FD0),
-      link: const Color(0xFF1E5FD0).withValues(alpha: 0.80),
+      mainBar: MColors.rebarOnPaper,
+      link: MColors.rebarOnPaper.withValues(alpha: 0.80),
       dim: on.withValues(alpha: 0.58),
       text: on.withValues(alpha: 0.92),
     );

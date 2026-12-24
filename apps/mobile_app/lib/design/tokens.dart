@@ -36,12 +36,21 @@ class MColors {
   static const line = Color(0xFFE2E8F1);
 
   // Status, in the sheet's own language
-  static const review = Color(0xFFC77700);
-  static const reviewSoft = Color(0xFFFFF2DC);
+  static const review = Color(0xFFC77700);  static const reviewSoft = Color(0xFFFFF2DC);
   static const fail = Color(0xFFC0392B);
   static const failSoft = Color(0xFFFCE7E4);
   static const pass = Color(0xFF17794B);
   static const passSoft = Color(0xFFE3F5EC);
+
+  /// Steel.
+  ///
+  /// Its own colour, not the brand and not the accent: a bar means "this is
+  /// steel", and tying it to the app's identity would repaint every bar the day
+  /// the identity changes. Light enough to hold on a black sheet, and darker on
+  /// paper so a bar is not a pale line on white. Two brightnesses, one meaning,
+  /// declared here so no painter carries a copy.
+  static const rebar = Color(0xFF6EA8FF);
+  static const rebarOnPaper = Color(0xFF1E5FD0);
 
   // One colour per element type, and nowhere else.
   //
