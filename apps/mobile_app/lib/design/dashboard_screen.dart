@@ -29,19 +29,13 @@ class CheckRow {
   /// The ratio against the limit: 1.00 is the limit itself.
   final double utilisation;
 
-  /// The state as a word. A colour alone leaves out everyone who cannot see it,
-  /// and the sheet's own language is a word.
-  String get status {
-    if (utilisation > 1.0) return 'FAIL';
-    if (utilisation > 0.9) return 'REVIEW';
-    return 'PASS';
-  }
+  /// The state as a word. Two states, not three: the sheet decides a check by
+  /// whether the utilisation is over 1.00 or not, and the report prints exactly
+  /// that pair. A third band invented here would be a state the sheet never
+  /// named, and the numbers would not say why.
+  String get status => utilisation > 1.0 ? 'FAIL' : 'PASS';
 
-  int get _rank => switch (status) {
-    'FAIL' => 0,
-    'REVIEW' => 1,
-    _ => 2,
-  };
+  int get _rank => status == 'FAIL' ? 0 : 1;
 }
 
 /// The dashboard: the drawer, the top bar, the six material cards, the plan and
@@ -57,6 +51,8 @@ class DashboardScreen extends StatefulWidget {
     required this.formworkM2,
     required this.footings,
     required this.checks,
+    required this.plan,
+    required this.projectLabel,
   });
 
   final double concreteM3;
@@ -64,6 +60,13 @@ class DashboardScreen extends StatefulWidget {
   final double formworkM2;
   final int footings;
   final List<CheckRow> checks;
+
+  /// The project's own plan, drawn by the editor's painter.
+  final PlanDoc plan;
+
+  /// What the top bar calls the open project. A build with no project shows
+  /// this and says so, rather than borrowing a name it does not have.
+  final String projectLabel;
 
   static const bool enabled = bool.fromEnvironment('DASHBOARD_ONLY');
 
@@ -102,6 +105,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final formworkM2 = widget.formworkM2;
     final footings = widget.footings;
     final checks = widget.checks;
+    final plan = widget.plan;
+    final projectLabel = widget.projectLabel;
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
       MaterialCard(
@@ -276,7 +281,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    'NO PROJECT',
+                    projectLabel,
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: 9,
@@ -293,7 +298,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
                   for (final c in cards) ...[c, const SizedBox(height: 12)],
-                  const _LivePlanPanel(),
+                  _LivePlanPanel(plan: plan),
                   const SizedBox(height: 12),
                   _ChecksPanel(rows: sorted),
                 ],
@@ -312,7 +317,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 /// plan drawn by anything other than the thing that edits it is a picture of a
 /// plan. With no project open the canvas is empty, and it says so.
 class _LivePlanPanel extends StatelessWidget {
-  const _LivePlanPanel();
+  const _LivePlanPanel({required this.plan});
+
+  final PlanDoc plan;
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +348,7 @@ class _LivePlanPanel extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  'plan editor',
+                  '${plan.columns.length} columns, ${plan.runs.length} walls',
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 9,
@@ -360,10 +367,10 @@ class _LivePlanPanel extends StatelessWidget {
               child: CustomPaint(
                 size: Size.infinite,
                 painter: PlanPainter(
-                  doc: PlanDoc.empty,
+                  doc: plan,
                   viewport: const PlanViewport(
-                    pxPerM: 40,
-                    origin: Offset(150, 96),
+                    pxPerM: 10,
+                    origin: Offset(46, 148),
                   ),
                   settings: const SnapSettings(),
                   tool: PlanTool.select,
@@ -377,7 +384,7 @@ class _LivePlanPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
             child: Text(
-              'no project open, so the canvas is empty',
+              'the project\'s own grid, drawn by the plan editor',
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 9.5,

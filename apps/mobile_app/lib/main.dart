@@ -6,6 +6,7 @@ import 'app_state.dart';
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'design/dashboard_screen.dart';
+import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
 import 'building_model.dart';
 import 'design/home_premium.dart';
@@ -222,6 +223,8 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                   formworkM2: _dashFormwork(),
                   footings: _dashFootings(),
                   checks: _dashChecks(),
+                  plan: _dashPlan(),
+                  projectLabel: _dashLabel(),
                 )
               : KeyedSubtree(
                   key: ValueKey('${AppState.instance.language}-${mode}'),
@@ -312,8 +315,58 @@ double _dashConcrete() => _dashDesign().fold(0.0, (a, r) => a + r.concreteM3);
 double _dashSteel() => _dashDesign().fold(0.0, (a, r) => a + r.kgTotal);
 double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
 int _dashFootings() => _dashDesign().length;
+
+/// The one building the dashboard describes: the cards, the checks and the
+/// plan all read this, so a number on one panel cannot belong to a different
+/// building from the drawing beside it.
+BuildingModel _dashModel() => BuildingModel();
+
 List<FootingResult> _dashDesign() =>
-    footingsForModel(BuildingModel(), config: sampleFootingsConfig).results;
+    footingsForModel(_dashModel(), config: sampleFootingsConfig).results;
+
+/// The same model drawn as a plan: a column at every grid intersection and a
+/// wall along every grid line, taken from the model's own spans rather than
+/// typed here. `DrawnGrid.of` reads it back as the grid it is.
+/// What the top bar calls the building: its own grid, read off the model.
+String _dashLabel() {
+  final m = _dashModel();
+  final w = m.xSpans.fold<double>(0, (a, s) => a + s);
+  final d = m.ySpans.fold<double>(0, (a, s) => a + s);
+  return 'SAMPLE GRID ${w.toStringAsFixed(1)} × ${d.toStringAsFixed(1)} m';
+}
+
+PlanDoc _dashPlan() {
+  final m = _dashModel();
+  final xs = <double>[0];
+  for (final s in m.xSpans) {
+    xs.add(xs.last + s);
+  }
+  final ys = <double>[0];
+  for (final s in m.ySpans) {
+    ys.add(ys.last + s);
+  }
+  var doc = PlanDoc.empty;
+  for (final x in xs) {
+    for (final y in ys) {
+      doc = doc.addColumn(Offset(x, y), sizeM: m.columnSideM);
+    }
+  }
+  for (final y in ys) {
+    doc = doc.addWall(
+      Offset(xs.first, y),
+      Offset(xs.last, y),
+      thicknessM: 0.25,
+    );
+  }
+  for (final x in xs) {
+    doc = doc.addWall(
+      Offset(x, ys.first),
+      Offset(x, ys.last),
+      thicknessM: 0.25,
+    );
+  }
+  return doc;
+}
 
 /// The checks panel's rows: every footing's own utilisation against the
 /// allowable pressure, named by the code the engine gave it.
