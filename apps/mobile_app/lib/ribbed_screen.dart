@@ -279,6 +279,18 @@ class _RibbedScreenState extends State<RibbedScreen> {
             : 'M ${d.hoggingKNmPerM!.toStringAsFixed(1)} kNm/m',
       ),
       SheetValue(
+        label: tr('Bottom bars'),
+        value: d.curtailment == null
+            ? tr('not set')
+            : '${d.curtailment!.barsRequired} \u00d7 12',
+        note: d.curtailment == null
+            ? ''
+            : d.curtailment!.cutOffFromFaceMm == null
+            ? tr('every bar runs the whole span')
+            : 'stop at ${d.curtailment!.cutOffFromFaceMm!.toStringAsFixed(0)} '
+                  'mm from the face',
+      ),
+      SheetValue(
         label: tr('Moment on one rib'),
         value: d.rib!.momentPerRibKNm.toStringAsFixed(1),
         unit: 'kNm',
@@ -476,6 +488,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
     final span = d.spanCheck?.caveat;
     return <String>[
       if (span != null) span,
+      if (d.curtailment != null) d.curtailment!.caveat,
       for (final c in d.caveats)
         if (c != span) c,
     ];

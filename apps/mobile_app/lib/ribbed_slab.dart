@@ -24,6 +24,9 @@
 //   (6-3), and table (6-3) is the flat slab's minimum **thickness** table, not
 //   an α/β table. There is no printed α/β for it, so it is refused here rather
 //   than distributed with (6-2-a), which is a different assumption.
+import 'dart:math' as math;
+
+import 'development_length.dart';
 import 'slab_engine.dart';
 import 'slab_ribbed_two_way_tables.dart';
 
@@ -322,6 +325,141 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
     momentCase: momentCase,
     momentClause: f.clause,
   );
+}
+
+/// What the rib's bottom bars are, and where they may stop.
+///
+/// The note on curtailment in 6-2-2-4 is not read in this app, so nothing here
+/// is that note. What is computed is the bar count the steel asks for, the
+/// development length the app already has (4-2-5-4-1), and a cut-off point only
+/// where the moment along the span is known: a one-way panel on a uniform load
+/// has M(x) = w x (L - x) / 2, so a bar may stop where the bars that run on can
+/// still carry M(x), plus the development length. A two-way panel's α and β give
+/// the mid-span and support moments and not the distribution between them, so no
+/// cut-off is claimed there.
+class RibCurtailment {
+  const RibCurtailment({
+    required this.barsRequired,
+    required this.barsToSupport,
+    required this.developmentMm,
+    required this.cutOffFromFaceMm,
+    required this.caveat,
+  });
+
+  /// The bars one rib needs for the steel the design asks for.
+  final int barsRequired;
+
+  /// The bars that run the whole span to the support.
+  final int barsToSupport;
+
+  /// The development length of one bar, mm.
+  final double developmentMm;
+
+  /// Where the bars that do not run to the support may stop, measured from the
+  /// face of the support. Null when the app does not know the moment along the
+  /// span.
+  final double? cutOffFromFaceMm;
+
+  /// What this is and what it is not. Never empty.
+  final String caveat;
+}
+
+/// The bottom bars of a rib and where they may stop.
+RibCurtailment? ribCurtailment({
+  required double asRequiredMm2,
+  required double barMm,
+  required double spanMm,
+  required double wuKnm2,
+  required double ribSpacingM,
+  required double ribWidthMm,
+  required double depthMm,
+  required double coverMm,
+  required double fy,
+  required double fcu,
+  required bool oneWay,
+  required bool continuous,
+}) {
+  if (asRequiredMm2 <= 0 || barMm <= 0 || spanMm <= 0) return null;
+  final barArea = math.pi * barMm * barMm / 4;
+  final bars = (asRequiredMm2 / barArea).ceil();
+  if (bars <= 0) return null;
+  final ld = developmentLengthMm(
+    phiMm: barMm,
+    fy: fy,
+    fcu: fcu,
+    surface: BarSurface.deformed,
+  );
+  // Two bars run the whole span: the least this app can ask for without the
+  // clause that says how many must continue.
+  final toSupport = math.min(2, bars);
+  if (!oneWay || continuous) {
+    return RibCurtailment(
+      barsRequired: bars,
+      barsToSupport: bars,
+      developmentMm: ld,
+      cutOffFromFaceMm: null,
+      caveat:
+          'The note on curtailment in 6-2-2-4 is not read in this app, and a '
+          'two-way or continuous panel has no moment diagram along the span '
+          'here: the tables give the mid-span and support moments, not the '
+          'distribution between them. Every bar runs the whole span, and the '
+          'development length of ${ld.toStringAsFixed(0)} mm is the only '
+          'anchorage this app claims.',
+    );
+  }
+  // One-way, simply supported: the moment at x from the face is
+  // w x (L - x) / 2, and the bars that run on carry what is left at the point
+  // the others stop.
+  final capacity = _ribCapacityKNm(
+    bars: toSupport,
+    barArea: barArea,
+    ribWidthMm: ribWidthMm,
+    depthMm: depthMm,
+    coverMm: coverMm,
+    fcu: fcu,
+    fy: fy,
+  );
+  final wPerRib = wuKnm2 * ribSpacingM;
+  // Walk out from the face of the support: the moment rises towards mid-span,
+  // and the bars that run on stop being enough at the first point where it
+  // passes their capacity. The bars that stop are anchored past that point by
+  // the development length.
+  double? cutOff;
+  for (var x = 0.0; x <= spanMm / 2; x += 5) {
+    final m = wPerRib * (x / 1000) * ((spanMm - x) / 1000) / 2;
+    if (m > capacity) {
+      cutOff = math.max(0, x - 5) + ld;
+      break;
+    }
+  }
+  return RibCurtailment(
+    barsRequired: bars,
+    barsToSupport: toSupport,
+    developmentMm: ld,
+    cutOffFromFaceMm: cutOff == null ? null : math.min(cutOff, spanMm),
+    caveat:
+        'The note on curtailment in 6-2-2-4 is not read in this app. What is '
+        'computed is where the bars that do not run to the support stop '
+        'carrying the moment of a uniform load, plus the development length of '
+        '${ld.toStringAsFixed(0)} mm, on a span of '
+        '${(spanMm / 1000).toStringAsFixed(2)} m.',
+  );
+}
+
+/// The moment one rib carries with this many bars, kNm.
+double _ribCapacityKNm({
+  required int bars,
+  required double barArea,
+  required double ribWidthMm,
+  required double depthMm,
+  required double coverMm,
+  required double fcu,
+  required double fy,
+}) {
+  final as = bars * barArea;
+  final d = depthMm - coverMm;
+  final a = as * fy / (0.67 * fcu * ribWidthMm);
+  return as * fy / 1.15 * (d - a / 2) / 1e6;
 }
 
 /// How the panel's ends are held, as the engineer enters it.
@@ -871,6 +1009,7 @@ class RibbedPanelDesign {
     this.support,
     this.topSteel,
     this.hoggingKNmPerM,
+    this.curtailment,
   });
 
   final RibbedDimensions dimensions;
@@ -896,6 +1035,9 @@ class RibbedPanelDesign {
 
   /// The hogging moment per metre over the support, or null.
   final double? hoggingKNmPerM;
+
+  /// The rib's bottom bars and where they may stop.
+  final RibCurtailment? curtailment;
 
   /// The two-way branch, when the panel is two-way. Null for a one-way panel.
   final RibbedTwoWayBranch? branch;
@@ -1068,6 +1210,22 @@ RibbedPanelDesign ribbedPanelDesign({
           fcu: fcu,
           fy: fy,
         );
+  final curtailment = rib == null
+      ? null
+      : ribCurtailment(
+          asRequiredMm2: rib.asRequiredMm2,
+          barMm: barMm,
+          spanMm: designShortM * 1000,
+          wuKnm2: wuKnm2,
+          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribWidthMm: dimensions.ribWidthMm,
+          depthMm: dimensions.depthMm,
+          coverMm: coverMm,
+          fy: fy,
+          fcu: fcu,
+          oneWay: oneWay,
+          continuous: support == RibbedSupportState.continuous,
+        );
   final topping = toppingSteelFor(
     clearBetweenRibsM: dimensions.ribSpacingMm / 1000,
     toppingMm: toppingMm,
@@ -1100,5 +1258,6 @@ RibbedPanelDesign ribbedPanelDesign({
     support: support,
     topSteel: topSteel,
     hoggingKNmPerM: hoggingPerM,
+    curtailment: curtailment,
   );
 }
