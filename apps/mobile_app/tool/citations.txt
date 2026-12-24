@@ -31,6 +31,16 @@
 #   clear storey height in the critical region, with 6-1-2-5.
 6-8-3-1
 6-8-3-2
+6-9-4
+6-9-4-2
+6-9-5-3
+#   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed
+#   ص.٦-٩٦ (footer «٩٦-٦», PDF ٢٨٨) - precast columns by 1.4 A_g, precast walls
+#   by two ties of at least 45 kN each, and load-bearing precast walls of three
+#   storeys or more by 22 kN/m ties. ٦-٩-٥-٣ on printed ص.٦-٩٧ (footer «٩٧-٦»,
+#   PDF ٢٨٩) - different-material joints take relative stiffness, maximum
+#   strength and ductility into account. The parent 6-9-5 stays pending because
+#   its other two items were not read here.
 
 8-1-2
 8-4-1
