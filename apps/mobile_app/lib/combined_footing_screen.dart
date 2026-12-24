@@ -103,6 +103,15 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Until he edits a field on this screen the design follows the project, so
+    // a number entered on the footings or the concrete mix screen is the number
+    // designed with when he comes back. `_d` was built once, in a `late` field,
+    // and the screen then showed the answer from before his visit - the same
+    // «door onto the same room» one level down: the route cleared the refusal
+    // in the store and not on the screen.
+    if (!_project.edited) {
+      _d = CombinedFootingDesign.tryFrom(input);
+    }
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
