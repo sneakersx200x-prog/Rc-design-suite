@@ -66,6 +66,11 @@ ModelFrame3 frame3ForModel(
   /// frame that is not the frame it is designing.
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
+  /// How much of a span's live load this case carries, 0 to 1. Null is the
+  /// all-spans-loaded case. A patterned case puts 1 on the spans it loads and
+  /// 0 on the rest, which is the only way an interior joint sees a moment at
+  /// all under gravity: with every span loaded the two hogging moments cancel.
+  double Function(String lineName, int span)? spanLiveFactor,
 }) {
   final columns = model.columns;
   final levels = model.floors + 1;
@@ -164,7 +169,27 @@ ModelFrame3 frame3ForModel(
     // the column design refuses the whole model on that input anyway.
     if (design == null) continue;
     // His Q, not P: the frame carries weight, and P is a moment envelope.
-    final w = design.frameLoadKNm;
+    //
+    // The live part is the shear share split by the live fraction of the
+    // design load, his Loads C37; the dead part is the rest. A patterned case
+    // scales only the live part, so its dead load is the same on every span -
+    // which is what makes the two hogging moments at an interior joint unequal
+    // and the column's moment real.
+    final lm = model.loads;
+    final liveShare = lm.liveKnm2;
+    final fullLoad = design.frameLoadKNm;
+    final livePart = (liveShare == null || fullLoad <= 0)
+        ? 0.0
+        : (design.shearLoadKNm *
+                  (lm.liveFactor * liveShare / (design.slabLoadKNm <= 0
+                          ? 1
+                          : design.slabLoadKNm)))
+              .clamp(0.0, design.shearLoadKNm);
+    final deadPart = fullLoad - livePart;
+    double wFor(int spanIndex) {
+      final f = spanLiveFactor?.call(line.name, spanIndex) ?? 1.0;
+      return deadPart + livePart * f;
+    }
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
     final inertia = beamB * depth * depth * depth / 12;
     final alongX = line.axis.toLowerCase().contains('x');
@@ -173,6 +198,7 @@ ModelFrame3 frame3ForModel(
         : int.tryParse(line.name.substring(1)) ?? 1;
     for (var s = 0; s < line.beams.length; s++) {
       final span = line.beams[s].spanM;
+      final w = wFor(s);
       totalLoad += w * span * (levels - 1);
       // The two columns this span joins.
       final a = _columnAt(columns, alongX, fixedIndex - 1, s);
@@ -303,4 +329,129 @@ List<SpaceColumnMoment> spaceColumnMoments(
     }
   }
   return out;
+}
+
+/// One column's governing moment at one storey, and the case that produced it.
+class ColumnEnvelopeMoment {
+  const ColumnEnvelopeMoment({
+    required this.columnId,
+    required this.storey,
+    required this.momentXKNm,
+    required this.momentYKNm,
+    required this.governingCaseX,
+    required this.governingCaseY,
+  });
+
+  final String columnId;
+  final int storey;
+
+  /// The largest |M| in each plane over every case solved, and the name of the
+  /// case it came from, so a card can say "governed by live on span 2" rather
+  /// than printing a number nobody can trace.
+  final double momentXKNm;
+  final double momentYKNm;
+  final String governingCaseX;
+  final String governingCaseY;
+}
+
+/// What the envelope could and could not compute.
+class Frame3Envelope {
+  const Frame3Envelope({
+    required this.moments,
+    required this.casesSolved,
+    required this.casesMissing,
+  });
+
+  final List<ColumnEnvelopeMoment> moments;
+
+  /// The case names that were solved, in the order they were solved.
+  final List<String> casesSolved;
+
+  /// The cases that were NOT solved, each with the reason. A case in here is
+  /// not a zero: a column designed on the cases that happen to be present is a
+  /// column designed on an accident, so the design refuses when this is not
+  /// empty rather than taking what it has.
+  final Map<String, String> casesMissing;
+
+  bool get complete => casesMissing.isEmpty;
+}
+
+/// The column moments over the cases that break the symmetry.
+///
+/// Under full gravity every interior joint balances: the two hogging moments
+/// either side of it are equal and opposite, so the column carries nothing.
+/// What an interior column is designed on is the cases that load one span and
+/// not its neighbour - the live load pattern - and, once they are wired, the
+/// lateral cases.
+///
+/// The pattern here is the same shape the plane frame uses: the dead load on
+/// every span, the live on one span at a time, plus the all-live case. That is
+/// the set that produces the interior moment, and it is a subset of the cases
+/// a column must be checked for: wind and seismic are named as missing rather
+/// than silently omitted.
+Frame3Envelope frame3Envelope(
+  BuildingModel model, {
+  double fcuMpa = 30,
+  double gRatio = 2.4,
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  Map<String, String> extraMissingCases = const {},
+}) {
+  final spans = <(String, int)>[
+    for (final l in model.beamLines)
+      for (var s = 0; s < l.beams.length; s++) (l.name, s),
+  ];
+  final cases = <String, double Function(String, int)>{
+    'gravity, all spans loaded': (_, _) => 1.0,
+    for (final (lineName, spanIndex) in spans)
+      'live on $lineName span ${spanIndex + 1}': (l, s) =>
+          (l == lineName && s == spanIndex) ? 1.0 : 0.0,
+  };
+
+  final best = <String, ColumnEnvelopeMoment>{};
+  final solved = <String>[];
+  for (final entry in cases.entries) {
+    final mf = frame3ForModel(
+      model,
+      fcuMpa: fcuMpa,
+      gRatio: gRatio,
+      columnSideMmByCode: columnSideMmByCode,
+      floorsPerGroup: floorsPerGroup,
+      spanLiveFactor: entry.value,
+    );
+    final r = mf.frame.solve();
+    solved.add(entry.key);
+    for (final m in spaceColumnMoments(mf, r, model)) {
+      final key = '${m.columnId}|${m.storey}';
+      final prev = best[key];
+      final xWins = prev == null || m.momentXKNm > prev.momentXKNm;
+      final yWins = prev == null || m.momentYKNm > prev.momentYKNm;
+      best[key] = ColumnEnvelopeMoment(
+        columnId: m.columnId,
+        storey: m.storey,
+        momentXKNm: xWins ? m.momentXKNm : prev.momentXKNm,
+        momentYKNm: yWins ? m.momentYKNm : prev.momentYKNm,
+        governingCaseX: xWins ? entry.key : prev.governingCaseX,
+        governingCaseY: yWins ? entry.key : prev.governingCaseY,
+      );
+    }
+  }
+
+  final moments = best.values.toList()
+    ..sort((a, b) => a.columnId == b.columnId
+        ? a.storey.compareTo(b.storey)
+        : a.columnId.compareTo(b.columnId));
+
+  return Frame3Envelope(
+    moments: moments,
+    casesSolved: solved,
+    casesMissing: {
+      // The lateral cases are not wired to this frame yet. Named here so the
+      // design cannot take the gravity envelope and call it complete.
+      'wind, both directions': 'the wind cases are not applied to the space '
+          'frame yet',
+      'seismic': 'the seismic case is not applied to the space frame yet',
+      ...extraMissingCases,
+    },
+  );
 }

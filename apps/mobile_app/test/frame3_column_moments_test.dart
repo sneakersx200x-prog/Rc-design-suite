@@ -29,6 +29,7 @@ import 'loads_fixture.dart';
 void main() {
   sectionMapTests();
   interiorJointTests();
+  envelopeTests();
 
   SpaceColumnMoment at(List<SpaceColumnMoment> m, int storey) =>
       m.firstWhere((e) => e.storey == storey);
@@ -194,5 +195,51 @@ void interiorJointTests() {
       model.beamLines.firstWhere((l) => l.name == 'X1'),
     )!;
     expect(plane.columnTopMomentsKNm[1], closeTo(7.06, 0.05));
+  });
+}
+
+// The envelope, which is what an interior column is actually designed on.
+void envelopeTests() {
+  test('the interior column has no gravity moment and a real patterned one', () {
+    final model = BuildingModel(
+      xSpans: const [5.0, 5.0],
+      ySpans: const [6.0],
+      floors: 1,
+      loads: loadsFor(2.0),
+    );
+    final map = <String, int>{
+      for (final c in model.columns) '${c.id}-G1': 400,
+    };
+    final env = frame3Envelope(model, columnSideMmByCode: map, floorsPerGroup: 3);
+    final middle = model.columns.firstWhere((c) => c.xM == 5.0 && c.yM == 0.0);
+    final row = env.moments.firstWhere((m) => m.columnId == middle.id);
+
+    // The two halves of the test the design depends on.
+    // 1. All spans loaded: the interior joint balances and the column carries
+    //    nothing, which is why a design read off that one case is a design on
+    //    zero.
+    final gravity = frame3ForModel(
+      model,
+      columnSideMmByCode: map,
+      floorsPerGroup: 3,
+    );
+    final gRow = spaceColumnMoments(gravity, gravity.frame.solve(), model)
+        .firstWhere((m) => m.columnId == middle.id);
+    expect(gRow.momentXKNm, closeTo(0, 0.5));
+    // 2. Live on one span only: the joint no longer balances and the column
+    //    carries a real moment, which the envelope must hold.
+    // 3.07 kNm: small, because the live load is a quarter of the design load
+    // on this building, but not zero, and it is the number the column is
+    // designed on once the envelope is wired. Pinned as measured rather than
+    // as "greater than zero", because a floor of zero would pass a test that
+    // could not tell a patterned case from a missing one.
+    expect(row.momentXKNm, closeTo(3.07, 0.05));
+    expect(row.governingCaseX, contains('live on'));
+    // And the envelope names the cases it could not compute rather than
+    // pretending they are zero.
+    expect(env.complete, isFalse);
+    expect(env.casesMissing.keys, contains('wind, both directions'));
+    expect(env.casesMissing.keys, contains('seismic'));
+    expect(env.casesSolved.first, 'gravity, all spans loaded');
   });
 }
