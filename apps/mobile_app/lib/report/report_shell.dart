@@ -266,11 +266,11 @@ class ReportShell {
                   sheetNumber: sheetNumber,
                   sheetCount: sheetCount,
                 ),
-                pw.SizedBox(height: 8),
+                pw.SizedBox(height: 5),
                 metaStrip(f, lang, meta),
-                pw.SizedBox(height: 10),
+                pw.SizedBox(height: 6),
                 ...flow,
-                pw.SizedBox(height: 8),
+                pw.SizedBox(height: 4),
                 if (showDrawing) ...[
                   heading(f, lang, 'DRAWING'),
                   pw.SizedBox(height: 2),
@@ -294,9 +294,12 @@ class ReportShell {
                   ),
                 ] else
                   pw.Spacer(),
+                // The caption is the last thing on the sheet and the smallest:
+                // every point it takes comes straight out of the drawing above
+                // it, so it is set at the smallest size that still reads.
                 pw.Text(
                   _s(lang, _cap(note)),
-                  style: _style(f, lang, 6.8, color: muted),
+                  style: _style(f, lang, 6.4, color: muted),
                 ),
                 pw.SizedBox(height: footerReserve),
               ],
