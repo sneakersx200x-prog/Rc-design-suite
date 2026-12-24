@@ -1730,6 +1730,67 @@ const Map<String, String> _ar = {
   'مش مدخلة: {0}.\nNo combined footing is designed. The bearing pressure is the soil report\'s and the project holds it once, on the footings screen; the two grades are the project\'s. A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until they are entered.': 'مش مدخلة: ⁨{0}⁩.\nمفيش قاعدة مشتركة متصممة. ضغط التحمّل بتاع تقرير الجسات والمشروع حامله مرة واحدة على شاشة القواعد؛ والرتبتين بتوع المشروع. قاعدة متقاسة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش حاجة بتترسم لحد ما تدخلهم.',
   'q allowable: entered by you — the soil report\'s value belongs here. f_cu, f_y: the project\'s. gamma_f 1.4, gamma_c 1.5: the code\'s, not yours to set.': 'ضغط التحمّل المسموح: بتدخله إنت، وقيمة تقرير الجسات مكانها هنا. f_cu و f_y: بتوع المشروع. gamma_f 1.4 و gamma_c 1.5: بتوع الكود، مش من حقك تغيّرها.',
   'مش مدخلة: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: ⁨{0}⁩.\nمفيش هامة خوازيق متصممة: قدرة التحمّل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. تدخلهم من شاشة البلاطة مع f_y، والفحوص تتملي.',
+
+  // The plan drawing sheet
+  'Plan':
+      'المسقط',
+  'Back':
+      'رجوع',
+  'Undo':
+      'تراجع',
+  'Redo':
+      'إعادة',
+  'SELECT':
+      'تحديد',
+  'WALL':
+      'حيطة',
+  'ERASE':
+      'مسح',
+  'GRID':
+      'شبكة',
+  'END':
+      'طرف',
+  'MID':
+      'منتصف',
+  'PERP':
+      'عمودي',
+  'ORTHO':
+      'قائم',
+  'FREE':
+      'حر',
+  'DONE':
+      'تم',
+  'Fit':
+      'ملء الشاشة',
+  'Zoom in':
+      'تكبير',
+  'Zoom out':
+      'تصغير',
+  'DRAWING SHEET · METRES':
+      'لوحة الرسم · بالمتر',
+  'Two taps draw a wall.':
+      'ضغطتان ترسمان حيطة.',
+  'One tap places a column.':
+      'ضغطة واحدة تحط عمود.',
+  'Tap a wall or a column to pick it.':
+      'اضغط حيطة أو عمود لتحديده.',
+  'Tap what should go.':
+      'اضغط اللي عايز تشيله.',
+  'Next point, or DONE to end the wall.':
+      'النقطة اللي بعدها، أو «تم» لإنهاء الحيطة.',
+  'Tap once for the start of a wall and once for its end. A column is one tap. The grid, the wall ends and the right angle catch the point for you.':
+      'اضغط مرة لبداية الحيطة ومرة لنهايتها. والعمود ضغطة واحدة. والشبكة وأطراف الحيطان والزاوية القائمة بيمسكوا النقطة بدالك.',
+  'DRAW THE PLAN':
+      'ارسم المسقط',
+  'walls':
+      'حيطة',
+  'columns':
+      'عمود',
+  'USE THE DRAWN COLUMNS':
+      'استخدم أعمدة الرسم',
+  'The drawn columns are not a complete grid':
+      'أعمدة الرسم مش شبكة كاملة',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

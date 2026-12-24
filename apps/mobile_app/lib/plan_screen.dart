@@ -12,6 +12,9 @@ import 'design/site_geometry.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'plan_draw_section.dart';
+import 'plan_editor/plan_doc.dart';
+import 'plan_editor/plan_editor_screen.dart';
+import 'plan_editor/plan_to_model.dart';
 import 'layout_engine.dart';
 import 'layout_screen.dart';
 import 'number_input.dart';
@@ -50,6 +53,10 @@ class PlanScreenState extends State<PlanScreen> {
   late final TextEditingController _columnSide;
   late final TextEditingController _beamWidth;
   late final TextEditingController _slabThickness;
+  // The plan as he drew it on the drawing sheet. Kept here so leaving the sheet
+  // and coming back shows the same drawing, and so the columns he placed can be
+  // read as the model's grid.
+  PlanDoc _drawn = PlanDoc.empty;
 
   // A span of 5.0 m is shown as "5", not "5.0": the fields are numbers he
   // reads and retypes, not a formatted report.
@@ -492,6 +499,153 @@ class PlanScreenState extends State<PlanScreen> {
     );
   }
 
+  void _openDrawing() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlanEditorScreen(
+          initial: _drawn,
+          onChanged: (d) => setState(() => _drawn = d),
+        ),
+      ),
+    );
+  }
+
+  /// Put the drawn columns into the model, but only when they are a grid the
+  /// engines can compute from: the same X lines crossed with the same Y lines,
+  /// every intersection filled. A drawing that is not a grid is not rounded
+  /// onto one here.
+  void _useDrawnColumns() {
+    final g = DrawnGrid.of(_drawn);
+    if (g == null || !g.isComplete) return;
+    final old = [..._x, ..._y];
+    setState(() {
+      _x
+        ..clear()
+        ..addAll([
+          for (final v in g.xSpans) TextEditingController(text: _fmt(v)),
+        ]);
+      _y
+        ..clear()
+        ..addAll([
+          for (final v in g.ySpans) TextEditingController(text: _fmt(v)),
+        ]);
+      _off.clear();
+      _stair = null;
+    });
+    _record();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final c in old) {
+        c.dispose();
+      }
+    });
+  }
+
+  /// The way into the drawing sheet, and what came back from it.
+  List<Widget> _drawingEntry() {
+    final b = _drawn.bounds;
+    final g = DrawnGrid.of(_drawn);
+    final complete = g != null && g.isComplete;
+    final t = MTypeSheet.of(context);
+    return [
+      InkWell(
+        onTap: _openDrawing,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(13, 10, 11, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: MColors.blue500.withValues(alpha: 0.12),
+            border: Border.all(color: MColors.blue500.withValues(alpha: 0.55)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.architecture, size: 18, color: MColors.blue500),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('DRAW THE PLAN'),
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10,
+                        letterSpacing: 1.4,
+                        fontWeight: FontWeight.w800,
+                        color: MColors.blue500,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${tr('Two taps draw a wall.')} ${tr('One tap places a column.')}',
+                      style: t.meta.copyWith(fontFamily: 'Manrope'),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, size: 18, color: MColors.blue500),
+            ],
+          ),
+        ),
+      ),
+      if (!_drawn.isEmpty) ...[
+        const SizedBox(height: 8),
+        Text(
+          '${_drawn.walls.length} ${tr('walls')} · ${_drawn.columns.length} ${tr('columns')}'
+          '${b == null ? '' : '  ·  ${b.width.toStringAsFixed(2)} × ${b.height.toStringAsFixed(2)} m'}',
+          style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.4),
+        ),
+        if (complete) ...[
+          const SizedBox(height: 6),
+          InkWell(
+            onTap: _useDrawnColumns,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: MColors.blue500.withValues(alpha: 0.45)),
+                color: MColors.blue500.withValues(alpha: 0.07),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.grid_on_outlined, size: 16, color: MColors.blue500),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      tr('USE THE DRAWN COLUMNS'),
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 9.5,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: MColors.blue500,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${g.present} / ${g.expected}',
+                    style: t.meta.copyWith(
+                      fontFamily: 'Manrope',
+                      color: MColors.blue500,
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, size: 16, color: MColors.blue500),
+                ],
+              ),
+            ),
+          ),
+        ] else if (g != null)
+          Text(
+            tr('The drawn columns are not a complete grid'),
+            style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.4, color: MColors.review),
+          ),
+      ],
+    ];
+  }
+
   void _setFirePeriod(double hours) {
     AppState.instance.touch('cover', 'fireHours', hours);
     setState(() {});
@@ -796,6 +950,8 @@ class PlanScreenState extends State<PlanScreen> {
       // The surface is the project's own footprint, not a 20 by 15 sheet: the
       // plan he draws on is the plan he has, so the drawing fills the surface
       // instead of sitting in the bottom half of an empty one.
+      ..._drawingEntry(),
+      const SizedBox(height: 12),
       PlanDrawSection(metresAcross: m.widthM, metresDeep: m.depthM),
       const SizedBox(height: 18),
     ];
