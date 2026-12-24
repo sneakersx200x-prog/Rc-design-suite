@@ -1218,3 +1218,18 @@ item ب. Read at 600 dpi, item ب ends:
 Eq [4-81] on that page is 0.40 + f_y/700. The operation the clause prints is
 «قسمة» — divide the table's values by that factor — and that is the direction
 `layout_engine.dart` records at line 284 and implements at line 1909.
+
+# The chapter 6 negative, checked at 600 dpi
+
+The claim that the chapter has no `6-8-2-4` was made from pages looked at at
+150 dpi. Under the rule that a negative verdict needs the resolution of a
+positive one, it was re-read at 600 dpi on the two pages that carry the answer.
+
+- Printed 6-89, PDF 282, offset +193: «٦-٨-٢-٣-٣ وصلات الكمرات والأعمدة للإطارات ذات المطاولة…» — the joints clause, the last of the 6-8-2 series, with Eq [6-63a] and [6-63b] and the l_dh of Eq [6-64] following it.
+- Printed 6-90, PDF 283, offset +193: the page opens with the tail of that clause's symbol definitions and figure (6-41), and then carries «٦-٨-٣ اشتراطات حوائط القص», followed by «٦-٨-٣-١ المجال» and «٦-٨-٣-٢ الأبعاد الخرسانية».
+
+So 6-8-2 ends at 6-8-2-3-3 and 6-8-3 begins on the next page. A 6-8-2-4 would
+have to sit between 6-8-2-3-3 and 6-8-3, and there is no page between them.
+**The negative stands, and it is now a 600 dpi verdict rather than a 150 dpi one.**
+The page-level calls around 6-90 and 6-91 also stand: 6-90 is two subjects in one
+page, the tail of the frames clause above and the shear walls below.
