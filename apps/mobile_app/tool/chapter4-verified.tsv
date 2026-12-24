@@ -1,0 +1,61 @@
+# Chapter 4 index entries matched against the pages. Task: page match only.
+# columns: app_number | index_page | title (from index) | verdict | evidence
+app_number	index_page	title	verdict	evidence
+4-1	4-1	اعتبارات عامة	outside 100-115	page not in the mapped range yet
+4-2	4-1	حالة حد المقاومة القصوى	outside 100-115	page not in the mapped range yet
+4-2-1	4-1	حالة حد المقاومة القصوى لعزوم انحناء أو قوى لامركزية	outside 100-115	page not in the mapped range yet
+4-2-1-1	4-1	الفروض الأساسية والاعتبارات العامة	outside 100-115	page not in the mapped range yet
+4-2-1-2	4-4	القطاعات المعرضة لعزوم انحناء	outside 100-115	page not in the mapped range yet
+4-2-1-3	4-11	القطاعات المعرضة لعزوم انحناء مصحوبة بأحمال ضغط محورية	outside 100-115	page not in the mapped range yet
+4-2-1-4	4-12	القطاعات المعرضة لأحمال شد محورية أو عزوم انحناء مصحوبة بأحمال شد محورية	outside 100-115	page not in the mapped range yet
+4-2-1-5	4-13	القطاعات المعرضة لأحمال ضغط محورية مصحوبة بعزم انحناء مزدوجة حول محوري القطاع	outside 100-115	page not in the mapped range yet
+4-2-1-6	4-13	الأعمدة من القطاعات المركبة	outside 100-115	page not in the mapped range yet
+4-2-1-6-1	4-13	عام	outside 100-115	page not in the mapped range yet
+4-2-1-6-2	4-14	القطاعات المركبة من صلب محيط لقلب خرساني	outside 100-115	page not in the mapped range yet
+4-2-1-6-3	4-14	القطاعات المركبة ذات قطاعات من صلب داخل قطاع من الخرسانة المسلحة	outside 100-115	page not in the mapped range yet
+4-2-1-7	4-15	القطاعات الخرسانية المفرغة المعرضة لعزوم انحناء مصحوبة بأحمال ضغط محورية	outside 100-115	page not in the mapped range yet
+4-2-2	4-17	حالة حد المقاومة القصوى في القص	outside 100-115	page not in the mapped range yet
+4-2-2-1	4-17	الكمرات	outside 100-115	page not in the mapped range yet
+4-2-2-1-1	4-17	قوة القص القصوى الاعتبارية في الكمرات	outside 100-115	page not in the mapped range yet
+4-2-2-1-2	4-17	مقاومة القص القصوى الاعتبارية	outside 100-115	page not in the mapped range yet
+4-2-2-1-3	4-19	القيمة الاعتبارية لمقاومة الخرسانة القصوى لإجهاد القص	outside 100-115	page not in the mapped range yet
+4-2-2-1-4	4-21	مقاومة صلب التسليح الجذعي القصوى الاعتبارية للقص في الكمرات	verified	heading read on PDF 101 (p.4-21): printed 4-1-2-2-4 = مقاومة صلب التسليح الجذعي القصوى الاعتبارية للقص في الكمرات; footer 21-4
+4-2-2-1-5	4-21	التسليح الجذعي في الكمرات	verified	heading read on PDF 101 (p.4-21): printed 5-1-2-2-4 = التسليح الجذعي في الكمرات; footer 21-4
+4-2-2-1-6	4-23	متطلبات عامة في اختيار وترتيب التسليح الجذعي	verified	heading read on PDF 103 (p.4-23) = متطلبات عامة في اختيار وترتيب التسليح الجذعي; footer 23-4
+4-2-2-1-7	4-25	مناطق عدم الاستمرارية	verified	heading read on PDF 105 (p.4-25) = مناطق عدم الاستمرارية; footer 25-4
+4-2-2-2	4-25	البلاطات والقواعد	verified	heading at foot of PDF 105 (p.4-25) = البلاطات والقواعد; footer 25-4
+4-2-2-3	4-25	القص الثاقب	verified	heading read on PDF 105 (p.4-25) = القص الثاقب; footer 25-4
+4-2-2-4	4-32	قص الاحتكاك	verified	heading mid-page PDF 112 (p.4-32) = قص الاحتكاك; footer 32-4
+4-2-2-5	4-33	الكوابيل القصيرة	verified	heading mid-page PDF 113 (p.4-33) = الكوابيل القصيرة; footer 33-4
+4-2-2-5-1	4-36	وصلات الارتكاز المفصلية	outside 100-115	page not in the mapped range yet
+4-2-2-6	4-37	العناصر الخرسانية المركبة المعرضة لعزوم الانحناء	outside 100-115	page not in the mapped range yet
+4-2-2-6-1	4-37	مقدمة	outside 100-115	page not in the mapped range yet
+4-2-2-6-2	4-37	ملاحظات عامة	outside 100-115	page not in the mapped range yet
+4-2-2-6-3	4-38	الشدات والركائز للعناصر الخرسانية القائمة	outside 100-115	page not in the mapped range yet
+4-2-2-6-4	4-38	قوى القص الرأسية	outside 100-115	page not in the mapped range yet
+4-2-2-6-5	4-38	قوى القص الأفقية	outside 100-115	page not in the mapped range yet
+4-2-2-6-6	4-38	المقاومة القصوى لقوى القص الأفقية	outside 100-115	page not in the mapped range yet
+4-2-2-6-7	4-39	التسليح لمقاومة قوى القص الأفقي	outside 100-115	page not in the mapped range yet
+4-2-2-7	4-40	الكمرات العميقة	outside 100-115	page not in the mapped range yet
+4-2-2-7-1	4-40	التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي	outside 100-115	page not in the mapped range yet
+4-2-2-7-2	4-42	التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد	outside 100-115	page not in the mapped range yet
+4-2-2-7-3	4-42	الكمرات العميقة المحملة بأحمال يتوقف عليها شد على أسطح تحميلها	outside 100-115	page not in the mapped range yet
+4-2-3	4-43	حالة حد المقاومة القصوى في اللي	outside 100-115	page not in the mapped range yet
+4-2-3-1	4-43	القطاعات الحرجة لعزوم اللي	outside 100-115	page not in the mapped range yet
+4-2-3-2	4-43	إجهادات القص الاعتبارية الناتجة عن عزوم لي	outside 100-115	page not in the mapped range yet
+4-2-3-3	4-45	صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص	outside 100-115	page not in the mapped range yet
+4-2-3-4	4-47	إعادة توزيع عزوم اللي للمنشآت غير المحددة استاتيكياً	outside 100-115	page not in the mapped range yet
+4-2-3-5	4-48	جساءة القطاع الخرساني في اللي	outside 100-115	page not in the mapped range yet
+4-2-4	4-49	حالة حد المقاومة القصوى للتحمل (الارتكاز)	outside 100-115	page not in the mapped range yet
+4-2-4-1	4-49	الحد التصميمي الأقصى لحمل الارتكاز	outside 100-115	page not in the mapped range yet
+4-2-5	4-50	طول التماسك وطول الرباط ووصل صلب التسليح	outside 100-115	page not in the mapped range yet
+4-2-5-1	4-50	طول التماسك	outside 100-115	page not in the mapped range yet
+4-2-5-2	4-53	تثبيت صلب تسليح القص	outside 100-115	page not in the mapped range yet
+4-2-5-3	4-54	توقف أسياخ التسليح بالعناصر المعرضة لعزوم انحناء	outside 100-115	page not in the mapped range yet
+4-2-5-3-1	4-56	توقف أسياخ التسليح للعزوم الموجبة	outside 100-115	page not in the mapped range yet
+4-2-5-3-2	4-56	توقف أسياخ التسليح للعزوم السالبة	outside 100-115	page not in the mapped range yet
+4-2-5-4	4-57	وصل أسياخ التسليح	outside 100-115	page not in the mapped range yet
+4-2-5-4-1	4-57	الوصلات بالتراكب	outside 100-115	page not in the mapped range yet
+4-2-5-4-2	4-59	الوصلات باللحام والوصلات الميكانيكية	outside 100-115	page not in the mapped range yet
+4-3	4-60	حالات حدود التشغيل	outside 100-115	page not in the mapped range yet
+4-3-1	4-60	حالات حدود التشكل والترخيم (سهم الانحناء)	outside 100-115	page not in the mapped range yet
