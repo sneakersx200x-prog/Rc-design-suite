@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 
 import 'fixtures/his_project.dart';
+import 'schedule_materials_fixture.dart';
 
 import 'package:astruct/schedule_engine.dart';
 
@@ -11,6 +13,11 @@ import 'package:astruct/schedule_engine.dart';
 // in the zone, and the row now says it.
 
 void main() {
+  // The two grades are the project's: a beam with no f_cu and f_y is not
+  // designed at all, so the schedule is empty and there is no row to read.
+  setUp(projectWithMaterials);
+  tearDown(() => AppState.instance.project = null);
+
   test('every beam row prints the layers its top zone needs', () {
     for (final e in {
       'demo': BuildingModel(),
@@ -64,22 +71,33 @@ void main() {
     );
   });
 
-  test('no number moved: the steel is what it was before the arrangement', () {
-    // These are the row weights the schedule printed before the arrangement was
-    // added, to the gram. Printing an arrangement must not design anything.
+  test('the steel is the section the flange gives, not the rectangle', () {
+    // Printing an arrangement must not design anything, so the row weights are
+    // held here, to the gram. They moved once, and not because of the
+    // arrangement: the section is a T only when the flange thickness says so
+    // (cl 6-3-1-9 (4), printed p.6-39 - a flange thinner than half the web is
+    // not a T beam). The model's slab is 140 mm against a 250 mm web, so the
+    // flange counts, and the minimum steel of cl 4-2-1-2-4-c is taken on the
+    // T's concrete area rather than on the web rectangle. The proof that this
+    // is the whole of the change: drop the flange (a slab thickness of 0) and
+    // the same run prints 152.700 and 1034.8113 exactly - the old numbers.
     final demo = scheduleForModel(BuildingModel());
     final byMark = {for (final r in demo.rows) r.mark: r.steelKg};
-    for (final mark in ['X1', 'X2', 'X3']) {
-      expect(byMark[mark], closeTo(152.700, 0.001), reason: mark);
+    for (final mark in ['X1', 'X3']) {
+      expect(byMark[mark], closeTo(166.017, 0.001), reason: mark);
     }
-    for (final mark in ['Y1', 'Y2', 'Y3', 'Y4']) {
-      expect(byMark[mark], closeTo(144.178, 0.001), reason: mark);
+    expect(byMark['X2'], closeTo(179.334, 0.001), reason: 'X2');
+    for (final mark in ['Y1', 'Y4']) {
+      expect(byMark[mark], closeTo(154.831, 0.001), reason: mark);
+    }
+    for (final mark in ['Y2', 'Y3']) {
+      expect(byMark[mark], closeTo(155.305, 0.001), reason: mark);
     }
     final total = demo.rows.fold<double>(0, (a, r) => a + r.steelKg);
-    expect(total, closeTo(1034.8113, 0.001));
+    expect(total, closeTo(1131.6400, 0.001));
     // And his building is the same set of lines, so the same numbers.
     final his = scheduleForModel(hisProject().model);
     final hisTotal = his.rows.fold<double>(0, (a, r) => a + r.steelKg);
-    expect(hisTotal, closeTo(1034.8113, 0.001));
+    expect(hisTotal, closeTo(1131.6400, 0.001));
   });
 }

@@ -75,6 +75,10 @@ void flangeTests() {
     clearSpanM: 5,
     flangeWidth: flange,
     flangeLimitMm: limit,
+    // The flange is the slab, and a flange with no thickness is not a T beam
+    // (cl 6-3-1-9 (4), printed p.6-39): 140 mm over a 250 mm web is one, so the
+    // width limit below is the review that fires rather than the thickness.
+    flangeThicknessMm: 140,
   );
 
   test('a width over the clause limit is refused with both numbers', () {

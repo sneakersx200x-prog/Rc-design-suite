@@ -23,6 +23,7 @@ import 'package:astruct/seismic_engine.dart';
 import 'package:astruct/seismic_project.dart';
 
 import 'app_frame.dart';
+import 'schedule_materials_fixture.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -44,7 +45,11 @@ void main() {
 
   testWidgets('the screen names the critical section and the case it does not '
       'apply', (t) async {
-    AppState.instance.project = Project(
+    // The project carries its own seismic input, so it is built here rather
+    // than by the fixture; the grades and the loads are the fixture's own,
+    // because a beam with none of them is not designed and the screen would
+    // print a refusal instead of a critical section.
+    final p = Project(
       name: 'critical section',
       modules: {
         'beams': {'seismic': 'seismic'},
@@ -64,6 +69,10 @@ void main() {
         },
       },
     );
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+    putHisLoads(p);
+    AppState.instance.project = p;
     t.view.physicalSize = const Size(360 * 3, 3000 * 3);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
