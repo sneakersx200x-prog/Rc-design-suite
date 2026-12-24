@@ -1,0 +1,88 @@
+# status: complete (with 5 UNREAD rows whose pages are missing from the scan)
+# ECP 203/2025 - chapter 5 (الخرسانة سابقة الإجهاد) clause index, read page by page from the scan.
+# Chapter 5 = p.5-1 .. p.5-34 = PDF 157 .. PDF 191 (offset +156, confirmed on the footer of every page read: p.5-1 = PDF 157, p.5-15 = PDF 171, p.5-34 = PDF 191). PDF 192 = p.6-1 (chapter 6).
+# app_number is what the app cites; printed_groups is what the page prints (groups reversed: printed 4-3-5 = app 5-3-4).
+# TITLE and PAGE come from the page itself (heading + footer). The contents list (PDF 12 = page و, PDF 13 = page ز) was used only as a cross-check: every page number it gives for the entries below matches the page, and it does NOT list 5-3-1-1..5-3-1-4 (those are cross-references inside 5-3-1 on p.5-3, not clauses).
+# PDF 174 duplicates PDF 173 (both print p.5-17, same text) - one duplicated scan page, so the offset does not advance there; p.5-18 = PDF 175.
+# Lettered sub-clauses are rows only where the page prints them as a heading with a reversed letter-first number (5-3-3-7-3-أ, 5-3-3-7-3-ب, 5-4-2-3-أ/ب/ج). Lettered list items inside a clause body (أ./ب./ج. on p.5-11, p.5-14, p.5-16, p.5-17) are not separate rows.
+# Figures/tables only, no clause heading: p.5-22 (PDF 179) شكل 5-4، p.5-25 (PDF 182) شكل 5-5. Tables: جدول 5-1 p.5-6، جدول 5-2 p.5-7، جدول 5-4 p.5-31، جدول 5-5 p.5-31.
+# UNREAD (not ABSENT): 5-5-3، 5-5-3-1، 5-5-3-2، 5-5-3-3، 5-6. المحتويات تحدد لهم ص.5-35 و ص.5-36، والسكان ينتهي عند ص.5-34 وبعده ص.6-1 مباشرة. الصفحات مش في السكان، فالحكم «مش مقروء» مش «مش موجود».
+printed_groups	app_number	page	title	source	dpi	status
+1-5	5-1	5-1	عام	p.5-1 (PDF 157) read at 2x on the scan	200	OK
+2-5	5-2	5-1	مواد الخرسانة سابقة الإجهاد	p.5-1 (PDF 157) read at 2x on the scan	200	OK
+1-2-5	5-2-1	5-1	الخرسانة	p.5-1 (PDF 157) read at 2x on the scan	200	OK
+1-1-2-5	5-2-1-1	5-1	عام	p.5-1 (PDF 157) read at 2x on the scan	200	OK
+2-1-2-5	5-2-1-2	5-2	خواص مكونات الخرسانة سابقة الإجهاد	p.5-2 (PDF 158) read at 2x on the scan	200	OK
+3-1-2-5	5-2-1-3	5-2	رتبة الخرسانة	p.5-2 (PDF 158) read at 2x on the scan	200	OK
+4-1-2-5	5-2-1-4	5-2	مقاومة ضغط المكعب الخرساني القياسي عند عمر نقل قوة سبق الإجهاد	p.5-2 (PDF 158) read at 2x on the scan	200	OK
+2-2-5	5-2-2	5-2	صلب التسليح	p.5-2 (PDF 158) read at 2x on the scan	200	OK
+1-2-2-5	5-2-2-1	5-2	صلب سبق الإجهاد Prestressing Steel	p.5-2 (PDF 158) read at 2x on the scan	200	OK
+2-2-2-5	5-2-2-2	5-2	الخواص الميكانيكية لصلب سبق الإجهاد	p.5-2 (PDF 158) read at 2x on the scan	200	OK
+3-5	5-3	5-3	تصميم العناصر الخرسانية سابقة الإجهاد	p.5-3 (PDF 159) read at 2x on the scan	200	OK
+1-3-5	5-3-1	5-3	أسس التصميم — أ. حدود التشغيل SLS (بنود 1-4)، ب. الحدود القصوى ULS (بنود 1-4)	p.5-3 (PDF 159) read at 2x on the scan	200	OK
+2-3-5	5-3-2	5-4	متطلبات حدود التشغيل	p.5-4 (PDF 160) read at 2x on the scan	200	OK
+1-2-3-5	5-3-2-1	5-4	الاجهادات المسموح بها في الخرسانة	p.5-4 (PDF 160) read at 2x on the scan	200	OK
+1-1-2-3-5	5-3-2-1-1	5-5	تقسيم العناصر: أ تام، ب غير مشروخ، ج انتقالي، د جزئي	p.5-5 (PDF 161) read at 2x on the scan	200	OK
+2-1-2-3-5	5-3-2-1-2	5-5	الاجهادات المسموح بها للعناصر المعرضة للعزوم — جدول (5-1) في ص.5-6	p.5-5 (PDF 161) read at 2x on the scan	200	OK
+2-2-3-5	5-3-2-2	5-7	الإجهاد المسموح به في الصلب المستخدم في سبق الإجهاد — جدول (5-2)	p.5-7 (PDF 163) read at 2x on the scan	200	OK
+3-2-3-5	5-3-2-3	5-7	حالة حد الترخيم Limit State of Deflection	p.5-7 (PDF 163) read at 2x on the scan	200	OK
+4-2-3-5	5-3-2-4	5-8	حالة حد الشرخ Limit State of Cracking	p.5-8 (PDF 164) read at 2x on the scan	200	OK
+3-3-5	5-3-3	5-8	متطلبات حالة حد المقاومة القصوى	p.5-8 (PDF 164) read at 2x on the scan	200	OK
+1-3-3-5	5-3-3-1	5-8	القطاعات المعرضة لعزوم انحناء	p.5-8 (PDF 164) read at 2x on the scan	200	OK
+1-1-3-3-5	5-3-3-1-1	5-8	تحديد مقاومة الانحناء بطريقة حالات الحدود — شكل (5-2)	p.5-8 (PDF 164) read at 2x on the scan	200	OK
+2-1-3-3-5	5-3-3-1-2	5-9	حساب الانفعال الكلي في صلب سبق الإجهاد المتماسك — Eq [5-4]	p.5-9 (PDF 165) read at 2x on the scan	200	OK
+3-1-3-3-5	5-3-3-1-3	5-9	حساب إجهاد سبق الإجهاد f_pb عند الحد الأقصى	p.5-9 (PDF 165) read at 2x on the scan	200	OK
+4-1-3-3-5	5-3-3-1-4	5-9	حساب العزم الأقصى — Eq [5-5] و Eq [5-6]	p.5-9 (PDF 165) read at 2x on the scan	200	OK
+5-1-3-3-5	5-3-3-1-5	5-10	معادلات تقريبية لحساب إجهاد سبق الإجهاد — Eq [5-7] إلى [5-10]	p.5-10 (PDF 166) read at 2x on the scan	200	OK
+6-1-3-3-5	5-3-3-1-6	5-11	الحدود القصوى لمساحة مقطع صلب سبق الإجهاد وصلب التسليح العادي — Eq [5-11-a/b/c]	p.5-11 (PDF 167) read at 2x on the scan	200	OK
+1-6-1-3-3-5	5-3-3-1-6-1	5-11	نسبة صلب سبق الإجهاد μp وصلب التسليح العادي μ	p.5-11 (PDF 167) read at 2x on the scan	200	OK
+2-3-3-5	5-3-3-2	5-12	أقل نسبة لصلب سبق الإجهاد في البلاطات	p.5-12 (PDF 168) read at 2x on the scan	200	OK
+3-3-3-5	5-3-3-3	5-13	أقل نسبة لصلب متماسك غير مسيق الشد (صلب تسليح عادي)	p.5-13 (PDF 169) read at 2x on the scan	200	OK
+1-3-3-3-5	5-3-3-3-1	5-13	Eq [5-12-a] As = 0.004 A و[5-12-b] و[5-12-c] — شكل (5-3)	p.5-13 (PDF 169) read at 2x on the scan	200	OK
+2-3-3-3-5	5-3-3-3-2	5-15	البلاطات والكمرات ذات الاتجاهين — Eq [5-15] و[5-16]	p.5-15 (PDF 171) read at 2x on the scan	200	OK
+3-3-3-3-5	5-3-3-3-3	5-15	الكمرات مسبقة الإجهاد بأسلاك جانبية Side bars	p.5-15 (PDF 171) read at 2x on the scan	200	OK
+4-3-3-5	5-3-3-4	5-15	طول التماسك وطول الانتقال لصلب سبق الإجهاد	p.5-15 (PDF 171) read at 2x on the scan	200	OK
+1-4-3-3-5	5-3-3-4-1	5-15	طول التماسك ld — Eq [5-17] و[5-18-a] و[5-18-b]	p.5-15 (PDF 171) read at 2x on the scan	200	OK
+5-3-3-5	5-3-3-5	5-16	القص	p.5-16 (PDF 172) read at 2x on the scan	200	OK
+1-5-3-3-5	5-3-3-5-1	5-16	مقاومة القص الاسمية — Eq [5-19]	p.5-16 (PDF 172) read at 2x on the scan	200	OK
+2-5-3-3-5	5-3-3-5-2	5-16	القيمة الاسمية لمقاومة الخرسانة لإجهاد القص — Eq [5-20] و[5-21] و[5-22] و[5-23]	p.5-16 (PDF 172) read at 2x on the scan	200	OK
+3-5-3-3-5	5-3-3-5-3	5-18	مقاومة صلب التسليح الجانبي للقص — Eq [5-24]	p.5-18 (PDF 174) read at 2x on the scan	200	OK
+6-3-3-5	5-3-3-6	5-19	إلى — تصميم القص المصحوب بعزم انحناء — Eq [5-25-a] و[5-25-b]	p.5-19 (PDF 175) read at 2x on the scan	200	OK
+1-6-3-3-5	5-3-3-6-1	5-19	القطاعات الحرجة لعزوم الانحناء طبقاً للبند (5-3-2-4)	p.5-19 (PDF 175) read at 2x on the scan	200	OK
+2-6-3-3-5	5-3-3-6-2	5-19	إجهادات القص القصوى الناتجة عن عزوم الانحناء طبقاً للبند (5-3-2-4)	p.5-19 (PDF 175) read at 2x on the scan	200	OK
+3-6-3-3-5	5-3-3-6-3	5-19	إهمال تأثير عزوم الانحناء إذا كان إجهاد القص الناتج أقل من المحسوب — Eq [5-26-a]	p.5-19 (PDF 175) read at 2x on the scan	200	OK
+4-6-3-3-5	5-3-3-6-4	5-19	الأبعاد الخرسانية وتسليح القص الطولي — Eq [5-26-b] و[5-26-c]	p.5-19 (PDF 175) read at 2x on the scan	200	OK
+5-6-3-3-5	5-3-3-6-5	5-19	تسليح القص العرضي اللازم — Eq [5-27] إلى [5-30]	p.5-19 (PDF 175) read at 2x on the scan	200	OK
+6-6-3-3-5	5-3-3-6-6	5-20	المنشآت غير المحددة إستاتيكيًا وتخفيض عزوم الكمرات	p.5-20 (PDF 176) read at 2x on the scan	200	OK
+7-6-3-3-5	5-3-3-6-7	5-21	حساب مقاومة القص الأفقية للعناصر المركبة — Eq [5-31]	p.5-21 (PDF 177) read at 2x on the scan	200	OK
+7-3-3-5	5-3-3-7	5-21	تصميم منطقة التثبيت Design of Anchorage Zone	p.5-21 (PDF 177) read at 2x on the scan	200	OK
+1-7-3-3-5	5-3-3-7-1	5-21	منطقة التثبيت Anchorage Zone — المنطقة المحلية والعامة — شكل (5-4) في ص.5-22	p.5-21 (PDF 177) read at 2x on the scan	200	OK
+2-7-3-3-5	5-3-3-7-2	5-23	متطلبات التصميم — Eq [5-32]	p.5-23 (PDF 179) read at 2x on the scan	200	OK
+3-7-3-3-5	5-3-3-7-3	5-23	طرق التصميم	p.5-23 (PDF 179) read at 2x on the scan	200	OK
+أ-3-7-3-3-5	5-3-3-7-3-أ	5-23	المنطقة المحلية Local Zone — Eq [5-33]	p.5-23 (PDF 179) read at 2x on the scan	200	OK
+ب-3-7-3-3-5	5-3-3-7-3-ب	5-24	المنطقة العامة General Zone — شكل (5-5) في ص.5-25	p.5-24 (PDF 180) read at 2x on the scan	200	OK
+8-3-3-5	5-3-3-8	5-24	مناطق ربط نهايات الكابلات	p.5-24 (PDF 180) read at 2x on the scan	200	OK
+9-3-3-5	5-3-3-9	5-26	العناصر المعرضة لقوى محورية مصحوبة بعزم انحناء	p.5-26 (PDF 182) read at 2x on the scan	200	OK
+4-5	5-4	5-26	الفقد في سبق الإجهاد	p.5-26 (PDF 182) read at 2x on the scan	200	OK
+1-4-5	5-4-1	5-26	عام	p.5-26 (PDF 182) read at 2x on the scan	200	OK
+2-4-5	5-4-2	5-26	الفقد الفوري	p.5-26 (PDF 182) read at 2x on the scan	200	OK
+1-2-4-5	5-4-2-1	5-26	الانزلاق عند نهايات التثبيت Anchorage Slip Losses — Eq [5-34]، شكل (5-6) في ص.5-27	p.5-26 (PDF 182) read at 2x on the scan	200	OK
+2-2-4-5	5-4-2-2	5-28	الانضغاط المرن Elastic Shortening Losses — Eq [5-35] و[5-36]	p.5-28 (PDF 184) read at 2x on the scan	200	OK
+3-2-4-5	5-4-2-3	5-28	الفقد نتيجة الاحتكاك Friction Losses	p.5-28 (PDF 184) read at 2x on the scan	200	OK
+أ-3-2-4-5	5-4-2-3-أ	5-28	الاحتكاك الداخلي في ماكينة الشد Jack Internal Friction Losses	p.5-28 (PDF 184) read at 2x on the scan	200	OK
+ب-3-2-4-5	5-4-2-3-ب	5-28	التغيرات غير المقصودة Wobble — Eq [5-37]	p.5-28 (PDF 184) read at 2x on the scan	200	OK
+ج-3-2-4-5	5-4-2-3-ج	5-29	انحناء مسارات الأجرية Curvature Friction Losses — Eq [5-38]، شكل (5-7) في ص.5-30	p.5-29 (PDF 185) read at 2x on the scan	200	OK
+3-4-5	5-4-3	5-30	الفقد في سبق الإجهاد المعتمد على الزمن Time dependent Losses	p.5-30 (PDF 186) read at 2x on the scan	200	OK
+1-3-4-5	5-4-3-1	5-30	الانكماش المتبقي Residual Shrinkage Losses — جدول (5-4)، Eq [5-39]	p.5-30 (PDF 186) read at 2x on the scan	200	OK
+2-3-4-5	5-4-3-2	5-31	زحف الخرسانة Creep Losses — جدول (5-5)، Eq [5-40] إلى [5-42]، شكل (5-8)	p.5-31 (PDF 187) read at 2x on the scan	200	OK
+3-3-4-5	5-4-3-3	5-33	استرخاء تسليح سبق الإجهاد Cable Relaxation Losses — Eq [5-43]	p.5-33 (PDF 189) read at 2x on the scan	200	OK
+4-4-5	5-4-4	5-33	سبق الإجهاد الخارجي External Prestressing	p.5-33 (PDF 189) read at 2x on the scan	200	OK
+5-5	5-5	5-34	نظم تحليل المنشآت سابقة الإجهاد	p.5-34 (PDF 190) read at 2x on the scan	200	OK
+1-5-5	5-5-1	5-34	المنشآت غير المحددة إستاتيكيًا	p.5-34 (PDF 190) read at 2x on the scan	200	OK
+2-5-5	5-5-2	5-34	إعادة توزيع العزوم	p.5-34 (PDF 190) read at 2x on the scan	200	OK
+3-5-5	5-5-3	5-35	البلاطات سابقة الإجهاد — المحتويات تحدد ص.5-35، والسكان بينتهي عند ص.5-34 (PDF 191) وبعده PDF 192 = ص.6-1، فالصفحة نفسها مش موجودة في السكان	contents PDF 12-13; scan ends p.5-34 (PDF 191), PDF 192 = p.6-1	—	UNREAD
+1-3-5-5	5-5-3-1	5-35	مقاومة القص الثقاب في البلاطات — نفس السبب: ص.5-35 مش في السكان	contents PDF 12-13; scan ends p.5-34 (PDF 191), PDF 192 = p.6-1	—	UNREAD
+2-3-5-5	5-5-3-2	5-35	مقاومة القص الثقاب الاعتبارية — نفس السبب: ص.5-35 مش في السكان	contents PDF 12-13; scan ends p.5-34 (PDF 191), PDF 192 = p.6-1	—	UNREAD
+3-3-5-5	5-5-3-3	5-36	تسليح القص الثقاب — نفس السبب: ص.5-36 مش في السكان	contents PDF 12-13; scan ends p.5-34 (PDF 191), PDF 192 = p.6-1	—	UNREAD
+6-5	5-6	5-36	التفاصيل الإنشائية واشتراطات التنفيذ — نفس السبب: ص.5-36 مش في السكان	contents PDF 12-13; scan ends p.5-34 (PDF 191), PDF 192 = p.6-1	—	UNREAD
+# Maintained by the guide work; every agent citing chapter 5 should read this file instead of a page number.
