@@ -553,6 +553,95 @@ List<InteractionOption> rankOptions(List<InteractionOption> all, {int limit = 4}
   return list.take(limit).toList();
 }
 
+/// The exponent in the code's load-contour method.
+///
+/// Table (6-12-ج), p.6-54, by the applied axial over the section's axial
+/// capacity: 1.20 up to 0.40, 1.25 to 0.60, 1.30 to 0.80, 1.40 above it. Read on
+/// the page, with Eq [6-47] beside it.
+double contourExponentFor(double axialRatio) {
+  if (!axialRatio.isFinite) return 1.40;
+  if (axialRatio <= 0.40) return 1.20;
+  if (axialRatio <= 0.60) return 1.25;
+  if (axialRatio <= 0.80) return 1.30;
+  return 1.40;
+}
+
+/// One Mx–My contour at a fixed axial, from the code's own load-contour method.
+///
+/// Cl. 6-4-7-5, p.6-54, Eq [6-47]:
+///   (M_x / M'_x)^alpha_c + (M_y / M'_y)^alpha_c <= 1
+/// with M'_x and M'_y what the section carries on each axis alone at that axial,
+/// taken from the same curve the design uses, and alpha_c from Table (6-12-ج).
+/// The design path's chord is the straight-line approximation of this same
+/// inequality, so the two are drawn together rather than one instead of the
+/// other.
+class BiaxialContourAtN {
+  const BiaxialContourAtN({
+    required this.nKN,
+    required this.axialRatio,
+    required this.m0xKNm,
+    required this.m0yKNm,
+    required this.alpha,
+    required this.points,
+  });
+
+  final double nKN;
+
+  /// The applied axial over the section's axial capacity: what picks alpha_c.
+  final double axialRatio;
+
+  /// What the section carries on each axis alone at this axial.
+  final double m0xKNm;
+  final double m0yKNm;
+
+  final double alpha;
+
+  /// The contour, from the x axis round to the y axis: (Mx, My) in kN·m.
+  final List<(double, double)> points;
+
+  /// At or above the axial capacity there is no contour left: the section has
+  /// nothing for a moment, and drawing a point at the origin would read as a
+  /// section that carries zero rather than one the code does not allow.
+  bool get degenerate => m0xKNm <= 1e-9 || m0yKNm <= 1e-9;
+}
+
+/// The contour at [nKN] for a section, both directions.
+BiaxialContourAtN biaxialContourAtN(
+  ColumnSectionInput section,
+  double nKN, {
+  int steps = 36,
+}) {
+  final curveX = ColumnInteractionCurve.of(section);
+  final curveY = ColumnInteractionCurve.of(section.transposed);
+  final m0x = curveX.momentCapacityAt(nKN);
+  final m0y = curveY.momentCapacityAt(nKN);
+  final cap = curveX.axialCapacityKN;
+  final ratio = cap <= 1e-9 ? double.infinity : nKN / cap;
+  final alpha = contourExponentFor(ratio);
+  final points = <(double, double)>[];
+  if (m0x > 1e-9 && m0y > 1e-9) {
+    for (var i = 0; i <= steps; i++) {
+      final t = i / steps * math.pi / 2;
+      // The contour in polar form: for each direction, the radius that lands on
+      // the equality, so the polyline is the curve itself and not a guess at it.
+      final c = math.cos(t).abs();
+      final sn = math.sin(t).abs();
+      final denom = math.pow(math.pow(c / m0x, alpha) + math.pow(sn / m0y, alpha),
+          1 / alpha);
+      final r = denom <= 1e-12 ? 0.0 : 1 / denom.toDouble();
+      points.add((r * c, r * sn));
+    }
+  }
+  return BiaxialContourAtN(
+    nKN: nKN,
+    axialRatio: ratio,
+    m0xKNm: m0x,
+    m0yKNm: m0y,
+    alpha: alpha,
+    points: points,
+  );
+}
+
 /// The ring for a given number of bars, split the way the engine splits it:
 /// two bars on each face, the rest shared between the two pairs of faces in
 /// proportion to their lengths.

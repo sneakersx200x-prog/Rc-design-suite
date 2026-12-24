@@ -70,6 +70,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
   ];
   int _beamRow = 0;
 
+  /// The axial the Mx–My contours are drawn at, as a fraction of the section's
+  /// axial capacity. 0.5 opens on a contour a reader can see; the design axial
+  /// is on the same picture as its own point, so the two are never confused.
+  double _biaxialN = 0.5;
+
   /// Which steel the beam chart is drawn for. The engine sizes two: the bottom
   /// for the sagging moment and the top for the hogging, at two different
   /// effective depths. Drawing one and hiding the other would hide the one that
@@ -337,7 +342,14 @@ class _ChartsScreenState extends State<ChartsScreen> {
             onReset: _reset,
           )
         else if (_tab == 1)
-          _BiaxialPanel(group: g, config: design.config, curve: c)
+          _BiaxialPanel(
+            group: g,
+            config: design.config,
+            curve: c,
+            section: _section,
+            nFraction: _biaxialN,
+            onNFraction: (f) => setState(() => _biaxialN = f),
+          )
         else if (_tab == 3)
           _WallsPanel(
             walls: _walls,
@@ -1019,16 +1031,45 @@ class _BiaxialPanel extends StatelessWidget {
     required this.group,
     required this.config,
     required this.curve,
+    required this.section,
+    required this.nFraction,
+    required this.onNFraction,
   });
 
   final ColumnGroupResult group;
   final ColumnsConfig config;
   final ColumnInteractionCurve curve;
+  final ColumnSectionInput section;
+
+  /// Where the contours are drawn, as a fraction of the axial capacity.
+  final double nFraction;
+  final ValueChanged<double> onNFraction;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final contour = BiaxialContour.of(group, config);
+    final cap = curve.axialCapacityKN;
+    // The reference is the design axial's own contour: every other contour is
+    // divided by the same two numbers, so the picture is one ratio space and
+    // the design point keeps its place as the axial slider moves.
+    final reference = biaxialContourAtN(section, group.puKN);
+    final refX = reference.m0xKNm > 1e-9 ? reference.m0xKNm : 1.0;
+    final refY = reference.m0yKNm > 1e-9 ? reference.m0yKNm : 1.0;
+    const fractions = [0.0, 0.1, 0.3, 0.5, 0.7, 0.9];
+    final contours = <_NContour>[
+      for (final f in fractions)
+        () {
+          final c = biaxialContourAtN(section, cap * f);
+          return _NContour(
+            label: 'N = ${(cap * f).round()}',
+            selected: (f - nFraction).abs() < 1e-9,
+            points: [
+              for (final p in c.points) (p.$1 / refX, p.$2 / refY),
+            ],
+          );
+        }(),
+    ];
     final badge = demandWords(
       DemandReadout(
         inside: contour.inside,
@@ -1071,7 +1112,11 @@ class _BiaxialPanel extends StatelessWidget {
               AspectRatio(
                 aspectRatio: 0.95,
                 child: CustomPaint(
-                  painter: BiaxialPainter(palette: p, contour: contour),
+                  painter: BiaxialPainter(
+                    palette: p,
+                    contour: contour,
+                    contours: contours,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1080,6 +1125,43 @@ class _BiaxialPanel extends StatelessWidget {
                     'M0x ${contour.m0xKNm.toStringAsFixed(1)} kN·m  ·  '
                     'M0y ${contour.m0yKNm.toStringAsFixed(1)} kN·m  ·  '
                     'β ${contour.beta.toStringAsFixed(3)}',
+              ),
+              const SizedBox(height: 8),
+              SectionLabel(tr('CONTOURS AT A FIXED AXIAL'),
+                  trailing: tr('tap one')),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 30,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: fractions.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
+                  itemBuilder: (context, i) {
+                    final f = fractions[i];
+                    final on = (f - nFraction).abs() < 1e-9;
+                    return GestureDetector(
+                      onTap: () => onNFraction(f),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: on
+                              ? p.brand.withValues(alpha: 0.16)
+                              : p.card,
+                          border: Border.all(color: on ? p.brand : p.hairline),
+                        ),
+                        child: Text('N = ${(cap * f).round()} kN',
+                            style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontFamilyFallback: const ['NotoSansArabic'],
+                                fontSize: 10,
+                                fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                                color: on ? p.brand : p.inkSoft)),
+                      ),
+                    );
+                  },
+                ),
               ),
               _Line(
                 text:
@@ -1976,11 +2058,33 @@ class BeamShearPainter extends CustomPainter {
       old.demandKN != demandKN;
 }
 
+/// One Mx–My contour at a fixed axial, in the ratio space of the design axial.
+class _NContour {
+  const _NContour({
+    required this.label,
+    required this.selected,
+    required this.points,
+  });
+  final String label;
+  final bool selected;
+  final List<(double, double)> points;
+}
+
 class BiaxialPainter extends CustomPainter {
-  BiaxialPainter({required this.palette, required this.contour});
+  BiaxialPainter({
+    required this.palette,
+    required this.contour,
+    this.contours = const [],
+  });
 
   final SheetPalette palette;
   final BiaxialContour contour;
+
+  /// The contours at fixed axials, from the code's load-contour method. The
+  /// chord below is the straight-line form of the same inequality, so the two
+  /// are drawn together: the chord is the check, these are the curves it
+  /// approximates.
+  final List<_NContour> contours;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1991,13 +2095,21 @@ class BiaxialPainter extends CustomPainter {
 
     // The range has to hold the chord's own end as well as the point, or the
     // chord leaves the frame and reads as a line with no end.
-    final maxR = math.max(
+    var maxR = math.max(
       1.15,
       math.max(
         math.max(contour.ratioX, contour.ratioY) * 1.08,
         math.min(contour.contourIntercept, 1.6) * 1.04,
       ),
     );
+    // A contour at a low axial reaches past the chord: the frame has to hold the
+    // whole family, or the lowest one leaves the picture and reads as a line
+    // with no end.
+    for (final c in contours) {
+      for (final p in c.points) {
+        maxR = math.max(maxR, math.max(p.$1, p.$2) * 1.04);
+      }
+    }
     double x(double r) => padL + w * r / maxR;
     double y(double r) => padT + h * (1 - r / maxR);
 
@@ -2028,6 +2140,40 @@ class BiaxialPainter extends CustomPainter {
         ..color = palette.mutedDeep.withValues(alpha: 0.5)
         ..strokeWidth = 1,
     );
+
+    // The contours at fixed axials, faint, with the chosen one on top.
+    for (final c in contours) {
+      if (c.points.length < 2) continue;
+      final path = Path()
+        ..moveTo(x(c.points.first.$1), y(c.points.first.$2));
+      for (final p in c.points.skip(1)) {
+        path.lineTo(x(p.$1), y(p.$2));
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = c.selected
+              ? palette.brand
+              : palette.inkSoft.withValues(alpha: 0.30)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = c.selected ? 2.0 : 1.0,
+      );
+      if (c.selected) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: '${c.label} kN',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 8.5,
+              fontWeight: FontWeight.w700,
+              color: palette.brand,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(padL + 4, padT + 2));
+      }
+    }
 
     // The engine's chord.
     final end = contour.contourIntercept;
@@ -2070,7 +2216,10 @@ class BiaxialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(BiaxialPainter old) => old.contour != contour;
+  bool shouldRepaint(BiaxialPainter old) =>
+      old.contour != contour ||
+      old.contours.length != contours.length ||
+      !identical(old.contours, contours);
 }
 
 // ---- small pieces ---------------------------------------------------------
