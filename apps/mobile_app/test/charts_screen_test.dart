@@ -37,9 +37,16 @@ void main() {
     AppState.instance.store.dispose();
     AppState.instance.store = ProjectStore(root: tmp);
     AppState.instance.project = await AppState.instance.store.create('charts');
-    // The seven loads his workbook holds: the chart draws the column the
-    // project designs, and a project with no loads designs nothing.
-    putHisLoads(AppState.instance.project!);
+    // The grades and the seven loads: the chart draws the column the project
+    // designs, and a project with no grades designs nothing - the grades are the
+    // project's, and the screen reads its config from the project, so a test
+    // that wants a curve has to give it a building to draw. Written into the
+    // store's own project, so an edit the screen saves lands where the store
+    // reads it.
+    final project = AppState.instance.project!;
+    project.setValue('slab', 'fcu', 30);
+    project.setValue('slab', 'fy', 400);
+    putHisLoads(project);
   });
 
   testWidgets('opens on the governing column and draws its curve', (

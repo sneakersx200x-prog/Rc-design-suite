@@ -1372,6 +1372,10 @@ ColumnsDesign modelColumnDesign(
         columnSideMmByCode: columnSideMmByCode,
         floorsPerGroup: config.floorsPerGroup,
         cache: frameCache,
+        // The config's grades, not the project's: a caller that stated them has
+        // already answered the question the project read was asking.
+        fcu: config.fcu,
+        fy: config.fy,
       );
       // A line the loads cannot load is left out of the analysis, not solved
       // on a zero: the column under it then has no frame and is refused below
@@ -1431,7 +1435,7 @@ ColumnsDesign modelColumnDesign(
         orElse: () => null,
       );
       if (line == null) return null;
-      final d = designBeamLineWithLoads(model, line);
+      final d = designBeamLineWithLoads(model, line, fcu: config.fcu, fy: config.fy);
       return d == null ? null : (line, d);
     }
 
