@@ -18,6 +18,11 @@
 // Eq [3-15-a] and [3-15-b] on p.3-5 (cl. 3-2-1-2-3); the block 0.67 f_cu/gamma_c
 // and the steel f_y/gamma_s are Eq [4-1] on p.4-4 (cl. 4-2-1-2-ح); the shear
 // ceiling is Eq [4-27] on p.4-18, with the 4.4 N/mm2 cap printed beside it.
+//
+// What is still the engine's own, and says so: As,min = max(0.225 sqrt(fcu)/fy,
+// 1.1/fy) b d is the workbook's rule (beam_engine.dart, bm_k1/bm_k2), not a
+// clause read on a page; and q_cu's 0.16 / 0.12 are the engine's two cases,
+// carried here so the chart asks the same numbers the design did.
 
 import 'dart:math' as math;
 
@@ -28,6 +33,7 @@ class BeamFlexureCurve {
   BeamFlexureCurve({
     required this.widthMm,
     required this.depthMm,
+    required this.grossDepthMm,
     required this.fcu,
     required this.fy,
     required this.asMinMm2,
@@ -45,6 +51,7 @@ class BeamFlexureCurve {
   }) => BeamFlexureCurve(
     widthMm: design.widthMm,
     depthMm: top ? design.dTopMm : design.dBottomMm,
+    grossDepthMm: design.depthMm,
     fcu: inputs.fcu,
     fy: inputs.fy,
     asMinMm2: design.asMinMm2,
@@ -60,6 +67,11 @@ class BeamFlexureCurve {
 
   /// The effective depth, the one the engine measures steel from.
   final double depthMm;
+
+  /// The section's overall depth, for the steel percentage and nothing else.
+  /// A percentage is steel over the gross section, and the gross section is
+  /// b times h - not b times a depth with a cover guessed onto it.
+  final double grossDepthMm;
   final double fcu;
   final double fy;
   final double asMinMm2;
@@ -101,7 +113,12 @@ class BeamFlexureCurve {
   double get maxMomentKNm => momentKNm(fullSteelMm2);
 
   /// The steel as a percentage of the gross section.
-  double steelPct(double asMm2) => asMm2 / (widthMm * (depthMm + 60)) * 100;
+  /// Steel over the gross section: b times the overall depth the design
+  /// carries. It used to be b times (effective depth + 60), with the 60 written
+  /// into the expression: a number on the screen built on a guess at the cover,
+  /// which is the one kind of constant this file should never hold.
+  double steelPct(double asMm2) =>
+      grossDepthMm <= 0 ? 0 : asMm2 / (widthMm * grossDepthMm) * 100;
 
   /// The moment at the minimum steel, which is the smallest a beam may be.
   double get momentAtMinSteelKNm => momentKNm(asMinMm2);

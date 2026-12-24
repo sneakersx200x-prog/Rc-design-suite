@@ -12,6 +12,8 @@
 // it says nothing about the shear, which section 6-5 has one clause for and
 // which no screen computes.
 
+import 'dart:math' as math;
+
 import 'column_interaction.dart';
 import 'wall_engine.dart';
 
@@ -39,7 +41,7 @@ class WallInteraction {
     final lw = wall.length ?? 0;
     final area = t * lw;
     final steel = (wall.rhoPct ?? 0) / 100 * area;
-    final barArea = 3.141592653589793 * barDiaMm * barDiaMm / 4;
+    final barArea = math.pi * barDiaMm * barDiaMm / 4;
 
     // Bars per face, at least two, and never more than the model's 26 side
     // positions can hold.
