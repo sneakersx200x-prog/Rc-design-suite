@@ -173,7 +173,7 @@ class HeroRotator extends StatefulWidget {
   /// a loader that completes at once, and the timer starts through exactly the
   /// code the device runs. It is not a switch for production.
   final Future<void> Function(BuildContext context, List<HeroPlate> plates)?
-      loader;
+  loader;
 
   /// Told the new index whenever the plate turns, so the ink above it can
   /// follow the ground underneath it.
@@ -228,7 +228,9 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   }
 
   static Future<void> _precacheAll(
-      BuildContext context, List<HeroPlate> plates) async {
+    BuildContext context,
+    List<HeroPlate> plates,
+  ) async {
     for (final p in plates) {
       await precacheImage(AssetImage(p.asset), context);
     }
@@ -334,8 +336,10 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
         child: LayoutBuilder(
           builder: (context, box) {
             // Where the plate actually lands, under `contain`.
-            final drawnHeight =
-                math.min(box.maxHeight, box.maxWidth * HeroPlates.aspect);
+            final drawnHeight = math.min(
+              box.maxHeight,
+              box.maxWidth * HeroPlates.aspect,
+            );
             final drawnTop = (box.maxHeight - drawnHeight) / 2;
             final top = _plate.bandTop;
             final bottom = _plate.bandBottom;

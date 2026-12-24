@@ -63,8 +63,8 @@ void main() {
       const MaterialApp(home: HeroRotator(startIndex: 0)),
     );
     await tester.pump();
-    // The slot paints the first plate's ground colour while it waits, which is
-    // what stops the entry screen flashing a hole on a slow device.
+    // The slot paints the fallback ground while it waits, which is what stops
+    // the entry screen flashing a hole on a slow device.
     final boxes = tester
         .widgetList<ColoredBox>(
           find.descendant(
@@ -74,7 +74,7 @@ void main() {
         )
         .toList();
     expect(boxes, isNotEmpty);
-    expect(boxes.first.color, HeroPlates.grounds[0]);
+    expect(boxes.first.color, HeroPlates.fallbackGround);
     expect(tester.takeException(), isNull);
   });
 

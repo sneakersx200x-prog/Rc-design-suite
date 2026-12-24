@@ -13,9 +13,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/hero_asset.dart';
 
 const _plates = [
-  HeroPlate(asset: 'a.webp', ground: Color(0xFF000000), light: true, contentTop: 0.4),
-  HeroPlate(asset: 'b.webp', ground: Color(0xFF000000), light: true, contentTop: 0.4),
-  HeroPlate(asset: 'c.webp', ground: Color(0xFF000000), light: true, contentTop: 0.4),
+  HeroPlate(
+    asset: 'a.webp',
+    ground: Color(0xFF000000),
+    light: true,
+    contentTop: 0.4,
+  ),
+  HeroPlate(
+    asset: 'b.webp',
+    ground: Color(0xFF000000),
+    light: true,
+    contentTop: 0.4,
+  ),
+  HeroPlate(
+    asset: 'c.webp',
+    ground: Color(0xFF000000),
+    light: true,
+    contentTop: 0.4,
+  ),
 ];
 
 Widget _host({int start = 0, bool still = false}) {
@@ -57,8 +72,9 @@ String? _shownPlate(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the plate changes after the hold, and the key with it',
-      (tester) async {
+  testWidgets('the plate changes after the hold, and the key with it', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host());
     await _loaded(tester);
 
@@ -90,8 +106,9 @@ void main() {
     expect(_shownPlate(tester), 'a.webp');
   });
 
-  testWidgets('a device that asked for no animation gets one plate',
-      (tester) async {
+  testWidgets('a device that asked for no animation gets one plate', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(still: true));
     await _loaded(tester);
 

@@ -514,9 +514,7 @@ class _HomePremiumState extends State<HomePremium> {
                               // text is ambiguous where two tiles share a
                               // title (the Slabs module and the Slabs page).
                               child: _Tile(
-                                key: ValueKey<String>(
-                                  'home-module-${m.id}',
-                                ),
+                                key: ValueKey<String>('home-module-${m.id}'),
                                 module: m,
                               ),
                             ),
@@ -995,14 +993,15 @@ class _Module {
     this.engine,
     this.builder,
   );
-    /// A name the code and the tests hold, separate from the title he reads.
+
+  /// A name the code and the tests hold, separate from the title he reads.
   ///
   /// The tile's key is built from this, not from the title: a key built from a
   /// title breaks the moment the title is reworded, and the test that walks to
   /// the screen would then fail for a reason that has nothing to do with
   /// whether he can open it.
   final String id;
-final String title, subtitle;
+  final String title, subtitle;
   final GlyphKind glyph;
   final _Engine engine;
   final WidgetBuilder? builder;

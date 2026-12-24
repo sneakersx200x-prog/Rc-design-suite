@@ -128,8 +128,10 @@ class _Type extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         // Where the picture actually is, under `contain`.
-        final drawnHeight =
-            math.min(box.maxHeight, box.maxWidth * HeroPlates.aspect);
+        final drawnHeight = math.min(
+          box.maxHeight,
+          box.maxWidth * HeroPlates.aspect,
+        );
         final drawnTop = (box.maxHeight - drawnHeight) / 2;
         final roofTop = drawnTop + plate.contentTop * drawnHeight;
         return Stack(
