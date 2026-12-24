@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/mark_a.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
+import 'package:astruct/app_state.dart';
 
 Widget _screen({
   VoidCallback? onStart,
@@ -29,6 +30,13 @@ Widget _screen({
 );
 
 void main() {
+  // The screen prints in the language the app is in, and the app is English
+  // until a project says otherwise: the assertions below are on the Arabic
+  // words, so the test states the language it is reading instead of inheriting
+  // whatever the last file left behind.
+  setUp(() => AppState.instance.setLanguage('ar'));
+  tearDown(() => AppState.instance.setLanguage('en'));
+
   group('the mark', () {
     test('it is five strokes, each at its own weight', () {
       final strokes = MarkA.strokes();

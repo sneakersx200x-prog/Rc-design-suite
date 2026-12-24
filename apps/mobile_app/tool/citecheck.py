@@ -422,6 +422,19 @@ def read_baseline(path):
     return base
 
 
+def code_key(f, code_of=None):
+    """The code a baseline entry belongs to, and never a guess.
+
+    A number with no declared book is not ECP 203. The register was read in the
+    203 print, so 203 is the register's premise, not a default for a number
+    whose file nobody has read: a default code is how 52 wind citations became
+    concrete citations. An undeclared file keys as "?" and the run reports it.
+    """
+    if code_of is None:
+        return "?"
+    return code_of(f) or "?"
+
+
 def compare_baseline(unknown, base, allow, code_of=None):
     """What the baseline says about this run: (new, grown, vanished).
 
@@ -433,7 +446,7 @@ def compare_baseline(unknown, base, allow, code_of=None):
     """
     counts = {}
     for f, _, number in unknown:
-        key = ((code_of(f) if code_of else "203"), number)
+        key = (code_key(f, code_of), number)
         counts[key] = counts.get(key, 0) + 1
     new = sorted(k for k in counts if k not in base)
     grown = sorted((k, base[k], c) for k, c in counts.items() if k in base and c > base[k])
@@ -444,7 +457,7 @@ def compare_baseline(unknown, base, allow, code_of=None):
 def write_baseline(path, unknown, code_of=None):
     counts = {}
     for f, _, number in unknown:
-        key = ((code_of(f) if code_of else "203"), number)
+        key = (code_key(f, code_of), number)
         counts[key] = counts.get(key, 0) + 1
     lines = [
         "# The citations that are in the code and have not been read in the print yet.",
@@ -760,8 +773,9 @@ def main():
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:
-        code = code_of(f) or "203"
-        print(f"  UNREAD  {f}:{line}  {number} - ECP {code}, on neither list in {args.allow}")
+        code = code_key(f, code_of)
+        where = "no book declared for this file" if code == "?" else f"ECP {code}"
+        print(f"  UNREAD  {f}:{line}  {number} - {where}, on neither list in {args.allow}")
     for f, line, number in nocode:
         print(
             f"  NO CODE {f}:{line}  {number} - no code declares this number; "
