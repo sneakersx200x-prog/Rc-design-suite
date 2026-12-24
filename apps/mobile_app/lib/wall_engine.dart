@@ -25,7 +25,8 @@ import 'l10n.dart';
 // The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
-import 'walls_engine.dart' show WallSeismicMinimums, wallSeismicMinimums;
+import 'walls_engine.dart'
+    show WallSeismicMinimums, wallSeismicMinimums, SixFiveSteel, sixFiveSteel;
 
 /// The inputs the walls sheet reads, with the units printed on its header row.
 class WallInput {
@@ -548,12 +549,38 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // governs, and each row says which one it was. The walls this changes are
   // the ones whose Table 6-14 row is under a quarter of a per cent, which is
   // where high-strength steel lands at 0.15 % to 0.18 %.
+  // 6-5's own minimum, from the same function the guide asks, so the
+  // comparison is between two numbers in one unit. The engine's own
+  // asMinTotalMm2 is NOT used here: it carries 0.005 × areq with areq in the
+  // sheet's units (kN over MPa), which is a thousandth of the square-millimetre
+  // figure, and comparing a wall's steel against it would make every wall look
+  // governed by the seismic floor.
+  final SixFiveSteel? sixFive =
+      (w.t != null &&
+          w.t! > 0 &&
+          w.length != null &&
+          w.length! > 0 &&
+          w.puKn != null &&
+          w.m2Knm != null &&
+          w.height != null &&
+          k != null)
+      ? sixFiveSteel(
+          t: w.t!,
+          lw: w.length!,
+          n: w.puKn!,
+          m: w.m2Knm!,
+          fcu: c.fcu,
+          fy: c.fy,
+          k: k,
+          hw: w.height!,
+        )
+      : null;
   final WallSeismicMinimums? seismic =
-      (ac != null && asProvided != null && asMinTotalMm2 != null)
+      (ac != null && asProvided != null && sixFive != null)
       ? wallSeismicMinimums(
           acMm2: ac,
           verticalProvidedMm2: asProvided,
-          vertical65Mm2: asMinTotalMm2,
+          vertical65Mm2: sixFive.asMinTotalMm2,
           // 6-5-2-2, printed p.6-62: 0.30 % for mild steel, 0.25 % for
           // high-strength, which is the same split the guide's step 10 uses.
           horizontal65Pct: c.fy >= 350 ? 0.25 : 0.30,

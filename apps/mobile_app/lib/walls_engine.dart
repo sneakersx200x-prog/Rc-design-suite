@@ -311,6 +311,104 @@ WallSeismicMinimums wallSeismicMinimums({
   );
 }
 
+/// What 6-5 asks for the wall's steel, in mm², with the case that decided it.
+///
+/// Table 6-14 has three cases, and which one applies is the state of the
+/// section, not the sign of the moment. The stress at each face decides it: a
+/// section in full tension, a section in full compression, or a section bent on
+/// one face. Reading only the moment's sign put every wall on the third row,
+/// and the first row asks for 0.80 per cent against its 0.25.
+///
+/// Two requirements on two different areas are kept apart, so a screen can say
+/// which one governs: the table row is a percentage of the gross wall section
+/// (Ac), and the 0.5 per cent floor of 6-5-2-2 is a percentage of A_creq, the
+/// concrete area the axial capacity needs — which is what the walls sheet's own
+/// As_min multiplies (0.005 × areq). Putting the floor on Ac instead would ask
+/// for steel the sheet never asked for, and hiding the two behind one ratio
+/// would print a percentage that belongs to neither area.
+class SixFiveSteel {
+  const SixFiveSteel({
+    required this.ac,
+    required this.caseRatio,
+    required this.caseName,
+    required this.aCreq,
+    required this.asMinCase,
+    required this.asMinFloor,
+    required this.asMinTotalMm2,
+    required this.floorGoverns,
+    required this.axialFactor,
+  });
+
+  final double ac;
+  final double caseRatio;
+  final String caseName;
+  final double aCreq;
+  final double asMinCase;
+  final double asMinFloor;
+  final double asMinTotalMm2;
+  final bool floorGoverns;
+  final double axialFactor;
+}
+
+SixFiveSteel sixFiveSteel({
+  required double t,
+  required double lw,
+  required double n,
+  required double m,
+  required double fcu,
+  required double fy,
+  required double k,
+  required double hw,
+}) {
+  final ac = t * lw;
+  final highStrength = fy >= 350.0;
+  final zGross = t * lw * lw / 6.0; // mm3
+  final sigmaAxial = n * 1000.0 / ac; // N/mm2, positive compression
+  final sigmaBend = m.abs() * 1e6 / zGross;
+  final sigmaOne = sigmaAxial - sigmaBend;
+  final sigmaTwo = sigmaAxial + sigmaBend;
+  final fullTension = sigmaOne <= 0 && sigmaTwo <= 0;
+  final fullCompression = sigmaOne > 0 && sigmaTwo > 0;
+  final double caseRatio;
+  if (fullTension) {
+    // 0.80 per cent for mild steel, 0.45 for high strength, both ways.
+    caseRatio = highStrength ? 0.45 : 0.80;
+  } else if (fullCompression) {
+    caseRatio = 0.40;
+  } else if (!highStrength) {
+    caseRatio = 0.25;
+  } else if (fcu <= 30.0) {
+    caseRatio = 0.15;
+  } else if (fcu >= 40.0) {
+    caseRatio = 0.18;
+  } else {
+    caseRatio = 0.15 + 0.03 * (fcu - 30.0) / 10.0;
+  }
+  final caseName = fullTension
+      ? 'the whole section in tension'
+      : fullCompression
+      ? 'the whole section in compression'
+      : 'the section bent on one face';
+  final slendernessRatio = k * hw / (32.0 * t);
+  final axialFactor = 1.0 - slendernessRatio * slendernessRatio;
+  final aCreq = n > 0
+      ? n * 1000.0 / (0.8 * 0.35 * fcu * axialFactor)
+      : 0.0; // mm2, eq 6-56 inverted for the area
+  final asMinCase = caseRatio / 100.0 * ac;
+  final asMinFloor = 0.5 / 100.0 * aCreq;
+  return SixFiveSteel(
+    ac: ac,
+    caseRatio: caseRatio,
+    caseName: caseName,
+    aCreq: aCreq,
+    asMinCase: asMinCase,
+    asMinFloor: asMinFloor,
+    asMinTotalMm2: math.max(asMinCase, asMinFloor),
+    floorGoverns: asMinFloor >= asMinCase,
+    axialFactor: axialFactor,
+  );
+}
+
 /// The six rows of cl 6-8-3-3, one per requirement, each carrying its clause
 /// and page. Kept beside the numbers so a screen cannot print a requirement
 /// without the clause that asks it.
@@ -757,60 +855,30 @@ class WallsEngine {
       ),
     );
 
-    // The wall's own steel rules, 6-5-2-2-1-2 printed p.6-61 and Table 6-14 p.6-62.
-    // They are needed by the method gate (٥) as well as by steps ٩ and ١٠.
+    // The wall's own steel rules, 6-5-2-2-1-2 printed p.6-61 and Table 6-14
+    // p.6-62. They are needed by the method gate (٥) as well as by steps ٩ and
+    // ١٠, and they are computed once, in sixFiveSteel, because the design
+    // engine asks the same question and the seismic row compares against it.
     final ac = i.t * i.lw; // gross wall section, mm2
     final highStrength = i.fy >= 350.0;
-    // Table 6-14 has three cases, and which one applies is the state of the
-    // section, not the sign of the moment. The stress at each face decides it:
-    // a section in full tension, a section in full compression, or a section
-    // bent on one face. Reading only the moment's sign put every wall on the
-    // third row, and the first row asks for 0.80 per cent against its 0.25.
-    final zGross = i.t * i.lw * i.lw / 6.0; // mm3
-    final sigmaAxial = i.n * 1000.0 / ac; // N/mm2, positive compression
-    final sigmaBend = i.m.abs() * 1e6 / zGross;
-    final sigmaOne = sigmaAxial - sigmaBend;
-    final sigmaTwo = sigmaAxial + sigmaBend;
-    final bool fullTension = sigmaOne <= 0 && sigmaTwo <= 0;
-    final bool fullCompression = sigmaOne > 0 && sigmaTwo > 0;
-    final double caseRatio;
-    if (fullTension) {
-      // 0.80 per cent for mild steel, 0.45 for high strength, both ways.
-      caseRatio = highStrength ? 0.45 : 0.80;
-    } else if (fullCompression) {
-      caseRatio = 0.40;
-    } else if (!highStrength) {
-      caseRatio = 0.25;
-    } else if (i.fcu <= 30.0) {
-      caseRatio = 0.15;
-    } else if (i.fcu >= 40.0) {
-      caseRatio = 0.18;
-    } else {
-      caseRatio = 0.15 + 0.03 * (i.fcu - 30.0) / 10.0;
-    }
-    final caseName = fullTension
-        ? 'the whole section in tension'
-        : fullCompression
-        ? 'the whole section in compression'
-        : 'the section bent on one face';
-    // Two requirements, on two different areas, and they are kept apart so the
-    // screen can say which one governs:
-    //   the table row is a percentage of the gross wall section (Ac), and
-    //   the 0.5 per cent floor is the minimum-steel clause's (6-5-2-2) and it
-    //   is a percentage of A_creq, the concrete area the axial capacity needs,
-    //   which is what the walls sheet's own As_min multiplies (0.005 * areq).
-    // Putting the floor on Ac instead would ask for steel the sheet never
-    // asked for, and hiding the two behind one ratio would print a percentage
-    // that belongs to neither area.
-    final slendernessRatio = k * i.hw / (32.0 * i.t);
-    final axialFactor = 1.0 - slendernessRatio * slendernessRatio;
-    final aCreq = i.n > 0
-        ? i.n * 1000.0 / (0.8 * 0.35 * i.fcu * axialFactor)
-        : 0.0; // mm2, eq 6-56 inverted for the area
-    final asMinCase = caseRatio / 100.0 * ac;
-    final asMinFloor = 0.5 / 100.0 * aCreq;
-    final asMinTotalMm2 = math.max(asMinCase, asMinFloor);
-    final floorGoverns = asMinFloor >= asMinCase;
+    final s65 = sixFiveSteel(
+      t: i.t,
+      lw: i.lw,
+      n: i.n,
+      m: i.m,
+      fcu: i.fcu,
+      fy: i.fy,
+      k: k,
+      hw: i.hw,
+    );
+    final caseRatio = s65.caseRatio;
+    final caseName = s65.caseName;
+    final aCreq = s65.aCreq;
+    final asMinCase = s65.asMinCase;
+    final asMinFloor = s65.asMinFloor;
+    final asMinTotalMm2 = s65.asMinTotalMm2;
+    final floorGoverns = s65.floorGoverns;
+    final axialFactor = s65.axialFactor;
     final asProvided = i.rho / 100.0 * ac;
 
     // ٥ — simplified method gate, 6-5-2-1-2 p.6-60. Its verdict is carried
