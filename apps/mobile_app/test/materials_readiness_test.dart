@@ -6,6 +6,8 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 
+import 'app_frame.dart';
+
 late Directory tmp;
 
 Future<void> _openProject() async {
@@ -64,6 +66,10 @@ void main() {
     'a beam is designed on the project f_cu and f_y, not the engine 30/400',
     () {
       final p = AppState.instance.project!;
+      // The design load is the loads' own factored result: a project with no
+      // loads has none, and a beam with no design load is refused rather than
+      // designed on the engine's number.
+      enterLoads();
       p.setValue('model', 'xSpans', <double>[5, 5]);
       p.setValue('model', 'ySpans', <double>[6, 6]);
       p.setValue('model', 'floors', 2);
