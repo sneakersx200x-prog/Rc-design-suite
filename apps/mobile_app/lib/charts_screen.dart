@@ -642,6 +642,9 @@ class _MnPanel extends StatelessWidget {
           );
     // Only a change that carries the force *and* can be built is offered as
     // the way out.
+    // Cheapest first, and the ones that would not work last: the order answers
+    // the question the list is there for.
+    final ranked = rankOptions(options);
     final fix = options
         .where((o) => o.works)
         .cast<InteractionOption?>()
@@ -979,21 +982,25 @@ class _MnPanel extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 6),
-                for (final o in [
-                  ...options.where((o) => o.kind == 'steel').take(2),
-                  ...options.where((o) => o.kind == 'section').take(2),
-                ])
+                for (var i = 0; i < ranked.length; i++)
                   _Line(
+                    // The nearest one is the first, and it says so: the list is
+                    // ordered by what each change spends, so the answer to
+                    // "which is nearer" is the top row, not a judgement the
+                    // reader has to make by comparing four lines.
                     text:
-                        '· ${o.kind == 'steel' ? tr('steel') : tr('section')} '
-                        '${o.bMm.round()}×${o.hMm.round()} ${o.barCount}Φ'
-                        '· ${tr('steel')} ${o.steelPct.toStringAsFixed(2)}%'
-                        '  ${o.steelOverMax
-                            ? '${tr('over')} ${o.maxSteelPct.toStringAsFixed(0)}% ${tr('maximum, not a solution')}'
-                            : o.inside
+                        '${i == 0 && ranked[i].works ? '◆ ${tr('NEAREST')} · ' : '· '}'
+                        '${ranked[i].kind == 'steel' ? tr('steel') : tr('section')} '
+                        '${ranked[i].bMm.round()}×${ranked[i].hMm.round()} ${ranked[i].barCount}Φ'
+                        ' · ${ranked[i].kind == 'steel' ? tr('more steel') : tr('more concrete')} '
+                        '${(ranked[i].cost * 100).toStringAsFixed(0)}%'
+                        ' · ${tr('steel')} ${ranked[i].steelPct.toStringAsFixed(2)}%'
+                        '  ${ranked[i].steelOverMax
+                            ? '${tr('over')} ${ranked[i].maxSteelPct.toStringAsFixed(0)}% ${tr('maximum, not a solution')}'
+                            : ranked[i].inside
                             ? tr('inside at')
                             : tr('still outside at')}'
-                        '${o.steelOverMax ? '' : ' ${o.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'}',
+                        '${ranked[i].steelOverMax ? '' : ' ${ranked[i].utilisation.toStringAsFixed(2)}× ${tr('capacity')}'}',
                     small: true,
                   ),
               ],

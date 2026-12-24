@@ -422,6 +422,7 @@ class InteractionOption {
     required this.utilisation,
     required this.steelPct,
     required this.maxSteelPct,
+    required this.cost,
   });
 
   /// 'steel' or 'section'.
@@ -452,6 +453,16 @@ class InteractionOption {
   /// A change that would actually work: it carries the force and it can be
   /// built.
   bool get works => inside && !steelOverMax;
+
+  /// What this change spends, as a fraction of the section it started from:
+  /// concrete area for a bigger section, steel area for a heavier ring.
+  ///
+  /// The two are not the same material, so the fraction is what makes them
+  /// comparable: 12% more concrete against 40% more steel is the sentence the
+  /// engineer can act on, and the smaller of the two is the nearer answer to
+  /// "which one costs less". It is not a price - there is no price list here -
+  /// and the screen says so.
+  final double cost;
 }
 
 /// What would bring this point inside, computed rather than guessed.
@@ -491,6 +502,9 @@ List<InteractionOption> optionsToFit({
       utilisation: util,
       steelPct: s.steelAreaMm2 / s.grossAreaMm2 * 100,
       maxSteelPct: maxSteelPct,
+      cost: kind == 'steel'
+          ? s.steelAreaMm2 / section.steelAreaMm2 - 1
+          : s.grossAreaMm2 / section.grossAreaMm2 - 1,
     );
   }
 
@@ -524,6 +538,19 @@ List<InteractionOption> optionsToFit({
   }
 
   return out;
+}
+
+/// The suggestions in the order the question asks for: the ones that would
+/// actually work first, cheapest first, and the ones that would not last.
+///
+/// "Which is nearer" is then the top row, which is a fact about the list rather
+/// than a judgement the reader has to make by comparing four lines of numbers.
+List<InteractionOption> rankOptions(List<InteractionOption> all, {int limit = 4}) {
+  final list = [...all]..sort((a, b) {
+      if (a.works != b.works) return a.works ? -1 : 1;
+      return a.cost.compareTo(b.cost);
+    });
+  return list.take(limit).toList();
 }
 
 /// The ring for a given number of bars, split the way the engine splits it:
