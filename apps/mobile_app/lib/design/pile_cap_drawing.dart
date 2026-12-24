@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../pile_cap_engine.dart';
 import 'bar_layer.dart';
+import 'tokens.dart';
 import 'drawing_ink.dart';
 
 class PileCapPlanDrawing extends StatelessWidget {
@@ -34,6 +35,7 @@ class PileCapPlanDrawing extends StatelessWidget {
       painter: _PlanPainter(
         input,
         DrawingInk.of(context),
+        fail: context.palette.fail,
         bottomX: bottomX,
         bottomY: bottomY,
         spacingX: spacingXMm,
@@ -52,15 +54,22 @@ class _PlanPainter extends CustomPainter {
     required this.bottomY,
     required this.spacingX,
     required this.spacingY,
+    required this.fail,
   });
   final PileCapInput i;
   final DrawingInk inkSet;
   final BarLayer bottomX, bottomY;
   final double? spacingX, spacingY;
 
+  /// The fail colour of the sheet the drawing sits on: a layout that cannot be
+  /// built is printed in it, not drawn quietly.
+  final Color fail;
+
   @override
   void paint(Canvas canvas, Size size) {
-    const pad = 34.0;
+    // Room above the cap for two call lines: a call that carries a failure
+    // reason is long, and two of them on one line collide.
+    const pad = 54.0;
     final s = math.min(
       (size.width - 2 * pad) / i.b,
       (size.height - 2 * pad - 18) / i.l,
@@ -70,15 +79,15 @@ class _PlanPainter extends CustomPainter {
 
     final ink = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
+      ..strokeWidth = DrawingInk.wFace
       ..color = inkSet.face;
     final soft = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
+      ..strokeWidth = DrawingInk.wDim
       ..color = inkSet.hatch;
     final dim = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
+      ..strokeWidth = DrawingInk.wDim
       ..color = inkSet.dim;
 
     canvas.drawRect(r, Paint()..color = inkSet.hatch);
@@ -119,7 +128,7 @@ class _PlanPainter extends CustomPainter {
         rad,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.3
+          ..strokeWidth = DrawingInk.wBar
           ..color = inkSet.mainBar,
       );
     }
@@ -128,37 +137,41 @@ class _PlanPainter extends CustomPainter {
     // the length of the cap and is spaced along its width, the other the other
     // way. Exactly as many bars as the call names are drawn, so the number in
     // the call-out and the number on the drawing cannot disagree.
+    // Every bar is drawn. A bar left out to keep the picture tidy is a bar the
+    // fixer does not place, and a cap plan is worked from, not looked at.
     final barInk = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..color = inkSet.mainBar.withValues(alpha: 0.55);
+      ..strokeWidth = DrawingInk.wBar
+      ..color = inkSet.mainBar.withValues(alpha: 0.85);
     double first(double face, double coverMm, double diaMm) =>
         face + (coverMm + diaMm / 2) * s;
     final edge = first(r.left, i.coverMm, i.bottomBarMm);
     final top0 = first(r.top, i.coverMm, i.bottomBarMm);
+    // The engine's X-direction steel is spread across the cap's width
+    // (`spacingX = (widthMm - 2c) / (barsX - 1)`), so on the plan it is a row of
+    // horizontal bars; the Y-direction steel is spread along the length and
+    // draws as vertical bars. The two were the other way round, which put each
+    // call on the wrong bars.
     final alongX = <double>[];
     final spX = spacingX;
-    // Below three pixels apart the bars are a hatch, not bars: the direction is
-    // then left undrawn and its call still prints the design's number, so the
-    // drawing never draws a mesh it cannot resolve.
-    if (bottomX.known && spX != null && spX * s >= 3) {
+    if (bottomX.known && spX != null && spX > 0) {
       final step = spX * s;
       for (var k = 0; k < bottomX.count!; k++) {
-        final x = edge + step * k;
-        if (x > r.right - 2) break;
-        alongX.add(x);
-        canvas.drawLine(Offset(x, r.top + 2), Offset(x, r.bottom - 2), barInk);
+        final y = top0 + step * k;
+        if (y > r.bottom - 2) break;
+        alongX.add(y);
+        canvas.drawLine(Offset(r.left + 2, y), Offset(r.right - 2, y), barInk);
       }
     }
     final alongY = <double>[];
     final spY = spacingY;
-    if (bottomY.known && spY != null && spY * s >= 3) {
+    if (bottomY.known && spY != null && spY > 0) {
       final step = spY * s;
       for (var k = 0; k < bottomY.count!; k++) {
-        final y = top0 + step * k;
-        if (y > r.bottom - 2) break;
-        alongY.add(y);
-        canvas.drawLine(Offset(r.left + 2, y), Offset(r.right - 2, y), barInk);
+        final x = edge + step * k;
+        if (x > r.right - 2) break;
+        alongY.add(x);
+        canvas.drawLine(Offset(x, r.top + 2), Offset(x, r.bottom - 2), barInk);
       }
     }
 
@@ -186,20 +199,37 @@ class _PlanPainter extends CustomPainter {
 
     // The steel, in code form, one call per direction. A direction the design
     // did not give reads a dash on a leader that points at nothing.
-    final callX = bottomX.callAt(spX);
-    final callY = bottomY.callAt(spY);
+    // A call that names a spacing the bars cannot be built at is not a design.
+    // The clear distance between two bars is what a fixer's hand needs, and it
+    // is checked on the drawing rather than left for the site to find. The
+    // limit is the larger of 25 mm and 1.5 x the largest aggregate.
+    final limit = math.max(25.0, 1.5 * i.maxAggregateMm);
+    final clearX = (spX != null && bottomX.diaMm != null)
+        ? spX - bottomX.diaMm!
+        : null;
+    final clearY = (spY != null && bottomY.diaMm != null)
+        ? spY - bottomY.diaMm!
+        : null;
+    final failX = clearX != null && clearX < limit;
+    final failY = clearY != null && clearY < limit;
+    String withCheck(String call, double? clear, bool bad) =>
+        bad ? '$call  FAIL: clear ${_n(clear!)} < ${_n(limit)}' : call;
+    final callX = withCheck(bottomX.callAt(spX), clearX, failX);
+    final callY = withCheck(bottomY.callAt(spY), clearY, failY);
     _call(
       canvas,
       callX,
-      Offset(r.left, r.top - 26),
-      alongX.isEmpty ? null : Offset(alongX.first, r.top + 6),
+      Offset(r.left, r.top - 44),
+      alongX.isEmpty ? null : Offset(r.left + 20, alongX.first),
+      color: failX ? fail : null,
     );
     _call(
       canvas,
       callY,
-      Offset(r.right, r.top - 26),
-      alongY.isEmpty ? null : Offset(r.right - 10, alongY.last),
+      Offset(r.right, r.top - 22),
+      alongY.isEmpty ? null : Offset(alongY.last, r.bottom - 10),
       alignRight: true,
+      color: failY ? fail : null,
     );
 
     // The cover, from the face to the first bar, at the bottom left where the
@@ -215,6 +245,7 @@ class _PlanPainter extends CustomPainter {
     Offset at,
     Offset? target, {
     bool alignRight = false,
+    Color? color,
   }) {
     final tp = TextPainter(
       text: TextSpan(
@@ -225,7 +256,7 @@ class _PlanPainter extends CustomPainter {
           fontSize: DrawingInk.tCallout,
           letterSpacing: 0.8,
           fontWeight: FontWeight.w600,
-          color: inkSet.text,
+          color: color ?? inkSet.text,
         ),
       ),
       textDirection: TextDirection.ltr,

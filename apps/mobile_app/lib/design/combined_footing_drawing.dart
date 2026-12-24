@@ -16,7 +16,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_layer.dart';
-import 'line_weights.dart';
+import 'drawing_ink.dart';
 import 'tokens.dart';
 
 class CombinedFootingDrawing extends StatelessWidget {
@@ -147,15 +147,15 @@ class _CombinedPainter extends CustomPainter {
 
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = kLineOutline
+      ..strokeWidth = DrawingInk.wFace
       ..color = ink.withValues(alpha: 0.85);
     final soft = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = kLineReinforcement
+      ..strokeWidth = DrawingInk.wBar
       ..color = muted.withValues(alpha: 0.55);
     final dash = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = kLineReinforcement
+      ..strokeWidth = DrawingInk.wBar
       ..color = muted.withValues(alpha: 0.75);
 
     // Middle third of the base: the band the resultant has to stay inside for
@@ -290,7 +290,7 @@ class _CombinedPainter extends CustomPainter {
     final resColour = inside ? accent : fail;
     final resPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = kLineEmphasis
+      ..strokeWidth = DrawingInk.wFace
       ..color = resColour;
     // An arrow from above down to the base.
     final arrowTop = baseTop - colH - 20;
@@ -340,7 +340,7 @@ class _CombinedPainter extends CustomPainter {
       trap,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = kLineReinforcement
+        ..strokeWidth = DrawingInk.wBar
         ..color = accent.withValues(alpha: 0.85),
     );
     // The baseline it sits on.
@@ -356,7 +356,7 @@ class _CombinedPainter extends CustomPainter {
     // eccentric one.
     final arrow = Paint()
       ..color = accent.withValues(alpha: 0.55)
-      ..strokeWidth = kLineReinforcement
+      ..strokeWidth = DrawingInk.wBar
       ..style = PaintingStyle.stroke;
     const arrows = 9;
     for (var k = 0; k <= arrows; k++) {

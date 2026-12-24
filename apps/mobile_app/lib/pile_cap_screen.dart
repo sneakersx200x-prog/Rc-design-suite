@@ -9,6 +9,7 @@ import 'bar_schedules.dart';
 import 'design/bar_layer.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/pile_cap_drawing.dart';
+import 'design/pile_cap_section_drawing.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
@@ -374,6 +375,26 @@ class _PileCapScreenState extends State<PileCapScreen> {
           ),
           spacingXMm: capDesign?.spacingX,
           spacingYMm: capDesign?.spacingY,
+        ),
+      ),
+      const SizedBox(height: 10),
+      // The other half of the drawing: a plan says where the piles are and how
+      // the steel runs, and says nothing about the depth the block is poured to,
+      // where the bottom bars sit in it, or how far the piles enter it.
+      Container(
+        height: 210,
+        decoration: sheetCard(context.palette),
+        padding: const EdgeInsets.all(6),
+        child: PileCapSectionDrawing(
+          input: input,
+          // The cut runs along the length, so the steel it passes through is the
+          // Y-direction layer: the X-direction bars run across the width and
+          // would read as dots in a cut the other way.
+          bottomBar: BarLayer(
+            count: capDesign?.barsY,
+            diaMm: capDesign == null ? null : input.bottomBarMm,
+          ),
+          spacingMm: capDesign?.spacingY,
         ),
       ),
       const SizedBox(height: 16),
