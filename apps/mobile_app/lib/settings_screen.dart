@@ -54,7 +54,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -92,7 +91,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -106,7 +104,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -155,7 +152,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -359,32 +355,38 @@ class _ChoiceRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final p = Palette.of(Theme.of(context).brightness);
+    // The sheet's row, the same one the home screen draws: a hairline, a 3.3
+    // corner, the label on the right and the value in its own box on the left.
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(3.3),
+        border: Border.all(color: p.border, width: 0.5),
+      ),
+      child: Row(
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 12.5,
-              color: Palette.of(Theme.of(context).brightness).textPrimary,
-            ),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 12.5,
+            color: p.textPrimary,
           ),
         ),
+        const Spacer(),
         GestureDetector(
           onTap: () {
             final i = options.indexOf(value);
             onChanged(options[(i + 1) % options.length]);
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(
-                color: Palette.of(Theme.of(context).brightness).border,
-              ),
-              color: Palette.of(Theme.of(context).brightness).surfaceAlt,
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(color: p.border),
+              color: p.surfaceAlt,
             ),
             child: Text(
               text(value),
@@ -393,12 +395,13 @@ class _ChoiceRow<T> extends StatelessWidget {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: Palette.of(Theme.of(context).brightness).textPrimary,
+                color: p.textPrimary,
               ),
             ),
           ),
         ),
       ],
+      ),
     );
   }
 }
