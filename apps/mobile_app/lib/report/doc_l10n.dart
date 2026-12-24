@@ -1171,6 +1171,10 @@ const Map<String, String> docAr = {
   'ARITHMETIC ONLY': 'حساب فقط',
   'REVIEW': 'مراجعة',
   'VERDICT': 'الحكم',
+  'EMPTY': 'فاضي',
+  'corner': 'ركنية',
+  'edge': 'طرفية',
+  'interior': 'داخلية',
   'The published size does not carry its own demand: at {0} x {1} mm the demand asks for {2} x {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.':
       'المقاس المنشور مش شايل الطلب بتاعه: على {0} × {1} مم الطلب بيطلب {2} × {3} مم، والقدرة على المقاس المنشور {4} ك.نيوتن مقابل طلب {5} ك.نيوتن على نفس المقاس. الأرقام اللي تحت بتاعة المقاس الظاهر، والمقاس نفسه قرار مش نتيجة.',
   'Open': 'مفتوح',

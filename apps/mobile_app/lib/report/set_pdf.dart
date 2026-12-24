@@ -196,7 +196,7 @@ class SetPdfReport {
                         // margin is a count nobody can read: it wraps.
                         pw.Expanded(
                           child: pw.Text(
-                            '${FamilyVerdict.of(members[i].verdicts).word}  ${FamilyVerdict.of(members[i].verdicts).counts}',
+                            _familyLine(lang, members[i].verdicts),
                             style: f.t(7.2, color: ReportShell.muted),
                           ),
                         ),
@@ -267,4 +267,19 @@ class SetPdfReport {
       ],
     ),
   );
+
+  /// The cover's family line, in the sheet's language. The verdict word and the
+  /// counts were the screen's own `tr` text, which is the interface's language:
+  /// on an Arabic sheet the line came out English with the counts beside it.
+  String _familyLine(String lang, List<String> verdicts) {
+    final fv = FamilyVerdict.of(verdicts);
+    final parts = [
+      '${ReportShell.say(lang, 'FAIL')} ${fv.fail}',
+      '${ReportShell.say(lang, 'REVIEW')} ${fv.review}',
+      '${ReportShell.say(lang, 'OPEN')} ${fv.open}',
+      '${ReportShell.say(lang, 'CLEAN')} ${fv.clean}',
+      if (fv.empty > 0) '${ReportShell.say(lang, 'EMPTY')} ${fv.empty}',
+    ];
+    return '${ReportShell.say(lang, fv.word)}  ${parts.join(' · ')}';
+  }
 }

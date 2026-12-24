@@ -38,9 +38,6 @@ void main() {
     // The two drawing titles ("Column C1-G1", "450 mm, 8T16, ..."): these are
     // words on the figure itself, and the drawings do not change.
     'lib/report/column_drawing_pdf.dart': 2,
-    // The cover's verdict count: the word comes from the engine's own verdict,
-    // and it still needs a key with its values.
-    'lib/report/set_pdf.dart': 1,
   };
 
   test('no writer sets a literal without the shell', () {
