@@ -186,11 +186,18 @@ class StairSheets {
     required this.side,
     required this.elevation,
     required this.section,
+    required this.detail,
   });
 
   final StairView plan, side, elevation, section;
 
-  List<StairView> get all => [plan, side, elevation, section];
+  /// One step at 1:10, with the waist, the cover and the bars drawn large
+  /// enough to read. The section itself stays at 1:1 in the model, because the
+  /// DXF is measured from: an exaggerated vertical scale in the model would let
+  /// anyone scaling off the drawing read a depth the stair does not have.
+  final StairView detail;
+
+  List<StairView> get all => [plan, side, elevation, section, detail];
 
   /// True when every view that shows the direction of travel shows the same
   /// one. This is the check he asked for: a plan that says left and an
@@ -223,6 +230,7 @@ class StairDrawing {
       side: sideView(detail),
       elevation: elevationView(detail),
       section: sectionView(detail),
+      detail: detailView(detail),
     );
   }
 
@@ -1262,10 +1270,10 @@ class StairDrawing {
     // and the sheet that goes to site is the one that has to carry it drawn.
     dims.add(
       SheetDim(
-        const SheetPoint(0, 0),
-        SheetPoint(0, waist),
+        SheetPoint(w + 380, 0),
+        SheetPoint(w + 380, waist),
         't ${waist.round()}',
-        offset: -80,
+        offset: 0,
       ),
     );
     texts.add(
@@ -1295,12 +1303,16 @@ class StairDrawing {
       ),
     );
 
+    // Beside the section, on its right: the painter maps only the geometry's own
+    // box, so a dimension drawn to the left of the geometry lands outside the
+    // canvas and is clipped. A thickness dimension beside the cut is what a
+    // sheet does anyway.
     dims.add(
       SheetDim(
-        const SheetPoint(0, 0),
-        SheetPoint(0, cover),
+        SheetPoint(w + 120, 0),
+        SheetPoint(w + 120, cover),
         'c ${cover.round()}',
-        offset: -190,
+        offset: 0,
       ),
     );
     dims.add(
@@ -1348,13 +1360,115 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: w + 300,
+      widthMm: w + 700,
       heightMm: waist + rise + 420,
       direction: 0,
       note:
           'The bottom bars are S1, the distribution steel above them is S3, and '
           'the steel over a support is S2 at the top face, because the moment '
           'there is negative.',
+    );
+  }
+
+  /// One step of the section at 1:10: the same waist, the same cover and the
+  /// same bar, drawn large. The geometry is read from the detail that built the
+  /// section, so the two cannot disagree; the magnification is applied once,
+  /// here, and the label says what it is.
+  static StairView detailView(StairDetail detail) {
+    const k = 10.0; // 1:10
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final rise = space.riserMm;
+    final waist = detail.waistMm;
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final spacing = detail.marks.isEmpty ? 0.0 : detail.marks.first.spacingMm;
+    final cantilever = detail.restraint == StairRestraint.cantilever;
+
+    // One step and the waist under it, magnified. A cantilever's main bar is at
+    // the top face, as in the section.
+    final w = tread * k;
+    final th = waist * k;
+    segs.addAll(_rect(0, 0, w, th));
+    segs.addAll(_rect(0, th, tread * k, rise * k));
+
+    final barY = cantilever
+        ? th - (cover + phi / 2) * k
+        : (cover + phi / 2) * k;
+    final rad = phi / 2 * k;
+    for (var x = 0.0; x < w; x += math.max(phi, spacing) * k) {
+      segs.add(
+        SheetSeg(
+          SheetPoint(x - rad, barY),
+          SheetPoint(x + rad, barY),
+          strong: true,
+          layer: SheetLayer.rebar,
+        ),
+      );
+    }
+    final distY = cantilever
+        ? th - (cover + phi + 12) * k
+        : (cover + phi + 12) * k;
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, distY),
+        SheetPoint(w, distY),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+
+    // The two numbers the section could not print legibly, drawn at the size
+    // the magnification gives them.
+    dims.add(
+      SheetDim(
+        SheetPoint(w + 200, 0),
+        SheetPoint(w + 200, th),
+        't ${waist.round()}',
+        offset: 0,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(w + 620, 0),
+        SheetPoint(w + 620, cover * k),
+        'c ${cover.round()}',
+        offset: 0,
+      ),
+    );
+    texts.add(
+      SheetText(
+        const SheetPoint(0, -260),
+        'DETAIL A  1:10  ·  ONE STEP, WAIST AND COVER',
+        heightMm: 90,
+        bold: true,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, th + rise * k + 120),
+        'S1 phi${phi.round()} @ ${spacing.round()}  ·  S3 ACROSS',
+        heightMm: 80,
+      ),
+    );
+
+    return StairView(
+      title: 'DETAIL A 1:10',
+      segs: segs,
+      texts: texts,
+      arrows: const [],
+      dims: dims,
+      widthMm: w + 1000,
+      heightMm: th + rise * k + 500,
+      direction: 0,
+      note:
+          'One step at 1:10. The section stays at 1:1 because the DXF is '
+          'measured from it; this detail exists so the waist and the cover can '
+          'be read without a scale that would make the model lie.',
     );
   }
 
