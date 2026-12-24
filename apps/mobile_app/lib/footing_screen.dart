@@ -653,18 +653,14 @@ class _FootingScreenState extends State<FootingScreen> {
       // field starts empty and the design waits for it.
       SectionLabel(tr('The soil'), trailing: tr('FROM THE REPORT')),
       const SizedBox(height: 6),
-      // A Wrap, not a Row: the label, the field and the "not entered" note are
-      // wider than a 360 dp phone, and a Row answers that with a 73 pixel
-      // overflow - the note was cut off the edge of the screen, which is where
-      // the sentence saying no design will appear had gone.
-      Wrap(
-        spacing: 10,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      // A Row, with the label taking the room that is left and the field at its
+      // own width. It was a Wrap with an Expanded inside it, and an Expanded
+      // inside a Wrap is not a layout the framework accepts: it threw
+      // ParentDataWidget on every frame, so the whole tab failed to draw. The
+      // note that overflowed at 360 dp now sits on its own line below, which is
+      // what the Wrap was there for; the label and a 92 mm field fit.
+      Row(
         children: [
-          // The label takes the room that is left rather than pushing the row
-          // past the screen edge: with the refusal note beside it, this row
-          // overflowed by 73 px at 360 dp.
           Expanded(
             child: Text(
               tr('Allowable bearing kN/m2'),
@@ -676,6 +672,7 @@ class _FootingScreenState extends State<FootingScreen> {
               ),
             ),
           ),
+          const SizedBox(width: 10),
           _numField(
             tr('q all'),
             _project.config.qAllow ?? 0,

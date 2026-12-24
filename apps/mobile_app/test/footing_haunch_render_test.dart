@@ -138,6 +138,10 @@ void main() {
   testWidgets('a project with the haunch but no allowable is still refused', (
     t,
   ) async {
+    // setUp gives every test an allowable of 250 so a design can appear at all.
+    // This test is the one that says what happens without it, so it clears the
+    // number the setUp entered rather than assuming it was never there.
+    FootingsProject.shared.setAllowableBearing(null);
     AppState.instance.project = Project(
       name: 'haunch',
       modules: _modules(haunchSingle: 450.0),
@@ -146,22 +150,28 @@ void main() {
     await pump(t);
     // The haunch is entered; the allowable is not. A design here would be the
     // 250 kPa default coming back in through the side door.
-    expect(find.textContaining('No footing is designed yet'), findsOneWidget);
+    expect(find.textContaining('No footing is designed'), findsOneWidget);
     expect(find.textContaining('allowable bearing pressure'), findsWidgets);
     AppState.instance.project = null;
   });
 
   testWidgets('the allowable is the input that unlocks the design', (t) async {
+    // The whole project, not only the footings module: the grades, the cover
+    // rule and the loads are inputs the design is sized on, and a project that
+    // carries none of them is refused before the allowable is even read. This
+    // test is about the allowable being the last key, so every other key is
+    // given.
     AppState.instance.project = Project(
       name: 'haunch',
       modules: {
+        ..._modules(haunchSingle: 450.0),
         'footings': {'haunchSingle': 450.0},
       },
     );
     AppState.instance.revision.value++;
     FootingsProject.shared.setAllowableBearing(200);
     await pump(t);
-    expect(find.textContaining('No footing is designed yet'), findsNothing);
+    expect(find.textContaining('No footing is designed'), findsNothing);
     expect(find.textContaining('4 footings'), findsWidgets);
     AppState.instance.project = null;
   });
