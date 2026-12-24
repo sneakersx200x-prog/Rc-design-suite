@@ -84,13 +84,22 @@ void main() {
   });
 
   test('the held size carries its own demand, so nothing is held short', () {
+    // The 9 x 9 m building at 30 kN/m2 is here for the capacity property only:
+    // it asks for a section past the largest the engine will build, so it is
+    // refused as not converged rather than published as a settled design, and
+    // the check below is that nothing it did publish is short. The refusal
+    // itself is held by column_convergence_refusal_test.
     for (final m in [
       BuildingModel(designLoadKnm2: 25),
       BuildingModel(designLoadKnm2: 8),
       BuildingModel(xSpans: [9, 9], ySpans: [9, 9], designLoadKnm2: 30),
     ]) {
       final c = convergeColumns(m);
-      expect(c.converged, isTrue);
+      if (c.atCeiling.isEmpty && c.refused.isEmpty) {
+        expect(c.converged, isTrue);
+      } else {
+        expect(c.converged, isFalse);
+      }
       for (final g in c.design.groups) {
         expect(
           g.bendingUtil,
