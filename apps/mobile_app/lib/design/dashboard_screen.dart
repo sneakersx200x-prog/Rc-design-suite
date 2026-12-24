@@ -28,14 +28,6 @@ class DashboardScreen extends StatelessWidget {
 
   static const _groups = ['DESIGN', 'DRAWINGS', 'PROJECT'];
 
-  /// A material's part of the six known quantities. The three that are not
-  /// computed are left out of the total rather than counted as zero.
-  double? _share(double v) {
-    final total = concreteM3 + steelKg + formworkM2;
-    if (total <= 0) return null;
-    return v / total;
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -46,7 +38,9 @@ class DashboardScreen extends StatelessWidget {
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
-        share: _share(concreteM3),
+        secondary: steelKg > 0 && concreteM3 > 0
+            ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg steel / m³'
+            : null,
         unit: 'm³',
         note: note,
         width: 358,
@@ -56,7 +50,9 @@ class DashboardScreen extends StatelessWidget {
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
-        share: _share(steelKg),
+        secondary: concreteM3 > 0
+            ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
+            : null,
         unit: 'kg',
         note: note,
         width: 358,
@@ -66,7 +62,9 @@ class DashboardScreen extends StatelessWidget {
         colour: MaterialTokens.formwork,
         icon: Icons.dashboard_customize_outlined,
         value: formworkM2,
-        share: _share(formworkM2),
+        secondary: concreteM3 > 0
+            ? '${(formworkM2 / concreteM3).toStringAsFixed(2)} m² / m³ concrete'
+            : null,
         unit: 'm²',
         note: note,
         width: 358,

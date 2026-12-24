@@ -60,7 +60,7 @@ class MaterialCard extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.unit,
-    this.share,
+    this.secondary,
     this.note,
     this.width = 200,
   });
@@ -73,8 +73,12 @@ class MaterialCard extends StatelessWidget {
   final double? value;
   final String unit;
 
-  /// This material's part of the six, 0..1. Null when the value is unknown.
-  final double? share;
+  /// A second real number about this material, in its own unit: kilograms of
+  /// steel per cubic metre of concrete, square metres of formwork per cubic
+  /// metre. Never a share of the six - cubic metres, kilograms and square
+  /// metres do not add up, and a bar across them would answer a question
+  /// nobody asked.
+  final String? secondary;
   final String? note;
 
   /// One width for all six: four and two of the same width read as a layout
@@ -147,29 +151,19 @@ class MaterialCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 9),
-          // The share of the six, as a bar. No number is invented: an unknown
-          // value leaves the bar empty rather than drawing a zero-length one.
-          SizedBox(
-            height: 3,
-            child: Row(
-              children: [
-                Expanded(
-                  flex: ((share ?? 0) * 1000).round(),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: colour,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 1000 - ((share ?? 0) * 1000).round(),
-                  child: const SizedBox.shrink(),
-                ),
-              ],
+          if (secondary != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              secondary!,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                color: p.muted,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          ),
+          ],
           if (note != null) ...[
             const SizedBox(height: 9),
             Text(
