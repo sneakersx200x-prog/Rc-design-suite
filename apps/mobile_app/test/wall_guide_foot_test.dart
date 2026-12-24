@@ -58,7 +58,6 @@ void main() {
   // back on the moment the list adds up. Do not re-record anything to quiet it.
   testWidgets(
     'the foot sentence adds up to the step count',
-    skip: true, // three steps in two groups, 18 against 15: guide agent owns it
     (t) async {
       t.view.physicalSize = const Size(360, 14000);
       t.view.devicePixelRatio = 1.0;
@@ -107,16 +106,26 @@ void main() {
       final inApp = wallGuideSteps
           .where((s) => s.status == WallStepStatus.inApp)
           .length;
+      // A step the app computes part of is neither done nor left out, so the
+      // foot counts it in its own group. Three of the wall steps are partial,
+      // and a foot that leaves them out tells the engineer less is done than is.
+      final partial = wallGuideSteps
+          .where((s) => s.status == WallStepStatus.partial)
+          .length;
       final assumption = wallGuideSteps
           .where((s) => s.status == WallStepStatus.assumption)
           .length;
       expect(sentence, contains('الـ${a(wallGuideSteps.length)}'));
       expect(sentence, contains('${a(inApp)} منفّذة'));
+      expect(sentence, contains('${a(partial)} جزئية'));
       expect(sentence, contains('${a(missing + sheet)} مش منفّذة'));
       expect(sentence, contains('${a(assumption)} على افتراض هندسي'));
-      // The three figures the foot prints add up to the step count, which is the
+      // The five figures the foot prints add up to the step count, which is the
       // promise the sentence makes to the man reading it.
-      expect(inApp + missing + sheet + assumption, wallGuideSteps.length);
+      expect(
+        inApp + partial + missing + sheet + assumption,
+        wallGuideSteps.length,
+      );
     },
   );
 }
