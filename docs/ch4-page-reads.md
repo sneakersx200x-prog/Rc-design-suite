@@ -47,6 +47,9 @@ PDF 96 = 4-17, PDF 125 = 4-46, PDF 126 = 4-47.
 | 4-22 | — | (4-2-2-1-5) | no heading: Eqs [4-34]..[4-38] |
 | 4-23 | 6-1-2-2-4 | 4-2-2-1-6 | متطلبات عامة في اختيار وترتيب التسليح الجذعي, Eqs [4-39], [4-40], [4-41] |
 | 4-24 | — | (4-2-2-1-6) | no heading: items ن, ط, ي, ك, figures 4-10, 4-11 |
+| 4-25 | 7-1-2-2-4 | 4-2-2-1-7 | مناطق عدم الاستمرارية (D-Regions): item أ cites (4-1-6), item ب «الكمرات ذات الفتحات في الجدع / Beams With Web Openings» cites (4-2-1-7-1) |
+| 4-25 | 2-2-2-4 | 4-2-2-2 | البلاطات والقواعد (Slabs and Footings), cites Eq (4-29) and (4-2-2-3) |
+| 4-25 | 3-2-2-4 | 4-2-2-3 | القص الثاقب (Punching Shear) |
 | 4-47 | 4-3-2-4 | 4-2-3-4 | إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكيا |
 
 ## Findings
@@ -69,6 +72,10 @@ PDF 96 = 4-17, PDF 125 = 4-46, PDF 126 = 4-47.
    Two different clauses whose printed numbers are each other's reversal. Reading the number alone
    cannot tell them apart; the subject on the page can. Written as a rule in `clause-index-README.md`.
 
+## Two numbering patterns in one chapter
+Clause 4-2-1-2's sub-level is lettered (four groups plus a letter in front, pp.4-4..4-10), while
+4-2-2-1-7 prints five plain groups «٧-١-٢-٢-٤» on p.4-25. Both patterns sit in chapter 4, and a
+letter at the front of one heading is what made a lettered item look like a five-group number.
+
 ## Still unread
-p.4-25 (4-2-2-1-7 D-Regions, 4-2-2-2, 4-2-2-3) and p.4-26 onward. p.4-24 ends inside 4-2-2-1-6, so
-4-2-2-1-7 cannot sit before p.4-25 — but the D-Regions heading itself has not been read yet.
+p.4-26 onward (4-2-2-3 continues, then 4-2-2-4 قص الاحتكاك p.4-32, 4-2-2-5 الكوابيل القصيرة p.4-33).
