@@ -18,6 +18,7 @@ class PileCapPlanDrawing extends StatelessWidget {
     required this.bottomY,
     required this.spacingXMm,
     required this.spacingYMm,
+    this.layers = 1,
   });
 
   final PileCapInput input;
@@ -28,6 +29,11 @@ class PileCapPlanDrawing extends StatelessWidget {
   /// a bar drawn at an invented spacing is a spacing the design never stated.
   final BarLayer bottomX, bottomY;
   final double? spacingXMm, spacingYMm;
+
+  /// How many layers the bottom mat is built in. Two when one layer could not
+  /// leave cl 7-3-3-1's clear distance; the plan says so rather than drawing
+  /// one row of bars and leaving the reader to find out on site.
+  final int layers;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +46,7 @@ class PileCapPlanDrawing extends StatelessWidget {
         bottomY: bottomY,
         spacingX: spacingXMm,
         spacingY: spacingYMm,
+        layers: layers,
       ),
       child: const SizedBox.expand(),
     );
@@ -55,11 +62,13 @@ class _PlanPainter extends CustomPainter {
     required this.spacingX,
     required this.spacingY,
     required this.fail,
+    this.layers = 1,
   });
   final PileCapInput i;
   final DrawingInk inkSet;
   final BarLayer bottomX, bottomY;
   final double? spacingX, spacingY;
+  final int layers;
 
   /// The fail colour of the sheet the drawing sits on: a layout that cannot be
   /// built is printed in it, not drawn quietly.
@@ -71,10 +80,10 @@ class _PlanPainter extends CustomPainter {
     // reason is long, and two of them on one line collide.
     const pad = 54.0;
     final s = math.min(
-      (size.width - 2 * pad) / i.b,
-      (size.height - 2 * pad - 18) / i.l,
+      (size.width - 2 * pad) / i.l,
+      (size.height - 2 * pad - 18) / i.b,
     );
-    final w = i.b * s, h = i.l * s;
+    final w = i.l * s, h = i.b * s;
     final r = Rect.fromLTWH((size.width - w) / 2, pad, w, h);
 
     final ink = Paint()
@@ -96,8 +105,8 @@ class _PlanPainter extends CustomPainter {
     // Pile grid: hairlines through the centres.
     final centres = <Offset>[];
     for (var k = 0; k < i.pileCount; k++) {
-      final x = r.left + (i.pileX[k] / i.b) * w;
-      final y = r.top + (i.pileY[k] / i.l) * h;
+      final x = r.left + (i.pileX[k] / i.l) * w;
+      final y = r.top + (i.pileY[k] / i.b) * h;
       centres.add(Offset(x, y));
     }
     for (final c in centres) {
@@ -107,8 +116,8 @@ class _PlanPainter extends CustomPainter {
 
     // Column stub.
     final col = Rect.fromLTWH(
-      r.left + (i.colX / i.b) * w - i.colB / 2 * s,
-      r.top + (i.colY / i.l) * h - i.colH / 2 * s,
+      r.left + (i.colX / i.l) * w - i.colB / 2 * s,
+      r.top + (i.colY / i.b) * h - i.colH / 2 * s,
       i.colB * s,
       i.colH * s,
     );
@@ -180,11 +189,17 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
     canvas.drawLine(Offset(r.left, by - 4), Offset(r.left, by + 4), dim);
     canvas.drawLine(Offset(r.right, by - 4), Offset(r.right, by + 4), dim);
-    // The engine's own getters name the sides the other way round from a sheet:
-    // `b` is lengthMm and `l` is widthMm. The drawing prints what the numbers
-    // are, not what the fields are called, so the long side reads L and the
-    // short side B - the same letters the other drawings use.
-    _label(canvas, 'L = ${_n(i.b)}', Offset(r.center.dx, by + 11));
+    // `b` is the width and `l` is the length, the way the engine names them
+    // now; the drawing prints the long side as L and the short side as B, which
+    // are the letters the other drawings use.
+    _label(canvas, 'L = ${_n(i.l)}', Offset(r.center.dx, by + 11));
+    if (layers > 1) {
+      _label(
+        canvas,
+        '${layers} layers',
+        Offset(r.center.dx, r.bottom - 8),
+      );
+    }
 
     final lx = r.left - 14;
     canvas.drawLine(Offset(lx, r.top), Offset(lx, r.bottom), dim);
@@ -192,7 +207,7 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(lx - 4, r.bottom), Offset(lx + 4, r.bottom), dim);
     _label(
       canvas,
-      'B = ${_n(i.l)}',
+      'B = ${_n(i.b)}',
       Offset(lx - 12, r.center.dy),
       rotate: -math.pi / 2,
     );

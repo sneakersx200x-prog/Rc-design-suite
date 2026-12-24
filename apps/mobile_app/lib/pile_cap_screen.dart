@@ -366,15 +366,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
         child: PileCapPlanDrawing(
           input: input,
           bottomX: BarLayer(
-            count: capDesign?.barsX,
+            count: capDesign?.barsPerLayerX,
             diaMm: capDesign == null ? null : input.bottomBarMm,
           ),
           bottomY: BarLayer(
-            count: capDesign?.barsY,
+            count: capDesign?.barsPerLayerY,
             diaMm: capDesign == null ? null : input.bottomBarMm,
           ),
-          spacingXMm: capDesign?.spacingX,
-          spacingYMm: capDesign?.spacingY,
+          // The layer's spacing and the layer's count: the plan draws one row
+          // of bars, and with two layers it says so rather than drawing twice
+          // the bars at half the spacing.
+          spacingXMm: capDesign?.layerSpacingX,
+          spacingYMm: capDesign?.layerSpacingY,
+          layers: capDesign?.bottomLayers ?? 1,
         ),
       ),
       const SizedBox(height: 10),
