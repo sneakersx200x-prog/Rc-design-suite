@@ -10,6 +10,19 @@
 //
 // The check is the framework's own overflow error, so it fails on the geometry
 // rather than on a picture nobody re-records.
+//
+// WHAT IT COVERS: nine design screens in their empty state, and the footings
+// screen with a design on it, at 360 x 780 with the text at 1.5. 1.5 is the
+// largest scale a phone user commonly sets; 2.0 is Android's ceiling and is
+// covered by the Wind sheet's own file. 3.0 is not reachable on a phone, and
+// this sweep does not claim it - a sweep that silently stops at 2.0 invites
+// someone to assume it covers everything.
+//
+// ADDING A SCREEN: put it in the map below with a name and its widget. The
+// pattern is one screen, a 360 x 780 surface, text at 1.5, FlutterError.onError
+// captured, and an assertion that no captured error contains 'overflowed'.
+// A screen whose designed state needs a project fixture gets a second case with
+// that fixture; the empty state alone does not cover it.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';

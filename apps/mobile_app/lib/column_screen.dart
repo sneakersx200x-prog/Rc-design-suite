@@ -532,6 +532,31 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
       ],
+      // The rule the engine does not implement, said on the surface and not
+      // only in the register. A card that shows ordinary stirrup spacing over
+      // a column in a seismic frame is claiming a check it does not do: cl
+      // 6-8-2-2-3 (p.6-84) asks for s0 in the critical region - the least of
+      // 8 d_b at fy 420 and 6 d_b at fy 500, 24 d_s, half the least section
+      // dimension, and 150 mm - and the app has no input that says a column is
+      // in a seismic frame, so none of it is computed.
+      const SizedBox(height: 4),
+      Text(
+        tr(
+          'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
+          'for s0 in the critical region, and the app has no way to say a '
+          'column is in a seismic frame. The stirrup spacing on these rows is '
+          'the ordinary rule, not that one.',
+        ),
+        textAlign: TextAlign.start,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: context.palette.review,
+        ),
+      ),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(
