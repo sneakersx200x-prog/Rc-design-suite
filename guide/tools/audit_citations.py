@@ -25,6 +25,13 @@ What it does, and what it does not do
     clause exists, the page is right, and half the sentence is still wrong. The
     PARTLY set below is read by hand and lives here so it is not lost.
 
+    The fifth pile is MISSING, and it is the worst of the five. A number that
+    does not exist at all sends the reader to nothing: he cannot find the clause,
+    so he cannot find out that the code means something else. 6-8-2-4 is the
+    first one - seismic_engine.dart cites it for the strong-column rule, and the
+    rule is item ج of 6-8-2-3-2 on p.6-87. The entry carries the correct number,
+    because the tool's job is not to say "wrong", it is to say "the right one".
+
     Order of work: neighbours before unaccounted. A neighbour is one step from
     a clause we have read, which is the shape of the 6-2-1-2-1 / 6-2-1-2-2
     mistake and the likeliest place for a citation that points at a real clause
@@ -46,9 +53,21 @@ ARABIC = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 PARTLY = {
     '6-6-1': 'ص.٦-٦٤ «أنواع الوصلات» تصنّف الوصلات نوع (١) ونوع (٢) بطبيعة '
              'الأحمال — والتصنيف هو اللي الكود بيستشهد بيه، وده صح. ومفيش في '
-             'البند أي λ. الـλ = ١٫٠٠ على ص.٦-٨٥ (٦-٨-٢-٢-٤) و١٫٢٥ على ص.٦-٨٩ '
-             '(٦-٨-٢-٣-٣). فالسطر اللي بيقول «type (1) or (2) of 6-6-1 sets '
-             'lambda» صح في نصفه وغلط في نصفه.',
+             'البند ٦-٦-١ أي λ. الـλ موجودة في البند اللي بعده: **٦-٦-٢ ص.٦-٦٥** '
+             '«λ = معامل تكبير الإجهاد في صلب التسليح ويؤخذ مساويا 1.0 لوصلات '
+             'نوع (١) ويؤخذ مساويا 1.25 لوصلات نوع (II)» — يعني القيمة صح والبند '
+             'غلط بواحد، وهي نفس الـ١٫٠٠/١٫٢٥ اللي على ص.٦-٨٥ (٦-٨-٢-٢-٤) '
+             'وص.٦-٨٩ (٦-٨-٢-٣-٣).',
+}
+
+# Read by hand, on the page. A clause number that does not exist anywhere in
+# the code: 6-8-2 has -1 general, -2 limited, -3 adequate, and 6-8-3 follows on
+# p.6-90. There is no fourth. The value is the number that should be cited.
+MISSING = {
+    '6-8-2-4': 'رقم مش موجود. ٦-٨-٢ عنده ١ «عام» ص.٦-٨١ و٢ «محدودة» ص.٦-٨٢→٨٥ '
+               'و٣ «كافية» ص.٦-٨٦→٨٩، وبعدهم ٦-٨-٣ «حوائط القص» ص.٦-٩٠. '
+               'الصح: 6-8-2-3-2 (ج) ص.٦-٨٧ — ΣM_c ≥ ١٫٢ΣM_g [Eq 6-62]، '
+               'والصفحة بتطبع 0.04A_g f_cu والكود بيقول A_c.',
 }
 
 TOKEN = re.compile(r'(?<![\d\-.])([2-8](?:-\d{1,2}){1,4})(?![\d\-.])')
@@ -137,6 +156,8 @@ def main():
             pile = 'eq-or-table'
         elif t in PARTLY:
             pile = 'partly'
+        elif t in MISSING:
+            pile = 'missing'
         elif t in v:
             pile = 'read'
         elif t in m:
@@ -147,13 +168,13 @@ def main():
             # the right page and the next clause along.
             pile = 'neighbour' if neighbour(t, v) else 'unaccounted'
         rows.append((pile, len(where), t, where[0]))
-    order = {'partly': 0, 'neighbour': 1, 'unaccounted': 2, 'mapped': 3,
-             'read': 4, 'eq-or-table': 5}
+    order = {'missing': 0, 'partly': 1, 'neighbour': 2, 'unaccounted': 3, 'mapped': 4,
+             'read': 5, 'eq-or-table': 6}
     rows.sort(key=lambda r: (order[r[0]], -r[1], r[2]))
     counts = {k: sum(1 for r in rows if r[0] == k) for k in order}
     print('distinct clause-shaped tokens in lib/: %d' % len(rows))
-    for k in ('partly', 'neighbour', 'unaccounted', 'mapped', 'read',
-              'eq-or-table'):
+    for k in ('missing', 'partly', 'neighbour', 'unaccounted', 'mapped',
+              'read', 'eq-or-table'):
         print('  %-12s %3d' % (k, counts[k]))
     print()
     print('neighbour and unaccounted, with 3+ groups, are the clause pile.')
@@ -165,6 +186,8 @@ def main():
         print('%-11s %4d uses  %-14s %s' % (pile, n, t, first))
         if pile == 'partly':
             print('            %s' % PARTLY[t])
+        if pile == 'missing':
+            print('            %s' % MISSING[t])
     if tsv:
         with open(tsv, 'w', encoding='utf-8') as fh:
             fh.write('pile\tuses\tclause\tfirst site\n')

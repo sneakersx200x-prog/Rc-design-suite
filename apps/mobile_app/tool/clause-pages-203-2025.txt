@@ -67,6 +67,17 @@
 6-7 | 6-69 | 260 | clause | الأساسات, heading of the foundations chapter section
 6-9-5 | 6-97 | 290 | clause | تصميم الوصلات ومناطق الارتكاز
 6-65 | 6-92 | 285 | equation | Eq [6-65]: q_umax = 0.9 αc √(fcu/γc) + μ_st fy/γs ≤ 0.55 √(fcu/γc)
+6-6-2 | 6-65 | 256 | clause | تصميم الوصلات: Q_uh from Eqs 6-57a/6-57b, and lambda is defined here - 1.0 for type (1) joints and 1.25 for type (II) joints. This is where the lambda that 6-6-1 is cited for actually lives
+6-7 | 6-69 | 260 | clause | الأساسات Foundation
+6-7-1 | 6-69 | 260 | clause | اعتبارات عامة: footing area from allowable bearing, minimum reinforcement 0.15 percent (A_c) for mild steel or 0.18 percent for high grade, 10 mm bars at 12 mm spacing for strip footings, minimum 300 mm thickness and 400 mm least column dimension
+6-7-2 | 6-69 | 260 | clause | القواعد والهياكل المنفصلة
+6-7-2-1 | 6-69 | 260 | clause | عام: eccentric load may be treated as uniformly distributed soil pressure
+6-7-2-2 | 6-69 | 260 | clause | تصميم القواعد والهياكل لمقاومة عزوم الانحناء
+6-7-2-2-1 | 6-69 | 260 | clause | design for moments by the limit state method or by the working stress method of Appendix (1)
+6-7-2-2-2 | 6-70 | 261 | clause | critical sections for moment at column face, at halfway between column face and footing edge, and at halfway to a wall
+6-7-2-2-3 | 6-70 | 261 | clause | critical section moments take all forces acting on the footing on one side of the section
+6-7-2-2-4 | 6-70 | 261 | clause | rectangular footings: reinforcement distributed uniformly across the full width
+6-7-2-2-5 | 6-70 | 261 | clause | rectangular footings: reinforcement distributed per the bending moment curve; A_sm/A_s = 2B'/(A+B') Eq [6-59]
 6-8-2-3-2 | 6-87 | 280 | clause | أعمدة الإطارات ذات المطاولية الكافية: 300 mm least dimension and 0.40 ratio, 20 bar diameters along the beam, and where the axial compression exceeds 0.04 A_g f_cu the strong-column rule ΣM_c >= 1.2 ΣM_g (Eq 6-62). There is no clause 6-8-2-4: 6-8-2 has -1 general, -2 limited, -3 adequate, then 6-8-3 walls on 6-90
 6-8-2-3 | 6-86 | 279 | clause | اشتراطات الإطارات ذات المطاولية الكافية: flat slabs may not be used as part of an adequate-ductility frame
 6-8-2-2-4 | 6-85 | 278 | clause | وصلات الكمرات والأعمدة ذات المطاولية المحدودة: λ = 1.00 - the print calls it معامل تكبير الاجهاد in the steel - splice type (1) of table 6-15, column links continue through the joint
