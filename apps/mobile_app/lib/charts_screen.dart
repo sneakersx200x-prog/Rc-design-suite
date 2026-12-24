@@ -117,8 +117,19 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// The design before anything he typed, which is where the override keys
   /// come from. Reading them off [design] would ask for the design to build
   /// itself to find out what to build.
+  ///
+  /// It carries the project's grade and steel, because [ColumnsConfig] has no
+  /// defaults for them on purpose: built on a bare config the engine refuses the
+  /// whole building, this design came back with no groups, and the override map
+  /// built from it was empty however many sections he typed. The chart drew the
+  /// section the engine sized and ignored his number, which is the failure the
+  /// charts test was written for.
   late final ColumnsDesign _base = modelColumnDesign(
     widget.model ?? AppState.instance.model,
+    ColumnsConfig(
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
+    ),
   );
 
   /// What he typed on this screen and on the columns screen: one set of
@@ -2786,9 +2797,15 @@ class _EditFieldState extends State<_EditField> {
     super.dispose();
   }
 
+  /// The last number this field handed up, so a field that is built again, or
+  /// loses focus twice, does not write the same edit into the project again.
+  double? _sent;
+
   void _commit() {
     final v = double.tryParse(_c.text.trim());
-    if (v != null && v > 0) widget.onChanged(v);
+    if (v == null || v <= 0 || v == _sent) return;
+    _sent = v;
+    widget.onChanged(v);
   }
 
   @override
@@ -2815,7 +2832,18 @@ class _EditFieldState extends State<_EditField> {
             controller: _c,
             textAlign: TextAlign.right,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // A number typed into a field on a phone is committed three ways,
+            // because the first one is not always available: the keyboard's own
+            // done key, a tap anywhere outside the field, and losing focus. The
+            // done key alone lost edits - he types 600, the keyboard closes by
+            // the back gesture or by tapping the drawing, and the number is
+            // never handed up, so the design keeps the section it had.
             onSubmitted: (_) => _commit(),
+            onEditingComplete: _commit,
+            onTapOutside: (_) {
+              _commit();
+              FocusScope.of(context).unfocus();
+            },
             style: TextStyle(fontFamily: 'Manrope', fontSize: 13, color: p.ink),
             decoration: InputDecoration(
               isDense: true,
