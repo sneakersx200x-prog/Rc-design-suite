@@ -155,8 +155,8 @@
 | `6-7-2-2-5` | mapped | 4 | 6-70 | 261 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:245` |
 | `6-7-2-3-3` | mapped | 4 | 6-71 | 262 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:123` |
 | `4-2-3-1` | mapped | 3 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
-| `4-2-5-2` | mapped | 3 | 4-37 | 117 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
-| `4-2-5-4` | mapped | 3 | 4-56 | 136 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
+| `4-2-5-2` | mapped | 3 | 4-53 | 133 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
+| `4-2-5-4` | mapped | 3 | 4-38 | 118 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2` | mapped | 3 | 6-69 | 260 | 6-69 -> 6-71 | `apps/mobile_app/lib/combined_footing_engine.dart:4` |
 | `6-9-5` | mapped | 3 | 6-97 | 290 | — | `apps/mobile_app/lib/pending_clauses.dart:29` |
 | `4-2-3-4` | mapped | 2 | 4-47 | 127 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
@@ -179,7 +179,7 @@
 | `4-2-5-1` | read | 12 | 4-36 | 116 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/bar_schedules.dart:346` |
 | `6-7-2-2-6` | read | 12 | — | — | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:278` |
 | `6-6-2` | read | 11 | 6-65 | 256 | — | `apps/mobile_app/lib/portal_frame_engine.dart:53` |
-| `4-2-5-3` | read | 10 | — | — | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/bar_schedules.dart:142` |
+| `4-2-5-3` | read | 10 | 4-38 | 118 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/bar_schedules.dart:142` |
 | `6-2-1-2-1` | read | 9 | 6-4 | 195 | — | `apps/mobile_app/lib/slab_guide.dart:77` |
 | `6-2-2-1` | read | 9 | — | — | — | `apps/mobile_app/lib/ribbed_screen.dart:11` |
 | `6-2-2-4` | read | 9 | — | — | — | `apps/mobile_app/lib/ribbed_screen.dart:198` |

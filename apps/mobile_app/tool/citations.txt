@@ -8,6 +8,14 @@
 # and again p.4-56..4-58+, with 4-2-3 (torsion, 4-43..4-48) and 4-2-4
 # (bearing, 4-49) wedged between them. Page footers confirmed at both
 # ends (p.4-33 and p.4-56), so the offset is +80 throughout.
+# OPEN: the 4-2-5 family is printed TWICE with different subjects.
+#   block one  p.4-33..4-42: 4-2-5-1 hinge joints (4-36), 4-2-5-2 composite
+#              elements (4-37), 4-2-5-3 formwork and shores (4-38),
+#              4-2-5-4 ultimate vertical shear (4-38).
+#   block two  p.4-50..4-58: 4-2-5-2 fixing of shear reinforcement (4-53),
+#              4-2-5-3-2 (4-56), 4-2-5-4 curtailment (4-56).
+# So "4-2-5-2" alone is ambiguous. Every citation in this family must
+# carry its printed page, and the two blocks must never be merged.
 # Every clause number the app cites, in two groups.
 #
 # VERIFIED means the clause was read in the code and the number is the one the
