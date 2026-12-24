@@ -35,11 +35,13 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'design/usage_guide.dart';
 import 'design/value_row.dart';
+import 'frame_joint_checks.dart';
 import 'l10n.dart';
 import 'portal_frame_drawing.dart';
 import 'portal_frame_engine.dart';
 import 'portal_frame_guide.dart';
 import 'portal_frame_influence.dart';
+import 'seismic_engine.dart' show DuctilityLevel;
 
 class PortalFrameScreen extends StatefulWidget {
   const PortalFrameScreen({super.key});
@@ -77,6 +79,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   final _faceBars = TextEditingController(text: '2');
   final _sideBars = TextEditingController(text: '1');
 
+  /// 6-8-2-2-3 (أ): the column's stirrup spacing, which the limited grade caps
+  /// at a multiple of the bar diameter. Optional, and empty is «not entered»,
+  /// never a number this screen supplies.
+  final _stirrupSpacing = TextEditingController();
+
+  /// 6-8-2-1: the ductility grade the frame claims. Null is «not stated», and a
+  /// frame that states no grade is not judged on either clause.
+  DuctilityLevel? _grade;
+
   PortalBase _base = PortalBase.fixed;
   PortalJointType _type = PortalJointType.type1;
   PortalConfinement _faces = PortalConfinement.fourFaces;
@@ -104,6 +115,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     _columnBar,
     _faceBars,
     _sideBars,
+    _stirrupSpacing,
   ];
 
   @override
@@ -180,6 +192,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     jointType: _type,
     confinement: _faces,
     columnContinuous: _continuous,
+    ductility: _grade,
+    columnStirrupSpacingMm: parseNumber(_stirrupSpacing.text.trim()),
   );
 
   /// The colours the elevation is drawn in. One place, so the frame on an
@@ -342,6 +356,19 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         (v) => v ? tr('Continuous') : tr('Top storey'),
         (v) => setState(() => _continuous = v),
       ),
+      // 6-8-2-1: the grade the frame claims decides which joint clause it is
+      // judged on, and «not stated» is a state the page says out loud.
+      _choice<DuctilityLevel?>(
+        tr('Ductility, 6-8-2-1'),
+        _grade,
+        const [null, DuctilityLevel.limited, DuctilityLevel.adequate],
+        (v) => switch (v) {
+          DuctilityLevel.adequate => tr('Adequate'),
+          DuctilityLevel.limited => tr('Limited'),
+          _ => tr('Not stated'),
+        },
+        (v) => setState(() => _grade = v),
+      ),
       ValueRow.field(
         label: tr('Beam top bar'),
         controller: _topBar,
@@ -392,6 +419,18 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         min: 0,
         max: 4,
         divisions: 4,
+        onChanged: (_) => setState(() {}),
+      ),
+      // 6-8-2-2-3 (أ): the limited grade caps the column's stirrup spacing at a
+      // multiple of the bar diameter, and an empty field is «not entered», not
+      // a number this screen supplies.
+      ValueRow.field(
+        label: tr('Column stirrup spacing'),
+        controller: _stirrupSpacing,
+        min: 0,
+        max: 300,
+        step: 10,
+        unit: 'mm',
         onChanged: (_) => setState(() {}),
       ),
     ];
@@ -637,6 +676,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           d.continuity.coverOk ? tr('Met') : tr('Short'),
           d.continuity.coverOk,
         ),
+        SectionLabel(
+          _grade == DuctilityLevel.limited
+              ? '6-8-2-2-3 · THE COLUMN AT THE JOINT'
+              : '6-8-2-3-2 · THE COLUMN AT THE JOINT',
+          trailing: _grade == DuctilityLevel.limited
+              ? 'CODE, p.6-84'
+              : 'CODE, p.6-87',
+        ),
+        for (final c in d.jointChecks) _check(c),
         const SizedBox(height: 8),
         _note(_verdictAr(d), stateColour),
         _note(
@@ -1035,6 +1083,42 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         color: colour.withValues(alpha: 0.06),
       ),
       child: Text(text, style: _style(10, context.palette.inkSoft)),
+    ),
+  );
+
+  /// One row of 6-8-2-3-2 or 6-8-2-2-3: the letter and what it asks, the number
+  /// against the number, and the line that says why. A row with no verdict wears
+  /// its own word, never a tick.
+  Widget _check(FrameJointCheck c) => Padding(
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '(${c.item}) ${c.text}',
+                style: _style(10, context.palette.muted),
+              ),
+            ),
+            Text(
+              switch (c.state) {
+                FrameJointCheckState.passed => c.displayLine,
+                FrameJointCheckState.failed => c.displayLine,
+                FrameJointCheckState.notAsked => tr('not asked'),
+                FrameJointCheckState.notComputed => tr('not computed'),
+              },
+              style: _style(10.5, switch (c.state) {
+                FrameJointCheckState.passed => context.palette.pass,
+                FrameJointCheckState.failed => context.palette.fail,
+                _ => context.palette.muted,
+              }),
+            ),
+          ],
+        ),
+        Text(c.note, style: _style(9, context.palette.inkSoft)),
+      ],
     ),
   );
 
