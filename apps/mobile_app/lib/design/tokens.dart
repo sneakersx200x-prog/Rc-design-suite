@@ -52,16 +52,20 @@ class MColors {
   static const rebar = Color(0xFF6EA8FF);
   static const rebarOnPaper = Color(0xFF1E5FD0);
 
-  /// The link round the bar. Its own tone, lighter than the workbook's dark
-  /// gold so it holds on a black sheet, and warm so a link is never mistaken
-  /// for a bar at a glance: the two are told apart by hue and by weight.
-  static const stirrup = Color(0xFFD9A441);
-  static const stirrupOnPaper = Color(0xFF8A6E12);
+  /// The link round the bar. Not the bar's blue, and not in the yellow family:
+  /// yellow is the app's REVIEW, and a colour that carries a meaning cannot be
+  /// spent on decoration. A dark teal is told from the bar by hue and from a
+  /// verdict by being neither green, amber nor red.
+  static const stirrup = Color(0xFF4F8F88);
+  static const stirrupOnPaper = Color(0xFF2C5C57);
 
   /// The concrete the steel sits in: a quiet mass, and the face line that is
   /// the heaviest line on the drawing.
-  static const concrete = Color(0xFF2B3340);
-  static const concreteEdge = Color(0xFFC7D4E4);
+  ///
+  /// Neutral, with no cast at all. A grey that leans blue reads as navy on a
+  /// black sheet, which is the thing every screen is being moved away from.
+  static const concrete = Color(0xFF2E2E2C);
+  static const concreteEdge = Color(0xFFD5D3CD);
 
   /// The cover face and the dimension ink.
   static const coverFace = Color(0xFF7E93A8);
