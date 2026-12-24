@@ -310,7 +310,11 @@ void _topping() {
         fy: 400,
         momentCase: SlabMomentCase.simplySupported,
       )!;
-      expect(st.missing, contains('6-1-3-6-10'));
+      // 24 Dec: the release condition is that no screen prints a clause number
+      // the 2025 print does not contain, and 6-1-3-6-10 is one: 6-1 is a single
+      // clause with lettered items and has no numbered sub-clauses. The caveat
+      // now names the section instead of the number that does not exist.
+      expect(st.missing, contains('distribution-steel rule of 6-1'));
     });
 
     test('a topping that is not described returns null', () {
@@ -421,7 +425,10 @@ void _panel() {
         fy: 400,
         oneWay: false,
       );
-      expect(d.caveats.any((c) => c.contains('6-1-3-6-10')), isTrue);
+      expect(
+        d.caveats.any((c) => c.contains('distribution-steel rule of 6-1')),
+        isTrue,
+      );
       expect(d.caveats.any((c) => c.contains('inference')), isTrue);
     });
 
@@ -451,6 +458,10 @@ void _panel() {
 
   group('the whole panel in one object', () {
     test('a two-way panel is designed, with its branch and its moments', () {
+      // The table on p.6-9 is printed (أ-٢-٦), which reads 6-2-a in the
+      // print's mirror numbering, and its title covers ribbed slabs with a
+      // complete flange. Confirmed on 24 Dec 2026, so this is the default
+      // path again.
       final d = panel();
       expect(d.refused, isFalse);
       expect(d.oneWay, isFalse);

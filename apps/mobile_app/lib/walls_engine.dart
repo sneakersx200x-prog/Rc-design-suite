@@ -75,7 +75,8 @@ String fmt(double v, [int d = 1]) =>
     ar(v.toStringAsFixed(d)).replaceAll('.', '٫');
 
 class WallsEngine {
-  static const minThickness = 120.0; // 6-5-1 general (a single clause, no sub-clauses, p.6-58), p.6-58
+  static const minThickness =
+      120.0; // 6-5-1 general (a single clause, no sub-clauses, p.6-58), p.6-58
   static const shortBraced = 15.0; // Table 6-13-a, p.6-59
   static const shortUnbraced = 10.0; // Table 6-13-a, p.6-59
   static const slenderBracedHighSteel = 40.0; // Table 6-13-b, p.6-59, rho > 1%

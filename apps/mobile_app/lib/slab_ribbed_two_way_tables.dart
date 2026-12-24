@@ -7,8 +7,14 @@
 /// below one is not missing anything.
 ///
 /// Table (6-2-a), p.6-9: solid slabs on walls and two-way ribbed slabs whose
-/// **compression flange is complete**. The rows sum 0.792 at r = 1.0 rising to
-/// 0.902 at r = 2.0.
+/// **compression flange is complete**. The page prints it (أ-٢-٦), which in the
+/// print's mirror numbering reads 6-2-a. The rows sum 0.792 at r = 1.0 rising
+/// to 0.902 at r = 2.0.
+///
+/// Two cells were read from a scan that carries a smudge: alpha at r = 1.2
+/// (0.543) and beta at r = 1.7 (0.093). They are transcribed as read, and the
+/// r = 1.2 row is also the one the index read as missing a digit. Check them
+/// against a cleaner copy before either is quoted on a sheet.
 ///
 /// Table (6-2-b), p.6-15: ribbed slabs whose **compression flange is
 /// incomplete**. The rows sum 1.000 exactly, which falls out of the numbers and

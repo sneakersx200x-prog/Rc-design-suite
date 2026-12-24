@@ -82,4 +82,28 @@ void main() {
       expect(c.toLowerCase(), isNot(contains('per cent of the load')));
     }
   });
+
+  test('the reopened complete-flange path reads table 6-2-a as it did', () {
+    // Held open on 24 Dec 2026 while two readings of p.6-9 disagreed, then
+    // confirmed: the page prints (أ-٢-٦), which reads 6-2-a in the print's
+    // mirror numbering, and the title names ribbed slabs with a complete
+    // flange. The coefficients come back as the interpolation they always were.
+    // The spans the screen designs on: the effective span of a 5.00 m clear
+    // span (5300) and of a 7.00 m clear span capped at 7.40 centre to centre
+    // (7350), which is the panel the 0.653 came from.
+    final m = moments(shortM: 5.3, longM: 7.35);
+    expect(m.basis, 'Table 6-2-a, p.6-9');
+    expect(m.interpolated, isTrue);
+    final r = 7.35 / 5.3;
+    final t = (r - 1.3) / 0.1;
+    // ignore: avoid_print
+    print(
+      'REOPENED r=${r.toStringAsFixed(4)} '
+      'alpha=${m.alpha.toStringAsFixed(3)} '
+      'beta=${m.beta.toStringAsFixed(3)}',
+    );
+    expect(m.alpha, closeTo(0.653, 0.001));
+    expect(m.alpha, closeTo(0.606 + (0.660 - 0.606) * t, 1e-9));
+    expect(m.beta, closeTo(0.212 + (0.172 - 0.212) * t, 1e-9));
+  });
 }

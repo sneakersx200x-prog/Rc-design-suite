@@ -381,7 +381,7 @@ class PortalContinuityDesign {
   final double bendDiameterMm;
 
   /// The distance from the support's axis to the end of the bar, mm, and
-  /// whether it clears the 150 mm of 4-2-4-5-4-1 (the code has no 4-2-5; the lap and end rules are 4-2-4-5-4-1, p.4-57).
+  /// whether it clears the 150 mm of 4-2-4-5-4-1 (the print has no 4.2.5 section; the lap and end rules are 4-2-4-5-4-1, p.4-57).
   final double supportEndMm;
   final bool supportEndOk;
 
@@ -835,7 +835,7 @@ PortalContinuityDesign _designContinuity(
   final bend = input.fy <= 240
       ? 4 * input.topBarMm
       : (input.topBarMm >= 25 ? 8 * input.topBarMm : 6 * input.topBarMm);
-  // 4-2-4-5-4-1 (the code has no 4-2-5; the lap and end rules are 4-2-4-5-4-1, p.4-57) on printed 4-56: the end of a beam bar not less than 150 mm
+  // 4-2-4-5-4-1 (the print has no 4.2.5 section; the lap and end rules are 4-2-4-5-4-1, p.4-57) on printed 4-56: the end of a beam bar not less than 150 mm
   // from the support's axis. The bar ends at the column's face, half the
   // column's depth from the axis.
   final supportEnd = input.columnDepthMm / 2;

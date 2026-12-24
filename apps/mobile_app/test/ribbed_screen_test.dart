@@ -59,7 +59,7 @@ void _project({bool panel = false}) {
           'bearingMm': 250.0,
           'colAMm': 400.0,
           'colBMm': 400.0,
-          'flange': 'incomplete',
+          'flange': 'complete',
         },
     },
   );
@@ -101,7 +101,7 @@ void main() {
     // count is printed, the one that moves a design number is printed in full,
     // and the rest open on a tap.
     expect(find.textContaining('caveats'), findsOneWidget);
-    expect(find.textContaining('6-1-3-6-10'), findsNothing);
+    expect(find.textContaining('distribution-steel rule of 6-1'), findsNothing);
     expect(
       find.textContaining('the design span is the effective span'),
       findsOneWidget,
@@ -114,7 +114,10 @@ void main() {
     );
     await t.tap(find.textContaining('caveats'));
     await t.pumpAndSettle();
-    expect(find.textContaining('6-1-3-6-10'), findsOneWidget);
+    expect(
+      find.textContaining('distribution-steel rule of 6-1'),
+      findsOneWidget,
+    );
     await expectLater(
       find.byType(RibbedScreen),
       matchesGoldenFile('goldens/x_ribbed_caveats_open.png'),
@@ -134,32 +137,30 @@ void main() {
     // return when the caveats close again: a badge that disappears after the
     // first tap leaves the next caveat hidden with nothing to say so.
     expect(find.textContaining('DESIGN \u2022'), findsOneWidget);
-    expect(find.textContaining('6-1-3-6-10'), findsNothing);
+    expect(find.textContaining('distribution-steel rule of 6-1'), findsNothing);
     await t.tap(find.textContaining('caveats'));
     await t.pumpAndSettle();
     expect(find.textContaining('DESIGN \u2022'), findsNothing);
-    expect(find.textContaining('6-1-3-6-10'), findsOneWidget);
+    expect(
+      find.textContaining('distribution-steel rule of 6-1'),
+      findsOneWidget,
+    );
     await t.tap(find.textContaining('caveats'));
     await t.pumpAndSettle();
     expect(find.textContaining('DESIGN \u2022'), findsOneWidget);
-    expect(find.textContaining('6-1-3-6-10'), findsNothing);
+    expect(find.textContaining('distribution-steel rule of 6-1'), findsNothing);
   });
 
-  testWidgets(
-    'a complete flange is refused: the p.6-9 table is not identified',
-    (t) async {
-      // Changed on 24 Dec 2026: a complete flange used to design from the table
-      // printed on p.6-9. Two readings of that page disagree on its number and
-      // its subject, so the panel is refused at any live load until the page is
-      // read again. The heavy-load branch is no longer reached from a complete
-      // flange.
-      _project(panel: true);
-      AppState.instance.project!.setValue('ribbed', 'flange', 'complete');
-      await _pump(t);
-      expect(find.textContaining('under confirmation'), findsOneWidget);
-      expect(find.textContaining('(6-1-a)'), findsOneWidget);
-      expect(find.text('alpha'), findsNothing);
-      expect(find.textContaining('M short'), findsNothing);
-    },
-  );
+  testWidgets('a complete flange designs from table 6-2-a again', (t) async {
+    // The table on p.6-9 was held open on 24 Dec 2026 while two readings of the
+    // page disagreed. Read again at 450 dpi: it is printed (أ-٢-٦), which reads
+    // 6-2-a in the print's mirror numbering, and its title names two-way ribbed
+    // slabs with a complete flange. The path is open and the citation stands.
+    _project(panel: true);
+    await _pump(t);
+    expect(find.textContaining('under confirmation'), findsNothing);
+    expect(find.text('6-2-a'), findsOneWidget);
+    expect(find.textContaining('Table 6-2-a, p.6-9'), findsOneWidget);
+    expect(find.text('alpha'), findsOneWidget);
+  });
 }
