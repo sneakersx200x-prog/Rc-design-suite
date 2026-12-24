@@ -124,6 +124,23 @@ SlabBeamShare slabShareOnBeam({
   return SlabBeamShare(momentKnm: moment, shearKnm: shear, fromPanels: true);
 }
 
+/// True when his Beams!Q is set by the r^4 branch on this panel's long edges,
+/// which is the case where the four edges carry more than the panel itself.
+///
+/// It is a property of the ratio alone: the r^4 term beats the trapezoid once
+/// r^4/(1+r^4) passes (2 - S/L)/2, which is r above about 1.06. A square panel
+/// is exactly the boundary, and a one-way panel is not this branch at all.
+bool r4BranchGoverns({
+  required double panelWidthM,
+  required double panelDepthM,
+}) {
+  final s = math.min(panelWidthM, panelDepthM);
+  final l = math.max(panelWidthM, panelDepthM);
+  if (s <= 0 || l <= 0 || l / s >= 2) return false;
+  final r4 = math.pow(l / s, 4).toDouble();
+  return s / 2 * r4 / (1 + r4) > s / 4 * (2 - s / l);
+}
+
 /// The shares on every span of one grid line, one per span in order.
 ///
 /// A span with a panel on each side carries the sum of the two: that is what
