@@ -46,6 +46,7 @@ class ToolEntry {
     required this.accent,
     required this.source,
     required this.open,
+    this.links = const [],
   });
 
   /// The key the entry is reached by: `tools-<id>`, on the card and in the
@@ -70,6 +71,28 @@ class ToolEntry {
   final SourceRef source;
 
   /// The screen behind the entry.
+  final WidgetBuilder open;
+
+  /// Screens on the same subject, reached from inside this card.
+  final List<ToolLink> links;
+}
+
+/// A screen that belongs to a tool and is not a tool of its own.
+///
+/// The page is a list of tools and he counts cards, so a second screen on the
+/// same subject is reached from inside the card that owns it rather than
+/// standing beside it as another box.
+class ToolLink {
+  const ToolLink({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.open,
+  });
+
+  final String id;
+  final String label;
+  final IconData icon;
   final WidgetBuilder open;
 }
 
@@ -109,16 +132,14 @@ List<_Group> _toolGroups() => [
         accent: 'other',
         source: SourceRef.method(tr('stiffness solution')),
         open: (_) => const AnalysisScreen(),
-      ),
-      ToolEntry(
-        id: 'straining-actions',
-        title: 'Straining actions',
-        subtitle: 'M, Q and N on the frame',
-        glyph: GlyphKind.diagram,
-        icon: Icons.multiline_chart,
-        accent: 'other',
-        source: SourceRef.method(tr('the same solution')),
-        open: (_) => const FrameActionsScreen(),
+        links: [
+          ToolLink(
+            id: 'straining-actions',
+            label: 'Straining actions',
+            icon: Icons.multiline_chart,
+            open: (_) => const FrameActionsScreen(),
+          ),
+        ],
       ),
     ],
   ),
@@ -388,6 +409,47 @@ class _ToolCard extends StatelessWidget {
                         color: entry.source.colour(p),
                       ),
                     ),
+                    for (final link in entry.links)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: GestureDetector(
+                          key: ValueKey('tools-link-${link.id}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () =>
+                              Navigator.of(context)
+                                  .push(appRoute<void>(link.open)),
+                          child: Row(
+                            children: [
+                              Icon(link.icon, size: 12, color: MColors.blue500),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  tr(link.label),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'Manrope',
+                                    fontFamilyFallback: const [
+                                      'NotoSansArabic',
+                                    ],
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: MColors.blue500,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              Icon(
+                                isArabic
+                                    ? Icons.chevron_left
+                                    : Icons.chevron_right,
+                                size: 12,
+                                color: MColors.blue500,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

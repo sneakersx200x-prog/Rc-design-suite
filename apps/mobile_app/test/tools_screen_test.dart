@@ -23,7 +23,6 @@ import 'app_frame.dart';
 /// test taps the door a reader taps.
 const Map<String, Type> _doors = {
   'analysis': AnalysisScreen,
-  'straining-actions': FrameActionsScreen,
   'influence': InfluenceScreen,
 };
 
@@ -77,7 +76,8 @@ void main() {
     (w) =>
         w.key is ValueKey<String> &&
         (w.key as ValueKey<String>).value.startsWith('tools-') &&
-        !(w.key as ValueKey<String>).value.startsWith('tools-source-'),
+        !(w.key as ValueKey<String>).value.startsWith('tools-source-') &&
+        !(w.key as ValueKey<String>).value.startsWith('tools-link-'),
   );
 
   testWidgets('the section is reachable from the home page', (tester) async {
@@ -128,6 +128,19 @@ void main() {
       navigator.pop();
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('the analysis card carries the straining actions inside it', (
+    tester,
+  ) async {
+    await open(tester, const ToolsScreen());
+    // One card, and the second screen on the same subject is a row inside it:
+    // the page is a list of tools and he counts cards.
+    final link = find.byKey(const ValueKey('tools-link-straining-actions'));
+    expect(link, findsOneWidget);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(FrameActionsScreen), findsWidgets);
   });
 
   testWidgets('every entry says where its numbers come from', (tester) async {
