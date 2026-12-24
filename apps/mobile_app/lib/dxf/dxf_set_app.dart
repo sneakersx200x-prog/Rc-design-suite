@@ -66,15 +66,18 @@ DxfSet appDxfSet({DateTime? date}) {
     // No design load in the project: the line is not drawn, because a section
     // drawn on a number nobody gave is a drawing of another building.
     if (design == null) continue;
-    // The call the drawing writes is the call the bar schedule prints.
-    final calls = drawnBeamCalls(
-      beamElementSchedules(
-        model,
-        line,
-        design,
-        nominalMaxAggMm: projectAggregateMm(),
-      ).first,
+    // The call the drawing writes is the call the bar schedule prints. A
+    // schedule with no counted row - no aggregate in the project, so the row
+    // names the input - has no marks, and the line is not drawn rather than
+    // drawn with a call nobody produced.
+    final schedules = beamElementSchedules(
+      model,
+      line,
+      design,
+      nominalMaxAggMm: projectAggregateMm(),
     );
+    if (schedules.isEmpty || schedules.first.countedRows == 0) continue;
+    final calls = drawnBeamCalls(schedules.first);
     set.add(
       'Beam ${line.name}',
       BeamDxf(

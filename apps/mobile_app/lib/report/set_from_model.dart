@@ -726,7 +726,12 @@ DrawnCalls? _drawnCallsForLine(
     design,
     nominalMaxAggMm: projectAggregateMm(),
   );
-  return rows.isEmpty ? null : drawnBeamCalls(rows.first);
+  if (rows.isEmpty) return null;
+  // A schedule whose rows carry no bars has no marks to draw: the project holds
+  // no aggregate size, so the row names the input instead of printing a call,
+  // and the sheet is left out for the same reason as a line never designed.
+  if (rows.first.countedRows == 0) return null;
+  return drawnBeamCalls(rows.first);
 }
 
 /// The seismic sheet, or its absence. The input comes from the project, so the
