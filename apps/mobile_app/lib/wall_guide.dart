@@ -3,7 +3,7 @@ import 'eq/eq_node.dart';
 // GENERATED from walls-guide.json — do not hand-edit.
 // Source: ECP 203/2025, pages read from the scanned code (445 pp).
 
-enum WallStepStatus { missing, partial, inApp }
+enum WallStepStatus { missing, sheetOnly, partial, inApp, assumption, notRead }
 
 class WallClause {
   final String ref;

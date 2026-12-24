@@ -359,18 +359,17 @@ ENUM_ORDER = ['missing', 'sheetOnly', 'partial', 'inApp', 'assumption', 'notRead
 
 
 def statuses_used(*step_lists):
-    """Every status a JSON actually uses, in the one order the app knows.
+    """The card vocabulary, in the one order the app knows.
 
-    The enum is emitted from the JSON rather than fixed in the header: a guide
-    with no assumption step must not carry an assumption case the app then has
-    to answer for.
+    The enum is the vocabulary a card can print, not the values one JSON happens
+    to use. It used to be built from the JSON alone, and that produced a wall
+    enum without `sheetOnly` while the wall screen printed it - fifteen analyze
+    errors on a branch whose data was right. A status the app can show has to
+    exist whether or not today's rows use it: `missing` is "the app has not
+    built it", `sheetOnly` is "the sheet never had it either", and those are two
+    different debts that a screen may need to name at any time.
     """
-    seen = set()
-    for steps in step_lists:
-        for st in steps or []:
-            seen.add(st.get('status', 'missing'))
-    out = [x for x in ENUM_ORDER if x in seen]
-    return out or ['missing']
+    return list(ENUM_ORDER)
 
 
 def header_with_enum(key, enum_name, statuses):

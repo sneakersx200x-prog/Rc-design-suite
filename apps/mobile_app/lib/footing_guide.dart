@@ -3,7 +3,14 @@ import 'eq/eq_node.dart';
 // GENERATED from footings-guide.json — do not hand-edit.
 // Source: ECP 203/2025 printed pages, read at 450-600 dpi.
 
-enum FootingStepStatus { missing, partial, inApp, assumption }
+enum FootingStepStatus {
+  missing,
+  sheetOnly,
+  partial,
+  inApp,
+  assumption,
+  notRead,
+}
 
 class FootingClause {
   final String ref;

@@ -3,7 +3,14 @@ import 'eq/eq_node.dart';
 // GENERATED from columns-guide.json — do not hand-edit.
 // Source: ECP 203/2025 printed headings, read at 400-600 dpi.
 
-enum ColumnStepStatus { missing, partial, inApp, assumption }
+enum ColumnStepStatus {
+  missing,
+  sheetOnly,
+  partial,
+  inApp,
+  assumption,
+  notRead,
+}
 
 class ColumnClause {
   final String ref;

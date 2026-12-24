@@ -4,7 +4,7 @@ import 'eq/eq_node.dart';
 // Source: ECP 203/2025 printed headings, read at 400-600 dpi.
 // Regenerate with: python3 tools/gen_guides.py --beams <file.json> ...
 
-enum BeamStepStatus { missing, partial, inApp, assumption }
+enum BeamStepStatus { missing, sheetOnly, partial, inApp, assumption, notRead }
 
 class BeamClause {
   final String ref;
