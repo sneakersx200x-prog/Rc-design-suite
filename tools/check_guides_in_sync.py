@@ -109,7 +109,18 @@ def main():
     a = ap.parse_args()
 
     dart = dart_sdk()
-    exact = dart is not None
+    # A missing Dart SDK used to fall back to a whitespace-insensitive compare
+    # through a stub formatter, and that fallback reported DRIFT on all five
+    # files on a tree that was in sync: a gate that answers differently
+    # depending on what is installed teaches people to disbelieve it. It fails
+    # now, by name, and says what to do.
+    if dart is None:
+        print('no Dart SDK: neither DART nor dart on PATH, so the guide check '
+              'cannot compare a regenerated file with the committed one. It '
+              'fails rather than falling back to a weaker comparison that '
+              'reports drift which is not there.')
+        return 1
+    exact = True
     tmp = tempfile.mkdtemp(prefix='guide-sync-')
     try:
         regenerate(tmp, dart or stub_formatter(tmp))
