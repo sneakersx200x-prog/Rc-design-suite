@@ -41,7 +41,14 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   final CombinedFootingProject _project = CombinedFootingProject.shared;
 
   /// The design, or null when the soil report or the grades are missing.
-  late CombinedFootingDesign? _d = _project.design();
+  ///
+  /// Built from [input], not from the project's raw footing, so the haunch the
+  /// footings screen holds is the haunch the design uses. It was not: the
+  /// screen refused when `footings/haunchCombined` was unset, and then designed
+  /// on the engine's own 300 mm even when the project had set another number.
+  /// A refusal on a value the design then ignores is worse than no refusal,
+  /// because it reads as though the number was used.
+  late CombinedFootingDesign? _d = CombinedFootingDesign.tryFrom(input);
 
   /// The design, for the sheet. Only reached when it exists: [build] returns
   /// the refusal before the numbers.
@@ -50,11 +57,18 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   bool get _noInputs => _d == null;
   int _tab = 0;
 
-  CombinedFootingInput get input => _project.input;
+  /// The input the design runs on: the screen's own footing, with the haunch
+  /// the footings screen holds laid over it. One store, one reader.
+  CombinedFootingInput get input {
+    final haunch = haunchFromAppState().combinedFootingMm;
+    return haunch == null
+        ? _project.input
+        : _project.input.copyWith(minThicknessMm: haunch);
+  }
 
   void _set(CombinedFootingInput next) {
     _project.update(next);
-    setState(() => _d = _project.design());
+    setState(() => _d = CombinedFootingDesign.tryFrom(input));
   }
 
   bool get _fails =>
