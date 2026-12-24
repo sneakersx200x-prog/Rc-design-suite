@@ -19,6 +19,8 @@
 // at 25 mm for lightweight insulating plaster. So 25 mm of concrete plus 25 mm
 // of cement plaster reaches the 40 mm the column table asks for.
 
+import 'l10n.dart';
+
 enum PlasterType {
   none,
   cementMortar,
@@ -347,7 +349,10 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _slabTableName => '\u2068جدول ٢-٢٥\u2069';
+  // arName, not a bare isolate: the Arabic name inside a Latin line needs the
+  // right-to-left run, and inside it each hyphenated reference needs its own
+  // left-to-right marks. Without the marks bidi prints ٢٥-٢ for ٢-٢٥.
+  String get _slabTableName => arName('جدول ٢-٢٥');
 
   String get _beamTableText => beamTwoHourImpossible
       ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
@@ -355,14 +360,14 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-2, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _beamTableName => '\u2068جدول ٢-٢٦\u2069';
+  String get _beamTableName => arName('جدول ٢-٢٦');
 
   String get _columnTableText => switch (fireHours) {
     2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
     _ => 'no cover row is transcribed for $periodText h',
   };
 
-  String get _columnTableName => '\u2068جدول ٢-٢٨\u2069';
+  String get _columnTableName => arName('جدول ٢-٢٨');
 
   /// The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
@@ -410,7 +415,7 @@ class CoverInputs {
   String verdictLine(CoverField f) {
     if (prestressed) {
       return '${f.label}: prestressed member. The reinforced rows do not apply: '
-          'its fire rows are the lower block of \u2068جدول ٢-٢٥\u2069 and \u2068جدول ٢-٧\u2069, '
+          'its fire rows are the lower block of ${arName('جدول ٢-٢٥')} and ${arName('جدول ٢-٧')}, '
           'neither of which is transcribed, so no fire verdict is claimed';
     }
     if (!f.fireValueTranscribed && f.key != 'footing') {
@@ -577,14 +582,14 @@ class CoverInputs {
   /// governs.
   String durabilityLine(CoverField f) {
     if (!f.durabilitySet) {
-      return '${f.label} durability: not set. \u2068جدول ٢-٢١\u2069 to \u2068٢-٢٣\u2069 print '
+      return '${f.label} durability: not set. ${arName('جدول ٢-٢١')} to ${arName('٢-٢٣')} print '
           '${exposure.label} ${exposure.printedRange}. Until the value is read off the table '
           'no durability verdict is claimed';
     }
     final fire = f.fireApplies ? f.fireMinimumMm : 0.0;
     final governing = f.durabilityGoverns ? 'durability' : 'fire';
     return '${f.label} durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm '
-        '(${exposure.label}, \u2068جدول ٢-٢١\u2069 to \u2068٢-٢٣\u2069: ${exposure.printedRange}) '
+        '(${exposure.label}, ${arName('جدول ٢-٢١')} to ${arName('٢-٢٣')}: ${exposure.printedRange}) '
         'against fire ${fire.toStringAsFixed(0)} mm, so $governing governs at '
         '${f.governingCoverMm.toStringAsFixed(0)} mm';
   }

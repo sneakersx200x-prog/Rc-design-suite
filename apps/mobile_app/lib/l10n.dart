@@ -2532,13 +2532,29 @@ String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
 ///
 /// Bidi resolves the hyphen between two digit groups to the paragraph's own
 /// direction, so a clause reference in an Arabic sentence comes out with its
-/// groups in the wrong order: the render printed 6-2-8-6 for 6-8-2-1. The
-/// isolate fixes it, and it is applied to every Arabic string on the way out so
-/// a reference cannot come out backwards on any page.
-String ltrRefs(String s) => s.replaceAllMapped(
-  RegExp(r'[0-9\u0660-\u0669]+(?:-[0-9\u0660-\u0669]+)+'),
-  (m) => '\u2066${m.group(0)}\u2069',
-);
+/// groups in the wrong order: the render printed 6-2-8-6 for 6-8-2-1.
+///
+/// An isolate alone does not fix it, and that was measured rather than assumed:
+/// a first-strong isolate takes its direction from the first strong character
+/// inside it, and a digit is not strong, so it falls back to the sentence's
+/// direction; a left-to-right isolate leaves the hyphen a neutral, which
+/// resolves to right-to-left between two Arabic numbers and carries both groups
+/// back with it. Plain, FSI-wrapped and LRI-wrapped all print ٢٨-٢ for ٢-٢٨ on
+/// a 36 px render. A left-to-right mark on each group is what holds the order,
+/// so each group is marked and the run is isolated from the sentence around it.
+String ltrRefs(
+  String s,
+) => s.replaceAllMapped(RegExp(r'[0-9\u0660-\u0669]+(?:-[0-9\u0660-\u0669]+)+'), (
+  m,
+) {
+  final g = m.group(0)!;
+  // A Latin reference is already one left-to-right run: the hyphen between two
+  // European numbers is a European number, so it joins them instead of
+  // splitting them. Only an Arabic-Indic reference needs the marks, and only
+  // it is changed here, so nothing else on any page moves.
+  if (!RegExp(r'[\u0660-\u0669]').hasMatch(g)) return '\u2066$g\u2069';
+  return '\u2066${g.split('-').map((p) => '\u200E$p').join('\u200E-\u200E')}\u2069';
+});
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
