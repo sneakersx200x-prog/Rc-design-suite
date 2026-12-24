@@ -6,7 +6,6 @@
 |---|---|---|---|---|---|---|
 | `6-8-2-4` | missing | 2 | — | — | 6-81 -> 6-89 | `apps/mobile_app/lib/seismic_engine.dart:822` |
 | `6-6-1` | partly | 6 | — | — | — | `apps/mobile_app/lib/l10n.dart:115` |
-| `6-8-3-6` | neighbour | 3 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `4-2-2` | neighbour | 2 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/report/footing_pdf.dart:197` |
 | `6-8-2-2` | neighbour | 2 | — | — | 6-81 -> 6-89 | `apps/mobile_app/lib/seismic_engine.dart:812` |
 | `6-4-5` | neighbour | 1 | — | — | — | `apps/mobile_app/lib/column_guide.dart:197` |
@@ -158,6 +157,7 @@
 | `4-2-5-2` | mapped | 3 | 4-53 | 133 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `4-2-5-4` | mapped | 3 | 4-38 | 118 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2` | mapped | 3 | 6-69 | 260 | 6-69 -> 6-71 | `apps/mobile_app/lib/combined_footing_engine.dart:4` |
+| `6-8-3-6` | mapped | 3 | 6-93 | 286 | — | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `6-9-5` | mapped | 3 | 6-97 | 290 | — | `apps/mobile_app/lib/pending_clauses.dart:29` |
 | `4-2-3-4` | mapped | 2 | 4-47 | 127 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `6-7-2-2-2` | mapped | 2 | 6-70 | 261 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:235` |
