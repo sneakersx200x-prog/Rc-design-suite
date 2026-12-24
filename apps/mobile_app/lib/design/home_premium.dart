@@ -242,6 +242,7 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Slabs'),
       subtitle: tr('Panel by panel'),
       icon: Icons.dashboard_customize_outlined,
+      accent: MColors.element('slab', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const SlabScreen())),
     ),
@@ -250,6 +251,7 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Bars'),
       subtitle: tr('A schedule per element'),
       icon: Icons.table_rows_outlined,
+      accent: MColors.element('schedule', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const BarSchedulesScreen())),
@@ -268,6 +270,7 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Model'),
       subtitle: tr('Grid, columns, floors'),
       icon: Icons.grid_on_outlined,
+      accent: MColors.element('column', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const PlanScreen())),
     ),
@@ -312,6 +315,7 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Combined footing'),
       subtitle: tr('Two columns, one base'),
       icon: Icons.crop_landscape_outlined,
+      accent: MColors.element('combined', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const CombinedFootingScreen())),
