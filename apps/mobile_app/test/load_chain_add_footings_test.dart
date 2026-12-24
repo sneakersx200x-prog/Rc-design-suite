@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_chain_screen.dart';
@@ -16,10 +17,17 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('add footings test');
-    // The column's length comes off the levels, and the levels off his survey.
+    // The column's length comes off the levels, and the levels off his survey;
+    // the chain itself starts from the loads, which are his too.
     enterSurvey();
-    // A project with no footings at all, so every column is missing one.
-    FootingsProject.shared = FootingsProject(columns: []);
+    enterLoads();
+    // A project with no footings at all, so every column is missing one. The
+    // allowable bearing pressure is his soil report's 250 kN/m2: without it
+    // there is no design, and the chain would have a row it cannot size.
+    FootingsProject.shared = FootingsProject(
+      columns: [],
+      config: const FootingsConfig(qAllow: 250),
+    );
 
     final before = AppState.instance.loadChain;
     expect(before.noPathKN, greaterThan(0));
