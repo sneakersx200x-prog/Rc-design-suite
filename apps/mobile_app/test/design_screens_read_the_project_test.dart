@@ -100,6 +100,13 @@ void main() {
         floors: 5,
         storeyHeightM: 3.1,
       );
+      // The two grades are the project's, and the app has no fallback for them:
+      // columnOverrides reads its keys off modelColumnDesign(model), which
+      // designs nothing without them, so a project with geometry and loads and
+      // no grades has no group codes to hold an override against. The same
+      // 30/400 the converge call below states, so the two designs are one.
+      p.setValue('slab', 'fcu', 30);
+      p.setValue('slab', 'fy', 400);
       AppState.instance.project = p;
       enterLoads();
       await AppState.instance.store.flush(p);
