@@ -152,31 +152,32 @@ void main() {
     expect(j.external, isTrue);
   });
 
-  test('lambda is the ductility degree, not the joint type', () {
-    // 6-6-1 p.6-64 classifies joints by the forces they carry and prints no
-    // lambda. lambda is 6-6-2 item 4's steel stress increase, and its value is
-    // the degree's: 1.00 under limited ductility (6-8-2-2-4 p.6-85) and 1.25
-    // under sufficient (6-8-2-3-3 p.6-89). Reading it off the joint type gave a
-    // type (2) joint in a limited-ductility frame 1.25 instead of 1.00, so its
-    // capacity was 25 % high - the opposite of the error k_j had.
-    final limited = designPortalFrame(
-      _input.copyWith(jointType: PortalJointType.type2),
+  test('lambda follows the joint type, and the degree sets the type', () {
+    // 6-6-2 p.6-65: lambda is the steel stress increase, 1.0 for type (1)
+    // joints and 1.25 for type (2). The ductility degree is what chooses the
+    // type - limited takes type (1) under 6-8-2-2-4 p.6-85 and sufficient
+    // takes type (2) under 6-8-2-3-3 p.6-89 - so the degree reaches lambda
+    // through the type and the two can never disagree.
+    expect(PortalDuctility.limited.jointType, PortalJointType.type1);
+    expect(PortalDuctility.sufficient.jointType, PortalJointType.type2);
+    expect(PortalJointType.type1.ductility, PortalDuctility.limited);
+    expect(PortalJointType.type2.ductility, PortalDuctility.sufficient);
+
+    final one = designPortalFrame(_input);
+    final two = designPortalFrame(
+      _input.copyWith(jointType: PortalDuctility.sufficient.jointType),
     );
-    expect(limited.joint.lambda, 1.00);
-    expect(
-      designPortalFrame(_input.copyWith(ductility: PortalDuctility.sufficient))
-          .joint
-          .lambda,
-      1.25,
-    );
+    expect(one.joint.lambda, 1.00);
+    expect(two.joint.lambda, 1.25);
     // The type still decides k_j: table 6-15's two columns.
-    expect(limited.joint.kj, 1.6);
+    expect(one.joint.kj, 2.0);
+    expect(two.joint.kj, 1.6);
   });
 
   test('sufficient ductility raises lambda to 1.25 and only steel scales', () {
     final one = designPortalFrame(_input);
     final two = designPortalFrame(
-      _input.copyWith(ductility: PortalDuctility.sufficient),
+      _input.copyWith(jointType: PortalDuctility.sufficient.jointType),
     );
     final steelOne = one.joint.qUjhFromTopKN + one.joint.qUColKN;
     final steelTwo = two.joint.qUjhFromTopKN + two.joint.qUColKN;
