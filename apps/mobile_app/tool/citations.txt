@@ -844,3 +844,21 @@ open 9-6 = 6-9 «الخرسانة سابقة الصب» (Precast Concrete). p.6-
 Note: the comment at walls_engine.dart:624 that says 6-8-4-1 is 6-8-3-4 is itself
 unverified - the coupling-beam clause is 6-8-3-7 on p.6-95, and no 6-8-3-4 heading
 was read. Only the absence of 6-8-4 is established here.
+CORRECTION AND A CLOSED VERDICT, 24 Dec 14:02 EET. First the correction: in my previous
+note I read the footers of the coupling-beam pages as 6-95/6-96/6-97. They are
+6-93/6-94/6-95 - the 4 and the 6 in the scan look alike at 250 dpi, the same class of
+misread as the 6-8 duplicate. Every footer from PDF 279 to 289 was re-read at 300 dpi in
+one strip: p.6-86, 6-87, 6-88, 6-89, 6-90, 6-91, 6-92, 6-93, 6-94, 6-95, 6-96. The verdict
+does not change, the pages do.
+6-8-3-4 DOES EXIST: p.6-92 (PDF 285) prints 4-3-8-6 = 6-8-3-4 «مقاومة الانحناء لحوائط
+القص» with items أ (ultimate strength method per 4-2-1), ب (distributed vertical steel
+plus concentrated end steel) and ج (flexural strength not less than the cracking moment
+or the maximum moment on the section). Below it on the same page, 5-3-8-6 = 6-8-3-5
+«مقاومة القص لحوائط القص» with Eq [6-65]
+q_umax = (0.9 alpha_c sqrt(f_cu/gamma_c) + mu_st f_y/gamma_s) <= 0.55 sqrt(f_cu/gamma_c).
+So the app's 6-8-4-1 maps to a real clause, 6-8-3-4 on p.6-92. What does not exist is
+6-8-4 itself: p.6-93 prints 6-8-3-6 and 6-8-3-7, p.6-94 finishes 6-8-3-7 with Eq [6-66]
+and opens 6-9 «الخرسانة سابقة الصب», p.6-95 opens 6-9-1 «عام».
+Also transcribed from the pages: 6-8-3-3 «تسليح حوائط القص» and 6-8-3-3-1 «التسليح الرأسي
+الموزع» on p.6-91 (PDF 284), the latter setting 0.25 % minimum vertical steel on each
+face, bar diameter not less than 10 mm and spacing not more than 200 mm.
