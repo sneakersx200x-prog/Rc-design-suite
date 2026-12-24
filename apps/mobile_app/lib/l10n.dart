@@ -2177,6 +2177,7 @@ const Map<String, String> _ar = {
   'mm': 'مم',
   'drives the plain concrete quantity': 'بيحدد كمية الخرسانة العادية',
   'Assumed thickness for soil pressure': 'السماكة المفترضة لضغط التربة',
+  'Cover and bar diameter': 'الغطاء وقطر السيخ',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
