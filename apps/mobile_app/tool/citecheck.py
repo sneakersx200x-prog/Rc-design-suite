@@ -185,6 +185,21 @@ def selftest():
     return 0
 
 
+def read_codes(path):
+    """The code each file's citations belong to, by path."""
+    codes = {}
+    if not path.exists():
+        return codes
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) >= 2 and parts[1] in ("201", "203"):
+            codes[parts[0]] = parts[1]
+    return codes
+
+
 def read_baseline(path):
     """The unread citations that were already there, and how many places cite them.
 
@@ -200,13 +215,15 @@ def read_baseline(path):
         if not line or line.startswith("#"):
             continue
         parts = line.split()
-        if len(parts) != 2 or not parts[1].isdigit():
+        # code, clause, count. A row without a code is an error, not a default:
+        # a default code is how 52 wind citations became concrete citations.
+        if len(parts) != 3 or not parts[2].isdigit():
             continue
-        base[parts[0]] = int(parts[1])
+        base[(parts[0], parts[1])] = int(parts[2])
     return base
 
 
-def compare_baseline(unknown, base, allow):
+def compare_baseline(unknown, base, allow, code_of=None):
     """What the baseline says about this run: (new, grown, vanished).
 
     Three failures, and each is a different mistake. A number that is not on
@@ -216,18 +233,20 @@ def compare_baseline(unknown, base, allow):
     registered is a line deleted to make the list shorter.
     """
     counts = {}
-    for _, _, number in unknown:
-        counts[number] = counts.get(number, 0) + 1
-    new = sorted(n for n in counts if n not in base)
-    grown = sorted((n, base[n], c) for n, c in counts.items() if n in base and c > base[n])
-    vanished = sorted(n for n in base if n not in counts and n not in allow)
+    for f, _, number in unknown:
+        key = ((code_of(f) if code_of else "203"), number)
+        counts[key] = counts.get(key, 0) + 1
+    new = sorted(k for k in counts if k not in base)
+    grown = sorted((k, base[k], c) for k, c in counts.items() if k in base and c > base[k])
+    vanished = sorted(k for k in base if k not in counts and k[1] not in allow)
     return new, grown, vanished
 
 
-def write_baseline(path, unknown):
+def write_baseline(path, unknown, code_of=None):
     counts = {}
-    for _, _, number in unknown:
-        counts[number] = counts.get(number, 0) + 1
+    for f, _, number in unknown:
+        key = ((code_of(f) if code_of else "203"), number)
+        counts[key] = counts.get(key, 0) + 1
     lines = [
         "# The citations that are in the code and have not been read in the print yet.",
         "#",
@@ -246,7 +265,7 @@ def write_baseline(path, unknown):
         "#",
         "# Regenerate with: python3 tool/citecheck.py --write-baseline",
     ]
-    lines += [f"{n} {counts[n]}" for n in sorted(counts)]
+    lines += [f"{code} {n} {counts[(code, n)]}" for code, n in sorted(counts)]
     path.write_text("\n".join(lines) + "\n")
 
 
@@ -255,6 +274,7 @@ def main():
     ap.add_argument("--root", default="lib")
     ap.add_argument("--allow", default="tool/citations.txt")
     ap.add_argument("--baseline", default="tool/citation-baseline.txt")
+    ap.add_argument("--codes", default="tool/citation-codes.txt")
     ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument(
         "--list",
@@ -269,14 +289,40 @@ def main():
 
     verified, pending, workbook, printed, absent = read_allow(pathlib.Path(args.allow))
     allow = verified | pending | set(workbook) | printed | absent
+    codes = read_codes(pathlib.Path(args.codes))
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
     unknown = []
+    nocode = []
+    wrongcode = []
     seen = set()
+
+    def code_of(f):
+        """The code a citation belongs to, or None when nothing declares one.
+
+        Declared by file first. Otherwise it is ECP 203 when the number is in
+        the register, because the register was read in the 203 print - that is
+        the register's premise, not a default for a number nobody has read. A
+        number in no register has no code and is reported, never assumed.
+        """
+        return codes.get(f.as_posix())
+
     for f in files:
         text = f.read_text(encoding="utf-8")
         for number, line in citations_in(text):
             seen.add(number)
+            declared = code_of(f)
+            if declared == "201":
+                # A wind clause is never verified by the concrete register: 203's
+                # 7-6-5 is a prestressing anchor plate, and matching it would
+                # pass a wind citation against the wrong book.
+                if number in allow:
+                    wrongcode.append((f, line, number))
+                unknown.append((f, line, number))
+                continue
+            if declared is None and number not in allow:
+                nocode.append((f, line, number))
+                continue
             if number in FORBIDDEN:
                 bad.append((f, line, number))
             elif allow and number not in allow:
@@ -309,14 +355,25 @@ def main():
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:
-        print(f"  UNREAD  {f}:{line}  {number} - on neither list in {args.allow}")
+        code = code_of(f) or "203"
+        print(f"  UNREAD  {f}:{line}  {number} - ECP {code}, on neither list in {args.allow}")
+    for f, line, number in nocode:
+        print(
+            f"  NO CODE {f}:{line}  {number} - no code declares this number; "
+            f"add the file to {args.codes} after reading which book it is"
+        )
+    for f, line, number in wrongcode:
+        print(
+            f"  WRONG BOOK {f}:{line}  {number} - this file cites ECP 201, and "
+            f"the number is in the 203 register: 203's chapter 7 is detailing"
+        )
     baseline_path = pathlib.Path(args.baseline)
     if args.write_baseline:
-        write_baseline(baseline_path, unknown)
+        write_baseline(baseline_path, unknown, code_of)
         print(f"\nbaseline written: {len(unknown)} citation(s) to {baseline_path}")
         return 0 if not bad else 1
     base = read_baseline(baseline_path)
-    new, grown, vanished = compare_baseline(unknown, base, allow)
+    new, grown, vanished = compare_baseline(unknown, base, allow, code_of)
     if bad:
         print(f"\n{len(bad)} citation(s) name a clause that does not exist")
         return 1
@@ -331,15 +388,18 @@ def main():
             f"\n{len(unknown)} citation(s) are on neither list, "
             f"and {len(base)} clause number(s) are on the baseline"
         )
-    for number in new:
-        print(f"  NEW     {number} - cited, not read, and not on the baseline")
-    for number, was, now in grown:
-        print(f"  GREW    {number} - {was} place(s) on the baseline, {now} now")
-    for number in vanished:
+    for code, number in new:
+        print(f"  NEW     ECP {code} {number} - cited, not read, and not on the baseline")
+    for (code, number), was, now in grown:
+        print(f"  GREW    ECP {code} {number} - {was} place(s) on the baseline, {now} now")
+    for code, number in vanished:
         print(
-            f"  GONE    {number} - on the baseline, no longer cited, and not registered"
+            f"  GONE    ECP {code} {number} - on the baseline, no longer cited, "
+            f"and not registered"
         )
     if empty:
+        return 1
+    if nocode or wrongcode:
         return 1
     if new or grown or vanished:
         return 1

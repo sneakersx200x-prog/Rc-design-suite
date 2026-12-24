@@ -1,0 +1,106 @@
+# Which code each file's citations belong to. Exhaustive: every file under lib/
+# that cites a clause is listed here, and a file that cites and is not listed
+# fails rather than inheriting a code.
+#
+# ECP 203/2025's chapter 7 is «التفاصيل الإنشائية», detailing: its 7-6 is
+# prestressed-concrete detailing and ends at 7-6-6. The wind loads are chapter 7
+# of ECP 201/2012, «أحمال الرياح على المباني والمنشآت», where 7-6-5 is fences and
+# billboards, 7-6-9 canopies and 7-6-11 lattice frames. Two different books, two
+# different chapter sevens, and the same shape of number - so the code is a
+# property of the citation and not of the number.
+#
+# The five wind files are 201 on the register agent's reading of ECP 203's
+# contents and ECP 201's index. Every other file designs to ECP 203, which is the
+# code this app is written against and the code the register was read in.
+#
+# path  code  citations
+lib/aggregate_engine.dart 203 4
+lib/aggregate_screen.dart 203 3
+lib/app_state.dart 203 1
+lib/bar_schedules.dart 203 10
+lib/bar_schedules_screen.dart 203 3
+lib/beam_design.dart 203 20
+lib/beam_engine.dart 203 47
+lib/beam_interaction.dart 203 2
+lib/beam_line_screen.dart 203 8
+lib/beam_loads.dart 203 4
+lib/beam_span.dart 203 1
+lib/beam_verdict.dart 203 1
+lib/charts_screen.dart 203 5
+lib/column_brace_checklist.dart 203 2
+lib/column_engine.dart 203 12
+lib/column_interaction.dart 203 4
+lib/column_screen.dart 203 6
+lib/combination_engine.dart 203 3
+lib/combined_footing_engine.dart 203 7
+lib/combined_footing_screen.dart 203 1
+lib/cover_inputs.dart 203 5
+lib/design/element_status.dart 203 1
+lib/design/home_premium.dart 203 1
+lib/design/pi_extension_rows.dart 203 1
+lib/development_length.dart 203 16
+lib/dxf/footing_dxf.dart 203 2
+lib/dxf/pile_cap_dxf.dart 203 1
+lib/dxf/stair_dxf.dart 203 3
+lib/equation_rows.dart 203 11
+lib/family_verdict.dart 203 8
+lib/flange_width.dart 203 14
+lib/footing_engine.dart 203 20
+lib/footing_screen.dart 203 8
+lib/footings_project.dart 203 2
+lib/influence/hall_frame_view.dart 203 7
+lib/influence/joint_detail_painter.dart 203 2
+lib/influence/joint_shear.dart 203 13
+lib/l10n.dart 203 63
+lib/layout_engine.dart 203 48
+lib/layout_screen.dart 203 14
+lib/ld_code.dart 203 11
+lib/panel_screen.dart 203 2
+lib/pending_clauses.dart 203 4
+lib/pi_extension.dart 203 1
+lib/pile_cap_engine.dart 203 14
+lib/pile_cap_screen.dart 203 1
+lib/portal_frame_engine.dart 203 30
+lib/portal_frame_screen.dart 203 9
+lib/punching_engine.dart 203 14
+lib/punching_screen.dart 203 10
+lib/report/combined_footing_pdf.dart 203 11
+lib/report/footing_pdf.dart 203 10
+lib/report/pile_cap_pdf.dart 203 25
+lib/report/punch_pdf.dart 203 14
+lib/report/schedule_pdf.dart 203 3
+lib/report/slab_pdf.dart 203 4
+lib/report/slab_report.dart 203 2
+lib/report/stair_pdf.dart 203 6
+lib/report/thickness_sentence.dart 203 2
+lib/report/wall_pdf.dart 203 7
+lib/ribbed_screen.dart 203 11
+lib/ribbed_slab.dart 203 41
+lib/schedule_engine.dart 203 10
+lib/schedule_screen.dart 203 1
+lib/seismic_engine.dart 203 73
+lib/seismic_zones.dart 203 2
+lib/slab_deflection.dart 203 14
+lib/slab_engine.dart 203 13
+lib/slab_thickness_path.dart 203 36
+lib/slab_two_way.dart 203 7
+lib/slab_two_way_tables.dart 203 1
+lib/slabs_screen.dart 203 8
+lib/spacing_check.dart 203 1
+lib/stair_detailing.dart 203 34
+lib/stair_engine.dart 203 7
+lib/stair_space.dart 203 3
+lib/stairs_screen.dart 203 13
+lib/stirrup_detail.dart 203 2
+lib/torsion_engine.dart 203 32
+lib/torsion_screen.dart 203 11
+lib/wall_editor.dart 203 4
+lib/wall_engine.dart 203 23
+lib/wall_interaction.dart 203 2
+lib/walls_engine.dart 203 53
+lib/walls_screen.dart 203 11
+lib/wind_card.dart 201 2
+lib/wind_engine.dart 201 12
+lib/wind_screen.dart 201 8
+lib/wind_special.dart 201 29
+lib/wind_tables.dart 201 1
