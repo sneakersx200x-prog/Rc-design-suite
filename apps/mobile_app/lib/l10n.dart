@@ -12,7 +12,8 @@ const Map<String, String> _ar = {
   'Allowable bearing pressure': 'ضغط التحمّل المسموح',
   'Footings screen': 'شاشة القواعد',
   'Combined footing haunch thickness': 'سمك شطفة القاعدة المشتركة',
-  'Footings screen, beside the single footing haunch': 'شاشة القواعد، جنب شطفة القاعدة المنفصلة',
+  'Footings screen, beside the single footing haunch':
+      'شاشة القواعد، جنب شطفة القاعدة المنفصلة',
   'Concrete and steel grades': 'رتبة الخرسانة والحديد',
   'Concrete mix screen': 'شاشة الخلطة',
   'Open': 'افتح',
@@ -23,7 +24,8 @@ const Map<String, String> _ar = {
   'resultant outside the middle third': 'المحصلة خارج الثلث الأوسط',
   'The footing to scale': 'القاعدة بمقياس رسم',
   'Haunch mm, combined': 'سمك الشطفة، قاعدة مشتركة',
-  'No combined footing is designed: {0} missing.': 'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
+  'No combined footing is designed: {0} missing.':
+      'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
   'Hoop diameter': 'قطر الكانة',
@@ -32,9 +34,11 @@ const Map<String, String> _ar = {
   'Hoops across the joint': 'عدد الكانات على عمق الوصلة',
   'Joint depth tied': 'عمق الوصلة المربوط',
   'Confinement, 0.75 of the joint face': 'الإحاطة، ٠٫٧٥ من وش الوصلة',
-  'Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.': 'معادلة [٦-٥٨] مش متحققة: حل البند هو توسيع الوصلة، مش زيادة حديد.',
+  'Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.':
+      'معادلة [٦-٥٨] مش متحققة: حل البند هو توسيع الوصلة، مش زيادة حديد.',
   'It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.': 'محتاجة A_j = {0} مم²، يعني b_j = {1} مم، واللي عند عمق العمود ده معناه كمرة بعرض {2} مم أو عمود بعمق {3} مم.',
-  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، بند ٦-٦ في ص.٦-٦٤.',
+  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.':
+      'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، بند ٦-٦ في ص.٦-٦٤.',
   'INFLUENCE LINES': 'خطوط التأثير',
   'LOAD DISTRIBUTION': 'توزيع الأحمال',
   'A unit load walks the bay and the frame is solved at every position. The line is the answer per kN of live load at that place: its peak says where to put the live load, and its sign says whether that place helps or hurts.': 'حمل وحدة بيمشي على البحر والإطار بيتحل عند كل موضع. الخط هو النتيجة لكل كيلونيوتن حيّ عند المكان ده: أعلى قيمة بتقول حطّ الحي فين، وإشارتها بتقول المكان ده بيساعد ولا بيضر.',
@@ -49,8 +53,10 @@ const Map<String, String> _ar = {
   'left': 'شمال',
   'right': 'يمين',
   'Dead + live over the whole bay': 'دائم + حيّ على البحر كله',
-  'Dead everywhere, live on the left half': 'دائم على البحر كله، وحيّ على النصف الشمال',
-  'Dead everywhere, live on the right half': 'دائم على البحر كله، وحيّ على النصف اليمين',
+  'Dead everywhere, live on the left half':
+      'دائم على البحر كله، وحيّ على النصف الشمال',
+  'Dead everywhere, live on the right half':
+      'دائم على البحر كله، وحيّ على النصف اليمين',
   'Live on one half puts {0} of the load on the loaded column, against {1} on the full span.': 'الحيّ على نصف واحد بيحمّل عموده {0} من الحمل، مقابل {1} لما يكون على البحر كله.',
   'M midspan': 'عزم منتصف البحر',
   'M joint': 'عزم الوصلة',

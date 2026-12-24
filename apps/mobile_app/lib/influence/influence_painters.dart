@@ -351,12 +351,8 @@ class BeamSketchPainter extends CustomPainter {
   /// on the beam, and how tall it is at each end. A pure function of the load,
   /// the box and the largest intensity on the beam, so a test can hold the
   /// drawing to the load instead of to a screenshot.
-  static ({double x1, double x2, double y1, double y2, double baseY}) distributedOutline(
-    BeamBox box,
-    BeamLoad l,
-    double length,
-    double peakW,
-  ) {
+  static ({double x1, double x2, double y1, double y2, double baseY})
+  distributedOutline(BeamBox box, BeamLoad l, double length, double peakW) {
     const height = 34.0;
     final x1 = box.xOf(l.x1, length);
     final x2 = box.xOf(l.x2, length);
@@ -476,7 +472,13 @@ class BeamSketchPainter extends CustomPainter {
       ..color = colors.load
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
-    canvas.drawArc(Rect.fromCircle(center: c, radius: radius), 0.5, 4.2, false, p);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: radius),
+      0.5,
+      4.2,
+      false,
+      p,
+    );
     labels.add(
       LabelRequest(
         text: 'M = ${fmt(l.m)} kNm',
@@ -821,10 +823,8 @@ class TrussBox {
       Offset(originX + (x - minX) * scale, originY - (y - minY) * scale);
 
   /// The position in metres of a point in the panel.
-  ({double x, double y}) metresOf(Offset p) => (
-    x: minX + (p.dx - originX) / scale,
-    y: minY + (originY - p.dy) / scale,
-  );
+  ({double x, double y}) metresOf(Offset p) =>
+      (x: minX + (p.dx - originX) / scale, y: minY + (originY - p.dy) / scale);
 }
 
 class TrussPainter extends CustomPainter {

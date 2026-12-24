@@ -63,8 +63,7 @@ void main() {
     expect(stair.spanM * 1000, isNot(closeTo(1.05 * clearMm, 1e-6)));
   });
 
-  test('the slab span stops at centre-to-centre when clear + thickness runs past it',
-      () {
+  test('the slab span stops at centre-to-centre when clear + thickness runs past it', () {
     // 3.00 m clear, a 500 mm waist: clear + thickness = 3500, past the 3300 cap.
     final stair = StairEngine.run(
       const StairInput(

@@ -161,8 +161,12 @@ class _CombinedPainter extends CustomPainter {
         centre: true,
       );
       // Its centre line, which is what the resultant is measured from.
-      _dashed(canvas, Offset((x1 + x2) / 2, baseTop - colH - 8),
-          Offset((x1 + x2) / 2, baseBottom + 6), dash);
+      _dashed(
+        canvas,
+        Offset((x1 + x2) / 2, baseTop - colH - 8),
+        Offset((x1 + x2) / 2, baseBottom + 6),
+        dash,
+      );
     }
 
     column(a1Mm, c1xMm, 'C1');
@@ -170,10 +174,20 @@ class _CombinedPainter extends CustomPainter {
 
     // The centroid: the middle of the base, dashed, labelled.
     final mid = xOf(lMm / 2);
-    _dashed(canvas, Offset(mid, baseTop - colH - 14),
-        Offset(mid, baseBottom + 10), dash);
-    _text(canvas, 'centre', Offset(mid, baseBottom + 14),
-        size: 8.5, color: muted, centre: true);
+    _dashed(
+      canvas,
+      Offset(mid, baseTop - colH - 14),
+      Offset(mid, baseBottom + 10),
+      dash,
+    );
+    _text(
+      canvas,
+      'centre',
+      Offset(mid, baseBottom + 14),
+      size: 8.5,
+      color: muted,
+      centre: true,
+    );
 
     // The resultant, where it lands, measured from column 1's centre.
     final c1Centre = a1Mm;
@@ -187,7 +201,11 @@ class _CombinedPainter extends CustomPainter {
       ..color = resColour;
     // An arrow from above down to the base.
     final arrowTop = baseTop - colH - 20;
-    canvas.drawLine(Offset(xRes, arrowTop), Offset(xRes, baseTop + 2), resPaint);
+    canvas.drawLine(
+      Offset(xRes, arrowTop),
+      Offset(xRes, baseTop + 2),
+      resPaint,
+    );
     final head = Path()
       ..moveTo(xRes - 5, baseTop - 6)
       ..lineTo(xRes, baseTop + 2)
@@ -202,7 +220,6 @@ class _CombinedPainter extends CustomPainter {
       centre: true,
       bold: true,
     );
-
 
     // The pressure under the base: the trapezoid the engine computed, qMax at
     // one edge and qMin at the other. Linear only while the resultant is inside
@@ -226,13 +243,19 @@ class _CombinedPainter extends CustomPainter {
       ..lineTo(xOf(lMm), qTop + maxH)
       ..close();
     canvas.drawPath(trap, Paint()..color = accent.withValues(alpha: 0.10));
-    canvas.drawPath(trap, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..color = accent.withValues(alpha: 0.85));
+    canvas.drawPath(
+      trap,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = accent.withValues(alpha: 0.85),
+    );
     // The baseline it sits on.
-    canvas.drawLine(Offset(xOf(0), qTop + maxH),
-        Offset(xOf(lMm), qTop + maxH), soft);
+    canvas.drawLine(
+      Offset(xOf(0), qTop + maxH),
+      Offset(xOf(lMm), qTop + maxH),
+      soft,
+    );
 
     // Arrows, because a filled trapezoid says how much and not which way: the
     // soil pushes up on the base, and the sheet draws the same arrows for the
@@ -256,12 +279,29 @@ class _CombinedPainter extends CustomPainter {
       canvas.drawPath(head, arrow);
     }
 
-    _text(canvas, _f(qMax), Offset(xOf(0) - 6, leftY - 6),
-        size: 9, color: accent, alignRight: true);
-    _text(canvas, _f(qMin), Offset(xOf(lMm) + 6, rightY - 6),
-        size: 9, color: accent);
-    _text(canvas, 'kN/m²', Offset(xOf(lMm / 2), qTop + maxH + 4),
-        size: 8, color: muted, centre: true);
+    _text(
+      canvas,
+      _f(qMax),
+      Offset(xOf(0) - 6, leftY - 6),
+      size: 9,
+      color: accent,
+      alignRight: true,
+    );
+    _text(
+      canvas,
+      _f(qMin),
+      Offset(xOf(lMm) + 6, rightY - 6),
+      size: 9,
+      color: accent,
+    );
+    _text(
+      canvas,
+      'kN/m²',
+      Offset(xOf(lMm / 2), qTop + maxH + 4),
+      size: 8,
+      color: muted,
+      centre: true,
+    );
 
     // Dimensions: the length under everything, the column spacing inside it.
     // Dimensions, one row each, under everything: the length, the column
@@ -271,10 +311,24 @@ class _CombinedPainter extends CustomPainter {
     final c2Centre = lMm - a2Mm;
     final dimY = qTop + maxH + 26;
     _dimension(canvas, xOf(0), xOf(lMm), dimY, _f(lMm, 0), soft, muted);
-    _dimension(canvas, xOf(c1Centre), xOf(c2Centre), dimY + 18,
-        _f(spacingMm, 0), soft, muted);
-    _dimension(canvas, xOf(c1Centre), xRes, dimY + 36,
-        _f(resultantFromC1Mm, 0), soft, resColour);
+    _dimension(
+      canvas,
+      xOf(c1Centre),
+      xOf(c2Centre),
+      dimY + 18,
+      _f(spacingMm, 0),
+      soft,
+      muted,
+    );
+    _dimension(
+      canvas,
+      xOf(c1Centre),
+      xRes,
+      dimY + 36,
+      _f(resultantFromC1Mm, 0),
+      soft,
+      resColour,
+    );
   }
 
   String _f(double v, [int places = 0]) => v.toStringAsFixed(places);
@@ -292,13 +346,26 @@ class _CombinedPainter extends CustomPainter {
     }
   }
 
-  void _dimension(Canvas canvas, double x1, double x2, double y, String label,
-      Paint p, Color colour) {
+  void _dimension(
+    Canvas canvas,
+    double x1,
+    double x2,
+    double y,
+    String label,
+    Paint p,
+    Color colour,
+  ) {
     canvas.drawLine(Offset(x1, y), Offset(x2, y), p);
     canvas.drawLine(Offset(x1, y - 3), Offset(x1, y + 3), p);
     canvas.drawLine(Offset(x2, y - 3), Offset(x2, y + 3), p);
-    _text(canvas, label, Offset((x1 + x2) / 2, y - 12),
-        size: 8.5, color: colour, centre: true);
+    _text(
+      canvas,
+      label,
+      Offset((x1 + x2) / 2, y - 12),
+      size: 8.5,
+      color: colour,
+      centre: true,
+    );
   }
 
   void _text(

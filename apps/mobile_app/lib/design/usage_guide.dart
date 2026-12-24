@@ -98,7 +98,9 @@ class UsageGuideRow extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => UsageGuideScreen(guide: guide)),
+          MaterialPageRoute<void>(
+            builder: (_) => UsageGuideScreen(guide: guide),
+          ),
         ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),

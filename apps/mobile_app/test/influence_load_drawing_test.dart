@@ -79,10 +79,7 @@ void main() {
       expect(o.baseY - o.y1, closeTo(34, 1e-9));
       expect(o.baseY - o.y2, closeTo(34 * 5 / 20, 1e-9));
       // And the ratio of the heights is the ratio of the intensities.
-      expect(
-        (o.baseY - o.y1) / (o.baseY - o.y2),
-        closeTo(20 / 5, 1e-9),
-      );
+      expect((o.baseY - o.y1) / (o.baseY - o.y2), closeTo(20 / 5, 1e-9));
     });
 
     test('a partial length load is drawn over its own part of the beam', () {
@@ -105,14 +102,17 @@ void main() {
       expect(big.m.abs(), greaterThan(small.m.abs()));
     });
 
-    test('the reactions the screen prints are the equilibrium of that load', () {
-      const a = 2.5;
-      const p = 10.0;
-      final s = solveBeam(_model(const [BeamLoad.point(a, p)]));
-      expect(s.reactions[0], closeTo(p * (_length - a) / _length, 1e-9));
-      expect(s.reactions[1], closeTo(p * a / _length, 1e-9));
-      expect(s.reactions[0] + s.reactions[1], closeTo(p, 1e-9));
-    });
+    test(
+      'the reactions the screen prints are the equilibrium of that load',
+      () {
+        const a = 2.5;
+        const p = 10.0;
+        final s = solveBeam(_model(const [BeamLoad.point(a, p)]));
+        expect(s.reactions[0], closeTo(p * (_length - a) / _length, 1e-9));
+        expect(s.reactions[1], closeTo(p * a / _length, 1e-9));
+        expect(s.reactions[0] + s.reactions[1], closeTo(p, 1e-9));
+      },
+    );
 
     test('a combination of loads: the reactions are their sum', () {
       final s = solveBeam(
@@ -141,7 +141,10 @@ void main() {
         sections: [_length / 2],
       ).moments.first;
       final fixed = influenceLines(
-        _model(const [], supports: const [SupportKind.fixed, SupportKind.roller]),
+        _model(
+          const [],
+          supports: const [SupportKind.fixed, SupportKind.roller],
+        ),
         sections: [_length / 2],
       ).moments.first;
       // A fixed end carries hogging, so the midspan ordinate is smaller: the
@@ -163,7 +166,10 @@ void main() {
         ),
         sections: const [3.0],
       );
-      expect(two.moments.first.maxValue, isNot(closeTo(single.moments.first.maxValue, 1e-3)));
+      expect(
+        two.moments.first.maxValue,
+        isNot(closeTo(single.moments.first.maxValue, 1e-3)),
+      );
     });
   });
 

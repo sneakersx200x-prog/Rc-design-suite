@@ -43,12 +43,7 @@ class PortalDrawColors {
   final Color ink, faint, accent, dead, live, background;
 }
 
-TextPainter _tp(
-  String text,
-  Color colour,
-  double size, {
-  bool bold = false,
-}) {
+TextPainter _tp(String text, Color colour, double size, {bool bold = false}) {
   final tp = TextPainter(
     text: TextSpan(
       text: text,
@@ -142,12 +137,20 @@ class PortalFramePainter extends CustomPainter {
     final ground = Paint()
       ..color = colors.faint.withValues(alpha: 0.7)
       ..strokeWidth = 1;
-    canvas.drawLine(Offset(margin - 6, groundY), Offset(size.width - margin + 6, groundY), ground);
+    canvas.drawLine(
+      Offset(margin - 6, groundY),
+      Offset(size.width - margin + 6, groundY),
+      ground,
+    );
     for (final cx in [0.0, span]) {
       final px = x(cx);
       if (i.base == PortalBase.fixed) {
         // A fixed base: a line with hatching under it.
-        canvas.drawLine(Offset(px - 12, groundY), Offset(px + 12, groundY), ground);
+        canvas.drawLine(
+          Offset(px - 12, groundY),
+          Offset(px + 12, groundY),
+          ground,
+        );
         for (var k = -12.0; k <= 12.0; k += 6) {
           canvas.drawLine(
             Offset(px + k, groundY),
@@ -162,7 +165,10 @@ class PortalFramePainter extends CustomPainter {
           ..lineTo(px - 8, groundY + 11)
           ..lineTo(px + 8, groundY + 11)
           ..close();
-        canvas.drawPath(path, Paint()..color = colors.faint.withValues(alpha: 0.7));
+        canvas.drawPath(
+          path,
+          Paint()..color = colors.faint.withValues(alpha: 0.7),
+        );
         for (final dx in [-4.0, 4.0]) {
           canvas.drawCircle(
             Offset(px + dx, groundY + 14),
@@ -193,7 +199,8 @@ class PortalFramePainter extends CustomPainter {
         }
       }
       // The intensities, above the arrows, right of the bay's middle.
-      final label = 'w  ${dead.toStringAsFixed(0)} + ${live.toStringAsFixed(0)}  kN/m';
+      final label =
+          'w  ${dead.toStringAsFixed(0)} + ${live.toStringAsFixed(0)}  kN/m';
       final tp = _tp(label, colors.ink, 9.5, bold: true);
       tp.paint(canvas, Offset(x(span / 2) - tp.width / 2, 2));
     }
@@ -287,7 +294,10 @@ class PortalFramePainter extends CustomPainter {
     }
     final tp = _tp(text, colour, 8.5);
     if (vertical) {
-      tp.paint(canvas, Offset(a.dx - tp.width - 4, (a.dy + b.dy) / 2 - tp.height / 2));
+      tp.paint(
+        canvas,
+        Offset(a.dx - tp.width - 4, (a.dy + b.dy) / 2 - tp.height / 2),
+      );
     } else {
       tp.paint(canvas, Offset((a.dx + b.dx) / 2 - tp.width / 2, a.dy + 3));
     }
@@ -372,7 +382,10 @@ class PortalInfluencePainter extends CustomPainter {
     }
     fill.lineTo(px(line.positions.last), py(0));
     fill.close();
-    canvas.drawPath(fill, Paint()..color = colors.accent.withValues(alpha: 0.14));
+    canvas.drawPath(
+      fill,
+      Paint()..color = colors.accent.withValues(alpha: 0.14),
+    );
     canvas.drawPath(
       path,
       Paint()
@@ -400,11 +413,7 @@ class PortalInfluencePainter extends CustomPainter {
       canvas,
       Offset(labelX, (above ? peakAt.dy - label.height - 3 : peakAt.dy + 3)),
     );
-    final xLabel = _tp(
-      'x = ${peakX.toStringAsFixed(2)} m',
-      colors.faint,
-      8.5,
-    );
+    final xLabel = _tp('x = ${peakX.toStringAsFixed(2)} m', colors.faint, 8.5);
     xLabel.paint(
       canvas,
       Offset(
@@ -426,11 +435,7 @@ class PortalInfluencePainter extends CustomPainter {
         canvas.drawLine(Offset(lx, yy), Offset(lx, yy + 3), dash);
       }
       final v = line.at(at);
-      canvas.drawCircle(
-        Offset(lx, py(v)),
-        2.4,
-        Paint()..color = colors.live,
-      );
+      canvas.drawCircle(Offset(lx, py(v)), 2.4, Paint()..color = colors.live);
     }
 
     // The bay's ends.

@@ -90,13 +90,11 @@ class PortalSolve {
   double get equilibriumRatio =>
       totalLoadKN.abs() < 1e-9 ? 1 : totalReactionKN / totalLoadKN;
 
-  double get leftShare => totalReactionKN.abs() < 1e-9
-      ? 0
-      : leftAxialKN / totalReactionKN;
+  double get leftShare =>
+      totalReactionKN.abs() < 1e-9 ? 0 : leftAxialKN / totalReactionKN;
 
-  double get rightShare => totalReactionKN.abs() < 1e-9
-      ? 0
-      : rightAxialKN / totalReactionKN;
+  double get rightShare =>
+      totalReactionKN.abs() < 1e-9 ? 0 : rightAxialKN / totalReactionKN;
 }
 
 /// The one-bay, one-storey frame solved under the loads given.
@@ -381,12 +379,7 @@ PortalInfluenceSet portalInfluenceLines(
       midspan,
     ),
     jointMoment: PortalInfluenceLine('M joint', 'kN·m/kN', positions, joint),
-    columnMoment: PortalInfluenceLine(
-      'M column',
-      'kN·m/kN',
-      positions,
-      column,
-    ),
+    columnMoment: PortalInfluenceLine('M column', 'kN·m/kN', positions, column),
     columnShear: PortalInfluenceLine('Q column', 'kN/kN', positions, shear),
     leftReaction: PortalInfluenceLine('R left', 'kN/kN', positions, left),
     rightReaction: PortalInfluenceLine('R right', 'kN/kN', positions, right),
@@ -441,12 +434,10 @@ class PortalLoadDistribution {
   double get totalLoadKN => (deadKNm + liveKNm) * spanM;
 
   /// The largest axial each column has to carry, over the three cases.
-  double get governingLeftKN => cases
-      .map((c) => c.leftKN)
-      .reduce((a, b) => a > b ? a : b);
-  double get governingRightKN => cases
-      .map((c) => c.rightKN)
-      .reduce((a, b) => a > b ? a : b);
+  double get governingLeftKN =>
+      cases.map((c) => c.leftKN).reduce((a, b) => a > b ? a : b);
+  double get governingRightKN =>
+      cases.map((c) => c.rightKN).reduce((a, b) => a > b ? a : b);
 
   /// The governing column's share of the whole load, as a fraction.
   double get governingShare {
@@ -472,24 +463,15 @@ PortalLoadDistribution portalLoadDistribution(PortalFrameInput input) {
 
   final symmetric = solvePortalFrame(
     input,
-    udls: [
-      PortalUdl(0, l, dead),
-      PortalUdl(0, l, live),
-    ],
+    udls: [PortalUdl(0, l, dead), PortalUdl(0, l, live)],
   );
   final left = solvePortalFrame(
     input,
-    udls: [
-      PortalUdl(0, l, dead),
-      PortalUdl(0, l / 2, live),
-    ],
+    udls: [PortalUdl(0, l, dead), PortalUdl(0, l / 2, live)],
   );
   final right = solvePortalFrame(
     input,
-    udls: [
-      PortalUdl(0, l, dead),
-      PortalUdl(l / 2, l, live),
-    ],
+    udls: [PortalUdl(0, l, dead), PortalUdl(l / 2, l, live)],
   );
 
   return PortalLoadDistribution(

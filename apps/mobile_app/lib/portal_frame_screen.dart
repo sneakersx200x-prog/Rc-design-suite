@@ -487,12 +487,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           const SizedBox(height: 6),
           _note(
             '${tr('Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.')} '
-            '${trf('It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.', [
-              d.hoops.ajNeededMm2.toStringAsFixed(0),
-              d.hoops.bjNeededMm.toStringAsFixed(0),
-              d.hoops.beamWidthNeededMm.toStringAsFixed(0),
-              (d.hoops.bjNeededMm - d.input.beamWidthMm).toStringAsFixed(0),
-            ])}',
+            '${trf('It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.', [d.hoops.ajNeededMm2.toStringAsFixed(0), d.hoops.bjNeededMm.toStringAsFixed(0), d.hoops.beamWidthNeededMm.toStringAsFixed(0), (d.hoops.bjNeededMm - d.input.beamWidthMm).toStringAsFixed(0)])}',
             p.fail,
           ),
         ],
@@ -593,11 +588,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           unit: 'm',
           onChanged: (v) => setState(() => _unitAtM = v),
         ),
-        _row(
-          tr('The line there'),
-          picked.at(unitAt),
-          picked.unit,
-        ),
+        _row(tr('The line there'), picked.at(unitAt), picked.unit),
         _row(tr('Peak'), picked.peakValue, picked.unit),
         _row(tr('Peak at'), picked.xAtPeak, 'm'),
         _row(tr('Lowest'), picked.minValue, picked.unit),
@@ -619,10 +610,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           '${distribution.governingLeftKN.toStringAsFixed(1)} / '
           '${distribution.governingRightKN.toStringAsFixed(1)} kN '
           '${tr('(left / right)')}. '
-          '${trf('Live on one half puts {0} of the load on the loaded column, against {1} on the full span.', [
-            '${(distribution.liveLeft.leftShare * 100).toStringAsFixed(1)}%',
-            '${(distribution.symmetric.leftShare * 100).toStringAsFixed(1)}%',
-          ])}',
+          '${trf('Live on one half puts {0} of the load on the loaded column, against {1} on the full span.', ['${(distribution.liveLeft.leftShare * 100).toStringAsFixed(1)}%', '${(distribution.symmetric.leftShare * 100).toStringAsFixed(1)}%'])}',
           p.muted,
         ),
       ],
@@ -634,9 +622,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     final p = context.palette;
     Widget cell(String text, {bool bold = false, Color? colour}) => Text(
       text,
-      style: _style(bold ? 10.5 : 10, colour ?? p.inkSoft).copyWith(
-        fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-      ),
+      style: _style(
+        bold ? 10.5 : 10,
+        colour ?? p.inkSoft,
+      ).copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w400),
     );
     Widget row(PortalLoadCase c, String name) {
       final left = c.leftKN;
@@ -650,8 +639,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             Row(
               children: [
                 Expanded(child: cell(name)),
-                cell('${left.toStringAsFixed(1)} / ${right.toStringAsFixed(1)} kN',
-                    bold: true),
+                cell(
+                  '${left.toStringAsFixed(1)} / ${right.toStringAsFixed(1)} kN',
+                  bold: true,
+                ),
               ],
             ),
             const SizedBox(height: 3),
@@ -662,7 +653,9 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    flex: total <= 0 ? 1 : (left / total * 1000).round().clamp(1, 999),
+                    flex: total <= 0
+                        ? 1
+                        : (left / total * 1000).round().clamp(1, 999),
                     child: Container(
                       decoration: BoxDecoration(
                         color: p.brand.withValues(alpha: 0.55),
@@ -674,7 +667,9 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                   ),
                   const SizedBox(width: 2),
                   Expanded(
-                    flex: total <= 0 ? 1 : (right / total * 1000).round().clamp(1, 999),
+                    flex: total <= 0
+                        ? 1
+                        : (right / total * 1000).round().clamp(1, 999),
                     child: Container(
                       decoration: BoxDecoration(
                         color: p.mutedDeep.withValues(alpha: 0.45),

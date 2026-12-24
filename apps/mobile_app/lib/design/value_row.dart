@@ -155,7 +155,9 @@ class _ValueRowState extends State<ValueRow> {
   void initState() {
     super.initState();
     if (widget.controller == null) {
-      _own = TextEditingController(text: formatNumber(widget.value ?? widget.min));
+      _own = TextEditingController(
+        text: formatNumber(widget.value ?? widget.min),
+      );
     }
     _last = parseNumber(_ctl.text) ?? widget.value ?? widget.min;
   }

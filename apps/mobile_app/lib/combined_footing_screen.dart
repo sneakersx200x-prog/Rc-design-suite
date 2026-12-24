@@ -183,46 +183,47 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   /// it printed key names in English inside an Arabic sentence while the rows
   /// printed the Arabic labels someone had written - two sources for one label,
   /// and whichever the reader saw was luck.
-  List<({String what, String where, Widget Function() screen})> get _missing => [
-      if (input.qAllKnm2 == null)
-        (
-          what: tr('Allowable bearing pressure'),
-          where: tr('Footings screen'),
-          screen: () => const FootingScreen(),
-        ),
-      if (haunchFromAppState().combinedFootingMm == null)
-        (
-          what: tr('Combined footing haunch thickness'),
-          where: tr('Footings screen, beside the single footing haunch'),
-          screen: () => const FootingScreen(),
-        ),
-      // One row, one key, one writer, one reader. The row that named both
-      // grades pointed at the concrete mix screen, which writes f_cu and not
-      // f_y - so it cleared half of what it named, and the steel grade is
-      // written on the slab screen. Two rows, two doors.
-      if (input.fcu == null)
-        (
-          what: tr('Concrete grade f_cu'),
-          where: tr('Concrete mix screen'),
-          screen: () => const AggregateScreen(),
-        ),
-      if (input.fy == null)
-        (
-          what: tr('Steel grade f_y'),
-          where: tr('Slab screen'),
-          screen: () => const SlabScreen(),
-        ),
-      // The cover the design will use. It was a name in the strip with no door,
-      // which is the family this screen has been shedding all day: the reader
-      // reads «cover» and has nowhere to go. The exposure class and the bar are
-      // entered on the concrete mix screen.
-      if (coverReadinessFromAppState().unset.isNotEmpty)
-        (
-          what: tr('Cover and bar diameter'),
-          where: tr('Concrete mix screen'),
-          screen: () => const AggregateScreen(),
-        ),
-    ];
+  List<({String what, String where, Widget Function() screen})>
+  get _missing => [
+    if (input.qAllKnm2 == null)
+      (
+        what: tr('Allowable bearing pressure'),
+        where: tr('Footings screen'),
+        screen: () => const FootingScreen(),
+      ),
+    if (haunchFromAppState().combinedFootingMm == null)
+      (
+        what: tr('Combined footing haunch thickness'),
+        where: tr('Footings screen, beside the single footing haunch'),
+        screen: () => const FootingScreen(),
+      ),
+    // One row, one key, one writer, one reader. The row that named both
+    // grades pointed at the concrete mix screen, which writes f_cu and not
+    // f_y - so it cleared half of what it named, and the steel grade is
+    // written on the slab screen. Two rows, two doors.
+    if (input.fcu == null)
+      (
+        what: tr('Concrete grade f_cu'),
+        where: tr('Concrete mix screen'),
+        screen: () => const AggregateScreen(),
+      ),
+    if (input.fy == null)
+      (
+        what: tr('Steel grade f_y'),
+        where: tr('Slab screen'),
+        screen: () => const SlabScreen(),
+      ),
+    // The cover the design will use. It was a name in the strip with no door,
+    // which is the family this screen has been shedding all day: the reader
+    // reads «cover» and has nowhere to go. The exposure class and the bar are
+    // entered on the concrete mix screen.
+    if (coverReadinessFromAppState().unset.isNotEmpty)
+      (
+        what: tr('Cover and bar diameter'),
+        where: tr('Concrete mix screen'),
+        screen: () => const AggregateScreen(),
+      ),
+  ];
 
   /// The strip's one-line summary, from the same rows: name and address, the
   /// words the reader will find on the row that clears it.
@@ -272,9 +273,9 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      appRoute<void>((_) => r.screen()),
-                    ),
+                    onPressed: () =>
+                        Navigator.of(context)
+                            .push(appRoute<void>((_) => r.screen())),
                     child: Text(tr('Open')),
                   ),
                 ],
@@ -318,7 +319,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       // the arithmetic the screen would otherwise ask of him.
       SectionLabel(
         'THE FOOTING',
-        trailing: (d.a1Mm + d.resultantFromC1Mm) >= d.lengthMm / 3 &&
+        trailing:
+            (d.a1Mm + d.resultantFromC1Mm) >= d.lengthMm / 3 &&
                 (d.a1Mm + d.resultantFromC1Mm) <= 2 * d.lengthMm / 3
             ? tr('resultant inside the middle third')
             : tr('resultant outside the middle third'),

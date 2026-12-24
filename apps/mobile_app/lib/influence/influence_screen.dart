@@ -64,6 +64,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   double _span = 6.0;
   double _pos = 2.5;
   double _patch = 2.0;
+
   /// The shape of the distributed load: 0 uniform, 1 triangular, 2 trapezoid.
   /// A triangle and a trapezoid are the same object as a uniform load with
   /// w2 = 0 or two different intensities, so nothing downstream needs a new
@@ -97,7 +98,8 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   // ---- جمالون حر: العقد والأعضاء بيد المستخدم ----
   bool _freeTruss = false;
   static const String _jointsText = '0,0\n4,0\n8,0\n0,3\n4,3\n8,3';
-  static const String _membersText = '0,1\n1,2\n3,4\n4,5\n0,3\n1,4\n2,5\n0,4\n4,2';
+  static const String _membersText =
+      '0,1\n1,2\n3,4\n4,5\n0,3\n1,4\n2,5\n0,4\n4,2';
   int _pinJoint = 0;
   int _rollerJoint = 2;
   bool _freeEdited = false;
@@ -222,7 +224,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     }
     final members = <TrussMember>[];
     for (final (i, j) in _pairs) {
-      if (i == j || i < 0 || j < 0 || i >= _joints.length || j >= _joints.length) {
+      if (i == j ||
+          i < 0 ||
+          j < 0 ||
+          i >= _joints.length ||
+          j >= _joints.length) {
         continue;
       }
       final a = _joints[i], b = _joints[j];
@@ -312,7 +318,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     );
     _joints = parsed.error == null
         ? List<TrussJoint>.of(parsed.joints)
-        : [const TrussJoint(0, 0), const TrussJoint(4, 0), const TrussJoint(8, 0)];
+        : [
+            const TrussJoint(0, 0),
+            const TrussJoint(4, 0),
+            const TrussJoint(8, 0),
+          ];
     _pairs = parsed.error == null
         ? [for (final m in parsed.members) (m.i, m.j)]
         : [(0, 1), (1, 2)];
@@ -1207,28 +1217,41 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ],
         ),
       ),
-      _slider(p, sel == null ? 'مكان الحمل' : 'مكان الحمل المحدد', position, 0,
-          model.length, (v) {
-        setState(() {
-          if (sel != null) {
-            _addedLoads[sel] = _moved(_addedLoads[sel], v);
-          } else {
-            _pos = v;
-          }
-        });
-      }, unit: 'm'),
-      if (kind == LoadKind.distributed)
-        _slider(p, 'طول الحمل',
-            selected == null ? _patch : (selected.x2 - selected.x1), 0.5,
-            model.length, (v) {
+      _slider(
+        p,
+        sel == null ? 'مكان الحمل' : 'مكان الحمل المحدد',
+        position,
+        0,
+        model.length,
+        (v) {
           setState(() {
             if (sel != null) {
-              _addedLoads[sel] = _resized(_addedLoads[sel], v);
+              _addedLoads[sel] = _moved(_addedLoads[sel], v);
             } else {
-              _patch = v;
+              _pos = v;
             }
           });
-        }, unit: 'm'),
+        },
+        unit: 'm',
+      ),
+      if (kind == LoadKind.distributed)
+        _slider(
+          p,
+          'طول الحمل',
+          selected == null ? _patch : (selected.x2 - selected.x1),
+          0.5,
+          model.length,
+          (v) {
+            setState(() {
+              if (sel != null) {
+                _addedLoads[sel] = _resized(_addedLoads[sel], v);
+              } else {
+                _patch = v;
+              }
+            });
+          },
+          unit: 'm',
+        ),
       _slider(p, valueLabel, value, 0, valueMax, (v) {
         setState(() {
           if (sel != null) {
@@ -1252,21 +1275,28 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           (selected == null
               ? _distShape == 2
               : (selected.w1 - selected.w2).abs() > 1e-9))
-        _slider(p, 'الشدة عند الطرف التاني',
-            selected == null ? _w2 : selected.w2, 0, valueMax, (v) {
-          setState(() {
-            if (sel != null) {
-              _addedLoads[sel] = BeamLoad.distributed(
-                _addedLoads[sel].x1,
-                _addedLoads[sel].x2,
-                _addedLoads[sel].w1,
-                v,
-              );
-            } else {
-              _w2 = v;
-            }
-          });
-        }, unit: unit),
+        _slider(
+          p,
+          'الشدة عند الطرف التاني',
+          selected == null ? _w2 : selected.w2,
+          0,
+          valueMax,
+          (v) {
+            setState(() {
+              if (sel != null) {
+                _addedLoads[sel] = BeamLoad.distributed(
+                  _addedLoads[sel].x1,
+                  _addedLoads[sel].x2,
+                  _addedLoads[sel].w1,
+                  v,
+                );
+              } else {
+                _w2 = v;
+              }
+            });
+          },
+          unit: unit,
+        ),
       const SizedBox(height: 4),
       Row(
         children: [
@@ -1423,7 +1453,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   /// The load whose handle is under the finger, if any.
   int? _loadAt(BeamBox box, BeamModel model, Offset at) {
     for (var i = model.loads.length - 1; i >= 0; i--) {
-      final handle = BeamSketchPainter.handleOf(box, model.loads[i], model.length);
+      final handle = BeamSketchPainter.handleOf(
+        box,
+        model.loads[i],
+        model.length,
+      );
       if ((handle - at).distance < 22) return i;
     }
     // A finger on the beam under a load, not exactly on its handle, picks it
@@ -1667,15 +1701,23 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ),
           ),
           Text('من', style: TextStyle(color: p.textSecondary, fontSize: 10)),
-          _nodePicker(p, from, (v) => setState(() {
-            _pairs[k] = (v, _pairs[k].$2);
-            _freeEdited = true;
-          })),
+          _nodePicker(
+            p,
+            from,
+            (v) => setState(() {
+              _pairs[k] = (v, _pairs[k].$2);
+              _freeEdited = true;
+            }),
+          ),
           Text('إلى', style: TextStyle(color: p.textSecondary, fontSize: 10)),
-          _nodePicker(p, to, (v) => setState(() {
-            _pairs[k] = (_pairs[k].$1, v);
-            _freeEdited = true;
-          })),
+          _nodePicker(
+            p,
+            to,
+            (v) => setState(() {
+              _pairs[k] = (_pairs[k].$1, v);
+              _freeEdited = true;
+            }),
+          ),
           const Spacer(),
           InkWell(
             onTap: () => setState(() {
@@ -1751,8 +1793,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       // there is not a shape, it is a mistake.
       _pairs = [
         for (final (a, b) in _pairs)
-          if (a != i && b != i)
-            (a > i ? a - 1 : a, b > i ? b - 1 : b),
+          if (a != i && b != i) (a > i ? a - 1 : a, b > i ? b - 1 : b),
       ];
       if (_selectedJoint == i) {
         _selectedJoint = null;

@@ -137,7 +137,10 @@ void main() {
     // midspan: half the bay from the reaction, less the hogging at the joint.
     final hogging = _midspanPointHogging(_input, 1);
     final expected = _input.spanM / 4 - hogging;
-    expect(il.midspanMoment.values[mid], closeTo(expected, expected.abs() * 0.01));
+    expect(
+      il.midspanMoment.values[mid],
+      closeTo(expected, expected.abs() * 0.01),
+    );
     // And the joint's own line at midspan is that hogging.
     expect(il.jointMoment.values[mid], closeTo(hogging, hogging * 0.01));
   });

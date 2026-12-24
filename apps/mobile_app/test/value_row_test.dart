@@ -98,53 +98,55 @@ void main() {
     expect(slider.value, closeTo(7.5, 1e-9));
   });
 
-  testWidgets('a typed number outside the range is kept, the thumb stops at the end', (
-    tester,
-  ) async {
-    final seen = <double>[];
-    await tester.pumpWidget(
-      _host(
-        ValueRow(
-          label: 'عمق الكمرة',
-          value: 600,
-          min: 300,
-          max: 1200,
-          unit: 'mm',
-          onChanged: seen.add,
+  testWidgets(
+    'a typed number outside the range is kept, the thumb stops at the end',
+    (tester) async {
+      final seen = <double>[];
+      await tester.pumpWidget(
+        _host(
+          ValueRow(
+            label: 'عمق الكمرة',
+            value: 600,
+            min: 300,
+            max: 1200,
+            unit: 'mm',
+            onChanged: seen.add,
+          ),
         ),
-      ),
-    );
-    await tester.enterText(find.byType(TextField), '1564');
-    await tester.pump();
-    expect(seen.last, 1564);
-    final slider = tester.widget<Slider>(find.byType(Slider));
-    expect(slider.value, 1200);
-    // The number he typed is still what the field shows.
-    expect(find.text('1564'), findsOneWidget);
-  });
+      );
+      await tester.enterText(find.byType(TextField), '1564');
+      await tester.pump();
+      expect(seen.last, 1564);
+      final slider = tester.widget<Slider>(find.byType(Slider));
+      expect(slider.value, 1200);
+      // The number he typed is still what the field shows.
+      expect(find.text('1564'), findsOneWidget);
+    },
+  );
 
-  testWidgets('a field-backed row keeps what was typed, even when it is not a number', (
-    tester,
-  ) async {
-    final controller = TextEditingController(text: '6.0');
-    final seen = <double>[];
-    await tester.pumpWidget(
-      _host(
-        ValueRow.field(
-          label: 'البحر',
-          controller: controller,
-          min: 2,
-          max: 15,
-          unit: 'm',
-          onChanged: seen.add,
+  testWidgets(
+    'a field-backed row keeps what was typed, even when it is not a number',
+    (tester) async {
+      final controller = TextEditingController(text: '6.0');
+      final seen = <double>[];
+      await tester.pumpWidget(
+        _host(
+          ValueRow.field(
+            label: 'البحر',
+            controller: controller,
+            min: 2,
+            max: 15,
+            unit: 'm',
+            onChanged: seen.add,
+          ),
         ),
-      ),
-    );
-    await tester.enterText(find.byType(TextField), '');
-    await tester.pump();
-    // Nothing is reported for an empty field: the screen decides what an empty
-    // input means, and it is not this widget's call to invent a number.
-    expect(seen, isEmpty);
-    expect(controller.text, '');
-  });
+      );
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump();
+      // Nothing is reported for an empty field: the screen decides what an empty
+      // input means, and it is not this widget's call to invent a number.
+      expect(seen, isEmpty);
+      expect(controller.text, '');
+    },
+  );
 }

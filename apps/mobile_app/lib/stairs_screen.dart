@@ -112,22 +112,21 @@ class _StairsScreenState extends State<StairsScreen> {
       ],
       footer: null,
       children: [
-
         ...switch (_tab) {
-        0 => _spaceTab(context),
-        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
-        // stair the space refused has none, so those three print the refusal
-        // with its number instead of a schedule for a stair that is not there.
-        _ when !l.fits => _refusedTab(context),
-        // The space fits and the materials do not: the tabs that read the
-        // design say which value is missing and where it is entered, rather
-        // than a flight designed on a grade nobody entered.
-        _ when detail.refused => _noMaterialsTab(context),
-        1 => _designTab(context),
-        2 => _steelTab(context),
-        3 => _drawingsTab(context),
-        _ => _inputsTab(context),
-      },
+          0 => _spaceTab(context),
+          // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
+          // stair the space refused has none, so those three print the refusal
+          // with its number instead of a schedule for a stair that is not there.
+          _ when !l.fits => _refusedTab(context),
+          // The space fits and the materials do not: the tabs that read the
+          // design say which value is missing and where it is entered, rather
+          // than a flight designed on a grade nobody entered.
+          _ when detail.refused => _noMaterialsTab(context),
+          1 => _designTab(context),
+          2 => _steelTab(context),
+          3 => _drawingsTab(context),
+          _ => _inputsTab(context),
+        },
       ],
     );
   }

@@ -120,25 +120,40 @@ void main() {
     for (final c in _cases) {
       test('${c.input}: the screen refuses on it', () {
         final src = _source(c.screen);
-        expect(src.contains(c.input), isTrue,
-            reason: '${c.screen} must still name «${c.input}»');
+        expect(
+          src.contains(c.input),
+          isTrue,
+          reason: '${c.screen} must still name «${c.input}»',
+        );
       });
 
       test('${c.input}: the key ${c.scope}/${c.key} has a writer', () {
         final src = _source(c.writer);
-        expect(src.contains(c.writerCall), isTrue,
-            reason:
-                '${c.writer} must write ${c.scope}/${c.key} (looked for ${c.writerCall})');
-        expect(src.contains(c.key), isTrue,
-            reason: '${c.writer} must name the key ${c.key}');
+        expect(
+          src.contains(c.writerCall),
+          isTrue,
+          reason:
+              '${c.writer} must write ${c.scope}/${c.key} (looked for ${c.writerCall})',
+        );
+        expect(
+          src.contains(c.key),
+          isTrue,
+          reason: '${c.writer} must name the key ${c.key}',
+        );
       });
 
       test('${c.input}: the design reads the key the refusal checked', () {
         final src = _source(c.reader);
-        expect(src.contains(c.readerCall), isTrue,
-            reason: '${c.reader} must expose ${c.readerCall}');
-        expect(src.contains(c.key), isTrue,
-            reason: '${c.readerCall} must read the key ${c.key}');
+        expect(
+          src.contains(c.readerCall),
+          isTrue,
+          reason: '${c.reader} must expose ${c.readerCall}',
+        );
+        expect(
+          src.contains(c.key),
+          isTrue,
+          reason: '${c.readerCall} must read the key ${c.key}',
+        );
       });
     }
   });
@@ -153,8 +168,11 @@ void main() {
     final end = src.indexOf('List<Widget> _design()');
     expect(start, greaterThan(0));
     final block = src.substring(start, end > start ? end : src.length);
-    expect(block.contains('||'), isFalse,
-        reason: 'a refusal row must name one key, so one route can clear it');
+    expect(
+      block.contains('||'),
+      isFalse,
+      reason: 'a refusal row must name one key, so one route can clear it',
+    );
   });
 
   testWidgets('following the routes a refusal offers clears it', (t) async {
@@ -179,8 +197,11 @@ void main() {
     }
 
     await pump();
-    expect(find.textContaining('No combined footing is designed'), findsOneWidget,
-        reason: 'a bare project must refuse');
+    expect(
+      find.textContaining('No combined footing is designed'),
+      findsOneWidget,
+      reason: 'a bare project must refuse',
+    );
 
     // Follow the routes the refusal itself offers, through the writers those
     // routes belong to - not by writing the keys from the test.
@@ -191,9 +212,11 @@ void main() {
     p.setValue('footings', 'haunchCombined', 700);
 
     await pump();
-    expect(find.textContaining('No combined footing is designed'), findsNothing,
-        reason:
-            'a refusal whose routes do not clear it is worse than no refusal');
+    expect(
+      find.textContaining('No combined footing is designed'),
+      findsNothing,
+      reason: 'a refusal whose routes do not clear it is worse than no refusal',
+    );
     // And the numbers it now prints are the ones the routes supplied.
     expect(find.textContaining('200'), findsWidgets);
   });

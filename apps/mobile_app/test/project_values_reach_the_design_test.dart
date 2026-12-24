@@ -7,14 +7,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/combined_footing_engine.dart';
 
-CombinedFootingInput _input({required double thicknessMm, double haunch = 300}) =>
-    CombinedFootingInput(
-      qAllKnm2: 200,
-      fcu: 30,
-      fy: 400,
-      thicknessMm: thicknessMm,
-      minThicknessMm: haunch,
-    );
+CombinedFootingInput _input({
+  required double thicknessMm,
+  double haunch = 300,
+}) => CombinedFootingInput(
+  qAllKnm2: 200,
+  fcu: 30,
+  fy: 400,
+  thicknessMm: thicknessMm,
+  minThicknessMm: haunch,
+);
 
 void main() {
   test('a haunch deeper than the chosen thickness is the depth designed', () {
@@ -24,7 +26,10 @@ void main() {
     // The haunch wins: the footing is not designed thinner than the project's
     // minimum.
     expect(shallow.i.thicknessMm, 700);
-    expect(shallow.effectiveDepthMm, 700 - shallow.i.coverMm - shallow.i.bottomBarMm);
+    expect(
+      shallow.effectiveDepthMm,
+      700 - shallow.i.coverMm - shallow.i.bottomBarMm,
+    );
 
     // And it changes the design, not only the input: the self weight is a
     // function of the depth, so the two depths cannot print the same number.
@@ -40,8 +45,12 @@ void main() {
   });
 
   test('the haunch moves the numbers when it is the greater', () {
-    final a = CombinedFootingDesign.tryFrom(_input(thicknessMm: 500, haunch: 300))!;
-    final b = CombinedFootingDesign.tryFrom(_input(thicknessMm: 500, haunch: 700))!;
+    final a = CombinedFootingDesign.tryFrom(
+      _input(thicknessMm: 500, haunch: 300),
+    )!;
+    final b = CombinedFootingDesign.tryFrom(
+      _input(thicknessMm: 500, haunch: 700),
+    )!;
     expect(a.i.thicknessMm, 500);
     expect(b.i.thicknessMm, 700);
     // Deeper concrete is heavier concrete, and a different effective depth.

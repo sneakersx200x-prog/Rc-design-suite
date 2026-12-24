@@ -18,15 +18,19 @@ class UsageGuideScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurface.withValues(alpha: 0.62);
     const arabic = ['NotoSansArabic'];
-    TextStyle style(double size, Color colour, {FontWeight? weight, double h = 1.45}) =>
-        TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: arabic,
-          fontSize: size,
-          height: h,
-          color: colour,
-          fontWeight: weight,
-        );
+    TextStyle style(
+      double size,
+      Color colour, {
+      FontWeight? weight,
+      double h = 1.45,
+    }) => TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: arabic,
+      fontSize: size,
+      height: h,
+      color: colour,
+      fontWeight: weight,
+    );
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
@@ -49,10 +53,7 @@ class UsageGuideScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  guide.subtitle,
-                  style: style(9.5, muted),
-                ),
+                Text(guide.subtitle, style: style(9.5, muted)),
                 const SizedBox(height: 6),
                 Text(
                   guide.flow,

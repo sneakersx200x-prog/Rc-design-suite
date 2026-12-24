@@ -843,11 +843,15 @@ PortalJointHoops _jointHoops(PortalFrameInput input, PortalJointDesign joint) {
   final ajNeeded = joint.passes || root <= 0
       ? 0.0
       : joint.qUjhKN * 1000 / (joint.kj * root);
-  final bjNeeded = input.columnDepthMm <= 0 ? 0.0 : ajNeeded / input.columnDepthMm;
+  final bjNeeded = input.columnDepthMm <= 0
+      ? 0.0
+      : ajNeeded / input.columnDepthMm;
   // b_j = min(b + 2 c2, b + 2x); the beam width that reaches it at this column
   // depth is the width itself, so the answer is what b would have to be for
   // b_j to be b_j needed.
-  final widthNeeded = ajNeeded <= 0 ? 0.0 : math.max(0.0, bjNeeded - 2 * input.columnDepthMm);
+  final widthNeeded = ajNeeded <= 0
+      ? 0.0
+      : math.max(0.0, bjNeeded - 2 * input.columnDepthMm);
 
   return PortalJointHoops(
     diaMm: input.stirrupMm,
@@ -855,7 +859,8 @@ PortalJointHoops _jointHoops(PortalFrameInput input, PortalJointDesign joint) {
     legs: legs,
     count: count,
     depthMm: depth,
-    spacingSource: 'column end zone: 15 phi capped at 200 mm, 100 mm at the end',
+    spacingSource:
+        'column end zone: 15 phi capped at 200 mm, 100 mm at the end',
     ajNeededMm2: ajNeeded,
     bjNeededMm: bjNeeded,
     beamWidthNeededMm: widthNeeded,

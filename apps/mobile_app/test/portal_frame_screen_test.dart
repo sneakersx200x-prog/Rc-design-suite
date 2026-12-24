@@ -62,7 +62,11 @@ void main() {
     );
     await tester.pump();
 
-    final after = _painters<PortalFramePainter>(tester).first.design.input.spanM;
+    final after = _painters<PortalFramePainter>(tester)
+        .first
+        .design
+        .input
+        .spanM;
     expect(after, 8.5);
   });
 
@@ -101,7 +105,10 @@ void main() {
     await tester.pump();
     expect(find.text('Dead + live over the whole bay'), findsOneWidget);
     expect(find.text('Dead everywhere, live on the left half'), findsOneWidget);
-    expect(find.text('Dead everywhere, live on the right half'), findsOneWidget);
+    expect(
+      find.text('Dead everywhere, live on the right half'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a field that is not a number stops the screen and names it', (
