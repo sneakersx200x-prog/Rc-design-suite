@@ -245,6 +245,21 @@ class _FootingScreenState extends State<FootingScreen> {
     ];
   }
 
+  /// What the chain gives this row's column now, or null when the row has no
+  /// column number.
+  ///
+  /// A row is designed on the load it was seeded with, and the chain moves under
+  /// it. The row prints both numbers rather than the designed one alone: a
+  /// utilisation for a load the same screen calls stale is two answers on one
+  /// screen, and the man scans rows and reads strips.
+  double? _chainPuFor(String code) {
+    final n = columnNumberIn(code);
+    if (n == null) return null;
+    final chain = AppState.instance.loadChain;
+    return chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
+        chain.floors;
+  }
+
   /// The chain's load against the number this row was designed on.
   ///
   /// The footings are seeded once and then left to him, so a chain that grows -
@@ -427,15 +442,54 @@ class _FootingScreenState extends State<FootingScreen> {
                 ],
               ),
             ),
-            Text(
-              f.utilisation.toStringAsFixed(3),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: tone,
-              ),
+            // The ratio at the load it was designed on, and at the chain's load
+            // when the two disagree: «0.945 at 664 · 1.79 at 1186» is the whole
+            // story in the row he is looking at.
+            Builder(
+              builder: (context) {
+                final chain = _chainPuFor(f.code);
+                final moved =
+                    chain != null &&
+                    f.puKN > 0 &&
+                    (chain - f.puKN).abs() / f.puKN >= 0.02;
+                if (!moved) {
+                  return Text(
+                    f.utilisation.toStringAsFixed(3),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: tone,
+                    ),
+                  );
+                }
+                final atChain = f.utilisation * chain / f.puKN;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${f.utilisation.toStringAsFixed(3)} @ ${f.puKN.toStringAsFixed(0)}',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10,
+                        color: context.palette.mutedDeep,
+                      ),
+                    ),
+                    Text(
+                      '${atChain.toStringAsFixed(3)} @ ${chain.toStringAsFixed(0)}',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: atChain > 1.0 ? context.palette.fail : tone,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),
