@@ -163,6 +163,15 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
+      # The one feature that depends on something outside this repository. The
+      # app asks GitHub for the newest release with no token, so three things
+      # can switch the notice off without a test going red: the repository
+      # turning private (404 to a request with no token), a release tagged with
+      # something the app cannot read a version out of, and an APK attached
+      # without a sha256 digest. All three look exactly like "no update".
+      - name: the release the app reads is public and well formed
+        run: python3 tool/check_release.py
+
       - name: Tests
         run: flutter test --exclude-tags "golden,live"
 
