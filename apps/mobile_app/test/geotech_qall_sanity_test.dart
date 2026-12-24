@@ -16,8 +16,8 @@ void main() {
   test('an allowable above ten times cu is called out, and named', () {
     final note = qAllSanityNote(layer(cu: 10, qAll: 150));
     expect(note, isNotNull);
-    expect(note, contains('فحص معقولية'));
-    expect(note, contains('15'));
+    expect(note!.figures, 'q_all = 150 kPa ÷ cu = 10 kPa = 15');
+    expect(note.explanation, contains('5–6 أضعاف cu'));
   });
 
   test('a plausible pair says nothing', () {

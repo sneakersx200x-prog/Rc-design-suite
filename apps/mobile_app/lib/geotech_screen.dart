@@ -687,6 +687,33 @@ class _GeotechScreenState extends State<GeotechScreen> {
               ),
             ),
           ],
+          if (layerDisagreementNotes(_holes) case final disagreements
+              when disagreements.isNotEmpty) ...[
+            const SizedBox(height: MSpace.md),
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final note in disagreements)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        note,
+                        // Grey: the amber is out of the sheet's palette.
+                        style: MTypeSheet.of(context).meta
+                            .copyWith(color: p.muted, height: 1.5),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: MSpace.lg),
 
           // ---- the decision inputs ---------------------------------------
@@ -1558,10 +1585,26 @@ class _LayerRow extends StatelessWidget {
           ),
           if (qAllSanityNote(layer) case final note?) ...[
             const SizedBox(height: 6),
-            Text(
-              note,
-              style: MTypeSheet.of(context).meta
-                  .copyWith(color: p.review, height: 1.5),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'فحص معقولية: ',
+                    style: MTypeSheet.of(context).meta
+                        .copyWith(color: p.muted, height: 1.5),
+                  ),
+                  TextSpan(
+                    text: note.figures,
+                    style: MTypeSheet.of(context).meta
+                        .copyWith(color: p.fail, height: 1.5),
+                  ),
+                  TextSpan(
+                    text: ' — ${note.explanation}',
+                    style: MTypeSheet.of(context).meta
+                        .copyWith(color: p.muted, height: 1.5),
+                  ),
+                ],
+              ),
             ),
           ],
         ],

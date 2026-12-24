@@ -360,7 +360,45 @@ String? _layerOrderError(String holeId, List<SoilLayer> layers) {
   return null;
 }
 
+/// Where two boreholes disagree about the ground at the same level.
+///
+/// Not an error and not a refusal: two holes a few metres apart can honestly
+/// log different boundaries, and the engineer is the one who decides which one
+/// governs. But a design that reads one hole never shows him the disagreement,
+/// so the sheet says it plainly, with no tolerance number invented for it: the
+/// kind each hole has at the other's boundary depth, named.
+List<String> layerDisagreementNotes(List<Borehole> holes) {
+  if (holes.length < 2) return const [];
+  final seen = <String>{};
+  final notes = <String>[];
+  for (final a in holes) {
+    for (final layer in a.layers) {
+      final d = layer.toM;
+      if (d <= 0) continue;
+      for (final b in holes) {
+        if (identical(a, b)) continue;
+        final there = b.layerAt(d - 0.01);
+        if (there == null) continue;
+        if (there.kind == layer.kind) continue;
+        final pair = [a.id, b.id]..sort();
+        final key = '${pair.join('|')}@${d.toStringAsFixed(2)}';
+        if (!seen.add(key)) continue;
+        notes.add(
+          'الجسة ${a.id} عند ${d.toStringAsFixed(2)} م: ${layer.kind.labelAr}، '
+          'والجسة ${b.id} عند نفس المنسوب: ${there.kind.labelAr} — '
+          'الجستان مش متفقين، راجع أنهي واحدة تحكم قبل ما تعتمد.',
+        );
+      }
+    }
+  }
+  return notes;
+}
+
 /// A sanity note on a bearing pressure the engineer typed, not a design check.
+///
+/// The figures are returned apart from the explanation so the screen can paint
+/// the numbers in the fault colour and the sentence in grey, the way the
+/// seismic box does.
 ///
 /// The allowable pressure under a cohesive layer cannot be an order of
 /// magnitude above what the layer can carry before it fails: undrained
@@ -368,14 +406,18 @@ String? _layerOrderError(String holeId, List<SoilLayer> layers) {
 /// The sheet does not compute bearing capacity (code 202 is not in hand), so
 /// this only says the two numbers on the sheet disagree - the engineer decides
 /// which one is wrong.
-String? qAllSanityNote(SoilLayer layer) {
+({String figures, String explanation})? qAllSanityNote(SoilLayer layer) {
   if (layer.qAllKpa <= 0 || layer.cuKpa <= 0) return null;
   final ratio = layer.qAllKpa / layer.cuKpa;
   if (ratio <= 10) return null;
-  return 'فحص معقولية: q_all = ${layer.qAllKpa.toStringAsFixed(0)} kPa '
-      'يعني ${ratio.toStringAsFixed(0)} أضعاف cu = '
-      '${layer.cuKpa.toStringAsFixed(0)} kPa. قدرة الانهيار للتربة المتماسكة '
-      'في حدود 5–6 أضعاف cu، فالرقم ده مش معقول — راجع الرقم أو الوحدة.';
+  final q = layer.qAllKpa.toStringAsFixed(0);
+  final cu = layer.cuKpa.toStringAsFixed(0);
+  return (
+    figures: 'q_all = $q kPa ÷ cu = $cu kPa = ${ratio.toStringAsFixed(0)}',
+    explanation:
+        'قدرة الانهيار للتربة المتماسكة في حدود 5–6 أضعاف cu، '
+        'فالرقم ده مش معقول. راجع الرقم أو الوحدة.',
+  );
 }
 
 /// The holes alone, for callers that do not need to tell the three states
