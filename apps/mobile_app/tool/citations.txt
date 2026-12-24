@@ -808,3 +808,13 @@ section 6-8 is read.
 201 7-6-11
 8-7-3-2-3
 201 7-1-4
+TORSION IN ECP 203 (asked by the parent, 24 Dec 14:00 EET): it is 4-2-3, p.4-43.
+Page 4-43 (PDF 123, offset +80) prints 3-2-4 «حالة حد المقاومة القصوى في اللي» beside
+the English title "Ultimate Torsion Strength Limit State", and its first two children
+1-3-2-4 = 4-2-3-1 «القطاعات الحرجة لعزوم اللي» and 2-3-2-4 = 4-2-3-2 «إجهادات القص
+الاعتبارية القصوى الناتجة عن عزوم لي» with Eq [4-57] q_tu = M_tu / (2 A_o t_e).
+The English title is the anchor that cannot be reversed, and it settles the number.
+The rest of the family, from the contents list: 4-2-3-3 p.4-45 صلب التسليح اللازم
+لمقاومة اللي, 4-2-3-4 p.4-47 إعادة توزيع عزوم اللي, 4-2-3-5 p.4-48 جساءة القطاع في اللي.
+So beam_engine.dart:294's «cl 4-3-4, torsion» is wrong: the number is 4-2-3.
+4-2-4 is NOT torsion - it is bearing (الارتكاز) p.4-49, with 4-2-4-1 and no 4-2-4-2.
