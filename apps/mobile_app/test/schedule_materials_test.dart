@@ -40,6 +40,9 @@ void main() {
     final p = Project(name: 'with grades');
     p.setValue('slab', 'fcu', 30.0);
     p.setValue('slab', 'fy', 400.0);
+    // The aggregate the bars are checked against: the schedule prints no bars
+    // for a project that holds none, the same way it prints none without grades.
+    p.setValue('cover', 'aggregateSize', 20);
     putHisLoads(p);
     AppState.instance.project = p;
     final elements = scheduleElementsForTest();

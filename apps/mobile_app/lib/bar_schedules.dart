@@ -100,8 +100,11 @@ double closedLinkCutMm({
 /// has filled, and a spacing checked against it is a spacing about another
 /// building: no default here.
 double? projectAggregateMm() {
-  final v = AppState.instance.project?.value<num>('cover', 'aggregateSize');
-  final mm = v?.toDouble();
+  final p = AppState.instance.project;
+  // No project open is the demo building, and the app's own values are what
+  // every other screen designs it from - the same 20 mm the cover screen shows.
+  if (p == null) return coverInputsFromAppState().aggregateSizeMm;
+  final mm = p.value<num>('cover', 'aggregateSize')?.toDouble();
   if (mm == null || mm <= 0) return null;
   return mm;
 }
