@@ -316,7 +316,13 @@ class CombinedFootingDesign {
         .toDouble();
     spanLimitMm = betaPerM == 0 ? 0 : 1.75 / betaPerM * 1000;
     adjacentSpacingMm = i.spacingMm;
-    rigid = relativeStiffnessKr >= 0.050 && adjacentSpacingMm < spanLimitMm;
+    // 6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
+    // the span limit - the page says either condition. The engine had 0.050, a
+    // factor of ten the unsafe way: a strip that is not stiff was declared
+    // stiff, and a stiff strip is designed on a linear pressure distribution the
+    // clause only allows for one. It also required both conditions, which is a
+    // gate stricter than the clause bolted onto a distribution looser than it.
+    rigid = relativeStiffnessKr >= 0.50 || adjacentSpacingMm < spanLimitMm;
 
     totalUltimateKn = i.gammaF * totalServiceKn;
     quMaxKnm2 = i.gammaF * qMaxKnm2;
