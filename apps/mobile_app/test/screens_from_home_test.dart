@@ -287,16 +287,25 @@ void main() {
       const _Step.key('home-module-beams'),
       _Step.text(beamLine),
     ]),
+    // The panel table is the fourth tab of the slab screen, and the button on
+    // it is disabled until the five inputs on the other three are valid. The
+    // walk taps the tab and then the button, which is what a man does: it
+    // proves the gate opens, not that a control is present.
     _Walk(PanelScreen, 'the slab panel table', [
       const _Step.key('home-page-slabs'),
+      const _Step.text('RESULTS'),
       const _Step.text('Panel table'),
     ]),
     _Walk(LayoutScreen, 'the empty model', [
       const _Step.key('home-page-model'),
       const _Step.text('Suggest a grid from the plot'),
     ]),
+    // The guide row is dead until a wall exists with every number the guide
+    // needs, so the walk adds one first, through the editor a man opens.
     _Walk(WallGuideScreen, 'the wall guide row', [
       const _Step.key('home-module-walls'),
+      const _Step.text('Add your first wall'),
+      const _Step.text('Save the wall'),
       const _Step.contains('Design guide'),
     ]),
   ];
