@@ -11,6 +11,7 @@ void main() {
   test('a cantilever is designed on Lc/10 and w L^2/2', () {
     final r = StairEngine.run(
       const StairInput(
+        fy: 400,
         fcu: 25,
         coverMm: 20,
         restraint: StairRestraint.cantilever,
@@ -28,7 +29,9 @@ void main() {
       closeTo(r.factoredKnm2 * r.spanM * r.spanM / 2, 1e-9),
       reason: 'C61: w L^2 / 2 at the support',
     );
-    final oneWay = StairEngine.run(const StairInput(fcu: 25, coverMm: 20));
+    final oneWay = StairEngine.run(
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
+    );
     expect(
       r.momentKnmPerM,
       greaterThan(oneWay.momentKnmPerM * 3),
@@ -41,6 +44,7 @@ void main() {
     () {
       const room = StairSpaceInput();
       const base = StairInput(
+        fy: 400,
         fcu: 25,
         coverMm: 20,
         restraint: StairRestraint.cantilever,
@@ -103,6 +107,7 @@ void main() {
     final d = StairDetailer.detail(
       spaceInput: room,
       base: const StairInput(
+        fy: 400,
         fcu: 25,
         coverMm: 20,
         restraint: StairRestraint.cantilever,
@@ -137,6 +142,7 @@ void main() {
     final d = StairDetailer.detail(
       spaceInput: room,
       base: const StairInput(
+        fy: 400,
         fcu: 25,
         coverMm: 20,
         restraint: StairRestraint.cantilever,

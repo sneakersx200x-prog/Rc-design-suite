@@ -69,7 +69,7 @@ class StairInput {
     // null until the project gives them, and a stair with either missing is
     // refused instead of designed.
     this.fcu,
-    this.fy = 400,
+    this.fy,
     this.barMm = 12,
     // Required, with no default. 20 mm was a number no table asked for, sitting
     // beside a cover module that decides the real one; every caller now passes
@@ -95,7 +95,7 @@ class StairInput {
   /// model does not have it, and the detailing says so instead of guessing.
   final double? cantileverSupportMm;
   final StairLoading loading;
-  final double finishesKnm2, liveKnm2, fy;
+  final double finishesKnm2, liveKnm2;
   final double barMm;
   final double coverMm;
 
@@ -103,8 +103,15 @@ class StairInput {
   /// not given it, and then there is no design.
   final double? fcu;
 
+  /// The steel grade the flight is designed to. Null when the project has not
+  /// given it, and then there is no design - the same rule as the concrete.
+  final double? fy;
+
   /// What this input is missing, named. Empty means it can be designed.
-  List<String> get missing => [if (fcu == null) 'the concrete grade f_cu'];
+  List<String> get missing => [
+    if (fcu == null) 'the concrete grade f_cu',
+    if (fy == null) 'the steel grade f_y',
+  ];
 
   /// Whether a beam sits at the landing level under the landing edge. The
   /// reference says one is always there, whether or not it carries stair load;
@@ -206,7 +213,7 @@ class StairInput {
     // the stair is refused until the grade is there. `?? 25` was a design on a
     // grade nobody entered, restored silently on every load.
     fcu: (j['fcu'] as num?)?.toDouble(),
-    fy: (j['fy'] as num?)?.toDouble() ?? 400,
+    fy: (j['fy'] as num?)?.toDouble(),
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
     coverMm:
         (j['coverMm'] as num?)?.toDouble() ??
@@ -407,7 +414,7 @@ class StairEngine {
     final mDesign = m * math.cos(theta);
     final d = i.thicknessMm - i.coverMm - i.barMm / 2;
     final fcd = i.fcu! / 1.5;
-    final fyd = i.fy / 1.15;
+    final fyd = i.fy! / 1.15;
     final asCalc =
         fcd *
         1000 *
@@ -417,13 +424,13 @@ class StairEngine {
             )) /
         fyd;
 
-    final pct = i.fy <= 240
+    final pct = i.fy! <= 240
         ? 0.0025
         : (i.fcu! <= 30
               ? 0.0015
               : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
     final asMinPerMetreMm2 = math.max(
-      0.6 / i.fy * 1000 * i.thicknessMm,
+      0.6 / i.fy! * 1000 * i.thicknessMm,
       pct * 1000 * i.thicknessMm,
     );
     final as = math.max(asCalc, asMinPerMetreMm2);

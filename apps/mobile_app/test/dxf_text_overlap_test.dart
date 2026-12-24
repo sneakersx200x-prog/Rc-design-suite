@@ -137,7 +137,7 @@ Map<String, String> _sheets() {
   );
   // The stair, from the engine the stairs screen uses: its default input is
   // his sheet's own case, so the sheet is checked on the numbers a man reads.
-  const stair = StairInput(fcu: 25, coverMm: 20);
+  const stair = StairInput(fy: 400, fcu: 25, coverMm: 20);
   out['stair'] = StairDxf(
     input: stair,
     design: StairEngine.run(stair),

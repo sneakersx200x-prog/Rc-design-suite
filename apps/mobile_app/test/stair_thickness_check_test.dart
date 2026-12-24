@@ -14,6 +14,7 @@ void main() {
     StairLoading loading = StairLoading.static,
   }) => StairEngine.run(
     StairInput(
+      fy: 400,
       fcu: 25,
       coverMm: 20,
       thicknessMm: thicknessMm,

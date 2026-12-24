@@ -14,7 +14,7 @@ StairDetail _detail([StairSpaceInput? space, StairInput? base]) {
   final s = space ?? const StairSpaceInput();
   return StairDetailer.detail(
     spaceInput: s,
-    base: base ?? const StairInput(fcu: 25, coverMm: 20),
+    base: base ?? const StairInput(fy: 400, fcu: 25, coverMm: 20),
     space: StairSpaceSolver.solve(s),
   );
 }
@@ -60,7 +60,7 @@ void main() {
     // 60 mm of waist cannot hold 20 mm of cover, a 12 mm bar and a 4 phi bend.
     final d = _detail(
       null,
-      const StairInput(fcu: 25, coverMm: 20, thicknessMm: 60),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20, thicknessMm: 60),
     );
     final check = d.checks.firstWhere((c) => c.name.contains('Crank'));
     expect(check.passes, isFalse);
@@ -89,7 +89,10 @@ void main() {
 
   test('a big bar in a short landing fails the anchorage', () {
     // phi 25 at fcu 25 needs more than the four-going landing offers.
-    final d = _detail(null, const StairInput(coverMm: 20, barMm: 25, fcu: 25));
+    final d = _detail(
+      null,
+      const StairInput(fy: 400, coverMm: 20, barMm: 25, fcu: 25),
+    );
     expect(d.ldMm, greaterThan(d.landingMm));
     final check = d.checks.firstWhere((c) => c.name.contains('Anchorage'));
     expect(check.passes, isFalse);

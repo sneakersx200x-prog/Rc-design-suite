@@ -16,7 +16,7 @@ void main() {
   // His sheet's own case: 300 going, 175 riser, 10 goings, 1.2 m wide,
   // 150 mm waist, 200 mm bearing, 3500 mm centres, simply supported, static,
   // 1.5 finishes, 3.0 live, fcu 25, fy 400, 12 mm bars, 20 mm cover.
-  const sheet = StairInput(fcu: 25, coverMm: 20);
+  const sheet = StairInput(fy: 400, fcu: 25, coverMm: 20);
 
   test('the sheet case: every cell the engine answers', () {
     final r = StairEngine.run(sheet);
@@ -133,8 +133,13 @@ void main() {
 // The saw-tooth stair: a different section, so a different weight.
 void typesAndLd() {
   test('a saw-tooth weighs the steps, not the slope plus fill', () {
-    const waist = StairInput(fcu: 25, coverMm: 20);
-    final saw = StairInput(fcu: 25, coverMm: 20, type: StairType.sawTooth);
+    const waist = StairInput(fy: 400, fcu: 25, coverMm: 20);
+    final saw = StairInput(
+      fy: 400,
+      fcu: 25,
+      coverMm: 20,
+      type: StairType.sawTooth,
+    );
     final w1 = StairEngine.run(waist).selfWeightKnm2;
     final w2 = StairEngine.run(saw).selfWeightKnm2;
     // t = 150, S = 347.3, T = 300: 24 x 0.150 x 347.3 / 300 = 4.17
@@ -156,7 +161,7 @@ void typesAndLd() {
     final perStep = (t / 1000) * (sl / 1000) * gamma;
     final perM2 = perStep / (go / 1000);
     final engine = StairEngine.run(
-      const StairInput(fcu: 25, coverMm: 20, type: StairType.sawTooth),
+      const StairInput(fy: 400, fcu: 25, coverMm: 20, type: StairType.sawTooth),
     ).selfWeightKnm2;
     expect(engine, closeTo(perM2, 0.01));
     expect(perM2, closeTo(4.17, 0.01));

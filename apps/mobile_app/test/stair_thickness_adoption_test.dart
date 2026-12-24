@@ -18,6 +18,7 @@ StairDetail _detail({
 }) => StairDetailer.detail(
   spaceInput: const StairSpaceInput(),
   base: StairInput(
+    fy: 400,
     fcu: 25,
     coverMm: 20,
     thicknessMm: thicknessMm,

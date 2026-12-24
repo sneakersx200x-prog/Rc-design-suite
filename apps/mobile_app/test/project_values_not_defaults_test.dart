@@ -167,7 +167,7 @@ void main() {
 
   group('D11/D12 · the stair is designed on the project\'s grade', () {
     test('a stair with no grade is refused, not designed on 25 MPa', () {
-      expect(const StairInput(coverMm: 20).fcu, isNull);
+      expect(const StairInput(fy: 400, coverMm: 20).fcu, isNull);
       final space = StairSpaceSolver.solve(
         const StairSpaceInput(floorHeightMm: 3100, openingLengthMm: 4200),
       );
@@ -176,7 +176,7 @@ void main() {
           floorHeightMm: 3100,
           openingLengthMm: 4200,
         ),
-        base: const StairInput(coverMm: 20),
+        base: const StairInput(fy: 400, coverMm: 20),
         space: space,
       );
       expect(d.refused, isTrue);

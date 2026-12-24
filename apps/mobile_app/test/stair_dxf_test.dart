@@ -11,7 +11,7 @@ import 'dxf_guard.dart';
 // The stair sheet: the flight drawn from the engine's own numbers, the bars as
 // the engine's calls, and the same rounded values the stair screen prints.
 void main() {
-  final input = const StairInput(fcu: 25, coverMm: 20);
+  final input = const StairInput(fy: 400, fcu: 25, coverMm: 20);
   final design = StairEngine.run(input);
   final doc = StairDxf(
     input: input,
@@ -51,7 +51,7 @@ void main() {
   });
 
   test('a deep waist gets a top mesh and a shallow one does not', () {
-    const shallow = StairInput(fcu: 25, coverMm: 20, thicknessMm: 150);
+    const shallow = StairInput(fy: 400, fcu: 25, coverMm: 20, thicknessMm: 150);
     final shallowDoc = StairDxf(
       input: shallow,
       design: StairEngine.run(shallow),
@@ -59,7 +59,7 @@ void main() {
     ).build().toDxf();
     expect(shallowDoc, contains('TOP MESH: none'));
 
-    const deep = StairInput(fcu: 25, coverMm: 20, thicknessMm: 180);
+    const deep = StairInput(fy: 400, fcu: 25, coverMm: 20, thicknessMm: 180);
     final deepDesign = StairEngine.run(deep);
     expect(deepDesign.topMesh, greaterThan(0));
     final deepDoc = StairDxf(

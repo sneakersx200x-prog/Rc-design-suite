@@ -13,7 +13,7 @@ import 'package:astruct/stairs_project.dart';
 
 // A stair design needs the project's concrete grade; its cover comes from this module.
 StairsProject _stairWithCoverModule(CoverInputs covers) =>
-    StairsProject(base: const StairInput(fcu: 30, coverMm: 20))
+    StairsProject(base: const StairInput(fy: 400, fcu: 30, coverMm: 20))
       ..covers = covers;
 
 void main() {
@@ -74,7 +74,9 @@ void main() {
       reason: 'the detail is designed at the governing cover',
     );
     // And without covers it falls back to what he typed, saying so.
-    final bare = StairsProject(base: const StairInput(fcu: 30, coverMm: 20));
+    final bare = StairsProject(
+      base: const StairInput(fy: 400, fcu: 30, coverMm: 20),
+    );
     expect(bare.cover.governs, 'input');
     expect(bare.detail.coverMm, bare.base.coverMm);
   });

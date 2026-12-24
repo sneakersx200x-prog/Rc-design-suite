@@ -9,7 +9,7 @@ import 'package:astruct/stair_space.dart';
 
 StairDetail _detail(StairSpaceInput space) => StairDetailer.detail(
   spaceInput: space,
-  base: const StairInput(fcu: 25, coverMm: 20),
+  base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
   space: StairSpaceSolver.solve(space),
 );
 

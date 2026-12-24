@@ -1256,7 +1256,7 @@ class _StairsScreenState extends State<StairsScreen> {
       _numField(
         context,
         'fy',
-        base.fy,
+        base.fy!,
         (v) => _setBase(base.copyWith(fy: v)),
         'N/mm2',
       ),
