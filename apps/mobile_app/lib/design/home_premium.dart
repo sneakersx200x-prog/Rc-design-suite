@@ -20,7 +20,6 @@ import '../project_verdict.dart';
 import '../guide_steps.dart';
 import '../app_state.dart';
 import '../model_3d_screen.dart';
-import 'brand_mark.dart';
 import '../l10n.dart';
 import '../beams_screen.dart';
 import '../ownership.dart';
@@ -43,7 +42,6 @@ import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
 import '../punching_screen.dart';
 import '../portal_frame_screen.dart';
-import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
 import '../seismic_screen.dart';
@@ -101,6 +99,7 @@ class _HomePremiumState extends State<HomePremium> {
     // modules first, then the loads, then the analysis, then the drawings and
     // the outputs. One grid, and every tile carries a drawing of its element.
     _Module(
+      'beams',
       'Beams',
       '',
       GlyphKind.beam,
@@ -108,6 +107,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const BeamsScreen(),
     ),
     _Module(
+      'slabs',
       'Slabs',
       '',
       GlyphKind.slab,
@@ -115,6 +115,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const SlabScreen(),
     ),
     _Module(
+      'punching',
       'Punching',
       '',
       GlyphKind.punch,
@@ -122,6 +123,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PunchingScreen(),
     ),
     _Module(
+      'columns',
       'Columns',
       '',
       GlyphKind.column,
@@ -129,6 +131,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(ColumnScreen()),
     ),
     _Module(
+      'rigid-frame',
       'Rigid frame',
       '',
       GlyphKind.frame,
@@ -136,6 +139,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PortalFrameScreen(),
     ),
     _Module(
+      'walls',
       'Walls',
       '',
       GlyphKind.wall,
@@ -143,6 +147,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const WallsScreen(),
     ),
     _Module(
+      'footings',
       'Footings',
       '',
       GlyphKind.footing,
@@ -150,6 +155,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const FootingScreen(),
     ),
     _Module(
+      'pile-cap',
       'Pile cap',
       '',
       GlyphKind.pileCap,
@@ -157,6 +163,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PileCapScreen(),
     ),
     _Module(
+      'stairs',
       'Stairs',
       '',
       GlyphKind.stairs,
@@ -164,6 +171,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const StairsScreen(),
     ),
     _Module(
+      'levels',
       'Levels',
       '',
       GlyphKind.levels,
@@ -171,6 +179,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LevelsScreen(),
     ),
     _Module(
+      'load-chain',
       'Load chain',
       '',
       GlyphKind.loadChain,
@@ -178,6 +187,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LoadChainScreen(),
     ),
     _Module(
+      'schedules',
       'Schedules',
       '',
       GlyphKind.schedule,
@@ -185,20 +195,25 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const ScheduleScreen(),
     ),
     _Module(
+      'analysis',
       'Analysis',
       '',
       GlyphKind.analysis,
       _Engine.ownEngine,
       (_) => const AnalysisScreen(),
+      tool: true,
     ),
     _Module(
+      'influence',
       'Influence',
       '',
       GlyphKind.influence,
       _Engine.ownEngine,
       (_) => const InfluenceScreen(),
+      tool: true,
     ),
     _Module(
+      'reports',
       'Reports',
       '',
       GlyphKind.reports,
@@ -206,6 +221,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const ReportsScreen(),
     ),
     _Module(
+      'models',
       'Models',
       '',
       GlyphKind.model,
@@ -213,6 +229,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const Model3DScreen(),
     ),
     _Module(
+      'loads',
       'Loads',
       '',
       GlyphKind.loads,
@@ -220,6 +237,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LoadsScreen(),
     ),
     _Module(
+      'wind',
       'Wind',
       '',
       GlyphKind.wind,
@@ -227,6 +245,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const WindScreen(),
     ),
     _Module(
+      'seismic',
       'Seismic',
       '',
       GlyphKind.seismic,
@@ -234,6 +253,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const SeismicScreen(),
     ),
     _Module(
+      'bars',
       'Bars',
       '',
       GlyphKind.steel,
@@ -241,6 +261,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const BarSchedulesScreen(),
     ),
     _Module(
+      'inputs',
       'Inputs',
       '',
       GlyphKind.inputs,
@@ -248,6 +269,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const InputsScreen(),
     ),
     _Module(
+      'plan',
       'Plan',
       '',
       GlyphKind.plan,
@@ -255,6 +277,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PlanScreen(),
     ),
     _Module(
+      'charts',
       'Charts',
       '',
       GlyphKind.analysis,
@@ -262,6 +285,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const ChartsScreen(),
     ),
     _Module(
+      'geotech',
       'Geotech',
       '',
       GlyphKind.borehole,
@@ -269,6 +293,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const GeotechScreen(),
     ),
     _Module(
+      'aggregate',
       'Aggregate',
       '',
       GlyphKind.aggregate,
@@ -276,6 +301,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const AggregateScreen(),
     ),
     _Module(
+      'building',
       'Building',
       '',
       GlyphKind.building,
@@ -283,6 +309,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const BuildingScreen(),
     ),
     _Module(
+      'combined-footing',
       'Combined footing',
       '',
       GlyphKind.combinedFooting,
@@ -290,6 +317,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const CombinedFootingScreen(),
     ),
     _Module(
+      'ribbed',
       'Ribbed',
       '',
       GlyphKind.ribbed,
@@ -341,7 +369,6 @@ class _HomePremiumState extends State<HomePremium> {
         ),
         child: Stack(
           children: [
-            const Positioned.fill(child: CustomPaint(painter: SheetGrid())),
             SafeArea(
               bottom: false,
               child: ListView(
@@ -370,57 +397,25 @@ class _HomePremiumState extends State<HomePremium> {
                   // and four to a row broke words in half ("Com bine d foo ting"),
                   // and a card whose title cannot be read is not a card.
                   const SizedBox(height: 26),
-                  Row(
-                    children: [
-                      Text(
-                        tr('MODULES'),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
-                          fontSize: 10.5,
-                          letterSpacing: 2.4,
-                          fontWeight: FontWeight.w700,
-                          color: context.palette.muted,
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Expanded(child: HairRule()),
-                      SizedBox(width: 10),
-                      Text(
-                        // The count is the list's own length: a plan number
-                        // beside it is a second truth, and "28 BUILT / 18" was
-                        // the two of them disagreeing on the same line.
-                        trf('{0}', ['${_modules.length}']),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
-                          fontSize: 10,
-                          letterSpacing: 1.4,
-                          fontWeight: FontWeight.w600,
-                          color: context.palette.mutedDeep,
-                        ),
-                      ),
+                  // Tools above the modules, in the same shape: his own words,
+                  // "put a tools heading above the modules and the tools in the
+                  // same format above them". It is one list with a flag, not a
+                  // second list, so a module moved between the sections keeps
+                  // its drawing, its key and its screen.
+                  _Section(
+                    title: tr('TOOLS'),
+                    modules: [
+                      for (final m in _modules)
+                        if (m.tool) m,
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      // Four to a row, the approved sheet's own grid: 75 dp
-                      // tiles with 6.3 dp between them, measured off it.
-                      const gap = 6.3;
-                      final w = (c.maxWidth - gap * 3) / 4;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final m in _modules)
-                            SizedBox(
-                              width: w,
-                              child: _Tile(module: m),
-                            ),
-                        ],
-                      );
-                    },
+                  const SizedBox(height: 22),
+                  _Section(
+                    title: tr('MODULES'),
+                    modules: [
+                      for (final m in _modules)
+                        if (!m.tool) m,
+                    ],
                   ),
                   const SizedBox(height: 16),
                   const SizedBox(height: 12),
@@ -541,9 +536,22 @@ class _Header extends StatelessWidget {
       children: [
         Row(
           children: [
-            // Drawn, not loaded: the mark takes the palette's ink in both
-            // themes, stays sharp at any size, and cannot come out blank.
-            const BrandMark(size: 22),
+            // His own mark, the file the app's icon and splash use, not a
+            // redrawing of it. The file is white on transparent, so it is
+            // tinted with the palette's ink: black on paper, white on navy,
+            // which is the pair he asked for. One file, both themes.
+            ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                context.palette.ink,
+                BlendMode.srcIn,
+              ),
+              child: Image.asset(
+                'assets/brand/mark.png',
+                width: 24,
+                height: 24,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
             const SizedBox(width: 9),
             Text(
               tr(kAppName),
@@ -724,13 +732,24 @@ enum _Engine { evaluator, ownEngine, none }
 
 class _Module {
   const _Module(
+    this.id,
     this.title,
     this.subtitle,
     this.glyph,
     this.engine,
-    this.builder,
-  );
+    this.builder, {
+    this.tool = false,
+  });
+
+  /// A name the code and the tests hold, separate from the title he reads: the
+  /// tile's key is built from it, so rewording a title cannot break the walk
+  /// that proves the screen is reachable.
+  final String id;
   final String title, subtitle;
+
+  /// True for a module that belongs under TOOLS. It is the only thing that
+  /// decides which section a tile lands in.
+  final bool tool;
   final GlyphKind glyph;
   final _Engine engine;
   final WidgetBuilder? builder;
@@ -991,7 +1010,7 @@ class _Hero extends StatelessWidget {
   static ImageProvider _picture(Project? project) {
     final path = project?.imagePath;
     if (path != null && path.isNotEmpty) return FileImage(File(path));
-    return const AssetImage('assets/brand/hero.jpg');
+    return const AssetImage('assets/brand/hero_reference.png');
   }
 
   Future<void> _choosePicture(BuildContext context) async {
@@ -1016,47 +1035,53 @@ class _Hero extends StatelessWidget {
       children: [
         Expanded(
           flex: 5,
-          child: GestureDetector(
-            onTap: onTap,
-            // A long press on the picture chooses the project's own picture.
-            // The short press stays the way into the 3D, which is what the
-            // picture is for; the long one is the only way to change it.
-            onLongPress: () => _choosePicture(context),
-            behavior: HitTestBehavior.opaque,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image(
-                      image: _picture(project),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => ColoredBox(color: p.card),
-                    ),
-                    if (size != null) ..._dimensions(p, size),
-                    Positioned(
-                      left: 4,
-                      bottom: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: p.card,
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: p.hairline, width: 0.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (size != null) _dimensions(p, size),
+              GestureDetector(
+                onTap: onTap,
+                // A long press on the picture chooses the project's own picture.
+                // The short press stays the way into the 3D, which is what the
+                // picture is for; the long one is the only way to change it.
+                onLongPress: () => _choosePicture(context),
+                behavior: HitTestBehavior.opaque,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image(
+                          image: _picture(project),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              ColoredBox(color: p.card),
                         ),
-                        child: Icon(
-                          Icons.threed_rotation,
-                          size: 13,
-                          color: p.ink,
+                        Positioned(
+                          left: 4,
+                          bottom: 4,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: p.card,
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(color: p.hairline, width: 0.5),
+                            ),
+                            child: Icon(
+                              Icons.threed_rotation,
+                              size: 13,
+                              color: p.ink,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
         const SizedBox(width: 14),
@@ -1099,70 +1124,32 @@ class _Hero extends StatelessWidget {
     );
   }
 
-  /// The plan's two overall dimensions, drawn the way a sheet draws them: the
-  /// length along the top and the width down the side, each on its own
-  /// dimension line with a tick at both ends. They are the sums of the project's
-  /// own bays, computed here rather than typed, so a bay he edits moves them.
-  List<Widget> _dimensions(
-    SheetPalette p,
-    ({double along, double across}) size,
-  ) {
+  /// The plan's two overall dimensions, printed above the picture the way a
+  /// sheet prints them: the length and the width of the project's own grid,
+  /// summed from its bays. They sit outside the picture, not over it, because
+  /// the reference picture carries its own annotations and two sets of numbers
+  /// on one card is a card that contradicts itself.
+  Widget _dimensions(SheetPalette p, ({double along, double across}) size) {
     final label = TextStyle(
       fontFamily: 'Manrope',
-      fontSize: 8.5,
+      fontSize: 9,
       height: 1,
-      color: p.ink,
+      color: p.mutedDeep,
     );
-    return [
-      Positioned(
-        top: 2,
-        left: 14,
-        right: 14,
-        child: Column(
-          children: [
-            // A chip behind the figure: a dimension printed straight onto a
-            // photograph is unreadable wherever the picture is busy.
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-              decoration: BoxDecoration(
-                color: p.card.withValues(alpha: 0.88),
-                borderRadius: BorderRadius.circular(2),
-              ),
-              child: Text(_metres(size.along), style: label),
-            ),
-            const SizedBox(height: 1),
-            Container(height: 0.7, color: p.ink.withValues(alpha: 0.55)),
-          ],
-        ),
-      ),
-      Positioned(
-        top: 16,
-        bottom: 16,
-        right: 3,
-        child: RotatedBox(
-          quarterTurns: 3,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                decoration: BoxDecoration(
-                  color: p.card.withValues(alpha: 0.88),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: Text(_metres(size.across), style: label),
-              ),
-              const SizedBox(height: 1),
-              Container(
-                height: 0.7,
-                width: 34,
-                color: p.ink.withValues(alpha: 0.55),
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Row(
+        children: [
+          Text(_metres(size.along), style: label),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Container(height: 0.7, color: p.ink.withValues(alpha: 0.35)),
           ),
-        ),
+          const SizedBox(width: 6),
+          Text(_metres(size.across), style: label),
+        ],
       ),
-    ];
+    );
   }
 
   static String _metres(double v) => '${v.toStringAsFixed(2)} ${tr('m')}';
@@ -1171,6 +1158,76 @@ class _Hero extends StatelessWidget {
 String _heroLine(Project? project) {
   final parts = <String>[tr('ECP 2025 · analysis, design and drawings')];
   return parts.join(' · ');
+}
+
+/// One titled grid: the heading, a hairline, the count, and the four-column
+/// grid of tiles. The count is the list it was handed, so it cannot disagree
+/// with the tiles drawn under it.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.modules});
+
+  final String title;
+  final List<_Module> modules;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                letterSpacing: 2.4,
+                fontWeight: FontWeight.w700,
+                color: p.muted,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: HairRule()),
+            const SizedBox(width: 10),
+            Text(
+              trf('{0}', ['${modules.length}']),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                letterSpacing: 1.4,
+                fontWeight: FontWeight.w600,
+                color: p.mutedDeep,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, c) {
+            // Four to a row, the approved sheet's own grid: 75 dp tiles with
+            // 6.3 dp between them, measured off it.
+            const gap = 6.3;
+            final w = (c.maxWidth - gap * 3) / 4;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final m in modules)
+                  SizedBox(
+                    key: ValueKey<String>('home-module-${m.id}'),
+                    width: w,
+                    child: _Tile(module: m),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
 class _Tile extends StatelessWidget {
