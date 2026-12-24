@@ -443,23 +443,59 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             p.muted,
           ),
           const SizedBox(height: 12),
-          SectionLabel('INFLUENCE LINES', trailing: 'NEEDS THE INPUTS'),
+          SectionLabel('INFLUENCE LINES', trailing: 'AXES ONLY'),
           _note(
             tr(
               'The line is the frame solved at every position of a unit load, so '
-              'it is drawn once the grades and the loads are entered.',
+              'the axes are drawn and the ordinates are em dashes until the '
+              'grades and the loads are entered.',
             ),
             p.muted,
+          ),
+          const SizedBox(height: 8),
+          Container(
+            height: 168,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: p.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: p.fill.withValues(alpha: 0.12)),
+            ),
+            child: CustomPaint(
+              painter: PortalInfluencePainter(
+                line: null,
+                spanM: _n(_span.text, 6.0),
+                colors: _drawColours(p),
+                loadPositionM: 0,
+              ),
+              child: const SizedBox.expand(),
+            ),
           ),
           const SizedBox(height: 10),
-          SectionLabel('LOAD DISTRIBUTION', trailing: 'NEEDS THE INPUTS'),
+          SectionLabel('LOAD DISTRIBUTION', trailing: 'AXES ONLY'),
           _note(
             tr(
-              'The three load cases are three frame solutions, so they are listed '
-              'once the grades and the loads are entered.',
+              'The three load cases are three frame solutions, so the cases are '
+              'named and their columns print em dashes until the grades and the '
+              'loads are entered.',
             ),
             p.muted,
           ),
+          const SizedBox(height: 6),
+          for (final name in const [
+            'Dead + live over the whole bay',
+            'Dead everywhere, live on the left half',
+            'Dead everywhere, live on the right half',
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Row(
+                children: [
+                  Expanded(child: Text(tr(name), style: _style(10, p.inkSoft))),
+                  Text('— / — kN', style: _style(10.5, p.muted)),
+                ],
+              ),
+            ),
         ],
       );
     }

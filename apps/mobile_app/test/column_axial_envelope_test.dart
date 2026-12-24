@@ -9,7 +9,22 @@ import 'package:astruct/continuous_beam.dart';
 // factor. These hold the envelope to the cases it is the maximum of, and record
 // where it lands against his sheet.
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
 void main() {
+  // The project's grades, set once: the app has no fallback for f_cu and f_y,
+  // because a design on grades nobody entered belongs to another building.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   final model = BuildingModel();
 
   test('the envelope is at least every single pattern case', () {

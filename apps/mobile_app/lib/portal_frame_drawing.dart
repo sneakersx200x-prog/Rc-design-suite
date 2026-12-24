@@ -362,7 +362,10 @@ class PortalInfluencePainter extends CustomPainter {
     this.loadPositionM,
   });
 
-  final PortalInfluenceLine line;
+  /// The line itself, or null when the frame has not been solved: the axes and
+  /// the bay's positions are geometry and are drawn either way, and the line
+  /// prints an em dash rather than a curve nobody computed.
+  final PortalInfluenceLine? line;
   final double spanM;
   final PortalDrawColors colors;
 
@@ -375,10 +378,15 @@ class PortalInfluencePainter extends CustomPainter {
     const left = 30.0, right = 30.0, top = 16.0, bottom = 22.0;
     final w = size.width - left - right;
     final h = size.height - top - bottom;
-    if (w <= 0 || h <= 0 || line.values.isEmpty) return;
+    if (w <= 0 || h <= 0) return;
+    final drawn = line;
+    if (drawn == null || drawn.values.isEmpty) {
+      _emptyAxes(canvas, size, left, right, top, bottom, w, h);
+      return;
+    }
 
-    final maxV = math.max(0.0, line.maxValue);
-    final minV = math.min(0.0, line.minValue);
+    final maxV = math.max(0.0, drawn.maxValue);
+    final minV = math.min(0.0, drawn.minValue);
     final range = math.max(maxV - minV, 1e-9);
     double px(double x) => left + (spanM <= 0 ? 0 : x / spanM) * w;
     double py(double v) => top + (maxV - v) / range * h;
@@ -401,8 +409,8 @@ class PortalInfluencePainter extends CustomPainter {
     // the sign.
     final path = Path();
     final fill = Path();
-    for (var k = 0; k < line.positions.length; k++) {
-      final a = Offset(px(line.positions[k]), py(line.values[k]));
+    for (var k = 0; k < drawn.positions.length; k++) {
+      final a = Offset(px(drawn.positions[k]), py(drawn.values[k]));
       if (k == 0) {
         path.moveTo(a.dx, a.dy);
         fill.moveTo(a.dx, py(0));
@@ -412,7 +420,7 @@ class PortalInfluencePainter extends CustomPainter {
         fill.lineTo(a.dx, a.dy);
       }
     }
-    fill.lineTo(px(line.positions.last), py(0));
+    fill.lineTo(px(drawn.positions.last), py(0));
     fill.close();
     canvas.drawPath(
       fill,
@@ -427,12 +435,12 @@ class PortalInfluencePainter extends CustomPainter {
     );
 
     // The peak: a dot, its value, and the position that produces it.
-    final peak = line.peakValue;
-    final peakX = line.xAtPeak;
+    final peak = drawn.peakValue;
+    final peakX = drawn.xAtPeak;
     final peakAt = Offset(px(peakX), py(peak));
     canvas.drawCircle(peakAt, 3, Paint()..color = colors.accent);
     final label = _tp(
-      '${peak.toStringAsFixed(2)} ${line.unit}',
+      '${peak.toStringAsFixed(2)} ${drawn.unit}',
       colors.ink,
       9,
       bold: true,
@@ -466,7 +474,7 @@ class PortalInfluencePainter extends CustomPainter {
       for (var yy = top; yy < top + h; yy += 6) {
         canvas.drawLine(Offset(lx, yy), Offset(lx, yy + 3), dash);
       }
-      final v = line.at(at);
+      final v = drawn.at(at);
       canvas.drawCircle(Offset(lx, py(v)), 2.4, Paint()..color = colors.live);
     }
 
@@ -483,6 +491,33 @@ class PortalInfluencePainter extends CustomPainter {
         ),
       );
     }
+  }
+
+  /// The axes alone: the bay from 0 to the span, the zero line, and an em dash
+  /// where the ordinates would be. A plot frame is geometry; the curve is not.
+  void _emptyAxes(
+    Canvas canvas,
+    Size size,
+    double left,
+    double right,
+    double top,
+    double bottom,
+    double w,
+    double h,
+  ) {
+    final axis = Paint()
+      ..color = colors.faint.withValues(alpha: 0.55)
+      ..strokeWidth = 1;
+    final midY = top + h / 2;
+    canvas.drawLine(Offset(left, midY), Offset(left + w, midY), axis);
+    canvas.drawLine(Offset(left, top), Offset(left, top + h), axis);
+    canvas.drawLine(Offset(left + w, top), Offset(left + w, top + h), axis);
+    for (var m = 0.0; m <= spanM + 1e-9; m += spanM <= 2 ? 0.5 : 1.0) {
+      final x = left + (spanM <= 0 ? 0 : m / spanM) * w;
+      canvas.drawLine(Offset(x, midY - 3), Offset(x, midY + 3), axis);
+    }
+    final dash = _tp('—', colors.ink, 11, bold: true);
+    dash.paint(canvas, Offset(left + w / 2 - dash.width / 2, top + 4));
   }
 
   @override

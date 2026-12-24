@@ -17,7 +17,22 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
 void main() {
+  // The project's grades, set once: the app has no fallback for f_cu and f_y,
+  // because a design on grades nobody entered belongs to another building.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   test('slab S1, bottom bar B1: bars across the long span at the design spacing', () {
     final d = designTwoWaySolid(
       shortSpan: 5.0,

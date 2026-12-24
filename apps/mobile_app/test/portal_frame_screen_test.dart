@@ -106,14 +106,14 @@ void main() {
 
     expect(_painters<PortalInfluencePainter>(tester), isNotEmpty);
     final first = _painters<PortalInfluencePainter>(tester).first;
-    expect(first.line.label, 'M midspan');
+    expect(first.line!.label, 'M midspan');
 
     // Pick another response: the chart draws that line instead.
     await tester.tap(find.textContaining('R left').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(
-      _painters<PortalInfluencePainter>(tester).first.line.label,
+      _painters<PortalInfluencePainter>(tester).first.line!.label,
       'R left',
     );
   });
