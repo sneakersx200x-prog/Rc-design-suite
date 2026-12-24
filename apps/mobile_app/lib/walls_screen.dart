@@ -190,6 +190,8 @@ class _WallsScreenState extends State<WallsScreen> {
       qU: w.qU,
       exposureClass: w.exposureClass,
       fireMin: w.fireMin,
+      // cl 6-8-1: what the editor says, or null when it says nothing.
+      seismicWall: w.seismicWall,
     );
   }
 

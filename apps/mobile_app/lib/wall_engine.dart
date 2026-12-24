@@ -45,6 +45,12 @@ class WallInput {
     this.m2Knm,
     this.m1Knm,
     this.k,
+
+    /// cl 6-8-1: whether this wall is part of the seismic-resisting system.
+    /// Null is nobody having said, and it is not false - the two must not be
+    /// told apart by the arithmetic, and null takes the seismic floor of
+    /// cl 6-8-3-2 and says it did.
+    this.seismicWall,
   });
 
   /// "W1", "W2" ... the wall's own name.
@@ -110,6 +116,9 @@ class WallInput {
 
   /// k from Eq 6-56, row L: 0.8, 1.0 or 2.0 by restraint.
   final double? k;
+
+  /// cl 6-8-1: null when nobody said, which is not the same as false.
+  final bool? seismicWall;
 }
 
 /// The design constants the sheet reads from other sheets.

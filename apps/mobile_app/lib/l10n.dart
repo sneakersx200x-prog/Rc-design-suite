@@ -1418,6 +1418,8 @@ const Map<String, String> _ar = {
   "Stated as seismic: the first link 50 mm from the support face, and the critical-region spacing is the least of h/4, 8 d_b, 24 d_s and 200 mm.":
       'متقال إنها زلزالية: أول كناة ٥٠ مم من وجه الركيزة، وتباعد المنطقة الحرجة أقل من '
           'h/4 و8d_b و24d_s و٢٠٠ مم.',
+  'Seismic system': 'النظام الزلزالي',
+  '1 seismic · 2 not · empty = not stated': '١ زلزالي · ٢ مش زلزالي · فاضي = مش متقال',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

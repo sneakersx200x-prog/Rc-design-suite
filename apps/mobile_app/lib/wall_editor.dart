@@ -44,6 +44,14 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
   int? _supportCase;
   int? _exposure;
   int? _fire;
+  /// cl 6-8-1, as a three-way answer: 1 seismic, 2 not seismic, null nobody
+  /// said. The editor starts on nobody said, because it is the truth for a wall
+  /// whose file never carried the question.
+  late int? _seismic = switch (widget.wall?.seismicWall) {
+    true => 1,
+    false => 2,
+    null => null,
+  };
   late final _qU = TextEditingController(text: _t0(widget.wall?.qU));
 
   // Where the wall stands, in plan. Empty means the row says nothing about
@@ -124,6 +132,11 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           m2Knm: _num(_m2),
           m1Knm: _num(_m1),
           k: _num(_k),
+          seismicWall: switch (_seismic) {
+            1 => true,
+            2 => false,
+            _ => null,
+          },
         ),
       ),
     );
@@ -450,6 +463,13 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               tr('minutes, table 2-29 p.2-41'),
             ),
             _field(tr('k'), _k, '0.8 / 1 / 2', 'L'),
+            _pick(
+              tr('Seismic system'),
+              _seismic,
+              const [1, 2],
+              (v) => setState(() => _seismic = v),
+              tr('1 seismic · 2 not · empty = not stated'),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
