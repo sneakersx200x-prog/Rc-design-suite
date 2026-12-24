@@ -41,7 +41,11 @@ class BarLayer {
   /// Bars at a real spacing across a width, for a layer drawn as a mesh rather
   /// than as a row of counted bars: the count comes out of the width and the
   /// spacing the engine gave, so the drawing cannot invent one.
-  List<Offset> spacedIn(Rect line, {required double spacingMm, required double widthMm}) {
+  List<Offset> spacedIn(
+    Rect line, {
+    required double spacingMm,
+    required double widthMm,
+  }) {
     if (!known || spacingMm <= 0 || widthMm <= 0) return const [];
     final n = (widthMm / spacingMm).floor() + 1;
     if (n <= 0) return const [];

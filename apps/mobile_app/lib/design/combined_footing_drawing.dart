@@ -208,7 +208,11 @@ class _CombinedPainter extends CustomPainter {
     final tx = xOf(lMm) + 10;
     canvas.drawLine(Offset(tx, baseTop), Offset(tx, baseBottom), soft);
     canvas.drawLine(Offset(tx - 3, baseTop), Offset(tx + 3, baseTop), soft);
-    canvas.drawLine(Offset(tx - 3, baseBottom), Offset(tx + 3, baseBottom), soft);
+    canvas.drawLine(
+      Offset(tx - 3, baseBottom),
+      Offset(tx + 3, baseBottom),
+      soft,
+    );
     _text(
       canvas,
       't = ${mmText(thicknessMm)}',
@@ -429,10 +433,15 @@ class _CombinedPainter extends CustomPainter {
     ];
     var ly2 = math.min(dimY + 26, size.height - 32);
     for (final line in legend) {
-      _text(canvas, line, Offset(ox, ly2), size: 8.5, color: ink.withValues(alpha: 0.85));
+      _text(
+        canvas,
+        line,
+        Offset(ox, ly2),
+        size: 8.5,
+        color: ink.withValues(alpha: 0.85),
+      );
       ly2 += 10;
     }
-
   }
 
   String _f(double v, [int places = 0]) => v.toStringAsFixed(places);

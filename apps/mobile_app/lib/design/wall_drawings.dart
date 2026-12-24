@@ -175,7 +175,8 @@ class _WallElevationPainter extends CustomPainter {
     final barCall = dia == null || dia <= 0
         ? null
         : 'T${_n(dia)}${sp != null && sp > 0 ? '@${_n(sp)}' : ''} /face';
-    final call = barCall ??
+    final call =
+        barCall ??
         (asPerFaceMm2 == null || asPerFaceMm2! <= 0
             ? 'As/face —'
             : 'As/face ${_n(asPerFaceMm2!)} mm²');
