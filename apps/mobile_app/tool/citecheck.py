@@ -109,8 +109,16 @@ PAGE = re.compile(r"(?:\bp\.\s*|\bpp\.\s*|\bprinted\s*|\bpages?\s*|\bto\s*)$", r
 EQ = re.compile(r"-[a-z]\b")
 
 
+# A figure is not a clause. "figure 6-40, p.6-96" cites a drawing, and reading
+# it as a clause number made the checker call a correct citation wrong.
+FIGURE = re.compile(r"\b(figure|fig\.?)\s*$", re.I)
+
+
 def _is_page_or_equation(line, m):
-    if PAGE.search(line[max(0, m.start() - 24) : m.start()]):
+    before = line[max(0, m.start() - 24) : m.start()]
+    if PAGE.search(before):
+        return True
+    if FIGURE.search(before):
         return True
     return bool(EQ.match(line[m.end() :]))
 
