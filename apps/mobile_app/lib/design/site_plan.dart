@@ -94,7 +94,10 @@ class _SitePlanPainter extends CustomPainter {
   Color get _corner => inkSet.mainBar;
   Color get _edge => inkSet.link;
   Color get _interior => inkSet.face;
-  Color get _sel => inkSet.mainBar;
+  // The selected column is marked by weight, not by a hue of its own: a thicker
+  // outline in the drawing's own ink. It was blue, which on a drawing whose
+  // steel is blue read as a bar rather than a selection.
+  Color get _sel => inkSet.text;
 
   static const _left = 34.0, _right = 12.0, _top = 14.0, _bottom = 44.0;
 
@@ -204,7 +207,7 @@ class _SitePlanPainter extends CustomPainter {
           rect.inflate(4),
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.6
+            ..strokeWidth = 1.8
             ..color = _sel,
         );
       }

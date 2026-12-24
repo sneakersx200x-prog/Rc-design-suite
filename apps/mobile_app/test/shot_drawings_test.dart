@@ -159,24 +159,34 @@ void main() {
     ]).solve();
     const inp = BeamDesignInputs();
     final d = designBeamLine(line, inp);
-    final rows = beamBarSchedule(
-      name: 'X1',
-      spanM: 5,
-      asBottomMm2: d.asPosMm2,
-      asTopMm2: d.asNegMm2,
-      asMinMm2: d.asMinMm2,
-      bottomDiameters: [inp.bottomBarMm],
-      topDiameters: [inp.topBarMm],
+    // The engine's own layout, not a bare count: it is the one that knows how
+    // many bars stand in a row across this web.
+    final bottom = beamBarLayout(
+      requiredMm2: d.asPosMm2,
+      widthMm: d.widthMm,
+      coverMm: inp.coverMm,
+      stirrupMm: d.stirrupBarMm,
+      sheetMm: [inp.bottomBarMm],
     );
-    final bottom = rows[0], top = rows[1];
+    final top = beamBarLayout(
+      requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
+      widthMm: d.widthMm,
+      coverMm: inp.coverMm,
+      stirrupMm: d.stirrupBarMm,
+      sheetMm: [inp.topBarMm],
+    );
 
     // ignore: avoid_print
     print(
       'ENGINE beam b=${d.widthMm} h=${d.depthMm} cover=${inp.coverMm} '
       'stirrup=T${inp.stirrupMm}@${d.stirrupSpacingMm} '
-      'bottom=${bottom.label} (As ${d.asPosMm2.toStringAsFixed(0)}) '
-      'top=${top.label} (As ${d.asNegMm2.toStringAsFixed(0)}) '
-      'span=5.00',
+      'bottom=${bottom.count}T${bottom.diameterMm.toStringAsFixed(0)} '
+      'perRow=${bottom.perRow} rows=${bottom.rows} '
+      '(As ${d.asPosMm2.toStringAsFixed(0)}) '
+      'top=${top.count}T${top.diameterMm.toStringAsFixed(0)} '
+      'perRow=${top.perRow} rows=${top.rows} '
+      '(As ${d.asNegMm2.toStringAsFixed(0)}) span=5.00 '
+      'clearWidth=${beamClearWidthMm(widthMm: d.widthMm, coverMm: inp.coverMm, stirrupMm: d.stirrupBarMm).toStringAsFixed(0)}',
     );
 
     tester.view.physicalSize = const Size(1200, 800);
@@ -339,6 +349,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // What the page's own layout says, printed beside the picture it draws.
+    final screen = tester.widget<BeamLineScreen>(find.byType(BeamLineScreen));
+    // ignore: avoid_print
+    print(
+      'ENGINE page b=${screen.design.widthMm} cover=${screen.lineDesign.inputs.coverMm} '
+      'link=${screen.design.stirrupBarMm} '
+      'bottom=${screen.bottomLayout.count}T${screen.bottomLayout.diameterMm.toStringAsFixed(0)} '
+      'perRow=${screen.bottomLayout.perRow} rows=${screen.bottomLayout.rows} '
+      'top=${screen.topLayout.count}T${screen.topLayout.diameterMm.toStringAsFixed(0)} '
+      'perRow=${screen.topLayout.perRow} rows=${screen.topLayout.rows}',
+    );
     // The two cards sit under the diagram card; scroll them into the frame.
     // Far enough that the section card is whole in the frame: the card is
     // 300 tall now, and a capture that cuts its top is a picture of half a

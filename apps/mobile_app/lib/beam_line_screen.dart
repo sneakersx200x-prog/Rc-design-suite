@@ -249,6 +249,31 @@ class BeamLineScreen extends StatelessWidget {
 
   BeamDesign get design => lineDesign.design;
 
+  /// The bottom layer as the engine lays it out, not as a bare count: the count,
+  /// the diameter, and how many bars stand in a row across this web.
+  ///
+  /// Seven 12 mm bars do not stand in one row across a 250 mm web - the clear
+  /// width inside the links is 176 mm and one row holds four - so the call is
+  /// two rows, and the drawing and the table both read it from here. The link
+  /// diameter is the design's own, because the links are what eat the width.
+  BeamBarLayout get bottomLayout => beamBarLayout(
+    requiredMm2: design.asPosMm2,
+    widthMm: design.widthMm,
+    coverMm: lineDesign.inputs.coverMm,
+    stirrupMm: design.stirrupBarMm,
+    sheetMm: hisBeamBottomMm,
+  );
+
+  BeamBarLayout get topLayout => beamBarLayout(
+    requiredMm2: design.asNegMm2 > design.asMinMm2
+        ? design.asNegMm2
+        : design.asMinMm2,
+    widthMm: design.widthMm,
+    coverMm: lineDesign.inputs.coverMm,
+    stirrupMm: design.stirrupBarMm,
+    sheetMm: hisBeamTopMm,
+  );
+
   /// The bars the design's areas become: bottom and top, one mark each, with
   /// the length taken as the span and no anchorage added yet.
   List<BarChoice> get bars {
@@ -433,8 +458,8 @@ class BeamLineScreen extends StatelessWidget {
               coverMm: lineDesign.inputs.coverMm,
               stirrupDiaMm: d.stirrupBarMm,
               stirrupSpacingMm: d.stirrupSpacingMm,
-              bottom: bars.isNotEmpty ? bars[0] : null,
-              top: bars.length > 1 ? bars[1] : null,
+              bottom: bottomLayout.counted ? bottomLayout : null,
+              top: topLayout.counted ? topLayout : null,
             ),
           ),
           const SizedBox(height: 10),
@@ -456,8 +481,8 @@ class BeamLineScreen extends StatelessWidget {
               coverMm: lineDesign.inputs.coverMm,
               stirrupDiaMm: d.stirrupBarMm,
               stirrupSpacingMm: d.stirrupSpacingMm,
-              bottom: bars.isNotEmpty ? bars[0] : null,
-              top: bars.length > 1 ? bars[1] : null,
+              bottom: bottomLayout.counted ? bottomLayout : null,
+              top: topLayout.counted ? topLayout : null,
             ),
           ),
           const SizedBox(height: 6),

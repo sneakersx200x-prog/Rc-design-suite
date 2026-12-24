@@ -31,12 +31,18 @@ class BeamSectionDrawing extends StatelessWidget {
 
   final double widthMm, depthMm, coverMm, stirrupDiaMm, stirrupSpacingMm;
 
-  /// The bottom row the schedule chose. Null when the design holds no row: the
+  /// The bottom layer as the engine laid it out: its count, its diameter and
+  /// how many bars stand in a row. Null when the design holds no layer: the
   /// drawing then prints a dash instead of a bar count.
-  final BarChoice? bottom;
+  ///
+  /// It takes the layout rather than a bare count because a count without its
+  /// rows is a count that may not be buildable: seven 12 mm bars do not stand
+  /// in one row across a 250 mm web, and a drawing that puts them there is
+  /// drawing a section the design did not ask for.
+  final BeamBarLayout? bottom;
 
-  /// The top row, the same way.
-  final BarChoice? top;
+  /// The top layer, the same way.
+  final BeamBarLayout? top;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +76,7 @@ class _SectionPainter extends CustomPainter {
 
   final DrawingInk ink;
   final double b, h, cover, stirrupDia, stirrupSpacing;
-  final BarChoice? bottom, top;
+  final BeamBarLayout? bottom, top;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -106,35 +112,41 @@ class _SectionPainter extends CustomPainter {
     final st = r.deflate(cover * s);
     canvas.drawRect(st, link);
 
-    // The rows the schedule chose, at their own diameter on the stirrup.
-    double rowY(BarChoice? row, bool isBottom) {
-      final d = row?.diameterMm ?? 0;
+    // The layers the engine laid out: its count, its diameter, and as many rows
+    // as it needed. The second row stands one bar plus the engine's clear
+    // spacing above the first, which is the distance the layout itself was
+    // worked out with.
+    double firstRowY(BeamBarLayout? l, bool isBottom) {
+      final d = l?.diameterMm ?? 0;
       final off = (cover + stirrupDia + d / 2) * s;
       return isBottom ? r.bottom - off : r.top + off;
     }
 
-    double rowRadius(BarChoice? row) =>
-        math.max(2.2, (row?.diameterMm ?? 0) / 2 * s);
-
-    void row(BarChoice? bars, bool isBottom) {
-      if (bars == null || bars.count <= 0) return;
-      final n = bars.count;
-      final d = bars.diameterMm;
+    void layer(BeamBarLayout? l, bool isBottom) {
+      if (l == null || !l.counted) return;
+      final d = l.diameterMm;
+      final rad = math.max(2.2, d / 2 * s);
       final inset = (cover + stirrupDia + d / 2) * s;
-      final y = rowY(bars, isBottom);
-      final span = r.width - 2 * inset;
-      final step = n > 1 ? span / (n - 1) : 0.0;
-      for (var i = 0; i < n; i++) {
-        canvas.drawCircle(
-          Offset(r.left + inset + step * i, y),
-          rowRadius(bars),
-          barP,
-        );
+      final perRow = l.perRow > 0 ? l.perRow : l.count;
+      final rowCount = l.rows > 0 ? l.rows : 1;
+      final pitch = (d + 25) * s;
+      var left = l.count;
+      for (var k = 0; k < rowCount && left > 0; k++) {
+        final n = math.min(perRow, left);
+        final y = isBottom
+            ? firstRowY(l, true) - k * pitch
+            : firstRowY(l, false) + k * pitch;
+        final span = r.width - 2 * inset;
+        final step = n > 1 ? span / (n - 1) : 0.0;
+        for (var i = 0; i < n; i++) {
+          canvas.drawCircle(Offset(r.left + inset + step * i, y), rad, barP);
+        }
+        left -= n;
       }
     }
 
-    row(top, false);
-    row(bottom, true);
+    layer(top, false);
+    layer(bottom, true);
 
     // b under, h at the left, the cover from the face to the stirrup.
     final by = r.bottom + 16;
@@ -166,14 +178,15 @@ class _SectionPainter extends CustomPainter {
     _text(canvas, 'c = ${_n(cover)}', Offset(cx1 + 8, cy - 10), left: true);
 
     // The three call-outs. A row the design does not hold prints a dash.
+    final topY = firstRowY(top, false);
     _callout(
       canvas,
       _barLabel(top),
       Offset(4, 8),
       Offset(4 + _w(_barLabel(top)) + 4, 13),
-      Offset(r.left + (cover + stirrupDia) * s, rowY(top, false) - 2),
+      Offset(r.left + (cover + stirrupDia) * s, topY - 2),
     );
-    final bottomY = rowY(bottom, true);
+    final bottomY = firstRowY(bottom, true);
     _callout(
       canvas,
       _barLabel(bottom),
@@ -193,9 +206,23 @@ class _SectionPainter extends CustomPainter {
     );
   }
 
-  String _barLabel(BarChoice? row) {
-    if (row == null || row.count <= 0) return '—';
-    return '${row.count}T${row.diameterMm.toStringAsFixed(0)}';
+  /// 7T12, and the rows after it when the layer needs more than one: a call
+  /// that says 7T12 in a section that shows two rows has to say 4+3, or the
+  /// reader counts seven bars and finds six in the row he is looking at.
+  String _barLabel(BeamBarLayout? l) {
+    if (l == null || !l.counted) return '—';
+    final call = '${l.count}T${l.diameterMm.toStringAsFixed(0)}';
+    if (l.rows <= 1) return call;
+    final perRow = l.perRow > 0 ? l.perRow : l.count;
+    final first = math.min(perRow, l.count);
+    final rest = <int>[first];
+    var left = l.count - first;
+    while (left > 0) {
+      final n = math.min(perRow, left);
+      rest.add(n);
+      left -= n;
+    }
+    return '$call (${rest.join('+')})';
   }
 
   static String _n(double v) => v.toStringAsFixed(0);
@@ -278,7 +305,7 @@ class BeamCage3D extends StatelessWidget {
 
   final double spanMm, widthMm, depthMm, coverMm, stirrupDiaMm;
   final double stirrupSpacingMm;
-  final BarChoice? bottom, top;
+  final BeamBarLayout? bottom, top;
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +341,7 @@ class _CagePainter extends CustomPainter {
 
   final DrawingInk ink;
   final double span, b, h, cover, stirrupDia, spacing;
-  final BarChoice? bottom, top;
+  final BeamBarLayout? bottom, top;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -446,9 +473,10 @@ class _CagePainter extends CustomPainter {
     }
   }
 
-  String _bars(BarChoice? row, String where) {
-    if (row == null || row.count <= 0) return '$where —';
-    return '$where ${row.count}T${row.diameterMm.toStringAsFixed(0)}';
+  String _bars(BeamBarLayout? l, String where) {
+    if (l == null || !l.counted) return '$where —';
+    return '$where ${l.count}T${l.diameterMm.toStringAsFixed(0)}'
+        '${l.rows > 1 ? ' in ${l.rows} rows' : ''}';
   }
 
   Paint _stroke(Color c, double w) => Paint()
