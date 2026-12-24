@@ -6,6 +6,9 @@ import 'package:astruct/footing_screen.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+
+import 'app_frame.dart';
 
 // OPEN is a class of its own. A row that passes its checks but disclaims its
 // model is not CLEAN, is not not-applicable, and is not an empty row. These
@@ -106,11 +109,29 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    // The family verdict is read off designed footings, and a footing needs
-    // the allowable bearing pressure from his soil report.
+    // The family verdict is read off designed footings, and a footing is
+    // designed from the project's own numbers: the two grades, the cover the
+    // exposure asks for, and the haunch. The app holds no fallback for any of
+    // them - a footing on values nobody entered is not a designed footing at
+    // all - so the project is given his: 30 and 400 (Inputs C27/C28), the
+    // cover module's own fields, and the 400 mm haunch.
+    final project = Project(
+      name: 'footing family',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 400},
+        'footings': <String, dynamic>{
+          'haunchSingle': 400,
+          'haunchCombined': 300,
+        },
+      },
+    );
+    AppState.instance.project = project;
+    addTearDown(() => AppState.instance.project = null);
+    enterCover();
     FootingsProject.shared
       ..setAllowableBearing(250)
-      ..setFoundingDepth(1.5);
+      ..setFoundingDepth(1.5)
+      ..setMaterials(fcu: 30, fy: 400);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
     // Every footing passes its bearing check and none has a verified model, so
@@ -125,6 +146,10 @@ void main() {
     // The counts strip is not on this screen; what matters is the word.
     expect(find.textContaining('footings'), findsWidgets);
     expect(find.textContaining('CLEAN:'), findsNothing);
+    // enterCover() writes through the project store, which saves on a debounce:
+    // the timer has to be allowed to fire before the test ends, or the test
+    // fails on the timer rather than on what it asked about.
+    await tester.pump(const Duration(milliseconds: 500));
   });
 
   test('the floor set cover counts each family in the four classes', () {

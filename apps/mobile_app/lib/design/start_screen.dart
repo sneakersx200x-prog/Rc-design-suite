@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n.dart';
-import 'mark_a.dart';
 import 'tokens.dart';
 
 /// The opening, once per launch of the app.
@@ -90,13 +89,23 @@ const Key kMarkCanvasKey = ValueKey('start-mark-canvas');
 /// edge and no square behind it. Nothing is stripped from it.
 const String kMarkAsset = 'assets/brand/mark.png';
 
-/// The pixels the picture is drawn into, so Flutter decodes it once at the
-/// device's own resolution instead of at 1024 and scaling it down 3.7 times.
-int? _cacheWidth(BuildContext context) {
-  final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
-  final w = (kMarkBoxWidth * dpr).round();
-  return w > 0 ? w : null;
-}
+/// His monogram, animated, as the file he sent it in.
+///
+/// The grid drawing was mine; this is his own logo, and he asked for it in the
+/// same place, at 220 to 240 wide. It is 440 x 297, so 236 wide reads at 159
+/// high, and the animation is the file's own: an animated WebP plays itself in
+/// `Image.asset`, and nothing in this screen drives it.
+/// The same ninety frames, turned so the loop starts at frame 12.
+///
+/// His file's first frame is one of its dimmest (mean 47 of 255); frame 12 is
+/// one of its brightest. Nothing is redrawn and no frame is dropped: the frames
+/// are the same ninety in the same order, only the point the loop starts from
+/// moved, so the screen opens on a lit monogram and the loop runs on as it did.
+/// `assets/brand/am_logo_anim.webp` is his file exactly as he sent it.
+const String kLogoAsset = 'assets/brand/am_logo_anim_start12.webp';
+const Key kLogoKey = ValueKey('start-logo');
+const double kLogoWidth = 150;
+const double kLogoHeight = kLogoWidth * 297 / 440;
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key, this.onStart, this.playIntro = true});
@@ -131,10 +140,11 @@ class _StartScreenState extends State<StartScreen>
     _readVersion();
     // Played once per launch: the flag is set before the first frame, so a
     // rebuild during the opening cannot start a second one.
-    if (widget.playIntro && !StartIntro.playedThisRun) {
-      StartIntro.playedThisRun = true;
-      _play = true;
-    }
+    // The opening is gone. He asked for the screen that turns over to be still,
+    // so there is nothing to play: the mark is the drawing from the first
+    // frame. The flag is still marked, because the rest of the app reads it as
+    // "this launch has been introduced".
+    StartIntro.playedThisRun = true;
   }
 
   Future<void> _readVersion() async {
@@ -247,13 +257,12 @@ class _Content extends StatelessWidget {
   /// True once the opening has finished and the mark may turn over.
   final bool settled;
 
-  /// Where the letter sits: 180 x 210, its centre at 42% of the screen's
-  /// height. The opening is laid out on the same box, so the drawing opens
-  /// where the letter was.
+  /// Where the mark sits: the logo's own 236 x 159, its centre at 42% of the
+  /// screen's height, in the place the grid drawing was.
   static Rect letterBox(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    const w = 180.0;
-    final h = w * MarkA.design.height / MarkA.design.width;
+    const w = kLogoWidth;
+    const h = kLogoHeight;
     return Rect.fromLTWH(
       (size.width - w) / 2,
       size.height * 0.42 - h / 2,
@@ -304,7 +313,7 @@ class _Content extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  tr('تصميم المنشآت الخرسانية'),
+                  tr('Concrete structures design'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Manrope',
@@ -357,7 +366,7 @@ class _StartButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: tr('ابدأ تصميم'),
+      label: tr('Start a design'),
       child: SizedBox(
         width: 240,
         height: 52,
@@ -371,7 +380,7 @@ class _StartButton extends StatelessWidget {
             onTap: onStart ?? () {},
             child: Center(
               child: Text(
-                tr('ابدأ تصميم'),
+                tr('Start a design'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
@@ -444,7 +453,7 @@ class _OfflineLine extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            tr('بيشتغل أوفلاين · الحسابات جوه البرنامج'),
+            tr('Runs offline · the arithmetic is inside the app'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -591,8 +600,9 @@ class _SwitchingMark extends StatefulWidget {
 
 class _SwitchingMarkState extends State<_SwitchingMark>
     with SingleTickerProviderStateMixin {
-  // The mark holds for three seconds, then the turn takes 600 ms: the cycle is
-  // two holds and two turns, 7200 ms.
+  // The cycle is 9200 ms: the mark still for 4000, a 600 turn, the other
+  // picture still for 4000, a 600 turn. He asked for four seconds between one
+  // turn and the next, and the four seconds are the still time, not the cycle.
   static const Duration _cycle = Duration(milliseconds: 9200);
 
   late final AnimationController _clock = AnimationController(
@@ -631,7 +641,7 @@ class _SwitchingMarkState extends State<_SwitchingMark>
     super.dispose();
   }
 
-  /// The turn's angle at [ms] into the cycle, in radians, and which drawing is
+  /// The turn's angle at [ms] into the cycle, in radians, and which picture is
   /// on show. One function for both, so the swap and the angle cannot disagree.
   static ({double theta, bool building}) _stateAt(double ms) {
     const still = 4000.0, turn = 600.0, half = 300.0;
@@ -678,12 +688,12 @@ class _SwitchingMarkState extends State<_SwitchingMark>
           _stop();
           widget.onStart?.call();
         },
-        // The mark's box is the letter's box, at the size the screen has always
-        // drawn it: 180 x 210, centred. The drawing it turns over to takes the
-        // same box, so the switch cannot jump in size.
+        // The box is the logo's own 236 x 159, in the place the grid drawing
+        // was. The letter sits inside it at the height it has always had, so
+        // the turn collapses to a line and opens out at the logo's width.
         child: SizedBox(
-          width: 180,
-          height: 210,
+          width: kLogoWidth,
+          height: kLogoHeight,
           child: Center(
             child: AnimatedBuilder(
               animation: _clock,
@@ -700,43 +710,34 @@ class _SwitchingMarkState extends State<_SwitchingMark>
                     scaleX: squash,
                     child: RepaintBoundary(
                       key: kMarkCanvasKey,
-                      child: SizedBox(
-                        width: kMarkBoxWidth,
-                        height: kMarkBoxHeight,
-                        child: state.building
-                            ? Transform.translate(
-                                offset: const Offset(0, kDrawingInkShiftDown),
-                                child: Transform.scale(
-                                  scale: kDrawingInkScale,
-                                  child: Image.asset(
-                                    kDrawingAsset,
-                                    key: kDrawingKey,
-                                    fit: BoxFit.contain,
-                                    // A 3.7x downscale through `high` alone
-                                    // broke the drawing's dimension line and
-                                    // its arrowheads into dots. Pre-scaling to
-                                    // the device's own pixels once, then
-                                    // letting the sampler mip, keeps them
-                                    // joined.
-                                    cacheWidth: _cacheWidth(context),
-                                    filterQuality: FilterQuality.medium,
-                                    isAntiAlias: true,
-                                    errorBuilder: (context, _, _) =>
-                                        const SizedBox.shrink(),
-                                  ),
-                                ),
-                              )
-                            : Image.asset(
-                                kMarkAsset,
-                                key: kMarkKey,
+                      child: state.building
+                          ? SizedBox(
+                              width: kLogoWidth,
+                              height: kLogoHeight,
+                              child: Image.asset(
+                                kLogoAsset,
+                                key: kLogoKey,
                                 fit: BoxFit.contain,
-                                cacheWidth: _cacheWidth(context),
+                                gaplessPlayback: true,
                                 filterQuality: FilterQuality.medium,
                                 isAntiAlias: true,
                                 errorBuilder: (context, _, _) =>
                                     const SizedBox.shrink(),
                               ),
-                      ),
+                            )
+                          : SizedBox(
+                              width: kLogoWidth,
+                              height: kLogoHeight,
+                              child: Image.asset(
+                                kMarkAsset,
+                                key: kMarkKey,
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.medium,
+                                isAntiAlias: true,
+                                errorBuilder: (context, _, _) =>
+                                    const SizedBox.shrink(),
+                              ),
+                            ),
                     ),
                   ),
                 );

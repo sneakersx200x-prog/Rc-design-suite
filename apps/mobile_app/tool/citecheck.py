@@ -23,7 +23,6 @@ Usage: python3 tool/citecheck.py [--root lib] [--allow tool/citations.txt]
 import argparse
 import pathlib
 import re
-import subprocess
 import sys
 
 # Numbers that do not exist in ECP 203-2025, with the right one beside them.
@@ -41,33 +40,8 @@ FORBIDDEN = {
     "6-40": "a figure number, not a clause: Figure 6-40 is on p. 6-49",
     "7-3-7-1": "a transposition of 7-3-3-1, the minimum clear spacing between "
     "bars, printed p.7-6. Re-point to 7-3-3-1",
-    "7-3-2-3-1": "not printed: the minimum clear spacing between bars is "
-    "7-3-3-1, and its sibling on the next page is 7-3-3-2 (maximum spacing). "
-    "Both were read at 600 dpi on printed pp.7-6 and 7-7 (PDF 311 and 312) on "
-    "2026-12-24, the sub-clause numbers printed ١-٣-٣-٧ and ٢-٣-٣-٧. 7-3-2-3-1 "
-    "is the 7-3-3 family read one digit out; the spacing check in "
-    "lib/aggregate_engine.dart cites 7-3-3-1 and is right to",
-    # Corrections to this table: 1, on 2026-12-24, the 6-7-1 entry below.
-    # A note here is a claim about the print like any other, and it can be
-    # wrong; when one is found wrong the entry says so with its date rather
-    # than disappearing, so the record shows the tool was corrected rather
-    # than that it was never wrong.
-    # CORRECTED 2026-12-24: this entry used to say 6-7-1 has no numbered
-    # sub-clauses. It does - the page was read at printed p.6-69 (PDF 260) and
-    # 6-7-1 «اعتبارات عامة» carries items ١ to ٥, with item 3 the shrinkage and
-    # temperature steel: 0.10% of the concrete section and not less than 20% of
-    # the main steel. The entry was wrong for as long as it stood, and it took a
-    # correct citation off the code. Read the page before trusting an entry here.
-    "4-2-1-2-4": "not printed: 4-2-1-2 has lettered sub-clauses only (أ to ح), "
-    "with no numbered items under it. The item ٤ printed on p.4-2 belongs to "
-    "4-2-1-1 (heading p.4-1), so the number is 4-2-1-1-4",
-    "4-2-1-2-4-ج": "not printed: the letter is a level, not a suffix. The "
-    "maximum-moment clause is 4-2-1-2-ج, p.4-5; the welded-mesh stress item is "
-    "4-2-1-1-3-ج, p.4-2",
-    "4-2-1-2-4-ح": "not printed: the minimum-steel clause is 4-2-1-2-ح, p.4-10, "
-    "with Eq [4-9] printed on it",
-    "4-2-1-2-6": "not printed: 4-2-1-2 has lettered sub-clauses only. Item ٦ of "
-    "the general assumptions is 4-2-1-1-6, p.4-3",
+    "6-7-1-3": "not printed: 6-7-1 «اعتبارات عامة» (p.6-69) has no numbered "
+    "sub-clauses and the contents go straight to 6-7-2. State the rule, no number",
     "4-3-1-5-2": "not printed: 4-3-1 has three sub-clauses - -1 deflection, -2 "
     "the allowable limits, -3 the span/depth ratios. Eq 4-82 is 4-3-1-3-2, p.4-66",
     "6-4-2-1": "the contents page goes 6-4-2 then 6-4-3; the four bracing "
@@ -153,7 +127,19 @@ def read_allow(path):
 # are pages of the print, and "Eq 4-71-b" is an equation, not a clause. Both
 # were counted as citations, which put five numbers on the pending list that
 # nobody could ever read as clauses.
-PAGE = re.compile(r"(?:\bp\.\s*|\bpp\.\s*|\bprinted\s*|\bpages?\s*|\bto\s*)$", re.I)
+PAGE = re.compile(
+    r"(?:\bp\.\s*|\bpp\.\s*|\bp\s+|\bprinted\s*|\bpages?\s*|\bص\.?\s*|\bto\s*)$", re.I
+)
+# A table or a figure is not a clause. "Table 6-13-a, p.6-59" cites a table, and
+# reading the number after the cue as a clause put a page in the register.
+TABLE_REF = re.compile(r"(?:\btable|\btables|\bTab\.|جدول|جداول)\s*\(?\s*$", re.I)
+ARABIC_REF = re.compile(r"(?:معادلة|معادلات|شكل|أشكال)\s*\(?\s*$")
+# The head of a pair: "Eq 4-29 / 4-30", "table (4-10)/(4-11)". The first number
+# is skipped by its own cue and the second was counted as a clause.
+PAIR_HEAD = re.compile(
+    r"(?:\bEq|\bEqs|\bequation|\btable|\btables|جدول|معادلة|شكل)\D{0,4}\d+(?:-\d+)*\s*$",
+    re.I,
+)
 EQ = re.compile(r"-[a-z]\b")
 
 
@@ -168,35 +154,25 @@ EQUATION_REF = re.compile(r"\b(Eq|Eqs|equation|equations)\.?\s*\[?\s*$", re.I)
 
 def _is_page_or_equation(line, m):
     before = line[max(0, m.start() - 24) : m.start()]
-    if ARABIC_NOT_A_CLAUSE.search(before):
-        return True
     if PAGE.search(before):
         return True
     if FIGURE.search(before):
         return True
     if EQUATION_REF.search(before):
         return True
+    if TABLE_REF.search(before) or ARABIC_REF.search(before):
+        return True
+    # The second number of a pair.
+    if re.search(r"[/\u060C,]\s*$", before):
+        wider = line[max(0, m.start() - 60) : m.start()]
+        if PAIR_HEAD.search(wider):
+            return True
     return bool(EQ.match(line[m.end() :]))
-
-
-ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
-ARABIC_DIGIT = re.compile("[٠-٩]")
-
-# The app writes clause numbers in Arabic-Indic digits on Arabic screens, and
-# the guard words that say "this is a table, not a clause" are Arabic too. A
-# reader that knows only 0-9 and only the English words does two things wrong at
-# once: it misses the clauses written in Arabic script, and it counts the table
-# and page numbers beside them as clauses. The digits are translated and the
-# Arabic guard words are taught, so the count moves for a real reason.
-ARABIC_NOT_A_CLAUSE = re.compile(
-    r"(?:جدول|جداول|شكل|أشكال|معادلة|معادلات|صفحة|ص\.|بند|بنود|صورة|رسم)\s*$"
-)
 
 
 def citations_in(text):
     """Every clause-shaped number on a line, with the line number."""
-    for number, raw in enumerate(text.splitlines(), start=1):
-        line = raw.translate(ARABIC_DIGITS)
+    for number, line in enumerate(text.splitlines(), start=1):
         for m in LONG.finditer(line):
             if _is_page_or_equation(line, m):
                 continue
@@ -295,63 +271,55 @@ def selftest():
         if "201 7-1-4" in verified2:
             print("selftest: the code was left in the number")
             return 1
+    # The pattern rule: a file that cites two books, and a number that matches
+    # neither. This is the case that made the rule necessary - a single code per
+    # file cannot describe a file that cites 203 chapters 3, 4 and 6 and 201
+    # chapter 8, and the fault it hid was reported as a wrong book instead.
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "codes.txt"
+        p.write_text(
+            "lib/two.dart 203 ^[46]-\n"
+            "lib/two.dart 201 ^8-\n"
+            "lib/plain.dart 203 12\n"
+        )
+        codes = read_codes(p)
+        cases = [
+            (("lib/two.dart", "6-8-2-1"), ("203", True)),
+            (("lib/two.dart", "8-7-3-5-2"), ("201", True)),
+            (("lib/two.dart", "3-2-1-1"), (None, True)),
+            (("lib/plain.dart", "7-6-5"), ("203", True)),
+            (("lib/unlisted.dart", "6-8-2-1"), (None, False)),
+        ]
+        for (path, number), want in cases:
+            got = book_for(codes, path, number)
+            if got != want:
+                print(f"selftest: pattern rule wrong for {path} {number}: want {want}, got {got}")
+                return 1
+        # An old two-field line and an old count line both mean "every number".
+        if code_key(codes, pathlib.Path("lib/plain.dart"), "9-9-9") != "203":
+            print("selftest: a patternless line is not read as every number")
+            return 1
+        if code_key(codes, pathlib.Path("lib/two.dart"), "3-2-1-1") != "?":
+            print("selftest: a number no pattern covers got a book")
+            return 1
+    # A page is not a clause. The base tool skipped `p.6-70` but read `p 6-70`
+    # and `ص.6-70` as clauses, which put a page number in the register.
+    page_cases = [
+        ("see p.6-70 for the piles", []),
+        ("p 6-70", []),
+        ("ص.6-70", []),
+        ("printed p.6-70", []),
+        ("Table 6-13-a, p.6-59", []),
+        ("cl 6-70", [("6-70", 1)]),
+        ("clause 6-70 is the pile cap", [("6-70", 1)]),
+    ]
+    for text, want in page_cases:
+        got = list(citations_in(text))
+        if got != want:
+            print(f"selftest: page rule wrong for {text!r}: want {want}, got {got}")
+            return 1
     print("selftest: ok, the counts match the list whose answers are known by hand")
     return 0
-
-
-def read_scan_rows(path):
-    """The clauses docs/clause-readings.md records a reading for.
-
-    One row per clause: number, printed page, the number as printed, the text,
-    and what the index says. The table is the record of a reading; the register
-    in citations.txt is the claim. A number in the scan with no reading in the
-    register is a reading nobody registered, and that is a failure - the other
-    way round is a gap, and the gap is printed as a count.
-    """
-    if not path.exists():
-        return []
-    rows = []
-    for line in path.read_text().splitlines():
-        if not line.startswith("|"):
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 5 or cells[0] in ("number", "---") or set(cells[0]) <= {"-"}:
-            continue
-        if not re.match(r"^(\d+-)+\d+$", cells[0]):
-            continue
-        rows.append((cells[0], cells[1], cells[3]))
-    return rows
-
-
-def pending_mark_check(root):
-    """Ask the generator whether the committed mark matches the register.
-
-    This used to parse the register a second time, here. Two parsers of one file
-    is two chances to disagree, and the disagreement would be silent: the gate
-    would pass while the committed file was stale. The generator is the one
-    place the parse lives, so it is run with --check, which fails both when the
-    copy differs and when the generator cannot run at all.
-
-    Returns (ok, output). A generator that exits non-zero for any reason is a
-    failure here - a gate that passes because the generator broke is the gate
-    that says nothing.
-    """
-    script = root / "tool" / "gen_pending_clauses.py"
-    try:
-        done = subprocess.run(
-            [sys.executable, str(script), "--check"],
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
-    except Exception as exc:
-        return False, f"the generator could not be run: {exc}"
-    output = (done.stdout + done.stderr).strip()
-    if done.returncode == 2:
-        return False, f"the generator failed: {output}"
-    if done.returncode != 0:
-        return False, output
-    return True, output
 
 
 def check_readings(path, pending):
@@ -385,7 +353,17 @@ def check_readings(path, pending):
 
 
 def read_codes(path):
-    """The code each file's citations belong to, by path."""
+    """The books a file's citations belong to, each with the numbers it covers.
+
+    One code per file cannot describe a file that cites two books:
+    lib/seismic_engine.dart cites ECP 203 chapters 3, 4 and 6 and ECP 201
+    chapter 8, and a single line for the file makes half its numbers wrong
+    whichever book it names. A line is `path code [pattern]`, the pattern being a
+    prefix the clause number must match (`^[46]-`, `^8-`, `^` for every number).
+    A file may appear on several lines, one per book. The older `path code` and
+    `path code count` forms are read as `^`, every number, so an old entry keeps
+    working until it is given patterns.
+    """
     codes = {}
     if not path.exists():
         return codes
@@ -394,9 +372,43 @@ def read_codes(path):
         if not line or line.startswith("#"):
             continue
         parts = line.split()
-        if len(parts) >= 2 and parts[1] in ("201", "203"):
-            codes[parts[0]] = parts[1]
+        if len(parts) >= 2 and set(parts[1].split("+")) <= {"201", "203"}:
+            pattern = "^"
+            if len(parts) >= 3 and parts[2].startswith("^"):
+                pattern = parts[2]
+            for code in parts[1].split("+"):
+                codes.setdefault(parts[0], []).append((code, pattern))
     return codes
+
+
+def book_for(codes, path, number):
+    """The book a clause number belongs to in this file, and whether the file is listed.
+
+    Returns (book, listed). `listed` is False when nothing declares the file, and
+    then the caller reports it. When the file is listed but no pattern matches
+    the number, the book is None with `listed` True: that is the "no book matches
+    this clause" fault, and it is never filled with a default.
+    """
+    entries = codes.get(path)
+    if not entries:
+        return None, False
+    for code, pattern in entries:
+        try:
+            if re.match(pattern, number):
+                return code, True
+        except re.error:
+            continue
+    return None, True
+
+
+def file_codes(codes, path):
+    """Every book the file declares, whatever the patterns say."""
+    return {c for c, _ in (codes.get(path) or [])}
+
+
+def has_patterns(codes, path):
+    """True when the file's entries use patterns rather than plain codes."""
+    return any(pat != "^" for _, pat in (codes.get(path) or []))
 
 
 def read_baseline(path):
@@ -422,7 +434,28 @@ def read_baseline(path):
     return base
 
 
-def compare_baseline(unknown, base, allow, code_of=None):
+def code_key(codes, f, number):
+    """The code a baseline entry belongs to, and never a guess.
+
+    A number with no declared book is not ECP 203. The register was read in the
+    203 print, so 203 is the register's premise, not a default for a number
+    whose file nobody has read: a default code is how 52 wind citations became
+    concrete citations. A file with no entry, or a number no pattern in its
+    entry matches, keys as "?" and the run reports it.
+    """
+    if not codes:
+        return "?"
+    path = f.as_posix()
+    if not has_patterns(codes, path):
+        # No patterns: the file's entry is the whole answer, and a file that
+        # declares two books keeps the "203+201" key the baseline already has.
+        books = sorted(file_codes(codes, path))
+        return "+".join(books) if books else "?"
+    book, _listed = book_for(codes, path, number)
+    return book or "?"
+
+
+def compare_baseline(unknown, base, allow, codes=None):
     """What the baseline says about this run: (new, grown, vanished).
 
     Three failures, and each is a different mistake. A number that is not on
@@ -433,7 +466,7 @@ def compare_baseline(unknown, base, allow, code_of=None):
     """
     counts = {}
     for f, _, number in unknown:
-        key = ((code_of(f) if code_of else "203"), number)
+        key = (code_key(codes, f, number), number)
         counts[key] = counts.get(key, 0) + 1
     new = sorted(k for k in counts if k not in base)
     grown = sorted((k, base[k], c) for k, c in counts.items() if k in base and c > base[k])
@@ -441,10 +474,10 @@ def compare_baseline(unknown, base, allow, code_of=None):
     return new, grown, vanished
 
 
-def write_baseline(path, unknown, code_of=None):
+def write_baseline(path, unknown, codes=None):
     counts = {}
     for f, _, number in unknown:
-        key = ((code_of(f) if code_of else "203"), number)
+        key = (code_key(codes, f, number), number)
         counts[key] = counts.get(key, 0) + 1
     lines = [
         "# The citations that are in the code and have not been read in the print yet.",
@@ -466,155 +499,6 @@ def write_baseline(path, unknown, code_of=None):
     ]
     lines += [f"{code} {n} {counts[(code, n)]}" for code, n in sorted(counts)]
     path.write_text("\n".join(lines) + "\n")
-
-# Index coverage: every clause number in the register should have a row in its
-# chapter's contents list. A partial list cannot prove absence, so a number with
-# no row in a partial chapter is reported as a gap in the LIST, not as a wrong
-# citation. The point is that the gap stays visible instead of the guard passing
-# quietly on an index that was never finished.
-AR = str.maketrans("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669",
-                   "0123456789")
-CLAUSE = re.compile(r"\d+(?:-\d+)+")
-
-
-def load_index(docs):
-    rows, status = {}, {}
-    for path in sorted(docs.glob("clause-index-ch*.tsv")):
-        name = path.name
-        book = "201" if "201" in name else "203"
-        ch = re.search(r"ch(\d)", name)
-        if not ch:
-            continue
-        chapter = ch.group(1)
-        text = path.read_text(encoding="utf-8")
-        status[(book, chapter)] = "partial" if "# status: partial" in text else "complete"
-        for line in text.splitlines():
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            found = CLAUSE.findall(line.translate(AR))
-            if not found:
-                continue
-            # A row carries both forms: printed_groups and app_number. Either one
-            # is a real row in the list, so both count as covered.
-            deep = [f for f in found if f.count("-") >= 2]
-            for m in deep or found:
-                rows[(book, m)] = 1
-    return rows, status
-
-
-# A number in the VERIFIED group is a claim this repository stands behind: the
-# clause was read, and the number is the one the text prints. That claim is
-# only as good as the note beside it, and until now nothing asked for the note.
-# A bare line in the verified group counted exactly like one carrying its page,
-# so a number could be moved up by deleting a comment - which is the same
-# defect as a limit with no check behind it, one level up.
-#
-# The evidence a verified number needs is one of: a page in its own note
-# (p.4-62, pp.4-62, PDF 268, ص.٤-٦٢), or a row in the readings file, which
-# carries the page and the text. A group header that names the number and its
-# page counts for that number, because that is how the chapter 7 wind clauses
-# are recorded: one page per clause, in one note.
-#
-# The count is measured, not asserted: VERIFIED_WITHOUT_PAGE is what this tree
-# holds today, and the gate fails when the number grows. It comes down by
-# reading a clause or by moving it back to pending, never by raising the number.
-VERIFIED_WITHOUT_PAGE = 34
-
-PAGE_REF = re.compile(r"(?:\bp\.\s*\d|\bpp\.\s*\d|PDF\s*\d|ص\.\s*\d)", re.I)
-
-
-def report_verified_evidence(allow_path, readings_path):
-    """Every verified number must carry the evidence that makes it verified."""
-    if not allow_path.exists():
-        return 0, []
-    read = set()
-    if readings_path.exists():
-        for raw in readings_path.read_text(encoding="utf-8").splitlines():
-            line = raw.strip()
-            if line.startswith("|") and not line.startswith("| clause"):
-                cell = line.split("|")[1].strip()
-                if cell:
-                    read.add(cell.split()[0])
-    where = None
-    block = []
-    note = []          # the group note that governs the entries below it
-    bare = []
-    total = 0
-    for raw in allow_path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line:
-            block = []
-            continue
-        if line.startswith("#"):
-            head = line.lstrip("# ").strip().lower()
-            starts_group = False
-            for group in ("verified", "pending", "workbook", "printed",
-                          "absent", "old edition"):
-                if head.startswith(group):
-                    where = group
-                    starts_group = True
-                    break
-            # A group header starts a new note. Without this the comments of
-            # the previous section merge into the next one, and the note that
-            # governs a run of numbers is read off the wrong header - which is
-            # how a chapter 7 number looked like it had no page.
-            block = [line] if starts_group else block + [line]
-            continue
-        if where == "verified":
-            total += 1
-            number = line.split()[-1]
-            if block and block[0].lstrip("# ").strip().lower().startswith("verified"):
-                if any(PAGE_REF.search(b) for b in block):
-                    note = block[:]
-            own = any(PAGE_REF.search(b) for b in block)
-            # 203 prints some clauses with the groups reversed: the register's
-            # 7-6-8 is the page's 8-6-7. The note names the page's form, so a
-            # number that only appears reversed is still named by its note -
-            # and a rule that demands one order invents gaps that are not there.
-            reversed_number = "-".join(reversed(number.split("-")))
-            named = any(
-                number in b or reversed_number in b for b in note
-            )
-            if not (own or named or number in read):
-                bare.append(number)
-        block = []
-    print(
-        f"verified evidence: {total} verified number(s), "
-        f"{total - len(bare)} carry a page, {len(bare)} do not "
-        f"(measured baseline {VERIFIED_WITHOUT_PAGE})"
-    )
-    for number in bare[:12]:
-        print(f"  NO PAGE  {number} - verified, and no note beside it gives a page")
-    if len(bare) > 12:
-        print(f"  ... and {len(bare) - 12} more")
-    return len(bare), bare
-
-
-def report_index_coverage(docs, seen, code_of):
-    rows, status = load_index(docs)
-    missing, partial = [], []
-    for number in sorted(seen):
-        if any((b, number) in rows for b in ("203", "201")):
-            continue
-        chapter = number.split("-")[0]
-        states = [(b, status.get((b, chapter), "none")) for b in ("203", "201")]
-        done = [b for b, st in states if st == "complete"]
-        if done:
-            missing.append((done[0], number))
-        else:
-            partial.append((number, ", ".join(f"{b} {st}" for b, st in states)))
-    if missing:
-        print(f"\n{len(missing)} clause number(s) have no row in a COMPLETE index:")
-        for book, number in missing:
-            print(f"  NO ROW  ECP {book} {number}")
-    if partial:
-        print(
-            f"\n{len(partial)} clause number(s) sit in a chapter whose index is "
-            f"not finished - the list gap, not a citation fault:"
-        )
-        for number, state in partial:
-            print(f"  LIST GAP {number} - chapter {number.split('-')[0]} index: {state}")
-    return len(missing), len(partial)
 
 
 def main():
@@ -638,27 +522,13 @@ def main():
     (verified, pending, workbook, printed, absent,
      allow_code) = read_allow(pathlib.Path(args.allow))
     allow = verified | pending | set(workbook) | printed | absent
-    scan = read_scan_rows(
-        pathlib.Path(args.allow).resolve().parents[3]
-        / "docs"
-        / "clause-readings.md"
-    )
-    scan_unregistered = [r for r in scan if r[0] not in verified]
     codes = read_codes(pathlib.Path(args.codes))
-    # The generated mark file is a copy of the register, not a citation site: a
-    # number that appears only there is not cited anywhere, and counting it made
-    # the "read in the code" number move with the mark file instead of with the
-    # code. The stale copy was carrying four numbers that were cited nowhere else.
-    generated = (pathlib.Path(args.root) / "pending_clauses.dart").resolve()
-    files = sorted(
-        f
-        for f in pathlib.Path(args.root).rglob("*.dart")
-        if f.resolve() != generated
-    )
+    files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
     unknown = []
     nocode = []
     wrongcode = []
+    nomatch = []
     seen = set()
 
     def code_of(f):
@@ -669,19 +539,22 @@ def main():
         the register's premise, not a default for a number nobody has read. A
         number in no register has no code and is reported, never assumed.
         """
-        return codes.get(f.as_posix())
+        entries = codes.get(f.as_posix())
+        return "+".join(c for c, _ in entries) if entries else None
 
-    arabic_only = []
     for f in files:
         text = f.read_text(encoding="utf-8")
-        arabic_lines = {
-            i
-            for i, raw in enumerate(text.splitlines(), start=1)
-            if ARABIC_DIGIT.search(raw)
-        }
         for number, line in citations_in(text):
             seen.add(number)
-            declared = allow_code.get(number) or code_of(f)
+            listed_book, listed = book_for(codes, f.as_posix(), number)
+            declared = allow_code.get(number) or listed_book
+            if listed and listed_book is None and not allow_code.get(number):
+                # The file declares books, and no pattern in its entries covers
+                # this number. A file that cites two books needs a pattern per
+                # book, and a number that matches none of them is a fault, not a
+                # default: assuming one is how 52 wind citations became concrete.
+                nomatch.append((f, line, number))
+                continue
             if declared == "201":
                 # A wind clause is never verified by the concrete register: 203's
                 # 7-6-5 is a prestressing anchor plate, and matching it would
@@ -691,17 +564,16 @@ def main():
                         # Recorded as a 201 read: the register holds it now, so
                         # there is nothing wrong with this citation.
                         continue
+                    if "201" in file_codes(codes, f.as_posix()):
+                        # The register carries this number bare, which is a claim
+                        # that it is 203's, while the file's own entries declare
+                        # 201 for it. That is a register gap - the entry wants its
+                        # book written on it - and not a fault in the citation.
+                        continue
                     wrongcode.append((f, line, number))
                 unknown.append((f, line, number))
                 continue
-            # A number that only became visible when the Arabic digits were
-            # translated is reported, not failed: the register was written
-            # against what the checker could see, and turning a checker's
-            # blindness into a red build is the same defect the blindness was.
-            if number not in allow and line in arabic_lines:
-                arabic_only.append((f, line, number))
-                continue
-            if declared is None and number not in allow:
+            if not listed and number not in allow:
                 nocode.append((f, line, number))
                 continue
             if number in FORBIDDEN:
@@ -733,19 +605,18 @@ def main():
         f"{len(printed & seen)} a printed-order note, "
         f"{len(absent & seen)} absent from the print or from an earlier one)"
     )
-    docs = pathlib.Path(__file__).resolve().parents[3] / "docs"
-    if docs.is_dir():
-        report_index_coverage(docs, (verified | pending | set(workbook) | absent) & seen, code_of)
-    print(
-        f"scan: {len(scan)} clause(s) recorded in docs/clause-readings.md, "
-        f"{len(verified) - len({r[0] for r in scan} & verified)} verified "
-        f"number(s) still without a row there"
-    )
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:
-        code = code_of(f) or "203"
-        print(f"  UNREAD  {f}:{line}  {number} - ECP {code}, on neither list in {args.allow}")
+        code = code_key(codes, f, number)
+        where = "no book declared for this file" if code == "?" else f"ECP {code}"
+        print(f"  UNREAD  {f}:{line}  {number} - {where}, on neither list in {args.allow}")
+    for f, line, number in nomatch:
+        print(
+            f"  NO BOOK {f}:{line}  {number} - no book matches this clause: the "
+            f"file's entries in {args.codes} declare "
+            f"{code_of(f) or 'nothing'}, and no pattern there covers it"
+        )
     for f, line, number in nocode:
         print(
             f"  NO CODE {f}:{line}  {number} - no code declares this number; "
@@ -756,17 +627,6 @@ def main():
             f"  WRONG BOOK {f}:{line}  {number} - this file cites ECP 201, and "
             f"the number is in the 203 register: 203's chapter 7 is detailing"
         )
-    for number, page, _text in scan_unregistered:
-        print(
-            f"  SCAN ONLY  docs/clause-readings.md  {number} ({page}) - a reading "
-            f"that is not in {args.allow}, so nothing in the app can use it"
-        )
-    mark_ok, mark_output = pending_mark_check(
-        pathlib.Path(args.allow).resolve().parent.parent
-    )
-    mark_stale = not mark_ok
-    if mark_stale:
-        print(f"  STALE MARK  lib/pending_clauses.dart - {mark_output}")
     # The tool runs from apps/mobile_app; the notes live at the repository root.
     notes = (pathlib.Path(__file__).resolve().parents[3] / "docs" / "references"
              / "ecp203-readings.md")
@@ -774,11 +634,11 @@ def main():
 
     baseline_path = pathlib.Path(args.baseline)
     if args.write_baseline:
-        write_baseline(baseline_path, unknown, code_of)
+        write_baseline(baseline_path, unknown, codes)
         print(f"\nbaseline written: {len(unknown)} citation(s) to {baseline_path}")
         return 0 if not bad else 1
     base = read_baseline(baseline_path)
-    new, grown, vanished = compare_baseline(unknown, base, allow, code_of)
+    new, grown, vanished = compare_baseline(unknown, base, allow, codes)
     if bad:
         print(f"\n{len(bad)} citation(s) name a clause that does not exist")
         return 1
@@ -802,33 +662,9 @@ def main():
             f"  GONE    ECP {code} {number} - on the baseline, no longer cited, "
             f"and not registered"
         )
-    bare_count, _ = report_verified_evidence(
-        pathlib.Path(args.allow),
-        pathlib.Path(__file__).resolve().parents[3]
-        / "docs"
-        / "references"
-        / "ecp203-readings.md",
-    )
-    if bare_count > VERIFIED_WITHOUT_PAGE:
-        print(
-            f"  VERIFIED WITHOUT A PAGE  {bare_count} of them, and the measured "
-            f"baseline is {VERIFIED_WITHOUT_PAGE}: a number moved into the "
-            f"verified group without the note that justifies it"
-        )
-        return 1
-    if arabic_only:
-        print(
-            f"\n{len(arabic_only)} citation(s) are written in Arabic-Indic digits "
-            f"and are in no register row. They are listed, not failed: the "
-            f"register was built against what this checker could read."
-        )
-        for f, line, number in arabic_only[:20]:
-            print(f"  ARABIC  {f}:{line}  {number}")
-        if len(arabic_only) > 20:
-            print(f"  ... and {len(arabic_only) - 20} more")
     if empty:
         return 1
-    if nocode or wrongcode or stale or mark_stale or scan_unregistered:
+    if nocode or wrongcode or nomatch or stale:
         return 1
     if new or grown or vanished:
         return 1

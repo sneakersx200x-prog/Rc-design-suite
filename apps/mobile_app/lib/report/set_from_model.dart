@@ -4,6 +4,7 @@ import '../building_model.dart';
 import '../column_convergence.dart';
 import '../column_engine.dart';
 import '../slab_engine.dart';
+import '../slab_panel_continuity.dart';
 import '../slab_two_way.dart';
 import '../bar_schedules.dart';
 import '../stairs_project.dart';
@@ -379,7 +380,7 @@ SetPdfReport setForModel(
               sheetCount: total,
               f: f,
               member: 'Combined footing',
-              subtitle: 'ECP 203-2025 · cl 6-2-7-3 · two columns on one base',
+              subtitle: 'ECP 203-2025 · cl 6-7-3 · two columns on one base',
               projectName: projectName,
               revision: revision,
               date: date,
@@ -668,6 +669,11 @@ TwoWayDesign? twoWayDesignFor(
   final long = lx > ly ? lx : ly;
   final short = lx > ly ? ly : lx;
   if (short <= 0 || long / short >= 2) return null;
+  // The continuity the panels beside this one give it. These were 1 and 1, so a
+  // panel on the edge of the building was designed as a panel in the middle of
+  // the floor, and the sheet could disagree with the screen it was exported
+  // from. One function, the slab screen's own.
+  final c = panelContinuity(p, model.panels);
   // Every number here is the project's own. These were constants (fcu 30,
   // fy 400, cover 20, bar 10), so the sheet in the set was designed from
   // numbers no screen showed and no project held. When the project has not set
@@ -690,8 +696,8 @@ TwoWayDesign? twoWayDesignFor(
     fy: slab.fy!,
     coverMm: slab.cover!,
     barMm: slab.barDiameter!,
-    shortContinuity: 1,
-    longContinuity: 1,
+    shortContinuity: c.shortSide,
+    longContinuity: c.longSide,
     thicknessOverrideMm: slab.thicknessMm ?? model.slabThicknessM * 1000,
   );
 }

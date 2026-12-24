@@ -18,16 +18,22 @@ void main() {
     expect(p.border, const Color(0xFFE2E8F0));
   });
 
-  test('the dark palette is the brief\'s, value for value', () {
+  test('the dark palette is the sheet\'s, value for value', () {
+    // The dark theme is the drawing sheet, and it was changed deliberately
+    // when the plan sheet went black: the ground is absolute black, the
+    // surfaces are one and two steps of depth above it, and the accent is the
+    // sheet's own ink rather than the navy and teal of the old brief. A
+    // palette value is the identity, so this test carries the new ones and a
+    // later change has to come here and say what it did.
     const p = Palette.dark;
-    expect(p.background, const Color(0xFF111827));
-    expect(p.surface, const Color(0xFF1B2636));
-    expect(p.surfaceAlt, const Color(0xFF243246));
-    expect(p.textPrimary, const Color(0xFFF1F5F9));
-    expect(p.textSecondary, const Color(0xFFA6B3C4));
-    expect(p.brand, const Color(0xFF6D9FEA));
-    expect(p.accent, const Color(0xFF40C5B5));
-    expect(p.border, const Color(0xFF344256));
+    expect(p.background, const Color(0xFF000000));
+    expect(p.surface, const Color(0xFF141413));
+    expect(p.surfaceAlt, const Color(0xFF0D0D0C));
+    expect(p.textPrimary, const Color(0xFFFFFFFF));
+    expect(p.textSecondary, const Color(0xFF9C9C9C));
+    expect(p.brand, const Color(0xFFF2F2EE));
+    expect(p.accent, const Color(0xFFF2F2EE));
+    expect(p.border, const Color(0xFF2A2A26));
   });
 
   test(

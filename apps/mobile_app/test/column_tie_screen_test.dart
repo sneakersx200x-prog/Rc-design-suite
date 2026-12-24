@@ -13,12 +13,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/design/slab_drawings.dart';
 import 'package:astruct/design/tie_detail_drawing.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/l10n.dart';
+
+import 'schedule_materials_fixture.dart';
 
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
@@ -59,7 +63,9 @@ Future<void> _openDetail(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1080, 24000);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+  await tester.pumpWidget(
+    MaterialApp(home: ColumnScreen(model: BuildingModel())),
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.text('DETAIL'));
   await tester.pumpAndSettle();
@@ -67,11 +73,28 @@ Future<void> _openDetail(WidgetTester tester) async {
 
 void main() {
   setUpAll(_loadManrope);
+  // The screen designs the columns from the project's two grades: with none it
+  // prints a refusal and there is no tie row to read.
+  setUp(projectWithMaterials);
+  tearDown(() => AppState.instance.project = null);
 
-  final design = modelColumnDesign(
-    BuildingModel(),
-    const ColumnsConfig(fcu: 30, fy: 400),
-  );
+  // The screen does not print one pass of the design: it prints the loop's
+  // fixed point, and the sections it settles on are not the first pass's. The
+  // row this file holds the drawing to is the converged row, so the expected
+  // design is the converged one - the same call the screen makes, on the same
+  // building and the same grades.
+  //
+  // It is built inside setUp and not here: a `final` at this level is computed
+  // when main() runs, which is before the project exists, so it would be the
+  // design of a building with no f_cu and no f_y - the refusal the screen is
+  // not showing.
+  late ColumnsDesign design;
+  setUp(() {
+    design = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design;
+  });
 
   testWidgets('every group row carries its own tie', (tester) async {
     // Tall enough for every row: the list is lazy, so a row below the fold is
@@ -79,7 +102,9 @@ void main() {
     tester.view.physicalSize = const Size(1080, 24000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    await tester.pumpWidget(
+      MaterialApp(home: ColumnScreen(model: BuildingModel())),
+    );
     await tester.pumpAndSettle();
 
     // The row is printed in the language in force, so both beginnings count.

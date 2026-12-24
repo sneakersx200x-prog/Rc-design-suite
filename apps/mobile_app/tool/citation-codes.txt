@@ -13,7 +13,14 @@
 # contents and ECP 201's index. Every other file designs to ECP 203, which is the
 # code this app is written against and the code the register was read in.
 #
-# path  code  citations
+# path  code  [pattern]
+#
+# The third field is a prefix the clause number must match: `^[46]-` covers 4-
+# and 6- numbers, `^8-` covers 8- numbers, `^` covers everything. A file may
+# appear on several lines, one per book. A number that matches no pattern in its
+# file's entries fails as NO BOOK; nothing is assumed.
+#
+# path  code  pattern-or-count
 lib/aggregate_engine.dart 203 4
 lib/aggregate_screen.dart 203 3
 lib/app_state.dart 203 1
@@ -79,7 +86,13 @@ lib/ribbed_screen.dart 203 11
 lib/ribbed_slab.dart 203 41
 lib/schedule_engine.dart 203 10
 lib/schedule_screen.dart 203 1
-lib/seismic_engine.dart 203 73
+# seismic_engine.dart cites two books: ECP 203 chapters 3, 4 and 6, and ECP 201
+# chapter 8. One line per book, each with the pattern its numbers match.
+lib/seismic_engine.dart 203 ^[46]-
+lib/seismic_engine.dart 201 ^8-
+# Chapter 3 is the third line, and the file's own header says why: «the one thing
+# taken from 203 is the load combination (3-2-1-1 branch b, p.3-2 to 3-4)».
+lib/seismic_engine.dart 203 ^3-
 lib/seismic_zones.dart 203 2
 lib/slab_deflection.dart 203 14
 lib/slab_engine.dart 203 13
@@ -107,3 +120,8 @@ lib/wind_special.dart 201 29
 lib/wind_tables.dart 201 1
 lib/dxf/column_dxf.dart 203
 lib/dxf/shop_sheets.dart 203
+
+# Declared ahead of the file (owner's decision, ٢٤ ديسمبر): inert until the file
+# exists, and correct the moment it does.
+lib/read_clauses.dart 203 ^
+lib/seismic_detailing.dart 203 ^6-

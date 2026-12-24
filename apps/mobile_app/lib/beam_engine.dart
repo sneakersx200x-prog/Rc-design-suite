@@ -772,6 +772,25 @@ BeamResult designBeam({
           stirrup -
           (topBar > stirrup ? topBar : stirrup) -
           (25 > topBar ? 25 : topBar) / 2;
+  // cl 6-3-1-9 (4), printed p.6-39: a flange thinner than half the web does not
+  // make the beam a T beam, and a thickness of zero is a flange nobody stated.
+  // With a limit the smaller of the two governs; without one the entered width
+  // is used as before.
+  //
+  // It is decided once, here, because two readers use it: the flexure and the
+  // minimum steel. The minimum steel's concrete area is the section's, so it
+  // has to be the width the design actually uses - read off the entered width
+  // it was a flange the design had already refused, and the row printed a
+  // minimum steel for a section that was not the one designed.
+  final bool flangeThin =
+      flangeThicknessMm <= 0 || flangeThicknessMm < width / 2;
+  final bool flanged = flangeWidth > 0 && !flangeThin;
+  final double bf = !flanged
+      ? width
+      : flangeLimitMm > 0
+      ? minOf2(flangeWidth, flangeLimitMm)
+      : flangeWidth;
+
   // cl ٤-٢-١-٢-٤-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
@@ -782,7 +801,7 @@ BeamResult designBeam({
     fcu: fcu,
     fy: fy,
     asFlexMm2: asFlexMm2,
-    flangeWidthMm: flangeWidth,
+    flangeWidthMm: bf,
     flangeThicknessMm: flangeThicknessMm,
     mildSteel: mildSteel,
   );
@@ -818,12 +837,6 @@ BeamResult designBeam({
             '${flangeLimitMm.toStringAsFixed(0)} mm (cl 6-3-1-8 / 6-3-1-9); the '
             'design uses ${flangeLimitMm.toStringAsFixed(0)} mm'
       : null;
-  // With a limit the smaller of the two governs. Without one the entered width
-  // is used as before - the row is reviewed, not silently redesigned on a
-  // rectangle, because changing a beam's section is not this check's job.
-  // Filled in below, once the flange thickness has decided whether this is a
-  // T beam at all.
-  final double bf;
 
   // cl 6-3-1-9, printed p.6-39: the general conditions a T or L beam has to
   // meet before the flange is counted on. The engine designs the beam on the
@@ -838,14 +851,6 @@ BeamResult designBeam({
   // is at least half the web. Reading "zero" as "not thin" counted a flange
   // that was never stated and designed the beam on a slab depth that does not
   // exist in the project.
-  final bool flangeThin =
-      flangeThicknessMm <= 0 || flangeThicknessMm < width / 2;
-  final bool flanged = flangeWidth > 0 && !flangeThin;
-  bf = !flanged
-      ? width
-      : flangeLimitMm > 0
-      ? minOf2(flangeWidth, flangeLimitMm)
-      : flangeWidth;
 
   // cl 6-3-1-9 (2): top bars across the web at 0.30 per cent of the slab
   // section, 200 mm apart or closer. The section is the flange: its width

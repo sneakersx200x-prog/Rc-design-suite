@@ -162,11 +162,29 @@ void main() {
       findsOneWidget,
       reason: 'the header has to carry the curve\'s own reading',
     );
-    expect(
-      find.textContaining('${read.utilisation.toStringAsFixed(2)}×'),
-      findsWidgets,
-      reason: 'the badge has to carry the same reading',
-    );
+    // The badge carries the same reading, unless the ring itself is outside the
+    // code's band: a ring under the minimum is named rather than read as a
+    // capacity, and the number stays in the header above, in the same line the
+    // screen already prints. This row's ring is 0.79% of a 450x450 against the
+    // 0.80% minimum of cl. 6-4-7(a) p.6-55, so the badge says UNDER-MINIMUM and
+    // printing a capacity beside it would read as one.
+    final steelPct =
+        painter.curve.section.steelAreaMm2 /
+        painter.curve.section.grossAreaMm2 *
+        100;
+    if (steelPct < design.config.muMin * 100) {
+      expect(
+        find.textContaining('UNDER-MINIMUM'),
+        findsWidgets,
+        reason: 'a ring under the minimum is named, not read as a capacity',
+      );
+    } else {
+      expect(
+        find.textContaining('${read.utilisation.toStringAsFixed(2)}×'),
+        findsWidgets,
+        reason: 'the badge has to carry the same reading',
+      );
+    }
     // And the row's own check is printed beside it, named as the row's.
     expect(find.textContaining('the row checks'), findsWidgets);
     expect(find.textContaining('governed by'), findsWidgets);
@@ -195,9 +213,16 @@ void main() {
 
       final plus = find.text('+');
       expect(plus, findsOneWidget);
-      for (var i = 0; i < 30; i++) {
+      // Up to the ceiling the row actually has, not a fixed number of taps.
+      // Thirty taps was a distance, and it reached 4% of the 500x500 the room
+      // used to open on and only 3.8% of the 450x450 it opens on now; the
+      // ceiling is the row's own steelMaxPct, which is not 4% for every column.
+      final overMax = find.textContaining('-column maximum');
+      var taps = 0;
+      while (overMax.evaluate().isEmpty && taps < 80) {
         await tester.tap(plus);
         await tester.pump();
+        taps++;
       }
       await tester.pumpAndSettle();
 
@@ -213,7 +238,10 @@ void main() {
       expect(pct, greaterThan(4.0));
       // The verdict is about the steel, and it says so in the same line.
       expect(
-        find.textContaining('interior-column maximum'),
+        // The sentence names the column's own position - interior, edge or
+        // corner - because the ceiling differs for each (cl. 6-4-7, Table 6-7).
+        // What the test is about is that the over-max ring is named at all.
+        find.textContaining('-column maximum'),
         findsWidgets,
         reason: 'a ring the code does not allow is not a section that carries',
       );

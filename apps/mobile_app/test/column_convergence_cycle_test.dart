@@ -8,6 +8,7 @@ import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 
 import 'loads_fixture.dart';
+import 'schedule_materials_fixture.dart';
 
 // The loop settles, or it says why it cannot.
 //
@@ -192,6 +193,10 @@ void cardTests() {
   testWidgets('the card names the groups that alternate and both sizes', (
     tester,
   ) async {
+    // The screen designs from the project's grades: with none it draws a
+    // refusal and the card has no sentence to read.
+    projectWithMaterials();
+    addTearDown(() => AppState.instance.project = null);
     // The card's sentences go through the dictionary, so a test that reads the
     // English wording has to open the app in English. Left unset, the screen
     // draws the Arabic sentence and the finder matches nothing.
@@ -237,6 +242,11 @@ void reviewReasonTests() {
   testWidgets('the strip REVIEW is explained as the cover, not the section', (
     tester,
   ) async {
+    // The grades are the project's, and the cover is too: this test reads the
+    // card's own sentence about the cover, so the project has to be one the
+    // screen can design and then find the cover unstated on.
+    projectWithMaterials();
+    addTearDown(() => AppState.instance.project = null);
     tester.view.physicalSize = const Size(1080, 9000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

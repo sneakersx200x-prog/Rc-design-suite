@@ -710,12 +710,28 @@ class AppState {
   Map<String, double> get columnOverrides {
     final p = project;
     if (p == null) return const {};
+    // Read off the project's own keys, not off a design. The keys used to be
+    // collected by walking `modelColumnDesign(model).groups`, and that call
+    // designs on the default ColumnsConfig - which has no grades, on purpose,
+    // because a column designed on the engine's own 30/400 is a column for
+    // another building. So the design came back refused, `groups` was empty,
+    // and this getter returned an empty map for every project: the number he
+    // typed on the column card reached the column screen and nothing else,
+    // which is the defect this getter was written to close.
+    //
+    // What a reader wants is the keys he typed, not the keys a design happens
+    // to produce, so they are read from the project directly. A key whose
+    // column is no longer in the plan is ignored by the design, which applies
+    // overrides by code.
+    final columns = p.modules['columns'];
+    if (columns == null) return const {};
     final out = <String, double>{};
-    for (final g in modelColumnDesign(model).groups) {
-      for (final k in ['b', 'h', 'pu']) {
-        final v = p.number('columns', '${g.code}:$k', 0);
-        if (v > 0) out['${g.code}:$k'] = v;
-      }
+    for (final e in columns.entries) {
+      final parts = e.key.split(':');
+      if (parts.length != 2) continue;
+      if (parts[1] != 'b' && parts[1] != 'h' && parts[1] != 'pu') continue;
+      final v = e.value;
+      if (v is num && v > 0) out[e.key] = v.toDouble();
     }
     return out;
   }

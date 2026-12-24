@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/mark_a.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
+import 'package:astruct/app_state.dart';
 
 Widget _screen({
   VoidCallback? onStart,
@@ -29,6 +30,13 @@ Widget _screen({
 );
 
 void main() {
+  // The screen prints in the language the app is in, and the app is English
+  // until a project says otherwise: the assertions below are on the Arabic
+  // words, so the test states the language it is reading instead of inheriting
+  // whatever the last file left behind.
+  setUp(() => AppState.instance.setLanguage('ar'));
+  tearDown(() => AppState.instance.setLanguage('en'));
+
   group('the mark', () {
     test('it is five strokes, each at its own weight', () {
       final strokes = MarkA.strokes();
@@ -77,7 +85,7 @@ void main() {
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 4400));
-      expect(find.byKey(kDrawingKey), findsOneWidget);
+      expect(find.byKey(kLogoKey), findsOneWidget);
       // The drawing is his file: nothing redraws it as a path.
       expect(File('assets/brand/start_drawing.png').existsSync(), isTrue);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -85,16 +93,17 @@ void main() {
   });
 
   group('the mark turning over', () {
-    testWidgets('letter, then building, three seconds apart', (tester) async {
+    testWidgets('his A, then his logo, three seconds apart', (tester) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
+      // The letter opens the cycle, as it always did.
       expect(find.byKey(kMarkKey), findsOneWidget);
-      expect(find.byKey(kDrawingKey), findsNothing);
-      // 4000 still, 600 turn, 4000 still, 600 turn: the drawing is on show from
+      expect(find.byKey(kLogoKey), findsNothing);
+      // 4000 still, 600 turn, 4000 still, 600 turn: the logo is on show from
       // 4300 to 8900 of the 9200 cycle.
       await tester.pump(const Duration(milliseconds: 4400));
-      expect(find.byKey(kDrawingKey), findsOneWidget);
+      expect(find.byKey(kLogoKey), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 4500));
       expect(find.byKey(kMarkKey), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -108,7 +117,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 9));
       expect(find.byKey(kMarkKey), findsOneWidget);
-      expect(find.byKey(kDrawingKey), findsNothing);
+      expect(find.byKey(kLogoKey), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -122,7 +131,7 @@ void main() {
       await tester.tap(find.text('ابدأ تصميم'));
       expect(started, 1);
       await tester.pump(const Duration(seconds: 9));
-      expect(find.byKey(kDrawingKey), findsNothing);
+      expect(find.byKey(kLogoKey), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
@@ -157,8 +166,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
       // The opening draws the mark itself. With reduced motion there is no
       // such layer: the screen at rest is the whole screen, and the mark is the
-      // one the screen draws.
+      // letter the screen draws.
       expect(find.byKey(kMarkKey), findsOneWidget);
+      expect(find.byKey(kLogoKey), findsNothing);
       expect(find.text('ASTRUCT'), findsOneWidget);
       expect(find.text('ابدأ تصميم'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -207,13 +217,14 @@ void main() {
       expect(dash.dy, lessThan(size.height * 0.15));
     });
 
-    testWidgets('the mark is his own drawing, on a transparent ground', (
+    testWidgets('the letter that opens the cycle is his own mark', (
       tester,
     ) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
       expect(find.byKey(kMarkKey), findsOneWidget);
+      expect(find.byKey(kLogoKey), findsNothing);
       // The file's own alpha is zero at its corner, so nothing is drawn behind
       // the mark: it sits on the black.
       expect(File('assets/brand/mark.png').existsSync(), isTrue);

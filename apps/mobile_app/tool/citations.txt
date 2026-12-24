@@ -352,8 +352,13 @@
 4-2-2-3
 6-6-1
 6-8-3-4
-6-2-7-3
-6-2-7-3-2
+# verified - read on printed p.6-74: 6-7-2-3 is the rigidity clause for a
+#   combined footing, and Eq [6-60a] and [6-60b] are printed under it - the two
+#   are what the rigidity gate uses. The engine carried 6-2-7-3, which is not a
+#   clause in the book; the number was corrected on every line that cited it,
+#   and 6-7-3 stays where it belongs: the page's own heading, in the report
+#   subtitle that names the whole page rather than the gate.
+6-7-2-3
 6-5-2-2-1-2
 6-5-1
 6-5-2-1-1
@@ -939,3 +944,32 @@
 #   belongs to the clause that starts on p.6-81.
 6-8-1-3
 6-1-7
+
+# verified - read on printed p.6-70 (PDF 261, chapter 6 offset +191): the page
+#   gives the critical sections for bending (6-2-2-7-6), that the moments are
+#   taken from all the forces on one side of the section (6-2-2-7-7), and the
+#   distribution of the reinforcement of a square footing over its full width
+#   (6-2-2-7-8) and of a rectangular one (6-2-2-7-9). At the foot of the page:
+#   A_sm / A_s = 2 / ((A/B') + 1) = 2B'/(A+B'), Eq [6-59], the concentration of
+#   the footing reinforcement in the short direction. Read by Main on
+#   2026-12-24, image kept at /downloads/p670-261.png.
+6-59
+
+# verified - printed p.6-72 by the contents index: 6-7-2-4 is the strut-and-tie
+#   clause the pile cap is designed by, and it is the clause that permits the
+#   model without a computed strut or node stress limit. The 2025 print draws the
+#   clause numbers right to left, so the number appears reversed on the page; it
+#   is this clause and not a second one. The pile-cap agent read p.6-73 and the
+#   index says p.6-72; the index decides the page, and the difference is with the
+#   citation agent. Read 2026-12-24.
+6-7-2-4
+
+# verified - read on printed p.126: 8-4-3 is the clause that requires a
+#   time-history dynamic analysis, cited where a static method cannot stand.
+#   Read by the seismic agent, 2026-12-24.
+8-4-3
+
+# verified - read on printed p.145: 8-7-3-5-2 is the clause the vertical
+#   component of the seismic action is consumed with. Read by the seismic agent,
+#   2026-12-24.
+8-7-3-5-2

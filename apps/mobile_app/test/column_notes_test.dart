@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/column_screen.dart';
 
 import 'app_frame.dart';
+import 'full_project_fixture.dart';
 
 // The column sheet's narration - how the analysis settled, what the frame basis
 // is, and why the strip says REVIEW - is notes about the app, not the answer the
@@ -13,6 +14,12 @@ import 'app_frame.dart';
 // tap, and that is tested here rather than assumed.
 
 void main() {
+  // A sheet with a design on it: the narration row exists only where the sheet
+  // has something to narrate. The shared fixture carries the two grades and
+  // nothing else, so the screen answers it with INVALID INPUT.
+  setUp(installFullFixtureProject);
+  tearDown(clearFullFixtureProject);
+
   testWidgets('the narration is closed on open and one tap away', (
     tester,
   ) async {

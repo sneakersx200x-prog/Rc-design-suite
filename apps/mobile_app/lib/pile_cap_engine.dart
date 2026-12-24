@@ -1140,7 +1140,14 @@ PileCapResult? designPileCap(PileCapInput input) {
         name: 'الشديلة STRUT AND TIE',
         verdict: CapVerdict.notComputed,
         unit: '-',
-        note: 'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-4-4 permits the model without one. The tie is sized from statics only.',
+        // cl 6-7-2-4 (printed p.6-73): the pile cap is designed by the strut
+        // and tie model, and item 3 of it says the method may be used for
+        // footings and caps under cl 6-1. What the clause permits is the MODEL;
+        // it prints no strut or node stress limit, so the row cannot compute
+        // one and says so. It used to cite 6-7-4-4, which is the same digits
+        // read the wrong way round: the print is Arabic and its clause numbers
+        // render right to left, so the clause number appears reversed on the page.
+        note: 'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.',
       ),
       check(
         'تباعد الخوازيق PILE SPACING',
