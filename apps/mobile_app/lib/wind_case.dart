@@ -106,6 +106,10 @@ List<LoadCase> windCases({
       LoadCase(
         name: name,
         type: LoadCaseType.wind,
+        // Two wind directions are alternatives of one action, never a sum:
+        // the contract's consumer enumerates across them, and an unmarked
+        // pair is refused. The field lives in the contract and is set here.
+        alternative: true,
         effects: const {},
         complete: false,
         reason: [
@@ -125,6 +129,10 @@ List<LoadCase> windCases({
       LoadCase(
         name: name,
         type: LoadCaseType.wind,
+        // Two wind directions are alternatives of one action, never a sum:
+        // the contract's consumer enumerates across them, and an unmarked
+        // pair is refused. The field lives in the contract and is set here.
+        alternative: true,
         effects: const {},
         complete: false,
         reason:
@@ -143,6 +151,10 @@ List<LoadCase> windCases({
       LoadCase(
         name: name,
         type: LoadCaseType.wind,
+        // Two wind directions are alternatives of one action, never a sum:
+        // the contract's consumer enumerates across them, and an unmarked
+        // pair is refused. The field lives in the contract and is set here.
+        alternative: true,
         effects: const {},
         complete: false,
         reason:
@@ -170,6 +182,10 @@ List<LoadCase> windCases({
         LoadCase(
           name: name,
           type: LoadCaseType.wind,
+        // Two wind directions are alternatives of one action, never a sum:
+        // the contract's consumer enumerates across them, and an unmarked
+        // pair is refused. The field lives in the contract and is set here.
+        alternative: true,
           effects: const {},
           complete: false,
           reason:
@@ -209,6 +225,12 @@ List<LoadCase> windCases({
       type: LoadCaseType.wind,
       effects: effects,
       complete: true,
+      // Wind along one axis and wind along the other are two answers to one
+      // question, so the contract marks them alternatives: the consumer
+      // enumerates across them and never sums them. An unmarked pair of one
+      // type is refused, which is the right answer for a dead load split in
+      // two and the wrong one for two wind directions.
+      alternative: true,
     ),
   ];
 }
