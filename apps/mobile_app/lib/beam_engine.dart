@@ -163,7 +163,16 @@ class BeamResult {
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
   /// The moment the section can take at each face, at the lever arm its own
-  /// steel leaves. They are different numbers - the top steel sits lower in the
+  /// steel leaves and at the width the compression zone actually has there.
+  ///
+  /// A sagging moment puts the compression in the flange, so its limit is taken
+  /// on the effective flange width B - cl 4-2-1-2-4-هـ, printed p.4-9, Eq
+  /// [4-8]. A hogging moment puts the steel in tension at the top and the
+  /// concrete in compression at the bottom, so the flange is in TENSION and
+  /// takes no part in the compression: the section is a rectangle of the web,
+  /// and its limit stays on b_w - Eq [4-4], printed p.4-5. Both limits used the web
+  /// width, which understated a T beam's sagging capacity by B/b_w: on the
+  /// 250 x 500 web with a 650 mm flange that is 157.6 against 409.6 kN.m. They are different numbers - the top steel sits lower in the
   /// section than the bottom steel, so dT is larger than dB - and a sagging
   /// moment is carried on the bottom face, a hogging one on the top. Comparing
   /// a sagging moment against [muLimTop] accepted a 350 mm web for a moment its
@@ -648,12 +657,12 @@ BeamMinSteel beamAsMinMm2({
   // not restated as the flexural steel.
   final ratio = mu < muMin ? minOf2(mu + 0.003, muMin) : muMin;
   final ratioFloorMm2 = ratio * bd;
-  final acMm2 = beamConcreteAreaMm2(
-    widthMm: widthMm,
-    depthMm: depthMm,
-    flangeWidthMm: flangeWidthMm,
-    flangeThicknessMm: flangeThicknessMm,
-  );
+  // cl 4-2-1-2-4-ح, printed p.4-10, Eq [4-9] and the note under it: for a T or
+  // an L section the minimum reinforcement is computed on the WEB width, not on
+  // the whole T area. Counting the flange here made the minimum steel grow with
+  // a slab the beam does not bend as - 437.5, 462.5, 512.5 on a 250 x 500 web
+  // as the flange thickens, against the clause's 353.54 at every thickness.
+  final acMm2 = widthMm * depthMm;
   final percent = beamMinSteelPercent(fcu, mildSteel: mildSteel);
   final percentFloorMm2 = percent / 100 * acMm2;
   final ratioGoverns = ratioFloorMm2 >= percentFloorMm2;
@@ -989,7 +998,7 @@ BeamResult designBeam({
       flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
-      kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+      kKlimFor(fy) * fcd * bf * dB * dB / 1e6,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -1129,7 +1138,7 @@ BeamResult designBeam({
     flexureAs(muNegLeft, dT, fcd, fyd, b: width),
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
-    kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+    kKlimFor(fy) * fcd * bf * dB * dB / 1e6,
     q,
     qcu,
     q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',

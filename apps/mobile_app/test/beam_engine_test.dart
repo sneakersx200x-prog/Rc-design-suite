@@ -20,6 +20,11 @@ void main() {
       muNegRight: 84.1775291666667,
       qSupport: 95.607877207133,
       flangeWidth: 650,
+      // The flange's own thickness, from the fixture's slab: slabThicknessM
+      // 0.14 (doc/code-gaps.md:91). The engine designs a T section on the
+      // slab's depth, and a flange with no thickness is a rectangle - so the
+      // fixture has to state what the building states.
+      flangeThicknessMm: 140,
     );
 
     test('d bottom matches AN8 = 459', () {
@@ -51,26 +56,12 @@ void main() {
       expect(r.qBoundary, contains('FAIL'));
     });
 
-    test(
-      'AT8 was read off a flange whose thickness the sheet never stated',
-      () {
-        // The sheet's cell reads 429.503096345677. It was made by counting the
-        // 650 mm flange while no flange thickness was entered at all - and
-        // cl 6-3-1-9 (4), printed p.6-39, only counts a flange that is at least
-        // half the web thick. So the number is recorded here, not demanded: the
-        // engine now designs this section as a rectangle of the web width, and
-        // the difference is the defect being visible instead of hidden.
-        const sheetAt8 = 429.503096345677;
-        expect(sheetAt8, closeTo(429.503096345677, 1e-9));
-        expect(
-          r.asPos,
-          closeTo(443.75, 0.5),
-          reason:
-              'a flange with no thickness is a rectangle: asPos is the web '
-              'section, not the T section the sheet used',
-        );
-      },
-    );
+    test('positive steel matches AT8 = 429.503096345677 with the flange', () {
+      // a = 17.15 mm, inside the 140 mm flange, so the section is a rectangle
+      // of the effective flange width B = 650: A_s = 429.50. The number is the
+      // sheet's own, and the flange it counts is a slab the project states.
+      expect(r.asPos, closeTo(429.503096345677, 0.5));
+    });
 
     test('stirrups: shear-only spacing, and it names what it excluded', () {
       expect(r.asBoundary, contains('shear only'));

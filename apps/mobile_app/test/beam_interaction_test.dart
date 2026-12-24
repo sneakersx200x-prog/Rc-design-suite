@@ -74,17 +74,21 @@ void main() {
       flangeWidthMm: inputs.flangeWidthMm,
       flangeThicknessMm: inputs.flangeThicknessMm,
     );
-    // A_c = 250*500 + (650-250)*140 = 181000 mm2, so 0.25 percent is 452.5.
-    // The old floor was 351.997 and it is the same 351.997 the by-hand product
-    // above still gives: the engine moved because the clause's percentage floor
-    // is on the section the concrete actually has, and the slab over the beam
-    // is part of it. The mild 0.25 percent is standing in because no caller
-    // says which steel this beam is yet.
-    expect(clause.acMm2, closeTo(181000, 1e-9));
+    // A_c for the minimum steel is the WEB's, not the T's: cl 4-2-1-2-4-ح,
+    // printed p.4-10, Eq [4-9] and the note under it say that for a T or an L
+    // section the minimum reinforcement is computed on the web width. So
+    // A_c = 250 x 500 = 125000 mm2 and 0.25 percent of it is 312.5 - which is
+    // BELOW the mu_min b d floor of 351.997, so on this section the ratio
+    // governs and the minimum is that floor, not a percentage. The engine used
+    // the whole T area here (181000 mm2, 452.5) and took the larger number.
+    expect(clause.acMm2, closeTo(125000, 1e-9));
     expect(clause.percent, 0.25);
-    expect(clause.governing, 'percentage of A_c');
-    expect(clause.mm2, closeTo(452.5, 1e-9));
-    expect(clause.mm2, greaterThan(byHand));
+    expect(clause.percentFloorMm2, closeTo(312.5, 1e-9));
+    expect(clause.governing, 'mu_min b d');
+    // On this section the minimum is exactly the mu_min b d product, which the
+    // by-hand line above computes independently.
+    expect(clause.mm2, closeTo(351.9973248466794, 1e-6));
+    expect(clause.mm2, closeTo(byHand, 1e-9));
     expect(curve.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(design.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(curve.momentAtMinSteelKNm, greaterThan(0));
