@@ -802,6 +802,12 @@ BeamResult designBeam({
   // slab does not deliver.
   final String? flangeReview = flangeWidth <= 0
       ? null
+      : flangeThicknessMm <= 0
+      ? 'REVIEW | flange: a width of ${flangeWidth.toStringAsFixed(0)} mm was '
+            'entered and the flange thickness was not, so the section is '
+            'designed as a rectangle of the web width (cl 6-3-1-9 (4), '
+            'printed p.6-39: a flange thinner than half the web is not a '
+            'T beam, and an unstated thickness is not a stated one)'
       : flangeLimitMm <= 0
       ? 'REVIEW | flange: a width of ${flangeWidth.toStringAsFixed(0)} mm was '
             'entered and the clause limit was not computed for this line, so the '
@@ -827,8 +833,13 @@ BeamResult designBeam({
   // cl 6-3-1-9 (4): a flange thinner than half the web does not make the beam
   // a T beam. The design then falls back to the rectangle, which is a design,
   // not a refusal: counting the flange anyway would be the error.
+  // A thickness of zero is not a thin flange: it is a flange whose thickness
+  // nobody stated, and cl 6-3-1-9 (4) only lets the flange be counted when it
+  // is at least half the web. Reading "zero" as "not thin" counted a flange
+  // that was never stated and designed the beam on a slab depth that does not
+  // exist in the project.
   final bool flangeThin =
-      flangeThicknessMm > 0 && flangeThicknessMm < width / 2;
+      flangeThicknessMm <= 0 || flangeThicknessMm < width / 2;
   final bool flanged = flangeWidth > 0 && !flangeThin;
   bf = !flanged
       ? width
