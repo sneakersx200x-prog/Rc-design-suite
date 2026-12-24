@@ -394,7 +394,12 @@ class FootingResult {
   final double columnBMm;
   final double columnHMm;
 
-  /// B/6 of the footing: the eccentricity at which one edge reaches zero stress.
+  /// B/6 of the footing: the eccentricity at which one edge reaches zero
+  /// stress. This is a GEOMETRIC KERN LIMIT and not cl. 3/6: the clause that
+  /// would make it a code limit has not been read yet (the number register
+  /// records it as still unread), and a wrong citation is worse than none
+  /// because it looks sourced. The arithmetic is statics: on a rectangle the
+  /// kern is B/6 in each direction.
   final double kernMm;
 
   /// Largest applied eccentricity over the kern. Above 1 there is a tension
