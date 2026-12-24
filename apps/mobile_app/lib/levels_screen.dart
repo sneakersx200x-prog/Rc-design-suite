@@ -70,6 +70,15 @@ class _LevelsScreenState extends State<LevelsScreen> {
     if (key == 'bmLabel') {
       AppState.instance.touch('levels', key, raw);
     } else {
+      // An emptied field is a reading he took away, not one he kept: it is
+      // written as zero, and the level that hangs off it goes null with the
+      // reason on the list. A field that does not parse at all is left alone -
+      // that is a half-typed number, not a decision.
+      if (raw.trim().isEmpty) {
+        AppState.instance.touch('levels', key, 0.0);
+        setState(() {});
+        return;
+      }
       final v = parseNumber(raw);
       if (v == null) return;
       AppState.instance.touch('levels', key, v);

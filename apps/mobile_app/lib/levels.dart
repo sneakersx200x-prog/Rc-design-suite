@@ -130,7 +130,13 @@ class Levels {
   double get instrumentHeightM => input.benchmarkLevelM + input.backsightM;
 
   /// The level of a point read from this instrument position.
-  double levelOfReading(double readingM) => instrumentHeightM - readingM;
+  ///
+  /// A reading of zero is not a reading: a staff has no zero mark at the
+  /// ground, and a level that equals the instrument height is what a missing
+  /// number produces. So a non-positive reading gives null, and the level that
+  /// hangs off it is null too instead of being set equal to the instrument.
+  double? levelOfReading(double readingM) =>
+      readingM <= 0 ? null : instrumentHeightM - readingM;
 
   /// The level of a surveyed point, or null when the reading is missing.
   double? levelOf(SurveyPoint p) => levelOfReading(p.readingM);
@@ -263,11 +269,16 @@ class Levels {
       ),
     ];
     for (final p in input.points) {
+      final level = levelOfReading(p.readingM);
       out.add(
         LevelEntry(
           name: p.label,
-          levelM: levelOfReading(p.readingM),
-          source: 'instrument height \u2212 reading ${readingText(p.readingM)}',
+          levelM: level,
+          // A point with no reading says so where the level would be, instead
+          // of printing a level that is really the instrument height.
+          source: level == null
+              ? 'no reading entered for this point'
+              : 'instrument height \u2212 reading ${readingText(p.readingM)}',
         ),
       );
     }
@@ -275,9 +286,10 @@ class Levels {
       LevelEntry(
         name: 'Bottom of footing',
         levelM: bottomOfFootingM,
-        source:
-            'ground floor \u2212 founding depth '
-            '${readingText(input.foundingDepthM)}',
+        source: groundFloorM == null
+            ? 'no ground floor reading, so there is nothing to dig below'
+            : 'ground floor \u2212 founding depth '
+                  '${readingText(input.foundingDepthM)}',
       ),
       LevelEntry(
         name: 'Top of footing',
@@ -290,7 +302,9 @@ class Levels {
         LevelEntry(
           name: 'Storey $s top',
           levelM: storeyLevelM(s),
-          source: 'ground floor + the storey heights below it',
+          source: groundFloorM == null
+              ? 'no ground floor reading, so the storeys have no datum'
+              : 'ground floor + the storey heights below it',
         ),
       );
       out.add(

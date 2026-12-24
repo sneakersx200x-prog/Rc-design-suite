@@ -143,6 +143,7 @@ void main() {
     // 22.215 - 0.16 = 22.055
     expect(l.soffitOfM(3), closeTo(22.055, 1e-9));
   });
+  _missingReadingTests();
 }
 
 // The closure check is a check, not a caption.
@@ -180,5 +181,86 @@ void _closureTests() {
     );
     expect(check.ok, isTrue);
     expect(check.detail, contains('against the sum of the heights'));
+  });
+}
+
+// A missing reading is not a level. The chain rule holds here too: a point with
+// no reading gives null, and every level that hangs off it gives null, with the
+// reason in the source line the screen prints.
+void _missingReadingTests() {
+  test('a reading of zero is no reading, and the levels below it are null', () {
+    final levels = Levels(
+      input: const LevelsInput(
+        benchmarkLabel: 'BM1',
+        benchmarkLevelM: 12.5,
+        backsightM: 1.42,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 0,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 0,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+        foundingDepthM: 1.5,
+      ),
+      floors: 3,
+      heightsM: const [3.1, 3.1, 3.1],
+      slabThicknessM: 0.14,
+      footingThicknessM: 0.714,
+    );
+    // The instrument is still known: the benchmark and the backsight are both
+    // entered, and nothing else depends on the staff.
+    expect(levels.instrumentHeightM, closeTo(13.92, 1e-9));
+    expect(levels.naturalGroundM, isNull);
+    expect(levels.groundFloorM, isNull);
+    expect(levels.bottomOfFootingM, isNull);
+    expect(levels.topOfFootingM, isNull);
+    expect(levels.storeyLevelM(1), isNull);
+    expect(levels.roofLevelM, isNull);
+    expect(levels.excavationDepthM, isNull);
+    expect(levels.columnLengthAt(0, 0), isNull);
+
+    final byName = {for (final e in levels.schedule()) e.name: e};
+    expect(byName['Natural ground']!.levelM, isNull);
+    expect(byName['Natural ground']!.source, contains('no reading'));
+    expect(byName['Bottom of footing']!.levelM, isNull);
+    expect(byName['Bottom of footing']!.source, contains('no ground floor'));
+    expect(byName['Storey 1 top']!.levelM, isNull);
+    expect(byName['Storey 1 top']!.source, contains('no datum'));
+  });
+
+  test('one reading missing does not take the other with it', () {
+    final levels = Levels(
+      input: const LevelsInput(
+        benchmarkLevelM: 12.5,
+        backsightM: 1.42,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 2.315,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 0,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+      ),
+      floors: 2,
+      heightsM: const [3.1, 3.1],
+      slabThicknessM: 0.14,
+      footingThicknessM: 0.714,
+    );
+    expect(levels.naturalGroundM, closeTo(11.605, 1e-9));
+    expect(levels.groundFloorM, isNull);
+    expect(levels.bottomOfFootingM, isNull);
+    // The dig depth needs both ends, so it is null as well.
+    expect(levels.excavationDepthM, isNull);
   });
 }
