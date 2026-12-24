@@ -66,6 +66,15 @@ class WallInput {
     this.barSpacingMm,
     this.hBarDiaMm,
     this.hBarSpacingMm,
+
+    /// The concentrated bars at ONE end of the wall: how many, and how thick.
+    /// cl 6-8-3-3-3 (أ) asks for them at every end, corner and intersection,
+    /// and 6-5-2-2-1 (printed p.6-61) counts them in the total vertical steel
+    /// whose floor is 0.40 % of Ac. The engine places no bars, so it asks what
+    /// was placed rather than assuming none: a zero here would quietly drop
+    /// steel the detail carries.
+    this.endBarCount,
+    this.endBarDiaMm,
   });
 
   /// "W1", "W2" ... the wall's own name.
@@ -146,6 +155,20 @@ class WallInput {
 
   /// Horizontal spacing of the distributed bars (mm), cl 6-8-3-3-2 (ب).
   final double? hBarSpacingMm;
+
+  /// Concentrated bars at one end of the wall, cl 6-8-3-3-3 (أ).
+  final int? endBarCount;
+
+  /// Diameter of the concentrated end bars (mm).
+  final double? endBarDiaMm;
+
+  /// The steel the two ends carry between them, mm², or null when the row has
+  /// not said what the ends hold. Two ends, because a wall has two.
+  double? get endSteelMm2 {
+    final n = endBarCount, d = endBarDiaMm;
+    if (n == null || d == null || n <= 0 || d <= 0) return null;
+    return 2 * n * math.pi * d * d / 4.0;
+  }
 }
 
 /// The design constants the sheet reads from other sheets.
@@ -672,6 +695,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // (Table 6-14 and the seismic floor of 6-8-3-3-1), and this one is on their
   // sum with the concentrated steel.
   final double? totalVerticalMinMm2 = ac != null ? 0.004 * ac : null;
+  final double? endSteelMm2 = w.endSteelMm2;
   final String seismicTotalVerticalCheck;
   if (totalVerticalMinMm2 == null || asProvided == null) {
     seismicTotalVerticalCheck =
@@ -681,12 +705,19 @@ WallDesign designWall(WallInput w, WallConfig c) {
         'OK the distributed steel alone is ${_n(asProvided)} mm2, over the '
         '${_n(totalVerticalMinMm2)} mm2 that 0.40 % of Ac asks for the whole '
         'vertical steel (6-5-2-2-1, p.6-61)';
-  } else {
+  } else if (endSteelMm2 == null) {
     seismicTotalVerticalCheck =
         'REVIEW: the distributed steel is ${_n(asProvided)} mm2 of the '
         '${_n(totalVerticalMinMm2)} mm2 that 0.40 % of Ac asks for the total '
-        'vertical steel (6-5-2-2-1, p.6-61). The concentrated bars at the ends '
-        'count toward it and this row carries no area for them';
+        'vertical steel (6-5-2-2-1, p.6-61). Enter the concentrated bars at the '
+        'ends: they count toward it, and nothing here assumes the ends hold none';
+  } else {
+    final total = asProvided + endSteelMm2;
+    seismicTotalVerticalCheck =
+        '${total >= totalVerticalMinMm2 ? 'OK' : 'FAIL'} distributed '
+        '${_n(asProvided)} + the two ends ${_n(endSteelMm2)} = ${_n(total)} mm2 '
+        'against ${_n(totalVerticalMinMm2)} mm2, 0.40 % of Ac for the total '
+        'vertical steel (6-5-2-2-1, p.6-61)';
   }
 
   // 6-8-3-3-3 prints no ratio and no diameter: it points at figure (6-43). The

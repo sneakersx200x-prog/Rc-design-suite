@@ -248,6 +248,55 @@ void main() {
     expect(w.seismicConcentratedCheck, startsWith('REVIEW'));
   });
 
+  test('6-5-2-2-1: the 0.40 % floor is on the TOTAL vertical steel, and the '
+      'ends count toward it', () {
+    design.WallDesign wall({int? bars, double? dia}) => design.designWall(
+      design.WallInput(
+        id: 'W3',
+        t: 200,
+        length: 4000,
+        height: 3000,
+        lf: 3000,
+        bracing: 1,
+        support: 1,
+        rhoPct: 0.20,
+        puKn: 200,
+        m2Knm: 150,
+        m1Knm: 150,
+        k: 1,
+        seismicWall: true,
+        endBarCount: bars,
+        endBarDiaMm: dia,
+      ),
+      const design.WallConfig(
+        fcu: 30,
+        fy: 400,
+        fcd: 15,
+        dc: 16,
+        dcs: 8,
+        ka: 0.8,
+        cbd: 0.85,
+        cover: 25,
+      ),
+    );
+
+    // 0.20 % of 800 000 = 1600 mm2 distributed; 0.40 % = 3200 mm2 total.
+    final blank = wall();
+    expect(blank.seismicTotalVerticalCheck, startsWith('REVIEW'));
+    expect(blank.seismicTotalVerticalCheck, contains('0.40 %'));
+
+    // Four 16 mm bars at each of two ends = 1608 mm2: 1600 + 1608 = 3208 >= 3200.
+    final passing = wall(bars: 4, dia: 16);
+    expect(passing.input.endSteelMm2, closeTo(1608.5, 0.5));
+    expect(passing.seismicTotalVerticalCheck, startsWith('OK'));
+
+    // Two 16 mm bars at each end = 804 mm2: 1600 + 804 = 2404 < 3200, and a row
+    // that only ever passes would not be a check.
+    final failing = wall(bars: 2, dia: 16);
+    expect(failing.seismicTotalVerticalCheck, startsWith('FAIL'));
+    expect(failing.seismicTotalVerticalCheck, contains('2404'));
+  });
+
   test('a wall over 1 % of vertical steel is told its ties are required', () {
     final w = design.designWall(
       const design.WallInput(

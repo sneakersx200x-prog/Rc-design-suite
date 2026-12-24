@@ -75,7 +75,7 @@ void main() {
     final fields = find.byType(TextField);
     expect(
       fields,
-      findsNWidgets(20),
+      findsNWidgets(22),
       reason:
           'name, the ten sheet inputs, qU, the four that place the wall in the '
           'plan, and the four that the seismic minimums of 6-8-3-3 need',
@@ -92,6 +92,8 @@ void main() {
     // 6-8-3-3 ask for, added after k. A blank stays blank here too.
     await tester.enterText(fields.at(16), '12'); // vertical bar, mm
     await tester.enterText(fields.at(17), '200'); // vertical spacing, mm
+    await tester.enterText(fields.at(20), '4'); // concentrated bars, each end
+    await tester.enterText(fields.at(21), '16'); // their diameter, mm
     await tester.pumpAndSettle();
 
     // The editor grew a support-case choice, so its foot is below the fold.
@@ -109,6 +111,8 @@ void main() {
     // reach the file, and the two nobody typed stay blank.
     expect(rows.single['barDia'], 12);
     expect(rows.single['barSpacing'], 200);
+    expect(rows.single['endBars'], 4);
+    expect(rows.single['endBarDia'], 16);
     expect(rows.single['hBarDia'], isNull);
     expect(rows.single['hBarSpacing'], isNull);
     // A field left blank stays blank, not zero.

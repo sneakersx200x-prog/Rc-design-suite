@@ -88,6 +88,15 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
   late final _hBarSpacing = TextEditingController(
     text: _t0(widget.wall?.hBarSpacingMm),
   );
+  // The concentrated bars at one end. 6-5-2-2-1 counts them toward the 0.40 %
+  // floor on the total vertical steel, and the engine asks what was placed
+  // rather than assuming the ends hold nothing.
+  late final _endBars = TextEditingController(
+    text: _t0(widget.wall?.endBarCount?.toDouble()),
+  );
+  late final _endBarDia = TextEditingController(
+    text: _t0(widget.wall?.endBarDiaMm),
+  );
 
   static String _t0(num? v) =>
       v == null ? '' : (v == v.roundToDouble() ? v.toInt().toString() : '$v');
@@ -112,6 +121,8 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
     _barSpacing,
     _hBarDia,
     _hBarSpacing,
+    _endBars,
+    _endBarDia,
   ];
 
   @override
@@ -155,6 +166,8 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           barSpacingMm: _num(_barSpacing),
           hBarDiaMm: _num(_hBarDia),
           hBarSpacingMm: _num(_hBarSpacing),
+          endBarCount: _num(_endBars)?.toInt(),
+          endBarDiaMm: _num(_endBarDia),
           seismicWall: switch (_seismic) {
             1 => true,
             2 => false,
@@ -506,6 +519,8 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             _field(tr('vertical spacing'), _barSpacing, 'mm', '—'),
             _field(tr('horizontal bar'), _hBarDia, 'mm', '—'),
             _field(tr('horizontal spacing'), _hBarSpacing, 'mm', '—'),
+            _field(tr('end bars, each end'), _endBars, 'count', '—'),
+            _field(tr('end bar diameter'), _endBarDia, 'mm', '—'),
             _pick(
               tr('Seismic system'),
               _seismic,

@@ -48,6 +48,8 @@ List<WallInput>? projectWalls() {
             barSpacingMm: (e['barSpacing'] as num?)?.toDouble(),
             hBarDiaMm: (e['hBarDia'] as num?)?.toDouble(),
             hBarSpacingMm: (e['hBarSpacing'] as num?)?.toDouble(),
+            endBarCount: (e['endBars'] as num?)?.toInt(),
+            endBarDiaMm: (e['endBarDia'] as num?)?.toDouble(),
           ),
     ];
   } catch (_) {
@@ -122,6 +124,8 @@ void _writeWalls(List<WallInput> walls) {
           'barSpacing': w.barSpacingMm,
           'hBarDia': w.hBarDiaMm,
           'hBarSpacing': w.hBarSpacingMm,
+          'endBars': w.endBarCount,
+          'endBarDia': w.endBarDiaMm,
         },
     ]),
   );
