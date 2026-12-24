@@ -16,9 +16,18 @@ import 'l10n.dart';
 // The load is dragged on the drawing and every panel follows in the same frame:
 // the solve is one call in build(), and nothing waits for a button.
 class ForceLineScreen extends StatefulWidget {
-  const ForceLineScreen({super.key, this.initialKind = LineShapeKind.simple});
+  const ForceLineScreen({
+    super.key,
+    this.initialKind = LineShapeKind.simple,
+    this.initialLoad,
+  });
 
   final LineShapeKind initialKind;
+
+  /// The load the screen opens on. A test that needs a point moment, or a
+  /// reader arriving from a link that names one, does not have to tap through
+  /// the chips to get there.
+  final ShapeLoad? initialLoad;
 
   @override
   State<ForceLineScreen> createState() => _ForceLineScreenState();
@@ -29,10 +38,21 @@ enum _InfluenceOf { reactionA, reactionB, shear, moment, axial }
 class _ForceLineScreenState extends State<ForceLineScreen> {
   late LineShapeKind _kind = widget.initialKind;
   final double _spanM = 6;
-  late ShapeLoad _load = const ShapeLoad(kind: LoadKind.point, kN: 100, atM: 3);
+  late ShapeLoad _load =
+      widget.initialLoad ??
+      const ShapeLoad(kind: LoadKind.point, kN: 100, atM: 3);
   _InfluenceOf _influenceOf = _InfluenceOf.moment;
   double? _sectionM;
   int _tab = 0;
+
+  /// A drag runs a solve per pointer move, and the influence line costs about
+  /// forty times a solve: at sixty samples the screen dropped to a few frames a
+  /// second under the finger, which reads as a frozen screen. While the finger
+  /// is down the line is sampled coarsely - the shape is the same, the ordinate
+  /// is the same, only the resolution between breakpoints is lower - and the
+  /// full line is computed again when the finger lifts.
+  bool _dragging = false;
+  int get _influenceSamples => _dragging ? 12 : 60;
 
   LineShape get _shape => buildShape(_kind, spanM: _spanM);
 
@@ -192,6 +212,9 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
             return GestureDetector(
               key: const ValueKey('force-line-drag'),
               behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (_) => setState(() => _dragging = true),
+              onHorizontalDragEnd: (_) => setState(() => _dragging = false),
+              onHorizontalDragCancel: () => setState(() => _dragging = false),
               onHorizontalDragUpdate: (d) {
                 if (shape.isTruss) return;
                 final len = shape.model.memberLength(shape.path.first);
@@ -372,6 +395,10 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         points: n,
         color: context.palette.diagramAxial,
         stroke: DiagramStroke.dotted,
+        whenZero: tr(
+          'N is zero everywhere: this line carries no axial load, so there is '
+          'no axial diagram to draw.',
+        ),
       ),
       const SizedBox(height: 16),
       _panel(
@@ -381,6 +408,10 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         points: q,
         color: context.palette.diagramShear,
         stroke: DiagramStroke.dashed,
+        whenZero: tr(
+          'Q is zero everywhere: this line carries no transverse load, so there '
+          'is no shear diagram to draw.',
+        ),
       ),
       const SizedBox(height: 16),
       _panel(
@@ -389,6 +420,10 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         unit: 'kN·m',
         points: mm,
         color: context.palette.diagramMoment,
+        whenZero: tr(
+          'M is zero everywhere: this line carries no load, so there is no '
+          'bending diagram to draw.',
+        ),
       ),
       const SizedBox(height: 14),
       Text(
@@ -468,6 +503,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     required Color color,
     bool labelEveryPoint = true,
     DiagramStroke stroke = DiagramStroke.solid,
+    String? whenZero,
   }) {
     var maxV = 0.0, minV = 0.0;
     for (final p in points) {
@@ -497,6 +533,24 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         const SizedBox(height: 2),
         const _Badge(),
         const SizedBox(height: 6),
+        // A diagram that is zero everywhere is not a diagram: five zeroes on a
+        // flat line read as a drawing that failed, and the reader cannot tell
+        // an answer from a defect. The screen says the answer in words instead.
+        if (whenZero != null && maxV.abs() < 1e-9 && minV.abs() < 1e-9)
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: context.palette.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+            child: Text(
+              whenZero,
+              style: MTypeSheet.of(context).unit.copyWith(height: 1.5),
+            ),
+          )
+        else
         Container(
           decoration: BoxDecoration(
             color: context.palette.fill.withValues(alpha: 0.04),
@@ -678,11 +732,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           model,
           supportNodes.first,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.reactionB => influenceOfReaction(
           model,
           supportNodes.last,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.shear => influenceAtSection(
           model,
@@ -690,6 +746,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.shear,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.moment => influenceAtSection(
           model,
@@ -697,6 +754,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.moment,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.axial => influenceAtSection(
           model,
@@ -704,6 +762,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.axial,
           path: shape.path,
+          samples: _influenceSamples,
         ),
       };
     } on UnstableStructure catch (e) {
