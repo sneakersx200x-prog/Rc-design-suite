@@ -263,11 +263,15 @@
 #   The seven-chapter numbers carry 201 because they are wind clauses: the
 #   file that cites them is registered 201, and the code is written here so
 #   the register cannot move one into the concrete book.
-#   read ٢٤ ديسمبر: chapter 3 has no clause 3-5 in either book. p.3-5 of the
-#   2025 print (PDF 79) prints 3-2-1-2, the strength-reduction factor gamma;
-#   the chapter-3 index (PDF 9-11) ends at 3-3 internal forces p.3-6, and the
-#   2012 index ends at 3-3 as well. Neither 3-5-3 nor 3-5-3-10 nor table (3-16)
-#   exists, so the citation itself is wrong, not just its number.
+#   read ٢٤ ديسمبر: p.3-5 of the 2025 print (PDF 79) prints 3-2-1-2, the
+#   strength-reduction factor gamma. The chapter-3 index does NOT end at 3-3:
+#   read again at 300 dpi on PDF 11-12, it runs through 3-4 (serviceability -
+#   3-4-1 deflection, 3-4-2 cracking) and 3-5-2 (bond and anchorage - 3-5-2-1
+#   development length, 3-5-2-2 shear reinforcement anchorage, 3-5-2-3 bar
+#   curtailment, 3-5-2-4 splices). The deepest entry under 3-5 is 3-5-2-4-2, so
+#   there is no 3-5-3 and no table (3-16) under it: the citation is wrong, not
+#   just its number. The earlier note in this file said chapter 3 ends at 3-3,
+#   which the index contradicts.
 #   ---
 #   MOVED 2026-12-24: 7-1-3, 7-5-3, 7-5-4, 7-5-5, 7-5-6, 7-6-5 and 7-6-6 are
 # pending - read only as a comment, and the chapter 3 index has not said
@@ -1095,8 +1099,8 @@
 #   the print does not carry. The nearest real clauses are 6-2-5-7 p.6-26 and
 #   6-2-5-8 p.6-31.
 # absent - added ٢٤ ديسمبر from the complete index of the section each cites
-3-5-3 | chapter 3 has no 3-5: the 2025 chapter-3 index ends at 3-3 p.3-6
-3-5-3-10 | child of a section that does not exist: chapter 3 ends at 3-3 p.3-6
+3-5-3 | the 2025 chapter-3 index has 3-4 and 3-5-2 and no 3-5-3: the deepest under 3-5 is 3-5-2-4-2
+3-5-3-10 | child of a section that does not exist: the 2025 chapter-3 index carries 3-5-2 and no 3-5-3
 4-1-4-6 | the complete chapter-4 index has no 4-1-4: 4-1 ends at 4-1-3 p.4-11, then 4-2 p.4-17
 # absent - 4-2-7-6 is not a clause and never was: the readings file names it as
 #   the number a reader gets by taking the printed «٤-٢-٧-٦» in visual order. The

@@ -57,11 +57,11 @@ enum FootingType {
 
 class FootingsConfig {
   const FootingsConfig({
-    // No default. cl. 3-5-3-10, table (3-16), p.12: the table of indicative
-    // bearing pressures is refused by the number register - it is a preliminary
-    // design table and it is the origin of the 250 kPa every footing here used
-    // to be designed on. Null until the project enters the value from its soil
-    // report; the screen refuses without it.
+    // No default, and no number assumed: the allowable bearing pressure is
+    // read from the soil report, and an indicative table is not a substitute
+    // for it. The 250 kPa every footing here used to be designed on came from
+    // such a table. Null until the project enters the value; the screen
+    // refuses without it.
     this.qAllow,
     this.soilDensity = 18,
     // No default. The founding depth sets the overburden the net pressure is
@@ -721,9 +721,8 @@ class FootingsDesign {
     if (missing.isEmpty) return null;
     final reasons = [
       if (config.qAllow == null)
-        'the allowable bearing pressure is not entered: table (3-16) of '
-            'cl. 3-5-3-10 is refused by the number register, so there is no '
-            'default to fall back on',
+        'the allowable bearing pressure is not entered: it is read from the '
+            'soil report, and no indicative table is filled in for it',
       if (config.foundingDepth == null)
         'the founding depth is not entered: it is the overburden the net '
             'pressure is taken with, and the excavation the quantities are '

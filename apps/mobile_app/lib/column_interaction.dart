@@ -796,7 +796,7 @@ class BiaxialContour {
   final double m0xKNm;
   final double m0yKNm;
 
-  /// table (6-12-1), 0.9 − R/2, clamped to 0.6…0.8 as the sheet does.
+  /// The limit his sheet adopts: 0.9 − R/2, clamped to 0.6…0.8.
   final double beta;
   final double depthXMm;
   final double depthYMm;
