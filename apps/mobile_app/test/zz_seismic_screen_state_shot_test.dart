@@ -87,7 +87,10 @@ void main() {
             // mistakable for the reader's own building.
             Container(
               width: double.infinity,
-              color: const Color(0xFF7A4B00),
+              // The palette's review colour, the one the app paints caveats
+              // in. Not a new brown: a banner in a colour the product does not
+              // own reads as a different product.
+              color: const Color(0xFF5E6B22),
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
               child: const Text(
                 'DEMO — example data, not this project',
@@ -96,7 +99,7 @@ void main() {
                   fontFamily: 'Manrope',
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFFFFE0A3),
+                  color: Color(0xFFEDF0DC),
                 ),
               ),
             ),

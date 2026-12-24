@@ -300,7 +300,11 @@ class _SeismicScreenState extends State<SeismicScreen> {
           : (failed
                 ? tr('A check the chapter requires does not pass')
                 : tr('Every number below names its clause and its page')),
-      tabs: [tr('SEISMIC')],
+      // One tab is not a tab: the sheet's own title already says SEISMIC, and a
+      // strip with one tab prints the word twice under an indicator that is not
+      // in the palette. The strip is for choosing between tabs; there is
+      // nothing to choose here.
+      tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
       // The caveat is not the sheet's footer. The strongest warning on the
@@ -315,7 +319,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         const SizedBox(height: 10),
         _AnswerStrip(values: values, colour: colour, word: word),
         const _FoundationGapRow(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 6),
         _Line(
           text: blocked
               ? (refused
@@ -669,13 +673,16 @@ class _AnswerStrip extends StatelessWidget {
     // engineer chose (table 8-8) and the foundation's share of it (8-8-2-6)
     // are two different numbers, and a tile labelled only 'R' shows the one
     // nobody expects. Each gets its own name and its own symbol.
-    final cells = <(String, String, String)>[
-      (tr('Base shear'), 'F_b', cell(v?.baseShearKN, 1)),
-      (tr('Spectrum'), 'S_d', cell(v?.sdG, 4)),
-      (tr('Period'), 'T₁', cell(v?.periodS, 3)),
-      (tr('Stability'), 'θ', cell(v?.thetaMax, 3)),
-      (tr('Response factor'), 'R', cell(v?.r, 2)),
-      (tr('Foundation factor'), 'R_f', cell(v?.foundationR, 2)),
+    // A number without its unit is not a number: F_b in kN, S_d as a fraction
+    // of g, T in seconds, and θ, R and R_f are ratios with no unit at all - an
+    // empty unit prints nothing rather than a dash that could be read as one.
+    final cells = <(String, String, String, String)>[
+      (tr('Base shear'), 'F_b', cell(v?.baseShearKN, 1), 'kN'),
+      (tr('Spectrum'), 'S_d', cell(v?.sdG, 4), 'g'),
+      (tr('Period'), 'T₁', cell(v?.periodS, 3), 's'),
+      (tr('Stability'), 'θ', cell(v?.thetaMax, 3), ''),
+      (tr('Response factor'), 'R', cell(v?.r, 2), ''),
+      (tr('Foundation factor'), 'R_f', cell(v?.foundationR, 2), ''),
     ];
 
     return Container(
@@ -727,6 +734,7 @@ class _AnswerStrip extends StatelessWidget {
                         label: cells[row * 3 + col].$1,
                         symbol: cells[row * 3 + col].$2,
                         value: cells[row * 3 + col].$3,
+                        unit: cells[row * 3 + col].$4,
                         colour: v == null ? p.mutedDeep : p.ink,
                       ),
                     ),
@@ -744,10 +752,11 @@ class _Cell extends StatelessWidget {
     required this.label,
     required this.symbol,
     required this.value,
+    required this.unit,
     required this.colour,
   });
 
-  final String label, symbol, value;
+  final String label, symbol, value, unit;
   final Color colour;
 
   @override
@@ -787,6 +796,19 @@ class _Cell extends StatelessWidget {
                 ),
               ),
             ),
+            if (unit.isNotEmpty) ...[
+              const SizedBox(width: 3),
+              Text(
+                unit,
+                style: MTypeSheet.of(context).unit.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: colour.withValues(alpha: 0.75),
+                ),
+              ),
+            ],
             const SizedBox(width: 7),
             Text(
               sym(symbol),
@@ -825,10 +847,14 @@ class _Line extends StatelessWidget {
         Expanded(
           child: Text(
             text,
+            // Two lines, not one with an ellipsis: a sentence cut in the middle
+            // of an Arabic clause reads as a defect, not as an abbreviation.
+            maxLines: 2,
             style: MTypeSheet.of(context).item.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
+              height: 1.4,
               color: colour,
             ),
           ),

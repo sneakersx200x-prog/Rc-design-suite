@@ -1499,7 +1499,7 @@ const Map<String, String> _ar = {
   'The chain is complete and a check below does not pass':
       'المسار كامل والفحص اللي تحت مش ناجح',
   'The chain is complete: zone, spectrum, period, shear':
-      'المسار كامل: المنطقة، الطيف، الزمن، القص',
+      'المسار كامل من المنطقة للقص',
   'The place, table (8-2-b)': 'المكان',
   'a_g from the map, figure 8-1': 'a_g من الخريطة، شكل (٨-١)',
   'The spectrum type': 'نوع الطيف',
