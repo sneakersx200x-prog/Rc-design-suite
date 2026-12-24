@@ -179,6 +179,44 @@ class FootingPdfReport {
     int sheetCount = 3,
   }) {
     final results = design.results;
+    // No footing designed is a sheet with nothing to govern, not a crash. The
+    // reduce below threw Bad state: No element on an empty list, so exporting
+    // the set with no allowable bearing pressure took the whole report down -
+    // in the artefact he asks about more than any other. A page that says why is
+    // the answer; a stack trace is not.
+    if (results.isEmpty) {
+      return ReportShell.page(
+        sheetNumber: sheetNumber,
+        sheetCount: sheetCount,
+        f: f,
+        member: 'Footings, detail',
+        subtitle:
+            'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+        documentTitle: 'Footings, detail',
+        meta: [('Governing', 'none'), ('Footings', '0')],
+        drawing: (height) => pw.SizedBox(height: height),
+        note:
+            'Nothing on this sheet is a design: with no allowable bearing '
+            'pressure there is no size to draw.',
+        showDrawing: false,
+        flow: [
+          ReportShell.section(f, 'NO FOOTING IS DESIGNED', [
+            ReportShell.row(
+              f,
+              'This sheet',
+              'refused',
+              '',
+              design.refusal ?? 'the design produced no footing',
+              'REFUSED',
+            ),
+          ]),
+        ],
+      );
+    }
     final g = results.reduce((a, b) => a.utilisation >= b.utilisation ? a : b);
     final t = _totals(design);
     return ReportShell.page(

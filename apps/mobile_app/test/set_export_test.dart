@@ -6,6 +6,7 @@ import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/footing_engine.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/report/combined_footing_pdf.dart';
 import 'package:astruct/report/footing_pdf.dart';
@@ -273,6 +274,40 @@ void _foundationExports() {
         revision: 'B',
         date: DateTime(2026, 12, 22),
         design: sampleFootings(),
+        isDemo: false,
+      ).build(),
+      2,
+    );
+  });
+
+  test('a footings sheet with no allowable bearing says why, and does not throw',
+      () async {
+    // The detail page reduced over the design's results to find the governing
+    // footing, and an empty list is Bad state: No element - so exporting the set
+    // with no allowable bearing pressure took the whole report down, in the
+    // artefact he asks about more than any other.
+    final project = FootingsProject(
+      columns: [
+        FootingColumn(
+          code: 'C1',
+          type: FootingType.corner,
+          puKN: 1500,
+          columnBMm: 400,
+          columnHMm: 400,
+          mxKNm: 0,
+          myKNm: 0,
+        ),
+      ],
+    );
+    final design = project.design();
+    expect(design.results, isEmpty, reason: 'no allowable, no design');
+    await check(
+      'Footings',
+      () => FootingPdfReport(
+        projectName: 'Villa Maadi / Block A',
+        revision: 'B',
+        date: DateTime(2026, 12, 22),
+        design: design,
         isDemo: false,
       ).build(),
       2,
