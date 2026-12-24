@@ -158,9 +158,10 @@ class _WallElevationPainter extends CustomPainter {
         : 'As/face ${_n(asPerFaceMm2!)} mm²';
     final tp = _tp(call, DrawingInk.tCallout)..layout();
     tp.paint(canvas, Offset(2, 6));
+    // The leader stops on the wall's own face, not in the air beside it.
     canvas.drawLine(
       Offset(2 + tp.width + 3, 11),
-      Offset(r.left + r.width * 0.35, r.center.dy),
+      Offset(r.left + 10, r.top + r.height * 0.22),
       dim,
     );
 

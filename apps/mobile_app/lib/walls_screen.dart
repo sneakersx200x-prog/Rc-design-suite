@@ -14,6 +14,7 @@ import 'dxf/dxf_export_button.dart';
 import 'dxf/wall_dxf.dart';
 import 'family_verdict.dart';
 import 'design/element_status.dart';
+import 'design/wall_drawings.dart';
 import 'l10n.dart';
 import 'source_ref.dart';
 import 'wall_engine.dart';
@@ -606,6 +607,24 @@ class _WallsScreenState extends State<WallsScreen> {
     return [
       SectionLabel(trf('WALL {0}', [i.id])),
       const SizedBox(height: 8),
+      // The wall drawn: its elevation and the cut through it, from this wall's
+      // own thickness, length and height and the project's cover. A wall screen
+      // that printed rows of numbers and no drawing asked the reader to build
+      // the picture himself.
+      Container(
+        height: 190,
+        decoration: sheetCard(context.palette),
+        padding: const EdgeInsets.all(6),
+        child: WallDrawing(
+          thicknessMm: i.t,
+          lengthMm: i.length,
+          heightMm: i.height,
+          coverMm: _config.cover,
+          asPerFaceMm2: w.asPerFace,
+          slendernessCheck: w.slendernessCheck,
+        ),
+      ),
+      const SizedBox(height: 10),
       Row(
         children: [
           OutlinedButton(
