@@ -5,15 +5,19 @@ import 'package:astruct/wind_screen.dart';
 
 import 'app_frame.dart';
 
-// The site is a lookup in table (7-1): 22 rows, each with the speed the table
-// gives it. Drawn as chips it was 269 px of form at 390 dp and 329 at 360,
-// which pushed the first numeric input off the screen - the input that had to
-// be typed before anything below it could be computed.
+// Two picks are tables rather than chips: the site is 22 rows of table (7-1),
+// each with the speed the table gives it, and the ground topography is seven
+// rows of table (7-2) whose labels are the code's own sentences.
+//
+// Drawn as chips they were 269 px of form at 390 dp and 329 at 360 for the
+// site, and 179 px for the topography at both widths - which pushed the first
+// numeric input off the screen, the input that had to be typed before anything
+// below it could be computed.
 //
 // So the form carries the answer and the table opens on a tap. The rule these
-// cases hold: nothing is lost by hiding it (all 22 rows and their speeds are
-// one tap away, searchable by name), and the form gets short enough that
-// 'Building height' is on the screen without scrolling.
+// cases hold: nothing is lost by hiding it (every row and its number are one
+// tap away, and the long table is searchable by name or number), and the form
+// gets short enough that 'Building height' is on the screen without scrolling.
 
 const _sites = [
   'Marsa Matrouh',
@@ -96,7 +100,7 @@ void main() {
     await tester.tap(find.text('Site, for the basic wind speed'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const ValueKey('site-search')), 'cairo');
+    await tester.enterText(find.byKey(const ValueKey('table-search')), 'cairo');
     await tester.pumpAndSettle();
 
     expect(find.text('Cairo'), findsOneWidget);
@@ -105,13 +109,13 @@ void main() {
     expect(find.textContaining('1 rows'), findsOneWidget);
 
     // A speed is a search too, because the table is organised by it.
-    await tester.enterText(find.byKey(const ValueKey('site-search')), '42');
+    await tester.enterText(find.byKey(const ValueKey('table-search')), '42');
     await tester.pumpAndSettle();
     expect(find.textContaining('3 rows'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const ValueKey('site-search')), 'nowhere');
+    await tester.enterText(find.byKey(const ValueKey('table-search')), 'nowhere');
     await tester.pumpAndSettle();
-    expect(find.text('No site in the table matches that.'), findsOneWidget);
+    expect(find.text('Nothing in the table matches that.'), findsOneWidget);
   });
 
   testWidgets('choosing a site closes the table and sets the field', (
@@ -127,7 +131,8 @@ void main() {
 
     // The table is gone and the form carries the answer, with its speed.
     expect(find.text('The site, from table (7-1)'), findsNothing);
-    expect(find.text('Cairo · 33 m/s'), findsOneWidget);
+    expect(find.text('Cairo'), findsOneWidget);
+    expect(find.text('33 m/s'), findsOneWidget);
 
     // The site stopped being one of the things the sheet cannot compute.
     expect(find.textContaining('9 inputs are not set'), findsOneWidget);
@@ -143,8 +148,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.enterText(find.byKey(const ValueKey('site-search')), 'a');
+    await tester.enterText(find.byKey(const ValueKey('table-search')), 'a');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the ground topography is a field too, and keeps its C_t', (
+    tester,
+  ) async {
+    await _pump(tester, width: 360);
+
+    // Not on the form: seven sentences would be seven rows of chips.
+    expect(
+      find.text('Flat, slope not over 5 percent for a radius of at least 1 km'),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Ground topography'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('7 rows'), findsOneWidget);
+    // Seven rows are read at a glance, so this sheet has no search field.
+    expect(find.byKey(const ValueKey('table-search')), findsNothing);
+    expect(find.text('C_t 1.00'), findsNWidgets(2));
+    expect(find.text('C_t 1.80'), findsNWidgets(2));
+
+    await tester.tap(find.text('Mountain peaks and the tops of cliffs'));
+    await tester.pumpAndSettle();
+
+    // The field carries the row he chose and the coefficient it gave.
+    expect(find.text('Mountain peaks and the tops of cliffs'), findsOneWidget);
+    expect(find.text('C_t 1.80'), findsOneWidget);
+    expect(find.textContaining('9 inputs are not set'), findsOneWidget);
+  });
+
+  testWidgets('a long row on the field does not run off a 360 dp screen', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, width: 360);
+
+    await tester.tap(find.text('Ground topography'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mountain peaks and the tops of cliffs'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final row = tester.getRect(
+      find.text('Mountain peaks and the tops of cliffs'),
+    );
+    expect(row.right, lessThanOrEqualTo(360));
   });
 }

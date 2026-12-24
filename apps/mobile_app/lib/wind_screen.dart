@@ -270,13 +270,27 @@ class _WindScreenState extends State<WindScreen> {
           selected: _route,
           onPick: (v) => setState(() => _route = v),
         ),
-        _SitePick(selected: _site, onPick: (v) => setState(() => _site = v)),
-        _Pick<WindTerrain>(
-          label: tr('Ground topography'),
-          options: WindTerrain.values,
+        _TablePick<WindSite>(
+          label: 'Site, for the basic wind speed',
+          rows: WindSite.values,
           labelOf: (v) => v.label,
+          valueOf: (v) => '${v.speedMps.toStringAsFixed(0)} m/s',
+          selected: _site,
+          onPick: (v) => setState(() => _site = v),
+          sheetTitle: 'The site, from table (7-1)',
+          sheetNote: (n) =>
+              trf('{0} rows, each with the speed the table gives it', [n]),
+          searchable: true,
+        ),
+        _TablePick<WindTerrain>(
+          label: 'Ground topography',
+          rows: WindTerrain.values,
+          labelOf: (v) => v.label,
+          valueOf: (v) => 'C_t ${v.ct.toStringAsFixed(2)}',
           selected: _terrain,
           onPick: (v) => setState(() => _terrain = v),
+          sheetTitle: 'The ground topography, from table (7-2)',
+          sheetNote: (n) => trf('{0} rows, each with the C_t it carries', [n]),
         ),
         _Pick<WindExposure>(
           label: tr('Exposure'),
@@ -874,56 +888,100 @@ class _Pick<T> extends StatelessWidget {
 }
 
 
-/// The site, as the table gives it.
+/// A pick whose options do not fit on the form, drawn as a field that opens the
+/// table they come from.
 ///
-/// The chips this replaced drew all 22 rows of table (7-1) at once: 269 px of
-/// form at 390 dp and 329 at 360, which pushed the first numeric input off the
-/// screen. The table is a lookup, so the form carries the answer and the table
-/// opens on a tap, with a search because he knows the name of his site and not
-/// its row number. Every row keeps its speed, which is the number that tells
-/// him which row he wants.
-class _SitePick extends StatelessWidget {
-  const _SitePick({required this.selected, required this.onPick});
+/// The chips this replaces drew every row at once: the site was 22 rows of
+/// table (7-1) and 269 px of form at 390 dp, 329 at 360, which pushed the first
+/// numeric input off the screen; the ground topography is seven rows of table
+/// (7-2) whose labels are the code's own sentences, and 179 px. A pick with two
+/// or three short options stays chips, because a chip is one tap and a field is
+/// two. A table is a lookup, so it gets a field.
+class _TablePick<T> extends StatelessWidget {
+  const _TablePick({
+    required this.label,
+    required this.rows,
+    required this.labelOf,
+    required this.valueOf,
+    required this.selected,
+    required this.onPick,
+    required this.sheetTitle,
+    required this.sheetNote,
+    this.searchable = false,
+  });
 
-  final WindSite? selected;
-  final ValueChanged<WindSite> onPick;
+  final String label;
+  final List<T> rows;
+  final String Function(T) labelOf;
+  final String Function(T) valueOf;
+  final T? selected;
+  final ValueChanged<T> onPick;
+
+  /// The sheet's title, and the sentence under it that counts the rows, so a
+  /// row that failed to build is a number that disagrees with the table.
+  final String sheetTitle;
+  final String Function(String count) sheetNote;
+
+  /// Whether the table is long enough that a search earns its place. Seven rows
+  /// are read at a glance; twenty-two are not.
+  final bool searchable;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final s = selected;
+    final item = MTypeSheet.of(context).item.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+    );
+    final meta = MTypeSheet.of(context).meta.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
       child: InkWell(
         onTap: () async {
-          final picked = await showModalBottomSheet<WindSite>(
+          final picked = await showModalBottomSheet<T>(
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (_) => _SiteSheet(selected: s),
+            builder: (_) => _TableSheet<T>(
+              title: sheetTitle,
+              note: sheetNote,
+              rows: rows,
+              labelOf: labelOf,
+              valueOf: valueOf,
+              selected: s,
+              searchable: searchable,
+            ),
           );
           if (picked != null) onPick(picked);
         },
         child: Row(
           children: [
+            // The label, and under it the row he chose. A table's rows are
+            // sentences - 'Mountain peaks and the tops of cliffs' - and a
+            // sentence in a chip on the right of a row runs off the screen; a
+            // sentence under the label wraps, which is what a sentence does.
             Expanded(
-              child: Text(
-                tr('Site, for the basic wind speed'),
-                style: MTypeSheet.of(context).item.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tr(label), style: item),
+                  if (s != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      tr(labelOf(s)),
+                      style: meta.copyWith(color: p.brand),
+                    ),
+                  ],
+                ],
               ),
             ),
+            const SizedBox(width: 10),
             if (s == null)
-              Text(
-                tr('not chosen'),
-                style: MTypeSheet.of(context).meta.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  color: p.review,
-                ),
-              )
+              Text(tr('not chosen'), style: meta.copyWith(color: p.review))
             else
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -936,12 +994,8 @@ class _SitePick extends StatelessWidget {
                   border: Border.all(color: p.brand),
                 ),
                 child: Text(
-                  '${tr(s.label)} \u00b7 ${s.speedMps.toStringAsFixed(0)} m/s',
-                  style: MTypeSheet.of(context).meta.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    color: p.brand,
-                  ),
+                  valueOf(s),
+                  style: meta.copyWith(color: p.brand),
                 ),
               ),
             const SizedBox(width: 6),
@@ -953,16 +1007,32 @@ class _SitePick extends StatelessWidget {
   }
 }
 
-/// The table, on a sheet: a search, then one row per site with its speed.
-class _SiteSheet extends StatefulWidget {
-  const _SiteSheet({required this.selected});
-  final WindSite? selected;
+/// The table itself, on a sheet: a search when the list is long, then one row
+/// per option with the number the table gives it.
+class _TableSheet<T> extends StatefulWidget {
+  const _TableSheet({
+    required this.title,
+    required this.note,
+    required this.rows,
+    required this.labelOf,
+    required this.valueOf,
+    required this.selected,
+    required this.searchable,
+  });
+
+  final String title;
+  final String Function(String count) note;
+  final List<T> rows;
+  final String Function(T) labelOf;
+  final String Function(T) valueOf;
+  final T? selected;
+  final bool searchable;
 
   @override
-  State<_SiteSheet> createState() => _SiteSheetState();
+  State<_TableSheet<T>> createState() => _TableSheetState<T>();
 }
 
-class _SiteSheetState extends State<_SiteSheet> {
+class _TableSheetState<T> extends State<_TableSheet<T>> {
   final _search = TextEditingController();
   String _q = '';
 
@@ -972,15 +1042,15 @@ class _SiteSheetState extends State<_SiteSheet> {
     super.dispose();
   }
 
-  List<WindSite> get _rows {
+  List<T> get _rows {
     final q = _q.trim().toLowerCase();
-    if (q.isEmpty) return WindSite.values;
+    if (q.isEmpty) return widget.rows;
     return [
-      for (final s in WindSite.values)
-        if (s.label.toLowerCase().contains(q) ||
-            tr(s.label).contains(q) ||
-            s.speedMps.toStringAsFixed(0).contains(q))
-          s,
+      for (final r in widget.rows)
+        if (widget.labelOf(r).toLowerCase().contains(q) ||
+            tr(widget.labelOf(r)).contains(q) ||
+            widget.valueOf(r).toLowerCase().contains(q))
+          r,
     ];
   }
 
@@ -1016,12 +1086,10 @@ class _SiteSheetState extends State<_SiteSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(tr('The site, from table (7-1)'), style: item),
+                        Text(tr(widget.title), style: item),
                         const SizedBox(height: 2),
                         Text(
-                          trf('{0} rows, each with the speed the table gives it', [
-                            '${rows.length}',
-                          ]),
+                          widget.note('${rows.length}'),
                           style: meta.copyWith(color: p.mutedDeep),
                         ),
                       ],
@@ -1034,41 +1102,48 @@ class _SiteSheetState extends State<_SiteSheet> {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
-              child: TextField(
-                key: const ValueKey('site-search'),
-                controller: _search,
-                onChanged: (v) => setState(() => _q = v),
-                style: item.copyWith(color: p.ink),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  fillColor: p.fill.withValues(alpha: 0.05),
-                  hintText: tr('Search a site, or a speed'),
-                  hintStyle: meta.copyWith(color: p.mutedDeep),
-                  prefixIcon: Icon(Icons.search, size: 18, color: p.mutedDeep),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 10,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: p.hairline),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: p.hairline),
+            if (widget.searchable)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+                child: TextField(
+                  key: const ValueKey('table-search'),
+                  controller: _search,
+                  onChanged: (v) => setState(() => _q = v),
+                  style: item.copyWith(color: p.ink),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: p.fill.withValues(alpha: 0.05),
+                    hintText: tr('Search a row, by its name or its number'),
+                    hintStyle: meta.copyWith(color: p.mutedDeep),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      size: 18,
+                      color: p.mutedDeep,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: p.hairline),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: p.hairline),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              )
+            else
+              const SizedBox(height: 6),
             Expanded(
               child: rows.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(20),
                       child: Text(
-                        tr('No site in the table matches that.'),
+                        tr('Nothing in the table matches that.'),
                         style: meta.copyWith(color: p.mutedDeep),
                       ),
                     )
@@ -1076,10 +1151,10 @@ class _SiteSheetState extends State<_SiteSheet> {
                       padding: EdgeInsets.zero,
                       itemCount: rows.length,
                       itemBuilder: (context, i) {
-                        final s = rows[i];
-                        final on = s == widget.selected;
+                        final r = rows[i];
+                        final on = r == widget.selected;
                         return InkWell(
-                          onTap: () => Navigator.of(context).pop(s),
+                          onTap: () => Navigator.of(context).pop(r),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,
@@ -1094,14 +1169,15 @@ class _SiteSheetState extends State<_SiteSheet> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    tr(s.label),
+                                    tr(widget.labelOf(r)),
                                     style: item.copyWith(
                                       color: on ? p.brand : p.ink,
                                     ),
                                   ),
                                 ),
+                                const SizedBox(width: 10),
                                 Text(
-                                  '${s.speedMps.toStringAsFixed(0)} m/s',
+                                  widget.valueOf(r),
                                   style: meta.copyWith(
                                     color: on ? p.brand : p.mutedDeep,
                                   ),
@@ -1125,6 +1201,7 @@ class _SiteSheetState extends State<_SiteSheet> {
     );
   }
 }
+
 
 /// A yes or no the engineer sets, off until they set it.
 class _Flag extends StatelessWidget {

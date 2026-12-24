@@ -1668,6 +1668,10 @@ const Map<String, String> _ar = {
   'El Tahrir district': 'حي التحرير',
   'Damanhour': 'دمنهور',
   'Mansoura': 'المنصورة',
+  'The ground topography, from table (7-2)': 'تضاريس الأرض، من جدول (7-2)',
+  '{0} rows, each with the C_t it carries': '{0} صفاً، كل صف بمعامل C_t الخاص به',
+  'Search a row, by its name or its number': 'ابحث في الصفوف بالاسم أو بالرقم',
+  'Nothing in the table matches that.': 'لا يوجد في الجدول ما يطابق ذلك.',
 
 };
 
