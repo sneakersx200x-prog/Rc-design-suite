@@ -9,6 +9,16 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  'Allowable bearing pressure': 'ضغط التحمّل المسموح',
+  'Footings screen': 'شاشة القواعد',
+  'Combined footing haunch thickness': 'سمك شطفة القاعدة المشتركة',
+  'Footings screen, beside the single footing haunch': 'شاشة القواعد، جنب شطفة القاعدة المنفصلة',
+  'Concrete and steel grades': 'رتبة الخرسانة والحديد',
+  'Concrete mix screen': 'شاشة الخلطة',
+  'Open': 'افتح',
+  'Haunch mm, combined': 'سمك الشطفة، قاعدة مشتركة',
+  'No combined footing is designed: {0} missing.': 'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
+  'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
   'Hoop diameter': 'قطر الكانة',
   'Hoop spacing': 'تباعد الكانات',

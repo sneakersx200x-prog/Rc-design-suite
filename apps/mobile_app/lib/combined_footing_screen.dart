@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'bar_schedules.dart';
+import 'aggregate_screen.dart';
+import 'app_route.dart';
 import 'combined_footing_engine.dart';
 import 'combined_footing_guide.dart';
 import 'combined_footing_project.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/usage_guide.dart';
+import 'footing_screen.dart';
 import 'dxf/combined_footing_dxf.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
@@ -123,13 +126,32 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
     );
   }
 
-  /// What the footing is waiting for, named, with where the project holds it.
+  /// What the footing is waiting for: one row per missing input, the screen
+  /// that holds it, and a button that goes there.
+  ///
+  /// A refusal that names three things in a paragraph and offers no door is the
+  /// same defect as a room with no door: he reads it, agrees, and has nowhere to
+  /// go. So each line is one missing number, its address, and a tap to it.
   Widget _refusal() {
-    final missing = [
+    final rows = <({String what, String where, Widget Function() screen})>[
       if (input.qAllKnm2 == null)
-        'قدرة التحمّل من تقرير الجسات (شاشة القواعد المنفصلة)',
-      if (input.fcu == null) 'رتبة الخرسانة f_cu',
-      if (input.fy == null) 'رتبة الحديد f_y',
+        (
+          what: tr('Allowable bearing pressure'),
+          where: tr('Footings screen'),
+          screen: () => const FootingScreen(),
+        ),
+      if (haunchFromAppState().combinedFootingMm == null)
+        (
+          what: tr('Combined footing haunch thickness'),
+          where: tr('Footings screen, beside the single footing haunch'),
+          screen: () => const FootingScreen(),
+        ),
+      if (input.fcu == null || input.fy == null)
+        (
+          what: tr('Concrete and steel grades'),
+          where: tr('Concrete mix screen'),
+          screen: () => const AggregateScreen(),
+        ),
     ];
     return Container(
       padding: const EdgeInsets.all(12),
@@ -138,23 +160,62 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
       ),
-      child: Text(
-        trf(
-          'مش مدخلة: {0}.\n'
-          'No combined footing is designed. The bearing pressure is the soil '
-          'report\'s and the project holds it once, on the footings screen; the '
-          'two grades are the project\'s. A footing sized on an assumed pressure '
-          'is an assumption a man builds from, so nothing is drawn until they '
-          'are entered.',
-          [missing.join(' · ')],
-        ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 11.5,
-          height: 1.45,
-          color: context.palette.ink,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('No combined footing is designed: {0} missing.')
+                .replaceFirst('{0}', '${rows.length}'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${r.what} — ${r.where}',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                        height: 1.4,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      appRoute<void>((_) => r.screen()),
+                    ),
+                    child: Text(tr('Open')),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          Text(
+            tr(
+              'A footing sized on an assumed pressure is an assumption a man '
+              'builds from, so nothing is drawn until these are entered.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
       ),
     );
   }

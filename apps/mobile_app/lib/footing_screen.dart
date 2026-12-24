@@ -787,6 +787,18 @@ class _FootingScreenState extends State<FootingScreen> {
               );
               _redesign();
             }, blank: value == null),
+            // The combined footing's haunch, beside the single one because it
+            // is the same number for a different base. It had a field nowhere:
+            // the combined footing screen refused on it and the reader had no
+            // way to clear it, which is a wall with no door.
+            _numField(tr('Haunch mm, combined'), h.combinedFootingMm ?? 0, (v) {
+              AppState.instance.project?.setValue(
+                'footings',
+                'haunchCombined',
+                v,
+              );
+              _redesign();
+            }, blank: h.combinedFootingMm == null),
             if (value == null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
