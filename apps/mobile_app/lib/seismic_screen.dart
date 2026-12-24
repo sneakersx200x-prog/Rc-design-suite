@@ -283,7 +283,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final report = SeismicActions.run(_input());
+    final input = _input();
+    final report = SeismicActions.run(input);
     final gates = <SeismicGate>[...report.gates, ..._screenGates()];
     final blocked = gates.isNotEmpty;
     final refused = gates.any((g) => g.codeRefusal);
@@ -327,6 +328,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         const _CaveatRow(),
         const SizedBox(height: 10),
         _AnswerStrip(values: values, colour: colour, word: word),
+        if (values != null) _VerticalRow(values: values, input: input),
         const _FoundationGapRow(),
         const SizedBox(height: 6),
         _Line(
@@ -2151,6 +2153,84 @@ class _OpenItemsLine extends StatelessWidget {
           height: 1.45,
           fontWeight: FontWeight.w700,
           color: open == 0 ? p.pass : p.muted,
+        ),
+      ),
+    );
+  }
+}
+
+/// 8-7-3-5-2 p.145: whether the vertical component of the earthquake is
+/// applied to this building at all, and what it is worth when it is.
+///
+/// The clause's gate is not the size of the vertical acceleration, it is
+/// whether the acceleration enters the analysis. `a_vg` is read from table
+/// (8-5) p.124 as 0.45 or 0.90 of `a_g`, and the spectrum from Eqs (8-6) to
+/// (8-9) on the same page; the weight is the seismic weight the horizontal
+/// base shear already uses.
+///
+/// The other five cases of item 1 are properties of an element - spans of
+/// 20.0 m or more, a cantilever over 50.0 m as printed, prestressed beams,
+/// beams carrying columns, base isolation - and this page states only the last
+/// of them. A case the page cannot state is not a «no»: the row says the gate
+/// is open and shows the number that would apply.
+class _VerticalRow extends StatelessWidget {
+  const _VerticalRow({required this.values, required this.input});
+
+  final SeismicValues values;
+  final SeismicInput input;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final avg = SeismicActions.verticalAgRatio(values.type) * values.agG;
+    final gate = SeismicActions.verticalGate(
+      avgOverG: avg,
+      baseIsolated: input.baseIsolated,
+    );
+    final etaV = StructuralMaterial.reinforcedConcrete.etaV;
+    final sve = SeismicActions.verticalElastic(
+      t: values.periodS,
+      avg: avg,
+      gammaI: values.gammaI,
+      etaV: etaV,
+    );
+    final vv = SeismicActions.verticalBaseShearKN(
+      t: values.periodS,
+      avg: avg,
+      gammaI: values.gammaI,
+      etaV: etaV,
+      weightKN: values.weightKN,
+    );
+    final ag = sym('a_vg');
+    final ref = sym('8-7-3-5-2');
+    final page = sym('p.145');
+    final verdict = gate.applies == true
+        ? 'مطبقة'
+        : gate.applies == false
+        ? 'مش مطبقة'
+        : 'لسه مش محسومة';
+    final number = vv == null
+        ? 'ومفيش معادلة بعد ٤ ث فالقيمة مش محسوبة'
+        : 'V_v = ${vv.toStringAsFixed(1)} ك.ن على '
+              'T₁ = ${values.periodS.toStringAsFixed(3)} ث';
+    final text =
+        'المركبة الرأسية: $verdict — $ag = ${avg.toStringAsFixed(3)}g '
+        '(${SeismicActions.verticalAgRatio(values.type).toStringAsFixed(2)} × '
+        'a_g). ${gate.reason} ولو اتطبقت: $number، وبتدخل التوليفات بمعامل '
+        '1.00 E(Fz) مرة و0.30 E(Fz) مرتين. البند $ref $page.';
+    final tone = gate.applies == true
+        ? p.fail
+        : (gate.applies == null ? p.review : p.muted);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 2),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10.5,
+          height: 1.5,
+          color: tone,
         ),
       ),
     );
