@@ -30,9 +30,20 @@ FORBIDDEN = {
     "4-2-4-2-3": "the punching clause is 4-2-2-3 (pp. 4-25 to 4-29)",
     "4-2-2-3-2": "the punching clause is 4-2-2-3; there is no -2",
     "4-2-4-5-4-1": "a transposition of 4-2-5-4-1 (the overlap joint, printed p. 4-57)",
-    "6-6-8-2-3": "not a clause in chapter 6; the walls' clauses are 6-6-8-1 to 6-6-8-3",
-    "6-8-2-3-6": "not printed; the beam sub-clauses on 6-86 are 6-8-2-3-1 to 6-8-2-3-5",
+    "6-6-8-2-3": "not printed: chapter 6-6 has only 6-6-1 (p.6-64) and 6-6-2 "
+    "(p.6-65). The hoop-spacing rule for limited-ductility frame columns is "
+    "6-8-2-2-3, p.6-84 - a COLUMN clause, so a walls site states the subject "
+    "and cites no number rather than pointing a wall rule at a column one",
+    "6-8-2-3-6": "not printed; 6-8-2-3 has three sub-clauses under it, the last "
+    "on p.6-89. The joint clause it was cited for is 6-9-5, p.6-97 - cite that "
+    "for what it is, and do not attach a sub-clause to it by shape",
     "6-40": "a figure number, not a clause: Figure 6-40 is on p. 6-49",
+    "7-3-7-1": "a transposition of 7-3-3-1, the minimum clear spacing between "
+    "bars, printed p.7-6. Re-point to 7-3-3-1",
+    "6-7-1-3": "not printed: 6-7-1 «اعتبارات عامة» (p.6-69) has no numbered "
+    "sub-clauses and the contents go straight to 6-7-2. State the rule, no number",
+    "4-3-1-5-2": "not printed: 4-3-1 has three sub-clauses - -1 deflection, -2 "
+    "the allowable limits, -3 the span/depth ratios. Eq 4-82 is 4-3-1-3-2, p.4-66",
     "6-4-2-1": "the contents page goes 6-4-2 then 6-4-3; the four bracing "
     "conditions are numbered items under 6-4-2 (printed p. 6-41). Re-point by "
     "subject: lateral restraint -> 6-4-2",

@@ -668,10 +668,12 @@ class FootingsDesign {
     // and it is stricter than the code. It is named as an assumption, not
     // claimed as a check.
     //
-    // asMinTotalMm2 above is the same in both directions. cl. 6-7-1-3 asks 0.10% for
-    // shrinkage and temperature steel and not less than 20% of the main steel;
-    // applying the main-steel minimum to both directions covers that by
-    // over-providing, which is an assumption and not a match with the clause.
+    // asMinTotalMm2 above is the same in both directions. The print asks 0.10%
+    // for shrinkage and temperature steel and not less than 20% of the main
+    // steel, and it puts no clause number on that rule: 6-7-1 «اعتبارات عامة»
+    // (p.6-69) has no numbered sub-clauses, and the contents go straight from
+    // it to 6-7-2. Applying the main-steel minimum to both directions covers
+    // the rule by over-providing, which is an assumption and not a match.
     final spacingB = _floorTo(math.min(200, barArea * 1000 / asB), 5);
     final spacingL = _floorTo(math.min(200, barArea * 1000 / asL), 5);
     final barsB = ((sizeL * 1000 - 2 * c.coverMm) / spacingB).floor() + 1;

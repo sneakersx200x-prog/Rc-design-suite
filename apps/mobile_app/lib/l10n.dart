@@ -926,7 +926,7 @@ const Map<String, String> _ar = {
   'Q max against Q allowable. The allowable is a geotechnical input.':
       'أقصى حمل على الخازوق مقابل الحمل المسموح. المسموح مدخل جيوتقني.',
   'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.': 'القطاع على {0} مم من حرف الهامة؛ الهامة مربعة فال اتجاهين بيدوا نفس الرقم.',
-  'cl 7-3-7-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ٧-٣-٧-١ للتباعد الصافي، والتباعد عدّاه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
+  'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ٧-٣-٣-١ للتباعد الصافي، والتباعد عدّاه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
   'The tightest number on this cap, and what decides the bar size. The margin to the limit is what is left above it.': 'أضيق رقم في الهامة، وهو اللي بيحدد قطر السيخ. الهامش فوق الحد هو اللي فاضل.',
   'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.': 'أطوال الأسياخ تتوقف عند الركيزة: التثبيت والتراكب غير مضافين، لأن جدول Ld لم يُنقل بعد. وليست مُخمَّنة.',
   'Bar lengths stop at the support. The anchorage the code asks is checked on every row against 4-2-5-3 item أ on printed 4-54, and a row that falls short says how far the bar must run past the face. The cut length itself is not lengthened here.': 'أطوال الأسياخ تتوقف عند الركيزة. والتثبيت الذي يطلبه الكود مُتحقق منه في كل سطر أمام البند \u20684-2-5-3\u2069 فقرة أ في الصفحة المطبوعة \u20684-54\u2069، والسطر الذي يقصر يقول كم يجب أن يمتد السيخ بعد الوجه. أما طول القص نفسه فلا يُطوَّل هنا.',
@@ -1120,7 +1120,7 @@ const Map<String, String> _ar = {
   'Section at {0} mm from the cap edge, his C112 against C120; the cap is square so both axes give the same figure.': 'المقطع على {0} مم من حافة الكاب، خليته C112 مقابل C120؛ والكاب مربع فالاتجاهان يعطيان الرقم نفسه.',
   'The tightest number on the sheet, his C189. This is what decides the bar size.':
       'أضيق رقم في الشيت، خليته C189. وهو الذي يحدد قطر السيخ.',
-  'cl 7-3-7-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.': 'حد البند 7-3-7-1 مقابل التباعد الصافي المنفذ، خليته C270. ولا حد أقصى من الكود يسري؛ وفحص الشرخ يحكم الحد الأعلى.',
+  'cl 7-3-3-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.': 'حد البند 7-3-3-1 مقابل التباعد الصافي المنفذ، خليته C270. ولا حد أقصى من الكود يسري؛ وفحص الشرخ يحكم الحد الأعلى.',
   'b_o {0} mm, {1} piles deducted, his C81 against C88.':
       'b_o {0} مم، مخصوماً منها {1} خازوق، خليته C81 مقابل C88.',
   'b_o π(φ + d) = {0} mm, his C96 against C100.':

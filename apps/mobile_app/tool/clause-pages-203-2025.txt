@@ -10,8 +10,11 @@
 # VALIDATED  The map was tested against the document, not only generated from its
 #         index: clause 6-8-3-2 was followed to printed page 6-90 (PDF 283) and
 #         read there, and the page carries that clause's 1/10 thickness rule and
-#         figure 6-42. Columns 6-4-2-1..4 were read on printed 6-41 (PDF 232), and
-#         6-7-1-3 on printed 6-69 (PDF 260).
+#         figure 6-42. Clause 6-4-2 was read on printed 6-41 (PDF 232): its four
+#         lateral-restraint conditions are numbered items on that page, and the
+#         contents page goes from 6-4-2 straight to 6-4-3, so 6-4-2-1..4 are not
+#         printed numbers. 6-7-1 has no numbered sub-clauses either: the contents
+#         go from 6-7-1 to 6-7-2, both on printed 6-69 (PDF 260).
 #
 # HOW A NUMBER PRINTS  Both the page numbers and the clause numbers print
 #         reversed: the footer reads «صفحة رقم: ٩٠-٦» for page 6-90, and clause
@@ -34,12 +37,8 @@
 #
 # Only entries that were read on the page they name belong in this file.
 
-6-4-2 | 6-41 | 232 | clause | المباني المقيدة جانبياً وغير المقيدة جانبياً: four numbered lateral-restraint conditions
-6-4-2-1 | 6-41 | 232 | clause | the four conditions are numbered 1..4 on this page
-6-4-2-2 | 6-41 | 232 | clause | as above
-6-4-2-3 | 6-41 | 232 | clause | as above
-6-4-2-4 | 6-41 | 232 | clause | as above
-6-7-1-3 | 6-69 | 260 | clause | shrinkage and temperature steel 0.10 % of the concrete section, not less than 20 % of the main steel
+6-4-2 | 6-41 | 232 | clause | المباني المقيدة جانبياً وغير المقيدة جانبياً: four numbered lateral-restraint conditions, and the clause is 6-4-2 itself - the contents page has no 6-4-2-1
+7-3-3-1 | 7-6 | 311 | clause | الحد الأدنى للمسافات بين الأسياخ: the minimum clear spacing between bars
 6-8-2-2-2 | 6-83 | 274 | clause | كمرات الإطارات ذات المطاولية المحدودة: heading on 6-83, items ج/د/ه on 6-84
 6-8-2-2-3 | 6-84 | 277 | clause | أعمدة الإطارات ذات المطاولية المحدودة: link spacing s0, least of 8db, 24d, half the smaller column dimension, 150 mm
 6-8-2-3-1 | 6-86 | 279 | clause | كمرات الإطارات ذات المطاولية الكافية: critical-region links 50 mm first, least of h/4, 8db, 6db for fy 500, 24d, 150 mm; rest of span half the depth or 200 mm
