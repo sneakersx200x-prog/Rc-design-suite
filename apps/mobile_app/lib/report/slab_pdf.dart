@@ -368,6 +368,13 @@ class SlabPdfReport {
   pw.Widget _section(ReportFonts f, String heading, List<pw.Widget> rows) =>
       ReportShell.section(f, lang, heading, rows);
 
+  /// A row of this sheet, set by the shell.
+  ///
+  /// This used to be its own copy of the shell's row, written before the sheet
+  /// had a language: it laid the boxes out left to right and printed the English
+  /// it was handed, so the slab sheet was the one page whose rows stayed English
+  /// on an Arabic document while its headings were Arabic. One row builder for
+  /// every sheet is the only way the two cannot drift again.
   pw.Widget _row(
     ReportFonts f,
     String label,
@@ -375,46 +382,7 @@ class SlabPdfReport {
     String unit,
     String source,
     String tag,
-  ) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 1.6),
-    child: pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.SizedBox(width: 176, child: pw.Text(label, style: f.t(8))),
-        pw.SizedBox(
-          width: 62,
-          child: pw.Text(
-            value,
-            textAlign: pw.TextAlign.right,
-            style: f.t(8, weight: pw.FontWeight.bold),
-          ),
-        ),
-        pw.SizedBox(
-          width: 34,
-          child: pw.Text(unit, style: f.t(7.2, color: _muted)),
-        ),
-        pw.Expanded(
-          child: pw.Text(source, style: f.t(7.2, color: _muted)),
-        ),
-        if (tag.isNotEmpty)
-          pw.Container(
-            padding: const pw.EdgeInsets.symmetric(
-              horizontal: 3,
-              vertical: 0.6,
-            ),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: _rule, width: 0.5),
-              borderRadius: pw.BorderRadius.circular(1.5),
-            ),
-            child: pw.Text(
-              tag,
-              style: f.t(6.2, weight: pw.FontWeight.bold, color: _muted),
-            ),
-          ),
-      ],
-    ),
-  );
-
+  ) => ReportShell.row(f, lang, label, value, unit, source, tag);
   /// The panel in plan, drawn with the page's own lines.
   void _plan(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
     const pad = 26.0;
