@@ -87,22 +87,27 @@ class MColors {
 
   // One colour per element type, and nowhere else.
   //
+  // Tuned for absolute black: saturation at 80% of the old set and the
+  // difference between elements carried in lightness rather than in loudness.
+  // The cap gold moved from #C9A227 to #D2B36A on purpose: the old gold sat ten
+  // degrees from the review yellow, and a symbol must not read as a state.
+  //
   // Every module drew in the same blue: a slab tile, a beam tile and a footing
   // tile were the same colour, and the only thing that told them apart was the
   // word under the icon. These are hues the app did not have, kept away from
   // the three status colours on purpose - a slab is not a verdict, and a screen
   // that paints a slab amber makes the reader look for what failed.
   static const _elementDark = <String, Color>{
-    'slab': Color(0xFF3FC7B4),
-    'beam': Color(0xFF4C9BFF),
-    'column': Color(0xFFA98BFF),
-    'footing': Color(0xFFE0709A),
-    'wall': Color(0xFF8FA6BD),
-    'stair': Color(0xFF59C1E8),
-    'cap': Color(0xFFC9A227),
-    'combined': Color(0xFFD98C4A),
-    'schedule': Color(0xFF7FB2C9),
-    'other': Color(0xFF9AA9B8),
+    'slab': Color(0xFF65C3B6),
+    'beam': Color(0xFF88AEDD),
+    'column': Color(0xFF8B71D6),
+    'footing': Color(0xFFD57C9D),
+    'wall': Color(0xFF8499AE),
+    'stair': Color(0xFF98CDE1),
+    'cap': Color(0xFFD2B36A),
+    'combined': Color(0xFFD6A57B),
+    'schedule': Color(0xFF93B7C8),
+    'other': Color(0xFF8B99A7),
   };
 
   static const _elementLight = <String, Color>{
