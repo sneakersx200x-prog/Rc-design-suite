@@ -60,7 +60,10 @@ Map<String, String> _sheets() {
   }
 
   final line = model.beamLines.first;
-  final beam = designBeamLineWithLoads(model, line)!;
+  // His book's own grades (Inputs C27 and C28: fcu 30, fy 400). The engine no
+  // longer stands 30/400 in for a project that has not entered them, so a
+  // caller that does not name them gets no design back at all.
+  final beam = designBeamLineWithLoads(model, line, fcu: 30, fy: 400)!;
   out['beam-${line.name}'] = BeamDxf(
     line: line,
     design: beam.design,

@@ -394,6 +394,10 @@ void _inputsAndLoads() {
       model,
       lines.first,
       columnWidthM: model.columnSideM,
+      // The same grades the set designs on (_set passes 30/400), because the
+      // number compared below is the one the set's design carries.
+      fcu: 30,
+      fy: 400,
     )!;
     final printed = first.designLoadKNm.toStringAsFixed(3);
     expect(

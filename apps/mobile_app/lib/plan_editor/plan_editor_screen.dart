@@ -1097,39 +1097,55 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   ),
                 ),
               ] else if (_tool == PlanTool.select && _selectedId != null) ...[
-                // What can be done to what is selected, where the selection is:
-                // moved by a snap step, copied, turned. A move keeps the wall's name
-                // in the project, so the row and its steel move with it.
-                _IconAction(
-                  icon: Icons.keyboard_arrow_left,
-                  tooltip: tr('Move 0.25 m left'),
-                  onTap: () => _moveSelection(const Offset(-0.25, 0)),
-                ),
-                _IconAction(
-                  icon: Icons.keyboard_arrow_right,
-                  tooltip: tr('Move 0.25 m right'),
-                  onTap: () => _moveSelection(const Offset(0.25, 0)),
-                ),
-                _IconAction(
-                  icon: Icons.keyboard_arrow_down,
-                  tooltip: tr('Move 0.25 m down'),
-                  onTap: () => _moveSelection(const Offset(0, -0.25)),
-                ),
-                _IconAction(
-                  icon: Icons.keyboard_arrow_up,
-                  tooltip: tr('Move 0.25 m up'),
-                  onTap: () => _moveSelection(const Offset(0, 0.25)),
-                ),
-                const SizedBox(width: 4),
-                _IconAction(
-                  icon: Icons.copy_all_outlined,
-                  tooltip: tr('Copy'),
-                  onTap: _copySelection,
-                ),
-                _IconAction(
-                  icon: Icons.rotate_90_degrees_cw_outlined,
-                  tooltip: tr('Rotate 90°'),
-                  onTap: _rotateSelection,
+                // Six actions beside two readouts and a snap chip do not fit a
+                // 336 px row: the row overflowed by 22 px and the last buttons
+                // were drawn off the edge, where nothing can be tapped. The
+                // group scrolls inside the space the row has left, so every
+                // action stays reachable on a narrow phone.
+                Flexible(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      reverse: true,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_left,
+                            tooltip: tr('Move 0.25 m left'),
+                            onTap: () => _moveSelection(const Offset(-0.25, 0)),
+                          ),
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_right,
+                            tooltip: tr('Move 0.25 m right'),
+                            onTap: () => _moveSelection(const Offset(0.25, 0)),
+                          ),
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_down,
+                            tooltip: tr('Move 0.25 m down'),
+                            onTap: () => _moveSelection(const Offset(0, -0.25)),
+                          ),
+                          _IconAction(
+                            icon: Icons.keyboard_arrow_up,
+                            tooltip: tr('Move 0.25 m up'),
+                            onTap: () => _moveSelection(const Offset(0, 0.25)),
+                          ),
+                          const SizedBox(width: 4),
+                          _IconAction(
+                            icon: Icons.copy_all_outlined,
+                            tooltip: tr('Copy'),
+                            onTap: _copySelection,
+                          ),
+                          _IconAction(
+                            icon: Icons.rotate_90_degrees_cw_outlined,
+                            tooltip: tr('Rotate 90°'),
+                            onTap: _rotateSelection,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ] else if (sizeWord.isNotEmpty)
                 InkWell(

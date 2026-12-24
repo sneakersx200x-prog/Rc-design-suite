@@ -85,7 +85,17 @@ SetPdfReport setForModel(
   // loads are not entered rather than printing a beam on a number nobody gave.
   final beams = [
     for (final line in lines)
-      if (designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM)
+      // The grades the set prints on its slab sheets are the grades its beams are
+      // designed on: one set, one pair of numbers. Without them the engine falls
+      // back to the project, and a set built for a project that has not entered
+      // them printed a loads page with no beam row on it at all.
+      if (designBeamLineWithLoads(
+            model,
+            line,
+            columnWidthM: model.columnSideM,
+            fcu: slab.fcu,
+            fy: slab.fy,
+          )
           case final d?)
         (name: line.name, design: d),
   ];
