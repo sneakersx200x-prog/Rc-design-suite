@@ -134,6 +134,28 @@ jobs:
           }
 
 
+      # The Android app compiles.
+      #
+      # Nothing else on this gate compiles Kotlin: analyze is the Dart
+      # analyzer, and the tests are the Dart suite. So a Kotlin file that does
+      # not compile passed every check for six hours and failed only when a
+      # release build reached it - 'public function exposes its private-in-class
+      # parameter type', in the updater, three attempts, all the same two lines.
+      #
+      # This is the compile and nothing else: no tests, no signing, no artifact.
+      # --config-only writes the Gradle config Flutter generates and stops, so
+      # the Gradle task below is the only work done.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: the Android app compiles
+        run: |
+          flutter build apk --release --config-only
+          cd android
+          ./gradlew :app:compileReleaseKotlin --no-daemon --console=plain
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
