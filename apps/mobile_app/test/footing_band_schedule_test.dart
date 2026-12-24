@@ -14,27 +14,11 @@ import 'package:astruct/footing_engine.dart';
 // hisFootings() comes out square, so the app's own sample data never exercises
 // Eq [6-59] at all. The non-square case below is built here on purpose.
 
-FootingsDesign _nonSquare() => FootingsDesign(
-      const FootingsConfig(qAllow: 200),
-      [
-        FootingInput(
-          code: 'F1',
-          type: FootingType.interior,
-          puKN: 1200,
-          // the size ratio follows the column: a 300x600 column makes a
-          // footing twice as long as it is wide, which is the case Eq [6-59]
-          // is about.
-          columnBMm: 300,
-          columnHMm: 600,
-          mxKNm: 60,
-          myKNm: 20,
-        ),
-      ],
-    );
+FootingsDesign _nonSquare() => bandFootings();
 
 void main() {
   test('a non-square footing prints the band as its own row', () {
-    final f = _nonSquare().results.first;
+    final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
     expect(f.bandShareB, lessThan(0.999),
         reason: 'the case must be non-square for this test to mean anything');
     final schedule = footingElementSchedule(const FootingsConfig(qAllow: 200), f);
@@ -55,7 +39,7 @@ void main() {
   // own length down its middle - a "band" as long as the footing, which is not
   // the clause and not something a fixer would build.
   test('only the short direction is banded', () {
-    final f = _nonSquare().results.first;
+    final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
     expect(f.sizeBM, lessThan(f.sizeLM));
     expect(f.hasBandB, isTrue);
     expect(f.hasBandL, isFalse);
@@ -66,7 +50,7 @@ void main() {
   // same number of bars as the uniform mesh. Drawing the edges at the uniform
   // pitch as well put 23 bars on a footing that needs 19.
   test('the band and the edges add up to the uniform count', () {
-    final f = _nonSquare().results.first;
+    final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
     expect(f.bandBarsB + f.bandEdgeBarsB, f.barsB);
     expect(f.bandEdgeSpacingBMm, greaterThan(f.spacingB));
   });
@@ -77,27 +61,38 @@ void main() {
   // A/B = 2 the band is exactly half the footing; more than half means the
   // wrong direction was banded.
   test('the band never spans the footing', () {
-    final f = _nonSquare().results.first;
+    final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
     expect(f.bandWidthBMm, lessThan(f.sizeLM * 1000));
-    expect(f.bandWidthBMm, lessThanOrEqualTo(f.sizeLM * 1000 / 2 + 1e-9));
+    // NOT "less than half": the clause's width is the short side OR the column
+    // plus the thickness, whichever is greater, and on FB2 the column governs
+    // at 2700 against a 4300 long side - more than half. A band that reaches
+    // the whole side is still the failure this guards.
+    expect(f.bandWidthBMm, lessThanOrEqualTo(f.sizeLM * 1000 - 1e-9));
     // The band's width is the short side or the column's dimension along the
     // long side plus the thickness, whichever is greater.
     expect(
       f.bandWidthBMm,
-      closeTo(math.max(f.sizeBM * 1000, 600 + f.thicknessMm), 1e-9),
+      closeTo(math.max(f.sizeBM * 1000, f.columnHMm + f.thicknessMm), 1e-9),
     );
   });
 
   test('the band is tighter than the mesh, never looser', () {
-    final f = _nonSquare().results.first;
+    final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
     expect(f.bandSpacingBMm, lessThan(f.spacingB));
-    expect(f.bandSteelBMm2 / f.sizeBM, greaterThan(f.asB));
-    // At A/B = 2 the strip carries a third more than an even spread.
-    expect((f.bandSteelBMm2 / f.sizeBM) / f.asB, closeTo(4 / 3, 1e-9));
+    // Per metre, not per millimetre: bandSteel is an area in mm2 and the width
+    // is in mm, so the rate needs the width in metres.
+    expect(f.bandSteelBMm2 / (f.bandWidthBMm / 1000), greaterThan(f.asB));
+    // The ratio is the clause's, not a constant: at A/B = 2 with the short side
+    // governing it is 4/3, and on a wider band it is larger. What must hold on
+    // every footing is that the strip is denser than the mesh.
+    expect(
+      (f.bandSteelBMm2 / (f.bandWidthBMm / 1000)) / f.asB,
+      greaterThan(1.0),
+    );
   });
 
   test('the band share printed is the clause factor 2B\'/(A+B\')', () {
-    final f = _nonSquare().results.first;
+    final f = _nonSquare().results.firstWhere((r) => r.hasBandB);
     final long = f.sizeLM * 1000;
     final band = f.bandWidthBMm;
     expect(f.bandShareB, closeTo(2 * band / (long + band), 1e-9));
@@ -142,7 +137,7 @@ void main() {
   // sheet is half a clause, so this reads the DXF text the exporter writes.
   test('the DXF plan carries the band as bars and as a labelled line', () {
     final design = _nonSquare();
-    final f = design.results.first;
+    final f = design.results.firstWhere((r) => r.hasBandB);
     final dxf = FootingDxf(
       footing: f,
       config: design.config,

@@ -320,6 +320,13 @@ class FootingDxf {
     }
     row('Cover ${_whole(config.coverMm)}   d = ${_whole(footing.dActualMm)}');
     row('Dowels: ${footing.dowelCount}');
+    // The bar's anchorage, and the tail the detail needs when the footing is
+    // thinner than it. Not a thickness: cl 4-2-5-1-ج sizes the bar.
+    row(
+      'Dowel anchorage ${_whole(footing.anchorageMm)} (40 phi) '
+      '${footing.dowelBent ? "bent, tail ${_whole(footing.dowelTailMm)}" : "straight"}',
+      size: 70,
+    );
     // The drawing prints a bearing and a size, and neither was checked against
     // a seismic action: the same sentence the screen carries, wrapped for a
     // drawing that has one line per text entity.

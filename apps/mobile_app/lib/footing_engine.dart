@@ -1,5 +1,6 @@
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'development_length.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
 //
 // The chain is the workbook's: the column's factored load and moment come in,
@@ -372,6 +373,7 @@ class FootingResult {
     required this.depthShearMm,
     required this.depthFlexureMm,
     required this.anchorageMm,
+    required this.dowelEmbedAvailableDepthMm,
     required this.steelGovernsB,
     required this.steelGovernsL,
     required this.columnBMm,
@@ -531,6 +533,10 @@ class FootingResult {
   /// check did when the anchorage is what governed.
   final double depthPunchMm, depthShearMm, depthFlexureMm, anchorageMm;
 
+  /// The thickness less the cover and the bar: what a dowel has below the
+  /// column face to be anchored in.
+  final double dowelEmbedAvailableDepthMm;
+
   /// True when the bending requirement exceeded the minimum in that direction.
   final bool steelGovernsB;
   final bool steelGovernsL;
@@ -556,6 +562,20 @@ class FootingResult {
   double get requiredEmbedmentMm =>
       tensionFace ? dowelTensionMm : dowelCompressionMm;
   bool get anchorageSatisfied => availableEmbedmentMm >= requiredEmbedmentMm;
+
+  /// What the dowel still needs below the column face when the footing is
+  /// thinner than its anchorage: the tail a bent dowel has to state, mm.
+  /// Zero means the bar is straight and the footing is deep enough.
+  ///
+  /// Measured against [dowelEmbedAvailableMm] - the thickness less the cover
+  /// and the bar - not against the cantilever: a dowel goes DOWN into the
+  /// footing, and the cantilever is how far the bottom bars run out.
+  double get dowelTailMm => math.max(0, anchorageMm - dowelEmbedAvailableMm);
+
+  /// The depth the footing gives the dowel below the column face, mm.
+  double get dowelEmbedAvailableMm => dowelEmbedAvailableDepthMm;
+
+  bool get dowelBent => dowelTailMm > 0;
 
   double get footingBarMm => 16;
 
@@ -736,19 +756,40 @@ class FootingsDesign {
     );
     final dRequired = [dPunch, dShear, dFlexure].reduce(math.max);
 
-    final anchorage =
-        (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
-        c.coverMm +
-        // His sheet carries one and a half bar diameters to the steel; the
-        // corrected rule carries one. Which one applies is the config's, not
-        // this line's, so the number on a sheet and the number on the screen
-        // cannot disagree.
-        c.barDepthMm;
+    // The dowel's compression anchorage: eq 4-66 computes it (beta 0.45 in
+    // compression, Table 4-8 p.4-53), and the 40 phi floor of cl 4-2-5-1-ج,
+    // p.4-51, governs it - 30.6 phi at fy 420, fcu 30, which is below the
+    // floor, and the floor wins at every normal grade. Both numbers are kept
+    // with their roles: the equation computes, the floor governs.
+    final anchorage = math.max(
+      c.dowelCompressionMm,
+      developmentLengthMm(
+        phiMm: c.columnBarMm,
+        fy: c.fy,
+        fcu: c.fcu,
+        surface: BarSurface.deformed,
+        tension: false,
+      ),
+    );
+
+    // The thickness is NOT sized by an anchorage length. cl 6-7-1-5, printed
+    // p.6-69, says a reinforced footing is at least 300 mm, not less than the
+    // smaller column dimension, and enough for punching and shear - and it
+    // says nothing about anchoring a dowel. The 40 phi of cl 4-2-5-1-ج, p.4-51
+    // is a floor on the BAR's anchorage, not on the concrete, and it used to
+    // be a term in this list: it put the sample footings at 714 mm, where the
+    // clause gives 400.
+    //
+    // The dowel's 40 phi does not disappear - it becomes a detailing output.
+    // [FootingResult.dowelEmbedRequiredMm] is what the bar needs below the
+    // column face, [FootingResult.dowelEmbedAvailableMm] is what the footing
+    // gives it, and [FootingResult.dowelTailMm] is the tail the detail has to
+    // state when the footing is thinner. A thicker footing is not the answer to
+    // a bar that needs a bend.
     final thickness = [
       300.0,
       math.min(f.columnBMm, f.columnHMm),
       c.minThicknessMm,
-      anchorage,
       _ceilTo(dRequired + c.coverMm + c.barDepthMm, c.minThicknessStep),
     ].reduce(math.max);
     final dActual = thickness - c.coverMm - c.barDepthMm;
@@ -958,12 +999,15 @@ class FootingsDesign {
       depthPunchMm: dPunch,
       depthShearMm: dShear,
       depthFlexureMm: dFlexure,
+      // The dowel's own length, kept on the result as a DETAIL: what the bar
+      // needs below the column face. It is not a thickness candidate - cl
+      // 6-7-1-5 sets the thickness and says nothing about anchorage.
       anchorageMm: anchorage,
+      dowelEmbedAvailableDepthMm: thickness - c.coverMm - c.barDepthMm,
       thicknessGoverns: _thicknessGoverns(
         dPunch,
         dShear,
         dFlexure,
-        anchorage,
         thickness,
         f,
         c,
@@ -982,16 +1026,18 @@ class FootingsDesign {
     double punch,
     double shear,
     double flex,
-    double anchorage,
     double thickness,
     FootingInput f,
     FootingsConfig c,
   ) {
+    // Anchorage is not a candidate: cl 6-7-1-5 (p.6-69) sizes the footing on
+    // 300 mm, the column section, punching and shear, and cl 4-2-5-1-ج sizes
+    // the BAR. A footing made thicker to satisfy a bar's anchorage is the rule
+    // of one clause applied to the subject of another.
     final terms = <String, double>{
       'punching': punch,
       'shear': shear,
       'flexure': flex,
-      'anchorage': anchorage,
       'minimum': math.max(
         300,
         math.max(c.minThicknessMm, math.min(f.columnBMm, f.columnHMm)),

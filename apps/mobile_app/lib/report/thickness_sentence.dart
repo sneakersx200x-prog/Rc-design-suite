@@ -18,7 +18,6 @@ const List<String> kThicknessCandidateOrder = [
   'minimum',
   'column section',
   'minimum thickness',
-  'anchorage',
   'depth',
 ];
 
@@ -40,6 +39,10 @@ String thicknessSentence({
       'one-way shear ${shearMm.toStringAsFixed(0)} and flexure '
       '${flexureMm.toStringAsFixed(0)}';
   switch (governing) {
+    // Kept out of the order above, and the case is unreachable: a thickness is
+    // never set by an anchorage. cl 6-7-1-5 (p.6-69) sets it; cl 4-2-5-1-ج
+    // sets the bar. The branch stays so a stored design from before the
+    // change still prints a sentence rather than nothing.
     case 'anchorage':
       // Named as an assumption with its clause, because that is what it is: the
       // embedment the engine uses, not a development length the page states.

@@ -249,9 +249,16 @@ class FootingPdfReport {
               'Thickness adopted',
               _f(g.thicknessMm, 0),
               'mm',
+              // The code's thickness rule, named: 6-7-1-5 for the floor and the
+              // column section, 4-2-2-2 for shear on the concrete alone (eq
+              // 4-29) and 4-2-2-3 for punching. Anchorage is not in this list,
+              // and the row above carries it as the bar's own length.
               'd actual ${_f(g.dActualMm, 0)} mm, so the depth check clears by '
-                  '${_f(g.dActualMm - g.dRequired, 0)} mm',
-              'ARITHMETIC',
+                  '${_f(g.dActualMm - g.dRequired, 0)} mm. cl 6-7-1-5, p.6-69: '
+                  'not less than 300 mm, not less than the smaller column '
+                  'dimension, with shear on the concrete alone per 4-2-2-2 '
+                  '(eq 4-29) and punching per 4-2-2-3',
+              'CLAUSE 6-7-1-5',
             ),
             ReportShell.row(
               f,
@@ -320,12 +327,24 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
-              'Dowel compression length',
-              _f(g.dowelCompressionMm, 0),
+              'Dowel anchorage into the footing',
+              _f(g.anchorageMm, 0),
               'mm',
-              'against ${_f(g.availableEmbedmentMm, 0)} mm available; the tension length is '
-                  '${_f(g.dowelTensionMm, 0)} mm and is not needed where the column is in compression',
-              'ARITHMETIC',
+              // The length of the BAR, not the thickness of the CONCRETE. The
+              // two were one number in this engine and it put 714 mm on a
+              // footing the code gives 400: cl 4-2-5-1-ج sizes the bar,
+              // cl 6-7-1-5 sizes the footing, and neither may stand in for the
+              // other. The floor governs; eq 4-66's own value is named beside
+              // it so a reader who computes it finds it acknowledged.
+              '40 φ of cl 4-2-5-1-ج, p.4-51 governs; eq 4-66 (β 0.45 in '
+                  'compression, Table 4-8 p.4-53) gives '
+                  '${_f(g.dowelCompressionMm, 0)} mm and only beats the floor '
+                  'below about fcu 18. The footing gives '
+                  '${_f(g.dowelEmbedAvailableMm, 0)} mm below the column face'
+                  '${g.dowelBent ? ', so the dowel is bent and the tail is ${_f(g.dowelTailMm, 0)} mm' : ', so the dowel is straight'}'
+                  '. The tension length is ${_f(g.dowelTensionMm, 0)} mm and is '
+                  'not needed where the column is in compression',
+              'CLAUSE 4-2-5-1-ج',
             ),
             ReportShell.row(
               f,
