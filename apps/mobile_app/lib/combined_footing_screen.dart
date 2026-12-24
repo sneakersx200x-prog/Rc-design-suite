@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'bar_schedules.dart';
 import 'combined_footing_engine.dart';
+import 'combined_footing_guide.dart';
 import 'combined_footing_project.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/usage_guide.dart';
 import 'dxf/combined_footing_dxf.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
@@ -113,7 +115,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             ).build(),
           ),
       ],
-      children: _tab == 0 ? (_noInputs ? [_refusal()] : _design()) : _inputs(),
+      children: [
+        UsageGuideRow(guide: combinedFootingGuide),
+        const SizedBox(height: 8),
+        ...(_tab == 0 ? (_noInputs ? [_refusal()] : _design()) : _inputs()),
+      ],
     );
   }
 

@@ -7,6 +7,7 @@ import 'dxf/dxf_export_button.dart';
 import 'dxf/stair_dxf.dart';
 import 'design/stair_view.dart';
 import 'design/tokens.dart';
+import 'design/usage_guide.dart';
 import 'l10n.dart';
 import 'number_input.dart';
 import 'report/export_button.dart';
@@ -15,6 +16,7 @@ import 'stair_detailing.dart';
 import 'stair_engine.dart';
 import 'stair_space.dart';
 import 'stairs_project.dart';
+import 'stairs_guide.dart';
 
 // ---- stairs ---------------------------------------------------------------
 // The stair, built the way a stair is actually built: from the space it has to
@@ -105,7 +107,10 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
       ],
       footer: null,
-      children: switch (_tab) {
+      children: [
+        UsageGuideRow(guide: stairsGuide),
+        const SizedBox(height: 8),
+        ...switch (_tab) {
         0 => _spaceTab(context),
         // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
         // stair the space refused has none, so those three print the refusal
@@ -120,6 +125,7 @@ class _StairsScreenState extends State<StairsScreen> {
         3 => _drawingsTab(context),
         _ => _inputsTab(context),
       },
+      ],
     );
   }
 
