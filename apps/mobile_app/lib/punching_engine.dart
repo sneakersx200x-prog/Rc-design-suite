@@ -18,6 +18,15 @@ const String punchMNotHeld = 'ℹ REVIEW: M not held';
 const String punchQOk = '✓ q ≤ qcup';
 const String punchQOver = '⚠ q > qcup';
 
+/// The refusal, when the grade the block divides by is not the project's.
+///
+/// Capacity goes with sqrt(fcu), so the number this block prints is not a
+/// property of punching shear - it is a property of punching shear in a
+/// concrete of a given grade. 30 MPa was the app's own, and the screen had no
+/// way to say so.
+const String punchNoFcu =
+    '⚠ مش مدخلة: رتبة الخرسانة f_cu | the concrete grade is not entered';
+
 /// His note under the exact block, verbatim from L295.
 const String punchExactNote =
     'Eq 6-23 term 1 as printed: d[(c1+d)/6]^3, about 1% of Jcy; the numerator '
@@ -29,18 +38,34 @@ const String punchExactNote =
 /// Eq 4-46, and the three beta values Eq 6-25 names for the column types.
 class PunchConfig {
   const PunchConfig({
-    this.fcu = 30,
+    // No default, and the reason is a formula: q_cup goes with
+    // sqrt(fcu / gamma_c), so a 30 MPa block beside a C40 project prints a
+    // capacity 13 % below the concrete it is describing, and nothing on the
+    // sheet would say which concrete it used.
+    this.fcu,
     this.gammaC = 1.5,
     this.betaInterior = 1.15,
     this.betaEdge = 1.30,
     this.betaCorner = 1.50,
   });
 
-  final double fcu;
+  /// The concrete grade, from the project. Null when the project has not
+  /// entered one, and then there is no design.
+  final double? fcu;
+
+  /// gamma_c, and the three beta values of Eq 6-25. These are the code's, not
+  /// the project's: 1.5 is the partial factor and 1.15/1.30/1.50 are the
+  /// factors the clause names for interior, edge and corner. They stay here as
+  /// constants.
   final double gammaC;
   final double betaInterior;
   final double betaEdge;
   final double betaCorner;
+
+  /// What the block is missing, named one at a time.
+  List<String> get missing => [
+    if (fcu == null) 'the concrete grade f_cu',
+  ];
 
   double betaFor(int columnType) => switch (columnType) {
     1 => betaInterior,
@@ -49,8 +74,9 @@ class PunchConfig {
   };
 }
 
-/// His workbook's own defaults for this block.
-const PunchConfig demoPunchConfig = PunchConfig();
+/// The block's reference constants with a grade on them, named so that nothing
+/// mistakes them for a project's: this is the demo sheet's C30, not a default.
+const PunchConfig demoPunchConfig = PunchConfig(fcu: 30);
 
 /// The inputs the sheet asks for: C270 to C274, and C287 with M287 for the
 /// exact method. M is nullable because his own sheet leaves it blank, and a
@@ -88,8 +114,8 @@ class PunchInput {
   /// The unbalanced moment M (M287). Blank in his own sheet.
   final double? momentKnm;
 
-  PunchDesign design([PunchConfig config = demoPunchConfig]) =>
-      designPunching(this, config);
+  /// The design, or null when `config` is missing the grade.
+  PunchDesign? design(PunchConfig config) => designPunching(this, config);
 }
 
 class PunchDesign {
@@ -165,10 +191,13 @@ class PunchDesign {
 }
 
 /// The block, exactly as the sheet computes it.
-PunchDesign designPunching(
-  PunchInput i, [
-  PunchConfig config = demoPunchConfig,
-]) {
+/// The block, or null when the project has not given the grade it divides by.
+///
+/// Null rather than a zero-filled design: a design that could not be computed
+/// does not exist, and a `PunchDesign` full of zeroes says the opposite - it
+/// prints, it sorts, it exports, and it is wrong.
+PunchDesign? designPunching(PunchInput i, PunchConfig config) {
+  if (config.missing.isNotEmpty) return null;
   // C275, Fig 4-13.
   final bo = switch (i.columnType) {
     1 => 2 * (i.aMm + i.bMm + 2 * i.dMm),
@@ -183,7 +212,7 @@ PunchDesign designPunching(
   };
   // C277.
   final lambdaS = math.min(1.0, math.pow(1000 / i.dMm, 0.25).toDouble());
-  final root = math.sqrt(config.fcu / config.gammaC);
+  final root = math.sqrt(config.fcu! / config.gammaC);
   // C278 to C280.
   final qa = 0.8 * lambdaS * (alpha * i.dMm / bo + 0.2) * root;
   final qb =

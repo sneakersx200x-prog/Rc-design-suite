@@ -231,21 +231,29 @@ SetPdfReport setForModel(
               ).page(f, doc, sheetNumber: first + i, sheetCount: total),
           ],
         ),
-      if (punching != null)
-        ReportMember(
-          title: 'Punching check',
-          count: 1,
-          verdicts: [punching.verdict],
-          page: (f, doc, first, total) => [
-            PunchPdfReport(
-              projectName: projectName,
-              revision: revision,
-              date: date,
-              design: punching,
-              isDemo: isDemo,
-            ).page(f, doc, sheetNumber: first, sheetCount: total),
-          ],
-        ),
+      // The punching sheet is always in the set. It used to be dropped when
+      // there was no design, and a dropped sheet reads as «this was not needed»
+      // to the man holding the file - the same information as a refusal and
+      // none of it. A null design now prints the refusal on the page, naming
+      // the field.
+      ReportMember(
+        title: 'Punching check',
+        count: 1,
+        verdicts: [punching?.verdict ?? punchNoFcu],
+        page: (f, doc, first, total) => [
+          PunchPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: punching,
+            isDemo: isDemo,
+            refusal: punching == null
+                ? 'the concrete grade f_cu is not entered, so the capacity is '
+                      'not computed'
+                : null,
+          ).page(f, doc, sheetNumber: first, sheetCount: total),
+        ],
+      ),
       if (schedule != null && schedule.rows.isNotEmpty)
         ReportMember(
           title: 'Bar schedule',

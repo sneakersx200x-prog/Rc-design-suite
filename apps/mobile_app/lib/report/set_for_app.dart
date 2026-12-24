@@ -1,4 +1,5 @@
 import '../app_state.dart';
+import '../punching_screen.dart';
 import '../schedule_engine.dart';
 import '../walls_screen.dart';
 import '../wall_engine.dart';
@@ -27,6 +28,12 @@ SetPdfReport appSet({DateTime? date}) {
     walls: designWalls(walls ?? const <WallInput>[], demoWallConfig),
     wallConfig: demoWallConfig,
     schedule: scheduleForModel(model),
+    // The punching sheet was never in the app's own set: appSet() did not pass
+    // a design, and setForModel dropped the member when it was null. So the
+    // block the punch screen shows had no page in the file he exports. It is
+    // passed now, and a project without a grade gets the refusal page rather
+    // than a missing sheet.
+    punching: projectPunching(),
     slab: slabSettingsFromAppState(),
   );
 }

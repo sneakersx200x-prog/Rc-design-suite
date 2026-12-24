@@ -42,7 +42,9 @@ PunchDesign? projectPunching() {
       qupKn: qup,
       qKn: (m['Q'] as num?)?.toDouble(),
       momentKnm: (m['M'] as num?)?.toDouble(),
-    ).design();
+      // The project's grade, or no design: this used to design on the app's
+      // 30 MPa wherever the set was printed.
+    ).design(PunchConfig(fcu: materialsFromAppState().fcu));
   } catch (_) {
     return null;
   }
@@ -121,6 +123,17 @@ class _PunchingScreenState extends State<PunchingScreen> {
     return parseNumber(t);
   }
 
+  /// The constants the block divides by, with the project's grade on them.
+  ///
+  /// f_cu was the app's own 30 here, and the capacity goes with sqrt(fcu): a
+  /// C40 column was checked against a C30 capacity, 13 % low, and the screen
+  /// said nothing about which concrete it had used. The betas stay the code's.
+  PunchConfig get _config => PunchConfig(fcu: materialsFromAppState().fcu);
+
+  /// True when the grade is the thing that is missing, rather than one of the
+  /// four dimensions.
+  bool get _noGrade => _config.fcu == null;
+
   /// Null until the four dimensions and the punching force are held: a design
   /// from half an input is not a design.
   PunchDesign? get _design {
@@ -135,7 +148,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
       qupKn: qup,
       qKn: _num(_q),
       momentKnm: _num(_m),
-    ).design();
+    ).design(_config);
   }
 
   Color _tone(String v) => v.startsWith('⚠')
@@ -145,7 +158,11 @@ class _PunchingScreenState extends State<PunchingScreen> {
   @override
   Widget build(BuildContext context) {
     final d = _design;
-    final verdict = d?.verdict ?? punchMNotHeld;
+    // Null has two reasons and they are different sentences: a dimension the
+    // sheet has not been given, or the grade the capacity is computed in. The
+    // second one used to be invisible, because the block designed on 30 MPa and
+    // printed a capacity for a concrete nobody had entered.
+    final verdict = d?.verdict ?? (_noGrade ? punchNoFcu : punchMNotHeld);
     // A row that clears q is OPEN, not CLEAN: it passed the check it ran, and
     // the model behind it still disclaims itself (C_CD is defined in neither
     // print, and the Eq 6-25 pairing is a REVIEW on his own page).
@@ -169,6 +186,10 @@ class _PunchingScreenState extends State<PunchingScreen> {
     return SheetScaffold(
       title: tr('Punching'),
       subtitle: 'PUNCHING / ECP 203-2025',
+      // A value the project does not hold is INVALID INPUT, not REVIEW: the
+      // sheet cannot answer, which is a different statement from an answer
+      // that needs reading.
+      unsetInputs: [if (_noGrade) 'f_cu'],
       stateWord: ElementStatus.fromFamily(family).label(),
       stateColor: ElementStatus.fromFamily(family).colour(context),
       tabs: [tr('SHEAR'), tr('EXACT')],
@@ -223,6 +244,16 @@ class _PunchingScreenState extends State<PunchingScreen> {
 
   List<Widget> _shear(PunchDesign? d) {
     return [
+      if (_noGrade) ...[
+        _verdictBox(
+          punchNoFcu,
+          sub: 'The capacity is q_cup ~ sqrt(fcu / gamma_c), so it is a '
+              'property of the concrete as much as of the column. Enter f_cu '
+              'on the slab screen, beside f_y, and the block is computed; '
+              'nothing here is a capacity until then.',
+        ),
+        const SizedBox(height: 8),
+      ],
       SectionLabel(tr('INPUTS'), trailing: tr('his sheet, C270 to C274')),
       const SizedBox(height: 8),
       Row(

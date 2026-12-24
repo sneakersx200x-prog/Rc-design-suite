@@ -88,7 +88,7 @@ void main() {
       // the set is built on a project that has one: without it the footing row
       // is not there and the exemption below has nothing to fire on.
       schedule: scheduleForModel(model),
-      punching: punch.design(),
+      punching: punch.design(const PunchConfig(fcu: 30))!,
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     await set.build();

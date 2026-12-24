@@ -47,7 +47,7 @@ void main() {
       revision: 'A',
       date: DateTime(2026, 12, 22),
       isDemo: true,
-      punching: edge.design(),
+      punching: edge.design(const PunchConfig(fcu: 30))!,
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final withInterior = setForModel(
@@ -56,15 +56,25 @@ void main() {
       revision: 'A',
       date: DateTime(2026, 12, 22),
       isDemo: true,
-      punching: interior.design(),
+      punching: interior.design(const PunchConfig(fcu: 30))!,
       slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
 
-    expect(withEdge.members.length, without.members.length + 1);
+    // The punching sheet is in the set whether or not there is a design: it
+    // used to be dropped, and a dropped sheet reads as «not needed» to the man
+    // holding the file. The count is the same; what changes is the page.
+    expect(withEdge.members.length, without.members.length);
+    expect(withEdge.sheetCount, without.sheetCount);
     final member = withEdge.members.firstWhere(
       (m) => m.title == 'Punching check',
     );
     expect(member.count, 1);
+    // And a project with no grade gets the refusal, not a missing sheet.
+    final refused = without.members.firstWhere(
+      (m) => m.title == 'Punching check',
+    );
+    expect(refused.count, 1);
+    expect(refused.verdicts.single, punchNoFcu);
     // The family word on the page is the sheet's own sentence, not a clean one.
     expect(member.verdicts.single, punchInteriorOnly);
 

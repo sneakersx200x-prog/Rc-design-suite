@@ -27,14 +27,14 @@ void main() {
 
   group('concentric block, against his cached cells', () {
     test('bo, alpha and lambda_s match Fig 4-13 and Eq 4-46', () {
-      final d = his.design();
+      final d = his.design(const PunchConfig(fcu: 30))!;
       expect(d.boMm, closeTo(1500, 1e-9)); // C275
       expect(d.alpha, closeTo(3, 1e-12)); // C276
       expect(d.lambdaS, closeTo(1, 1e-12)); // C277
     });
 
     test('the three Eq 4-46 capacities and the one that governs', () {
-      final d = his.design();
+      final d = his.design(const PunchConfig(fcu: 30))!;
       expect(d.qcupA, closeTo(2.1466252583998, 1e-12)); // C278
       expect(d.qcupB, closeTo(1.55451445795785, 1e-12)); // C279
       expect(d.qcupC, closeTo(1.41319496177987, 1e-12)); // C280
@@ -42,14 +42,14 @@ void main() {
     });
 
     test('qup, its ratio and the concentric capacity', () {
-      final d = his.design();
+      final d = his.design(const PunchConfig(fcu: 30))!;
       expect(d.qupConcentric, closeTo(1.33333333333333, 1e-12)); // C282
       expect(d.ratioConcentric, closeTo(0.943488598101177, 1e-12)); // C283
       expect(d.capacityKn, closeTo(423.95848853396, 1e-9)); // C284
     });
 
     test('the simplified method of Eq 6-25, with its beta', () {
-      final d = his.design();
+      final d = his.design(const PunchConfig(fcu: 30))!;
       expect(d.beta, closeTo(1.3, 1e-12)); // C290
       expect(d.qSimplified!, closeTo(1.3, 1e-12)); // C291
       expect(d.ratioSimplified!, closeTo(0.919901383148648, 1e-12)); // C293
@@ -67,7 +67,7 @@ void main() {
         dMm: 100,
         qupKn: 100,
       );
-      final d = block.design(highFcu);
+      final d = block.design(highFcu)!;
       expect(d.qcupA, greaterThan(1.70));
       expect(d.qcupB, greaterThan(1.70));
       expect(d.qcupC, greaterThan(1.70));
@@ -77,7 +77,7 @@ void main() {
 
   group('the exact block is gated on an interior column', () {
     test('his own edge column prints interior only and nothing else', () {
-      final d = his.design();
+      final d = his.design(const PunchConfig(fcu: 30))!;
       expect(d.exactActive, isFalse);
       expect(d.verdict, punchInteriorOnly);
       expect(d.b1Mm, isNull);
@@ -93,7 +93,7 @@ void main() {
         dMm: 200,
         qupKn: 400,
       );
-      expect(corner.design().verdict, punchInteriorOnly);
+      expect(corner.design(const PunchConfig(fcu: 30))!.verdict, punchInteriorOnly);
     });
 
     test('an interior column with a blank M is never a pass', () {
@@ -105,7 +105,7 @@ void main() {
         qupKn: 400,
         qKn: 300,
       );
-      final d = interior.design();
+      final d = interior.design(const PunchConfig(fcu: 30))!;
       expect(d.exactActive, isTrue);
       expect(d.verdict, punchMNotHeld);
       expect(d.qExact, isNull);
@@ -117,7 +117,7 @@ void main() {
           dMm: 200,
           qupKn: 400,
           qKn: 300,
-        ).design().verdict;
+        ).design(const PunchConfig(fcu: 30))!.verdict;
         expect(v, isNot(punchQOk));
       }
     });
@@ -135,7 +135,7 @@ void main() {
     );
 
     test('b1, b2, gamma_f and gamma_v', () {
-      final d = interior.design();
+      final d = interior.design(const PunchConfig(fcu: 30))!;
       expect(d.b1Mm!, closeTo(500, 1e-12)); // c1 + d
       expect(d.b2Mm!, closeTo(700, 1e-12)); // c2 + d
       expect(d.gammaF!, closeTo(0.6396167744512163, 1e-12));
@@ -144,7 +144,7 @@ void main() {
     });
 
     test('Jcy with term 1 built as printed', () {
-      final d = interior.design();
+      final d = interior.design(const PunchConfig(fcu: 30))!;
       final a = interior.aMm, b = interior.bMm, dd = interior.dMm;
       final termOne = dd * math.pow((a + dd) / 6, 3);
       expect(d.termOneMm4!, closeTo(termOne, 1e-6));
@@ -160,7 +160,7 @@ void main() {
     });
 
     test('q exact, and the verdict it earns', () {
-      final d = interior.design();
+      final d = interior.design(const PunchConfig(fcu: 30))!;
       expect(d.qExact!, closeTo(0.87140028082596, 1e-12));
       expect(d.verdict, punchQOk);
       expect(d.termOneShare!, closeTo(d.termOneMm4! / d.jcyMm4!, 1e-15));
@@ -176,7 +176,7 @@ void main() {
         qKn: 300,
         momentKnm: 300,
       );
-      final d = heavy.design();
+      final d = heavy.design(const PunchConfig(fcu: 30))!;
       expect(d.qExact!, greaterThan(d.qcupUsed));
       expect(d.verdict, punchQOver);
     });

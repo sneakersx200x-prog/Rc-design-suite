@@ -23,13 +23,22 @@ class PunchPdfReport {
     required this.date,
     required this.design,
     required this.isDemo,
+    this.refusal,
   });
 
   final String projectName;
   final String revision;
   final DateTime date;
-  final PunchDesign design;
+
+  /// The design, or null when the project has not given the grade the block
+  /// divides by. Null prints a refusal on this page: the sheet is never dropped
+  /// from the set, because a missing page reads as «not needed» to the man
+  /// holding it, and a printed line reads as what it is.
+  final PunchDesign? design;
   final bool isDemo;
+
+  /// What is missing, named, when [design] is null.
+  final String? refusal;
 
   pw.Page page(
     ReportFonts f,
@@ -38,6 +47,40 @@ class PunchPdfReport {
     int sheetCount = 1,
   }) {
     final d = design;
+    if (d == null) {
+      return ReportShell.page(
+        sheetNumber: sheetNumber,
+        sheetCount: sheetCount,
+        f: f,
+        member: 'Punching',
+        subtitle:
+            'ECP 203-2025 · punching shear · Eqs 4-46, 6-20 to 6-23, 6-25',
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+        documentTitle: 'Punching check',
+        meta: const [('Column', 'not computed'), ('Grade', 'not entered')],
+        drawing: (height) => pw.SizedBox(height: height),
+        showDrawing: false,
+        note:
+            'Nothing on this sheet is a capacity: the block divides by '
+            'sqrt(fcu / gamma_c), so without the project\'s grade there is no '
+            'capacity to print.',
+        flow: [
+          ReportShell.section(f, 'NOT COMPUTED', [
+            ReportShell.row(
+              f,
+              'This sheet',
+              'refused',
+              '',
+              refusal ?? 'the concrete grade f_cu is not entered',
+              'REFUSED',
+            ),
+          ]),
+        ],
+      );
+    }
     final i = d.input;
     return ReportShell.page(
       sheetNumber: sheetNumber,
@@ -259,7 +302,9 @@ class PunchPdfReport {
   }
 
   pw.Widget _verdict(ReportFonts f) {
-    final v = design.verdict;
+    // The page returned already when the design is null, so this is only
+    // reached with one.
+    final v = design!.verdict;
     final failed = v.startsWith('⚠');
     final review = v.startsWith('ℹ');
     final word = failed ? 'OVER' : (review ? 'REVIEW' : 'CLEARS');
