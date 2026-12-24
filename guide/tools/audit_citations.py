@@ -11,7 +11,17 @@ What it does, and what it does not do
     three piles: read (the token is in the verified set), mapped (the token is
     in the clause map but was not read on its page), and unaccounted (neither).
     It cannot tell you that a read clause means the wrong thing - only a page
-    can. The unaccounted pile is the one to work through, largest first.
+    can. A pile of 29 "read" is 29 numbers that were read somewhere, not 29
+    numbers that are cited for the right subject. Two of the eighteen neighbours
+    were checked on their pages and were correct (4-2-2-3 and 6-4-3); one was
+    cited for a subject its page does not carry (6-6-1). The tool sorts, the
+    page decides.
+
+    Order of work: neighbours before unaccounted. A neighbour is one step from
+    a clause we have read, which is the shape of the 6-2-1-2-1 / 6-2-1-2-2
+    mistake and the likeliest place for a citation that points at a real clause
+    with the wrong subject. An unaccounted number is at least known to be
+    unchecked. Within each pile, largest use count first.
 
 Usage
     python3 audit_citations.py [repo_root] [--tsv OUT]
