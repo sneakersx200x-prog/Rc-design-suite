@@ -28,6 +28,20 @@ Future<void> _loadManrope() async {
   await loader.load();
 }
 
+/// Scroll the sheet until the drawing is built.
+///
+/// The sheet is a ListView, so a widget below the fold has no element yet and
+/// no finder can see it. The drawing sits under the whole of the group's block
+/// - its checks, its ties, its inputs - so at any phone height it is off the
+/// first screen, and a test that asks for it without scrolling is asking the
+/// lazy list a question it has not been built to answer.
+Future<void> _scrollToDrawing(WidgetTester tester, Type drawing) async {
+  for (var i = 0; i < 40 && find.byType(drawing).evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   setUpAll(_loadManrope);
 
@@ -54,6 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('DETAIL'));
     await tester.pumpAndSettle();
+    await _scrollToDrawing(tester, ColumnSectionDrawing);
 
     final drawn = tester.widget<ColumnSectionDrawing>(
       find.byType(ColumnSectionDrawing),
