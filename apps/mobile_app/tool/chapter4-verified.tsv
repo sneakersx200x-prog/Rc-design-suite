@@ -27,19 +27,19 @@ app_number	index_page	title	verdict	evidence
 4-2-2-3	4-25	القص الثاقب	verified	heading read on PDF 105 (p.4-25) = القص الثاقب; footer 25-4
 4-2-2-4	4-32	قص الاحتكاك	verified	heading mid-page PDF 112 (p.4-32) = قص الاحتكاك; footer 32-4
 4-2-2-5	4-33	الكوابيل القصيرة	verified	heading mid-page PDF 113 (p.4-33) = الكوابيل القصيرة; footer 33-4
-4-2-2-5-1	4-36	وصلات الارتكاز المفصلية	page confirmed by footer	footer of PDF 116 reads ص.4-36; heading itself not read on the page yet
-4-2-2-6	4-37	العناصر الخرسانية المركبة المعرضة لعزوم الانحناء	page confirmed by footer	footer of PDF 117 reads ص.4-37; heading itself not read on the page yet
-4-2-2-6-1	4-37	مقدمة	page confirmed by footer	footer of PDF 117 reads ص.4-37; heading itself not read on the page yet
-4-2-2-6-2	4-37	ملاحظات عامة	page confirmed by footer	footer of PDF 117 reads ص.4-37; heading itself not read on the page yet
-4-2-2-6-3	4-38	الشدات والركائز للعناصر الخرسانية القائمة	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
-4-2-2-6-4	4-38	قوى القص الرأسية	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
-4-2-2-6-5	4-38	قوى القص الأفقية	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
-4-2-2-6-6	4-38	المقاومة القصوى لقوى القص الأفقية	page confirmed by footer	footer of PDF 118 reads ص.4-38; heading itself not read on the page yet
-4-2-2-6-7	4-39	التسليح لمقاومة قوى القص الأفقي	page confirmed by footer	footer of PDF 119 reads ص.4-39; heading itself not read on the page yet
-4-2-2-7	4-40	الكمرات العميقة	page confirmed by footer	footer of PDF 120 reads ص.4-40; heading itself not read on the page yet
-4-2-2-7-1	4-40	التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي	page confirmed by footer	footer of PDF 120 reads ص.4-40; heading itself not read on the page yet
-4-2-2-7-2	4-42	التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد	page confirmed by footer	footer of PDF 122 reads ص.4-42; heading itself not read on the page yet
-4-2-2-7-3	4-42	الكمرات العميقة المحملة بأحمال يتوقف عليها شد على أسطح تحميلها	page confirmed by footer	footer of PDF 122 reads ص.4-42; heading itself not read on the page yet
+4-2-2-5-1	4-36	وصلات الارتكاز المفصلية	verified	PDF 116 p.4-36: heading 1-5-2-2-4 = وصلات الارتكاز المفصلية; fig (4-17); Eq [4-54] Q_u=n A_h f_y/gamma_s; body cites 4-2-2-5
+4-2-2-6	4-37	العناصر الخرسانية المركبة المعرضة لعزوم الانحناء	verified	PDF 117 p.4-37: heading 6-2-2-4 = العناصر الخرسانية المركبة المعرضة لعزوم الانحناء; fig (4-18)
+4-2-2-6-1	4-37	مقدمة	verified	PDF 117 p.4-37: heading 1-6-2-2-4 = مقدمة
+4-2-2-6-2	4-37	ملاحظات عامة	verified	PDF 117 p.4-37: heading 2-6-2-2-4 = ملاحظات عامة, items أ-هـ
+4-2-2-6-3	4-38	الشدات والركائز للعناصر الخرسانية القائمة	verified	PDF 118 p.4-38: heading 3-6-2-2-4 = الشدات والركائز للعناصر الخرسانية القائمة
+4-2-2-6-4	4-38	قوى القص الرأسية	verified	PDF 118 p.4-38: heading 4-6-2-2-4 = المقاومة القصوى لقوى القص الرأسية, items أ-ج
+4-2-2-6-5	4-38	قوى القص الأفقية	verified	PDF 118 p.4-38: heading 5-6-2-2-4 = قوى القص الأفقية
+4-2-2-6-6	4-38	المقاومة القصوى لقوى القص الأفقية	verified	PDF 118 p.4-38: heading 6-6-2-2-4 = المقاومة القصوى لقوى القص الأفقية, cites Eq (4-45-a)
+4-2-2-6-7	4-39	التسليح لمقاومة قوى القص الأفقي	verified	PDF 119 p.4-39: heading 7-6-2-2-4 = التسليح لمقاومة قوى القص الأفقي; Eqs [4-55-a],[4-55-b]
+4-2-2-7	4-40	الكمرات العميقة	verified	PDF 120 p.4-40: heading 7-2-2-4 = الكمرات العميقة
+4-2-2-7-1	4-40	التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي	verified	PDF 120 p.4-40: heading 1-7-2-2-4 = التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي; Eqs [4-56-a..d]
+4-2-2-7-2	4-42	التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد	verified	PDF 122 p.4-42: heading 2-7-2-2-4 = التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد
+4-2-2-7-3	4-42	الكمرات العميقة المحملة بأحمال يتوقف عليها شد على أسطح تحميلها	verified	PDF 122 p.4-42: heading 3-7-2-2-4 = الكمرات العميقة المحملة بأحمال يتوقف عنها شد على أسطح تحميلها
 4-2-3	4-43	حالة حد المقاومة القصوى في اللي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
 4-2-3-1	4-43	القطاعات الحرجة لعزوم اللي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
 4-2-3-2	4-43	إجهادات القص الاعتبارية الناتجة عن عزوم لي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet

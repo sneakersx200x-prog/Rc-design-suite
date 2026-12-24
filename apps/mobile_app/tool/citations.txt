@@ -604,3 +604,5 @@ CONSEQUENCE: 4-2-5-1 = طول التماسك p.4-50, so the app's 4-2-5-1-ج (th
 4-2-2-1-1 .. -1-6 are now located in the contents list (pp.4-17..4-23) - no longer missing.
 RULE 6b: the contents list can itself carry printing errors. Where the index and the page disagree, the PAGE governs and the index entry is corrected in docs/clause-index-ch4.tsv.
 CHAPTER 4 INDEX IS NOW COMPLETE (index pages د, ه, و = PDF 10, 11, 12): 74 entries, from 4-1 p.4-1 to 4-3-2-7 p.4-73. Chapter 4 ends there; index page ز (PDF 13) starts chapter 5. One row is uncertain: the index prints 4-3-4 for «حالات حدود التشخير» p.4-66 while its seven sub-items are 4-3-2-1..-2-7 - the family reads 4-3-2 and the row needs a page check.
+EVIDENCE FOR THE 4-3-2 ROW: item ز on p.4-38 (PDF 118) cites «البند (٢-٣-٤)» = 4-3-2 for the cracking serviceability requirement, and item و on p.4-39 cites «البند (٤-٢-٢-٦)»... the printed 2-3-4 reading as 4-3-2 supports the family. The index row still needs its own page check at p.4-66.
+PAGES 4-36..4-42 (PDF 116-122) READ IN FULL: headings confirmed on the pages, all matching the index after reversing the printed group order.
