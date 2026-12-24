@@ -1141,3 +1141,80 @@ column route of 6-4 that the engine takes for a wall on the general path, and
 6-8-3-4 (ب) requires the distributed vertical steel to count in the resistance.
 The shear clause is the equation the file already implements, and its left-hand
 term is a stress (`q_umax`), which is the unit the file's comment records.
+
+# Eleventh batch: the four numbers, read at 600 dpi
+
+The four clause strings left open at the last check were `4-3-1-1-1`, `4-3-1-2-1`,
+`4-3-1-3-1` and `4-2-5-4-1`. Three are clauses and are read below. The fourth is
+not a clause: it is one of the other three with its groups reversed.
+
+## 4-3-1-1-1, printed 4-60, PDF 140, offset +80
+
+Read at 600 dpi down PDF 140, the headings come in this order:
+
+- «٤-٣ حالات حدود التشغيل» — Serviceability Limit States
+- «٤-٣-١ حالات حدود التشكل والترخيم (سهم الانحناء)» — Deformation and Deflection Limit States
+- «٤-٣-١-١ حساب التشكل والترخيم»
+- «٤-٣-١-١-١ حساب الترخيم اللحظي» — Immediate Deflection
+
+The last heading sits directly above the clause body and Eq [4-70], the Ie
+expression. So 4-3-1-1-1 is the immediate-deflection clause, and it is on printed
+4-60. Its body line was not read at 400 dpi or more in this pass, so no part of
+the body is quoted here: what is read, and what is recorded, is the number and its
+subject.
+
+The groups on the page run right to left; read in that direction they are ٤-٣,
+٤-٣-١, ٤-٣-١-١, ٤-٣-١-١-١. Five groups, all digits — the branch the earlier answer
+called "digits to five levels". That is now printed evidence, not a rule.
+
+## 4-3-1-2-1: a reversal, not a clause
+
+`4-3-1-2-1` is what 4-3-1-1-1 was written as when the printed groups were reversed
+and the result taken for a fact; the record of that mistake is in
+`docs/notes/work-rules.md`. `tool/chapter4-verified.tsv` and
+`tool/clause-index-ch4.tsv` carry 4-3-1-1-1 and do not carry 4-3-1-2-1. Nothing is
+recorded under 4-3-1-2-1.
+
+## 4-2-5-4-1, printed 4-57 and 4-58, PDF 137 and 138, offset +80
+
+Heads on PDF 137: «٤-٢-٥-٤ وصل أسياخ التسليح» (Reinforcement Splices), then
+«٤-٢-٥-٤-١ الوصلات بالتراكب» (Lap Splices). The clause runs over the page break.
+Its items, read at 600 dpi:
+
+- أ, p.4-57: the axes of any two lapped bars not more than 150 mm apart, or 20 % of the lap length, whichever is less.
+- ب, p.4-57: a tension lap is L_b, and the axes of the laps at least 1.3 lap lengths apart.
+- ج, p.4-58: «…في الشد في حالة ما إذا كانت مساحة الأسياخ في القطاع أقل من ضعف مساحة الأسياخ الموصولة في القطاع تزيد عن ٥٠ % من مساحة الأسياخ عند هذا القطاع.» The lap is 1.3 L_b where the steel at the section is under twice what is required, or where more than 50 % of the bars are spliced there.
+- د, p.4-58: «يمكن وصل جميع الأسياخ في الضغط عند قطاع معين ويؤخذ طول وصلة التراكب في الضغط مساوياً لطول التماسك L_b في الضغط.»
+- ذ, p.4-58: «يؤخذ طول وصلة التراكب في الضغط مساوياً للطول الأكبر من طول وصلة التراكب في الشد أو الطول (0.13f_y-24) d_b وذلك في حالة استخدام اسياخ تسليح ذات اجهادات خضوع اكبر من ٤٢٠ ن/مم².»
+- هـ, p.4-58: «لا يسمح بعمل وصلات التراكب في العناصر المعرضة لشد محوري بل يجب أن يكون وصل الأسياخ في هذه العناصر بواسطة اللحام أو الوصلات الميكانيكية على أن تكون بالتبادل وعلى مسافة بين الوصلات لا تقل عن ٧٥٠ مم مع استيفاء اشتراطات بند (٤-٢-٥-٤-٢).»
+
+Item هـ is a prohibition, not a length: in a member under axial tension no lap
+satisfies it by being longer. The 750 mm is read at 600 dpi.
+
+The bracketed expression in ذ is recorded as the crop shows it, «(0.13f_y-24) d_b»,
+with its decimal point and exponent too small to settle at this resolution. It is
+not tidied into 0.13 f_y d_b here; a reader who needs that number should read it
+again from a better scan.
+
+## 4-3-1-3-1, printed 4-64 and 4-65, PDF 144 and 145, offset +80
+
+Read at 600 dpi on PDF 144, the two headings are:
+
+- «٤-٣-١-٣ نسبة البحر الخالص إلى العمق الكلى لما لم يتم حساب الترخيم»
+- «٤-٣-١-٣-١ الكمرات والبلاطات ذات الاتجاه الواحد والكابولى»
+
+So 4-3-1-3-1 is the one-way beam, one-way slab and cantilever clause, and it is
+printed 4-64. Item أ there lets the deflection calculation be dropped for ordinary
+buildings not exposed to vibration, where the clear span does not exceed 2 m, the
+live load does not exceed 5 kN/m², and the span-to-depth ratio does not exceed the
+values of Table (4-10) — provided the requirements of (6-2-6) for slabs and (6-3-6)
+for beams are also met.
+
+The clause continues on printed 4-65 (PDF 145): Table (4-10), the l/h ratios, and
+item ب. Read at 600 dpi, item ب ends:
+
+> …فى حالة استخدام صلب من نوعيات أخرى لا يزيد إجهاد الخضوع عن ٥٠٠ ن/مم² فيتم قسمة القيم الموضحة بالجدول على المعامل المعطى بالمعادلة (٤-٨١). ويجب حساب الترخيم فى العناصر بطريقة دقيقة فى حالة إستخدام حديد تسليح ذو إجهاد خضوع أكبر من ٥٠٠ ن/مم².
+
+Eq [4-81] on that page is 0.40 + f_y/700. The operation the clause prints is
+«قسمة» — divide the table's values by that factor — and that is the direction
+`layout_engine.dart` records at line 284 and implements at line 1909.
