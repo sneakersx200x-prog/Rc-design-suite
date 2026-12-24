@@ -69,24 +69,26 @@ void main() {
     );
   });
 
-  test(
-    'the column reaction is the envelope times the factor, both directions',
-    () {
-      final design = modelColumnDesign(
-        model,
-        const ColumnsConfig(fcu: 30, fy: 400),
-      );
-      final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
-      final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
-      final dx = designBeamLineWithLoads(model, x2)!;
-      final dy = designBeamLineWithLoads(model, y3)!;
-      final ex = reactionEnvelope(x2, dx.designLoadKNm);
-      final ey = reactionEnvelope(y3, dy.designLoadKNm);
-      final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
-      expect(
-        c8.reactionKN,
-        closeTo(ex[2] * dx.reactionFactor + ey[1] * dy.reactionFactor, 1e-6),
-      );
-    },
-  );
+  test('the column reaction is the envelope times the factor, both directions', () {
+    final design = modelColumnDesign(
+      model,
+      // The project's grades, not a pair of the test's own: the beam side of
+      // this comparison is designed by designBeamLineWithLoads, which reads
+      // f_cu and f_y from the project (30 and 420 here, his workbook's steel).
+      // A column designed on 400 against beams designed on 420 is two buildings
+      // compared, and the reaction cannot match.
+      const ColumnsConfig(fcu: 30, fy: 420),
+    );
+    final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
+    final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
+    final dx = designBeamLineWithLoads(model, x2)!;
+    final dy = designBeamLineWithLoads(model, y3)!;
+    final ex = reactionEnvelope(x2, dx.designLoadKNm);
+    final ey = reactionEnvelope(y3, dy.designLoadKNm);
+    final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
+    expect(
+      c8.reactionKN,
+      closeTo(ex[2] * dx.reactionFactor + ey[1] * dy.reactionFactor, 1e-6),
+    );
+  });
 }
