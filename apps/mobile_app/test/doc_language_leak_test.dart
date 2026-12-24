@@ -9,7 +9,9 @@ import 'package:astruct/loads_engine.dart';
 import 'package:astruct/punching_engine.dart';
 import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/report/report_fonts.dart';
+
 import 'leak_known_words.dart';
+
 import 'package:astruct/report/report_shell.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/schedule_engine.dart';
@@ -44,21 +46,65 @@ void main() {
   /// workbook. A single word that is none of those, and a pair of English words
   /// in a row, is prose somebody forgot to translate.
   const symbols = <String>{
-    'Ac', 'Areq', 'As', 'Acef', 'Jcy', 'Ld', 'Lf', 'Madd', 'Mcap', 'Mcb', 'Md',
-    'Meq', 'Mi', 'Mu', 'Mx', 'My', 'Pb', 'Pd', 'Pu', 'Qup', 'ap', 'ax',
-    'beta', 'bo', 'cu', 'd', 'emin', 'fcu', 'fy', 'gamma', 'kH', 'kN', 'lambda',
-    'phi', 'prov', 'qcup', 'qup', 'rho', 'sigma', 'theta', 'He', 'min', 'max',
-    'prime', 'cs', 'kg', 'lim', 'legs',
+    'Ac',
+    'Areq',
+    'As',
+    'Acef',
+    'Jcy',
+    'Ld',
+    'Lf',
+    'Madd',
+    'Mcap',
+    'Mcb',
+    'Md',
+    'Meq',
+    'Mi',
+    'Mu',
+    'Mx',
+    'My',
+    'Pb',
+    'Pd',
+    'Pu',
+    'Qup',
+    'ap',
+    'ax',
+    'beta',
+    'bo',
+    'cu',
+    'd',
+    'emin',
+    'fcu',
+    'fy',
+    'gamma',
+    'kH',
+    'kN',
+    'lambda',
+    'phi',
+    'prov',
+    'qcup',
+    'qup',
+    'rho',
+    'sigma',
+    'theta',
+    'He',
+    'min',
+    'max',
+    'prime',
+    'cs',
+    'kg',
+    'lim',
+    'legs',
   };
   const names = <String>{
-    'ECP', 'ACI', 'AISC', 'ASTM', 'ISO', 'DIN', 'Inputs', 'Loads', 'ASTRUCT',
-  };
-  const functionWords = <String>{
-    'the', 'and', 'of', 'is', 'it', 'in', 'to', 'no', 'not', 'until', 'yet',
-    'this', 'that', 'with', 'for', 'from', 'on', 'by', 'as', 'at', 'be', 'are',
-    'was', 'were', 'has', 'have', 'he', 'his', 'you', 'your', 'yourself',
-    'which', 'when', 'where', 'if', 'then', 'than', 'so', 'any', 'all', 'one',
-    'two', 'every', 'each', 'nothing', 'only', 'also', 'because', 'other',
+    'ECP',
+    'ACI',
+    'AISC',
+    'ASTM',
+    'ISO',
+    'DIN',
+    'Inputs',
+    'Loads',
+    'ASTRUCT',
   };
 
   /// The tokens of one string, in order, with the symbols and names dropped.
@@ -121,8 +167,10 @@ void main() {
         // The clause letter is the one Arabic character the code prints inside
         // a Latin citation (item ج of 4-2-5-1), and report_latin_style_test owns
         // that exemption: it is a citation, not a sentence in Arabic.
-        final withoutClauseLetters =
-            text.replaceAll(RegExp(r'(?<=[\d-])[جأإبدهـ](?=[\s,.·)]|$)'), '');
+        final withoutClauseLetters = text.replaceAll(
+          RegExp(r'(?<=[\d-])[جأإبدهـ](?=[\s,.·)]|$)'),
+          '',
+        );
         if (RegExp(r'[\u0600-\u06FF]').hasMatch(withoutClauseLetters)) {
           out.add(text);
         }
@@ -170,7 +218,8 @@ void main() {
     expect(
       leaks,
       isEmpty,
-      reason: 'Arabic on an English sheet: '
+      reason:
+          'Arabic on an English sheet: '
           '${(leaks.toList()..sort()).join(', ')}',
     );
   });
