@@ -21,7 +21,9 @@ import 'package:astruct/l10n.dart';
 /// Returns null when there is no literal there.
 (String, int)? _stringAt(String src, int i) {
   var raw = false;
-  if (src[i] == 'r' && i + 1 < src.length && (src[i + 1] == "'" || src[i + 1] == '"')) {
+  if (src[i] == 'r' &&
+      i + 1 < src.length &&
+      (src[i + 1] == "'" || src[i + 1] == '"')) {
     raw = true;
     i++;
   }
@@ -50,10 +52,14 @@ import 'package:astruct/l10n.dart';
         case 'u':
           if (i + 1 < src.length && src[i + 1] == '{') {
             final close = src.indexOf('}', i);
-            out.writeCharCode(int.parse(src.substring(i + 2, close), radix: 16));
+            out.writeCharCode(
+              int.parse(src.substring(i + 2, close), radix: 16),
+            );
             i = close + 1;
           } else {
-            out.writeCharCode(int.parse(src.substring(i + 1, i + 5), radix: 16));
+            out.writeCharCode(
+              int.parse(src.substring(i + 1, i + 5), radix: 16),
+            );
             i += 5;
           }
         case 'x':
@@ -97,7 +103,8 @@ String? _literalAt(String src, int i) {
   while (true) {
     i = _skipTrivia(src, i);
     if (i >= src.length) break;
-    final startsRaw = src[i] == 'r' &&
+    final startsRaw =
+        src[i] == 'r' &&
         i + 1 < src.length &&
         (src[i + 1] == "'" || src[i + 1] == '"');
     if (!startsRaw && src[i] != "'" && src[i] != '"') break;
@@ -111,13 +118,14 @@ String? _literalAt(String src, int i) {
 
 void main() {
   test('every literal a screen translates is in the dictionary', () {
-    final files = Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))
-        .where((f) => !f.path.endsWith('l10n.dart'))
-        .toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
+    final files =
+        Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))
+            .where((f) => !f.path.endsWith('l10n.dart'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
 
     var calls = 0;
     var dynamic = 0;
@@ -138,9 +146,7 @@ void main() {
         seen.add(lit);
         if (translations.containsKey(lit)) continue;
         final line = '\n'.allMatches(src.substring(0, m.start)).length + 1;
-        missing
-            .putIfAbsent(lit, () => [])
-            .add('${f.path}:$line');
+        missing.putIfAbsent(lit, () => []).add('${f.path}:$line');
       }
     }
 
@@ -161,7 +167,8 @@ void main() {
     expect(
       missing.keys,
       isEmpty,
-      reason: '${missing.length} literals have no Arabic entry:\n'
+      reason:
+          '${missing.length} literals have no Arabic entry:\n'
           '${rows.map((e) => '${e.value.first}  ${e.key}').join('\n')}',
     );
   });
