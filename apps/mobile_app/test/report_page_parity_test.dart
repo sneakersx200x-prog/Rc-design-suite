@@ -15,6 +15,8 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'wall_fixture.dart';
+
 /// Sheet N is page N, in both languages.
 ///
 /// This is not a matter of taste. The set is read between engineers: "look at
