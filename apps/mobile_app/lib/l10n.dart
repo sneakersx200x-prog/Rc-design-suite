@@ -1415,12 +1415,27 @@ const Map<String, String> _ar = {
   'still open: {0}': 'لسه مفتوح: {0}',
   'all five confirmed - braced limits': 'الخمسة متأكدين - حدود المقيد',
   'Seismic frame? cl 6-8-2-2-2': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٢',
+  'Seismic frame? cl 6-8-2-2-3': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٣',
+  'Stated as seismic, and the seismic confinement is not '
+          'implemented: cl 6-8-2-2-3, p.6-84 asks for s0 in the critical '
+          'region. The stirrup spacing on these rows is the ORDINARY rule '
+          'and is not the seismic one - do not use it as one.':
+      'متقال إنه زلزالي، والكانات الزلزالية مش منفّذة: بند ٦-٨-٢-٢-٣ ص.٦-٨٤ '
+          'بيطلب s₀ في المنطقة الحرجة. التباعد المطبوع في السطور دي هو القاعدة '
+          'العادية **ومش** القاعدة الزلزالية — ما تستخدمهوش كزلزالي.',
+  'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the '
+          'ordinary stirrup spacing on these rows is the rule. A column that '
+          'later joins a seismic frame needs s0, which the app does not '
+          'compute.':
+      'متقال إنه مش زلزالي: بند ٦-٨-٢-٢-٣ مش واجب، والتباعد العادي المطبوع هو '
+          'القاعدة. أي عمود يدخل إطار زلزالي بعد كده محتاج s₀، والتطبيق '
+          'مابيحسبهاش.',
   'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
           'for s0 in the critical region, and the app has no way to say a '
           'column is in a seismic frame. The stirrup spacing on these rows is '
           'the ordinary rule, not that one.':
       'الكانات الزلزالية مش منفّذة: بند ٦-٨-٢-٢-٣ ص.٦-٨٤ بيطلب s₀ في المنطقة '
-          'الحرجة، والتطبيق مالوش طريقة يقول إن العمود في إطار زلزالي. التباعد '
+          'الحرجة، ومحدش قال إن الأعمدة دي في إطار زلزالي ولا لأ. التباعد '
           'المطبوع في السطور دي هو القاعدة العادية، مش القاعدة دي.',
 
   'seismic': 'زلزالي',

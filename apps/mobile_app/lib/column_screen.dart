@@ -532,31 +532,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
       ],
-      // The rule the engine does not implement, said on the surface and not
-      // only in the register. A card that shows ordinary stirrup spacing over
-      // a column in a seismic frame is claiming a check it does not do: cl
-      // 6-8-2-2-3 (p.6-84) asks for s0 in the critical region - the least of
-      // 8 d_b at fy 420 and 6 d_b at fy 500, 24 d_s, half the least section
-      // dimension, and 150 mm - and the app has no input that says a column is
-      // in a seismic frame, so none of it is computed.
-      const SizedBox(height: 4),
-      Text(
-        tr(
-          'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
-          'for s0 in the critical region, and the app has no way to say a '
-          'column is in a seismic frame. The stirrup spacing on these rows is '
-          'the ordinary rule, not that one.',
-        ),
-        textAlign: TextAlign.start,
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 9.5,
-          height: 1.4,
-          color: context.palette.review,
-        ),
-      ),
+      // The classification the three seismic rules wait on, and the rule the
+      // engine does not implement, both said on the surface and not only in the
+      // register.
+      const _ColumnSeismicControl(),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(
@@ -1984,5 +1963,109 @@ class _EditRowState extends State<_EditRow> {
       return;
     }
     widget.onChanged(v);
+  }
+}
+
+/// cl 6-8-2-2-3 needs to know whether the columns are in a seismic frame, and
+/// the app had no way to say. Three answers, and the third is the default: not
+/// stated is not "not seismic" - one is nobody having answered, the other is an
+/// answer - and the note under it prints which one it got.
+class _ColumnSeismicControl extends StatefulWidget {
+  const _ColumnSeismicControl();
+
+  @override
+  State<_ColumnSeismicControl> createState() => _ColumnSeismicControlState();
+}
+
+class _ColumnSeismicControlState extends State<_ColumnSeismicControl> {
+  @override
+  Widget build(BuildContext context) {
+    final state = AppState.instance.columnSeismicState;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Seismic frame? cl 6-8-2-2-3'),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          SegmentedButton<String>(
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: [
+              ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
+              ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
+              ButtonSegment(value: 'not stated', label: Text(tr('not stated'))),
+            ],
+            selected: {state},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) {
+              AppState.instance.setColumnSeismic(v.first);
+              setState(() {});
+            },
+          ),
+          // The note lives inside this widget on purpose: it is built from the
+          // state above, so the control's own setState rebuilds it. As a
+          // sibling it kept the state it was built with, and a reader could
+          // choose 'seismic' and still be told 'nobody has said'.
+          _ColumnConfinementNote(state: state),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the confinement on these rows is, by the state the project is in.
+///
+/// cl 6-8-2-2-3 (printed p.6-84) asks for s0 in the critical region: the least
+/// of 8 d_b at fy 420 and 6 d_b at fy 500, 24 d_s, half the least section
+/// dimension, and 150 mm. The engine computes none of it. So the sentence has
+/// to say which case the rows are in AND what the number on them actually is,
+/// or an engineer reads the ordinary spacing as the seismic one.
+class _ColumnConfinementNote extends StatelessWidget {
+  const _ColumnConfinementNote({required this.state});
+
+  final String state;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = state == 'seismic'
+        ? tr(
+            'Stated as seismic, and the seismic confinement is not '
+            'implemented: cl 6-8-2-2-3, p.6-84 asks for s0 in the critical '
+            'region. The stirrup spacing on these rows is the ORDINARY rule '
+            'and is not the seismic one - do not use it as one.',
+          )
+        : state == 'gravity'
+        ? tr(
+            'Stated as not seismic: cl 6-8-2-2-3 does not apply, and the '
+            'ordinary stirrup spacing on these rows is the rule. A column that '
+            'later joins a seismic frame needs s0, which the app does not '
+            'compute.',
+          )
+        : tr(
+            'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
+            'for s0 in the critical region, and nobody has said whether these '
+            'columns are in a seismic frame. The stirrup spacing on these rows '
+            'is the ordinary rule, not that one.',
+          );
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Text(
+        text,
+        textAlign: TextAlign.start,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: state == 'seismic'
+              ? context.palette.fail
+              : context.palette.review,
+        ),
+      ),
+    );
   }
 }

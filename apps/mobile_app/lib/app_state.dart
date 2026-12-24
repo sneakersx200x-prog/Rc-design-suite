@@ -797,6 +797,28 @@ class AppState {
     touch('beams', 'seismic', state);
     _bump();
   }
+  /// cl 6-8-2-2-3 and cl 6-8-2-2-1: whether the columns are part of a seismic
+  /// frame, in the same three states as the beams. Absent is nobody having
+  /// said, and it is not 'gravity'.
+  ///
+  /// One answer, three rules waiting on it: the confinement of 6-8-2-2-3, the
+  /// ΣM_c ≥ 1.2 ΣM_g check of the strong-column weak-beam rule, and the top
+  /// steel a footing needs over a column that can reverse into tension
+  /// (6-7-5-1-3). None of the three can be computed while the answer is absent,
+  /// and all three say so rather than passing.
+  String get columnSeismicState =>
+      project?.value<String>('columns', 'seismic') ?? 'not stated';
+
+  bool? get columnSeismic => switch (columnSeismicState) {
+    'seismic' => true,
+    'gravity' => false,
+    _ => null,
+  };
+
+  void setColumnSeismic(String state) {
+    touch('columns', 'seismic', state);
+    _bump();
+  }
 
   /// The fire period the beams are judged against. A project that set none is
   /// not given the app's two hours: the cover was never checked against a
