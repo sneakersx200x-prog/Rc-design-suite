@@ -399,3 +399,173 @@ class ElementSchedule {
   int get countedRows => rows.where((r) => r.counted).length;
   bool get allCounted => rows.every((r) => r.counted);
 }
+
+// ---------------------------------------------------------------------------
+// One call, worked out once, with its rows
+// ---------------------------------------------------------------------------
+
+/// How a beam's steel is laid out: how many bars, of which diameter, in how
+/// many rows, and - when the sheet's own diameter could not be laid out - why a
+/// larger one was used.
+///
+/// A count without its rows is a count that may not be buildable. Ten 12 mm
+/// bars in a 250 mm web is 184 mm of clear width and one row holds five, so the
+/// call is two rows or another diameter, and the sheet has to say which.
+class BeamBarLayout {
+  const BeamBarLayout({
+    required this.count,
+    required this.diameterMm,
+    required this.perRow,
+    required this.rows,
+    required this.stirrupMm,
+    this.escalated,
+    this.cannotCount,
+  });
+
+  /// Nothing could be laid out. The reason is in [cannotCount].
+  const BeamBarLayout.uncounted(String this.cannotCount)
+    : count = 0,
+      diameterMm = 0,
+      perRow = 0,
+      rows = 0,
+      stirrupMm = 0,
+      escalated = null;
+
+  final int count;
+  final double diameterMm;
+
+  /// Bars that fit in one row at this diameter, in this width.
+  final int perRow;
+  final int rows;
+
+  /// The link diameter the row width was measured with: the links stand inside
+  /// the cover, so a thicker link leaves less room for the bars.
+  final double stirrupMm;
+
+  /// Set when the sheet's diameter could not be laid out and a larger one was
+  /// used. Null when the sheet's own diameter is the one printed.
+  final String? escalated;
+
+  final String? cannotCount;
+
+  bool get counted => count > 0;
+
+  String get label =>
+      counted ? '$countØ${diameterMm.toStringAsFixed(0)}' : 'NOT BUILT YET';
+
+  /// The line the sheet prints when a larger diameter was used.
+  String get escalationNote => escalated ?? '';
+}
+
+/// The clear width between the links: the web less the two covers and the two
+/// link legs.
+double beamClearWidthMm({
+  required double widthMm,
+  required double coverMm,
+  required double stirrupMm,
+}) => widthMm - 2 * coverMm - 2 * stirrupMm;
+
+/// How many bars of [diameterMm] stand in one row across [clearMm], with
+/// [clearSpacingMm] clear between neighbours: (n-1)*s + n*d <= clear.
+int barsPerRow({
+  required double clearMm,
+  required double diameterMm,
+  double clearSpacingMm = 25,
+}) {
+  if (diameterMm <= 0) return 0;
+  var n = 0;
+  while (true) {
+    final need = n * clearSpacingMm + (n + 1) * diameterMm;
+    if (need > clearMm) break;
+    n++;
+  }
+  return n;
+}
+
+/// The call for one layer of a beam, worked out from the sheet's diameters
+/// first and its own rows.
+///
+/// The order is the order the geometry forces: the link diameter is settled
+/// first, because it eats into the clear width; then the width; then how many
+/// bars stand in a row; then how many rows the count needs. A diameter the
+/// sheet lists is used while it can be laid out inside [maxRows]; only then is
+/// the next diameter up tried, and [BeamBarLayout.escalated] carries the reason.
+BeamBarLayout beamBarLayout({
+  required double requiredMm2,
+  required double widthMm,
+  required double coverMm,
+  required List<double> sheetMm,
+  double stirrupMm = hisBeamStirrupMm,
+  double clearSpacingMm = 25,
+  int maxRows = 2,
+  int minBars = 2,
+}) {
+  if (requiredMm2 <= 0) {
+    return const BeamBarLayout.uncounted(
+      'no steel is required here, so there is no layout to schedule',
+    );
+  }
+  final clear = beamClearWidthMm(
+    widthMm: widthMm,
+    coverMm: coverMm,
+    stirrupMm: stirrupMm,
+  );
+  if (clear <= 0) {
+    return BeamBarLayout.uncounted(
+      'a ${widthMm.toStringAsFixed(0)} mm web leaves no clear width inside '
+      '${coverMm.toStringAsFixed(0)} mm of cover and a '
+      '${stirrupMm.toStringAsFixed(0)} mm link, so no bar fits',
+    );
+  }
+  // The sheet's own diameters first, then the ones above the largest of them.
+  final order = <double>[
+    ...sheetMm,
+    ...barDiameters.where((d) => d > (sheetMm.isEmpty ? 0 : sheetMm.last)),
+  ];
+  final reasons = <String>[];
+  for (final d in order) {
+    final one = 3.141592653589793 * d * d / 4;
+    var n = (requiredMm2 / one).ceil();
+    if (n < minBars) n = minBars;
+    final perRow = barsPerRow(
+      clearMm: clear,
+      diameterMm: d,
+      clearSpacingMm: clearSpacingMm,
+    );
+    if (perRow <= 0) {
+      reasons.add(
+        'Ø${d.toStringAsFixed(0)} does not stand in a row: ${clear.toStringAsFixed(0)} mm '
+        'of clear width does not hold one bar with '
+        '${clearSpacingMm.toStringAsFixed(0)} mm clear beside the next',
+      );
+      continue;
+    }
+    final rows = (n / perRow).ceil();
+    if (rows > maxRows) {
+      reasons.add(
+        '$nØ${d.toStringAsFixed(0)} needs $rows rows at $perRow a row, and a beam '
+        'carries $maxRows',
+      );
+      continue;
+    }
+    return BeamBarLayout(
+      count: n,
+      diameterMm: d,
+      perRow: perRow,
+      rows: rows,
+      stirrupMm: stirrupMm,
+      escalated: d == sheetMm.firstOrNull && reasons.isEmpty
+          ? null
+          : (sheetMm.contains(d)
+                ? null
+                : 'the sheet lists Ø${sheetMm.map((e) => e.toStringAsFixed(0)).join('/')} '
+                      'for this layer, and it could not be laid out: '
+                      '${reasons.join('; ')}. The call prints Ø'
+                      '${d.toStringAsFixed(0)} instead'),
+    );
+  }
+  return BeamBarLayout.uncounted(
+    'nothing in ${order.map((e) => e.toStringAsFixed(0)).join('/')} can be laid out '
+    'in $maxRows rows of $clear mm clear: ${reasons.join('; ')}',
+  );
+}
