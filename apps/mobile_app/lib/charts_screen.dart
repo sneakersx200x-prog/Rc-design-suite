@@ -2786,9 +2786,15 @@ class _EditFieldState extends State<_EditField> {
     super.dispose();
   }
 
+  /// The last number this field handed up, so a field that is built again, or
+  /// loses focus twice, does not write the same edit into the project again.
+  double? _sent;
+
   void _commit() {
     final v = double.tryParse(_c.text.trim());
-    if (v != null && v > 0) widget.onChanged(v);
+    if (v == null || v <= 0 || v == _sent) return;
+    _sent = v;
+    widget.onChanged(v);
   }
 
   @override
@@ -2815,7 +2821,18 @@ class _EditFieldState extends State<_EditField> {
             controller: _c,
             textAlign: TextAlign.right,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // A number typed into a field on a phone is committed three ways,
+            // because the first one is not always available: the keyboard's own
+            // done key, a tap anywhere outside the field, and losing focus. The
+            // done key alone lost edits - he types 600, the keyboard closes by
+            // the back gesture or by tapping the drawing, and the number is
+            // never handed up, so the design keeps the section it had.
             onSubmitted: (_) => _commit(),
+            onEditingComplete: _commit,
+            onTapOutside: (_) {
+              _commit();
+              FocusScope.of(context).unfocus();
+            },
             style: TextStyle(fontFamily: 'Manrope', fontSize: 13, color: p.ink),
             decoration: InputDecoration(
               isDense: true,
