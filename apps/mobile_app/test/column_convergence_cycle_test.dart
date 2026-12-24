@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
@@ -179,6 +180,10 @@ void cardTests() {
   testWidgets('the card names the groups that alternate and both sizes', (
     tester,
   ) async {
+    // The card's sentences go through the dictionary, so a test that reads the
+    // English wording has to open the app in English. Left unset, the screen
+    // draws the Arabic sentence and the finder matches nothing.
+    AppState.instance.setLanguage('en');
     tester.view.physicalSize = const Size(1080, 9000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
