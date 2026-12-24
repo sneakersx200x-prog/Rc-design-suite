@@ -236,6 +236,10 @@ class PlanScreenState extends State<PlanScreen> {
       // spans make, which is what it always did.
       site: applied == null ? null : SiteModel(outline: applied.boundary),
       explicitColumns: applied?.columns,
+      // The columns the plan placed by hand. This model is rebuilt field by
+      // field too, and a field left out is a column in the project that the tab
+      // he draws on does not show.
+      drawnColumns: appModel.drawnColumns,
       openings: _appliedOpenings,
     );
   }

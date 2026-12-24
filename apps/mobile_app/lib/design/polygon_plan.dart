@@ -210,6 +210,21 @@ class _PolygonPlanPainter extends CustomPainter {
         );
       }
     }
+
+    // The columns the plan placed by hand, outlined so a column that is not on
+    // the grid is not mistaken for one that is.
+    for (final c in model.drawnColumns ?? const <DrawnColumn>[]) {
+      final at = _p(SitePoint(c.xM, c.yM));
+      final rect = Rect.fromCenter(center: at, width: side, height: side);
+      canvas.drawRect(rect, Paint()..color = _interior);
+      canvas.drawRect(
+        rect.inflate(2.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = _sel,
+      );
+    }
   }
 
   /// The setback on each edge, written on the band it took.

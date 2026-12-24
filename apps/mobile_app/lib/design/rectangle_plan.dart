@@ -173,6 +173,24 @@ class _PlanPainter extends CustomPainter {
       );
     }
 
+    // The columns the plan placed by hand: the same square, in the accent, so
+    // a column he put down is on the plan he reads his building from. A plan
+    // view that omits a column he placed is the same defect as a value that
+    // never reached the model - one screen over.
+    for (final c in model.drawnColumns ?? const <DrawnColumn>[]) {
+      final centre = Offset(px(c.xM), py(c.yM));
+      final square = Rect.fromCenter(center: centre, width: 9, height: 9);
+      canvas.drawRect(square, Paint()..color = _accent);
+      canvas.drawRect(
+        square.inflate(2),
+        Paint()
+          ..color = _ground
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
+      _text(canvas, c.id, Offset(centre.dx + 7, centre.dy - 12), _accent, 8);
+    }
+
     // Columns: on at every intersection unless he turned one off.
     for (var i = 0; i < xs.length; i++) {
       for (var j = 0; j < ys.length; j++) {
