@@ -245,6 +245,13 @@ class BuildingModel {
   BuildingModel({
     List<double>? xSpans,
     List<double>? ySpans,
+    // Deprecated in practice, and kept only until BuildingModel is next opened
+    // for its own sake: the model's loads are the one source of the design
+    // load, and a number handed in here is checked against them rather than
+    // used. A recipe that passes one that disagrees is refused by name - and a
+    // refusal that reads as an empty sweep is how a cycle guard looked dead for
+    // a day: every model built with `designLoadKnm2: 35` refused, passes 0,
+    // cycles empty, and the loop was fine all along. Pass a LoadModel.
     double? designLoadKnm2,
     LoadModel? loads,
     this.floors = 5,
