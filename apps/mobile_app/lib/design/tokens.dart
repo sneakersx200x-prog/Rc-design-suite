@@ -52,6 +52,21 @@ class MColors {
   static const rebar = Color(0xFF6EA8FF);
   static const rebarOnPaper = Color(0xFF1E5FD0);
 
+  /// The link round the bar. Its own tone, lighter than the workbook's dark
+  /// gold so it holds on a black sheet, and warm so a link is never mistaken
+  /// for a bar at a glance: the two are told apart by hue and by weight.
+  static const stirrup = Color(0xFFD9A441);
+  static const stirrupOnPaper = Color(0xFF8A6E12);
+
+  /// The concrete the steel sits in: a quiet mass, and the face line that is
+  /// the heaviest line on the drawing.
+  static const concrete = Color(0xFF2B3340);
+  static const concreteEdge = Color(0xFFC7D4E4);
+
+  /// The cover face and the dimension ink.
+  static const coverFace = Color(0xFF7E93A8);
+  static const dimension = Color(0xFFB9C7D4);
+
   // One colour per element type, and nowhere else.
   //
   // Every module drew in the same blue: a slab tile, a beam tile and a footing
