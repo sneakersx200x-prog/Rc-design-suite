@@ -27,7 +27,9 @@ _ltr = lambda s: s  # token isolation lives in bidi.iso; a second pass reorders 
 _cap = lambda ref, page: '\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 <span class=ltr>%s</span> \u2014 \u0635. <span class=ltr>%s</span>' % (ref, page)
 
 out = pathlib.Path(BUILD)
-d = json.load(open(HERE + '/walls-guide.json', encoding='utf-8'))
+_SRC = _os.environ.get('GUIDE_JSON', HERE + '/walls-guide.json')
+_IS_WALLS = _os.path.basename(_SRC) == 'walls-guide.json'
+d = json.load(open(_SRC, encoding='utf-8'))
 S = d['steps']; INTRO = d.get('intro') or []
 _rp = out / 'engine' / 'walls-results.json'
 RES = {r['key']: r for r in json.load(open(_rp, encoding='utf-8'))['steps']} if _rp.exists() else {}
@@ -198,7 +200,8 @@ for s in S:
             md += ["- المعادلة: `%s`" % line.replace('\n', ' / '), "  %s" % cap]
     if s.get('note'): md += ["", "> %s" % s['note']]
     md += [""]
-(out / 'walls-guide.md').write_text(fix_pages("\n".join(md)), encoding='utf-8')
+if _IS_WALLS:
+    (out / 'walls-guide.md').write_text(fix_pages("\n".join(md)), encoding='utf-8')
 
 # ---------- dart ----------
 dr = ["// GENERATED from walls-guide.json — do not hand-edit.",
@@ -221,7 +224,8 @@ for s in S:
     dr.append("    cell: %s, note: %s," % (q(s['cell']) if s.get('cell') else 'null', q(s['note']) if s.get('note') else 'null'))
     dr.append("    clauses: [%s], status: WallStepStatus.%s, assumption: %s)," % (cl, s['status'], 'true' if s.get('source') == 'assumption' else 'false'))
 dr += ["];", ""]
-(out / 'wall_guide.dart').write_text(fix_pages("\n".join(dr)), encoding='utf-8')
+if _IS_WALLS:
+    (out / 'wall_guide.dart').write_text(fix_pages("\n".join(dr)), encoding='utf-8')
 
 
 M0, M1 = '\ue000', '\ue001'

@@ -296,3 +296,18 @@ numbers: [GuideNumber('٠٫٥٠٪', 'الحد الأدنى الكلي من A_cre
 **المطلوب من جهة التطبيق:** (أ) الكلاس والـenum، (ب) الحقل على كل موديل خطوة، (ج) الشارة في ويدجت الكارت، (د) بعد كده `build.sh` يتشغّل بـ`--numbers` (أو العلم يتشال ويبقى افتراضى).
 
 **⚠️ ماكتبتش الـDart** — قاعدة `code-gaps.md`. اللي كتبته Python، وشغّلته، وقارنت خرجه.
+
+---
+
+## ⛔ ١٩. **كارت الثقب: الـJSON والـHTML جاهزين، والـDart محتاج هيدر `Punch`**
+
+**اللي اتعمل (٢٤ ديسمبر):**
+- **`apps/mobile_app/guide/punching-guide.json`** — ١٠ خطوات، ٢٠ رقم مطبوع، بند وصفحة لكل واحد. مسجّل في `check.py` (FILES + `PUNCH` prefix) و`PUNCHING-READINGS.md`.
+- **`render.py` بقى parameterised:** `GUIDE_JSON=… GUIDE_OUT=punching.html python3 render.py` بيرسم الكارت. الافتراضي لسه الحوائط، ومفيش تغيير في خرجه.
+
+**الناقص عند جهة التطبيق — ومش هكتبه لأنه Dart مش أقدر أترجمه:**
+1. **هيدر `Punch` في `tools/gen_guides.py`:** مفتاح `'punch'` في `HEADERS`، فيه `enum PunchStepStatus { missing, sheetOnly, inApp, assumption, notRead }` و`class PunchClause(ref, page)` و`class PunchGuideStep` بنفس حقول باقي الخطوات: `id, key, n, title, check, cell?, note?, clauses, status, numbers, eq?`.
+2. **بلوك في `main()`** زي بلوك الحوائط: `--punching`, و`emit_steps(d['steps'], 'PunchGuideStep', 'PunchStepStatus', 'punchingGuideSteps')`، وملف الخرج `punching_guide.dart`.
+3. **الشاشة:** `punching_screen.dart` تقرا `punchingGuideSteps` زي `wall_guide_screen`.
+
+**⚠️ و`gen_guides.py` بيرفض يشتغل من غير `dart` على الـPATH** («the generated file would fail the app format gate») — ودي حماية صح، بس معناها إن التوليد لازم يحصل في بيئة فيها SDK.

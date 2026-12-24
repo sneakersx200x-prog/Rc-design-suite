@@ -85,7 +85,7 @@ def clause_pages():
 
 
 FILES = ['walls-guide.json', 'beams-guide.json', 'columns-guide.json',
-         'slabs-guide.json', 'footings-guide.json', 'punching-guide.json']
+         'slabs-guide.json', 'footings-guide.json', 'punching-guide.json', 'combined-guide.json']
 
 
 def card_strings(node):
@@ -112,7 +112,7 @@ NOT_IN_CODE = ('مفيش في المحرك', 'مفيش في الكود', 'مش �
               'مابيشتغلش', 'مفيش في المحرك خطوة', 'مفيش خطوة في المحرك')
 
 PREFIX = {'walls': 'WALL', 'beams': 'BEAM', 'columns': 'COL', 'footings': 'FOOT',
-          'caps': 'CAP', 'slabs': 'SLAB', 'punching': 'PUNCH'}
+          'caps': 'CAP', 'slabs': 'SLAB', 'punching': 'PUNCH', 'combined': 'COMB'}
 
 
 STATUSES = {'inApp', 'missing', 'assumption', 'partial', 'sheetOnly', 'notRead'}
