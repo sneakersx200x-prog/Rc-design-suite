@@ -1,6 +1,7 @@
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'frame_loads.dart';
+import 'column_sections.dart';
 import 'frame_solver.dart';
 
 // One beam line and the columns under it, as a plane frame.
@@ -330,8 +331,12 @@ LineFrameResult? solveLineFrame(
     final idx = columnIndexAtSupport(model, line.name, support);
     if (idx == null) return uniformWidth;
     final col = model.columns[idx];
-    final band = (level ~/ (floorsPerGroup < 1 ? 1 : floorsPerGroup)) + 1;
-    final mm = columnSideMmByCode?['${col.id}-G$band'];
+    // The key comes from column_sections.dart, the same function the space
+    // frame uses: a key format is a contract, and a contract with two
+    // definitions is not one.
+    final mm = columnSideMmByCode?[
+        columnSectionKey(col.id, level, floorsPerGroup)
+    ];
     return mm == null || mm <= 0 ? uniformWidth : mm / 1000.0;
   }
 
