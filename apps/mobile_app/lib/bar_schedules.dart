@@ -10,6 +10,7 @@
 import 'dart:math' as math;
 
 import 'bar_schedule.dart';
+import 'ribbed_slab.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
@@ -1538,4 +1539,167 @@ String _layoutNote(BeamBarLayout l) {
   final at =
       'the ${l.stirrupMm.toStringAsFixed(0)} mm link leaves room for $rows';
   return l.escalated == null ? '$at.' : '$at. ${l.escalated}.';
+}
+
+// ---------------------------------------------------------------------------
+// Ribbed slab (hollow block) and waffle
+// ---------------------------------------------------------------------------
+
+/// One ribbed or waffle panel's bars, from the design's own numbers.
+///
+/// The design carries what the schedule needs - its spans, its bar and cover,
+/// the rib's steel, the topping's steel and the transverse ribs - so nothing
+/// here reaches outside it for a dimension. Three rows:
+///
+///  * the main rib's bottom bars, the count of ribs across the long span times
+///    the bars one rib needs for the area the design reports;
+///  * the distribution mesh parallel to the ribs, the clause's own floor of
+///    three 6 mm bars a metre (6-2-2-2);
+///  * the topping's steel between the ribs, on the area the design reports.
+///
+/// The transverse ribs are counted by the design and not measured here: the
+/// design reports how many and what steel each carries, and says in its own
+/// caveat that the count is its reading of the clause. That caveat is printed
+/// on the row rather than dropped, and the topping's `missing` line - the
+/// distribution steel of 6-1 that the app does not read - is printed under the
+/// table. A schedule that shows the numbers and hides the gaps is the same
+/// defect as one that shows a sample.
+ElementSchedule ribbedElementSchedule(RibbedPanelDesign d, {String code = ''}) {
+  final id = code.isEmpty ? 'RB1' : code;
+  final kind = d.dimensions.kind == RibbedKind.waffle
+      ? 'Waffle slab'
+      : 'Hollow block slab';
+  final basis = trf('per panel, {0} m by {1} m', [
+    sym(d.shortSpanM.toStringAsFixed(2)),
+    sym(d.longSpanM.toStringAsFixed(2)),
+  ]);
+  if (d.refused) {
+    return ElementSchedule(
+      code: id,
+      kind: kind,
+      basis: basis,
+      rows: [
+        BarScheduleRow.uncounted(
+          mark: '$id-1',
+          role: 'all bars',
+          gap: GapKind.notBuiltYet,
+          cannotCount: d.refusalReason,
+        ),
+      ],
+    );
+  }
+
+  final dims = d.dimensions;
+  final rib = d.rib!;
+  final topping = d.topping!;
+  final rows = <BarScheduleRow>[];
+
+  // How many ribs stand across the long span: the panel's width over the pitch
+  // of one rib, which is its width plus the clear space between ribs.
+  final pitchMm = dims.ribWidthMm + dims.ribSpacingMm;
+  final ribs = pitchMm <= 0 ? 0 : ((d.longSpanM * 1000) / pitchMm).floor() + 1;
+  final perRib = chooseBars(
+    requiredMm2: rib.asRequiredMm2,
+    lengthM: d.shortSpanM,
+    position: 'bottom of one rib',
+    mark: '$id-B1',
+    allowedMm: [d.barMm],
+    maxBars: 4,
+  );
+  rows.add(
+    perRib.count == 0
+        ? BarScheduleRow.uncounted(
+            mark: '$id-B1',
+            role: 'main rib, bottom',
+            cannotCount:
+                'the design asks for ${rib.asRequiredMm2.toStringAsFixed(0)} mm² in a rib '
+                '${dims.ribWidthMm.toStringAsFixed(0)} mm wide, and four Ø'
+                '${d.barMm.toStringAsFixed(0)} bars do not carry it',
+          )
+        : BarScheduleRow(
+            mark: '$id-B1',
+            role: 'main rib, bottom',
+            diameterMm: perRib.diameterMm,
+            cutMm: d.shortSpanM * 1000,
+            count: ribs * perRib.count,
+            shape: ScheduleShape.straight,
+            rule:
+                '$ribs ribs across the ${d.longSpanM.toStringAsFixed(2)} m span at a '
+                '${pitchMm.toStringAsFixed(0)} mm pitch, ${perRib.count} bars each for the '
+                'design\'s ${rib.asRequiredMm2.toStringAsFixed(0)} mm²'
+                '${rib.governedByMinimum ? ' (the minimum governs)' : ''}. The cut is the '
+                'span: anchorage and lap are not added, because the L_d table behind them '
+                'is not transcribed for a rib',
+          ),
+  );
+
+  // The mesh parallel to the ribs, at the clause's floor.
+  final meshBars = (3 * d.longSpanM).ceil();
+  rows.add(
+    BarScheduleRow(
+      mark: '$id-S1',
+      role: 'topping, mesh parallel to the ribs',
+      diameterMm: 6,
+      cutMm: d.shortSpanM * 1000,
+      count: meshBars,
+      shape: ScheduleShape.straight,
+      rule:
+          'three 6 mm bars a metre across the ${d.longSpanM.toStringAsFixed(2)} m width: '
+          '$meshBars bars. 6-2-2-2 p.6-14 gives this as a floor of '
+          '${topping.distributionMeshMm2PerM.toStringAsFixed(1)} mm²/m',
+    ),
+  );
+
+  // The topping's own steel, on the area the design reports for the strip
+  // between two ribs.
+  final topBars = chooseBars(
+    requiredMm2: topping.governedByMinimum
+        ? topping.asMinMm2PerM
+        : topping.asFlexureMm2PerM,
+    lengthM: d.shortSpanM,
+    position: 'topping between two ribs',
+    mark: '$id-T1',
+    allowedMm: [d.barMm],
+    maxBars: 12,
+  );
+  final betweenMm = dims.ribSpacingMm;
+  final topPerRibGap = topBars.count;
+  rows.add(
+    topBars.count == 0
+        ? BarScheduleRow.uncounted(
+            mark: '$id-T1',
+            role: 'topping between two ribs',
+            cannotCount:
+                'the topping needs '
+                '${(topping.governedByMinimum ? topping.asMinMm2PerM : topping.asFlexureMm2PerM).toStringAsFixed(0)} '
+                'mm² a metre and the bars chosen for it carry nothing',
+          )
+        : BarScheduleRow(
+            mark: '$id-T1',
+            role: 'topping between two ribs',
+            diameterMm: topBars.diameterMm,
+            cutMm: betweenMm + 2 * dims.ribWidthMm,
+            count: topPerRibGap * ribs,
+            shape: ScheduleShape.straight,
+            rule:
+                '${topping.governedByMinimum ? 'the minimum' : 'the flexure'} governs at '
+                '${(topping.governedByMinimum ? topping.asMinMm2PerM : topping.asFlexureMm2PerM).toStringAsFixed(0)} '
+                'mm² a metre between the ribs; $topPerRibGap bars over each '
+                '${betweenMm.toStringAsFixed(0)} mm gap, $ribs gaps, and the cut crosses the '
+                'gap and lands on the two ribs it spans between',
+          ),
+  );
+
+  return ElementSchedule(
+    code: id,
+    kind: kind,
+    basis: basis,
+    rows: rows,
+    notes: [
+      // What the design says it does not include, printed under the table.
+      topping.missing,
+      if (d.transverse != null) d.transverse!.caveat,
+      for (final c in d.caveats) c,
+    ],
+  );
 }
