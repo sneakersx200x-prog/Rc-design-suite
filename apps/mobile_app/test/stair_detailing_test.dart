@@ -258,6 +258,27 @@ void stacked() {
     final riser = d.checks.firstWhere((c) => c.name.startsWith('Riser, maximum'));
     expect(riser.tag, StairTag.arithmeticOnly);
   });
+  test('a saw-tooth is refused, not detailed as a waist slab', () {
+    // Until the saw-tooth's own rules are written in, the detailer must not fall
+    // through to the waist-slab marks: S1 cranked at the kinks and a mesh across
+    // the slope is the steel of a different section, and a bar schedule is what
+    // a site builds from.
+    final d = _detail(
+      null,
+      const StairInput(fcu: 25, coverMm: 20, type: StairType.sawTooth),
+    );
+    expect(d.refused, isTrue);
+    expect(d.marks, isEmpty);
+    expect(d.refusal, contains('saw-tooth'));
+    expect(d.refusal, contains('t = R + b'));
+    // The flight itself is still designed: its weight is counted per step, not
+    // per metre of slope.
+    final design = StairEngine.run(
+      const StairInput(fcu: 25, coverMm: 20, type: StairType.sawTooth),
+    );
+    expect(design.selfWeightKnm2, greaterThan(0));
+  });
+
 }
 
 // The development length is a computed number, and it says REVIEW while its

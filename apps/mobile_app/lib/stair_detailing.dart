@@ -412,6 +412,31 @@ class StairDetailer {
         ),
       );
     }
+    // A saw-tooth stair is designed (the engine counts its weight per step and
+    // sizes the steel per step) but it is NOT detailed here yet, and until it
+    // is, it refuses instead of falling through to the waist-slab marks.
+    //
+    // Falling through is what it did: a saw-tooth came out with S1 cranked at
+    // the kinks and a distribution mesh across the slope, which is the detail of
+    // a different section. The saw-tooth's section is t = R + b, its main steel
+    // is 2 bars per step, its hangers 2 phi 10 per step and its distribution
+    // 5 phi 8/m (reference pp.182, 184, 187). A bar schedule drawn from the
+    // waist-slab rules is a schedule a site would build a stair from, so it is
+    // not drawn at all until those rules are in.
+    if (base.type == StairType.sawTooth) {
+      return StairDetail.refused(
+        space: space,
+        restraint: base.restraint,
+        why: tr(
+          'This stair is not detailed: it is a saw-tooth, and the saw-tooth '
+          'detail is not written yet. Its section is t = R + b, its main steel '
+          '2 bars per step, its hangers 2 phi 10 per step and its distribution '
+          '5 phi 8 per m (reference pp.182, 184, 187). The flight itself is '
+          'designed - only the steel is missing, and the waist-slab marks would '
+          'be the steel of a different stair.',
+        ),
+      );
+    }
     // A cantilever flight carries its steel over the support, not under
     // midspan, so it is detailed on its own path: top bars over the support,
     // top distribution, a nominal bottom mesh, and the top bar turned down at
