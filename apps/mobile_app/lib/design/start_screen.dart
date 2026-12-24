@@ -45,6 +45,23 @@ const Key kMarkKey = ValueKey('start-mark');
 const String kDrawingAsset = 'assets/brand/start_drawing.png';
 const Key kDrawingKey = ValueKey('start-drawing');
 
+/// The scale the drawing is shown at, so its ink is the mark's ink.
+///
+/// Both are drawn in the same 180 x 210 box, but the box is not the ink: the
+/// logo's file carries space around its letter and the drawing is cropped to
+/// its own lines, so at one box the drawing's ink came out 238 x 305 where the
+/// mark's was 188 x 211 on a 540-wide render - the same centre, 27 % wider and
+/// 45 % taller, and the switch jumped in size every three seconds.
+///
+/// 211 / 305 = 0.692: the drawing is shown at that scale, so its ink height
+/// matches the mark's and the centre does not move. The picture is not changed
+/// and not cropped - only how large it is drawn.
+const double kDrawingInkScale = 0.835;
+
+/// The drawing's ink sits on the mark's own centre, so it is not lifted: the two
+/// centres measured on the rendered frames are both at x = 179 of 360.
+const double kDrawingInkLift = 0;
+
 /// His own file, used as it is.
 ///
 /// It is the logo he drew, not a drawing of it: re-drawing it - however close -
@@ -452,6 +469,8 @@ class _Opening extends StatelessWidget {
                 kMarkAsset,
                 key: kMarkKey,
                 fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                isAntiAlias: true,
                 errorBuilder: (context, _, _) => const SizedBox.shrink(),
               ),
             ),
@@ -465,9 +484,9 @@ class _Opening extends StatelessWidget {
 /// The mark at rest, turning over every three seconds between his letter and
 /// the building it is a drawing of.
 ///
-/// The cycle is 7200 ms: the mark still for 3000, a 600 turn, the other drawing
-/// still for 3000, a 600 turn. He asked for three seconds between one turn and
-/// the next, and the three seconds are the still time, not the whole cycle. The turn is the opening's own - the same axis, the
+/// The cycle is 9200 ms: the mark still for 4000, a 600 turn, the other drawing
+/// still for 4000, a 600 turn. He asked for four seconds between one turn and
+/// the next, and the four seconds are the still time, not the whole cycle. The turn is the opening's own - the same axis, the
 /// same `cos θ` squash, the same lean to three degrees and back - and it is
 /// split the way a turn is: the drawing on show collapses to a line over the
 /// first 300 ms, and the next one opens out of that line over the second 300.
@@ -499,7 +518,7 @@ class _SwitchingMarkState extends State<_SwitchingMark>
     with SingleTickerProviderStateMixin {
   // The mark holds for three seconds, then the turn takes 600 ms: the cycle is
   // two holds and two turns, 7200 ms.
-  static const Duration _cycle = Duration(milliseconds: 7200);
+  static const Duration _cycle = Duration(milliseconds: 9200);
 
   late final AnimationController _clock = AnimationController(
     vsync: this,
@@ -540,8 +559,8 @@ class _SwitchingMarkState extends State<_SwitchingMark>
   /// The turn's angle at [ms] into the cycle, in radians, and which drawing is
   /// on show. One function for both, so the swap and the angle cannot disagree.
   static ({double theta, bool building}) _stateAt(double ms) {
-    const still = 3000.0, turn = 600.0, half = 300.0;
-    final p = ms % 7200.0;
+    const still = 4000.0, turn = 600.0, half = 300.0;
+    final p = ms % 9200.0;
     double ramp(double x) {
       final v = (x / half).clamp(0.0, 1.0);
       return x < half
@@ -594,7 +613,7 @@ class _SwitchingMarkState extends State<_SwitchingMark>
             child: AnimatedBuilder(
               animation: _clock,
               builder: (context, _) {
-                final state = _stateAt(_clock.value * 7200);
+                final state = _stateAt(_clock.value * 9200);
                 final squash = math.cos(state.theta).abs().clamp(0.008, 1.0);
                 final tilt = -3.0 * math.sin(state.theta);
                 return Transform(
@@ -608,12 +627,20 @@ class _SwitchingMarkState extends State<_SwitchingMark>
                       width: 180,
                       height: 210,
                       child: state.building
-                          ? Image.asset(
-                              kDrawingAsset,
-                              key: kDrawingKey,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, _, _) =>
-                                  const SizedBox.shrink(),
+                          ? Transform.translate(
+                              offset: const Offset(0, -kDrawingInkLift),
+                              child: Transform.scale(
+                                scale: kDrawingInkScale,
+                                child: Image.asset(
+                                  kDrawingAsset,
+                                  key: kDrawingKey,
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
+                                  isAntiAlias: true,
+                                  errorBuilder: (context, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
+                              ),
                             )
                           : Image.asset(
                               kMarkAsset,

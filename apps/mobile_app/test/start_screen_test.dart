@@ -76,7 +76,7 @@ void main() {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 3400));
+      await tester.pump(const Duration(milliseconds: 4400));
       expect(find.byKey(kDrawingKey), findsOneWidget);
       // The drawing is his file: nothing redraws it as a path.
       expect(File('assets/brand/start_drawing.png').existsSync(), isTrue);
@@ -91,11 +91,11 @@ void main() {
       await tester.pump();
       expect(find.byKey(kMarkKey), findsOneWidget);
       expect(find.byKey(kDrawingKey), findsNothing);
-      // 3000 still, 600 turn, 3000 still, 600 turn: the building is on show
-      // from 3300 to 6900 of the 7200 cycle.
-      await tester.pump(const Duration(milliseconds: 3400));
+      // 4000 still, 600 turn, 4000 still, 600 turn: the drawing is on show from
+      // 4300 to 8900 of the 9200 cycle.
+      await tester.pump(const Duration(milliseconds: 4400));
       expect(find.byKey(kDrawingKey), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 3500));
+      await tester.pump(const Duration(milliseconds: 4500));
       expect(find.byKey(kMarkKey), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     });
