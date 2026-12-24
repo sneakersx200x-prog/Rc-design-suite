@@ -82,7 +82,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           color: context.palette.fill.withValues(alpha: 0.05),
         ),
         child: Text(
-          tr('nothing is scheduled: ${_emptyWhy!}.'),
+          trf('nothing is scheduled: {0}.', [_emptyWhy!]),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],

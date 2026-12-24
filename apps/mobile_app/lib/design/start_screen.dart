@@ -304,7 +304,7 @@ class _Content extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  tr('تصميم المنشآت الخرسانية'),
+                  tr('Concrete structures design'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Manrope',
@@ -357,7 +357,7 @@ class _StartButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: tr('ابدأ تصميم'),
+      label: tr('Start a design'),
       child: SizedBox(
         width: 240,
         height: 52,
@@ -371,7 +371,7 @@ class _StartButton extends StatelessWidget {
             onTap: onStart ?? () {},
             child: Center(
               child: Text(
-                tr('ابدأ تصميم'),
+                tr('Start a design'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
@@ -444,7 +444,7 @@ class _OfflineLine extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            tr('بيشتغل أوفلاين · الحسابات جوه البرنامج'),
+            tr('Runs offline · the arithmetic is inside the app'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
