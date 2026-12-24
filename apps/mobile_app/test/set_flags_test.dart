@@ -42,7 +42,12 @@ void main() {
     );
     expect(pileCapIsSet(), isFalse);
 
-    CombinedFootingProject.shared.input = CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400, p1Kn: 1500);
+    CombinedFootingProject.shared.input = CombinedFootingInput(
+      qAllKnm2: 200,
+      fcu: 30,
+      fy: 400,
+      p1Kn: 1500,
+    );
     expect(
       identical(
         CombinedFootingProject.shared.input,
@@ -71,7 +76,9 @@ void main() {
     PileCapProject.shared.update(PileCapInput(fcu: 30, fy: 400, pileCount: 12));
     expect(pileCapIsSet(), isTrue);
 
-    CombinedFootingProject.shared.update(CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400, p1Kn: 2200));
+    CombinedFootingProject.shared.update(
+      CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400, p1Kn: 2200),
+    );
     expect(combinedFootingIsSet(), isTrue);
   });
 
@@ -82,7 +89,9 @@ void main() {
       isTrue,
     );
     expect(
-      CombinedFootingProject(input: CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400)).edited,
+      CombinedFootingProject(
+        input: CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+      ).edited,
       isTrue,
     );
   });

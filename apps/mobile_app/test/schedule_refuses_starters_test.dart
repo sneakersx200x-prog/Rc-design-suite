@@ -76,7 +76,13 @@ void main() {
       const PileCapInput(fcu: 30, fy: 400, pileCount: 6, pileCapacityKn: 1800),
     );
     CombinedFootingProject.shared.update(
-      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400, p1Kn: 1800, p2Kn: 1600),
+      const CombinedFootingInput(
+        qAllKnm2: 200,
+        fcu: 30,
+        fy: 400,
+        p1Kn: 1800,
+        p2Kn: 1600,
+      ),
     );
     expect(pileCapIsSet(), isTrue);
     expect(combinedFootingIsSet(), isTrue);

@@ -86,7 +86,9 @@ void main() {
   });
 
   test('combined footing CF1, bottom B: bars across the width at the design spacing', () {
-    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
+    final d = CombinedFootingDesign.tryFrom(
+      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+    )!;
     final row = combinedFootingElementSchedule(d).rows.first;
     final clear = d.i.widthMm - 2 * d.i.coverMm;
     final hand = (clear / d.barSpacingMm).floor() + 1;

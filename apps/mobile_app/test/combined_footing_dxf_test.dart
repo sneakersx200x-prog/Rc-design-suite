@@ -11,7 +11,9 @@ import 'dxf_guard.dart';
 // The combined footing sheet: the engine's numbers, the plan and the section,
 // and a bar call that carries at least the area it was made for.
 void main() {
-  final design = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
+  final design = CombinedFootingDesign.tryFrom(
+    const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+  )!;
   final doc = CombinedFootingDxf(
     design: design,
     projectName: 'Test project',

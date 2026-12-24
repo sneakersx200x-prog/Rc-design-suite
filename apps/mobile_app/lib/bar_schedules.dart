@@ -739,11 +739,13 @@ ElementSchedule noCombinedFootingValuesSchedule(CombinedFootingInput i) =>
             'from the soil report\'s bearing pressure and its steel from the '
             'two grades, and the project holds none of them for it yet.',
             [
-              sym([
-                if (i.qAllKnm2 == null) 'قدرة التحمّل من تقرير الجسات',
-                if (i.fcu == null) 'رتبة الخرسانة f_cu',
-                if (i.fy == null) 'رتبة الحديد f_y',
-              ].join(' · ')),
+              sym(
+                [
+                  if (i.qAllKnm2 == null) 'قدرة التحمّل من تقرير الجسات',
+                  if (i.fcu == null) 'رتبة الخرسانة f_cu',
+                  if (i.fy == null) 'رتبة الحديد f_y',
+                ].join(' · '),
+              ),
             ],
           ),
         ),

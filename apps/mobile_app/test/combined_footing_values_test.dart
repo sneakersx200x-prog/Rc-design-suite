@@ -21,7 +21,10 @@ void main() {
     });
 
     test('no pressure means no design object at all', () {
-      expect(CombinedFootingDesign.tryFrom(const CombinedFootingInput()), isNull);
+      expect(
+        CombinedFootingDesign.tryFrom(const CombinedFootingInput()),
+        isNull,
+      );
       expect(
         CombinedFootingDesign.tryFrom(
           const CombinedFootingInput(fcu: 30, fy: 400),
@@ -56,9 +59,7 @@ void main() {
     });
 
     test('a footing the project set but gave no values for is refused', () {
-      final row = noCombinedFootingValuesSchedule(
-        const CombinedFootingInput(),
-      );
+      final row = noCombinedFootingValuesSchedule(const CombinedFootingInput());
       expect(row.rows, hasLength(1));
       expect(row.rows.single.cannotCount, contains('مش مدخلة'));
       expect(row.rows.single.cannotCount, contains('قدرة التحمّل'));

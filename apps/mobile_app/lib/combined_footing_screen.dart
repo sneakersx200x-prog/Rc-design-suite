@@ -34,6 +34,7 @@ class CombinedFootingScreen extends StatefulWidget {
 
 class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   final CombinedFootingProject _project = CombinedFootingProject.shared;
+
   /// The design, or null when the soil report or the grades are missing.
   late CombinedFootingDesign? _d = _project.design();
 
@@ -376,7 +377,9 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       ),
       const SizedBox(height: 18),
       ScheduleBlock(
-        schedule: combinedFootingElementSchedule(CombinedFootingDesign.tryFrom(input)!),
+        schedule: combinedFootingElementSchedule(
+          CombinedFootingDesign.tryFrom(input)!,
+        ),
       ),
     ];
   }

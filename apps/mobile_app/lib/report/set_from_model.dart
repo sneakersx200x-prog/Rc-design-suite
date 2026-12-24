@@ -361,7 +361,10 @@ SetPdfReport setForModel(
               date: date,
               isDemo: isDemo,
               documentTitle: 'Combined footing',
-              meta: const [('Footing', 'not computed'), ('Soil', 'not entered')],
+              meta: const [
+                ('Footing', 'not computed'),
+                ('Soil', 'not entered'),
+              ],
               drawing: (height) => pw.SizedBox(height: height),
               showDrawing: false,
               note:
@@ -580,11 +583,7 @@ SetPdfReport setForModel(
             // The sample footing, with the reference soil and grades it was
             // drawn at: the BOQ's line is the engine's sample.
             combined: CombinedFootingDesign.tryFrom(
-              const CombinedFootingInput(
-                qAllKnm2: 200,
-                fcu: 30,
-                fy: 400,
-              ),
+              const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
             )!,
             wallCount: walls.length,
             storeys: model.floors,

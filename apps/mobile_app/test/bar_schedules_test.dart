@@ -150,7 +150,9 @@ void main() {
   );
 
   test('the combined footing is counted from its own engine', () {
-    final d = CombinedFootingDesign.tryFrom(const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400))!;
+    final d = CombinedFootingDesign.tryFrom(
+      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+    )!;
     final s = combinedFootingElementSchedule(d);
     expect(s.rows[0].count, d.barsLongitudinal);
     expect(s.rows[0].spacingMm, d.barSpacingMm);

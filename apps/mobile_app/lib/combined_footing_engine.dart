@@ -60,8 +60,7 @@ class CombinedFootingInput {
 
   /// What this input is missing, named one at a time.
   List<String> get missing => [
-    if (qAllKnm2 == null)
-      'the allowable bearing pressure from the soil report',
+    if (qAllKnm2 == null) 'the allowable bearing pressure from the soil report',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
   ];
