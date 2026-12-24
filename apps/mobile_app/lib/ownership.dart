@@ -39,6 +39,24 @@ class Ownership {
   // line is in one place, [copyrightAr], and nothing restates it.
   static String get developedByEn => developedByEnLatin;
 
+  /// The credit as the entry screen states it, in one line: his Arabic line
+  /// with the sole-developer claim inside it, where it belongs, rather than as
+  /// a line of its own underneath. The claim is his ("الشيت بتاعي و انا
+  /// المطور الوحيد"), so it stays in the copyright sentence; [copyrightAr]
+  /// remains the source for the name, the honorific and the code.
+  static String get creditAr {
+    const mark = ' — كود: ';
+    final at = copyrightAr.indexOf(mark);
+    if (at < 0) return copyrightAr;
+    return '${copyrightAr.substring(0, at)} — المطور الوحيد$mark'
+        '${copyrightAr.substring(at + mark.length)}';
+  }
+
+  /// The same credit in Latin, with the build at its end: when he sends a
+  /// photograph of a defect, that number is how the build is named.
+  static String get creditEn =>
+      '$developedByEnLatin · v$kAppVersion ($kAppBuild)';
+
   /// The running build, so he can read the version off the screen and say
   /// which build a defect came from.
   static String get version => buildStamp;

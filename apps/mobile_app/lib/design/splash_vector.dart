@@ -136,28 +136,42 @@ class _Credit extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Directionality(
-          textDirection: TextDirection.rtl,
-          child: Text(
-            Ownership.copyrightAr,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 10,
-              height: 1.5,
-              color: primary,
+        // Each credit line is one line at any width: it shrinks to fit rather
+        // than wrapping, so the block stays two lines on a 320 and on a 430.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text(
+              Ownership.creditAr,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.5,
+                color: primary,
+              ),
             ),
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          Ownership.developedByEn,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
-            height: 1.35,
-            color: secondary,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            Ownership.creditEn,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.35,
+              color: secondary,
+            ),
           ),
         ),
       ],
