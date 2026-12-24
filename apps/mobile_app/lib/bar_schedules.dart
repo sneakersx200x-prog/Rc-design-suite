@@ -497,26 +497,26 @@ ElementSchedule columnElementSchedule(
     // No grades, no splice: the row is left out rather than printed at a grade
     // the project never entered.
     if (columnSpliceMm(g.barDiaMm, fcu: fcu, fy: fy) case final splice?)
-    BarScheduleRow(
-      mark: '${g.code}-LP',
-      role: 'column splice',
-      diameterMm: g.barDiaMm,
-      cutMm: 2 * splice,
-      count: g.barCount,
-      shape: ScheduleShape.straight,
-      rule: trf(
-        'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
-        'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
-        '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
-        'one 1040 mm for every diameter, which is this same rule at φ16 only',
-        [
-          sym(g.barDiaMm.toStringAsFixed(0)),
-          sym((splice / 1.3).toStringAsFixed(0)),
-          sym(splice.toStringAsFixed(0)),
-          sym((2 * splice).toStringAsFixed(0)),
-        ],
+      BarScheduleRow(
+        mark: '${g.code}-LP',
+        role: 'column splice',
+        diameterMm: g.barDiaMm,
+        cutMm: 2 * splice,
+        count: g.barCount,
+        shape: ScheduleShape.straight,
+        rule: trf(
+          'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
+          'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
+          '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
+          'one 1040 mm for every diameter, which is this same rule at φ16 only',
+          [
+            sym(g.barDiaMm.toStringAsFixed(0)),
+            sym((splice / 1.3).toStringAsFixed(0)),
+            sym(splice.toStringAsFixed(0)),
+            sym((2 * splice).toStringAsFixed(0)),
+          ],
+        ),
       ),
-    ),
     // A closed link turns a quarter at each hook, and the engine's stirrup
     // length has no bend in it. The bend is real steel, so it is carried as its
     // own row rather than folded into a cut length the engine owns: the

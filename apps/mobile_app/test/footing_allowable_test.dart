@@ -12,7 +12,6 @@ import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/loads_engine.dart';
 
-
 void main() {
   setUp(FootingsProject.resetShared);
 

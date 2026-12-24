@@ -2188,12 +2188,6 @@ class _VerticalRow extends StatelessWidget {
       baseIsolated: input.baseIsolated,
     );
     final etaV = StructuralMaterial.reinforcedConcrete.etaV;
-    final sve = SeismicActions.verticalElastic(
-      t: values.periodS,
-      avg: avg,
-      gammaI: values.gammaI,
-      etaV: etaV,
-    );
     final vv = SeismicActions.verticalBaseShearKN(
       t: values.periodS,
       avg: avg,

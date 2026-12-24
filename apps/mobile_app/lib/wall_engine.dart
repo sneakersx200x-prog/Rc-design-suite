@@ -936,5 +936,6 @@ WallDesign designWall(WallInput w, WallConfig c) {
 /// wall designed on the app's own 30/400 is a wall for another building, so the
 /// call returns no rows and the caller says which input is missing.
 List<WallDesign> designWalls(List<WallInput> walls, WallConfig? config) => [
-  if (config != null) for (final w in walls) designWall(w, config),
+  if (config != null)
+    for (final w in walls) designWall(w, config),
 ];

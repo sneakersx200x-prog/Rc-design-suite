@@ -2476,7 +2476,8 @@ const Map<String, String> _ar = {
   // The walls' two refusals: a project that has not entered the grades designs
   // no wall, and the screen says which input is missing rather than drawing a
   // wall on the app's own numbers.
-  'No wall is drawn: the project has not entered {0}.': 'مفيش حيطة مرسومة: المشروع مادخلش {0}.',
+  'No wall is drawn: the project has not entered {0}.':
+      'مفيش حيطة مرسومة: المشروع مادخلش {0}.',
   'No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.': 'مفيش حيطة متصممة: المشروع مادخلش {0}. والحيطة اللي بتتحسب على رتبة محدش دخلها هي حيطة مبنى تاني.',
 };
 

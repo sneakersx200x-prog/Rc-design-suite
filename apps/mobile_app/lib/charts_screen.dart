@@ -1475,10 +1475,9 @@ class _WallsPanel extends StatelessWidget {
       // and the panel says which input it is waiting for.
       return _Card(
         child: _Line(
-          text: trf(
-            'No wall is drawn: the project has not entered {0}.',
-            ['${materialsFromAppState().unset.join(' and ')}'],
-          ),
+          text: trf('No wall is drawn: the project has not entered {0}.', [
+            '${materialsFromAppState().unset.join(' and ')}',
+          ]),
         ),
       );
     }

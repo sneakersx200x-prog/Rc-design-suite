@@ -283,8 +283,11 @@ void main() {
       model,
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.firstWhere((g) => g.code == 'C5-G1');
-    final row = columnElementSchedule(g, fcu: 30, fy: 400).rows
-        .firstWhere((r) => r.mark.endsWith('-S'));
+    final row = columnElementSchedule(
+      g,
+      fcu: 30,
+      fy: 400,
+    ).rows.firstWhere((r) => r.mark.endsWith('-S'));
     // The engine's own rule, written out: the band is a whole number of storeys,
     // each carrying two confinement lengths at the end spacing and the rest at
     // the middle spacing.

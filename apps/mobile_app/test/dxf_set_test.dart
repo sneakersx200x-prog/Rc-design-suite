@@ -16,15 +16,12 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
-
 import 'schedule_materials_fixture.dart';
 
 import 'wall_fixture.dart';
 
 import 'fixtures/his_project.dart';
 
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
 // The set: the same drawings the element modules make, on one sheet, each in its

@@ -15,8 +15,6 @@ import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/wall_engine.dart';
-import 'package:astruct/walls_screen.dart';
-
 
 import 'pile_cap_fixture.dart';
 
@@ -127,7 +125,10 @@ void main() {
     // where the reader cannot see which of the two it is.
     expect(main.cutMm, closeTo(g.groupHeightM * 1000, 1e-9));
     final splice = s.rows.firstWhere((r) => r.mark.endsWith('-LP'));
-    expect(splice.cutMm, closeTo(2 * columnSpliceMm(g.barDiaMm, fcu: 30, fy: 400)!, 1e-9));
+    expect(
+      splice.cutMm,
+      closeTo(2 * columnSpliceMm(g.barDiaMm, fcu: 30, fy: 400)!, 1e-9),
+    );
     expect(splice.count, g.barCount);
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));

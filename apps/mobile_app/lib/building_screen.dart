@@ -133,7 +133,10 @@ class _SetReportButtonState extends State<_SetReportButton> {
           isDemo: project == null,
           // The project's own walls, designed by the same engine the walls
           // screen uses, so the sheet in the set prints what the screen shows.
-          walls: designWalls(projectWalls() ?? const [], wallConfigFromAppState()),
+          walls: designWalls(
+            projectWalls() ?? const [],
+            wallConfigFromAppState(),
+          ),
           wallConfig: wallConfigFromAppState(),
           covers: coverInputsFromAppState(),
           // What the screens say now against what the designs were built with.

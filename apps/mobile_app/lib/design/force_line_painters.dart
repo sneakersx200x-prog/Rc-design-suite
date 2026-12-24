@@ -326,7 +326,11 @@ class LineDiagramPainter extends CustomPainter {
       ..color = st.grid
       ..strokeWidth = 1;
     canvas.drawLine(Offset(padL, mid), Offset(padL + width, mid), axis);
-    canvas.drawLine(Offset(padL, padT - 8), Offset(padL, mid + height / 2), axis);
+    canvas.drawLine(
+      Offset(padL, padT - 8),
+      Offset(padL, mid + height / 2),
+      axis,
+    );
 
     // The scale: the largest magnitude above the axis, the zero, and the
     // smallest below it, each with the unit on the top one.
@@ -336,8 +340,12 @@ class LineDiagramPainter extends CustomPainter {
     final unitText = _text(unit, st.soft, 7.5);
     top.paint(canvas, Offset(padL - top.width - 4, padT - 12));
     zero.paint(canvas, Offset(padL - zero.width - 4, mid - zero.height / 2));
-    bottom.paint(canvas, Offset(padL - bottom.width - 4, mid + height / 2 - bottom.height));
-    if (unit.isNotEmpty) unitText.paint(canvas, Offset(padL - unitText.width - 4, padT - 22));
+    bottom.paint(
+      canvas,
+      Offset(padL - bottom.width - 4, mid + height / 2 - bottom.height),
+    );
+    if (unit.isNotEmpty)
+      unitText.paint(canvas, Offset(padL - unitText.width - 4, padT - 22));
 
     final path = Path()..moveTo(xOf(points.first.atM), yOf(points.first.value));
     for (final p in points.skip(1)) {

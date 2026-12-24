@@ -35,7 +35,6 @@ class WallsScreen extends StatefulWidget {
   State<WallsScreen> createState() => _WallsScreenState();
 }
 
-
 /// Four walls that show the four states a row can be in: a short wall that
 /// clears both routes, a slender one that still clears, one that is over its
 /// capacity, and one with an input missing.
@@ -121,7 +120,9 @@ class _WallsScreenState extends State<WallsScreen> {
     // four walls with one deliberate missing input is not an empty project.
     _walls = [...(held ?? const <WallInput>[])];
     _isDemo = held == null;
-    _rows = _config == null ? const <WallDesign>[] : designWalls(_walls, _config);
+    _rows = _config == null
+        ? const <WallDesign>[]
+        : designWalls(_walls, _config);
     // Open on the wall that needs attention first: a failure, then a review,
     // then the rest. A list that always opens on row one hides the one that
     // matters.
@@ -222,10 +223,12 @@ class _WallsScreenState extends State<WallsScreen> {
         onTab: (_) {},
         children: [
           Text(
-              trf('No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.', [
-                '${materialsFromAppState().unset.join(' and ')}',
-              ]),
-              style: MTypeSheet.of(context).item.copyWith(height: 1.45)),
+            trf(
+              'No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.',
+              ['${materialsFromAppState().unset.join(' and ')}'],
+            ),
+            style: MTypeSheet.of(context).item.copyWith(height: 1.45),
+          ),
         ],
       );
     }
@@ -604,7 +607,9 @@ class _WallsScreenState extends State<WallsScreen> {
       // What the project holds now, not what this screen remembered: a row
       // another writer added is on the screen the moment it exists.
       _walls = [...(projectWalls() ?? const <WallInput>[])];
-      _rows = _config == null ? const <WallDesign>[] : designWalls(_walls, _config);
+      _rows = _config == null
+          ? const <WallDesign>[]
+          : designWalls(_walls, _config);
       if (_rows.isEmpty) {
         _tab = 0;
         _selected = 0;

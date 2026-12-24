@@ -246,7 +246,10 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
     levels: AppState.instance.levels,
     stairSheet: stair,
     slabSettings: slabSettingsFromAppState(),
-    walls: designWalls(projectWalls() ?? const <WallInput>[], wallConfigFromAppState()),
+    walls: designWalls(
+      projectWalls() ?? const <WallInput>[],
+      wallConfigFromAppState(),
+    ),
     date: stamp,
     isDemo: isDemo,
   );

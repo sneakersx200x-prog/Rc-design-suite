@@ -56,6 +56,7 @@ class InputsPdfReport {
   final ColumnsConfig columns;
   final BeamDesignInputs beam;
   final FootingsConfig footings;
+
   /// The walls' config, or null when the project has not entered the grades it
   /// is built from. Null prints the refusal on the row: a bar size on a page
   /// that names no building is a number the reader will use.

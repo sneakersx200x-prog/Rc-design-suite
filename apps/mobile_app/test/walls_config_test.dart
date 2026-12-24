@@ -30,21 +30,23 @@ void main() {
     expect(wallConfigFromAppState(), isNull);
   });
 
-  test('a project with grades: its own, and the design stresses follow them',
-      () async {
-    final tmp = await Directory.systemTemp.createTemp('walls-config');
-    AppState.instance.store.dispose();
-    AppState.instance.store = ProjectStore(root: tmp);
-    final p = await AppState.instance.store.create('walls');
-    p.setValue('slab', 'fcu', 35);
-    p.setValue('slab', 'fy', 420);
-    AppState.instance.project = p;
+  test(
+    'a project with grades: its own, and the design stresses follow them',
+    () async {
+      final tmp = await Directory.systemTemp.createTemp('walls-config');
+      AppState.instance.store.dispose();
+      AppState.instance.store = ProjectStore(root: tmp);
+      final p = await AppState.instance.store.create('walls');
+      p.setValue('slab', 'fcu', 35);
+      p.setValue('slab', 'fy', 420);
+      AppState.instance.project = p;
 
-    final c = wallConfigFromAppState();
-    expect(c, isNotNull);
-    expect(c!.fcu, 35);
-    expect(c.fy, 420);
-    // 0.67 fcu / 1.5, the sheet's own relation, not a constant of the engine.
-    expect(c.fcd, closeTo(0.67 * 35 / 1.5, 1e-9));
-  });
+      final c = wallConfigFromAppState();
+      expect(c, isNotNull);
+      expect(c!.fcu, 35);
+      expect(c.fy, 420);
+      // 0.67 fcu / 1.5, the sheet's own relation, not a constant of the engine.
+      expect(c.fcd, closeTo(0.67 * 35 / 1.5, 1e-9));
+    },
+  );
 }

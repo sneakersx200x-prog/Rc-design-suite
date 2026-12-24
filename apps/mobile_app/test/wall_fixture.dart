@@ -7,8 +7,6 @@
 
 import 'package:astruct/wall_engine.dart';
 
-import 'wall_fixture.dart';
-
 const WallConfig demoWallConfig = WallConfig(
   fcu: 30,
   fy: 400,

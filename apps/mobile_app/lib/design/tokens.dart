@@ -229,6 +229,7 @@ class SheetPalette {
   /// The dot that says the app works with no connection. It is the one green on
   /// the first screen, and it is a state, not decoration.
   final Color online;
+
   /// The three diagram colours: bending moment, shear and axial force. They are
   /// one set for every drawing in the app - the frame, the influence line, the
   /// continuous beam and the internal-forces screen - so a reader learns the

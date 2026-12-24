@@ -24,7 +24,6 @@ import 'package:astruct/stair_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
-
 import 'schedule_materials_fixture.dart';
 
 import 'pile_cap_fixture.dart';
@@ -179,7 +178,8 @@ void main() {
   // project's too: the beam sheet designs nothing without f_cu and f_y, so the
   // fixture project goes in first and this file's own grades with it.
   installFixtureProject();
-  projectWithMaterials();  final sheets = _sheets();
+  projectWithMaterials();
+  final sheets = _sheets();
 
   test('every sheet was built', () {
     expect(sheets.keys, hasLength(10));

@@ -822,7 +822,13 @@ _ScheduleSet _buildScheduleSet(
     model,
     config: ColumnsConfig(fcu: fcu, fy: fy),
   ).design.groups) {
-    columns.add(columnElementSchedule(g, fcu: materialsFromAppState().fcu, fy: materialsFromAppState().fy));
+    columns.add(
+      columnElementSchedule(
+        g,
+        fcu: materialsFromAppState().fcu,
+        fy: materialsFromAppState().fy,
+      ),
+    );
   }
 
   // The footings are the model's own: one per active column location, from

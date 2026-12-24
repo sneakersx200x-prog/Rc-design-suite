@@ -409,19 +409,28 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     final p = context.palette;
     final t = MTypeSheet.of(context);
     Widget entry(String label, Color colour, DiagramStroke stroke) => Padding(
-          padding: const EdgeInsets.only(right: 14),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(
-              width: 22,
-              height: 8,
-              child: CustomPaint(
-                painter: _LegendStroke(colour: colour, stroke: stroke),
-              ),
+      padding: const EdgeInsets.only(right: 14),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 22,
+            height: 8,
+            child: CustomPaint(
+              painter: _LegendStroke(colour: colour, stroke: stroke),
             ),
-            const SizedBox(width: 5),
-            Text(label, style: t.unit.copyWith(color: p.inkSoft, fontWeight: FontWeight.w700)),
-          ]),
-        );
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: t.unit.copyWith(
+              color: p.inkSoft,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
     return Row(
       key: const ValueKey('diagram-legend'),
       children: [
@@ -783,13 +792,15 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           _InfluenceOf.moment => context.palette.diagramMoment,
           _InfluenceOf.shear => context.palette.diagramShear,
           _InfluenceOf.axial => context.palette.diagramAxial,
-          _InfluenceOf.reactionA || _InfluenceOf.reactionB => context.palette.brand,
+          _InfluenceOf.reactionA ||
+          _InfluenceOf.reactionB => context.palette.brand,
         },
         stroke: switch (_influenceOf) {
           _InfluenceOf.moment => DiagramStroke.solid,
           _InfluenceOf.shear => DiagramStroke.dashed,
           _InfluenceOf.axial => DiagramStroke.dotted,
-          _InfluenceOf.reactionA || _InfluenceOf.reactionB => DiagramStroke.solid,
+          _InfluenceOf.reactionA ||
+          _InfluenceOf.reactionB => DiagramStroke.solid,
         },
         labelEveryPoint: false,
       ),
@@ -925,7 +936,11 @@ class _LegendStroke extends CustomPainter {
         canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
       case DiagramStroke.dashed:
         for (var x = 0.0; x < size.width; x += 9) {
-          canvas.drawLine(Offset(x, y), Offset(math.min(x + 5, size.width), y), paint);
+          canvas.drawLine(
+            Offset(x, y),
+            Offset(math.min(x + 5, size.width), y),
+            paint,
+          );
         }
       case DiagramStroke.dotted:
         for (var x = 1.0; x < size.width; x += 5) {
@@ -935,5 +950,6 @@ class _LegendStroke extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LegendStroke old) => old.colour != colour || old.stroke != stroke;
+  bool shouldRepaint(_LegendStroke old) =>
+      old.colour != colour || old.stroke != stroke;
 }

@@ -5,7 +5,6 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/load_model.dart';
 
-
 import 'fixtures/his_project.dart';
 
 // The chain from the slab to the footing, followed by changing one input.

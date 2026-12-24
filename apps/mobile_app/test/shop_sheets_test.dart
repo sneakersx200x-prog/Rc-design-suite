@@ -12,7 +12,6 @@ import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/footing_engine.dart';
 
-
 import 'dxf_guard.dart';
 
 import 'schedule_materials_fixture.dart';
