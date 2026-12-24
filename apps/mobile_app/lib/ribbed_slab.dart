@@ -8,7 +8,7 @@
 //   6-2-2-1 p.6-14  ribbed: clear space between ribs e ≤ 700 mm;
 //                   rib width b ≥ 100 mm or t/3, whichever is larger;
 //                   topping ts ≥ 50 mm or e/10, whichever is larger.
-//   6-2-2-5 p.6-15  waffle: spacing between rib centres ≤ 1500 mm;
+//   6-2-3 p.6-15     waffle: spacing between rib centres ≤ 1500 mm;
 //                   ts ≥ 50 mm or e/12; b ≥ 100 mm or t/4.
 // A third of the depth in the ribbed slab and a quarter in the waffle: two
 // different numbers for the same dimension in two different slabs, and reading
@@ -35,7 +35,7 @@ enum RibbedKind {
   /// 6-2-2-1: hollow blocks between ribs. Rib width a third of the depth.
   ribbed,
 
-  /// 6-2-2-5: waffle. Rib width a quarter of the depth.
+  /// 6-2-3 p.6-15: waffle. Rib width a quarter of the depth.
   waffle,
 }
 
@@ -107,7 +107,7 @@ class RibbedDimensions {
     final out = <RibLimitFailure>[];
     final clause = kind == RibbedKind.ribbed
         ? '6-2-2-1 p.6-14'
-        : '6-2-2-5 p.6-15';
+        : '6-2-3 p.6-15';
     if (ribSpacingMm > spacingLimitMm) {
       out.add(
         RibLimitFailure(
@@ -227,7 +227,8 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
           'Table (6-2)',
     );
   }
-  // The heavy live load with a complete flange: 6-2-2-3-b-1 sends it to table
+  // The heavy live load with a complete flange: case (ب)(1) of 6-2-2-3
+  // sends it to table
   // (6-3), and (6-3) is the flat slab's minimum thickness table. No α/β is
   // printed for this case, and (6-2-a) is a different assumption.
   return const RibbedTwoWayBranch(

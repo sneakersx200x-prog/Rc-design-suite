@@ -9,7 +9,7 @@ import 'ribbed_slab.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
 // Ribbed and waffle slabs, designed by the app's own module from the engineer's
-// numbers: the dimensional limits of 6-2-2-1 and 6-2-2-5, the branch of
+// numbers: the dimensional limits of 6-2-2-1 and 6-2-3, the branch of
 // 6-2-2-3 that picks the α/β table, the moments, the rib's steel, the topping
 // with its 3 φ6 mesh, and the transverse ribs.
 //
