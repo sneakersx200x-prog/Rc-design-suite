@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
+
+import 'app_frame.dart';
+
 import 'package:astruct/building_model.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_model.dart';
@@ -17,7 +20,7 @@ void main() {
     ySpans: const [6, 6],
     floors: 5,
     slabThicknessM: thicknessM,
-    loads: LoadModel(slabThicknessM: thicknessM),
+    loads: LoadModel.reference(slabThicknessM: thicknessM),
   );
 
   List<ChainFooting> footingsFor(BuildingModel m) => [
@@ -33,19 +36,19 @@ void main() {
 
   test('the self weight is the thickness times 25, not a stored total', () {
     expect(
-      const LoadModel(slabThicknessM: 0.14).slabSelfKnm2,
+      LoadModel.reference(slabThicknessM: 0.14).slabSelfKnm2,
       closeTo(3.5, 1e-9),
     );
     expect(
-      const LoadModel(slabThicknessM: 0.16).slabSelfKnm2,
+      LoadModel.reference(slabThicknessM: 0.16).slabSelfKnm2,
       closeTo(4.0, 1e-9),
     );
     expect(
-      const LoadModel(slabThicknessM: 0.14).factoredKnm2,
+      LoadModel.reference(slabThicknessM: 0.14).factoredKnm2,
       closeTo(12.853, 1e-9),
     );
     expect(
-      const LoadModel(slabThicknessM: 0.16).factoredKnm2,
+      LoadModel.reference(slabThicknessM: 0.16).factoredKnm2,
       closeTo(13.553, 1e-9),
     );
   });
@@ -60,7 +63,7 @@ void main() {
       final b = LoadChain.build(thick, footings: footingsFor(thick));
 
       // +0.7 kN/m2 on every square metre of every floor.
-      expect(b.panelTotalKN - a.panelTotalKN, closeTo(180 * 0.7, 1e-6));
+      expect(b.panelTotalKN! - a.panelTotalKN!, closeTo(180 * 0.7, 1e-6));
       // A beam: its share of the panel grows with the same 0.7.
       final inA = a.arrivingAt('B1').fold(0.0, (x, l) => x + l.loadKN);
       final inB = b.arrivingAt('B1').fold(0.0, (x, l) => x + l.loadKN);
@@ -91,12 +94,14 @@ void main() {
 
   test('the app reads the load from the thickness the project holds', () {
     AppState.instance.startProjectIfNone('thickness test');
+    // The seven loads are his, and the design load is their result: a project
+    // with none of them has no design load at all.
+    enterLoads();
     AppState.instance.setGeometry(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
       floors: 5,
       storeyHeightM: 3.1,
-      designLoadKnm2: 12.853,
       slabThicknessM: 0.16,
     );
     final model = AppState.instance.model;
@@ -108,7 +113,6 @@ void main() {
       ySpans: const [6, 6],
       floors: 5,
       storeyHeightM: 3.1,
-      designLoadKnm2: 12.853,
       slabThicknessM: 0.14,
     );
     expect(AppState.instance.model.designLoadKnm2, closeTo(12.853, 1e-9));

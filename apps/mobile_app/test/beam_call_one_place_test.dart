@@ -32,7 +32,7 @@ void main() {
     final checked = <String>[];
 
     for (final line in model.beamLines) {
-      final design = designBeamLineWithLoads(model, line, fcu: _fcu, fy: _fy);
+      final design = designBeamLineWithLoads(model, line, fcu: _fcu, fy: _fy)!;
       final schedule = beamElementSchedules(model, line, design).first;
       final calls = drawnBeamCalls(schedule);
 

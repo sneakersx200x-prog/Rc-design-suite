@@ -68,7 +68,6 @@ void main() {
       ySpans: [5],
       floors: 2,
       storeyHeightM: 3,
-      designLoadKnm2: 10,
     );
     final b = await store.createWithGeometry(
       name: 'two',
@@ -76,7 +75,6 @@ void main() {
       ySpans: [6],
       floors: 2,
       storeyHeightM: 3,
-      designLoadKnm2: 10,
     );
     expect(a.name, 'one');
     expect(b.name, 'two');

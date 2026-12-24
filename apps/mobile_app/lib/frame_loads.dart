@@ -19,25 +19,39 @@ import 'load_model.dart';
 /// The loads themselves, as the engineer sets them. Every one of these is
 /// editable on the screen and stored on the project.
 class FrameLoadInputs {
+  /// No numbers of its own: every one of them comes from the project's load
+  /// model, which is built from the loads he entered. This class used to carry
+  /// a second copy of all six, so the frame could be loaded from numbers no
+  /// screen showed.
   const FrameLoadInputs({
-    this.slabDeadKnm2 = 3.500,
-    this.finishesDeadKnm2 = 3.395,
-    this.liveKnm2 = 2.000,
-    this.wallKnm = 11.024,
-    this.deadFactor = 1.400,
-    this.liveFactor = 1.600,
+    required this.slabDeadKnm2,
+    required this.finishesDeadKnm2,
+    required this.liveKnm2,
+    required this.wallKnm,
+    required this.deadFactor,
+    required this.liveFactor,
   });
+
+  /// The loads as they stand, or null while one of them is missing: a frame
+  /// loaded from a dead load that is not entered is a frame for another
+  /// building.
+  static FrameLoadInputs? ofLoads(LoadModel l) {
+    final sdl = l.sdlKnm2;
+    final live = l.liveKnm2;
+    if (sdl == null || live == null) return null;
+    return FrameLoadInputs(
+      slabDeadKnm2: l.slabSelfKnm2,
+      finishesDeadKnm2: sdl,
+      liveKnm2: live,
+      wallKnm: l.wallKnm,
+      deadFactor: l.deadFactor,
+      liveFactor: l.liveFactor,
+    );
+  }
 
   /// The same loads the rest of the app designs on: one load model, no second
   /// set of numbers on this screen.
-  factory FrameLoadInputs.fromLoads(LoadModel l) => FrameLoadInputs(
-    slabDeadKnm2: l.slabSelfKnm2,
-    finishesDeadKnm2: l.sdlKnm2,
-    liveKnm2: l.liveKnm2,
-    wallKnm: l.wallKnm,
-    deadFactor: l.deadFactor,
-    liveFactor: l.liveFactor,
-  );
+  factory FrameLoadInputs.fromLoads(LoadModel l) => ofLoads(l)!;
 
   /// The slab's own weight, from its thickness and concrete density.
   final double slabDeadKnm2;
@@ -280,6 +294,10 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
       inputs.deadFactor * inputs.totalDeadKnm2 +
           inputs.liveFactor * inputs.liveKnm2,
     );
+    // The share is what his sheet prints beside the applied one; the applied
+    // line load below does not need it, so a line with no share still gets its
+    // own numbers and says the share is not there.
+    final shareLine = share;
     final trib = alongX
         ? _tributary(ys[index - 1], ys)
         : _tributary(xs[index - 1], xs);
@@ -325,7 +343,9 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
           // The share arrives unfactored, split into its dead and live parts by
           // the live fraction; the factors are applied once, by the line itself.
           slabDeadKnm: perMetre * (1 - liveFrac),
-          hisQKnm: share.fromPanels ? share.shearKNm[k] : perMetre,
+          hisQKnm: shareLine == null
+              ? perMetre
+              : (shareLine.fromPanels ? shareLine.shearKNm[k] : perMetre),
           selfWeightKnm: beamSelfKnm,
           wallKnm: exterior ? inputs.wallKnm : 0,
           liveKnm: perMetre * liveFrac,

@@ -49,7 +49,6 @@ void main() {
         ySpans: const [6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
       // A slab thickness that is not the workbook's, on the model where it now
       // lives, and one load he typed. The other six stay empty.
@@ -94,7 +93,6 @@ void main() {
         ySpans: const [6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
       AppState.instance.setLoad('live', 3.5);
       await AppState.instance.flush();
@@ -152,7 +150,6 @@ void main() {
         ySpans: const [6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
       await AppState.instance.flush();
     });

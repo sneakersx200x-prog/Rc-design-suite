@@ -10,6 +10,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/system/tokens.dart';
 
+import 'loads_fixture.dart';
+
 Future<void> _loadFonts() async {
   for (final entry in {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -34,7 +36,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.light),
-        home: ColumnScreen(model: BuildingModel(designLoadKnm2: 25)),
+        home: ColumnScreen(model: BuildingModel(loads: loadsFor(25))),
       ),
     );
     await tester.pumpAndSettle();

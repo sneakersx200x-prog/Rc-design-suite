@@ -9,6 +9,7 @@ import 'levels.dart';
 import 'loads_engine.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'footing_engine.dart';
 import 'footings_project.dart';
 import 'model_footings.dart';
 import 'model_walls.dart';
@@ -104,7 +105,6 @@ class AppState {
     required List<double> ySpans,
     required int floors,
     required double storeyHeightM,
-    required double designLoadKnm2,
   }) async {
     try {
       final p = await store.createWithGeometry(
@@ -113,7 +113,6 @@ class AppState {
         ySpans: ySpans,
         floors: floors,
         storeyHeightM: storeyHeightM,
-        designLoadKnm2: designLoadKnm2,
       );
       project = p;
       adoptStoredTheme();
@@ -178,7 +177,6 @@ class AppState {
     p.setValue('model', 'columnSideM', 0.50);
     p.setValue('model', 'beamWidthM', 0.25);
     p.setValue('model', 'slabThicknessM', 0.14);
-    p.setValue('model', 'designLoadKnm2', 12.853);
     project = p;
     adoptStoredTheme();
     adoptFootings();
@@ -295,7 +293,6 @@ class AppState {
   BuildingModel _withFootings(BuildingModel m) => BuildingModel(
     xSpans: m.xSpans,
     ySpans: m.ySpans,
-    designLoadKnm2: m.designLoadKnm2,
     loads: m.loads,
     floors: m.floors,
     storeyHeightM: m.storeyHeightM,
@@ -354,11 +351,6 @@ class AppState {
     if (slabThicknessM != null) {
       p.setValue('model', 'slabThicknessM', slabThicknessM);
     }
-    // Written only when the loads gave one: a project with no loads keeps no
-    // design load rather than an old one.
-    if (designLoadKnm2 != null) {
-      p.setValue('model', 'designLoadKnm2', designLoadKnm2);
-    }
     store.saveSoon(p);
     _bump();
   }
@@ -405,17 +397,12 @@ class AppState {
   List<double> numbers(String module, String key, List<double> fallback) =>
       project?.numbers(module, key, fallback) ?? fallback;
 
-  /// The project's one load model, read from the project and written back
-  /// through [setLoad] so every screen sees the same loads.
-  LoadModel get loads => LoadModel(
-    // The self weight is not read from a stored number: it follows the slab
-    // thickness this project holds, so a thicker slab is a heavier one on
-    // every screen that carries a load.
+  /// The project's one load model: the seven inputs of the Loads screen, the
+  /// model's slab thickness, and the code's factors. Nothing here is read from
+  /// a second key of its own: the loads have one home, and this is it built.
+  LoadModel get loads => LoadModel.of(
+    loadsInputs,
     slabThicknessM: number('model', 'slabThicknessM', 0.14),
-    sdlKnm2: number('loads', 'sdl', 3.395),
-    liveKnm2: number('loads', 'live', 2.000),
-    deadFactor: number('loads', 'deadFactor', 1.400),
-    liveFactor: number('loads', 'liveFactor', 1.600),
     wallKnm2: number('loads', 'wallKnm2', 11.024 / 2.96),
     wallHeightM: number('loads', 'wallHeight', 2.96),
   );
@@ -487,9 +474,18 @@ class AppState {
 
   /// The deepest footing the footings design produced, in metres: the thickness
   /// the top-of-footing level is built from.
-  double get deepestFootingThicknessM {
+  /// The thickness of the deepest footing the project designs, or null while
+  /// it designs none.
+  ///
+  /// It used to answer 0.60 when there was no design, and that 0.60 was the
+  /// assumed thickness the engine starts from, not a footing: the levels then
+  /// printed a top of footing 114 mm below the one the design gives, and the
+  /// column length with it. A number that reads as designed may not be a
+  /// default, so a project with no allowable bearing pressure has no footing
+  /// thickness and the levels say so.
+  double? get deepestFootingThicknessM {
     final d = FootingsProject.shared.design();
-    if (d.results.isEmpty) return 0.60;
+    if (d.results.isEmpty) return null;
     return d.maxThicknessMm / 1000.0;
   }
 
@@ -604,7 +600,12 @@ class AppState {
   /// with the footings the footings screen designed under it. One graph, so a
   /// screen that shows a column's load shows the load the beams gave it.
   LoadChain get loadChain {
-    final design = FootingsProject.shared.design();
+    // No design load: no footing is designed. A footing sized on a load the
+    // project does not have is a footing for another building, and the chain
+    // says the load is missing instead of starting from one.
+    final design = loadsResult == null
+        ? FootingsDesign(FootingsProject.shared.config, const [])
+        : FootingsProject.shared.design();
     final footings = <ChainFooting>[];
     for (final r in design.results) {
       final n = columnNumberIn(r.code);

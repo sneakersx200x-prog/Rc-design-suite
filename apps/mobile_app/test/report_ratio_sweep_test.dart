@@ -74,7 +74,7 @@ void main() {
         model,
         line,
         columnWidthM: model.columnSideM,
-      );
+      )!;
       sheets++;
       final r = BeamPdfReport(
         projectName: 'Sweep',

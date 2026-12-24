@@ -50,7 +50,7 @@ void main() {
     final model = BuildingModel();
     var designed = 0;
     for (final line in model.beamLines) {
-      final d = designBeamLineWithLoads(model, line).design;
+      final d = designBeamLineWithLoads(model, line)!.design;
       if (d.depthMm <= 0) continue;
       designed++;
       expect(

@@ -33,7 +33,6 @@ void main() {
       ySpans: [6, 6],
       floors: 5,
       storeyHeightM: 3.1,
-      designLoadKnm2: 12.853,
     );
     final b = await store.createWithGeometry(
       name: 'second',
@@ -41,7 +40,6 @@ void main() {
       ySpans: [7],
       floors: 3,
       storeyHeightM: 3.0,
-      designLoadKnm2: 11.0,
     );
     final list = await store.list();
     expect(list.map((p) => p.name), containsAll(<String>['first', 'second']));
@@ -60,7 +58,6 @@ void main() {
         ySpans: [6, 6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
       AppState.instance.project = p;
       // The kind of edit a screen makes.
@@ -103,7 +100,6 @@ void main() {
       ySpans: [5],
       floors: 2,
       storeyHeightM: 3.0,
-      designLoadKnm2: 10,
     );
     AppState.instance.project = p;
     AppState.instance.setLanguage('ar');

@@ -49,7 +49,9 @@ void main() {
       expect(Units.newton.from(s), closeTo(1500, 1e-9));
     });
     test('multiplying stress by area gives force', () {
-      final f = Units.megapascal.of(13.4).multiply(Units.squareMillimetre.of(1000));
+      final f = Units.megapascal
+          .of(13.4)
+          .multiply(Units.squareMillimetre.of(1000));
       expect(f.dimension, Dimension.force);
       expect(Units.kilonewton.from(f), closeTo(13.4, 1e-9));
     });
@@ -57,8 +59,10 @@ void main() {
       expect(() => Units.newton.of(1) / 0, throwsArgumentError);
     });
     test('comparing across dimensions throws', () {
-      expect(() => Units.newton.of(1).equalsWithin(Units.metre.of(1), 0.1),
-          throwsArgumentError);
+      expect(
+        () => Units.newton.of(1).equalsWithin(Units.metre.of(1), 0.1),
+        throwsArgumentError,
+      );
     });
   });
 }

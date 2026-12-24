@@ -20,7 +20,7 @@ void main() {
   });
 
   test('the beam card carries that same line', () {
-    final d = designBeamLineWithLoads(model, x1).design;
+    final d = designBeamLineWithLoads(model, x1)!.design;
     expect(d.fireLine, contains('25 mm'));
     expect(d.fireLine, contains('30 mm'));
     expect(
@@ -32,7 +32,7 @@ void main() {
 
   test('raising his beam cover alone clears it, and nothing else moves', () {
     final raised = const CoverInputs().withValue('beam', 30);
-    final d = designBeamLineWithLoads(model, x1).design;
+    final d = designBeamLineWithLoads(model, x1)!.design;
     expect(raised.beam.meetsOnPlainCover, isTrue);
     expect(const CoverInputs().beam.meetsOnPlainCover, isFalse);
     // The design itself is unchanged: the cover is a check, not an input to the

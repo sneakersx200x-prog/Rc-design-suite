@@ -44,22 +44,28 @@ class Ecp203Materials {
     }
     final v = kFcd * fcuMpa / gammaC;
     final trace = [
-      TraceStep('fcd', 'k_fcd * fcu / gamma_c',
-          value: '${v.toStringAsFixed(6)} MPa',
-          reference: 'Loads!C5; Tables!C7, C11'),
+      TraceStep(
+        'fcd',
+        'k_fcd * fcu / gamma_c',
+        value: '${v.toStringAsFixed(6)} MPa',
+        reference: 'Loads!C5; Tables!C7, C11',
+      ),
     ];
     if (!isFcuTabulated(fcuMpa)) {
       return CalcResult.review(
-          'fcu = $fcuMpa MPa is outside the tabulated 20–45 MPa range; the '
-          'strength relation still applies but the code tables do not cover it',
-          value: v,
-          codeReference: 'ECP 203-2025 ch.4 materials',
-          trace: trace);
-    }
-    return CalcResult.pass(v,
-        reason: 'fcd computed from fcu',
+        'fcu = $fcuMpa MPa is outside the tabulated 20–45 MPa range; the '
+        'strength relation still applies but the code tables do not cover it',
+        value: v,
         codeReference: 'ECP 203-2025 ch.4 materials',
-        trace: trace);
+        trace: trace,
+      );
+    }
+    return CalcResult.pass(
+      v,
+      reason: 'fcd computed from fcu',
+      codeReference: 'ECP 203-2025 ch.4 materials',
+      trace: trace,
+    );
   }
 
   /// Design yield strength of reinforcement, MPa: `fy / gamma_s`
@@ -70,21 +76,28 @@ class Ecp203Materials {
     }
     final v = fyMpa / gammaS;
     final trace = [
-      TraceStep('fyd', 'fy / gamma_s',
-          value: '${v.toStringAsFixed(6)} MPa', reference: 'Loads!C6; Tables!C8'),
+      TraceStep(
+        'fyd',
+        'fy / gamma_s',
+        value: '${v.toStringAsFixed(6)} MPa',
+        reference: 'Loads!C6; Tables!C8',
+      ),
     ];
     if (!verifiedFyGrades.contains(fyMpa)) {
       return CalcResult.review(
-          'fy = $fyMpa MPa is not one of the grades the workbook tables carry '
-          '(${verifiedFyGrades.join(", ")}); fyd is still fy/gamma_s',
-          value: v,
-          codeReference: 'ECP 203-2025 ch.4',
-          trace: trace);
-    }
-    return CalcResult.pass(v,
-        reason: 'fyd computed from fy',
+        'fy = $fyMpa MPa is not one of the grades the workbook tables carry '
+        '(${verifiedFyGrades.join(", ")}); fyd is still fy/gamma_s',
+        value: v,
         codeReference: 'ECP 203-2025 ch.4',
-        trace: trace);
+        trace: trace,
+      );
+    }
+    return CalcResult.pass(
+      v,
+      reason: 'fyd computed from fy',
+      codeReference: 'ECP 203-2025 ch.4',
+      trace: trace,
+    );
   }
 
   /// Secant modulus of concrete, MPa: `Ec = 4400 * sqrt(fcu)`
@@ -95,18 +108,26 @@ class Ecp203Materials {
     }
     final v = ecCoefficient * _sqrt(fcuMpa);
     final trace = [
-      TraceStep('Ec', 'ec_k * sqrt(fcu)',
-          value: '${v.toStringAsFixed(6)} MPa', reference: 'Loads!C13; Tables!C14'),
+      TraceStep(
+        'Ec',
+        'ec_k * sqrt(fcu)',
+        value: '${v.toStringAsFixed(6)} MPa',
+        reference: 'Loads!C13; Tables!C14',
+      ),
     ];
     if (!isFcuTabulated(fcuMpa)) {
       return CalcResult.review(
-          'fcu = $fcuMpa MPa is outside the tabulated range',
-          value: v, trace: trace);
+        'fcu = $fcuMpa MPa is outside the tabulated range',
+        value: v,
+        trace: trace,
+      );
     }
-    return CalcResult.pass(v,
-        reason: 'Ec computed from fcu',
-        codeReference: 'ECP 203-2025 ch.4 materials',
-        trace: trace);
+    return CalcResult.pass(
+      v,
+      reason: 'Ec computed from fcu',
+      codeReference: 'ECP 203-2025 ch.4 materials',
+      trace: trace,
+    );
   }
 
   /// `sqrt(fcu / gamma_c)`, used throughout the Loads sheet as `sq_fc`
@@ -117,10 +138,14 @@ class Ecp203Materials {
     }
     final v = _sqrt(fcuMpa / gammaC);
     return CalcResult.pass(
-        Units.megapascal.of(v).multiply(Units.megapascal.of(1)).divide(Units.megapascal.of(1)),
-        reason: 'sqrt(fcu/gamma_c) = ${v.toStringAsFixed(6)}',
-        codeReference: 'Loads!C8',
-        trace: [TraceStep('sq_fc', 'sqrt(fcu/gamma_c)', value: '$v')]);
+      Units.megapascal
+          .of(v)
+          .multiply(Units.megapascal.of(1))
+          .divide(Units.megapascal.of(1)),
+      reason: 'sqrt(fcu/gamma_c) = ${v.toStringAsFixed(6)}',
+      codeReference: 'Loads!C8',
+      trace: [TraceStep('sq_fc', 'sqrt(fcu/gamma_c)', value: '$v')],
+    );
   }
 
   /// Neutral-axis depth ratio at the balanced condition,
@@ -132,11 +157,19 @@ class Ecp203Materials {
     }
     final f = fyd.value!;
     final v = 0.003 * esMpa / (0.003 * esMpa + f);
-    return CalcResult.pass(v,
-        reason: 'balanced neutral-axis ratio',
-        codeReference: 'ECP 203-2025 ch.4',
-        trace: [TraceStep('xi_b', '0.003*Es/(0.003*Es+fyd)', value: '$v',
-            reference: 'Loads!C14')]);
+    return CalcResult.pass(
+      v,
+      reason: 'balanced neutral-axis ratio',
+      codeReference: 'ECP 203-2025 ch.4',
+      trace: [
+        TraceStep(
+          'xi_b',
+          '0.003*Es/(0.003*Es+fyd)',
+          value: '$v',
+          reference: 'Loads!C14',
+        ),
+      ],
+    );
   }
 
   static double _sqrt(double x) {

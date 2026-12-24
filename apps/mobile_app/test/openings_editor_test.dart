@@ -15,11 +15,13 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('openings test');
-    // The soil stage hangs off the column length, which hangs off the survey.
+    // The soil stage hangs off the column length, which hangs off the survey,
+    // and off the design load, which is the loads' own result.
     enterSurvey();
-    // The soil carries 250 kPa: without an allowable bearing the footings design
-    // refuses, and the top-of-footing level falls back on the app's own 0.60 m
-    // instead of his sheet's 714 mm.
+    enterLoads();
+    // The column length is measured from the top of the footing, and the
+    // footing is a design: it needs the allowable bearing pressure from the
+    // soil report before it has a thickness at all.
     FootingsProject.shared.setAllowableBearing(250);
     AppState.instance.setOpenings(const []);
     final before = AppState.instance.loadChain;
@@ -49,7 +51,7 @@ void main() {
     final after = AppState.instance.loadChain;
     expect(after.openingAreaM2, closeTo(4.0, 1e-9));
     expect(after.panelAreaM2, closeTo(176.0, 1e-9));
-    final perFloorDrop = before.panelTotalKN - after.panelTotalKN;
+    final perFloorDrop = before.panelTotalKN! - after.panelTotalKN!;
     expect(perFloorDrop, closeTo(4.0 * 12.853, 1e-6));
     // The soil takes the same drop over five floors.
     expect(
@@ -63,10 +65,7 @@ void main() {
   ) async {
     AppState.instance.startProjectIfNone('slope test');
     enterSurvey();
-    // The soil carries 250 kPa: without an allowable bearing the footings design
-    // refuses, and the top-of-footing level falls back on the app's own 0.60 m
-    // instead of his sheet's 714 mm.
-    FootingsProject.shared.setAllowableBearing(250);
+    enterLoads();
     AppState.instance.touch('levels', 'slopeX', 0.0);
     expect(
       AppState.instance.levels.columnLengthAt(0, 0),

@@ -42,7 +42,6 @@ void main() {
         ySpans: const [6, 6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 10,
       );
       await AppState.instance.flush();
     });
@@ -93,7 +92,7 @@ void main() {
             l,
             columnWidthM: m.columnSideM,
             firePeriodHours: AppState.instance.beamFirePeriodHours,
-          ),
+          )!,
         ),
     ];
 

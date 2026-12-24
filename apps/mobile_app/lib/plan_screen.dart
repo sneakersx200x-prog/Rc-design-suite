@@ -218,7 +218,7 @@ class PlanScreenState extends State<PlanScreen> {
     return BuildingModel(
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
-      designLoadKnm2: _designLoad,
+      loads: AppState.instance.loads,
       floors: int.tryParse(_floors.text.trim()) ?? 1,
       storeyHeightM: parseNumber(_storey.text) ?? 3.1,
       // One height per storey, from the single field while the building has one
@@ -382,8 +382,9 @@ class PlanScreenState extends State<PlanScreen> {
           title:
               '${sizePair((p.x1 - p.x0).toStringAsFixed(1), (p.y1 - p.y0).toStringAsFixed(1))} m',
           detail:
-              '${p.areaM2.toStringAsFixed(2)} m²  ·  ${p.loadKN.toStringAsFixed(1)} kN on the panel',
-          value: p.loadKN.toStringAsFixed(1),
+              '${p.areaM2.toStringAsFixed(2)} m²  ·  '
+              '${p.loadKN == null ? "no design load" : "${p.loadKN!.toStringAsFixed(1)} kN on the panel"}',
+          value: p.loadKN == null ? '—' : p.loadKN!.toStringAsFixed(1),
           unit: 'kN',
         ),
       if (panels.length > 6)
@@ -409,8 +410,10 @@ class PlanScreenState extends State<PlanScreen> {
           // what it is and is never used as a design value.
           detail:
               'tributary ${line.beams.first.tributaryWidthM.toStringAsFixed(2)} m  ·  '
-              'wL²/8 = ${line.beams.first.simpleMomentKNm.toStringAsFixed(1)} kN·m, a simple-span estimate only',
-          value: line.lineLoadKNm.toStringAsFixed(2),
+              'wL²/8 = ${line.beams.first.simpleMomentKNm == null ? "not read" : "${line.beams.first.simpleMomentKNm!.toStringAsFixed(1)} kN·m"}, a simple-span estimate only',
+          value: line.lineLoadKNm == null
+              ? '—'
+              : line.lineLoadKNm!.toStringAsFixed(2),
           unit: 'kN/m',
           onTap: () => Navigator.of(
             context,
@@ -583,7 +586,6 @@ class PlanScreenState extends State<PlanScreen> {
               ySpans: _model.ySpans,
               floors: _model.floors,
               storeyHeightM: _model.storeyHeightM,
-              designLoadKnm2: _model.designLoadKnm2,
               stair: _stair == null
                   ? const <double>[]
                   : <double>[_stair!.$1.toDouble(), _stair!.$2.toDouble()],
@@ -772,7 +774,7 @@ class PlanScreenState extends State<PlanScreen> {
       Text(
         '${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
         '${m.floors} floors ${m.storeysDiffer ? "at ${m.heightsM.map((h) => h.toStringAsFixed(1)).join(" / ")}" : "at ${m.storeyHeightM.toStringAsFixed(1)}"} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
-        'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
+        'design load ${m.designLoadKnm2 == null ? "not entered" : "${m.designLoadKnm2!.toStringAsFixed(3)} kN/m²"}',
         style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
       ),
       const SizedBox(height: 20),
@@ -781,8 +783,8 @@ class PlanScreenState extends State<PlanScreen> {
       for (final c in cols)
         _ColumnRow(
           c: c,
-          perFloor: m.loadPerFloorOn(c),
-          base: m.loadAtBaseOn(c),
+          perFloor: m.loadPerFloorOn(c) ?? 0,
+          base: m.loadAtBaseOn(c) ?? 0,
           floors: m.floors,
         ),
       const SizedBox(height: 8),

@@ -16,7 +16,7 @@ void main() {
   test('the beam DXF carries the design it was drawn from', () {
     final model = hisProject().model;
     final line = model.beamLines.first;
-    final design = designBeamLineWithLoads(model, line);
+    final design = designBeamLineWithLoads(model, line)!;
 
     final doc = BeamDxf(
       line: line,

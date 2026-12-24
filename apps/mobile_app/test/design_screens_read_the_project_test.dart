@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
+
+import 'app_frame.dart';
+
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/project_store.dart';
 
@@ -41,10 +44,12 @@ void main() {
         ySpans: const [6, 6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
-      await AppState.instance.store.flush(p);
       AppState.instance.project = p;
+      // The loads are entered on the open project: the design load is their
+      // result now, and a project with none designs nothing.
+      enterLoads();
+      await AppState.instance.store.flush(p);
 
       final before = convergeColumns(AppState.instance.model).design;
       final beforeAs = before.groups.map((g) => g.asProvidedMm2).toList();
@@ -87,10 +92,10 @@ void main() {
         ySpans: const [6, 6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
-      await AppState.instance.store.flush(p);
       AppState.instance.project = p;
+      enterLoads();
+      await AppState.instance.store.flush(p);
 
       final plain = convergeColumns(AppState.instance.model).design;
       final code = plain.groups.first.code;

@@ -158,7 +158,7 @@ void main() {
 
     await tester.tap(find.text('Totals').last);
     await tester.pumpAndSettle();
-    expect(find.text(chain.panelTotalKN.toStringAsFixed(2)), findsWidgets);
+    expect(find.text(chain.panelTotalKN!.toStringAsFixed(2)), findsWidgets);
     await expectLater(
       find.byType(LoadChainScreen),
       matchesGoldenFile('${dir.path}/load_chain_totals.png'),

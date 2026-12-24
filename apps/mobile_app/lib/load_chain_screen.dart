@@ -6,6 +6,7 @@ import 'design/tokens.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
 import 'load_chain.dart';
+import 'l10n.dart';
 
 // The load chain screen: one graph, read from two ends.
 //
@@ -35,6 +36,31 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
   @override
   Widget build(BuildContext context) {
     final chain = AppState.instance.loadChain;
+    // A chain with no elements has nothing to draw, and this screen indexes the
+    // first column and the first panel. The chain starts at the loads, so until
+    // they are entered there is no edge to show: the screen names the missing
+    // input instead of throwing on an empty list.
+    if (chain.elements.isEmpty) {
+      return Scaffold(
+        backgroundColor: context.palette.ground,
+        appBar: AppBar(
+          backgroundColor: context.palette.ground,
+          elevation: 0,
+          foregroundColor: context.palette.ink,
+          title: Text(tr('Load chain')),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'The chain is not drawn: '
+            '${AppState.instance.model.designLoadMissing ?? "the model has no elements"}. '
+            'Enter the loads on the Loads screen and the chain builds itself '
+            'from them.',
+            style: TextStyle(color: context.palette.review, height: 1.5),
+          ),
+        ),
+      );
+    }
     final diff = chain.differenceKN;
     final conserved = chain.conserved;
     final unfounded = chain.noPathKN > LoadChain.toleranceKN;
@@ -176,25 +202,31 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             ),
             SheetValue(
               label: 'Finishes, partitions, plaster',
-              value: chain.loads!.sdlKnm2.toStringAsFixed(3),
+              value: chain.loads!.sdlKnm2 == null
+                  ? 'not entered'
+                  : chain.loads!.sdlKnm2!.toStringAsFixed(3),
               unit: 'kN/m2',
               source: 'an input, not computed here',
             ),
             SheetValue(
               label: 'Live load',
-              value: chain.loads!.liveKnm2.toStringAsFixed(3),
+              value: chain.loads!.liveKnm2 == null
+                  ? 'not entered'
+                  : chain.loads!.liveKnm2!.toStringAsFixed(3),
               unit: 'kN/m2',
               source: 'an input, not computed here',
             ),
           ],
           SheetValue(
             label: 'Areal design load',
-            value: chain.arealKNm2.toStringAsFixed(3),
+            value: chain.arealKNm2 == null
+                ? 'not entered'
+                : chain.arealKNm2!.toStringAsFixed(3),
             unit: 'kN/m2',
-            source: chain.loads == null
-                ? 'the Loads screen'
-                : '1.4 x ${chain.loads!.totalDeadKnm2.toStringAsFixed(3)} dead '
-                      '+ 1.6 x ${chain.loads!.liveKnm2.toStringAsFixed(3)} live',
+            source: chain.arealKNm2 == null
+                ? 'the Loads screen has a box empty, so there is no design load'
+                : '1.4 x ${chain.loads!.totalDeadKnm2!.toStringAsFixed(3)} dead '
+                      '+ 1.6 x ${chain.loads!.liveKnm2!.toStringAsFixed(3)} live',
           ),
           SheetValue(
             label: 'Area of holes in the floors',
@@ -212,7 +244,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ),
           SheetValue(
             label: 'Into the slabs, one floor',
-            value: chain.panelTotalKN.toStringAsFixed(2),
+            value: chain.panelTotalKN == null
+                ? 'not read'
+                : chain.panelTotalKN!.toStringAsFixed(2),
             unit: 'kN',
             source: 'area x areal load',
           ),
@@ -239,7 +273,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ),
           SheetValue(
             label: 'Difference, in less out',
-            value: diff.toStringAsFixed(6),
+            value: diff == null ? 'not read' : diff.toStringAsFixed(6),
             unit: 'kN',
             state: conserved == null
                 ? 'NOT CHECKED'
@@ -469,7 +503,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         label: 'Load, one floor',
         value: perFloor.toStringAsFixed(2),
         unit: 'kN',
-        source: 'area x ${chain.arealKNm2.toStringAsFixed(3)} kN/m2',
+        source: chain.arealKNm2 == null
+            ? 'no design load'
+            : 'area x ${chain.arealKNm2!.toStringAsFixed(3)} kN/m2',
       ),
       SheetValue(
         label: 'Load at the base',
@@ -532,7 +568,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         label: 'Load, one floor',
         value: leaving.fold(0.0, (a, l) => a + l.loadKN).toStringAsFixed(2),
         unit: 'kN',
-        source: 'area x ${chain.arealKNm2.toStringAsFixed(3)} kN/m2',
+        source: chain.arealKNm2 == null
+            ? 'no design load'
+            : 'area x ${chain.arealKNm2!.toStringAsFixed(3)} kN/m2',
       ),
       const SizedBox(height: 6),
       const SectionLabel('Which beams take it', trailing: 'EDGES'),

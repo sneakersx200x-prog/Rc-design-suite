@@ -21,12 +21,15 @@ void main() {
       expect(Ecp203Anchorage.ldTens(400, 60).value, 40);
     });
 
-    test('a 500 grade returns REVIEW, never a guessed row (known defect D7)', () {
-      final r = Ecp203Anchorage.ldTens(500, 30);
-      expect(r.status, CalcStatus.review);
-      expect(r.value, isNull);
-      expect(r.reason, contains('no verified row above 420'));
-    });
+    test(
+      'a 500 grade returns REVIEW, never a guessed row (known defect D7)',
+      () {
+        final r = Ecp203Anchorage.ldTens(500, 30);
+        expect(r.status, CalcStatus.review);
+        expect(r.value, isNull);
+        expect(r.reason, contains('no verified row above 420'));
+      },
+    );
 
     test('fcu outside the tabulated bands returns REVIEW', () {
       expect(Ecp203Anchorage.ldTens(400, 50).status, CalcStatus.review);
@@ -40,7 +43,10 @@ void main() {
   group('development length', () {
     test('fy = 400, fcu = 30, 16 mm bar gives 800 mm (Beams!FL8)', () {
       final r = Ecp203Anchorage.developmentLengthMm(
-          fyMpa: 400, fcuMpa: 30, barDiameterMm: 16);
+        fyMpa: 400,
+        fcuMpa: 30,
+        barDiameterMm: 16,
+      );
       expect(r.status, CalcStatus.pass);
       expect(r.value, closeTo(800, 1e-9));
       expect(r.reason, contains('ld_tens*d_b'));
@@ -48,24 +54,33 @@ void main() {
 
     test('the 300 mm floor governs small bars', () {
       final r = Ecp203Anchorage.developmentLengthMm(
-          fyMpa: 240, fcuMpa: 30, barDiameterMm: 6);
+        fyMpa: 240,
+        fcuMpa: 30,
+        barDiameterMm: 6,
+      );
       expect(r.value, closeTo(300, 1e-9));
       expect(r.reason, contains('300 mm'));
     });
 
     test('a 500 grade propagates REVIEW through the length', () {
       final r = Ecp203Anchorage.developmentLengthMm(
-          fyMpa: 500, fcuMpa: 30, barDiameterMm: 16);
+        fyMpa: 500,
+        fcuMpa: 30,
+        barDiameterMm: 16,
+      );
       expect(r.status, CalcStatus.review);
       expect(r.value, isNull);
     });
 
     test('zero bar diameter is INVALID INPUT', () {
       expect(
-          Ecp203Anchorage.developmentLengthMm(
-                  fyMpa: 400, fcuMpa: 30, barDiameterMm: 0)
-              .status,
-          CalcStatus.invalidInput);
+        Ecp203Anchorage.developmentLengthMm(
+          fyMpa: 400,
+          fcuMpa: 30,
+          barDiameterMm: 0,
+        ).status,
+        CalcStatus.invalidInput,
+      );
     });
   });
 }

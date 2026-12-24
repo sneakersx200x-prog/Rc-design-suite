@@ -38,7 +38,6 @@ void main() {
         ySpans: const [6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
       AppState.instance.touch('slab', 'thickness', 140.0);
     });

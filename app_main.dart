@@ -50,20 +50,27 @@ abstract class _Base extends CustomPainter {
   void dimText(Canvas c, String text, Offset at, {double size = 8.5}) {
     final tp = TextPainter(
       text: TextSpan(
-          text: text,
-          style: TextStyle(
-              color: kDimLine,
-              fontSize: size,
-              height: 1,
-              fontFamily: 'Roboto')),
+        text: text,
+        style: TextStyle(
+          color: kDimLine,
+          fontSize: size,
+          height: 1,
+          fontFamily: 'Roboto',
+        ),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(c, at);
   }
 
   /// A dimension line with arrowheads at both ends.
-  void dimLine(Canvas c, Offset a, Offset b, String label,
-      {bool horizontal = true}) {
+  void dimLine(
+    Canvas c,
+    Offset a,
+    Offset b,
+    String label, {
+    bool horizontal = true,
+  }) {
     final p = strokeOf(kDimLine, 0.9);
     c.drawLine(a, b, p);
     const k = 3.0;
@@ -72,7 +79,11 @@ abstract class _Base extends CustomPainter {
       c.drawLine(a, a + const Offset(k, k / 2), p);
       c.drawLine(b, b + const Offset(-k, -k / 2), p);
       c.drawLine(b, b + const Offset(-k, k / 2), p);
-      dimText(c, label, Offset((a.dx + b.dx) / 2 - label.length * 2.4, a.dy - 11));
+      dimText(
+        c,
+        label,
+        Offset((a.dx + b.dx) / 2 - label.length * 2.4, a.dy - 11),
+      );
     } else {
       c.drawLine(a, a + const Offset(-k / 2, k), p);
       c.drawLine(a, a + const Offset(k / 2, k), p);
@@ -104,17 +115,29 @@ class SlabSectionPainter extends _Base {
 
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .20, s.height * .30, s.width * .86, s.height * .62);
+    final r = Rect.fromLTRB(
+      s.width * .20,
+      s.height * .30,
+      s.width * .86,
+      s.height * .62,
+    );
     // concrete mass
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var x = r.left + 4; x < r.right; x += 9) {
-      c.drawLine(Offset(x, r.bottom), Offset(x + 5, r.bottom - 6),
-          strokeOf(kConcreteLine, 0.6));
+      c.drawLine(
+        Offset(x, r.bottom),
+        Offset(x + 5, r.bottom - 6),
+        strokeOf(kConcreteLine, 0.6),
+      );
     }
     // cover face
     final coverY = r.bottom - (coverMm == null ? 0 : 4);
-    c.drawLine(Offset(r.left, coverY), Offset(r.right, coverY), strokeOf(kCoverFace, 1.6));
+    c.drawLine(
+      Offset(r.left, coverY),
+      Offset(r.right, coverY),
+      strokeOf(kCoverFace, 1.6),
+    );
     // main bars on the bottom layer
     final barY = coverY - 3;
     final spacing = spacingMm;
@@ -125,20 +148,38 @@ class SlabSectionPainter extends _Base {
       }
     } else {
       for (var i = 1; i <= 6; i++) {
-        c.drawCircle(Offset(r.left + r.width * i / 7, barY), 2.2, fillOf(kMainBar));
+        c.drawCircle(
+          Offset(r.left + r.width * i / 7, barY),
+          2.2,
+          fillOf(kMainBar),
+        );
       }
     }
     if (!showDimensions) return;
     // dimensions
-    dimLine(c, Offset(r.left - 10, r.top), Offset(r.left - 10, r.bottom),
-        thicknessMm == null ? 't ?' : 't ${_n(thicknessMm!)}',
-        horizontal: false);
-    dimLine(c, Offset(r.right - 30, r.bottom + 14), Offset(r.right, r.bottom + 14),
-        coverMm == null ? 'cover ?' : _n(coverMm!));
-    dimText(c, barDiameterMm == null ? 'db ?' : 'db ${_n(barDiameterMm!)}',
-        Offset(r.left + 4, r.top - 12));
-    dimText(c, spacing == null ? 's —' : 's ${_n(spacing)}',
-        Offset(r.right - 44, r.bottom + 22));
+    dimLine(
+      c,
+      Offset(r.left - 10, r.top),
+      Offset(r.left - 10, r.bottom),
+      thicknessMm == null ? 't ?' : 't ${_n(thicknessMm!)}',
+      horizontal: false,
+    );
+    dimLine(
+      c,
+      Offset(r.right - 30, r.bottom + 14),
+      Offset(r.right, r.bottom + 14),
+      coverMm == null ? 'cover ?' : _n(coverMm!),
+    );
+    dimText(
+      c,
+      barDiameterMm == null ? 'db ?' : 'db ${_n(barDiameterMm!)}',
+      Offset(r.left + 4, r.top - 12),
+    );
+    dimText(
+      c,
+      spacing == null ? 's —' : 's ${_n(spacing)}',
+      Offset(r.right - 44, r.bottom + 22),
+    );
   }
 
   static String _n(double v) =>
@@ -160,7 +201,12 @@ class BeamSectionPainter extends _Base {
   final double? depthMm;
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .16, s.height * .22, s.width * .84, s.height * .78);
+    final r = Rect.fromLTRB(
+      s.width * .16,
+      s.height * .22,
+      s.width * .84,
+      s.height * .78,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     c.drawRect(r.deflate(3), strokeOf(kCoverFace, 1.4));
@@ -175,7 +221,12 @@ class BeamSectionPainter extends _Base {
       c.drawCircle(p, 2.4, fillOf(kMainBar));
     }
     if (widthMm != null) {
-      dimLine(c, Offset(r.left, r.bottom + 12), Offset(r.right, r.bottom + 12), widthMm!.toStringAsFixed(0));
+      dimLine(
+        c,
+        Offset(r.left, r.bottom + 12),
+        Offset(r.right, r.bottom + 12),
+        widthMm!.toStringAsFixed(0),
+      );
     }
   }
 }
@@ -185,7 +236,12 @@ class ColumnSectionPainter extends _Base {
   const ColumnSectionPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .24, s.height * .12, s.width * .76, s.height * .88);
+    final r = Rect.fromLTRB(
+      s.width * .24,
+      s.height * .12,
+      s.width * .76,
+      s.height * .88,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     final inner = r.deflate(6);
@@ -204,17 +260,36 @@ class FootingPlanPainter extends _Base {
   const FootingPlanPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .08, s.height * .20, s.width * .92, s.height * .80);
+    final r = Rect.fromLTRB(
+      s.width * .08,
+      s.height * .20,
+      s.width * .92,
+      s.height * .80,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var x = r.left + 5; x < r.right; x += 8) {
-      c.drawLine(Offset(x, r.top + 2), Offset(x, r.bottom - 2), strokeOf(kStirrup, 0.7));
+      c.drawLine(
+        Offset(x, r.top + 2),
+        Offset(x, r.bottom - 2),
+        strokeOf(kStirrup, 0.7),
+      );
     }
     for (var y = r.top + 5; y < r.bottom; y += 8) {
-      c.drawLine(Offset(r.left + 2, y), Offset(r.right - 2, y), strokeOf(kStirrup, 0.7));
+      c.drawLine(
+        Offset(r.left + 2, y),
+        Offset(r.right - 2, y),
+        strokeOf(kStirrup, 0.7),
+      );
     }
-    c.drawRect(Rect.fromCenter(center: r.center, width: s.width * .20, height: s.height * .22),
-        strokeOf(kCoverFace, 1.5));
+    c.drawRect(
+      Rect.fromCenter(
+        center: r.center,
+        width: s.width * .20,
+        height: s.height * .22,
+      ),
+      strokeOf(kCoverFace, 1.5),
+    );
   }
 }
 
@@ -223,7 +298,12 @@ class PileCapPainter extends _Base {
   const PileCapPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .08, s.height * .18, s.width * .92, s.height * .82);
+    final r = Rect.fromLTRB(
+      s.width * .08,
+      s.height * .18,
+      s.width * .92,
+      s.height * .82,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     for (final p in [
@@ -234,8 +314,14 @@ class PileCapPainter extends _Base {
     ]) {
       c.drawCircle(p, s.width * .07, fillOf(kStirrup));
     }
-    c.drawRect(Rect.fromCenter(center: r.center, width: s.width * .16, height: s.height * .16),
-        strokeOf(kCoverFace, 1.5));
+    c.drawRect(
+      Rect.fromCenter(
+        center: r.center,
+        width: s.width * .16,
+        height: s.height * .16,
+      ),
+      strokeOf(kCoverFace, 1.5),
+    );
   }
 }
 
@@ -244,17 +330,29 @@ class CombinedFootingPainter extends _Base {
   const CombinedFootingPainter();
   @override
   void paint(Canvas c, Size s) {
-    final base = Rect.fromLTRB(s.width * .06, s.height * .60, s.width * .94, s.height * .80);
+    final base = Rect.fromLTRB(
+      s.width * .06,
+      s.height * .60,
+      s.width * .94,
+      s.height * .80,
+    );
     c.drawRect(base, fillOf(kConcrete));
     c.drawRect(base, strokeOf(kConcreteLine));
     for (final dx in [.30, .70]) {
-      final col = Rect.fromLTRB(s.width * dx - s.width * .09, s.height * .22,
-          s.width * dx + s.width * .09, s.height * .60);
+      final col = Rect.fromLTRB(
+        s.width * dx - s.width * .09,
+        s.height * .22,
+        s.width * dx + s.width * .09,
+        s.height * .60,
+      );
       c.drawRect(col, fillOf(kConcrete));
       c.drawRect(col, strokeOf(kCoverFace, 1.4));
     }
-    c.drawLine(Offset(base.left + 4, base.top + 6), Offset(base.right - 4, base.top + 6),
-        strokeOf(kMainBar, 1.4));
+    c.drawLine(
+      Offset(base.left + 4, base.top + 6),
+      Offset(base.right - 4, base.top + 6),
+      strokeOf(kMainBar, 1.4),
+    );
   }
 }
 
@@ -263,10 +361,20 @@ class RetainingWallPainter extends _Base {
   const RetainingWallPainter();
   @override
   void paint(Canvas c, Size s) {
-    final wall = Rect.fromLTRB(s.width * .34, s.height * .18, s.width * .50, s.height * .86);
+    final wall = Rect.fromLTRB(
+      s.width * .34,
+      s.height * .18,
+      s.width * .50,
+      s.height * .86,
+    );
     c.drawRect(wall, fillOf(kConcrete));
     c.drawRect(wall, strokeOf(kConcreteLine));
-    final toe = Rect.fromLTRB(wall.right, s.height * .78, s.width * .90, s.height * .86);
+    final toe = Rect.fromLTRB(
+      wall.right,
+      s.height * .78,
+      s.width * .90,
+      s.height * .86,
+    );
     c.drawRect(toe, fillOf(kConcrete));
     c.drawRect(toe, strokeOf(kConcreteLine));
     for (var i = 0; i < 4; i++) {
@@ -298,8 +406,11 @@ class StairPainter extends _Base {
       y -= dy;
     }
     c.drawPath(path, strokeOf(kCoverFace, 1.6));
-    c.drawLine(Offset(s.width * .10, s.height * .92), Offset(x, s.height * .92),
-        strokeOf(kMainBar, 1.2));
+    c.drawLine(
+      Offset(s.width * .10, s.height * .92),
+      Offset(x, s.height * .92),
+      strokeOf(kMainBar, 1.2),
+    );
   }
 }
 
@@ -308,13 +419,26 @@ class TankPainter extends _Base {
   const TankPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .14, s.height * .28, s.width * .86, s.height * .80);
+    final r = Rect.fromLTRB(
+      s.width * .14,
+      s.height * .28,
+      s.width * .86,
+      s.height * .80,
+    );
     c.drawRect(r, strokeOf(kConcreteLine, 1.6));
     c.drawRect(r.deflate(3), fillOf(kConcrete));
     final wl = r.top + r.height * .35;
-    c.drawLine(Offset(r.left + 5, wl), Offset(r.right - 5, wl), strokeOf(kCoverFace, 1.4));
+    c.drawLine(
+      Offset(r.left + 5, wl),
+      Offset(r.right - 5, wl),
+      strokeOf(kCoverFace, 1.4),
+    );
     for (var x = r.left + 10; x < r.right - 6; x += 12) {
-      c.drawLine(Offset(x, wl + 3), Offset(x + 5, wl + 3), strokeOf(kCoverFace, 0.8));
+      c.drawLine(
+        Offset(x, wl + 3),
+        Offset(x + 5, wl + 3),
+        strokeOf(kCoverFace, 0.8),
+      );
     }
   }
 }
@@ -325,7 +449,11 @@ class LoadsPainter extends _Base {
   @override
   void paint(Canvas c, Size s) {
     final y = s.height * .70;
-    c.drawLine(Offset(s.width * .08, y), Offset(s.width * .92, y), strokeOf(kCoverFace, 1.6));
+    c.drawLine(
+      Offset(s.width * .08, y),
+      Offset(s.width * .92, y),
+      strokeOf(kCoverFace, 1.6),
+    );
     for (var i = 0; i < 5; i++) {
       final x = s.width * (.16 + i * .17);
       final p = strokeOf(kMainBar, 1.2);
@@ -341,14 +469,26 @@ class BoqPainter extends _Base {
   const BoqPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .12, s.height * .16, s.width * .88, s.height * .84);
+    final r = Rect.fromLTRB(
+      s.width * .12,
+      s.height * .16,
+      s.width * .88,
+      s.height * .84,
+    );
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var i = 1; i < 4; i++) {
       final y = r.top + r.height * i / 4;
-      c.drawLine(Offset(r.left, y), Offset(r.right, y), strokeOf(kStirrup, 0.8));
+      c.drawLine(
+        Offset(r.left, y),
+        Offset(r.right, y),
+        strokeOf(kStirrup, 0.8),
+      );
     }
-    c.drawLine(Offset(r.left + r.width * .55, r.top), Offset(r.left + r.width * .55, r.bottom),
-        strokeOf(kStirrup, 0.8));
+    c.drawLine(
+      Offset(r.left + r.width * .55, r.top),
+      Offset(r.left + r.width * .55, r.bottom),
+      strokeOf(kStirrup, 0.8),
+    );
   }
 }
 
@@ -357,11 +497,20 @@ class ReportPainter extends _Base {
   const ReportPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .22, s.height * .12, s.width * .78, s.height * .88);
+    final r = Rect.fromLTRB(
+      s.width * .22,
+      s.height * .12,
+      s.width * .78,
+      s.height * .88,
+    );
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var i = 0; i < 5; i++) {
       final y = r.top + r.height * (.18 + i * .15);
-      c.drawLine(Offset(r.left + 5, y), Offset(r.right - 5, y), strokeOf(kStirrup, 0.8));
+      c.drawLine(
+        Offset(r.left + 5, y),
+        Offset(r.right - 5, y),
+        strokeOf(kStirrup, 0.8),
+      );
     }
   }
 }
@@ -378,9 +527,16 @@ class SettingsPainter extends _Base {
       final a = i * 3.14159265 / 4;
       final p = strokeOf(kStirrup, 1.2);
       c.drawLine(
-          Offset(centre.dx + s.width * .24 * _cos(a), centre.dy + s.width * .24 * _sin(a)),
-          Offset(centre.dx + s.width * .33 * _cos(a), centre.dy + s.width * .33 * _sin(a)),
-          p);
+        Offset(
+          centre.dx + s.width * .24 * _cos(a),
+          centre.dy + s.width * .24 * _sin(a),
+        ),
+        Offset(
+          centre.dx + s.width * .33 * _cos(a),
+          centre.dy + s.width * .33 * _sin(a),
+        ),
+        p,
+      );
     }
   }
 }
@@ -390,9 +546,16 @@ class AboutPainter extends _Base {
   const AboutPainter();
   @override
   void paint(Canvas c, Size s) {
-    c.drawCircle(s.center(Offset.zero), s.width * .30, strokeOf(kConcreteLine, 1.4));
-    c.drawLine(Offset(s.width * .5, s.height * .44), Offset(s.width * .5, s.height * .68),
-        strokeOf(kMainBar, 1.6));
+    c.drawCircle(
+      s.center(Offset.zero),
+      s.width * .30,
+      strokeOf(kConcreteLine, 1.4),
+    );
+    c.drawLine(
+      Offset(s.width * .5, s.height * .44),
+      Offset(s.width * .5, s.height * .68),
+      strokeOf(kMainBar, 1.6),
+    );
     c.drawCircle(Offset(s.width * .5, s.height * .34), 1.8, fillOf(kMainBar));
   }
 }
@@ -411,10 +574,12 @@ class ModuleSketch extends StatelessWidget {
   final CustomPainter painter;
   final double size;
   @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: size, height: size, child: CustomPaint(painter: painter));
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: painter),
+  );
 }
-
 
 // ---------------------------------------------------------------------------
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
@@ -499,15 +664,28 @@ PanelResult designOneWayPanel({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final d = thickness - cover - barDiameter / 2;
-  final asMin = _max4(0.6 * 1000 * (d - barDiameter) / fy,
-      0.0015 * 1000 * thickness, 0.6 * 1000 * (d - barDiameter) / fy,
-      _rhoS(fy, fcu) * 1000 * thickness);
-  final ratio = otherSpanM <= 0 ? 0.0 : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
+  final asMin = _max4(
+    0.6 * 1000 * (d - barDiameter) / fy,
+    0.0015 * 1000 * thickness,
+    0.6 * 1000 * (d - barDiameter) / fy,
+    _rhoS(fy, fcu) * 1000 * thickness,
+  );
+  final ratio = otherSpanM <= 0
+      ? 0.0
+      : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
   if (ratio < 2) {
     return PanelResult(
-      spanM: spanM, ratio: ratio, applicable: false,
+      spanM: spanM,
+      ratio: ratio,
+      applicable: false,
       note: 'لوح اتجاهين | two-way panel (L/S < 2): outside this module',
-      mPos: 0, mNeg: 0, asPos: 0, asNeg: 0, muLim: 0, q: 0, qcu: 0,
+      mPos: 0,
+      mNeg: 0,
+      asPos: 0,
+      asNeg: 0,
+      muLim: 0,
+      q: 0,
+      qcu: 0,
     );
   }
   final c = continuity.clamp(0, 2);
@@ -521,9 +699,17 @@ PanelResult designOneWayPanel({
   final sqFc = _sqrt(fcu / 1.5);
   final qcu = qNmm > 0.16 * sqFc ? 0.12 * sqFc : 0.16 * sqFc;
   return PanelResult(
-    spanM: spanM, ratio: ratio, applicable: true, note: '',
-    mPos: mPos, mNeg: mNeg, asPos: asPos, asNeg: asNeg,
-    muLim: muLim, q: qNmm, qcu: qcu,
+    spanM: spanM,
+    ratio: ratio,
+    applicable: true,
+    note: '',
+    mPos: mPos,
+    mNeg: mNeg,
+    asPos: asPos,
+    asNeg: asNeg,
+    muLim: muLim,
+    q: qNmm,
+    qcu: qcu,
   );
 }
 
@@ -543,6 +729,7 @@ double _min4(double a, double b, double c, double d) {
   }
   return m;
 }
+
 double _max4(double a, double b, double c, double d) {
   var m = a;
   for (final v in [b, c, d]) {
@@ -550,7 +737,6 @@ double _max4(double a, double b, double c, double d) {
   }
   return m;
 }
-
 
 // ---- beam flexure and shear, rectangular section (Beams rows 8..93) --------
 // Transcribed: AN8 d = t - cov_b - d_bs - d_bb/2;
@@ -562,10 +748,27 @@ double _max4(double a, double b, double c, double d) {
 // (BP8) depends on the torsion branches, so neither is shown as a number.
 
 class BeamResult {
-  const BeamResult(this.dBottom, this.dTop, this.asMin, this.asPos,
-      this.asNegLeft, this.asNegRight, this.muLimTop, this.q, this.qcu,
-      this.qBoundary, this.asBoundary, this.sSupport, this.sCalc,
-      this.sMax, this.asv, this.asvReq, this.count, this.devLen, this.stirrupKg);
+  const BeamResult(
+    this.dBottom,
+    this.dTop,
+    this.asMin,
+    this.asPos,
+    this.asNegLeft,
+    this.asNegRight,
+    this.muLimTop,
+    this.q,
+    this.qcu,
+    this.qBoundary,
+    this.asBoundary,
+    this.sSupport,
+    this.sCalc,
+    this.sMax,
+    this.asv,
+    this.asvReq,
+    this.count,
+    this.devLen,
+    this.stirrupKg,
+  );
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
@@ -597,7 +800,11 @@ BeamResult designBeam({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final dB = depth - cover - stirrup - bottomBar / 2;
-  final dT = depth - cover - stirrup - (topBar > stirrup ? topBar : stirrup) -
+  final dT =
+      depth -
+      cover -
+      stirrup -
+      (topBar > stirrup ? topBar : stirrup) -
       (25 > topBar ? 25 : topBar) / 2;
   final asMin = _max2(0.225 * _sqrt(fcu) / fy, 1.1 / fy) * width * dB;
   final q = qSupport * 1000 / (width * dB);
@@ -612,7 +819,8 @@ BeamResult designBeam({
   if (xRect <= depth) {
     asPosFlex = fcd * bf * xRect / fyd;
   } else {
-    final web = (muPos * 1e6 - fcd * (bf - width) * depth * (dB - depth / 2)) /
+    final web =
+        (muPos * 1e6 - fcd * (bf - width) * depth * (dB - depth / 2)) /
         (fcd * width);
     final x = dB - _sqrt(_max2(0, dB * dB - 2 * web));
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
@@ -633,27 +841,38 @@ BeamResult designBeam({
   final bt = clearSpanM > 0 ? _min2(clearSpanM / 2, 2 * depth / 1000) : 0.0;
   final count = clearSpanM > 0 && sSupport > 0
       ? (2 * (bt * 1000 / sSupport).ceil() +
-              ((clearSpanM - 2 * bt) * 1000 / sMax).ceil() +
-              1)
-          .toDouble()
+                ((clearSpanM - 2 * bt) * 1000 / sMax).ceil() +
+                1)
+            .toDouble()
       : 0.0;
-  final devLen = (2 * ((width - 2 * cover) + (depth - 2 * cover)) +
+  final devLen =
+      (2 * ((width - 2 * cover) + (depth - 2 * cover)) +
           2 * (10 * stirrupBar > 75 ? 10 * stirrupBar : 75)) /
       1000;
   final stirrupKg = count * devLen * stirrupBar * stirrupBar / 162.2;
   return BeamResult(
-    dB, dT, asMin,
+    dB,
+    dT,
+    asMin,
     asPosFlex > asMin ? asPosFlex : asMin,
     _flexureAs(muNegLeft, dT, fcd, fyd),
     _flexureAs(muNegRight, dT, fcd, fyd),
     kKlim * fcd * width * dT * dT / 1e6,
-    q, qcu,
+    q,
+    qcu,
     q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
     torsionKnm > 0
         ? 'REVIEW | torsion present: BP8 torsion branches not migrated'
         : 's عند الركيزة | s at support ${sSupport.toStringAsFixed(0)} mm, '
-            'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
-    sSupport, sReq, sMax, asv, asvReq, count, devLen, stirrupKg,
+              'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
+    sSupport,
+    sReq,
+    sMax,
+    asv,
+    asvReq,
+    count,
+    devLen,
+    stirrupKg,
   );
 }
 
@@ -679,8 +898,14 @@ enum Verification {
 }
 
 class Computed {
-  const Computed(this.label, this.value, this.unit, this.formula, this.state,
-      this.note);
+  const Computed(
+    this.label,
+    this.value,
+    this.unit,
+    this.formula,
+    this.state,
+    this.note,
+  );
   final String label;
   final String value;
   final String unit;
@@ -779,8 +1004,14 @@ class SlabInputs {
   List<Computed> get results {
     if (!isValid) {
       return const [
-        Computed('Inputs', '', '', '', Verification.invalid,
-            'كل القيم لازم تكون أكبر من صفر | every value must be greater than zero'),
+        Computed(
+          'Inputs',
+          '',
+          '',
+          '',
+          Verification.invalid,
+          'كل القيم لازم تكون أكبر من صفر | every value must be greater than zero',
+        ),
       ];
     }
     final covReq = requiredCover;
@@ -826,7 +1057,9 @@ class SlabInputs {
         'حكم الغطاء | Cover verdict',
         covReq == null
             ? 'REVIEW'
-            : (cover >= covReq ? 'PASS' : 'FAIL  $cover < ${covReq.toStringAsFixed(0)}'),
+            : (cover >= covReq
+                  ? 'PASS'
+                  : 'FAIL  $cover < ${covReq.toStringAsFixed(0)}'),
         '',
         'cover ≥ required cover',
         covReq == null ? Verification.review : Verification.arithmeticOnly,
@@ -864,7 +1097,6 @@ class RcDesignSuiteApp extends StatelessWidget {
   }
 }
 
-
 // ---------------------------------------------------------------------------
 // Home: the map of the whole program. Every module the product is meant to have
 // is listed, with its real state. Modules that do not exist yet are visibly
@@ -894,8 +1126,7 @@ enum ModuleState {
 }
 
 class ModuleEntry {
-  const ModuleEntry(this.ar, this.en, this.state, this.sketch,
-      [this.builder]);
+  const ModuleEntry(this.ar, this.en, this.state, this.sketch, [this.builder]);
   final String ar;
   final String en;
   final ModuleState state;
@@ -915,43 +1146,99 @@ class HomeScreen extends StatelessWidget {
 
   static final List<HomeSection> sections = [
     HomeSection('العناصر الإنشائية', 'Elements', [
-      ModuleEntry('البلاطات', 'Slabs', ModuleState.implemented,
-          const SlabSectionPainter(), (_) => const SlabScreen()),
-      ModuleEntry('الكمرات', 'Beams', ModuleState.implemented,
-          const BeamSectionPainter(), (_) => const BeamScreen()),
-      const ModuleEntry('الأعمدة', 'Columns', ModuleState.notStarted,
-          ColumnSectionPainter()),
-      const ModuleEntry('قواعد منفصلة', 'Footings',
-          ModuleState.notStarted, FootingPlanPainter()),
-      const ModuleEntry('كاب الخوازيق', 'Pile cap', ModuleState.notStarted,
-          PileCapPainter()),
-      const ModuleEntry('قاعدة مشتركة',
-          'Combined', ModuleState.notStarted,
-          CombinedFootingPainter()),
-      const ModuleEntry('حوائط استنادية', 'Retaining',
-          ModuleState.notStarted, RetainingWallPainter()),
-      const ModuleEntry('السلالم', 'Stairs', ModuleState.notStarted,
-          StairPainter()),
-      const ModuleEntry('الخزانات', 'Tanks', ModuleState.notStarted,
-          TankPainter()),
+      ModuleEntry(
+        'البلاطات',
+        'Slabs',
+        ModuleState.implemented,
+        const SlabSectionPainter(),
+        (_) => const SlabScreen(),
+      ),
+      ModuleEntry(
+        'الكمرات',
+        'Beams',
+        ModuleState.implemented,
+        const BeamSectionPainter(),
+        (_) => const BeamScreen(),
+      ),
+      const ModuleEntry(
+        'الأعمدة',
+        'Columns',
+        ModuleState.notStarted,
+        ColumnSectionPainter(),
+      ),
+      const ModuleEntry(
+        'قواعد منفصلة',
+        'Footings',
+        ModuleState.notStarted,
+        FootingPlanPainter(),
+      ),
+      const ModuleEntry(
+        'كاب الخوازيق',
+        'Pile cap',
+        ModuleState.notStarted,
+        PileCapPainter(),
+      ),
+      const ModuleEntry(
+        'قاعدة مشتركة',
+        'Combined',
+        ModuleState.notStarted,
+        CombinedFootingPainter(),
+      ),
+      const ModuleEntry(
+        'حوائط استنادية',
+        'Retaining',
+        ModuleState.notStarted,
+        RetainingWallPainter(),
+      ),
+      const ModuleEntry(
+        'السلالم',
+        'Stairs',
+        ModuleState.notStarted,
+        StairPainter(),
+      ),
+      const ModuleEntry(
+        'الخزانات',
+        'Tanks',
+        ModuleState.notStarted,
+        TankPainter(),
+      ),
     ]),
     HomeSection('الأحمال والتحليل', 'Loads and analysis', [
-      const ModuleEntry('الأحمال', 'Loads', ModuleState.notStarted,
-          LoadsPainter()),
-      const ModuleEntry('التحليل', 'Analysis',
-          ModuleState.notStarted, LoadsPainter()),
+      const ModuleEntry(
+        'الأحمال',
+        'Loads',
+        ModuleState.notStarted,
+        LoadsPainter(),
+      ),
+      const ModuleEntry(
+        'التحليل',
+        'Analysis',
+        ModuleState.notStarted,
+        LoadsPainter(),
+      ),
     ]),
     HomeSection('الكميات والمخرجات', 'Quantities and output', [
-      const ModuleEntry('الكميات', 'BOQ',
-          ModuleState.notStarted, BoqPainter()),
-      const ModuleEntry('التقرير', 'Report', ModuleState.notStarted,
-          ReportPainter()),
+      const ModuleEntry('الكميات', 'BOQ', ModuleState.notStarted, BoqPainter()),
+      const ModuleEntry(
+        'التقرير',
+        'Report',
+        ModuleState.notStarted,
+        ReportPainter(),
+      ),
     ]),
     HomeSection('الإعدادات', 'Settings', [
-      const ModuleEntry('الإعدادات', 'Settings', ModuleState.notStarted,
-          SettingsPainter()),
-      const ModuleEntry('عن البرنامج', 'About', ModuleState.notStarted,
-          AboutPainter()),
+      const ModuleEntry(
+        'الإعدادات',
+        'Settings',
+        ModuleState.notStarted,
+        SettingsPainter(),
+      ),
+      const ModuleEntry(
+        'عن البرنامج',
+        'About',
+        ModuleState.notStarted,
+        AboutPainter(),
+      ),
     ]),
   ];
 
@@ -960,8 +1247,10 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _navy,
-        title: const Text('RC Design Suite',
-            style: TextStyle(fontSize: 17, color: _gold)),
+        title: const Text(
+          'RC Design Suite',
+          style: TextStyle(fontSize: 17, color: _gold),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -984,9 +1273,14 @@ class HomeScreen extends StatelessWidget {
           for (final section in sections) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 8, top: 6),
-              child: Text('${section.ar} | ${section.en}',
-                  style: const TextStyle(
-                      color: _gold, fontSize: 15, fontWeight: FontWeight.w600)),
+              child: Text(
+                '${section.ar} | ${section.en}',
+                style: const TextStyle(
+                  color: _gold,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             for (final e in section.entries) _tile(context, e),
             const SizedBox(height: 8),
@@ -1006,8 +1300,9 @@ class HomeScreen extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: ready && e.builder != null
-              ? () => Navigator.of(context)
-                  .push(MaterialPageRoute(builder: e.builder!))
+              ? () =>
+                    Navigator.of(context)
+                        .push(MaterialPageRoute(builder: e.builder!))
               : null,
           child: IntrinsicHeight(
             child: Row(
@@ -1032,7 +1327,9 @@ class HomeScreen extends StatelessWidget {
                           softWrap: false,
                           overflow: TextOverflow.clip,
                           style: TextStyle(
-                            color: ready ? Colors.white : const Color(0xFF8AA0B4),
+                            color: ready
+                                ? Colors.white
+                                : const Color(0xFF8AA0B4),
                             fontSize: 13,
                             height: 1.2,
                           ),
@@ -1065,7 +1362,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
 
 // ---------------------------------------------------------------------------
 // Panel table: the per-panel moments and steel for a one-way solid slab.
@@ -1105,8 +1401,10 @@ class _PanelScreenState extends State<PanelScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _navy,
-        title: const Text('لوحة البحور | Panel table',
-            style: TextStyle(fontSize: 16, color: _gold)),
+        title: const Text(
+          'لوحة البحور | Panel table',
+          style: TextStyle(fontSize: 16, color: _gold),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -1130,7 +1428,11 @@ class _PanelScreenState extends State<PanelScreen> {
           const SizedBox(height: 20),
           const Text(
             'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
-            style: TextStyle(color: Color(0xFF6E8399), fontSize: 11, height: 1.6),
+            style: TextStyle(
+              color: Color(0xFF6E8399),
+              fontSize: 11,
+              height: 1.6,
+            ),
           ),
         ],
       ),
@@ -1156,13 +1458,17 @@ class _PanelScreenState extends State<PanelScreen> {
       decoration: BoxDecoration(
         color: _panel,
         borderRadius: BorderRadius.circular(6),
-        border: Border(left: BorderSide(color: r.applicable ? _gold : _review, width: 3)),
+        border: Border(
+          left: BorderSide(color: r.applicable ? _gold : _review, width: 3),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('بحر ${k + 1} | Panel ${k + 1}',
-              style: const TextStyle(color: _gold, fontSize: 13)),
+          Text(
+            'بحر ${k + 1} | Panel ${k + 1}',
+            style: const TextStyle(color: _gold, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -1170,16 +1476,23 @@ class _PanelScreenState extends State<PanelScreen> {
                 width: 110,
                 child: TextField(
                   controller: _spans[k],
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
                     labelText: 'البحر L [m]',
-                    labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12),
+                    labelStyle: const TextStyle(
+                      color: Color(0xFF9FB3C8),
+                      fontSize: 12,
+                    ),
                     filled: true,
                     fillColor: const Color(0xFF0E1A24),
                     isDense: true,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -1191,8 +1504,10 @@ class _PanelScreenState extends State<PanelScreen> {
                   children: [
                     for (var c = 0; c < 3; c++)
                       ChoiceChip(
-                        label: Text(['بسيط', 'طرف مستمر', 'طرفان'][c],
-                            style: const TextStyle(fontSize: 10)),
+                        label: Text(
+                          ['بسيط', 'طرف مستمر', 'طرفان'][c],
+                          style: const TextStyle(fontSize: 10),
+                        ),
                         selected: _continuity[k] == c,
                         onSelected: (_) => setState(() => _continuity[k] = c),
                       ),
@@ -1203,22 +1518,47 @@ class _PanelScreenState extends State<PanelScreen> {
           ),
           const SizedBox(height: 8),
           if (!r.applicable)
-            Text(r.note,
-                style: const TextStyle(color: _review, fontSize: 12, height: 1.4))
+            Text(
+              r.note,
+              style: const TextStyle(color: _review, fontSize: 12, height: 1.4),
+            )
           else
             Column(
               children: [
-                _kv('M+', '${r.mPos.toStringAsFixed(2)} kN·m/m', 'wu·L²/${[8, 10, 12][_continuity[k]]}'),
-                _kv('M-', '${r.mNeg.toStringAsFixed(2)} kN·m/m', _continuity[k] == 0 ? '—' : 'wu·L²/${[0, 10, 12][_continuity[k]]}'),
-                _kv('As+', '${r.asPos.toStringAsFixed(0)} mm²/m', 'fcd·b·x/fyd ≥ As,min'),
-                _kv('As-', '${r.asNeg.toStringAsFixed(0)} mm²/m',
-                    r.mNeg <= 0 ? '—' : 'fcd·b·x/fyd ≥ As,min'),
-                _kv('Mu,lim', '${r.muLim.toStringAsFixed(2)} kN·m/m',
-                    r.flexureOk ? 'PASS | M+ ≤ Mu,lim' : 'FAIL | M+ > Mu,lim',
-                    color: r.flexureOk ? _pass : _fail),
-                _kv('q / q_cu', '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
-                    r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
-                    color: r.shearOk ? _pass : _fail),
+                _kv(
+                  'M+',
+                  '${r.mPos.toStringAsFixed(2)} kN·m/m',
+                  'wu·L²/${[8, 10, 12][_continuity[k]]}',
+                ),
+                _kv(
+                  'M-',
+                  '${r.mNeg.toStringAsFixed(2)} kN·m/m',
+                  _continuity[k] == 0
+                      ? '—'
+                      : 'wu·L²/${[0, 10, 12][_continuity[k]]}',
+                ),
+                _kv(
+                  'As+',
+                  '${r.asPos.toStringAsFixed(0)} mm²/m',
+                  'fcd·b·x/fyd ≥ As,min',
+                ),
+                _kv(
+                  'As-',
+                  '${r.asNeg.toStringAsFixed(0)} mm²/m',
+                  r.mNeg <= 0 ? '—' : 'fcd·b·x/fyd ≥ As,min',
+                ),
+                _kv(
+                  'Mu,lim',
+                  '${r.muLim.toStringAsFixed(2)} kN·m/m',
+                  r.flexureOk ? 'PASS | M+ ≤ Mu,lim' : 'FAIL | M+ > Mu,lim',
+                  color: r.flexureOk ? _pass : _fail,
+                ),
+                _kv(
+                  'q / q_cu',
+                  '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
+                  r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
+                  color: r.shearOk ? _pass : _fail,
+                ),
               ],
             ),
         ],
@@ -1227,41 +1567,46 @@ class _PanelScreenState extends State<PanelScreen> {
   }
 
   Widget _kv(String k, String v, String note, {Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 62,
-              child: Text(k,
-                  style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(v,
-                      style: TextStyle(
-                          color: color ?? Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600)),
-                  Text(note,
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(
-                          color: Color(0xFF6E8399), fontSize: 10)),
-                ],
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 62,
+          child: Text(
+            k,
+            style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12),
+          ),
         ),
-      );
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                v,
+                style: TextStyle(
+                  color: color ?? Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                note,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(color: Color(0xFF6E8399), fontSize: 10),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   /// Ultimate load as the workbook holds it: Loads!C34 = MAX(wu_f, wu_r) =
   /// 12.853 kN/m2 in build280. It is carried, not derived, and the banner says
   /// so; the load build-up is a separate module that is not migrated.
   double _wu(SlabInputs i) => 12.853;
 }
-
 
 // ---- beam screen ----------------------------------------------------------
 class BeamScreen extends StatefulWidget {
@@ -1285,88 +1630,200 @@ class _BeamScreenState extends State<BeamScreen> {
     }
     super.dispose();
   }
+
   double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
 
   @override
   Widget build(BuildContext context) {
     final r = designBeam(
-      width: _v(_b), depth: _v(_t), fcu: 30, fy: 400, cover: 25,
-      bottomBar: 16, topBar: 16, stirrup: 8,
-      muPos: _v(_mp), muNegLeft: _v(_mnl), muNegRight: _v(_mnr),
-      qSupport: _v(_q), flangeWidth: 650, clearSpanM: _v(_ln),
+      width: _v(_b),
+      depth: _v(_t),
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: _v(_mp),
+      muNegLeft: _v(_mnl),
+      muNegRight: _v(_mnr),
+      qSupport: _v(_q),
+      flangeWidth: 650,
+      clearSpanM: _v(_ln),
     );
     return Scaffold(
-      appBar: AppBar(backgroundColor: _navy,
-        title: const Text('كمرة | Beam', style: TextStyle(fontSize: 16, color: _gold))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Container(padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xFF2A1A00),
-            border: Border.all(color: _review), borderRadius: BorderRadius.circular(6)),
-          child: const Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
-            style: TextStyle(color: _review, fontSize: 12))),
-        const SizedBox(height: 12),
-        Container(height: 130, padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(6)),
-          child: CustomPaint(painter: const BeamSectionPainter(), child: const SizedBox.expand())),
-        const SizedBox(height: 12),
-        _f('عرض الكمرة b [mm]', _b), _f('عمق الكمرة t [mm]', _t),
-        _f('M+ [kN·m]', _mp), _f('M- يسار [kN·m]', _mnl), _f('M- يمين [kN·m]', _mnr),
-        _f('Q عند الركيزة [kN]', _q),
-        _f('البحر الصافي L [m]', _ln),
-        const SizedBox(height: 8),
-        _row('d سفلي | d bottom', '${r.dBottom.toStringAsFixed(0)} mm', 'AN8 = t - cov - stirrup - db/2', _gold),
-        _row('d علوي | d top', '${r.dTop.toStringAsFixed(1)} mm', 'AO8', _gold),
-        _row('As,min', '${r.asMin.toStringAsFixed(1)} mm²', 'AS8 = MAX(k1√fcu/fy, k2/fy)·b·d', _gold),
-        _row('As+', '${r.asPos.toStringAsFixed(0)} mm²', 'fcd·b·x/fyd ≥ As,min', _gold),
-        _row('As- يسار', '${r.asNegLeft.toStringAsFixed(0)} mm²', 'BA8 flexure at d top', _gold),
-        _row('As- يمين', '${r.asNegRight.toStringAsFixed(0)} mm²', 'BF8 flexure at d top', _gold),
-        _row('Mu,lim علوي', '${r.muLimTop.toStringAsFixed(2)} kN·m', 'AZ8', _gold),
-        _row('qu / q_cu', '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)}', r.qBoundary,
-            r.shearOk ? _pass : _fail),
-        _row('الكانات: قطر وعدد الأرجل | stirrups', 'Ø8 · 2 legs',
+      appBar: AppBar(
+        backgroundColor: _navy,
+        title: const Text(
+          'كمرة | Beam',
+          style: TextStyle(fontSize: 16, color: _gold),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A1A00),
+              border: Border.all(color: _review),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: const Text(
+              'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
+              style: TextStyle(color: _review, fontSize: 12),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 130,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: _panel,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: CustomPaint(
+              painter: const BeamSectionPainter(),
+              child: const SizedBox.expand(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _f('عرض الكمرة b [mm]', _b),
+          _f('عمق الكمرة t [mm]', _t),
+          _f('M+ [kN·m]', _mp),
+          _f('M- يسار [kN·m]', _mnl),
+          _f('M- يمين [kN·m]', _mnr),
+          _f('Q عند الركيزة [kN]', _q),
+          _f('البحر الصافي L [m]', _ln),
+          const SizedBox(height: 8),
+          _row(
+            'd سفلي | d bottom',
+            '${r.dBottom.toStringAsFixed(0)} mm',
+            'AN8 = t - cov - stirrup - db/2',
+            _gold,
+          ),
+          _row(
+            'd علوي | d top',
+            '${r.dTop.toStringAsFixed(1)} mm',
+            'AO8',
+            _gold,
+          ),
+          _row(
+            'As,min',
+            '${r.asMin.toStringAsFixed(1)} mm²',
+            'AS8 = MAX(k1√fcu/fy, k2/fy)·b·d',
+            _gold,
+          ),
+          _row(
+            'As+',
+            '${r.asPos.toStringAsFixed(0)} mm²',
+            'fcd·b·x/fyd ≥ As,min',
+            _gold,
+          ),
+          _row(
+            'As- يسار',
+            '${r.asNegLeft.toStringAsFixed(0)} mm²',
+            'BA8 flexure at d top',
+            _gold,
+          ),
+          _row(
+            'As- يمين',
+            '${r.asNegRight.toStringAsFixed(0)} mm²',
+            'BF8 flexure at d top',
+            _gold,
+          ),
+          _row(
+            'Mu,lim علوي',
+            '${r.muLimTop.toStringAsFixed(2)} kN·m',
+            'AZ8',
+            _gold,
+          ),
+          _row(
+            'qu / q_cu',
+            '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)}',
+            r.qBoundary,
+            r.shearOk ? _pass : _fail,
+          ),
+          _row(
+            'الكانات: قطر وعدد الأرجل | stirrups',
+            'Ø8 · 2 legs',
             'Inputs!C43 = 8 mm, Inputs!C47 = 2 legs (the workbook stirrup library)',
-            _gold),
-        _row('Asv المطلوب / المتاح | Asv required / provided',
+            _gold,
+          ),
+          _row(
+            'Asv المطلوب / المتاح | Asv required / provided',
             '${r.asvReq.toStringAsFixed(1)} / ${r.asv.toStringAsFixed(1)} mm²',
             'required at the spacing shown vs provided by the chosen bar and legs',
-            _gold),
-        _row('عدد الكانات | stirrup count', r.count.toStringAsFixed(0),
-            'BU8 = 2·ROUNDUP(BT/BP) + ROUNDUP((L-2BT)/BS) + 1', _gold),
-        _row('طول الكانة والوزن | length and weight',
+            _gold,
+          ),
+          _row(
+            'عدد الكانات | stirrup count',
+            r.count.toStringAsFixed(0),
+            'BU8 = 2·ROUNDUP(BT/BP) + ROUNDUP((L-2BT)/BS) + 1',
+            _gold,
+          ),
+          _row(
+            'طول الكانة والوزن | length and weight',
             '${r.devLen.toStringAsFixed(2)} m · ${r.stirrupKg.toStringAsFixed(2)} kg',
             'BV8 = (2((b-2c)+(t-2c)) + 2·MAX(10db,75))/1000; CF8 = n·L·db²/162.2',
-            _gold),
-        _row('التباعد | spacing', '${r.sSupport.toStringAsFixed(0)} mm',
+            _gold,
+          ),
+          _row(
+            'التباعد | spacing',
+            '${r.sSupport.toStringAsFixed(0)} mm',
             r.sCalc > r.sMax
                 ? 'الحد الأقصى للكود يحكم: الحساب طلب ${r.sCalc.toStringAsFixed(0)} مم '
-                    '| code maximum governs, calculation wanted ${r.sCalc.toStringAsFixed(0)} mm'
+                      '| code maximum governs, calculation wanted ${r.sCalc.toStringAsFixed(0)} mm'
                 : 'الحساب يحكم | the calculation governs',
-            r.asBoundary.startsWith('REVIEW') ? _review : _gold),
-      ]),
+            r.asBoundary.startsWith('REVIEW') ? _review : _gold,
+          ),
+        ],
+      ),
     );
   }
 
   Widget _f(String label, TextEditingController c) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: TextField(controller: c, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(labelText: label, isDense: true,
+    child: TextField(
+      controller: c,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textDirection: TextDirection.ltr,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
         labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12),
-        filled: true, fillColor: _panel,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4))),
-      onChanged: (_) => setState(() {})),
+        filled: true,
+        fillColor: _panel,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+      ),
+      onChanged: (_) => setState(() {}),
+    ),
   );
 
   Widget _row(String k, String v, String note, Color c) => Container(
-    margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(6),
-      border: Border(left: BorderSide(color: c, width: 3))),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(k, style: const TextStyle(color: Colors.white, fontSize: 12)),
-      Text(v, style: TextStyle(color: c, fontSize: 16, fontWeight: FontWeight.bold)),
-      Text(note, textDirection: TextDirection.ltr,
-        style: const TextStyle(color: Color(0xFF6E8399), fontSize: 10)),
-    ]),
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: _panel,
+      borderRadius: BorderRadius.circular(6),
+      border: Border(left: BorderSide(color: c, width: 3)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(k, style: const TextStyle(color: Colors.white, fontSize: 12)),
+        Text(
+          v,
+          style: TextStyle(color: c, fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          note,
+          textDirection: TextDirection.ltr,
+          style: const TextStyle(color: Color(0xFF6E8399), fontSize: 10),
+        ),
+      ],
+    ),
   );
 }
 
@@ -1395,12 +1852,12 @@ class _SlabScreenState extends State<SlabScreen> {
   double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
 
   SlabInputs get _inputs => SlabInputs(
-        fcu: _v(_fcu),
-        fy: _v(_fy),
-        cover: _v(_cover),
-        barDiameter: _v(_db),
-        thickness: _v(_t),
-      );
+    fcu: _v(_fcu),
+    fy: _v(_fy),
+    cover: _v(_cover),
+    barDiameter: _v(_db),
+    thickness: _v(_t),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1408,8 +1865,10 @@ class _SlabScreenState extends State<SlabScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _navy,
-        title: const Text('بلاطة مصمتة | Solid slab',
-            style: TextStyle(fontSize: 16, color: _gold)),
+        title: const Text(
+          'بلاطة مصمتة | Solid slab',
+          style: TextStyle(fontSize: 16, color: _gold),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -1452,8 +1911,11 @@ class _SlabScreenState extends State<SlabScreen> {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: _inputs.isValid
-                  ? () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => PanelScreen(inputs: _inputs)))
+                  ? () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => PanelScreen(inputs: _inputs),
+                      ),
+                    )
                   : null,
               style: OutlinedButton.styleFrom(
                 foregroundColor: _gold,
@@ -1471,44 +1933,49 @@ class _SlabScreenState extends State<SlabScreen> {
   }
 
   Widget _banner() => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF2A1A00),
-          border: Border.all(color: _review),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: const Text(
-          'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
-          'هذه الشاشة تعرض حسابات حسابية فقط، وليست تحققاً من الكود',
-          style: TextStyle(color: _review, fontSize: 12, height: 1.5),
-        ),
-      );
+    width: double.infinity,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xFF2A1A00),
+      border: Border.all(color: _review),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: const Text(
+      'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
+      'هذه الشاشة تعرض حسابات حسابية فقط، وليست تحققاً من الكود',
+      style: TextStyle(color: _review, fontSize: 12, height: 1.5),
+    ),
+  );
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(title,
-            style: const TextStyle(
-                color: _gold, fontSize: 15, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      title,
+      style: const TextStyle(
+        color: _gold,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
 
   Widget _field(String label, TextEditingController c, String unit) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: TextField(
-          controller: c,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          textDirection: TextDirection.ltr,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            labelText: '$label  [$unit]',
-            labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 13),
-            filled: true,
-            fillColor: _panel,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 10),
+    child: TextField(
+      controller: c,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textDirection: TextDirection.ltr,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: '$label  [$unit]',
+        labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 13),
+        filled: true,
+        fillColor: _panel,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+      onChanged: (_) => setState(() {}),
+    ),
+  );
 
   Color _stateColor(Verification v) {
     switch (v) {
@@ -1539,8 +2006,10 @@ class _SlabScreenState extends State<SlabScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(r.label,
-                    style: const TextStyle(color: Colors.white, fontSize: 13)),
+                child: Text(
+                  r.label,
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1548,8 +2017,10 @@ class _SlabScreenState extends State<SlabScreen> {
                   border: Border.all(color: color),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(r.state.label,
-                    style: TextStyle(color: color, fontSize: 10)),
+                child: Text(
+                  r.state.label,
+                  style: TextStyle(color: color, fontSize: 10),
+                ),
               ),
             ],
           ),
@@ -1557,25 +2028,31 @@ class _SlabScreenState extends State<SlabScreen> {
           Text(
             r.unit.isEmpty ? r.value : '${r.value}  ${r.unit}',
             style: TextStyle(
-                color: color, fontSize: 22, fontWeight: FontWeight.bold),
+              color: color,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 4),
-          Text(r.formula,
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(
-                  color: Color(0xFF9FB3C8), fontSize: 11)),
+          Text(
+            r.formula,
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 11),
+          ),
           const SizedBox(height: 2),
-          Text(r.note,
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(color: Color(0xFF6E8399), fontSize: 10)),
+          Text(
+            r.note,
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(color: Color(0xFF6E8399), fontSize: 10),
+          ),
         ],
       ),
     );
   }
 
   Widget _footer() => const Text(
-        'المصدر: build280-c9e52218.xlsx، ورقة البلاطات Slabs. '
-        'كل معادلة منقولة من نص المعادلة في الملف، ولم تُراجع ضد نص الكود المطبوع بعد.',
-        style: TextStyle(color: Color(0xFF6E8399), fontSize: 11, height: 1.6),
-      );
+    'المصدر: build280-c9e52218.xlsx، ورقة البلاطات Slabs. '
+    'كل معادلة منقولة من نص المعادلة في الملف، ولم تُراجع ضد نص الكود المطبوع بعد.',
+    style: TextStyle(color: Color(0xFF6E8399), fontSize: 11, height: 1.6),
+  );
 }

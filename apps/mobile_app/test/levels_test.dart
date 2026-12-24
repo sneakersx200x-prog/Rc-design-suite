@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/levels.dart';
 import 'package:astruct/levels_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -440,6 +441,10 @@ void _benchmarkEnteredTests() {
     expect(AppState.instance.levels.naturalGroundAt(15, 0), isNull);
 
     enterSurvey();
+    // The column's length is measured from the top of the footing, so the
+    // footing has to exist: an allowable bearing pressure from the soil report
+    // is what gives it a thickness.
+    FootingsProject.shared.setAllowableBearing(250);
     expect(AppState.instance.levels.columnLengthAt(0, 0), isNotNull);
 
     // Emptying one field puts that input back to unknown, and the number that

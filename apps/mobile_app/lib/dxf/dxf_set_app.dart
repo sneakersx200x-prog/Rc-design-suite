@@ -60,6 +60,9 @@ DxfSet appDxfSet({DateTime? date}) {
 
   for (final line in model.beamLines) {
     final design = designBeamLineWithLoads(model, line);
+    // No design load in the project: the line is not drawn, because a section
+    // drawn on a number nobody gave is a drawing of another building.
+    if (design == null) continue;
     // The call the drawing writes is the call the bar schedule prints.
     final calls = drawnBeamCalls(
       beamElementSchedules(model, line, design).first,

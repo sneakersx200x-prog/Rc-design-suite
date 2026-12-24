@@ -24,11 +24,15 @@ class NotMigratedEngine implements MemberDesignEngine {
   final String title;
   @override
   final String codeReference;
-  const NotMigratedEngine(this.moduleId, this.title,
-      {this.codeReference = 'ECP 203-2025'});
+  const NotMigratedEngine(
+    this.moduleId,
+    this.title, {
+    this.codeReference = 'ECP 203-2025',
+  });
 
   @override
   CalcResult<Object> design(Map<String, Object?> inputs) => CalcResult.review(
-      'module $moduleId is not migrated yet: no calculation is performed',
-      codeReference: codeReference);
+    'module $moduleId is not migrated yet: no calculation is performed',
+    codeReference: codeReference,
+  );
 }

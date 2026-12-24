@@ -102,8 +102,9 @@ const _samples = 17;
 }
 
 /// The envelope over the dead case and every live pattern.
-FrameActionEnvelope envelopeLineFrame(BuildingModel model, BeamLine line) {
+FrameActionEnvelope? envelopeLineFrame(BuildingModel model, BeamLine line) {
   final loads = spanLoads(model, line);
+  if (loads == null) return null;
   final dead = loads.dead, live = loads.live;
   final patterns = livePatterns(dead.length);
 

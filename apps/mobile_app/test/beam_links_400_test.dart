@@ -5,6 +5,8 @@ import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 
+import 'loads_fixture.dart';
+
 const Map<String, List<String>> targets = {
   'heavy 24': ['Y2', 'Y3'],
   'wide bays': ['X2', 'Y2', 'Y3'],
@@ -14,9 +16,9 @@ void main() {
   test('the page agrees with the sweep for the five 400 mm lines', () {
     final cases = <String, BuildingModel>{
       'demo': BuildingModel(),
-      'light 8': BuildingModel(designLoadKnm2: 8),
-      'heavy 16': BuildingModel(designLoadKnm2: 16),
-      'heavy 24': BuildingModel(designLoadKnm2: 24),
+      'light 8': BuildingModel(loads: loadsFor(8)),
+      'heavy 16': BuildingModel(loads: loadsFor(16)),
+      'heavy 24': BuildingModel(loads: loadsFor(24)),
       '3 floors': BuildingModel(floors: 3),
       '8 floors': BuildingModel(floors: 8),
       'narrow bays': BuildingModel(
@@ -31,7 +33,7 @@ void main() {
       if (want == null) continue;
       for (final line in e.value.beamLines) {
         if (!want.contains(line.name)) continue;
-        final b = designBeamLineWithLoads(e.value, line);
+        final b = designBeamLineWithLoads(e.value, line)!;
         final d = b.design;
         final spanMm = line.beams.first.spanM * 1000;
         final positions = (spanMm / d.stirrupSpacingMm).ceil() + 1;

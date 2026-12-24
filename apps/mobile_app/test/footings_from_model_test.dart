@@ -14,7 +14,6 @@ void main() {
     final model = BuildingModel(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
-      designLoadKnm2: 12.853,
       floors: 5,
     );
     final chain = LoadChain.build(model);
@@ -65,14 +64,14 @@ void main() {
     final model = BuildingModel(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
-      designLoadKnm2: 12.853,
       floors: 5,
     );
     final project = FootingsProject.fromModel(model, LoadChain.build(model));
-    // The soil carries 250 kPa. Without it the design refuses and there is no
-    // footing to close the chain on, which is the state this test is about.
+    // The allowable bearing pressure from his soil report: without it the
+    // design has no results, so there is no footing to close the chain with.
     project.setAllowableBearing(250);
     final design = project.design();
+    expect(design.results, isNotEmpty);
     final footings = [
       for (final r in design.results)
         ChainFooting(
@@ -98,7 +97,6 @@ void main() {
   test('the app seeds the footings from the open project, once', () {
     FootingsProject.shared = FootingsProject(columns: []);
     AppState.instance.startProjectIfNone('seed test');
-    FootingsProject.shared.setAllowableBearing(250);
     final seeded = FootingsProject.shared;
     expect(seeded.seededFromModel, isTrue);
     expect(seeded.columns.length, AppState.instance.model.columns.length);

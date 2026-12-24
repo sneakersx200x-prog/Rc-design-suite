@@ -62,7 +62,6 @@ void main() {
         ySpans: const [7.00, 5.50],
         floors: 6,
         storeyHeightM: 3.20,
-        designLoadKnm2: 12.853,
       );
       AppState.instance.touch('slab', 'thickness', 175.0);
       // The slab's thickness is the model's one number, and the seven loads are

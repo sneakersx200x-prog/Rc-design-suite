@@ -40,7 +40,6 @@ void main() {
         ySpans: const [7.00, 5.50],
         floors: 6,
         storeyHeightM: 3.20,
-        designLoadKnm2: 12.853,
       );
       await AppState.instance.flush();
     });

@@ -137,11 +137,16 @@ BuildingFrame buildBuildingFrame(
     (l) => l.name == lineName,
     orElse: () => building.beamLines.first,
   );
-  final beamDesign = designBeamLineWithLoads(building, line).design;
+  // No design load: the frame is stiffened by the section the model draws, the
+  // same provisional one it uses when no line could be sized, and the screen
+  // that called this has already refused to print a design.
+  final beamDesign = designBeamLineWithLoads(building, line)?.design;
   final beamSection = FrameSection(
-    bMm: beamDesign.widthMm,
-    hMm: beamDesign.depthMm,
-    source: 'كمرة $lineName من محرك الكمرات',
+    bMm: beamDesign?.widthMm ?? building.beamWidthM * 1000,
+    hMm: beamDesign?.depthMm ?? 700,
+    source: beamDesign == null
+        ? 'كمرة $lineName: مفيش حمل تصميم، فالقطاع الافتراضي'
+        : 'كمرة $lineName من محرك الكمرات',
   );
 
   FrameSection columnSectionAt(int i, int storey) {
@@ -201,7 +206,9 @@ BuildingFrame buildBuildingFrame(
   var perFloor = 0.0;
   for (var f = 1; f <= floors; f++) {
     for (var i = 0; i < xs.length - 1; i++) {
-      final w = i < line.beams.length ? line.beams[i].lineLoadKNm : 0.0;
+      final w = i < line.beams.length
+          ? (line.beams[i].lineLoadKNm ?? 0.0)
+          : 0.0;
       if (f == 1) perFloor += w * spans[i];
       members.add(
         FrameMember(

@@ -11,6 +11,8 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/walls_store.dart';
 
+import 'loads_fixture.dart';
+
 // Two writers on walls/list. The plan editor appends the wall it drew; the walls
 // screen saves the whole list it read when it opened. A screen that holds a copy
 // of the list and writes the copy back can drop a row the other writer added
@@ -39,8 +41,10 @@ void main() {
       ySpans: const [6, 6],
       floors: 5,
       storeyHeightM: 3.1,
-      designLoadKnm2: 10,
     );
+    // The design load the test designs on, written as the seven inputs a
+    // project stores: the project is handed loads, not a factored result.
+    putLoadsFor(AppState.instance.project!, 10);
   });
 
   tearDown(() async {

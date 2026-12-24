@@ -48,9 +48,10 @@ void main() {
     // The survey is entered: the levels are his datum now, and a project with
     // no benchmark has no levels to print.
     enterSurvey();
-    // The soil carries 250 kPa: without an allowable bearing the footings design
-    // refuses, and the top-of-footing level falls back on the app's own 0.60 m
-    // instead of his sheet's 714 mm.
+    // The footing the levels hang off is a design, and a design needs the
+    // allowable bearing pressure from the soil report. Without it there is no
+    // footing thickness, and the level that used to be the engine's assumed
+    // 600 mm is not a footing at all.
     FootingsProject.shared.setAllowableBearing(250);
   });
 
@@ -67,7 +68,12 @@ void main() {
     // The schedule's line follows the deepest footing the project holds, which
     // is now his sheet's 714 mm: 10.515 + 0.714 = 11.229.
     final deepest = AppState.instance.deepestFootingThicknessM;
-    expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(deepest)));
+    expect(
+      deepest,
+      isNotNull,
+      reason: 'the footings are designed at 250 kN/m2',
+    );
+    expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(deepest!)));
     expect(t(levels.topOfFootingM), '+11.229');
   });
 

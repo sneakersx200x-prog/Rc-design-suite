@@ -10,6 +10,8 @@ import 'package:astruct/plan_editor.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'loads_fixture.dart';
+
 import 'app_frame.dart';
 
 // The judge for the free drawing: what he drew in 2D and what the 3D stands on
@@ -48,8 +50,10 @@ void main() {
         ySpans: const [6, 6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 10,
       );
+      // The design load the test designs on, written as the seven inputs a
+      // project stores: the project is handed loads, not a factored result.
+      putLoadsFor(AppState.instance.project!, 10);
       await AppState.instance.flush();
     });
   }

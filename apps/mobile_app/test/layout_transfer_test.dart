@@ -47,7 +47,19 @@ void _project({
       'slopeDir': 0.0,
     },
     'slab': {'fcu': 30.0},
-    'loads': {'live': live},
+    // The seven loads his workbook holds, not the live one alone: a project
+    // with one load has no design load, and the table then prints "not entered"
+    // where the golden has to show the building's own numbers.
+    'loads': {
+      'gConc': 25.0,
+      'finishes': 1.995,
+      'plaster': 0.4,
+      'partitions': 1.0,
+      'extra': 0.0,
+      'roofFinishes': 2.0,
+      'live': live,
+      'roofLive': 2.0,
+    },
   };
   if (columns != null) modules['columns'] = columns;
   AppState.instance.project = Project(name: 'Empty model', modules: modules);

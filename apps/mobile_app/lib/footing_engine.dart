@@ -526,10 +526,17 @@ class FootingsDesign {
         (c.concreteDensity - c.soilDensity) * c.assumedThicknessM;
 
     final ratio = hM == 0 ? 1.0 : hM / bM;
-    final area = service / math.max(1, netAllowable);
+    // A footing is never smaller than the column standing on it, and with no
+    // load that floor is the whole size: dividing by a zero area is how this
+    // engine used to answer a footing with no load, with a NaN that travelled
+    // as far as the bar count.
+    final area = math.max(service / math.max(1, netAllowable), bM * hM);
     final preliminaryB = math.sqrt(area / ratio);
-    final eccentricityFactor =
-        1 + 6 * ex.abs() / preliminaryB + 6 * ey.abs() / (preliminaryB * ratio);
+    final eccentricityFactor = preliminaryB <= 0
+        ? 1.0
+        : 1 +
+              6 * ex.abs() / preliminaryB +
+              6 * ey.abs() / (preliminaryB * ratio);
     final sizeB = _ceilTo(math.sqrt(area * eccentricityFactor / ratio), 0.05);
     final sizeL = _ceilTo(sizeB * ratio, 0.05);
 

@@ -9,7 +9,8 @@ class TraceStep {
   const TraceStep(this.label, this.expression, {this.value, this.reference});
 
   @override
-  String toString() => '$label: $expression${value == null ? '' : ' = $value'}'
+  String toString() =>
+      '$label: $expression${value == null ? '' : ' = $value'}'
       '${reference == null ? '' : '  [$reference]'}';
 }
 
@@ -22,34 +23,55 @@ class CalcResult<T> {
   final String? codeReference;
   final List<TraceStep> trace;
 
-  const CalcResult._(this.status, this.value, this.reason, this.codeReference,
-      this.trace);
+  const CalcResult._(
+    this.status,
+    this.value,
+    this.reason,
+    this.codeReference,
+    this.trace,
+  );
 
-  factory CalcResult.pass(T value,
-          {String reason = 'computed',
-          String? codeReference,
-          List<TraceStep> trace = const []}) =>
-      CalcResult._(CalcStatus.pass, value, reason, codeReference, trace);
+  factory CalcResult.pass(
+    T value, {
+    String reason = 'computed',
+    String? codeReference,
+    List<TraceStep> trace = const [],
+  }) => CalcResult._(CalcStatus.pass, value, reason, codeReference, trace);
 
-  factory CalcResult.fail(T value, String reason,
-          {String? codeReference, List<TraceStep> trace = const []}) =>
-      CalcResult._(CalcStatus.fail, value, reason, codeReference, trace);
+  factory CalcResult.fail(
+    T value,
+    String reason, {
+    String? codeReference,
+    List<TraceStep> trace = const [],
+  }) => CalcResult._(CalcStatus.fail, value, reason, codeReference, trace);
 
-  factory CalcResult.review(String reason,
-          {T? value, String? codeReference, List<TraceStep> trace = const []}) =>
-      CalcResult._(CalcStatus.review, value, reason, codeReference, trace);
+  factory CalcResult.review(
+    String reason, {
+    T? value,
+    String? codeReference,
+    List<TraceStep> trace = const [],
+  }) => CalcResult._(CalcStatus.review, value, reason, codeReference, trace);
 
-  factory CalcResult.invalidInput(String reason,
-          {List<TraceStep> trace = const []}) =>
-      CalcResult._(CalcStatus.invalidInput, null, reason, null, trace);
+  factory CalcResult.invalidInput(
+    String reason, {
+    List<TraceStep> trace = const [],
+  }) => CalcResult._(CalcStatus.invalidInput, null, reason, null, trace);
 
-  factory CalcResult.notVerified(T? value, String reason,
-          {String? codeReference, List<TraceStep> trace = const []}) =>
+  factory CalcResult.notVerified(
+    T? value,
+    String reason, {
+    String? codeReference,
+    List<TraceStep> trace = const [],
+  }) =>
       CalcResult._(CalcStatus.notVerified, value, reason, codeReference, trace);
 
-  CalcResult<R> map<R>(R Function(T) f) =>
-      CalcResult._(status, value == null ? null : f(value as T), reason,
-          codeReference, trace);
+  CalcResult<R> map<R>(R Function(T) f) => CalcResult._(
+    status,
+    value == null ? null : f(value as T),
+    reason,
+    codeReference,
+    trace,
+  );
 
   @override
   String toString() =>

@@ -118,7 +118,6 @@ void main() {
               ySpans: const [7.0, 5.5],
               floors: 6,
               storeyHeightM: 3.2,
-              designLoadKnm2: 12.853,
             );
           }
           AppState.instance.setLanguage(lang);
@@ -165,7 +164,6 @@ void main() {
         ySpans: const [7.0, 5.5],
         floors: 6,
         storeyHeightM: 3.2,
-        designLoadKnm2: 12.853,
       );
       list = await AppState.instance.store.list();
     });

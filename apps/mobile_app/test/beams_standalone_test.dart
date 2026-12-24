@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/building_model.dart';
+
+import 'app_frame.dart';
 
 // The Beams screen is the app's own model, with no workbook in the path. A
 // build with no file open has to show beam lines and their numbers, not an
@@ -12,7 +15,17 @@ void main() {
     tester.view.physicalSize = const Size(900, 3000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
+    // A beam's load comes off the slabs, and the slabs' load is the project's
+    // own: without the survey and the seven loads there is no design load, and
+    // the screen says so instead of printing a line designed on nothing.
+    AppState.instance.startProjectIfNone('beams standalone');
+    enterSurvey();
+    enterLoads();
     await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
+    // The loads were written just before this frame and the project store
+    // saves them on a timer; let it run so the test does not end with a timer
+    // still pending.
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
     final model = BuildingModel();
@@ -39,7 +52,17 @@ void main() {
     tester.view.physicalSize = const Size(900, 3000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
+    // A beam's load comes off the slabs, and the slabs' load is the project's
+    // own: without the survey and the seven loads there is no design load, and
+    // the screen says so instead of printing a line designed on nothing.
+    AppState.instance.startProjectIfNone('beams standalone');
+    enterSurvey();
+    enterLoads();
     await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
+    // The loads were written just before this frame and the project store
+    // saves them on a timer; let it run so the test does not end with a timer
+    // still pending.
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     expect(find.textContaining('load '), findsWidgets);
     expect(find.textContaining('bottom'), findsWidgets);

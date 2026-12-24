@@ -72,8 +72,8 @@ void main() {
         ySpans: const [3, 3],
         floors: 2,
         storeyHeightM: 3.0,
-        designLoadKnm2: 10.0,
       );
+      enterLoads();
       await AppState.instance.flush();
       // Two walls with a place and one without: the drawing shows two, the
       // project holds three, and the label has to say which it is counting.
@@ -142,7 +142,7 @@ void main() {
       findsWidgets,
     );
     expect(
-      find.text(m.loadAtBaseOn(c).toStringAsFixed(1)),
+      find.text(m.loadAtBaseOn(c)!.toStringAsFixed(1)),
       findsWidgets,
       reason: 'the base load of ${c.id} is on its row',
     );

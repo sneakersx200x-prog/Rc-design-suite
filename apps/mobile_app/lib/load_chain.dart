@@ -215,7 +215,11 @@ class LoadChain {
   final List<ChainLink> links;
   final List<ChainPath> paths;
   final int floors;
-  final double arealKNm2;
+
+  /// The design load the chain is built on, or null while the project has no
+  /// design load: a chain on a number nobody entered carries that number to the
+  /// soil with every check passing.
+  final double? arealKNm2;
   final double panelAreaM2;
   final List<ChainFooting> footings;
 
@@ -335,9 +339,12 @@ class LoadChain {
     // needs are the slab's area and the load on it; without either there is no
     // chain to follow, and a zero at the top would carry a zero to the soil
     // with every check passing.
-    final slabMissing = panelAreaM2 <= 0
+    final w = arealKNm2;
+    final slabMissing = w == null
+        ? 'no design load: a load on the Loads screen is not entered'
+        : panelAreaM2 <= 0
         ? 'no panel area: the grid has no bay'
-        : arealKNm2 <= 0
+        : w <= 0
         ? 'no areal load: the Loads screen has none'
         : null;
     final noFootings = footings.isEmpty
@@ -355,11 +362,14 @@ class LoadChain {
       ChainStage(
         name: 'Slab',
         perFloorKN: slabMissing == null ? perFloor : null,
-        totalKN: slabMissing == null ? perFloor * floors : null,
+        totalKN: slabMissing == null ? (perFloor ?? 0) * floors : null,
+        // perFloor is the slab's own share; it is only built when the load is
+        // there, so a null here means the stage is not computed, not zero.
         notComputed: slabMissing,
         source:
             '${_f(panelAreaM2)} m2 of net slab x '
-            '${arealKNm2.toStringAsFixed(3)} kN/m2, over $floors floors',
+            '${w == null ? 'no design load' : '${w.toStringAsFixed(3)} kN/m2'}, '
+            'over $floors floors',
         kind: ChainSource.input,
       ),
       ChainStage(
@@ -454,7 +464,11 @@ class LoadChain {
     return last - first;
   }
 
-  double get panelTotalKN => panelAreaM2 * arealKNm2;
+  /// The slabs' total, or null while there is no design load.
+  double? get panelTotalKN {
+    final w = arealKNm2;
+    return w == null ? null : panelAreaM2 * w;
+  }
 
   /// What the columns take, per floor. Equal to [panelTotalKN] when the chain
   /// is closed, and the whole point of the module is that it is computed from
@@ -496,14 +510,17 @@ class LoadChain {
   }
 
   /// The whole chain's one number: what the slabs put in, less what the soil
-  /// takes, in kN, at base level.
-  double get differenceKN =>
-      panelTotalKN * floors +
-      beamWeightKN * floors +
-      wallKN * floors +
-      selfWeightKN -
-      soilTotalKN -
-      noPathKN;
+  /// takes, in kN, at base level. Null while a stage it needs is missing.
+  double? get differenceKN {
+    final panels = panelTotalKN;
+    if (panels == null) return null;
+    return panels * floors +
+        beamWeightKN * floors +
+        wallKN * floors +
+        selfWeightKN -
+        soilTotalKN -
+        noPathKN;
+  }
 
   /// True when every edge's source holds as much as it sends, and the base
   /// total is accounted for.
@@ -517,9 +534,12 @@ class LoadChain {
   /// on two unknowns is worse than no check, and one that says "not conserved"
   /// about a chain it could not finish is a false accusation. Neither answer is
   /// true of an incomplete chain, so it has none.
-  bool? get conserved => complete
-      ? differenceKN.abs() <= toleranceKN && checks.every((c) => c.ok)
-      : null;
+  bool? get conserved {
+    if (!complete) return null;
+    final d = differenceKN;
+    if (d == null) return null;
+    return d.abs() <= toleranceKN && checks.every((c) => c.ok);
+  }
 
   /// True when the arithmetic closes and every column has something under it.
   /// [conserved] is the arithmetic alone: a chain whose columns stand on
@@ -638,6 +658,26 @@ class LoadChain {
     final xs = model.xLines, ys = model.yLines;
     final nx = model.xSpans.length, ny = model.ySpans.length;
     final w = model.designLoadKnm2;
+
+    // No design load: there is no chain to follow, so none is built. Every
+    // stage says so, and a chain of zeros would carry the zero to the soil
+    // with every check passing.
+    if (w == null) {
+      return LoadChain._(
+        elements: const [],
+        links: const [],
+        paths: const [],
+        floors: model.floors,
+        arealKNm2: null,
+        panelAreaM2: 0,
+        footings: footings,
+        openingAreaM2: 0,
+        selfWeightKN: 0,
+        pilesPerFooting: pilesPerFooting,
+        pileCapacityKN: pileCapacityKN,
+        loads: loads,
+      );
+    }
 
     final elements = <ChainElement>[];
     final links = <ChainLink>[];
@@ -776,12 +816,13 @@ class LoadChain {
         void addPanelShare(String beam, double grossShare, String basis) {
           final areaShare = grossShare * scale;
           if (areaShare <= 0) return;
+          final wLoad = w!;
           links.add(
             ChainLink(
               from: panel,
               to: beam,
               areaM2: areaShare,
-              loadKN: areaShare * w,
+              loadKN: areaShare * wLoad,
               basis: '$basis$holeNote',
             ),
           );

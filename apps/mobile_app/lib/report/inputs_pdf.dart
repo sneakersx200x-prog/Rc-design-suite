@@ -71,6 +71,12 @@ class InputsPdfReport {
 
   String _f(double v, int places) => v.toStringAsFixed(places);
 
+  /// A number the project may not have. It prints "not entered" and not a
+  /// blank: a blank where the design load should be reads as a rendering bug,
+  /// and "not entered" reads as the fact it is.
+  String _fn(double? v, int places) =>
+      v == null ? 'not entered' : v.toStringAsFixed(places);
+
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
@@ -364,7 +370,7 @@ class InputsPdfReport {
       isDemo: isDemo,
       documentTitle: 'Loads',
       meta: [
-        ('Factored areal', '${_f(loads.factoredKnm2, 3)} kN/m²'),
+        ('Factored areal', '${_fn(loads.factoredKnm2, 3)} kN/m²'),
         ('Factors', '${_f(loads.deadFactor, 2)} / ${_f(loads.liveFactor, 2)}'),
         ('Beam lines', '${lines.length}'),
         ('Status', 'from the designs'),
@@ -382,7 +388,7 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'Superimposed dead',
-            _f(loads.sdlKnm2, 3),
+            _fn(loads.sdlKnm2, 3),
             'kN/m²',
             'his Loads C25: flooring, soffit plaster, partitions',
             'ARITHMETIC',
@@ -390,7 +396,7 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'Live',
-            _f(loads.liveKnm2, 3),
+            _fn(loads.liveKnm2, 3),
             'kN/m²',
             'his Loads C30',
             'ARITHMETIC',
@@ -406,7 +412,7 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'Factored areal load',
-            _f(loads.factoredKnm2, 3),
+            _fn(loads.factoredKnm2, 3),
             'kN/m²',
             'dead and live, each with its factor; the figure the columns were sized on',
             'ARITHMETIC',

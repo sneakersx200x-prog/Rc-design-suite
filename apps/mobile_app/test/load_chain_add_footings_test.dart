@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_chain_screen.dart';
@@ -16,14 +17,17 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('add footings test');
-    // The column's length comes off the levels, and the levels off his survey.
+    // The column's length comes off the levels, and the levels off his survey;
+    // the chain itself starts from the loads, which are his too.
     enterSurvey();
-    // A project with no footings at all, so every column is missing one.
-    FootingsProject.shared = FootingsProject(columns: []);
-    // And a soil that can carry something: without an allowable bearing the
-    // footings design refuses, so the chain has no footing to close on and the
-    // rows this test adds would be the only ones it ever sees.
-    FootingsProject.shared.setAllowableBearing(250);
+    enterLoads();
+    // A project with no footings at all, so every column is missing one. The
+    // allowable bearing pressure is his soil report's 250 kN/m2: without it
+    // there is no design, and the chain would have a row it cannot size.
+    FootingsProject.shared = FootingsProject(
+      columns: [],
+      config: const FootingsConfig(qAllow: 250),
+    );
 
     final before = AppState.instance.loadChain;
     expect(before.noPathKN, greaterThan(0));
@@ -38,10 +42,15 @@ void main() {
         .where((l) => l.from == LoadChain.kSelfWeight)
         .fold(0.0, (a, l) => a + l.loadKN);
     final baseOnC1 = slabsOnC1 * before.floors + ownOnC1;
-    // The floors alone are 7.5 m2 x 12.853 x 5 = 481.9875 kN; the column adds
-    // its own section over the length the levels give it.
-    final length = AppState.instance.levels.columnLengthAt(0, 0)!;
-    final ownExpected = 0.25 * length * 25;
+    // The column's length comes off the levels, and the levels need the
+    // thickness of a designed footing: a thickness that is not designed is
+    // null, not the 600 mm the app used to assume. A project with no footing in
+    // it therefore has no column length and no column self weight, and what the
+    // chain carries at the base is the floors' share alone. The number the row
+    // must carry is still the chain's own, which is what the assertions below
+    // hold; the last one shows the self weight appearing once a footing exists.
+    expect(AppState.instance.levels.columnLengthAt(0, 0), isNull);
+    const ownExpected = 0.0;
     // C1 is a corner: its two lines carry the wall as well as the panels, so what
     // arrives at it is 132.83028125 a floor and 664.15140625 at the base. The
     // wall is his C43's 11.024 kN/m (the Loads screen holds it as a weight per
@@ -75,5 +84,10 @@ void main() {
     );
     expect(added.puKN, closeTo(baseOnC1, 1e-9));
     expect(added.puKN, closeTo(664.15140625 + ownExpected, 1e-9));
+    // With the rows now designed, the levels have the thickness they need and
+    // the column's own weight is a number rather than nothing.
+    final lengthAfter = AppState.instance.levels.columnLengthAt(0, 0);
+    expect(lengthAfter, isNotNull);
+    expect(0.25 * lengthAfter! * 25, greaterThan(0));
   });
 }

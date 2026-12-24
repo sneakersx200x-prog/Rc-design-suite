@@ -36,6 +36,9 @@ void main() {
     );
     AppState.instance.adoptFootings();
 
+    // A footing is a design, and a design needs the allowable bearing pressure
+    // from the soil report: without it there is no pad for the drawing.
+    FootingsProject.shared.setAllowableBearing(250);
     final first = FootingsProject.shared.columns.first;
     expect(first.puKN, 2222);
     expect(first.columnBMm, 500);

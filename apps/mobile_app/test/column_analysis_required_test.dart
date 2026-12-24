@@ -40,7 +40,7 @@ void main() {
       final model = BuildingModel();
       final line = model.beamLines.first;
       final partial = <String, LineFrameResult>{
-        line.name: solveLineFrameEnveloped(model, line),
+        line.name: solveLineFrameEnveloped(model, line)!,
       };
       final design = modelColumnDesign(
         model,

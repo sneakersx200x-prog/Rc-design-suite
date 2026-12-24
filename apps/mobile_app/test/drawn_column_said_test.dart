@@ -8,6 +8,8 @@ import 'package:astruct/column_screen.dart';
 import 'package:astruct/columns_store.dart';
 import 'package:astruct/project_store.dart';
 
+import 'loads_fixture.dart';
+
 import 'app_frame.dart';
 
 // A column the plan placed off the grid is in the model and in the 3D, and it is
@@ -32,8 +34,10 @@ void main() {
       ySpans: const [6, 6],
       floors: 3,
       storeyHeightM: 3.1,
-      designLoadKnm2: 10,
     );
+    // The design load the test designs on, written as the seven inputs a
+    // project stores: the project is handed loads, not a factored result.
+    putLoadsFor(AppState.instance.project!, 10);
   });
 
   tearDown(() async {

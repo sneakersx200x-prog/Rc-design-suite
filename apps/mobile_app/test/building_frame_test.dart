@@ -53,7 +53,7 @@ void main() {
     expect(f.columnSections[0][0].hMm, g1.hMm);
     // the beam engine's own depth for this line
     final line = building.beamLines.firstWhere((l) => l.name == 'X1');
-    final bd = designBeamLineWithLoads(building, line).design;
+    final bd = designBeamLineWithLoads(building, line)!.design;
     expect(f.beamSection.hMm, bd.depthMm);
     expect(f.beamSection.bMm, bd.widthMm);
     // and the frame's EI is b·h³/12 of those millimetres

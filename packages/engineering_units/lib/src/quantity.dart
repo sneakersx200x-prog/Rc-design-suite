@@ -42,8 +42,7 @@ class Quantity implements Comparable<Quantity> {
 
   void _requireSame(Quantity o) {
     if (dimension != o.dimension) {
-      throw ArgumentError(
-          'dimension mismatch: ${dimension} vs ${o.dimension}');
+      throw ArgumentError('dimension mismatch: ${dimension} vs ${o.dimension}');
     }
   }
 

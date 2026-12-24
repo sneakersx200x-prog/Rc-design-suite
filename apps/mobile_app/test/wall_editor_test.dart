@@ -38,7 +38,6 @@ void main() {
       ySpans: const [6, 6],
       floors: 2,
       storeyHeightM: 3.0,
-      designLoadKnm2: 12.0,
     );
   });
 

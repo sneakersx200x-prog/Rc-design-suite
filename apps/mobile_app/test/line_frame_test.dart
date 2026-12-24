@@ -10,14 +10,14 @@ import 'package:astruct/line_frame.dart';
 void main() {
   final model = BuildingModel();
   final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
-  final result = solveLineFrame(model, x2);
+  final result = solveLineFrame(model, x2)!;
 
   test('the frame carries the load it is given', () {
     expect(result.totalReactionKN, closeTo(result.totalLoadKN, 1.0));
   });
 
   test('the outer columns take a moment and none takes the whole joint', () {
-    final hogging = designBeamLineWithLoads(model, x2).result.maxHogging.abs();
+    final hogging = designBeamLineWithLoads(model, x2)!.result.maxHogging.abs();
     expect(result.columnTopMomentsKNm.length, x2.beams.length + 1);
     // The end columns carry the frame's share of the joint moment. The
     // interior columns sit between two equal spans with equal load, so under

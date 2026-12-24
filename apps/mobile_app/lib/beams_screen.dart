@@ -38,7 +38,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// from, so the two screens cannot disagree about the load on a slab.
   late LoadModel loads = AppState.instance.loads;
 
-  double get loadKnm2 => loads.factoredKnm2;
+  /// The project's design load, or null while a load is missing: the screen
+  /// says which box is empty instead of designing on the app's own number.
+  double? get loadKnm2 => loads.factoredKnm2;
 
   late BuildingModel model = BuildingModel(
     xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
@@ -62,14 +64,14 @@ class _BeamsScreenState extends State<BeamsScreen> {
     // while one beam cannot be designed is the defect this fixes.
     final verdicts = [
       for (final line in lines)
-        beamVerdictOf(
-          designBeamLineWithLoads(
-            model,
-            line,
-            columnWidthM: model.columnSideM,
-            firePeriodHours: AppState.instance.beamFirePeriodHours,
-          ),
-        ),
+        if (designBeamLineWithLoads(
+              model,
+              line,
+              columnWidthM: model.columnSideM,
+              firePeriodHours: AppState.instance.beamFirePeriodHours,
+            )
+            case final d?)
+          beamVerdictOf(d),
     ];
     final worst = verdicts.isEmpty
         ? null
@@ -160,24 +162,28 @@ class _BeamsScreenState extends State<BeamsScreen> {
           children: [
             Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
             Text(
-              '${loadKnm2.toStringAsFixed(3)} kN/m²',
+              loadKnm2 == null
+                  ? tr('not entered')
+                  : '${loadKnm2!.toStringAsFixed(3)} kN/m²',
               style: Type.value(p).copyWith(fontSize: 13),
             ),
           ],
         ),
         const SizedBox(height: Space.lg),
         for (final line in lines) ...[
-          _LineRow(
-            line: line,
-            design: designBeamLineWithLoads(
-              model,
-              line,
-              columnWidthM: model.columnSideM,
+          if (designBeamLineWithLoads(
+                model,
+                line,
+                columnWidthM: model.columnSideM,
+              )
+              case final d?)
+            _LineRow(
+              line: line,
+              design: d,
+              onTap: () => Navigator.of(context).push(
+                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+              ),
             ),
-            onTap: () => Navigator.of(context).push(
-              appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
-            ),
-          ),
           const SizedBox(height: Space.sm),
         ],
       ],

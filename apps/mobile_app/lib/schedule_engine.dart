@@ -193,6 +193,7 @@ BarSchedule scheduleForModel(
       line,
       columnWidthM: model.columnSideM,
     );
+    if (d == null) continue;
     final r = d.design;
     final spanCount = line.beams.length;
     final spanM = line.beams.isEmpty

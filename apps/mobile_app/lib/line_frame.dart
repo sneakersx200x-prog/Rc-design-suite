@@ -176,14 +176,15 @@ LineFrameMesh buildLineFrame(
 
 /// The span loads of a line: the factored load from the frame-load screen,
 /// split into its dead and live parts so the live load can be patterned.
-({List<double> dead, List<double> live}) spanLoads(
+({List<double> dead, List<double> live})? spanLoads(
   BuildingModel model,
   BeamLine line,
 ) {
-  final frameLoads = computeFrameLoads(
-    model,
-    FrameLoadInputs.fromLoads(model.loads),
-  );
+  final inputs = FrameLoadInputs.ofLoads(model.loads);
+  // No loads, no frame: a span loaded with a dead load nobody entered is a
+  // frame for another building. The caller refuses by name instead.
+  if (inputs == null) return null;
+  final frameLoads = computeFrameLoads(model, inputs);
   final dead = <double>[], live = <double>[];
   for (var i = 0; i < line.beams.length; i++) {
     final l = frameLoads.lines.firstWhere(
@@ -215,7 +216,7 @@ int? columnIndexAtSupport(BuildingModel model, String lineName, int support) {
 /// column id. The frame is solved on the sections the design chose, not on one
 /// uniform guess for the whole building; that is what makes a second pass
 /// different from the first.
-LineFrameResult solveLineFrame(
+LineFrameResult? solveLineFrame(
   BuildingModel model,
   BeamLine line, {
   Map<String, int>? columnSideMmByCode,
@@ -237,10 +238,9 @@ LineFrameResult solveLineFrame(
   final w =
       loadKNm ??
       () {
-        final frameLoads = computeFrameLoads(
-          model,
-          FrameLoadInputs.fromLoads(model.loads),
-        );
+        final inputs = FrameLoadInputs.ofLoads(model.loads);
+        if (inputs == null) return null;
+        final frameLoads = computeFrameLoads(model, inputs);
         return <double>[
           for (var i = 0; i < spans.length; i++)
             frameLoads.lines
@@ -248,9 +248,12 @@ LineFrameResult solveLineFrame(
                   (l) => l.name == '$prefix-${i + 1}',
                   orElse: () => frameLoads.lines.first,
                 )
-                .factoredKnm(frameLoads.inputs),
+                .factoredKnm(inputs),
         ];
       }();
+  // The loads are not entered: there is no frame to solve, and the caller says
+  // which input is missing rather than solving on a zero.
+  if (w == null) return null;
 
   final uniformWidth = model.columnSideM;
   const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
@@ -395,7 +398,7 @@ LineFrameResult solveLineFrame(
 /// the envelope: a column's axial is largest with every span loaded, and the
 /// design's own axial comes from the beam's station envelope, a separate path
 /// this function does not touch.
-LineFrameResult solveLineFrameEnveloped(
+LineFrameResult? solveLineFrameEnveloped(
   BuildingModel model,
   BeamLine line, {
   Map<String, int>? columnSideMmByCode,
@@ -411,6 +414,7 @@ LineFrameResult solveLineFrameEnveloped(
   // prevent. It lives only inside one convergeColumns call, so it cannot carry
   // a result from one model to another.
   final base = spanLoads(model, line);
+  if (base == null) return null;
   // The key carries everything that can change this line's answer: the band
   // sections, the floors-per-group that decides which band a storey belongs to,
   // and the line's own dead and live loads. The line's NAME is deliberately not
@@ -449,6 +453,7 @@ LineFrameResult solveLineFrameEnveloped(
       loadKNm: w,
       beamDepthOverride: depth,
     );
+    if (r == null) return null;
     full = r;
     for (var l = 0; l < r.momentByStoreyKNm.length; l++) {
       final row = r.momentByStoreyKNm[l];
@@ -482,6 +487,8 @@ LineFrameResult solveLineFrameEnveloped(
 /// The beam depth the line designs to, in metres, so the frame's stiffness is
 /// the stiffness of the section the app actually chose.
 double designDepthOf(BuildingModel model, BeamLine line) {
-  final d = designBeamLineWithLoads(model, line);
-  return d.design.depthMm > 0 ? d.design.depthMm / 1000 : 0.6;
+  final d = designBeamLineWithLoads(model, line)?.design;
+  // No design load: the stiffness falls back to the depth the model opens on,
+  // and the caller has refused the design already.
+  return d != null && d.depthMm > 0 ? d.depthMm / 1000 : 0.6;
 }

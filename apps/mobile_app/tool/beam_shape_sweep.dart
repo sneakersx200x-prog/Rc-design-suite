@@ -23,9 +23,20 @@ void main() {
   for (final e in cases.entries) {
     for (final line in e.value.beamLines) {
       final b = designBeamLineWithLoads(e.value, line);
-      final d = b.design;
       lines++;
-      final qUmax = math.min(0.70 * math.sqrt(b.inputs.fcu / 1.5), 4.4);
+      // No result is a line the engine could not design - a project with no
+      // loads or no inputs - and this sweep says so rather than crashing on it.
+      if (b == null) {
+        print('UNRESOLVED ${e.key} ${line.name}');
+        continue;
+      }
+      final d = b.design;
+      final inputs = b.inputs;
+      if (d == null || inputs == null) {
+        print('UNRESOLVED ${e.key} ${line.name}');
+        continue;
+      }
+      final qUmax = math.min(0.70 * math.sqrt(inputs.fcu / 1.5), 4.4);
       if (d.depthMm <= 0) {
         print('UNRESOLVED ${e.key} ${line.name}');
         continue;

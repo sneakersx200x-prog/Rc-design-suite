@@ -46,31 +46,43 @@ class Ecp203Anchorage {
     final table = fyMpa <= 280 ? tableLowFy : tableHighFy;
     final v = table[i];
     final trace = [
-      TraceStep('band', 'MATCH(${fcuMpa < 20 ? 20 : fcuMpa}, {20,25,30,35,40,45}, 1)',
-          value: '${i + 1}', reference: 'Table 4-9 lookup'),
-      TraceStep('ld_tens', fyMpa <= 280 ? 'tableLowFy[band]' : 'tableHighFy[band]',
-          value: '$v d_b', reference: 'name ld_tens'),
+      TraceStep(
+        'band',
+        'MATCH(${fcuMpa < 20 ? 20 : fcuMpa}, {20,25,30,35,40,45}, 1)',
+        value: '${i + 1}',
+        reference: 'Table 4-9 lookup',
+      ),
+      TraceStep(
+        'ld_tens',
+        fyMpa <= 280 ? 'tableLowFy[band]' : 'tableHighFy[band]',
+        value: '$v d_b',
+        reference: 'name ld_tens',
+      ),
     ];
     if (fyMpa > 420) {
       return CalcResult.review(
-          'fy = $fyMpa MPa: Table 4-9 has no verified row above 420 MPa — the '
-          'workbook lookup itself has no 500-grade branch (known defect D7). '
-          'Anchorage is not computed.',
-          codeReference: 'ECP 203-2025 cl. 4-2-5-2-1, Table 4-9, p 4-53',
-          trace: trace);
+        'fy = $fyMpa MPa: Table 4-9 has no verified row above 420 MPa — the '
+        'workbook lookup itself has no 500-grade branch (known defect D7). '
+        'Anchorage is not computed.',
+        codeReference: 'ECP 203-2025 cl. 4-2-5-2-1, Table 4-9, p 4-53',
+        trace: trace,
+      );
     }
     if (!Ecp203Materials.isFcuTabulated(fcuMpa)) {
       return CalcResult.review(
-          'fcu = $fcuMpa MPa is outside the tabulated 20–45 MPa bands; the '
-          'lookup clamps, which is an assumption, not a code provision',
-          value: v,
-          codeReference: 'ECP 203-2025 Table 4-9',
-          trace: trace);
+        'fcu = $fcuMpa MPa is outside the tabulated 20–45 MPa bands; the '
+        'lookup clamps, which is an assumption, not a code provision',
+        value: v,
+        codeReference: 'ECP 203-2025 Table 4-9',
+        trace: trace,
+      );
     }
-    return CalcResult.pass(v,
-        reason: 'ld_tens = $v bar diameters',
-        codeReference: 'ECP 203-2025 Table 4-9, p 4-53',
-        trace: trace);
+    return CalcResult.pass(
+      v,
+      reason: 'ld_tens = $v bar diameters',
+      codeReference: 'ECP 203-2025 Table 4-9, p 4-53',
+      trace: trace,
+    );
   }
 
   /// Development length in tension, mm: `MAX(ld_tens*d_b, 40*d_b, 300)`.
@@ -84,15 +96,19 @@ class Ecp203Anchorage {
   }) {
     if (barDiameterMm <= 0) {
       return CalcResult.invalidInput(
-          'bar diameter must be positive, got $barDiameterMm mm');
+        'bar diameter must be positive, got $barDiameterMm mm',
+      );
     }
     final ld = ldTens(fyMpa, fcuMpa);
     if (ld.status == CalcStatus.invalidInput) {
       return CalcResult.invalidInput(ld.reason);
     }
     if (ld.status == CalcStatus.review) {
-      return CalcResult.review(ld.reason, codeReference: ld.codeReference,
-          trace: ld.trace);
+      return CalcResult.review(
+        ld.reason,
+        codeReference: ld.codeReference,
+        trace: ld.trace,
+      );
     }
     final coef = ld.value!;
     final byAnchorage = coef * barDiameterMm;
@@ -101,15 +117,21 @@ class Ecp203Anchorage {
     final governing = v == byAnchorage
         ? 'ld_tens*d_b'
         : v == byMinimum
-            ? '40*d_b'
-            : '300 mm minimum';
-    return CalcResult.pass(v,
-        reason: 'development length governed by $governing',
-        codeReference: 'ECP 203-2025 cl. 4-2-5-2-1, Table 4-9',
-        trace: [
-          ...ld.trace,
-          TraceStep('Ld', 'MAX(ld_tens*d_b, 40*d_b, 300)',
-              value: '${v.toStringAsFixed(3)} mm', reference: 'Beams!FL8'),
-        ]);
+        ? '40*d_b'
+        : '300 mm minimum';
+    return CalcResult.pass(
+      v,
+      reason: 'development length governed by $governing',
+      codeReference: 'ECP 203-2025 cl. 4-2-5-2-1, Table 4-9',
+      trace: [
+        ...ld.trace,
+        TraceStep(
+          'Ld',
+          'MAX(ld_tens*d_b, 40*d_b, 300)',
+          value: '${v.toStringAsFixed(3)} mm',
+          reference: 'Beams!FL8',
+        ),
+      ],
+    );
   }
 }

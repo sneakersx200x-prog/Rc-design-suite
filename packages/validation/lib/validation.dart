@@ -18,22 +18,37 @@ class Validators {
       return FieldCheck(field, CalcStatus.invalidInput, '$field is required');
     }
     if (value.isNaN || value.isInfinite) {
-      return FieldCheck(field, CalcStatus.invalidInput, '$field is not a number');
+      return FieldCheck(
+        field,
+        CalcStatus.invalidInput,
+        '$field is not a number',
+      );
     }
     if (value <= 0) {
-      return FieldCheck(field, CalcStatus.invalidInput,
-          '$field must be greater than zero, got $value $unit');
+      return FieldCheck(
+        field,
+        CalcStatus.invalidInput,
+        '$field must be greater than zero, got $value $unit',
+      );
     }
     return FieldCheck(field, CalcStatus.pass, '$field = $value $unit');
   }
 
-  static FieldCheck inRange(String field, double? value, double min, double max,
-      {String unit = ''}) {
+  static FieldCheck inRange(
+    String field,
+    double? value,
+    double min,
+    double max, {
+    String unit = '',
+  }) {
     final p = positive(field, value, unit: unit);
     if (!p.ok) return p;
     if (value! < min || value > max) {
-      return FieldCheck(field, CalcStatus.review,
-          '$field = $value $unit is outside the verified range $min–$max $unit');
+      return FieldCheck(
+        field,
+        CalcStatus.review,
+        '$field = $value $unit is outside the verified range $min–$max $unit',
+      );
     }
     return FieldCheck(field, CalcStatus.pass, '$field = $value $unit');
   }
@@ -43,8 +58,11 @@ class Validators {
       return FieldCheck(field, CalcStatus.invalidInput, '$field is required');
     }
     if (!allowed.contains(value)) {
-      return FieldCheck(field, CalcStatus.invalidInput,
-          '$field = $value is not one of ${allowed.join(", ")}');
+      return FieldCheck(
+        field,
+        CalcStatus.invalidInput,
+        '$field = $value is not one of ${allowed.join(", ")}',
+      );
     }
     return FieldCheck(field, CalcStatus.pass, '$field = $value');
   }
@@ -54,7 +72,8 @@ class Validators {
     if (checks.any((c) => c.status == CalcStatus.invalidInput)) {
       return CalcStatus.invalidInput;
     }
-    if (checks.any((c) => c.status == CalcStatus.review)) return CalcStatus.review;
+    if (checks.any((c) => c.status == CalcStatus.review))
+      return CalcStatus.review;
     return CalcStatus.pass;
   }
 }

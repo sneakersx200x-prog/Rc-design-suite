@@ -55,7 +55,7 @@ Map<String, String> _sheets() {
   }
 
   final line = model.beamLines.first;
-  final beam = designBeamLineWithLoads(model, line);
+  final beam = designBeamLineWithLoads(model, line)!;
   out['beam-${line.name}'] = BeamDxf(
     line: line,
     design: beam.design,

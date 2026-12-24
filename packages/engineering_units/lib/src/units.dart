@@ -33,17 +33,33 @@ class Units {
   static const Unit kilogram = Unit('kg', 1.0, Dimension.mass);
   static const Unit second = Unit('s', 1.0, Dimension.time);
   static const Unit radian = Unit('rad', 1.0, Dimension.none);
-  static const Unit millimetreFourth =
-      Unit('mm⁴', 1e-12, Dimension.secondMomentOfArea);
+  static const Unit millimetreFourth = Unit(
+    'mm⁴',
+    1e-12,
+    Dimension.secondMomentOfArea,
+  );
 
   /// All units known to the converter, for round-trip tests and UI lists.
   static const List<Unit> all = [
-    metre, millimetre, newton, kilonewton, megaNewton, pascal, kilopascal,
-    megapascal, newtonMillimetre, kilonewtonMetre, squareMillimetre, kilogram,
-    second, radian, millimetreFourth,
+    metre,
+    millimetre,
+    newton,
+    kilonewton,
+    megaNewton,
+    pascal,
+    kilopascal,
+    megapascal,
+    newtonMillimetre,
+    kilonewtonMetre,
+    squareMillimetre,
+    kilogram,
+    second,
+    radian,
+    millimetreFourth,
   ];
 
-  static Unit bySymbol(String symbol) =>
-      all.firstWhere((u) => u.symbol == symbol,
-          orElse: () => throw ArgumentError.value(symbol, 'symbol', 'unknown unit'));
+  static Unit bySymbol(String symbol) => all.firstWhere(
+    (u) => u.symbol == symbol,
+    orElse: () => throw ArgumentError.value(symbol, 'symbol', 'unknown unit'),
+  );
 }

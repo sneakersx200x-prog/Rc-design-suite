@@ -50,7 +50,10 @@ class _HallFrameViewState extends State<HallFrameView> {
   double _beamWidthMm = 300;
   double _qucolKN = 0;
 
-  double get _arealKNm2 => AppState.instance.loads.factoredKnm2;
+  /// The project's design load, or zero while a load is missing: this page is
+  /// a joint check on a section he types, and the screen says the loads are not
+  /// entered rather than designing on the app's own number.
+  double get _arealKNm2 => AppState.instance.loads.factoredKnm2 ?? 0;
   double get _loadKNm => _arealKNm2 * _secondarySpacingM;
 
   @override

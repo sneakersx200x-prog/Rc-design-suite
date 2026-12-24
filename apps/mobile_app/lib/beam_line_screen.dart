@@ -227,7 +227,10 @@ class BeamLineScreen extends StatelessWidget {
   /// The line designed the way his sheet designs it: the panel reduction plus
   /// the wall and the beam's own weight, both factored, with the section chosen
   /// against that load.
-  BeamLineDesign get lineDesign => designBeamLineWithLoads(
+  /// The line's design, or null while the project has no design load: this
+  /// screen refuses to draw a beam on a number nobody entered, and the guard in
+  /// [build] is what keeps the rest of the page from asking for it.
+  BeamLineDesign? get _lineDesign => designBeamLineWithLoads(
     model,
     line,
     columnWidthM: model.columnSideM,
@@ -239,6 +242,8 @@ class BeamLineScreen extends StatelessWidget {
     // null, and then no critical-region spacing is claimed for the line.
     seismicBeam: AppState.instance.beamSeismic,
   );
+
+  BeamLineDesign get lineDesign => _lineDesign!;
 
   BeamDesign get design => lineDesign.design;
 
@@ -298,6 +303,26 @@ class BeamLineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_lineDesign == null) {
+      return Scaffold(
+        backgroundColor: context.palette.ground,
+        appBar: AppBar(
+          backgroundColor: context.palette.ground,
+          elevation: 0,
+          foregroundColor: context.palette.ink,
+          title: Text('Beam ${line.name}'),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'This line is not designed: '
+            '${model.designLoadMissing ?? "the loads are not entered"}. '
+            'Enter the loads on the Loads screen and this page fills itself.',
+            style: TextStyle(color: context.palette.review, height: 1.5),
+          ),
+        ),
+      );
+    }
     final r = result;
     final d = design;
     final review = reviewLine;

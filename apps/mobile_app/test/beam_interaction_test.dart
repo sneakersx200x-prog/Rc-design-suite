@@ -13,7 +13,7 @@ import 'package:astruct/building_model.dart';
 void main() {
   final model = BuildingModel();
   final line = model.beamLines.first;
-  final designed = designBeamLineWithLoads(model, line);
+  final designed = designBeamLineWithLoads(model, line)!;
   final design = designed.design;
   final inputs = designed.inputs;
 

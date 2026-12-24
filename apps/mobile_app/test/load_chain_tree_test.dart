@@ -16,7 +16,7 @@ void main() {
     floors: 5,
     slabThicknessM: 0.14,
     columnSideM: 0.50,
-    loads: const LoadModel(slabThicknessM: 0.14),
+    loads: LoadModel.reference(slabThicknessM: 0.14),
   );
 
   test('each stage carries the same floors, and the soil adds the columns', () {
