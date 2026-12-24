@@ -131,6 +131,16 @@ WallThickness wallThickness({
   );
 }
 
+/// The guide's step list for a wall: what each clause asks and what the numbers
+/// in front of you answer.
+///
+/// **This is not the design engine.** The design — every number the screens, the
+/// schedules, the drawing and the report read — is `designWall` in
+/// `wall_engine.dart`. This file computes the same clauses a second time as
+/// readable steps for the guide screen, and nothing else reads it. It is here
+/// because the guide has to say why, not because the app decides anything from
+/// it. Edit the numbers in `wall_engine.dart`; edit this file when the sentence
+/// is wrong.
 class WallInput {
   final double t; // thickness, mm
   final double hw; // clear height, mm
@@ -566,6 +576,22 @@ class WallsEngine {
         'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول ٦-١٤، ص.٦-٦٢) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
             ' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى ٦-٥-٢-٢ على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
             ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMinTotalMm2, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
+        StepBasis.code,
+      ),
+    );
+
+    // ٩ب — the maximum vertical steel, same clause and page as the floor above:
+    // 4 % of the actual concrete section (Ac). The design engine computes it,
+    // carries it and prints it beside the steel; the guide had no row for it at
+    // all, so a wall over it was never told here either.
+    final asMaxMm2 = 0.04 * ac;
+    final overMax = asProvided > asMaxMm2;
+    out.add(
+      StepValue.computed(
+        'vertical_steel_max',
+        'As ≤ ٤٪ من المقطع الفعلي ${fmt(ac, 0)} مم² = ${fmt(asMaxMm2, 0)} مم²'
+            ' — والمُدخل ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم²: '
+            '${overMax ? "مرفوض: فوق الحد الأقصى (٦-٥-٢-٢-١-٢، ص.٦-٦١)" : "مقبول"}',
         StepBasis.code,
       ),
     );

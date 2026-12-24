@@ -661,6 +661,7 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('Areq', _f(w.areq, 1), 'mm²', 'AA'),
       _kv('As,min', _f(w.asMinTotalMm2, 1), 'mm²', 'AB'),
       _kv('As,max', _f(w.asMax, 1), 'mm²', 'AC'),
+      _kv('As,max check', w.steelMaxCheck, '', 'AC/AJ'),
       _kv('capacity', _f(w.capacityKn, 1), 'kN', 'AD'),
       _kv('utilisation', _f(w.utilisation, 3), '', 'AE'),
       _kv('check', w.capacityCheck, '', 'AF'),

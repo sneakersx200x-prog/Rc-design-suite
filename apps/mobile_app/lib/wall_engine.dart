@@ -194,6 +194,7 @@ class WallDesign {
     required this.p0,
     required this.mCap,
     required this.momentCheck,
+    required this.steelMaxCheck,
   });
 
   final WallInput input;
@@ -284,6 +285,15 @@ class WallDesign {
 
   /// حكم مسار العزم, AQ.
   final String momentCheck;
+
+  /// فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1-2, printed p.6-61.
+  ///
+  /// The clause caps the vertical steel at 4 % of the actual concrete section.
+  /// The maximum was computed, carried on this object and printed beside the
+  /// steel, and compared with nothing: a wall at 6 % printed its 4 % maximum
+  /// and read as if it passed. A printed limit with no check behind it is worse
+  /// than no limit, because it stops the reader asking.
+  final String steelMaxCheck;
 }
 
 String _n(double v) => v.toStringAsFixed(0);
@@ -453,6 +463,25 @@ WallDesign designWall(WallInput w, WallConfig c) {
       : null;
   final asPerFace = asProvided != null ? asProvided / 2 : null;
 
+  // AC against AJ: the 4 % maximum of 6-5-2-2-1-2 (printed p.6-61), on the
+  // actual concrete section. Percentages of two different areas are kept
+  // apart: the floor is a percentage of A_creq, this ceiling of Ac.
+  String steelMaxCheck;
+  if (asMax == null) {
+    steelMaxCheck = 'REVIEW: ادخل t و L | enter t and L (mm)';
+  } else if (asProvided == null) {
+    steelMaxCheck = 'REVIEW: ادخل rho | enter rho %';
+  } else if (asProvided <= asMax) {
+    steelMaxCheck =
+        'OK ${(asProvided / asMax * 4).toStringAsFixed(2)} of 4 % '
+        '(6-5-2-2-1-2, p 6-61)';
+  } else {
+    steelMaxCheck =
+        'FAIL ${_n(asProvided)} > ${_n(asMax)} mm2 — '
+        '${(asProvided / ac! * 100).toStringAsFixed(2)} % of Ac over 4 % '
+        '(6-5-2-2-1-2, p 6-61)';
+  }
+
   // AL, AM, AN: the interaction points, on the section as a column.
   final kaCbd = c.ka * c.cbd;
   double? pb;
@@ -536,6 +565,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     p0: p0,
     mCap: mCap,
     momentCheck: momentCheck,
+    steelMaxCheck: steelMaxCheck,
   );
 }
 
