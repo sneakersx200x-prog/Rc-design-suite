@@ -14,9 +14,13 @@ const Set<String> _knownSheets = {'AggregateIsoSheet'};
 /// Screens with no route and no construction on purpose, each with the reason
 /// it is not a defect.
 ///
-/// Without this list the tool exits 1 on every run, and a guard that is always
-/// red is a guard nobody reads - the same shape as a check that can never fail.
-/// A new name here is a new defect: the list may only shrink.
+/// This list only shrinks. A name comes off it when the screen is fixed or
+/// removed, and no name is ever added: a new screen with no way in is a defect,
+/// not an exception. An empty list is the goal and it is a valid state - the
+/// tool prints "(0 known exceptions)" and exits 0.
+///
+/// Without it the tool exits 1 on every run, and a guard that is always red is
+/// a guard nobody reads - the same shape as a check that can never fail.
 const Map<String, String> _knownOrphans = {
   'SplashScreen': 'built by the router from a name, not by a constructor',
   'DesignSystemScreen': 'the design system sheet, opened from the dev menu',
