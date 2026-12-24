@@ -1006,3 +1006,41 @@ the equation carries, and the third points at a page whose clause is 4-3-1.
 This is the class of error the walls engine's note describes: a real-looking
 number on the wrong subject, in three files at once, each of which reads as
 verified on its own.
+
+---
+
+# `walls_engine.dart` on the page: five anchors read
+
+The audit above judged the citations by their subject. This is the same file
+checked against the print, one anchor per claim, each read from a 300 dpi crop
+of that line.
+
+**6-8-1, printed 6-78, PDF 269.** The page carries «الاشتراطات الخاصة لمقاومة
+أحمال الزلازل» and «عام» — the opening of the seismic chapter's general
+requirements. The file cites 6-8-1 and 6-8-1-1 on p.6-78, which is where they
+are.
+
+**6-5-2-1, printed 6-59 and 6-60, PDF 250 and 251.** PDF 251 carries Eq [6-54]
+with its two branches, k = 1.5 − H/L_f2 for 0.5 ≤ H/L_f2 ≤ 1.0 and
+k = 1/(1 + (H/L_f2)²) above 1.0 — the equation the file names, on the page it
+names.
+
+**6-8-3-1, printed 6-90, PDF 283.** The page carries the scope text «… استخدام
+التوصيات الواردة في البند (٦-٥) إلا في الحدود المذكورة في هذا البند», which is
+exactly the nesting the file describes: the provisions of 6-5 may be used only
+within the limits of 6-8. The same page still carries the tail of 6-8-2's
+definitions at the top, which is why a heading crop at the top of the page reads
+as a frames page.
+
+**6-8-3-2 and figure 6-42, printed 6-91, PDF 284.** The figure is captioned
+«شكل (٦-٤٢) أقل سمك لقطاعات الحوائط في المنطقة الحرجة (مسقط أفقي)» and carries
+`bw ≥ hu/10` and `thu/10` — the 0.1 × clear height floor the file implements.
+The clause is 6-8-3-2 as the file says; the **figure is on 6-91, not 6-90** as
+its comment has it, and that is a page correction, not a flipped clause.
+
+**6-8-3-3, printed 6-91, PDF 284.** «٣-٣-٨-٦ تسليح حوائط القص» — the shear-wall
+reinforcement clause, found on the page and not yet in this file's readings.
+
+**Verdict on the page check:** the wall clauses the engine applies are where it
+says they are. One page number is one off (figure 6-42 is on 6-91), and one
+clause that the readings did not have (6-8-3-3) is now located.
