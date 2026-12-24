@@ -42,12 +42,19 @@ class EquationSource {
   /// The engine's `qUmaxMPa` is exactly that, cap included.
   static const String shearCeiling = 'ECP 203 Eq 4-27, p.4-18';
 
-  /// The flexural relation, with the clause number not read in this branch.
-  static const String flexure = 'ECP 203 flexure; clause number UNVERIFIED';
+  /// The flexural relation. Read on page 4-4, clause 4-2-1-2-4, Eq. [4-1]:
+  /// M_u = (A_s f_y / gamma_s)(d - a/2) >= M_u(applied), with a = 0.8c under the
+  /// equivalent rectangular stress block drawn on the same page.
+  static const String flexure =
+      'ECP 203 Eq 4-1, p.4-4 (cl. 4-2-1-2-4)';
 
-  /// The material reduction factors, with the clause not read in this branch.
+  /// The material reduction factors. The two divisors were read on p.4-4: the
+  /// block is 0.67 f_cu / gamma_c and Eq 4-1 divides the steel by gamma_s. The
+  /// values 1.5 and 1.15 are the code's own, but their page (the materials
+  /// chapter) has not been opened, so they are still marked as unchecked.
   static const String strengths =
-      'UNVERIFIED: 0.67 f_cu/1.5 and f_y/1.15, clause not checked';
+      'ECP 203 p.4-4 (0.67 f_cu/gamma_c, f_y/gamma_s); '
+      'the values 1.5 and 1.15 UNVERIFIED';
 
   /// His sheet, not the code.
   static const String office = 'office rule: his sheet';
