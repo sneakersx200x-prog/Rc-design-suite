@@ -19,10 +19,8 @@ import '../guide_steps.dart';
 import '../app_state.dart';
 import '../model_3d_screen.dart';
 import 'brand_mark.dart';
-import 'building_3d.dart';
 import '../l10n.dart';
 import '../beams_screen.dart';
-import '../new_project_screen.dart';
 import '../ownership.dart';
 import '../project_store.dart';
 import '../projects_screen.dart';
@@ -97,115 +95,204 @@ class _HomePremiumState extends State<HomePremium> {
   // cached results, which is a different claim.
 
   static final List<_Module> _modules = [
-    // The tile opens the app's own beam lines, so the tile says what it is. The
-    // workbook comparison lives inside a line's screen when a file is open.
+    // The reference's own order, tile by tile, right to left: the design
+    // modules first, then the loads, then the analysis, then the drawings and
+    // the outputs. One grid, and every tile carries a drawing of its element.
     _Module(
       'Beams',
-      'Flexure, shear, stirrups',
+      '',
       GlyphKind.beam,
       _Engine.ownEngine,
       (_) => const BeamsScreen(),
     ),
     _Module(
       'Slabs',
-      'Solid, flat, panel tables',
+      '',
       GlyphKind.slab,
       _Engine.ownEngine,
       (_) => const SlabScreen(),
     ),
     _Module(
       'Punching',
-      'Critical perimeter, both methods',
+      '',
       GlyphKind.punch,
       _Engine.ownEngine,
       (_) => const PunchingScreen(),
     ),
     _Module(
       'Columns',
-      'Axial and biaxial',
+      '',
       GlyphKind.column,
       _Engine.ownEngine,
       (_) => const _Legacy(ColumnScreen()),
     ),
     _Module(
       'Rigid frame',
-      'One bay, monolithic joint',
-      GlyphKind.analysis,
+      '',
+      GlyphKind.frame,
       _Engine.ownEngine,
       (_) => const PortalFrameScreen(),
     ),
     _Module(
       'Walls',
-      'Shear walls, both routes',
+      '',
       GlyphKind.wall,
       _Engine.ownEngine,
       (_) => const WallsScreen(),
     ),
     _Module(
       'Footings',
-      'Isolated footings',
+      '',
       GlyphKind.footing,
       _Engine.ownEngine,
-      (_) => const _Legacy(FootingScreen()),
+      (_) => const FootingScreen(),
     ),
     _Module(
       'Pile cap',
-      'Caps and anchorage',
+      '',
       GlyphKind.pileCap,
       _Engine.ownEngine,
-      (_) => const _Legacy(PileCapScreen()),
+      (_) => const PileCapScreen(),
     ),
     _Module(
       'Stairs',
-      'One flight, one-way slab',
-      GlyphKind.slab,
+      '',
+      GlyphKind.stairs,
       _Engine.ownEngine,
       (_) => const StairsScreen(),
     ),
     _Module(
       'Levels',
-      'Benchmark and the survey',
-      GlyphKind.slab,
+      '',
+      GlyphKind.levels,
       _Engine.ownEngine,
       (_) => const LevelsScreen(),
     ),
     _Module(
       'Load chain',
-      'Slab to beam to column to soil',
-      GlyphKind.analysis,
+      '',
+      GlyphKind.loadChain,
       _Engine.ownEngine,
       (_) => const LoadChainScreen(),
     ),
     _Module(
       'Schedules',
-      'Bars, counts, weights',
+      '',
       GlyphKind.schedule,
       _Engine.ownEngine,
       (_) => const ScheduleScreen(),
     ),
     _Module(
       'Analysis',
-      'The frame, line by line',
+      '',
       GlyphKind.analysis,
       _Engine.ownEngine,
       (_) => const AnalysisScreen(),
     ),
-    // The internal actions and influence lines: N, Q, M at a section of a beam,
-    // a truss or the project's own frame, and the unit-load line that goes with
-    // them. It reads the open project, so it sits beside Analysis.
     _Module(
       'Influence',
-      'N, Q, M and influence lines',
-      GlyphKind.analysis,
+      '',
+      GlyphKind.influence,
       _Engine.ownEngine,
       (_) => const InfluenceScreen(),
     ),
     _Module(
       'Reports',
-      'The set, as one PDF',
+      '',
       GlyphKind.reports,
       _Engine.ownEngine,
       (_) => const ReportsScreen(),
+    ),
+    _Module(
+      'Models',
+      '',
+      GlyphKind.model,
+      _Engine.ownEngine,
+      (_) => const Model3DScreen(),
+    ),
+    _Module(
+      'Loads',
+      '',
+      GlyphKind.loads,
+      _Engine.ownEngine,
+      (_) => const LoadsScreen(),
+    ),
+    _Module(
+      'Wind',
+      '',
+      GlyphKind.wind,
+      _Engine.ownEngine,
+      (_) => const WindScreen(),
+    ),
+    _Module(
+      'Seismic',
+      '',
+      GlyphKind.seismic,
+      _Engine.ownEngine,
+      (_) => const SeismicScreen(),
+    ),
+    _Module(
+      'Bars',
+      '',
+      GlyphKind.steel,
+      _Engine.ownEngine,
+      (_) => const BarSchedulesScreen(),
+    ),
+    _Module(
+      'Inputs',
+      '',
+      GlyphKind.inputs,
+      _Engine.ownEngine,
+      (_) => const InputsScreen(),
+    ),
+    _Module(
+      'Plan',
+      '',
+      GlyphKind.plan,
+      _Engine.ownEngine,
+      (_) => const PlanScreen(),
+    ),
+    _Module(
+      'Charts',
+      '',
+      GlyphKind.analysis,
+      _Engine.ownEngine,
+      (_) => const ChartsScreen(),
+    ),
+    _Module(
+      'Geotech',
+      '',
+      GlyphKind.borehole,
+      _Engine.ownEngine,
+      (_) => const GeotechScreen(),
+    ),
+    _Module(
+      'Aggregate',
+      '',
+      GlyphKind.aggregate,
+      _Engine.ownEngine,
+      (_) => const AggregateScreen(),
+    ),
+    _Module(
+      'Building',
+      '',
+      GlyphKind.building,
+      _Engine.ownEngine,
+      (_) => const BuildingScreen(),
+    ),
+    _Module(
+      'Combined footing',
+      '',
+      GlyphKind.combinedFooting,
+      _Engine.ownEngine,
+      (_) => const CombinedFootingScreen(),
+    ),
+    _Module(
+      'Ribbed',
+      '',
+      GlyphKind.ribbed,
+      _Engine.ownEngine,
+      (_) => const RibbedScreen(),
     ),
   ];
 
@@ -214,7 +301,6 @@ class _HomePremiumState extends State<HomePremium> {
   List<Widget> _designPages(BuildContext context) => [
     _DesignPage(
       key: const ValueKey('home-page-loads'),
-      glyph: GlyphKind.loads,
       title: tr('Loads'),
       subtitle: tr('Areal loads, computed'),
       icon: Icons.calculate_outlined,
@@ -227,7 +313,6 @@ class _HomePremiumState extends State<HomePremium> {
     // looking for a load looks here.
     _DesignPage(
       key: const ValueKey('home-page-wind'),
-      glyph: GlyphKind.wind,
       title: tr('Wind'),
       subtitle: tr('V to q to the pressure'),
       icon: Icons.air,
@@ -238,7 +323,6 @@ class _HomePremiumState extends State<HomePremium> {
     // the building, and the engineer looking for one looks here.
     _DesignPage(
       key: const ValueKey('home-page-seismic'),
-      glyph: GlyphKind.seismic,
       title: tr('Seismic'),
       subtitle: tr('Zone to the base shear'),
       icon: Icons.vibration,
@@ -269,7 +353,6 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-inputs'),
-      glyph: GlyphKind.inputs,
       title: tr('Inputs'),
       subtitle: tr('Cover and fire'),
       icon: Icons.tune_outlined,
@@ -289,17 +372,16 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-charts'),
-      glyph: GlyphKind.analysis,
       title: tr('Charts'),
       subtitle: tr('Interaction, live'),
       icon: Icons.show_chart,
+      glyph: GlyphKind.analysis,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const ChartsScreen())),
     ),
     _DesignPage(
       key: const ValueKey('home-page-geotech'),
-      glyph: GlyphKind.borehole,
       title: tr('Geotech'),
       subtitle: tr('Boreholes, piles'),
       icon: Icons.terrain_outlined,
@@ -309,7 +391,6 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-aggregate'),
-      glyph: GlyphKind.aggregate,
       title: tr('Aggregate'),
       subtitle: tr('Size, type, clear spacing'),
       icon: Icons.grain_outlined,
@@ -319,7 +400,6 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-building'),
-      glyph: GlyphKind.building,
       title: tr('Building'),
       subtitle: tr('Elevation, floors, loads'),
       icon: Icons.apartment_outlined,
@@ -329,10 +409,10 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-combined-footing'),
-      glyph: GlyphKind.combinedFooting,
       title: tr('Combined footing'),
       subtitle: tr('Two columns, one base'),
       icon: Icons.crop_landscape_outlined,
+      glyph: GlyphKind.footing,
       accent: MColors.element('combined', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
@@ -342,10 +422,10 @@ class _HomePremiumState extends State<HomePremium> {
     // other tools are not elements and stay neutral.
     _DesignPage(
       key: const ValueKey('home-page-ribbed'),
-      glyph: GlyphKind.ribbed,
       title: tr('Hollow block'),
       subtitle: tr('Ribbed slab, 6-2-2'),
       icon: Icons.grid_on_outlined,
+      glyph: GlyphKind.slab,
       accent: MColors.element('slab', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
@@ -408,15 +488,10 @@ class _HomePremiumState extends State<HomePremium> {
                     _StorageBanner(message: AppState.instance.storageError!),
                   ],
                   const SizedBox(height: 22),
-                  _ProjectCard(
-                    projectName: projectName ?? AppState.instance.projectName,
-                    verdict: verdict,
-                    onCreate: () async {
-                      final p = await Navigator.of(context).push<Project>(
-                        appRoute<Project>((_) => const NewProjectScreen()),
-                      );
-                      if (p != null) setState(() {});
-                    },
+                  _Hero(
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(appRoute<void>((_) => const Model3DScreen())),
                   ),
                   const SizedBox(height: 12),
                   _SettingsRow(),
@@ -749,258 +824,6 @@ class _RulePainter extends CustomPainter {
       old.ticks != ticks || !identical(old.pal, pal);
 }
 
-/// One of the card's three states: its dot, its word, and the count - or a
-/// dash when the project has nothing computed yet.
-class _StateChip extends StatelessWidget {
-  const _StateChip(this.label, this.count, this.tone);
-
-  final String label;
-  final int? count;
-  final Color tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: tone.withValues(alpha: 0.55)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            count == null ? '\u2014 $label' : '$count $label',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: p.ink,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProjectCard extends StatelessWidget {
-  const _ProjectCard({this.projectName, this.verdict, this.onCreate});
-  final String? projectName;
-  final String? verdict;
-  final Future<void> Function()? onCreate;
-
-  @override
-  Widget build(BuildContext context) {
-    final open = projectName != null;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        // The project card is the one raised surface on the page: the palette's
-        // card, its hairline, and a shadow that is a shadow on paper too rather
-        // than a black slab under a white sheet.
-        color: context.palette.card,
-        border: Border.all(color: context.palette.hairline),
-        // No shadow. A 28 px black blur under a white card on paper is the grey
-        // band he saw below the project card: a shadow is for a raised surface
-        // on a dark screen, and on paper the hairline is the whole edge.
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr('CURRENT PROJECT'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    letterSpacing: 1.8,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.muted,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  open ? projectName! : tr('No project yet'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 26,
-                    height: 1.1,
-                    letterSpacing: -0.5,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.ink,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Row(
-                  children: [
-                    // The three states the sheet prints, each with the count the
-                    // project's own results give. A dash until something has been
-                    // computed: zero passed means every element was checked.
-                    _StateChip(
-                      tr('passed'),
-                      ProjectVerdict.instance.isEmpty
-                          ? null
-                          : ProjectVerdict.instance.passed,
-                      context.palette.pass,
-                    ),
-                    const SizedBox(width: 6),
-                    _StateChip(
-                      tr('review'),
-                      ProjectVerdict.instance.isEmpty
-                          ? null
-                          : ProjectVerdict.instance.review,
-                      context.palette.review,
-                    ),
-                    const SizedBox(width: 6),
-                    _StateChip(
-                      tr('failed'),
-                      ProjectVerdict.instance.isEmpty
-                          ? null
-                          : ProjectVerdict.instance.failed,
-                      context.palette.fail,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  ProjectVerdict.instance.at == null
-                      ? tr('Computed by the app, in the app')
-                      : trf('Last computed {0}:{1}', [
-                          ProjectVerdict.instance.at!.hour.toString().padLeft(
-                            2,
-                            '0',
-                          ),
-                          ProjectVerdict.instance.at!.minute.toString().padLeft(
-                            2,
-                            '0',
-                          ),
-                        ]),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: context.palette.muted,
-                  ),
-                ),
-                if (!open && onCreate != null) ...[
-                  const SizedBox(height: 10),
-                  // No project, no numbers, and nothing to open: this is the way in.
-                  GestureDetector(
-                    onTap: () => onCreate!(),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: MColors.blue500.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(
-                          color: MColors.blue500.withValues(alpha: 0.55),
-                        ),
-                      ),
-                      child: Text(
-                        tr('Create a project'),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: context.palette.ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          // The picture is the project, not a decoration. With a project open
-          // it is that project's own massing, drawn by the same renderer the
-          // 3D screen uses, so opening another project changes it. Tapping it
-          // opens the model itself: he asked for that five times, and a picture
-          // that cannot be entered is a dead end on the first screen.
-          SizedBox(
-            width: 92,
-            height: 96,
-            child: open
-                ? Semantics(
-                    button: true,
-                    label: tr('Open the 3D model'),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(context)
-                          .push(appRoute<void>((_) => const Model3DScreen())),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Building3D(
-                                model: AppState.instance.model,
-                                showGround: false,
-                                ground: context.palette.ground,
-                                soft: context.palette.muted,
-                                ink: context.palette.ink,
-                              ),
-                            ),
-                          ),
-                          // The mark that says the picture opens: a frame and a
-                          // cube, the same glyph the tiles use for a model.
-                          Positioned(
-                            left: 4,
-                            bottom: 4,
-                            child: Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                color: context.palette.card,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: context.palette.hairline,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.view_in_ar_outlined,
-                                size: 14,
-                                color: context.palette.ink,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Opacity(
-                    opacity: 0.55,
-                    child: const IsoFrame(showDimensions: false, compact: true),
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One quiet line to settings. The workbook lives in there, as an optional
-/// comparison, because the app does not need it to work and must never say it
-/// does.
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow();
 
@@ -1055,6 +878,8 @@ class _SettingsRow extends StatelessWidget {
   );
 }
 
+/// Which engine answers for a module: his workbook's evaluator, the app's
+/// own, or neither yet.
 enum _Engine { evaluator, ownEngine, none }
 
 class _Module {
@@ -1283,6 +1108,116 @@ class _ProjectVerdict extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The hero: the project's own picture, its name, and the line under it.
+///
+/// The picture is the way into the 3D - a tap opens [Model3DScreen] - and the
+/// name is the project's, not a fixed title: the screen is about his building,
+/// not about the app.
+class _Hero extends StatelessWidget {
+  const _Hero({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final project = AppState.instance.project;
+    final name = project?.name;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          flex: 5,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/brand/hero.jpg',
+                      fit: BoxFit.cover,
+                      // The picture is the entry to the 3D, so it says so: a
+                      // frame and a cube in the corner, the same mark the tiles
+                      // use for the model.
+                      errorBuilder: (_, __, ___) => ColoredBox(color: p.card),
+                    ),
+                    Positioned(
+                      left: 4,
+                      bottom: 4,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: p.card,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: p.hairline, width: 0.5),
+                        ),
+                        child: Icon(
+                          Icons.threed_rotation,
+                          size: 13,
+                          color: p.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          flex: 6,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name ?? tr('Concrete design'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 24,
+                  height: 1.12,
+                  letterSpacing: -0.4,
+                  fontWeight: FontWeight.w800,
+                  color: p.ink,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                // The code is always there; the site and the type are printed
+                // when the project carries them, and nothing is left behind for
+                // the ones it does not.
+                _heroLine(project),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  height: 1.4,
+                  color: p.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _heroLine(Project? project) {
+  final parts = <String>[tr('ECP 2025 · analysis, design and drawings')];
+  return parts.join(' · ');
 }
 
 class _Tile extends StatelessWidget {

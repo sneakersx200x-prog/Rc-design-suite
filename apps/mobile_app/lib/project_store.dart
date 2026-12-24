@@ -46,6 +46,8 @@ class Project {
     Map<String, Map<String, dynamic>>? modules,
     this.sourceBuild,
     this.sourceSha,
+    this.site,
+    this.type,
     DateTime? created,
     DateTime? modified,
   }) : modules = modules ?? <String, Map<String, dynamic>>{},
@@ -64,6 +66,14 @@ class Project {
   final String id;
 
   String name;
+
+  /// Where the project is, and what kind of building it is. Both are the
+  /// engineer's own words and both may be absent: a project written before
+  /// these fields existed reads with them null, and nothing is invented for it.
+  String? site;
+
+  /// One of the kinds the new-project screen offers, or null.
+  String? type;
 
   /// The other projects on this phone that carry this one's numbers, when the
   /// old rename left two files for one project. Empty for a project that is
@@ -143,6 +153,8 @@ class Project {
     'created': created.toIso8601String(),
     'modified': modified.toIso8601String(),
     'source': {'build': sourceBuild, 'sha': sourceSha},
+    if (site != null) 'site': site,
+    if (type != null) 'type': type,
     'modules': modules,
   };
 
@@ -171,6 +183,8 @@ class Project {
       // A file written before the tag existed is from the first model, and it
       // says so rather than passing itself off as current.
       engineVersion: (json['engine'] as num?)?.toInt() ?? 1,
+      site: json['site'] as String?,
+      type: json['type'] as String?,
       modules: modules,
       sourceBuild: src is Map ? src['build'] as String? : null,
       sourceSha: src is Map ? src['sha'] as String? : null,

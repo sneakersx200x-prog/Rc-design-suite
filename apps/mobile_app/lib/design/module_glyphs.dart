@@ -105,9 +105,9 @@ class _GlyphPainter extends CustomPainter {
     final accentFill = Paint()
       ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
 
-    /// A filled triangle at [c] of half-width [w], apex up by default: an
-    /// arrow on the drawings points the way the load goes, so a downward arrow
-    /// asks for `up: false` and a sideways one for `right: true`.
+    /// A filled triangle at [c] of half-width [w], apex up unless [up] is
+    /// false: a drawing's arrow points the way the load goes, so a load
+    /// pressing down asks for `up: false` and a sideways one for `right: true`.
     void tri(Offset c, double w, {bool up = true, bool right = false}) {
       final dy = up ? -w * 1.2 : w * 1.2;
       final path = Path()
