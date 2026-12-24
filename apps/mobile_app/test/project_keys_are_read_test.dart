@@ -12,9 +12,13 @@ import 'package:flutter_test/flutter_test.dart';
 // l10n_keys_test - pull the literal out of the call and check the other side
 // knows it - applied to the project store.
 //
-// It reads both sides as text, so it can only see a key named as a literal. A
-// key read through a variable is not visible here, and that is deliberate: a
-// guard that guesses is worse than a guard with a hole it names.
+// It reads both sides as text, and that is the source of every hole it has:
+// a key read through a variable is invisible to it, a key read from the wrong
+// module passes it, and intent is not in the text at all - which is why the
+// deliberate writes below need their own list. All three are named rather than
+// papered over: a guard that guesses is worse than a guard with a hole it says
+// out loud, and a guard that fails on live code gets switched off within a
+// week.
 
 /// Every `('module', 'key')` pair the tests write into the project store.
 Set<String> _writtenPairs(String source) {
@@ -54,9 +58,23 @@ Set<String> _namedKeys(String source) {
 /// name. They are listed rather than deleted, because a key that is written and
 /// not read is a finding, and the finding is the point. The list only shrinks:
 /// a pair that is fixed and left here fails as a stale entry.
+/// Keys a test writes **on purpose**, to prove the app does not pick them up.
+///
+/// These are the opposite fact from [_knownDead] and the text cannot tell them
+/// apart: one is a test writing a number nothing reads, the other is a test
+/// writing a number the app must ignore. `cover_drift_test` writes a stale beam
+/// width and a stale `beamContinuous` from an older project, then asserts the
+/// cover check still reads the model's own width and the frame's own continuity:
+/// «a stale value from an older project must not survive into the verdict».
+/// Deleting the write would delete the only test holding that drift shut.
+const _deliberateWrites = {
+  'test/cover_drift_test.dart: cover|beamWidth':
+      'a stale project value the cover check must ignore',
+  'test/cover_drift_test.dart: cover|beamContinuous':
+      'a stale project value the cover check must ignore',
+};
+
 const _knownDead = {
-  'test/cover_drift_test.dart: cover|beamContinuous',
-  'test/cover_drift_test.dart: cover|beamWidth',
   'test/project_model_reaches_screens_test.dart: model|designLoadKnm2',
   'test/zzz_memory_test.dart: schedule|rows',
   'test/zzz_timings_test.dart: beams|lines',
@@ -92,7 +110,11 @@ void main() {
     ]..sort();
     // ignore: avoid_print
     print('checked ${written.length} written pairs, ${dead.length} dead');
-    final fresh = dead.where((d) => !_knownDead.contains(d)).toList();
+    final fresh = dead
+        .where(
+          (d) => !_knownDead.contains(d) && !_deliberateWrites.containsKey(d),
+        )
+        .toList();
     final stale = _knownDead.where((k) => !dead.contains(k)).toList();
     expect(
       fresh,
