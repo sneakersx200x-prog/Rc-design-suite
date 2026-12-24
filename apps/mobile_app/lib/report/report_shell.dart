@@ -596,10 +596,12 @@ class ReportShell {
     children: [
       pw.Container(height: 0.5, color: rule),
       pw.SizedBox(height: 4),
-      pw.Directionality(
-        textDirection: pw.TextDirection.rtl,
-        child: pw.Text(Ownership.copyrightAr, style: f.ar(7.2)),
-      ),
+      // His line is Arabic and the pdf writer lays text out left to right, so
+      // it goes through the same shaper every other Arabic sentence on the
+      // sheet does. Set raw inside a right-to-left Directionality it printed
+      // with its letters unjoined and its words in the wrong order: "٥٢٠٢٢٠٨٥
+      // :دوك — فلخ" instead of his own name.
+      pw.Text(shapeArabic(Ownership.copyrightAr), style: f.ar(7.2)),
       // The Latin line, in Latin. [Ownership.developedByEn] follows the
       // reader's language, and in an Arabic build it came back as his Arabic
       // sentence a second time - printed left to right in the Latin face, which
