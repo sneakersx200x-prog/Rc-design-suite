@@ -8,8 +8,10 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import '../ownership.dart';
 
+import 'hero_asset.dart';
 import 'iso_frame.dart';
 import 'tokens.dart';
 import '../app_identity.dart';
@@ -70,7 +72,9 @@ class _SplashVectorState extends State<SplashVector>
             bottom: 348,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: IsoFrame(),
+              // The rendered hero when the asset is in the bundle; the line
+              // drawing in its place when it is not.
+              child: HeroAsset(),
             ),
           ),
           const CustomPaint(painter: _Backdrop()),
@@ -292,13 +296,13 @@ class _ActionState extends State<_Action> {
                   ),
                 ),
               ),
-              const Center(
+              Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Get started',
-                      style: TextStyle(
+                      tr('Get started'),
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 17,
@@ -306,8 +310,8 @@ class _ActionState extends State<_Action> {
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(width: 10),
-                    Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                    const SizedBox(width: 10),
+                    const Icon(Icons.arrow_forward, size: 18, color: Colors.white),
                   ],
                 ),
               ),

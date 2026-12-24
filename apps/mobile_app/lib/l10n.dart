@@ -1174,13 +1174,12 @@ const Map<String, String> _ar = {
   'The point is the demand from the frame: it does not move when the steel changes. What moves with the steel is the curve, the capacity at that axial, the margin and the verdict.': 'النقطة هي الطلب اللي جاي من الإطار: مش بتتحرك لما الحديد يتغيّر. اللي بيتحرك مع الحديد هو المنحنى، والسعة عند نفس المحور، والهامش، والحكم.',
   'WHAT-IF is not a design: the engine sizes the steel from the section and the load. This ring shows what a different ring would do, and nothing here is written into the design.': 'WHAT-IF مش تصميم: المحرك هو اللي بيحدد الحديد من المقطع والحمل. الحلقة دي بتوريك إيه اللي هيحصل لو الحديد اتغيّر، ومفيش حاجة هنا بتتكتب في التصميم.',
   'COLUMN': 'العمود',
+  'Get started': 'ابدأ',
   'WALLS': 'الحوائط',
   'THE EQUATIONS BEHIND THIS CHART': 'المعادلات اللي وراء الرسمة',
   "That axial capacity is the column section's line, not the wall's own capacity: eq 6-56, which the walls screen runs, is the number to hold a wall to for axial load.": 'قدرة الحمل المحوري دي خط مقطع العمود، مش قدرة الحائط نفسه: معادلة ٦-٥٦ اللي شاشة الحوائط بتشغّلها هي الرقم اللي الحائط بيتحاكم عليه في الحمل المحوري.',
   'Open your own .xlsx. Nothing is bundled with the app.':
       'افتح ملف .xlsx من عندك. ولا ملف مرفق مع التطبيق.',
-  'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085':
-      'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — رقم: 52022085',
 
   'changed by you': 'معدّل منك',
   '{0} cont': '{0} مستمر',

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 import '../app_identity.dart';
+import '../l10n.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key, this.onStart});
@@ -62,7 +63,7 @@ class SplashScreen extends StatelessWidget {
                 ),
                 const Spacer(flex: 3),
                 MPrimaryButton(
-                  label: 'Get started',
+                  label: tr('Get started'),
                   icon: Icons.arrow_forward,
                   onPressed: onStart,
                 ),
