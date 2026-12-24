@@ -446,3 +446,67 @@ No unsupported citation was found: every occurrence of either number points at t
 page the print puts it on. The earlier note that these two clauses were «غير
 مقروء» was wrong about where they are, not about whether they exist, and it is
 corrected here rather than left standing.
+
+---
+
+# Fifth batch: the foundations clause, and what the footing engine cites
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-7-1 (items 1-5) | 6-69 | 260 | +191 |
+| 6-7-2-2-4, 6-7-2-6, 6-7-2-7-6 | 6-70 and 6-71 | 261 and 262 | +191 |
+
+## 6-7-1, printed 6-69, PDF 260, offset +191
+
+Heading as printed: «٧-٦ الأساسات / ٦-٧-١ اعتبارات عامة». Item 2:
+
+> يجب استيفاء الحد الأدنى لصلب التسليح حسب ما يلي:
+> ◆ في حالة إستخدام الصلب الطرى العادى لا تقل نسبة التسليح عن ٠.٢٥ % من مساحة القطاع
+> الخرسانى (A_c).
+> ◆ في حالة إستخدام الصلب ذو النتوءات عالى المقاومة لا تقل نسبة التسليح من مساحة القطاع
+> الخرسانى الفعلى (A_c) عن القيم التالية:
+> • ٠.١٥ % من مساحة القطاع الخرسانى الفعلى (A_c) فى حالة f_cu ≤ 30 N/mm²
+> • ٠.١٨ % من مساحة القطاع الخرسانى الفعلى (A_c) فى حالة f_cu ≥ 40 N/mm²
+> • تؤخذ النسبة من العلاقة الخطية للنسب السابقة فى حالة 30 < f_cu < 40 N/mm²
+> • ويحد أدنى عدد ٥ أسياخ قطر ١٢ مم فى المتر وللأساسات الشريطية يمكن استخدام أسياخ قطر
+> ١٠ مم.
+
+Item 3:
+
+> الحد الأدنى لمساحة مقطع تسليح الانكماش والحرارة ٠.١٠ % من مساحة القطاع الخرسانى وألا
+> يقل عن ٢٠ % من مساحة التسليح الرئيسى فى حالة التسليح العمودى على صلب تسليح الشد وفى
+> مستواه.
+
+Items 1, 4 and 5 as printed cover the plan area from the loads, punching and the depth of
+a footing with a moment, and the minimum thickness of isolated footings and pads.
+
+## What the footing engine cites, and what it does not apply
+
+`apps/mobile_app/lib/footing_engine.dart:718` carries the 200 mm cap as
+«cl. 6-2-1-3-4-a, p.6-9 — a SLAB clause», and says §6-7 carries no spacing cap for
+footings, so the cap is the app's own assumption. **On printed 6-69 to 6-72 there is
+no maximum-spacing clause for footing bars.** The 200 mm is therefore a practice
+figure, and the citation to a slab clause is the wrong name for it: the file should
+say «practice», not a clause number.
+
+The same file at line 679-692 builds the minimum as 0.25 % mild steel, a band
+between 0.15 % and 0.18 % for deformed steel, and a 565 mm² floor (five 12 mm bars a
+metre). **All three of those are printed in 6-7-1 item 2 on p.6-69**, including the
+five-bars-a-metre line and the 10 mm allowance for strip footings. The clause the
+file should be citing for them is 6-7-1, not a slab clause.
+
+The file's own comment says the shrinkage rule «puts no clause number on that rule»
+because 6-7-1 «has no numbered sub-clauses». That is not what the page shows:
+6-7-1 carries numbered items 1 to 5, and item 3 is the shrinkage and temperature
+rule — 0.10 % of the concrete section and not less than 20 % of the main steel,
+where the steel is perpendicular to the tension steel and in its plane.
+
+**One rule of the three in 6-2-1-3-4-a is not applied at all.** The file takes
+`math.max(flexuralSteel, asMinTotalMm2)` in each direction independently. Nothing
+checks that the secondary direction is at least a quarter of the main direction, so
+where the main direction is heavily reinforced the secondary can fall below the
+quarter the clause asks for. The other two — the 200 mm cap and five bars a metre —
+are applied, one as an assumption and one as a floor.
+
+`lib/footing_engine.dart` is not edited here. The three findings above are for the
+agent who owns it.
