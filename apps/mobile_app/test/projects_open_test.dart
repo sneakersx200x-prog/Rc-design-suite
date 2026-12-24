@@ -31,34 +31,35 @@ void main() {
     AppState.instance.project = null;
   });
 
-  testWidgets('picking a project opens it, and the home screen carries its name', (
-    t,
-  ) async {
-    store.seed('برج المعادي');
-    store.seed('فيلا زهراء');
+  testWidgets(
+    'picking a project opens it, and the home screen carries its name',
+    (t) async {
+      store.seed('برج المعادي');
+      store.seed('فيلا زهراء');
 
-    t.view.physicalSize = const Size(1080, 2400);
-    t.view.devicePixelRatio = 3.0;
-    addTearDown(t.view.reset);
+      t.view.physicalSize = const Size(1080, 2400);
+      t.view.devicePixelRatio = 3.0;
+      addTearDown(t.view.reset);
 
-    await t.pumpWidget(appFrame(const HomePremium()));
-    await t.pumpAndSettle();
+      await t.pumpWidget(appFrame(const HomePremium()));
+      await t.pumpAndSettle();
 
-    // The app's own way in: the Projects item on the bar.
-    await t.tap(find.text('Projects'));
-    await t.pumpAndSettle();
-    expect(find.byType(ProjectsScreen), findsOneWidget);
+      // The app's own way in: the Projects item on the bar.
+      await t.tap(find.text('Projects'));
+      await t.pumpAndSettle();
+      expect(find.byType(ProjectsScreen), findsOneWidget);
 
-    await t.tap(find.text('فيلا زهراء'));
-    await t.pumpAndSettle();
+      await t.tap(find.text('فيلا زهراء'));
+      await t.pumpAndSettle();
 
-    // The list is behind him, not in front of him.
-    expect(find.byType(ProjectsScreen), findsNothing);
-    // And what he landed on says which project he opened.
-    expect(find.byType(HomePremium), findsOneWidget);
-    expect(find.text('فيلا زهراء'), findsOneWidget);
-    expect(AppState.instance.project?.name, 'فيلا زهراء');
-  });
+      // The list is behind him, not in front of him.
+      expect(find.byType(ProjectsScreen), findsNothing);
+      // And what he landed on says which project he opened.
+      expect(find.byType(HomePremium), findsOneWidget);
+      expect(find.text('فيلا زهراء'), findsOneWidget);
+      expect(AppState.instance.project?.name, 'فيلا زهراء');
+    },
+  );
 
   // The other half of "it opens": the app is on that project's numbers, not the
   // ones it was already showing. A row marked active with the old building
