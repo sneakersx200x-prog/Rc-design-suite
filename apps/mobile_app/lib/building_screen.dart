@@ -95,11 +95,13 @@ class _SetReportButtonState extends State<_SetReportButton> {
         'with the first.',
       );
     }
-    if (model.loads.factoredKnm2 != model.designLoadKnm2) {
+    // The design load is the loads' own result now, so the only thing left to
+    // say is when there is none: a building drawn on a load nobody entered.
+    final wu = model.designLoadKnm2;
+    if (wu == null) {
       out.add(
-        'Areal load: the columns were sized on '
-        '${model.designLoadKnm2.toStringAsFixed(3)} kN/m2, the loads screen now gives '
-        '${model.loads.factoredKnm2.toStringAsFixed(3)} kN/m2.',
+        'Areal load: ${model.designLoadMissing ?? "the loads are not entered"}, '
+        'so the columns and beams below are not designed.',
       );
     }
     return out;
@@ -227,7 +229,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     return BuildingModel(
       xSpans: m.xSpans,
       ySpans: m.ySpans,
-      designLoadKnm2: m.designLoadKnm2,
       loads: m.loads,
       floors: m.floors,
       storeyHeightM: m.storeyHeightM,
@@ -285,7 +286,9 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     _steppedColumns = columnsWithoutDesignedSection(m, design);
     final widths = <String, double>{};
     for (final line in m.beamLines) {
-      final d = designBeamLineWithLoads(m, line).design;
+      final lineDesign = designBeamLineWithLoads(m, line);
+      if (lineDesign == null) continue;
+      final d = lineDesign.design;
       if (d.widthMm > 0) widths[line.name] = d.widthMm;
     }
     final out = (columns: columns, beamWidths: widths);

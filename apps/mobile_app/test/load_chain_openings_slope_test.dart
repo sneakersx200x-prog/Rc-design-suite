@@ -11,7 +11,6 @@ void main() {
   BuildingModel model() => BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],
-    designLoadKnm2: 12.853,
     floors: 5,
     columnSideM: 0.50,
   );
@@ -142,7 +141,7 @@ void main() {
     );
     // What goes in: the floors' net load plus every column's own weight.
     final inKN =
-        chain.panelTotalKN * chain.floors +
+        chain.panelTotalKN! * chain.floors +
         chain.beamWeightKN * chain.floors +
         chain.selfWeightKN;
     // What comes out: the soil, and nothing else, because every column has a

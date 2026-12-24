@@ -6,10 +6,13 @@ import 'package:astruct/frame_loads_screen.dart';
 import 'package:astruct/frame_loads.dart';
 import 'package:astruct/load_model.dart';
 
+import 'loads_fixture.dart';
+import 'app_frame.dart';
+
 void main() {
   _oneHomeTests();
   final model = BuildingModel();
-  const inputs = FrameLoadInputs();
+  final inputs = FrameLoadInputs.ofLoads(hisLoads())!;
 
   test('every beam of the grid gets its own line, each load separate', () {
     final r = computeFrameLoads(model, inputs);
@@ -66,7 +69,7 @@ void main() {
   test('the frame is loaded from the same load model as the beams', () {
     // One load model: the factored areal figure the beams design on and the
     // frame's dead and live are the same numbers.
-    const loads = LoadModel();
+    final loads = LoadModel.reference();
     final r = computeFrameLoads(model, FrameLoadInputs.fromLoads(loads));
     final x1 = r.lines.firstWhere((l) => l.name == 'X1-1');
     expect(loads.factoredKnm2, closeTo(12.853, 1e-9));
@@ -137,7 +140,8 @@ void _oneHomeTests() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('frame loads keys');
-    for (final k in ['live', 'sdl', 'slabSelf', 'wall', 'wallKnm2']) {
+    enterLoads();
+    for (final k in ['sdl', 'slabSelf', 'wall']) {
       AppState.instance.clearInput('loads', k);
     }
     tester.view.physicalSize = const Size(1080, 2400);

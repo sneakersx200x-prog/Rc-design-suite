@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
+
+import 'app_frame.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/project_store.dart';
 
@@ -41,8 +43,10 @@ void main() {
         ySpans: const [6, 6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
+      // The loads are entered: the design load is their result now, and a
+      // project with none designs nothing.
+      enterLoads();
       await AppState.instance.store.flush(p);
       AppState.instance.project = p;
 
@@ -87,7 +91,6 @@ void main() {
         ySpans: const [6, 6],
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
       );
       await AppState.instance.store.flush(p);
       AppState.instance.project = p;

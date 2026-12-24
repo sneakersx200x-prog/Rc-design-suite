@@ -17,7 +17,7 @@ void main() {
   });
 
   test('the outer columns take a moment and none takes the whole joint', () {
-    final hogging = designBeamLineWithLoads(model, x2).result.maxHogging.abs();
+    final hogging = designBeamLineWithLoads(model, x2)!.result.maxHogging.abs();
     expect(result.columnTopMomentsKNm.length, x2.beams.length + 1);
     // The end columns carry the frame's share of the joint moment. The
     // interior columns sit between two equal spans with equal load, so under

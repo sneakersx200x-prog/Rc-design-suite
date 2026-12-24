@@ -61,8 +61,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// opens: the same pass the beams screen runs, so a point here is that beam.
   late final BuildingModel _beamModel = widget.model ?? AppState.instance.model;
   late final List<BeamLine> _beamLines = _beamModel.beamLines;
+  /// A line with no design load is absent, and the chart says why instead of
+  /// plotting a curve for a beam nobody designed.
   late final List<BeamLineDesign> _beamDesigns = [
-    for (final l in _beamLines) designBeamLineWithLoads(_beamModel, l),
+    for (final l in _beamLines)
+      if (designBeamLineWithLoads(_beamModel, l) case final d?) d,
   ];
   int _beamRow = 0;
 

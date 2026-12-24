@@ -1332,7 +1332,10 @@ ColumnsDesign modelColumnDesign(
           .cast<BeamLine?>()
           .firstWhere((l) => l != null, orElse: () => null);
       if (line == null) return 1.0;
-      return designBeamLineWithLoads(model, line).reactionFactor;
+      // No design load: the screens and the report refuse before they design a
+      // column, so this is the unmodified reaction rather than a correction
+      // computed from a load the project does not have.
+      return designBeamLineWithLoads(model, line)?.reactionFactor ?? 1.0;
     }
 
     List<double> envelopeFor(String lineName) {
@@ -1341,10 +1344,9 @@ ColumnsDesign modelColumnDesign(
         orElse: () => null,
       );
       if (line == null) return const [];
-      return reactionEnvelope(
-        line,
-        designBeamLineWithLoads(model, line).designLoadKNm,
-      );
+      final d = designBeamLineWithLoads(model, line);
+      if (d == null) return const [];
+      return reactionEnvelope(line, d.designLoadKNm);
     }
 
     final fx = factorFor('X${c.j + 1}');
@@ -1366,8 +1368,10 @@ ColumnsDesign modelColumnDesign(
         // still come from the frame, which is what tells you how the joint
         // shares.
         reactionKN:
-            (c.i < ex.length ? ex[c.i] : model.loadPerFloorOn(c) / 2) * fx +
-            (c.j < ey.length ? ey[c.j] : model.loadPerFloorOn(c) / 2) * fy,
+            (c.i < ex.length ? ex[c.i] : (model.loadPerFloorOn(c) ?? 0) / 2) *
+                fx +
+            (c.j < ey.length ? ey[c.j] : (model.loadPerFloorOn(c) ?? 0) / 2) *
+                fy,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xByStorey,

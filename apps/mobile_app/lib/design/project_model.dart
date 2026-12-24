@@ -8,19 +8,16 @@
 import '../app_state.dart';
 import '../building_model.dart';
 
-/// The project's building with [wuKnm2] as its design load.
+/// The project's building, with the loads the project holds.
 ///
-/// With no project open the app's own default building is returned, which is
-/// what a screen with nothing to design has always opened on; the caller says so
+/// The design load is not passed in any more: it is the loads' own factored
+/// result, so a screen cannot hand the model a number of its own. With no
+/// project open the app's default building is returned, and the caller says so
 /// on screen the way the rest of the app does.
-BuildingModel projectModelForScreen(double? wuKnm2) {
+BuildingModel projectModelForScreen([double? _]) {
   final project = AppState.instance.project;
   if (project == null) {
-    return BuildingModel(
-      designLoadKnm2: wuKnm2 ?? 0,
-      floors: 5,
-      storeyHeightM: 3.1,
-    );
+    return BuildingModel(loads: AppState.instance.loads);
   }
   final m = AppState.instance.model;
   return BuildingModel(
@@ -34,6 +31,6 @@ BuildingModel projectModelForScreen(double? wuKnm2) {
     slabThicknessM: m.slabThicknessM,
     stairI: m.stairI,
     stairJ: m.stairJ,
-    designLoadKnm2: wuKnm2,
+    loads: AppState.instance.loads,
   );
 }

@@ -12,7 +12,7 @@ void main() {
   final model = BuildingModel();
   final design = modelColumnDesign(model);
   final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
-  final hogging = designBeamLineWithLoads(model, x2).result.maxHogging.abs();
+  final hogging = designBeamLineWithLoads(model, x2)!.result.maxHogging.abs();
   // The design reads the pattern envelope, so the test reads the same solve:
   // comparing it with the single all-spans-loaded case would test a path the
   // design no longer takes.

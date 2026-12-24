@@ -49,7 +49,7 @@ void main() {
   test('beam X1-1, link S1: links along the span at the design spacing', () {
     final model = BuildingModel();
     final line = model.beamLines.first;
-    final design = designBeamLineWithLoads(model, line);
+    final design = designBeamLineWithLoads(model, line)!;
     final row = beamElementSchedules(model, line, design).first.rows.last;
     final spacing = design.design.stirrupSpacingMm;
     final spanMm = line.beams.first.spanM * 1000;

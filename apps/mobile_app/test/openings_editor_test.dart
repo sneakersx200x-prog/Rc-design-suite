@@ -14,8 +14,10 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('openings test');
-    // The soil stage hangs off the column length, which hangs off the survey.
+    // The soil stage hangs off the column length, which hangs off the survey,
+    // and off the design load, which is the loads' own result.
     enterSurvey();
+    enterLoads();
     AppState.instance.setOpenings(const []);
     final before = AppState.instance.loadChain;
     expect(before.openingAreaM2, closeTo(0, 1e-9));
@@ -44,7 +46,7 @@ void main() {
     final after = AppState.instance.loadChain;
     expect(after.openingAreaM2, closeTo(4.0, 1e-9));
     expect(after.panelAreaM2, closeTo(176.0, 1e-9));
-    final perFloorDrop = before.panelTotalKN - after.panelTotalKN;
+    final perFloorDrop = before.panelTotalKN! - after.panelTotalKN!;
     expect(perFloorDrop, closeTo(4.0 * 12.853, 1e-6));
     // The soil takes the same drop over five floors.
     expect(
@@ -58,6 +60,7 @@ void main() {
   ) async {
     AppState.instance.startProjectIfNone('slope test');
     enterSurvey();
+    enterLoads();
     AppState.instance.touch('levels', 'slopeX', 0.0);
     expect(
       AppState.instance.levels.columnLengthAt(0, 0),

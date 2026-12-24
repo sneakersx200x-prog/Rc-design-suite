@@ -66,11 +66,15 @@ double _qForPanel(double w, double s, double l, bool beamAlongShort) {
 /// A span with no panel beside it keeps the model's own tributary line load,
 /// so a line outside the slab is still designed and [fromPanels] says which
 /// happened.
-BeamLineLoads computeBeamLineLoads(
+/// Null when the project has no design load: a line designed on an invented
+/// figure is a line nobody asked for, and the caller says which load is
+/// missing instead.
+BeamLineLoads? computeBeamLineLoads(
   BuildingModel model,
   BeamLine line,
-  double wu,
+  double? wu,
 ) {
+  if (wu == null) return null;
   final xs = model.xLines, ys = model.yLines;
   final panels = model.panels;
   final axis = line.name[0];
@@ -121,8 +125,8 @@ BeamLineLoads computeBeamLineLoads(
       }
     }
     if (found) usedPanels = true;
-    moment.add(found ? mp : span.lineLoadKNm);
-    shear.add(found ? mq : span.lineLoadKNm);
+    moment.add(found ? mp : (span.lineLoadKNm ?? 0.0));
+    shear.add(found ? mq : (span.lineLoadKNm ?? 0.0));
   }
   return BeamLineLoads(
     momentKNm: moment,
@@ -182,7 +186,10 @@ class BeamLineDesign {
   }
 }
 
-BeamLineDesign designBeamLineWithLoads(
+/// Null when the project has no design load, or when a design load handed in
+/// beside the loads disagrees with them: the caller prints the reason instead
+/// of designing a beam on a number nobody gave.
+BeamLineDesign? designBeamLineWithLoads(
   BuildingModel model,
   BeamLine line, {
   double? firePeriodHours = CoverInputs.firePeriodHours,
@@ -208,15 +215,18 @@ BeamLineDesign designBeamLineWithLoads(
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
   final wall = exterior ? model.wallLoadKNm : 0.0;
-  final slab = computeBeamLineLoads(model, line, model.designLoadKnm2);
+  final designLoad = model.designLoadKnm2;
+  final slab = computeBeamLineLoads(model, line, designLoad);
+  if (designLoad == null || slab == null) return null;
 
   // His Loads C37: the live fraction of the factored slab load, 0.2490. It
   // splits the panel reduction into the dead part and the live part so the
   // live load can be patterned on its own.
   final lm = model.loads;
-  final lamL = model.designLoadKnm2 <= 0
+  final live = lm.liveKnm2;
+  final lamL = designLoad <= 0 || live == null
       ? 0.0
-      : (lm.liveFactor * lm.liveKnm2 / model.designLoadKnm2).clamp(0.0, 1.0);
+      : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
   var usedInputs = const BeamDesignInputs();
   late BeamDesign d;

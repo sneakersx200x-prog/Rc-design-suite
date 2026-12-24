@@ -60,7 +60,6 @@ void main() {
         ySpans: [5.0],
         floors: 3,
         storeyHeightM: 3.0,
-        designLoadKnm2: 12.0,
       );
       AppState.instance.touch('columns', 'C1-G1:h', 400.0);
       await AppState.instance.flush();

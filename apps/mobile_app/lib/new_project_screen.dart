@@ -32,13 +32,13 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   final _ySpans = TextEditingController(text: '6, 6');
   final _floors = TextEditingController(text: '5');
   final _storey = TextEditingController(text: '3.1');
-  final _load = TextEditingController(text: '12.853');
+
   String? _error;
   bool _saving = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _xSpans, _ySpans, _floors, _storey, _load]) {
+    for (final c in [_name, _xSpans, _ySpans, _floors, _storey]) {
       c.dispose();
     }
     super.dispose();
@@ -57,7 +57,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     final ys = _spans(_ySpans.text);
     final floors = parseNumber(_floors.text);
     final storey = parseNumber(_storey.text);
-    final load = parseNumber(_load.text);
     if (name.isEmpty) {
       setState(() => _error = 'The project needs a name.');
       return;
@@ -89,7 +88,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               ySpans: ys,
               floors: floors.round(),
               storeyHeightM: storey,
-              designLoadKnm2: load ?? 12.853,
             )
           : await store.createWithGeometry(
               name: name,
@@ -97,7 +95,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               ySpans: ys,
               floors: floors.round(),
               storeyHeightM: storey,
-              designLoadKnm2: load ?? 12.853,
             );
     } catch (e) {
       // A write that fails must say so and give the button back. Without this
@@ -147,7 +144,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                     // below, and a sentence that lists them goes false the moment he
                     // edits one: it said "three bays of 5 m" over a field he had just
                     // changed to four.
-                    'These are his building\'s own numbers, filled in below: the bays he measured, the floors, the storey height, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.',
+                    'These are his building\'s own numbers, filled in below: the bays he measured, the floors and the storey height. They are a starting point, not a claim about your building. Change any of them. The design load is not typed here: it is the Loads screen\'s own result, so a new project has none until its loads are entered.',
                   ),
                   style: Type.caption(p),
                 ),
@@ -157,7 +154,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 _field(p, tr('Bays along Y, metres'), _ySpans, 'spans'),
                 _field(p, tr('Floors'), _floors, 'number'),
                 _field(p, tr('Storey height, metres'), _storey, 'decimal'),
-                _field(p, tr('Design load, kN/m²'), _load, 'decimal'),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: Space.sm),

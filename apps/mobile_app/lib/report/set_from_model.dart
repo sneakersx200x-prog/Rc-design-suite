@@ -69,16 +69,17 @@ SetPdfReport setForModel(
     overrides: AppState.instance.columnOverrides,
   );
   final lines = model.beamLines;
+  // A line with no design load is left out of the set, and the set says the
+  // loads are not entered rather than printing a beam on a number nobody gave.
   final beams = [
     for (final line in lines)
-      (
-        name: line.name,
-        design: designBeamLineWithLoads(
-          model,
-          line,
-          columnWidthM: model.columnSideM,
-        ),
-      ),
+      if (designBeamLineWithLoads(
+            model,
+            line,
+            columnWidthM: model.columnSideM,
+          )
+          case final d?)
+        (name: line.name, design: d),
   ];
 
   // The stair's detail once, so the two questions below - is there a stair, and
@@ -504,12 +505,18 @@ TwoWayDesign? twoWayDesignFor(
   // one, the panel is not designed: a page that cannot say what it was built
   // from must not print a design.
   if (!slab.complete) return null;
+  // And the loads: a panel designed on a load the project does not have is the
+  // same defect as one designed on a grade it does not have.
+  final wu = model.designLoadKnm2;
+  final dead = model.loads.totalDeadKnm2;
+  final live = model.loads.liveKnm2;
+  if (wu == null || dead == null || live == null) return null;
   return designTwoWaySolid(
     shortSpan: short,
     longSpan: long,
-    wuKnm2: model.designLoadKnm2,
-    wDeadKnm2: model.loads.slabSelfKnm2 + model.loads.sdlKnm2,
-    wLiveKnm2: model.loads.liveKnm2,
+    wuKnm2: wu,
+    wDeadKnm2: dead,
+    wLiveKnm2: live,
     fcu: slab.fcu!,
     fy: slab.fy!,
     coverMm: slab.cover!,

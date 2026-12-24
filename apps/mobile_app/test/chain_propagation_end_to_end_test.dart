@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/load_chain.dart';
 
+import 'loads_fixture.dart';
+
 // The chain is a chain, and this is the test that says so.
 //
 // The defect this module exists to catch is a number that stops: a slab whose
@@ -16,13 +18,15 @@ import 'package:astruct/load_chain.dart';
 // pile divides it, and the soil takes the same total it took before. A pile
 // that added or lost load on the way would break the chain's one promise.
 
+/// His building at [areal] kN/m2: the loads that produce that factored figure
+/// are built, so the model derives the design load instead of being told it.
 BuildingModel _model({double areal = 12.853, double slab = 0.14}) =>
     BuildingModel(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
-      designLoadKnm2: areal,
       slabThicknessM: slab,
       floors: 5,
+      loads: loadsFor(areal, slabThicknessM: slab),
     );
 
 List<ChainFooting> _footings(BuildingModel m) => [

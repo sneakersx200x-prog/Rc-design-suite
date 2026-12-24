@@ -782,13 +782,11 @@ _ScheduleSet _buildScheduleSet(
 
   final beams = <ElementSchedule>[];
   for (final line in model.beamLines) {
-    beams.addAll(
-      beamElementSchedules(
-        model,
-        line,
-        designBeamLineWithLoads(model, line, fcu: fcu, fy: fy),
-      ),
-    );
+    final lineDesign = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy);
+    // No design load: the line is left out, and the page's own guard has
+    // already printed the reason in place of a schedule.
+    if (lineDesign == null) continue;
+    beams.addAll(beamElementSchedules(model, line, lineDesign));
   }
 
   final columns = <ElementSchedule>[];

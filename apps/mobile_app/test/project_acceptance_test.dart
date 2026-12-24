@@ -33,7 +33,6 @@ void main() {
       ySpans: const [5],
       floors: 3,
       storeyHeightM: 3.0,
-      designLoadKnm2: 12.0,
     );
     await AppState.instance.flush();
     expect(AppState.instance.projectName, 'عمارة الاختبار');
@@ -71,7 +70,6 @@ void main() {
       ySpans: const [6],
       floors: 8,
       storeyHeightM: 3.4,
-      designLoadKnm2: 14.0,
     );
     AppState.instance.touch('slab', 'fcu', 35.0);
     await AppState.instance.flush();
@@ -82,7 +80,6 @@ void main() {
       ySpans: const [5],
       floors: 2,
       storeyHeightM: 3.0,
-      designLoadKnm2: 10.0,
     );
     await AppState.instance.flush();
 

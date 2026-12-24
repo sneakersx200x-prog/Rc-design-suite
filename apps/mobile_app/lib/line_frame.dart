@@ -482,6 +482,8 @@ LineFrameResult solveLineFrameEnveloped(
 /// The beam depth the line designs to, in metres, so the frame's stiffness is
 /// the stiffness of the section the app actually chose.
 double designDepthOf(BuildingModel model, BeamLine line) {
-  final d = designBeamLineWithLoads(model, line);
-  return d.design.depthMm > 0 ? d.design.depthMm / 1000 : 0.6;
+  final d = designBeamLineWithLoads(model, line)?.design;
+  // No design load: the stiffness falls back to the depth the model opens on,
+  // and the caller has refused the design already.
+  return d != null && d.depthMm > 0 ? d.depthMm / 1000 : 0.6;
 }

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/load_model.dart';
+import 'package:astruct/loads_engine.dart';
 import 'package:astruct/load_chain.dart';
 
 // Every expected number here is worked by hand from the grid, not read back
@@ -9,7 +11,6 @@ void main() {
   BuildingModel model({double w = 12.853, int floors = 5}) => BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],
-    designLoadKnm2: w,
     floors: floors,
   );
 
@@ -20,7 +21,7 @@ void main() {
         columnId: c.id,
         sizeBM: 2.0,
         sizeLM: 2.0,
-        designedPuKN: m.loadAtBaseOn(c),
+        designedPuKN: m.loadAtBaseOn(c) ?? 0,
       ),
   ];
 
@@ -48,7 +49,6 @@ void main() {
       BuildingModel(
         xSpans: const [3],
         ySpans: const [9],
-        designLoadKnm2: 10,
         floors: 1,
       ),
     );
@@ -230,11 +230,17 @@ void _completenessTests(
   test(
     'no slab load, no chain: the first stage is null and so is the last',
     () {
+      // No loads entered: the chain has nothing to start from.
       final m = BuildingModel(
         xSpans: const [5, 5, 5],
         ySpans: const [6, 6],
-        designLoadKnm2: 0,
         floors: 5,
+        loads: LoadModel.of(
+          const LoadsInputs(gConc: 25, tSlab: 140),
+          slabThicknessM: 0.14,
+          wallKnm2: 11.024 / 2.96,
+          wallHeightM: 2.96,
+        ),
       );
       final chain = LoadChain.build(
         m,
@@ -243,7 +249,7 @@ void _completenessTests(
       );
       final stages = {for (final s in chain.stages) s.name: s};
       expect(stages['Slab']!.totalKN, isNull);
-      expect(stages['Slab']!.notComputed, contains('areal load'));
+      expect(stages['Slab']!.notComputed, contains('design load'));
       expect(stages['Beams']!.totalKN, isNull);
       expect(chain.conserved, isNull);
     },

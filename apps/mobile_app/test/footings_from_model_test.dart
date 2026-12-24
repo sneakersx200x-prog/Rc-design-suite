@@ -14,7 +14,6 @@ void main() {
     final model = BuildingModel(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
-      designLoadKnm2: 12.853,
       floors: 5,
     );
     final chain = LoadChain.build(model);
@@ -65,7 +64,6 @@ void main() {
     final model = BuildingModel(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
-      designLoadKnm2: 12.853,
       floors: 5,
     );
     final project = FootingsProject.fromModel(model, LoadChain.build(model));

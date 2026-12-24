@@ -283,7 +283,6 @@ void main() {
         ySpans: small.ySpans,
         floors: 5,
         storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
         footings: nodes,
       );
       final drawn = await _drawnModel(tester, theme, BuildingScreen(model: m));

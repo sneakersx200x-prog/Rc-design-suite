@@ -48,7 +48,10 @@ class PanelNode {
   final int i, j;
   final double x0, x1, y0, y1;
   final double areaM2;
-  final double loadKN;
+
+  /// What the panel carries, or null while the project has no design load: a
+  /// panel with a load of zero would print as a panel carrying nothing.
+  final double? loadKN;
 }
 
 class BeamNode {
@@ -63,11 +66,16 @@ class BeamNode {
   final String axis;
   final double spanM;
   final double tributaryWidthM;
-  final double lineLoadKNm;
+
+  /// The line load, or null while the project has no design load.
+  final double? lineLoadKNm;
 
   /// The moment a fully loaded simple span carries, w L² / 8, which is the
-  /// number the beam design will start from.
-  double get simpleMomentKNm => lineLoadKNm * spanM * spanM / 8;
+  /// number the beam design will start from. Null with the line load.
+  double? get simpleMomentKNm {
+    final w = lineLoadKNm;
+    return w == null ? null : w * spanM * spanM / 8;
+  }
 }
 
 /// A wall the project holds: a straight run in plan, the thickness it stands
@@ -258,20 +266,54 @@ class BuildingModel {
     this.drawnBeams,
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
-       loads = loads ?? const LoadModel(),
-       designLoadKnm2 =
-           designLoadKnm2 ?? (loads ?? const LoadModel()).factoredKnm2;
+       loads = loads ?? LoadModel.reference(),
+       // A design load handed in beside the loads is checked against them, not
+       // stored beside them. A model that holds a number and a set of loads
+       // that disagree is two answers to one question, and the element
+       // designed from it inherits whichever one its author happened to read.
+       _givenDesignLoad = designLoadKnm2,
+       designLoadConflict =
+           designLoadKnm2 != null &&
+               (loads ?? LoadModel.reference()).factoredKnm2 != null &&
+               (designLoadKnm2 - (loads ?? LoadModel.reference()).factoredKnm2!)
+                       .abs() >
+                   1e-6
+           ? 'it was given ${designLoadKnm2.toStringAsFixed(3)} kN/m2 and its '
+                 'loads give '
+                 '${(loads ?? LoadModel.reference()).factoredKnm2!.toStringAsFixed(3)}'
+           : null;
 
-  /// The project's one load model. A typed areal figure no longer stands on
-  /// its own: it is either given explicitly or derived from these loads.
+  /// The project's one load model. A typed areal figure does not stand on its
+  /// own any more: the design load is this model's own factored result.
   final LoadModel loads;
+
+  final double? _givenDesignLoad;
+
+  /// Set when a design load was handed in that its loads do not produce. The
+  /// design refuses on it, with this sentence, rather than choosing between the
+  /// two numbers.
+  final String? designLoadConflict;
 
   /// The clear spans between grid lines, in metres, in each direction.
   final List<double> xSpans;
   final List<double> ySpans;
 
-  /// The design areal load the columns carry, from the Loads screen.
-  final double designLoadKnm2;
+  /// The design areal load the columns carry: the loads' own factored result,
+  /// never a stored number. Null while a load is missing, or while the model
+  /// was given a design load its loads do not produce.
+  double? get designLoadKnm2 =>
+      designLoadConflict != null ? null : loads.factoredKnm2;
+
+  /// Why there is no design load, in one sentence, or null when there is one.
+  String? get designLoadMissing {
+    if (designLoadConflict != null) {
+      return 'the design load and the loads disagree: $designLoadConflict';
+    }
+    if (!loads.complete) {
+      return 'the project has no ${loads.missing.join(" and ")}';
+    }
+    return null;
+  }
 
   /// The section each column is designed to, when a design has run: one entry
   /// per column per storey, because a column that steps down with height is two
@@ -333,8 +375,8 @@ class BuildingModel {
   /// trust.
   double get wallLoadKNm => loads.wallKnm;
 
-  /// His dead-load factor, Tables C9.
-  double get deadFactor => 1.4;
+  /// His dead-load factor, Tables C9, from the load model and nowhere else.
+  double get deadFactor => loads.deadFactor;
 
   /// The sections the drawing uses, and his to set. They open on the numbers
   /// from his own workbook - his column schedule gives 500 x 500 for the lower
@@ -361,7 +403,9 @@ class BuildingModel {
   Map<String, double> get beamDepthPerLine {
     final out = <String, double>{};
     for (final line in beamLines) {
-      final d = designBeamLineWithLoads(this, line).design;
+      final line_ = designBeamLineWithLoads(this, line);
+      if (line_ == null) continue;
+      final d = line_.design;
       if (d.depthMm > 0) out[line.name] = d.depthMm;
     }
     return out;
@@ -516,13 +560,20 @@ class BuildingModel {
     return out;
   }
 
-  /// What one column carries at one floor.
-  double loadPerFloorOn(ColumnNode c) => c.tributaryM2 * designLoadKnm2;
+  /// What one column carries at one floor, or null while there is no design
+  /// load: a column designed on nothing is a column nobody sized.
+  double? loadPerFloorOn(ColumnNode c) {
+    final w = designLoadKnm2;
+    return w == null ? null : c.tributaryM2 * w;
+  }
 
   /// What the column at the base carries: every floor above it. This is the
   /// accumulation he asked for, and it is arithmetic on the same model rather
   /// than a second set of numbers.
-  double loadAtBaseOn(ColumnNode c) => loadPerFloorOn(c) * floors;
+  double? loadAtBaseOn(ColumnNode c) {
+    final per = loadPerFloorOn(c);
+    return per == null ? null : per * floors;
+  }
 
   /// A slab panel: one bay of the grid, with the load it carries.
   List<PanelNode> get panels {
@@ -542,7 +593,7 @@ class BuildingModel {
             y0: ys[j],
             y1: ys[j + 1],
             areaM2: area,
-            loadKN: area * designLoadKnm2,
+            loadKN: designLoadKnm2 == null ? null : area * designLoadKnm2!,
           ),
         );
         k++;
@@ -570,7 +621,9 @@ class BuildingModel {
             axis: 'X',
             spanM: xSpans[i],
             tributaryWidthM: width,
-            lineLoadKNm: width * designLoadKnm2,
+            lineLoadKNm: designLoadKnm2 == null
+                ? null
+                : width * designLoadKnm2!,
           ),
         );
         k++;
@@ -588,7 +641,9 @@ class BuildingModel {
             axis: 'Y',
             spanM: ySpans[j],
             tributaryWidthM: width,
-            lineLoadKNm: width * designLoadKnm2,
+            lineLoadKNm: designLoadKnm2 == null
+                ? null
+                : width * designLoadKnm2!,
           ),
         );
         k++;
@@ -622,7 +677,9 @@ class BeamLine {
   final List<BeamNode> beams;
 
   double get totalSpanM => beams.fold(0.0, (a, b) => a + b.spanM);
-  double get lineLoadKNm => beams.first.lineLoadKNm;
+  /// The line's first span's line load, or null while the project has no
+  /// design load.
+  double? get lineLoadKNm => beams.first.lineLoadKNm;
   bool get continuous => beams.length > 1;
 }
 

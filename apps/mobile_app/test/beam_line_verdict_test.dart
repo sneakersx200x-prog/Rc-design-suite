@@ -37,7 +37,7 @@ void main() {
           m,
           m.beamLines.first,
           columnWidthM: m.columnSideM,
-        ),
+        )!,
       );
       expect(expected.verdict, BeamVerdict.pass);
       await pumpScreen(tester, m);
@@ -53,14 +53,13 @@ void main() {
     final m = BuildingModel(
       xSpans: const [8],
       ySpans: const [8],
-      designLoadKnm2: 10,
     );
     final expected = beamVerdictOf(
       designBeamLineWithLoads(
         m,
         m.beamLines.first,
         columnWidthM: m.columnSideM,
-      ),
+      )!,
     );
     expect(expected.verdict, BeamVerdict.fail);
     await pumpScreen(tester, m);

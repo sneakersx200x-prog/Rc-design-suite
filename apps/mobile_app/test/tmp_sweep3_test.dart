@@ -40,7 +40,6 @@ BuildingModel _eightFloors() => BuildingModel(
   ySpans: const [6, 6],
   floors: 8,
   storeyHeightM: 3.1,
-  designLoadKnm2: 12.853,
 );
 
 /// The model with the footings the app's own engine designs for it, one per
@@ -94,7 +93,6 @@ BuildingModel _withFootings(BuildingModel m) {
     ySpans: m.ySpans,
     floors: m.floors,
     storeyHeightM: m.storeyHeightM,
-    designLoadKnm2: m.designLoadKnm2,
     walls: m.walls,
     footings: nodes,
   );
@@ -261,7 +259,6 @@ void main() {
       ySpans: small.ySpans,
       floors: 5,
       storeyHeightM: 3.1,
-      designLoadKnm2: 12.853,
       footings: nodes,
     );
     await _pump(tester, model: m);

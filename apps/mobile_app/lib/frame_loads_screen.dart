@@ -193,7 +193,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           tr('THE BALANCE'),
           trailing: trf('{0} m² at {1} kN/m²', [
             result.floorAreaM2.toStringAsFixed(0),
-            _num(model.designLoadKnm2.toStringAsFixed(3)),
+            model.designLoadKnm2 == null
+                ? tr('not entered')
+                : _num(model.designLoadKnm2!.toStringAsFixed(3)),
           ]),
         ),
         const SizedBox(height: 4),

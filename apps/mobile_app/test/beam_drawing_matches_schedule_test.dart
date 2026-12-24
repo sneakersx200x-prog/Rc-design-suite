@@ -18,7 +18,7 @@ void main() {
     final model = BuildingModel();
     expect(model.beamLines, isNotEmpty);
     for (final line in model.beamLines) {
-      final design = designBeamLineWithLoads(model, line, fcu: 30, fy: 400);
+      final design = designBeamLineWithLoads(model, line, fcu: 30, fy: 400)!;
       final element = beamElementSchedules(model, line, design).first;
       final calls = drawnBeamCalls(element);
       final doc = BeamDxf(

@@ -402,7 +402,6 @@ class ProjectStore {
     required List<double> ySpans,
     required int floors,
     required double storeyHeightM,
-    required double designLoadKnm2,
   }) async {
     final p = await create(name);
     p.setValue('model', 'xSpans', xSpans);
@@ -417,7 +416,6 @@ class ProjectStore {
     p.setValue('model', 'columnSideM', 0.50);
     p.setValue('model', 'beamWidthM', 0.25);
     p.setValue('model', 'slabThicknessM', 0.14);
-    p.setValue('model', 'designLoadKnm2', designLoadKnm2);
     await save(p);
     setActive(p);
     return p;

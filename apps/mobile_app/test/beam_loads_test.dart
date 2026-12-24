@@ -11,7 +11,7 @@ void main() {
 
   test('Y line between two panels matches his 49.39 kN/m', () {
     final y2 = model.beamLines.firstWhere((l) => l.name == 'Y2');
-    final loads = computeBeamLineLoads(model, y2, model.designLoadKnm2);
+    final loads = computeBeamLineLoads(model, y2, model.designLoadKnm2)!;
     // His sheet: 2 x 24.69 = 49.39 for the moment-equivalent load.
     expect(loads.momentKNm.first, closeTo(49.39, 0.05));
     // The shear-equivalent load is lower, 2 x 21.68 = 43.36: his formula's
@@ -23,7 +23,7 @@ void main() {
 
   test('the edge line X1 carries one panel only', () {
     final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
-    final loads = computeBeamLineLoads(model, x1, model.designLoadKnm2);
+    final loads = computeBeamLineLoads(model, x1, model.designLoadKnm2)!;
     // One 5.0 x 6.0 panel beside it, beam along the short side: wS/3 = 21.42,
     // which is the P8 value his sheet prints.
     expect(loads.momentKNm.first, closeTo(21.42, 0.05));
@@ -35,7 +35,7 @@ void main() {
     // 11.024). The wall is the term the card was missing, and it is worth more
     // than the slab share itself.
     final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
-    final d = designBeamLineWithLoads(model, x1);
+    final d = designBeamLineWithLoads(model, x1)!;
     expect(d.slabLoadKNm, closeTo(21.42, 0.05));
     expect(d.wallKNm, closeTo(11.024, 0.001));
     // The self weight follows the section it sizes, so it is compared as the
@@ -61,7 +61,7 @@ void main() {
   test('a one-way panel puts nothing on the beam along its span', () {
     final oneWay = BuildingModel(xSpans: const [2.0], ySpans: const [6.0]);
     final alongX = oneWay.beamLines.firstWhere((l) => l.name == 'X1');
-    final loads = computeBeamLineLoads(oneWay, alongX, 10);
+    final loads = computeBeamLineLoads(oneWay, alongX, 10)!;
     expect(loads.momentKNm.first, 0);
     expect(loads.shearKNm.first, 0);
   });
