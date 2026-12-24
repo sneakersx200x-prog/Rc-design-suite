@@ -139,14 +139,9 @@ class ColumnsConfig {
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
-    // cl 6-8-2, printed p.6-80 (PDF 271): the column's critical region at each
-    // end is the largest of a sixth of the clear height, the largest section
-    // dimension, and **500 mm**. This floor is 450, which is the sheet's
-    // number, and the two disagree. The parity tests reproduce the sheet, so
-    // the engine keeps the sheet's 450 until that parity is re-derived on the
-    // clause's 500 - changing it here alone makes the engine stop reproducing
-    // the sheet without saying which of the two is right. Recorded in
-    // doc/CITATIONS-SEISMIC.md as a conflict, not resolved by picking one.
+    // The ordinary floor on the critical region. A column stated as seismic
+    // takes the clause's own 500 mm instead - cl 6-8-2, p.6-80 - so this
+    // number is the sheet's 450 for a column the clause does not govern.
     this.confineMinMm = 450,
     // cl 6-8-2-2-3 needs to know whether the column is in a seismic frame, and
     // null is nobody having said - which is not the same as false.
@@ -1096,8 +1091,15 @@ class ColumnsDesign {
       final sEnd = c.seismic == true
           ? _floorTo(s0Seismic.s0Mm, 5)
           : sEndOrdinary;
+      // cl 6-8-2 (p.6-80): the critical region at each end of a SEISMIC column
+      // is the largest of a sixth of the clear height, the largest section
+      // dimension, and 500 mm. A column nobody has stated as seismic is not
+      // governed by that clause, so it keeps the app's own floor - which is
+      // the sheet's 450 - and the two numbers are not in conflict: they are
+      // the same rule in the two scopes it has.
+      final regionFloor = c.seismic == true ? 500.0 : c.confineMinMm;
       final confine = _ceilTo(
-        math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, c.confineMinMm)),
+        math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, regionFloor)),
         50,
       );
       final inner = (bx > 6 ? 1 : 0) + (bx >= 12 ? 1 : 0);
