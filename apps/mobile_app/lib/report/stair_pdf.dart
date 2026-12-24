@@ -44,6 +44,27 @@ final List<List<double>> lastCellRects = <List<double>>[];
 /// bottom-left corner: the area a view may not leave a mark outside of.
 List<double> lastDrawingArea = <double>[];
 
+/// Asked for a sheet for a stair the design refused.
+///
+/// A refusal is an answer, not a crash. [message] is the sentence the design
+/// already gives - the same one the screen prints - and the caller shows it.
+///
+/// Before this, the sheet was built for a detail with no flights and killed the
+/// test isolate outright: no exception to catch, nothing on screen, the whole
+/// run gone. The screen only escaped it because a refused stair is routed to
+/// its own tab; that is protection by one caller's route, and the next caller -
+/// a set, a batch export, a widget that builds every member - would have found
+/// the crash.
+class StairSheetRefused implements Exception {
+  StairSheetRefused(this.message);
+
+  /// The design's own refusal, in the words the screen shows.
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class StairPdfReport {
   StairPdfReport({
     required this.detail,
@@ -89,7 +110,17 @@ class StairPdfReport {
         '${d.thicknessVerdict} — ${d.minThicknessBasis}';
   }
 
+  /// Refuses, in the design's own words, when there is no flight to draw.
+  void _refuseIfRefused() {
+    if (!detail.refused) return;
+    throw StairSheetRefused(
+      detail.refusal ??
+          'This stair is not detailed, so there is no sheet to draw.',
+    );
+  }
+
   Future<List<int>> build() async {
+    _refuseIfRefused();
     final f = await ReportFonts.load();
     final doc = pw.Document(
       title: 'Stair — $projectName',
@@ -108,6 +139,7 @@ class StairPdfReport {
     int sheetCount = 1,
     bool includeTitleBlock = true,
   }) {
+    _refuseIfRefused();
     return pw.Page(
       pageFormat: PdfPageFormat.a3.landscape,
       margin: const pw.EdgeInsets.all(kSheetMargin),

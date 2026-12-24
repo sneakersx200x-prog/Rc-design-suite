@@ -4,6 +4,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/stair_detailing.dart';
 import 'package:astruct/stair_engine.dart';
+import 'package:astruct/report/stair_pdf.dart';
 import 'package:astruct/stair_space.dart';
 
 StairSpaceResult spaceOf(StairSpaceInput i) => StairSpaceSolver.solve(i);
@@ -86,5 +87,40 @@ void main() {
     expect(space.refusals.first.message, contains('الفتحة بتدي'));
     expect(d.refusal, contains('مش مفصّل'));
     AppState.instance.project = null;
+  });
+
+  // The sheet, not the design. A refused detail has no flights, and the builder
+  // used to draw from it and kill the isolate: no exception, no message, the
+  // run gone. It answers with the design's own sentence now, and this test
+  // completing is itself the evidence that the isolate survived.
+  test('a refused stair is a refused sheet, not a dead isolate', () async {
+    const input = StairSpaceInput(
+      openingLengthMm: 3000,
+      openingWidthMm: 2000,
+      floorHeightMm: 7000,
+    );
+    final space = spaceOf(input);
+    final d = StairDetailer.detail(
+      spaceInput: input,
+      base: const StairInput(fcu: 25, coverMm: 20),
+      space: space,
+    );
+    expect(d.refused, isTrue, reason: 'this opening is the refused case');
+    expect(d.flights, isEmpty);
+
+    Object? thrown;
+    try {
+      await StairPdfReport(
+        detail: d,
+        projectName: 'Test',
+        date: DateTime(2026, 12, 24),
+      ).build();
+    } catch (e) {
+      thrown = e;
+    }
+    expect(thrown, isA<StairSheetRefused>());
+    // The words are the design's, not a second sentence invented here.
+    expect('$thrown', d.refusal);
+    expect('$thrown', contains('Does not fit'));
   });
 }
