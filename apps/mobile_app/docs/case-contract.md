@@ -102,3 +102,86 @@ own branches before either meets this consumer.
 - **The building use.** `alpha` is asked once by the consumer; a producer does
   not guess it.
 - **Element design.** A case carries effects, not reinforcement.
+
+## 7. Producers, their cases, and the effects they fill
+
+This table is what the merge is checked against. It is written per producer and
+per case, with the effect keys of section 1 and the gap named wherever a
+producer cannot fill something. A gap is not a defect in the contract: it is the
+work item that has to exist before a case can be produced at all.
+
+### 7.1 Earthquake - `lib/seismic_engine.dart` (exists, tested)
+
+| case | type | effects filled | unit | source |
+| --- | --- | --- | --- | --- |
+| `S-<level>`, one per storey | seismic | `Vx` = storey shear; `My` = overturning moment above that level; `T` = torsional moment `e_ai F_i` | kN, kNm | `SeismicValues.designForces[k].shearKN`, `.overturningKNm`, `.torsionKNm` |
+| `S-base` | seismic | `Vx` = base shear; `My` = total overturning moment | kN, kNm | `SeismicValues.designBaseShearKN`, sum of `overturningKNm` |
+
+Two conditions on that producer, both already enforced inside it:
+
+- the case carries the **design** forces, i.e. after the 1/(1-theta) factor of
+  8-8-2-2 p.151 where that band applies. Handing the unamplified `forces` to a
+  combination would lose up to 25% of every seismic force;
+- a run that ends `incomplete` or `refused` produces **no case at all**, not a
+  case of zeros. `SeismicReport.values` is null in exactly those runs, so the
+  producer has nothing to hand over and says why.
+
+**Gaps this producer cannot fill:**
+
+| what is missing | why | whose job |
+| --- | --- | --- |
+| element actions - `N`, `Mx`, `My`, `Vy` on a column or a beam | 8-7-3-2-3 p.138 distributes the storey forces to the resisting members by their actual stiffness with rigid diaphragms. That is a frame analysis on the storey forces, and this module does not run one. | the frame solver, consuming `designForces` |
+| the vertical component `a_vg` as a case | the module computes the vertical spectrum (8-4-2-3 p.124) but 8-7-3-5-2 p.145 takes it for six element classes only, and no element of the app is in one of them yet | the element that first needs it |
+| accidental torsion as a separate case | `T` is carried on the storey case; the amplified form (`delta`, eq 8-20 p.139) is a display value, not a second case | the merge |
+
+### 7.2 Wind - `lib/wind_engine.dart` (on another branch, not merged)
+
+The shape below is what the contract needs from it, written from its reference
+data (`docs/references/wind-coefficients.json`, ECP 201 7-6-2 p.90). The wind
+agent should treat it as the target, and correct it where the module does
+something better.
+
+| case | type | effects filled | unit | source |
+| --- | --- | --- | --- | --- |
+| `W-x`, `W-y` | wind | `Vx` or `Vy` = storey force in that direction; `My` or `Mx` = overturning above that level | kN, kNm | storey forces from the surface pressures |
+| `W-base` | wind | `Vx` or `Vy` = base shear | kN | sum of the storey forces |
+
+**The conversion step.** The wind module works in pressures - `q Ce Cs` per
+surface, kN/m2 - and the contract carries forces and moments. Somebody has to
+multiply a pressure by a tributary area and add the windward and leeward faces
+before a case exists. That step belongs to the producer, not to the consumer: a
+consumer that received a pressure in an `N` slot would add it to an axial force
+in kN and print a number with no meaning. If the wind module keeps pressures as
+its public output, it needs a thin adapter that owns the area integration, and
+that adapter produces the cases above.
+
+**Gaps this producer will hit:**
+
+| what is missing | why | whose job |
+| --- | --- | --- |
+| internal pressure `C_i` | table (7-4) and figure (7-2-b) p.90 are recorded as not read in the reference data; the external coefficients are | the wind agent, by reading the page |
+| `C_s` for a building 60 m or taller | annex 7-A eq (A-1) p.104; below 60 m `C_s = 1.00` and the case is complete | the wind agent |
+| the conversion from pressure to storey force | not a code question, an integration one; the tributary areas come from the model | the producer, or its adapter |
+
+### 7.3 Gravity - the existing frame and load modules (in the build)
+
+| case | type | effects filled | unit | source |
+| --- | --- | --- | --- | --- |
+| `D` | dead | `N`, `Mx`, `My`, `Vy` for the element under gravity | kN, kNm | the frame solution under the dead load |
+| `L` | live | the same, under the live load | kN, kNm | the frame solution under the live load |
+
+The gravity cases are the ones that already exist in the element engines; the
+merge turns them into cases rather than changing what they compute. A gravity
+producer that carries `deadFactor = 1.4` inside its own result has already
+applied a combination factor, and that must be removed before it produces a
+case: the factor belongs to the consumer (section 6).
+
+### 7.4 What the table is for
+
+At the merge, every producer is checked against two lines: the cases it produces
+match its row, and `caseContractViolations` is empty for each. A producer whose
+row names a gap produces its case **without** the missing effect - the key is
+absent, not zero - and the consumer leaves out every combination that would have
+needed it only if the whole case is missing. An absent key inside a present case
+is a contribution of nothing, which is the honest answer for an effect that load
+does not produce.
