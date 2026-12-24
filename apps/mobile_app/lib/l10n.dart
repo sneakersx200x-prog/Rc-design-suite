@@ -281,6 +281,11 @@ const Map<String, String> _ar = {
       'نصيب الحمل اللي الاتجاه القصير متصمم عليه',
   'the share of w the long direction is designed for':
       'نصيب الحمل اللي الاتجاه الطويل متصمم عليه',
+  'Support state': 'حالة الاستناد',
+  'Top steel at the support': 'الحديد العلوي عند الركيزة',
+  'no support moment is designed without it': 'مفيش عزم ركيزة يتصمم من غيرها',
+  'a simply supported panel has no support moment':
+      'البلاطة المفصلة مالهاش عزم ركيزة',
   'moment coefficient, short direction': 'معامل عزم، الاتجاه القصير',
   'moment coefficient, long direction': 'معامل عزم، الاتجاه الطويل',
   'below one on every printed row': 'أقل من واحد في كل صف مطبوع',

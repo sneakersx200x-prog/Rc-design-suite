@@ -60,6 +60,7 @@ void _project({bool panel = false}) {
           'colAMm': 400.0,
           'colBMm': 400.0,
           'flange': 'complete',
+          'support': 'continuous',
         },
     },
   );
@@ -189,5 +190,24 @@ void main() {
     await _pump(t);
     expect(find.textContaining('entered on this screen'), findsWidgets);
     expect(find.textContaining('No panel is designed yet'), findsNothing);
+  });
+
+  testWidgets('the support state is asked for and designs the top steel', (
+    t,
+  ) async {
+    _project(panel: true);
+    await _pump(t);
+    expect(find.text('continuous'), findsOneWidget);
+    expect(find.text('Top steel at the support'), findsOneWidget);
+  });
+
+  testWidgets('without a support state the screen asks instead of assuming', (
+    t,
+  ) async {
+    _project(panel: true);
+    AppState.instance.project!.setValue('ribbed', 'support', '');
+    await _pump(t);
+    expect(find.textContaining('No panel is designed yet'), findsOneWidget);
+    expect(find.text('support state'), findsWidgets);
   });
 }

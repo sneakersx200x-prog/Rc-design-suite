@@ -30,6 +30,18 @@ class _RibbedScreenState extends State<RibbedScreen> {
   double? _in(String key) =>
       AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
 
+  /// The support state the engineer entered, or null when the field is empty.
+  /// Null is not a default: a panel whose support is not entered has no support
+  /// moment, and the screen asks for the field.
+  RibbedSupportState? get _support {
+    final raw = AppState.instance.project?.value<String>('ribbed', 'support');
+    if (raw == null || raw.isEmpty) return null;
+    for (final st in RibbedSupportState.values) {
+      if (st.name == raw) return st;
+    }
+    return null;
+  }
+
   bool get _flangeComplete =>
       (AppState.instance.project?.value<String>('ribbed', 'flange') ??
           'incomplete') ==
@@ -84,6 +96,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_in('bearingMm') == null) 'bearing',
     if (_in('colAMm') == null) 'column width A',
     if (_in('colBMm') == null) 'column width B',
+    if (_support == null) 'support state',
   ];
 
   /// The panel, or null when this screen's own inputs are not all set.
@@ -122,6 +135,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
       columnWidthsShortMm: [_in('colAMm')!, _in('colBMm')!],
       columnWidthsLongMm: [_in('colAMm')!, _in('colBMm')!],
       oneWay: long / short >= 2,
+      support: _support,
     );
   }
 
@@ -248,6 +262,23 @@ class _RibbedScreenState extends State<RibbedScreen> {
             : tr('the moment governs'),
       ),
       SheetValue(
+        label: tr('Support state'),
+        value: d.support == null ? tr('not set') : tr(d.support!.label),
+        note: d.support == null
+            ? tr('no support moment is designed without it')
+            : tr(d.support!.clause),
+      ),
+      SheetValue(
+        label: tr('Top steel at the support'),
+        value: d.topSteel == null
+            ? tr('none')
+            : d.topSteel!.asRequiredMm2.toStringAsFixed(0),
+        unit: d.topSteel == null ? '' : 'mm²',
+        note: d.topSteel == null
+            ? tr('a simply supported panel has no support moment')
+            : 'M ${d.hoggingKNmPerM!.toStringAsFixed(1)} kNm/m',
+      ),
+      SheetValue(
         label: tr('Moment on one rib'),
         value: d.rib!.momentPerRibKNm.toStringAsFixed(1),
         unit: 'kNm',
@@ -327,6 +358,27 @@ class _RibbedScreenState extends State<RibbedScreen> {
           _num('Rib width mm', 'ribWidthMm'),
           _num('Topping mm', 'toppingMm'),
           _num('Depth mm', 'depthMm'),
+        ],
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('SUPPORT'), trailing: '6-2-2 p.6-5'),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final state in RibbedSupportState.values)
+            ChoiceChip(
+              label: Text(tr(state.label)),
+              selected: _support == state,
+              onSelected: (_) {
+                AppState.instance.project?.setValue(
+                  'ribbed',
+                  'support',
+                  state.name,
+                );
+                setState(() {});
+              },
+            ),
         ],
       ),
       const SizedBox(height: 12),

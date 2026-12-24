@@ -324,6 +324,40 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
   );
 }
 
+/// How the panel's ends are held, as the engineer enters it.
+///
+/// The moment cases of 6-2-2 p.6-5 hang off this: a simply supported panel has
+/// no support moment, a continuous one has Eq [6-2] (-w l^2/16), and an end
+/// span partly fixed at one end has Eq [6-3] (-w l^2/24). The state is entered,
+/// never assumed: null here is a panel whose support is not known, and a panel
+/// whose support is not known has no support moment.
+enum RibbedSupportState {
+  simplySupported,
+  continuous,
+  endSpan;
+
+  /// The hogging case this state gives, or null when it has none.
+  SlabMomentCase? get hoggingCase => switch (this) {
+    RibbedSupportState.simplySupported => null,
+    RibbedSupportState.continuous => SlabMomentCase.continuousSupportHogging,
+    RibbedSupportState.endSpan => SlabMomentCase.partiallyFixedEndHogging,
+  };
+
+  /// The clause the case comes from.
+  String get clause => switch (this) {
+    RibbedSupportState.simplySupported => 'no support moment: 6-4-a p.6-5',
+    RibbedSupportState.continuous => 'Eq [6-2] p.6-5',
+    RibbedSupportState.endSpan => 'Eq [6-3] p.6-5',
+  };
+
+  /// The word the screen shows.
+  String get label => switch (this) {
+    RibbedSupportState.simplySupported => 'simply supported',
+    RibbedSupportState.continuous => 'continuous',
+    RibbedSupportState.endSpan => 'end span',
+  };
+}
+
 /// The least bearing 6-2-2-4 p.6-15 allows a ribbed slab to sit on, in mm.
 const double kRibbedBearingMm = 200;
 
@@ -834,6 +868,9 @@ class RibbedPanelDesign {
     required this.oneWay,
     this.spanCheck,
     this.bearingMm,
+    this.support,
+    this.topSteel,
+    this.hoggingKNmPerM,
   });
 
   final RibbedDimensions dimensions;
@@ -849,6 +886,16 @@ class RibbedPanelDesign {
 
   /// The bearing the panel sits on, when it is known. 6-2-2-4 asks for 200 mm.
   final double? bearingMm;
+
+  /// How the panel's ends are held, or null when it has not been entered.
+  final RibbedSupportState? support;
+
+  /// The steel over the support, from the hogging case the support state
+  /// gives. Null when the panel has no support moment, or no support is known.
+  final RibSteel? topSteel;
+
+  /// The hogging moment per metre over the support, or null.
+  final double? hoggingKNmPerM;
 
   /// The two-way branch, when the panel is two-way. Null for a one-way panel.
   final RibbedTwoWayBranch? branch;
@@ -931,6 +978,7 @@ RibbedPanelDesign ribbedPanelDesign({
   List<double> columnWidthsShortMm = const [],
   List<double> columnWidthsLongMm = const [],
   double? bearingMm,
+  RibbedSupportState? support,
 }) {
   final spanCheck = ccSpanShortM == null
       ? null
@@ -988,6 +1036,38 @@ RibbedPanelDesign ribbedPanelDesign({
           fy: fy,
         )
       : null;
+  // The support moment: the case the entered support state gives, and none
+  // when the state is not entered. A panel whose support is unknown has no
+  // support moment, and the screen names the missing field rather than
+  // designing the support on a guess.
+  final hoggingCase = support?.hoggingCase;
+  final hoggingPerM = hoggingCase == null
+      ? null
+      : oneWay
+      ? wuKnm2 *
+            designShortM *
+            designShortM *
+            slabMomentFactorFor(hoggingCase).factor.abs()
+      : ribbedTwoWayMoments(
+          shortSpanM: designShortM,
+          longSpanM: designLongM,
+          wuKnm2: wuKnm2,
+          liveLoadKnm2: liveLoadKnm2,
+          flangeComplete: flangeComplete,
+          momentCase: hoggingCase,
+        )?.mShortKNmPerM.abs();
+  final topSteel = hoggingPerM == null
+      ? null
+      : ribSteelFor(
+          momentKNmPerM: hoggingPerM,
+          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribWidthMm: dimensions.ribWidthMm,
+          depthMm: dimensions.depthMm,
+          coverMm: coverMm,
+          barMm: barMm,
+          fcu: fcu,
+          fy: fy,
+        );
   final topping = toppingSteelFor(
     clearBetweenRibsM: dimensions.ribSpacingMm / 1000,
     toppingMm: toppingMm,
@@ -1017,5 +1097,8 @@ RibbedPanelDesign ribbedPanelDesign({
     oneWay: oneWay,
     spanCheck: spanCheck,
     bearingMm: bearingMm,
+    support: support,
+    topSteel: topSteel,
+    hoggingKNmPerM: hoggingPerM,
   );
 }
