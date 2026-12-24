@@ -1,5 +1,13 @@
 // The one thing the app asks the network.
 //
+// THE REPOSITORY HAS TO STAY PUBLIC. The app asks `releases/latest` with no
+// token, on purpose: a token in a binary is a token on every phone that installs
+// it. A private repository answers an unauthenticated request with 404, so
+// making this repository private does not break the check loudly - it turns the
+// feature off in silence, and the notice simply never comes again. If the
+// repository has to be private, this endpoint has to be replaced with something
+// public first (a published release list, or a signed manifest somewhere else).
+//
 // The answer only ever adds a gate to the app. Every failure - no network, a
 // timeout, an HTTP error, a rate limit, a body that is not what was expected, a
 // platform whose build has no network stack - leaves the app opening and

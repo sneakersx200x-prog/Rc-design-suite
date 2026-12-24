@@ -20,6 +20,20 @@ Each module carries its checks, its verdict and the reason for it. Where the cod
 is silent, or a table's source cannot be identified, the screen says so rather
 than printing a number that looks certain.
 
+## The repository is public on purpose
+
+The app checks `https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest`
+on launch and when it comes back to the foreground, with no token, to tell him a
+new version is published. **Making this repository private switches that check
+off in silence**: an unauthenticated request to a private repository answers
+404, the app treats every failure as "carry on as before", and the update notice
+never appears again. Nothing breaks, nothing is reported, and nobody finds out
+until a release is published and he does not get it.
+
+If the repository has to be private, the release list has to move somewhere
+public first. `lib/update/release_source.dart` carries the same warning where
+someone changing it will read it.
+
 ## Identity
 
 The mark is his: a hand-drawn A with a column section inside it and a dimension
