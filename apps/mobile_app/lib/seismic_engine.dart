@@ -709,6 +709,71 @@ class SeismicActions {
     );
   }
 
+  /// Table (8-5) p.124: a_vg / a_g is 0.45 for a type (1) spectrum and 0.90
+  /// for type (2), and the page prints it as not depending on the soil.
+  static double verticalAgRatio(SpectralType type) {
+    // The ratio of table (8-5): 0.45 for type (1), 0.90 for type (2).
+    final ratio = type == SpectralType.type1 ? 0.45 : 0.90;
+    return ratio;
+  }
+
+  /// Eqs (8-6) to (8-9) p.124, the vertical elastic spectrum, read on the page
+  /// and transcribed as printed:
+  ///
+  ///   0 <= T <= T_B        S_ve = a_vg gamma_I [1 + (T/T_B)(3.0 eta_v - 1)]   (8-6)
+  ///   T_B <= T <= T_C      S_ve = 3.0 a_vg gamma_I eta_v                      (8-7)
+  ///   T_C <= T <= T_D      S_ve = 3.0 a_vg gamma_I eta_v [T_C / T]            (8-8)
+  ///   T_D <= T <= 4 sec    S_ve = 3.0 a_vg gamma_I eta_v [T_C T_D / T^2]      (8-9)
+  ///
+  /// It is not the horizontal curve with a factor in front of it. The
+  /// horizontal elastic value is S times 2.5 with the damping correction; the
+  /// vertical is a flat 3.0 a_vg gamma_I eta_v, with eta_v its own column of
+  /// table (8-4), and its own T_B 0.05, T_C 0.15 and T_D 1.0 from table (8-5),
+  /// the same for every soil and both spectrum types. There is no R: this is
+  /// the elastic spectrum the vertical component is taken from.
+  ///
+  /// The equations are printed to T <= 4 s. Past 4 s the page has nothing, and
+  /// null says so instead of a number nobody wrote.
+  static double? verticalElastic({
+    required double t,
+    required double avg,
+    required double gammaI,
+    required double etaV,
+  }) {
+    if (t < 0 || t > 4.0) return null;
+    final plateau = verticalAmplification * avg * gammaI * etaV;
+    if (t <= verticalTb) {
+      final ratio = verticalTb == 0 ? 0.0 : t / verticalTb;
+      return avg * gammaI * (1 + ratio * (verticalAmplification * etaV - 1));
+    }
+    if (t <= verticalTc) return plateau;
+    if (t <= verticalTd) return plateau * verticalTc / t;
+    return plateau * verticalTc * verticalTd / (t * t);
+  }
+
+  /// The vertical base shear: the vertical elastic spectrum at the building's
+  /// period times its seismic weight.
+  ///
+  /// No lambda and no R. Lambda (0.85, 8-7-3-2-2 p.137) is printed for the
+  /// horizontal base shear of a building whose first mode carries most of the
+  /// mass, and the vertical clause prints none; R is a design reduction and
+  /// S_ve is the elastic value the component is taken from. A build that
+  /// reused either of them here would be applying a horizontal clause's number
+  /// to a vertical question.
+  ///
+  /// Null where the spectrum itself is null - past 4 s the page has nothing.
+  static double? verticalBaseShearKN({
+    required double t,
+    required double avg,
+    required double gammaI,
+    required double etaV,
+    required double weightKN,
+  }) {
+    final sve = verticalElastic(t: t, avg: avg, gammaI: gammaI, etaV: etaV);
+    if (sve == null) return null;
+    return sve * weightKN;
+  }
+
   /// Table (8-9) p.149.
   static double importanceFactor(ImportanceGroup g) => switch (g) {
     ImportanceGroup.i => 1.40,

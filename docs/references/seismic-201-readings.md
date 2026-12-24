@@ -176,3 +176,51 @@ Nothing. The vertical functions were removed from `seismic_engine.dart` on 24
 December because nothing called them, and the page says «مش منفّذ» under the
 vertical row. This reading is the caller's specification: a gate over the six
 cases, and the spectrum only behind it.
+
+## Table (8-5) and Eqs (8-6) to (8-9), printed 124 (PDF 149), offset +25: the vertical spectrum
+
+Read on the same scan, sha256 `865118a1...`. PDF 149's footer reads ١٢٤, and the
+two pages either side read ١٢٣ and ١٢٥, so +25 is measured here too.
+
+The table, as printed:
+
+| Spectrum | a_vg / a_g | T_B | T_C | T_D |
+| --- | --- | --- | --- | --- |
+| Type (1) | 0.45 | 0.05 | 0.15 | 1.0 |
+| Type (2) | 0.90 | 0.05 | 0.15 | 1.0 |
+
+and item 2 under it: «المركبة الرأسية للعجلة الأرضية التصميمية (a_vg) من طيف
+التجاوب لا تعتمد على نوع التربة» - the ratio does not depend on the soil.
+
+The four equations of the vertical elastic spectrum, as printed:
+
+> 0 ≤ T ≤ T_B : S_ve(T) = a_vg γ_I [1 + (T/T_B)(3.0 η_v − 1)]      (8-6)
+> T_B ≤ T ≤ T_C : S_ve(T) = 3.0 a_vg γ_I η_v                       (8-7)
+> T_C ≤ T ≤ T_D : S_ve(T) = 3.0 a_vg γ_I η_v [T_C / T]             (8-8)
+> T_D ≤ T ≤ 4 sec : S_ve(T) = 3.0 a_vg γ_I η_v [T_C T_D / T²]      (8-9)
+
+where η_v is the vertical column of table (8-4) p.123 - 1.00 welded, 0.75
+bolted or riveted, 0.70 reinforced concrete, 0.75 prestressed, 0.65 masonry
+walls - and γ_I is the importance factor of table (8-9) p.149.
+
+### Is it the horizontal shape with a factor? No.
+
+The horizontal elastic curve of 8-4-2-4 is a plateau of **2.5** on `S a_g γ_I`
+with the damping correction η, and its design version divides by R. The
+vertical is a plateau of **3.0** on `a_vg γ_I η_v`, it carries **η_v** (a
+different column of table 8-4, not η), it takes **a_vg = 0.45 a_g or 0.90 a_g**
+from its own table, its corner periods are **0.05 / 0.15 / 1.0** against the
+horizontal's 0.05-0.20 / 0.25-0.80 / 1.2-2.0, and **there is no R**: this is the
+elastic spectrum the vertical component is taken from, and 8-7-3-5-2 applies it
+as E(Fz) in the three combinations, not as a design spectrum to be reduced.
+
+So the vertical is a different curve with different numbers, not the horizontal
+multiplied. A build that scaled the horizontal by 0.45 would get the plateau
+right by accident at T = 0 and wrong everywhere else.
+
+### What is now in the engine
+
+`SeismicActions.verticalAgRatio(type)` and
+`SeismicActions.verticalElastic(t: , avg: , gammaI: , etaV:)`, the four
+equations above, returning null past 4 s because the page prints nothing there.
+Eight tests hold it to numbers worked out longhand from the equations.
