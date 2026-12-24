@@ -267,7 +267,9 @@ void main() {
     ]),
 
     // ---- the design pages: the cards he asked for ----------------------
-    _Walk(LoadsScreen, 'the Loads page', [const _Step.key('home-module-loads')]),
+    _Walk(LoadsScreen, 'the Loads page', [
+      const _Step.key('home-module-loads'),
+    ]),
     _Walk(WindScreen, 'the Wind page', [const _Step.key('home-module-wind')]),
     _Walk(SeismicScreen, 'the Seismic page', [
       const _Step.key('home-module-seismic'),
