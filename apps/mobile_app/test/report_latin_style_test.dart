@@ -16,6 +16,8 @@ import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/report/footing_pdf.dart';
 import 'package:astruct/report/report_fonts.dart';
 
+import 'schedule_materials_fixture.dart';
+
 import 'wall_fixture.dart';
 
 // A line on paper is one script, and this is the check on the strip that makes
@@ -36,6 +38,10 @@ import 'wall_fixture.dart';
 // below, each named with its reason. A fourth one has to be added here on
 // purpose.
 void main() {
+  // The project's grades: a set with no grades prints a refusal where the
+  // numbers would be, which is the answer working, so the test supplies them.
+  setUp(projectWithMaterials);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   /// The clause letter ج, and nothing else.
