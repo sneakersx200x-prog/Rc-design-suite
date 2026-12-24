@@ -163,30 +163,38 @@ void main() {
     expect(steelTwo / steelOne, closeTo(1.25, 1e-9));
   });
 
-  test('b_j is the smaller of the two candidates and A_j = b_j c_2', () {
+  test('b_j is the column width, and A_j = b_j c_2', () {
+    // These assertions used to read 250 + 2 * 500, 250 and 250 * 500, and the
+    // 1118.03 below. They were wrong and they were protecting the wrong number:
+    // x was taken from the depths instead of the plan, so b_j came out at the
+    // beam's width instead of the column's. In the default case that made the
+    // joint 20 % narrower and the capacity 20 % low, and every utilisation 25 %
+    // high. 6-6, figure 6-30 p.6-68 puts x in plan between the beam's face and
+    // the column's width, so b + 2x is the column width.
     final d = designPortalFrame(_input);
     final j = d.joint;
-    expect(j.bjFromColumnMm, closeTo(250 + 2 * 500, 1e-9));
-    // The beam is deeper than the column, so x = 0 and the second candidate
-    // is the beam's own width.
-    expect(j.xMm, closeTo(0, 1e-9));
-    expect(j.bjMm, closeTo(250, 1e-9));
-    expect(j.ajMm2, closeTo(250 * 500, 1e-9));
+    expect(j.bjMm, closeTo(300, 1e-9), reason: 'b_j is the column width');
+    expect(j.ajMm2, closeTo(300 * 500, 1e-9));
+    // The beam is narrower than the column, so x is the half difference.
+    expect(j.xMm, closeTo((300 - 250) / 2, 1e-9));
 
-    final shallow = designPortalFrame(_input.copyWith(beamDepthMm: 400));
-    expect(shallow.joint.xMm, closeTo(50, 1e-9));
-    expect(shallow.joint.bjMm, closeTo(250 + 100, 1e-9));
+    // A beam wider than the column cannot widen the joint: x stops at zero.
+    final wide = designPortalFrame(_input.copyWith(beamWidthMm: 400));
+    expect(wide.joint.xMm, closeTo(0, 1e-9));
+    expect(wide.joint.bjMm, closeTo(300, 1e-9));
   });
 
   test('Q_ujmax is Eq [6-58] with k_j from table (6-15)', () {
     final d = designPortalFrame(_input);
-    // 2.0 x (250 x 500) x sqrt(30 / 1.5) / 1000 = 1118.03 kN
+    // 2.0 x (300 x 500) x sqrt(30 / 1.5) / 1000 = 1341.64 kN. This used to be
+    // 1118.03, computed with A_j = 250 * 500: b_j was the beam's width, not the
+    // column's, so the joint was 20 % narrow and the capacity 20 % low.
     expect(d.joint.kj, 2.0);
     expect(
       d.joint.qUjmaxKN,
-      closeTo(2.0 * 250 * 500 * math.sqrt(30 / 1.5) / 1000, 1e-9),
+      closeTo(2.0 * 300 * 500 * math.sqrt(30 / 1.5) / 1000, 1e-9),
     );
-    expect(d.joint.qUjmaxKN, closeTo(1118.03, 0.01));
+    expect(d.joint.qUjmaxKN, closeTo(1341.64, 0.01));
 
     // Every row of the table, read the way it is printed.
     expect(
@@ -225,10 +233,27 @@ void main() {
     );
   });
 
+  test('a type (2) joint reads its own column of table (6-15)', () {
+    // 6-8-2-2-4-a gives type (I) its k_j column and 6-8-2-3-3-a gives type (II)
+    // its own, every value a quarter lower. The engine used one column for both,
+    // so a type (2) joint - the one carrying the earthquake moments - was
+    // designed on a k_j 25 % high.
+    final one = designPortalFrame(_input);
+    final two = designPortalFrame(
+      _input.copyWith(jointType: PortalJointType.type2),
+    );
+    expect(one.joint.kj, 2.0);
+    expect(two.joint.kj, 1.6);
+    expect(two.joint.qUjmaxKN, closeTo(one.joint.qUjmaxKN * 0.8, 1e-9));
+  });
+
   test('the 0.75 confinement condition is checked, not assumed', () {
     final d = designPortalFrame(_input);
     expect(d.joint.beamAreaMm2, closeTo(250 * 600, 1e-9));
-    expect(d.joint.confinementRatio, closeTo(250 * 600 / (250 * 500), 1e-9));
+    // The face area in the denominator is A_j = b_j c_2 with b_j the column's
+    // 300 mm, not the beam's 250 mm. The ratio used to read 1.2 on the narrow
+    // face; on the real one the beam's 150 000 mm2 just equals the joint's.
+    expect(d.joint.confinementRatio, closeTo(250 * 600 / (300 * 500), 1e-9));
     expect(d.joint.confined, isTrue);
 
     // A wide, shallow beam in a deep column fails the condition.

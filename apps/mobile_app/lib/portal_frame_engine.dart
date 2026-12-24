@@ -787,14 +787,21 @@ PortalJointDesign _designJoint(
   final qUjh = math.max(0.0, math.max(fromTop, fromBottom));
 
   final b = input.beamWidthMm;
-  final c2 = input.columnDepthMm;
-  final x = math.max(0.0, (c2 - input.beamDepthMm) / 2);
-  final bjFromColumn = b + 2 * c2;
-  final bjFromOffset = b + 2 * x;
-  final bj = math.min(bjFromColumn, bjFromOffset);
-  final aj = bj * c2;
+  // 6-6, figure 6-30 p.6-68: x is measured in plan between the beam's face and
+  // the column's width, so b + 2x is the column width and b_j cannot exceed it.
+  // The engine had x from the DEPTHS and b_j = b + 2 * column depth, which gave a
+  // joint 20 % narrower than the column in the default case and an effective
+  // area to match - a capacity 20 % low, so every utilisation 25 % high.
+  final columnWidth = input.columnWidthMm;
+  final x = math.max(0.0, (columnWidth - b) / 2);
+  final bj = math.min(b + 2 * x, columnWidth);
+  final aj = bj * input.columnDepthMm;
 
-  final kj = _kj(input.columnContinuous, input.confinement);
+  final kj = _kj(
+    input.columnContinuous,
+    input.confinement,
+    type: input.jointType,
+  );
   final qUjmax = kj * aj * math.sqrt(input.fcu / gammaC) / 1000;
 
   final beamArea = input.beamWidthMm * input.beamDepthMm;
@@ -810,8 +817,8 @@ PortalJointDesign _designJoint(
     qUjhFromBottomKN: fromBottom,
     qUColKN: a.columnShearKN,
     bjMm: bj,
-    bjFromColumnMm: bjFromColumn,
-    bjFromOffsetMm: bjFromOffset,
+    bjFromColumnMm: columnWidth,
+    bjFromOffsetMm: b + 2 * x,
     xMm: x,
     ajMm2: aj,
     kj: kj,
@@ -846,12 +853,17 @@ PortalJointHoops _jointHoops(PortalFrameInput input, PortalJointDesign joint) {
   final bjNeeded = input.columnDepthMm <= 0
       ? 0.0
       : ajNeeded / input.columnDepthMm;
-  // b_j = min(b + 2 c2, b + 2x); the beam width that reaches it at this column
-  // depth is the width itself, so the answer is what b would have to be for
-  // b_j to be b_j needed.
+  // b_j = min(b + c2, column width): the joint is the beam's width plus one
+  // column depth, and never wider than the column it sits in. So the beam width
+  // that reaches b_j needed is b_j needed less c2, and no beam can widen the
+  // joint past the column. This used to subtract 2 c2, which asked for a beam
+  // c2 too narrow.
   final widthNeeded = ajNeeded <= 0
       ? 0.0
-      : math.max(0.0, bjNeeded - 2 * input.columnDepthMm);
+      : math.max(
+          0.0,
+          math.min(bjNeeded - input.columnDepthMm, input.columnWidthMm),
+        );
 
   return PortalJointHoops(
     diaMm: input.stirrupMm,
@@ -868,18 +880,28 @@ PortalJointHoops _jointHoops(PortalFrameInput input, PortalJointDesign joint) {
 }
 
 /// Table (6-15) on printed 6-67: the joint's confinement factor.
-double _kj(bool continuous, PortalConfinement faces) {
+/// Table 6-15 p.6-67: k_j by the joint's type and by how many faces are
+/// confined, and the code divides the two types - 6-8-2-2-4-a gives type (I)
+/// lambda 1.00 and its own column, 6-8-2-3-3-a gives type (II) lambda 1.25 and
+/// its own. The engine read one column for both, which is why a type (II) joint
+/// was designed on a k_j 25 % low.
+double _kj(
+  bool continuous,
+  PortalConfinement faces, {
+  PortalJointType type = PortalJointType.type1,
+}) {
+  final second = type == PortalJointType.type2;
   if (continuous) {
     return switch (faces) {
-      PortalConfinement.fourFaces => 2.0,
-      PortalConfinement.threeFaces => 1.6,
-      PortalConfinement.other => 1.2,
+      PortalConfinement.fourFaces => second ? 1.6 : 2.0,
+      PortalConfinement.threeFaces => second ? 1.2 : 1.6,
+      PortalConfinement.other => second ? 0.9 : 1.2,
     };
   }
   return switch (faces) {
-    PortalConfinement.fourFaces => 1.6,
-    PortalConfinement.threeFaces => 1.2,
-    PortalConfinement.other => 0.9,
+    PortalConfinement.fourFaces => second ? 1.2 : 1.6,
+    PortalConfinement.threeFaces => second ? 0.9 : 1.2,
+    PortalConfinement.other => second ? 0.6 : 0.9,
   };
 }
 
