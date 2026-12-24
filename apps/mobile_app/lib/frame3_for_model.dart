@@ -215,3 +215,65 @@ double _sqrt(double v) {
   }
   return x;
 }
+
+/// One column's joint moments at one storey, from the space frame.
+class SpaceColumnMoment {
+  const SpaceColumnMoment({
+    required this.columnId,
+    required this.storey,
+    required this.momentXKNm,
+    required this.momentYKNm,
+  });
+
+  final String columnId;
+
+  /// 1 for the first storey above the base, in the same order as
+  /// [ModelFrame3.memberOfColumn].
+  final int storey;
+
+  /// The moment in the X plane at the top of this column, |M_z| of its upper
+  /// end: the same quantity the plane frame reports for an X line, so the two
+  /// can be put side by side.
+  final double momentXKNm;
+
+  /// The moment in the Y plane at the top of this column, |M_y|.
+  final double momentYKNm;
+}
+
+/// Every column's joint moment per storey, from the one space-frame solve.
+///
+/// This exists because the column design needs it and it did not: the screen
+/// built the 3D moments per line, for display, and the design read the plane
+/// frame per line. Two readers of one structure have to read one solve.
+///
+/// [result] must be the solve of [mf].frame: passing another frame's result
+/// would index members that are not these members, so the length is checked
+/// rather than trusted.
+List<SpaceColumnMoment> spaceColumnMoments(
+  ModelFrame3 mf,
+  Frame3Result result,
+  BuildingModel model,
+) {
+  if (result.memberForces.length != mf.frame.members.length) {
+    throw ArgumentError(
+      'spaceColumnMoments: the result has ${result.memberForces.length} '
+      'members and the frame has ${mf.frame.members.length}; the moments '
+      'would be read off the wrong members.',
+    );
+  }
+  final out = <SpaceColumnMoment>[];
+  for (var k = 0; k < model.columns.length; k++) {
+    for (var level = 0; level < mf.memberOfColumn.length; level++) {
+      final m = result.memberForces[mf.memberOfColumn[level][k]];
+      out.add(
+        SpaceColumnMoment(
+          columnId: model.columns[k].id,
+          storey: level + 1,
+          momentXKNm: m.momentZJ.abs(),
+          momentYKNm: m.momentYJ.abs(),
+        ),
+      );
+    }
+  }
+  return out;
+}
