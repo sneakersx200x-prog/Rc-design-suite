@@ -15,6 +15,8 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'wall_fixture.dart';
+
 // A sheet is one language from top to bottom. This is the check on that: the
 // whole floor is built twice and every string the shell sets is read back.
 //
