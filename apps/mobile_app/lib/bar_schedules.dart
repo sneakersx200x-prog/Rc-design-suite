@@ -13,6 +13,7 @@ import 'app_state.dart';
 import 'bar_schedule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
+import 'clear_spacing.dart';
 import 'column_engine.dart';
 import 'cover_inputs.dart';
 import 'development_length.dart';
@@ -86,6 +87,129 @@ double closedLinkCutMm({
     2 * math.max(10 * linkDiaMm, 75) +
     2 * hookBendMm(linkDiaMm);
 
+
+// ---------------------------------------------------------------------------
+// Clause 7-3-3-1 item ب for every element
+// ---------------------------------------------------------------------------
+
+/// The nominal maximum aggregate the project holds, mm, or null when it holds
+/// none.
+///
+/// The check this feeds asks whether the bars of a finished design leave a gap
+/// wide enough for the stone that goes into this concrete, so the stone is the
+/// project's own. The cover screen's 20 mm is a placeholder for a field nobody
+/// has filled, and a spacing checked against it is a spacing about another
+/// building: no default here.
+double? projectAggregateMm() {
+  final v = AppState.instance.project?.value<num>('cover', 'aggregateSize');
+  final mm = v?.toDouble();
+  if (mm == null || mm <= 0) return null;
+  return mm;
+}
+
+/// The schedule an element gets when the project holds no aggregate size: the
+/// row names the input rather than printing a set of bars whose spacing was
+/// never checked.
+ElementSchedule noAggregateSchedule(
+  String code,
+  String kind,
+  String basis,
+) => ElementSchedule(
+  code: code,
+  kind: kind,
+  basis: basis,
+  gap: GapKind.noProjectInput,
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: '$code-0',
+      role: 'all bars',
+      gap: GapKind.noProjectInput,
+      cannotCount:
+          'Not entered: the nominal maximum aggregate size (Inputs → Cover → '
+          'aggregate size). cl. 7-3-3-1 item ب asks for a clear gap of at least '
+          'one and a half times the aggregate, and the aggregate is this '
+          'project\'s own, so no bar is printed until it is entered. A row '
+          'checked against a 20 mm default would be a row about another '
+          'building.',
+    ),
+  ],
+);
+
+/// The clause line an element prints when its own steel pours, and the row it
+/// gets when it does not.
+///
+/// [moves] are the layouts a designer can reach - a larger bar at the same
+/// area, then two layers - each with the effective depth it leaves. The row is
+/// FAIL either way, because the steel as detailed cannot be poured; what
+/// changes is whether the row can name a way out and what it costs in d.
+/// One bar row of an element, its clause check, and - for a mesh - the steel it
+/// carries per metre, which is the area a move has to hold.
+class ClearSpacingRow {
+  const ClearSpacingRow({
+    required this.what,
+    required this.check,
+    this.asPerMetreMm2 = 0,
+  });
+  final String what;
+  final ClearSpacingCheck check;
+  final double asPerMetreMm2;
+}
+
+({String note, BarScheduleRow? failRow}) clearSpacingVerdict({
+  required String code,
+  required String element,
+  required List<ClearSpacingRow> rows,
+  required List<ClearSpacingMove> moves,
+  required String dependent,
+}) {
+  if (rows.isEmpty) {
+    return (
+      note: trf('{0}: no bar in this schedule is at centres, so cl. 7-3-3-1 '
+          'item ب has no row to check.', [sym(element)]),
+      failRow: null,
+    );
+  }
+  var worst = rows.first;
+  for (final r in rows) {
+    if (r.check.clearMm - r.check.requirement.requiredMm <
+        worst.check.clearMm - worst.check.requirement.requiredMm) {
+      worst = r;
+    }
+  }
+  if (worst.check.pass) {
+    return (
+      note: trf('{0}: {1} - {2}.', [
+        sym(element),
+        sym(worst.what),
+        sym(worst.check.line),
+      ]),
+      failRow: null,
+    );
+  }
+  final way = moves.isEmpty
+      ? 'No larger bar and no second layer makes it pour at this section: the '
+            'element itself has to change.'
+      : 'The moves: ${moves.map((m) => m.line).join('; ')}. Each of them '
+            'changes d, so $dependent has to be read again at the new one: '
+            'this row does not take the move for him.';
+  return (
+    note: trf('{0}: {1} - {2}.', [
+      sym(element),
+      sym(worst.what),
+      sym(worst.check.line),
+    ]),
+    failRow: BarScheduleRow.uncounted(
+      mark: '$code-SP',
+      role: 'clear spacing, cl. 7-3-3-1 ب',
+      cannotCount: trf('{0} {1}. {2}', [
+        sym(worst.what),
+        sym(worst.check.line),
+        sym(way),
+      ]),
+    ),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Slab panel
 // ---------------------------------------------------------------------------
@@ -97,9 +221,74 @@ ElementSchedule slabElementSchedule(
   TwoWayDesign d, {
   String code = '',
   double fcu = 30,
+  double coverMm = 20,
+
+  /// The project's own nominal maximum aggregate, mm. Null - the default - is a
+  /// project that holds none, and the panel then gets a row that names it
+  /// instead of a schedule whose spacing was never checked.
+  double? nominalMaxAggMm,
 }) {
   final rows = slabBarSchedule(d, fcu: fcu);
   final id = code;
+  if (nominalMaxAggMm == null) {
+    return noAggregateSchedule(
+      id.isEmpty ? 'S' : id,
+      'Slab',
+      trf('per panel, {0} × {1} m', [
+        sym(d.shortSpan.toStringAsFixed(2)),
+        sym(d.longSpan.toStringAsFixed(2)),
+      ]),
+    );
+  }
+  final spacingRows = <ClearSpacingRow>[];
+  for (final r in rows) {
+    if (r.bar.spacingMm <= 0) continue;
+    spacingRows.add(
+      ClearSpacingRow(
+        what:
+            '${r.mark}, ${r.role}, Ø${r.bar.diameter.toStringAsFixed(0)} at '
+            '${r.bar.spacingMm.toStringAsFixed(0)} mm',
+        asPerMetreMm2: r.bar.providedMm2 > 0
+            ? r.bar.providedMm2
+            : 1000 * barAreaMm2(r.bar.diameter) / r.bar.spacingMm,
+        check: ClearSpacingCheck(
+          clearMm: meshClearMm(
+            spacingMm: r.bar.spacingMm,
+            diaMm: r.bar.diameter,
+          ),
+          barMm: r.bar.diameter,
+          aggregateMm: nominalMaxAggMm,
+        ),
+      ),
+    );
+  }
+  // The mesh's own steel per metre at the governing pitch, so a move can be
+  // counted at the same area: the bar the panel has, in fewer of them.
+  final tightest = spacingRows.isEmpty
+      ? null
+      : spacingRows.reduce(
+          (a, b) => a.check.clearMm - a.check.requirement.requiredMm <
+                  b.check.clearMm - b.check.requirement.requiredMm
+              ? a
+              : b,
+        );
+  final moves = tightest == null
+      ? const <ClearSpacingMove>[]
+      : meshMoves(
+          asPerMetreMm2: tightest.asPerMetreMm2,
+          thicknessMm: d.thickness,
+          coverMm: coverMm,
+          aggregateMm: nominalMaxAggMm,
+          ladder: const [10, 12, 16, 20, 25, 32],
+          fromBarMm: tightest.check.barMm,
+        );
+  final verdict = clearSpacingVerdict(
+    code: id.isEmpty ? 'S' : id,
+    element: 'the panel',
+    rows: spacingRows,
+    moves: moves,
+    dependent: 'the panel\'s flexure and its d',
+  );
   return ElementSchedule(
     code: id.isEmpty ? 'S' : id,
     kind: 'Slab',
@@ -124,8 +313,10 @@ ElementSchedule slabElementSchedule(
           count: r.number,
           rule: '${r.rule} (${r.ruleSource})',
         ),
+      if (verdict.failRow case final fail?) fail,
     ],
-    notes: const [
+    notes: [
+      verdict.note,
       'The top marks are two strips, one at each support the bars serve, so the '
           'count of a top row is the strip count times two.',
     ],
