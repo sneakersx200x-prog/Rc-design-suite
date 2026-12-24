@@ -744,21 +744,22 @@ class Building3DPainter extends CustomPainter {
   static const double _legacyCos = 0.866;
   static const double _legacySin = 0.5;
 
-  /// Cast concrete, not a neutral grey: a warm grey body, a darker face in
-  /// shade, and a per element shift small enough to read as one material and
-  /// large enough that a whole plate is not one flat colour.
-  static const _concreteTop = Color(0xFFC5C4BF);
-
   /// The page the picture is drawn on. A light page needs a darker body and
   /// stronger edges, or a white building on white ground is barely there: the
   /// light theme drew the model as faint grey shapes with no edge, which is the
   /// screen's whole content gone rather than a label.
   bool get _lightPage => ground.computeLuminance() > 0.5;
 
-  /// The body tone: cast concrete on a dark page, and on a light page the same
-  /// tone pulled toward the ink so a face always separates from its ground.
-  Color get _bodyTone =>
-      _lightPage ? Color.lerp(_concreteTop, ink, 0.35)! : _concreteTop;
+  /// The body tone, mixed from the page and the ink rather than typed as a
+  /// colour.
+  ///
+  /// It used to be a fixed warm grey. On the black palette that drew a white
+  /// building on a black page: the body was the only thing in the frame not
+  /// taken from the theme, so it read as a box pasted onto the screen. Mixed
+  /// from the page and the ink it is a dark concrete on a dark page and a light
+  /// concrete on a light one, and it always separates from its ground by the
+  /// same step in both themes.
+  Color get _bodyTone => Color.lerp(ground, ink, _lightPage ? 0.24 : 0.30)!;
 
   /// Edge and hairline alphas, stronger on a light page for the same reason.
   /// On a dark page the body is the lightest thing in the frame, and a beam seen
@@ -786,11 +787,11 @@ class Building3DPainter extends CustomPainter {
             _ => 0.02,
           }
         : switch (kind) {
-            'column' => 0.48,
-            'beam' => 0.40,
+            'column' => 0.42,
+            'beam' => 0.30,
             'slab' => 0.0,
-            'wall' => 0.34,
-            'footing' => 0.30,
+            'wall' => 0.24,
+            'footing' => 0.22,
             _ => 0.10,
           };
     final jitter = ((seed * 37) % 7 - 3) * 0.012;

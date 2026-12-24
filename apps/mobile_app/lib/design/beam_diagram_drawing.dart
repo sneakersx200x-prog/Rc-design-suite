@@ -12,7 +12,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.dart';
+import 'drawing_ink.dart';
 
 class BeamDiagramDrawing extends StatelessWidget {
   const BeamDiagramDrawing({
@@ -30,6 +30,7 @@ class BeamDiagramDrawing extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     painter: _BeamDiagramPainter(
+      ink: DrawingInk.of(context),
       spanM: spanM,
       mPos: mPos,
       mNegLeft: mNegLeft,
@@ -41,6 +42,7 @@ class BeamDiagramDrawing extends StatelessWidget {
 
 class _BeamDiagramPainter extends CustomPainter {
   _BeamDiagramPainter({
+    required this.ink,
     required this.spanM,
     required this.mPos,
     required this.mNegLeft,
@@ -48,13 +50,9 @@ class _BeamDiagramPainter extends CustomPainter {
     required this.qSupport,
   });
 
+  final DrawingInk ink;
   final double spanM;
   final double? mPos, mNegLeft, mNegRight, qSupport;
-
-  static const _ink = Color(0xFFE8EFF8);
-  static const _dim = Color(0xFF7E93AA);
-  static const _pos = MColors.blue500;
-  static const _neg = Color(0xFF8FA6C0);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -73,7 +71,7 @@ class _BeamDiagramPainter extends CustomPainter {
         canvas,
         'no values in the row yet',
         Offset(left, axisY - 6),
-        _dim,
+        ink.dim,
         11,
       );
       return;
@@ -83,7 +81,7 @@ class _BeamDiagramPainter extends CustomPainter {
 
     // The span itself, with a support at each end and the midspan marked.
     final axis = Paint()
-      ..color = _ink.withValues(alpha: 0.75)
+      ..color = ink.face.withValues(alpha: 0.75)
       ..strokeWidth = kLineOutline;
     canvas.drawLine(Offset(left, axisY), Offset(right, axisY), axis);
 
@@ -92,20 +90,20 @@ class _BeamDiagramPainter extends CustomPainter {
       ..lineTo(left - 7, axisY + 13)
       ..lineTo(left + 7, axisY + 13)
       ..close();
-    canvas.drawPath(support, Paint()..color = _dim);
+    canvas.drawPath(support, Paint()..color = ink.dim);
     final support2 = Path()
       ..moveTo(right, axisY + 2)
       ..lineTo(right - 7, axisY + 13)
       ..lineTo(right + 7, axisY + 13)
       ..close();
-    canvas.drawPath(support2, Paint()..color = _dim);
+    canvas.drawPath(support2, Paint()..color = ink.dim);
 
     final midX = left + span / 2;
     canvas.drawLine(
       Offset(midX, axisY - 4),
       Offset(midX, axisY + 4),
       Paint()
-        ..color = _dim
+        ..color = ink.dim
         ..strokeWidth = kLineThin,
     );
 
@@ -130,21 +128,21 @@ class _BeamDiagramPainter extends CustomPainter {
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(3)),
-        Paint()..color = (up ? _pos : _neg).withValues(alpha: 0.22),
+        Paint()..color = (up ? ink.mainBar : ink.link).withValues(alpha: 0.22),
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(3)),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = kLineOutline
-          ..color = up ? _pos : _neg,
+          ..color = up ? ink.mainBar : ink.link,
       );
 
       final t = _text(
         canvas,
         label,
         Offset(x, up ? rect.top - 15 : rect.bottom + 3),
-        _ink,
+        ink.face,
         10.5,
         align: TextAlign.center,
         weight: FontWeight.w700,
@@ -153,7 +151,7 @@ class _BeamDiagramPainter extends CustomPainter {
         canvas,
         cell,
         Offset(x, up ? rect.top - 27 : rect.bottom + 16),
-        _dim,
+        ink.dim,
         8,
         align: TextAlign.center,
       );
@@ -173,7 +171,7 @@ class _BeamDiagramPainter extends CustomPainter {
       final q = qSupport!;
       final y = size.height - 40;
       final line = Paint()
-        ..color = _pos.withValues(alpha: 0.55)
+        ..color = ink.mainBar.withValues(alpha: 0.55)
         ..strokeWidth = kLineOutline;
       canvas.drawLine(Offset(left + 18, y), Offset(right - 18, y), line);
       for (final x in [left + 18, right - 18]) {
@@ -182,7 +180,7 @@ class _BeamDiagramPainter extends CustomPainter {
           Offset(x, y),
           Offset(x + 16 * dir, y),
           Paint()
-            ..color = _pos
+            ..color = ink.mainBar
             ..strokeWidth = kLineOutline,
         );
         final head = Path()
@@ -190,13 +188,13 @@ class _BeamDiagramPainter extends CustomPainter {
           ..lineTo(x + 10 * dir, y - 3.4)
           ..lineTo(x + 10 * dir, y + 3.4)
           ..close();
-        canvas.drawPath(head, Paint()..color = _pos);
+        canvas.drawPath(head, Paint()..color = ink.mainBar);
       }
       _text(
         canvas,
         'Q at support ${_num(q)} kN   AI10 / AJ10',
         Offset(midX, y - 18),
-        _dim,
+        ink.dim,
         8.5,
         align: TextAlign.center,
       );
@@ -208,7 +206,7 @@ class _BeamDiagramPainter extends CustomPainter {
       Offset(left, dy),
       Offset(right, dy),
       Paint()
-        ..color = _dim.withValues(alpha: 0.5)
+        ..color = ink.dim.withValues(alpha: 0.5)
         ..strokeWidth = kLineThin,
     );
     for (final x in [left, right]) {
@@ -216,7 +214,7 @@ class _BeamDiagramPainter extends CustomPainter {
         Offset(x, dy - 3),
         Offset(x, dy + 3),
         Paint()
-          ..color = _dim
+          ..color = ink.dim
           ..strokeWidth = kLineThin,
       );
     }
@@ -224,7 +222,7 @@ class _BeamDiagramPainter extends CustomPainter {
       canvas,
       'L = ${_num(spanM)} m   M10',
       Offset(midX, dy - 12),
-      _dim,
+      ink.dim,
       8.5,
       align: TextAlign.center,
     );

@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../continuous_beam.dart';
+import 'drawing_ink.dart';
 import 'tokens.dart';
 
 class ContinuousBeamDiagrams extends StatelessWidget {
@@ -21,19 +22,17 @@ class ContinuousBeamDiagrams extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: Size.infinite, painter: _ContinuousPainter(result));
+      CustomPaint(
+        size: Size.infinite,
+        painter: _ContinuousPainter(result, DrawingInk.of(context)),
+      );
 }
 
 class _ContinuousPainter extends CustomPainter {
-  _ContinuousPainter(this.r);
+  _ContinuousPainter(this.r, this.ink);
 
   final ContinuousBeamResult r;
-
-  static const _ink = Color(0xFFE8EFF8);
-  static const _dim = Color(0xFF7E93AA);
-  static const _pos = MColors.blue500;
-  static const _neg = Color(0xFF8FA6C0);
-  static const _axis = Color(0xFF3A4A5E);
+  final DrawingInk ink;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -60,7 +59,7 @@ class _ContinuousPainter extends CustomPainter {
     supports.add(acc);
 
     // ---- load panel -------------------------------------------------------
-    _label(canvas, 'LOAD  kN/m', Offset(2, loadTop - 13), _dim);
+    _label(canvas, 'LOAD  kN/m', Offset(2, loadTop - 13), ink.dim);
     final loadBase = loadTop + panelH - 18;
     final maxW = r.spans.map((s) => s.wKnm).fold(0.0, math.max);
     final arrowH = panelH * 0.55;
@@ -70,12 +69,12 @@ class _ContinuousPainter extends CustomPainter {
       if (s.wKnm > 0 && maxW > 0) {
         final h = arrowH * s.wKnm / maxW;
         final rect = Rect.fromLTRB(x0, loadBase - h, x1, loadBase);
-        canvas.drawRect(rect, Paint()..color = _pos.withValues(alpha: 0.10));
+        canvas.drawRect(rect, Paint()..color = ink.mainBar.withValues(alpha: 0.10));
         canvas.drawLine(
           Offset(x0, loadBase - h),
           Offset(x1, loadBase - h),
           Paint()
-            ..color = _pos
+            ..color = ink.mainBar
             ..strokeWidth = 1.2,
         );
         final n = math.max(2, (s.lengthM / 1.0).round());
@@ -85,7 +84,7 @@ class _ContinuousPainter extends CustomPainter {
             Offset(x, loadBase - h),
             Offset(x, loadBase),
             Paint()
-              ..color = _pos.withValues(alpha: 0.5)
+              ..color = ink.mainBar.withValues(alpha: 0.5)
               ..strokeWidth = 0.8,
           );
         }
@@ -93,7 +92,7 @@ class _ContinuousPainter extends CustomPainter {
           canvas,
           '${s.wKnm.toStringAsFixed(1)} kN/m',
           Offset(x0 + 4, loadBase - h - 12),
-          _pos,
+          ink.mainBar,
           9,
         );
       }
@@ -103,14 +102,14 @@ class _ContinuousPainter extends CustomPainter {
           Offset(x, loadBase - arrowH),
           Offset(x, loadBase),
           Paint()
-            ..color = _ink
+            ..color = ink.face
             ..strokeWidth = 1.4,
         );
         _text(
           canvas,
           '${p.kn.toStringAsFixed(0)} kN',
           Offset(x + 3, loadBase - arrowH),
-          _ink,
+          ink.face,
           9,
         );
       }
@@ -119,7 +118,7 @@ class _ContinuousPainter extends CustomPainter {
       Offset(padL, loadBase),
       Offset(padL + width, loadBase),
       Paint()
-        ..color = _axis
+        ..color = ink.hatch
         ..strokeWidth = 1,
     );
 
@@ -131,26 +130,26 @@ class _ContinuousPainter extends CustomPainter {
         Offset(x, loadBase),
         Offset(x, loadBase + h),
         Paint()
-          ..color = _pos
+          ..color = ink.mainBar
           ..strokeWidth = 1.4,
       );
       _text(
         canvas,
         r.reactions[i].toStringAsFixed(1),
         Offset(x - 10, loadBase + h + 1),
-        _pos,
+        ink.mainBar,
         9,
       );
     }
     for (final x in supports) {
       canvas.drawRect(
         Rect.fromCenter(center: Offset(xOf(x), loadBase), width: 5, height: 5),
-        Paint()..color = _dim,
+        Paint()..color = ink.dim,
       );
     }
 
     // ---- shear panel ------------------------------------------------------
-    _label(canvas, 'SHEAR  kN', Offset(2, shearTop - 13), _dim);
+    _label(canvas, 'SHEAR  kN', Offset(2, shearTop - 13), ink.dim);
     final vMax = math.max(
       1e-9,
       r.reactions.map((e) => e.abs()).fold(0.0, math.max),
@@ -161,7 +160,7 @@ class _ContinuousPainter extends CustomPainter {
       Offset(padL, shearAxis),
       Offset(padL + width, shearAxis),
       Paint()
-        ..color = _axis
+        ..color = ink.hatch
         ..strokeWidth = 1,
     );
     _polyline(
@@ -169,12 +168,12 @@ class _ContinuousPainter extends CustomPainter {
       r,
       xOf,
       (p) => shearAxis - p.vKn * vScale,
-      _pos,
+      ink.mainBar,
       shearAxis,
     );
 
     // ---- moment panel -----------------------------------------------------
-    _label(canvas, 'MOMENT  kN.m', Offset(2, momentTop - 13), _dim);
+    _label(canvas, 'MOMENT  kN.m', Offset(2, momentTop - 13), ink.dim);
     final mMax = math.max(1e-9, r.designMoment);
     final momentAxis = momentTop + panelH * 0.42;
     final mScale = (panelH * 0.36) / mMax;
@@ -182,7 +181,7 @@ class _ContinuousPainter extends CustomPainter {
       Offset(padL, momentAxis),
       Offset(padL + width, momentAxis),
       Paint()
-        ..color = _axis
+        ..color = ink.hatch
         ..strokeWidth = 1,
     );
     // The diagram is drawn on the tension side, which is his sheet's
@@ -192,7 +191,7 @@ class _ContinuousPainter extends CustomPainter {
       r,
       xOf,
       (p) => momentAxis + p.mKnm * mScale,
-      _pos,
+      ink.mainBar,
       momentAxis,
     );
 
@@ -204,8 +203,8 @@ class _ContinuousPainter extends CustomPainter {
       final mm = r.supportMoments[i + 1];
       if (mm.abs() > 0.05) {
         final y = momentAxis + mm * mScale;
-        canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = _neg);
-        _text(canvas, mm.toStringAsFixed(1), Offset(xs + 4, y + 2), _neg, 9);
+        canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = ink.link);
+        _text(canvas, mm.toStringAsFixed(1), Offset(xs + 4, y + 2), ink.link, 9);
       }
       off += l;
     }
@@ -217,12 +216,12 @@ class _ContinuousPainter extends CustomPainter {
       }
       final xs = xOf(off + s.maxSaggingAtM);
       final y = momentAxis + s.maxSagging * mScale;
-      canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = _pos);
+      canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = ink.mainBar);
       _text(
         canvas,
         s.maxSagging.toStringAsFixed(1),
         Offset(xs + 4, y + 2),
-        _pos,
+        ink.mainBar,
         9,
       );
       off += s.span.lengthM;

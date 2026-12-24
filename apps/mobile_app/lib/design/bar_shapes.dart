@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'drawing_ink.dart';
+
 // The bar shapes as his workbook's Bars sheet draws them, one per mark:
 // B1 bottom straight, B2 bottom bent-up, B3 top continuous, B4 extra top left,
 // B5 extra top right, B6 stirrups. Each shape is drawn in its own box so the
@@ -48,19 +50,21 @@ class BarShapeDrawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: Size(width, height), painter: _ShapePainter(shape));
+      CustomPaint(
+        size: Size(width, height),
+        painter: _ShapePainter(shape, DrawingInk.of(context)),
+      );
 }
 
 class _ShapePainter extends CustomPainter {
-  _ShapePainter(this.shape);
+  _ShapePainter(this.shape, this.ink);
   final BarShape shape;
-
-  static const _steel = Color(0xFFE0B44A);
+  final DrawingInk ink;
 
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = _steel
+      ..color = ink.mainBar
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
@@ -118,7 +122,7 @@ class _ShapePainter extends CustomPainter {
         canvas.drawCircle(
           bar,
           2.2,
-          Paint()..color = _steel.withValues(alpha: 0.85),
+          Paint()..color = ink.mainBar.withValues(alpha: 0.85),
         );
         canvas.drawArc(
           Rect.fromCircle(center: bar, radius: 3.4),
@@ -142,7 +146,7 @@ class _ShapePainter extends CustomPainter {
 
   /// A plain end: the bar stops here and is cut straight.
   void _end(Canvas canvas, Offset at) =>
-      canvas.drawCircle(at, 2.0, Paint()..color = _steel);
+      canvas.drawCircle(at, 2.0, Paint()..color = ink.mainBar);
 
   /// A bar that runs past the box: two short slashes across it, the usual break.
   void _break(Canvas canvas, Paint p, Offset at) {
@@ -158,26 +162,29 @@ class _ShapePainter extends CustomPainter {
 class BeamBarShapes extends StatelessWidget {
   const BeamBarShapes({super.key});
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 10,
-    runSpacing: 8,
-    children: [
-      for (final s in BarShape.values)
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BarShapeDrawing(shape: s),
-            Text(
-              '${s.mark} ${s.description}',
-              style: const TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 8.5,
-                color: Color(0xFF7E93AA),
+  Widget build(BuildContext context) {
+    final ink = DrawingInk.of(context);
+    return Wrap(
+      spacing: 10,
+      runSpacing: 8,
+      children: [
+        for (final s in BarShape.values)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BarShapeDrawing(shape: s),
+              Text(
+                '${s.mark} ${s.description}',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 8.5,
+                  color: ink.dim,
+                ),
               ),
-            ),
-          ],
-        ),
-    ],
-  );
+            ],
+          ),
+      ],
+    );
+  }
 }

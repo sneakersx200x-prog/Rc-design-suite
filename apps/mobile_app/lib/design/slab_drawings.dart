@@ -6,7 +6,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'drawing_ink.dart';
-import 'tokens.dart';
 
 class SlabSectionDrawing extends StatelessWidget {
   const SlabSectionDrawing({
@@ -26,14 +25,21 @@ class SlabSectionDrawing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _SlabPainter(thicknessMm, coverMm, barDiaMm, spacingMm),
+      painter: _SlabPainter(
+        DrawingInk.of(context),
+        thicknessMm,
+        coverMm,
+        barDiaMm,
+        spacingMm,
+      ),
       child: const SizedBox.expand(),
     );
   }
 }
 
 class _SlabPainter extends CustomPainter {
-  _SlabPainter(this.t, this.cover, this.barDia, this.spacing);
+  _SlabPainter(this.inkSet, this.t, this.cover, this.barDia, this.spacing);
+  final DrawingInk inkSet;
   final double t, cover, barDia;
   final double? spacing;
 
@@ -55,17 +61,17 @@ class _SlabPainter extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = Colors.white.withValues(alpha: 0.85);
+      ..color = inkSet.face;
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Colors.white.withValues(alpha: 0.28);
+      ..color = inkSet.hatch;
     final dim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
-      ..color = Colors.white.withValues(alpha: 0.35);
+      ..color = inkSet.dim;
 
-    canvas.drawRect(r, Paint()..color = Colors.white.withValues(alpha: 0.05));
+    canvas.drawRect(r, Paint()..color = inkSet.hatch);
     canvas.save();
     canvas.clipRect(r);
     for (var x = r.left - r.height; x < r.right + r.height; x += 6) {
@@ -82,7 +88,7 @@ class _SlabPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0
-        ..color = MColors.blue500.withValues(alpha: 0.45),
+        ..color = inkSet.link,
     );
     final barY = coverY - barDia * s / 2;
     final step = spacing == null ? (r.width / 7) : math.max(9.0, spacing! * s);
@@ -90,7 +96,7 @@ class _SlabPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(x, barY),
         math.max(2.2, barDia * s / 2),
-        Paint()..color = MColors.blue500,
+        Paint()..color = inkSet.mainBar,
       );
     }
 
@@ -127,13 +133,13 @@ class _SlabPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9.5,
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: DrawingInk.tCallout,
           letterSpacing: 0.8,
           fontWeight: FontWeight.w600,
-          color: Color(0xAAFFFFFF),
+          color: inkSet.text,
         ),
       ),
       textDirection: TextDirection.ltr,
