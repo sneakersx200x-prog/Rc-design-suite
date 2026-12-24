@@ -4,8 +4,8 @@ pdf	printed_page	first_heading_on_page	last_heading_on_page	middle_read	state
 100	4-20	none in top band	4-2-1-2-4 مقاومة صلب التسليح الجذعي القصوى للقص في الكمرات (actually on p.4-21 mid, not p.4-20)	yes	heading number provisional
 101	4-21	none (Eq [4-30] q_cu(cracked)=0.12√(f_cu/γ_c) at top)	4-2-1-2-5 التسليح الجذعي في الكمرات (bottom band)	yes	heading number provisional
 102	4-22	none	none (body Eqs [4-34],[4-38])	yes	footer only
-103	4-23	Eq [4-39] q_sub ≤ 0.24√(f_cu/γ_c) at top; 4-2-1-2-6 متطلبات عامة في اختيار وترتيب التسليح الجذعي (mid)	none (items هـ, و under it)	yes	heading number provisional
-104	4-24	none (item ز tail, fig 4-10 التسليح الجذعي الفعال)	none (fig 4-11 تفصيله تسليح وصلات الكمرات المتقاطعة)	no	footer only
+103	4-23	Eq [4-39] q_sub ≤ 0.24√(f_cu/γ_c) at top; 4-2-1-2-6 متطلبات عامة في اختيار وترتيب التسليح الجذعي (mid)	none (items هـ, و under it)	whole page	heading number provisional
+104	4-24	none - no heading anywhere on the page (item ز at top, fig 4-10, items ط/ي/ك, fig 4-11)	none - no heading anywhere on the page	whole page	verified (whole page read)
 105	4-25	none (tail of the D-Regions text)	4-2-2-3 القص الثاقب (mid-low), item 1 أ under it	yes	verified
 106	4-26	none (item ب of 4-2-2-3, fig 4-12)	none	no	footer only
 107	4-27	none (figures, d/2 dimensioning)	none (Eq [4-45] q_cup(uncracked) ≥ q_up)	no	footer only
