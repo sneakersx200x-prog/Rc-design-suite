@@ -206,6 +206,7 @@ footing_screen.dart	0.55	1	bare
 footing_screen.dart	1.0	4	code:cl. 3-5-3 prints settlement and bearing capacity as co-conditions, and
 force_line_screen.dart	0.0	1	bare
 force_line_screen.dart	0.10	1	bare
+force_line_screen.dart	9	1	unit: the exponent of the 1e-9 tolerance on a zero shear: a value smaller than that is the same zero the drawing says, and it must not print as a number
 frame3_for_model.dart	2.4	2	unresolved:G is taken as E/2.4 (Poisson 0.2) for the space frame's torsion; no clause for a shear modulus is in the project's codes, so the ratio is an assumption and is named as one
 frame3d.dart	0.0	4	bare
 frame3d.dart	0.99	1	bare
@@ -322,6 +323,7 @@ levels.dart	9	1	bare
 line_frame.dart	0.6	1	bare
 line_frame.dart	1000.0	1	code:const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
 line_frame.dart	9	1	bare
+analysis/line_solver.dart	9	5	unit: the exponent of the 1e-9 tolerance that merges two ordinates at the same station: two readings closer than that are one point, not two, and the line must not carry a duplicate
 load_chain.dart	2.0	1	bare
 loads_screen.dart	9	3	bare
 model_walls.dart	9	2	bare
