@@ -170,12 +170,21 @@ class _SectionPainter extends CustomPainter {
       rotate: -math.pi / 2,
     );
 
-    final cy = r.bottom + 40;
+    // The cover, from the concrete face to the link, under the b dimension.
+    // It hung below the section with its extension lines starting under the b
+    // line, so it read as a bracket floating beside the drawing rather than a
+    // distance on it. Its extension lines now start at the section's own bottom
+    // face and the right-hand one is shared with b, which is how two dimensions
+    // on one face are drawn.
+    final cy = by + 26;
     final cx0 = r.right - cover * s, cx1 = r.right;
-    canvas.drawLine(Offset(cx0, by + 6), Offset(cx0, cy + 3), dim);
-    canvas.drawLine(Offset(cx1, by + 6), Offset(cx1, cy + 3), dim);
+    canvas.drawLine(Offset(cx0, r.bottom + 2), Offset(cx0, cy + 4), dim);
+    canvas.drawLine(Offset(cx1, r.bottom + 2), Offset(cx1, cy + 4), dim);
     canvas.drawLine(Offset(cx0, cy), Offset(cx1, cy), dim);
-    _text(canvas, 'c = ${_n(cover)}', Offset(cx1 + 8, cy - 10), left: true);
+    for (final x in [cx0, cx1]) {
+      canvas.drawLine(Offset(x - 3, cy + 3), Offset(x + 3, cy - 3), dim);
+    }
+    _text(canvas, 'c = ${_n(cover)}', Offset(cx1 + 8, cy - 6), left: true);
 
     // The three call-outs. A row the design does not hold prints a dash.
     final topY = firstRowY(top, false);

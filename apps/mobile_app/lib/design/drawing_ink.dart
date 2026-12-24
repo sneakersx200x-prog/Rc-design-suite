@@ -69,21 +69,26 @@ class DrawingInk {
     final on = sheet.ink;
     if (dark) {
       return DrawingInk(
-        face: on.withValues(alpha: 0.88),
-        hatch: on.withValues(alpha: 0.14),
+        // The concrete face is the heaviest line and is nearly full ink: a
+        // section whose face is a shade off the page reads as a suggestion of a
+        // rectangle. Everything below it steps down in weight, not into
+        // invisibility - the hatch is concrete, and one shade above the ground
+        // is not concrete, it is a hint of one.
+        face: on.withValues(alpha: 0.96),
+        hatch: on.withValues(alpha: 0.20),
         mainBar: const Color(0xFF6EA8FF),
-        link: const Color(0xFF6EA8FF).withValues(alpha: 0.62),
-        dim: on.withValues(alpha: 0.42),
-        text: on.withValues(alpha: 0.78),
+        link: const Color(0xFF6EA8FF).withValues(alpha: 0.80),
+        dim: on.withValues(alpha: 0.60),
+        text: on.withValues(alpha: 0.92),
       );
     }
     return DrawingInk(
-      face: on.withValues(alpha: 0.90),
-      hatch: on.withValues(alpha: 0.10),
+      face: on.withValues(alpha: 0.95),
+      hatch: on.withValues(alpha: 0.16),
       mainBar: const Color(0xFF1E5FD0),
-      link: const Color(0xFF1E5FD0).withValues(alpha: 0.62),
-      dim: on.withValues(alpha: 0.45),
-      text: on.withValues(alpha: 0.80),
+      link: const Color(0xFF1E5FD0).withValues(alpha: 0.80),
+      dim: on.withValues(alpha: 0.58),
+      text: on.withValues(alpha: 0.92),
     );
   }
 }

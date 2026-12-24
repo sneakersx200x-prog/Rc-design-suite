@@ -437,11 +437,18 @@ class _SectionPainter extends CustomPainter {
       rotate: -math.pi / 2,
     );
 
+    // The cover, from the concrete face to the bar, under the B dimension and
+    // sharing its left-hand extension line. Its lines start at the pad's own
+    // face: a dimension whose extension lines begin below another dimension
+    // reads as a bracket lying next to the drawing, not a distance on it.
     final cy = pad.bottom + 32;
     final cx0 = pad.left + c * s, cx1 = pad.left;
     canvas.drawLine(Offset(cx0, pad.bottom + 2), Offset(cx0, cy + 3), dim);
-    canvas.drawLine(Offset(cx1, by + 6), Offset(cx1, cy + 3), dim);
+    canvas.drawLine(Offset(cx1, pad.bottom + 2), Offset(cx1, cy + 3), dim);
     canvas.drawLine(Offset(cx0, cy), Offset(cx1, cy), dim);
+    for (final x in [cx0, cx1]) {
+      canvas.drawLine(Offset(x - 3, cy + 3), Offset(x + 3, cy - 3), dim);
+    }
     _text(
       canvas,
       cover == null ? 'c = —' : 'c = ${cover!.toStringAsFixed(0)}',
