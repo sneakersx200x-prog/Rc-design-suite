@@ -12,8 +12,8 @@ pdf	printed_page	first_heading_on_page	last_heading_on_page	middle_read	state
 108	4-28	Eq [4-46-a], Eq [4-46-b]	none - λ_s definition, Eq [4-46-c], item 5, Eq [4-47-a], Eq [4-47-b]	whole page	verified (whole page read)
 109	4-29	Eq [4-47-c] q_up-max ≤ 0.45√(f_cu/γ_c)	none - item 6, item 7 توصيات لمنع الانهيار الكلي للبلاطات المسطحة	whole page	verified (whole page read)
 110	4-30	figure (4-14) صلب التسليح المقاوم للقص الثاقب لعمود خارجي	none	whole page	verified (whole page read)
-111	4-31	none (figures only)	none	no	footer only
-112	4-32	none (body cites البند 4-2-5-1 and شكل 4-7)	none	no	footer only
+111	4-31	figure (4-14-ب) صلب التسليح المقاوم للقص الثاقب لعمود داخلي	none	whole page	verified (whole page read)
+112	4-32	slab joint text citing البند 4-2-5-1 and شكل 4-7; figures (4-15-أ) and (4-15-ب)	4-2-2-4 قص الاحتكاك Shear Friction (mid), item أ and ب, Eq [4-48-a] A_sf	whole page	verified (whole page read)
 113	4-33	none (Eq [4-48-b] A_sf at top)	none (items 2,3 cite البند 4-2-4)	no	footer only
 114	4-34	none (figure, Eq [4-50] A_s = A_n + (2/3)A_sf)	none	no	footer only
 115	4-35	none (Eq [4-51] M_u = Q_u a + N_u(t+Δ-d) at top)	none	no	footer only
