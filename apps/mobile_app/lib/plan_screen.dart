@@ -340,7 +340,7 @@ class PlanScreenState extends State<PlanScreen> {
       title: 'Model',
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
       stateWord: trf('{0} COLUMNS', ['${cols.length}']),
-      stateColor: MColors.blue500,
+      stateColor: MColors.accent,
       tabs: const ['PLAN', 'ELEMENTS', '3D'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -457,7 +457,9 @@ class PlanScreenState extends State<PlanScreen> {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 11,
-            color: hours == null ? context.palette.fail : context.palette.muted,
+            // Not entered is not failed: a red "no fire period set" tells the
+            // user a result went wrong when he has simply not answered yet.
+            color: hours == null ? context.palette.muted : context.palette.ink,
           ),
         ),
         const SizedBox(height: 6),
@@ -681,12 +683,12 @@ class PlanScreenState extends State<PlanScreen> {
           padding: const EdgeInsets.fromLTRB(13, 10, 11, 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: MColors.blue500.withValues(alpha: 0.12),
-            border: Border.all(color: MColors.blue500.withValues(alpha: 0.55)),
+            color: MColors.accent.withValues(alpha: 0.12),
+            border: Border.all(color: MColors.accent.withValues(alpha: 0.55)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.architecture, size: 18, color: MColors.blue500),
+              const Icon(Icons.architecture, size: 18, color: MColors.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -700,7 +702,7 @@ class PlanScreenState extends State<PlanScreen> {
                         fontSize: 10,
                         letterSpacing: 1.4,
                         fontWeight: FontWeight.w800,
-                        color: MColors.blue500,
+                        color: MColors.accent,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -711,7 +713,7 @@ class PlanScreenState extends State<PlanScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 18, color: MColors.blue500),
+              const Icon(Icons.chevron_right, size: 18, color: MColors.accent),
             ],
           ),
         ),
@@ -767,12 +769,12 @@ class PlanScreenState extends State<PlanScreen> {
               padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: MColors.blue500.withValues(alpha: 0.45)),
-                color: MColors.blue500.withValues(alpha: 0.07),
+                border: Border.all(color: MColors.accent.withValues(alpha: 0.45)),
+                color: MColors.accent.withValues(alpha: 0.07),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.grid_on_outlined, size: 16, color: MColors.blue500),
+                  const Icon(Icons.grid_on_outlined, size: 16, color: MColors.accent),
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
@@ -783,7 +785,7 @@ class PlanScreenState extends State<PlanScreen> {
                         fontSize: 9.5,
                         letterSpacing: 1.1,
                         fontWeight: FontWeight.w800,
-                        color: MColors.blue500,
+                        color: MColors.accent,
                       ),
                     ),
                   ),
@@ -791,10 +793,10 @@ class PlanScreenState extends State<PlanScreen> {
                     '${g.present} / ${g.expected}',
                     style: t.meta.copyWith(
                       fontFamily: 'Manrope',
-                      color: MColors.blue500,
+                      color: MColors.accent,
                     ),
                   ),
-                  const Icon(Icons.chevron_right, size: 16, color: MColors.blue500),
+                  const Icon(Icons.chevron_right, size: 16, color: MColors.accent),
                 ],
               ),
             ),
@@ -909,11 +911,11 @@ class PlanScreenState extends State<PlanScreen> {
             onPressed: () => setState(() => _markingStair = !_markingStair),
             style: OutlinedButton.styleFrom(
               foregroundColor: _markingStair
-                  ? MColors.blue500
+                  ? MColors.accent
                   : const Color(0xFF9FB2C7),
               side: BorderSide(
                 color: _markingStair
-                    ? MColors.blue500
+                    ? MColors.accent
                     : const Color(0xFF2E4257),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
