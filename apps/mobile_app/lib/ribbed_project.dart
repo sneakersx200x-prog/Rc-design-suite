@@ -26,8 +26,10 @@ List<String> ribbedUnsetInputs() => [
   if (ribbedValue('ribWidthMm') == null) 'rib width',
   if (ribbedValue('toppingMm') == null) 'topping thickness',
   if (ribbedValue('depthMm') == null) 'overall depth',
-  if (ribbedValue('ccShortSpanM') == null) 'centre-to-centre span, short direction',
-  if (ribbedValue('ccLongSpanM') == null) 'centre-to-centre span, long direction',
+  if (ribbedValue('ccShortSpanM') == null)
+    'centre-to-centre span, short direction',
+  if (ribbedValue('ccLongSpanM') == null)
+    'centre-to-centre span, long direction',
   if (ribbedValue('bearingMm') == null) 'bearing',
   if (ribbedValue('colAMm') == null) 'column width A',
   if (ribbedValue('colBMm') == null) 'column width B',

@@ -195,10 +195,15 @@ def main():
         return selftest()
 
     verified, pending, workbook, printed, absent = read_allow(pathlib.Path(args.allow))
-    allow = verified | pending | set(workbook) | printed | absent
+    # `absent` is deliberately NOT in the allow set. It is the list of numbers
+    # recorded as absent from the print or from an earlier one, so a number on
+    # it is a citation that points at nothing: allowing it was a check that
+    # could not fail on the worst data it holds.
+    allow = verified | pending | set(workbook) | printed
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
     unknown = []
+    gone = []
     seen = set()
     for f in files:
         text = f.read_text(encoding="utf-8")
@@ -206,6 +211,8 @@ def main():
             seen.add(number)
             if number in FORBIDDEN:
                 bad.append((f, line, number))
+            elif number in absent:
+                gone.append((f, line, number))
             elif allow and number not in allow:
                 unknown.append((f, line, number))
 
@@ -219,8 +226,19 @@ def main():
     )
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
+    for f, line, number in gone:
+        print(
+            f"  ABSENT  {f}:{line}  {number} - recorded as absent from the "
+            f"print or from an earlier one in {args.allow}"
+        )
     for f, line, number in unknown:
         print(f"  UNREAD  {f}:{line}  {number} - on neither list in {args.allow}")
+    if gone:
+        print(
+            f"\n{len(gone)} citation(s) name a clause recorded as absent from the "
+            f"print: a number that points at nothing cannot pass"
+        )
+        return 1
     if bad:
         print(f"\n{len(bad)} citation(s) name a clause that does not exist")
         return 1
