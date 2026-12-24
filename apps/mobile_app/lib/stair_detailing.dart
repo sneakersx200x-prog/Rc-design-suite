@@ -1290,6 +1290,66 @@ class StairDetailer {
       ),
     );
 
+    // The drop: the bottom landing sits below the floor level and the main bars
+    // turn down into it, so their anchorage there is VERTICAL and measured from
+    // the face of the beam at the drop - the same rule the landing uses
+    // horizontally.
+    //
+    // No drop entered is not a zero to divide by: it is the ordinary stair, and
+    // the row says so in words so nobody reads a silent zero as a measurement.
+    final drop = base.dropMm;
+    if (drop == null || drop <= 0) {
+      checks.add(
+        StairCheck(
+          name: 'Drop at the bottom landing',
+          passes: true,
+          detail:
+              'no drop is entered: the first flight starts at floor level. If '
+              'it starts below, enter the depth and this row checks the vertical '
+              'anchorage into it.',
+          source: 'the project: the drop is an architectural dimension',
+        ),
+      );
+    } else {
+      // The bar turns down 90 degrees, so it develops in 0.75 L_d (table 4-7 on
+      // printed 4-52), and the floor of item ج (40 phi or 300, printed 4-51)
+      // still applies.
+      final verticalMm = drop - base.coverMm;
+      final fits = verticalMm + 1e-6 >= ldHooked;
+      // The least change that passes, in the same model the check judges: the
+      // drop that just covers the hooked length, and the largest standard bar
+      // that develops in what is there.
+      final dropNeeded = ldHooked + base.coverMm;
+      final barFits = base.barMm * verticalMm / ldHooked;
+      final smallerBar = [20.0, 16.0, 12.0, 10.0, 8.0]
+          .where((d) => d < base.barMm && d <= barFits)
+          .fold<double>(0, math.max);
+      checks.add(
+        StairCheck(
+          name: 'Anchorage in the drop',
+          passes: fits,
+          detail: fits
+              ? '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
+                    'the ${drop.toStringAsFixed(0)} mm drop (less the cover), '
+                    '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg '
+                    'bend (${ld.toStringAsFixed(0)} straight)'
+              : '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
+                    'the ${drop.toStringAsFixed(0)} mm drop against '
+                    '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend '
+                    '(${ld.toStringAsFixed(0)} straight): short by '
+                    '${(ldHooked - verticalMm).toStringAsFixed(0)} mm. What '
+                    'passes: a drop of ${dropNeeded.toStringAsFixed(0)} mm, or a '
+                    'bar of ${smallerBar > 0 ? '${smallerBar.toStringAsFixed(0)} mm' : 'no standard size'}, '
+                    'which develops in what is there.',
+          source:
+              'Eq 4-66 (4-50) with the 90 deg factor of table 4-7 (4-52), '
+              'measured from the face of the beam at the drop; the minimum of '
+              'item ج (4-51) still applies',
+          tag: StairTag.codeVerified,
+        ),
+      );
+    }
+
     final total = marks.fold<double>(0, (s, m) => s + m.massKg);
 
     return StairDetail(

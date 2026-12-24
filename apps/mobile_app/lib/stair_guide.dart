@@ -257,6 +257,20 @@ const List<StairGuideStep> stairGuideSteps = [
     clauses: const [],
     status: StairStepStatus.missing,
   ),
+  StairGuideStep(
+    id: 'STAIR-19',
+    key: 'drop',
+    n: '١٩',
+    title: 'الهبطة عند البسطة السفلية',
+    check: 'التثبيت الرأسي في الهبطة، من وش الكمرة، ٤٠ قطر أو ٣٠٠ مم على الأقل',
+    cell: 'dropMm',
+    note: 'الهبطة بُعد معماري في المبنى، مش رقم بيختاره البرنامج. مدخلش = «مفيش هبطة» بالنص، مش صفر بيتعدّى. ولما تتحدد، السيخ بينزل فيها وتماسكه رأسي، وبيتقاس من وش الكمرة زي البسطة بالظبط. لو عمق الهبطة أقل من المطلوب، الصف بيقول النقص والحل: هبطة أعمق بكام، أو قطر أصغر بيتثبت في اللي موجود.',
+    clauses: [
+      StairClause('معادلة ٤-٦٦', '٤-٥٠'),
+      StairClause('جدول ٤-٧', '٤-٥٢'),
+    ],
+    status: StairStepStatus.inApp,
+  ),
 ];
 const List<StairGap> stairGuideGaps = [
   StairGap(

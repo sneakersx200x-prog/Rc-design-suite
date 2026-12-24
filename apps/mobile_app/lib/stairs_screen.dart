@@ -1131,6 +1131,18 @@ class _StairsScreenState extends State<StairsScreen> {
     final s = _project.sheets;
     return [
       const SectionLabel('FOUR VIEWS, ONE STAIR', trailing: 'A3 READABLE'),
+      // The sheet prints 'typical floor' as the level line. The level on the
+      // drawing the engineer holds is his own, so a sheet that repeated a
+      // number it was never given would be inventing one.
+      _note(
+        context,
+        tr(
+          'The level line on this sheet reads "typical floor": the app has not '
+          'been given the level this stair serves, so it does not print one. '
+          'A level on your own S-09 is yours, and if it disagrees with the rise '
+          'the sheet says so in a note instead of moving the number.',
+        ),
+      ),
       ExportPdfButton(
         member: 'Stair',
         project: AppState.instance.projectName,
@@ -1285,6 +1297,25 @@ class _StairsScreenState extends State<StairsScreen> {
           'project has not stated one and the anchorage check fails and names '
           'it. It comes from the beams in the model, not from a number in the '
           'code.',
+        ),
+      ),
+      _numField(
+        context,
+        'Drop at the bottom landing',
+        base.dropMm ?? 0,
+        (v) => _setBase(
+          v <= 0 ? base.copyWith(clearDrop: true) : base.copyWith(dropMm: v),
+        ),
+        'mm',
+      ),
+      _note(
+        context,
+        tr(
+          'How far the first flight starts below the floor. 0 means no drop: '
+          'the flight starts at floor level, and the screen says so in words '
+          'rather than passing a zero as if it were measured. With a drop, the '
+          'bottom bars turn down into it and their anchorage is vertical, '
+          'measured from the face of the beam at the drop.',
         ),
       ),
       _numField(

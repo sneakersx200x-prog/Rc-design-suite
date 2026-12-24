@@ -80,6 +80,7 @@ class StairInput {
     this.landingSupport = LandingSupport.notStated,
     this.cantileverSupportMm,
     this.supportWidthMm,
+    this.dropMm,
     this.type = StairType.waistSlab,
     this.thicknessMode = StairThicknessMode.auto,
   });
@@ -107,6 +108,16 @@ class StairInput {
   /// turned the real failure into a pass. A missing width is not 350; it is a
   /// refusal with a name.
   final double? supportWidthMm;
+
+  /// How far the bottom landing sits below the floor level, in mm. Null means
+  /// the stair has no drop: the first flight starts at floor level, and the
+  /// screen says so in words rather than leaving a zero to be read as one.
+  ///
+  /// A drop is an architectural dimension of his building, not a number this
+  /// module may pick. When it is entered, the bottom bars turn down into it and
+  /// their anchorage is vertical, measured from the face of the beam at the
+  /// drop - the same rule the landing uses horizontally.
+  final double? dropMm;
   final StairLoading loading;
   final double finishesKnm2, liveKnm2;
   final double barMm;
@@ -158,6 +169,8 @@ class StairInput {
     double? cantileverSupportMm,
     double? supportWidthMm,
     bool clearSupportWidth = false,
+    double? dropMm,
+    bool clearDrop = false,
     StairType? type,
     StairThicknessMode? thicknessMode,
   }) => StairInput(
@@ -182,6 +195,7 @@ class StairInput {
     supportWidthMm: clearSupportWidth
         ? null
         : (supportWidthMm ?? this.supportWidthMm),
+    dropMm: clearDrop ? null : (dropMm ?? this.dropMm),
     type: type ?? this.type,
     thicknessMode: thicknessMode ?? this.thicknessMode,
   );
@@ -206,6 +220,7 @@ class StairInput {
     'landingSupport': landingSupport.name,
     'cantileverSupportMm': cantileverSupportMm,
     'supportWidthMm': supportWidthMm,
+    'dropMm': dropMm,
     'type': type.name,
     'thicknessMode': thicknessMode.name,
   };
@@ -247,6 +262,10 @@ class StairInput {
     // field existed comes back without a width, and the anchorage check says so
     // instead of passing on a support nobody measured.
     supportWidthMm: (j['supportWidthMm'] as num?)?.toDouble(),
+    // No fallback: a project saved before this field existed comes back with no
+    // drop, which is the same as no drop - and the screen says "no drop" in
+    // words instead of printing a zero.
+    dropMm: (j['dropMm'] as num?)?.toDouble(),
     type: StairType.values.firstWhere(
       (e) => e.name == j['type'],
       orElse: () => StairType.waistSlab,

@@ -264,6 +264,38 @@ void stacked() {
     final riser = d.checks.firstWhere((c) => c.name.startsWith('Riser, maximum'));
     expect(riser.tag, StairTag.arithmeticOnly);
   });
+  test('the drop: no drop is said in words, and a short one names its fix', () {
+    // No drop is not a zero to divide by: the row says so, and it passes
+    // because the ordinary stair starts at floor level.
+    final none = _detail();
+    final row = none.checks.firstWhere((c) => c.name.contains('Drop at'));
+    expect(row.passes, isTrue);
+    expect(row.detail, contains('no drop is entered'));
+
+    // A drop of 300 mm leaves 275 mm below the cover against 495 mm of hooked
+    // anchorage: short, and the row says by how much and what passes.
+    final short = _detail(
+      null,
+      const StairInput(fcu: 25, coverMm: 25, dropMm: 300),
+    );
+    final fail = short.checks.firstWhere((c) => c.name.contains('in the drop'));
+    expect(fail.passes, isFalse);
+    expect(fail.detail, contains('275'));
+    expect(fail.detail, contains('495'));
+    expect(fail.detail, contains('short by 220'));
+    expect(fail.detail, contains('520')); // the drop that just covers it
+    expect(fail.tag, StairTag.codeVerified);
+
+    // Deep enough and it passes, with the same two numbers on the row.
+    final deep = _detail(
+      null,
+      const StairInput(fcu: 25, coverMm: 25, dropMm: 520),
+    );
+    final pass = deep.checks.firstWhere((c) => c.name.contains('in the drop'));
+    expect(pass.passes, isTrue);
+    expect(pass.detail, contains('495'));
+  });
+
   test('a saw-tooth is detailed like the inclined slab it is', () {
     // The Egyptian saw-tooth is the inclined stair slab itself: straight soffit,
     // steps cast on top. So it carries the same marks as the waist slab - they
