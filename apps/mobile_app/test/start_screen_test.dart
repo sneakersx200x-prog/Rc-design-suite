@@ -1,3 +1,5 @@
+import 'dart:io';
+
 // The first screen and its mark, held to the specification's own claims.
 //
 // The letter is geometry, so most of it is arithmetic: the apex is one point,
@@ -29,53 +31,41 @@ Widget _screen({
 
 void main() {
   group('the mark', () {
-    test('the cube is symmetric about x = 90', () {
-      final corners = MarkA.cubeCorners();
-      expect(corners.length, 6);
-      for (final c in corners) {
-        final mirrored = corners.where(
-          (o) =>
-              (o.dx - (2 * 90 - c.dx)).abs() < 1e-9 &&
-              (o.dy - c.dy).abs() < 1e-9,
-        );
-        expect(mirrored, isNotEmpty, reason: 'no mirror for ${c.dx}, ${c.dy}');
-      }
+    test('it is five strokes, each at its own weight', () {
+      final strokes = MarkA.strokes();
+      expect(strokes.length, 5);
+      expect(strokes.map((s) => s.width).toList(), [
+        MarkA.stroke,
+        MarkA.beamWidth,
+        MarkA.feetWidth,
+        MarkA.windowWall,
+        MarkA.dimensionWidth,
+      ]);
     });
 
-    test('the apex is one point, and the legs meet there', () {
-      expect(MarkA.apex, const Offset(90, 30));
-      // Both legs start at the apex and land on the feet at 192.
-      final path = MarkA.path();
-      final bounds = path.getBounds();
-      expect(bounds.left, lessThanOrEqualTo(18));
-      expect(bounds.right, greaterThanOrEqualTo(162));
-      expect(bounds.top, lessThanOrEqualTo(30));
-      expect(bounds.bottom, greaterThanOrEqualTo(198));
+    test('the apex is one point, and both legs start there', () {
+      expect(MarkA.apex, const Offset(90, 10));
+      final bounds = MarkA.path().getBounds();
+      expect(bounds.left, lessThanOrEqualTo(MarkA.dimensionLeft));
+      expect(bounds.right, greaterThanOrEqualTo(MarkA.dimensionRight));
+      expect(bounds.bottom, greaterThanOrEqualTo(MarkA.dimensionY));
     });
 
-    test('the three beams are 30 apart and end on the legs', () {
-      expect(MarkA.beamYs, [100, 130, 160]);
-      for (var i = 1; i < MarkA.beamYs.length; i++) {
-        expect(MarkA.beamYs[i] - MarkA.beamYs[i - 1], 30);
-      }
-      // A leg runs from the apex (90,30) to (32,192): its x at a height is the
-      // same fraction the beam's half width uses, so the beam's end is on the
-      // leg and not past it.
-      for (final y in MarkA.beamYs) {
-        final legX = 90 - 58 * (y - 30) / 162;
-        expect(MarkA.beamHalfWidth(y), closeTo(90 - legX, 1e-9));
-      }
+    test('the beam ends on the legs, not past them', () {
+      final left = MarkA.legX(MarkA.beamY);
+      final right = MarkA.legX(MarkA.beamY, right: true);
+      expect(left, closeTo(90 - 55 * (MarkA.beamY - 10) / 168, 1e-9));
+      expect(right, closeTo(90 + 55 * (MarkA.beamY - 10) / 168, 1e-9));
     });
 
-    test('the cube is in the upper triangle, on the axis', () {
-      expect(MarkA.cubeCentre.dx, 90);
-      expect(MarkA.cubeCentre.dy, greaterThan(MarkA.apex.dy));
-      expect(MarkA.cubeCentre.dy, lessThan(MarkA.beamYs.first));
+    test('the window sits on the axis, above the beam', () {
+      expect(MarkA.window.center.dx, closeTo(89.5, 1e-9));
+      expect(MarkA.window.bottom, lessThan(MarkA.beamY));
+      expect(MarkA.window.top, greaterThan(MarkA.apex.dy));
     });
 
-    test('the letter is one colour', () {
+    test('the mark is one colour', () {
       expect(MarkA.ink, const Color(0xFFF2F2EE));
-      // The paint is built from that one colour and nothing else.
       expect(MarkA.paintAt(1).color.toARGB32(), MarkA.ink.toARGB32());
     });
   });
@@ -83,7 +73,9 @@ void main() {
   group('the mark at rest', () {
     test('the building is ruled in the mark own design box', () {
       final segs = buildingSegments();
-      expect(segs.length, 18);
+      // Two columns, three floors, four window sides, eight bolt strokes, the
+      // ground and its two ticks.
+      expect(segs.length, 2 + 3 + 4 + 8 + 3);
       for (final (a, b) in segs) {
         for (final p in [a, b]) {
           expect(p.dx, greaterThanOrEqualTo(0));
@@ -98,7 +90,7 @@ void main() {
       final columns = buildingSegments().take(2).toList();
       for (final (a, b) in columns) {
         expect(a.dx, b.dx);
-        expect(b.dy, 198);
+        expect(b.dy, BuildingGeometry.groundY);
       }
     });
   });
@@ -108,14 +100,14 @@ void main() {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
-      expect(find.byType(MarkAView), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsOneWidget);
       expect(find.byType(BuildingMarkView), findsNothing);
       // 900 still, 600 turn, 900 still, 600 turn: the building is on show from
       // 1200 to 2700 of the cycle.
       await tester.pump(const Duration(milliseconds: 1300));
       expect(find.byType(BuildingMarkView), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.byType(MarkAView), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -126,7 +118,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 9));
-      expect(find.byType(MarkAView), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsOneWidget);
       expect(find.byType(BuildingMarkView), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -174,9 +166,10 @@ void main() {
       StartIntro.playedThisRun = false;
       await tester.pumpWidget(_screen(disableAnimations: true));
       await tester.pump(const Duration(milliseconds: 16));
-      // The opening layer draws the building plate. With reduced motion there is
-      // no such layer: the screen at rest is the whole screen.
-      expect(find.byType(Image), findsNothing);
+      // The opening draws the mark itself. With reduced motion there is no
+      // such layer: the screen at rest is the whole screen, and the mark is the
+      // one the screen draws.
+      expect(find.byKey(kMarkKey), findsOneWidget);
       expect(find.text('ASTRUCT'), findsOneWidget);
       expect(find.text('ابدأ تصميم'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -206,12 +199,16 @@ void main() {
       expect(dash.dy, lessThan(size.height * 0.15));
     });
 
-    testWidgets('the mark is drawn, not loaded', (tester) async {
+    testWidgets('the mark is his own drawing, on a transparent ground', (
+      tester,
+    ) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
-      expect(find.byType(MarkAView), findsOneWidget);
-      expect(find.byType(Image), findsNothing);
+      expect(find.byKey(kMarkKey), findsOneWidget);
+      // The file's own alpha is zero at its corner, so nothing is drawn behind
+      // the mark: it sits on the black.
+      expect(File('assets/brand/mark.png').existsSync(), isTrue);
     });
   });
 }

@@ -1,12 +1,10 @@
-// The building the mark is a drawing of, ruled in the mark's own design units.
+// The architectural drawing the mark turns over to: a ruled elevation in the
+// mark's own design box, at the mark's own weight and colour.
 //
-// It is a path, not a picture: the same three floor lines, the two end columns,
-// the window block and the ground, at the mark's own stroke and colour, so the
-// mark and the building are one family and both stay sharp at any size.
-//
-// The geometry is the letter's, grown up: the three beams are the floor lines,
-// the legs are the columns at the ends, the cube is the window block and the two
-// feet are the ground.
+// It is a path, not a picture: two end columns, three floor lines, a window
+// block with its four bolts, and the ground with its end ticks. The geometry is
+// ruled in the same 180 x 210 box the mark uses, so the two drawings sit on one
+// axis and turn about the same centre.
 
 import 'dart:math' as math;
 
@@ -14,163 +12,99 @@ import 'package:material_ui/material_ui.dart';
 
 import 'mark_a.dart';
 
-/// The building the mark becomes, in the mark's own design units, so the two
-/// can be interpolated coordinate by coordinate.
+/// The building's own coordinates, in the mark's design box.
 class BuildingGeometry {
   const BuildingGeometry._();
 
-  /// The building's outer edges: the two legs stand here.
-  static const double leftColumn = 24;
-  static const double rightColumn = 156;
+  /// The two end columns.
+  static const double leftColumn = 26;
+  static const double rightColumn = 154;
+  static const double roofY = 44;
+  static const double groundY = 178;
 
-  /// The ground: where the feet become one line.
-  static const double groundY = 198;
-  static const double groundLeft = 8;
-  static const double groundRight = 172;
+  /// The three floor lines, which are the letter's beam family.
+  static const List<double> floorYs = [92, 122, 152];
 
-  /// The top of the facade, where the legs stop being a roof pitch.
-  static const double roofY = 40;
-
-  /// The window block: the cube's hexagon opens into this rectangle, and its
-  /// three spokes keep their directions as the mullions.
-  static const Rect window = Rect.fromLTRB(66, 58, 114, 94);
+  /// The window block, its four bolts, and the ground's end ticks.
+  static const Rect window = Rect.fromLTRB(74, 58, 106, 84);
+  static const double boltRadius = 2.6;
+  static const double boltInset = 8;
+  static const double groundLeft = 12;
+  static const double groundRight = 168;
+  static const double tickHeight = 8;
+  static const double strokeWidth = 4.5;
 }
 
-double _lerp(double a, double b, double t) => a + (b - a) * t;
-
-Offset _lerpO(Offset a, Offset b, double t) =>
-    Offset(_lerp(a.dx, b.dx, t), _lerp(a.dy, b.dy, t));
-
-/// The building's lines, at rest.
-List<(Offset, Offset)> buildingSegments() => _segmentsAt(1);
-
-/// The lines of the mark and the lines of the building, paired.
-///
-/// Each pair is one line at both ends: it is drawn once, at the position the
-/// move puts it in.
-List<(Offset, Offset)> _segmentsAt(double t) {
-  final out = <(Offset, Offset)>[];
-  const apex = MarkA.apex;
-
-  // The legs, which become the two columns.
-  out.add((
-    _lerpO(
-      apex,
-      const Offset(BuildingGeometry.leftColumn, BuildingGeometry.roofY),
-      t,
+/// The building's lines: columns, floors, the window block and the ground.
+List<(Offset, Offset)> buildingSegments() {
+  const g = BuildingGeometry.leftColumn;
+  const r = BuildingGeometry.rightColumn;
+  final out = <(Offset, Offset)>[
+    // The two columns, from the roof to the ground.
+    (
+      const Offset(g, BuildingGeometry.roofY),
+      const Offset(g, BuildingGeometry.groundY),
     ),
-    _lerpO(
-      const Offset(32, 192),
-      const Offset(BuildingGeometry.leftColumn, BuildingGeometry.groundY),
-      t,
+    (
+      const Offset(r, BuildingGeometry.roofY),
+      const Offset(r, BuildingGeometry.groundY),
     ),
-  ));
-  out.add((
-    _lerpO(
-      apex,
-      const Offset(BuildingGeometry.rightColumn, BuildingGeometry.roofY),
-      t,
-    ),
-    _lerpO(
-      const Offset(148, 192),
-      const Offset(BuildingGeometry.rightColumn, BuildingGeometry.groundY),
-      t,
-    ),
-  ));
-
-  // The three beams, which become the floor lines: the height stays, the span
-  // opens to the building's width.
-  for (final y in MarkA.beamYs) {
-    final dx = MarkA.beamHalfWidth(y);
-    out.add((
-      _lerpO(
-        Offset(apex.dx - dx, y),
-        Offset(BuildingGeometry.leftColumn, y),
-        t,
-      ),
-      _lerpO(
-        Offset(apex.dx + dx, y),
-        Offset(BuildingGeometry.rightColumn, y),
-        t,
-      ),
-    ));
-  }
-
-  // The two feet, which meet and become the ground line.
-  out.add((
-    _lerpO(
-      const Offset(18, 198),
-      const Offset(BuildingGeometry.groundLeft, BuildingGeometry.groundY),
-      t,
-    ),
-    _lerpO(
-      const Offset(58, 198),
-      const Offset(90, BuildingGeometry.groundY),
-      t,
-    ),
-  ));
-  out.add((
-    _lerpO(
-      const Offset(122, 198),
-      const Offset(90, BuildingGeometry.groundY),
-      t,
-    ),
-    _lerpO(
-      const Offset(162, 198),
-      const Offset(BuildingGeometry.groundRight, BuildingGeometry.groundY),
-      t,
-    ),
-  ));
-  // The two end ticks travel with the ground.
-  out.add((
-    _lerpO(
-      const Offset(18, 198),
-      const Offset(BuildingGeometry.groundLeft, BuildingGeometry.groundY),
-      t,
-    ),
-    _lerpO(
-      const Offset(18, 188),
-      const Offset(BuildingGeometry.groundLeft, 188),
-      t,
-    ),
-  ));
-  out.add((
-    _lerpO(
-      const Offset(162, 198),
-      const Offset(BuildingGeometry.groundRight, BuildingGeometry.groundY),
-      t,
-    ),
-    _lerpO(
-      const Offset(162, 188),
-      const Offset(BuildingGeometry.groundRight, 188),
-      t,
-    ),
-  ));
-
-  // The cube: its hexagon opens into the window rectangle, and its three spokes
-  // keep their directions, so the window's mullions are the cube's own lines.
-  final hex = MarkA.cubeCorners();
-  final rect = BuildingGeometry.window;
-  final targets = <Offset>[
-    Offset(rect.center.dx, rect.top), // top
-    Offset(rect.right, rect.top + rect.height * 0.25), // upper right
-    Offset(rect.right, rect.bottom - rect.height * 0.25), // lower right
-    Offset(rect.center.dx, rect.bottom), // bottom
-    Offset(rect.left, rect.bottom - rect.height * 0.25), // lower left
-    Offset(rect.left, rect.top + rect.height * 0.25), // upper left
   ];
-  for (var i = 0; i < 6; i++) {
-    out.add((
-      _lerpO(hex[i], targets[i], t),
-      _lerpO(hex[(i + 1) % 6], targets[(i + 1) % 6], t),
-    ));
+  // The three floor lines, across the columns.
+  for (final y in BuildingGeometry.floorYs) {
+    out.add((Offset(g, y), Offset(r, y)));
   }
-  for (final i in const [0, 4, 2]) {
-    out.add((
-      _lerpO(MarkA.cubeCentre, rect.center, t),
-      _lerpO(hex[i], targets[i], t),
-    ));
+  // The window block: four sides, and the four bolts.
+  const w = BuildingGeometry.window;
+  out.addAll([
+    (w.topLeft, w.topRight),
+    (w.topRight, w.bottomRight),
+    (w.bottomRight, w.bottomLeft),
+    (w.bottomLeft, w.topLeft),
+  ]);
+  for (final c in [
+    w.topLeft +
+        const Offset(BuildingGeometry.boltInset, BuildingGeometry.boltInset),
+    Offset(
+      w.right - BuildingGeometry.boltInset,
+      w.top + BuildingGeometry.boltInset,
+    ),
+    Offset(
+      w.right - BuildingGeometry.boltInset,
+      w.bottom - BuildingGeometry.boltInset,
+    ),
+    Offset(
+      w.left + BuildingGeometry.boltInset,
+      w.bottom - BuildingGeometry.boltInset,
+    ),
+  ]) {
+    // A bolt is a short cross: two strokes, so it reads as a fixing and not as
+    // a fifth line of the drawing.
+    const k = BuildingGeometry.boltRadius;
+    out.add((c + const Offset(-k, 0), c + const Offset(k, 0)));
+    out.add((c + const Offset(0, -k), c + const Offset(0, k)));
   }
+  // The ground, and the tick at each end.
+  out.addAll([
+    (
+      const Offset(BuildingGeometry.groundLeft, BuildingGeometry.groundY),
+      const Offset(BuildingGeometry.groundRight, BuildingGeometry.groundY),
+    ),
+    (
+      const Offset(BuildingGeometry.groundLeft, BuildingGeometry.groundY),
+      const Offset(
+        BuildingGeometry.groundLeft,
+        BuildingGeometry.groundY - BuildingGeometry.tickHeight,
+      ),
+    ),
+    (
+      const Offset(BuildingGeometry.groundRight, BuildingGeometry.groundY),
+      const Offset(
+        BuildingGeometry.groundRight,
+        BuildingGeometry.groundY - BuildingGeometry.tickHeight,
+      ),
+    ),
+  ]);
   return out;
 }
 
@@ -180,7 +114,7 @@ class BuildingMarkView extends StatelessWidget {
     super.key,
     this.width = 180,
     this.color = MarkA.ink,
-    this.strokeWidth = MarkA.stroke,
+    this.strokeWidth = BuildingGeometry.strokeWidth,
   });
 
   final double width;

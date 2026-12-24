@@ -14,86 +14,146 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+/// One stroke of the mark: a path and the weight it is drawn at.
+///
+/// The mark is not one line at one weight. It is the letter at 12, its beam at
+/// 9, its two feet at 8, the window's wall at 3.5 and the dimension line at 1.5,
+/// and a single stroked path cannot carry five weights. So the mark is five
+/// strokes, each with its own, and they are drawn in order.
+class MarkStroke {
+  const MarkStroke(this.path, this.width);
+  final Path path;
+  final double width;
+}
+
 class MarkA {
   const MarkA._();
 
   /// The box the coordinates are written in.
   static const Size design = Size(180, 210);
 
-  /// The one stroke width the letter is drawn at, in design units.
-  static const double stroke = 1.5;
+  /// The letter's own weight, in design units: the legs.
+  static const double stroke = 12;
 
-  /// The weight the letter carries once the opening has finished: the app
-  /// icon's own, so the mark the reader keeps is the icon on his home screen
-  /// and not a second drawing of it.
-  static const double iconStroke = 4.0;
+  /// The weight the letter is drawn at when it is a hairline drawing rather
+  /// than the icon.
+  static const double hairline = 1.5;
 
   /// The letter's ink on the black ground: the user's accent, and the only
   /// thing on the first screen that is not grey.
   static const Color ink = Color(0xFFF2F2EE);
 
   /// The apex, where the two legs meet.
-  static const Offset apex = Offset(90, 30);
+  static const Offset apex = Offset(90, 10);
 
-  /// The three beams, and the height they sit at.
-  static const List<double> beamYs = [100, 130, 160];
+  /// Where the legs land.
+  static const Offset leftFoot = Offset(35, 178);
+  static const Offset rightFoot = Offset(145, 178);
 
-  /// Where a beam meets the legs, for the beam at [y]: the legs run from the
-  /// apex to (32, 192) and (148, 192), so the half width at a height is the
-  /// same fraction of the base's half width.
-  static double beamHalfWidth(double y) => 58 * (y - 30) / 162;
+  /// The one beam across the legs, and its weight.
+  static const double beamY = 132;
+  static const double beamWidth = 9;
 
-  /// The cube in the upper triangle: centre, radius, and the three spokes.
-  static const Offset cubeCentre = Offset(90, 72);
-  static const double cubeRadius = 11;
+  /// The two feet, and their weight.
+  static const double feetY = 175;
+  static const double feetWidth = 8;
+  static const double feetHalfLength = 22;
 
-  /// The cube's six corners, starting at the top and running clockwise.
-  static List<Offset> cubeCorners() => [
-    for (final a in const [90, 30, 330, 270, 210, 150])
-      Offset(
-        cubeCentre.dx + cubeRadius * math.cos(a * math.pi / 180),
-        cubeCentre.dy - cubeRadius * math.sin(a * math.pi / 180),
-      ),
-  ];
+  /// The window: its rectangle, its wall, and the four bolts inside it.
+  static const Rect window = Rect.fromLTRB(72, 78, 107, 113);
+  static const double windowWall = 3.5;
+  static const double boltRadius = 3.2;
+  static const double boltInset = 10;
 
-  /// The letter, in design units.
+  /// The dimension line under the feet, and the ticks at its ends.
+  static const double dimensionY = 198;
+  static const double dimensionLeft = 45;
+  static const double dimensionRight = 135;
+  static const double dimensionTick = 7;
+  static const double dimensionWidth = 1.5;
+
+  /// Where a leg is at a height: the legs are straight, so the x is the same
+  /// fraction of the run that the height is of the rise.
+  static double legX(double y, {bool right = false}) {
+    final t = (y - apex.dy) / (leftFoot.dy - apex.dy);
+    return right
+        ? apex.dx + (rightFoot.dx - apex.dx) * t
+        : apex.dx + (leftFoot.dx - apex.dx) * t;
+  }
+
+  /// The mark's strokes, in the order they are drawn.
+  static List<MarkStroke> strokes() {
+    final letter = Path()
+      ..moveTo(apex.dx, apex.dy)
+      ..lineTo(leftFoot.dx, leftFoot.dy)
+      ..moveTo(apex.dx, apex.dy)
+      ..lineTo(rightFoot.dx, rightFoot.dy);
+
+    final beam = Path()
+      ..moveTo(legX(beamY), beamY)
+      ..lineTo(legX(beamY, right: true), beamY);
+
+    final feet = Path()
+      ..moveTo(leftFoot.dx - feetHalfLength, feetY)
+      ..lineTo(leftFoot.dx + feetHalfLength, feetY)
+      ..moveTo(rightFoot.dx - feetHalfLength, feetY)
+      ..lineTo(rightFoot.dx + feetHalfLength, feetY);
+
+    final win = MarkA.window;
+    final windowPath = Path()
+      ..addRect(win)
+      ..addOval(
+        Rect.fromCircle(
+          center: win.topLeft + const Offset(boltInset, boltInset),
+          radius: boltRadius,
+        ),
+      )
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(win.right - boltInset, win.top + boltInset),
+          radius: boltRadius,
+        ),
+      )
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(win.right - boltInset, win.bottom - boltInset),
+          radius: boltRadius,
+        ),
+      )
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(win.left + boltInset, win.bottom - boltInset),
+          radius: boltRadius,
+        ),
+      );
+
+    final dimension = Path()
+      ..moveTo(dimensionLeft, dimensionY)
+      ..lineTo(dimensionRight, dimensionY)
+      ..moveTo(dimensionLeft, dimensionY - dimensionTick)
+      ..lineTo(dimensionLeft, dimensionY + dimensionTick)
+      ..moveTo(dimensionRight, dimensionY - dimensionTick)
+      ..lineTo(dimensionRight, dimensionY + dimensionTick);
+
+    return [
+      MarkStroke(letter, stroke),
+      MarkStroke(beam, beamWidth),
+      MarkStroke(feet, feetWidth),
+      MarkStroke(windowPath, windowWall),
+      MarkStroke(dimension, dimensionWidth),
+    ];
+  }
+
+  /// The whole mark as one path, for a caller that only needs its bounds.
   static Path path() {
     final p = Path();
-    // The legs, meeting at one point.
-    p.moveTo(apex.dx, apex.dy);
-    p.lineTo(32, 192);
-    p.moveTo(apex.dx, apex.dy);
-    p.lineTo(148, 192);
-    // The three beams, each ending on the legs.
-    for (final y in beamYs) {
-      final dx = beamHalfWidth(y);
-      p.moveTo(apex.dx - dx, y);
-      p.lineTo(apex.dx + dx, y);
-    }
-    // The two feet, and the tick at each end.
-    p.moveTo(18, 198);
-    p.lineTo(58, 198);
-    p.moveTo(122, 198);
-    p.lineTo(162, 198);
-    p.moveTo(18, 198);
-    p.lineTo(18, 188);
-    p.moveTo(162, 198);
-    p.lineTo(162, 188);
-    // The cube: a pointed hexagon, and three spokes from its centre.
-    final hex = cubeCorners();
-    p.moveTo(hex[0].dx, hex[0].dy);
-    for (var i = 1; i < 6; i++) {
-      p.lineTo(hex[i].dx, hex[i].dy);
-    }
-    p.close();
-    for (final i in const [0, 4, 2]) {
-      p.moveTo(cubeCentre.dx, cubeCentre.dy);
-      p.lineTo(hex[i].dx, hex[i].dy);
+    for (final s in strokes()) {
+      p.addPath(s.path, Offset.zero);
     }
     return p;
   }
 
-  /// The paint the letter is drawn with at [scale] design units to the pixel.
+  /// The paint a stroke is drawn with at [scale] design units to the pixel.
   static Paint paintAt(
     double scale, {
     Color color = ink,
@@ -105,12 +165,15 @@ class MarkA {
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
 
-  /// Draws the letter fitted into [box], keeping its proportions, in the middle.
+  /// Draws the mark fitted into [box], keeping its proportions, in the middle.
+  ///
+  /// [weight] scales every stroke: 1 is the icon's own weights, and a fraction
+  /// of it draws the same geometry as a hairline.
   static void paint(
     Canvas c,
     Size box, {
     Color color = ink,
-    double width = stroke,
+    double weight = 1,
   }) {
     final s = math.min(box.width / design.width, box.height / design.height);
     c.save();
@@ -119,46 +182,47 @@ class MarkA {
       (box.height - design.height * s) / 2,
     );
     c.scale(s);
-    c.drawPath(path(), paintAt(s, color: color, width: width));
+    for (final stroke in strokes()) {
+      c.drawPath(
+        stroke.path,
+        paintAt(s, color: color, width: stroke.width * weight),
+      );
+    }
     c.restore();
   }
 }
 
 /// The letter as a widget, so a screen can place it like any other child.
 class MarkAView extends StatelessWidget {
-  const MarkAView({
-    super.key,
-    this.width = 180,
-    this.color,
-    this.strokeWidth = MarkA.stroke,
-  });
+  const MarkAView({super.key, this.width = 180, this.color, this.weight = 1});
 
   final double width;
   final Color? color;
-  final double strokeWidth;
+
+  /// 1 draws the icon's own weights; a fraction draws the same geometry as a
+  /// hairline.
+  final double weight;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
       height: width * MarkA.design.height / MarkA.design.width,
-      child: CustomPaint(
-        painter: _MarkAPainter(color ?? MarkA.ink, strokeWidth),
-      ),
+      child: CustomPaint(painter: _MarkAPainter(color ?? MarkA.ink, weight)),
     );
   }
 }
 
 class _MarkAPainter extends CustomPainter {
-  const _MarkAPainter(this.color, this.strokeWidth);
+  const _MarkAPainter(this.color, this.weight);
   final Color color;
-  final double strokeWidth;
+  final double weight;
 
   @override
   void paint(Canvas canvas, Size size) =>
-      MarkA.paint(canvas, size, color: color, width: strokeWidth);
+      MarkA.paint(canvas, size, color: color, weight: weight);
 
   @override
   bool shouldRepaint(covariant _MarkAPainter old) =>
-      old.color != color || old.strokeWidth != strokeWidth;
+      old.color != color || old.weight != weight;
 }

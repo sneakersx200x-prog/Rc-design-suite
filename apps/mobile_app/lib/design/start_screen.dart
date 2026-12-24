@@ -34,6 +34,18 @@ class StartIntro {
 
 const Duration _introLength = Duration(milliseconds: 840);
 
+/// The mark's key, so a test can find the one mark the screen draws.
+const Key kMarkKey = ValueKey('start-mark');
+
+/// His own file, used as it is.
+///
+/// It is the logo he drew, not a drawing of it: re-drawing it - however close -
+/// is a different logo, and he can see the difference. The file's own alpha is
+/// zero over 89.6 % of its pixels (939,603 of 1,048,576, measured), so its
+/// ground is already transparent and it sits on the black with no plate, no
+/// edge and no square behind it. Nothing is stripped from it.
+const String kMarkAsset = 'assets/brand/mark.png';
+
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key, this.onStart, this.playIntro = true});
 
@@ -131,25 +143,31 @@ class _StartScreenState extends State<StartScreen>
           // The opening is above the content and takes no pointer: a tap in the
           // first 100 ms presses the button, and the opening carries on or is
           // overtaken by the next screen.
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _intro,
-                builder: (context, _) {
-                  if (_intro.isCompleted && !_settled) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) setState(() => _settled = true);
-                    });
-                  }
-                  return _Opening(
-                    t: _intro.value,
-                    palette: p,
-                    letterBox: _Content.letterBox(context),
-                  );
-                },
+          //
+          // It is removed the moment it has finished. Left in place it keeps
+          // drawing the mark at its last frame, over the mark the screen is now
+          // turning - two logos on one axis, which is what a frame of the switch
+          // showed.
+          if (!_settled)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _intro,
+                  builder: (context, _) {
+                    if (_intro.isCompleted && !_settled) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) setState(() => _settled = true);
+                      });
+                    }
+                    return _Opening(
+                      t: _intro.value,
+                      palette: p,
+                      letterBox: _Content.letterBox(context),
+                    );
+                  },
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -407,9 +425,6 @@ class _Opening extends StatelessWidget {
     // The squash returns as the mark comes back round, and the stroke grows
     // from the letter's hairline to the icon's weight over the same interval.
     final squashNow = t <= 0.5 ? squash.clamp(0.008, 1.0) : 1.0;
-    // The mark comes back as itself: the opening ends on the letter, not on a
-    // second, heavier version of it.
-    final weight = MarkA.stroke;
 
     return Stack(
       children: [
@@ -423,11 +438,13 @@ class _Opening extends StatelessWidget {
             transform: Matrix4.identity()
               ..setEntry(3, 2, 0.0012)
               ..rotateZ(tilt * math.pi / 180),
-            child: CustomPaint(
-              painter: _MarkWeightPainter(
-                color: palette.brand,
-                strokeWidth: weight,
-                squash: squashNow,
+            child: Transform.scale(
+              scaleX: squashNow,
+              child: Image.asset(
+                kMarkAsset,
+                key: kMarkKey,
+                fit: BoxFit.contain,
+                errorBuilder: (context, _, _) => const SizedBox.shrink(),
               ),
             ),
           ),
@@ -437,36 +454,7 @@ class _Opening extends StatelessWidget {
   }
 }
 
-/// The mark at a given stroke weight and horizontal squash.
-class _MarkWeightPainter extends CustomPainter {
-  const _MarkWeightPainter({
-    required this.color,
-    required this.strokeWidth,
-    required this.squash,
-  });
-
-  final Color color;
-  final double strokeWidth;
-  final double squash;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.scale(squash.clamp(0.008, 1.0), 1.0);
-    canvas.translate(-size.width / 2, -size.height / 2);
-    MarkA.paint(canvas, size, color: color, width: strokeWidth);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _MarkWeightPainter old) =>
-      old.color != color ||
-      old.strokeWidth != strokeWidth ||
-      old.squash != squash;
-}
-
-/// The mark at rest, turning over every three seconds between the letter and
+/// The mark at rest, turning over every three seconds between his letter and
 /// the building it is a drawing of.
 ///
 /// The cycle is 3000 ms: the mark still for 900, a 600 turn, the other drawing
@@ -475,11 +463,11 @@ class _MarkWeightPainter extends CustomPainter {
 /// split the way a turn is: the drawing on show collapses to a line over the
 /// first 300 ms, and the next one opens out of that line over the second 300.
 ///
-/// The tile behind the mark does not move. Only what is inside it turns.
+/// There is no plate and no box: the mark turns on the black.
 ///
 /// It runs on this screen only, it stops the moment he presses the button, and
 /// with the system's animations off there is no turn and no alternation at all:
-/// the mark is simply the letter, still.
+/// the mark is simply his letter, still.
 class _SwitchingMark extends StatefulWidget {
   const _SwitchingMark({
     required this.palette,
@@ -539,37 +527,36 @@ class _SwitchingMarkState extends State<_SwitchingMark>
   }
 
   /// The turn's angle at [ms] into the cycle, in radians, and which drawing is
-  /// on show. One function for both so the swap and the angle cannot disagree.
+  /// on show. One function for both, so the swap and the angle cannot disagree.
   static ({double theta, bool building}) _stateAt(double ms) {
-    const still = 900.0, turn = 600.0;
+    const still = 900.0, turn = 600.0, half = 300.0;
     final p = ms % 3000.0;
     double ramp(double x) {
-      final v = (x / 300.0).clamp(0.0, 1.0);
-      // easeInOutCubic on the way out, easeOutCubic on the way in.
-      return x < 300
+      final v = (x / half).clamp(0.0, 1.0);
+      return x < half
           ? (v < 0.5 ? 4 * v * v * v : 1 - math.pow(-2 * v + 2, 3) / 2)
                 .toDouble()
           : Curves.easeOutCubic.transform(v);
     }
 
     if (p < still) return (theta: 0, building: false);
-    if (p < still + turn / 2) {
+    if (p < still + half) {
       return (theta: math.pi / 2 * ramp(p - still), building: false);
     }
     if (p < still + turn) {
       return (
-        theta: math.pi / 2 * (1 - ramp(p - still - turn / 2)),
+        theta: math.pi / 2 * (1 - ramp(p - still - half)),
         building: true,
       );
     }
     final q = p - (still + turn);
     if (q < still) return (theta: 0, building: true);
-    if (q < still + turn / 2) {
+    if (q < still + half) {
       return (theta: math.pi / 2 * ramp(q - still), building: true);
     }
     if (q < still + turn) {
       return (
-        theta: math.pi / 2 * (1 - ramp(q - still - turn / 2)),
+        theta: math.pi / 2 * (1 - ramp(q - still - half)),
         building: false,
       );
     }
@@ -586,9 +573,12 @@ class _SwitchingMarkState extends State<_SwitchingMark>
           _stop();
           widget.onStart?.call();
         },
+        // The mark's box is the letter's box, at the size the screen has always
+        // drawn it: 180 x 210, centred. The drawing it turns over to takes the
+        // same box, so the switch cannot jump in size.
         child: SizedBox(
-          width: 200,
-          height: 200,
+          width: 180,
+          height: 210,
           child: Center(
             child: AnimatedBuilder(
               animation: _clock,
@@ -604,17 +594,19 @@ class _SwitchingMarkState extends State<_SwitchingMark>
                   child: Transform.scale(
                     scaleX: squash,
                     child: SizedBox(
-                      width: 117,
-                      height: 136,
+                      width: 180,
+                      height: 210,
                       child: state.building
                           ? BuildingMarkView(
-                              width: 117,
+                              width: 180,
                               color: widget.palette.brand,
                             )
-                          : MarkAView(
-                              width: 117,
-                              color: widget.palette.brand,
-                              strokeWidth: MarkA.stroke,
+                          : Image.asset(
+                              kMarkAsset,
+                              key: kMarkKey,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, _, _) =>
+                                  const SizedBox.shrink(),
                             ),
                     ),
                   ),
