@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/case_contract.dart';
 import 'package:astruct/wind_card.dart';
+import 'package:astruct/wind_case.dart';
 import 'package:astruct/wind_engine.dart';
 import 'package:astruct/wind_gates.dart';
 import 'package:astruct/wind_special.dart';
@@ -414,7 +416,111 @@ void main() {
       expect(windReportLines(r).join('\n'), contains('kilonewtons'));
     });
   });
+  group('the wind-to-case adapter', () {
+    test('the worked example becomes one complete case per direction', () {
+      final r = windFor(_building());
+      final both = windCasesForBothAxes(
+        result: r,
+        exposure: WindExposure.b,
+        bands: _bands(),
+      );
+      expect(both.violations, isEmpty);
+      expect(both.cases.length, 2);
+      final x = both.cases.first;
+      expect(x.name, 'W-x');
+      expect(x.type, LoadCaseType.wind);
+      expect(x.complete, isTrue);
+      // A = 20 m across the wind x 30 m of tributary height = 600 m2, and k at
+      // 15 m in exposure B is 1.00. The two faces push the same way, so the
+      // force is (0.8 - (-0.5)) x k x q x A = 1.3 x 0.680625 x 600.
+      expect(x.effects[EffectKeys.shearX]!, closeTo(530.8875, 1e-6));
+      expect(x.effects[EffectKeys.momentY]!, closeTo(530.8875 * 15, 1e-6));
+      expect(x.effects.containsKey(EffectKeys.torsion), isFalse);
+      // Nothing on the case is factored: the factor is the consumer's.
+      expect(x.effects[EffectKeys.shearX]!, closeTo(530.8875, 1e-6));
+    });
+
+    test('an incomplete wind produces one incomplete case and no numbers', () {
+      final r = windFor(const WindInputs());
+      final c = windCases(
+        result: r,
+        exposure: WindExposure.b,
+        bands: _bands(),
+      ).single;
+      expect(c.complete, isFalse);
+      expect(c.effects, isEmpty, reason: 'not a case of zero wind');
+      expect(c.reason, contains('WIND_SPEED_NOT_SET'));
+      expect(caseContractViolations(c), isEmpty);
+    });
+
+    test('no tributary area is refused, not defaulted to a footprint', () {
+      final r = windFor(_building());
+      final c = windCases(
+        result: r,
+        exposure: WindExposure.b,
+        bands: null,
+      ).single;
+      expect(c.complete, isFalse);
+      expect(c.effects, isEmpty);
+      expect(caseContractViolations(c), isEmpty);
+    });
+
+    test('a face with no width is refused rather than carried as zero', () {
+      final r = windFor(_building());
+      final c = windCases(
+        result: r,
+        exposure: WindExposure.b,
+        bands: const [
+          WindStoreyBand(
+            index: 0,
+            levelM: 15,
+            tributaryHeightM: 30,
+            widthAcrossWindM: 0,
+            depthAlongWindM: 40,
+          ),
+        ],
+      ).single;
+      expect(c.complete, isFalse);
+      expect(c.effects, isEmpty);
+    });
+
+    test('torsion is carried only when an eccentricity is given', () {
+      final r = windFor(_building());
+      final withE = windCases(
+        result: r,
+        exposure: WindExposure.b,
+        bands: _bands(),
+        torsionalEccentricityM: 1.5,
+      ).single;
+      expect(withE.effects[EffectKeys.torsion]!, closeTo(530.8875 * 1.5, 1e-6));
+      expect(caseContractViolations(withE), isEmpty);
+    });
+
+    test('the contract check is run on what the adapter produces', () {
+      final r = windFor(_building());
+      final both = windCasesForBothAxes(
+        result: r,
+        exposure: WindExposure.b,
+        bands: _bands(),
+      );
+      for (final c in both.cases) {
+        expect(caseContractViolations(c), isEmpty, reason: c.name);
+      }
+    });
+  });
 }
+
+/// The bands the adapter tests use: one 30 m band, 20 m across the wind.
+
+List<WindStoreyBand> _bands() => const [
+  WindStoreyBand(
+    index: 0,
+    levelM: 15,
+    tributaryHeightM: 30,
+    widthAcrossWindM: 20,
+    depthAlongWindM: 40,
+  ),
+];
 
 /// A complete ordinary building, so a test can vary one input at a time.
 WindInputs _building({double height = 30, double? cs = 1.0}) => WindInputs(
