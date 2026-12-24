@@ -33,6 +33,9 @@ void main() {
         },
       },
     );
+    // The seven loads are his facts now: a project opens without them and the
+    // panels refuse with a reason instead of designing on the app's numbers.
+    enterLoads();
     tester.view.physicalSize = const Size(360 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
