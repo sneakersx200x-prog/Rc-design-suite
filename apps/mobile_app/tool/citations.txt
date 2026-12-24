@@ -11,6 +11,13 @@
 # To move a number from PENDING to VERIFIED: read the clause, then move the line.
 #
 # verified
+# verified - read on printed p.6-3: 6-2-1-1-1 is the slab's effective span, the
+#   greater of the clear span plus the slab thickness and 1.05 times the clear
+#   span, and never more than the centre-to-centre distance. Read on the 2025
+#   scan at 600 dpi; the slab screens now design on it. The same number was in
+#   the register before only as a workbook cell, which is a citation of his file
+#   and not a reading of the code.
+6-2-1-1-1
 4-2-2-3
 6-6-1
 6-8-3-4
@@ -177,7 +184,6 @@
 6-12-1 | المدخلات Inputs!I2296
 6-14 | المدخلات Inputs!A727
 6-15 | المدخلات Inputs!I487
-6-2-1-1-1 | QA Test Register!J5641
 6-2-1-2 | المدخلات Inputs!I1333
 6-2-1-2-1 | المدخلات Inputs!I1339
 6-2-1-2-2 | المدخلات Inputs!I1344
@@ -405,7 +411,6 @@
 6-12-1 | المدخلات Inputs!I2296
 6-14 | المدخلات Inputs!A727
 6-15 | المدخلات Inputs!I487
-6-2-1-1-1 | QA Test Register!J5641
 6-2-1-2 | المدخلات Inputs!I1333
 6-2-1-2-1 | المدخلات Inputs!I1339
 6-2-1-2-2 | المدخلات Inputs!I1344
