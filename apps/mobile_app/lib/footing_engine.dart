@@ -407,8 +407,10 @@ class FootingResult {
   final double asB;
 
   /// Eq [6-59] p.6-70: the share of the short-direction steel that belongs to
-  /// the central band, and the steel that share means. Zero when the band was
-  /// not computed for this footing.
+  /// the central band, and the steel that share means - in mm2, the whole
+  /// direction's total and the whole strip's total, not a per-metre rate. The
+  /// per-metre rate and the spacing built on it are [bandSpacingBMm] and
+  /// [bandBarsB]. Zero when the band was not computed for this footing.
   final double bandShareB;
   final double bandSteelBMm2;
   final double bandShareL;
@@ -434,8 +436,38 @@ class FootingResult {
   double get bandWidthBMm => sizeBM * 1000;
   double get bandWidthLMm => sizeLM * 1000;
 
-  bool get hasBandB => bandShareB > 0 && bandShareB < 0.999;
-  bool get hasBandL => bandShareL > 0 && bandShareL < 0.999;
+  /// Whether the band is worth printing as its own row.
+  ///
+  /// The clause applies at every ratio, but a footing 50 mm out of square gets
+  /// a 99% band, and a "band" that takes 15 of the 15 bars leaves a zero-count
+  /// edge row - a row that says nothing and cannot be built. The test is the
+  /// one the sheet can express: a spacing at least 5 mm tighter than the
+  /// uniform one, 5 mm being the step the schedule rounds to. Below that the
+  /// two are the same number and the row would be noise.
+  bool get hasBandB =>
+      bandShareB > 0 && bandShareB < 0.999 && bandSpacingBMm <= spacingB - 5;
+  bool get hasBandL =>
+      bandShareL > 0 && bandShareL < 0.999 && bandSpacingLMm <= spacingL - 5;
+
+  /// What the two edge zones get once the band has taken its share. The clause
+  /// moves steel from the edges to the middle; it does not add steel, so the
+  /// edges are left with the remainder at a wider spacing than the uniform
+  /// mesh. Drawing the edges at the uniform spacing as well put 23 bars on a
+  /// footing that needs 19 and made the band an addition rather than a
+  /// redistribution.
+  int get bandEdgeBarsB => hasBandB ? math.max(0, barsB - bandBarsB) : barsB;
+  int get bandEdgeBarsL => hasBandL ? math.max(0, barsL - bandBarsL) : barsL;
+
+  /// The pitch the edge bars sit at, over the two zones together.
+  double get bandEdgeSpacingBMm => _edgeSpacing(
+      hasBandB, bandEdgeBarsB, sizeLM * 1000 - bandWidthBMm, spacingB);
+  double get bandEdgeSpacingLMm => _edgeSpacing(
+      hasBandL, bandEdgeBarsL, sizeBM * 1000 - bandWidthLMm, spacingL);
+
+  double _edgeSpacing(bool banded, int bars, double widthMm, double fallback) {
+    if (!banded || bars <= 0 || widthMm <= 0) return fallback;
+    return widthMm / bars;
+  }
 
   double _bandSpacing(double steelMm2, double widthMm, double fallback) {
     if (steelMm2 <= 0 || widthMm <= 0) return fallback;
@@ -746,18 +778,41 @@ class FootingsDesign {
 
     final asB = math.max(flexuralSteel(momentB), asMinTotalMm2);
     final asL = math.max(flexuralSteel(momentL), asMinTotalMm2);
-    // Eq [6-59] p.6-70: each direction is banded on its own, and the band runs
-    // across the footing's other dimension.
-    final bandB = footingBandSteel(
-      asTotalMm2: asB,
-      longMm: sizeL * 1000,
-      shortMm: sizeB * 1000,
+    // Eq [6-59] p.6-70 bands the SHORT direction's steel, and only that one:
+    // the central band is a strip of the short side's width, and the bars in
+    // it are the ones running parallel to the short side. Banding both
+    // directions put a "band" of width 3500 on a 3500-long footing - the whole
+    // footing, drawn as a densified column down its middle, which is not what
+    // the clause says and not what a fixer would build.
+    final bandIsB = sizeB <= sizeL;
+    const noBand = (
+      share: 0.0,
+      bandMm2: 0.0,
+      uniformBandMm2: 0.0,
+      ratio: 1.0,
+      under: false,
     );
-    final bandL = footingBandSteel(
-      asTotalMm2: asL,
-      longMm: sizeB * 1000,
-      shortMm: sizeL * 1000,
-    );
+    // asB and asL are mm2 PER METRE - the spacing comes from them directly.
+    // [footingBandSteel] takes the total steel in the direction, so the
+    // per-metre figure is multiplied by the length of the side the bars are
+    // distributed along first. Passing the per-metre figure was a real error:
+    // it made the band's steel a share of one metre instead of a share of the
+    // whole direction, and the strip came out at 490 mm spacing against a
+    // uniform 185 - a band looser than the mesh it was supposed to densify.
+    final bandB = bandIsB
+        ? footingBandSteel(
+            asTotalMm2: asB * sizeL,
+            longMm: sizeL * 1000,
+            shortMm: sizeB * 1000,
+          )
+        : noBand;
+    final bandL = bandIsB
+        ? noBand
+        : footingBandSteel(
+            asTotalMm2: asL * sizeB,
+            longMm: sizeB * 1000,
+            shortMm: sizeL * 1000,
+          );
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
     // The 200 mm cap is cl. 6-2-1-3-4-a, p.6-9 - a SLAB clause. Section 6-7
     // carries no spacing cap for footings, so this is the app's own assumption,
@@ -948,6 +1003,31 @@ double _punchDepth(
 /// parity tests and for a screen that has nothing else to show, and it is named
 /// a sample so that nothing can mistake it for the user's footings - which is
 /// exactly what happened while it was called the workbook's state.
+/// The non-square footing the sample sets are missing.
+///
+/// Every footing in [sampleFootings] and [hisFootings] is square, because every
+/// column in them is square and the footing's size ratio is the column's
+/// h/b. So Eq [6-59], the banded short-direction steel, was never exercised by
+/// the app's own data: a 33% shortfall in the middle strip survived in the code
+/// with nothing in the project to show it. This set is the case that shows it,
+/// and it stays in the fixtures so the next person cannot miss it.
+///
+/// 300 x 600 column, 1200 kN: the footing comes out 1.75 x 3.50, the strip
+/// carries 2B/(A+B) = 67% of the B steel at its own spacing.
+FootingsDesign bandFootings([
+  FootingsConfig config = const FootingsConfig(qAllow: 200),
+]) => FootingsDesign(config, [
+  FootingInput(
+    code: 'FB1',
+    type: FootingType.interior,
+    puKN: 1200,
+    columnBMm: 300,
+    columnHMm: 600,
+    mxKNm: 60,
+    myKNm: 20,
+  ),
+]);
+
 FootingsDesign sampleFootings([
   FootingsConfig config = const FootingsConfig(qAllow: 250),
 ]) => FootingsDesign(config, [

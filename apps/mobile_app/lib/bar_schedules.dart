@@ -550,25 +550,32 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
       sym(f.punchGovernedBy),
     ]),
     rows: [
+      // With a band, this row is the two edge zones: the clause moves steel
+      // from the edges into the strip, so the edges are what is left, at a
+      // wider pitch than the uniform mesh. The row prints what is built, not
+      // the average the whole direction works out to.
       BarScheduleRow(
         mark: '${f.code}-B',
-        role: 'bottom, B direction',
+        role: f.hasBandB ? 'bottom, B direction, outside the band' : 'bottom, B direction',
         diameterMm: f.footingBarMm,
-        spacingMm: f.spacingB,
+        spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
         cutMm: f.barLengthB * 1000,
-        count: f.barsB,
+        count: f.hasBandB ? f.bandEdgeBarsB : f.barsB,
         shape: ScheduleShape.hookedBoth,
-        rule:
-            'the engine\'s own bar count and length: the footing width, less the cover, '
-            'plus 12 d at each end',
+        rule: f.hasBandB
+            ? 'the bars the band did not take, in the two edge zones: the count is '
+                'the direction\'s total less the band\'s, so the strip and the edges '
+                'add up to the uniform mesh rather than to more than it'
+            : 'the engine\'s own bar count and length: the footing width, less the cover, '
+                'plus 12 d at each end',
       ),
       BarScheduleRow(
         mark: '${f.code}-L',
-        role: 'bottom, L direction',
+        role: f.hasBandL ? 'bottom, L direction, outside the band' : 'bottom, L direction',
         diameterMm: f.footingBarMm,
-        spacingMm: f.spacingL,
+        spacingMm: f.hasBandL ? f.bandEdgeSpacingLMm : f.spacingL,
         cutMm: f.barLengthL * 1000,
-        count: f.barsL,
+        count: f.hasBandL ? f.bandEdgeBarsL : f.barsL,
         shape: ScheduleShape.hookedBoth,
         rule:
             'the engine\'s own bar count and length: the footing length, less the cover, '
@@ -590,13 +597,15 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
           shape: ScheduleShape.hookedBoth,
           rule: trf(
             'Eq [6-59] p.6-70: the central band of the short side carries '
-            '{0} of the short-direction steel ({1} mm² of {2} mm²), banded '
-            'rather than spread evenly. Uniform would have put {3} mm² there.',
+            '{0} of the short-direction steel, banded rather than spread '
+            'evenly. In the strip that is {1} mm²/m against the {2} mm²/m a '
+            'uniform mesh gives there, {3} more; the steel comes out of the '
+            'edges, which are over-provided instead.',
             [
               sym('${(f.bandShareB * 100).toStringAsFixed(0)}%'),
-              sym(f.bandSteelBMm2.toStringAsFixed(0)),
+              sym((f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)).toStringAsFixed(0)),
               sym(f.asB.toStringAsFixed(0)),
-              sym((f.asB * f.sizeBM / math.max(f.sizeLM, 1e-9)).toStringAsFixed(0)),
+              sym('${((f.bandSteelBMm2 / math.max(f.sizeBM, 1e-9)) / math.max(f.asB, 1e-9) * 100 - 100).toStringAsFixed(0)}%'),
             ],
           ),
         ),
@@ -611,10 +620,11 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
           shape: ScheduleShape.hookedBoth,
           rule: trf(
             'Eq [6-59] p.6-70: the central band of the other side carries '
-            '{0} of the L-direction steel ({1} mm² of {2} mm²).',
+            '{0} of the L-direction steel: {1} mm²/m in the strip against '
+            '{2} mm²/m spread evenly.',
             [
               sym('${(f.bandShareL * 100).toStringAsFixed(0)}%'),
-              sym(f.bandSteelLMm2.toStringAsFixed(0)),
+              sym((f.bandSteelLMm2 / math.max(f.sizeLM, 1e-9)).toStringAsFixed(0)),
               sym(f.asL.toStringAsFixed(0)),
             ],
           ),

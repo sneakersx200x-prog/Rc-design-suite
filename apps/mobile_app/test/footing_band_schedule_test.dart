@@ -43,6 +43,40 @@ void main() {
     expect(b.count, greaterThan(0));
   });
 
+  // The direction of the band, which is the thing a reader of the drawing
+  // cannot check for himself: the strip carries MORE steel per metre than the
+  // mesh, so its bars are CLOSER. The first cut of this feature divided a
+  // per-metre steel by the strip's width and printed 490 mm spacing against a
+  // uniform 185 - a band looser than the mesh it was meant to densify, which
+  // is the clause read backwards.
+  // Only the short side is banded. Banding both put a strip of the footing's
+  // own length down its middle - a "band" as long as the footing, which is not
+  // the clause and not something a fixer would build.
+  test('only the short direction is banded', () {
+    final f = _nonSquare().results.first;
+    expect(f.sizeBM, lessThan(f.sizeLM));
+    expect(f.hasBandB, isTrue);
+    expect(f.hasBandL, isFalse);
+    expect(f.bandShareL, 0);
+  });
+
+  // A redistribution, not an addition: the strip plus the two edges must be the
+  // same number of bars as the uniform mesh. Drawing the edges at the uniform
+  // pitch as well put 23 bars on a footing that needs 19.
+  test('the band and the edges add up to the uniform count', () {
+    final f = _nonSquare().results.first;
+    expect(f.bandBarsB + f.bandEdgeBarsB, f.barsB);
+    expect(f.bandEdgeSpacingBMm, greaterThan(f.spacingB));
+  });
+
+  test('the band is tighter than the mesh, never looser', () {
+    final f = _nonSquare().results.first;
+    expect(f.bandSpacingBMm, lessThan(f.spacingB));
+    expect(f.bandSteelBMm2 / f.sizeBM, greaterThan(f.asB));
+    // At A/B = 2 the strip carries a third more than an even spread.
+    expect((f.bandSteelBMm2 / f.sizeBM) / f.asB, closeTo(4 / 3, 1e-9));
+  });
+
   test('the band share printed is the clause factor 2B/(A+B)', () {
     final f = _nonSquare().results.first;
     final long = f.sizeLM > f.sizeBM ? f.sizeLM : f.sizeBM;
