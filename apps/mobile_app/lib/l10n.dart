@@ -1802,6 +1802,8 @@ const Map<String, String> _ar = {
   'the design section': 'مقطع التصميم',
   'survey arithmetic': 'حساب المناسيب',
   'the boreholes': 'الجسات',
+  'the unit weights he enters': 'الأوزان النوعية اللي بيدخلها',
+  'the benchmark and the readings': 'الروبير والقراءات',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -165,7 +165,7 @@ List<_Group> _toolGroups() => [
         glyph: GlyphKind.slab,
         icon: Icons.layers_outlined,
         accent: 'slab',
-        source: SourceRef.office(tr('densities x depth')),
+        source: SourceRef.entered(tr('the unit weights he enters')),
         open: (_) => const LoadsScreen(),
       ),
       ToolEntry(
@@ -241,7 +241,7 @@ List<_Group> _toolGroups() => [
         glyph: GlyphKind.levels,
         icon: Icons.height,
         accent: 'other',
-        source: SourceRef.office(tr('survey arithmetic')),
+        source: SourceRef.entered(tr('the benchmark and the readings')),
         open: (_) => const LevelsScreen(),
       ),
       ToolEntry(
