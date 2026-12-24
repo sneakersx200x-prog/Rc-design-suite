@@ -521,9 +521,9 @@ class _StairsScreenState extends State<StairsScreen> {
         value: (r.spanM * 1000).toStringAsFixed(0),
         unit: 'mm',
         source: switch (r.branch) {
-          StairSpanBranch.lcPlusT => 'Lc + t, 6-2-1-1-1',
-          StairSpanBranch.oneOhFiveLc => '1.05 Lc, 6-2-1-1-1',
-          StairSpanBranch.cap => 'capped at the centreline, 6-2-1-1-1',
+          StairSpanBranch.lcPlusT => 'Lc + t, 6-2-1-1-1 p.6-3',
+          StairSpanBranch.oneOhFiveLc => '1.05 Lc, 6-2-1-1-1 p.6-3',
+          StairSpanBranch.cap => 'capped at the centreline, 6-2-1-1-1 p.6-3',
         },
       ),
       SheetValue(

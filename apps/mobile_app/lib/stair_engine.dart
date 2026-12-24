@@ -228,7 +228,13 @@ class StairInput {
   );
 }
 
-/// Which branch of 6-2-1-1-1 gave the effective span.
+/// Which branch of 6-2-1-1-1 (printed p.6-3) gave the effective span.
+///
+/// The clause takes the **greater** of (clear span + slab thickness) and
+/// (1.05 × clear span), capped at the centre-to-centre distance — the opposite
+/// direction from the beam's 6-3-1-2 (printed p.6-34), which takes the least of
+/// its measures. Two clauses, two directions, and a shared helper returning
+/// «1.05 × clear» would be wrong for one of them.
 enum StairSpanBranch { lcPlusT, oneOhFiveLc, cap }
 
 class StairResult {
