@@ -21,6 +21,8 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/app_state.dart';
 
+import 'engine_fixtures.dart';
+
 // The PDF saved.path, checked as one artifact and not two.
 //
 // The app writes the set it draws: the same builder, the same pages, the same
@@ -71,6 +73,11 @@ int _pageCount(String pdf) =>
     RegExp(r'/Type\s*/Page[^s]').allMatches(pdf).length;
 
 void main() {
+  // The grades are the project's, and the app has no fallback for them: a test
+  // with no project gets a refusal from every engine it asks.
+  setUp(installFixtureProject);
+  tearDown(clearFixtureProject);
+
   TestWidgetsFlutterBinding.ensureInitialized();
   _foundationExports();
   _inputsAndLoads();

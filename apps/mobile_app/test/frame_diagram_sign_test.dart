@@ -5,8 +5,19 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/frame_diagrams.dart';
 import 'package:astruct/line_frame.dart';
 
+import 'engine_fixtures.dart';
+
 void main() {
-  final model = BuildingModel();
+  // The grades are the project's, and the app has no fallback for them: without
+  // them the line has no design, the frame has no span loads, and every
+  // assertion below would be about nothing.
+  installFixtureProject();
+  // Every test, not only the first: tearDown clears the project, so a one-time
+  // install at the top of main leaves the second test designing on nothing.
+  setUp(installFixtureProject);
+  tearDown(clearFixtureProject);
+
+  final model = fixtureModel();
   final line = model.beamLines.firstWhere((l) => l.name == 'X1');
   final env = envelopeLineFrame(model, line)!;
   final mesh = buildLineFrame(model, line, spanLoads(model, line)!.dead);

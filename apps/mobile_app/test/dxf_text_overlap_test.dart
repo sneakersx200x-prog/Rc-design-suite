@@ -25,6 +25,7 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
 import 'dxf_guard.dart';
+import 'engine_fixtures.dart';
 import 'fixtures/his_project.dart';
 
 /// The sheets, built here and not read from another test's output: a guard
@@ -161,6 +162,15 @@ Map<String, String> _sheets() {
 /// A text with no margin at all: the guard is meant to catch a number printed
 /// through another number, so the boxes are compared as they are.
 void main() {
+  // His project carries his grid and his loads but the grades are the project's
+  // and the app has no fallback for them: the beam sheet designs nothing
+  // without f_cu and f_y, and `designBeamLineWithLoads` comes back null.
+  installFixtureProject();
+  // Every test, not only the first: tearDown clears the project, so a one-time
+  // install at the top of main leaves the second test designing on nothing.
+  setUp(installFixtureProject);
+  tearDown(clearFixtureProject);
+
   final sheets = _sheets();
 
   test('every sheet was built', () {

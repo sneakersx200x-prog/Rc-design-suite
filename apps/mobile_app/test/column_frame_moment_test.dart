@@ -4,12 +4,22 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/line_frame.dart';
 
+import 'engine_fixtures.dart';
+
 // The column's joint moment now comes from the plane frame, not from the full
 // hogging of the beam line. This holds the wiring: the moment on the card is the
 // frame's share, and it is smaller than the hogging it replaced.
 
 void main() {
-  final model = BuildingModel();
+  // The grades are the project's and the app has no fallback for them: without
+  // them the beam has no design and the `!` below throws instead of asserting.
+  installFixtureProject();
+  // Every test, not only the first: tearDown clears the project, so a one-time
+  // install at the top of main leaves the second test designing on nothing.
+  setUp(installFixtureProject);
+  tearDown(clearFixtureProject);
+
+  final model = fixtureModel();
   final design = modelColumnDesign(
     model,
     const ColumnsConfig(fcu: 30, fy: 400),

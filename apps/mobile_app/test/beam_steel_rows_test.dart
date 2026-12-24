@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 
+import 'engine_fixtures.dart';
+
 // Every steel row on the card is sized from the moment the card prints beside
 // it, and every stirrup row from the shear it prints. This file recomputes
 // each of those from the printed number and fails if the area provided is less
@@ -32,7 +34,15 @@ double _asRequired(
 }
 
 void main() {
-  final model = BuildingModel();
+  // The grades are the project's and the app has no fallback for them: without
+  // them the beam has no design and the `!` below throws instead of asserting.
+  installFixtureProject();
+  // Every test, not only the first: tearDown clears the project, so a one-time
+  // install at the top of main leaves the second test designing on nothing.
+  setUp(installFixtureProject);
+  tearDown(clearFixtureProject);
+
+  final model = fixtureModel();
   final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
   final line = designBeamLineWithLoads(model, x1)!;
   final d = line.design;
