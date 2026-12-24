@@ -116,6 +116,9 @@ void main() {
 
   test('the app seeds the footings from the open project, once', () {
     FootingsProject.shared = FootingsProject(columns: []);
+    // A project of this test's own: startProjectIfNone returns the open one,
+    // and the seeding this test is about happens when the project opens.
+    AppState.instance.project = null;
     AppState.instance.startProjectIfNone('seed test');
     final seeded = FootingsProject.shared;
     expect(seeded.seededFromModel, isTrue);
