@@ -54,6 +54,95 @@ SeismicInput cairo({
 );
 
 void main() {
+  group('the element-action holder refuses rather than showing a zero', () {
+    test('an empty holder carries the gap, its clause and its page', () {
+      const a = SeismicColumnActions();
+      expect(a.complete, isFalse);
+      final g = a.refusal!;
+      expect(g.clause, '8-7-3-2-3');
+      expect(g.page, 'p.138');
+      // Not a refusal by the code: this build does not produce the
+      // distribution, so a screen says NOT IMPLEMENTED, not REFUSED.
+      expect(g.codeRefusal, isFalse);
+      expect(g.printed, contains('توزيع'));
+      expect(a.missing, hasLength(3));
+    });
+
+    test('a filled holder has nothing to refuse', () {
+      const a = SeismicColumnActions(
+        axialKN: -120,
+        momentXKNm: 80,
+        momentYKNm: 0,
+      );
+      expect(a.complete, isTrue);
+      expect(a.refusal, isNull);
+      // A typed zero is a value; a null is a question.
+      expect(a.momentYKNm, 0);
+      expect(a.shearKN, isNull);
+    });
+  });
+
+  group('a dimension nobody entered is null, not zero', () {
+    test('without L the eccentricity and the torsional moment are absent', () {
+      final r = SeismicActions.run(
+        const SeismicInput(
+          place: 'القاهرة',
+          spectralType: SpectralType.type1,
+          soil: SoilClass.c,
+          importance: ImportanceGroup.iii,
+          use: BuildingUse.residential,
+          system: StructuralSystem.momentFrames,
+          ductility: DuctilityLevel.limited,
+          storeys: [
+            SeismicStorey(
+              heightM: 3,
+              deadKN: 1000,
+              liveKN: 0,
+              elasticDriftM: 0.0018,
+            ),
+          ],
+          planWidthM: 20,
+          regularInPlan: true,
+          regularInElevation: true,
+        ),
+      );
+      final v = r.values!;
+      expect(v.forces.first.eccentricityM, isNull);
+      expect(v.forces.first.torsionKNm, isNull);
+    });
+
+    test('with L the eccentricity is 0.05 L and the moment follows', () {
+      final v = SeismicActions.run(
+        const SeismicInput(
+          place: 'القاهرة',
+          spectralType: SpectralType.type1,
+          soil: SoilClass.c,
+          importance: ImportanceGroup.iii,
+          use: BuildingUse.residential,
+          system: StructuralSystem.momentFrames,
+          ductility: DuctilityLevel.limited,
+          storeys: [
+            SeismicStorey(
+              heightM: 3,
+              deadKN: 1000,
+              liveKN: 0,
+              elasticDriftM: 0.0018,
+            ),
+          ],
+          planLengthM: 20,
+          planWidthM: 20,
+          regularInPlan: true,
+          regularInElevation: true,
+        ),
+      ).values!;
+      expect(v.forces.first.eccentricityM, closeTo(1.0, 1e-9));
+      expect(
+        v.forces.first.torsionKNm,
+        closeTo(v.forces.first.forceKN * 1.0, 1e-6),
+      );
+    });
+  });
+
   group('the Cairo worked example (SEISMIC-201 sections 8 and 9)', () {
     test('T1 from (B-1), the spectrum at T1, lambda, and the base shear', () {
       final r = SeismicActions.run(cairo());

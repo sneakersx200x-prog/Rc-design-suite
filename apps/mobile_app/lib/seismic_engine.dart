@@ -324,11 +324,13 @@ class SeismicStoreyForce {
   /// The overturning moment at the base from this storey's force.
   final double overturningKNm;
 
-  /// e_ai = 0.05 L (eq 8-15 p.135).
-  final double eccentricityM;
+  /// e_ai = 0.05 L (eq 8-15 p.135), or null when L was not entered. Null, not
+  /// zero: an eccentricity of zero is a symmetric building, and a building
+  /// whose plan dimension nobody entered is not symmetric - it is unasked.
+  final double? eccentricityM;
 
-  /// M_ti = e_ai F_i (eq 8-19 p.138).
-  final double torsionKNm;
+  /// M_ti = e_ai F_i (eq 8-19 p.138), null with [eccentricityM].
+  final double? torsionKNm;
 
   /// The stability coefficient of this storey, or null when the drift was not
   /// entered.
@@ -761,6 +763,31 @@ class SeismicColumnActions {
     if (momentXKNm == null) 'عزم الزلزال حول المحور x',
     if (momentYKNm == null) 'عزم الزلزال حول المحور y',
   ];
+
+  /// The reason this module produces no element action, ready for a screen to
+  /// print instead of a blank or a zero.
+  ///
+  /// An empty holder is not a member with no seismic action. A reader shown a
+  /// blank concludes the member carries nothing, and a column detailed on that
+  /// conclusion is detailed for gravity alone. The clause is gap 3 of this
+  /// module: the storey forces exist, the distribution to the resisting members
+  /// does not, and it waits on a frame analysis.
+  static const SeismicGate elementActionsGap = SeismicGate(
+    clause: '8-7-3-2-3',
+    page: 'p.138',
+    printed:
+        'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
+        'مع الحوائط الصلبة',
+    message:
+        'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
+        '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
+        'بالجساءات الفعلية (٨-٧-٣-٢-٣ ص.١٣٨)، وده مش منفّذ.',
+    codeRefusal: false,
+  );
+
+  /// The refusal to print where an element's seismic action would be, or null
+  /// when the caller has filled the holder from its own analysis.
+  SeismicGate? get refusal => complete ? null : elementActionsGap;
 }
 
 /// The frame type as the screen asks it. The three states map to the code's two
@@ -1214,8 +1241,8 @@ extension SeismicRun on SeismicActions {
           forceKN: f,
           shearKN: shear,
           overturningKNm: f * zs[k],
-          eccentricityM: eccentricity ?? 0,
-          torsionKNm: (eccentricity ?? 0) * f,
+          eccentricityM: eccentricity,
+          torsionKNm: eccentricity == null ? null : eccentricity * f,
         ),
       );
       shear -= f;
@@ -1346,7 +1373,9 @@ extension SeismicRun on SeismicActions {
           shearKN: f.shearKN * amplification,
           overturningKNm: f.overturningKNm * amplification,
           eccentricityM: f.eccentricityM,
-          torsionKNm: f.torsionKNm * amplification,
+          torsionKNm: f.torsionKNm == null
+              ? null
+              : f.torsionKNm! * amplification,
           theta: f.theta,
         ),
     ];

@@ -342,18 +342,20 @@ List<SeismicRow> seismicStoreyRows(SeismicReport report, {Translate t = tr}) {
   final v = report.values!;
   final rows = <SeismicRow>[];
   final top = v.forces.last;
-  if (top.eccentricityM > 0) {
+  // Null is "L was not entered"; a zero would be a symmetric building.
+  final e = top.eccentricityM;
+  if (e != null) {
     rows.add(
       SeismicRow(
         label: t('The accidental eccentricity'),
-        value: sym('${top.eccentricityM.toStringAsFixed(2)} m'),
+        value: sym('${e.toStringAsFixed(2)} m'),
         source: '8-15 · p.135',
         // One left-to-right run of symbols: a note that alternates Arabic
         // words with two Latin runs is a note the bidi algorithm can put
         // back to front, and this one is read by its symbols.
         note: sym(
-          'e_ai = 0.05 L = ${top.eccentricityM.toStringAsFixed(2)} m · '
-          'M_ti = ${top.torsionKNm.toStringAsFixed(2)} kN·m',
+          'e_ai = 0.05 L = ${e.toStringAsFixed(2)} m · '
+          'M_ti = ${top.torsionKNm!.toStringAsFixed(2)} kN·m',
         ),
       ),
     );
@@ -361,7 +363,9 @@ List<SeismicRow> seismicStoreyRows(SeismicReport report, {Translate t = tr}) {
     rows.add(
       const SeismicRow(
         label: 'The accidental eccentricity',
-        value: '',
+        // A word, not a blank: an empty value beside a label reads as a number
+        // that failed to print.
+        value: 'NOT ENTERED',
         source: '8-15 · p.135',
         note:
             'Plan length L is not entered, so e_ai and the torsional '
