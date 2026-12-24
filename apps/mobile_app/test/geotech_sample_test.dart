@@ -7,8 +7,14 @@
 // refuses it, the screen says so in one sentence, the printed page is not
 // produced, and the flag clears only when he edits the soil.
 
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/geotech_engine.dart';
+import 'package:astruct/geotech_screen.dart';
 
 const _sample = Borehole(
   id: 'BH-1',
@@ -41,7 +47,36 @@ const _his = Borehole(
   ],
 );
 
+Future<void> _loadFonts() async {
+  for (final entry in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+Future<void> _pump(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(360, 900);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildAstructTheme(Brightness.light),
+      home: const GeotechScreen(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  setUpAll(_loadFonts);
   test('a sample hole says it is a sample, and his own does not', () {
     expect(_sample.isSample, isTrue);
     expect(_his.isSample, isFalse);
@@ -90,6 +125,29 @@ void main() {
     const plain = '[{"id":"BH-1","gwt":4,"layers":[]}]';
     expect(readBoreholes(sample).holes.single.isSample, isTrue);
     expect(readBoreholes(plain).holes.single.isSample, isFalse);
+  });
+
+  testWidgets('the ground level and the water alone do not make the soil his',
+      (tester) async {
+    await _pump(tester);
+    expect(find.textContaining('عيّنة'), findsWidgets);
+
+    // His own ground level: the layers are still the sample's, so the sheet
+    // stays refused. The resistance did not change, only the datum.
+    await tester.enterText(find.byKey(const ValueKey('groundLevel-BH-1')), '12');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('الطبقات لسه عيّنة'), findsWidgets);
+
+    // His own water depth: still the sample's layers.
+    await tester.enterText(find.byKey(const ValueKey('gwt-BH-1')), '3');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('الطبقات لسه عيّنة'), findsWidgets);
+
+    // A layer's own number: now the soil is his, and the recommendation runs.
+    await tester.enterText(find.byKey(const ValueKey('spt-0')), '7');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('الطبقات لسه عيّنة'), findsNothing);
+    expect(find.textContaining('التوصية'), findsWidgets);
   });
 
   test('the refusal sentence names what is wrong and what fixes it', () {

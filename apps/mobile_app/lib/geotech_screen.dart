@@ -266,9 +266,14 @@ class _GeotechScreenState extends State<GeotechScreen> {
 
   Borehole get _current => _holes[_hole.clamp(0, _holes.length - 1)];
 
-  /// A hole he edited is his, not the sample: the flag clears here, which is
-  /// the one place every soil field on the screen goes through.
-  void _replaceHole(Borehole h) {
+  /// Every field on the screen goes through here. The sample flag clears only
+  /// on a [soilEdit] - a change to the layer data itself: its kind, its depths,
+  /// its SPT, its cu or phi, its q_all - because those are what say how strong
+  /// the ground is. The ground level and the water depth say nothing about
+  /// resistance: a man who types only those still has the sample's cu and phi
+  /// under his foundation, so the sheet stays refused until he touches a layer
+  /// or brings his own hole.
+  void _replaceHole(Borehole h, {bool soilEdit = false}) {
     setState(
       () => _holes[_hole] = Borehole(
         id: h.id,
@@ -277,7 +282,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
         gwtDepthM: h.gwtDepthM,
         groundLevelM: h.groundLevelM,
         layers: h.layers,
-        isSample: false,
+        isSample: soilEdit ? false : _holes[_hole].isSample,
       ),
     );
     _persist();
@@ -488,6 +493,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                     gwtDepthM: _current.gwtDepthM,
                     layers: layers,
                   ),
+                  soilEdit: true,
                 );
               },
               onFrom: (v) => _editLayer(i, from: v),
@@ -1019,6 +1025,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
         gwtDepthM: _current.gwtDepthM,
         layers: layers,
       ),
+      soilEdit: true,
     );
   }
 
@@ -1647,7 +1654,7 @@ class _SampleRefusalCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'عيّنة — مفيش توصية ولا سعة خازوق',
+            'الطبقات لسه عيّنة — عدّل بيانات طبقة أو ضيف جستك',
             style: MTypeSheet.of(context).item.copyWith(
               color: p.review,
               fontWeight: FontWeight.w700,

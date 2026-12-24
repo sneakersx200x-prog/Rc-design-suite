@@ -437,8 +437,9 @@ bool soilIsSample(List<Borehole> holes) => holes.any((b) => b.isSample);
 /// it right, because the screen it appears on is the first one he opens.
 const String kSampleSoilRefusalAr =
     'التربة اللي على الشاشة عيّنة، مش موقعك — مفيش تصميم عليها. '
-    'عدّل طبقة واحدة من طبقاتها (عمق، نوع، SPT، cu أو φ، q_all) أو امسح العيّنة، '
-    'وساعتها بس يبدأ التصميم.';
+    'الطبقات لسه عيّنة لحد ما تعدّل بيانات طبقة (النوع، من/إلى، SPT، cu أو φ، q_all) '
+    'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلّوا التربة بتاعتك، '
+    'لأنهم مش بيقولوا حاجة عن مقاومتها.';
 
 /// The rules, in order, first match wins. Each rule states its own basis so the
 /// screen can print it beside the result.
