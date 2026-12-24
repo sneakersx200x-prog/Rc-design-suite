@@ -958,3 +958,13 @@
 #   index says p.6-72; the index decides the page, and the difference is with the
 #   citation agent. Read 2026-12-24.
 6-7-2-4
+
+# verified - read on printed p.126: 8-4-3 is the clause that requires a
+#   time-history dynamic analysis, cited where a static method cannot stand.
+#   Read by the seismic agent, 2026-12-24.
+8-4-3
+
+# verified - read on printed p.145: 8-7-3-5-2 is the clause the vertical
+#   component of the seismic action is consumed with. Read by the seismic agent,
+#   2026-12-24.
+8-7-3-5-2
