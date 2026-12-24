@@ -184,14 +184,26 @@ LineFrameMesh buildLineFrame(
     model,
     FrameLoadInputs.fromLoads(model.loads),
   );
+  // The frame stands for the beam that is actually built, so it carries the
+  // load that beam is designed for - the same number the column's own design
+  // reads. The frame-load screen's w is the panel's share alone: it leaves out
+  // the wall on the line and the beam's own weight, and on X2 that is 38.69
+  // kN/m against the 45.99 the beam is designed for, so the frame was analysing
+  // a beam 19 per cent lighter than the one it stood for.
+  //
+  // The live part stays the frame screen's own, because the pattern cases vary
+  // it; the dead part takes the rest, so the two still add to the design load
+  // and a span with its live removed is the dead case of that span.
+  final design = designBeamLineWithLoads(model, line);
   final dead = <double>[], live = <double>[];
   for (var i = 0; i < line.beams.length; i++) {
     final l = frameLoads.lines.firstWhere(
       (e) => e.name == '${line.name}-${i + 1}',
       orElse: () => frameLoads.lines.first,
     );
-    dead.add(frameLoads.inputs.deadFactor * l.deadKnm);
-    live.add(frameLoads.inputs.liveFactor * l.liveKnm);
+    final liveKnm = frameLoads.inputs.liveFactor * l.liveKnm;
+    live.add(liveKnm);
+    dead.add(design.designLoadKNm - liveKnm);
   }
   return (dead: dead, live: live);
 }
