@@ -124,12 +124,12 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// built from it was empty however many sections he typed. The chart drew the
   /// section the engine sized and ignored his number, which is the failure the
   /// charts test was written for.
+  // The project's config, cover and geometry included: a chart drawn on the
+  // engine's own 25 mm cover and five 3.0 m storeys is a chart of another
+  // building, and it disagreed with the column screen beside it.
   late final ColumnsDesign _base = modelColumnDesign(
     widget.model ?? AppState.instance.model,
-    ColumnsConfig(
-      fcu: materialsFromAppState().fcu,
-      fy: materialsFromAppState().fy,
-    ),
+    columnsConfigFromAppState(),
   );
 
   /// What he typed on this screen and on the columns screen: one set of
