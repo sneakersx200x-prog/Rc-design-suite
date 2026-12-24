@@ -360,6 +360,24 @@ String? _layerOrderError(String holeId, List<SoilLayer> layers) {
   return null;
 }
 
+/// A sanity note on a bearing pressure the engineer typed, not a design check.
+///
+/// The allowable pressure under a cohesive layer cannot be an order of
+/// magnitude above what the layer can carry before it fails: undrained
+/// capacity runs at 5-6 times cu, so ten times cu is past every reading of it.
+/// The sheet does not compute bearing capacity (code 202 is not in hand), so
+/// this only says the two numbers on the sheet disagree - the engineer decides
+/// which one is wrong.
+String? qAllSanityNote(SoilLayer layer) {
+  if (layer.qAllKpa <= 0 || layer.cuKpa <= 0) return null;
+  final ratio = layer.qAllKpa / layer.cuKpa;
+  if (ratio <= 10) return null;
+  return 'فحص معقولية: q_all = ${layer.qAllKpa.toStringAsFixed(0)} kPa '
+      'يعني ${ratio.toStringAsFixed(0)} أضعاف cu = '
+      '${layer.cuKpa.toStringAsFixed(0)} kPa. قدرة الانهيار للتربة المتماسكة '
+      'في حدود 5–6 أضعاف cu، فالرقم ده مش معقول — راجع الرقم أو الوحدة.';
+}
+
 /// The holes alone, for callers that do not need to tell the three states
 /// apart. Anything that designs from the result should use [readBoreholes].
 List<Borehole> decodeBoreholes(String raw) => readBoreholes(raw).holes;

@@ -1556,6 +1556,14 @@ class _LayerRow extends StatelessWidget {
               ),
             ),
           ),
+          if (qAllSanityNote(layer) case final note?) ...[
+            const SizedBox(height: 6),
+            Text(
+              note,
+              style: MTypeSheet.of(context).meta
+                  .copyWith(color: p.review, height: 1.5),
+            ),
+          ],
         ],
       ),
     );
