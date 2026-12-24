@@ -17,6 +17,13 @@ import 'loads_fixture.dart';
 // holds each at the larger of its two sizes, and proves the held size carries
 // its own demand with one more pass on it.
 
+// The building that alternates is twelve storeys at 23 kN/m2: the frame hands
+// C5 and C8 a moment that asks for 450 at 400 mm and for 400 at 450 mm. At his
+// own 12.853 kN/m2 and five storeys nothing crosses a grid step, which is why
+// this case is named by its own numbers rather than by "heavy".
+BuildingModel alternatingBuilding() =>
+    BuildingModel(loads: loadsFor(23), floors: 12);
+
 void main() {
   test('the demo building settles in three passes with no cycle', () {
     final c = convergeColumns(BuildingModel());
@@ -26,24 +33,24 @@ void main() {
     expect(c.heldMm, isEmpty);
   });
 
-  test('a heavier building settles instead of running out of passes', () {
-    final c = convergeColumns(BuildingModel(loads: loadsFor(25)));
+  test('a building that alternates settles instead of running out of passes', () {
+    final c = convergeColumns(alternatingBuilding());
     expect(
       c.converged,
       isTrue,
       reason: 'the loop must not refuse a design it can hold',
     );
     expect(c.passCount, lessThanOrEqualTo(6));
-    expect(c.cycles.keys.toSet(), {'C2-G2', 'C11-G2'});
+    expect(c.cycles.keys.toSet(), {'C5-G2', 'C8-G2'});
     for (final e in c.cycles.entries) {
       expect(
         e.value.$1,
-        350,
-        reason: '${e.key} alternates between 350 and 400',
+        400,
+        reason: '${e.key} alternates between 400 and 450',
       );
-      expect(e.value.$2, 400);
-      expect(c.heldMm[e.key], 400, reason: 'the larger of the pair is held');
-      expect(c.sectionsMm[e.key], 400);
+      expect(e.value.$2, 450);
+      expect(c.heldMm[e.key], 450, reason: 'the larger of the pair is held');
+      expect(c.sectionsMm[e.key], 450);
     }
   });
 
@@ -67,7 +74,9 @@ void main() {
     for (final m in [
       BuildingModel(loads: loadsFor(25)),
       BuildingModel(loads: loadsFor(8)),
-      BuildingModel(xSpans: [9, 9], ySpans: [9, 9], loads: loadsFor(30)),
+      // The alternating one is here on purpose: a held section is the one most
+      // likely to be held short, so the check is on the building that holds.
+      alternatingBuilding(),
     ]) {
       final c = convergeColumns(m);
       expect(c.converged, isTrue);
@@ -115,7 +124,7 @@ void cardTests() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: ColumnScreen(model: BuildingModel(loads: loadsFor(25)))),
+      MaterialApp(home: ColumnScreen(model: alternatingBuilding())),
     );
     await tester.pumpAndSettle();
 
@@ -125,9 +134,9 @@ void cardTests() {
       reason: 'the card does not say which groups alternate',
     );
     expect(
-      find.textContaining('C2-G2 (350 / 400 mm)'),
+      find.textContaining('C5-G2 (400 / 450 mm)'),
       findsWidgets,
-      reason: 'the card does not name the pair for C2-G2',
+      reason: 'the card does not name the pair for C5-G2',
     );
     expect(find.textContaining('held at the larger of its pair'), findsWidgets);
   });
