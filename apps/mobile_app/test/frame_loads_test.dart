@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/frame_loads_screen.dart';
 import 'package:astruct/frame_loads.dart';
 import 'package:astruct/load_model.dart';
 
 void main() {
+  _oneHomeTests();
   final model = BuildingModel();
   const inputs = FrameLoadInputs();
 
@@ -117,5 +121,48 @@ void main() {
     expect(moreLive.totalFactoredKnm, greaterThan(base.totalFactoredKnm));
     final noWall = computeFrameLoads(model, inputs.copyWith(wallKnm: 0));
     expect(noWall.totalDeadKnm, lessThan(base.totalDeadKnm));
+  });
+}
+
+// One fact, one home.
+//
+// The frame loads screen kept its own boxes for the slab's self weight, the
+// finishes, the wall and the two factors, and wrote two of them - the slab's
+// self weight and the wall - to keys nothing in the app reads. An edit there
+// was lost without a word: the number on the screen moved and the design did
+// not. Now the live load is the one thing this screen types, and it writes the
+// same key the Loads screen writes.
+void _oneHomeTests() {
+  testWidgets('the frame screen types the live load and nothing else', (
+    tester,
+  ) async {
+    AppState.instance.startProjectIfNone('frame loads keys');
+    for (final k in ['live', 'sdl', 'slabSelf', 'wall', 'wallKnm2']) {
+      AppState.instance.clearInput('loads', k);
+    }
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: FrameLoadsScreen()));
+    await tester.pumpAndSettle();
+
+    final box = find.byType(TextField);
+    expect(box, findsOneWidget, reason: 'one editable load: the live load');
+    await tester.enterText(box, '3.25');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(AppState.instance.number('loads', 'live', 0), 3.25);
+
+    // And the keys the screen used to write are untouched: nothing writes a
+    // number no reader asks for.
+    for (final k in ['sdl', 'slabSelf', 'wall']) {
+      expect(
+        AppState.instance.hasInput('loads', k),
+        isFalse,
+        reason: 'nothing may write loads/$k',
+      );
+    }
+    // The write is scheduled, not immediate: let it land before the test ends.
+    await tester.pump(const Duration(seconds: 1));
   });
 }

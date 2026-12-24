@@ -39,7 +39,25 @@ void main() {
   test('a column on falling ground is longer, and its weight follows', () {
     // Ground falls 2 % with x over 15 m: 0.30 m lower at the far edge.
     final levels = Levels(
-      input: const LevelsInput(groundSlopeX: -0.02),
+      input: const LevelsInput(
+        benchmarkLevelM: 12.500,
+        backsightM: 1.420,
+        foundingDepthM: 1.500,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 2.315,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 1.905,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+        groundSlopeX: -0.02,
+        groundSlopeY: 0.0,
+      ),
       floors: 5,
       heightsM: const [3.1, 3.1, 3.1, 3.1, 3.1],
       slabThicknessM: 0.14,
@@ -77,7 +95,25 @@ void main() {
   test('with the holes and the weights in, the chain still closes', () {
     final m = model();
     final levels = Levels(
-      input: const LevelsInput(groundSlopeX: -0.02),
+      input: const LevelsInput(
+        benchmarkLevelM: 12.500,
+        backsightM: 1.420,
+        foundingDepthM: 1.500,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 2.315,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 1.905,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+        groundSlopeX: -0.02,
+        groundSlopeY: 0.0,
+      ),
       floors: 5,
       heightsM: const [3.1, 3.1, 3.1, 3.1, 3.1],
       slabThicknessM: 0.14,

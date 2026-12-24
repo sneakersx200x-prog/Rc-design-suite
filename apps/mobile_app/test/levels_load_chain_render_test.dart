@@ -36,10 +36,32 @@ Directory _shots() {
 
 void main() {
   setUp(() {
-    // The project the screens read. Nothing is written: AppState holds it in
-    // memory for the test and the screens read the same defaults a new project
-    // opens on.
+    // The project the screens read. Nothing is written to a file: AppState
+    // holds it in memory for the test.
+    //
+    // The survey is entered, because a screen with no datum is a screen of
+    // dashes now: the mark's level, its backsight and the two readings are
+    // inputs, and the app says so rather than computing a building off the
+    // numbers it opened on. A project the engineer has set up is what these
+    // pictures are of.
     AppState.instance.startProjectIfNone('levels test');
+    enterSurvey();
+    // And the design inputs the footings screen refuses to design without:
+    // exposure, aggregate, the four covers, the fire period, the slab's
+    // thickness, f_cu and f_y, and the haunch. A project without them is a
+    // project with no design, and the screen says so instead of designing on
+    // the app's own numbers.
+    AppState.instance.touch('cover', 'exposure', 'carbonation');
+    AppState.instance.touch('cover', 'aggregate', 'carbonate');
+    for (final k in ['slab', 'beam', 'column', 'footing']) {
+      AppState.instance.touch('cover', k, k == 'footing' ? 50.0 : 25.0);
+    }
+    AppState.instance.touch('cover', 'fireHours', 2.0);
+    AppState.instance.touch('cover', 'slabThickness', 140.0);
+    AppState.instance.touch('slab', 'fcu', 30.0);
+    AppState.instance.touch('slab', 'fy', 400.0);
+    AppState.instance.touch('footings', 'haunchSingle', 400.0);
+    AppState.instance.touch('footings', 'haunchCombined', 300.0);
   });
 
   testWidgets('the levels screen prints the levels the engine computed', (
@@ -56,6 +78,12 @@ void main() {
     // The first number the survey gives, on the tab that is open. The rest of
     // the schedule is on the Levels tab and is held to the engine's own values
     // in levels_test, which compares them number by number.
+    //
+    // The survey tab is longer than one screen now that the flat-site block is
+    // on it, so the test scrolls to the figures the way a reader does instead
+    // of asserting about a row that was never built.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
     expect(find.text(levelText(levels.instrumentHeightM)), findsWidgets);
 
     final dir = _shots();
@@ -63,6 +91,11 @@ void main() {
       find.byType(LevelsScreen),
       matchesGoldenFile('${dir.path}/levels_survey.png'),
     );
+
+    // Back to the top before leaving the tab, so the list below is recorded
+    // from where a reader opens it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 700));
+    await tester.pumpAndSettle();
 
     // The list of every level, from the same object.
     await tester.tap(

@@ -147,13 +147,26 @@ class ChainStage {
     required this.totalKN,
     required this.source,
     required this.kind,
+    this.notComputed,
   });
 
   final String name;
-  final double perFloorKN;
-  final double totalKN;
+
+  /// Null when the stage could not be computed: an input it needs is not
+  /// entered. A stage with no number is not a stage with a zero - a zero is a
+  /// number an engineer reads as "nothing arrives here", and the whole point of
+  /// the chain is that nothing arrives here by accident.
+  final double? perFloorKN;
+  final double? totalKN;
+
+  /// Why there is no number, in the words the screen prints. Null when the
+  /// stage has one.
+  final String? notComputed;
+
   final String source;
   final ChainSource kind;
+
+  bool get computed => totalKN != null;
 }
 
 class ChainCheck {
@@ -188,6 +201,7 @@ class LoadChain {
     this.wallKN = 0,
     this.pilesPerFooting = 0,
     this.pileCapacityKN,
+    this.columnsWithoutLength = const [],
     this.loads,
     this.lineBalances = const [],
   });
@@ -224,6 +238,12 @@ class LoadChain {
   /// and null are the ordinary footing-on-soil case.
   final int pilesPerFooting;
   final double? pileCapacityKN;
+
+  /// The columns the levels gave no length. Their own weight is not in the
+  /// chain, so the base the soil takes is short by exactly those columns, and
+  /// the stages that depend on it say so instead of printing a total that is
+  /// quietly missing a part.
+  final List<String> columnsWithoutLength;
 
   /// Every pile whose share is over the capacity it was given, with the share
   /// and the capacity. Empty when no pile is over, and empty when no capacity
@@ -310,11 +330,33 @@ class LoadChain {
       for (final e in elements)
         if (e.kind == ChainKind.beam) e.id,
     ]);
+
+    // A stage with no number is null, not zero. The two inputs the first stage
+    // needs are the slab's area and the load on it; without either there is no
+    // chain to follow, and a zero at the top would carry a zero to the soil
+    // with every check passing.
+    final slabMissing = panelAreaM2 <= 0
+        ? 'no panel area: the grid has no bay'
+        : arealKNm2 <= 0
+        ? 'no areal load: the Loads screen has none'
+        : null;
+    final noFootings = footings.isEmpty
+        ? 'no footing is designed, so nothing stands on the soil'
+        : null;
+    final noSelfWeight = columnsWithoutLength.isNotEmpty
+        ? 'no length for ${columnsWithoutLength.length} column'
+              '${columnsWithoutLength.length == 1 ? '' : 's'}: the levels give '
+              'none, so their own weight is not in the chain'
+        : selfWeightKN <= 0
+        ? 'no column length: the levels give none, so the columns weigh nothing here'
+        : null;
+
     final out = <ChainStage>[
       ChainStage(
         name: 'Slab',
-        perFloorKN: perFloor,
-        totalKN: perFloor * floors,
+        perFloorKN: slabMissing == null ? perFloor : null,
+        totalKN: slabMissing == null ? perFloor * floors : null,
+        notComputed: slabMissing,
         source:
             '${_f(panelAreaM2)} m2 of net slab x '
             '${arealKNm2.toStringAsFixed(3)} kN/m2, over $floors floors',
@@ -322,8 +364,9 @@ class LoadChain {
       ),
       ChainStage(
         name: 'Beams',
-        perFloorKN: beamsPerFloor,
-        totalKN: beamsPerFloor * floors,
+        perFloorKN: slabMissing == null ? beamsPerFloor : null,
+        totalKN: slabMissing == null ? beamsPerFloor * floors : null,
+        notComputed: slabMissing,
         source:
             'the panels\' share by the 45 degree yield line, every beam, '
             'every line',
@@ -347,22 +390,27 @@ class LoadChain {
       ),
       ChainStage(
         name: 'Columns',
-        perFloorKN: columnTotalPerFloorKN,
-        totalKN: columnTotalPerFloorKN * floors,
+        perFloorKN: slabMissing == null ? columnTotalPerFloorKN : null,
+        totalKN: slabMissing == null ? columnTotalPerFloorKN * floors : null,
+        notComputed: slabMissing,
         source: 'the continuous beams\' reactions at their supports',
         kind: ChainSource.derived,
       ),
       ChainStage(
         name: 'Columns\' own weight',
         perFloorKN: 0,
-        totalKN: selfWeightKN,
+        totalKN: noSelfWeight == null ? selfWeightKN : null,
+        notComputed: noSelfWeight,
         source: 'each column, its section over its own length at 25 kN/m3',
         kind: ChainSource.derived,
       ),
       ChainStage(
         name: 'Footings',
         perFloorKN: 0,
-        totalKN: columnTotalBaseKN + selfWeightKN,
+        totalKN: noFootings != null || noSelfWeight != null
+            ? null
+            : columnTotalBaseKN + selfWeightKN,
+        notComputed: noFootings ?? noSelfWeight,
         source: 'each column\'s floors plus the column itself',
         kind: ChainSource.derived,
       ),
@@ -379,7 +427,10 @@ class LoadChain {
       ChainStage(
         name: 'Soil',
         perFloorKN: 0,
-        totalKN: soilTotalKN,
+        totalKN: noFootings != null || noSelfWeight != null
+            ? null
+            : soilTotalKN,
+        notComputed: noFootings ?? noSelfWeight,
         source: 'the bearing pressure under every footing',
         kind: ChainSource.derived,
       ),
@@ -392,10 +443,15 @@ class LoadChain {
   double get unfoundedBaseKN => noPathKN;
 
   /// The first stage's total against the last one's, in kN.
-  double get firstToLastKN {
+  /// Null when either end has no number: a difference against a missing stage
+  /// is not a difference, it is a hole with a number drawn over it.
+  double? get firstToLastKN {
     final s = stages;
-    if (s.isEmpty) return 0;
-    return s.last.totalKN - s.first.totalKN;
+    if (s.isEmpty) return null;
+    final first = s.first.totalKN;
+    final last = s.last.totalKN;
+    if (first == null || last == null) return null;
+    return last - first;
   }
 
   double get panelTotalKN => panelAreaM2 * arealKNm2;
@@ -451,14 +507,28 @@ class LoadChain {
 
   /// True when every edge's source holds as much as it sends, and the base
   /// total is accounted for.
-  bool get conserved =>
-      differenceKN.abs() <= toleranceKN && checks.every((c) => c.ok);
+  /// True only when every stage has a number and the arithmetic closes. A
+  /// chain with a hole in it is not conserved: the missing stage is the thing
+  /// to look at, and a zero difference across a hole is arithmetic, not a
+  /// result.
+  bool get complete => stages.every((s) => s.computed);
+
+  /// Null while the chain has a hole in it: a conservation check that passes
+  /// on two unknowns is worse than no check, and one that says "not conserved"
+  /// about a chain it could not finish is a false accusation. Neither answer is
+  /// true of an incomplete chain, so it has none.
+  bool? get conserved => complete
+      ? differenceKN.abs() <= toleranceKN && checks.every((c) => c.ok)
+      : null;
 
   /// True when the arithmetic closes and every column has something under it.
   /// [conserved] is the arithmetic alone: a chain whose columns stand on
   /// nothing is still balanced, and saying only that would be the wrong
   /// impression.
-  bool get closed => conserved && noPathKN <= toleranceKN;
+  bool? get closed {
+    final c = conserved;
+    return c == null ? null : c && noPathKN <= toleranceKN;
+  }
 
   /// One line per element that has something arriving and something leaving:
   /// the beam that takes from four panels and gives to two columns, the column
@@ -934,11 +1004,15 @@ class LoadChain {
     // is longer when the ground falls away, so its weight follows the length
     // the levels give it.
     final selfWeight = <String, double>{};
+    final noLength = <String>[];
     for (var i = 0; i < xs.length; i++) {
       for (var j = 0; j < ys.length; j++) {
         final id = columnId(i, j);
         final length = columnLengthsM[id];
-        if (length == null) continue;
+        if (length == null || length <= 0) {
+          noLength.add(id);
+          continue;
+        }
         final kn =
             model.columnSideM * model.columnSideM * length * concreteKnm3;
         if (kn <= 0) continue;
@@ -963,7 +1037,7 @@ class LoadChain {
             basis:
                 '${_f(model.columnSideM * 1000)} x '
                 '${_f(model.columnSideM * 1000)} mm over '
-                '${_f(columnLengthsM[column] ?? 0)} m at '
+                '${_f(columnLengthsM[column]!)} m at '
                 '${_f(concreteKnm3)} kN/m3',
           ),
         );
@@ -1076,6 +1150,7 @@ class LoadChain {
       wallKN: wallTotal,
       pilesPerFooting: pilesPerFooting,
       pileCapacityKN: pileCapacityKN,
+      columnsWithoutLength: noLength,
       loads: loads,
       lineBalances: lineBalances,
     );

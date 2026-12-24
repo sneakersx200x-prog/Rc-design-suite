@@ -63,9 +63,17 @@ void main() {
       columnLengthsM: {for (final c in m.columns) c.id: 16.729},
     );
     expect(chain.soilTotalKN, closeTo(0, 1e-9));
-    // The soil takes nothing, so the last stage is the first one less the
-    // whole of it: -11567.70 kN, not a rounding.
-    expect(chain.firstToLastKN, closeTo(-11567.7, 1e-6));
+    // The soil stage has no number at all now: nothing stands on it, so it is
+    // null with the reason, not a zero. A zero there would be a claim that the
+    // soil carries nothing, which is true here and false the moment a footing
+    // exists - the difference between "nothing arrives" and "nobody computed
+    // it" is the whole rule.
+    final soil = chain.stages.last;
+    expect(soil.name, 'Soil');
+    expect(soil.totalKN, isNull);
+    expect(soil.notComputed, contains('no footing'));
+    expect(chain.firstToLastKN, isNull);
+    // What the columns take with nothing under them is still named, to the kN.
     expect(chain.unfoundedBaseKN, closeTo(14168.625, 1e-6));
   });
 }

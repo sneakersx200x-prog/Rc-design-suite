@@ -13,10 +13,14 @@ import '../building_model.dart';
 /// With no project open the app's own default building is returned, which is
 /// what a screen with nothing to design has always opened on; the caller says so
 /// on screen the way the rest of the app does.
-BuildingModel projectModelForScreen(double wuKnm2) {
+BuildingModel projectModelForScreen(double? wuKnm2) {
   final project = AppState.instance.project;
   if (project == null) {
-    return BuildingModel(designLoadKnm2: wuKnm2, floors: 5, storeyHeightM: 3.1);
+    return BuildingModel(
+      designLoadKnm2: wuKnm2 ?? 0,
+      floors: 5,
+      storeyHeightM: 3.1,
+    );
   }
   final m = AppState.instance.model;
   return BuildingModel(

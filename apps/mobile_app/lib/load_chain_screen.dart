@@ -38,9 +38,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     final diff = chain.differenceKN;
     final conserved = chain.conserved;
     final unfounded = chain.noPathKN > LoadChain.toleranceKN;
-    final tone = !conserved
+    // A chain that could not be finished is neither balanced nor leaking: the
+    // screen says it cannot say yet, and points at the stage that is missing.
+    final tone = conserved == false
         ? context.palette.fail
-        : unfounded
+        : conserved == null || unfounded
         ? context.palette.review
         : context.palette.pass;
 
@@ -69,8 +71,10 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     return SheetScaffold(
       title: 'Load chain',
       subtitle: 'Slab to beam to column to soil',
-      stateWord: !conserved
+      stateWord: conserved == false
           ? 'LEAK'
+          : conserved == null
+          ? 'INCOMPLETE'
           : unfounded
           ? 'NO FOOTING'
           : 'BALANCED',
@@ -114,20 +118,25 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             'The tree, level by level',
             trailing: 'EVERY NUMBER SOURCED',
           ),
+          // A stage with no number prints "not computed" and why. Printing a
+          // zero would say the load is nothing, which is a different claim.
           for (final st in chain.stages)
             SheetValue(
               label: st.name,
-              value: st.totalKN.toStringAsFixed(2),
-              unit: 'kN',
-              source: st.perFloorKN > 0
-                  ? '${st.perFloorKN.toStringAsFixed(2)} kN a floor x '
+              value: st.computed ? st.totalKN!.toStringAsFixed(2) : '\u2014',
+              unit: st.computed ? 'kN' : '',
+              valueColor: st.computed ? null : context.palette.muted,
+              source: !st.computed
+                  ? 'not computed: ${st.notComputed ?? 'an input is missing'}'
+                  : (st.perFloorKN ?? 0) > 0
+                  ? '${st.perFloorKN!.toStringAsFixed(2)} kN a floor x '
                         '${chain.floors} floors \u00b7 ${st.source}'
                   : st.source,
             ),
           const SizedBox(height: 6),
           SheetValue(
             label: 'Slab against soil',
-            value: chain.firstToLastKN.toStringAsFixed(2),
+            value: chain.firstToLastKN?.toStringAsFixed(2) ?? '\u2014',
             unit: 'kN',
             state: 'THE DIFFERENCE',
             stateColor: context.palette.inkSoft,
@@ -232,7 +241,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             label: 'Difference, in less out',
             value: diff.toStringAsFixed(6),
             unit: 'kN',
-            state: conserved ? 'BALANCED' : 'LEAK',
+            state: conserved == null
+                ? 'NOT CHECKED'
+                : conserved
+                ? 'BALANCED'
+                : 'LEAK',
             stateColor: tone,
             source:
                 'slabs over ${chain.floors} floors + columns\' weight, less '

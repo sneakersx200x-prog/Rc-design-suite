@@ -103,7 +103,12 @@ void main() {
     expect(chain.beamWeightKN, closeTo(269.25, 1e-9));
     expect(chain.differenceKN, closeTo(0, 1e-9));
     expect(chain.noPathKN, closeTo(0, 1e-9));
-    expect(chain.conserved, isTrue);
+    // The panels balance to the kN. The chain is not "conserved" here: no
+    // column length was given, so the columns' own weight is not in it, and a
+    // chain missing an input is not a chain that passed - its stages say "not
+    // computed" and it is not called balanced.
+    expect(chain.complete, isFalse);
+    expect(chain.conserved, isNull);
   });
 
   test('a column with no footing is named, not dropped', () {
@@ -118,7 +123,9 @@ void main() {
     expect(chain.noPathKN, closeTo(12913.95 - 2994.3640625, 1e-6));
     expect(chain.soilTotalKN + chain.noPathKN, closeTo(12913.95, 1e-6));
     expect(chain.differenceKN, closeTo(0, 1e-6));
-    expect(chain.conserved, isTrue);
+    // Not conserved: no column length was given, so the columns' own weight is
+    // missing from the base and the chain says so rather than passing.
+    expect(chain.conserved, isNull);
   });
 
   test('a line\'s reactions are the solver\'s, and they add up to its load', () {
@@ -184,4 +191,61 @@ void main() {
     final toFooting = chain.leavingFrom('C1').single;
     expect(toFooting.loadKN, closeTo(429.89140625000005, 1e-9));
   });
+  _completenessTests(model, allFootings);
+}
+
+// The rule the whole chain follows: an input that is not there makes the
+// stages that need it null, and a null stage is never called balanced.
+void _completenessTests(
+  BuildingModel Function({double w, int floors}) model,
+  List<ChainFooting> Function(BuildingModel) allFootings,
+) {
+  test('with every length given, the chain is complete and conserved', () {
+    final m = model();
+    final chain = LoadChain.build(
+      m,
+      footings: allFootings(m),
+      columnLengthsM: {for (final c in m.columns) c.id: 16.729},
+    );
+    expect(chain.complete, isTrue);
+    expect(chain.conserved, isTrue);
+    expect(chain.stages.every((s) => s.totalKN != null), isTrue);
+  });
+
+  test('without the lengths, the stages that need them are null', () {
+    final m = model();
+    final chain = LoadChain.build(m, footings: allFootings(m));
+    final stages = {for (final s in chain.stages) s.name: s};
+    expect(chain.complete, isFalse);
+    expect(chain.conserved, isNull);
+    expect(stages["Columns' own weight"]!.totalKN, isNull);
+    expect(stages["Columns' own weight"]!.notComputed, contains('no length'));
+    expect(stages['Footings']!.totalKN, isNull);
+    expect(stages['Soil']!.totalKN, isNull);
+    // The stages that do not need a length still have their numbers.
+    expect(stages['Slab']!.totalKN, isNotNull);
+    expect(stages['Columns']!.totalKN, isNotNull);
+  });
+
+  test(
+    'no slab load, no chain: the first stage is null and so is the last',
+    () {
+      final m = BuildingModel(
+        xSpans: const [5, 5, 5],
+        ySpans: const [6, 6],
+        designLoadKnm2: 0,
+        floors: 5,
+      );
+      final chain = LoadChain.build(
+        m,
+        footings: allFootings(m),
+        columnLengthsM: {for (final c in m.columns) c.id: 16.729},
+      );
+      final stages = {for (final s in chain.stages) s.name: s};
+      expect(stages['Slab']!.totalKN, isNull);
+      expect(stages['Slab']!.notComputed, contains('areal load'));
+      expect(stages['Beams']!.totalKN, isNull);
+      expect(chain.conserved, isNull);
+    },
+  );
 }

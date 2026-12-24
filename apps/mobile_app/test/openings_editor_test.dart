@@ -14,6 +14,8 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('openings test');
+    // The soil stage hangs off the column length, which hangs off the survey.
+    enterSurvey();
     AppState.instance.setOpenings(const []);
     final before = AppState.instance.loadChain;
     expect(before.openingAreaM2, closeTo(0, 1e-9));
@@ -55,6 +57,7 @@ void main() {
     tester,
   ) async {
     AppState.instance.startProjectIfNone('slope test');
+    enterSurvey();
     AppState.instance.touch('levels', 'slopeX', 0.0);
     expect(
       AppState.instance.levels.columnLengthAt(0, 0),

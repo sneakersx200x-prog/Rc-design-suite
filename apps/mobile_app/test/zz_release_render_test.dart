@@ -65,8 +65,10 @@ void main() {
         designLoadKnm2: 12.853,
       );
       AppState.instance.touch('slab', 'thickness', 175.0);
-      AppState.instance.setLoad('tSlab', 175);
-      AppState.instance.setLoad('live', 3.5);
+      // The slab's thickness is the model's one number, and the seven loads are
+      // his: a project with none of them has no design load.
+      AppState.instance.touch('model', 'slabThicknessM', 0.175);
+      enterLoads(live: 3.5);
       await AppState.instance.flush();
       AppState.instance.touch('app', 'language', 'en');
       AppState.instance.touch('app', 'theme', 'light');

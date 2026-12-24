@@ -94,6 +94,19 @@ class Project {
     return v is T ? v : null;
   }
 
+  /// Whether this project holds a value at all.
+  ///
+  /// The difference between "he entered 12.500" and "the app opened on 12.500"
+  /// is the difference between a datum and a default, and a level computed on a
+  /// default is a level nobody set. A screen that needs the distinction asks
+  /// this instead of comparing the number to the default.
+  bool has(String module, String key) {
+    final m = modules[module];
+    if (m == null || !m.containsKey(key)) return false;
+    final v = m[key];
+    return v != null;
+  }
+
   double number(String module, String key, double fallback) {
     final v = modules[module]?[key];
     if (v is num) return v.toDouble();
@@ -108,6 +121,13 @@ class Project {
       if (out.isNotEmpty) return out;
     }
     return fallback;
+  }
+
+  /// Takes a key out of the project, so [has] answers false for it again.
+  /// An emptied field is an input he withdrew, not an input of zero.
+  void clear(String module, String key) {
+    modules[module]?.remove(key);
+    modified = DateTime.now();
   }
 
   void setValue(String module, String key, Object? value) {

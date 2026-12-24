@@ -78,8 +78,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
   // The project's loads, not the workbook's reference ones: the reference is
   // what a project with nothing typed opens on, and the app says so on the
   // loads screen. Reading it here made every slab design the same building.
-  LoadsResult get _loads => computeLoads(AppState.instance.loadsInputs);
-  double get _wu => _loads.ultimate;
+  LoadsResult? get _loads => AppState.instance.loadsResult;
+
+  /// Null while a load is missing: a slab designed on a load the project does
+  /// not have is a slab nobody asked for. The screen says which box is empty
+  /// instead of designing on the app's own number.
+  double? get _wu => _loads?.ultimate;
 
   // The project's building: its spans, its floors and its storey heights. Five
   // storeys at 3.1 m were written into this getter, so a seven-storey project
@@ -96,7 +100,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// The live load this project carries, for the sentences that quote the
   /// clause's limit against it. It was "2" written into the prose, which was the
   /// default building's live load and not the project's.
-  double get _live => AppState.instance.loadsInputs.live;
+  double? get _live => AppState.instance.loadsInputs.live;
 
   /// The widest bay on the screen and its long-to-short ratio, read from the
   /// panels rather than written into the sentence.
@@ -199,8 +203,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
             const SizedBox(width: 14),
             Expanded(
               child: Text(
-                tr('load {0} kN/m2, from the Loads screen')
-                    .replaceAll('{0}', sym(_wu.toStringAsFixed(2))),
+                _wu == null
+                    ? tr(
+                        'no design load: a load is missing on the Loads screen',
+                      )
+                    : tr('load {0} kN/m2, from the Loads screen')
+                          .replaceAll('{0}', sym(_wu!.toStringAsFixed(2))),
                 style: MTypeSheet.of(context).meta
                     .copyWith(fontFamily: 'Manrope'),
               ),
@@ -240,7 +248,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   .replaceAll("{1}", sym(_widestLong.toStringAsFixed(1)))
                   .replaceAll("{2}", sym(_widestRatio.toStringAsFixed(2)))
                   .replaceAll("{3}", sym(panels.length.toString()))
-                  .replaceAll("{4}", sym(_live.toStringAsFixed(2))),
+                  .replaceAll(
+                    "{4}",
+                    sym(_live?.toStringAsFixed(2) ?? '\u2014'),
+                  ),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -305,6 +316,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// The panel's two-way design, from the same engine call the screen uses.
   TwoWayDesign? _twoWayDesign(PanelNode p, double thickness) {
     if (_missing.isNotEmpty) return null;
+    final wu = _wu;
+    if (wu == null) return null;
     final v = _values;
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
@@ -314,9 +327,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
     return designTwoWaySolid(
       shortSpan: short,
       longSpan: long,
-      wuKnm2: _wu,
-      wDeadKnm2: _loads.deadFloor,
-      wLiveKnm2: _loads.liveFloor,
+      wuKnm2: wu,
+      wDeadKnm2: _loads!.deadFloor,
+      wLiveKnm2: _loads!.liveFloor,
       // The project's values, read once: this screen used to design every
       // project on 30/400/20/10 whatever the project held.
       fcu: v.fcu!,
@@ -480,12 +493,16 @@ class _SlabPanelListState extends State<SlabPanelList> {
         return '${p.id}: L/t ${tw.ltRatio.toStringAsFixed(1)} at '
             '${thickness.toStringAsFixed(0)} mm';
       }
+      final wu = _wu;
+      if (wu == null) {
+        return '${p.id}: no design load, a load is missing on the Loads screen';
+      }
       final c = panelContinuity(p, _model.panels);
       final v = _values;
       final r = designOneWayPanel(
         spanM: short,
         otherSpanM: long,
-        wu: _wu,
+        wu: wu,
         fcu: v.fcu!,
         fy: v.fy!,
         thickness: thickness,
@@ -580,12 +597,14 @@ class _SlabPanelListState extends State<SlabPanelList> {
     // panel and nothing else - while its thickness was checked at the
     // continuity the panels beside it actually give, so one panel had two
     // answers and the design was not the one the badge described.
+    final wu = _wu;
+    if (wu == null) return ElementStatus.invalid;
     final c = panelContinuity(p, _model.panels);
     final v = _values;
     final r = designOneWayPanel(
       spanM: short,
       otherSpanM: long,
-      wu: _wu,
+      wu: wu,
       fcu: v.fcu!,
       fy: v.fy!,
       thickness: thickness,
@@ -688,6 +707,41 @@ class _SlabPanelListState extends State<SlabPanelList> {
     );
   }
 
+  /// A panel row that prints its name and why it was not designed. No numbers:
+  /// a moment computed from a strength or a load nobody entered is a number
+  /// that looks designed.
+  Widget _notDesigned(
+    BuildContext context,
+    PanelNode p,
+    double lx,
+    double ly,
+    String reason,
+  ) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${p.id}  ${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m',
+          style: MTypeSheet.of(context).value.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          reason,
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            color: context.palette.fail,
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget _panelRow(PanelNode p, int index, double thickness) {
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
@@ -726,12 +780,24 @@ class _SlabPanelListState extends State<SlabPanelList> {
     }
     // The same continuity the badge is computed from, so the row and the word
     // above it describe one design.
+    final wu = _wu;
+    if (wu == null) {
+      return _notDesigned(
+        context,
+        p,
+        lx,
+        ly,
+        trf('not designed: the Loads screen has no {0}', [
+          AppState.instance.loadsInputs.missing.join(', '),
+        ]),
+      );
+    }
     final c = panelContinuity(p, _model.panels);
     final v = _values;
     final r = designOneWayPanel(
       spanM: short,
       otherSpanM: long,
-      wu: _wu,
+      wu: wu,
       fcu: v.fcu!,
       fy: v.fy!,
       thickness: thickness,
@@ -1021,7 +1087,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       d.mPosLongTable.toStringAsFixed(2),
       d.asPosShort.toStringAsFixed(0),
       d.asPosLong.toStringAsFixed(0),
-      _live.toStringAsFixed(2),
+      _live?.toStringAsFixed(2) ?? '\u2014',
     ];
     for (var i = 0; i < values.length; i++) {
       out = out.replaceAll('{$i}', sym(values[i]));

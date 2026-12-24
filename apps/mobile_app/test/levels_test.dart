@@ -1,6 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/levels.dart';
+import 'package:astruct/levels_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app_frame.dart';
+
+// His survey, at his sheet's numbers, stated by the test: the app no longer
+// opens on them, so a test that wants a building with levels enters them.
+const hisSurvey = LevelsInput(
+  benchmarkLevelM: 12.500,
+  backsightM: 1.420,
+  points: [
+    SurveyPoint(
+      label: 'Natural ground',
+      readingM: 2.315,
+      role: SurveyRole.naturalGround,
+    ),
+    SurveyPoint(
+      label: 'Ground floor slab',
+      readingM: 1.905,
+      role: SurveyRole.groundFloor,
+    ),
+  ],
+  foundingDepthM: 1.500,
+  groundSlopeX: 0.0,
+  groundSlopeY: 0.0,
+);
 
 // The arithmetic is worked by hand on the defaults, not read back from the
 // engine: a test that asks the code what the code does proves nothing. The
@@ -8,7 +35,7 @@ import 'package:astruct/levels.dart';
 void main() {
   _closureTests();
   Levels defaults({LevelsInput? input}) => Levels(
-    input: input ?? const LevelsInput(),
+    input: input ?? hisSurvey,
     floors: 5,
     heightsM: const [3.1, 3.1, 3.1, 3.1, 3.1],
     slabThicknessM: 0.14,
@@ -49,11 +76,31 @@ void main() {
 
   test('moving the benchmark moves every level by the same amount', () {
     final before = defaults();
-    final after = defaults(input: const LevelsInput(benchmarkLevelM: 13.000));
+    final after = defaults(
+      input: const LevelsInput(
+        benchmarkLevelM: 13.000,
+        backsightM: 1.420,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 2.315,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 1.905,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+        foundingDepthM: 1.500,
+        groundSlopeX: 0.0,
+        groundSlopeY: 0.0,
+      ),
+    );
     // The benchmark moved 0.5 m, so every level is 0.5 m higher and none of
     // the differences between them moves at all.
     expect(
-      after.instrumentHeightM - before.instrumentHeightM,
+      after.instrumentHeightM! - before.instrumentHeightM!,
       closeTo(0.5, 1e-9),
     );
     expect(after.naturalGroundM! - before.naturalGroundM!, closeTo(0.5, 1e-9));
@@ -72,6 +119,11 @@ void main() {
   test('a survey with no ground floor reading has no ground floor', () {
     final l = defaults(
       input: const LevelsInput(
+        benchmarkLevelM: 12.500,
+        backsightM: 1.420,
+        foundingDepthM: 1.500,
+        groundSlopeX: 0.0,
+        groundSlopeY: 0.0,
         points: [
           SurveyPoint(
             label: 'Natural ground',
@@ -92,6 +144,11 @@ void main() {
   test('a floor below the ground is a failure, not a rounding', () {
     final l = defaults(
       input: const LevelsInput(
+        benchmarkLevelM: 12.500,
+        backsightM: 1.420,
+        foundingDepthM: 1.500,
+        groundSlopeX: 0.0,
+        groundSlopeY: 0.0,
         points: [
           SurveyPoint(
             label: 'Natural ground',
@@ -137,12 +194,14 @@ void main() {
       storeyHeightM: 3.4,
       slabThicknessM: 0.16,
     );
-    final l = Levels.of(model);
+    final l = Levels.of(model, input: hisSurvey);
     // 12.015 + 3 x 3.4 = 22.215
     expect(l.storeyLevelM(3), closeTo(22.215, 1e-9));
     // 22.215 - 0.16 = 22.055
     expect(l.soffitOfM(3), closeTo(22.055, 1e-9));
   });
+  _missingReadingTests();
+  _benchmarkEnteredTests();
 }
 
 // The closure check is a check, not a caption.
@@ -154,7 +213,7 @@ void main() {
 void _closureTests() {
   test('every storey sits its own height above the one below it', () {
     final levels = Levels(
-      input: const LevelsInput(),
+      input: hisSurvey,
       floors: 4,
       heightsM: const [3.1, 2.9, 3.3, 3.0],
       slabThicknessM: 0.14,
@@ -180,5 +239,214 @@ void _closureTests() {
     );
     expect(check.ok, isTrue);
     expect(check.detail, contains('against the sum of the heights'));
+  });
+}
+
+// A missing reading is not a level. The chain rule holds here too: a point with
+// no reading gives null, and every level that hangs off it gives null, with the
+// reason in the source line the screen prints.
+void _missingReadingTests() {
+  test('a reading of zero is no reading, and the levels below it are null', () {
+    final levels = Levels(
+      input: const LevelsInput(
+        benchmarkLabel: 'BM1',
+        benchmarkLevelM: 12.5,
+        backsightM: 1.42,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 0,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 0,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+        foundingDepthM: 1.5,
+      ),
+      floors: 3,
+      heightsM: const [3.1, 3.1, 3.1],
+      slabThicknessM: 0.14,
+      footingThicknessM: 0.714,
+    );
+    // The instrument is still known: the benchmark and the backsight are both
+    // entered, and nothing else depends on the staff.
+    expect(levels.instrumentHeightM, closeTo(13.92, 1e-9));
+    expect(levels.naturalGroundM, isNull);
+    expect(levels.groundFloorM, isNull);
+    expect(levels.bottomOfFootingM, isNull);
+    expect(levels.topOfFootingM, isNull);
+    expect(levels.storeyLevelM(1), isNull);
+    expect(levels.roofLevelM, isNull);
+    expect(levels.excavationDepthM, isNull);
+    expect(levels.columnLengthAt(0, 0), isNull);
+
+    final byName = {for (final e in levels.schedule()) e.name: e};
+    expect(byName['Natural ground']!.levelM, isNull);
+    expect(byName['Natural ground']!.source, contains('no reading'));
+    expect(byName['Bottom of footing']!.levelM, isNull);
+    expect(byName['Bottom of footing']!.source, contains('no ground floor'));
+    expect(byName['Storey 1 top']!.levelM, isNull);
+    expect(byName['Storey 1 top']!.source, contains('no datum'));
+  });
+
+  test('one reading missing does not take the other with it', () {
+    final levels = Levels(
+      input: const LevelsInput(
+        benchmarkLevelM: 12.5,
+        backsightM: 1.42,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 2.315,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 0,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+      ),
+      floors: 2,
+      heightsM: const [3.1, 3.1],
+      slabThicknessM: 0.14,
+      footingThicknessM: 0.714,
+    );
+    expect(levels.naturalGroundM, closeTo(11.605, 1e-9));
+    expect(levels.groundFloorM, isNull);
+    expect(levels.bottomOfFootingM, isNull);
+    // The dig depth needs both ends, so it is null as well.
+    expect(levels.excavationDepthM, isNull);
+  });
+}
+
+// A datum the app opened on is not a datum he set.
+void _benchmarkEnteredTests() {
+  test('no benchmark entered: no instrument height and no levels', () {
+    final levels = Levels(
+      input: const LevelsInput(backsightM: 1.420),
+      floors: 2,
+      heightsM: const [3.1, 3.1],
+      slabThicknessM: 0.14,
+      footingThicknessM: 0.714,
+    );
+    expect(levels.instrumentHeightM, isNull);
+    expect(levels.naturalGroundM, isNull);
+    expect(levels.groundFloorM, isNull);
+    expect(levels.storeyLevelM(1), isNull);
+    final byName = {for (final e in levels.schedule()) e.name: e};
+    expect(byName['Benchmark BM1']!.levelM, isNull);
+    expect(byName['Benchmark BM1']!.source, contains('not entered'));
+    expect(byName['Instrument height']!.levelM, isNull);
+    expect(byName['Instrument height']!.source, contains('no benchmark'));
+  });
+
+  test('the app writes the level he types and then the schedule runs', () {
+    AppState.instance.startProjectIfNone('benchmark test');
+    // A new project has not written the mark's level, so the schedule is null.
+    expect(AppState.instance.levels.instrumentHeightM, isNull);
+    AppState.instance.touch('levels', 'bmLevel', 12.5);
+    // The mark has a level now, but the instrument still has none: the
+    // backsight is a reading he takes, and the app does not take it for him.
+    expect(AppState.instance.levels.instrumentHeightM, isNull);
+    AppState.instance.touch('levels', 'backsight', 1.420);
+    final levels = AppState.instance.levels;
+    expect(levels.instrumentHeightM, isNotNull);
+    expect(levels.instrumentHeightM, closeTo(13.92, 1e-9));
+  });
+
+  testWidgets('the site is flat in one tap, and the screen keeps saying so', (
+    tester,
+  ) async {
+    AppState.instance.startProjectIfNone('flat site test');
+    for (final k in [
+      'bmLevel',
+      'backsight',
+      'nglReading',
+      'fflReading',
+      'foundingDepth',
+      'slopeX',
+      'slopeY',
+    ]) {
+      AppState.instance.clearInput('levels', k);
+    }
+    // Everything entered except the fall of the ground.
+    enterSurvey(slopeX: 0, slopeY: 0);
+    AppState.instance.clearInput('levels', 'slopeX');
+    AppState.instance.clearInput('levels', 'slopeY');
+    // The one reading is at one point: away from it the ground is unknown.
+    expect(AppState.instance.levels.naturalGroundAt(15, 0), isNull);
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const LevelsScreen()));
+    await tester.pumpAndSettle();
+
+    final offer = find.textContaining('tap to say so');
+    await tester.scrollUntilVisible(
+      offer,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    // The project holds no fall yet, so the block is the offer, not the record.
+    expect(find.text('The site is flat'), findsNothing);
+
+    await tester.tap(offer);
+    await tester.pumpAndSettle();
+
+    // He said flat, and what he said is what the project holds.
+    expect(AppState.instance.levelsInput.groundSlopeX, 0.0);
+    expect(AppState.instance.levelsInput.groundSlopeY, 0.0);
+    expect(
+      AppState.instance.levels.naturalGroundAt(15, 0),
+      closeTo(AppState.instance.levels.naturalGroundM!, 1e-9),
+    );
+    // And the screen says the flat site is his decision, not the app's.
+    expect(find.text('The site is flat'), findsOneWidget);
+    expect(find.textContaining('because he said so'), findsOneWidget);
+    // The write is scheduled, not immediate: let it land before the test ends.
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('every survey box is empty until he fills it, and a box he empties '
+      'takes its level away', () {
+    AppState.instance.startProjectIfNone('empty boxes test');
+    // The project is shared by every test in this file, so the survey is taken
+    // back out first: this test is about a project with nothing entered.
+    for (final k in [
+      'bmLevel',
+      'backsight',
+      'nglReading',
+      'fflReading',
+      'foundingDepth',
+      'slopeX',
+      'slopeY',
+    ]) {
+      AppState.instance.clearInput('levels', k);
+    }
+    final i = AppState.instance.levelsInput;
+    expect(i.benchmarkLevelM, isNull);
+    expect(i.backsightM, isNull);
+    expect(i.points.every((p) => p.readingM == null), isTrue);
+    expect(i.foundingDepthM, isNull);
+    expect(i.groundSlopeX, isNull);
+    expect(i.groundSlopeY, isNull);
+    // The ground at a point away from the reading needs the fall of the site.
+    expect(AppState.instance.levels.naturalGroundAt(15, 0), isNull);
+
+    enterSurvey();
+    expect(AppState.instance.levels.columnLengthAt(0, 0), isNotNull);
+
+    // Emptying one field puts that input back to unknown, and the number that
+    // hangs off it goes with it.
+    AppState.instance.clearInput('levels', 'foundingDepth');
+    expect(AppState.instance.levelsInput.foundingDepthM, isNull);
+    expect(AppState.instance.levels.bottomOfFootingM, isNull);
+    expect(AppState.instance.levels.columnLengthAt(0, 0), isNull);
   });
 }

@@ -59,7 +59,14 @@ class _LevelsScreenState extends State<LevelsScreen> {
   void _text(String key, String v) =>
       (_edits[key] ??= TextEditingController()).text = v;
 
-  void _number(String key, double v) {
+  /// A field as the project holds it. An input he has not entered is an empty
+  /// box, not the app's opening value: a box showing 12.500 while the schedule
+  /// says "not read" is the screen contradicting the engine.
+  void _number(String key, double? v) {
+    if (v == null) {
+      _text(key, '');
+      return;
+    }
     final text = v == v.roundToDouble() && v.abs() < 1e6
         ? v.toStringAsFixed(0)
         : v.toStringAsFixed(3);
@@ -70,10 +77,35 @@ class _LevelsScreenState extends State<LevelsScreen> {
     if (key == 'bmLabel') {
       AppState.instance.touch('levels', key, raw);
     } else {
+      // An emptied field is an input he took away, not one he kept: the key
+      // leaves the project, the level that hangs off it goes null, and the list
+      // says which line is missing. A field that does not parse at all is left
+      // alone - that is a half-typed number, not a decision.
+      if (raw.trim().isEmpty) {
+        AppState.instance.clearInput('levels', key);
+        setState(() {});
+        return;
+      }
       final v = parseNumber(raw);
       if (v == null) return;
       AppState.instance.touch('levels', key, v);
     }
+    setState(() {});
+  }
+
+  /// "The site is flat" as one tap.
+  ///
+  /// The fall of the ground is his fact about his site, so it is not the app's
+  /// to assume: it opens empty, and every level away from the one reading is
+  /// unknown until he says which it is. Saying it takes one tap rather than two
+  /// zeros typed by hand, and the tap leaves a mark on the screen - the block
+  /// keeps saying that he said flat, so a project shows a decision instead of
+  /// an assumption that looks the same.
+  void _sayTheSiteIsFlat() {
+    AppState.instance.touch('levels', 'slopeX', 0.0);
+    AppState.instance.touch('levels', 'slopeY', 0.0);
+    _edits['slopeX']?.text = '0';
+    _edits['slopeY']?.text = '0';
     setState(() {});
   }
 
@@ -122,7 +154,9 @@ class _LevelsScreenState extends State<LevelsScreen> {
           label: r.$1,
           value: levelText(tops[r.$1]),
           unit: 'm',
-          source: 'bottom of footing + ${(r.$2 / 1000).toStringAsFixed(3)}',
+          source: l.bottomOfFootingM == null
+              ? 'no bottom of footing yet'
+              : 'bottom of footing + ${(r.$2 / 1000).toStringAsFixed(3)}',
         ),
     ];
   }
@@ -215,15 +249,26 @@ class _LevelsScreenState extends State<LevelsScreen> {
             onChanged: (v) => _write('slopeY', v),
             source: 'the footing under each column sits at its own ground',
           ),
+          _FlatSite(
+            stated: l.input.groundSlopeX == 0 && l.input.groundSlopeY == 0,
+            onTap: _sayTheSiteIsFlat,
+          ),
           const SizedBox(height: 6),
           const SectionLabel('What the readings give', trailing: 'OWN ENGINE'),
           SheetValue(
             label: 'Instrument height',
             value: levelText(l.instrumentHeightM),
             unit: 'm',
-            source:
-                '${l.input.benchmarkLabel} ${levelText(l.input.benchmarkLevelM)} '
-                '+ backsight ${readingText(l.input.backsightM)}',
+            // The line under the number says how it was got, and when it
+            // cannot be got it says which of the two inputs is missing instead
+            // of printing two dashes and calling it arithmetic.
+            source: l.input.benchmarkLevelM == null
+                ? 'no level set on ${l.input.benchmarkLabel} yet'
+                : l.input.backsightM == null
+                ? 'no backsight on ${l.input.benchmarkLabel} yet'
+                : '${l.input.benchmarkLabel} '
+                      '${levelText(l.input.benchmarkLevelM)} + backsight '
+                      '${readingText(l.input.backsightM)}',
           ),
           SheetValue(
             label: 'Natural ground level',
@@ -488,4 +533,80 @@ class _SectionPainter extends CustomPainter {
       old.levels.input.foundingDepthM != levels.input.foundingDepthM ||
       old.ink != ink ||
       old.paper != paper;
+}
+
+/// The one tap that says the site is flat.
+///
+/// Two zeros typed into two boxes is the same fact, but a tap is a decision he
+/// can see he made: the block stays on the screen afterwards and says so. When
+/// the slopes are still empty it is the offer; when they are zero it is the
+/// record of his answer.
+class _FlatSite extends StatelessWidget {
+  const _FlatSite({required this.stated, required this.onTap});
+
+  /// Whether the project already holds a flat site, entered by him.
+  final bool stated;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = stated ? context.palette.inkSoft : MColors.blue500;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 2),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: color.withValues(alpha: stated ? 0.05 : 0.14),
+            border: Border.all(color: color.withValues(alpha: 0.6)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                stated ? Icons.check_circle_outline : Icons.horizontal_rule,
+                size: 16,
+                color: color,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      stated
+                          ? 'The site is flat'
+                          : 'The site is flat: tap to say so',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      stated
+                          ? 'his call, not the app\'s: the fall is 0 in both '
+                                'directions because he said so'
+                          : 'the fall of the ground is his: until he says, '
+                                'every level away from the reading is unknown',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 9.5,
+                        color: context.palette.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

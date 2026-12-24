@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
@@ -53,4 +54,62 @@ Widget appFrame(Widget home, {Brightness brightness = Brightness.dark}) {
     ),
     home: home,
   );
+}
+
+/// The survey the engineer enters, at his sheet's numbers.
+///
+/// A project opens with no benchmark. The mark's level, its backsight and the
+/// two readings are his inputs now: until he types them the instrument height
+/// is unknown and every level that hangs off it is null, because a datum the
+/// app opened on is not a datum he set. A test that needs a building with
+/// levels enters the survey here. These are the numbers the app used to open
+/// on - BM1 +12.500, backsight 1.420, ground 2.315, finished floor 1.905 - so
+/// the figures the suite already holds (HI +13.920, NGL +11.605, FFL +12.015,
+/// column length 16.696) are the same figures.
+void enterSurvey({
+  double bmLevel = 12.5,
+  double backsight = 1.420,
+  double nglReading = 2.315,
+  double fflReading = 1.905,
+  double foundingDepth = 1.500,
+  double slopeX = 0.0,
+  double slopeY = 0.0,
+}) {
+  AppState.instance.touch('levels', 'bmLevel', bmLevel);
+  AppState.instance.touch('levels', 'backsight', backsight);
+  AppState.instance.touch('levels', 'nglReading', nglReading);
+  AppState.instance.touch('levels', 'fflReading', fflReading);
+  // The depth the footings found and the fall of the site are his too, and
+  // they are what the bottom of the footing and every column length hang off.
+  // A flat site is a fact he states, not one the app assumes.
+  AppState.instance.touch('levels', 'foundingDepth', foundingDepth);
+  AppState.instance.touch('levels', 'slopeX', slopeX);
+  AppState.instance.touch('levels', 'slopeY', slopeY);
+}
+
+/// The seven loads he enters, at his file's values.
+///
+/// A project opens with no loads now: the seven are his facts, so until he
+/// types them there is no design load and the slabs and beams refuse with a
+/// reason instead of designing on the app's own numbers. A test that needs a
+/// building designed enters them here. These are the numbers his workbook
+/// holds, so the figures the suite already holds do not move.
+void enterLoads({
+  double gConc = 25,
+  double finishes = 1.995,
+  double plaster = 0.4,
+  double partitions = 1,
+  double extra = 0,
+  double roofFinishes = 2,
+  double live = 2,
+  double roofLive = 2,
+}) {
+  AppState.instance.touch('loads', 'gConc', gConc);
+  AppState.instance.touch('loads', 'finishes', finishes);
+  AppState.instance.touch('loads', 'plaster', plaster);
+  AppState.instance.touch('loads', 'partitions', partitions);
+  AppState.instance.touch('loads', 'extra', extra);
+  AppState.instance.touch('loads', 'roofFinishes', roofFinishes);
+  AppState.instance.touch('loads', 'live', live);
+  AppState.instance.touch('loads', 'roofLive', roofLive);
 }

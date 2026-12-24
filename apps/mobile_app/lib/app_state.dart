@@ -258,7 +258,7 @@ class AppState {
     required List<double> ySpans,
     required int floors,
     required double storeyHeightM,
-    required double designLoadKnm2,
+    double? designLoadKnm2,
     List<double>? storeyHeights,
     List<double>? stair,
     double? columnSideM,
@@ -286,7 +286,11 @@ class AppState {
     if (slabThicknessM != null) {
       p.setValue('model', 'slabThicknessM', slabThicknessM);
     }
-    p.setValue('model', 'designLoadKnm2', designLoadKnm2);
+    // Written only when the loads gave one: a project with no loads keeps no
+    // design load rather than an old one.
+    if (designLoadKnm2 != null) {
+      p.setValue('model', 'designLoadKnm2', designLoadKnm2);
+    }
     store.saveSoon(p);
     _bump();
   }
@@ -325,6 +329,10 @@ class AppState {
 
   double number(String module, String key, double fallback) =>
       project?.number(module, key, fallback) ?? fallback;
+
+  /// True when the project holds this input: entered, not defaulted.
+  bool hasInput(String module, String key) =>
+      project?.has(module, key) ?? false;
 
   List<double> numbers(String module, String key, List<double> fallback) =>
       project?.numbers(module, key, fallback) ?? fallback;
@@ -372,26 +380,33 @@ class AppState {
   /// writes them, and [levels] reads them, so a benchmark he moved is a
   /// benchmark every drawing follows.
   LevelsInput get levelsInput {
+    // Every number here is his or it is nothing. A project opens with no
+    // survey, so each field is read only when the project holds it: the app's
+    // own opening values are not a survey, and a level computed off them is a
+    // level nobody set. The screen shows the empty box and the list says which
+    // line is missing.
+    double? entered(String key) =>
+        hasInput('levels', key) ? number('levels', key, 0) : null;
     final points = <SurveyPoint>[
       SurveyPoint(
         label: 'Natural ground',
-        readingM: number('levels', 'nglReading', 2.315),
+        readingM: entered('nglReading'),
         role: SurveyRole.naturalGround,
       ),
       SurveyPoint(
         label: 'Ground floor slab',
-        readingM: number('levels', 'fflReading', 1.905),
+        readingM: entered('fflReading'),
         role: SurveyRole.groundFloor,
       ),
     ];
     return LevelsInput(
       benchmarkLabel: text('levels', 'bmLabel', 'BM1'),
-      benchmarkLevelM: number('levels', 'bmLevel', 12.500),
-      backsightM: number('levels', 'backsight', 1.420),
+      benchmarkLevelM: entered('bmLevel'),
+      backsightM: entered('backsight'),
       points: points,
-      foundingDepthM: number('levels', 'foundingDepth', 1.500),
-      groundSlopeX: number('levels', 'slopeX', 0.0),
-      groundSlopeY: number('levels', 'slopeY', 0.0),
+      foundingDepthM: entered('foundingDepth'),
+      groundSlopeX: entered('slopeX'),
+      groundSlopeY: entered('slopeY'),
     );
   }
 
@@ -580,20 +595,33 @@ class AppState {
   /// was typed on.
   LoadsInputs get loadsInputs {
     final r = referenceLoadsInputs();
+    // Each of the seven is his or it is nothing: a project opens with no
+    // loads, so a field is read only when the project holds it. The factors
+    // and the slab's thickness are not read here at all - the factors are the
+    // code's constants, and the thickness is the model's one number.
+    double? entered(String key) =>
+        hasInput('loads', key) ? number('loads', key, 0) : null;
     return LoadsInputs(
       gConc: number('loads', 'gConc', r.gConc),
-      tSlab: number('loads', 'tSlab', r.tSlab),
-      finishes: number('loads', 'finishes', r.finishes),
-      plaster: number('loads', 'plaster', r.plaster),
-      partitions: number('loads', 'partitions', r.partitions),
-      extra: number('loads', 'extra', r.extra),
-      roofFinishes: number('loads', 'roofFinishes', r.roofFinishes),
-      live: number('loads', 'live', r.live),
-      roofLive: number('loads', 'roofLive', r.roofLive),
-      gammaD: number('loads', 'gammaD', r.gammaD),
-      gammaL: number('loads', 'gammaL', r.gammaL),
+      tSlab: number('model', 'slabThicknessM', 0.14) * 1000,
+      finishes: entered('finishes'),
+      plaster: entered('plaster'),
+      partitions: entered('partitions'),
+      extra: entered('extra'),
+      roofFinishes: entered('roofFinishes'),
+      live: entered('live'),
+      roofLive: entered('roofLive'),
     );
   }
+
+  /// The slab's thickness in millimetres, from the model's one number. The
+  /// loads screen used to hold a second copy of it, in mm, which is the same
+  /// thickness with two homes and two answers.
+  double get slabThicknessMm => number('model', 'slabThicknessM', 0.14) * 1000;
+
+  /// The loads the engine computed, or null while one of his seven inputs is
+  /// missing. Everything that prints a design load asks this first.
+  LoadsResult? get loadsResult => computeLoads(loadsInputs);
 
   /// The sections and loads he typed on the column cards, as the engine takes
   /// them: `C8-G1:b`, `C8-G1:h`, `C8-G1:pu`.
@@ -656,6 +684,18 @@ class AppState {
     final p = project;
     if (p == null) return;
     p.setValue(module, key, value);
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
+  /// Takes an input back out of the project: the field was emptied, so the
+  /// project no longer holds it and every number computed from it is unknown
+  /// again. Writing zero instead would leave a zero standing where a decision
+  /// used to be.
+  void clearInput(String module, String key) {
+    final p = project;
+    if (p == null) return;
+    p.clear(module, key);
     store.saveSoon(p);
     valueRevision.value++;
   }

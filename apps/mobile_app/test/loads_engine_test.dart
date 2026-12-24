@@ -27,7 +27,7 @@ void main() {
     final inputs = workbookLoads(wb);
     expect(inputs, isNotNull, reason: 'one of the input cells is not stored');
 
-    final mine = computeLoads(inputs!).byName;
+    final mine = computeLoads(inputs!)!.byName;
     final sheet = wb.sheet('الأحمال Loads');
 
     var agree = 0;

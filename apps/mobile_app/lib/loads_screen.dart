@@ -27,7 +27,6 @@ class _FieldSpec {
 
 const List<_FieldSpec> _fields = [
   _FieldSpec('gConc', 'Concrete unit weight', 'kN/m³', 'C30', 'Inputs'),
-  _FieldSpec('tSlab', 'Slab thickness', 'mm', 'I11', 'Slabs'),
   _FieldSpec('finishes', 'Floor finishes', 'kN/m²', 'C23', 'Loads'),
   _FieldSpec('plaster', 'Soffit plaster', 'kN/m²', 'C24', 'Loads'),
   _FieldSpec('partitions', 'Partitions', 'kN/m²', 'C76', 'Inputs'),
@@ -35,6 +34,12 @@ const List<_FieldSpec> _fields = [
   _FieldSpec('roofFinishes', 'Roof finishes', 'kN/m²', 'C78', 'Inputs'),
   _FieldSpec('live', 'Live load, floor', 'kN/m²', 'C135', 'Inputs'),
   _FieldSpec('roofLive', 'Live load, roof', 'kN/m²', 'C79', 'Inputs'),
+];
+
+/// The two numbers the loads screen prints but does not let him edit: the
+/// slab's thickness, which the model owns, and the code's load factors.
+const List<_FieldSpec> _printed = [
+  _FieldSpec('tSlab', 'Slab thickness', 'mm', 'I11', 'Slabs'),
   _FieldSpec('gammaD', 'Dead load factor', '-', 'C9', 'Tables'),
   _FieldSpec('gammaL', 'Live load factor', '-', 'C10', 'Tables'),
 ];
@@ -51,21 +56,38 @@ class _LoadsScreenState extends State<LoadsScreen> {
     // this screen survives leaving it and reopening the app.
     final start = AppState.instance.loadsInputs;
     _set(_edits, 'gConc', start.gConc);
-    _set(_edits, 'tSlab', start.tSlab);
-    _set(_edits, 'finishes', start.finishes);
-    _set(_edits, 'plaster', start.plaster);
-    _set(_edits, 'partitions', start.partitions);
-    _set(_edits, 'extra', start.extra);
-    _set(_edits, 'roofFinishes', start.roofFinishes);
-    _set(_edits, 'live', start.live);
-    _set(_edits, 'roofLive', start.roofLive);
-    _set(_edits, 'gammaD', start.gammaD);
-    _set(_edits, 'gammaL', start.gammaL);
+    // An input he has not entered opens empty. A box showing the app's own
+    // number while the engine says "not computed" is the screen contradicting
+    // itself, and it invites a design load built on a value nobody gave.
+    for (final f in _fields) {
+      if (f.key == 'gConc') continue;
+      _setOrEmpty(_edits, f.key, switch (f.key) {
+        'finishes' => start.finishes,
+        'plaster' => start.plaster,
+        'partitions' => start.partitions,
+        'extra' => start.extra,
+        'roofFinishes' => start.roofFinishes,
+        'live' => start.live,
+        _ => start.roofLive,
+      });
+    }
   }
 
   void _set(Map<String, TextEditingController> m, String key, double v) {
     final text = v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
     (m[key] ??= TextEditingController()).text = text;
+  }
+
+  void _setOrEmpty(
+    Map<String, TextEditingController> m,
+    String key,
+    double? v,
+  ) {
+    if (v == null) {
+      (m[key] ??= TextEditingController()).text = '';
+      return;
+    }
+    _set(m, key, v);
   }
 
   double? _value(String key) => parseNumber(_edits[key]?.text);
@@ -79,55 +101,57 @@ class _LoadsScreenState extends State<LoadsScreen> {
 
   bool get _anyChanged => _fields.any((f) => _changed(f.key));
 
-  LoadsResult? get _computed {
-    final v = {for (final f in _fields) f.key: _value(f.key)};
-    if (v.values.any((x) => x == null)) return null;
-    return computeLoads(
-      LoadsInputs(
-        gConc: v['gConc']!,
-        tSlab: v['tSlab']!,
-        finishes: v['finishes']!,
-        plaster: v['plaster']!,
-        partitions: v['partitions']!,
-        extra: v['extra']!,
-        roofFinishes: v['roofFinishes']!,
-        live: v['live']!,
-        roofLive: v['roofLive']!,
-        gammaD: v['gammaD']!,
-        gammaL: v['gammaL']!,
-      ),
-    );
-  }
+  /// What the engine makes of the boxes as they stand, or null while one of
+  /// them is empty. The slab's thickness comes from the model and the factors
+  /// from the code: neither is a box on this screen.
+  LoadsResult? get _computed => computeLoads(_inputs());
+
+  LoadsInputs _inputs() => LoadsInputs(
+    gConc: _value('gConc') ?? 0,
+    tSlab: AppState.instance.slabThicknessMm,
+    finishes: _value('finishes'),
+    plaster: _value('plaster'),
+    partitions: _value('partitions'),
+    extra: _value('extra'),
+    roofFinishes: _value('roofFinishes'),
+    live: _value('live'),
+    roofLive: _value('roofLive'),
+  );
+
+  /// The boxes he has left empty, in the screen's own words.
+  List<String> get _missing => [
+    for (final f in _fields)
+      if (_value(f.key) == null) f.label,
+  ];
 
   void _reset() {
     final s = referenceLoadsInputs();
     for (final f in _fields) {
       AppState.instance.setLoad(f.key, switch (f.key) {
         'gConc' => s.gConc,
-        'tSlab' => s.tSlab,
-        'finishes' => s.finishes,
-        'plaster' => s.plaster,
-        'partitions' => s.partitions,
-        'extra' => s.extra,
-        'roofFinishes' => s.roofFinishes,
-        'live' => s.live,
-        'roofLive' => s.roofLive,
-        'gammaD' => s.gammaD,
-        _ => s.gammaL,
+        'finishes' => s.finishes!,
+        'plaster' => s.plaster!,
+        'partitions' => s.partitions!,
+        'extra' => s.extra!,
+        'roofFinishes' => s.roofFinishes!,
+        'live' => s.live!,
+        _ => s.roofLive!,
       });
     }
     setState(() {
       _set(_edits, 'gConc', s.gConc);
-      _set(_edits, 'tSlab', s.tSlab);
-      _set(_edits, 'finishes', s.finishes);
-      _set(_edits, 'plaster', s.plaster);
-      _set(_edits, 'partitions', s.partitions);
-      _set(_edits, 'extra', s.extra);
-      _set(_edits, 'roofFinishes', s.roofFinishes);
-      _set(_edits, 'live', s.live);
-      _set(_edits, 'roofLive', s.roofLive);
-      _set(_edits, 'gammaD', s.gammaD);
-      _set(_edits, 'gammaL', s.gammaL);
+      for (final f in _fields) {
+        if (f.key == 'gConc') continue;
+        _setOrEmpty(_edits, f.key, switch (f.key) {
+          'finishes' => s.finishes,
+          'plaster' => s.plaster,
+          'partitions' => s.partitions,
+          'extra' => s.extra,
+          'roofFinishes' => s.roofFinishes,
+          'live' => s.live,
+          _ => s.roofLive,
+        });
+      }
     });
   }
 
@@ -152,39 +176,62 @@ class _LoadsScreenState extends State<LoadsScreen> {
       tabIndex: 0,
       onTab: (_) {},
       children: [
-        if (mine != null) ...[
+        // The boxes are always on the screen, empty or not: a screen that hides
+        // its inputs until they are complete is a screen he cannot fill.
+        if (mine != null)
           _Hero(
             ultimate: mine.ultimate,
             his: referenceLoads['ultimate'],
             changed: changed,
-          ),
-          const SizedBox(height: 24),
-          SectionLabel(
-            'WHAT DROVE IT',
-            trailing: changed ? 'your edits' : 'his file\'s values',
-          ),
-          const SizedBox(height: 4),
-          for (final f in _fields)
-            _Field(
-              spec: f,
-              controller: _edits[f.key]!,
-              changed: _changed(f.key),
-              onChanged: (_) {
+          )
+        else
+          _Missing(missing: _missing),
+        const SizedBox(height: 24),
+        SectionLabel('WHAT DROVE IT', trailing: 'YOUR INPUTS'),
+        const SizedBox(height: 4),
+        for (final f in _fields)
+          _Field(
+            spec: f,
+            controller: _edits[f.key]!,
+            changed: _changed(f.key),
+            onChanged: (raw) {
+              if (raw.trim().isEmpty) {
+                AppState.instance.clearInput('loads', f.key);
+              } else {
                 final v = _value(f.key);
                 if (v != null) AppState.instance.setLoad(f.key, v);
-                setState(() {});
-              },
-            ),
-          const SizedBox(height: 16),
-          const _WallSection(),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: changed ? _reset : null,
-              child: Text(tr('Reset to the values his file used')),
-            ),
+              }
+              setState(() {});
+            },
           ),
+        const SizedBox(height: 6),
+        // Two numbers that are not his to type: the model's slab thickness and
+        // the code's factors. They are printed with the cell they come from.
+        for (final f in _printed)
+          _Printed(
+            spec: f,
+            value: switch (f.key) {
+              'tSlab' => AppState.instance.slabThicknessMm.toStringAsFixed(0),
+              'gammaD' => kGammaDead.toStringAsFixed(2),
+              _ => kGammaLive.toStringAsFixed(2),
+            },
+            source: switch (f.key) {
+              'tSlab' => 'the model\'s slab thickness, not a second input',
+              'gammaD' => 'the code\'s dead factor, his Tables C9',
+              _ => 'the code\'s live factor, his Tables C10',
+            },
+          ),
+        const SizedBox(height: 16),
+        const _WallSection(),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: changed ? _reset : null,
+            child: Text(tr('Reset to the values his file used')),
+          ),
+        ),
+        if (mine != null) ...[
           const SizedBox(height: 14),
           SectionLabel('WHAT IT DECIDED', trailing: 'OWN ENGINE'),
           const SizedBox(height: 4),
@@ -302,6 +349,148 @@ class _Hero extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// What the screen says while a box is empty: which ones, and what it means.
+///
+/// A missing load is not a zero. Until the seven are in, there is no design
+/// load, so nothing downstream is computed and the screen says so in words
+/// instead of showing a smaller building.
+class _Missing extends StatelessWidget {
+  const _Missing({required this.missing});
+  final List<String> missing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: context.palette.review.withValues(alpha: 0.10),
+        border: Border.all(
+          color: context.palette.review.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline, size: 16, color: context.palette.review),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'No design load yet',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.palette.review,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  missing.isEmpty
+                      ? 'every box is filled'
+                      : 'not entered: ${missing.join(", ")}',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: context.palette.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A number the loads screen prints and does not let him edit: the model's slab
+/// thickness, and the code's two load factors. Each says where it comes from,
+/// because a number with no home on this screen looks like one the app made up.
+class _Printed extends StatelessWidget {
+  const _Printed({
+    required this.spec,
+    required this.value,
+    required this.source,
+  });
+  final _FieldSpec spec;
+  final String value;
+  final String source;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(13, 9, 12, 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: context.palette.fill.withValues(alpha: 0.02),
+          border: Border.all(
+            color: context.palette.fill.withValues(alpha: 0.07),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    spec.label,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: context.palette.inkSoft,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    source,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9.5,
+                      color: context.palette.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: context.palette.ink,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              spec.unit,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                color: context.palette.muted,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

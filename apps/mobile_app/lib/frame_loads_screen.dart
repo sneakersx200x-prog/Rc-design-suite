@@ -24,14 +24,16 @@ class FrameLoadsScreen extends StatefulWidget {
 class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
   late final Map<String, TextEditingController> _edits = {};
 
-  static const _keys = [
-    'slabDead',
-    'finishes',
-    'live',
-    'wall',
-    'deadFactor',
-    'liveFactor',
-  ];
+  /// The one load this screen types: the live load, and it writes the same key
+  /// the Loads screen writes, so there is one live load in the project.
+  static const _editable = ['live'];
+
+  /// The rest are printed, not typed. The slab's self weight comes from its
+  /// thickness and the concrete's density, the dead load from the four Loads
+  /// inputs, the wall from its weight and height, and the factors from the
+  /// code: this screen used to keep its own boxes for them and write two of
+  /// them to keys nothing reads, so an edit here was lost without a word.
+  static const _printed = ['slabDead', 'finishes', 'wall', 'deadFactor'];
 
   /// The project's one load model, not a second set of fields of this screen's
   /// own: editing here edits the loads the beams and the slabs are designed on.
@@ -55,15 +57,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     c.text = v == v.roundToDouble() ? v.toStringAsFixed(2) : v.toString();
   }
 
-  /// The screen's field names to the load model's own.
-  static const _loadKey = {
-    'slabDead': 'slabSelf',
-    'finishes': 'sdl',
-    'live': 'live',
-    'wall': 'wall',
-    'deadFactor': 'deadFactor',
-    'liveFactor': 'liveFactor',
-  };
+  /// The screen's field names to the load model's own. Only the live load is
+  /// an input, so there is one entry.
+  static const _loadKey = {'live': 'live'};
 
   void _commit(String key, String raw) {
     final v = parseNumber(raw);
@@ -187,7 +183,8 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           trailing: tr('dead and live apart, then combined'),
         ),
         const SizedBox(height: 6),
-        for (final key in _keys) _field(model, key, inputs),
+        for (final key in _editable) _field(model, key, inputs),
+        for (final key in _printed) _printedRow(key, inputs),
         const SizedBox(height: 18),
         // The check that settles the load model: what the lines put on the
         // frame against the floor's own factored load. A wrong way of sharing
@@ -318,8 +315,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       ),
       'live' => (tr('Live load'), 'kN/m²', inputs.liveKnm2),
       'wall' => (tr('Wall on an exterior line'), 'kN/m', inputs.wallKnm),
-      'deadFactor' => (tr('Dead factor'), '-', inputs.deadFactor),
-      _ => (tr('Live factor'), '-', inputs.liveFactor),
+      _ => (tr('Dead factor'), '-', inputs.deadFactor),
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -341,6 +337,60 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               ),
               onSubmitted: (v) => _commit(key, v),
               onTapOutside: (_) => _commit(key, _edits[key]!.text),
+            ),
+          ),
+          SizedBox(
+            width: 44,
+            child: Text(
+              spec.$2,
+              style: MTypeSheet.of(context).unit,
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// A number the frame reads and this screen does not own: printed with where
+  /// it comes from, so nothing on the row looks like a box that was skipped.
+  Widget _printedRow(String key, FrameLoadInputs inputs) {
+    final spec = switch (key) {
+      'slabDead' => (tr('Slab self weight'), 'kN/m²', inputs.slabDeadKnm2),
+      'finishes' => (
+        tr('Finishes and services'),
+        'kN/m²',
+        inputs.finishesDeadKnm2,
+      ),
+      'wall' => (tr('Wall on an exterior line'), 'kN/m', inputs.wallKnm),
+      _ => (tr('Dead factor'), '-', inputs.deadFactor),
+    };
+    final source = switch (key) {
+      'slabDead' => tr('thickness x density, from the model'),
+      'finishes' => tr('the four Loads inputs, added'),
+      'wall' => tr('weight x height, from the Loads screen'),
+      _ => tr("the code's factor"),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(spec.$1, style: MTypeSheet.of(context).item),
+                Text(source, style: MTypeSheet.of(context).unit),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 78,
+            child: Text(
+              _num(spec.$3.toStringAsFixed(3)),
+              textAlign: TextAlign.right,
+              style: MTypeSheet.of(context).item,
             ),
           ),
           SizedBox(
