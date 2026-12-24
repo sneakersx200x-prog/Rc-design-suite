@@ -8,7 +8,6 @@
 | `6-6-1` | partly | 6 | — | — | — | `apps/mobile_app/lib/l10n.dart:115` |
 | `6-8-3-6` | neighbour | 3 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `4-2-2` | neighbour | 2 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/report/footing_pdf.dart:197` |
-| `4-2-3-4` | neighbour | 2 | — | — | 4-43 -> 4-48 (4-43 page-read; 4-45/47/48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `6-8-2-2` | neighbour | 2 | — | — | 6-81 -> 6-89 | `apps/mobile_app/lib/seismic_engine.dart:812` |
 | `6-4-5` | neighbour | 1 | — | — | — | `apps/mobile_app/lib/column_guide.dart:197` |
 | `6-2-1-3-2` | unaccounted | 23 | — | — | — | `apps/mobile_app/lib/l10n.dart:1940` |
@@ -90,7 +89,7 @@
 | `4-2-1-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:144` |
 | `4-2-1-2-4` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:100` |
 | `4-2-2-1-6` | unaccounted | 2 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:229` |
-| `4-2-3-5` | unaccounted | 2 | — | — | 4-43 -> 4-48 (4-43 page-read; 4-45/47/48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
+| `4-2-3-5` | unaccounted | 2 | — | — | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-7-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/pile_cap_engine.dart:1143` |
 | `4-3-1-2` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_guide.dart:305` |
 | `4-3-4` | unaccounted | 2 | — | — | — | `apps/mobile_app/lib/beam_engine.dart:294` |
@@ -155,11 +154,12 @@
 | `4-2-5-3-2` | mapped | 4 | 4-56 | 136 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2-2-5` | mapped | 4 | 6-70 | 261 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:245` |
 | `6-7-2-3-3` | mapped | 4 | 6-71 | 262 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:123` |
-| `4-2-3-1` | mapped | 3 | 4-43 | 123 | 4-43 -> 4-48 (4-43 page-read; 4-45/47/48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
+| `4-2-3-1` | mapped | 3 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-5-2` | mapped | 3 | 4-37 | 117 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `4-2-5-4` | mapped | 3 | 4-56 | 136 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2` | mapped | 3 | 6-69 | 260 | 6-69 -> 6-71 | `apps/mobile_app/lib/combined_footing_engine.dart:4` |
 | `6-9-5` | mapped | 3 | 6-97 | 290 | — | `apps/mobile_app/lib/pending_clauses.dart:29` |
+| `4-2-3-4` | mapped | 2 | 4-47 | 127 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `6-7-2-2-2` | mapped | 2 | 6-70 | 261 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:235` |
 | `4-2-5` | mapped | 1 | 4-33 | 113 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `6-7-2-3-2` | mapped | 1 | 6-71 | 262 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:220` |
@@ -189,9 +189,9 @@
 | `6-7-2-3-1` | read | 7 | 6-71 | 262 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:118` |
 | `6-8-2-3` | read | 7 | 6-86 | 279 | 6-81 -> 6-89 | `apps/mobile_app/lib/seismic_card.dart:487` |
 | `4-2-2-2` | read | 5 | 4-25 | 105 | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:535` |
-| `4-2-3-2` | read | 5 | 4-43 | 123 | 4-43 -> 4-48 (4-43 page-read; 4-45/47/48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
-| `4-2-3-3` | read | 5 | — | — | 4-43 -> 4-48 (4-43 page-read; 4-45/47/48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
-| `4-2-3` | read | 4 | 4-43 | 123 | 4-43 -> 4-48 (4-43 page-read; 4-45/47/48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:278` |
+| `4-2-3-2` | read | 5 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
+| `4-2-3-3` | read | 5 | 4-46 | 126 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
+| `4-2-3` | read | 4 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:278` |
 | `6-2-5` | read | 3 | — | — | — | `apps/mobile_app/lib/slab_guide.dart:314` |
 | `6-5-3-6` | read | 3 | — | — | — | `apps/mobile_app/lib/l10n.dart:247` |
 | `6-8-3-3` | read | 3 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:400` |
@@ -205,7 +205,7 @@
 | العيلة | المدى | عدد الصفحات |
 |---|---|---|
 | `4-2-2` | 4-25 -> 4-32 | — |
-| `4-2-3` | 4-43 -> 4-48 (4-43 page-read; 4-45/47/48 still from beam_guide) | — |
+| `4-2-3` | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | — |
 | `4-2-4` | 4-49 -> 4-55 | — |
 | `4-2-5` | 4-33 -> 4-42, then 4-56 -> 4-58+ | — |
 | `6-7-2` | 6-69 -> 6-71 | — |
