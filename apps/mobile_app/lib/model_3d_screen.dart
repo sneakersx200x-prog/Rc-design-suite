@@ -56,7 +56,7 @@ class Model3DScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          tr('3D model'),
+                          tr('The building in 3D'),
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: const ['NotoSansArabic'],
