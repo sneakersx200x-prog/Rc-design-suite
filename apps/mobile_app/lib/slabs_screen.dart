@@ -335,15 +335,20 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// project. The panel is the first one the engine designs, which is the one
   /// the screen opens on.
   Widget _reportButton() {
-    final t = parseNumber(_thickness.text) ?? 0;
+    // No `?? 0`: an empty field is no thickness, so there is no panel to
+    // export and the button stays disabled. Zero would have been a thickness
+    // the engine then refused, which is the same outcome by a longer route.
+    final t = parseNumber(_thickness.text);
     PanelNode? panel;
     TwoWayDesign? design;
-    for (final p in _model.panels) {
-      final d = _twoWayDesign(p, t);
-      if (d != null) {
-        panel = p;
-        design = d;
-        break;
+    if (t != null && t > 0) {
+      for (final p in _model.panels) {
+        final d = _twoWayDesign(p, t);
+        if (d != null) {
+          panel = p;
+          design = d;
+          break;
+        }
       }
     }
     final ready = panel != null && design != null && !_making;
@@ -357,7 +362,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   ? trf('PDF report for this panel ({0})', [panel.id])
                   : tr('PDF report for this panel'),
             ),
-            onPressed: ready ? () => _makeReport(panel!, design!, t) : null,
+            onPressed: ready ? () => _makeReport(panel!, design!, t!) : null,
           ),
         ),
         // The same panel as a DXF: plan with both mats, section with the two
