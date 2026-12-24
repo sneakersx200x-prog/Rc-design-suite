@@ -39,7 +39,7 @@ enum Support { multiple, single }
 /// effective height and the wall length, and never below 120 mm. That is a
 /// condition on a method, not a floor on the dimension.
 ///
-/// **cl 6-8-3-2 (printed p.6-99, with figure 6-42)** is a floor on the
+/// **cl 6-8-3-2 (printed p.6-90, PDF 283; figure 6-42 is on p.6-91)** is a floor on the
 /// dimension: in the critical region the thickness may not be below one tenth
 /// of the clear storey height. The workbook states the same rule and computes
 /// it (Inputs!B496 hu/10, 280 mm for hu = 2800).
@@ -213,7 +213,13 @@ CriticalRegion criticalRegionLength({
 
 class WallInput {
   final double t; // thickness, mm
-  final double hw; // clear height, mm
+  /// The wall's OWN height, mm - the clear height of the wall, which for a
+  /// wall that takes the whole storey is also the storey's clear height and
+  /// for a wall that takes part of it is not. It is the length the slenderness
+  /// and the critical region are measured on. The storey's clear height is
+  /// [huMm], and only that one may feed cl 6-8-3-2: a 3.0 m wall in a 3.6 m
+  /// storey is checked against 360 mm, not against 300.
+  final double hw;
   final double lw; // wall length, mm
   final double lf; // clear distance between horizontal supports, mm
   final bool braced; // laterally braced at the sides
@@ -546,8 +552,8 @@ class WallsEngine {
       ),
     );
 
-    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-99 with
-    // figure 6-42: in the critical region the thickness may not be below one
+    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-90
+    // (PDF 283) with figure 6-42 on p.6-91: in the critical region the thickness may not be below one
     // tenth of the clear storey height. It is a floor on the dimension, and the
     // gate above is a condition on the method, so they are two rows and each
     // names its clause. cl 6-8-1 nests them: the provisions of 6-5 may be used
@@ -749,7 +755,16 @@ class WallsEngine {
       // region (ب و ج there). The multiple is on the demand; it is not an
       // amplification factor on a capacity. See [ductileAmplification].
       final demand = ductile ? ductileAmplification * qAct : qAct;
-      final capacity = ductile ? steelTerm : qMax;
+      // Dropping the concrete from the critical region's shear capacity is
+      // permitted only while the axial load is below 0.05 f_cu A_c (cl 6-8-3-5,
+      // printed p.6-93, PDF 286). The engine dropped it for every ductile wall
+      // without checking, which is unconservative on a heavily loaded wall: the
+      // wall with the most axial load was given the smallest capacity. The
+      // concrete term now stays whenever the load is at or above the threshold.
+      final concreteMayBeDropped =
+          i.n * 1000.0 < 0.05 * i.fcu * area;
+      final capacity =
+          (ductile && concreteMayBeDropped) ? steelTerm : qMax;
       final ok = demand <= capacity;
       out.add(
         StepValue.computed(
@@ -758,7 +773,7 @@ class WallsEngine {
               '$amplificationConflict'
               ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند ٠٫٥٥ √(fcu/γc))" : ""}'
               ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند ٦-٨-٣-٥ بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
-              '${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)} والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
+              '${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} ك.ن أقل من ٠٫٠٥ f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن (٦-٨-٣-٥-ب، ص.٦-٩٣)" : " والخرسانة محسوبة: N = ${fmt(i.n, 0)} ك.ن ≥ ٠٫٠٥ f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن، فالشرط اللي بيسمح بإهمالها مش متحقق (٦-٨-٣-٥-ب، ص.٦-٩٣)"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
           StepBasis.code,
         ),
       );
@@ -857,6 +872,10 @@ class WallsEngine {
     }
     // ١٥ — seismic, 6-8-1 p.6-80 p.6-80. The critical-region length is written
     // for ductile walls; whether this wall is one comes from step ٢.
+    // A grade comparison, NOT a check: no page has been read that imposes the
+    // 25 MPa floor, so the engine must not refuse a design on it. It is printed
+    // as information and named as such, rather than printed as a ✓/✗ that
+    // never fails - a check nobody can fail is worse than no check.
     final gradeOk = i.fcu >= 25.0;
     final critical = criticalRegionLength(
       totalHeightMm: i.hw,
@@ -867,7 +886,7 @@ class WallsEngine {
       StepValue.computed(
         'seismic',
         ductile
-            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبّق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥'
+            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبّق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥ (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
             : 'حائط قصير (خطوة ٢): الكود بيصنّفه ص.٦-٧٨ ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
                   ' · تسليح ٦-٨-٣-٣ العام ينطبق (رأسي وأفقي ≥ ٠٫٢٥٪ وتباعد ≤ ٢٠٠، وتركيز عند النهايات ≥ ١٢ مم)'
                   ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (ص.٦-٨٠ وص.٦-٩٣)'

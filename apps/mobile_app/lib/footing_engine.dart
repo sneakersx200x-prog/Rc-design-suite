@@ -756,9 +756,14 @@ class FootingsDesign {
     // asked up to a third more steel than the clause (0.200% against 0.150% at
     // f_y 300, f_cu 25). Removed; the clause term below is the whole of it.
     final asMinTotalMm2 = [
-      // The slab's 6-1-3-6 minimum, kept because the workbook's Inputs block
-      // carries it. It does not govern at any config in the sheet's range, and
-      // it is not a footing clause.
+      // k * 1000 * d / f_y, kept because the workbook's Inputs block carries
+      // it. It is NOT a footing clause and it is not the slab clause either:
+      // printed p.6-6 (PDF 200) gives the slab minimum as percentages
+      // (0.15% / 0.18% of the effective section, 0.25% for plain steel, and
+      // five 12 mm bars per metre) under 6-2-1-3-2, and 6-1-3-6 - the number
+      // this term used to be cited to - carries analysis assumptions on p.6-2.
+      // So the term stands here as an app assumption with no clause behind it,
+      // and it does not govern at any config in the sheet's range.
       c.slabK * 1000 * dActual / c.fy,
       (c.fy <= 280
               ? c.muMinPlain

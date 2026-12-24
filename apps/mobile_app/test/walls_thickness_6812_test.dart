@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/walls_engine.dart';
 
-// cl 6-8-3-2, printed p.6-79 with figure 6-42: in the critical region the
+// cl 6-8-3-2, printed p.6-90 (PDF 283) with figure 6-42 on p.6-91: in the critical region the
 // thickness may not be below one tenth of the clear storey height. The
 // workbook states the same rule and computes it (Inputs!B496 = hu/10, 280 mm
 // for hu = 2800), so the number is not only a page reading.
@@ -167,5 +167,47 @@ void main() {
     expect(row.computed, isTrue);
     expect(row.value, contains('6-8-3-2'));
     expect(row.value, contains('٦-٥-٢-١-٢'));
+  });
+
+  // cl 6-8-3-5-ب, printed p.6-93 (PDF 286): a ductile wall may leave the
+  // concrete out of its critical-region shear capacity only while its axial
+  // load is below 0.05 f_cu A_c. The engine used to leave it out for every
+  // ductile wall, so the wall carrying the most axial load was given the
+  // smallest capacity - the unconservative direction.
+  WallInput wallWith(double n) => WallInput(
+    t: 600,
+    hw: 6000,
+    lw: 2500,
+    lf: 3000,
+    braced: true,
+    support: Support.multiple,
+    n: n,
+    m: 200,
+    rho: 1.2,
+    fcu: 30,
+    fy: 400,
+    qU: 400,
+    huMm: 6000,
+    seismicWall: true,
+  );
+
+  test('a lightly loaded ductile wall drops the concrete, as the clause allows', () {
+    // 0.05 × 30 × 600 × 2500 = 2 250 000 N = 2250 kN. 600 kN is below it.
+    final rows = WallsEngine.run(wallWith(600));
+    final shear = rows.firstWhere((r) => r.key == 'shear');
+    expect(shear.value, contains('الخرسانة مش محسوبة'));
+    expect(shear.value, contains('أقل من'));
+  });
+
+  test('a heavily loaded ductile wall keeps the concrete term', () {
+    // 3000 kN is above the 2250 kN threshold, so the concrete stays in q_max.
+    final rows = WallsEngine.run(wallWith(3000));
+    final shear = rows.firstWhere((r) => r.key == 'shear');
+    expect(shear.value, contains('والخرسانة محسوبة'));
+    expect(shear.value, contains('مش متحقق'));
+    // The capacity with the concrete in is the larger of the two, so a wall
+    // that used to be refused on the steel term alone can now pass.
+    final light = WallsEngine.run(wallWith(600)).firstWhere((r) => r.key == 'shear');
+    expect(light.value, isNot(equals(shear.value)));
   });
 }
