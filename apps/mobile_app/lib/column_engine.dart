@@ -402,6 +402,25 @@ class ColumnLocation {
   return (s0Mm: best.$1, governedBy: best.$2);
 }
 
+/// How far down the column the critical region reaches.
+///
+/// cl 6-8-2, printed p.6-80 (PDF 271), in words: «في الأعمدة: مسافة ... من وجه
+/// اتصال العمود مع الكمرة عند كل من طرفي العمود ... حيث (t) تساوي القيمة الأكبر
+/// من: سُدس الارتفاع الصافي للعمود، البُعد الأكبر لقطاع العمود، ٥٠٠ مم». So the
+/// region at each end is the largest of a sixth of the column's clear height,
+/// its largest section dimension, and 500 mm.
+double confinementRegionMm({
+  required double clearHeightMm,
+  required double bMm,
+  required double hMm,
+}) {
+  final largestSide = bMm > hMm ? bMm : hMm;
+  var t = clearHeightMm / 6.0;
+  if (largestSide > t) t = largestSide;
+  if (500 > t) t = 500;
+  return t;
+}
+
 /// The rest of the column's height: 2 s0, capped at 200 mm (cl 6-8-2-2-3).
 double confinementSpacingElsewhere(double s0Mm) =>
     math.min(2 * s0Mm, 200.0);

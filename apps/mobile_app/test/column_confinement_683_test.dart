@@ -69,4 +69,19 @@ void main() {
     expect(confinementSpacingElsewhere(96), 192);
     expect(confinementSpacingElsewhere(150), 200);
   });
+
+  // cl 6-8-2, printed p.6-80 (PDF 271), in words: the column's critical region
+  // at each end is the largest of a sixth of its clear height, its largest
+  // section dimension, and 500 mm. Read from the sentence, not from figure
+  // 6-35's dimensions - the figure only labels it t.
+  test('the critical region is the largest of hu/6, the section and 500', () {
+    // 3000 / 6 = 500, section 400: the sixth and the 500 tie.
+    expect(confinementRegionMm(clearHeightMm: 3000, bMm: 400, hMm: 400), 500);
+    // 3600 / 6 = 600 governs over a 500 square.
+    expect(confinementRegionMm(clearHeightMm: 3600, bMm: 500, hMm: 500), 600);
+    // A 700 x 400 column in a 3000 storey: the section governs at 700.
+    expect(confinementRegionMm(clearHeightMm: 3000, bMm: 400, hMm: 700), 700);
+    // A short storey: the 500 mm floor governs.
+    expect(confinementRegionMm(clearHeightMm: 2400, bMm: 300, hMm: 300), 500);
+  });
 }

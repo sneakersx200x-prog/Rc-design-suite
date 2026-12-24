@@ -502,11 +502,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
   ///
   /// The worst is the smallest: the tightest spacing is the one that governs a
   /// set, and naming the column it came from is what lets a reader find it.
-  ({double s0Mm, String governedBy, double elsewhereMm, String code})?
+  ({
+    double s0Mm,
+    String governedBy,
+    double elsewhereMm,
+    double regionMm,
+    String code,
+  })?
   _seismicS0() {
     final groups = design.groups;
     if (groups.isEmpty) return null;
-    ({double s0Mm, String governedBy, double elsewhereMm, String code})? worst;
+    ({
+      double s0Mm,
+      String governedBy,
+      double elsewhereMm,
+      double regionMm,
+      String code,
+    })?
+    worst;
     for (final g in groups) {
       final leastSide = g.bMm < g.hMm ? g.bMm : g.hMm;
       final r = seismicConfinementSpacing(
@@ -520,6 +533,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
           s0Mm: r.s0Mm,
           governedBy: r.governedBy,
           elsewhereMm: confinementSpacingElsewhere(r.s0Mm),
+          regionMm: confinementRegionMm(
+            clearHeightMm: g.clearHeightM * 1000,
+            bMm: g.bMm,
+            hMm: g.hMm,
+          ),
           code: g.code,
         );
       }
@@ -2005,7 +2023,14 @@ class _ColumnSeismicControl extends StatefulWidget {
 
   /// The spacing the clause asks for, computed by the screen from the design's
   /// own bars, or null when there is nothing to compute it from.
-  final ({double s0Mm, String governedBy, double elsewhereMm, String code})? s0;
+  final ({
+    double s0Mm,
+    String governedBy,
+    double elsewhereMm,
+    double regionMm,
+    String code,
+  })?
+  s0;
 
   @override
   State<_ColumnSeismicControl> createState() => _ColumnSeismicControlState();
@@ -2061,7 +2086,14 @@ class _ColumnConfinementNote extends StatelessWidget {
   const _ColumnConfinementNote({required this.state, this.s0});
 
   final String state;
-  final ({double s0Mm, String governedBy, double elsewhereMm, String code})? s0;
+  final ({
+    double s0Mm,
+    String governedBy,
+    double elsewhereMm,
+    double regionMm,
+    String code,
+  })?
+  s0;
 
   @override
   Widget build(BuildContext context) {
@@ -2076,14 +2108,18 @@ class _ColumnConfinementNote extends StatelessWidget {
                 )
               : trf(
                   'Stated as seismic. cl 6-8-2-2-3, p.6-84 asks s0 = {0} mm '
-                  '({1}), the tightest of the list, on {2}; the spacing '
-                  'elsewhere is 2 s0 = {3} mm capped at 200. The stirrup '
-                  'spacing printed on these rows is the ORDINARY rule and is '
-                  'NOT this - do not use it as the seismic one.',
+                  '({1}), the tightest of the list, on {2}, over a critical '
+                  'region reaching {3} mm from each beam face (cl 6-8-2, '
+                  'p.6-80: a sixth of the clear height, the largest section '
+                  'dimension, or 500, whichever is largest); elsewhere 2 s0 = '
+                  '{4} mm capped at 200. The stirrup spacing printed on these '
+                  'rows is the ORDINARY rule and is NOT this - do not use it '
+                  'as the seismic one.',
                   [
                     sym(s0!.s0Mm.toStringAsFixed(0)),
                     s0!.governedBy,
                     s0!.code,
+                    sym(s0!.regionMm.toStringAsFixed(0)),
                     sym(s0!.elsewhereMm.toStringAsFixed(0)),
                   ],
                 ))
