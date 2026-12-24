@@ -293,32 +293,24 @@ class WallsEngine {
   /// (a single support wall), pages 6-59 and 6-60.
   /// The amplification a ductile wall's design shear takes.
   ///
-  /// **It was 1.5, and 1.5 had no source.** The printed operation on p.6-102 is
-  /// one and a quarter: for ductile shear walls the design shear forces are
-  /// determined on the basis that the tensile stress in the reinforcement
-  /// equals 1.25 times the yield stress. The workbook's note carries the same
-  /// 1.25 (Inputs!I500). Two independent sources, one number, and the code was
-  /// the outlier - which is why it was lowered even though lowering it takes
-  /// 17 percent off the demand on every ductile wall.
-  ///
-  /// The citation that came with the old constant was wrong as well: printed
-  /// p.6-92 carries 6-6-8-2-3, a hoop-spacing clause for limited-ductility
-  /// frame columns, with no wall shear equation on it. The 1.25 elsewhere in
-  /// the chapter is three different operations - lambda = 1.25 for beam-column
-  /// joints of adequate ductility (6-8-2-3-6(أ), p.6-97), M_pr = 1.25 times the
-  /// section's maximum moment (figure 6-40, p.6-96), and the 1.25 on the
-  /// reinforcement stress here (p.6-102) - and only the last is this one.
-  ///
-  /// **What this constant is not.** The clause does not say "multiply the
-  /// elastic shear by 1.25". It says the design shear is determined on the
+  /// One and a quarter, printed: cl 6-8-3-5-b on **printed 6-93, PDF 286** says
+  /// the design shear forces of a ductile shear wall are determined on the
   /// basis that the tensile stress in the reinforcement equals 1.25 times the
-  /// yield stress - a capacity-based design shear computed from the section,
-  /// not scaled from Vu. The flat multiplier is an approximation of that, and
-  /// it is the approximation his sheet uses, so it is the right behaviour for
-  /// this product now. The capacity-based computation from 1.25 f_y in the
-  /// steel is the exact method, and it is a refinement this engine has not
-  /// built. Saying so here stops the next reader taking the multiplier for the
-  /// code's method.
+  /// yield stress. The workbook's note carries the same 1.25 (Inputs!I500), so
+  /// the page and the sheet agree.
+  ///
+  /// **The multiple is on the demand, not an amplification of a capacity**, and
+  /// the clause does not say "multiply the elastic shear by 1.25": it defines a
+  /// capacity-based design shear computed from the section. The flat multiplier
+  /// is an approximation of that, it is the one the sheet uses, and the
+  /// capacity-based computation from 1.25 f_y in the steel is the exact method -
+  /// a refinement this engine has not built.
+  ///
+  /// The 1.25 elsewhere in chapter 6-8 is three other operations and must not be
+  /// imported here: lambda = 1.25 for beam-column joints of adequate ductility
+  /// (6-8-2-3, printed 6-85/6-86), M_pr = 1.25 times the section's maximum
+  /// moment (figure 6-40, printed 6-96), and f_su/f_y = 1.25 as a ductility
+  /// ratio on printed 6-80, which has nothing to do with shear at all.
   static const ductileAmplification = 1.25;
 
   /// The printed factor, named beside the one the engine takes so the two are
@@ -334,7 +326,7 @@ class WallsEngine {
       'المرن في ١٫٢٥»: بيقول القص التصميمي بيتحدد على أساس إن شد التسليح '
       '١٫٢٥ f_y، وده قص قائم على السعة بيتحسب من المقطع. المعامل الثابت تقريب '
       'لده، وهو نفس اللي الورقة بتعمله؛ الحساب من ١٫٢٥ f_y في التسليح هو '
-      'الطريقة التامة ولسه مش مبني. (الرقم كان ١٫٥ بلا صفحة، واتغيّر)';
+      'الطريقة التامة ولسه مش مبني.';
 
   static double kFactor(WallInput i) {
     final r = i.hw / i.lf;
@@ -706,12 +698,11 @@ class WallsEngine {
       final capped = s65.capped;
       final area = i.t * i.lw; // gross wall section, mm2
       final qAct = qU * 1000.0 / area; // MPa
-      // cl 6-8-3-5-b on printed 6-93: a wall with the required ductility is
-      // designed for one and a half times the shear computed from the seismic
-      // loads, and ignores the concrete in its critical region (ب و ج there).
-      // It was 1.25, which left every ductile wall 16.7 percent under the
-      // clause's demand, on the unsafe side. The workbook's note says 1.25, so
-      // the two disagree and the row says so; see [ductileAmplification].
+      // cl 6-8-3-5-b on printed 6-93 (PDF 286): a wall with the required
+      // ductility takes «مرة وربع» - one and a quarter - on the shear computed
+      // from the seismic loads, and ignores the concrete in its critical
+      // region (ب و ج there). The multiple is on the demand; it is not an
+      // amplification factor on a capacity. See [ductileAmplification].
       final demand = ductile ? ductileAmplification * qAct : qAct;
       final capacity = ductile ? steelTerm : qMax;
       final ok = demand <= capacity;
