@@ -14,6 +14,7 @@ import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'slab_drawing.dart';
+import 'source_ref.dart';
 import 'slab_engine.dart';
 import 'slab_panel_3d.dart';
 import 'slab_panel_continuity.dart';
@@ -754,15 +755,15 @@ class _SlabPanelListState extends State<SlabPanelList> {
   );
 
   /// The span a solid slab is designed on: 6-2-1-1-1, printed p.6-3, which is
-  /// the **greater** of (clear + t) and (1.05 × clear), capped at centre to
-  /// centre — the opposite direction from the beam's 6-3-1-2, which takes the
+  /// the **greater** of (clear + t) and (1.05 x clear), capped at centre to
+  /// centre - the opposite direction from the beam's 6-3-1-2, which takes the
   /// least of its measures.
   ///
-  /// The clear span is derived from the column widths the way the ribbed slab
+  /// The clear span is derived from the column width the way the ribbed slab
   /// already derives it, so the two elements cannot disagree about the same
-  /// geometry. Where a width is missing the centre-to-centre distance stands in
-  /// and [spanIsMeasured] is false, so the card can say so instead of letting a
-  /// stand-in read as a measurement.
+  /// geometry. Where a width cannot produce a clear span the centre-to-centre
+  /// distance stands in and [measured] is false, so the card can say so instead
+  /// of letting a stand-in read as a measurement.
   ({double m, bool measured}) _effectiveSpanM(double ccM, double thicknessMm) {
     final side = _model.columnSideM;
     final clearMm = (ccM - side) * 1000;
@@ -1166,35 +1167,136 @@ class _SlabPanelListState extends State<SlabPanelList> {
     return out;
   }
 
-  Widget _kv(String k, String v) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 150,
-          child: Text(
-            tr(k),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              color: context.palette.muted,
+  /// Where each row's number comes from, keyed by the row's own label.
+  ///
+  /// Generated from tool/row_sources/slabs_screen.tsv, which is generated from
+  /// this screen's `_kv` calls and checked against the register: a clause number
+  /// that citations.txt does not hold fails the build, which is how the two
+  /// numbers a hand-written table invented for Mu,lim and Shear were stopped.
+  /// A row with no entry here prints NO SOURCE, and two rows do.
+  static const Map<String, SourceRef> _sources = {
+    'Span, short': SourceRef.entered('span'),
+    'Span, long': SourceRef.entered('span'),
+    'Thickness': SourceRef.entered('thickness'),
+    'Thickness required / adopted': SourceRef.codeUnverified('6-2-1-2-2'),
+    'beta_p, Eq 4-82': SourceRef.codeUnverified('4-82'),
+    'Continuous edges': SourceRef.entered('continuity'),
+    'Clause 4-82 (p. 4-66) in force': SourceRef.codeUnverified('4-82'),
+    'alpha, beta, Eq 6-8': SourceRef.codeUnverified('6-2-2-3'),
+    'M+ code route, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'M+ table route, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'M+ design, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'M- design, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'Steel, short direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Steel, long direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Bars, short direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Bars, long direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Steel weight, his formula': SourceRef.workbook('his sheet'),
+    'Steel to order, from the schedule': SourceRef.workbook('the schedule'),
+    'Deflection, L/t rule': SourceRef.codeUnverified('6-2-1-3-2'),
+    'Steel weight, required': SourceRef.workbook('the schedule'),
+    'Design moment, sagging': SourceRef.codeUnverified('6-2-2-3'),
+    'Design moment, hogging': SourceRef.codeUnverified('6-2-2-3'),
+    'Steel, sagging': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Steel, hogging': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Type': SourceRef.workbook('one-way / two-way rule'),
+  };
+
+  /// A row's provenance in full, opened by tapping its mark.
+  void _showSource(String label, SourceRef source) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.palette.card,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(label),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: context.palette.ink,
+              ),
             ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            sym(v),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: context.palette.ink,
+            const SizedBox(height: 6),
+            Text(
+              source.labelWithNote,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: source.colour(context.palette),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
+
+  Widget _kv(String k, String v) {
+    final source = _sources[k];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 150,
+                child: Text(
+                  tr(k),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    color: context.palette.muted,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  sym(v),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.palette.ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          // One word on the row; the clause, the page and what is unverified
+          // are behind a tap, in the sheet the row opens. NO SOURCE keeps the
+          // fail colour because that one has to be impossible to miss.
+          if (source != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: SourceBadge(source, onTap: () => _showSource(k, source)),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Text(
+                '◇ NO SOURCE',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 8.5,
+                  color: context.palette.fail,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
