@@ -516,11 +516,11 @@ BeamBarLayout beamBarLayout({
   required List<double> sheetMm,
   double stirrupMm = hisBeamStirrupMm,
 
-  /// The nominal maximum aggregate, mm. The app's aggregate screen carries it
-  /// as an input with 20 mm as its stated default, and 20 is what a caller that
-  /// has no input of its own passes here - named, so the row check is never run
-  /// on an aggregate nobody chose.
-  double nominalMaxAggMm = 20,
+  /// The nominal maximum aggregate, mm, the clear spacing is checked against.
+  /// It is required and it is nullable: the project's cover inputs hold it, and
+  /// a project that has not entered it gets a layout that says so rather than
+  /// one checked against a 20 mm nobody chose.
+  required double? nominalMaxAggMm,
 
   /// Overrides the clear spacing cl. 7-3-3-1 asks for. Null - the default -
   /// takes it from the clause, which is the only number the sheet should print.
@@ -528,6 +528,12 @@ BeamBarLayout beamBarLayout({
   int maxRows = 2,
   int minBars = 2,
 }) {
+  if (nominalMaxAggMm == null) {
+    return const BeamBarLayout.uncounted(
+      'the project has not entered the maximum aggregate size, so the clear '
+      'spacing cl. 7-3-3-1 asks for cannot be checked',
+    );
+  }
   // A required area that is not a number is a design that has not settled - a
   // torque with no type yet, for one - and there is no layout to work out for
   // it. Dividing by it would put Infinity into a row count.

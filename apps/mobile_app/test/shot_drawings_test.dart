@@ -180,14 +180,14 @@ void main() {
       coverMm: inp.coverMm,
       stirrupMm: d.stirrupBarMm,
       sheetMm: [inp.bottomBarMm],
-    );
+     nominalMaxAggMm: 20, );
     final top = beamBarLayout(
       requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
       widthMm: d.widthMm,
       coverMm: inp.coverMm,
       stirrupMm: d.stirrupBarMm,
       sheetMm: [inp.topBarMm],
-    );
+     nominalMaxAggMm: 20, );
 
     // ignore: avoid_print
     print(

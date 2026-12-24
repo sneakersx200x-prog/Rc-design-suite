@@ -152,10 +152,10 @@ List<ElementSchedule> beamElementSchedules(
 
   /// The nominal maximum aggregate, mm, that the in-row clear spacing is
   /// checked against: cl. 7-3-3-1 item ب on printed p.7-6 asks for
-  /// max(phi, 1.5 D) clear between single bars. 20 mm is the aggregate screen's
-  /// stated default and the most conservative common size; a caller that holds
-  /// the user's own input passes it here.
-  double nominalMaxAggMm = 20,
+  /// max(phi, 1.5 D) clear between single bars. Required and nullable: it comes
+  /// from the project's cover inputs, and null means the project has not
+  /// entered it.
+  required double? nominalMaxAggMm,
 
   /// The line's torsion design, when it carries any. Without it the schedule is
   /// the bending and shear steel only - which is what every beam in the app used

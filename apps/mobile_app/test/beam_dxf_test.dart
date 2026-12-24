@@ -39,7 +39,7 @@ void main() {
       line: line,
       design: design.design,
       inputs: design.inputs,
-      calls: drawnBeamCalls(beamElementSchedules(model, line, design).first),
+      calls: drawnBeamCalls(beamElementSchedules(model, line, design, nominalMaxAggMm: 20).first),
       projectName: 'Test project',
       date: DateTime(2026, 12, 23),
     ).build();
@@ -79,7 +79,7 @@ void main() {
     // out here: this test used to assert the drawing's own layout (3 phi 16 and
     // 4 phi 16 on this beam) while the schedule printed 7Ø10 and 2Ø22 for the
     // same member. One member, one call, and the table decides it.
-    final element = beamElementSchedules(model, line, design).first;
+    final element = beamElementSchedules(model, line, design, nominalMaxAggMm: 20).first;
     final calls = drawnBeamCalls(element);
     expect(
       text.contains(calls.bottomLabel),

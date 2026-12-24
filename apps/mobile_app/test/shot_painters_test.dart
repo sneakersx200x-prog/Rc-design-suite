@@ -54,14 +54,14 @@ void main() {
       coverMm: 25,
       sheetMm: const [16],
       stirrupMm: 10,
-    );
+     nominalMaxAggMm: 20, );
     final top = beamBarLayout(
       requiredMm2: 720,
       widthMm: 250,
       coverMm: 25,
       sheetMm: const [12],
       stirrupMm: 10,
-    );
+     nominalMaxAggMm: 20, );
     // ignore: avoid_print
     print(
       'ENGINE beam b=250 h=500 cover=25 bottom=${bottom.count}'

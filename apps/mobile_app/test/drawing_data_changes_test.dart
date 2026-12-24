@@ -101,7 +101,7 @@ void main() {
           coverMm: 25,
           sheetMm: sheet,
           stirrupMm: 10,
-        );
+         nominalMaxAggMm: 20, );
 
     final shallow = await _render(
       tester,

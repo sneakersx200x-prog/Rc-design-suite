@@ -97,7 +97,7 @@ void main() {
         date: DateTime(2026, 12, 21),
         inputs: d.inputs,
         design: d.design,
-        calls: drawnBeamCalls(beamElementSchedules(model, line, d).first),
+        calls: drawnBeamCalls(beamElementSchedules(model, line, d, nominalMaxAggMm: 20).first),
         member: 'Beam ${line.name}',
       );
       for (final c in r.ratioCells) {

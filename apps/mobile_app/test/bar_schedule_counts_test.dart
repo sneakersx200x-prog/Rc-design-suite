@@ -56,7 +56,7 @@ void main() {
     final model = BuildingModel();
     final line = model.beamLines.first;
     final design = designBeamLineWithLoads(model, line)!;
-    final row = beamElementSchedules(model, line, design).first.rows.last;
+    final row = beamElementSchedules(model, line, design, nominalMaxAggMm: 20).first.rows.last;
     final spacing = design.design.stirrupSpacingMm;
     final spanMm = line.beams.first.spanM * 1000;
     final perPosition = (design.design.stirrupLegs / 2).ceil();
@@ -161,7 +161,7 @@ void main() {
         wallKNm: 0,
         selfWeightKNm: 0,
       ),
-    ).first;
+     nominalMaxAggMm: 20, ).first;
     final row = schedule.rows.last;
     final positions = (6000 / design.stirrupSpacingMm).ceil() + 1;
     // ignore: avoid_print
@@ -253,7 +253,7 @@ void main() {
         wallKNm: 0,
         selfWeightKNm: 0,
       ),
-    ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
+     nominalMaxAggMm: 20, ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
     final onFinal = closedLinkCutMm(
       widthMm: design.widthMm,
       depthMm: design.depthMm,

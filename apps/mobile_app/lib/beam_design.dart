@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'k_limits.dart';
+import 'app_state.dart';
 
 import 'bar_schedule.dart';
 import 'beam_engine.dart';
@@ -475,14 +476,14 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
             coverMm: inp.coverMm,
             stirrupMm: bar,
             sheetMm: [inp.bottomBarMm],
-          );
+           nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm, );
           final topLayout = beamBarLayout(
             requiredMm2: topNeed,
             widthMm: w,
             coverMm: inp.coverMm,
             stirrupMm: bar,
             sheetMm: [inp.topBarMm],
-          );
+           nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm, );
           final dB = beamLayerDepthMm(
             depthMm: depth,
             coverMm: inp.coverMm,

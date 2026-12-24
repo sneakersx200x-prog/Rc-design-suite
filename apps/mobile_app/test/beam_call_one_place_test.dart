@@ -34,7 +34,7 @@ void main() {
 
     for (final line in model.beamLines) {
       final design = designBeamLineWithLoads(model, line, fcu: _fcu, fy: _fy)!;
-      final schedule = beamElementSchedules(model, line, design).first;
+      final schedule = beamElementSchedules(model, line, design, nominalMaxAggMm: 20).first;
       final calls = drawnBeamCalls(schedule);
 
       // 1. The table. Its rows are where the call is decided, so a row that

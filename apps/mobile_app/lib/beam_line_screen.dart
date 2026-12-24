@@ -135,7 +135,7 @@ class _ReportButtonState extends State<_ReportButton> {
                   widget.line.name,
                 ),
               ),
-            ).first,
+             nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm, ).first,
           ),
           isDemo: project == null,
         ).build(),
@@ -290,7 +290,7 @@ class BeamLineScreen extends StatelessWidget {
     coverMm: lineDesign.inputs.coverMm,
     stirrupMm: design.stirrupBarMm,
     sheetMm: hisBeamBottomMm,
-  );
+   nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm, );
 
   BeamBarLayout get topLayout => beamBarLayout(
     requiredMm2: design.asNegMm2 > design.asMinMm2
@@ -300,7 +300,7 @@ class BeamLineScreen extends StatelessWidget {
     coverMm: lineDesign.inputs.coverMm,
     stirrupMm: design.stirrupBarMm,
     sheetMm: hisBeamTopMm,
-  );
+   nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm, );
 
   /// The bars the design's areas become: bottom and top, one mark each, with
   /// the length taken as the span and no anchorage added yet.
@@ -433,7 +433,7 @@ class BeamLineScreen extends StatelessWidget {
                     design: lineDesign.design,
                     inputs: lineDesign.inputs,
                     calls: drawnBeamCalls(
-                      beamElementSchedules(model, line, lineDesign).first,
+                      beamElementSchedules(model, line, lineDesign, nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm).first,
                     ),
                     projectName: name,
                     revision: 'A',
@@ -845,7 +845,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           // The same table the slab, the column, the footing and the pile cap
           // print: one row per bar, six columns, one set of units.
-          for (final schedule in beamElementSchedules(model, line, lineDesign))
+          for (final schedule in beamElementSchedules(model, line, lineDesign, nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm))
             ScheduleBlock(schedule: schedule),
           const SizedBox(height: 6),
           const BeamBarShapes(),

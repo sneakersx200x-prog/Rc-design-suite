@@ -71,7 +71,7 @@ void main() {
         line: line,
         design: beam.design,
         inputs: beam.inputs,
-        calls: drawnBeamCalls(beamElementSchedules(model, line, beam).first),
+        calls: drawnBeamCalls(beamElementSchedules(model, line, beam, nominalMaxAggMm: 20).first),
         projectName: 'Test project',
         date: DateTime(2026, 12, 23),
       ).build(),

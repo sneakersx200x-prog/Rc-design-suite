@@ -27,7 +27,7 @@ void main() {
       fy: 420,
     )!;
     expect(d.design.asPosMm2, greaterThan(0));
-    final set = beamElementSchedules(model(), model().beamLines.first, d).first;
+    final set = beamElementSchedules(model(), model().beamLines.first, d, nominalMaxAggMm: 20).first;
     final topRow = set.rows.firstWhere((r) => r.role.contains('top'));
     final bottomRow = set.rows.firstWhere((r) => r.role.contains('bottom'));
     expect(topRow.diameterMm, beamTopBarMmFromAppState());
@@ -49,7 +49,7 @@ void main() {
       fcu: 30,
       fy: 420,
     )!;
-    final set = beamElementSchedules(m, m.beamLines.first, d).first;
+    final set = beamElementSchedules(m, m.beamLines.first, d, nominalMaxAggMm: 20).first;
     final topRow = set.rows.firstWhere((r) => r.role.contains('top'));
     final bottomRow = set.rows.firstWhere((r) => r.role.contains('bottom'));
     expect(topRow.diameterMm, 16);

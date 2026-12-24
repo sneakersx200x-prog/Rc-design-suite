@@ -68,7 +68,7 @@ void main() {
           e.value,
           line,
           b,
-        ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
+         nominalMaxAggMm: 20, ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
         final agree =
             row.count == links &&
             (row.cutMm - cut).abs() < 1e-6 &&

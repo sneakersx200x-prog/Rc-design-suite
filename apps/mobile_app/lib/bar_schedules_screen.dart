@@ -813,7 +813,7 @@ _ScheduleSet _buildScheduleSet(
         line,
         lineDesign,
         torsion: torsionForLine(lineDesign: lineDesign, line: line, input: tIn),
-      ),
+       nominalMaxAggMm: coverInputsFromAppState().aggregateSizeMm, ),
     );
   }
 

@@ -60,7 +60,7 @@ void main() {
       widthMm: width,
       coverMm: cover,
       sheetMm: hisBeamBottomMm,
-    );
+     nominalMaxAggMm: 20, );
     expect(bottom.counted, isTrue);
     expect(bottom.count, 3);
     expect(bottom.diameterMm, 16);
@@ -81,7 +81,7 @@ void main() {
       widthMm: width,
       coverMm: cover,
       sheetMm: hisBeamTopMm,
-    );
+     nominalMaxAggMm: 20, );
     expect(top.count, 7);
     expect(top.diameterMm, 12);
     // Five to a row: 4 x 30 + 5 x 12 = 180 <= 184 mm clear.
@@ -157,7 +157,7 @@ void main() {
       widthMm: width,
       coverMm: cover,
       sheetMm: hisBeamTopMm,
-    );
+     nominalMaxAggMm: 20, );
     expect(escalated.counted, isTrue);
     expect(escalated.diameterMm, 16);
     expect(escalated.count, 7);
@@ -173,7 +173,7 @@ void main() {
       widthMm: width,
       coverMm: cover,
       sheetMm: hisBeamTopMm,
-    );
+     nominalMaxAggMm: 20, );
     expect(impossible.counted, isFalse);
     expect(impossible.label, 'NOT BUILT YET');
     expect(impossible.cannotCount, contains('can be laid out'));

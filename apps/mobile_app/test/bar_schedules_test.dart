@@ -82,7 +82,7 @@ void main() {
     final model = BuildingModel();
     final line = model.beamLines.first;
     final design = designBeamLineWithLoads(model, line, fcu: 30, fy: 420)!;
-    final set = beamElementSchedules(model, line, design);
+    final set = beamElementSchedules(model, line, design, nominalMaxAggMm: 20);
 
     expect(set.length, line.beams.length);
     final first = set.first;
@@ -253,7 +253,7 @@ void main() {
           fcu: 30,
           fy: 420,
         )!,
-      ),
+       nominalMaxAggMm: 20, ),
       columnElementSchedule(
         convergeColumns(
           model,
