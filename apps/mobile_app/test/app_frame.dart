@@ -71,9 +71,18 @@ void enterSurvey({
   double backsight = 1.420,
   double nglReading = 2.315,
   double fflReading = 1.905,
+  double foundingDepth = 1.500,
+  double slopeX = 0.0,
+  double slopeY = 0.0,
 }) {
   AppState.instance.touch('levels', 'bmLevel', bmLevel);
   AppState.instance.touch('levels', 'backsight', backsight);
   AppState.instance.touch('levels', 'nglReading', nglReading);
   AppState.instance.touch('levels', 'fflReading', fflReading);
+  // The depth the footings found and the fall of the site are his too, and
+  // they are what the bottom of the footing and every column length hang off.
+  // A flat site is a fact he states, not one the app assumes.
+  AppState.instance.touch('levels', 'foundingDepth', foundingDepth);
+  AppState.instance.touch('levels', 'slopeX', slopeX);
+  AppState.instance.touch('levels', 'slopeY', slopeY);
 }

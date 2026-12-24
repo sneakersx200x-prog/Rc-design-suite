@@ -25,14 +25,16 @@ enum SurveyRole { naturalGround, groundFloor, other }
 class SurveyPoint {
   const SurveyPoint({
     required this.label,
-    required this.readingM,
+    this.readingM,
     this.role = SurveyRole.other,
   });
 
   final String label;
 
-  /// The staff reading at the point, in metres.
-  final double readingM;
+  /// The staff reading at the point, in metres, or null when he has not read
+  /// it yet. A point nobody read is not a point at zero: the staff has no zero
+  /// mark at the ground, so a missing reading is null and its level is null.
+  final double? readingM;
   final SurveyRole role;
 }
 
@@ -41,37 +43,30 @@ class SurveyPoint {
 class LevelsInput {
   const LevelsInput({
     this.benchmarkLabel = 'BM1',
-    this.benchmarkLevelM = 12.500,
-    this.benchmarkEntered = true,
-    this.backsightM = 1.420,
+    this.benchmarkLevelM,
+    this.backsightM,
     this.points = const [
-      SurveyPoint(
-        label: 'Natural ground',
-        readingM: 2.315,
-        role: SurveyRole.naturalGround,
-      ),
-      SurveyPoint(
-        label: 'Ground floor slab',
-        readingM: 1.905,
-        role: SurveyRole.groundFloor,
-      ),
+      SurveyPoint(label: 'Natural ground', role: SurveyRole.naturalGround),
+      SurveyPoint(label: 'Ground floor slab', role: SurveyRole.groundFloor),
     ],
-    this.foundingDepthM = 1.500,
-    this.groundSlopeX = 0.0,
-    this.groundSlopeY = 0.0,
+    this.foundingDepthM,
+    this.groundSlopeX,
+    this.groundSlopeY,
   });
 
   /// The name the mark is called on site, and the level he has given it.
+  ///
+  /// The level is null until he sets it. The app used to open on 12.500 and
+  /// compute the whole building off it, which is a datum nobody set: a mark's
+  /// level is his decision, and a level off an opening value is an invention
+  /// that looks like a survey.
   final String benchmarkLabel;
-  final double benchmarkLevelM;
+  final double? benchmarkLevelM;
 
-  /// Whether the mark's level is his or the app's opening value. A datum
-  /// nobody entered is not a datum: the instrument height, and every level
-  /// under it, is null until he sets it, and the list says which it is.
-  final bool benchmarkEntered;
-
-  /// The backsight: the staff read on the benchmark itself.
-  final double backsightM;
+  /// The backsight: the staff read on the benchmark itself. Null until he
+  /// reads it - the instrument height is the mark plus this reading, and a
+  /// height built on a reading nobody took is not a height.
+  final double? backsightM;
 
   /// Every point he read from this instrument position.
   final List<SurveyPoint> points;
@@ -79,13 +74,14 @@ class LevelsInput {
   /// How far below the ground floor the bottom of the footing is, in metres.
   /// The model holds the footing's thickness, not how deep it was founded, so
   /// this is the one number here that is his to set and the app cannot derive.
-  final double foundingDepthM;
+  final double? foundingDepthM;
 
   /// How the ground falls across the plan, in metres per metre, positive where
-  /// it rises with x and with y. A flat site is zero, which is what a project
-  /// opens on until he says otherwise.
-  final double groundSlopeX;
-  final double groundSlopeY;
+  /// it rises with x and with y. Null until he says the site is flat: a flat
+  /// site is a fact about his site, and the app asserting it would put every
+  /// level at the far corner out by the fall he never told it about.
+  final double? groundSlopeX;
+  final double? groundSlopeY;
 }
 
 /// One line of the level schedule: a name, its level, and how the number was
@@ -114,8 +110,9 @@ String levelText(double? v, {int places = 3}) {
   return '$sign${v.abs().toStringAsFixed(places)}';
 }
 
-/// A reading, printed the way it was read: unsigned, three decimals.
-String readingText(double v) => v.toStringAsFixed(3);
+/// A reading, printed the way it was read: unsigned, three decimals. A reading
+/// that was not taken prints as a dash, never as 0.000.
+String readingText(double? v) => v == null ? '\u2014' : v.toStringAsFixed(3);
 
 class Levels {
   const Levels({
@@ -135,10 +132,12 @@ class Levels {
   /// The height of the instrument line: the benchmark plus the backsight.
   /// Null when the mark's level has not been entered - the whole schedule hangs
   /// off it, and a level off an opening default is a level nobody set.
-  double? get instrumentHeightM =>
-      !input.benchmarkEntered || input.backsightM <= 0
-      ? null
-      : input.benchmarkLevelM + input.backsightM;
+  double? get instrumentHeightM {
+    final bm = input.benchmarkLevelM;
+    final bs = input.backsightM;
+    if (bm == null || bs == null || bs <= 0) return null;
+    return bm + bs;
+  }
 
   /// The level of a point read from this instrument position.
   ///
@@ -146,9 +145,9 @@ class Levels {
   /// ground, and a level that equals the instrument height is what a missing
   /// number produces. So a non-positive reading gives null, and the level that
   /// hangs off it is null too instead of being set equal to the instrument.
-  double? levelOfReading(double readingM) {
+  double? levelOfReading(double? readingM) {
     final hi = instrumentHeightM;
-    if (hi == null || readingM <= 0) return null;
+    if (hi == null || readingM == null || readingM <= 0) return null;
     return hi - readingM;
   }
 
@@ -178,16 +177,21 @@ class Levels {
   /// of the site.
   double? naturalGroundAt(double xM, double yM) {
     final ngl = naturalGroundM;
-    if (ngl == null) return null;
-    return ngl + input.groundSlopeX * xM + input.groundSlopeY * yM;
+    final sx = input.groundSlopeX;
+    final sy = input.groundSlopeY;
+    // The one reading is at one point. Away from it the ground is that level
+    // plus the fall, so without the fall the ground there is unknown.
+    if (ngl == null || sx == null || sy == null) return null;
+    return ngl + sx * xM + sy * yM;
   }
 
   /// The bottom of the footing under a column at (x, y): the founding depth is
   /// below the ground there, not below one corner of the site.
   double? bottomOfFootingAt(double xM, double yM) {
     final ground = naturalGroundAt(xM, yM);
-    if (ground == null) return null;
-    return ground - input.foundingDepthM;
+    final depth = input.foundingDepthM;
+    if (ground == null || depth == null) return null;
+    return ground - depth;
   }
 
   /// The length of a column at (x, y): from the top of its footing all the way
@@ -217,7 +221,8 @@ class Levels {
   /// depth.
   double? get bottomOfFootingM {
     final ffl = groundFloorM;
-    return ffl == null ? null : ffl - input.foundingDepthM;
+    final depth = input.foundingDepthM;
+    return ffl == null || depth == null ? null : ffl - depth;
   }
 
   /// The top of the footing: its bottom plus the thickness the footings design
@@ -272,19 +277,20 @@ class Levels {
     final out = <LevelEntry>[
       LevelEntry(
         name: 'Benchmark ${input.benchmarkLabel}',
-        levelM: input.benchmarkEntered ? input.benchmarkLevelM : null,
-        source: input.benchmarkEntered
-            ? 'the level he set on the mark'
-            : 'not entered: ${readingText(input.benchmarkLevelM)} is what the '
-                  'app opened on, not a level he set',
+        levelM: input.benchmarkLevelM,
+        source: input.benchmarkLevelM == null
+            ? 'not entered: no level has been set on the mark'
+            : 'the level he set on the mark',
       ),
       LevelEntry(
         name: 'Instrument height',
         levelM: instrumentHeightM,
-        source: instrumentHeightM == null
+        source: instrumentHeightM != null
+            ? '${input.benchmarkLabel} + backsight '
+                  '${readingText(input.backsightM)}'
+            : input.benchmarkLevelM == null
             ? 'no benchmark level, so the instrument has no height'
-            : '${input.benchmarkLabel} + backsight '
-                  '${readingText(input.backsightM)}',
+            : 'no backsight on the mark, so the instrument has no height',
       ),
     ];
     for (final p in input.points) {
@@ -295,8 +301,12 @@ class Levels {
           levelM: level,
           // A point with no reading says so where the level would be, instead
           // of printing a level that is really the instrument height.
-          source: level == null
+          source: p.readingM == null
               ? 'no reading entered for this point'
+              : p.readingM! <= 0
+              ? 'a reading of zero is no reading'
+              : level == null
+              ? 'no instrument height, so the reading gives no level'
               : 'instrument height \u2212 reading ${readingText(p.readingM)}',
         ),
       );
@@ -305,10 +315,12 @@ class Levels {
       LevelEntry(
         name: 'Bottom of footing',
         levelM: bottomOfFootingM,
-        source: groundFloorM == null
-            ? 'no ground floor reading, so there is nothing to dig below'
-            : 'ground floor \u2212 founding depth '
-                  '${readingText(input.foundingDepthM)}',
+        source: bottomOfFootingM != null
+            ? 'ground floor \u2212 founding depth '
+                  '${readingText(input.foundingDepthM)}'
+            : groundFloorM == null
+            ? 'no ground floor level, so there is nothing to dig below'
+            : 'no founding depth entered, so there is no bottom to dig to',
       ),
       LevelEntry(
         name: 'Top of footing',

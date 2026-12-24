@@ -376,30 +376,33 @@ class AppState {
   /// writes them, and [levels] reads them, so a benchmark he moved is a
   /// benchmark every drawing follows.
   LevelsInput get levelsInput {
+    // Every number here is his or it is nothing. A project opens with no
+    // survey, so each field is read only when the project holds it: the app's
+    // own opening values are not a survey, and a level computed off them is a
+    // level nobody set. The screen shows the empty box and the list says which
+    // line is missing.
+    double? entered(String key) =>
+        hasInput('levels', key) ? number('levels', key, 0) : null;
     final points = <SurveyPoint>[
       SurveyPoint(
         label: 'Natural ground',
-        readingM: number('levels', 'nglReading', 2.315),
+        readingM: entered('nglReading'),
         role: SurveyRole.naturalGround,
       ),
       SurveyPoint(
         label: 'Ground floor slab',
-        readingM: number('levels', 'fflReading', 1.905),
+        readingM: entered('fflReading'),
         role: SurveyRole.groundFloor,
       ),
     ];
     return LevelsInput(
       benchmarkLabel: text('levels', 'bmLabel', 'BM1'),
-      benchmarkLevelM: number('levels', 'bmLevel', 12.500),
-      // The opening 12.500 is the app's, not his: until the field is written,
-      // the schedule says the mark has no level and every level under it is
-      // null.
-      benchmarkEntered: hasInput('levels', 'bmLevel'),
-      backsightM: number('levels', 'backsight', 1.420),
+      benchmarkLevelM: entered('bmLevel'),
+      backsightM: entered('backsight'),
       points: points,
-      foundingDepthM: number('levels', 'foundingDepth', 1.500),
-      groundSlopeX: number('levels', 'slopeX', 0.0),
-      groundSlopeY: number('levels', 'slopeY', 0.0),
+      foundingDepthM: entered('foundingDepth'),
+      groundSlopeX: entered('slopeX'),
+      groundSlopeY: entered('slopeY'),
     );
   }
 
@@ -664,6 +667,18 @@ class AppState {
     final p = project;
     if (p == null) return;
     p.setValue(module, key, value);
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
+  /// Takes an input back out of the project: the field was emptied, so the
+  /// project no longer holds it and every number computed from it is unknown
+  /// again. Writing zero instead would leave a zero standing where a decision
+  /// used to be.
+  void clearInput(String module, String key) {
+    final p = project;
+    if (p == null) return;
+    p.clear(module, key);
     store.saveSoon(p);
     valueRevision.value++;
   }

@@ -123,6 +123,13 @@ class Project {
     return fallback;
   }
 
+  /// Takes a key out of the project, so [has] answers false for it again.
+  /// An emptied field is an input he withdrew, not an input of zero.
+  void clear(String module, String key) {
+    modules[module]?.remove(key);
+    modified = DateTime.now();
+  }
+
   void setValue(String module, String key, Object? value) {
     modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
     modified = DateTime.now();

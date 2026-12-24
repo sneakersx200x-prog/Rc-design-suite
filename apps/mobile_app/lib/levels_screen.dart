@@ -59,7 +59,14 @@ class _LevelsScreenState extends State<LevelsScreen> {
   void _text(String key, String v) =>
       (_edits[key] ??= TextEditingController()).text = v;
 
-  void _number(String key, double v) {
+  /// A field as the project holds it. An input he has not entered is an empty
+  /// box, not the app's opening value: a box showing 12.500 while the schedule
+  /// says "not read" is the screen contradicting the engine.
+  void _number(String key, double? v) {
+    if (v == null) {
+      _text(key, '');
+      return;
+    }
     final text = v == v.roundToDouble() && v.abs() < 1e6
         ? v.toStringAsFixed(0)
         : v.toStringAsFixed(3);
@@ -70,12 +77,12 @@ class _LevelsScreenState extends State<LevelsScreen> {
     if (key == 'bmLabel') {
       AppState.instance.touch('levels', key, raw);
     } else {
-      // An emptied field is a reading he took away, not one he kept: it is
-      // written as zero, and the level that hangs off it goes null with the
-      // reason on the list. A field that does not parse at all is left alone -
-      // that is a half-typed number, not a decision.
+      // An emptied field is an input he took away, not one he kept: the key
+      // leaves the project, the level that hangs off it goes null, and the list
+      // says which line is missing. A field that does not parse at all is left
+      // alone - that is a half-typed number, not a decision.
       if (raw.trim().isEmpty) {
-        AppState.instance.touch('levels', key, 0.0);
+        AppState.instance.clearInput('levels', key);
         setState(() {});
         return;
       }
@@ -231,8 +238,9 @@ class _LevelsScreenState extends State<LevelsScreen> {
             value: levelText(l.instrumentHeightM),
             unit: 'm',
             source:
-                '${l.input.benchmarkLabel} ${levelText(l.input.benchmarkLevelM)} '
-                '+ backsight ${readingText(l.input.backsightM)}',
+                '${l.input.benchmarkLabel} '
+                '${levelText(l.input.benchmarkLevelM)} + backsight '
+                '${readingText(l.input.backsightM)}',
           ),
           SheetValue(
             label: 'Natural ground level',
