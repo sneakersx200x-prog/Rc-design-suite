@@ -9,9 +9,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../columns_store.dart';
 import '../design/sheet_scaffold.dart';
 import '../design/tokens.dart';
 import '../l10n.dart';
+import '../plan_draw_section.dart' show wallFromLine;
+import '../plan_editor.dart' show PlanDrawnLine, PlanLineKind;
+import '../wall_engine.dart';
+import '../walls_store.dart';
 import 'plan_canvas.dart';
 import 'plan_doc.dart';
 import 'plan_geometry.dart';
@@ -30,7 +35,11 @@ class PlanEditorScreen extends StatefulWidget {
 }
 
 class _PlanEditorScreenState extends State<PlanEditorScreen> {
-  late final PlanHistory _history = PlanHistory(widget.initial);
+  late final PlanHistory _history = PlanHistory(
+    // The project's own list when the caller has nothing: the screen opens on
+    // what was saved, and the store is the only thing that survives a restart.
+    widget.initial.isEmpty ? _PlanEditorScreenState.docFromStore() : widget.initial,
+  );
 
   PlanTool _tool = PlanTool.wall;
   PlanViewport _viewport = const PlanViewport(pxPerM: 40);
@@ -42,6 +51,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   double _wallThicknessM = 0.25;
   double _columnSizeM = 0.50;
   Size _canvasSize = Size.zero;
+  String? _note;
   bool _fitted = false;
 
   PlanDoc get _doc => _history.doc;
@@ -49,6 +59,27 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   static const List<double> _wallSteps = [0.12, 0.20, 0.25, 0.30];
   static const List<double> _columnSteps = [0.30, 0.40, 0.50, 0.60];
   static const List<double> _gridSteps = [0.25, 0.50, 1.00];
+
+  /// The drawing the project holds, read from its own list: the screen opens on
+  /// what was saved, not on what the last session kept in memory. A wall drawn
+  /// and not written is a wall that is not there after a restart, and a screen
+  /// that shows it anyway is a screen that lies about its own file.
+  static PlanDoc docFromStore() {
+    var doc = PlanDoc.empty;
+    for (final w in projectWalls() ?? const <WallInput>[]) {
+      if (!w.placed) continue;
+      doc = doc.addWall(
+        Offset(w.x0!, w.y0!),
+        Offset(w.x1!, w.y1!),
+        thicknessM: (w.t ?? 200) / 1000,
+      );
+      doc = doc.withStoreId(doc.walls.last.id, w.id);
+    }
+    for (final c in projectColumns() ?? const <ColumnInput>[]) {
+      doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50);
+    }
+    return doc;
+  }
 
   @override
   void initState() {
@@ -58,6 +89,25 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       // to go and the grid is visible before anything is drawn.
       _viewport = const PlanViewport(pxPerM: 34, origin: Offset(30, 240));
     }
+  }
+
+  /// Writes one wall into the project and records the name the project gave
+  /// it. The drawing's own id stays the drawing's: a line drawn on a sheet must
+  /// never take the name of a wall somebody designed.
+  void _storeWall(String id) {
+    final wall = _doc.walls.where((w) => w.id == id).firstOrNull;
+    if (wall == null || wall.storeId != null) return;
+    final row = wallFromLine(
+      PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
+      nextWallId(),
+    );
+    saveWallRow(row);
+    final after = projectWalls() ?? const <WallInput>[];
+    if (!after.any((w) => w.id == row.id)) {
+      setState(() => _note = tr('no project open: the wall was not written'));
+      return;
+    }
+    _commit(_doc.withStoreId(id, row.id));
   }
 
   void _commit(PlanDoc next) {
@@ -104,6 +154,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         _selectedId = next.walls.isEmpty ? null : next.walls.last.id;
         _snapHit = hit;
         _commit(next);
+        // Written as it is drawn, one row at a time, with the name the store
+        // gives it. A drawing that waits for a Save button is a drawing that
+        // loses everything on the one route that does not press it.
+        _storeWall(_selectedId!);
       case PlanTool.column:
         final next = _doc.addColumn(p, sizeM: _columnSizeM);
         if (identical(next, _doc)) return; // a column already stands here
@@ -115,6 +169,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       case PlanTool.erase:
         final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         if (h == null) return;
+        // A wall that carries a design is not deleted by a tap on a drawing:
+        // its steel is in the schedule, and the refusal says so where the tap
+        // was made.
+        final wall = _doc.walls.where((w) => w.id == h.id).firstOrNull;
+        if (wall?.storeId != null) {
+          final refusal = deleteWallRow(wall!.storeId!);
+          if (refusal != null) {
+            setState(() => _note = refusal);
+            return;
+          }
+        }
         setState(() => _selectedId = null);
         _commit(_doc.remove(h.id));
     }
@@ -562,7 +627,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // where he looks for it. Every line here is a capability that was asked
         // for and is not built yet; when one is built its line leaves this list.
         Text(
-          tr('NOT IN THIS BUILD: beams · slabs · stairs · openings · '
+          tr('SAVED: every wall is written to the project as it is drawn. ') +
+              tr('NOT IN THIS BUILD: beams · slabs · stairs · openings · '
               'chained and angular dimensions · move, copy, rotate · layers · '
               'properties · DXF and PDF out of this drawing'),
           style: MTypeSheet.of(context).meta.copyWith(

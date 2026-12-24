@@ -8,6 +8,7 @@
 // Positions are metres, Y up, origin at the drawing's own (0, 0). Nothing here
 // knows about pixels.
 
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'plan_geometry.dart';
@@ -21,6 +22,7 @@ class PlanWall {
     required this.a,
     required this.b,
     this.thicknessM = 0.25,
+    this.storeId,
   });
 
   final String id;
@@ -28,15 +30,23 @@ class PlanWall {
   final Offset b;
   final double thicknessM;
 
+  /// The name this wall carries in the project's own list, once it has been
+  /// written there. The drawing's id is the drawing's; the store's name is the
+  /// store's, and the two are kept apart on purpose - a drawing that named its
+  /// own rows is how a line drawn on a sheet replaced a wall somebody designed.
+  final String? storeId;
+
   double get lengthM => segmentLength(a, b);
   double get angleDeg => segmentAngleDeg(a, b);
   Offset get mid => (a + b) / 2;
 
-  PlanWall copyWith({Offset? a, Offset? b, double? thicknessM}) => PlanWall(
+  PlanWall copyWith({Offset? a, Offset? b, double? thicknessM, String? storeId}) =>
+      PlanWall(
         id: id,
         a: a ?? this.a,
         b: b ?? this.b,
         thicknessM: thicknessM ?? this.thicknessM,
+        storeId: storeId ?? this.storeId,
       );
 
   Map<String, Object?> toJson() => {
@@ -44,6 +54,7 @@ class PlanWall {
         'a': [a.dx, a.dy],
         'b': [b.dx, b.dy],
         't': thicknessM,
+        if (storeId != null) 'storeId': storeId,
       };
 
   static PlanWall fromJson(Map<String, Object?> j) {
@@ -54,6 +65,7 @@ class PlanWall {
       a: Offset(a[0].toDouble(), a[1].toDouble()),
       b: Offset(b[0].toDouble(), b[1].toDouble()),
       thicknessM: (j['t'] as num?)?.toDouble() ?? 0.25,
+      storeId: j['storeId'] as String?,
     );
   }
 }
@@ -179,7 +191,9 @@ class PlanDoc {
 
   PlanDoc addWall(Offset a, Offset b, {required double thicknessM}) {
     if (segmentLength(a, b) < 0.02) return this;
-    final n = seq + 1;
+    // From the highest name in the drawing, never from how many walls there
+    // are: delete W3, draw again, and the count hands the new wall W3.
+    final n = math.max(seq, _highestName()) + 1;
     return PlanDoc(
       walls: [...walls, PlanWall(id: 'W$n', a: a, b: b, thicknessM: thicknessM)],
       columns: columns,
@@ -193,13 +207,36 @@ class PlanDoc {
     for (final c in columns) {
       if ((c.at - at).distance < 0.02) return this;
     }
-    final n = seq + 1;
+    final n = math.max(seq, _highestName()) + 1;
     return PlanDoc(
       walls: walls,
       columns: [...columns, PlanColumn(id: 'C$n', at: at, sizeM: sizeM)],
       seq: n,
     );
   }
+
+  /// The highest number any wall or column in this drawing carries.
+  int _highestName() {
+    var highest = 0;
+    for (final id in [
+      for (final w in walls) w.id,
+      for (final c in columns) c.id,
+    ]) {
+      final n = int.tryParse(RegExp(r'\d+$').stringMatch(id) ?? '');
+      if (n != null && n > highest) highest = n;
+    }
+    return highest;
+  }
+
+  /// The same drawing with one wall's name in the project recorded.
+  PlanDoc withStoreId(String id, String storeId) => PlanDoc(
+        walls: [
+          for (final w in walls)
+            if (w.id == id) w.copyWith(storeId: storeId) else w,
+        ],
+        columns: columns,
+        seq: seq,
+      );
 
   PlanDoc remove(String id) {
     final walls2 = [for (final w in walls) if (w.id != id) w];
@@ -260,8 +297,26 @@ class PlanDoc {
           for (final c in (j['columns'] as List? ?? const []))
             PlanColumn.fromJson((c as Map).cast<String, Object?>()),
         ],
-        seq: (j['seq'] as num?)?.toInt() ?? 0,
+        // The counter starts above the highest name in the file, not at the
+        // number it was saved with: a drawing that lost a wall and was saved
+        // would otherwise hand the next wall the name of the one that went.
+        seq: _highestIn(j) ?? (j['seq'] as num?)?.toInt() ?? 0,
       );
+
+  static int? _highestIn(Map<String, Object?> j) {
+    var highest = 0;
+    void take(Object? list) {
+      for (final e in (list as List? ?? const [])) {
+        final id = '${(e as Map)['id'] ?? ''}';
+        final n = int.tryParse(RegExp(r'\d+$').stringMatch(id) ?? '');
+        if (n != null && n > highest) highest = n;
+      }
+    }
+
+    take(j['walls']);
+    take(j['columns']);
+    return highest == 0 ? null : highest;
+  }
 }
 
 /// Undo and redo over whole documents. A drawing is small enough that keeping
