@@ -156,6 +156,14 @@
 #   was owed because the wall screen marked the equation unverified while the
 #   repository already held the page and the text.
 6-56
+# verified - 203 6-5-2-2-1, read on printed p.6-61 (PDF 252, footer ٦-٦١): the
+#   heading «التسليح الرأسي» under 6-5-2-2, whose items are the 0.50 % floor on
+#   A_c,req and the 4 % ceiling, the Table (6-14) cases, the 10 mm bar and the
+#   200 mm spacing, and - the line this row is registered for - «على ألا تقل نسبة
+#   التسليح الرأسي الكلي عن ٠٫٤٠٪», a 0.40 % floor on the TOTAL vertical steel
+#   (distributed plus the concentrated bars at the ends), not on the distributed
+#   part alone.
+6-5-2-2-1
 6-9-4
 6-9-4-2
 #   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed

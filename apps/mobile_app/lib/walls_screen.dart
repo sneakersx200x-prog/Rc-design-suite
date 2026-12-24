@@ -711,6 +711,7 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('As,h (6-8-3-3-2)', w.seismicHorizontalCheck, '', 'S3'),
       _kv('horiz bar / spacing', w.seismicHorizontalBarCheck, '', 'S4'),
       _kv('ties', w.seismicTieCheck, '', 'S5'),
+      _kv('vert total >= 0.40 %', w.seismicTotalVerticalCheck, '', 'S7'),
       _kv('concentrated', w.seismicConcentratedCheck, '', 'S6'),
     ];
   }
@@ -771,6 +772,7 @@ class _WallsScreenState extends State<WallsScreen> {
     'S4': SourceRef.code('6-8-3-3-2', page: '6-91'),
     'S5': SourceRef.code('6-8-3-3-2', page: '6-91'),
     'S6': SourceRef.code('6-8-3-3-3', page: '6-91'),
+    'S7': SourceRef.code('6-5-2-2-1', page: '6-61'),
   };
 
   Widget _kv(String label, String value, String unit, String cell) {

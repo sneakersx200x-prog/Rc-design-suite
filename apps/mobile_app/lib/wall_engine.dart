@@ -228,6 +228,7 @@ class WallDesign {
     required this.seismicHorizontalCheck,
     required this.seismicHorizontalBarCheck,
     required this.seismicTieCheck,
+    required this.seismicTotalVerticalCheck,
     required this.seismicConcentratedCheck,
   });
 
@@ -350,6 +351,9 @@ class WallDesign {
 
   /// 6-8-3-3-2 (ج): the ties and the 1 % line that turns them on.
   final String seismicTieCheck;
+
+  /// 6-5-2-2-1, p.6-61: the 0.40 % floor on the TOTAL vertical steel.
+  final String seismicTotalVerticalCheck;
 
   /// 6-8-3-3-3: the concentrated steel at the ends, corners and intersections.
   final String seismicConcentratedCheck;
@@ -661,6 +665,30 @@ WallDesign designWall(WallInput w, WallConfig c) {
         'm2 - the vertical steel is over 1 % (6-8-3-3-2, p.6-91)';
   }
 
+  // 6-5-2-2-1, printed p.6-61: «على ألا تقل نسبة التسليح الرأسي الكلي عن
+  // ٠٫٤٠٪» - a floor on the TOTAL vertical steel, the distributed bars plus the
+  // concentrated ones at the ends. It is not a floor on the distributed steel,
+  // so the two are separate rows: the distributed steel has its own minimum
+  // (Table 6-14 and the seismic floor of 6-8-3-3-1), and this one is on their
+  // sum with the concentrated steel.
+  final double? totalVerticalMinMm2 = ac != null ? 0.004 * ac : null;
+  final String seismicTotalVerticalCheck;
+  if (totalVerticalMinMm2 == null || asProvided == null) {
+    seismicTotalVerticalCheck =
+        'REVIEW: enter t, L and rho | 6-5-2-2-1, p.6-61';
+  } else if (asProvided >= totalVerticalMinMm2) {
+    seismicTotalVerticalCheck =
+        'OK the distributed steel alone is ${_n(asProvided)} mm2, over the '
+        '${_n(totalVerticalMinMm2)} mm2 that 0.40 % of Ac asks for the whole '
+        'vertical steel (6-5-2-2-1, p.6-61)';
+  } else {
+    seismicTotalVerticalCheck =
+        'REVIEW: the distributed steel is ${_n(asProvided)} mm2 of the '
+        '${_n(totalVerticalMinMm2)} mm2 that 0.40 % of Ac asks for the total '
+        'vertical steel (6-5-2-2-1, p.6-61). The concentrated bars at the ends '
+        'count toward it and this row carries no area for them';
+  }
+
   // 6-8-3-3-3 prints no ratio and no diameter: it points at figure (6-43). The
   // engine places no bars and the row has no plan to read corners and
   // intersections from, so this is a requirement the reader has to detail, and
@@ -761,6 +789,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     seismicHorizontalCheck: seismicHorizontalCheck,
     seismicHorizontalBarCheck: seismicHorizontalBarCheck,
     seismicTieCheck: seismicTieCheck,
+    seismicTotalVerticalCheck: seismicTotalVerticalCheck,
     seismicConcentratedCheck: seismicConcentratedCheck,
   );
 }
