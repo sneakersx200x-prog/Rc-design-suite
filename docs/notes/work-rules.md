@@ -4,6 +4,22 @@ Rules that were paid for. Each one came from a mistake that had a cost, and
 each one is written here rather than in a comment inside the file it was learned
 in, because a rule that lives in one file is a rule the next file does not have.
 
+## A negative verdict needs the same resolution as a positive one, or more
+
+«The clause is not on this page» and «the print does not carry this clause» are
+verdicts, and they are read exactly like a quotation: as a fact somebody can act
+on. So a negative verdict is never taken from a smaller image than the one a
+positive verdict would need. A page scanned at 150 dpi to find a heading is a way
+to find the page, not a licence to say what is not on it. If the only look at the
+page was smaller than 400 dpi, the answer is «not read», and «not read» goes in
+the record as itself.
+
+Where it came from: an inventory that said a clause was missing from a chapter,
+and page-level «not on this page» calls, all taken from full pages looked at at
+130–150 dpi while the quotations beside them were read from 300 dpi crops. The
+day's rule was stated by the owner of the work: «الحكم بالسلب بيحتاج نفس دقة
+الحكم بالإيجاب، وأعلى».
+
 ## A real number on the wrong subject is worse than a number that is not there
 
 The missing number gets caught: a reader looks it up and finds nothing. The real

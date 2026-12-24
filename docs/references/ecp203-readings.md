@@ -17,7 +17,7 @@ that line at 300 dpi or more, and the crop is looked at before the words are
 written down. A full-page image is a way to find the page, not a way to read it:
 at 120 dpi «الجذع» and «الجناح» are the same shape, and the difference between
 them is a beam designed on its web or on its flange. That mistake was made in
-this file on 4-2-1-2-4-ج and caught only when the line was cropped at 600 dpi.
+this file on 4-2-1-2-ج and caught only when the line was cropped at 600 dpi.
 
 **The offset is not constant in this scan.** Measured on the footers:
 PDF 105 = printed 4-25 (+80), 140 = 4-60 (+80), 142 = 4-62 (+80), 146 = 4-66
@@ -353,16 +353,22 @@ is the condition that lets the shape be called T or L at all.
 
 ## 6-3-1-10, printed 6-39, PDF 230, offset +191
 
-Heading as printed: «٦-٣-١-١٠ النسبة الدنيا للتسليح الرئيسى». The body is one line,
-and at 400 dpi on PDF 230 it reads:
+Heading as printed, read at 600 dpi on PDF 230: «٦-٣-١-١٠ النسبة الدنيا للتسليح
+الرئيسى». The clause has one body line, and that line sits on the last two
+millimetres of the page: the scan cuts it. At 600 dpi the visible part is
 
-> لا تقل نسبة التسليح بالكمرة عما هو مذكور بالبند (٤-٢-١-٢-٤-ج).
+> … عما هو مذكور بالبند (٤-٢-١-٢-…
 
-**This was recorded as unread when the batch was written, and it is read now.** At
-120 dpi the digits closed up; at 400 dpi the cross-reference is legible and it is
-**4-2-1-2-4-ج**, the minimum-steel clause for sections in bending, recorded in the
-sixth batch below. The beam clause carries no number of its own: its rule is that
-clause's.
+and the last group of the number is past the edge of the paper. **The letter is
+not read, and it is not written here.** The clause it points at is a lettered
+sub-clause of 4-2-1-2, the branch that prints letters: «٤-٢-١-٢-ج» on p.4-10 and
+«٤-٢-١-٢-د» referred to in the body of p.4-62.
+
+**Correction, 24 December.** This note first wrote the cross-reference as
+`4-2-1-2-ج` and called it legible at 400 dpi. It was not legible: the tail of
+the line is cut off, and the `-4-` was filled in from the shape of the fragment
+rather than read from it. The clause is **4-2-1-2-ج** (p.4-10), and the sixth
+batch below is recorded under that number.
 
 ## 6-5-1, printed 6-58, PDF 249, offset +191
 
@@ -584,12 +590,12 @@ agent who owns it.
 | 6-8-3-7 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
 | 6-3-1-7 | 6-38 | مطبّق | — |
 | 6-3-1-9 | 6-39 | مطبّق | البنود ١-٦ في `beam_engine.dart`؛ بند ٢ موقوف على سمك البلاطة، وبيقول كده |
-| 6-3-1-10 | 6-39 | جزء | بيحيل على 4-2-1-2-4-ج (اتقرا على 400 dpi)؛ القاعدة مطبقة، وناقص منها زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
+| 6-3-1-10 | 6-39 | جزء | بيحيل على 4-2-1-2-ج (اتقرا على 400 dpi)؛ القاعدة مطبقة، وناقص منها زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
 | 6-5-1 | 6-58 | جزء | سمك ١٢٠ مم مطبّق؛ بند ٣ (٢٫٥٪ من الأحمال الرأسية) مش في الكود |
 | 6-5-3 | 6-63 | مش مطبّق | المحرك بيرفض الفئة بـREVIEW ومبيحسبش حاجة |
 | 6-2-1-3-2 | 6-7 و 6-8 | مطبّق | — |
 | 6-2-1-3-4 | 6-9 | مش مطبّق | في البلاطات: السقف ٢٥٠ مم مش ٢٠٠ (`slab_two_way.dart:253`)، ومفيش ربع ولا خمسة أسياخ. وفي القواعد: الاستشهاد موجود كافتراض |
-| 4-2-1-2-4-ج | 4-10 | جزء | عرض الجذع في `beam_engine.dart:498` مطابق للبند؛ ناقص زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
+| 4-2-1-2-ج | 4-10 | جزء | عرض الجذع في `beam_engine.dart:498` مطابق للبند؛ ناقص زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
 | 6-7-1 | 6-69 | جزء | النسبة و٥ أسياخ/م مطبّقين؛ ربع الرئيسي مش مطبّق؛ وقاعدة ٠٫١٠٪ / ٢٠٪ مش بتتفحص لوحدها |
 
 **سبعة مطبّق، سبعة جزء، سبعة مش مطبّق (٧ · ٧ · ٧).** ستة محتاجين شغل تصميم مش استشهاد:
@@ -604,9 +610,9 @@ agent who owns it.
 
 | clause | printed | PDF | offset |
 | --- | --- | --- | --- |
-| 4-2-1-2-4-ج | 4-10 | 90 | +80 |
+| 4-2-1-2-ج | 4-10 | 90 | +80 |
 
-## 4-2-1-2-4-ج, printed 4-10, PDF 90, offset +80
+## 4-2-1-2-ج, printed 4-10, PDF 90, offset +80
 
 Heading as printed: «٤-٢-١-٢-٤-ج الحد الأدنى لصلب التسليح فى القطاعات المعرضة
 لعزوم انحناء». Item 1:

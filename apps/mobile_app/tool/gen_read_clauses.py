@@ -31,7 +31,7 @@ OUT = ROOT / "lib" / "read_clauses.dart"
 
 STATUS = {"مطبّق": "applied", "جزء": "partial", "مش مطبّق": "missing"}
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
-# A clause number, with the lettered item a clause can end on: 4-2-1-2-4-ج
+# A clause number, with the lettered item a clause can end on: 4-2-1-2-ج
 # is a clause, and the letter is part of its number, not decoration.
 CLAUSE = re.compile(r"^\d+(?:-\d+)+(?:-[\u0621-\u064a])?$")
 

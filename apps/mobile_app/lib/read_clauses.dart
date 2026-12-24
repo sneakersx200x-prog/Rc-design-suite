@@ -12,7 +12,7 @@ enum ClauseCompliance { applied, partial, missing }
 /// page, PDF page, offset measured on that page, the text as printed, and
 /// the sha of the print.
 const Set<String> kReadClauses = {
-  '4-2-1-2-4-ج',
+  '4-2-1-2-ج',
   '4-2-2-3',
   '4-3-1',
   '4-3-1-1-2',
@@ -46,7 +46,7 @@ const Set<String> kReadClauses = {
 /// written down, and the guard fails on it rather than let the table look
 /// complete.
 const Map<String, ClauseCompliance> kClauseCompliance = {
-  '4-2-1-2-4-ج': ClauseCompliance.partial,
+  '4-2-1-2-ج': ClauseCompliance.partial,
   '4-2-2-3': ClauseCompliance.applied,
   '4-3-1': ClauseCompliance.partial,
   '4-3-1-1-2': ClauseCompliance.applied,
