@@ -145,6 +145,10 @@ List<ClearSpacingMove> meshMoves({
       final depth = layers == 1
           ? thicknessMm - coverMm - d / 2
           : thicknessMm - coverMm - d - check.requirement.requiredMm - d / 2;
+      // A move that leaves no section is not a move: a 140 mm slab cannot carry
+      // 300 mm of stone however the bars are arranged, and printing a negative d
+      // beside it would be a number nobody could build.
+      if (depth <= 0) continue;
       moves.add(
         ClearSpacingMove(
           barMm: d,
@@ -209,6 +213,8 @@ List<ClearSpacingMove> faceMoves({
                 d -
                 check.requirement.requiredMm -
                 d / 2;
+      // A second layer that leaves no section is not a move.
+      if (depth <= 0) continue;
       moves.add(
         ClearSpacingMove(
           barMm: d,
