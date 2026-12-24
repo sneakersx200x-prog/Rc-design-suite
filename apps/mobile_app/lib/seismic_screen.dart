@@ -302,8 +302,16 @@ class _SeismicScreenState extends State<SeismicScreen> {
       tabs: [tr('SEISMIC')],
       tabIndex: 0,
       onTab: (_) {},
-      footer: 'غير مُتحقَّق منه — لا يُستخدم في تصميم نهائي',
+      // The caveat is not the sheet's footer. The strongest warning on the
+      // page must not be the least reachable thing on it: on a nine-gate empty
+      // state this line is what tells the engineer not to use what is under
+      // it, and at the foot of the scroll he has to pass the nine gates to
+      // find it. It sits above the answer now, one row, one tap from its
+      // sentence.
+      notice: false,
       children: [
+        const _CaveatRow(),
+        const SizedBox(height: 10),
         _AnswerStrip(values: values, colour: colour, word: word),
         const SizedBox(height: 12),
         _Line(
@@ -332,7 +340,9 @@ class _SeismicScreenState extends State<SeismicScreen> {
           SizedBox(height: kSeismicSectionGap),
           _Section(
             id: 'missing',
-            name: refused ? 'WHAT THE CODE REFUSES' : 'WHAT IS STILL MISSING',
+            name: refused
+                ? tr('WHAT THE CODE REFUSES')
+                : tr('WHAT IS STILL MISSING'),
             trailing: '${gates.length}',
             children: [for (final g in gates) _GateRow(gate: g)],
           ),
@@ -340,7 +350,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
           SizedBox(height: kSeismicSectionGap),
           _Section(
             id: 'chain',
-            name: 'THE CHAIN, STEP BY STEP',
+            name: tr('THE CHAIN, STEP BY STEP'),
             trailing: 'ECP 201 · 8',
             children: [
               for (final row in seismicChainRows(report)) _Row(row: row),
@@ -349,7 +359,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
           SizedBox(height: kSeismicSectionGap),
           _Section(
             id: 'storeys',
-            name: 'THE STOREYS',
+            name: tr('THE STOREYS'),
             trailing: '8-18',
             children: [
               _StoreyTable(values: report.values!),
@@ -361,7 +371,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
             SizedBox(height: kSeismicSectionGap),
             _Section(
               id: 'checks',
-              name: 'THE CHECKS',
+              name: tr('THE CHECKS'),
               trailing: '${report.checks.length}',
               children: [
                 for (final c in report.checks)
@@ -383,7 +393,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
             SizedBox(height: kSeismicSectionGap),
             _Section(
               id: 'notes',
-              name: 'ASSUMPTIONS ON THE RECORD',
+              name: tr('ASSUMPTIONS ON THE RECORD'),
               trailing: '${report.notes.length}',
               children: [for (final n in report.notes) _Note(text: n)],
             ),
@@ -392,7 +402,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         SizedBox(height: kSeismicSectionGap),
         _Section(
           id: 'site',
-          name: 'THE SITE AND THE GROUND',
+          name: tr('THE SITE AND THE GROUND'),
           trailing: sym('8-2 · 8-3'),
           children: [
             _PlaceField(
@@ -443,7 +453,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         SizedBox(height: kSeismicSectionGap),
         _Section(
           id: 'building',
-          name: 'THE BUILDING',
+          name: tr('THE BUILDING'),
           trailing: sym('8-8 · 6-8'),
           children: [
             _Pick<ImportanceGroup>(
@@ -506,7 +516,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         SizedBox(height: kSeismicSectionGap),
         _Section(
           id: 'storeyInputs',
-          name: 'THE STOREYS AND THE PLAN',
+          name: tr('THE STOREYS AND THE PLAN'),
           trailing: '8-7-1',
           children: [
             for (var k = 0; k < _storeys.length; k++)
@@ -535,7 +545,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         SizedBox(height: kSeismicSectionGap),
         _Section(
           id: 'period',
-          name: 'THE PERIOD',
+          name: tr('THE PERIOD'),
           trailing: '8-b',
           children: [
             _Pick<PeriodSource>(
@@ -566,7 +576,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         SizedBox(height: kSeismicSectionGap),
         _Section(
           id: 'factors',
-          name: 'THE CHECKS AND THE FACTORS',
+          name: tr('THE CHECKS AND THE FACTORS'),
           trailing: '8-8',
           children: [
             _Flag(
@@ -602,7 +612,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         SizedBox(height: kSeismicSectionGap),
         _Section(
           id: 'limits',
-          name: 'WHAT THE PAGE DOES NOT DO',
+          name: tr('WHAT THE PAGE DOES NOT DO'),
           trailing: 'EVERY TIME',
           children: [for (final r in seismicLimitRows()) _Row(row: r)],
         ),
@@ -762,7 +772,7 @@ class _Cell extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 3),
+            const SizedBox(width: 7),
             Text(
               sym(symbol),
               style: MTypeSheet.of(context).unit.copyWith(
@@ -836,6 +846,83 @@ class _Section extends StatelessWidget {
         const SizedBox(height: kSeismicHeaderToField - 13),
         ...children,
       ],
+    );
+  }
+}
+
+/// The caveat, above the answer: one row, its sentence one tap behind it.
+///
+/// The sentence is the app's own - «غير مُتحقَّق منه - لا يُستخدم في تصميم
+/// نهائي» - and it belongs where the answer starts. At the foot of this sheet
+/// it was nine gates and five sections away from the reader: the strongest
+/// warning on the page was the least reachable thing on it. The row is the
+/// flag; the tap is the instruction.
+class _CaveatRow extends StatefulWidget {
+  const _CaveatRow();
+
+  @override
+  State<_CaveatRow> createState() => _CaveatRowState();
+}
+
+class _CaveatRowState extends State<_CaveatRow> {
+  bool _open = false;
+
+  static const _warn = Color(0xFFC77700);
+
+  TextStyle _style(SheetPalette p, {bool strong = false}) => TextStyle(
+    fontFamily: 'Manrope',
+    fontFamilyFallback: const ['NotoSansArabic'],
+    fontSize: strong ? 11 : 10,
+    fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+    height: 1.5,
+    color: strong ? p.inkSoft : p.mutedDeep,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return InkWell(
+      key: const ValueKey('caveat'),
+      onTap: () => setState(() => _open = !_open),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        decoration: BoxDecoration(
+          color: p.fill.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: p.fill.withValues(alpha: 0.09)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.info_outline, size: 15, color: _warn),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tr('NOT VERIFIED'),
+                    style: _style(p, strong: true),
+                  ),
+                ),
+                Icon(
+                  _open ? Icons.expand_less : Icons.expand_more,
+                  size: 16,
+                  color: p.mutedDeep,
+                ),
+              ],
+            ),
+            if (_open) ...[
+              const SizedBox(height: 4),
+              Text(
+                tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
+                key: const ValueKey('caveat-sentence'),
+                style: _style(p),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

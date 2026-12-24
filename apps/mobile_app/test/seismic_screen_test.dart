@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/seismic_engine.dart';
+import 'package:astruct/design/sheet_scaffold.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/seismic_screen.dart';
 
 import 'app_frame.dart';
@@ -64,6 +66,35 @@ Future<void> pump(WidgetTester tester, {SeismicInput? initial}) async {
 }
 
 void main() {
+  testWidgets('the caveat is above the answer, its sentence one tap behind', (
+    tester,
+  ) async {
+    _project();
+    await pump(tester);
+
+    // Above the answer, not at the foot of a scroll nine gates long: the
+    // strongest warning on the page cannot be the least reachable thing on it.
+    final caveat = tester.getTopLeft(find.byKey(const ValueKey('caveat'))).dy;
+    final strip = tester
+        .getTopLeft(find.byKey(const ValueKey('answer-strip')))
+        .dy;
+    expect(caveat, lessThan(strip));
+
+    // The sentence is one tap behind the row, and the row is the flag.
+    expect(find.byKey(const ValueKey('caveat-sentence')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('caveat')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('caveat-sentence')), findsOneWidget);
+    expect(
+      find.text(tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN')),
+      findsOneWidget,
+    );
+
+    // And the foot no longer carries it: one caveat, in the one place it can
+    // be read before the numbers are.
+    expect(find.byType(NoticeStrip), findsNothing);
+  });
+
   testWidgets('an empty page says it has not been entered, not FAIL', (
     tester,
   ) async {
