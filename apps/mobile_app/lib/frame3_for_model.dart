@@ -21,6 +21,7 @@ class ModelFrame3 {
     required this.frame,
     required this.storeys,
     required this.nodeOf,
+    required this.memberOfColumn,
     required this.totalLoadKN,
   });
 
@@ -32,6 +33,10 @@ class ModelFrame3 {
   /// The node index for a column at a level: `nodeOf[level][k]`, where `k` is
   /// the column's position in `model.columns`. Level 0 is the base.
   final List<List<int>> nodeOf;
+
+  /// The member index of a column: `memberOfColumn[level][k]`, the same `k` as
+  /// [nodeOf]. Level 0 is the storey between the base and the first floor.
+  final List<List<int>> memberOfColumn;
 
   /// The gravity load the frame was given: every beam's design load over its
   /// own length, at every storey. The reactions have to add up to it.
@@ -91,18 +96,21 @@ ModelFrame3 frame3ForModel(
   }
 
   final members = <Frame3Member>[];
+  final memberOfColumn = <List<int>>[];
   final lines = model.beamLines;
   final depthMm = model.beamDepthPerLine;
   final beamB = model.beamWidthM;
 
   // Columns: one member per column per storey.
   for (var l = 0; l + 1 < levels; l++) {
+    final row = <int>[];
     for (var k = 0; k < columns.length; k++) {
       final c = columns[k];
       final side = (model.columnSectionsMm['C${c.id}']?.$1 ??
               model.columnSideM * 1000) /
           1000;
       final inertia = side * side * side * side / 12;
+      row.add(members.length);
       members.add(
         Frame3Member(
           i: nodeOf[l][k],
@@ -116,6 +124,7 @@ ModelFrame3 frame3ForModel(
         ),
       );
     }
+    memberOfColumn.add(row);
   }
 
   // Beams: along each line, between neighbouring intersections, at every level
@@ -176,6 +185,7 @@ ModelFrame3 frame3ForModel(
     ),
     storeys: levels - 1,
     nodeOf: nodeOf,
+    memberOfColumn: memberOfColumn,
     totalLoadKN: totalLoad,
   );
 }

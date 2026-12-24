@@ -129,6 +129,19 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                     ]),
                     style: style(11.5, FontWeight.w500, p.textPrimary),
                   ),
+                  if (line.spaceTopKNm != null)
+                    Text(
+                      trf(
+                        'the same joint in the 3D frame: top {0} kNm, base '
+                        '{1} kNm, against the plane frame\'s {2} kNm',
+                        [
+                          _n(line.spaceTopKNm!.abs()),
+                          _n(line.spaceBaseKNm?.abs() ?? 0),
+                          _n(line.differenceKNm?.abs() ?? 0),
+                        ],
+                      ),
+                      style: style(11, FontWeight.w400, p.textSecondary),
+                    ),
                   Text(
                     trf('beam end moment, worst {0} kNm', [
                       _n(_worst(line.frame.beamEndMomentsKNm)),
