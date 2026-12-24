@@ -30,6 +30,10 @@ FootingResult design({required double mxKNm, double puKN = 800}) =>
     FootingsDesign(
       FootingsConfig(
         qAllow: 250,
+        // The founding depth is required and has no default: without it the
+        // design refuses and every read here throws Bad state. 1.5 m is the
+        // sample's own, the same the other footing fixtures are built on.
+        foundingDepth: 1.5,
         exposureClass: 1,
         fcu: 30,
         fy: 420,

@@ -89,8 +89,14 @@ void main() {
   // region and 2 s0 elsewhere, not the ordinary 15 phi / 100 at the ends. A
   // number computed and not used is a number nobody has.
   test('a seismic column takes the clause spacing, an unstated one does not', () {
-    final ordinary = workbookDesign();
-    final seismic = workbookDesign(const ColumnsConfig(seismic: true));
+    // ColumnsConfig carries no grades by design, so the no-arg workbookDesign
+    // refuses and its groups are empty. The grades here are the sheet's own
+    // 30/400 - the same two the rest of the workbook's fixtures are built on -
+    // and they are what this test's 8 d_b and its floored 125 are measured at.
+    final ordinary = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
+    final seismic = workbookDesign(
+      const ColumnsConfig(fcu: 30, fy: 400, seismic: true),
+    );
     final o = ordinary.groups.first;
     final s = seismic.groups.first;
     // s0 for 16 mm bars, 8 mm stirrups, fy 400 and this section is 8 d_b =
