@@ -707,6 +707,25 @@ class AppState {
   double? get projectFireHours =>
       project?.value<num>('cover', 'fireHours')?.toDouble();
 
+  /// cl 6-8-2-2-3: whether the beams are part of a seismic frame, as a word in
+  /// the project: 'seismic', 'gravity', or absent. Absent is nobody having
+  /// said, and it is not 'gravity': one is a question nobody answered, the
+  /// other is an answer, and the beam row prints the difference.
+  String get beamSeismicState =>
+      project?.value<String>('beams', 'seismic') ?? 'not stated';
+
+  /// The same as a tri-state: true, false, or null for not stated.
+  bool? get beamSeismic => switch (beamSeismicState) {
+    'seismic' => true,
+    'gravity' => false,
+    _ => null,
+  };
+
+  void setBeamSeismic(String state) {
+    touch('beams', 'seismic', state);
+    _bump();
+  }
+
   /// The fire period the beams are judged against. A project that set none is
   /// not given the app's two hours: the cover was never checked against a
   /// period he entered, and the verdict says INPUT BLOCKED rather than passing

@@ -1406,6 +1406,18 @@ const Map<String, String> _ar = {
       'مفيش شرط متأكد - حدود غير المقيد',
   'still open: {0}': 'لسه مفتوح: {0}',
   'all five confirmed - braced limits': 'الخمسة متأكدين - حدود المقيد',
+  'Seismic frame? cl 6-8-2-2-3': 'إطار زلزالي؟ بند ٦-٨-٢-٢-٣',
+  'seismic': 'زلزالي',
+  'not seismic': 'مش زلزالي',
+  'not stated': 'مش متقال',
+  "Nobody said, so the critical-region spacing is not claimed. This is not the same as \"not seismic\".":
+      'محدش قال، فالتباعد في المنطقة الحرجة مش مدّعى. وده مش زي «مش زلزالي»: '
+          'التانية إجابة والأولى سؤال محدش جاوبه.',
+  "Stated as not seismic: the critical-region spacing does not apply, and the ordinary shear spacing is the one on the row.":
+      'متقال إنها مش زلزالية: تباعد المنطقة الحرجة مش واجب، وتباعد القص العادي هو اللي في الصف.',
+  "Stated as seismic: the first link 50 mm from the support face, and the critical-region spacing is the least of h/4, 8 d_b, 24 d_s and 200 mm.":
+      'متقال إنها زلزالية: أول كناة ٥٠ مم من وجه الركيزة، وتباعد المنطقة الحرجة أقل من '
+          'h/4 و8d_b و24d_s و٢٠٠ مم.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

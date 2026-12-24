@@ -43,6 +43,7 @@ class BeamDesignInputs {
     this.torsionType,
     this.torsionWallMm = 0,
     this.torsionLongBarMm = 16,
+    this.seismicBeam,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
@@ -114,6 +115,12 @@ class BeamDesignInputs {
 
   /// The diameter of the additional longitudinal torsion bars.
   final double torsionLongBarMm;
+
+  /// cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is
+  /// nobody having said, and it is not false: false is someone having said it
+  /// is not seismic, and the row prints the difference. A beam whose frame
+  /// nobody stated gets no critical-region spacing claimed for it.
+  final bool? seismicBeam;
 }
 
 class BeamDesign {
@@ -149,6 +156,7 @@ class BeamDesign {
     this.lateralOk = false,
     this.bearingOk = false,
     this.review,
+    this.seismicStirrups,
   });
 
   final double depthMm;
@@ -216,6 +224,17 @@ class BeamDesign {
   final String bearingLine;
 
   final bool lateralOk, bearingOk;
+
+  /// cl 6-8-2-2-3: the critical-region stirrup limits, or null when the beam's
+  /// frame was not stated or a dimension they need was not held. The row prints
+  /// [SeismicStirrupLimits.note] either way, so "nobody said" and "not seismic"
+  /// and "no links needed" never look alike.
+  final SeismicStirrupLimits? seismicStirrups;
+
+  /// The clause's own sentence for this row, never empty.
+  String get seismicLine =>
+      seismicStirrups?.note ??
+      'cl 6-8-2-2-3: no seismic stirrup limits were computed for this row.';
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
@@ -396,6 +415,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           muNegLeft: asNegLeft.abs(),
           muNegRight: asNegRight.abs(),
           qSupport: q,
+          seismicBeam: inp.seismicBeam,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -454,6 +474,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         bottomBar: inp.bottomBarMm,
         topBar: inp.topBarMm,
         stirrup: inp.stirrupMm,
+        seismicBeam: inp.seismicBeam,
         muPos: result.maxSagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),
@@ -610,6 +631,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     bearingLine: chosen.bearingLine,
     lateralOk: chosen.lateralOk,
     bearingOk: chosen.bearingOk,
+    seismicStirrups: chosen.seismicStirrups,
     assumptions: [
       'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
           'from his 250 mm width.',
