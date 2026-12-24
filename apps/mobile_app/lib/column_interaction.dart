@@ -82,10 +82,10 @@ class ColumnSectionInput {
   /// The axial capacity the design path prints and checks: 0.35 fcu (A − As) +
   /// 0.67 fy As. Written once here, and the curve closes on it.
   ///
-  /// That is Eq. 4-12-a, read from ECP 203/2025 page 4-11 (cl. 4-2-1-2-4):
+  /// That is Eq. 4-12-a, read from ECP 203/2025 page 4-11 (cl. 4-2-1-2-ح):
   /// P_u = 0.35 f_cu (A_c − A_sc) + 0.67 f_y A_sc ≥ P_u(applied), for a section
   /// with separated ties. The page was opened and read, not quoted from a
-  /// summary: the equation sits under clause 4-2-1-2-4 with 4-12-b (spiral) and
+  /// summary: the equation sits under clause 4-2-1-2-ح with 4-12-b (spiral) and
   /// 4-12-c (the 1.14 spiral form) beneath it.
   double get axialCapacityKN =>
       (0.35 * fcu * (grossAreaMm2 - steelAreaMm2) + 0.67 * fy * steelAreaMm2) /
