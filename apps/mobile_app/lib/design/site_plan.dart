@@ -162,10 +162,14 @@ class _SitePlanPainter extends CustomPainter {
 
     // The panels, which is what the grid lines are once they are clipped to the
     // plot.
+    // The panels are the area each column carries. They are a fact about the
+    // grid, not the subject of the drawing, so they stay at a hairline: at full
+    // strength they read as unaccounted rectangles lying between the columns,
+    // and a corner where two of them meet reads as a stray mark.
     final panelPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..color = _grid;
+      ..strokeWidth = 0.6
+      ..color = _grid.withValues(alpha: 0.55);
     for (final panel in s.panels) {
       final path = Path();
       for (var i = 0; i < panel.outline.length; i++) {
@@ -206,6 +210,12 @@ class _SitePlanPainter extends CustomPainter {
       }
     }
 
+    // An opening is a hole in the slab, so it is drawn as a hole: nothing
+    // filled, a heavier edge than the panels, and a cross through it. It used to
+    // be filled with the plot's own wash, which on the black palette made every
+    // opening a grey rectangle lying on the grid with nothing to say what it
+    // was - and a three-sided one read as a stray L.
+    var openingIndex = 0;
     for (final o in s.input.openings) {
       final path = Path();
       for (var i = 0; i < o.length; i++) {
@@ -213,14 +223,35 @@ class _SitePlanPainter extends CustomPainter {
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
       path.close();
-      canvas.drawPath(path, Paint()..color = inkSet.hatch);
+      final bounds = path.getBounds();
+      canvas.save();
+      canvas.clipPath(path);
+      final cross = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = _dim.withValues(alpha: 0.55);
+      canvas.drawLine(bounds.topLeft, bounds.bottomRight, cross);
+      canvas.drawLine(bounds.topRight, bounds.bottomLeft, cross);
+      canvas.restore();
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9
+          ..strokeWidth = 1.3
           ..color = _dim,
       );
+      openingIndex++;
+      if (bounds.width > 26 && bounds.height > 14) {
+        _text(
+          canvas,
+          openingIndex == 1 ? 'OPENING' : 'OPENING $openingIndex',
+          Offset(bounds.center.dx, bounds.center.dy),
+          7.0,
+          _dim,
+          align: TextAlign.center,
+          alongU: true,
+        );
+      }
     }
 
     if (_columns.length <= 44) {

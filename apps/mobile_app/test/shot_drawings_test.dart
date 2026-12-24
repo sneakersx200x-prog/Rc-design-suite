@@ -340,7 +340,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     // The two cards sit under the diagram card; scroll them into the frame.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -1000));
+    // Far enough that the section card is whole in the frame: the card is
+    // 300 tall now, and a capture that cuts its top is a picture of half a
+    // drawing.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(BeamLineScreen),

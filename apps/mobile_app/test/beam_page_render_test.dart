@@ -98,8 +98,12 @@ void main() {
     // The top of the page, then the foot of it: one picture cannot hold a page
     // taller than the phone, and the steel is at the foot.
     await picture('beam-page.png');
+    // The page's own wording, not a sentence that used to be on it: this used
+    // to look for 'Sum of reactions', which no screen has carried since the
+    // design block was rewritten, so the scroll searched for a line that could
+    // not exist and the test failed on a page that was rendering correctly.
     await tester.scrollUntilVisible(
-      find.textContaining('Sum of reactions'),
+      find.textContaining('Largest reaction'),
       400,
       scrollable: find.byType(Scrollable).first,
     );
@@ -113,8 +117,11 @@ void main() {
     await picture('beam-page-bars.png');
     // The page's own BARS block, above the schedule card: what the design's
     // areas became in his diameters.
+    // By the block's own label: the sentence this looked for is built from the
+    // design's numbers, and its wording has moved more than once while the
+    // label has not.
     await tester.scrollUntilVisible(
-      find.textContaining('against').first,
+      find.text('BARS'),
       -300,
       scrollable: find.byType(Scrollable).first,
     );

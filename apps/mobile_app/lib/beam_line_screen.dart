@@ -420,7 +420,7 @@ class BeamLineScreen extends StatelessWidget {
           // chose: the same BarChoice list the bar table prints, so the picture
           // and the table cannot carry different bars.
           Container(
-            height: 250,
+            height: 300,
             decoration: BoxDecoration(
               color: context.palette.card,
               borderRadius: BorderRadius.circular(12),
@@ -439,7 +439,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Container(
-            height: 280,
+            height: 200,
             decoration: BoxDecoration(
               color: context.palette.card,
               borderRadius: BorderRadius.circular(12),
