@@ -49,6 +49,12 @@ What it does, and what it does not do
     p.4-25 family cannot also be 4-2-4-x. Zooming harder does not separate ٢
     from ٤; another page that fixes the number does.
 
+    And when two readings disagree, do not let one become "the confirmed one"
+    because several sources agree on it. On p.4-49 the page title, the sub-clause
+    4-2-4-1 and four app files citing "4-2-4-1, p.4-49" all say 4 - and all three
+    readings come from the same glyph, so they are one reading of one number, not
+    three confirmations. Three readings of one number is still one reading.
+
     Order of work: neighbours before unaccounted. A neighbour is one step from
     a clause we have read, which is the shape of the 6-2-1-2-1 / 6-2-1-2-2
     mistake and the likeliest place for a citation that points at a real clause
