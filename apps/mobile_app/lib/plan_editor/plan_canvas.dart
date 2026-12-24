@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design/tokens.dart';
 import 'plan_doc.dart';
 import 'plan_layers.dart';
+import 'plan_legend.dart';
 import 'plan_geometry.dart';
 
 /// What a finger does on the canvas.
@@ -331,6 +332,7 @@ class PlanPainter extends CustomPainter {
     _dimensions(canvas, size);
     _pending(canvas);
     _scaleBar(canvas, size);
+    _legend(canvas, size);
     _cursorMark(canvas, size);
   }
 
@@ -751,6 +753,58 @@ class PlanPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, Offset(x0, y - tp.height - 3));
+  }
+
+  // ---- the key ------------------------------------------------------------
+  /// The drawing's key, above the scale bar. Only what is on the sheet: an
+  /// entry for an element the drawing does not hold is an entry that invents
+  /// one.
+  void _legend(Canvas canvas, Size size) {
+    final entries = planLegend(doc);
+    if (entries.isEmpty) return;
+    const rowH = 13.0;
+    final x0 = 12.0;
+    var y = size.height - 30 - rowH * entries.length;
+    for (final e in entries) {
+      final ink = palette.mutedDeep.withValues(alpha: 0.9);
+      final paint = Paint()
+        ..color = ink
+        ..strokeWidth = 1.1
+        ..style = PaintingStyle.stroke;
+      final left = x0;
+      final right = x0 + 18;
+      final mid = y + rowH / 2;
+      switch (e.symbol) {
+        case PlanLegendSymbol.wall:
+          canvas.drawLine(Offset(left, mid - 2.5), Offset(right, mid - 2.5), paint);
+          canvas.drawLine(Offset(left, mid + 2.5), Offset(right, mid + 2.5), paint);
+        case PlanLegendSymbol.column:
+          canvas.drawRect(Rect.fromCenter(center: Offset((left + right) / 2, mid), width: 7, height: 7), paint);
+        case PlanLegendSymbol.beam:
+          _dashed(canvas, Offset(left, mid), Offset(right, mid), paint, dash: 4, gap: 2.5);
+        case PlanLegendSymbol.opening:
+          final r = Rect.fromCenter(center: Offset((left + right) / 2, mid), width: 12, height: 8);
+          canvas.drawRect(r, paint);
+          canvas.drawLine(r.topLeft, r.bottomRight, paint);
+          canvas.drawLine(r.topRight, r.bottomLeft, paint);
+      }
+      final tp = TextPainter(
+        text: TextSpan(
+          text: e.label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 7.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+            color: ink,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(right + 6, mid - tp.height / 2));
+      y += rowH;
+    }
   }
 
   // ---- the cursor ---------------------------------------------------------
