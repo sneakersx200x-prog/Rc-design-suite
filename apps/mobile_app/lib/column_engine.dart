@@ -1435,7 +1435,12 @@ ColumnsDesign modelColumnDesign(
         orElse: () => null,
       );
       if (line == null) return null;
-      final d = designBeamLineWithLoads(model, line, fcu: config.fcu, fy: config.fy);
+      final d = designBeamLineWithLoads(
+        model,
+        line,
+        fcu: config.fcu,
+        fy: config.fy,
+      );
       return d == null ? null : (line, d);
     }
 

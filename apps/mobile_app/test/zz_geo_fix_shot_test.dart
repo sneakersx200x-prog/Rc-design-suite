@@ -1,6 +1,8 @@
 @Tags(['golden'])
 library;
+
 import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +42,10 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      const MaterialApp(debugShowCheckedModeBanner: false, home: GeotechScreen()),
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: GeotechScreen(),
+      ),
     );
     await t.pumpAndSettle();
     await t.scrollUntilVisible(

@@ -40,14 +40,17 @@ void main() {
     expect(result.design.groups, isNotEmpty);
   });
 
-  test('a config with no grades refuses by name instead of designing', () async {
-    await _projectWithLoadsAndNoGrades();
-    final result = convergeColumns(BuildingModel());
-    expect(result.refusal, isNotNull);
-    expect(result.refusal, contains('f_cu'));
-    expect(result.refusal, contains('f_y'));
-    expect(result.design.groups, isEmpty);
-  });
+  test(
+    'a config with no grades refuses by name instead of designing',
+    () async {
+      await _projectWithLoadsAndNoGrades();
+      final result = convergeColumns(BuildingModel());
+      expect(result.refusal, isNotNull);
+      expect(result.refusal, contains('f_cu'));
+      expect(result.refusal, contains('f_y'));
+      expect(result.design.groups, isEmpty);
+    },
+  );
 
   test('the column and frame path carries no grade of its own', () {
     // The files that size a column: a literal 30/400 here is how a column came
@@ -68,7 +71,11 @@ void main() {
       if (!f.existsSync()) continue;
       if (re.hasMatch(f.readAsStringSync())) offenders.add(p);
     }
-    expect(offenders, isEmpty,
-        reason: 'a grade is written into the column path: ${offenders.join(', ')}');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'a grade is written into the column path: ${offenders.join(', ')}',
+    );
   });
 }

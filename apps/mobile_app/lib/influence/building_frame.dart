@@ -120,6 +120,7 @@ BuildingFrame buildBuildingFrame(
   int lineIndex = 0,
   FrameSupport baseSupport = FrameSupport.fixed,
   Map<String, double> columnOverrides = const {},
+
   /// The project's two grades. Null means the project's own, read from the app
   /// state; a caller that has them in hand passes them and the engine stays
   /// testable. Without them the column design refuses and the frame falls back
