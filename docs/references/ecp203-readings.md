@@ -33,7 +33,7 @@ its own page.
 | 4-3-1-3-2 | 4-66 | 146 | +80 |
 | 6-8-2-1 | 6-81 | 272 | +191 |
 | 6-8-2-3 | 6-86 | 279 | +193 |
-| 6-8-2-4 | 6-87 | 280 | +193 |
+| 6-8-2-3-2 | 6-87 | 280 | +193 |
 
 ## 4-2-2-3, printed 4-25, PDF 105
 
@@ -135,23 +135,34 @@ the capacity shear, spacing limits, and the hoop requirements.
 The flat-slab refusal the engine cites is this sentence, and it is a prohibition:
 «ولا يسمح».
 
-## 6-8-2-4, printed 6-87, PDF 280
+## 6-8-2-3-2, printed 6-87, PDF 280
 
-Heading as printed: «٦-٨-٢-٤ أعمدة الإطارات ذات المطاولية الكافية», with:
+**A correction, recorded and not overwritten.** This reading first wrote the
+clause as `6-8-2-4`. The heading is printed `٦-٨-٢-٣-٢` and its Arabic-Indic
+digits run right to left on the line, so in visual order it reads
+`٢-٣-٢-٨-٦`; four groups were taken for five and the number came out as
+6-8-2-4. The chapter has no 6-8-2-4: 6-8-2-1 (p.6-81) sends the loads to
+«البند ٦-٨-٢-٢ … والبند ٦-٨-٢-٣» and nothing else, 6-8-2-2 runs 6-82 to 6-85,
+6-8-2-3 runs 6-86 to 6-89, and 6-8-3 «حوائط القص» starts on 6-90. The number
+below is the printed one.
+
+Heading as printed: «٦-٨-٢-٣-٢ أعمدة الإطارات ذات المطاولية الكافية», with:
 
 > أ. لا يقل أصغر بعد لقطاع العمود عن ٣٠٠ مم ويفضل ألا تقل نسبة البعد الأصغر إلى البعد
 > الأكبر لقطاع العمود عن ٠.٤.
 > ب. يجب ألا يقل بعد قطاع العمود في اتجاه طول الكمرة عن ٢٠ مثل قطر أكبر سيخ طولي ممتد
 > من الكمرة عبر الوصلة.
-> ج. إذا زادت قيمة الضغط المحوري في العمود عن ساء٠.٠٤A، يجب أن تحقق مقاومة العزوم
+> ج. إذا زادت قيمة الضغط المحوري في العمود عن ٠.٠٤A_g f_cu، يجب أن تحقق مقاومة العزوم
 > القصوى لأعمدة الإطارات المتصلة بكمرات العلاقة التالية:
 > Σ M_c ≥ 1.2 Σ M_g   Eq. [6-62]
 
-**A finding, not a reading.** The strong-column/weak-beam check Σ M_c ≥ 1.2 Σ M_g
-is printed under **6-8-2-4**, on p.6-87, not under 6-8-2-3-2. The module and the
-case contract cite 6-8-2-3-2 for the joint-capacity convention; the equation
-they describe is this one, one clause number along. That is for whoever owns the
-contract to decide, and it is recorded here rather than edited.
+**Two things the first pass got wrong on this page, both fixed here.** The
+clause is 6-8-2-3-2, so the module and the case contract were right and this
+reading was not. And the area in item ج is `A_g`, the gross area, which the
+first transcription printed as Arabic letters («ساء٠.٠٤A») because a Latin `g`
+after an Arabic digit was read as one. Re-read at 300 dpi on PDF 280 it is
+`٠.٠٤A_g f_cu` — the engine's `A_c` in the joint-capacity comments is the wrong
+letter, and the parameter is now named `grossAreaMm2` for it.
 
 ---
 
@@ -550,7 +561,7 @@ agent who owns it.
 | 4-3-1-3-2 | 4-66 | مطبّق | — |
 | 6-8-2-1 | 6-81 | جزء | خصم ٠٫٨٥R مطبّق؛ شرطَي أ و ب (إزاحة محور الكمرة، وعرض الكمرة) مش في الكود |
 | 6-8-2-3 | 6-86 | جزء | منع البلاطة المسطحة مطبّق (`seismic_engine.dart:1046`)؛ اشتراطات كمرات المطاولية الكافية (٢٥٠ مم، ٥٠٪ سعة، كانات) مش في الكود |
-| 6-8-2-4 | 6-87 | جزء | ΣM_c ≥ ١٫٢ΣM_g مطبّق (`seismic_engine.dart:1723`) لكن مسمّى 6-8-2-3-2؛ الـ٣٠٠ مم ونسبة ٠٫٤ و٢٠φ مش في الكود |
+| 6-8-2-3-2 | 6-87 | مش مطبّق | ΣM_c ≥ ١٫٢ΣM_g: الدالة `seismic_engine.dart:1753 jointCapacity` موجودة ومفيش حاجة بتناديها؛ الـ٣٠٠ مم ونسبة ٠٫٤ و٢٠φ مش في الكود |
 | 6-3-1-8 | 6-38 و 6-39 | مطبّق | الأرقام صح؛ الاسم غلط (بيسمّي 6-3-1-9) |
 | 6-5-3-7 | 6-64 | مش مطبّق | الحائط من الفئة دي مش بيتصمم أصلًا (`walls_engine.dart:323`) |
 | 6-8-3-6 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
@@ -565,9 +576,10 @@ agent who owns it.
 | 4-2-1-2-4-ج | 4-10 | جزء | عرض الجذع في `beam_engine.dart:498` مطابق للبند؛ ناقص زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
 | 6-7-1 | 6-69 | جزء | النسبة و٥ أسياخ/م مطبّقين؛ ربع الرئيسي مش مطبّق؛ وقاعدة ٠٫١٠٪ / ٢٠٪ مش بتتفحص لوحدها |
 
-**سبعة مطبّق، ثمانية جزء، خمسة مش مطبّق (٧ · ٨ · ٥).** أربعة محتاجين شغل تصميم مش استشهاد:
-ربع 6-2-1-3-4-أ في القواعد، وسقف ٢٠٠ مم في البلاطات، واشتراطات كمرات وأعمدة
-المطاولية الكافية، والـ٢٫٥٪ في 6-5-1.
+**سبعة مطبّق، سبعة جزء، ستة مش مطبّق (٧ · ٧ · ٦).** خمسة محتاجين شغل تصميم مش استشهاد:
+ربع 6-2-1-3-4-أ في القواعد، وسقف ٢٠٠ مم في البلاطات، واشتراطات كمرات
+المطاولية الكافية، والـ٢٫٥٪ في 6-5-1، وأعمدة المطاولية الكافية (6-8-2-3-2)
+اللي فحصها مكتوب في المحرك ومحدش بيناديه.
 
 ---
 
@@ -710,7 +722,7 @@ duplicated pages and the offset is +193 from there. 6-86 is PDF 279, not 277.
 | 6-8-2-2 (beams, limited) | 6-83 and 6-84 | 274 and 275 | +191 |
 | 6-8-2-2-3 (columns, limited) | 6-84 | 275 | +191 |
 | 6-8-2-3-1 (beams, adequate) | 6-86 | 279 | +193 |
-| 6-8-2-4 (columns, adequate) | 6-87 | 280 | +193 |
+| 6-8-2-3-2 (columns, adequate) | 6-87 | 280 | +193 |
 
 ## 6-8-2-1, printed 6-81, PDF 272, offset +191
 
@@ -799,12 +811,19 @@ Heading: «٦-٨-٢-٣-١ كمرات الإطارات ذات المطاولية 
 > أيهما أقل.
 
 **The width is 0.30 of the depth with a 250 mm floor, not 300 mm.** The 300 mm on
-this page belongs to the column, in 6-8-2-4 (أ).
+this page belongs to the column, in 6-8-2-3-2 (أ).
 
 **The two grades differ on the critical-region spacing cap: 200 mm for limited
 (6-8-2-2 د) and 150 mm for adequate (6-8-2-3-1 هـ).**
 
-## 6-8-2-4, printed 6-87, PDF 280, offset +193
+## 6-8-2-3-2, printed 6-87, PDF 280, offset +193
+
+**A correction, recorded and not overwritten.** This batch first wrote the
+column clause as `6-8-2-4`. The print numbers it `٦-٨-٢-٣-٢`, and the
+Arabic-Indic digits run right to left on the line: read in visual order the
+heading looks like `٢-٣-٢-٨-٦`, and that was read as 6-8-2-4. The chapter has
+no 6-8-2-4: 6-8-2-3 runs from printed 6-86 to 6-89 and 6-8-3 «حوائط القص»
+starts on 6-90. The number below is the printed one.
 
 > أ. لا يقل أصغر بعد لقطاع العمود عن ٣٠٠ مم ويفضل ألا تقل نسبة البعد الأصغر إلى
 > البعد الأكبر لقطاع العمود عن ٠.٤٠.
@@ -825,7 +844,7 @@ this page belongs to the column, in 6-8-2-4 (أ).
   `seismicStirrupLimits`, which cites **6-8-2-2-3 only** (`beam_engine.dart:323`)
   — the limited rules — whatever grade was chosen.
 - Columns have no seismic detailing at all: no occurrence of `6-8-2-2-3`,
-  `6-8-2-3-1` or `6-8-2-4` in `column_engine.dart`, `column_guide.dart` or
+  `6-8-2-3-1` or `6-8-2-3-2` in `column_engine.dart`, `column_guide.dart` or
   `column_screen.dart`.
 
 So a frame declared **adequate** takes R = 7.0, the largest reduction in the

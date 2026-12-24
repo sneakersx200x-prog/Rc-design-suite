@@ -10,6 +10,7 @@
 // not 203, and a citation that names the wrong code is worse than none.
 
 import 'l10n.dart';
+import 'seismic_detailing.dart';
 import 'seismic_engine.dart';
 
 /// How a row's words are translated. The screen passes [tr]; the sheet passes
@@ -27,9 +28,9 @@ String _fill(Translate t, String pattern, List<String> args) {
   return s;
 }
 
-/// What a row is: a number, a question still open, a refusal, or a part of the
-/// chapter the app does not carry.
-enum SeismicRowKind { value, unset, refused, notBuilt }
+/// What a row is: a number, a question still open, a refusal, a part of the
+/// chapter the app does not carry, or a requirement it carries only part of.
+enum SeismicRowKind { value, unset, refused, notBuilt, partial }
 
 /// One line of the seismic page: a label, the value beside it, where the value
 /// came from, and the sentence that makes it checkable.
@@ -58,6 +59,7 @@ String seismicTagOf(SeismicRow r) => switch (r.kind) {
   SeismicRowKind.unset => 'INVALID INPUT',
   SeismicRowKind.refused => 'FAIL',
   SeismicRowKind.notBuilt => 'REVIEW',
+  SeismicRowKind.partial => 'REVIEW',
 };
 
 /// The same numbers as the engine's sentence, in Latin, for the sheet: the
@@ -491,3 +493,58 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
     kind: SeismicRowKind.notBuilt,
   ),
 ];
+
+/// The detailing the chosen grade asks for, item by item, as the page prints
+/// it: what the clause asks, what this build does about it, and the file and
+/// line that computes it when something does.
+///
+/// Every item of the clause is on the list, including the ones nothing
+/// computes. A block that shows only what it carries reads as a block that
+/// carries everything, and that is the reading 6-8-2-1 punishes: the grade is
+/// a statement about detailing that exists, not about the one that was asked
+/// for.
+List<SeismicRow> seismicDetailingRows(
+  DuctilityLevel? level, {
+  Translate t = tr,
+}) {
+  final rows = <SeismicRow>[];
+  for (final c in detailingClauses(level)) {
+    for (final i in c.items) {
+      rows.add(
+        SeismicRow(
+          label: '${c.clause} (${i.item}) ${i.text}',
+          value: switch (i.state) {
+            DetailingState.applied => t('applied'),
+            DetailingState.partial => t('partly implemented'),
+            DetailingState.missing => t('not implemented'),
+          },
+          source: i.where.isEmpty
+              ? '${c.clause} · p.${c.page}'
+              : '${c.clause} · p.${c.page} · ${i.where}',
+          note: i.note,
+          kind: switch (i.state) {
+            DetailingState.applied => SeismicRowKind.value,
+            DetailingState.partial => SeismicRowKind.partial,
+            DetailingState.missing => SeismicRowKind.notBuilt,
+          },
+        ),
+      );
+    }
+  }
+  return rows;
+}
+
+/// The line the page cannot bury: R is not the grade, it is the detailing that
+/// the grade asks for. It sits above the list, with the number that was
+/// actually used and the clause that set it.
+SeismicRow seismicRReasonRow(
+  double r,
+  DuctilityLevel level, {
+  Translate t = tr,
+}) => SeismicRow(
+  label: 'R, and why it is this number',
+  value: 'R = ${r.toStringAsFixed(2)}',
+  source: '6-8-2-1 · p.6-81 · table (8-8) · 201 p.155',
+  note: detailingReason(level),
+  kind: SeismicRowKind.value,
+);

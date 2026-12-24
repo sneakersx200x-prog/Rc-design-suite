@@ -358,6 +358,19 @@ class _SeismicScreenState extends State<SeismicScreen> {
           ),
           SizedBox(height: kSeismicSectionGap),
           _Section(
+            id: 'detailing',
+            name: tr('THE DETAILING THE GRADE ASKS FOR'),
+            trailing: _ductility == DuctilityLevel.adequate
+                ? '6-8-2-3-1 · 6-8-2-3-2'
+                : '6-8-2-2 · 6-8-2-2-3',
+            children: [
+              if (_system != null && _ductility != null)
+                _RWarning(system: _system!, level: _ductility!),
+              for (final r in seismicDetailingRows(_ductility)) _Row(row: r),
+            ],
+          ),
+          SizedBox(height: kSeismicSectionGap),
+          _Section(
             id: 'storeys',
             name: tr('THE STOREYS'),
             trailing: '8-18',
@@ -943,12 +956,14 @@ class _Row extends StatelessWidget {
       SeismicRowKind.unset => p.review,
       SeismicRowKind.refused => p.fail,
       SeismicRowKind.notBuilt => p.mutedDeep,
+      SeismicRowKind.partial => p.review,
     };
     final word = switch (row.kind) {
       SeismicRowKind.value => row.value,
       SeismicRowKind.unset => tr('not entered yet'),
       SeismicRowKind.refused => tr('the code refuses'),
       SeismicRowKind.notBuilt => tr('not implemented'),
+      SeismicRowKind.partial => tr('partly implemented'),
     };
     final style = MTypeSheet.of(context);
     // A sentence in the value slot takes its own line under the label. Pushed
@@ -1904,4 +1919,88 @@ class _StoreyEdit {
     liveKN: liveKN!,
     elasticDriftM: driftM,
   );
+}
+
+/// The one line the detailing block exists for: the R on the page, and why it
+/// is that number rather than the grade's own.
+///
+/// 6-8-2-1 (printed p.6-81) ties R to compliance with the requirements, and the
+/// footnote of table (8-8) on 201 p.155 makes the adequate values conditional
+/// on a detailing that lets plastic hinges form at the joints. So a grade whose
+/// detailing is not in the build does not get the grade's R: it gets 85 % of
+/// the limited value. Printing 7.0 beside a warning would be a page that says
+/// two things and lets the reader walk away with the larger one.
+class _RWarning extends StatelessWidget {
+  const _RWarning({required this.system, required this.level});
+
+  final StructuralSystem system;
+  final DuctilityLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final style = MTypeSheet.of(context);
+    final r = SeismicActions.responseFactor(system, level);
+    final reason = SeismicActions.responseFactorReason(system, level);
+    final held = reason.isEmpty;
+    final tone = held ? p.mutedDeep : p.fail;
+    final gradeWord = switch (level) {
+      DuctilityLevel.adequate => tr('Adequate'),
+      DuctilityLevel.limited => tr('Limited'),
+      DuctilityLevel.belowLimited => tr('Below the limited rules'),
+    };
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: tone.withValues(alpha: 0.45), width: 1),
+        color: tone.withValues(alpha: 0.06),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'R = ${(r ?? 0).toStringAsFixed(2)}',
+                style: style.value.copyWith(
+                  fontFamily: 'Manrope',
+                  fontSize: 20,
+                  color: tone,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  held
+                      ? tr('the grade and its detailing agree')
+                      : tr('{0} selected, and its detailing is not in the build')
+                          .replaceAll('{0}', gradeWord),
+                  style: style.meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: tone,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (reason.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              reason,
+              style: style.meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.6,
+                color: p.ink,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

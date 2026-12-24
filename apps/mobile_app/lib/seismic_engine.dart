@@ -18,6 +18,7 @@
 import 'dart:math' as math;
 
 import 'seismic_zones.dart';
+import 'seismic_detailing.dart';
 
 /// Table (8-3) p.123: the soil class. The type (1) and type (2) rows of the
 /// same class are different numbers - class C has T_C 0.25 in type (1) and 0.6
@@ -567,14 +568,39 @@ class SeismicActions {
   /// Table (8-8) p.155 and 6-8-2-1 p.6-81. A moment frame without a ductility
   /// answer has no R: 5.0 and 7.0 differ by 40% on every seismic force, so the
   /// number is asked for, never assumed.
+  ///
+  /// The grade does not hand out the number by itself. 6-8-2-1 ties R to
+  /// compliance with the requirements, and table (8-8)'s footnote makes the
+  /// adequate values conditional on a detailing that lets plastic hinges form
+  /// at the joints. A grade whose detailing this build does not compute
+  /// therefore takes 85 % of the limited value, 4.25, and the page says why:
+  /// the number the page prints and the number the frame has earned are the
+  /// same number, which is the only way the two cannot drift apart. The day
+  /// the detailing exists, `detailingMet` returns true and R moves by itself.
   static double? responseFactor(StructuralSystem system, DuctilityLevel? d) {
     if (!system.hasDuctilityLevels) return system.r;
+    if (d == null) return null;
     return switch (d) {
-      null => null,
+      DuctilityLevel.adequate =>
+        detailingMet(DuctilityLevel.adequate) ? 7.0 : 4.25,
+      DuctilityLevel.limited =>
+        detailingMet(DuctilityLevel.limited) ? 5.0 : 4.25,
+      DuctilityLevel.belowLimited => 4.25,
+    };
+  }
+
+  /// Why the page prints the R it prints, when the grade asked for a larger
+  /// one. Empty when the grade's own value is the one on the page.
+  static String responseFactorReason(StructuralSystem system, DuctilityLevel? d) {
+    if (!system.hasDuctilityLevels || d == null) return '';
+    final r = responseFactor(system, d);
+    final own = switch (d) {
       DuctilityLevel.adequate => 7.0,
       DuctilityLevel.limited => 5.0,
       DuctilityLevel.belowLimited => 4.25,
     };
+    if (r == own) return '';
+    return detailingReason(d);
   }
 
   /// Annex (8-b) p.156, eq (B-1): C_t by structural family. The annex names
@@ -700,13 +726,13 @@ class SeismicActions {
     required List<double>? beamCapacitiesKNm,
     required double? sumColumnCapacitiesKNm,
     required double? axialKN,
-    required double? areaMm2,
+    required double? grossAreaMm2,
     required double? fcu,
   }) => SeismicElements.jointCapacity(
     beamCapacitiesKNm: beamCapacitiesKNm,
     sumColumnCapacitiesKNm: sumColumnCapacitiesKNm,
     axialKN: axialKN,
-    areaMm2: areaMm2,
+    grossAreaMm2: grossAreaMm2,
     fcu: fcu,
   );
 }
@@ -804,9 +830,13 @@ enum BeamFrameType {
   final String clause;
 }
 
-/// The joint's capacity check, 6-8-2-3-2 item c p.6-87: where the
-/// axial compression exceeds 0.04 A_c f_cu the column moments must exceed 1.2
+/// The joint's capacity check, 6-8-2-3-2 item c, printed p.6-87: where the
+/// axial compression exceeds 0.04 A_g f_cu the column moments must exceed 1.2
 /// times the beams' - the strong-column weak-beam order the chapter asks for.
+///
+/// The area is the GROSS area A_g, which is what the page prints: «إذا زادت
+/// قيمة الضغط المحوري في العمود عن ٠.٠٤A_g f_cu». The parameter carries the
+/// name so a caller cannot hand it the concrete area by mistake.
 class JointCapacity {
   const JointCapacity({
     required this.sumBeamKNm,
@@ -820,7 +850,7 @@ class JointCapacity {
   final double sumColumnKNm;
   final double requiredColumnKNm;
 
-  /// N / (A_c f_cu). The condition applies above 0.04.
+  /// N / (A_g f_cu). The condition applies above 0.04.
   final double compressionRatio;
 
   /// False where the clause's condition is not met, so the check is not asked.
@@ -1720,21 +1750,26 @@ extension SeismicElements on SeismicActions {
     return inclined ? 1.5 : 2.0;
   }
 
-  /// 6-8-2-3-2 item c p.6-87: where N > 0.04 A_c f_cu the column
+  /// 6-8-2-3-2 item c, printed p.6-87: where N > 0.04 A_g f_cu the column
   /// moments at a joint must be at least 1.2 times the beams'. Below that
   /// compression the clause does not ask for it, and a check that is not asked
   /// is not a pass.
+  ///
+  /// A_g is the gross area the page prints. A_c, the concrete area, is smaller
+  /// wherever the section is hollow, and a smaller area puts the threshold
+  /// lower: the check would then fire on a column the clause does not send to
+  /// it. The name is the guard.
   static JointCapacity? jointCapacity({
     required List<double>? beamCapacitiesKNm,
     required double? sumColumnCapacitiesKNm,
     required double? axialKN,
-    required double? areaMm2,
+    required double? grossAreaMm2,
     required double? fcu,
   }) {
     if (beamCapacitiesKNm == null || beamCapacitiesKNm.isEmpty) return null;
     if (sumColumnCapacitiesKNm == null) return null;
-    if (axialKN == null || areaMm2 == null || fcu == null) return null;
-    final ratio = axialKN * 1000.0 / (areaMm2 * fcu);
+    if (axialKN == null || grossAreaMm2 == null || fcu == null) return null;
+    final ratio = axialKN * 1000.0 / (grossAreaMm2 * fcu);
     final sumBeam = beamCapacitiesKNm.fold<double>(0, (a, b) => a + b);
     return JointCapacity(
       sumBeamKNm: sumBeam,

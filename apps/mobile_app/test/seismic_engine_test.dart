@@ -151,17 +151,17 @@ void main() {
       expect(v.agG, closeTo(0.15, 1e-9));
       expect(v.zone, '3');
       expect(v.periodS, closeTo(0.6554, 0.0005));
-      expect(v.sdG, closeTo(0.04291, 1e-5));
+      expect(v.sdG, closeTo(0.0504845, 1e-5));
       expect(v.spectrumBranch, '8-13');
       expect(v.floorApplied, isFalse);
       expect(v.lambda, 1.0);
       expect(v.weightKN, closeTo(6000, 1e-9));
-      expect(v.baseShearKN, closeTo(257.48, 0.05));
+      expect(v.baseShearKN, closeTo(302.91, 0.05));
     });
 
     test('the storey forces are the printed table, and they add up', () {
       final v = SeismicActions.run(cairo()).values!;
-      const expected = [12.26, 24.52, 36.78, 49.04, 61.30, 73.56];
+      const expected = [14.4235, 28.8471, 43.2706, 57.6941, 72.1176, 86.5412];
       for (var k = 0; k < 6; k++) {
         expect(v.forces[k].forceKN, closeTo(expected[k], 0.02));
       }
@@ -274,7 +274,11 @@ void main() {
   group('stage 2 - theta, 8-8-2-2 pp.150-151', () {
     // theta1 = P dr / (V h) with P = 6000 kN, V = F_b = 257.48 kN, h = 3 m and
     // dr = 0.7 R d_e. So d_e = theta x 0.036783 m puts storey 1 at theta.
-    double driftFor(double theta) => theta * 0.036783;
+    // theta = P d_r / (V h), so the drift that produces a given theta moves
+    // with V. V is now set by R = 4.25 (6-8-2-1: the limited grade's R is
+    // earned by the detailing of 6-8-2-2, which the build does not carry), so
+    // the constant is the old one scaled by 5.0 / 4.25.
+    double driftFor(double theta) => theta * 0.0509128;
 
     test('the four bands, on the printed boundaries', () {
       expect(thetaBand(0.05), ThetaBand.neglected);
@@ -401,8 +405,8 @@ void main() {
 
     test('the run carries both, and they are not the structure R', () {
       final v = SeismicActions.run(cairo()).values!;
-      expect(v.r, 5.0);
-      expect(v.foundationR, 3.0);
+      expect(v.r, 4.25);
+      expect(v.foundationR, 2.55);
       expect(v.pileR, 1.0);
       expect(v.foundationR, isNot(v.r));
     });
@@ -416,7 +420,7 @@ void main() {
         final st = v.stability!;
         final otm = v.forces.fold<double>(0, (a, f) => a + f.forceKN * f.zM);
         expect(st.overturningKNm, closeTo(otm, 1e-6));
-        expect(otm, closeTo(3347.2, 1.0));
+        expect(otm, closeTo(3937.8, 1.0));
         // 0.90 x 6000 kN x 20 m / 2, the stability combination (203 eq 3-9).
         expect(st.resistingKNm, closeTo(54000, 1e-9));
         expect(st.overturningFactor, closeTo(54000 / otm, 1e-9));
@@ -426,9 +430,9 @@ void main() {
 
     test('sliding is mu N against the base shear', () {
       final st = SeismicActions.run(cairo()).values!.stability!;
-      expect(st.slidingKN, closeTo(257.48, 0.05));
+      expect(st.slidingKN, closeTo(302.91, 0.05));
       expect(st.frictionKN, closeTo(0.5 * 0.9 * 6000, 1e-9));
-      expect(st.slidingFactor, closeTo(2700 / 257.48, 0.01));
+      expect(st.slidingFactor, closeTo(2700 / 302.91, 0.01));
       expect(st.slidingPass, isTrue);
     });
 
@@ -583,12 +587,12 @@ void main() {
       );
     });
 
-    test('the joint capacity check is 1.2 sum M_g above 0.04 A_c f_cu', () {
+    test('the joint capacity check is 1.2 sum M_g above 0.04 A_g f_cu', () {
       final j = SeismicActions.jointCapacity(
         beamCapacitiesKNm: [150, 150],
         sumColumnCapacitiesKNm: 400,
         axialKN: 2000,
-        areaMm2: 250000,
+        grossAreaMm2: 250000,
         fcu: 30,
       )!;
       expect(j.compressionRatio, closeTo(2000 * 1000 / (250000 * 30), 1e-9));
@@ -602,24 +606,49 @@ void main() {
         beamCapacitiesKNm: [150, 150],
         sumColumnCapacitiesKNm: 350,
         axialKN: 2000,
-        areaMm2: 250000,
+        grossAreaMm2: 250000,
         fcu: 30,
       )!;
       expect(j.pass, isFalse);
     });
 
     test(
-      'below 0.04 A_c f_cu the clause does not ask, so it is not a pass',
+      'below 0.04 A_g f_cu the clause does not ask, so it is not a pass',
       () {
         final j = SeismicActions.jointCapacity(
           beamCapacitiesKNm: [150, 150],
           sumColumnCapacitiesKNm: 100,
           axialKN: 100,
-          areaMm2: 250000,
+          grossAreaMm2: 250000,
           fcu: 30,
         )!;
         expect(j.required, isFalse);
         expect(j.pass, isNull);
+      },
+    );
+
+    test(
+      'the area that sets the threshold is the gross area, not the concrete one',
+      () {
+        // 6-8-2-3-2 item c prints 0.04 A_g f_cu. On a 500 x 500 column with
+        // f_cu 30 the threshold is 0.04 x 250000 x 30 = 300 kN. A hollow
+        // section of the same outside size has A_c < A_g, and its threshold
+        // would sit lower: 0.04 x 200000 x 30 = 240 kN. A column at 270 kN is
+        // between the two, and the clause sends it to the check only on the
+        // smaller area - so the gross area is the one that must be passed, and
+        // the band is a band the clause does NOT ask about.
+        JointCapacity at(double area) => SeismicActions.jointCapacity(
+          beamCapacitiesKNm: const [150, 150],
+          sumColumnCapacitiesKNm: 400,
+          axialKN: 270,
+          grossAreaMm2: area,
+          fcu: 30,
+        )!;
+        expect(at(250000).required, isFalse);
+        expect(at(250000).pass, isNull);
+        // The same column judged on the concrete area would have been sent to
+        // a check the clause does not ask for.
+        expect(at(200000).required, isTrue);
       },
     );
 
@@ -629,7 +658,7 @@ void main() {
           beamCapacitiesKNm: null,
           sumColumnCapacitiesKNm: 400,
           axialKN: 2000,
-          areaMm2: 250000,
+          grossAreaMm2: 250000,
           fcu: 30,
         ),
         isNull,

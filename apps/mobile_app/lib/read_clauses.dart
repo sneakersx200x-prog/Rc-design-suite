@@ -35,7 +35,7 @@ const Set<String> kReadClauses = {
   '6-8-2-2-3',
   '6-8-2-3',
   '6-8-2-3-1',
-  '6-8-2-4',
+  '6-8-2-3-2',
   '6-8-3-6',
   '6-8-3-7',
 };
@@ -62,7 +62,7 @@ const Map<String, ClauseCompliance> kClauseCompliance = {
   '6-7-1': ClauseCompliance.partial,
   '6-8-2-1': ClauseCompliance.partial,
   '6-8-2-3': ClauseCompliance.partial,
-  '6-8-2-4': ClauseCompliance.partial,
+  '6-8-2-3-2': ClauseCompliance.missing,
   '6-8-3-6': ClauseCompliance.missing,
   '6-8-3-7': ClauseCompliance.missing,
 };
