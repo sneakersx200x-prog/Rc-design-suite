@@ -197,6 +197,7 @@ frame_loads_screen.dart	1.0	1	bare
 frame_solver.dart	9	2	bare
 geotech_engine.dart	0.0	1	code:'(فحص ممارسة، مفيش بند)',
 geotech_engine.dart	0.75	1	bare
+geotech_engine.dart	10	1	unresolved:the q_all sanity check warns above ten times cu; the ten is that check's own threshold, not a code clause
 geotech_engine.dart	1.2	1	bare
 geotech_engine.dart	180.0	1	bare
 geotech_engine.dart	25	1	bare
