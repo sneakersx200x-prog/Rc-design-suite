@@ -132,11 +132,10 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
       unsetInputs: [
-        if (haunchFromAppState().combinedFootingMm == null)
-          'combined footing haunch thickness',
+        ..._missingSummary,
+        // The cover the design will use: it has no row of its own yet, and it
+        // keeps the strip it had before.
         ...coverReadinessFromAppState().unset,
-        // f_cu and f_y: the engine would design on its own 30/400 otherwise.
-        ...materialsFromAppState().unset,
       ],
       title: 'Combined footing',
       subtitle: 'OWN DESIGN',
@@ -184,11 +183,12 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   /// What the footing is waiting for: one row per missing input, the screen
   /// that holds it, and a button that goes there.
   ///
-  /// A refusal that names three things in a paragraph and offers no door is the
-  /// same defect as a room with no door: he reads it, agrees, and has nowhere to
-  /// go. So each line is one missing number, its address, and a tap to it.
-  Widget _refusal() {
-    final rows = <({String what, String where, Widget Function() screen})>[
+  /// One list, two readers: the rows below draw from it, and the strip above the
+  /// card takes its names from it. The strip used to join `unsetInputs` raw, so
+  /// it printed key names in English inside an Arabic sentence while the rows
+  /// printed the Arabic labels someone had written - two sources for one label,
+  /// and whichever the reader saw was luck.
+  List<({String what, String where, Widget Function() screen})> get _missing => [
       if (input.qAllKnm2 == null)
         (
           what: tr('Allowable bearing pressure'),
@@ -218,6 +218,15 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           screen: () => const SlabScreen(),
         ),
     ];
+
+  /// The strip's one-line summary, from the same rows: name and address, the
+  /// words the reader will find on the row that clears it.
+  List<String> get _missingSummary => [
+    for (final r in _missing) '${r.what} — ${r.where}',
+  ];
+
+  Widget _refusal() {
+    final rows = _missing;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
