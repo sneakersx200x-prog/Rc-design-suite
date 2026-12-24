@@ -12,7 +12,8 @@
 /// A reference that reads as two letters is worse than one spelled out.
 const String kSeismicNote =
     'Not checked against seismic actions: no seismic combination reaches '
-    'this calculation, and ECP 201 clause 8 is not implemented yet.';
+    'this calculation yet. The ECP 201 chapter 8 module is built and is not '
+    'connected to this one.';
 
 /// The same sentence for a drawing. It used to differ by one character, the
 /// section sign; it is now the same words as [kSeismicNote] because that sign
@@ -20,7 +21,8 @@ const String kSeismicNote =
 /// restates the sentence itself.
 const String kSeismicNoteDxf =
     'Not checked against seismic actions: no seismic combination reaches '
-    'this calculation, and ECP 201 clause 8 is not implemented yet.';
+    'this calculation yet. The ECP 201 chapter 8 module is built and is not '
+    'connected to this one.';
 
 /// The same sentence cut into drawing lines. A DXF text entity has one line, so
 /// a long note has to be wrapped where it is printed, and the words still come
