@@ -51,6 +51,8 @@ void main() {
     'As',
     'Acef',
     'Jcy',
+    // C_CD is a symbol of the punching code's own text, not a word.
+    'CD',
     'Ld',
     'Lf',
     'Madd',

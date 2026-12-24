@@ -431,7 +431,7 @@ class ColumnPdfReport {
                 ),
               ),
               pw.SizedBox(width: 8),
-              pw.Text(word, style: f.t(10.5)),
+              pw.Text(ReportShell.say(lang, word), style: f.t(10.5)),
             ],
           ),
           pw.SizedBox(height: 3),

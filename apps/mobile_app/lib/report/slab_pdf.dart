@@ -500,7 +500,10 @@ class SlabPdfReport {
                 style: f.t(7.4, weight: pw.FontWeight.bold, color: _muted),
               ),
               pw.SizedBox(width: 8),
-              pw.Text(word.label, style: f.t(10.5, weight: pw.FontWeight.bold)),
+              pw.Text(
+                ReportShell.say(lang, word.label),
+                style: f.t(10.5, weight: pw.FontWeight.bold),
+              ),
             ],
           ),
           pw.SizedBox(height: 3),
