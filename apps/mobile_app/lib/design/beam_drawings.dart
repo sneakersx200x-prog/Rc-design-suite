@@ -15,6 +15,8 @@ class BeamSectionDrawing extends StatelessWidget {
     required this.depthMm,
     this.asBottomMm2,
     this.asTopMm2,
+    this.bottomCount,
+    this.topCount,
     this.coverMm = 40,
     this.stirrupMm = 8,
     this.barDiaMm = 16,
@@ -22,16 +24,33 @@ class BeamSectionDrawing extends StatelessWidget {
 
   final double widthMm, depthMm;
   final double? asBottomMm2, asTopMm2;
+
+  /// The number of bars the schedule chose, when there is one.
+  ///
+  /// The painter can work a count out of an area and a diameter, and that is a
+  /// different number from the one the schedule printed: the schedule counts
+  /// whole bars of the project's own diameters inside a row width. A section
+  /// that draws four where the sheet says three is worse than no section,
+  /// because the reader counts what he sees.
+  final int? bottomCount, topCount;
   final double coverMm, stirrupMm, barDiaMm;
 
   @override
   Widget build(BuildContext context) {
+    // The ink comes from the sheet the drawing sits on, not from a literal.
+    // These labels were painted 0xAAFFFFFF: white on the light sheet, which is
+    // white on white. The dimension was there, measured, drawn, and invisible -
+    // a drawing that is nearly right is trusted exactly as much as one that is.
+    final ink = SheetPalette.of(context).ink;
     return CustomPaint(
       painter: _SectionPainter(
+        labelInk: ink,
         widthMm: widthMm,
         depthMm: depthMm,
         asBottom: asBottomMm2,
         asTop: asTopMm2,
+        bottomCount: bottomCount,
+        topCount: topCount,
         cover: coverMm,
         stirrup: stirrupMm,
         barDia: barDiaMm,
@@ -43,17 +62,22 @@ class BeamSectionDrawing extends StatelessWidget {
 
 class _SectionPainter extends CustomPainter {
   _SectionPainter({
+    required this.labelInk,
     required this.widthMm,
     required this.depthMm,
     required this.asBottom,
     required this.asTop,
+    required this.bottomCount,
+    required this.topCount,
     required this.cover,
     required this.stirrup,
     required this.barDia,
   });
 
+  final Color labelInk;
   final double widthMm, depthMm;
   final double? asBottom, asTop;
+  final int? bottomCount, topCount;
   final double cover, stirrup, barDia;
 
   @override
@@ -109,9 +133,9 @@ class _SectionPainter extends CustomPainter {
     // Bars: the count the steel area asks for, at the bar diameter shown.
     final areaOne = math.pi * barDia * barDia / 4;
     final inset = (cover + stirrup + barDia / 2) * s;
-    void bars(double? area, bool bottomRow) {
+    void bars(double? area, int? chosen, bool bottomRow) {
       if (area == null || area <= 0) return;
-      final n = math.max(2, (area / areaOne).ceil());
+      final n = chosen ?? math.max(2, (area / areaOne).ceil());
       final usable = r.width - 2 * inset;
       final step = n > 1 ? usable / (n - 1) : 0.0;
       final y = bottomRow ? r.bottom - inset : r.top + inset;
@@ -124,8 +148,8 @@ class _SectionPainter extends CustomPainter {
       }
     }
 
-    bars(asBottom, true);
-    bars(asTop, false);
+    bars(asBottom, bottomCount, true);
+    bars(asTop, topCount, false);
 
     // Dimensions: b under, t at the left, ticks at the ends.
     final bY = r.bottom + 14;
@@ -159,13 +183,13 @@ class _SectionPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           letterSpacing: 0.9,
           fontWeight: FontWeight.w600,
-          color: Color(0xAAFFFFFF),
+          color: labelInk,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -179,9 +203,12 @@ class _SectionPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SectionPainter old) =>
+      old.labelInk != labelInk ||
       old.widthMm != widthMm ||
       old.depthMm != depthMm ||
       old.asBottom != asBottom ||
+      old.bottomCount != bottomCount ||
+      old.topCount != topCount ||
       old.asTop != asTop;
 }
 
