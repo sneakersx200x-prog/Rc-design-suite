@@ -40,7 +40,7 @@ Map<String, String> _sheets() {
     isDemo: true,
     columns: convergeColumns(model).design,
     schedule: scheduleForModel(model),
-    footings: footingsForModel(model),
+    footings: footingsForModel(model, config: sampleFootingsConfig),
     walls: designWalls(demoWalls, demoWallConfig),
     slabMarkCount: 0,
   );
@@ -65,7 +65,7 @@ Map<String, String> _sheets() {
     date: DateTime(2026, 12, 23),
   ).build().toDxf();
 
-  final footings = footingsForModel(model);
+  final footings = footingsForModel(model, config: sampleFootingsConfig);
   out['footing-${footings.results.first.code}'] = FootingDxf(
     footing: footings.results.first,
     config: footings.config,
