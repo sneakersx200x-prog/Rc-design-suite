@@ -3,7 +3,7 @@
 // Generated from pubspec.yaml by tool/gen_app_version.py, and checked by
 // app_version_test.dart and by CI: one version is set, in the pubspec.
 const String kAppVersion = '1.17.0';
-const int kAppBuild = 21;
+const int kAppBuild = 22;
 
 /// The commit this binary was built from, passed in by the build script. He
 /// could not tell which file was on his phone and there was no way to ask him
