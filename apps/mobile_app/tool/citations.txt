@@ -148,6 +148,14 @@
 6-8-3-3-1
 6-8-3-3-2
 6-8-3-3-3
+# verified - 203 6-56, read on printed p.6-61: Pu = 0.8 [0.35 f_cu A_c
+#   (1 - (kH/32t)^2)], and the k here is the end-restraint factor with three
+#   printed values (0.8 / 1.0 / 2.0), NOT the k of Eqs 6-54/6-55, which is the
+#   effective-length factor. The reading is in apps/mobile_app/guide/READINGS.md
+#   (p.6-61) and the wall guide's card WALL-11 carries the equation. This row
+#   was owed because the wall screen marked the equation unverified while the
+#   repository already held the page and the text.
+6-56
 6-9-4
 6-9-4-2
 #   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed
