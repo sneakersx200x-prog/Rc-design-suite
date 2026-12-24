@@ -40,7 +40,7 @@ void main() {
 
   test('the screen model is the project building: seven storeys at 3.5 m', () {
     project();
-    final m = projectModelForScreen(18.5);
+    final m = projectModelForScreen();
     expect(m.floors, 7);
     expect(m.storeyHeightM, 3.5);
     expect(m.heightsM.length, 7);
@@ -48,14 +48,17 @@ void main() {
     expect(m.xSpans, [6.0]);
     expect(m.ySpans, [5.0, 5.0]);
     expect(m.slabThicknessM, 0.16);
-    // The load is the one the screen is designing for, and nothing else moved.
-    expect(m.designLoadKnm2, 18.5);
+    // The design load is the loads' own factored result, not a number a screen
+    // hands in: 00947690 took the parameter off the new-project form for the
+    // same reason, and the function no longer takes one at all. What it must be
+    // is what his loads produce.
+    expect(m.designLoadKnm2, AppState.instance.loadsResult!.ultimate);
     expect(m.columnSideM, 0.40);
   });
 
   test('a different project is a different building on the same screen', () {
     project(floors: 3, height: 3.0, xSpans: const [4, 4, 4], ySpans: const [6]);
-    final m = projectModelForScreen(20);
+    final m = projectModelForScreen();
     expect(m.floors, 3);
     expect(m.storeyHeightM, 3.0);
     expect(m.xSpans, [4.0, 4.0, 4.0]);

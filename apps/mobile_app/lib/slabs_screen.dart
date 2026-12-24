@@ -88,7 +88,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
   // The project's building: its spans, its floors and its storey heights. Five
   // storeys at 3.1 m were written into this getter, so a seven-storey project
   // was designed as a five-storey one.
-  BuildingModel get _model => projectModelForScreen(_wu);
+  BuildingModel get _model => projectModelForScreen();
 
   @override
   void dispose() {
