@@ -158,6 +158,15 @@ jobs:
       - name: citation checker selftest
         run: python3 tool/citecheck.py --selftest
 
+      # 140 strings sat in guide/*.json and never reached a screen, and 35 that
+      # were on the screen had no JSON behind them, because nothing compared the
+      # two. This fails when a JSON is edited and lib/*_guide.dart is not
+      # regenerated with tools/gen_guides.py. It needs dart on PATH; without it
+      # the checker falls back to a whitespace comparison and reports drift that
+      # is not there.
+      - name: the guides match their JSON
+        run: python3 tools/check_guides_in_sync.py
+
       # Errors and warnings fail the build. The 18 remaining infos are style
       # (curly braces on one-line ifs, a string interpolation that names a
       # variable, and dart:html in the web-only storage file that is reached
