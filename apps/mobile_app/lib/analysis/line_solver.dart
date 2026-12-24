@@ -629,8 +629,9 @@ LineSolution solveLineModel(LineModel model) {
     for (var i = 0; i < sorted.length; i++) {
       final x2 = sorted[i];
       final probes = <double>[
-        i > 0 ? x2 - eps : x2,
-        i + 1 < sorted.length ? x2 + eps : x2,
+        if (i > 0) x2 - eps,
+        if (i > 0 && i + 1 < sorted.length) x2 + eps,
+        if (i == 0 || i + 1 == sorted.length) x2,
       ];
       final values = <SectionForces>[];
       var last = double.nan;
@@ -667,12 +668,18 @@ LineSolution solveLineModel(LineModel model) {
       qPts.add(DiagramPoint(xz, sz.shearKN));
       mPts.add(DiagramPoint(xz, sz.momentKNm));
     }
-    axial.add(MemberDiagram(points: aPts, extremes: const []));
+    axial.add(MemberDiagram(points: _dedupe(_sorted(aPts)), extremes: const []));
     shear.add(
-      MemberDiagram(points: _sorted(qPts), extremes: _extremeIndexes(qPts)),
+      MemberDiagram(
+        points: _dedupe(_sorted(qPts)),
+        extremes: _extremeIndexes(qPts),
+      ),
     );
     moment.add(
-      MemberDiagram(points: _sorted(mPts), extremes: _extremeIndexes(mPts)),
+      MemberDiagram(
+        points: _dedupe(_sorted(mPts)),
+        extremes: _extremeIndexes(mPts),
+      ),
     );
   }
 
@@ -697,6 +704,20 @@ List<DiagramPoint> _sorted(List<DiagramPoint> p) {
     return c != 0 ? c : a.compareTo(b);
   });
   return [for (final i in order) p[i]];
+}
+
+/// The same position and the same value twice is one point: the zero-crossing
+/// search and the breakpoint can both land on it, and a diagram that draws the
+/// number twice reads as two different values.
+List<DiagramPoint> _dedupe(List<DiagramPoint> p) {
+  final out = <DiagramPoint>[];
+  for (final q in p) {
+    final seen = out.any(
+      (o) => (o.atM - q.atM).abs() < 1e-9 && (o.value - q.value).abs() < 1e-9,
+    );
+    if (!seen) out.add(q);
+  }
+  return out;
 }
 
 List<int> _extremeIndexes(List<DiagramPoint> p) {
