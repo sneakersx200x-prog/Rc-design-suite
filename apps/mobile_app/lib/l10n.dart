@@ -1489,6 +1489,7 @@ const Map<String, String> _ar = {
       'كل رقم تحت مكتوب معاه بنده وصفحته',
   'SEISMIC': 'الزلازل',
   'Next: {0} — {1} {2}': 'التالي: {0} — {1} {2}',
+  'Next: {0} — {1}': 'التالي: {0} — {1}',
   'The chain is complete and a check below does not pass':
       'المسار كامل والفحص اللي تحت مش ناجح',
   'The chain is complete: zone, spectrum, period, shear':
@@ -1626,6 +1627,7 @@ const Map<String, String> _ar = {
       'جدول (8-7) p.134: D كامل زائد ψ_EI من L، دور بدور',
   'ECP 201 · chapter 8': 'كود 201 · الباب 8',
   'Stopped here: {0} — {1} {2}': 'وقفت هنا: {0} — {1} {2}',
+  'Stopped here: {0} — {1}': 'وقفت هنا: {0} — {1}',
   'WHAT THE CODE REFUSES': 'اللي الكود بيرفضه',
   'a_g': '‏a_g',
   'Table (8-2-b) p.119': 'جدول (٨-٢-ب) p.119',

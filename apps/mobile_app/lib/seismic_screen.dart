@@ -317,15 +317,13 @@ class _SeismicScreenState extends State<SeismicScreen> {
         _Line(
           text: blocked
               ? (refused
-                    ? trf('Stopped here: {0} — {1} {2}', [
+                    ? trf('Stopped here: {0} — {1}', [
                         gates.first.printed,
-                        sym(gates.first.clause),
-                        sym(gates.first.page),
+                        sym(gates.first.source),
                       ])
-                    : trf('Next: {0} — {1} {2}', [
+                    : trf('Next: {0} — {1}', [
                         gates.first.printed,
-                        sym(gates.first.clause),
-                        sym(gates.first.page),
+                        sym(gates.first.source),
                       ]))
               : (failed
                     ? tr(
@@ -1070,7 +1068,7 @@ class _GateRow extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '${gate.clause} · ${gate.page}',
+            gate.source,
             style: style.meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],

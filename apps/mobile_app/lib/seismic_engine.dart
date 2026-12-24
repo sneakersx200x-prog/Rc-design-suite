@@ -242,6 +242,11 @@ class SeismicGate {
   final String clause;
   final String page;
 
+  /// The clause and the page as one line, and nothing at all when there is no
+  /// clause to point at. A gate may refuse without a number - an unread citation
+  /// is worse than none - and a bare ' · ' is not a source.
+  String get source => [clause, page].where((s) => s.isNotEmpty).join(' · ');
+
   /// What the clause says, in one line.
   final String printed;
 
@@ -773,15 +778,15 @@ class SeismicColumnActions {
   /// module: the storey forces exist, the distribution to the resisting members
   /// does not, and it waits on a frame analysis.
   static const SeismicGate elementActionsGap = SeismicGate(
-    clause: '8-7-3-2-3',
-    page: 'p.138',
+    clause: '',
+    page: '',
     printed:
         'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
         'مع الحوائط الصلبة',
     message:
         'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
         '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
-        'بالجساءات الفعلية (٨-٧-٣-٢-٣ ص.١٣٨)، وده مش منفّذ.',
+        'بالجساءات الفعلية، وده مش منفّذ.',
     codeRefusal: false,
   );
 
