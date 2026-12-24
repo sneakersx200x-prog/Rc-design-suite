@@ -140,9 +140,15 @@ class _CombinedPainter extends CustomPainter {
     canvas.drawRect(baseRect, stroke);
 
     // The two columns, standing on the base at their edge distances.
-    void column(double aMm, double cxMm, String label) {
-      final x1 = xOf(aMm);
-      final x2 = xOf(aMm + cxMm);
+    // a1 and a2 are measured to the column **centres**, which is the engine's
+    // own convention: it takes a1 = L/2 - the resultant and then calls
+    // L/2 - a1 the centroid's distance from column 1. Drawn as clear overhangs
+    // instead, the two columns came out 500 mm closer than the dimension line
+    // beside them said, and the resultant fell off the centre line by the
+    // half-column that had been counted twice.
+    void column(double centreMm, double cxMm, String label) {
+      final x1 = xOf(centreMm - cxMm / 2);
+      final x2 = xOf(centreMm + cxMm / 2);
       final r = Rect.fromLTRB(x1, baseTop - colH, x2, baseTop);
       canvas.drawRect(r, Paint()..color = ink.withValues(alpha: 0.16));
       canvas.drawRect(r, stroke);
@@ -160,7 +166,7 @@ class _CombinedPainter extends CustomPainter {
     }
 
     column(a1Mm, c1xMm, 'C1');
-    column(lMm - a2Mm - c2xMm, c2xMm, 'C2');
+    column(lMm - a2Mm, c2xMm, 'C2');
 
     // The centroid: the middle of the base, dashed, labelled.
     final mid = xOf(lMm / 2);
@@ -170,7 +176,7 @@ class _CombinedPainter extends CustomPainter {
         size: 8.5, color: muted, centre: true);
 
     // The resultant, where it lands, measured from column 1's centre.
-    final c1Centre = a1Mm + c1xMm / 2;
+    final c1Centre = a1Mm;
     final xResMm = (c1Centre + resultantFromC1Mm).clamp(-lMm * 0.1, lMm * 1.1);
     final xRes = xOf(xResMm);
     final inside = xResMm >= lMm / 3 && xResMm <= 2 * lMm / 3;
@@ -240,7 +246,7 @@ class _CombinedPainter extends CustomPainter {
     // spacing, then the resultant's offset from C1's centre in its own colour.
     // Stacked rather than overlaid, because three numbers on one line read as
     // one number.
-    final c2Centre = lMm - a2Mm - c2xMm / 2;
+    final c2Centre = lMm - a2Mm;
     final dimY = qTop + maxH + 26;
     _dimension(canvas, xOf(0), xOf(lMm), dimY, _f(lMm, 0), soft, muted);
     _dimension(canvas, xOf(c1Centre), xOf(c2Centre), dimY + 18,

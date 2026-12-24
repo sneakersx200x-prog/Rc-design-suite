@@ -269,8 +269,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       // the arithmetic the screen would otherwise ask of him.
       SectionLabel(
         'THE FOOTING',
-        trailing: (d.resultantFromC1Mm + d.i.c1xMm / 2) >= d.lengthMm / 3 &&
-                (d.resultantFromC1Mm + d.i.c1xMm / 2) <= 2 * d.lengthMm / 3
+        trailing: (d.a1Mm + d.resultantFromC1Mm) >= d.lengthMm / 3 &&
+                (d.a1Mm + d.resultantFromC1Mm) <= 2 * d.lengthMm / 3
             ? tr('resultant inside the middle third')
             : tr('resultant outside the middle third'),
       ),

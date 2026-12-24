@@ -136,7 +136,17 @@ class CombinedFootingDesign {
   /// Private on purpose: this object runs the whole design in its constructor,
   /// so a footing without the soil report's pressure or without its grades
   /// cannot be a design. Every caller goes through [tryFrom], which refuses.
-  CombinedFootingDesign._(this.i) {
+  CombinedFootingDesign._(CombinedFootingInput input)
+    // The haunch the project holds is a minimum on the depth, and the engine
+    // read it nowhere: `minThicknessMm` was a field with a default of 300 that
+    // no expression touched, so the screen refused until the project set it and
+    // then designed on whatever thickness the input happened to carry. The
+    // adopted depth is the greater of the two, in one place, before anything
+    // else runs - so every number below, and the drawing, is the depth the
+    // footing actually has.
+    : i = input.copyWith(
+        thicknessMm: math.max(input.thicknessMm, input.minThicknessMm),
+      ) {
     _run();
   }
 
