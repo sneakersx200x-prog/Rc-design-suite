@@ -162,11 +162,29 @@ void main() {
       findsOneWidget,
       reason: 'the header has to carry the curve\'s own reading',
     );
-    expect(
-      find.textContaining('${read.utilisation.toStringAsFixed(2)}×'),
-      findsWidgets,
-      reason: 'the badge has to carry the same reading',
-    );
+    // The badge carries the same reading, unless the ring itself is outside the
+    // code's band: a ring under the minimum is named rather than read as a
+    // capacity, and the number stays in the header above, in the same line the
+    // screen already prints. This row's ring is 0.79% of a 450x450 against the
+    // 0.80% minimum of cl. 6-4-7(a) p.6-55, so the badge says UNDER-MINIMUM and
+    // printing a capacity beside it would read as one.
+    final steelPct =
+        painter.curve.section.steelAreaMm2 /
+        painter.curve.section.grossAreaMm2 *
+        100;
+    if (steelPct < design.config.muMin * 100) {
+      expect(
+        find.textContaining('UNDER-MINIMUM'),
+        findsWidgets,
+        reason: 'a ring under the minimum is named, not read as a capacity',
+      );
+    } else {
+      expect(
+        find.textContaining('${read.utilisation.toStringAsFixed(2)}×'),
+        findsWidgets,
+        reason: 'the badge has to carry the same reading',
+      );
+    }
     // And the row's own check is printed beside it, named as the row's.
     expect(find.textContaining('the row checks'), findsWidgets);
     expect(find.textContaining('governed by'), findsWidgets);
