@@ -70,7 +70,15 @@ class FootingsConfig {
     this.betaEdge = 1.30,
     this.betaCorner = 1.50,
     this.gammaC = 1.5,
+    // The sheet computes this: Footings!B9 = MIN(Tables!C101, Loads!C32 /
+    // Loads!C35). It used to be the number that division gave on one project,
+    // 1.44496908375492, carried as a constant - right until the dead/live split
+    // changes and then silently wrong. A screen now sets it from the project's
+    // own loads through FootingsProject.setServiceRatio; the value here is only
+    // the starting point, and serviceRatioCapped says whether the 1.5 ceiling
+    // is what decided it.
     this.serviceRatio = 1.44496908375492,
+    this.serviceRatioCapped = false,
     this.minThicknessStep = 50,
     this.iterateSizing = true,
   });
@@ -180,6 +188,11 @@ class FootingsConfig {
   /// the project's loads, not a code number, so it is not derived from fcu or
   /// from any factor.
   final double serviceRatio;
+
+  /// True when `Tables!C101`'s 1.5 is what set [serviceRatio] rather than the
+  /// project's loads. A ratio that hit its ceiling is a different statement from
+  /// one that came out of a division, and the sheet prints which.
+  final bool serviceRatioCapped;
   final double minThicknessStep;
 
   /// Whether the sizing is iterated on the thickness the design adopts. On by

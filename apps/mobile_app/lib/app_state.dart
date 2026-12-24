@@ -966,6 +966,68 @@ class MaterialsReadiness {
   bool get complete => fcu != null && fy != null;
 }
 
+/// The project's own loads, computed from the values on the loads screen.
+///
+/// Every input the loads engine needs is stored by key; an unset one falls back
+/// to the sheet's reference value, which is what the loads screen itself shows
+/// before anything is typed. Null when the engine cannot be built at all.
+///
+/// This exists so a screen can ask the project what its service-to-factored
+/// ratio is, instead of carrying the number the sheet gave on one project.
+LoadsResult? loadsFromAppState() {
+  final p = AppState.instance.project;
+  double? read(String key) =>
+      p?.value<num>('loads', key)?.toDouble() ?? referenceInputs[key];
+  final gConc = read('gConc');
+  final tSlab = read('tSlab');
+  final finishes = read('finishes');
+  final plaster = read('plaster');
+  final partitions = read('partitions');
+  final extra = read('extra');
+  final roofFinishes = read('roofFinishes');
+  final live = read('live');
+  final roofLive = read('roofLive');
+  final gammaD = read('gammaD');
+  final gammaL = read('gammaL');
+  if ([
+    gConc,
+    tSlab,
+    finishes,
+    plaster,
+    partitions,
+    extra,
+    roofFinishes,
+    live,
+    roofLive,
+    gammaD,
+    gammaL,
+  ].any((v) => v == null)) {
+    return null;
+  }
+  return computeLoads(
+    LoadsInputs(
+      gConc: gConc!,
+      tSlab: tSlab!,
+      finishes: finishes!,
+      plaster: plaster!,
+      partitions: partitions!,
+      extra: extra!,
+      roofFinishes: roofFinishes!,
+      live: live!,
+      roofLive: roofLive!,
+      gammaD: gammaD!,
+      gammaL: gammaL!,
+    ),
+  );
+}
+
+/// The service-to-factored ratio the footing design divides by, computed from
+/// this project's loads and capped at the sheet's 1.5 (Tables!C101).
+ServiceRatio? serviceRatioFromAppState() {
+  final loads = loadsFromAppState();
+  return loads == null ? null : serviceRatioOf(loads);
+}
+
 MaterialsReadiness materialsFromAppState() {
   final p = AppState.instance.project;
   if (p == null) {

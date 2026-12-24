@@ -15,6 +15,7 @@ import 'dart:convert';
 import 'building_model.dart';
 import 'footing_engine.dart';
 import 'load_chain.dart';
+import 'loads_engine.dart';
 
 class FootingColumn {
   FootingColumn({
@@ -158,16 +159,36 @@ class FootingsProject {
       betaCorner: config.betaCorner,
       gammaC: config.gammaC,
       serviceRatio: config.serviceRatio,
+      serviceRatioCapped: config.serviceRatioCapped,
       minThicknessStep: config.minThicknessStep,
       iterateSizing: config.iterateSizing,
     );
+  }
+
+  /// The service-to-factored ratio, from the project's own loads.
+  ///
+  /// The sheet computes it: `Footings!B9 = MIN(Tables!C101, Loads!C32 /
+  /// Loads!C35)`. The app carried the value that division gave on one project
+  /// as a constant, which is right until the dead/live split changes.
+  void setServiceRatio(ServiceRatio? r) {
+    if (r == null) return;
+    if ((config.serviceRatio - r.ratio).abs() < 1e-12 &&
+        config.serviceRatioCapped == r.capped) {
+      return;
+    }
+    config = _copyConfig(serviceRatio: r.ratio, serviceRatioCapped: r.capped);
   }
 
   void setCorrectedCover(bool corrected) {
     config = _copyConfig(correctedCover: corrected);
   }
 
-  FootingsConfig _copyConfig({int? exposureClass, bool? correctedCover}) {
+  FootingsConfig _copyConfig({
+    int? exposureClass,
+    bool? correctedCover,
+    double? serviceRatio,
+    bool? serviceRatioCapped,
+  }) {
     return FootingsConfig(
       qAllow: config.qAllow,
       soilDensity: config.soilDensity,

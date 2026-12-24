@@ -76,6 +76,10 @@ class _FootingScreenState extends State<FootingScreen> {
     // The word at the top is the family's, not the selected row's: a family
     // that is OPEN must not wear REVIEW over it, and one that holds a failure
     // must not wear a clean word because the row on screen passed.
+    // The service-to-factored ratio is computed from this project's loads, not
+    // carried as the constant the sheet gave on one project. Set before the
+    // design is read, so every row below uses it.
+    _project.setServiceRatio(serviceRatioFromAppState());
     final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
@@ -186,6 +190,32 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       // The screen's numbers are not checked against seismic actions, and it
       // says so where the verdict is read, not in a footnote.
+      // The ratio the design divides the column load by, and where it came
+      // from. A ratio that hit the sheet's ceiling is a different statement from
+      // one that came out of the loads, so the cap is named when it binds.
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          design.config.serviceRatioCapped
+              ? trf(
+                  'Service / factored ratio: {0} — this is the ceiling of '
+                  'Tables!C101, not the ratio of this project\'s loads.',
+                  [design.config.serviceRatio.toStringAsFixed(4)],
+                )
+              : trf(
+                  'Service / factored ratio: {0} — from this project\'s own '
+                  'loads (ultimate floor load / service floor load).',
+                  [design.config.serviceRatio.toStringAsFixed(4)],
+                ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9,
+            height: 1.4,
+            color: context.palette.muted,
+          ),
+        ),
+      ),
       const SeismicNote(),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
