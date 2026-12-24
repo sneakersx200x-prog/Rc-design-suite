@@ -586,8 +586,26 @@ class FootingsDesign {
     ].reduce(math.max);
     final dActual = thickness - c.coverMm - c.barDepthMm;
 
+    // cl. 6-7-1-2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
+    // it does not divide on f_y. Mild steel: 0.25% of the gross concrete area.
+    // High-strength (ribbed) steel: 0.15% at f_cu <= 30 rising to 0.18% at
+    // f_cu >= 40, linear between. Plus 5 bars of 12 mm per metre, 565 mm2.
+    //
+    // This screen has no steel-type input, so f_y <= 280 stands in for mild
+    // steel. That is the app's assumption, not the clause's wording, and it is
+    // named here rather than left silent.
+    //
+    // A term `max(0.0025 * 240 / f_y, 0.0015)` used to sit first in this list.
+    // It is in no clause: 0.0025 * 240 is the mild-steel percentage times the
+    // mild-steel yield, and dividing it by f_y reproduces 0.25% only at f_y 240
+    // and 0.15% at f_y 400, i.e. it hid the f_cu ramp behind a formula that
+    // looked like a clause. It never governed outside 280 < f_y < 400, where it
+    // asked up to a third more steel than the clause (0.200% against 0.150% at
+    // f_y 300, f_cu 25). Removed; the clause term below is the whole of it.
     final asMin = [
-      math.max(0.0025 * 240 / c.fy, 0.0015) * 1000 * thickness,
+      // The slab's 6-1-3-6 minimum, kept because the workbook's Inputs block
+      // carries it. It does not govern at any config in the sheet's range, and
+      // it is not a footing clause.
       c.slabK * 1000 * dActual / c.fy,
       (c.fy <= 280
               ? c.muMinPlain
@@ -608,6 +626,15 @@ class FootingsDesign {
     final asB = math.max(flexuralSteel(momentB), asMin);
     final asL = math.max(flexuralSteel(momentL), asMin);
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
+    // The 200 mm cap is cl. 6-2-1-3-4-a, p.6-9 - a SLAB clause. Section 6-7
+    // carries no spacing cap for footings, so this is the app's own assumption,
+    // and it is stricter than the code. It is named as an assumption, not
+    // claimed as a check.
+    //
+    // asMin above is the same in both directions. cl. 6-7-1-3 asks 0.10% for
+    // shrinkage and temperature steel and not less than 20% of the main steel;
+    // applying the main-steel minimum to both directions covers that by
+    // over-providing, which is an assumption and not a match with the clause.
     final spacingB = _floorTo(math.min(200, barArea * 1000 / asB), 5);
     final spacingL = _floorTo(math.min(200, barArea * 1000 / asL), 5);
     final barsB = ((sizeL * 1000 - 2 * c.coverMm) / spacingB).floor() + 1;
