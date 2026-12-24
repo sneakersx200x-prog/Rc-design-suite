@@ -914,3 +914,39 @@ unnumbered clause; it is now `6-8-2-3-2` there. The string survives in one place
 only: the comment in `seismic_detailing.dart` that records how it was read, so
 the next reader meets the mistake with its correction instead of meeting the
 mistake alone.
+
+---
+
+# The walls engine's citations, audited the same way
+
+`walls_engine.dart` holds 134 occurrences of a `6-x` string, and most of them
+are not clause numbers: 41 are page references written `p.6-…` or `ص.6-…`, 34
+are equation numbers (6-54 to 6-65), 11 are table numbers (6-13, 6-14), 3 are
+figure numbers (6-42), and the rest are clauses.
+
+**The clause numbers, by subject:**
+- The wall chapter and its branches: `6-5`, `6-5-1`, `6-5-2-1-1`, `6-5-2-1-2`
+  with `-ج`, `6-5-2-2` and `6-5-2-2-1-2`, `6-5-3`. All walls.
+- The seismic walls: `6-8-3-1 (ب)`, `6-8-3-2`, `6-8-3-4`, `6-8-3-5`. All
+  walls, which is what the index says 6-8-3 is.
+- The scope of the seismic chapter: `6-8`, `6-8-1`, `6-8-1-1`. Correct: 6-8-1
+  is the scope, and the engine uses it the way the print does, to nest 6-5
+  inside 6-8.
+- Two cross-references, both labelled as such and neither applied as a wall
+  rule: `6-4-4` to `6-4-6`, the column section a wall is designed as on the
+  general route, and `6-9-5` «تصميم الوصلات ومناطق الارتكاز», cited for what it
+  is with the note that the 1.25 lambda is not in it.
+- `6-8-2-3` appears once, and only as the home of an old wrong citation that
+  the comment is explaining. `6-8-4-1` appears once, as the paper's visual
+  order for `6-8-3-4` — the same right-to-left reversal the chapter's own
+  page prints, recorded rather than corrected.
+
+**Verdict: no citation is flipped.** Every applied rule cites a wall clause;
+the frames clauses that appear do so as history or as an explicit
+cross-reference.
+
+**Not in the index yet, so undetermined and not wrong:** `6-8-3-4` and
+`6-8-3-5`. The print places them on 6-92 and 6-93 — the engine's own comments
+say so, and the readings here put 6-8-3-6 and 6-8-3-7 on 6-93. Their paper
+twins are `6-8-4-1` and `6-8-4-3`. The sub-clauses of `6-9-5` are still marked
+pending in the register, so the joint clause is read at its top level only.
