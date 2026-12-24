@@ -28,15 +28,29 @@ void main() {
   test('a building that alternates settles at the larger of its pair', () {
     // This used to be driven by the loads alone: the q=25 building alternated
     // C2-G2 and C11-G2 between 350 and 400. After the frame was given the
-    // beam's design load it settles in three passes with no cycle, and a sweep
-    // of twenty-five span and load combinations found no building that cycles
-    // through the loads any more. The branch still guards the failure that
+    // beam's design load it settles in three passes with no cycle, so the
+    // alternation has to be forced. The branch still guards the failure that
     // matters - a loop that cannot reach a fixed point and would otherwise
-    // publish whichever size it happened to stop on - so the alternation is
-    // forced here through the storey grouping instead, which the sweep did
-    // find: 6 m spans at 20 kN/m2 in four-floor groups.
+    // publish whichever size it happened to stop on - and it is not dead: a
+    // sweep of 320 combinations of unequal spans, loads 8 to 40 kN/m2, one and
+    // four floor groups and four- and seven-storey buildings finds six that
+    // still cycle. The fixture below is the plainest of them, one column
+    // alternating one step.
+    //
+    // The six, for whoever needs to re-anchor this again:
+    //   3x5 spans, 35 kN/m2, 4-floor groups, 7 floors  C5-G2 (350/400)
+    //   3x5 spans, 40 kN/m2, 4-floor groups, 7 floors  C8-G2 (400/450)
+    //   3x3 spans, 16 kN/m2, 4-floor groups, 7 floors  C2-G2, C8-G2 (250/300)
+    //   4x4 spans, 30 kN/m2, 1-floor groups, 4 floors  C4-G3..G5, C6-G3..G5
+    //   7x7 spans,  8 kN/m2, 4-floor groups, 7 floors  C4-G2, C5-G2, C6-G2
+    //   4x6 spans,  8 kN/m2, 4-floor groups, 7 floors  C2-G2 (250/300)
     final c = convergeColumns(
-      BuildingModel(xSpans: [6, 6], ySpans: [6, 6], designLoadKnm2: 20),
+      BuildingModel(
+        xSpans: [3, 5],
+        ySpans: [5, 5],
+        designLoadKnm2: 35,
+        floors: 7,
+      ),
       config: const ColumnsConfig(floorsPerGroup: 4),
     );
     expect(
@@ -47,10 +61,10 @@ void main() {
     expect(c.passCount, lessThanOrEqualTo(6));
     expect(c.cycles.keys.toSet(), {'C5-G2'});
     final e = c.cycles['C5-G2']!;
-    expect(e.$1, 300, reason: 'C5-G2 alternates between 300 and 350');
-    expect(e.$2, 350);
-    expect(c.heldMm['C5-G2'], 350, reason: 'the larger of the pair is held');
-    expect(c.sectionsMm['C5-G2'], 350);
+    expect(e.$1, 350, reason: 'C5-G2 alternates between 350 and 400');
+    expect(e.$2, 400);
+    expect(c.heldMm['C5-G2'], 400, reason: 'the larger of the pair is held');
+    expect(c.sectionsMm['C5-G2'], 400);
   });
 
   test('a light building settles too, and holds nothing short', () {
@@ -124,9 +138,10 @@ void cardTests() {
       MaterialApp(
         home: ColumnScreen(
           model: BuildingModel(
-            xSpans: [6, 6],
-            ySpans: [6, 6],
-            designLoadKnm2: 20,
+            xSpans: [3, 5],
+            ySpans: [5, 5],
+            designLoadKnm2: 35,
+            floors: 7,
           ),
           floorsPerGroup: 4,
         ),
@@ -140,7 +155,7 @@ void cardTests() {
       reason: 'the card does not say which groups alternate',
     );
     expect(
-      find.textContaining('C5-G2 (300 / 350 mm)'),
+      find.textContaining('C5-G2 (350 / 400 mm)'),
       findsWidgets,
       reason: 'the card does not name the pair for C5-G2',
     );
