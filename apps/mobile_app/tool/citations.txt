@@ -23,6 +23,13 @@
 6-3-1-7
 6-3-1-9
 6-5-3
+# verified - read on printed p.4-4 (PDF 84) and p.4-11 (PDF 91) in the 445-page
+#   2025 copy, at 200 dpi and then at 150 dpi on the page itself: 4-2-1-2 is
+#   "القطاعات المعرضة لعزوم انحناء", and Eq [4-1] is printed under it on p.4-4.
+#   The combined flexure-and-axial clause that carries Eq [4-12-a] follows it on
+#   p.4-11. The equation number and the page were both read; the clause number
+#   is written here in the form the register uses (ح for 8, not 4).
+4-2-1-2
 # text prints. A number in this group is a claim this repository stands behind.
 #
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
