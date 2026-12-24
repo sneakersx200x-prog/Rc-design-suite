@@ -22,12 +22,14 @@ import 'walls_engine.dart';
 const _statusAr = {
   WallStepStatus.missing: 'مفيش خانة',
   WallStepStatus.sheetOnly: 'في الشيت بس',
+  WallStepStatus.partial: 'جزئي',
   WallStepStatus.inApp: 'منفّذ',
 };
 
 const _statusColor = {
   WallStepStatus.missing: Color(0xFF9B3B2E),
   WallStepStatus.sheetOnly: Color(0xFF8A6412),
+  WallStepStatus.partial: Color(0xFF7A5A16),
   WallStepStatus.inApp: Color(0xFF2F6B3C),
 };
 
@@ -85,6 +87,9 @@ class WallGuideScreen extends StatelessWidget {
     // two answers him with a figure that is true of neither.
     final inAppSteps = steps
         .where((s) => s.status == WallStepStatus.inApp)
+        .toList();
+    final partialSteps = steps
+        .where((s) => s.status == WallStepStatus.partial)
         .toList();
     final assumptionSteps = steps
         .where((s) => s.status == WallStepStatus.assumption)
@@ -154,6 +159,7 @@ class WallGuideScreen extends StatelessWidget {
                   Text(
                     'من الـ${ar('${steps.length}')}: '
                     '${ar('${inAppSteps.length}')} منفّذة · '
+                    '${ar('${partialSteps.length}')} جزئية · '
                     '${ar('${missingSteps.length + sheetSteps.length}')} مش منفّذة '
                     '(منهم ${ar('$missingComputed')} بقوا بيحسبوا) · '
                     '${ar('${assumptionSteps.length}')} على افتراض هندسي',
