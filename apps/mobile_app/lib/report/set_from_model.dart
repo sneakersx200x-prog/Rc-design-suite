@@ -609,18 +609,11 @@ SetPdfReport setForModel(
             ).design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
-            // The sample cap, with the reference grades it was drawn at: the
-            // BOQ's cap line is the engine's sample, not this project's cap.
-            pileCap: PileCapDesign.tryFrom(
-              // The sample names its aggregate: the engine has no default for
-              // it, so a sample without one is a cap that refuses to design.
-              const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
-            )!,
-            // The sample footing, with the reference soil and grades it was
-            // drawn at: the BOQ's line is the engine's sample.
-            combined: CombinedFootingDesign.tryFrom(
-              const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
-            )!,
+            // The sample cap and the sample footing, with the reference grades
+            // they were drawn at: the BOQ's lines are the engines' samples, not
+            // this project's.
+            pileCap: _sampleCap(),
+            combined: _sampleCombined(),
             wallCount: walls.length,
             storeys: model.floors,
             overallHeightM: model.heightM,
@@ -781,4 +774,32 @@ List<ReportMember> seismicMembers({
       ).pages(f, doc, firstSheet: first, sheetCount: total),
     ),
   ];
+}
+
+/// The BOQ prints a line for the reference pile cap and the reference combined
+/// footing. Both engines refuse by returning null, and the reason is the
+/// input's own `missing` list: these two builders name it, so a set that cannot
+/// build says which value is absent instead of throwing a bare null check.
+PileCapDesign _sampleCap() {
+  const input = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+  final design = PileCapDesign.tryFrom(input);
+  if (design == null) {
+    throw StateError(
+      'the set cannot print the sample pile cap: the engine refused it, '
+      'missing ${input.missing.join(', ')}',
+    );
+  }
+  return design;
+}
+
+CombinedFootingDesign _sampleCombined() {
+  const input = CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400);
+  final design = CombinedFootingDesign.tryFrom(input);
+  if (design == null) {
+    throw StateError(
+      'the set cannot print the sample combined footing: the engine refused '
+      'it, missing ${input.missing.join(', ')}',
+    );
+  }
+  return design;
 }
