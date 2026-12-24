@@ -322,6 +322,29 @@ class PlanDoc {
     return PlanBox(minX: minX, minY: minY, maxX: maxX, maxY: maxY);
   }
 
+  /// The box the building sets out to: the runs' own centre lines, without the
+  /// thickness around them and without the columns' footprint.
+  ///
+  /// The overall dimension on the sheet is the set-out dimension, so it is the
+  /// distance between the wall lines - 12.000 m on a 12 m grid, not 12.500 m,
+  /// which is what [bounds] reads once a 500 mm column is taken at half its size
+  /// on each side. [bounds] is what the drawing has to fit on the screen; this
+  /// is what the dimension line says.
+  PlanBox? get setOut {
+    if (runs.isEmpty) return null;
+    double minX = double.infinity, minY = double.infinity;
+    double maxX = -double.infinity, maxY = -double.infinity;
+    for (final r in runs) {
+      for (final p in [r.a, r.b]) {
+        if (p.dx < minX) minX = p.dx;
+        if (p.dy < minY) minY = p.dy;
+        if (p.dx > maxX) maxX = p.dx;
+        if (p.dy > maxY) maxY = p.dy;
+      }
+    }
+    return PlanBox(minX: minX, minY: minY, maxX: maxX, maxY: maxY);
+  }
+
   /// The middle of the drawn runs, used to send each wall's dimension line
   /// outwards instead of across the plan.
   Offset? get centroid {

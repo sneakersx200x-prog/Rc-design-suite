@@ -59,7 +59,12 @@ class PlanViewport {
 
   /// The view that shows [model] whole, with room around it for the dimension
   /// lines that sit outside the plan.
-  static PlanViewport fit(PlanBox model, Size size, {double pad = 22}) {
+  ///
+  /// The room is not cosmetic: the overall lines sit 26 px outside the outline
+  /// and their text sits beyond that, so a pad smaller than the dimension offset
+  /// puts the number that sets the building out against the edge of the sheet,
+  /// or off it. 36 leaves the lines and their text inside the sheet on a phone.
+  static PlanViewport fit(PlanBox model, Size size, {double pad = 36}) {
     final w = math.max(model.width, 0.5);
     final h = math.max(model.height, 0.5);
     final sw = math.max(size.width - 2 * pad, 40.0);
@@ -546,8 +551,23 @@ class PlanPainter extends CustomPainter {
   // ---- dimensions ---------------------------------------------------------
   void _dimensions(Canvas canvas, Size size) {
     final centroid = doc.centroid;
+    // The overall set-out lines, drawn once below and once to the left. A run
+    // whose length is already stated there is not stated a second time: the
+    // sheet carried 12000 three times and 8000 twice, and a drawing that repeats
+    // a dimension reads as three different dimensions.
+    final out = doc.setOut;
+    final overallW = out?.width;
+    final overallH = out?.height;
+    bool sameAsOverall(double lengthM) {
+      const tol = 0.001;
+      final w = overallW;
+      final h = overallH;
+      return (w != null && (lengthM - w).abs() <= tol) ||
+          (h != null && (lengthM - h).abs() <= tol);
+    }
 
     for (final w in doc.runs) {
+      if (sameAsOverall(w.lengthM)) continue;
       final a = viewport.toScreen(w.a);
       final b = viewport.toScreen(w.b);
       final d = b - a;
@@ -573,7 +593,7 @@ class PlanPainter extends CustomPainter {
       );
     }
 
-    final bounds = doc.bounds;
+    final bounds = out;
     if (bounds == null || doc.walls.length < 2) return;
     final bl = viewport.toScreen(bounds.bottomLeft);
     final tr = viewport.toScreen(bounds.topRight);
