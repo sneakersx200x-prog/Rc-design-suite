@@ -267,7 +267,11 @@ class _PrimaryActionState extends State<_PrimaryAction> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ],
                 ),
               ),
