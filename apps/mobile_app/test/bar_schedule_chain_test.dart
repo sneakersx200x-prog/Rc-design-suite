@@ -13,12 +13,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/bar_schedules_screen.dart';
+
+import 'schedule_materials_fixture.dart';
+
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/footing_engine.dart';
-import 'schedule_materials_fixture.dart';
-
-import 'schedule_materials_fixture.dart';
 
 void main() {
   setUp(projectWithMaterials);

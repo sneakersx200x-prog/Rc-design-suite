@@ -569,13 +569,18 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 List<ElementSchedule> scheduleElementsForTest() =>
     _buildScheduleSet(null, null).all;
 
-/// The same set's two halves, for the test that holds them apart.
+/// The set's two halves, for the test that holds them apart.
+///
+/// Named for what they are: a query on the project the page is showing, not a
+/// fixture. A project with no cap and no combined footing set has no sample
+/// half at all, so the test that reads these must give it one - the name says
+/// where the emptiness would come from.
 @visibleForTesting
-List<ElementSchedule> buildingElementsForTest() =>
+List<ElementSchedule> buildingElementsFromProject() =>
     _buildScheduleSet(null, null).building;
 
 @visibleForTesting
-List<ElementSchedule> sampleElementsForTest() =>
+List<ElementSchedule> sampleElementsFromProject() =>
     _buildScheduleSet(null, null).sample;
 
 @visibleForTesting

@@ -10,7 +10,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules_screen.dart';
-import 'schedule_materials_fixture.dart';
 
 import 'schedule_materials_fixture.dart';
 
@@ -18,8 +17,8 @@ void main() {
   setUp(projectWithMaterials);
 
   test('the sample elements are not in the building list', () {
-    final building = buildingElementsForTest();
-    final sample = sampleElementsForTest();
+    final building = buildingElementsFromProject();
+    final sample = sampleElementsFromProject();
     expect(sample, isNotEmpty, reason: 'the cap and the combined footing');
     for (final s in sample) {
       expect(
@@ -40,8 +39,8 @@ void main() {
   test(
     'the steel figure excludes the sample, and says how many it leaves out',
     () {
-      final sample = sampleElementsForTest();
-      final building = buildingElementsForTest();
+      final sample = sampleElementsFromProject();
+      final building = buildingElementsFromProject();
       final buildingKg = building.fold<double>(0, (a, s) => a + s.totalKg);
       expect(setTotalKgForTest(), closeTo(buildingKg, 1e-6));
       expect(setSampleKgForTest(), greaterThan(0));
@@ -55,7 +54,7 @@ void main() {
   );
 
   test('the strip adds up: the four states are the building list', () {
-    final building = buildingElementsForTest();
+    final building = buildingElementsFromProject();
     final counted = building.where((e) => e.rows.any((r) => r.counted)).length;
     final noBarCall = building
         .where((e) => e.gap == null && !e.rows.any((r) => r.counted))

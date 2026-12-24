@@ -4,6 +4,10 @@
 // walks the element list has to hand it a project that does. One helper, so no
 // test can quietly pass a different grade from another.
 import 'package:astruct/app_state.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/project_store.dart';
 
 void projectWithMaterials({double fcu = 30, double fy = 400}) {
@@ -14,6 +18,11 @@ void projectWithMaterials({double fcu = 30, double fy = 400}) {
   // load, which is a refusal the loads screen's own test holds. These are the
   // seven his workbook holds, so the figures the suite already has do not move.
   putHisLoads(p);
+  // And the two sample inputs, so the page has a sample block to keep apart:
+  // the cap and the combined footing are the page's own, and a set that never
+  // set them holds no sample rows at all, which is a green test over nothing.
+  PileCapProject.shared.update(const PileCapInput(thicknessMm: 1400));
+  CombinedFootingProject.shared.update(const CombinedFootingInput(p1Kn: 1600));
   AppState.instance.project = p;
 }
 
