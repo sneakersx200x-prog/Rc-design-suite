@@ -12,7 +12,9 @@ import 'combined_footing_engine.dart';
 
 class CombinedFootingProject {
   CombinedFootingProject({CombinedFootingInput? input})
-    : input = input ?? const CombinedFootingInput();
+    : input = input ?? const CombinedFootingInput(),
+      // Built with a footing in hand is a footing somebody chose.
+      edited = input != null;
 
   /// One instance, so the screen, the schedule and the report cannot disagree.
   static CombinedFootingProject shared = CombinedFootingProject();
@@ -23,7 +25,16 @@ class CombinedFootingProject {
 
   CombinedFootingInput input;
 
+  /// True once the footing has been written to. The same flag the cap carries,
+  /// for the same reason: `identical(input, const CombinedFootingInput())` was
+  /// a reference test standing in for «has he set this», and it answers yes for
+  /// any equal footing built at run time.
+  bool edited;
+
   CombinedFootingDesign design() => CombinedFootingDesign(input);
 
-  void update(CombinedFootingInput next) => input = next;
+  void update(CombinedFootingInput next) {
+    input = next;
+    edited = true;
+  }
 }

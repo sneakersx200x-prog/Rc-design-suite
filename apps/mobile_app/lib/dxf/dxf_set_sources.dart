@@ -7,26 +7,25 @@
 // a shop drawing beside his real columns.
 //
 // So the set reads the same single source the screens read, and asks one
-// question: is this still the untouched starter? The starter is the same const
-// instance the project opens with, so an untouched element is identical to it
-// and the answer needs no new state and no storage. The moment a screen sets a
-// value, the element joins the set.
+// question: has the engineer set this? Each project object answers it with a
+// flag that only its own update path writes.
+//
+// It used to answer by comparing the input to the starter literal with
+// `identical()`. That holds only while the input is the canonical const the
+// project opens with: the first copy built at run time - the starter numbers
+// rebuilt, or a project grade put on the object - reads as «he set this», and
+// the set then draws a cap or a footing nobody entered, with nothing failing.
+// A reference test that cannot fail until it is wrong is worse than none.
 
-import '../combined_footing_engine.dart';
 import '../combined_footing_project.dart';
-import '../pile_cap_engine.dart';
 import '../pile_cap_project.dart';
 import '../stairs_project.dart';
 
 /// True once the engineer has changed the cap away from its starter numbers.
-bool pileCapIsSet() =>
-    !identical(PileCapProject.shared.input, const PileCapInput());
+bool pileCapIsSet() => PileCapProject.shared.edited;
 
 /// True once the engineer has changed the combined footing.
-bool combinedFootingIsSet() => !identical(
-  CombinedFootingProject.shared.input,
-  const CombinedFootingInput(),
-);
+bool combinedFootingIsSet() => CombinedFootingProject.shared.edited;
 
 /// True once the engineer has changed the flight.
 ///
