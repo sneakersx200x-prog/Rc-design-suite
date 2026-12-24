@@ -1738,72 +1738,26 @@ const Map<String, String> _ar = {
   'Structural analysis': 'التحليل الإنشائي',
   'The frame, solved and drawn, before anything is designed on it.':
       'الإطار محلول ومرسوم، قبل ما يتصمم عليه أي عنصر.',
-  'The frame, line by line, storey by storey': 'الإطار خط بخط، ودور بدور',
-  'M, Q and N on the frame, enveloped over the live patterns':
-      'عزوم وقص ومحوري على الإطار، مغلَّفة على حالات الحمل الحي',
-  'One bay, one storey, monolithic joint':
-      'باكية واحدة، دور واحد، وصلة مونوليث',
   'Influence lines': 'خطوط التأثير',
   'Influence': 'خطوط التأثير',
-  'N, Q and M at a section, and the unit-load line for each':
-      'محوري وقص وعزم عند قطاع، وخط حمل الوحدة لكل واحد',
-  'What the building carries, before a member is sized for it.':
-      'اللي المبنى شايله، قبل ما يتحدد مقاس أي عنصر.',
-  'Every load on its own line, and the joint it lands on':
-      'كل حمل في سطر لوحده، والوصلة اللي بينزل عليها',
-  'Areal loads: self weight, finishes, partitions, live':
-      'الأحمال المسطّحة: الوزن الذاتي، والتشطيبات، والقواطيع، والحي',
   'Wind': 'الرياح',
-  'ECP 201-2012 ch. 7: V, q, k, the pressure': 'الكود ٢٠١-٢٠١٢ باب ٧: \u2068V\u2069 و\u2068q\u2069 و\u2068k\u2069 والضغط',
-  'The zone to the base shear': 'من المنطقة الزلزالية لقوة القص عند القاعدة',
   'Load chain': 'سلسلة الحمل',
-  'Slab to beam to column to soil, one graph read from two ends':
-      'من البلاطة للكمرة للعمود للتربة، رسم واحد يتقري من الطرفين',
-  'Calculations and charts': 'حسابات ورسومات',
-  'The checks that stand on their own, and the diagrams they are read on.':
-      'الفحوصات اللي بتقف لوحدها، والرسومات اللي بتتقري عليها.',
-  'Critical perimeter, both methods, with the moment':
-      'المحيط الحرج، الطريقتين، ومعاهم العزم',
-  'The interaction diagram, drawn from the design engine':
-      'منحنى التفاعل، مرسوم من محرك التصميم',
   'Aggregate': 'الركام',
-  'Size, type and the clear spacing between bars':
-      'المقاس والنوع والتباعد الصافي بين الأسياخ',
   'Levels': 'المناسيب',
-  'The benchmark and the survey every elevation hangs off':
-      'الروبير والقراءة اللي كل منسوب معلّق عليها',
   'Geotech': 'الجيوتقني',
-  'The boreholes and the piles the capacity is read from':
-      'الجسات والخوازيق اللي القدرة بتتقري منها',
-  '{0} tools. Each one opens its own screen, and every screen keeps its own way in from the home page: this section is a second door, not a move.': '\u2068{0}\u2069 أداة. كل واحدة بتفتح شاشتها، وكل شاشة ليها طريقها من الرئيسية: القسم ده باب تاني، مش نقل.',
   // The tools page's own lines and its entries' subtitles.
   'Everything that helps work a number out, and is not the design of a member.':
       'كل اللي بيساعد في الحساب، ومش تصميم عنصر.',
-  'M, Q and N on the frame': 'عزوم وقص ومحوري على الإطار',
   'N, Q, M at a section, and the unit-load line':
       'محوري وقص وعزم عند مقطع، وخط حمل الوحدة',
-  'Every load, and the joint it lands on': 'كل حمل، والوصلة اللي بينزل عليها',
-  'Self weight, finishes, live': 'الوزن الذاتي والتشطيبات والحي',
-  'ECP 201-2012 ch. 7: V, q, k, pressure':
-      'الكود ٢٠١-٢٠١٢ باب ٧: V وq وk والضغط',
   'Slab to beam to column to soil': 'من البلاطة للكمرة للعمود للتربة',
-  'The interaction diagram, live': 'منحنى التفاعل، مباشر',
   'Size, type, clear spacing': 'المقاس والنوع والتباعد الصافي',
-  'The benchmark and the survey': 'الروبير والقراءة',
-  'Boreholes and piles': 'الجسات والخوازيق',
   // The tools section's source references: labels in the reader's language,
   // citations left as they are printed.
   'stiffness solution': 'حلّ بالمصفوفات',
-  'the same solution': 'نفس الحل',
   'unit-load theorem': 'نظرية حمل الوحدة',
   "the project's loads": 'أحمال المشروع',
-  'densities x depth': 'الكثافات × العمق',
-  'the load path sum': 'مجموع مسار الحمل',
-  'the design section': 'مقطع التصميم',
-  'survey arithmetic': 'حساب المناسيب',
   'the boreholes': 'الجسات',
-  'the unit weights he enters': 'الأوزان النوعية اللي بيدخلها',
-  'the benchmark and the readings': 'الروبير والقراءات',
   'One load moving over a span, and the line it draws.':
       'حمل واحد ماشي على بحر، والخط اللي بيرسمه.',
   'Two tools: the analysis and the influence lines. Every other screen in the app keeps the way in it already had from the home page.': 'أداتين: التحليل الإنشائي وخطوط التأثير. وأي شاشة تانية في التطبيق ليها طريقها اللي كان من الرئيسية.',
