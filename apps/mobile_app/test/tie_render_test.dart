@@ -78,11 +78,9 @@ void main() {
     // its values, so it is not built until it is scrolled to. A finder that
     // returns nothing here is a list that has not reached it, not a drawing
     // that is missing.
-    for (
-      var i = 0;
-      i < 40 && find.byKey(const ValueKey('tie-block')).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 40 && find.byKey(const ValueKey('tie-block')).evaluate().isEmpty;
+        i++) {
       await tester.drag(find.byType(ListView).first, const Offset(0, -600));
       await tester.pumpAndSettle();
     }
