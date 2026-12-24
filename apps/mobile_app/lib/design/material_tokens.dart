@@ -47,37 +47,43 @@ class MaterialTokens {
   ];
 }
 
-/// One material card: a colour, the material's name, a large number and its
-/// unit. A value nobody entered prints as a dash, never as zero.
+/// One material card: an icon in the material's colour, the number and its unit
+/// on one line, a thin bar for the material's share of the six, and a caption.
+///
+/// A value nobody entered prints a thin dash and an empty bar - "not computed"
+/// must not look like "zero" and must not look like a bar still loading.
 class MaterialCard extends StatelessWidget {
   const MaterialCard({
     super.key,
     required this.name,
     required this.colour,
+    required this.icon,
     required this.value,
     required this.unit,
+    this.share,
     this.note,
-    this.width = 148,
+    this.width = 200,
   });
 
   final String name;
   final Color colour;
+  final IconData icon;
 
-  /// Null when the project has no number for it: the card says so.
+  /// Null when the project has no number for it.
   final double? value;
   final String unit;
+
+  /// This material's part of the six, 0..1. Null when the value is unknown.
+  final double? share;
   final String? note;
 
-  /// The card's width. The screen passes one value for all six so the grid is
-  /// even: four and two of the same width read as a layout that lost two cards.
+  /// One width for all six: four and two of the same width read as a layout
+  /// that lost two cards.
   final double width;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    // A missing number is a thin dash in the caption's colour at a smaller
-    // size: a large glyph in the number's place reads as a bar still loading,
-    // and "not computed" must not look like "wait".
     final printed = value == null
         ? '–'
         : (value! >= 100
@@ -85,7 +91,7 @@ class MaterialCard extends StatelessWidget {
               : value!.toStringAsFixed(1));
     return Container(
       width: width,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
       decoration: BoxDecoration(
         color: p.card,
         border: Border.all(color: p.hairline),
@@ -97,53 +103,75 @@ class MaterialCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: colour,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
+              Icon(icon, size: 13, color: colour),
+              const SizedBox(width: 7),
               Text(
                 name,
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  letterSpacing: 1.2,
+                  fontSize: 10,
+                  letterSpacing: 1.1,
                   fontWeight: FontWeight.w700,
                   color: p.muted,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            printed,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: value == null ? 20 : 30,
-              height: 1,
-              fontWeight: value == null ? FontWeight.w400 : FontWeight.w700,
-              color: value == null ? p.mutedDeep : p.ink,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                printed,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: value == null ? 22 : 30,
+                  height: 1,
+                  fontWeight: value == null ? FontWeight.w400 : FontWeight.w700,
+                  color: value == null ? p.mutedDeep : p.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                unit,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  color: p.muted,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            unit,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9.5,
-              color: p.muted,
+          const SizedBox(height: 9),
+          // The share of the six, as a bar. No number is invented: an unknown
+          // value leaves the bar empty rather than drawing a zero-length one.
+          SizedBox(
+            height: 3,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: ((share ?? 0) * 1000).round(),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: colour,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 1000 - ((share ?? 0) * 1000).round(),
+                  child: const SizedBox.shrink(),
+                ),
+              ],
             ),
           ),
           if (note != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 9),
             Text(
               note!,
               style: TextStyle(

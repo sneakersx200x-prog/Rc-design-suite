@@ -33,31 +33,36 @@ void main() {
                 key: key,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      for (final m in MaterialTokens.all)
-                        MaterialCard(
-                          name: m.$1,
-                          colour: m.$2,
-                          value: switch (m.$1) {
-                            'Concrete' => concrete,
-                            'Steel' => steel,
-                            'Formwork' => formwork,
-                            _ => null,
-                          },
-                          unit: switch (m.$1) {
-                            'Concrete' => 'm³',
-                            'Steel' => 'kg',
-                            'Formwork' => 'm²',
-                            'Excavation' => 'm³',
-                            'Aggregate' => 'm³',
-                            _ => 'kg',
-                          },
-                          note: '${d.results.length} footings, from the engine',
-                        ),
-                    ],
+                  child: SizedBox(
+                    width: 3 * 156 + 24,
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        for (final m in MaterialTokens.all)
+                          MaterialCard(
+                            name: m.$1,
+                            colour: m.$2,
+                            icon: Icons.square_outlined,
+                            value: switch (m.$1) {
+                              'Concrete' => concrete,
+                              'Steel' => steel,
+                              'Formwork' => formwork,
+                              _ => null,
+                            },
+                            unit: switch (m.$1) {
+                              'Concrete' => 'm³',
+                              'Steel' => 'kg',
+                              'Formwork' => 'm²',
+                              'Excavation' => 'm³',
+                              'Aggregate' => 'm³',
+                              _ => 'kg',
+                            },
+                            note:
+                                '${d.results.length} footings, from the engine',
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
