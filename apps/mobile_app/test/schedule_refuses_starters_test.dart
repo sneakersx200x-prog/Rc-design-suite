@@ -6,6 +6,7 @@ import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/dxf/dxf_set_sources.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/stair_engine.dart';
@@ -48,6 +49,9 @@ void main() {
     // A project with grades: without them the page prints no steel at all, and
     // this test would pass for the wrong reason.
     projectWithMaterials();
+    FootingsProject.resetShared();
+    // A footing is sized on the soil report's capacity, so a project without one has no footings.
+    FootingsProject.shared.setAllowableBearing(250);
   });
 
   test('an untouched starter cap and footing print no steel', () {
