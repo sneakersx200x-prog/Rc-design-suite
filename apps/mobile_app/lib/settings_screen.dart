@@ -193,7 +193,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const OwnershipNotice(compact: true, onDark: false),
+          const OwnershipNotice(compact: true),
         ],
       ),
     );

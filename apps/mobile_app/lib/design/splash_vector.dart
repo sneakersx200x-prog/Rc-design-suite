@@ -108,7 +108,7 @@ class _SplashVectorState extends State<SplashVector>
                   // The notice is on the launch surface, exactly as he wrote it.
                   const FadeTransition(
                     opacity: kAlwaysCompleteAnimation,
-                    child: OwnershipNotice(compact: true),
+                    child: OwnershipNotice(compact: true, onDark: true),
                   ),
                 ],
               ),

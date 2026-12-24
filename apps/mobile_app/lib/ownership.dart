@@ -174,7 +174,7 @@ class AboutScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(Radii.card),
               border: Border.all(color: p.border),
             ),
-            child: OwnershipNotice(onDark: false),
+            child: OwnershipNotice(),
           ),
           const SizedBox(height: Space.lg),
           Text(
