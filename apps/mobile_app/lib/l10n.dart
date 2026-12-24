@@ -2369,9 +2369,6 @@ const Map<String, String> _ar = {
   'that layer is locked': 'الطبقة دي مقفولة',
   'a column or a hole stays on its own layer': 'العمود والفتحة بيفضلوا على طبقتهم',
   'a hole that size is a slip of the finger': 'فتحة بالمقاس ده غلطة صباع',
-  'no project open: the wall was not written': 'مفيش مشروع مفتوح: الحيطة ما اتكتبتش',
-  'no project open: the member was not written': 'مفيش مشروع مفتوح: العضو ما اتكتبش',
-  'no project open: the column was not written': 'مفيش مشروع مفتوح: العمود ما اتكتبش',
   'moved to {0}': 'اتنقلت على {0}',
   'ALL DIMENSIONS IN mm · every wall, beam and hole is written to the project as it is drawn. ':
       'كل الأبعاد بالمليمتر · كل حيطة وكمرة وفتحة بتتكتب في المشروع وهي بتترسم. ',
@@ -2464,8 +2461,6 @@ const Map<String, String> _statusAr = {
   // entry looks successful and silently reverts a correction.
   'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يُطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'Group': 'المجموعة',
-  'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ٧-٣-٣-١ للتباعد الصافي، والتباعد عدّاه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
-  'cl 7-3-3-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.': 'حد البند 7-3-3-1 مقابل التباعد الصافي المنفذ، خليته C270. ولا حد أقصى من الكود يسري؛ وفحص الشرخ يحكم الحد الأعلى.',
   'Clear storey height hu': 'الارتفاع الصافي للدور hu',
 };
 

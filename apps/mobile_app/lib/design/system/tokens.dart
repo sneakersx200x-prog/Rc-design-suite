@@ -63,13 +63,13 @@ class Palette {
     surfaceAlt: MColors.surfaceDeep,
     textPrimary: Color(0xFFFFFFFF),
     textSecondary: MColors.mutedSheet,
-    brand: MColors.accent,
-    accent: MColors.accent,
+    brand: MColors.selection,
+    accent: MColors.selection,
     border: MColors.borderDeep,
     success: Color(0xFF4CAF87),
     warning: Color(0xFFE0A44A),
     error: Color(0xFFE5645B),
-    info: MColors.accent,
+    info: MColors.selection,
     brightness: Brightness.dark,
   );
 

@@ -573,7 +573,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               for (final c in planCounts(_doc))
                 if (c.shown) '${c.count}${tr(c.letter)}',
             ].join(' · '),
-            color: _doc.isEmpty ? p.muted : MColors.accent),
+            color: _doc.isEmpty ? p.muted : MColors.selection),
       ]),
     );
   }
@@ -694,13 +694,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               height: 42,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(9),
-                color: on ? MColors.accent.withValues(alpha: 0.16) : p.fill.withValues(alpha: 0.035),
+                color: on ? MColors.selection.withValues(alpha: 0.16) : p.fill.withValues(alpha: 0.035),
                 border: Border.all(
-                    color: on ? MColors.accent : p.fill.withValues(alpha: 0.10),
+                    color: on ? MColors.selection : p.fill.withValues(alpha: 0.10),
                     width: on ? 1.4 : 1),
               ),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 16, color: on ? MColors.accent : p.muted),
+                Icon(icon, size: 16, color: on ? MColors.selection : p.muted),
                 const SizedBox(height: 2),
                 Text(tr(label),
                     maxLines: 1,
@@ -710,7 +710,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         fontSize: 8,
                         letterSpacing: 0.8,
                         fontWeight: FontWeight.w700,
-                        color: on ? MColors.accent : p.muted)),
+                        color: on ? MColors.selection : p.muted)),
               ]),
             ),
           ),
@@ -741,10 +741,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
-                color: on ? MColors.accent.withValues(alpha: 0.14) : Colors.transparent,
+                color: on ? MColors.selection.withValues(alpha: 0.14) : Colors.transparent,
                 border: Border.all(
                     color: on
-                        ? MColors.accent.withValues(alpha: 0.8)
+                        ? MColors.selection.withValues(alpha: 0.8)
                         : SheetPalette.cad.fill.withValues(alpha: 0.14)),
               ),
               child: Text(label,
@@ -754,7 +754,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontSize: 8,
                       letterSpacing: 0.9,
                       fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-                      color: on ? MColors.accent : SheetPalette.cad.mutedDeep)),
+                      color: on ? MColors.selection : SheetPalette.cad.mutedDeep)),
             ),
           ),
         );
@@ -929,7 +929,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
                   color: (snap?.isSnap ?? false)
-                      ? MColors.accent.withValues(alpha: 0.7)
+                      ? MColors.selection.withValues(alpha: 0.7)
                       : p.fill.withValues(alpha: 0.12)),
             ),
             child: Text(snap?.label ?? tr('FREE'),
@@ -939,7 +939,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontSize: 7.5,
                     letterSpacing: 1,
                     fontWeight: FontWeight.w800,
-                    color: (snap?.isSnap ?? false) ? MColors.accent : p.mutedDeep)),
+                    color: (snap?.isSnap ?? false) ? MColors.selection : p.mutedDeep)),
           ),
           const Spacer(),
           if (drawing && anchor != null && cursor != null) ...[
@@ -956,7 +956,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 13,
-                    color: MColors.accent)),
+                    color: MColors.selection)),
           ] else if (_tool == PlanTool.select && _selectedId != null) ...[
             // What can be done to what is selected, where the selection is:
             // moved by a snap step, copied, turned. A move keeps the wall's name
@@ -1114,8 +1114,8 @@ class _Pill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
-          color: filled ? MColors.accent : Colors.transparent,
-          border: Border.all(color: filled ? MColors.accent : SheetPalette.cad.fill.withValues(alpha: 0.16)),
+          color: filled ? MColors.selection : Colors.transparent,
+          border: Border.all(color: filled ? MColors.selection : SheetPalette.cad.fill.withValues(alpha: 0.16)),
         ),
         child: Text(label,
             style: TextStyle(

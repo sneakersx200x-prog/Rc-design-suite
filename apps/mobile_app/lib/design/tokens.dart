@@ -251,6 +251,10 @@ class SheetPalette {
     review: Color(0xFFFFC24B),
     fail: Color(0xFFFF6B6B),
     pass: Color(0xFF4CD97B),
+    rebar: Color(0xFF9FE0F0),
+    open: Color(0xFF8C93A8),
+    label: Color(0xFF9C9C98),
+    online: Color(0xFF4CD97B),
     brightness: Brightness.dark,
   );
 

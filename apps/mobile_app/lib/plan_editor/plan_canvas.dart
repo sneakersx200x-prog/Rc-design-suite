@@ -381,7 +381,7 @@ class PlanPainter extends CustomPainter {
 
   void _axes(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = MColors.accent.withValues(alpha: 0.22)
+      ..color = MColors.selection.withValues(alpha: 0.22)
       ..strokeWidth = 1.2;
     final o = viewport.toScreen(Offset.zero);
     if (o.dy >= 0 && o.dy <= size.height) {
@@ -410,7 +410,7 @@ class PlanPainter extends CustomPainter {
     if (hidden.contains(PlanLayer.beams)) return;
     for (final b in doc.beams) {
       final selected = b.id == selectedId;
-      final colour = selected ? MColors.accent : palette.ink.withValues(alpha: 0.75);
+      final colour = selected ? MColors.selection : palette.ink.withValues(alpha: 0.75);
       final edge = Paint()
         ..color = colour
         ..strokeWidth = selected ? 1.8 : 1.0
@@ -438,7 +438,7 @@ class PlanPainter extends CustomPainter {
     if (hidden.contains(PlanLayer.openings)) return;
     for (final o in doc.openings) {
       final selected = o.id == selectedId;
-      final colour = selected ? MColors.accent : palette.ink.withValues(alpha: 0.65);
+      final colour = selected ? MColors.selection : palette.ink.withValues(alpha: 0.65);
       final r = Rect.fromPoints(
         viewport.toScreen(o.box.bottomLeft),
         viewport.toScreen(o.box.topRight),
@@ -473,14 +473,14 @@ class PlanPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = (selected ? MColors.accent : palette.ink).withValues(alpha: selected ? 0.20 : 0.12),
+          ..color = (selected ? MColors.selection : palette.ink).withValues(alpha: selected ? 0.20 : 0.12),
       );
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = selected ? 2.0 : 1.1
-          ..color = selected ? MColors.accent : palette.ink.withValues(alpha: 0.80),
+          ..color = selected ? MColors.selection : palette.ink.withValues(alpha: 0.80),
       );
     }
   }
@@ -496,14 +496,14 @@ class PlanPainter extends CustomPainter {
         r,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = (selected ? MColors.accent : palette.ink).withValues(alpha: selected ? 0.85 : 0.78),
+          ..color = (selected ? MColors.selection : palette.ink).withValues(alpha: selected ? 0.85 : 0.78),
       );
       canvas.drawRect(
         r,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = selected ? 2.0 : 1.0
-          ..color = selected ? MColors.accent : palette.ink,
+          ..color = selected ? MColors.selection : palette.ink,
       );
     }
   }
@@ -527,7 +527,7 @@ class PlanPainter extends CustomPainter {
       }
       final off = n * (w.thicknessM * viewport.pxPerM / 2 + 12);
       _dimension(canvas, a, b, off, lengthText(w.lengthM),
-          color: w.id == selectedId ? MColors.accent : palette.ink.withValues(alpha: 0.62));
+          color: w.id == selectedId ? MColors.selection : palette.ink.withValues(alpha: 0.62));
     }
 
     final bounds = doc.bounds;
@@ -637,10 +637,10 @@ class PlanPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = MColors.accent.withValues(alpha: 0.10),
+          ..color = MColors.selection.withValues(alpha: 0.10),
       );
       _dashed(canvas, a, b, Paint()
-        ..color = MColors.accent
+        ..color = MColors.selection
         ..strokeWidth = 1.5
         ..style = PaintingStyle.stroke);
 
@@ -660,11 +660,11 @@ class PlanPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.fill
-          ..color = MColors.accent.withValues(alpha: 0.08),
+          ..color = MColors.selection.withValues(alpha: 0.08),
       );
       _dashed(canvas, a, b,
           Paint()
-            ..color = MColors.accent
+            ..color = MColors.selection
             ..strokeWidth = 1.4
             ..style = PaintingStyle.stroke,
           dash: 7, gap: 3.5);
@@ -680,26 +680,26 @@ class PlanPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.3
-          ..color = MColors.accent,
+          ..color = MColors.selection,
       );
-      canvas.drawLine(r.topLeft, r.bottomRight, Paint()..color = MColors.accent.withValues(alpha: 0.7));
-      canvas.drawLine(r.topRight, r.bottomLeft, Paint()..color = MColors.accent.withValues(alpha: 0.7));
+      canvas.drawLine(r.topLeft, r.bottomRight, Paint()..color = MColors.selection.withValues(alpha: 0.7));
+      canvas.drawLine(r.topRight, r.bottomLeft, Paint()..color = MColors.selection.withValues(alpha: 0.7));
       _text(canvas, lengthText(segmentLength(a0, c0)),
-          MColors.accent, 9, mask: palette.ground);
+          MColors.selection, 9, mask: palette.ground);
     } else {
       _dashed(canvas, a, b, Paint()
-        ..color = MColors.accent.withValues(alpha: 0.6)
+        ..color = MColors.selection.withValues(alpha: 0.6)
         ..strokeWidth = 1
         ..style = PaintingStyle.stroke);
     }
 
     // The point the wall starts from.
-    canvas.drawCircle(a, 3.2, Paint()..color = MColors.accent);
+    canvas.drawCircle(a, 3.2, Paint()..color = MColors.selection);
     canvas.drawCircle(
       a,
       6,
       Paint()
-        ..color = MColors.accent.withValues(alpha: 0.7)
+        ..color = MColors.selection.withValues(alpha: 0.7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2,
     );
@@ -823,7 +823,7 @@ class PlanPainter extends CustomPainter {
     final kind = snap?.kind ?? SnapKind.free;
     final at = snap?.point != null ? viewport.toScreen(snap!.point) : p;
     final paint = Paint()
-      ..color = MColors.accent
+      ..color = MColors.selection
       ..strokeWidth = 1.6
       ..style = PaintingStyle.stroke;
 
@@ -850,7 +850,7 @@ class PlanPainter extends CustomPainter {
         break;
     }
     // The exact point, always, so a snap is never a guess.
-    canvas.drawCircle(at, 1.6, Paint()..color = MColors.accent);
+    canvas.drawCircle(at, 1.6, Paint()..color = MColors.selection);
   }
 
   @override
