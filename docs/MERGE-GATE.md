@@ -43,3 +43,20 @@ The same rule for files: take the author's own files from their branch, and
 every other file from the integration branch. A rebase that reports zero
 conflicts can still carry a hundred files the author never touched, and those
 files put other people's work back by a day.
+
+## A finder on a lazily built list must prove the list built
+
+A widget list builds as it scrolls. `find.text('x')` on a row that is below the
+viewport returns nothing, and nothing is exactly what an assertion of absence
+expects, so the test stays green while the row it was written to guard is
+mounted a hundred pixels out of reach.
+
+The difference between "the row is not there" and "the row has not been built
+yet" is not visible in the finder's result. So:
+
+- Scroll to the thing by its own text with `scrollUntilVisible` before
+  asserting it is there, and before asserting it is not.
+- Never write `findsNothing` or `findsNWidgets(0)` against a list without first
+  proving the list reached the place that absence is claimed about.
+- A test that passed the first time it was written, on a screen nobody has
+  scrolled, is a suspect, not a success.
