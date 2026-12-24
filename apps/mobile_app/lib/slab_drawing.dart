@@ -16,8 +16,13 @@ import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 
 class SlabDrawing extends StatelessWidget {
-  const SlabDrawing({super.key, required this.design});
+  const SlabDrawing({super.key, required this.design, required this.coverMm});
   final TwoWayDesign design;
+
+  /// The cover the design was run with, from the cover card. A plan that names
+  /// the bars but not the cover leaves the fixer to look it up, and the cover is
+  /// the one number on a slab that is checked before the steel goes in.
+  final double? coverMm;
 
   static const _family = 'Manrope';
   static const _fallback = ['NotoSansArabic'];
@@ -38,7 +43,7 @@ class SlabDrawing extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 220,
+            height: 300,
             width: double.infinity,
             child: CustomPaint(
               size: Size.infinite,
@@ -51,6 +56,8 @@ class SlabDrawing extends StatelessWidget {
                 topLong: b[3],
                 topShortLengthMm: rows[1].cutMm,
                 topLongLengthMm: rows[3].cutMm,
+                coverMm: coverMm,
+                thicknessMm: design.thickness,
                 ink: context.palette.ink,
                 soft: context.palette.muted,
                 bar: context.palette.brand,
@@ -257,6 +264,8 @@ class SlabPlanPainter extends CustomPainter {
     required this.topLong,
     required this.topShortLengthMm,
     required this.topLongLengthMm,
+    required this.coverMm,
+    required this.thicknessMm,
     required this.ink,
     required this.soft,
     required this.bar,
@@ -270,6 +279,7 @@ class SlabPlanPainter extends CustomPainter {
   /// bar is long, drawn to the same scale as the panel, so the picture cannot
   /// imply a hogging length the schedule does not carry.
   final double topShortLengthMm, topLongLengthMm;
+  final double? coverMm, thicknessMm;
   final Color ink, soft, bar, top;
 
   @override
@@ -280,10 +290,16 @@ class SlabPlanPainter extends CustomPainter {
     // so a call never has to be clamped back across the bars it names.
     const sideGutter = 54.0;
     final w = size.width - 2 * pad - 2 * sideGutter;
-    final h = size.height - 2 * pad;
+    // Room under the panel for the three lines a plan carries below it: the
+    // bottom call, the count, and the thickness-and-cover note. Without the
+    // reserve the note falls off the bottom of the card.
+    final h = size.height - 2 * pad - 34 - 40;
     final s = math.min(w / longSpan, h / shortSpan);
     final pw = longSpan * s, ph = shortSpan * s;
-    final left = pad + sideGutter + (w - pw) / 2, topY = pad + (h - ph) / 2;
+    final left = pad + sideGutter + (w - pw) / 2;
+    // The two lines the plan carries above the panel (the top call and its
+    // count) need their own room, or they leave the card.
+    final topY = pad + 40 + (h - ph) / 2;
 
     final edge = Paint()
       ..color = ink.withValues(alpha: 0.9)
@@ -434,6 +450,20 @@ class SlabPlanPainter extends CustomPainter {
       size: 8,
     );
 
+    // The section's two numbers, on the plan where the bars are: the thickness
+    // the design settled on and the cover the bars sit on. A plan carries both
+    // as a note, because neither can be measured off a plan.
+    text(
+      sym(
+        't = ${thicknessMm == null ? '—' : thicknessMm!.toStringAsFixed(0)}'
+        '  ·  c = ${coverMm == null ? '—' : coverMm!.toStringAsFixed(0)}',
+      ),
+      Offset(left + pw / 2, topY + ph + 36),
+      color: ink,
+      size: 8,
+      weight: FontWeight.w600,
+    );
+
     // Calls sit outside the panel so they never lie on the bars they name.
     text(
       sym(
@@ -475,5 +505,7 @@ class SlabPlanPainter extends CustomPainter {
   bool shouldRepaint(covariant SlabPlanPainter old) =>
       old.longSpan != longSpan ||
       old.shortSpan != shortSpan ||
-      old.bottomShort.spacingMm != bottomShort.spacingMm;
+      old.bottomShort.spacingMm != bottomShort.spacingMm ||
+      old.coverMm != coverMm ||
+      old.thicknessMm != thicknessMm;
 }

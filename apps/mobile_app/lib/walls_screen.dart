@@ -670,6 +670,8 @@ class _WallsScreenState extends State<WallsScreen> {
           heightMm: i.height,
           coverMm: config.cover,
           asPerFaceMm2: w.asPerFace,
+          barDiaMm: w.barDiaMm,
+          barSpacingMm: w.barSpacingMm,
           slendernessCheck: w.slendernessCheck,
         ),
       ),

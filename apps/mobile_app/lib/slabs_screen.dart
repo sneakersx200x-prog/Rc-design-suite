@@ -1099,7 +1099,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       // of them: the row says tap for its checks, and a picture
                       // between two halves of the results breaks that reading.
                       const SizedBox(height: 10),
-                      SlabDrawing(design: tw),
+                      SlabDrawing(design: tw, coverMm: _values.cover),
                       const SizedBox(height: 8),
                       SlabPanel3D(design: tw, thicknessMm: thickness),
                       const SizedBox(height: 6),
