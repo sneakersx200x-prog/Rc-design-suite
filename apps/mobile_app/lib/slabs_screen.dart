@@ -48,6 +48,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
   // His thickness is the project's, not this widget's. It used to live here as
   // a constant: what he typed changed the screen he was looking at and nothing
   // else, so leaving the tab and coming back showed the number it started with.
+  /// The thickness as typed, null when the field is empty. The screen designs
+  /// on it or 0, which the engine refuses; this is only so a row can print
+  /// "not entered" instead of a 0 mm that was never entered.
+  double? _enteredMm;
+
   final _thickness = TextEditingController(
     text: AppState.instance.text('slab', 'thickness', 140),
   );
@@ -118,7 +123,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final m = _model;
     final panels = m.panels;
     _measure(panels);
-    final t = parseNumber(_thickness.text) ?? 0;
+    // An empty thickness field is not a thickness of zero. The design refuses
+    // it (designTwoWaySolid returns null below a zero thickness) and the row
+    // prints "not entered"; this holds the typed value so the row can tell the
+    // two apart.
+    _enteredMm = parseNumber(_thickness.text);
+    final t = _enteredMm ?? 0;
     if (widget.onStatus != null && panels.isNotEmpty) {
       final word = _panelsWord(panels, t);
       final status = _panelsStatus(panels, t);
@@ -824,7 +834,15 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   children: [
                     _kv('Span, short', '${short.toStringAsFixed(2)} m'),
                     _kv('Span, long', '${long.toStringAsFixed(2)} m'),
-                    _kv('Thickness', '${thickness.toStringAsFixed(0)} mm'),
+                    // An empty field prints nothing in this slot: a zero here
+                    // would read as a design value, and the row is already
+                    // PARTIAL because there is nothing to design.
+                    _kv(
+                      'Thickness',
+                      _enteredMm == null
+                          ? ''
+                          : '${thickness.toStringAsFixed(0)} mm',
+                    ),
                     if (tw != null) ...[
                       _kv(
                         'Thickness required / adopted',

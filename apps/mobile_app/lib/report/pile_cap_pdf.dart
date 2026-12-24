@@ -12,6 +12,8 @@
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../seismic_note_text.dart';
+
 import '../pile_cap_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -375,7 +377,7 @@ class PileCapPdfReport {
           'Every figure here is computed by the app engine, and each row names where its number comes '
           'from. The reactions are a rigid distribution: the cap and the soil are not in '
           'the calculation. The punching perimeter is the sharp corner 2(b+h) + 4d of '
-          'Fig 4-13. $geoNote',
+          'Fig 4-13. $geoNote $kSeismicNote',
     );
   }
 
@@ -609,7 +611,7 @@ class PileCapPdfReport {
           'the spacing it lands on, its w_k, and whether it clears the clear-spacing floor and the '
           'anchorage length. φ16 and φ20 both pass the crack check, and φ16 is what the loop would choose '
           'on its own; the bar on this cap is φ20, which is the engineer\'s input, not a result of the '
-          'loop. $geoNote',
+          'loop. $geoNote $kSeismicNote',
     );
   }
 
@@ -834,7 +836,7 @@ class PileCapPdfReport {
           'The status is REVIEW, and the limits behind it are listed here one row each: a reader can '
           'act on a named gap and cannot act on a number. Nothing on this page is an app assumption '
           'except the 1.4 service factor, which is marked as an assumption and not as a code factor. '
-          '$geoNote',
+          '$geoNote $kSeismicNote',
     );
   }
 }

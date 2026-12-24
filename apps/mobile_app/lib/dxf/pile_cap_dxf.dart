@@ -12,6 +12,7 @@
 
 import '../pile_cap_engine.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
+import '../seismic_note_text.dart';
 import 'dxf_document.dart';
 
 class PileCapDxf {
@@ -218,6 +219,12 @@ class PileCapDxf {
     row(
       'COLUMN: ${_whole(design.i.columnXMm)} x ${_whole(design.i.columnYMm)}',
     );
+    // The same sentence the screen carries: the cap's numbers were not checked
+    // against a seismic action, because none reached them.
+    at -= 40;
+    for (final line in seismicNoteLines()) {
+      row(line, size: 55);
+    }
   }
 
   void _title(DxfDocument doc, {required double width}) {

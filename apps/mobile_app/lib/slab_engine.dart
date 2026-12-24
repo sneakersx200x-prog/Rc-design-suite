@@ -407,7 +407,11 @@ class SlabInputs {
   double get d1 => d - barDiameter;
 
   /// Fire band index used by the cover table: 1, 1.5, 2, 3, 4 -> 1..5.
-  int get _fireBand {
+  ///
+  /// Null, not 0, for a fire period the table does not carry: 0 is not a band,
+  /// and a band of 0 would have read the first row of the table - a 20 mm cover
+  /// - for a fire period nobody looked up. The caller refuses on null.
+  int? get _fireBand {
     switch (firePeriodHours) {
       case 1:
         return 1;
@@ -420,7 +424,7 @@ class SlabInputs {
       case 4:
         return 5;
       default:
-        return 0;
+        return null;
     }
   }
 
@@ -431,7 +435,7 @@ class SlabInputs {
     const type1Aggregate1 = [20.0, 25.0, 30.0, 40.0, 50.0];
     const type1Aggregate2 = [20.0, 20.0, 25.0, 30.0, 40.0];
     final band = _fireBand;
-    if (band == 0) return null;
+    if (band == null) return null;
     if (slabType == 1 && aggregateType == 2) return type1Aggregate2[band - 1];
     if (slabType == 1 && aggregateType == 1) return type1Aggregate1[band - 1];
     return null; // slab type 2 table not transcribed yet

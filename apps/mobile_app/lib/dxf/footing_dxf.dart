@@ -11,6 +11,7 @@
 // footing or rounds a size to something that looks neater.
 
 import '../footing_engine.dart';
+import '../seismic_note_text.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
 
@@ -228,6 +229,13 @@ class FootingDxf {
     );
     row('Cover ${_whole(config.coverMm)}   d = ${_whole(footing.dActualMm)}');
     row('Dowels: ${footing.dowelCount}');
+    // The drawing prints a bearing and a size, and neither was checked against
+    // a seismic action: the same sentence the screen carries, wrapped for a
+    // drawing that has one line per text entity.
+    at -= 40;
+    for (final line in seismicNoteLines()) {
+      row(line, size: 55);
+    }
   }
 
   void _title(DxfDocument doc, {required double width}) {

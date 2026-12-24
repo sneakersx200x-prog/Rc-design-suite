@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
 import 'design/tokens.dart';
+import 'seismic_note_text.dart';
 
 /// The one line the footing and pile screens carry about seismic actions.
 ///
@@ -13,9 +14,7 @@ import 'design/tokens.dart';
 class SeismicNote extends StatelessWidget {
   const SeismicNote({super.key});
 
-  static const String text =
-      'Not checked against seismic actions: no seismic combination reaches '
-      'this screen, and ECP 201 §8 is not implemented yet.';
+  static const String text = kSeismicNote;
 
   @override
   Widget build(BuildContext context) {

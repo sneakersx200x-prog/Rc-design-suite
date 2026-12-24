@@ -127,19 +127,24 @@ class SlabThickness {
           ? ''
           : ' Provisional: the stiffness conditions of 6-2-1-2-1 and 6-2-1-2-2 '
                 'are not read on our copy, so they are unchecked, not satisfied.';
+      // No `?? 0` in a sentence: an equation value this app could not compute
+      // is said to be unknown, never printed as 0.0 mm.
+      final eq = equationFloorMm;
       final floor = floorGoverns
           ? ' The span/depth minimum governs: Eq 4-82 gives '
-                '${(equationFloorMm ?? 0).toStringAsFixed(1)} mm on this short '
-                'span, and the clause requires $t mm بأية حال.'
+                '${eq == null ? 'a value this app cannot compute' : '${eq.toStringAsFixed(1)} mm'} '
+                'on this short span, and the clause requires $t mm بأية حال.'
           : '';
       return 't = $t mm by Eq 4-82 (cl. $clauseRef, p $clausePage), its five '
           'readable conditions standing.$floor$tail';
     }
+    final ratio = ratioMm;
     final floor = floorGoverns
-        ? ' The ratio came out at ${(ratioMm ?? 0).toStringAsFixed(1)} mm, under '
-              'the ${equationFloorMm!.toStringAsFixed(1)} mm Eq 4-82 gives this '
-              'short span, so the equation value governs: one of the two routes '
-              'is sizing this panel wrongly and the case is recorded.'
+        ? ' The ratio came out at '
+              '${ratio == null ? 'a value this app cannot compute' : '${ratio.toStringAsFixed(1)} mm'}, '
+              'under the ${equationFloorMm!.toStringAsFixed(1)} mm Eq 4-82 gives '
+              'this short span, so the equation value governs: one of the two '
+              'routes is sizing this panel wrongly and the case is recorded.'
         : '';
     return 't = $t mm by the span/depth ratio (cl. $clauseRef, p $clausePage): '
         '$failedCondition did not hold, so Eq 4-82 does not apply.$floor';
