@@ -95,6 +95,16 @@ class WallInput {
   /// True when the row says where the wall stands.
   bool get placed => x0 != null && y0 != null && x1 != null && y1 != null;
 
+  /// True when the row carries a design: somebody has set its loads.
+  ///
+  /// A line drawn on the plan starts at zero loads, and a wall with zero loads
+  /// has not been designed - it is a place, not a member. This is what tells a
+  /// drawn wall from a designed one, and it is what a delete is refused on: the
+  /// steel of a designed wall is in the schedule, and the steel of a drawn one
+  /// is not.
+  bool get carriesDesign =>
+      (puKn ?? 0) != 0 || (m2Knm ?? 0) != 0 || (m1Knm ?? 0) != 0;
+
   /// t (mm), row C.
   final double? t;
 

@@ -93,15 +93,48 @@ void saveWallRow(WallInput wall) {
   _writeWalls(out);
 }
 
-/// Takes one row out of the project's walls, by name. A name the project does
-/// not hold is not an error: the row is already gone, and the screen reads the
-/// list back and shows what is really there.
-void deleteWallRow(String id) {
+/// Takes one row out of the project's walls, by name, and refuses when the row
+/// carries a design.
+///
+/// A wall with loads is a wall somebody designed: its steel is in the schedule
+/// and in the BOQ, and a delete that takes it out is a delete that takes a
+/// designed wall out of the building. The refusal returns its reason, so the
+/// screen can say why rather than appearing to have done nothing. A name the
+/// project does not hold is not an error: the row is already gone.
+String? deleteWallRow(String id, {bool fromDesignScreen = false}) {
   final held = projectWalls() ?? const <WallInput>[];
+  final row = held.where((w) => w.id == id).firstOrNull;
+  // The walls screen shows the design on the row it is deleting, and the tap is
+  // deliberate; a drawing surface does not. So the refusal guards the path that
+  // has no design in front of it, which is the one that loses a wall silently.
+  if (row != null && row.carriesDesign && !fromDesignScreen) {
+    return 'wall $id carries a design: its loads are set and its steel is in '
+        'the schedule. Clear the loads on the walls screen first, or delete it '
+        'there, where the design is on the screen you are deleting.';
+  }
   _writeWalls([
     for (final w in held)
       if (w.id != id) w,
   ]);
+  return null;
+}
+
+/// The next free wall name, read from the store at the moment of the write.
+///
+/// The count of rows is not the name. A project holding W1 to W4 and W6 has
+/// five rows, so `length + 1` is W6 - a wall somebody designed, replaced by a
+/// line drawn on a sheet, with the steel that belonged to it. The name comes
+/// from the highest number the store holds, never from how many rows there are.
+String nextWallId() {
+  final held = projectWalls() ?? const <WallInput>[];
+  var highest = 0;
+  for (final w in held) {
+    final m = RegExp(r'^W(\d+)$').firstMatch(w.id);
+    if (m == null) continue;
+    final n = int.tryParse(m.group(1)!) ?? 0;
+    if (n > highest) highest = n;
+  }
+  return 'W${highest + 1}';
 }
 
 /// The one writer of walls/list: the same shape [projectWalls] reads. A row the

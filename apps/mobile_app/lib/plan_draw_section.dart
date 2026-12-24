@@ -95,8 +95,12 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     if (line == null) return;
     final walls = projectWalls() ?? const <WallInput>[];
     // One row at a time, read at the moment of the write: the walls screen
-    // writes the same key, and a list held across screens loses a row.
-    saveWallRow(wallFromLine(line, walls.length + 1));
+    // writes the same key, and a list held across screens loses a row. And the
+    // name comes from the store, not from how many rows it holds: a project
+    // with W1 to W4 and W6 has five rows, and the fifth row's name is W6 - a
+    // wall somebody designed, which a line drawn here would replace.
+    final row = wallFromLine(line, nextWallId());
+    saveWallRow(row);
     // A write with no project open is a write nowhere, and the section says so
     // rather than reporting a wall that is not there.
     final after = projectWalls();
@@ -109,7 +113,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     setState(() {
       _drawn = const [];
       _note = trf('written as {0}, {1} m long', [
-        wallFromLine(line, walls.length + 1).id,
+        row.id,
         line.lengthM.toStringAsFixed(2),
       ]);
       _reload();
@@ -152,7 +156,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
         b: Offset(b.x, b.y),
         kind: PlanLineKind.wall,
       );
-      final row = wallFromLine(line, walls.length + added.length + 1);
+      final row = wallFromLine(line, nextWallId());
       added.add(row);
       // Each side is its own row, written on its own: the same store call the
       // walls screen makes, so neither can write over the other's row.
@@ -603,8 +607,8 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
 /// place it was drawn at and the defaults a new row starts with. Its length is
 /// the line's own, in millimetres, so the drawing and the design cannot
 /// disagree about how long the wall is.
-WallInput wallFromLine(PlanDrawnLine line, int n) => WallInput(
-  id: 'W$n',
+WallInput wallFromLine(PlanDrawnLine line, String id) => WallInput(
+  id: id,
   x0: line.a.dx,
   y0: line.a.dy,
   x1: line.b.dx,
