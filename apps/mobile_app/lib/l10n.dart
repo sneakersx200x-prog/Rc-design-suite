@@ -1686,8 +1686,10 @@ const Map<String, String> _ar = {
   'partly implemented': 'جزئي',
   'THE DETAILING THE GRADE ASKS FOR': 'التفصيل اللي الدرجة بتطلبه',
   'the grade and its detailing agree': 'الدرجة وتفصيلها متفقين',
-  '{0} selected, and its detailing is not in the build': '«{0}» مختارة، وتفصيلها مش موجود في البرنامج',
-  '{0}: {1} of {2} requirements met': '«{0}»: {1} من {2} اشتراط مطبّق — 7.0 مش متاح لحد ما الاشتراطات تتطبق',
+  '{0} selected, and its detailing is not in the build':
+      '«{0}» مختارة، وتفصيلها مش موجود في البرنامج',
+  '{0}: {1} of {2} requirements met':
+      '«{0}»: {1} من {2} اشتراط مطبّق — 7.0 مش متاح لحد ما الاشتراطات تتطبق',
   'R, and why it is this number': 'R وليه الرقم ده',
   'Where the period comes from': 'مصدر الزمن الدوري',
   'The period is either the code formula (B-1) or one from an analysis, and the two give different T₁: 5.0 and 7.0 on R are not the only place a wrong T₁ hides. Nothing is computed until the source is chosen.': 'الزمن الدوري يا من معادلة الكود (B-1) يا من تحليل، والاتنين بيدّوا T₁ مختلف. مفيش رقم بيتحسب لحد ما المصدر يتحدد.',
@@ -1733,8 +1735,8 @@ const Map<String, String> _ar = {
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',
   'Foundations, footings and piles are not designed for this: no seismic case '
-      'reaches them, so their design carries gravity alone. The detail is in '
-      'the list below.':
+          'reaches them, so their design carries gravity alone. The detail is in '
+          'the list below.':
       'الأساسات والقواعد والخوازيق مش واخدة زلزال: مفيش حالة زلزالية واصلة لهم، '
       'فتصميمهم على الجاذبية بس. التفصيل في القائمة اللي تحت.',
   'A flat slab inside the system': 'بلاطة مسطحة داخل النظام',
