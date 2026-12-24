@@ -66,7 +66,7 @@ class CombinedFootingPdfReport {
       sheetCount: sheetCount,
       f: f,
       member: 'Combined footing',
-      subtitle: 'ECP 203-2025 · combined footing · cl 6-7-1, 6-7-2, 6-2-7-3-2',
+      subtitle: 'ECP 203-2025 · combined footing · cl 6-7-1-1, 6-7-2, 6-7-2-3',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -173,7 +173,7 @@ class CombinedFootingPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'RIGIDITY GATE, CL 6-2-7-3-2, EQ 6-60', [
+        ReportShell.section(f, 'RIGIDITY GATE, CL 6-7-2-3, EQ 6-60', [
           ReportShell.row(
             f,
             'I per metre of strip',

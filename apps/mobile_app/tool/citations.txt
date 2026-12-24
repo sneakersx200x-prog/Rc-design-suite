@@ -352,8 +352,13 @@
 4-2-2-3
 6-6-1
 6-8-3-4
-6-2-7-3
-6-2-7-3-2
+# verified - read on printed p.6-74: 6-7-2-3 is the rigidity clause for a
+#   combined footing, and Eq [6-60a] and [6-60b] are printed under it - the two
+#   are what the rigidity gate uses. The engine carried 6-2-7-3, which is not a
+#   clause in the book; the number was corrected on every line that cited it,
+#   and 6-7-3 stays where it belongs: the page's own heading, in the report
+#   subtitle that names the whole page rather than the gate.
+6-7-2-3
 6-5-2-2-1-2
 6-5-1
 6-5-2-1-1

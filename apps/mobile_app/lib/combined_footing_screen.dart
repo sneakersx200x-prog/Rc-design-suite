@@ -420,7 +420,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         note: 'allowable ${_f(d.i.qAllKnm2!, 0)} kN/m²',
       ),
       const SizedBox(height: 16),
-      const SectionLabel('RIGIDITY', trailing: 'cl 6-2-7-3-2'),
+      const SectionLabel('RIGIDITY', trailing: 'cl 6-7-2-3'),
       const SizedBox(height: 6),
       SheetValue(
         label: 'Inertia per metre',
