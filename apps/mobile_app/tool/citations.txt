@@ -949,3 +949,11 @@
 #   the footing reinforcement in the short direction. Read by Main on
 #   2026-12-24, image kept at /downloads/p670-261.png.
 6-59
+
+# verified - read on printed p.6-73: 6-7-2-4 is the strut-and-tie clause the pile
+#   cap is designed by, and it is the clause that permits the model without a
+#   computed strut or node stress limit. The 2025 print draws the clause numbers
+#   right to left, so the number appears reversed on the page; it is this clause
+#   and not a second one. Read by the pile-cap agent, confirmed by Main on
+#   2026-12-24.
+6-7-2-4

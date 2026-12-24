@@ -1146,7 +1146,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         // it prints no strut or node stress limit, so the row cannot compute
         // one and says so. It used to cite 6-7-4-4, which is the same digits
         // read the wrong way round: the print is Arabic and its clause numbers
-        // render right to left, so 6-7-2-4 reads as 4-2-7-6 on the page.
+        // render right to left, so the clause number appears reversed on the page.
         note: 'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.',
       ),
       check(
