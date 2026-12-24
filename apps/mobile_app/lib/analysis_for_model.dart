@@ -7,7 +7,6 @@
 // rather than a second opinion.
 
 import 'building_model.dart';
-import 'column_engine.dart';
 import 'line_frame.dart';
 import 'app_state.dart';
 

@@ -306,6 +306,10 @@ BoreholesRead readBoreholes(String raw) {
           ),
         );
       }
+      final layerError = _layerOrderError(hm['id'] as String? ?? 'BH', layers);
+      if (layerError != null) {
+        return BoreholesRead(holes: const [], error: layerError);
+      }
       out.add(
         Borehole(
           id: hm['id'] as String? ?? 'BH',
@@ -322,6 +326,38 @@ BoreholesRead readBoreholes(String raw) {
   } catch (e) {
     return BoreholesRead(holes: const [], error: '$e');
   }
+}
+
+/// طبقات الجسة لازم تتقري من فوق لتحت، من منسوب 0، من غير فجوة ولا تراكب.
+///
+/// التكرار مسموح: رملة فوق طفلة ورملة تحتها حقيقة جيولوجية، والترتيب هو اللي
+/// بيفرّق بينهم. اللي مش مسموح إن رقمين يتساوا أو الطبقة تبدأ من غير ما اللي
+/// فوقها تخلص. لو ده حصل، الأرقام بتتشال من الفحص بالكامل بدل ما المحرك
+/// ياخد طبقة غلط ويطلع تصميم شكله صح.
+String? _layerOrderError(String holeId, List<SoilLayer> layers) {
+  if (layers.isEmpty) return null;
+  final sorted = [...layers]..sort((a, b) => a.fromM.compareTo(b.fromM));
+  if (sorted.first.fromM != 0) {
+    return 'الجسة $holeId: الطبقة الأولى بتبدأ من '
+        '${sorted.first.fromM.toStringAsFixed(2)} م مش من منسوب 0. '
+        'اكتب الطبقات من سطح الأرض لتحت، من غير فجوة في الأول.';
+  }
+  for (var i = 1; i < sorted.length; i++) {
+    final prev = sorted[i - 1];
+    final cur = sorted[i];
+    if (cur.fromM < prev.toM) {
+      return 'الجسة $holeId: الطبقة ${i + 1} بتبدأ من '
+          '${cur.fromM.toStringAsFixed(2)} م واللي قبلها بتخلص عند '
+          '${prev.toM.toStringAsFixed(2)} م، يعني في تراكب. '
+          'عدّل الحدين لحد ما يتقابلوا.';
+    }
+    if (cur.fromM > prev.toM) {
+      return 'الجسة $holeId: في فجوة من '
+          '${prev.toM.toStringAsFixed(2)} لـ ${cur.fromM.toStringAsFixed(2)} م. '
+          'كل طبقة لازم تبدأ من عند نهاية اللي فوقها.';
+    }
+  }
+  return null;
 }
 
 /// The holes alone, for callers that do not need to tell the three states

@@ -1465,6 +1465,7 @@ class _LayerRow extends StatelessWidget {
                 child: _MiniNum(
                   key: ValueKey('strength-$index'),
                   label: layer.kind.cohesive ? 'cu (kPa)' : 'φ°',
+                  emptyIsMissing: true,
                   value: layer.kind.cohesive ? layer.cuKpa : layer.phiDeg,
                   onChanged: onStrength,
                 ),
@@ -1474,6 +1475,7 @@ class _LayerRow extends StatelessWidget {
                 child: _MiniNum(
                   key: ValueKey('qall-$index'),
                   label: 'q_all (kPa)',
+                  emptyIsMissing: true,
                   value: layer.qAllKpa,
                   onChanged: onQAll,
                 ),
@@ -1487,6 +1489,7 @@ class _LayerRow extends StatelessWidget {
                 child: _MiniNum(
                   key: ValueKey('spt-$index'),
                   label: 'SPT (N)',
+                  emptyIsMissing: true,
                   value: layer.sptN.toDouble(),
                   onChanged: (v) => onSpt(v.round()),
                 ),
@@ -1496,24 +1499,25 @@ class _LayerRow extends StatelessWidget {
                 child: _MiniNum(
                   key: ValueKey('gamma-$index'),
                   label: 'γ (kN/m³)',
+                  emptyIsMissing: true,
                   value: layer.gammaKnm3,
                   onChanged: onGamma,
                 ),
               ),
-              const SizedBox(width: MSpace.sm),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  groundLevelM == 0
-                      ? 'منسوب سطح الأرض مش مدخل — العمق '
-                            '${_fig('${layer.fromM.toStringAsFixed(2)}–${layer.toM.toStringAsFixed(2)}', 'م')}'
-                      : 'منسوب '
-                            '${_fig('${(groundLevelM - layer.toM).toStringAsFixed(2)}–${(groundLevelM - layer.fromM).toStringAsFixed(2)}', 'م')} · '
-                            'سمك ${_fig((layer.toM - layer.fromM).toStringAsFixed(2), 'م')}',
-                  style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
-                ),
-              ),
             ],
+          ),
+          const SizedBox(height: 4),
+          // The layer's own level, on its own line and under its own name. It
+          // sat beside the gamma cell and read as gamma's source line.
+          Text(
+            groundLevelM == 0
+                ? 'منسوب الطبقة: سطح الأرض مش مدخل — العمق '
+                      '${_fig('${layer.fromM.toStringAsFixed(2)}–${layer.toM.toStringAsFixed(2)}', 'م')}'
+                : 'منسوب الطبقة: '
+                      '${_fig((groundLevelM - layer.fromM).toStringAsFixed(2), 'م')} '
+                      'إلى ${_fig((groundLevelM - layer.toM).toStringAsFixed(2), 'م')} · '
+                      'سمك ${_fig((layer.toM - layer.fromM).toStringAsFixed(2), 'م')}',
+            style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
           ),
           GestureDetector(
             onTap: () => onQAllSource(
@@ -1706,11 +1710,17 @@ class _MiniNum extends StatefulWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.emptyIsMissing = false,
   });
 
   final String label;
   final double value;
   final ValueChanged<double> onChanged;
+
+  /// True where zero means «not entered» rather than a value: the cell is left
+  /// empty instead of printing 0, because 0 kPa and 0 kN/m³ read as numbers a
+  /// man entered.
+  final bool emptyIsMissing;
 
   @override
   State<_MiniNum> createState() => _MiniNumState();
@@ -1718,7 +1728,9 @@ class _MiniNum extends StatefulWidget {
 
 class _MiniNumState extends State<_MiniNum> {
   late final TextEditingController _c = TextEditingController(
-    text: widget.value == widget.value.roundToDouble()
+    text: widget.emptyIsMissing && widget.value == 0
+        ? ''
+        : widget.value == widget.value.roundToDouble()
         ? widget.value.toStringAsFixed(0)
         : widget.value.toString(),
   );
@@ -1976,6 +1988,8 @@ class _ReasonFieldState extends State<_ReasonField> {
         ),
         onChanged: widget.onChanged,
         decoration: InputDecoration(
+          filled: true,
+          fillColor: p.fill.withValues(alpha: 0.06),
           labelText: 'سبب الخلاف',
           // No promise of printing: the sheet does not carry the override yet,
           // and a label may only claim what the code does.
