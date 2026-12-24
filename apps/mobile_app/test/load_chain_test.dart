@@ -108,7 +108,7 @@ void main() {
     // chain missing an input is not a chain that passed - its stages say "not
     // computed" and it is not called balanced.
     expect(chain.complete, isFalse);
-    expect(chain.conserved, isFalse);
+    expect(chain.conserved, isNull);
   });
 
   test('a column with no footing is named, not dropped', () {
@@ -125,7 +125,7 @@ void main() {
     expect(chain.differenceKN, closeTo(0, 1e-6));
     // Not conserved: no column length was given, so the columns' own weight is
     // missing from the base and the chain says so rather than passing.
-    expect(chain.conserved, isFalse);
+    expect(chain.conserved, isNull);
   });
 
   test('a line\'s reactions are the solver\'s, and they add up to its load', () {
@@ -217,7 +217,7 @@ void _completenessTests(
     final chain = LoadChain.build(m, footings: allFootings(m));
     final stages = {for (final s in chain.stages) s.name: s};
     expect(chain.complete, isFalse);
-    expect(chain.conserved, isFalse);
+    expect(chain.conserved, isNull);
     expect(stages["Columns' own weight"]!.totalKN, isNull);
     expect(stages["Columns' own weight"]!.notComputed, contains('no length'));
     expect(stages['Footings']!.totalKN, isNull);
@@ -245,7 +245,7 @@ void _completenessTests(
       expect(stages['Slab']!.totalKN, isNull);
       expect(stages['Slab']!.notComputed, contains('areal load'));
       expect(stages['Beams']!.totalKN, isNull);
-      expect(chain.conserved, isFalse);
+      expect(chain.conserved, isNull);
     },
   );
 }

@@ -513,16 +513,22 @@ class LoadChain {
   /// result.
   bool get complete => stages.every((s) => s.computed);
 
-  bool get conserved =>
-      complete &&
-      differenceKN.abs() <= toleranceKN &&
-      checks.every((c) => c.ok);
+  /// Null while the chain has a hole in it: a conservation check that passes
+  /// on two unknowns is worse than no check, and one that says "not conserved"
+  /// about a chain it could not finish is a false accusation. Neither answer is
+  /// true of an incomplete chain, so it has none.
+  bool? get conserved => complete
+      ? differenceKN.abs() <= toleranceKN && checks.every((c) => c.ok)
+      : null;
 
   /// True when the arithmetic closes and every column has something under it.
   /// [conserved] is the arithmetic alone: a chain whose columns stand on
   /// nothing is still balanced, and saying only that would be the wrong
   /// impression.
-  bool get closed => conserved && noPathKN <= toleranceKN;
+  bool? get closed {
+    final c = conserved;
+    return c == null ? null : c && noPathKN <= toleranceKN;
+  }
 
   /// One line per element that has something arriving and something leaving:
   /// the beam that takes from four panels and gives to two columns, the column
