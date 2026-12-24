@@ -1140,6 +1140,43 @@ class _SlabPanelListState extends State<SlabPanelList> {
     'Type': SourceRef.workbook('one-way / two-way rule'),
   };
 
+  /// A row's provenance in full, opened by tapping its mark.
+  void _showSource(String label, SourceRef source) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.palette.card,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(label),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: context.palette.ink,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              source.labelWithNote,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: source.colour(context.palette),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _kv(String k, String v) {
     final source = _sources[k];
     return Padding(
@@ -1175,20 +1212,23 @@ class _SlabPanelListState extends State<SlabPanelList> {
               ),
             ],
           ),
+          // One word on the row; the clause, the page and what is unverified
+          // are behind a tap, in the sheet the row opens. NO SOURCE keeps the
+          // fail colour because that one has to be impossible to miss.
           if (source != null)
             Padding(
               padding: const EdgeInsets.only(top: 1),
-              child: SourceLine(source, dense: true),
+              child: SourceBadge(source, onTap: () => _showSource(k, source)),
             )
           else
             Padding(
               padding: const EdgeInsets.only(top: 1),
               child: Text(
-                'NO SOURCE — not established',
+                '◇ NO SOURCE',
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9,
+                  fontSize: 8.5,
                   color: context.palette.fail,
                 ),
               ),

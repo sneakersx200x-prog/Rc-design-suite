@@ -148,6 +148,31 @@ class SourceRef {
     }
   }
 
+  /// The short word the row carries, and nothing else.
+  ///
+  /// A screen is a place to read numbers, not a place to read provenance: the
+  /// full sentence is one tap away in [SourceBadge], and the row keeps a mark
+  /// and a word so the eye can find the ones that matter — an unsourced number
+  /// and a number that is not verified yet.
+  String get shortBadge {
+    switch (kind) {
+      case SourceKind.code:
+        return 'code';
+      case SourceKind.code201:
+        return 'code 201';
+      case SourceKind.codeUnverified:
+        return 'code?';
+      case SourceKind.book:
+        return 'book';
+      case SourceKind.workbook:
+        return 'workbook';
+      case SourceKind.entered:
+        return 'entered';
+      case SourceKind.office:
+        return 'NO SOURCE';
+    }
+  }
+
   /// The reference as it is printed under a number.
   String get label {
     switch (kind) {
@@ -217,6 +242,37 @@ class SourceRef {
 
   @override
   String toString() => '$badge  ·  $labelWithNote';
+}
+
+/// The mark a row carries: a symbol, a word, and the full reference behind a
+/// tap. The row stays readable and the provenance is still one gesture away.
+class SourceBadge extends StatelessWidget {
+  const SourceBadge(this.source, {super.key, this.onTap});
+
+  final SourceRef source;
+
+  /// What the tap does. The screen passes its own sheet, so the row and its
+  /// detail open in the same place; with no callback the badge is a label.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colour = source.colour(context.palette);
+    final text = Text(
+      '${source.badge.split(' ').first} ${source.shortBadge}',
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 8.5,
+        color: colour,
+      ),
+    );
+    if (onTap == null) return text;
+    return InkWell(
+      onTap: onTap,
+      child: Tooltip(message: source.labelWithNote, child: text),
+    );
+  }
 }
 
 /// One line under a number: the badge, then the reference, in the kind's own
