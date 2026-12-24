@@ -1,3 +1,7 @@
+@Tags(['live'])
+// Tagged 'live' because it opens a real socket to the release endpoint: it
+// measures the runner's network, not this commit. The gate excludes the tag;
+// run it on demand with: flutter test --tags live
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/update/release_source.dart';

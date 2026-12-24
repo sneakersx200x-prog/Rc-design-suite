@@ -160,7 +160,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Tests
-        run: flutter test --exclude-tags golden
+        run: flutter test --exclude-tags "golden,live"
 
       # Whitespace last, on purpose. This step used to run before analyze, and a
       # merge that left one file unformatted turned four runs red at the format
