@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 
 import 'loads_fixture.dart';
@@ -33,29 +34,47 @@ void main() {
     expect(c.heldMm, isEmpty);
   });
 
-  test(
-    'a building that alternates settles instead of running out of passes',
-    () {
-      final c = convergeColumns(alternatingBuilding());
-      expect(
-        c.converged,
-        isTrue,
-        reason: 'the loop must not refuse a design it can hold',
-      );
-      expect(c.passCount, lessThanOrEqualTo(6));
-      expect(c.cycles.keys.toSet(), {'C5-G2', 'C8-G2'});
-      for (final e in c.cycles.entries) {
-        expect(
-          e.value.$1,
-          400,
-          reason: '${e.key} alternates between 400 and 450',
-        );
-        expect(e.value.$2, 450);
-        expect(c.heldMm[e.key], 450, reason: 'the larger of the pair is held');
-        expect(c.sectionsMm[e.key], 450);
-      }
-    },
-  );
+  test('a building that alternates settles at the larger of its pair', () {
+    // This used to be driven by the loads alone: the q=25 building alternated
+    // C2-G2 and C11-G2 between 350 and 400. After the frame was given the
+    // beam's design load it settles in three passes with no cycle, so the
+    // alternation has to be forced. The branch still guards the failure that
+    // matters - a loop that cannot reach a fixed point and would otherwise
+    // publish whichever size it happened to stop on - and it is not dead: a
+    // sweep of 320 combinations of unequal spans, loads 8 to 40 kN/m2, one and
+    // four floor groups and four- and seven-storey buildings finds six that
+    // still cycle. The fixture below is the plainest of them, one column
+    // alternating one step.
+    //
+    // The six, for whoever needs to re-anchor this again:
+    //   3x5 spans, 35 kN/m2, 4-floor groups, 7 floors  C5-G2 (350/400)
+    //   3x5 spans, 40 kN/m2, 4-floor groups, 7 floors  C8-G2 (400/450)
+    //   3x3 spans, 16 kN/m2, 4-floor groups, 7 floors  C2-G2, C8-G2 (250/300)
+    //   4x4 spans, 30 kN/m2, 1-floor groups, 4 floors  C4-G3..G5, C6-G3..G5
+    //   7x7 spans,  8 kN/m2, 4-floor groups, 7 floors  C4-G2, C5-G2, C6-G2
+    //   4x6 spans,  8 kN/m2, 4-floor groups, 7 floors  C2-G2 (250/300)
+    final c = convergeColumns(
+      BuildingModel(
+        xSpans: [3, 5],
+        ySpans: [5, 5],
+        loads: loadsFor(35),
+        floors: 7,
+      ),
+      config: const ColumnsConfig(floorsPerGroup: 4),
+    );
+    expect(
+      c.converged,
+      isTrue,
+      reason: 'the loop must not refuse a design it can hold',
+    );
+    expect(c.passCount, lessThanOrEqualTo(6));
+    expect(c.cycles.keys.toSet(), {'C5-G2'});
+    final e = c.cycles['C5-G2']!;
+    expect(e.$1, 350, reason: 'C5-G2 alternates between 350 and 400');
+    expect(e.$2, 400);
+    expect(c.heldMm['C5-G2'], 400, reason: 'the larger of the pair is held');
+    expect(c.sectionsMm['C5-G2'], 400);
+  });
 
   test('a light building settles too, and holds nothing short', () {
     final c = convergeColumns(BuildingModel(loads: loadsFor(8)));
@@ -74,6 +93,11 @@ void main() {
   });
 
   test('the held size carries its own demand, so nothing is held short', () {
+    // The 9 x 9 m building at 30 kN/m2 is here for the capacity property only:
+    // it asks for a section past the largest the engine will build, so it is
+    // refused as not converged rather than published as a settled design, and
+    // the check below is that nothing it did publish is short. The refusal
+    // itself is held by column_convergence_refusal_test.
     for (final m in [
       BuildingModel(loads: loadsFor(25)),
       BuildingModel(loads: loadsFor(8)),
@@ -82,7 +106,11 @@ void main() {
       alternatingBuilding(),
     ]) {
       final c = convergeColumns(m);
-      expect(c.converged, isTrue);
+      if (c.atCeiling.isEmpty && c.refused.isEmpty) {
+        expect(c.converged, isTrue);
+      } else {
+        expect(c.converged, isFalse);
+      }
       for (final g in c.design.groups) {
         expect(
           g.bendingUtil,
@@ -127,7 +155,17 @@ void cardTests() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: ColumnScreen(model: alternatingBuilding())),
+      MaterialApp(
+        home: ColumnScreen(
+          model: BuildingModel(
+            xSpans: [3, 5],
+            ySpans: [5, 5],
+            loads: loadsFor(35),
+            floors: 7,
+          ),
+          floorsPerGroup: 4,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -137,7 +175,7 @@ void cardTests() {
       reason: 'the card does not say which groups alternate',
     );
     expect(
-      find.textContaining('C5-G2 (400 / 450 mm)'),
+      find.textContaining('C5-G2 (350 / 400 mm)'),
       findsWidgets,
       reason: 'the card does not name the pair for C5-G2',
     );

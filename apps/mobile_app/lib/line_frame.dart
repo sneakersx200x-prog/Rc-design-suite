@@ -185,14 +185,45 @@ LineFrameMesh buildLineFrame(
   // frame for another building. The caller refuses by name instead.
   if (inputs == null) return null;
   final frameLoads = computeFrameLoads(model, inputs);
+  // The frame stands for the beam that is actually built, so it carries the
+  // load that beam is designed for - the same number the column's own design
+  // reads. The frame-load screen's w is the panel's share alone: it leaves out
+  // the wall on the line and the beam's own weight, and on X2 that is 38.69
+  // kN/m against the 45.99 the beam is designed for, so the frame was analysing
+  // a beam 19 per cent lighter than the one it stood for.
+  //
+  // The live part stays the frame screen's own, because the pattern cases vary
+  // it; the dead part takes the rest, so the two still add to the design load
+  // and a span with its live removed is the dead case of that span.
+  final design = designBeamLineWithLoads(model, line);
+  // A frame solved on a load that does not exist is not a frame: every column
+  // above it is sized on nothing, and the design that comes back looks like an
+  // answer. Refused by name instead, with the input it is missing, because a
+  // null here reaches the convergence loop as "nothing changed" and is read as
+  // a settled design. The result is nullable in this tree, and a beam the
+  // engine will not design is the same refusal, so both arrive here.
+  final designLoad = design?.designLoadKNm;
+
+  if (designLoad == null || !designLoad.isFinite || designLoad <= 0) {
+    throw StateError(
+      'line ${line.name}: the beam has no design load '
+      '(${designLoad == null ? 'it did not design' : designLoad} kN/m). '
+      'The frame stands for the beam that is built, so it cannot be solved on '
+      'nothing. What it is computed from is the line\'s cover period and the '
+      'project\'s concrete and steel: if either is missing, the beam has no '
+      'design and neither has the column above it.',
+    );
+  }
   final dead = <double>[], live = <double>[];
   for (var i = 0; i < line.beams.length; i++) {
     final l = frameLoads.lines.firstWhere(
       (e) => e.name == '${line.name}-${i + 1}',
       orElse: () => frameLoads.lines.first,
     );
-    dead.add(frameLoads.inputs.deadFactor * l.deadKnm);
-    live.add(frameLoads.inputs.liveFactor * l.liveKnm);
+    final liveKnm = frameLoads.inputs.liveFactor * l.liveKnm;
+    live.add(liveKnm);
+    // Checked above: a design load that is null or not positive has thrown.
+    dead.add(designLoad - liveKnm);
   }
   return (dead: dead, live: live);
 }

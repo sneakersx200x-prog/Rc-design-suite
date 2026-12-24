@@ -36,13 +36,18 @@ import 'stirrup_detail.dart';
 // is not the evaluator. The screen opens on the governing row, the one with the
 // highest utilisation of either kind, and every number says what it is.
 class ColumnScreen extends StatefulWidget {
-  const ColumnScreen({super.key, this.model});
+  const ColumnScreen({super.key, this.model, this.floorsPerGroup});
 
   /// The building to design. The app passes nothing and the screen builds its
   /// own from the project's loads; a test passes one whose loads make the loop
   /// alternate between two sizes, so the sentence that names those groups can
   /// be read.
   final BuildingModel? model;
+
+  /// How many floors one column group covers. The app takes the project's own;
+  /// a test sets it to reach a storey grouping the project's floors do not give,
+  /// which is the only way left to drive the loop into an alternation.
+  final int? floorsPerGroup;
 
   @override
   State<ColumnScreen> createState() => _ColumnScreenState();
@@ -117,6 +122,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     overrides: _overrides,
     // The project's concrete and steel, not the engine's 30/400.
     config: ColumnsConfig(
+      floorsPerGroup: widget.floorsPerGroup ?? 3,
       fcu: materialsFromAppState().fcu ?? 30,
       fy: materialsFromAppState().fy ?? 400,
       braceWallsConcrete: _braceWalls,

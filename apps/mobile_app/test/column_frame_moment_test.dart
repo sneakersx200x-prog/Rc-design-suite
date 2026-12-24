@@ -35,12 +35,43 @@ void main() {
     );
   });
 
-  test('every column moment is finite and none exceeds the beam hogging', () {
+  test('every column moment is finite and inside its own line\'s hogging', () {
+    // This used to hold every column's moment, both axes, against X2's
+    // hogging. That was only true while the Y lines carried less than X2 did:
+    // the frame is now loaded with each beam's design load, Y2 and Y3 carry
+    // 54.73 kN/m against X2's 45.99, and their joints get more moment than X2's
+    // hogging, which is correct and says nothing about the frame. A column's
+    // moment about X belongs against the hogging of its X line, and about Y
+    // against its Y line's.
+    final byId = {for (final c in model.columns) c.id: c};
+    double hoggingOf(String name) {
+      final d = designBeamLineWithLoads(
+        model,
+        model.beamLines.firstWhere((l) => l.name == name),
+      );
+      // The line has to design: a beam the engine refuses has no hogging to
+      // hold a column's moment against, and that is a fixture with the wrong
+      // inputs rather than a pass.
+      expect(d, isNotNull);
+      return d!.result.maxHogging.abs();
+    }
+
     for (final g in design.groups) {
+      final c = byId[g.code.split('-').first]!;
+      final xHog = hoggingOf('X${c.j + 1}');
+      final yHog = hoggingOf('Y${c.i + 1}');
       expect(g.mxKNm.isFinite, isTrue);
       expect(g.myKNm.isFinite, isTrue);
-      expect(g.mxKNm, lessThanOrEqualTo(hogging + 1e-6));
-      expect(g.myKNm, lessThanOrEqualTo(hogging + 1e-6));
+      expect(
+        g.mxKNm,
+        lessThanOrEqualTo(xHog + 1e-6),
+        reason: '${g.code} about X against X${c.j + 1}\'s $xHog',
+      );
+      expect(
+        g.myKNm,
+        lessThanOrEqualTo(yHog + 1e-6),
+        reason: '${g.code} about Y against Y${c.i + 1}\'s $yHog',
+      );
     }
   });
 

@@ -53,9 +53,20 @@ class ColumnConvergence {
     required this.maxPasses,
     this.cycles = const {},
     this.heldMm = const {},
+    this.refused = const [],
+    this.atCeiling = const [],
   });
 
   final List<ColumnPass> passes;
+
+  /// Columns the design refused: no frame for their line, so no joint moment,
+  /// so nothing to design on. Named, because a refusal nobody can read is a
+  /// null with a comment on it.
+  final List<String> refused;
+
+  /// Columns that only fit at the largest section the engine will build. A
+  /// section at the cap is a section that failed, not one that settled.
+  final List<String> atCeiling;
 
   /// The design of the last pass. Its moments were computed on [sectionsMm].
   final ColumnsDesign design;
@@ -247,9 +258,25 @@ ColumnConvergence convergeColumns(
     used = adopted;
   }
 
+  // A design that did not happen is not a design that settled. The loop stops
+  // when a pass changes no section, and it read that as convergence. But a
+  // column the design refused keeps the section it was started on, and a
+  // column that only fits at the cap keeps the cap's: neither changes, so
+  // neither moved the loop, and both were published as a settled design. That
+  // is how a tree where nothing was designed reported every column at its
+  // starting 500 mm in one pass.
+  final refused = <String>[...design!.unanalysed];
+  final atCeiling = <String>[
+    for (final e in used.entries)
+      if (e.value >= config.maxDimMm) e.key,
+  ];
+  if (refused.isNotEmpty || atCeiling.isNotEmpty) converged = false;
+
   return ColumnConvergence(
+    refused: refused,
+    atCeiling: atCeiling,
     passes: passes,
-    design: design!,
+    design: design,
     sectionsMm: used,
     converged: converged,
     maxPasses: maxPasses,
