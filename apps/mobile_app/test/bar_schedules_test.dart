@@ -29,7 +29,7 @@ TwoWayDesign _panel() => designTwoWaySolid(
   shortContinuity: 1,
   longContinuity: 1,
   thicknessOverrideMm: 140,
-);
+)!;
 
 /// The rule every row in the set obeys: a number, or a reason.
 void expectRowIsHonest(BarScheduleRow r) {

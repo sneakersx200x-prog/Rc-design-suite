@@ -22,7 +22,7 @@ void main() {
       barMm: 10,
       shortContinuity: 1,
       longContinuity: 1,
-    );
+    )!;
     final doc = SlabDxf(
       design: design,
       coverMm: 20,

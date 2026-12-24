@@ -43,7 +43,7 @@ TwoWayDesign twoWay(double fcu, {double fy = 400}) => designTwoWaySolid(
   shortContinuity: 1,
   longContinuity: 1,
   thicknessOverrideMm: t,
-);
+)!;
 
 void main() {
   // 0.15%, 0.165%, 0.18% of a 1000 x 140 strip.

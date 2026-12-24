@@ -47,7 +47,7 @@ void main() {
       barMm: inputs.barDiameter,
       shortContinuity: 1,
       longContinuity: 0,
-    );
+    )!;
 
     t.view.physicalSize = const Size(595, 842);
     t.view.devicePixelRatio = 1.0;

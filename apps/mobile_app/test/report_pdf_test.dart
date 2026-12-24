@@ -43,7 +43,7 @@ void main() {
       shortContinuity: 1,
       longContinuity: 1,
       thicknessOverrideMm: 140,
-    );
+    )!;
     // The screen reads these same fields (slabs_screen.dart: As, Steel short,
     // Steel long). Printed here so the page and the screen can be compared by
     // number, not by claim.

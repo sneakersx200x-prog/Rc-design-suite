@@ -114,7 +114,7 @@ void main() {
         // equation asks 130.8 and a/35 asks 137.1.
         shortContinuity: 0,
         longContinuity: 2,
-      );
+      )!;
       expect(d.thicknessPath.floorGoverns, isTrue);
       expect(d.thicknessRequired, closeTo(4800 / 35, 1e-9));
       expect(d.thickness, 140);
@@ -134,7 +134,7 @@ void main() {
         barMm: 10,
         shortContinuity: 0,
         longContinuity: 2,
-      );
+      )!;
       final doc = slabReportDoc(
         projectName: 'P',
         inputs: const SlabInputs(

@@ -93,7 +93,7 @@ Map<String, String> _sheets() {
       barMm: 10,
       shortContinuity: 1,
       longContinuity: 1,
-    ),
+    )!,
     coverMm: 20,
     panel: 'S1',
     projectName: 'Guard',

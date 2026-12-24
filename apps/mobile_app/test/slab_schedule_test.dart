@@ -19,7 +19,7 @@ TwoWayDesign _panel() => designTwoWaySolid(
   shortContinuity: 1,
   longContinuity: 1,
   thicknessOverrideMm: 140,
-);
+)!;
 
 void main() {
   test(

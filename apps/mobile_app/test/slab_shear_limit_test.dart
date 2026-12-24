@@ -62,7 +62,7 @@ void main() {
       shortContinuity: 1,
       longContinuity: 1,
       thicknessOverrideMm: 140,
-    );
+    )!;
     expect(light.qcu, closeTo(limit, 1e-9));
 
     final heavy = designTwoWaySolid(
@@ -78,7 +78,7 @@ void main() {
       shortContinuity: 1,
       longContinuity: 1,
       thicknessOverrideMm: 140,
-    );
+    )!;
     expect(heavy.qcu, closeTo(limit, 1e-9));
   });
 }
