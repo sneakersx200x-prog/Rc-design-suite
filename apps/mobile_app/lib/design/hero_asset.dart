@@ -129,8 +129,9 @@ class HeroRotator extends StatefulWidget {
     super.key,
     this.fallback = const IsoFrame(showDimensions: false),
     this.hold = const Duration(seconds: 5),
-    this.fadeOut = const Duration(milliseconds: 200),
-    this.fadeIn = const Duration(milliseconds: 300),
+    this.fadeOut = const Duration(milliseconds: 160),
+    this.dipHold = const Duration(milliseconds: 120),
+    this.fadeIn = const Duration(milliseconds: 240),
     this.startIndex,
     this.plates = HeroPlates.all,
     this.loader,
@@ -141,17 +142,20 @@ class HeroRotator extends StatefulWidget {
   final Widget fallback;
   final Duration hold;
 
-  /// Out and in are not the same length on purpose. The eye reads the darker
-  /// one as a disappearance and the longer one as an arrival, so the pair
-  /// feels like a cut rather than a dissolve.
+  /// The turn: out to black, a beat on black, in from black.
   ///
-  /// The plate goes out to black and the next one comes up from it. A straight
-  /// crossfade was wrong here: the sketch's paper starts at 31% of its height
-  /// while the night plate's black runs to 40%, so half way through, white
-  /// paper sat on top of black and the paper's lower edge cut the building in
-  /// two. Passing through black removes the seam and the ghosting between any
-  /// two plates.
+  /// Out and in are not the same length on purpose — the eye reads the shorter
+  /// one as a disappearance and the longer one as an arrival. The beat between
+  /// them is what makes the turn a cut rather than a fast crossfade: the plate
+  /// is at zero opacity, the next one has not started, and the screen is the
+  /// ground and nothing else.
+  ///
+  /// A straight crossfade was wrong here for a second reason: the sketch's
+  /// paper starts at 31% of its height while the night plate's black runs to
+  /// 40%, so half way through, white paper sat on top of black and the paper's
+  /// lower edge cut the building in two.
   final Duration fadeOut;
+  final Duration dipHold;
   final Duration fadeIn;
 
   /// Overrides the hour-based choice. Used by tests.
@@ -188,6 +192,11 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
   bool _ready = false;
   bool _failed = false;
   bool _visible = true;
+
+  /// The colour actually behind the plate. It stays the plate's own while the
+  /// plate fades out, drops to black at the swap where nothing is visible, and
+  /// comes up to the next plate's colour as that plate rises.
+  late Color _ground = _plate.ground;
   Timer? _timer;
   Timer? _swap;
 
@@ -254,18 +263,51 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
       widget.onPlateChanged?.call(_i);
       return;
     }
+    // 1. the plate goes out, and the type with it.
     setState(() => _visible = false);
     widget.onTurn?.call(false);
     _swap?.cancel();
+    // 2. at zero opacity the picture is swapped. Nothing is visible, so the
+    //    swap cannot be seen and no frame ever holds two plates at once.
     _swap = Timer(widget.fadeOut, () {
       if (!mounted) return;
       setState(() {
         _i = (_i + 1) % widget.plates.length;
-        _visible = true;
+        _ground = HeroPlates.dip;
       });
       widget.onPlateChanged?.call(_i);
-      widget.onTurn?.call(true);
+      // 3. the beat on black, then the next plate rises.
+      _swap = Timer(widget.dipHold, () {
+        if (!mounted) return;
+        setState(() {
+          _visible = true;
+          _ground = _plate.ground;
+        });
+        widget.onTurn?.call(true);
+      });
     });
+  }
+
+  /// A plate whose bands are painted out is clipped to its drawing rather
+  /// than covered: a cover would have to sit on top of the picture, and while
+  /// the plate is fading the black band underneath would show through it as a
+  /// faint rectangle. Clipped, the band is simply not drawn and the ground is
+  /// what is there.
+  Widget _clipped({
+    required double? top,
+    required double? bottom,
+    required double drawnTop,
+    required double drawnHeight,
+    required Widget child,
+  }) {
+    if (top == null || bottom == null) return child;
+    return ClipRect(
+      clipper: _BandClipper(
+        from: drawnTop + top * drawnHeight,
+        to: drawnTop + bottom * drawnHeight,
+      ),
+      child: child,
+    );
   }
 
   @override
@@ -276,12 +318,15 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
       return ColoredBox(color: _plate.ground);
     }
     return AnimatedContainer(
-      duration: widget.fadeIn,
+      // Instant at the swap — nothing is visible there, and a ground that
+      // dawdled would leave a grey wash where the black beat should be. Slow
+      // on the way up, so a white page does not slam in behind its drawing.
+      duration: _visible ? widget.fadeIn : Duration.zero,
       curve: Curves.easeInOut,
       // The turn goes through black, not through the next plate's ground: a
       // white page arriving out of black reads as a cut, and nothing is ever
       // seen dissolving into a shape it does not share.
-      color: _visible ? _plate.ground : HeroPlates.dip,
+      color: _ground,
       child: AnimatedOpacity(
         opacity: _visible ? 1 : 0,
         duration: _visible ? widget.fadeIn : widget.fadeOut,
@@ -297,37 +342,26 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
             return Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(
-                  _plate.asset,
-                  key: ValueKey<int>(_i),
-                  // Whole, never cropped. The plates are 9:16 and a phone is
-                  // closer to 9:20, so `contain` leaves a strip above and
-                  // below — and the strip is painted the plate's own colour,
-                  // so the two meet without a seam. `cover` would instead
-                  // scale the picture up by a fifth and cut the corner
-                  // signature, which is his mark.
-                  fit: BoxFit.contain,
-                  alignment: Alignment.center,
-                  filterQuality: FilterQuality.medium,
-                  errorBuilder: (context, error, stack) => widget.fallback,
+                _clipped(
+                  top: top,
+                  bottom: bottom,
+                  drawnTop: drawnTop,
+                  drawnHeight: drawnHeight,
+                  child: Image.asset(
+                    _plate.asset,
+                    key: ValueKey<int>(_i),
+                    // Whole, never cropped. The plates are 9:16 and a phone is
+                    // closer to 9:20, so `contain` leaves a strip above and
+                    // below — and the strip is the plate's own colour, so the
+                    // two meet without a seam. `cover` would instead scale the
+                    // picture up by a fifth and cut the corner signature,
+                    // which is his mark.
+                    fit: BoxFit.contain,
+                    alignment: Alignment.center,
+                    filterQuality: FilterQuality.medium,
+                    errorBuilder: (context, error, stack) => widget.fallback,
+                  ),
                 ),
-                if (top != null && bottom != null) ...[
-                  // The bands, painted out in the paper's own colour.
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    height: drawnTop + top * drawnHeight,
-                    child: ColoredBox(color: _plate.ground),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: drawnTop + bottom * drawnHeight,
-                    height: box.maxHeight - drawnTop - bottom * drawnHeight,
-                    child: ColoredBox(color: _plate.ground),
-                  ),
-                ],
               ],
             );
           },
@@ -335,4 +369,18 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
       ),
     );
   }
+}
+
+/// Keeps only the strip of a plate that carries the drawing.
+class _BandClipper extends CustomClipper<Rect> {
+  const _BandClipper({required this.from, required this.to});
+
+  final double from;
+  final double to;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, from, size.width, to);
+
+  @override
+  bool shouldReclip(_BandClipper old) => old.from != from || old.to != to;
 }
