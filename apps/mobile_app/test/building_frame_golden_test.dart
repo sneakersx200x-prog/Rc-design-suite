@@ -26,7 +26,7 @@ Future<void> _loadFonts() async {
 }
 
 Widget _wrap(Widget child) {
-  final p = Palette.dark;
+  final p = SheetPalette.dark.asPalette;
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ThemeData(

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens.dart';
+
 // Astruct's design system: the single source of colour, type, spacing, radius
 // and elevation for every screen.
 //
@@ -35,37 +37,14 @@ class Palette {
   final Color success, warning, error, info;
   final Brightness brightness;
 
-  static const light = Palette(
-    background: Color(0xFFF4F6F9),
-    surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFEDF1F5),
-    textPrimary: Color(0xFF172436),
-    textSecondary: Color(0xFF66758A),
-    brand: Color(0xFF2457A6),
-    accent: Color(0xFF19A7A0),
-    border: Color(0xFFE2E8F0),
-    success: Color(0xFF2E7D5B),
-    warning: Color(0xFFB26A00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF2457A6),
-    brightness: Brightness.light,
-  );
+  // One palette, not two. These values used to be a second definition - a
+  // navy and a blue that no screen on the sheet was drawn from - so twenty-one
+  // files painted themselves from one palette and sixty-four from another. The
+  // sheet palette is the source; this reads it through its own [asPalette],
+  // which is the mapping it already carried for blocks drawn inside a sheet.
+  static Palette get light => SheetPalette.light.asPalette;
 
-  static const dark = Palette(
-    background: Color(0xFF111827),
-    surface: Color(0xFF1B2636),
-    surfaceAlt: Color(0xFF243246),
-    textPrimary: Color(0xFFF1F5F9),
-    textSecondary: Color(0xFFA6B3C4),
-    brand: Color(0xFF6D9FEA),
-    accent: Color(0xFF40C5B5),
-    border: Color(0xFF344256),
-    success: Color(0xFF4CAF87),
-    warning: Color(0xFFE0A44A),
-    error: Color(0xFFE5645B),
-    info: Color(0xFF6D9FEA),
-    brightness: Brightness.dark,
-  );
+  static Palette get dark => SheetPalette.dark.asPalette;
 
   static Palette of(Brightness b) => b == Brightness.dark ? dark : light;
 }

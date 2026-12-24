@@ -161,7 +161,13 @@ class SheetPalette {
     textPrimary: ink,
     textSecondary: muted,
     brand: brand,
-    accent: brand,
+    // The one colour that is not from the paper palette. Forty call sites in
+    // fourteen files draw engineering geometry with it, and a drawing needs a
+    // second colour to tell two things apart: it is function, not decoration.
+    // Its value is the one the old screen palette carried, unchanged.
+    accent: brightness == Brightness.dark
+        ? const Color(0xFF40C5B5)
+        : const Color(0xFF19A7A0),
     border: hairline,
     success: pass,
     warning: review,
@@ -171,43 +177,40 @@ class SheetPalette {
   );
 
   static const dark = SheetPalette(
-    ground: Color(0xFF06121F),
-    groundTop: Color(0xFF07172A),
-    groundBottom: Color(0xFF06121F),
-    grid: Color(0x08FFFFFF),
-    ink: Color(0xFFFFFFFF),
-    inkSoft: Color(0xFFC7D4E4),
-    muted: Color(0xFF7E93AA),
-    mutedDeep: Color(0xFF5F7590),
-    hairline: Color(0x1AFFFFFF),
-    card: Color(0xFF0E1A28),
-    fill: Color(0xFFFFFFFF),
-    brand: Color(0xFF2F82FF),
-    review: Color(0xFFC77700),
-    fail: Color(0xFFC0392B),
-    pass: Color(0xFF17794B),
+    ground: Color(0xFF0B0B0A),
+    groundTop: Color(0xFF111110),
+    groundBottom: Color(0xFF060606),
+    grid: Color(0x1FF3F0E8),
+    ink: Color(0xFFF3F0E8),
+    inkSoft: Color(0xFFE7E4DC),
+    muted: Color(0xFFB8B2A6),
+    mutedDeep: Color(0xFF8B8478),
+    hairline: Color(0xFF262421),
+    card: Color(0xFF131312),
+    fill: Color(0xFF1C1B19),
+    brand: Color(0xFFE7E2D6),
+    review: Color(0xFFE0B159),
+    fail: Color(0xFFE4837A),
+    pass: Color(0xFF7FC08F),
     brightness: Brightness.dark,
   );
 
-  /// The light blueprint: the same drawing on paper, the grid and the ink
-  /// inverted, so it reads as the same sheet in daylight. Values stay the
-  /// heaviest thing on the screen: ink on paper, never a grey.
   static const light = SheetPalette(
-    ground: Color(0xFFF2F6FC),
-    groundTop: Color(0xFFF9FBFF),
-    groundBottom: Color(0xFFE7EEF8),
-    grid: Color(0x140C1A2A),
-    ink: Color(0xFF0B1929),
-    inkSoft: Color(0xFF23384F),
-    muted: Color(0xFF52667D),
-    mutedDeep: Color(0xFF73849A),
-    hairline: Color(0x1F0C1A2A),
-    card: Color(0xFFFFFFFF),
-    fill: Color(0xFF0C1A2A),
-    brand: Color(0xFF1E6FF3),
-    review: Color(0xFF8A5200),
-    fail: Color(0xFFA62B1D),
-    pass: Color(0xFF0F6B41),
+    ground: Color(0xFFF4F2ED),
+    groundTop: Color(0xFFFAF8F4),
+    groundBottom: Color(0xFFEDEAE2),
+    grid: Color(0x1F191814),
+    ink: Color(0xFF191814),
+    inkSoft: Color(0xFF252420),
+    muted: Color(0xFF3A3833),
+    mutedDeep: Color(0xFF5A554B),
+    hairline: Color(0xFFDBD5C8),
+    card: Color(0xFFFCFBF8),
+    fill: Color(0xFFE8E4DA),
+    brand: Color(0xFF191814),
+    review: Color(0xFF8A5E10),
+    fail: Color(0xFFA33A2E),
+    pass: Color(0xFF3F7A4F),
     brightness: Brightness.light,
   );
 }
