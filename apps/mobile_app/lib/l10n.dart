@@ -9,6 +9,23 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  'this project has no design load: {0} is not entered. The loads screen takes it, and this row fills itself from the load that results': 'هذا المشروع ليس له حمل تصميم: {0} غير مُدخل. شاشة الأحمال تأخذه، وهذا الصف يمتلئ من الحمل الناتج',
+  'The clause asks for these five. The code cannot check any of them from the model, so each is yours to confirm, and the wording is ': 'البند يطلب هذه الخمسة. الكود لا يستطيع التحقق من أي منها من الموديل، فكل واحدة عليك تأكيدها، والصياغة هي ',
+  'The plan placed {0} off the grid: {1}. They are in the model and drawn in the 3D, and they are not designed on this sheet: no frame carries them. The frames are one plane per grid line, and the beams run on the grid, so no beam reaches these.': 'المسقط وضع {0} خارج الشبكة: {1}. هم في الموديل ومرسومون في ثلاثي الأبعاد، وليسوا مصمَّمين في هذا الجدول: لا إطار يحملهم. الإطارات مستوى واحد لكل خط شبكة، والكمرات تسير على الشبكة، فلا كمرة تصل إليهم.',
+  'Service / factored ratio: {0} — this is the ceiling of Tables!C101, not the ratio of this project\'s loads.': 'نسبة الخدمة إلى التصميم: {0} — هذه سقف Tables!C101، وليست نسبة أحمال هذا المشروع.',
+  'Service / factored ratio: {0} — from this project\'s own loads (ultimate floor load / service floor load).': 'نسبة الخدمة إلى التصميم: {0} — من أحمال هذا المشروع نفسه (حمل الدور النهائي ÷ حمل الدور الخدمي).',
+  'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu is not known: the Loads screen has a box empty, so no panel is designed here': 'غير مُتحقَّق — لا يُستخدم للتصميم النهائي\nwu غير معروف: في شاشة الأحمال خانة فارغة، فلا تُصمَّم بلاطة هنا',
+  'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², the project\'s own design load': 'غير مُتحقَّق — لا يُستخدم للتصميم النهائي\nwu = {0} ك.نيوتن/م²، حمل التصميم الخاص بالمشروع',
+  'Q max at the service load against Q allowable. The allowable is a geotechnical input and the service load is an input, so nothing here is converted.': 'أقصى Q عند حمل الخدمة مقابل Q المسموح. المسموح مُدخل جيوتقني وحمل الخدمة مُدخل، فلا شيء هنا محوَّل.',
+  'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مُخمَّن.',
+  'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضاً: الرفع ظاهرة خدمية.',
+  'A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel for the tension moment, and this engine does not design it: the cap is not checked until that steel is designed or the uplift is removed.': 'خازوق تحت رفع مقداره {0} ك.نيوتن. البند 6-7-5-1-3 يطلب حديداً علوياً لعزم الشد، وهذا المحرك لا يصممه: القاعدة لا تُفحص حتى يُصمَّم ذلك الحديد أو يُزال الرفع.',
+  'the member {0} ends at ({1}, {2}) with no column there: nothing carries that end':
+      'العضو {0} ينتهي عند ({1}, {2}) ولا عمود هناك: لا شيء يحمل هذه النهاية',
+  'not decided: {0} walls meet at ({1}, {2}). Draw the outline through two of them and this line says which.': 'غير محسوم: {0} حوائط تلتقي عند ({1}, {2}). ارسم الحد الخارجي عبر اثنين منها وهذا الخط يقول أيهما.',
+  'not closed: a gap of {0} m between ({1}, {2}) and ({3}, {4})':
+      'غير مغلق: فجوة {0} م بين ({1}, {2}) و ({3}, {4})',
+  'columns from the grid: {0}; the {1} placed on the plan are on grid points, so none was added': 'أعمدة من الشبكة: {0}؛ الـ{1} الموضوعة على المسقط على نقاط الشبكة، فلم يُضف أي منها',
   '{0} of {1} walls are placed on the plan: the rest have no place yet':
       '{0} من {1} حيطة متحطّة على المسقط: الباقي لسه ملهوش مكان',
   'the grid places the columns: a drawn column is not stored yet':
