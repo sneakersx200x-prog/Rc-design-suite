@@ -97,11 +97,11 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .map((x) => x.data ?? '')
         .toList();
-    // The strip names the values...
-    expect(
-      texts.any((s) => s.contains('Not computed') && s.contains('slab cover')),
-      isTrue,
-    );
+    // The strip names the values. It is one line of prose and the names are
+    // chips under it, so the two are found separately; asking one string to
+    // hold both was asking the widget to be a shape it never had.
+    expect(texts.any((s) => s.contains('Not computed')), isTrue);
+    expect(texts.any((s) => s == 'slab cover'), isTrue);
     // ...and the state chip is the input's, not the design's.
     expect(texts.any((s) => s.contains('INVALID INPUT')), isTrue);
     expect(t.takeException(), isNull);
