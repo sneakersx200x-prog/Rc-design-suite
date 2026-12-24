@@ -1020,11 +1020,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
         const SizedBox(width: 8),
         // The floor under the thickness: 80 mm for a slab cast in place under
         // static loads, 120 mm under dynamic or moving loads, which the code does
-        // not define and he switches on himself (cl. 6-2-1-2-2 para 3, p. 6-4).
+        // not define and he switches on himself (cl. 6-2-1-2-1 item 3, p. 6-4).
         _metric(
           tr('Slab min'),
           '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm',
-          '${tr('slab engine')} · cl 6-2-1-2-2 (p.6-4) · ${tr('static loads')}',
+          '${tr('slab engine')} · cl 6-2-1-2-1 item 3 (p.6-4) · ${tr('static loads')}',
         ),
       ],
     );
@@ -1508,7 +1508,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       _condition(
         tr('cl 6-2-1-3-2 · a/divisor'),
         gov == null ? '—' : '${gov.ratioThicknessMm.toStringAsFixed(0)} mm',
-        tr('never below 80 mm (cl 6-2-1-2-2 (p.6-4))'),
+        tr('never below 80 mm (cl 6-2-1-2-1 item 3 (p.6-4))'),
       ),
       _condition(
         tr('cl 4-3-1-3-2 · Eq 4-82'),

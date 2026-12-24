@@ -5,8 +5,8 @@ import 'slab_thickness_path.dart'
         kMinThicknessStaticMm,
         kOneWaySpanDepthDivisor,
         kSpanDepthDivisor;
+import 'slab_thickness_verdict.dart';
 
-// ---------------------------------------------------------------------------
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
 //
 // Coefficients, all from جداول Tables:
@@ -27,7 +27,7 @@ const double kOcNe = 24;
 
 /// The minimum thickness of a solid slab, from the two clauses that set one.
 ///
-/// One-way, cl. 6-2-1-2-2, p. 6-4: L/30 simply supported, L/35 continuous one
+/// One-way, cl. 6-2-1-2-1 item 2, p. 6-4: L/30 simply supported, L/35 continuous one
 /// end, L/40 continuous both ends, on the effective span L, and never under the
 /// absolute minimum of that clause - 80 mm for a slab cast in place under
 /// static loads, 120 mm under dynamic or moving loads.
@@ -63,11 +63,11 @@ class SlabMinThickness {
 
   bool get floorGoverns => absoluteMm >= ratioMm - 1e-9;
 
-  /// True when the floor came from cl. 6-2-1-2-2 on a two-way panel, i.e. the
+  /// True when the floor came from cl. 6-2-1-2-1 on a two-way panel, i.e. the
   /// two-way page gave no floor and another clause's number is standing in.
   bool get floorIsFromOneWayClause => twoWay;
 
-  String get clause => twoWay ? '6-2-1-3-2' : '6-2-1-2-2';
+  String get clause => twoWay ? '6-2-1-3-2' : '6-2-1-2-1 item 2';
   String get page => twoWay ? '6-7, 6-8' : '6-4';
 
   /// The divisor behind the ratio, printed so the number can be checked.
@@ -180,7 +180,11 @@ class PanelResult {
   /// False when the entered thickness is under the minimum. The panel used to
   /// pass this without a check: a 60 mm slab came back with its moments, its
   /// steel and no word about the section being under the code's floor.
-  bool get thicknessOk => minThickness.passes(thickness);
+  bool get thicknessOk => slabThicknessVerdict(
+    thicknessMm: thickness,
+    requiredMm: minThickness.requiredMm,
+    clause: 'cl. 6-2-1-2-2 and the span/depth rule that set it',
+  ).meets;
 
   /// The thickness verdict, naming the required thickness when it fails.
   String get thicknessVerdict => minThickness.verdict(thickness);
