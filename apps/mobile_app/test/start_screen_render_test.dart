@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:astruct/app_version.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
 
@@ -40,8 +41,11 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'ASTRUCT',
       packageName: 'com.astruct.astruct',
-      version: '1.17.1',
-      buildNumber: '24',
+      // The real release, read from the generated file instead of typed here:
+      // a literal in a test is how a picture went out saying v1.0.0 build 1
+      // while the app said 1.17.2 (25). The version has one source.
+      version: kAppVersion,
+      buildNumber: '$kAppBuild',
       buildSignature: '',
       installerStore: null,
     );
