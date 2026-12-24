@@ -778,15 +778,15 @@ class SeismicColumnActions {
   /// module: the storey forces exist, the distribution to the resisting members
   /// does not, and it waits on a frame analysis.
   static const SeismicGate elementActionsGap = SeismicGate(
-    clause: '',
-    page: '',
+    clause: '201 8-7-3-2-3',
+    page: 'p.137',
     printed:
         'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
         'مع الحوائط الصلبة',
     message:
         'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
         '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
-        'بالجساءات الفعلية، وده مش منفّذ.',
+        'بالجساءات الفعلية (٢٠١ ٨-٧-٣-٢-٣ ص.١٣٧)، وده مش منفّذ.',
     codeRefusal: false,
   );
 
