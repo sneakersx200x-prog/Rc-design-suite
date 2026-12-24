@@ -20,9 +20,21 @@
 #         reversed: the footer reads «صفحة رقم: ٩٠-٦» for page 6-90, and clause
 #         6-8-3-2 prints as «٢-٣-٨-٦». Read RTL before trusting a "not found".
 #
-# PAGE ORDER IS NOT MONOTONIC  The scan duplicates and reorders pages: PDF 275 and
-#         277 both print 6-84, PDF 276 and 278 both print 6-85. A printed page
-#         number alone does not identify a PDF page, so this map carries both.
+# PAGE ORDER IS NOT MONOTONIC  The scan duplicates pages: PDF 277 repeats printed
+#         6-84 (same body as PDF 275, footer «صفحة رقم: ٨٤-٦»), and PDF 278 repeats
+#         printed 6-85 (same body as PDF 276, footer «صفحة رقم: ٨٥-٦»). A printed
+#         page number alone does not identify a PDF page, so this map carries both.
+#
+# PAGE OFFSET CHANGES TWICE  +191 from PDF 255 (printed 6-64) through PDF 276
+#         (printed 6-85), then +193 from PDF 279 (printed 6-86) onward, because of
+#         the two duplicate scans. Applying +191 to printed 6-86 lands on PDF 277,
+#         which is the duplicate of 6-84: the reader finds the wrong page and
+#         concludes the clause is missing.
+#         All 445 pages are the same A4 sheet (pdfinfo: 841.92 x 595.32 pt for
+#         273-281; 400 dpi renders every one at 3308 x 4678 px). The duplicates are
+#         re-scans of printed pages, not inserted pages of another size - a report
+#         that called them "extra pages of different size" was reading render
+#         pixels at different dpi, not page geometry.
 #         Duplicated front matter is not specific to this file: the ECP 201 scan
 #         repeats its own preface (its PDF 7 and PDF 9 are the same page).
 #
@@ -40,7 +52,7 @@
 6-4-2 | 6-41 | 232 | clause | المباني المقيدة جانبياً وغير المقيدة جانبياً: four numbered lateral-restraint conditions, and the clause is 6-4-2 itself - the contents page has no 6-4-2-1
 7-3-3-1 | 7-6 | 311 | clause | الحد الأدنى للمسافات بين الأسياخ: the minimum clear spacing between bars
 6-8-2-2-2 | 6-83 | 274 | clause | كمرات الإطارات ذات المطاولية المحدودة: heading on 6-83, items ج/د/ه on 6-84
-6-8-2-2-3 | 6-84 | 277 | clause | أعمدة الإطارات ذات المطاولية المحدودة: link spacing s0, least of 8db, 24d, half the smaller column dimension, 150 mm
+6-8-2-2-3 | 6-84 | 275 | clause | أعمدة الإطارات ذات المطاولية المحدودة: link spacing s0, least of 8db at fy 420 and 6db at fy 500, 24d, half the smaller column dimension, 150 mm; three longitudinal bars minimum on every face (PDF 277 is the duplicate of this page)
 6-8-2-3-1 | 6-86 | 279 | clause | كمرات الإطارات ذات المطاولية الكافية: critical-region links 50 mm first, least of h/4, 8db, 6db for fy 500, 24d, 150 mm; rest of span half the depth or 200 mm
 6-8-3-1 | 6-90 | 283 | clause | المجال
 6-8-3-2 | 6-90 | 283 | clause | الأبعاد الخرسانية: wall thickness not less than 1/10 of the clear storey height in the critical region, figure 6-42
@@ -51,3 +63,8 @@
 6-7 | 6-69 | 260 | clause | الأساسات, heading of the foundations chapter section
 6-9-5 | 6-97 | 290 | clause | تصميم الوصلات ومناطق الارتكاز
 6-65 | 6-92 | 285 | equation | Eq [6-65]: q_umax = 0.9 αc √(fcu/γc) + μ_st fy/γs ≤ 0.55 √(fcu/γc)
+6-8-2-3 | 6-86 | 279 | clause | اشتراطات الإطارات ذات المطاولية الكافية: flat slabs may not be used as part of an adequate-ductility frame
+6-8-2-2-4 | 6-85 | 278 | clause | وصلات الكمرات والأعمدة ذات المطاولية المحدودة: λ = 1.00, splice type (1) of table 6-15, column links continue through the joint
+6-2-1-2 | 6-4 | 195 | clause | البلاطات المصمتة ذات الاتجاه الواحد: definition in two items, the second covers l_a/l_b > 2
+6-2-1-2-1 | 6-4 | 195 | clause | السمك الأدنى: t_min = L/30, L/35, L/40; 80 mm static and 120 mm dynamic loads; table (١٠-٤)
+6-2-1-2-2 | 6-4 | 195 | clause | عزوم الانحناء: continuous-beam analysis on rigid freely-rotating supports, M1 parabolic reduction of negative moments, figure 6-1
