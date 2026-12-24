@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
-
 void main() {
   test('a demo wall gets a bar, a spacing, and at least the area required', () {
     final designs = designWalls(demoWalls, demoWallConfig);
