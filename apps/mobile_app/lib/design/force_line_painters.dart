@@ -263,8 +263,13 @@ class LineStructurePainter extends CustomPainter {
   bool shouldRepaint(LineStructurePainter old) => true;
 }
 
+/// How a diagram's line is drawn. The three actions differ by hue and by stroke,
+/// so a reader who cannot tell the hues apart still reads which curve is which.
+enum DiagramStroke { solid, dashed, dotted }
+
 /// One diagram: a value at every point the solver returned, drawn against the
-/// line's own chainage, with the value written at the point.
+/// line's own chainage, with the value written at the point, and a vertical axis
+/// carrying the scale and the unit.
 class LineDiagramPainter extends CustomPainter {
   LineDiagramPainter({
     required this.points,
@@ -273,8 +278,11 @@ class LineDiagramPainter extends CustomPainter {
     this.markerAtM,
     this.markerValue,
     this.labelEveryPoint = true,
+    this.stroke = DiagramStroke.solid,
     required this.palette,
   });
+
+  final DiagramStroke stroke;
 
   final SheetPalette palette;
 
@@ -296,7 +304,9 @@ class LineDiagramPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final st = _style(palette);
     if (points.isEmpty) return;
-    const padL = 10.0, padR = 10.0, padT = 22.0, padB = 20.0;
+    // The left gutter is the axis: its numbers and its unit sit there, so the
+    // drawing says what its height means without a caption underneath.
+    const padL = 44.0, padR = 12.0, padT = 26.0, padB = 20.0;
     final total = points.last.atM;
     final width = size.width - padL - padR;
     final height = size.height - padT - padB;
@@ -316,6 +326,18 @@ class LineDiagramPainter extends CustomPainter {
       ..color = st.grid
       ..strokeWidth = 1;
     canvas.drawLine(Offset(padL, mid), Offset(padL + width, mid), axis);
+    canvas.drawLine(Offset(padL, padT - 8), Offset(padL, mid + height / 2), axis);
+
+    // The scale: the largest magnitude above the axis, the zero, and the
+    // smallest below it, each with the unit on the top one.
+    final top = _text('+${_num(mag)}', st.soft, 7.5);
+    final zero = _text('0', st.soft, 7.5);
+    final bottom = _text('-${_num(mag)}', st.soft, 7.5);
+    final unitText = _text(unit, st.soft, 7.5);
+    top.paint(canvas, Offset(padL - top.width - 4, padT - 12));
+    zero.paint(canvas, Offset(padL - zero.width - 4, mid - zero.height / 2));
+    bottom.paint(canvas, Offset(padL - bottom.width - 4, mid + height / 2 - bottom.height));
+    if (unit.isNotEmpty) unitText.paint(canvas, Offset(padL - unitText.width - 4, padT - 22));
 
     final path = Path()..moveTo(xOf(points.first.atM), yOf(points.first.value));
     for (final p in points.skip(1)) {
@@ -326,13 +348,19 @@ class LineDiagramPainter extends CustomPainter {
       ..lineTo(xOf(points.first.atM), mid)
       ..close();
     canvas.drawPath(area, Paint()..color = fill.withValues(alpha: 0.16));
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = fill
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round,
-    );
+    final linePaint = Paint()
+      ..color = fill
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    switch (stroke) {
+      case DiagramStroke.solid:
+        canvas.drawPath(path, linePaint);
+      case DiagramStroke.dashed:
+        _dash(canvas, path, linePaint, 7, 4);
+      case DiagramStroke.dotted:
+        _dash(canvas, path, linePaint, 2.2, 4.5);
+    }
 
     // The value at every point the solver returned, and every extreme, written
     // on the drawing. A label that would land on one already written is moved
@@ -383,6 +411,18 @@ class LineDiagramPainter extends CustomPainter {
           canvas,
           Offset((x - t.width / 2).clamp(0.0, size.width - t.width), 2),
         );
+      }
+    }
+  }
+
+  /// A path drawn in dashes or dots: the same geometry, walked in steps.
+  void _dash(Canvas canvas, Path path, Paint paint, double on, double off) {
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        final end = math.min(d + on, metric.length);
+        canvas.drawPath(metric.extractPath(d, end), paint);
+        d = end + off;
       }
     }
   }
