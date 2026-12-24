@@ -786,3 +786,25 @@ heading 6-3-8-6 = 6-8-3-6 «العناصر الإنشائية التي لا تع
 list carries 6-8-1, 6-8-2 and 6-8-3 only - but absence is not proof, so
 walls_engine.dart:624 keeps its 6-8-4-1 as undetermined until the last page of
 section 6-8 is read.
+# ---- RESTORED 24 Dec 14:00 EET ----
+# The note rewrite on this branch dropped these entry lines. A citation the
+# register does not carry is a citation nobody is waiting to read, so they are
+# back verbatim. The 201 entries carry the code because the wind files cite the
+# loads book, not the concrete book.
+4-3-1-3-1-2
+6-8-2-4
+201 7-1-3
+201 7-4-2
+201 7-5-3
+201 7-5-4
+201 7-5-5
+201 7-5-6
+201 7-6-5
+201 7-6-6
+201 7-6-7
+201 7-6-8
+201 7-6-9
+201 7-6-10
+201 7-6-11
+8-7-3-2-3
+201 7-1-4
