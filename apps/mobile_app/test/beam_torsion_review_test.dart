@@ -59,6 +59,11 @@ void main() {
 // moment the slab does not deliver.
 
 void flangeTests() {
+  // The flange is the slab over the beam: 140 mm, the thickness his own sheet
+  // gives it. Without it the section is not a T beam at all - cl 6-3-1-9 (4)
+  // counts a flange only when it is at least half the web, and an unstated
+  // thickness is not a stated one - so the engine designs a rectangle and says
+  // so, and the width limit these tests are about is never reached.
   BeamResult beam({double flange = 0, double limit = 0}) => designBeam(
     width: 250,
     depth: 500,
@@ -74,6 +79,7 @@ void flangeTests() {
     qSupport: 100,
     clearSpanM: 5,
     flangeWidth: flange,
+    flangeThicknessMm: flange > 0 ? 140 : 0,
     flangeLimitMm: limit,
   );
 

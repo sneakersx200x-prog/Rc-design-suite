@@ -15,6 +15,24 @@ import 'app_frame.dart';
 // looks like it was, and a question must not look like a pass.
 
 void main() {
+  // The project's grades, from his sheet (Inputs C27/C28). The app holds no
+  // fallback for f_cu and f_y: a beam designed on grades nobody entered is a
+  // design for another building, so a test that wants a designed row enters
+  // them here.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 400},
+        // The fire period the app transcribes is the two-hour row of table
+        // 2-26. Without it the cover is never checked and the screen blocks
+        // its inputs instead of passing them, which is a different test.
+        'cover': <String, dynamic>{'fireHours': 2},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   Future<void> pumpScreen(WidgetTester tester, BuildingModel m) async {
     tester.view.physicalSize = const Size(360 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3.0;
@@ -113,13 +131,24 @@ void main() {
     expect(find.text('PASS'), findsNothing);
   });
 
-  testWidgets('with no project the screen keeps the app\'s own two hours', (
-    tester,
-  ) async {
-    AppState.instance.project = null;
+  testWidgets('with no fire period on the project the screen blocks, and says '
+      'which input it is missing', (tester) async {
+    // There is no fallback for the fire period either: a cover checked against
+    // a period nobody entered is a cover for another building. The screen says
+    // so and does not pass.
+    AppState.instance.project = Project(
+      name: 'no fire period',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 400},
+      },
+    );
+    addTearDown(() => AppState.instance.project = null);
     final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6]);
     await pumpScreen(tester, m);
-    expect(find.text('PASS'), findsOneWidget);
-    expect(find.text('REVIEW'), findsNothing);
+    expect(find.text('PASS'), findsNothing);
+    expect(
+      find.textContaining('no fire period is set on the project'),
+      findsWidgets,
+    );
   });
 }

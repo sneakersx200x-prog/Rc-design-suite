@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/load_chain.dart';
+import 'package:astruct/project_store.dart';
 import 'package:astruct/load_model.dart';
 
 // The tree, level by level, with every stage's total and the gap between the
@@ -10,6 +12,19 @@ import 'package:astruct/load_model.dart';
 // 2313.54 kN a floor, the same load passes through the beams and the columns,
 // and the soil takes the five floors plus the columns' own weight.
 void main() {
+  // The project's grades, from his sheet (Inputs C27/C28): the app holds no
+  // fallback for f_cu and f_y, and a beam depth read off a design that never
+  // ran is the provisional 700 mm, not this building's section.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'grades',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 400},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
+
   BuildingModel model() => BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],
@@ -42,16 +57,17 @@ void main() {
     final stages = {for (final s in chain.stages) s.name: s};
     // 180 m2 x 12.853 = 2313.54 a floor.
     expect(stages['Slab']!.totalKN, closeTo(11567.7, 1e-6));
-    expect(stages['Beams']!.totalKN, closeTo(13195.2, 1e-6));
-    expect(stages['Columns']!.totalKN, closeTo(13195.2, 1e-6));
+    expect(stages['Beams']!.totalKN, closeTo(12876.45, 1e-6));
+    expect(stages['Columns']!.totalKN, closeTo(12876.45, 1e-6));
     // 12 x 0.25 x 16.729 x 25 = 1254.675.
     expect(stages["Columns' own weight"]!.totalKN, closeTo(1254.675, 1e-6));
-    expect(stages['Footings']!.totalKN, closeTo(14449.875, 1e-6));
-    expect(stages['Soil']!.totalKN, closeTo(14449.875, 1e-6));
+    expect(stages['Footings']!.totalKN, closeTo(14131.125, 1e-6));
+    expect(stages['Soil']!.totalKN, closeTo(14131.125, 1e-6));
     // The first against the last: the columns' own weight, plus the beams'
-    // weight over the five floors (1627.5 = 5 x 325.5), which arrives on the
-    // way.
-    expect(chain.firstToLastKN, closeTo(2882.175, 1e-6));
+    // weight over the five floors (1308.75 = 5 x 261.75, the sections the
+    // design sizes this grid to), which arrives on the way: 1254.675 +
+    // 1308.75 = 2563.425.
+    expect(chain.firstToLastKN, closeTo(2563.425, 1e-6));
     expect(chain.unfoundedBaseKN, closeTo(0, 1e-9));
   });
 
@@ -75,6 +91,6 @@ void main() {
     expect(soil.notComputed, contains('no footing'));
     expect(chain.firstToLastKN, isNull);
     // What the columns take with nothing under them is still named, to the kN.
-    expect(chain.unfoundedBaseKN, closeTo(14449.875, 1e-6));
+    expect(chain.unfoundedBaseKN, closeTo(14131.125, 1e-6));
   });
 }

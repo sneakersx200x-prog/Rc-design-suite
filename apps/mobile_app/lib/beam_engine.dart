@@ -775,17 +775,23 @@ BeamResult designBeam({
   // cl ٤-٢-١-٢-٤-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
-  BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(
-    widthMm: width,
-    effectiveDepthMm: dB,
-    depthMm: depth,
-    fcu: fcu,
-    fy: fy,
-    asFlexMm2: asFlexMm2,
-    flangeWidthMm: flangeWidth,
-    flangeThicknessMm: flangeThicknessMm,
-    mildSteel: mildSteel,
-  );
+  // The minimum is stated on the section the design uses, so it takes the
+  // width the design is on and not the width that was entered: a flange wider
+  // than cl 6-3-1-8 allows is designed at the limit, and a minimum computed on
+  // the entered width would design the same beam twice, at two widths, in one
+  // result. A section that is not a T beam has no flange in its minimum either.
+  BeamMinSteel asMinFor(double asFlexMm2, {double flangeMm = 0}) =>
+      beamAsMinMm2(
+        widthMm: width,
+        effectiveDepthMm: dB,
+        depthMm: depth,
+        fcu: fcu,
+        fy: fy,
+        asFlexMm2: asFlexMm2,
+        flangeWidthMm: flangeMm,
+        flangeThicknessMm: flangeThicknessMm,
+        mildSteel: mildSteel,
+      );
   final q = qSupport * 1000 / (width * dB);
   final sqFc = sqrtOf(fcu / 1.5);
   // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
@@ -935,7 +941,12 @@ BeamResult designBeam({
     final x = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
   }
-  final asMin = asMinFor(asPosFlex);
+  // The minimum is stated on the section the design uses, so it takes the
+  // width the design is on and not the width that was entered: a flange wider
+  // than cl 6-3-1-8 allows is designed at the limit, and a minimum computed on
+  // the entered width would design the same beam twice, at two widths, in one
+  // result. A section that is not a T beam has no flange in its minimum either.
+  final asMin = asMinFor(asPosFlex, flangeMm: flanged ? bf : 0);
   final asMinTotalMm2 = asMin.mm2;
   // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
   // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
