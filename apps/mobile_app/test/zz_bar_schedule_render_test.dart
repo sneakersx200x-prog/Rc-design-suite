@@ -128,7 +128,11 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(appFrame(const PileCapScreen()));
     await t.pumpAndSettle();
-    await t.tap(find.text('REINFORCEMENT'));
+    // The pile cap's bar tab is called BARS: the screen's four tabs are
+    // CHECKS, CAP, BARS and INPUTS (pile_cap_screen.dart), and REINFORCEMENT was
+    // the name it carried before the tabs were shortened. The l10n entry for
+    // the old word is still in lib/l10n.dart with nothing using it.
+    await t.tap(find.text('BARS'));
     await t.pumpAndSettle();
     await t.dragUntilVisible(
       find.text('PC1-T'),
