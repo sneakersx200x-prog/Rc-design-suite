@@ -102,7 +102,7 @@ void main() {
     expect(r.asProvidedPerM, greaterThan(r.asMin));
   });
 
-  test('clear spacing follows cl 7-3-7-1 with no code maximum (cell C270)', () {
+  test('clear spacing follows cl 7-3-3-1 with no code maximum (cell C270)', () {
     expect(r.clearSpacing, closeTo(48.24324324324324, 1e-9));
     expect(clearSpacingOk(r, input), isTrue);
   });

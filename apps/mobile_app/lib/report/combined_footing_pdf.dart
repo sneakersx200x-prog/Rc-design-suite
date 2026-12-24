@@ -451,7 +451,7 @@ class CombinedFootingPdfReport {
                 '${_f(_perMetre(d.barsTop * _barArea(d.i.topBarMm), d.i.widthMm), 0)}',
             'mm²/m',
             '${_f(d.barSpacingTopMm, 1)} mm across the ${_f(d.i.widthMm, 0)} mm width, '
-                '${_f(d.barSpacingTopMm - d.i.topBarMm, 1)} mm clear against the 30 mm cl 7-3-7-1 floor '
+                '${_f(d.barSpacingTopMm - d.i.topBarMm, 1)} mm clear against the 30 mm cl 7-3-3-1 floor '
                 '(the greater of the bar and 1.5 x the 20 mm aggregate); provided '
                 '${_f(d.barsTop * _barArea(d.i.topBarMm), 0)} mm² against '
                 '${_f(d.asTopRequiredMm2, 0)} required',

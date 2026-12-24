@@ -857,7 +857,7 @@ class PileCapResult {
   }
 }
 
-/// The cl 7-3-7-1 clear-spacing floor: the greater of the bar and 1.5 times
+/// The cl 7-3-3-1 clear-spacing floor: the greater of the bar and 1.5 times
 /// the largest aggregate. No code maximum applies to a cap bar; the crack
 /// check holds the upper side.
 bool clearSpacingOk(PileCapResult r, PileCapInput input) =>
@@ -1077,7 +1077,7 @@ PileCapResult designPileCap(PileCapInput input) {
         d.spacingX - input.bottomBarMm,
         'mm',
         note: tr(
-          'cl 7-3-7-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.',
+          'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.',
         ),
       ),
       check(

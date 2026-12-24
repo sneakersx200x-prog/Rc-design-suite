@@ -209,13 +209,30 @@ class WallsEngine {
   /// the outlier - which is why it was lowered even though lowering it takes
   /// 17 percent off the demand on every ductile wall.
   ///
-  /// The citation that came with the old constant was wrong as well: printed
-  /// p.6-92 carries 6-6-8-2-3, a hoop-spacing clause for limited-ductility
-  /// frame columns, with no wall shear equation on it. The 1.25 elsewhere in
-  /// the chapter is three different operations - lambda = 1.25 for beam-column
-  /// joints of adequate ductility (6-8-2-3-6(أ), p.6-97), M_pr = 1.25 times the
-  /// section's maximum moment (figure 6-40, p.6-96), and the 1.25 on the
-  /// reinforcement stress here (p.6-102) - and only the last is this one.
+  /// The citation that came with the old constant was wrong in two ways, and
+  /// the second is the one worth reading. It named a number the print does not
+  /// carry - chapter 6-6 has only 6-6-1 and 6-6-2 - and it put that number on
+  /// printed p.6-92, which carries the shear-wall clauses: 6-8-3-5 there is a
+  /// shear wall's resistance to shear, carrying Eq [6-65]. The rule the old
+  /// note described is a hoop-spacing rule for frame columns, which is a
+  /// **column** clause with no wall shear equation on it. It is named here by
+  /// its subject and not by a number, because a walls file carrying the
+  /// column's number would read as a wall rule citing one - a real number on
+  /// the wrong subject, which is the class of error this note is about.
+  ///
+  /// The 1.25 elsewhere in the chapter is three different operations - M_pr =
+  /// 1.25 times the section's maximum moment (figure 6-40, p.6-96), a lambda =
+  /// 1.25 the old note put on p.6-97 for beam-column joints of adequate
+  /// ductility, and the 1.25 on the reinforcement stress here (p.6-102) - and
+  /// only the last is this one. **p.6-97 is 6-9-5 «تصميم الوصلات ومناطق
+  /// الارتكاز»**, the joint clause, and it is cited for what it is and not for
+  /// the lambda: the register's reading of 6-9-5 records force transfer,
+  /// capacity by analysis or test, and different materials, and no lambda of
+  /// 1.25. No sub-clause is claimed either - this constant is a wall shear
+  /// amplification and the engine transfers no joint forces, so choosing one
+  /// of the three by shape would be the same guess in a smaller place. The
+  /// sub-clause the old note did name was under 6-8-2-3, which has three under
+  /// it, the last on p.6-89, and none of them is a joint rule.
   ///
   /// **What this constant is not.** The clause does not say "multiply the
   /// elastic shear by 1.25". It says the design shear is determined on the

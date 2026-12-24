@@ -602,7 +602,7 @@ class PileCapPdfReport {
               'mm',
               'As ${_f(o.asCrackMm2, 0)} for crack and ${_f(d.asX, 0)} for flexure, '
                   '${_f(o.asProvidedMm2, 0)} provided at ${_f(o.spacingMm, 1)} mm; '
-                  'spacing ${o.clearSpacingOk ? 'clears' : 'fails'} 7-3-7-1, '
+                  'spacing ${o.clearSpacingOk ? 'clears' : 'fails'} 7-3-3-1, '
                   'anchorage ${o.anchorageOk ? 'clears' : 'fails'}',
               o.crackOk && o.clearSpacingOk && o.anchorageOk
                   ? 'WITHIN'
