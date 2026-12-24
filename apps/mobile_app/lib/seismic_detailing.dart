@@ -214,15 +214,20 @@ const DetailingClause adequateColumnClause = DetailingClause(
     DetailingItem(
       item: 'ب',
       text: 'بعد العمود في اتجاه الكمرة ≥ ٢٠ مثل قطر أكبر سيخ ممتد عبر الوصلة',
-      state: DetailingState.missing,
+      state: DetailingState.partial,
+      where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
+      note: 'بيتحسب على الإطار المفرد: بعد العمود مقابل ٢٠ × قطر السيخ، '
+          'وإطار بيقع بيسقط في الحكم. أعمدة المبنى نفسها لسه من غير الفحص ده.',
     ),
     DetailingItem(
       item: 'ج',
       text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > ٠٫٠٤ \u2066A_g f_cu\u2069',
-      state: DetailingState.missing,
-      note: 'الدالة موجودة (seismic_engine.dart:1753 jointCapacity) بس مفيش '
-          'حاجة بتناديها: لا شاشة ولا تقرير ولا محرك تاني. فحص مش بيتحسب '
-          'أحسن من فحص بيتحسب ومش بيتعرض، والاتنين مش منفّذين.',
+      state: DetailingState.partial,
+      where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
+      note: 'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل ١٫٢ ΣM_g على وصلة '
+          'الإطار المفرد، والرقمين بيتطبعوا على الشاشة، وإطار بيقع بيسقط في '
+          'الحكم. اللي لسه مش موجود: نفس الفحص على أعمدة المبنى، لأن مجموع '
+          'مقاومة الأعمدة فوق وتحت كل وصلة مش محسوب في موديل المبنى.',
     ),
   ],
 );

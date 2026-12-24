@@ -25,7 +25,9 @@ import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'frame_joint_checks.dart';
 import 'portal_frame_engine.dart';
+import 'seismic_engine.dart' show DuctilityLevel;
 
 class PortalFrameScreen extends StatefulWidget {
   const PortalFrameScreen({super.key});
@@ -57,6 +59,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   PortalJointType _type = PortalJointType.type1;
   PortalConfinement _faces = PortalConfinement.fourFaces;
   bool _continuous = true;
+  DuctilityLevel? _grade;
 
   List<TextEditingController> get _all => [
     _span,
@@ -146,6 +149,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     jointType: _type,
     confinement: _faces,
     columnContinuous: _continuous,
+    ductility: _grade,
   );
 
   @override
@@ -204,6 +208,17 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         const [true, false],
         (v) => v ? tr('Continuous') : tr('Top storey'),
         (v) => setState(() => _continuous = v),
+      ),
+      _choice<DuctilityLevel?>(
+        tr('Ductility, 6-8-2-1'),
+        _grade,
+        const [null, DuctilityLevel.limited, DuctilityLevel.adequate],
+        (v) => switch (v) {
+          DuctilityLevel.adequate => tr('Adequate'),
+          DuctilityLevel.limited => tr('Limited'),
+          _ => tr('Not stated'),
+        },
+        (v) => setState(() => _grade = v),
       ),
       _field(tr('Beam top bar'), _topBar, 'mm'),
       _field(tr('Beam bottom bar'), _bottomBar, 'mm'),
@@ -337,6 +352,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           d.continuity.coverOk ? tr('Met') : tr('Short'),
           d.continuity.coverOk,
         ),
+        SectionLabel('6-8-2-3-2 · THE COLUMN AT THE JOINT', trailing: 'CODE, p.6-87'),
+        for (final c in d.jointChecks) _check(c),
         const SizedBox(height: 8),
         _note(_verdictAr(d), stateColour),
         _note(
@@ -358,6 +375,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// computed, so the sentence the engineer reads is the sentence the rows
   /// above it add up to - and so it names the next move, not only the failure.
   String _verdictAr(PortalFrameDesign d) {
+    final jointFailures = frameJointFailures(d.jointChecks);
+    if (jointFailures.isNotEmpty) {
+      final f = jointFailures.first;
+      return 'بند ٦-٨-٢-٣-٢ (${f.item}): ${f.text} — ${f.valueLine}. '
+          'ده شرط على القطاع نفسه، والحديد مش بيصلحه.';
+    }
     if (!d.joint.passes) {
       return 'قص الوصلة ${d.joint.qUjhKN.toStringAsFixed(1)} كN أكبر من '
           '${d.joint.qUjmaxKN.toStringAsFixed(1)} كN اللي الوصلة بتشيلها، '
@@ -554,6 +577,45 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           word,
           style: _style(10.5, ok ? context.palette.pass : context.palette.fail),
         ),
+      ],
+    ),
+  );
+
+  /// One row of 6-8-2-3-2: the letter and what it asks, the number against the
+  /// number, and the line that says why. A row with no verdict wears its own
+  /// word, never a tick.
+  Widget _check(FrameJointCheck c) => Padding(
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '(${c.item}) ${c.text}',
+                style: _style(10, context.palette.muted),
+              ),
+            ),
+            Text(
+              switch (c.state) {
+                FrameJointCheckState.passed => c.valueLine,
+                FrameJointCheckState.failed => c.valueLine,
+                FrameJointCheckState.notAsked => tr('not asked'),
+                FrameJointCheckState.notComputed => tr('not computed'),
+              },
+              style: _style(
+                10.5,
+                switch (c.state) {
+                  FrameJointCheckState.passed => context.palette.pass,
+                  FrameJointCheckState.failed => context.palette.fail,
+                  _ => context.palette.muted,
+                },
+              ),
+            ),
+          ],
+        ),
+        Text(c.note, style: _style(9, context.palette.inkSoft)),
       ],
     ),
   );

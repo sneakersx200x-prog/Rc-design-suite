@@ -32,7 +32,9 @@ import 'dart:math' as math;
 import 'beam_engine.dart';
 import 'column_interaction.dart';
 import 'development_length.dart';
+import 'frame_joint_checks.dart';
 import 'frame_solver.dart';
+import 'seismic_engine.dart' show DuctilityLevel;
 
 /// Which of the two joint types of 6-6-1 this frame is.
 ///
@@ -90,6 +92,7 @@ class PortalFrameInput {
     this.topBarMm = 16,
     this.bottomBarMm = 16,
     this.stirrupMm = 8,
+    this.ductility,
   });
 
   /// The bay, centre line to centre line, in metres.
@@ -127,6 +130,12 @@ class PortalFrameInput {
   /// The beam's bars.
   final double topBarMm, bottomBarMm, stirrupMm;
 
+  /// The ductility grade the frame is declared at, when it is part of a
+  /// seismic-resisting frame. Null is the engineer not having said, and then
+  /// 6-8-2-3-2 is not asked: the clause is the adequate grade's, and a frame
+  /// nobody declared is not a frame of that grade. Not asked is not a pass.
+  final DuctilityLevel? ductility;
+
   /// The load the frame carries, kN/m.
   double get totalKNm => deadKNm + liveKNm;
 
@@ -152,6 +161,7 @@ class PortalFrameInput {
     double? topBarMm,
     double? bottomBarMm,
     double? stirrupMm,
+    DuctilityLevel? ductility,
   }) => PortalFrameInput(
     spanM: spanM ?? this.spanM,
     heightM: heightM ?? this.heightM,
@@ -174,6 +184,7 @@ class PortalFrameInput {
     topBarMm: topBarMm ?? this.topBarMm,
     bottomBarMm: bottomBarMm ?? this.bottomBarMm,
     stirrupMm: stirrupMm ?? this.stirrupMm,
+    ductility: ductility ?? this.ductility,
   );
 }
 
@@ -433,6 +444,7 @@ class PortalFrameDesign {
     required this.columnFix,
     required this.joint,
     required this.continuity,
+    required this.jointChecks,
     required this.verdict,
     required this.reason,
   });
@@ -453,6 +465,11 @@ class PortalFrameDesign {
   final PortalJointDesign joint;
   final PortalContinuityDesign continuity;
 
+  /// 6-8-2-3-2 on this joint, row by row, each with its own two numbers. Empty
+  /// of failures is not a pass: a row the clause did not ask and a row whose
+  /// input is missing are both rows without a verdict, and they say so.
+  final List<FrameJointCheck> jointChecks;
+
   /// WORKING, REVIEW or FAIL, in the words the rest of the app uses.
   final String verdict;
   final String reason;
@@ -466,10 +483,17 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final columnFix = _columnFix(input, analysis, column);
   final joint = _designJoint(input, beam, analysis);
   final continuity = _designContinuity(input, beam);
+  final jointChecks = _jointChecks(input, analysis, beam, columnFix);
 
   var verdict = 'WORKING';
   var reason = 'every check ran and passed';
-  if (!joint.passes) {
+  final jointFailures = frameJointFailures(jointChecks);
+  if (jointFailures.isNotEmpty) {
+    final f = jointFailures.first;
+    verdict = 'FAIL';
+    reason =
+        '6-8-2-3-2 (${f.item}): ${f.text} — ${f.valueLine}';
+  } else if (!joint.passes) {
     verdict = 'FAIL';
     reason =
         'the joint shear ${joint.qUjhKN.toStringAsFixed(1)} kN is over what the '
@@ -519,6 +543,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
     columnFix: columnFix,
     joint: joint,
     continuity: continuity,
+    jointChecks: jointChecks,
     verdict: verdict,
     reason: reason,
   );
@@ -694,6 +719,47 @@ ColumnSectionInput _columnSection(
   barDiaMm: input.columnBarMm,
   fcu: input.fcu,
   fy: input.fy,
+);
+
+/// The beam's hogging capacity at the joint, kN.m: the steel the beam engine
+/// designed, read back through the same stress block it designed with
+/// (f_cd = 0.67 f_cu / 1.5, f_yd = f_y / 1.15, the constants at
+/// beam_engine.dart:489). A capacity computed on a different block from the
+/// design would be a second opinion, not the section's strength.
+double _beamHoggingCapacityKNm(PortalFrameInput input, BeamResult b) {
+  final fcd = 0.67 * input.fcu / 1.5;
+  final fyd = input.fy / 1.15;
+  final as = b.asNegLeft;
+  if (as <= 0 || fcd <= 0) return 0.0;
+  final a = as * fyd / (fcd * input.beamWidthMm);
+  return as * fyd * (b.dTop - a / 2) / 1e6;
+}
+
+/// 6-8-2-3-2 on this frame's joint. The column above the joint is only in the
+/// model when the frame is a top storey's; when the column runs on, its
+/// capacity is a number this single-storey model does not have, and the row
+/// says that instead of adding the same column twice.
+List<FrameJointCheck> _jointChecks(
+  PortalFrameInput input,
+  PortalAnalysis a,
+  BeamResult beam,
+  PortalColumnFix columnFix,
+) => frameJointChecks(
+  grade: input.ductility,
+  columnLeastMm: math.min(input.columnWidthMm, input.columnDepthMm),
+  columnLargestMm: math.max(input.columnWidthMm, input.columnDepthMm),
+  columnDepthAlongBeamMm: input.columnDepthMm,
+  largestBeamBarThroughJointMm: input.topBarMm,
+  // One bay: the beam frames into the joint from one side, so the sum of the
+  // beams' capacities at this joint is the one beam's.
+  beamCapacitiesKNm: [_beamHoggingCapacityKNm(input, beam)],
+  columnCapacityBelowKNm: columnFix.momentCapacityKNm,
+  // A top storey's joint has no column above it: zero is the sum's own
+  // arithmetic. A continuous column is a column this model does not carry.
+  columnCapacityAboveKNm: input.columnContinuous ? null : 0.0,
+  axialKN: a.columnAxialKN,
+  grossAreaMm2: input.columnWidthMm * input.columnDepthMm,
+  fcu: input.fcu,
 );
 
 PortalJointDesign _designJoint(
