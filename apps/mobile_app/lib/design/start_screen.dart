@@ -11,12 +11,14 @@
 // claim that can be wrong is worse than a dash: when the platform does not
 // answer, the line reads a dash.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n.dart';
+import 'building_mark.dart';
 import 'mark_a.dart';
 import 'tokens.dart';
 
@@ -51,6 +53,10 @@ class _StartScreenState extends State<StartScreen>
     duration: _introLength,
   );
   bool _play = false;
+
+  /// True once the opening has finished. Before that the opening draws the
+  /// mark itself, so the screen underneath must not draw a second one.
+  bool _settled = false;
 
   /// The installed version, or null until the platform answers.
   ({String version, String build})? _installed;
@@ -108,6 +114,8 @@ class _StartScreenState extends State<StartScreen>
       palette: p,
       installed: _installed,
       onStart: widget.onStart,
+      showMark: !_play || _settled,
+      settled: _settled || !_play,
     );
 
     if (!_play) {
@@ -127,11 +135,18 @@ class _StartScreenState extends State<StartScreen>
             child: IgnorePointer(
               child: AnimatedBuilder(
                 animation: _intro,
-                builder: (context, _) => _Opening(
-                  t: _intro.value,
-                  palette: p,
-                  letterBox: _Content.letterBox(context),
-                ),
+                builder: (context, _) {
+                  if (_intro.isCompleted && !_settled) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) setState(() => _settled = true);
+                    });
+                  }
+                  return _Opening(
+                    t: _intro.value,
+                    palette: p,
+                    letterBox: _Content.letterBox(context),
+                  );
+                },
               ),
             ),
           ),
@@ -148,11 +163,19 @@ class _Content extends StatelessWidget {
     required this.palette,
     required this.installed,
     this.onStart,
+    this.showMark = true,
+    this.settled = false,
   });
 
   final SheetPalette palette;
   final ({String version, String build})? installed;
   final VoidCallback? onStart;
+
+  /// False while the opening is drawing the mark itself.
+  final bool showMark;
+
+  /// True once the opening has finished and the mark may turn over.
+  final bool settled;
 
   /// Where the letter sits: 180 x 210, its centre at 42% of the screen's
   /// height. The opening is laid out on the same box, so the drawing opens
@@ -181,7 +204,13 @@ class _Content extends StatelessWidget {
             top: box.top,
             width: box.width,
             height: box.height,
-            child: const MarkAView(width: 180),
+            child: !showMark
+                ? const SizedBox.shrink()
+                : _SwitchingMark(
+                    palette: p,
+                    started: settled,
+                    onStart: onStart,
+                  ),
           ),
           Positioned(
             left: 24,
@@ -370,11 +399,6 @@ class _Opening extends StatelessWidget {
       0.5,
       curve: Curves.easeInOutCubic,
     ).transform(t.clamp(0.0, 0.5) / 0.5);
-    final back = const Interval(
-      0.5,
-      1,
-      curve: Curves.easeOutCubic,
-    ).transform(((t - 0.5) / 0.5).clamp(0.0, 1.0));
 
     final theta = turn * math.pi / 2;
     final squash = math.cos(theta).abs();
@@ -383,7 +407,9 @@ class _Opening extends StatelessWidget {
     // The squash returns as the mark comes back round, and the stroke grows
     // from the letter's hairline to the icon's weight over the same interval.
     final squashNow = t <= 0.5 ? squash.clamp(0.008, 1.0) : 1.0;
-    final weight = MarkA.stroke + (MarkA.iconStroke - MarkA.stroke) * back;
+    // The mark comes back as itself: the opening ends on the letter, not on a
+    // second, heavier version of it.
+    final weight = MarkA.stroke;
 
     return Stack(
       children: [
@@ -438,4 +464,166 @@ class _MarkWeightPainter extends CustomPainter {
       old.color != color ||
       old.strokeWidth != strokeWidth ||
       old.squash != squash;
+}
+
+/// The mark at rest, turning over every three seconds between the letter and
+/// the building it is a drawing of.
+///
+/// The cycle is 3000 ms: the mark still for 900, a 600 turn, the other drawing
+/// still for 900, a 600 turn. The turn is the opening's own - the same axis, the
+/// same `cos θ` squash, the same lean to three degrees and back - and it is
+/// split the way a turn is: the drawing on show collapses to a line over the
+/// first 300 ms, and the next one opens out of that line over the second 300.
+///
+/// The tile behind the mark does not move. Only what is inside it turns.
+///
+/// It runs on this screen only, it stops the moment he presses the button, and
+/// with the system's animations off there is no turn and no alternation at all:
+/// the mark is simply the letter, still.
+class _SwitchingMark extends StatefulWidget {
+  const _SwitchingMark({
+    required this.palette,
+    required this.started,
+    this.onStart,
+  });
+
+  final SheetPalette palette;
+
+  /// The opening has settled, so the alternation may begin.
+  final bool started;
+
+  final VoidCallback? onStart;
+
+  @override
+  State<_SwitchingMark> createState() => _SwitchingMarkState();
+}
+
+class _SwitchingMarkState extends State<_SwitchingMark>
+    with SingleTickerProviderStateMixin {
+  static const Duration _cycle = Duration(milliseconds: 3000);
+
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: _cycle,
+  );
+  bool _running = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _maybeStart();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SwitchingMark old) {
+    super.didUpdateWidget(old);
+    if (widget.started && !old.started) _maybeStart();
+  }
+
+  void _maybeStart() {
+    if (!widget.started || _running) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    _running = true;
+    _clock.repeat();
+  }
+
+  void _stop() {
+    _running = false;
+    _clock.stop();
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  /// The turn's angle at [ms] into the cycle, in radians, and which drawing is
+  /// on show. One function for both so the swap and the angle cannot disagree.
+  static ({double theta, bool building}) _stateAt(double ms) {
+    const still = 900.0, turn = 600.0;
+    final p = ms % 3000.0;
+    double ramp(double x) {
+      final v = (x / 300.0).clamp(0.0, 1.0);
+      // easeInOutCubic on the way out, easeOutCubic on the way in.
+      return x < 300
+          ? (v < 0.5 ? 4 * v * v * v : 1 - math.pow(-2 * v + 2, 3) / 2)
+                .toDouble()
+          : Curves.easeOutCubic.transform(v);
+    }
+
+    if (p < still) return (theta: 0, building: false);
+    if (p < still + turn / 2) {
+      return (theta: math.pi / 2 * ramp(p - still), building: false);
+    }
+    if (p < still + turn) {
+      return (
+        theta: math.pi / 2 * (1 - ramp(p - still - turn / 2)),
+        building: true,
+      );
+    }
+    final q = p - (still + turn);
+    if (q < still) return (theta: 0, building: true);
+    if (q < still + turn / 2) {
+      return (theta: math.pi / 2 * ramp(q - still), building: true);
+    }
+    if (q < still + turn) {
+      return (
+        theta: math.pi / 2 * (1 - ramp(q - still - turn / 2)),
+        building: false,
+      );
+    }
+    return (theta: 0, building: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'ASTRUCT',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          _stop();
+          widget.onStart?.call();
+        },
+        child: SizedBox(
+          width: 200,
+          height: 200,
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _clock,
+              builder: (context, _) {
+                final state = _stateAt(_clock.value * 3000);
+                final squash = math.cos(state.theta).abs().clamp(0.008, 1.0);
+                final tilt = -3.0 * math.sin(state.theta);
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.0012)
+                    ..rotateZ(tilt * math.pi / 180),
+                  child: Transform.scale(
+                    scaleX: squash,
+                    child: SizedBox(
+                      width: 117,
+                      height: 136,
+                      child: state.building
+                          ? BuildingMarkView(
+                              width: 117,
+                              color: widget.palette.brand,
+                            )
+                          : MarkAView(
+                              width: 117,
+                              color: widget.palette.brand,
+                              strokeWidth: MarkA.stroke,
+                            ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

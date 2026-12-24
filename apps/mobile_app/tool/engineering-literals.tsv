@@ -522,3 +522,4 @@ design/start_screen.dart	3.0	1	bare
 design/start_screen.dart	0.0	1	bare
 design/start_screen.dart	1.0	1	bare
 design/start_screen.dart	0.008	1	spec:00_intro_motion.md sx = max(cos theta, 0.008), the letter edge on is a line and not a zero-width nothing
+design/start_screen.dart	300	1	spec:00_intro_motion.md: the turn is 600 ms split in two, 300 to collapse and 300 to open

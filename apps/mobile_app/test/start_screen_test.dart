@@ -8,6 +8,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/design/building_mark.dart';
 import 'package:astruct/design/mark_a.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
@@ -79,6 +80,72 @@ void main() {
     });
   });
 
+  group('the mark at rest', () {
+    test('the building is ruled in the mark own design box', () {
+      final segs = buildingSegments();
+      expect(segs.length, 18);
+      for (final (a, b) in segs) {
+        for (final p in [a, b]) {
+          expect(p.dx, greaterThanOrEqualTo(0));
+          expect(p.dx, lessThanOrEqualTo(MarkA.design.width));
+          expect(p.dy, greaterThanOrEqualTo(0));
+          expect(p.dy, lessThanOrEqualTo(MarkA.design.height));
+        }
+      }
+    });
+
+    test('the two columns stand on the ground', () {
+      final columns = buildingSegments().take(2).toList();
+      for (final (a, b) in columns) {
+        expect(a.dx, b.dx);
+        expect(b.dy, 198);
+      }
+    });
+  });
+
+  group('the mark turning over', () {
+    testWidgets('letter, then building, three seconds apart', (tester) async {
+      StartIntro.playedThisRun = true;
+      await tester.pumpWidget(_screen(playIntro: false));
+      await tester.pump();
+      expect(find.byType(MarkAView), findsOneWidget);
+      expect(find.byType(BuildingMarkView), findsNothing);
+      // 900 still, 600 turn, 900 still, 600 turn: the building is on show from
+      // 1200 to 2700 of the cycle.
+      await tester.pump(const Duration(milliseconds: 1300));
+      expect(find.byType(BuildingMarkView), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.byType(MarkAView), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('with animations off it never turns', (tester) async {
+      StartIntro.playedThisRun = true;
+      await tester.pumpWidget(
+        _screen(playIntro: false, disableAnimations: true),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.byType(MarkAView), findsOneWidget);
+      expect(find.byType(BuildingMarkView), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('pressing the button stops it', (tester) async {
+      StartIntro.playedThisRun = true;
+      var started = 0;
+      await tester.pumpWidget(
+        _screen(onStart: () => started++, playIntro: false),
+      );
+      await tester.pump();
+      await tester.tap(find.text('ابدأ تصميم'));
+      expect(started, 1);
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.byType(BuildingMarkView), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  });
+
   group('the screen', () {
     testWidgets('the button works from the first frame, mid opening', (
       tester,
@@ -120,7 +187,7 @@ void main() {
     ) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 60));
       // A test process has no installed package, so the screen must not claim a
       // version it was never told.
       expect(find.text('—'), findsOneWidget);
@@ -132,7 +199,7 @@ void main() {
     ) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 60));
       final dash = tester.getCenter(find.text('—'));
       final size = tester.getSize(find.byType(StartScreen));
       expect(dash.dx, greaterThan(size.width * 0.6));
