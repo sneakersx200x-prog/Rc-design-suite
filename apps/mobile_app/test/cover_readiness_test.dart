@@ -93,6 +93,14 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(const MaterialApp(home: BeamsScreen()));
     await t.pumpAndSettle();
+    // The strip names the first input and folds the rest behind a tap, so the
+    // names are only in the tree once it is open. The finder is the strip's own
+    // header, not a line's wording, so a change of wording does not break it.
+    final strip = find.textContaining('Not computed');
+    if (strip.evaluate().isNotEmpty) {
+      await t.tap(strip.first);
+      await t.pumpAndSettle();
+    }
     final texts = t
         .widgetList<Text>(find.byType(Text))
         .map((x) => x.data ?? '')
