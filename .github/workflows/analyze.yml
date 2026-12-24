@@ -17,7 +17,11 @@ permissions:
 
 concurrency:
   group: analyze-${{ github.ref }}
-  cancel-in-progress: true
+  # A run that is cancelled prints no number. Ten pushes in an hour meant ten
+  # cancelled runs and no result at all, so a push now waits its turn instead of
+  # killing the run in front of it: the running job finishes and reports, and
+  # the newest push follows it.
+  cancel-in-progress: false
 
 jobs:
   analyze:
