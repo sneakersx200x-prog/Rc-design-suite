@@ -4,13 +4,15 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'loads_fixture.dart';
+
 // A fresh install has to reach a number. These hold the two halves of that:
 // the project's own geometry drives the model, and the beams screen computes
 // from it with no workbook anywhere.
 
 void main() {
   setUp(() {
-    AppState.instance.project = Project(
+    final p = Project(
       name: 'his building',
       modules: {
         'model': {
@@ -18,10 +20,14 @@ void main() {
           'ySpans': [7.0, 7.0],
           'floors': 3,
           'storeyHeightM': 3.0,
-          'designLoadKnm2': 12.0,
         },
       },
     );
+    // A project is handed loads, not a design load: the design load is their
+    // own factored result, and the screen refuses to design on a number it was
+    // handed instead. 12 kN/m2 is what these inputs produce.
+    putLoadsFor(p, 12.0);
+    AppState.instance.project = p;
   });
 
   tearDown(() => AppState.instance.project = null);
@@ -46,7 +52,9 @@ void main() {
   testWidgets(
     'a project with no geometry still opens on the default building',
     (tester) async {
-      AppState.instance.project = Project(name: 'empty');
+      final empty = Project(name: 'empty');
+      putLoadsFor(empty, 10.0);
+      AppState.instance.project = empty;
       tester.view.physicalSize = const Size(900, 3000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
