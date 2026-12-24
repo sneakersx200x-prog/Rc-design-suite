@@ -13,6 +13,7 @@ import 'pending_clauses_mark.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
+import 'design/beam_drawings.dart';
 import 'design/continuous_beam_diagrams.dart';
 import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
@@ -513,6 +514,26 @@ class BeamLineScreen extends StatelessWidget {
                 ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
                 : 'not sized',
           ),
+          // The numbers above say 250 x 600 and 982 mm2; the section says what
+          // that looks like, in the same screen and from the same design. The
+          // drawing was written and tested and lived in its own file, so the
+          // beam - the element the whole app is for - showed a table and no
+          // section. A number a reader cannot see is a number he has to
+          // reconstruct in his head before he can check it.
+          if (d.depthMm > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: SizedBox(
+                height: 170,
+                child: BeamSectionDrawing(
+                  widthMm: d.widthMm,
+                  depthMm: d.depthMm,
+                  asBottomMm2: d.asPosMm2,
+                  asTopMm2: d.asNegMm2 < d.asMinMm2 ? d.asMinMm2 : d.asNegMm2,
+                  stirrupMm: d.stirrupBarMm,
+                ),
+              ),
+            ),
           _line(
             context.palette,
             'Design moment',

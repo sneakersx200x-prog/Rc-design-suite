@@ -133,6 +133,17 @@ def literal_rows():
                 literal = m.group(1)
                 if literal in BENIGN:
                     continue
+                # A number inside a clause or equation reference is a citation,
+                # not a decision: "the lesser of [4-46-a] to [4-46-c]" decides
+                # with the phrase, and 46 is the number of the clause it cites.
+                # Reading it as a decision asked the ledger to justify a clause
+                # number, which is the register's job, not the ledger's.
+                before = code[: m.start()]
+                after = code[m.end() :]
+                # Both sides, not either: `4-46-a` is a reference, while
+                # `600-56` is arithmetic and 56 is still a number to source.
+                if re.search(r'\d-$', before) and re.match(r'-[a-z]', after):
+                    continue
                 rows.append({
                     'file': rel,
                     'literal': literal,
