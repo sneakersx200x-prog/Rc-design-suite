@@ -92,7 +92,11 @@ class WindGate {
 /// through [validityGate] or [columnSelector], and neither table can borrow the
 /// other's behaviour by accident because the behaviour is named at the call.
 class DSqrtQCheck {
-  const DSqrtQCheck({required this.dM, required this.qKnm2, required this.product});
+  const DSqrtQCheck({
+    required this.dM,
+    required this.qKnm2,
+    required this.product,
+  });
 
   factory DSqrtQCheck.of({required double dM, required double qKnm2}) =>
       DSqrtQCheck(dM: dM, qKnm2: qKnm2, product: dM * math.sqrt(qKnm2));
@@ -155,7 +159,9 @@ class DSqrtQCheck {
 
 /// The chimney's height over its diameter against the top of the table.
 WindGate chimneyHdGate(double hd) => WindGate(
-  code: hd > chimneyHdTop + 1e-9 ? 'CHIMNEY_HD_ABOVE_TABLE' : 'CHIMNEY_HD_IN_TABLE',
+  code: hd > chimneyHdTop + 1e-9
+      ? 'CHIMNEY_HD_ABOVE_TABLE'
+      : 'CHIMNEY_HD_IN_TABLE',
   what: 'h/d = ${hd.toStringAsFixed(2)} against the printed 1, 7 and 25',
   passed: hd <= chimneyHdTop + 1e-9 && hd > 0,
   why:
@@ -172,8 +178,10 @@ WindGate vaultRatioGate(double ratio) => WindGate(
   code: ratio > vaultRatioTop + 1e-9
       ? 'VAULT_RATIO_ABOVE_TABLE'
       : 'VAULT_RATIO_IN_TABLE',
-  what: 'rise/span = ${ratio.toStringAsFixed(3)} against the printed 0.1 to 0.6',
-  passed: ratio >= vaultRows.first.ratio - 1e-9 && ratio <= vaultRatioTop + 1e-9,
+  what:
+      'rise/span = ${ratio.toStringAsFixed(3)} against the printed 0.1 to 0.6',
+  passed:
+      ratio >= vaultRows.first.ratio - 1e-9 && ratio <= vaultRatioTop + 1e-9,
   why:
       'table (7-8) prints rows from 0.1 to 0.6 and stops. A ratio outside them '
       'has no coefficient in the code',
@@ -243,7 +251,8 @@ WindGate fenceDhGate(double dOverH) {
   if (dOverH > 10 || (dOverH - 10).abs() <= 1e-9) {
     return WindGate(
       code: 'FENCE_DH_PRINTED',
-      what: 'd/h = ${dOverH.toStringAsFixed(3)}, the printed point or the '
+      what:
+          'd/h = ${dOverH.toStringAsFixed(3)}, the printed point or the '
           'bucket above it',
       passed: true,
       why: 'the figure prints d/h = 10 and a separate value for over 10',
@@ -262,7 +271,8 @@ WindGate fenceDhGate(double dOverH) {
         'screen shows',
     clause: 'figure (7-7)',
     page: '7-96',
-    effect: 'nothing: the coefficient is read between the two printed points '
+    effect:
+        'nothing: the coefficient is read between the two printed points '
         'and the reading says which two',
     blocks: false,
   );
@@ -273,11 +283,11 @@ WindGate canopySlopeGate(double slopeDeg) => WindGate(
   code: slopeDeg > canopySlopeTopDeg + 1e-9
       ? 'CANOPY_SLOPE_ABOVE_TABLE'
       : 'CANOPY_SLOPE_IN_TABLE',
-  what: 'slope = ${slopeDeg.toStringAsFixed(1)} degrees against the printed '
+  what:
+      'slope = ${slopeDeg.toStringAsFixed(1)} degrees against the printed '
       '0-10, 20 and 30',
   passed: slopeDeg >= 0 && slopeDeg <= canopySlopeTopDeg + 1e-9,
-  why:
-      'table (7-9) stops at 30 degrees and prints no coefficient above it',
+  why: 'table (7-9) stops at 30 degrees and prints no coefficient above it',
   clause: 'table (7-9)',
   page: '7-101',
   effect: 'C_f for the canopy',

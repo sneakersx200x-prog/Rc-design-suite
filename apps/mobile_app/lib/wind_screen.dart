@@ -1,0 +1,919 @@
+// The wind page: the inputs the chapter needs, the path they produce, and the
+// refusals that stand where a number would have been.
+//
+// Every input starts empty. There is no default anywhere on this screen, not a
+// city, not an exposure, not a C_s of 1.00, because a default is a number the
+// engineer did not enter and cannot see. An input that is missing is printed
+// with the reason the chapter needs it, in the engine's own words and where the
+// number would have been.
+//
+// The rows come from lib/wind_card.dart, which the report prints as well, so a
+// caveat on this screen is on the paper and a number on the paper was computed
+// here.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+import 'number_input.dart';
+import 'wind_card.dart';
+import 'wind_engine.dart';
+import 'wind_special.dart';
+import 'wind_tables.dart';
+
+/// Which special case the page is showing. None is the ordinary building, and
+/// the special cases do not replace it: a chimney still stands in the
+/// building's wind, and q is the same q.
+enum _WindCase { none, fence, chimney, vault, dome, canopy, tower, frame }
+
+class WindScreen extends StatefulWidget {
+  const WindScreen({super.key});
+
+  @override
+  State<WindScreen> createState() => _WindScreenState();
+}
+
+class _WindScreenState extends State<WindScreen> {
+  // The ordinary building. Every one of these starts null.
+  WindRoute? _route;
+  WindSite? _site;
+  WindTerrain? _terrain;
+  WindExposure? _exposure;
+  WindDirection? _direction;
+  WindBuildingKind? _kind;
+  WindRoofBays? _bays;
+  WindOpenings? _openings;
+  WindStructureMaterial? _material;
+  bool _latticeTower = false;
+  bool _separatedStoreys = false;
+
+  final Map<String, TextEditingController> _edits = {
+    'height': TextEditingController(),
+    'length': TextEditingController(),
+    'width': TextEditingController(),
+    'slope': TextEditingController(),
+    'cs': TextEditingController(),
+    'internalZ': TextEditingController(),
+  };
+
+  // The special case.
+  _WindCase _case = _WindCase.none;
+  WindFenceSupport? _fenceSupport;
+  WindChimneyShape? _chimneyShape;
+  WindChimneyState? _chimneyState;
+  WindVaultPosition? _vaultPosition;
+  WindDomeZone? _domeZone;
+  WindCanopyPosition? _canopyPosition;
+  WindTowerShape? _towerShape;
+  WindFrameShape? _frameShape;
+  final Map<String, TextEditingController> _caseEdits = {
+    'length': TextEditingController(),
+    'height': TextEditingController(),
+    'diameter': TextEditingController(),
+    'protrusion': TextEditingController(),
+    'rise': TextEditingController(),
+    'span': TextEditingController(),
+    'slope': TextEditingController(),
+    'depth': TextEditingController(),
+    'members': TextEditingController(),
+    'enclosed': TextEditingController(),
+    'e': TextEditingController(),
+    'phi': TextEditingController(),
+  };
+
+  double? _num(String key) => parseNumber(_edits[key]?.text);
+  double? _caseNum(String key) => parseNumber(_caseEdits[key]?.text);
+
+  @override
+  void dispose() {
+    for (final c in _edits.values) {
+      c.dispose();
+    }
+    for (final c in _caseEdits.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  WindInputs get _inputs => WindInputs(
+    route: _route,
+    site: _site,
+    terrain: _terrain,
+    exposure: _exposure,
+    heightM: _num('height'),
+    lengthM: _num('length'),
+    widthM: _num('width'),
+    direction: _direction,
+    buildingKind: _kind,
+    roofSlopeDeg: _num('slope'),
+    roofBays: _bays,
+    openings: _openings,
+    csEntered: _num('cs'),
+    material: _material,
+    separatedStoreys: _separatedStoreys,
+    latticeTower: _latticeTower,
+    internalHeightM: _num('internalZ'),
+  );
+
+  /// The special case, computed from the same q the building used. A case
+  /// cannot invent its own pressure: q is the site's, once.
+  WindCaseResult? _caseResult(WindResult result) {
+    final path = result.path;
+    final exposure = _exposure;
+    final height = _num('height');
+    if (_case == _WindCase.none) return null;
+    if (path == null || exposure == null || height == null) {
+      return WindCaseResult(
+        name: _caseName,
+        lines: const [],
+        refusals: const [
+          WindRefusal(
+            code: 'CASE_NEEDS_THE_MAIN_PATH',
+            what: 'the special case',
+            why:
+                'a special case is C_f k q A on the same q as the building, '
+                'and q is not computed yet: the inputs above it are not all in',
+            effect: 'every number in this case',
+          ),
+        ],
+      );
+    }
+    switch (_case) {
+      case _WindCase.none:
+        return null;
+      case _WindCase.fence:
+        return fenceDesign(
+          qKnm2: path.qKnm2,
+          exposure: exposure,
+          i: WindFenceInputs(
+            lengthM: _caseNum('length'),
+            heightM: _caseNum('height'),
+            support: _fenceSupport,
+          ),
+        );
+      case _WindCase.chimney:
+        return chimneyDesign(
+          qKnm2: path.qKnm2,
+          exposure: exposure,
+          i: WindChimneyInputs(
+            shape: _chimneyShape,
+            diameterM: _caseNum('diameter'),
+            heightM: _caseNum('height'),
+            state: _chimneyState,
+            protrusionDepthM: _caseNum('protrusion'),
+            phiDeg: _caseNum('phi'),
+          ),
+        );
+      case _WindCase.vault:
+        return vaultDesign(
+          qKnm2: path.qKnm2,
+          exposure: exposure,
+          heightM: height,
+          i: WindVaultInputs(
+            riseM: _caseNum('rise'),
+            spanM: _caseNum('span'),
+            position: _vaultPosition,
+          ),
+        );
+      case _WindCase.dome:
+        return domeDesign(
+          qKnm2: path.qKnm2,
+          exposure: exposure,
+          heightM: height,
+          i: WindDomeInputs(
+            riseM: _caseNum('rise'),
+            spanM: _caseNum('span'),
+            position: _vaultPosition,
+            zone: _domeZone,
+          ),
+        );
+      case _WindCase.canopy:
+        return canopyDesign(
+          qKnm2: path.qKnm2,
+          exposure: exposure,
+          heightM: height,
+          i: WindCanopyInputs(
+            slopeDeg: _caseNum('slope'),
+            widthM: _caseNum('width'),
+            depthM: _caseNum('depth'),
+            position: _canopyPosition,
+          ),
+        );
+      case _WindCase.tower:
+        return towerDesign(
+          qKnm2: path.qKnm2,
+          exposure: exposure,
+          i: WindTowerInputs(
+            e: _caseNum('e'),
+            shape: _towerShape,
+            memberAreaM2: _caseNum('members'),
+            enclosedAreaM2: _caseNum('enclosed'),
+            heightM: _caseNum('height'),
+          ),
+        );
+      case _WindCase.frame:
+        return frameDesign(
+          qKnm2: path.qKnm2,
+          exposure: exposure,
+          i: WindFrameInputs(
+            e: _caseNum('e'),
+            shape: _frameShape,
+            depthM: _caseNum('depth'),
+            memberAreaM2: _caseNum('members'),
+            heightM: _caseNum('height'),
+          ),
+        );
+    }
+  }
+
+  String get _caseName => switch (_case) {
+    _WindCase.none => 'None',
+    _WindCase.fence => 'Fence or billboard, 7-6-5',
+    _WindCase.chimney => 'Chimney, 7-6-6',
+    _WindCase.vault => 'Vaulted roof, 7-6-7',
+    _WindCase.dome => 'Dome, 7-6-8',
+    _WindCase.canopy => 'Canopy, 7-6-9',
+    _WindCase.tower => 'Lattice tower, 7-6-10',
+    _WindCase.frame => 'Lattice frame, 7-6-11',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final result = windFor(_inputs);
+    final special = _caseResult(result);
+    final rows = windCardRows(result, special: special);
+    final blocked = result.blocked;
+    final p = context.palette;
+
+    return SheetScaffold(
+      title: tr('Wind'),
+      subtitle: 'ECP 201-2012 · chapter 7',
+      stateWord: blocked ? tr('INVALID INPUT') : tr('COMPUTED'),
+      stateColor: blocked ? p.fail : p.pass,
+      stateHint: blocked
+          ? tr('An input is missing, so nothing under it was computed')
+          : tr('Every number names the table it came from'),
+      tabs: [tr('WIND')],
+      tabIndex: 0,
+      onTab: (_) {},
+      unsetInputs: [for (final r in result.refusals) r.what],
+      children: [
+        const SectionLabel('THE SITE AND THE BUILDING'),
+        const SizedBox(height: 4),
+        _Pick<WindRoute>(
+          label: tr('Design method'),
+          options: WindRoute.values,
+          labelOf: (v) => v == WindRoute.ordinary
+              ? tr('An ordinary building, 7-3')
+              : tr('An unusual or vibrating structure, 7-1-4'),
+          selected: _route,
+          onPick: (v) => setState(() => _route = v),
+        ),
+        _Pick<WindSite>(
+          label: tr('Site, for the basic wind speed'),
+          options: WindSite.values,
+          labelOf: (v) => '${v.label} · ${v.speedMps.toStringAsFixed(0)} m/s',
+          selected: _site,
+          onPick: (v) => setState(() => _site = v),
+        ),
+        _Pick<WindTerrain>(
+          label: tr('Ground topography'),
+          options: WindTerrain.values,
+          labelOf: (v) => v.label,
+          selected: _terrain,
+          onPick: (v) => setState(() => _terrain = v),
+        ),
+        _Pick<WindExposure>(
+          label: tr('Exposure'),
+          options: WindExposure.values,
+          labelOf: (v) => v.label,
+          selected: _exposure,
+          onPick: (v) => setState(() => _exposure = v),
+        ),
+        _Num(
+          label: tr('Building height'),
+          unit: 'm',
+          controller: _edits['height']!,
+          onChanged: (_) => setState(() {}),
+        ),
+        _Num(
+          label: tr('Plan dimension, long face'),
+          unit: 'm',
+          controller: _edits['length']!,
+          onChanged: (_) => setState(() {}),
+        ),
+        _Num(
+          label: tr('Plan dimension, short face'),
+          unit: 'm',
+          controller: _edits['width']!,
+          onChanged: (_) => setState(() {}),
+        ),
+        _Pick<WindDirection>(
+          label: tr('Wind direction'),
+          options: WindDirection.values,
+          labelOf: (v) => v.label,
+          selected: _direction,
+          onPick: (v) => setState(() => _direction = v),
+        ),
+        _Pick<WindBuildingKind>(
+          label: tr('Roof shape'),
+          options: WindBuildingKind.values,
+          labelOf: (v) => v.label,
+          selected: _kind,
+          onPick: (v) => setState(() => _kind = v),
+        ),
+        if (_kind == WindBuildingKind.pitchedRoof ||
+            _kind == WindBuildingKind.singleSlopeUp ||
+            _kind == WindBuildingKind.singleSlopeDown ||
+            _kind == WindBuildingKind.multiBayRoof)
+          _Num(
+            label: tr('Roof slope'),
+            unit: '°',
+            controller: _edits['slope']!,
+            onChanged: (_) => setState(() {}),
+          ),
+        if (_kind == WindBuildingKind.multiBayRoof)
+          _Pick<WindRoofBays>(
+            label: tr('Which several-bay case'),
+            options: WindRoofBays.values,
+            labelOf: (v) => v.label,
+            selected: _bays,
+            onPick: (v) => setState(() => _bays = v),
+          ),
+        _Pick<WindOpenings>(
+          label: tr('Where most of the openings are'),
+          options: WindOpenings.values,
+          labelOf: (v) => v.label,
+          selected: _openings,
+          onPick: (v) => setState(() => _openings = v),
+        ),
+        _Num(
+          label: tr('C_s, the structure coefficient'),
+          unit: '-',
+          controller: _edits['cs']!,
+          onChanged: (_) => setState(() {}),
+        ),
+        _Num(
+          label: tr('The height the internal k is read at'),
+          unit: 'm',
+          controller: _edits['internalZ']!,
+          onChanged: (_) => setState(() {}),
+        ),
+        _Pick<WindStructureMaterial>(
+          label: tr('Structure material, for C_s'),
+          options: WindStructureMaterial.values,
+          labelOf: (v) => v.label,
+          selected: _material,
+          onPick: (v) => setState(() => _material = v),
+        ),
+        _Flag(
+          label: tr('Separated storeys'),
+          on: _separatedStoreys,
+          onTap: () => setState(() => _separatedStoreys = !_separatedStoreys),
+        ),
+        _Flag(
+          label: tr('A lattice tower'),
+          on: _latticeTower,
+          onTap: () => setState(() => _latticeTower = !_latticeTower),
+        ),
+
+        const SizedBox(height: 22),
+        SectionLabel(
+          blocked ? 'WHAT IS MISSING' : 'THE PATH',
+          trailing: blocked ? 'NOTHING UNDER IT IS COMPUTED' : 'OWN ENGINE',
+        ),
+        const SizedBox(height: 6),
+        for (final r in rows) _Row(r),
+
+        const SizedBox(height: 22),
+        const SectionLabel('A SPECIAL CASE', trailing: 'ONE AT A TIME'),
+        const SizedBox(height: 4),
+        _Pick<_WindCase>(
+          label: tr('Which case'),
+          options: _WindCase.values,
+          labelOf: (v) => switch (v) {
+            _WindCase.none => tr('None, the ordinary building only'),
+            _WindCase.fence => tr('A fence or a billboard'),
+            _WindCase.chimney => tr('A chimney or a minaret'),
+            _WindCase.vault => tr('A vaulted roof'),
+            _WindCase.dome => tr('A dome'),
+            _WindCase.canopy => tr('A canopy'),
+            _WindCase.tower => tr('A lattice tower'),
+            _WindCase.frame => tr('A lattice frame'),
+          },
+          selected: _case,
+          onPick: (v) => setState(() => _case = v),
+        ),
+        ..._caseInputs(),
+        const SizedBox(height: 22),
+        const SectionLabel(
+          'WHAT THIS PAGE DOES NOT DO',
+          trailing: 'EVERY TIME',
+        ),
+        const SizedBox(height: 4),
+        for (final r in windLimitRows()) _Row(r),
+        const SizedBox(height: 20),
+        const NoticeStrip(),
+      ],
+    );
+  }
+
+  List<Widget> _caseInputs() {
+    switch (_case) {
+      case _WindCase.none:
+        return const [];
+      case _WindCase.fence:
+        return [
+          _Num(
+            label: tr('Fence length, d'),
+            unit: 'm',
+            controller: _caseEdits['length']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Fence height, h'),
+            unit: 'm',
+            controller: _caseEdits['height']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Pick<WindFenceSupport>(
+            label: tr('Standing on the ground or lifted'),
+            options: WindFenceSupport.values,
+            labelOf: (v) => v == WindFenceSupport.grounded
+                ? tr('Standing on the ground')
+                : tr('Lifted on columns'),
+            selected: _fenceSupport,
+            onPick: (v) => setState(() => _fenceSupport = v),
+          ),
+        ];
+      case _WindCase.chimney:
+        return [
+          _Pick<WindChimneyShape>(
+            label: tr('The section'),
+            options: WindChimneyShape.values,
+            labelOf: (v) => v.label,
+            selected: _chimneyShape,
+            onPick: (v) => setState(() => _chimneyShape = v),
+          ),
+          _Num(
+            label: tr('Diameter, d'),
+            unit: 'm',
+            controller: _caseEdits['diameter']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Height, h'),
+            unit: 'm',
+            controller: _caseEdits['height']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (_chimneyShape == WindChimneyShape.circular)
+            _Num(
+              label: tr('Depth of the projections, d-prime'),
+              unit: 'm',
+              controller: _caseEdits['protrusion']!,
+              onChanged: (_) => setState(() {}),
+            ),
+          _Pick<WindChimneyState>(
+            label: tr('Working, closed, or a minaret'),
+            options: WindChimneyState.values,
+            labelOf: (v) => v.label,
+            selected: _chimneyState,
+            onPick: (v) => setState(() => _chimneyState = v),
+          ),
+          _Num(
+            label: tr('Angle round the perimeter, phi'),
+            unit: '°',
+            controller: _caseEdits['phi']!,
+            onChanged: (_) => setState(() {}),
+          ),
+        ];
+      case _WindCase.vault:
+      case _WindCase.dome:
+        return [
+          _Num(
+            label: tr('Rise'),
+            unit: 'm',
+            controller: _caseEdits['rise']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Span'),
+            unit: 'm',
+            controller: _caseEdits['span']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Pick<WindVaultPosition>(
+            label: tr('Above a building, or on the ground'),
+            options: WindVaultPosition.values,
+            labelOf: (v) => v == WindVaultPosition.aboveBuilding
+                ? tr('Above a building')
+                : tr('Standing on the ground'),
+            selected: _vaultPosition,
+            onPick: (v) => setState(() => _vaultPosition = v),
+          ),
+          if (_case == _WindCase.dome)
+            _Pick<WindDomeZone>(
+              label: tr('Which part of the dome'),
+              options: WindDomeZone.values,
+              labelOf: (v) => switch (v) {
+                WindDomeZone.upperAndLowerSides => tr(
+                  'The upper half and the lower side quarters',
+                ),
+                WindDomeZone.lowerFront => tr('The lower front'),
+                WindDomeZone.lowerBack => tr('The lower back'),
+              },
+              selected: _domeZone,
+              onPick: (v) => setState(() => _domeZone = v),
+            ),
+        ];
+      case _WindCase.canopy:
+        return [
+          _Num(
+            label: tr('Slope of the surface'),
+            unit: '°',
+            controller: _caseEdits['slope']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Width'),
+            unit: 'm',
+            controller: _caseEdits['width']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Depth, d'),
+            unit: 'm',
+            controller: _caseEdits['depth']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Pick<WindCanopyPosition>(
+            label: tr('Above a building, or on the ground'),
+            options: WindCanopyPosition.values,
+            labelOf: (v) => v == WindCanopyPosition.aboveBuilding
+                ? tr('Above a building')
+                : tr('Standing on the ground'),
+            selected: _canopyPosition,
+            onPick: (v) => setState(() => _canopyPosition = v),
+          ),
+        ];
+      case _WindCase.tower:
+        return [
+          _Pick<WindTowerShape>(
+            label: tr('The shape'),
+            options: WindTowerShape.values,
+            labelOf: (v) => v.label,
+            selected: _towerShape,
+            onPick: (v) => setState(() => _towerShape = v),
+          ),
+          _Num(
+            label: tr('Solidity ratio, e'),
+            unit: '-',
+            controller: _caseEdits['e']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Area of the members'),
+            unit: 'm²',
+            controller: _caseEdits['members']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Area the tower encloses'),
+            unit: 'm²',
+            controller: _caseEdits['enclosed']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Height'),
+            unit: 'm',
+            controller: _caseEdits['height']!,
+            onChanged: (_) => setState(() {}),
+          ),
+        ];
+      case _WindCase.frame:
+        return [
+          _Pick<WindFrameShape>(
+            label: tr('The shape'),
+            options: WindFrameShape.values,
+            labelOf: (v) => v == WindFrameShape.flat
+                ? tr('Flat members')
+                : tr('Circular members'),
+            selected: _frameShape,
+            onPick: (v) => setState(() => _frameShape = v),
+          ),
+          _Num(
+            label: tr('Solidity ratio, e'),
+            unit: '-',
+            controller: _caseEdits['e']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Depth, d'),
+            unit: 'm',
+            controller: _caseEdits['depth']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Area of the members'),
+            unit: 'm²',
+            controller: _caseEdits['members']!,
+            onChanged: (_) => setState(() {}),
+          ),
+          _Num(
+            label: tr('Height'),
+            unit: 'm',
+            controller: _caseEdits['height']!,
+            onChanged: (_) => setState(() {}),
+          ),
+        ];
+    }
+  }
+}
+
+/// One row of the card. A caveat is painted in the review colour and keeps its
+/// reason, because a caveat without its reason is a warning nobody can act on.
+class _Row extends StatelessWidget {
+  const _Row(this.row);
+
+  final WindRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final tone = row.isCaveat ? p.review : p.ink;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  tr(row.label),
+                  style: MTypeSheet.of(context).item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: tone,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                row.value,
+                style: MTypeSheet.of(context).value.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  color: tone,
+                ),
+              ),
+            ],
+          ),
+          if (row.source.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                row.source,
+                style: MTypeSheet.of(context).meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  color: p.mutedDeep,
+                ),
+              ),
+            ),
+          if (row.note.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                row.note,
+                style: MTypeSheet.of(context).meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  color: row.isCaveat ? tone : p.mutedDeep,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One number the engineer types. It starts empty and empty means not entered.
+class _Num extends StatelessWidget {
+  const _Num({
+    required this.label,
+    required this.unit,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String unit;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final empty = controller.text.trim().isEmpty;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr(label),
+                  style: MTypeSheet.of(context).item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  empty ? tr('not entered') : unit,
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: empty ? p.review : p.mutedDeep,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 100,
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              textAlign: TextAlign.right,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: MTypeSheet.of(context).value.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 15,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 8,
+                ),
+                filled: true,
+                fillColor: p.fill.withValues(alpha: 0.05),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: empty
+                        ? p.review.withValues(alpha: 0.45)
+                        : p.fill.withValues(alpha: 0.12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One choice out of a printed list. Nothing is selected until it is tapped.
+class _Pick<T> extends StatelessWidget {
+  const _Pick({
+    required this.label,
+    required this.options,
+    required this.labelOf,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final String label;
+  final List<T> options;
+  final String Function(T) labelOf;
+  final T? selected;
+  final ValueChanged<T> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr(label),
+                  style: MTypeSheet.of(context).item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+              ),
+              if (selected == null)
+                Text(
+                  tr('not chosen'),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: p.review,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final o in options)
+                GestureDetector(
+                  onTap: () => onPick(o),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: o == selected
+                          ? p.brand.withValues(alpha: 0.18)
+                          : p.fill.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: o == selected
+                            ? p.brand
+                            : p.fill.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: Text(
+                      tr(labelOf(o)),
+                      style: MTypeSheet.of(context).meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        color: o == selected ? p.brand : p.inkSoft,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A yes or no the engineer sets, off until they set it.
+class _Flag extends StatelessWidget {
+  const _Flag({required this.label, required this.on, required this.onTap});
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+        child: Row(
+          children: [
+            Icon(
+              on ? Icons.check_box_outlined : Icons.check_box_outline_blank,
+              size: 18,
+              color: on ? p.brand : p.mutedDeep,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                tr(label),
+                style: MTypeSheet.of(context).item.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -44,8 +44,12 @@ enum WindRoute { ordinary, specialStructure }
 enum WindBuildingKind {
   rectangular('Rectangular walls and a flat roof'),
   pitchedRoof('Walls with a roof pitched on both sides'),
-  singleSlopeUp('A roof on one slope, rising with the wind'),
-  singleSlopeDown('A roof on one slope, falling with the wind'),
+  singleSlopeUp(
+    'A roof that rises away from the wind: the wind meets the low edge',
+  ),
+  singleSlopeDown(
+    'A roof that falls away from the wind: the wind meets the high edge',
+  ),
   multiBayRoof('A single-storey roof over several bays');
 
   const WindBuildingKind(this.label);
@@ -69,8 +73,8 @@ enum WindDirection {
 /// The three roof cases of figure (7-6) for a roof over several bays.
 enum WindRoofBays {
   bothSlopes('Pitched on both sides'),
-  up('Sloping up'),
-  down('Sloping down');
+  up('Rising away from the wind, the wind meeting the low edge'),
+  down('Falling away from the wind, the wind meeting the high edge');
 
   const WindRoofBays(this.label);
 
