@@ -73,11 +73,7 @@ void main() {
     );
     expect(design.results, isNotEmpty);
     for (final f in design.results.take(4)) {
-      final s = footingElementSchedule(
-        design.config,
-        f,
-        nominalMaxAggMm: 20,
-      );
+      final s = footingElementSchedule(design.config, f, nominalMaxAggMm: 20);
       // The rows that carry the B direction: the edges and the band. Their sum
       // is the engine's own count, and a band that covers the whole width
       // leaves no edge row at all - a row printed with 0 reads as a missing
