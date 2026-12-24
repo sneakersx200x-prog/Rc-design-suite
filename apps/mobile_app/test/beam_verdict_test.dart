@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/beam_verdict.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/project_store.dart';
 
 BuildingModel _model({double storeyHeight = 3.1}) => BuildingModel(
   xSpans: const [5, 5, 5],
@@ -16,13 +18,38 @@ BuildingModel _model({double storeyHeight = 3.1}) => BuildingModel(
   storeyHeightM: storeyHeight,
 );
 
+// The grades are the test's own, named here and passed in. The app has no
+// fallback for them: the beam's depth, its steel and its lever arm all come off
+// f_cu and f_y, and a 30/400 fallback designed a beam for another building.
+const double _fcu = 30;
+const double _fy = 420;
+
 void main() {
+  // The grades the project holds, set once. The app used to fall back to 30/400
+  // when no project was open, and the fallback was removed on purpose: a beam
+  // designed on grades nobody entered is a beam for another building. A test
+  // that wants a designed beam has to give the project its grades.
+  setUp(() {
+    AppState.instance.project = Project(
+      name: 'verdict',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+      },
+    );
+  });
+  tearDown(() => AppState.instance.project = null);
   test('every line of the default model has a verdict', () {
     final model = _model();
     expect(model.beamLines, isNotEmpty);
     for (final line in model.beamLines) {
       final r = beamVerdictOf(
-        designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM)!,
+        designBeamLineWithLoads(
+          model,
+          line,
+          columnWidthM: model.columnSideM,
+          fcu: _fcu,
+          fy: _fy,
+        )!,
       );
       expect(r.verdict, BeamVerdict.pass, reason: '${line.name}: ${r.reason}');
     }
