@@ -204,7 +204,7 @@
 | `6-5-3-6` | read | 3 | — | — | — | `apps/mobile_app/lib/l10n.dart:247` |
 | `6-8-3-3` | read | 3 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:400` |
 | `6-8-3-7` | read | 3 | — | — | — | `apps/mobile_app/lib/wall_guide.dart:428` |
-| `4-2-2-1` | read | 2 | 4-25 | 105 | 4-25 -> 4-32 | `apps/mobile_app/lib/report/footing_pdf.dart:269` |
+| `4-2-2-1` | read | 2 | — | — | 4-25 -> 4-32 | `apps/mobile_app/lib/report/footing_pdf.dart:269` |
 | `6-8-2-2-2` | read | 2 | 6-83 | 274 | 6-81 -> 6-89 | `apps/mobile_app/lib/wall_guide.dart:417` |
 | `6-8-2-3-3` | read | 1 | 6-89 | 282 | 6-81 -> 6-89 | `apps/mobile_app/lib/influence/joint_shear.dart:25` |
 
@@ -213,7 +213,7 @@
 | البند | الصفحة | العنوان | المدى | الحالة |
 |---|---|---|---|---|
 | `4-2-1` | — | الباب الرابع يبدأ بالقص والانحناء - الفهرس الجزئي لسه ناقص من ص.٤-١ لص.٤-٢٤ | 4-1 | not indexed |
-| `4-2-1-2-4` | 4-25 | مناطق عدم الاستمرارية (D-Regions) - item a permits strut-tie per 4-1-6; item b الكمرات ذات الفتحات في الجلد (Beams With Web Openings) | — | verified |
+| `4-2-2-1-7` | 4-25 | مناطق عدم الاستمرارية (D-Regions) - item a permits strut-tie per 4-1-6; item b الكمرات ذات الفتحات في الجلد (Beams With Web Openings) | — | verified |
 | `4-2-2` | — | قسم يبدأ ص.٤-٢٥ وينتهي ص.٤-٣٢ (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause) | — | recheck - page assignment withdrawn |
 | `4-2-2-1` | — | not read - subject unknown. The line before Slabs and Footings on p.4-25 is not this clause | — | not read |
 | `4-2-2-2` | 4-25 | البلاطات والقواعد (Slabs and Footings) - heading at the foot of p.4-25, four digits read one by one at 1200 dpi: 4-2-2-2 | — | verified |
