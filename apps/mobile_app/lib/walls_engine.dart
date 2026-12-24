@@ -39,12 +39,12 @@ enum Support { multiple, single }
 /// effective height and the wall length, and never below 120 mm. That is a
 /// condition on a method, not a floor on the dimension.
 ///
-/// **cl 6-8-3-2 (printed p.6-79, with figure 6-42)** is a floor on the
+/// **cl 6-8-3-2 (printed p.6-99, with figure 6-42)** is a floor on the
 /// dimension: in the critical region the thickness may not be below one tenth
 /// of the clear storey height. The workbook states the same rule and computes
 /// it (Inputs!B496 hu/10, 280 mm for hu = 2800).
 ///
-/// The two are nested, not side by side: cl 6-8-1 says the provisions of 6-5
+/// The two are nested, not side by side: cl 6-8-3-1(ب) says the provisions of 6-5
 /// may be used only within the limits of 6-8, so a wall in the seismic system
 /// has to satisfy both and the larger governs - while the gate keeps its own
 /// meaning for a wall that is not seismic.
@@ -100,25 +100,22 @@ WallThickness wallThickness({
   final String note;
   if (seismic == false) {
     note =
-        'cl 6-8-3-2 does not apply: the wall is stated as not part of the '
-        'seismic-resisting system (cl 6-8-1), so the thickness condition is the '
-        'simplified-method gate of cl 6-5-2-1-2-ج alone: '
-        '${gate.toStringAsFixed(0)} mm.';
+        'بند ٦-٨-٣-٢ مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم '
+        'للزلازل (٦-٨-١)، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
+        '٦-٥-٢-١-٢-ج: ${ar(gate.toStringAsFixed(0))} مم.';
   } else if (!stated) {
     note =
-        'cl 6-8-3-2 taken as a stand-in: nobody said whether the wall is part '
-        'of the seismic-resisting system, so the seismic floor '
-        '${floor.toStringAsFixed(0)} mm (0.1 × clear height '
-        '${clearHeightMm.toStringAsFixed(0)}) is applied rather than the '
-        'smaller gate. Stating the wall as not seismic replaces it with the '
-        'gate of cl 6-5-2-1-2-ج (${gate.toStringAsFixed(0)} mm).';
+        'بند ٦-٨-٣-٢ مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
+        'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (٠٫١ × الارتفاع '
+        'الصافي ${ar(clearHeightMm.toStringAsFixed(0))}) بيتطبّق بدل البوابة '
+        'الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة ٦-٥-٢-١-٢-ج '
+        '(${ar(gate.toStringAsFixed(0))} مم).';
   } else {
     note =
-        'cl 6-8-3-2 applies: the wall is part of the seismic-resisting system, '
-        'so the critical-region thickness may not be below 0.1 × the clear '
-        'storey height = ${floor.toStringAsFixed(0)} mm, and the simplified '
-        'method is allowed only from ${gate.toStringAsFixed(0)} mm '
-        '(cl 6-5-2-1-2-ج).';
+        'بند ٦-٨-٣-٢ واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
+        'ما يقلش عن ٠٫١ × الارتفاع الصافي = ${ar(floor.toStringAsFixed(0))} مم، '
+        'والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
+        '(٦-٥-٢-١-٢-ج).';
   }
   return WallThickness(
     gateMm: gate,
@@ -148,7 +145,9 @@ class WallInput {
   // step says what it needs, never a default.
   final double? qU; // design shear, kN — from the analysis, no sheet column
 
-  /// cl 6-8-1: whether this wall is part of the seismic-resisting system.
+  /// cl 6-8-3-1(ب), printed p.6-99: whether this wall is part of the
+  /// seismic-resisting system. The clause says the provisions of 6-5 may be
+  /// used only within the limits of 6-8.
   /// Null is nobody having said, and it is not false: false is someone having
   /// said the wall is not seismic. The two must not be told apart by the
   /// arithmetic, so null takes the seismic floor and the row says it did.
@@ -197,42 +196,39 @@ class WallsEngine {
 
   /// k from eq 6-54-a/b/c (more than one horizontal support) or 6-55-a/b/c
   /// (a single support wall), pages 6-59 and 6-60.
-  /// The amplification a ductile wall's design shear takes. **It is not a
-  /// constant**, and this one is here only because the engine has no better
-  /// number yet.
+  /// The amplification a ductile wall's design shear takes.
   ///
-  /// Three things are recorded here rather than resolved:
+  /// **The engine's 1.5 has no source.** The printed operation on p.6-102 is
+  /// one and a quarter: for ductile shear walls the design shear forces are
+  /// determined on the basis that the tensile stress in the reinforcement
+  /// equals 1.25 times the yield stress. The workbook's note carries the same
+  /// 1.25 (Inputs!I500). So the two sources agree and the code does not.
   ///
-  /// 1. The engine takes 1.5. The workbook says 1.25 in its own note on the
-  ///    same rule (Inputs!I500). The two disagree and neither has been
-  ///    replaced by the other.
-  /// 2. The citation both of them carry is wrong: printed p.6-92 carries
-  ///    6-6-8-2-3, the limited-ductility frame column clause about hoop
-  ///    spacing. There is no Eq 6-65 on that page, and neither 1.25 nor 1.5
-  ///    appears on it.
-  /// 3. The amplification is alpha_u, a function of the wall aspect ratio
-  ///    (printed p.6-102): 0.5 at hw/lw <= 1.5, 1.7 at hw/lw >= 2, and a band
-  ///    between the two. A constant is therefore wrong in shape, not only in
-  ///    value: 1.5 is below the 1.7 a slender wall takes and three times the
-  ///    0.5 a squat wall takes, so it is unsafe on one wall and wasteful on
-  ///    another in the same building.
+  /// The citation that came with the constant is wrong as well: printed p.6-92
+  /// carries 6-6-8-2-3, a hoop-spacing clause for limited-ductility frame
+  /// columns, with no wall shear equation on it. The 1.25 elsewhere in the
+  /// chapter is three different operations - lambda = 1.25 for beam-column
+  /// joints of adequate ductility (6-8-2-3-6(أ), p.6-97), M_pr = 1.25 times the
+  /// section's maximum moment (figure 6-40, p.6-96), and the 1.25 on the
+  /// reinforcement stress here (p.6-102) - and only the last is this one.
   ///
-  /// Nothing here is changed until the band and the thickness clause are read
-  /// at high resolution. Until then the constant stays, the row prints all of
-  /// this, and the reader can see that the number is a placeholder with a
-  /// recorded conflict behind it.
+  /// The number is not changed in this commit: the row records it, and the
+  /// change from 1.5 to 1.25 is a separate decision because it lowers the
+  /// demand on every ductile wall in the app.
   static const ductileAmplification = 1.5;
+
+  /// The printed value this constant should be, kept beside it so the gap is a
+  /// number in the code and not a sentence in a report.
+  static const ductileAmplificationPrinted = 1.25;
 
   static String get amplificationConflict =>
       ' · معامل تضخيم القص للحائط المطيل: التطبيق بياخد '
-      '${ar(ductileAmplification.toStringAsFixed(1)).replaceAll('.', '٫')} · '
-      'الورقة (شيت المدخلات I500) بتقول ١٫٢٥ · والصفحة اللي الاتنين بيستشهدوا '
-      'بها (ص.٦-٩٢) فيها ٦-٦-٨-٢-٣ (كانات أعمدة الإطارات محدودة المطاولة) '
-      'ومفيش عليها معادلة ٦-٦٥ ولا أي من الرقمين · والمعامل أصلاً دالة في '
-      'نسبة الارتفاع/الطول α_u (ص.٦-١٠٢): ٠٫٥ عند ≤ ١٫٥ و١٫٧ عند ≥ ٢ وبينهم '
-      'نطاق — فالرقم الثابت غلط في الشكل مش في القيمة، وأقل من ١٫٧ لحائط نحيف '
-      'وثلاثة أضعاف ٠٫٥ لحائط قصير · الرقمان مذكوران والفرق مفتوح لحد ما '
-      'الصفحة تتقرأ';
+      '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '٫')} · '
+      'المطبوع على ص.٦-١٠٢ إن إجهاد الشد في التسليح = ١٫٢٥ × إجهاد الخضوع، '
+      'والورقة (شيت المدخلات I500) بتقول ١٫٢٥ برضه · يعني الرقم اللي في الكود '
+      'مفيش صفحة بتقوله، والرقمين المصدرين متفقين عليه · والاستشهاد اللي جانبه '
+      '(ص.٦-٩٢) فيه ٦-٦-٨-٢-٣ (كانات أعمدة إطارات محدودة المطاولة) ومفيش عليه '
+      'معادلة قص حوائط · الفرق مفتوح ومحدش غيّر الرقم لسه';
 
   static double kFactor(WallInput i) {
     final r = i.hw / i.lf;
@@ -452,7 +448,7 @@ class WallsEngine {
       ),
     );
 
-    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-79 with
+    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-99 with
     // figure 6-42: in the critical region the thickness may not be below one
     // tenth of the clear storey height. It is a floor on the dimension, and the
     // gate above is a condition on the method, so they are two rows and each

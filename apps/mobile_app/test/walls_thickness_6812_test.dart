@@ -78,7 +78,7 @@ void main() {
     expect(r.governing, 120);
     expect(r.governingClause, '6-5-2-1-2-ج');
     expect(r.ok(150), isTrue);
-    expect(r.note, contains('does not apply'));
+    expect(r.note, contains('مش واجب'));
   });
 
   test('an unstated wall takes the floor as a stand-in and says so', () {
@@ -94,8 +94,8 @@ void main() {
     expect(r.governing, 300);
     expect(r.ok(150), isFalse);
     // The sentence names the stand-in and what would replace it.
-    expect(r.note, contains('stand-in'));
-    expect(r.note, contains('120 mm'));
+    expect(r.note, contains('بديل'));
+    expect(r.note, contains('١٢٠'));
   });
 
   test('the wall row carries the row and the two clauses', () {
@@ -118,6 +118,6 @@ void main() {
     final row = rows.firstWhere((s) => s.key == 'thickness_6812');
     expect(row.computed, isTrue);
     expect(row.value, contains('6-8-3-2'));
-    expect(row.value, contains('6-5-2-1-2'));
+    expect(row.value, contains('٦-٥-٢-١-٢'));
   });
 }
