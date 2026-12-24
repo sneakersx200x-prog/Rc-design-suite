@@ -16,6 +16,11 @@ ReportDoc slabReportDoc({
       ? Verification.invalid
       : rows.any((r) => r.state == Verification.review)
       ? Verification.review
+      // No permission to skip the deflection calculation and no deflection
+      // result: a sheet that is otherwise clean is still REVIEW, because one
+      // thing on it could not be established.
+      : !d.thicknessPath.skipDeflectionAvailable
+      ? Verification.review
       : rows.any((r) => r.state == Verification.arithmeticOnly)
       ? Verification.arithmeticOnly
       : Verification.codeVerified;
@@ -69,10 +74,15 @@ ReportDoc slabReportDoc({
           unit: 'mm',
           source: 'the model',
         ),
+        // q_u is the design shear stress at the critical section, not a load:
+        // the engine divides the factored load by the effective depth, and the
+        // row beside it compares q_cu 0.16 sqrt(fcu/gamma_c) against it in
+        // N/mm2. Printed as a load in kN/m2 it read 0.29 against a model at
+        // 15.5 kN/m2, which looks like a mistake on a sheet a man signs.
         ReportRow(
-          label: 'Design load q_u',
-          value: d.qu.toStringAsFixed(2),
-          unit: 'kN/m²',
+          label: 'Shear stress q_u',
+          value: d.qu.toStringAsFixed(3),
+          unit: 'N/mm²',
           source: 'Loads screen, 1.4 D + 1.6 L',
         ),
         ReportRow(
@@ -144,9 +154,17 @@ ReportDoc slabReportDoc({
     verdictWord: worst.label,
     verdictNote: [
       'Thickness ${d.thicknessOk ? 'meets' : 'does not meet'} the required ${d.thicknessRequired.toStringAsFixed(1)} mm; '
-          'flexure ${d.flexureOk ? 'passes' : 'fails'}, shear ${d.shearOk ? 'passes' : 'fails'}, '
-          'deflection ${d.deflectionOk ? 'passes' : 'fails'} on the span/depth rule that set the thickness.',
-      if (d.reviews.isNotEmpty) 'Stated, not assumed: ${d.reviews.join('; ')}.',
+          'flexure ${d.flexureOk ? 'passes' : 'fails'}, shear ${d.shearOk ? 'passes' : 'fails'}. '
+          // The span/depth ratio is the code's floor and Eq 4-82 its permission
+          // to skip the deflection calculation. Where a condition of the
+          // equation fails there is no permission and the engine holds no
+          // deflection result, so the sentence says that instead of claiming a
+          // pass on a rule that is not a calculation.
+          '${d.thicknessPath.skipDeflectionAvailable ? 'Deflection is covered by Eq 4-82, its five conditions standing.' : 'Deflection was not separately computed: the thickness is set by the span/depth ratio of cl. ${d.thicknessPath.clauseRef} and no deflection calculation stands behind it.'}',
+      // A review sentence that already ends in a full stop, joined under one
+      // more, read "its own.." on the page.
+      if (d.reviews.isNotEmpty)
+        'Stated, not assumed: ${d.reviews.map((r) => r.endsWith('.') ? r.substring(0, r.length - 1) : r).join('; ')}.',
     ].join(' '),
     drawingNote:
         'The panel in section at the thickness and cover it was designed to. '
