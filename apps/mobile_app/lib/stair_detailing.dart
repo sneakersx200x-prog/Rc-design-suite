@@ -801,7 +801,7 @@ class StairDetailer {
     // keeps the drawing in step with the sheet he checks it against. It is
     // printed as engineering judgement, and it is at the top face because that
     // is where the moment is.
-    final asTop = math.max(asMain / 3, d.asMin);
+    final asTop = math.max(asMain / 3, d.asMinPerMetreMm2);
     final spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
     final topCount = (flightWidth / spacingTop).ceil() + 1;
     // L/4 into the flight and L/4 into the landing, from the support face.
@@ -886,7 +886,7 @@ class StairDetailer {
     // face. Same judgement as S2, on the landing's own steel.
     final asLandingTop = math.max(
       landingDesign.asProvided / 3,
-      landingDesign.asMin,
+      landingDesign.asMinPerMetreMm2,
     );
     final spacingLandingTop = _spacingFor(base.barMm, asLandingTop, capMm: 200);
     final landingTopBars = (landing / spacingLandingTop).ceil() + 1;

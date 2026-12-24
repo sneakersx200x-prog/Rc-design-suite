@@ -702,7 +702,7 @@ class ColumnsDesign {
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
-      final asMin = math.max(
+      final asMinTotalMm2 = math.max(
         mu * pd * 1000 / (c.k1 * c.fcu + mu * (c.k2 * c.fy - c.k1 * c.fcu)),
         c.muActive * area,
       );
@@ -727,7 +727,8 @@ class ColumnsDesign {
           2 /
           1000000;
       final p0 =
-          (c.fcd * area + (c.fyd - c.fcd) * math.max(axialAs, asMin)) / 1000;
+          (c.fcd * area + (c.fyd - c.fcd) * math.max(axialAs, asMinTotalMm2)) /
+          1000;
       final beta = math.min(
         0.8,
         math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu) / 2),
@@ -765,7 +766,10 @@ class ColumnsDesign {
       final bt = math.max(2, (asX / barArea).ceil());
       final bu = math.max(2, (asY / barArea).ceil());
       final bv = 2 * bt + 2 * bu - 4;
-      var bw = math.max(c.minBars, (math.max(axialAs, asMin) / barArea).ceil());
+      var bw = math.max(
+        c.minBars,
+        (math.max(axialAs, asMinTotalMm2) / barArea).ceil(),
+      );
       if (bw.isOdd) bw += 1;
       final bx = math.max(bv, bw);
       final extra = (bx - bv) ~/ 2;
@@ -895,7 +899,7 @@ class ColumnsDesign {
           requiredHAtSizeMm: requiredAtSize.$2,
           publishedCarriesDemand: carries,
           axialAsMm2: axialAs,
-          asMinMm2: asMin,
+          asMinMm2: asMinTotalMm2,
           asProvidedMm2: asProv,
           barCount: bx,
           barsPerFaceB: barsB,

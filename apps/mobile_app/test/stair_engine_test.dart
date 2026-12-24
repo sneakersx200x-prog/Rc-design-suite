@@ -47,7 +47,7 @@ void main() {
       reason: 'C40b: M cos(theta), theta from this case',
     );
     expect(r.asRequired, closeTo(403.03015341808054, 1e-6), reason: 'C42');
-    expect(r.asMin, closeTo(225, 1e-9), reason: 'C43');
+    expect(r.asMinPerMetreMm2, closeTo(225, 1e-9), reason: 'C43');
     expect(r.asProvided, closeTo(403.03015341808054, 1e-6), reason: 'C44');
     // C45 follows C42: less steel asked for, so the calculated spacing opens
     // up. The spacing actually used is still capped at 200.

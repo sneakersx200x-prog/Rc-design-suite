@@ -572,7 +572,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     asNegMm2: chosen.asNegLeft > chosen.asNegRight
         ? chosen.asNegLeft
         : chosen.asNegRight,
-    asMinMm2: chosen.asMin,
+    asMinMm2: chosen.asMinTotalMm2,
     muLimKNm: chosen.muLimTop,
     muKNm: mu,
     qMPa: chosen.q,

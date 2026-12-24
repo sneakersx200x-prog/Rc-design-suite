@@ -61,7 +61,7 @@ void main() {
     expect(w.ac, closeTo(600000, 1e-9));
     const kFactor = 1 - 0.375 * 0.375; // 1 - (0.8*3000/(32*200))^2
     expect(w.areq, closeTo(800 / (0.8 * 0.35 * 30 * kFactor), 1e-6));
-    expect(w.asMin, closeTo(0.005 * w.areq!, 1e-9));
+    expect(w.asMinTotalMm2, closeTo(0.005 * w.areq!, 1e-9));
     expect(w.asMax, closeTo(24000, 1e-9));
 
     // AD, AE, AF: capacity of Eq 6-56 and its check.

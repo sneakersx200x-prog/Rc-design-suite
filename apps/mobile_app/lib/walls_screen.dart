@@ -636,7 +636,7 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('λ limit', _f(w.lambdaLimit, 0), '', 'S'),
       _kv('slenderness', w.slendernessCheck, '', 'T'),
       _kv('Areq', _f(w.areq, 1), 'mm²', 'AA'),
-      _kv('As,min', _f(w.asMin, 1), 'mm²', 'AB'),
+      _kv('As,min', _f(w.asMinTotalMm2, 1), 'mm²', 'AB'),
       _kv('As,max', _f(w.asMax, 1), 'mm²', 'AC'),
       _kv('capacity', _f(w.capacityKn, 1), 'kN', 'AD'),
       _kv('utilisation', _f(w.utilisation, 3), '', 'AE'),

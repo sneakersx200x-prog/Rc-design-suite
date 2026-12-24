@@ -127,7 +127,7 @@ class BeamResult {
   const BeamResult(
     this.dBottom,
     this.dTop,
-    this.asMin,
+    this.asMinTotalMm2,
     this.asPos,
     this.asNegLeft,
     this.asNegRight,
@@ -156,7 +156,7 @@ class BeamResult {
     this.sideBarDiaMm = 0,
     this.flangeSteelLine,
   ]);
-  final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
+  final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
   final double sSupport, sCalc, sMax, asv, asvReq, count, stirrupKg;
@@ -357,7 +357,7 @@ BeamResult designBeam({
       stirrup -
       (topBar > stirrup ? topBar : stirrup) -
       (25 > topBar ? 25 : topBar) / 2;
-  final asMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy) * width * dB;
+  final asMinTotalMm2 = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy) * width * dB;
   final q = qSupport * 1000 / (width * dB);
   final sqFc = sqrtOf(fcu / 1.5);
   // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
@@ -537,8 +537,8 @@ BeamResult designBeam({
     return BeamResult(
       dB,
       dT,
-      asMin,
-      asPosFlex > asMin ? asPosFlex : asMin,
+      asMinTotalMm2,
+      asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2,
       flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
@@ -669,8 +669,8 @@ BeamResult designBeam({
   return BeamResult(
     dB,
     dT,
-    asMin,
-    asPosFlex > asMin ? asPosFlex : asMin,
+    asMinTotalMm2,
+    asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2,
     flexureAs(muNegLeft, dT, fcd, fyd, b: width),
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,

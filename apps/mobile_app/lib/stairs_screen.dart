@@ -520,7 +520,7 @@ class _StairsScreenState extends State<StairsScreen> {
       ),
       SheetValue(
         label: 'As minimum',
-        value: r.asMin.toStringAsFixed(0),
+        value: r.asMinPerMetreMm2.toStringAsFixed(0),
         unit: 'mm2/m',
         source: '6-2-1-3 item 1',
       ),
