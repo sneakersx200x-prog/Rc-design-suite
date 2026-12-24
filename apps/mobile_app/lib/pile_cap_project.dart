@@ -13,6 +13,8 @@ import 'pile_cap_engine.dart';
 
 class PileCapProject {
   PileCapProject({PileCapInput? input})
+    // No grades until the project gives them: a cap opens on its geometry and
+    // its loads, and the two grades are the project's.
     : input = input ?? const PileCapInput(),
       // Built with a cap in hand is a cap somebody chose; the starter is not.
       edited = input != null;
@@ -41,7 +43,8 @@ class PileCapProject {
   /// changes the cap cannot be wrong in that direction.
   bool edited;
 
-  PileCapResult design() => designPileCap(input);
+  /// The cap's design, or null when the project has not given the grades.
+  PileCapResult? design() => designPileCap(input);
 
   void update(PileCapInput next) {
     input = next;

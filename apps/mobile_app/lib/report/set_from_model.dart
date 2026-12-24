@@ -17,6 +17,8 @@ import 'inputs_pdf.dart';
 import '../footing_engine.dart';
 import 'combined_footing_pdf.dart';
 import 'pile_cap_pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'report_shell.dart';
 import '../pile_cap_engine.dart';
 import '../combined_footing_engine.dart';
 import 'footing_pdf.dart';
@@ -368,7 +370,51 @@ SetPdfReport setForModel(
           count: 0,
           absentReason: 'no pile cap in this project',
         ),
-      if (pileCapIsSet())
+      // The cap's three sheets, or one sheet that says why there are none. A
+      // cap the project set but gave no grades for has no capacity and no
+      // steel, and the set says so in the cap's place rather than leaving the
+      // reader to notice a missing group.
+      if (pileCapIsSet() && PileCapDesign.tryFrom(PileCapProject.shared.input) == null)
+        ReportMember(
+          title: 'Pile cap',
+          count: 1,
+          verdicts: const ['NOT ENTERED: f_cu and f_y'],
+          page: (f, doc, first, total) => [
+            ReportShell.page(
+              sheetNumber: first,
+              sheetCount: total,
+              f: f,
+              member: 'Pile cap',
+              subtitle: 'ECP 203-2025 · cl 6-7-2 · punching and one-way shear',
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              isDemo: isDemo,
+              documentTitle: 'Pile cap',
+              meta: const [('Cap', 'not computed'), ('Grades', 'not entered')],
+              drawing: (height) => pw.SizedBox(height: height),
+              showDrawing: false,
+              note:
+                  'Nothing on this sheet is a design: the capacity is '
+                  'q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so '
+                  'the two grades are part of the design and neither is entered.',
+              flow: [
+                ReportShell.section(f, 'NOT COMPUTED', [
+                  ReportShell.row(
+                    f,
+                    'This sheet',
+                    'refused',
+                    '',
+                    'the concrete grade f_cu and the steel grade f_y are not '
+                        'entered for this cap',
+                    'REFUSED',
+                  ),
+                ]),
+              ],
+            ),
+          ],
+        ),
+      if (pileCapIsSet() && PileCapDesign.tryFrom(PileCapProject.shared.input) != null)
         ReportMember(
           title: 'Pile cap',
           count: 3,
@@ -382,21 +428,21 @@ SetPdfReport setForModel(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: PileCapDesign(PileCapProject.shared.input),
+              design: PileCapDesign.tryFrom(PileCapProject.shared.input)!,
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first, sheetCount: total),
             PileCapPdfReport(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: PileCapDesign(PileCapProject.shared.input),
+              design: PileCapDesign.tryFrom(PileCapProject.shared.input)!,
               isDemo: isDemo,
             ).steelPage(f, doc, sheetNumber: first + 1, sheetCount: total),
             PileCapPdfReport(
               projectName: projectName,
               revision: revision,
               date: date,
-              design: PileCapDesign(PileCapProject.shared.input),
+              design: PileCapDesign.tryFrom(PileCapProject.shared.input)!,
               isDemo: isDemo,
             ).statusPage(f, doc, sheetNumber: first + 2, sheetCount: total),
           ],
@@ -477,7 +523,11 @@ SetPdfReport setForModel(
             ).design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
-            pileCap: PileCapDesign(const PileCapInput()),
+            // The sample cap, with the reference grades it was drawn at: the
+            // BOQ's cap line is the engine's sample, not this project's cap.
+            pileCap: PileCapDesign.tryFrom(
+              const PileCapInput(fcu: 30, fy: 400),
+            )!,
             combined: CombinedFootingDesign(const CombinedFootingInput()),
             wallCount: walls.length,
             storeys: model.floors,

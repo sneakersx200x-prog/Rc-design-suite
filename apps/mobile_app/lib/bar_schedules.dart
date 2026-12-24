@@ -688,6 +688,36 @@ ElementSchedule footingsRefusedSchedule(
   );
 }
 
+/// A cap the project has set but not given the grades for.
+///
+/// The cap's capacity goes with sqrt(fcu / gamma_c) and its steel with 1/fy, so
+/// a schedule counted from a cap with no grades is a schedule for a cap of some
+/// other concrete. The row names the missing input instead.
+ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
+  code: 'PC—0',
+  kind: 'Pile cap',
+  gap: GapKind.noProjectInput,
+  basis: tr('per cap'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'PC—01',
+      role: 'all cap bars',
+      gap: GapKind.noProjectInput,
+      cannotCount: trf(
+        'مش مدخلة: {0}. No cap is scheduled: the capacity is q_cup ~ '
+        'sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its '
+        'grades has no bars to count. Enter them on the pile cap screen.',
+        [
+          sym([
+            if (i.fcu == null) 'رتبة الخرسانة f_cu',
+            if (i.fy == null) 'رتبة الحديد f_y',
+          ].join(' · ')),
+        ],
+      ),
+    ),
+  ],
+);
+
 /// A project with no cap in it: the page says so rather than printing the
 /// starter cap as if the engineer had designed it.
 ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(
@@ -793,10 +823,12 @@ ElementSchedule pileCapElementSchedule(
     // The same check at the code's L_d: a cap bar lies under more than 300 mm of
     // concrete, so eta is 1.30 and the length grows by that factor.
     () {
+      // Only reached for a cap whose design exists, and a design exists only
+      // when the project gave both grades.
       final ldCode = developmentLengthMm(
         phiMm: i.barDia,
-        fy: i.fy,
-        fcu: i.fcu,
+        fy: i.fy!,
+        fcu: i.fcu!,
         surface: BarSurface.deformed,
         position: BarPosition.belowThreeHundredMm,
       );

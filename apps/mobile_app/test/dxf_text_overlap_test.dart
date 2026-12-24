@@ -74,7 +74,7 @@ Map<String, String> _sheets() {
   ).build().toDxf();
 
   out['pilecap-PC1'] = PileCapDxf(
-    design: PileCapDesign(PileCapInput.sampleCap()),
+    design: PileCapDesign.tryFrom(PileCapInput.sampleCap())!,
     name: 'PC1',
     projectName: 'Guard',
     date: DateTime(2026, 12, 23),

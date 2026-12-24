@@ -831,12 +831,14 @@ _ScheduleSet _buildScheduleSet(
   // starting point, not a project's cap, and printing them beside his real
   // columns is a plausible number that belongs to nothing. The set asks the
   // same question (dxf_set_sources.dart).
+  // A cap the project has set but not given the grades for is refused, not
+  // counted: its bars come from a capacity that does not exist yet.
+  final capDesign = PileCapProject.shared.design();
   final caps = <ElementSchedule>[
-    if (pileCapIsSet())
-      pileCapElementSchedule(
-        PileCapProject.shared.input,
-        PileCapProject.shared.design(),
-      )
+    if (pileCapIsSet() && capDesign != null)
+      pileCapElementSchedule(PileCapProject.shared.input, capDesign)
+    else if (pileCapIsSet())
+      noPileCapGradesSchedule(PileCapProject.shared.input)
     else
       noPileCapInProjectSchedule(),
   ];

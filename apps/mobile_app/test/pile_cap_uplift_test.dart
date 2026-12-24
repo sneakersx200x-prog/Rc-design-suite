@@ -16,15 +16,14 @@ void main() {
   // 9 piles on the default fractions, centroid 0.5, sumD = 0.735 in each
   // direction. At P_s 1000 kN the axial share is 111.1 kN; M_s 0.5 kN m puts
   // 238.1 kN on the lightest pile, so pileLoadMinKn = -127.0 kN.
-  const uplift = PileCapInput(
-    puKn: 1400,
+  const uplift = PileCapInput(fcu: 30, fy: 400, puKn: 1400,
     mxKnm: 3000,
     psKn: 1000,
     msXKnm: 2600,
   );
 
   test('a pile in uplift refuses, and names the clause it needs', () {
-    final r = designPileCap(uplift);
+    final r = designPileCap(uplift)!;
     expect(r.pileLoadMinServiceKn, closeTo(-127.0, 1.0));
     final row = r.checks.firstWhere((c) => c.name.contains('UPLIFT'));
     expect(row.verdict, CapVerdict.overLimit);
@@ -35,10 +34,10 @@ void main() {
   });
 
   test('noTension is the engine\'s own answer, and it is read', () {
-    expect(designPileCap(uplift).noTension, isFalse);
+    expect(designPileCap(uplift)!.noTension, isFalse);
     final compressed = designPileCap(
-      const PileCapInput(psKn: 4000, mxKnm: 0.0, msXKnm: 0.0),
-    );
+      const PileCapInput(fcu: 30, fy: 400, psKn: 4000, mxKnm: 0.0, msXKnm: 0.0),
+    )!;
     expect(compressed.noTension, isTrue);
     expect(
       compressed.checks.firstWhere((c) => c.name.contains('UPLIFT')).verdict,
@@ -47,7 +46,7 @@ void main() {
   });
 
   test('no service load means no capacity verdict, not a converted one', () {
-    final r = designPileCap(const PileCapInput());
+    final r = designPileCap(const PileCapInput(fcu: 30, fy: 400))!;
     final row = r.checks.firstWhere((c) => c.name.contains('PILE CAPACITY'));
     expect(row.verdict, CapVerdict.notComputed);
     // The ultimate pile load is still shown, and still says it is not a
@@ -61,7 +60,7 @@ void main() {
 
   test('the capacity ratio is the service ratio, with no factor', () {
     // P_s 4000 over 9 piles, no moment: 444.4 kN against 1500 = 0.2963.
-    final r = designPileCap(const PileCapInput(psKn: 4000));
+    final r = designPileCap(const PileCapInput(fcu: 30, fy: 400, psKn: 4000))!;
     expect(r.pileLoadMaxServiceKn, closeTo(444.44, 0.02));
     expect(r.pileRatio, closeTo(0.2963, 0.0002));
     final row = r.checks.firstWhere((c) => c.name.contains('PILE CAPACITY'));
@@ -70,12 +69,12 @@ void main() {
   });
 
   test('a zero ultimate moment needs no service moment', () {
-    final r = designPileCap(const PileCapInput(psKn: 4000, mxKnm: 0));
+    final r = designPileCap(const PileCapInput(fcu: 30, fy: 400, psKn: 4000, mxKnm: 0))!;
     expect(r.pileLoadMaxServiceKn, isNotNull);
   });
 
   test('a non-zero ultimate moment without its service one is unknown', () {
-    final r = designPileCap(const PileCapInput(psKn: 4000, mxKnm: 0.7));
+    final r = designPileCap(const PileCapInput(fcu: 30, fy: 400, psKn: 4000, mxKnm: 0.7))!;
     expect(r.pileLoadMaxServiceKn, isNull);
     expect(r.pileRatio, isNull);
     expect(

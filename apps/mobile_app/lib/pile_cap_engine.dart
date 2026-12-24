@@ -12,8 +12,12 @@ class PileCapInput {
     this.widthMm = 5200,
     this.thicknessMm = 1500,
     this.coverMm = 75,
-    this.fcu = 30,
-    this.fy = 400,
+    // No default. The cap's capacity goes with sqrt(fcu / gamma_c) in four
+    // places and its steel with 1/fy, so a cap designed on the engine's own
+    // 30/400 is a cap for another building - and until this change not one of
+    // the eight call sites passed a project grade.
+    this.fcu,
+    this.fy,
     this.gammaC = 1.5,
     this.gammaS = 1.15,
     this.columnType = 1,
@@ -54,7 +58,18 @@ class PileCapInput {
   });
 
   final double lengthMm, widthMm, thicknessMm, coverMm;
-  final double fcu, fy, gammaC, gammaS;
+  /// The concrete and steel grades, from the project. Null when the project has
+  /// not entered them, and then there is no design.
+  final double? fcu;
+  final double? fy;
+  final double gammaC, gammaS;
+
+  /// What this input is missing, named one at a time. Empty means a cap can be
+  /// designed from it.
+  List<String> get missing => [
+    if (fcu == null) 'the concrete grade f_cu',
+    if (fy == null) 'the steel grade f_y',
+  ];
 
   /// The column's position on the cap: 1 interior, 2 edge, 3 corner. It selects
   /// alpha in 4-46-a of 4-2-2-3, which 6-7-2-3-1 (printed 6-71) puts caps
@@ -93,7 +108,7 @@ class PileCapInput {
   double get barDia => bottomBarMm;
 
   /// The starter cap: 5200 square, 1500 thick, nine piles.
-  factory PileCapInput.sampleCap() => const PileCapInput();
+  factory PileCapInput.sampleCap() => const PileCapInput(fcu: 30, fy: 400);
 
   /// The same cap with some numbers replaced. The screen edits one field at a
   /// time and the engine takes a whole input, so every edit comes through here.
@@ -193,7 +208,11 @@ class PileCapBarOption {
 }
 
 class PileCapDesign {
-  PileCapDesign(this.i) {
+  /// Private on purpose: this object computes eighteen fields from the two
+  /// grades in its constructor, so a cap without them cannot be a design. Every
+  /// caller goes through [tryFrom], which refuses - a rule kept in the
+  /// constructor cannot be broken by the seventh call site.
+  PileCapDesign._(this.i) {
     d = i.thicknessMm - i.coverMm - i.bottomBarMm;
     pileX = [
       for (final f in i.pileFractions.take(i.pileCount)) f.$1 * i.lengthMm,
@@ -275,8 +294,8 @@ class PileCapDesign {
         0.8 *
         lambdaS *
         (alpha * d / criticalPerimeter + 0.2) *
-        math.sqrt(i.fcu / i.gammaC);
-    qCupB = 0.316 * lambdaS * (0.5 + a / b) * math.sqrt(i.fcu / i.gammaC);
+        math.sqrt(i.fcu! / i.gammaC);
+    qCupB = 0.316 * lambdaS * (0.5 + a / b) * math.sqrt(i.fcu! / i.gammaC);
     qCupCap = 1.70;
     qCup = math.min(qCupA, math.min(qCupB, qCupCap));
     punchingRatio = qCup == 0 ? 0 : qUpColumnStress / qCup;
@@ -288,8 +307,8 @@ class PileCapDesign {
         0.8 *
         lambdaS *
         (4 * d / pilePerimeter + 0.2) *
-        math.sqrt(i.fcu / i.gammaC);
-    qCupPileB = 0.316 * lambdaS * (0.5 + 1) * math.sqrt(i.fcu / i.gammaC);
+        math.sqrt(i.fcu! / i.gammaC);
+    qCupPileB = 0.316 * lambdaS * (0.5 + 1) * math.sqrt(i.fcu! / i.gammaC);
     // The ceiling of 4-46-c is 1.70 N/mm2 and nothing else. It was written as
     // min(0.316 lambda_s sqrt(fcu/gamma_c), 1.7), which is 4-46-b at a/b = 0.5
     // and sits below both printed equations, so the resistance was under-stated
@@ -312,8 +331,8 @@ class PileCapDesign {
     shearY = math.max(qTop, qBottom);
     shearStressX = shearX * 1000 / (i.widthMm * d);
     shearStressY = shearY * 1000 / (i.lengthMm * d);
-    qCu = 0.16 * math.sqrt(i.fcu / i.gammaC);
-    qUMax = 0.70 * math.sqrt(i.fcu / i.gammaC);
+    qCu = 0.16 * math.sqrt(i.fcu! / i.gammaC);
+    qUMax = 0.70 * math.sqrt(i.fcu! / i.gammaC);
     shearRatioX = qCu == 0 ? 0 : shearStressX / qCu;
     shearRatioY = qCu == 0 ? 0 : shearStressY / qCu;
 
@@ -329,15 +348,15 @@ class PileCapDesign {
     momentX = math.max(momentRight, momentLeft);
     momentY = math.max(momentTop, momentBottom);
     flexureDepth = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
-    k = 0.67 * i.fcu / i.gammaC;
+    k = 0.67 * i.fcu! / i.gammaC;
     asX = _asRequired(momentX, i.widthMm, flexureDepth);
     asY = _asRequired(momentY, i.lengthMm, flexureDepth);
-    rMax = _rMax(i.fy);
+    rMax = _rMax(i.fy!);
     muMaxX =
-        rMax * i.fcu * i.widthMm * flexureDepth * flexureDepth / i.gammaC / 1e6;
+        rMax * i.fcu! * i.widthMm * flexureDepth * flexureDepth / i.gammaC / 1e6;
     muMaxY =
         rMax *
-        i.fcu *
+        i.fcu! *
         i.lengthMm *
         flexureDepth *
         flexureDepth /
@@ -346,11 +365,11 @@ class PileCapDesign {
 
     // Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
     // 40, and never less than 5 phi 12 per metre.
-    rhoMin = i.fy <= 350
+    rhoMin = i.fy! <= 350
         ? 0.0025
-        : (i.fcu <= 30
+        : (i.fcu! <= 30
               ? 0.0015
-              : (i.fcu >= 40 ? 0.0018 : 0.0015 + (i.fcu - 30) / 10 * 0.0003));
+              : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
     asMinPerM = rhoMin * 1000 * i.thicknessMm;
     stripMinPerM = 5 * 113.1;
     asMinPerMetre = math.max(asMinPerM, stripMinPerM);
@@ -405,12 +424,12 @@ class PileCapDesign {
       2,
     );
     bearingCapacityKn =
-        0.67 * bearingArea * i.fcu / i.gammaC * bearingFactor / 1000;
+        0.67 * bearingArea * i.fcu! / i.gammaC * bearingFactor / 1000;
     bearingRatio = i.puKn / bearingCapacityKn;
 
     // Anchorage, his C170 to C175.
-    fBu = 0.30 * math.sqrt(i.fcu / i.gammaC);
-    ld = 1.0 * 0.75 * 1.0 * (i.fy / i.gammaS) / (4 * fBu) * i.bottomBarMm;
+    fBu = 0.30 * math.sqrt(i.fcu! / i.gammaC);
+    ld = 1.0 * 0.75 * 1.0 * (i.fy! / i.gammaS) / (4 * fBu) * i.bottomBarMm;
     ldMin = 40 * i.bottomBarMm;
     ldAdopted = math.max(ld, ldMin);
     availableAnchorage = i.columnCentreXMm - i.columnXMm / 2 - i.coverMm;
@@ -462,6 +481,10 @@ class PileCapDesign {
     exMm = i.puKn == 0 ? 0 : i.myKnm / i.puKn * 1000;
     eyMm = i.puKn == 0 ? 0 : i.mxKnm / i.puKn * 1000;
   }
+
+  /// The cap's derived numbers, or null when the input is missing a grade.
+  static PileCapDesign? tryFrom(PileCapInput input) =>
+      input.missing.isEmpty ? PileCapDesign._(input) : null;
 
   final PileCapInput i;
 
@@ -624,7 +647,7 @@ class PileCapDesign {
             0.25 * 0.8 * 0.5 * dia / ((provided / i.lengthMm * 1000) / acef)) *
         ((momentService * 1e6) / (provided * 0.9 * depth)) /
         200000;
-    final ld = 1.0 * 0.75 * 1.0 * (i.fy / i.gammaS) / (4 * fBu) * dia;
+    final ld = 1.0 * 0.75 * 1.0 * (i.fy! / i.gammaS) / (4 * fBu) * dia;
     final ldAdopted = math.max(ld, 40 * dia);
     return PileCapBarOption(
       diaMm: dia,
@@ -677,7 +700,7 @@ class PileCapDesign {
   double _asRequired(double momentKnm, double breadth, double depth) {
     final ratio = 2 * momentKnm * 1e6 / (k * breadth * depth * depth);
     if (ratio >= 1) return double.nan;
-    return (k * breadth * depth / (i.fy / i.gammaS)) *
+    return (k * breadth * depth / (i.fy! / i.gammaS)) *
         (1 - math.sqrt(1 - ratio));
   }
 
@@ -866,8 +889,10 @@ bool clearSpacingOk(PileCapResult r, PileCapInput input) =>
         ? input.bottomBarMm
         : 1.5 * input.maxAggregateMm);
 
-PileCapResult designPileCap(PileCapInput input) {
-  final d = PileCapDesign(input);
+/// The cap's design, or null when the project has not given the grades.
+PileCapResult? designPileCap(PileCapInput input) {
+  final d = PileCapDesign.tryFrom(input);
+  if (d == null) return null;
   double barArea(double dia) => 3.14159265358979 * dia * dia / 4;
 
   // His C271: the crack width this cap would have had if it were sized on the

@@ -37,11 +37,18 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// numbers are the input, the engine is the calculation, and the screen says
   /// which of the two it is showing.
   final PileCapProject _project = PileCapProject.shared;
-  late PileCapResult _r = _project.design();
+  /// The design, or null when the project has not given the cap its grades.
+  late PileCapResult? _r = _project.design();
   int _tab = 0;
 
   PileCapInput get input => _project.input;
-  PileCapResult get r => _r;
+
+  /// The design, for the tabs. Only reached when it exists: [build] returns the
+  /// refusal panel before any tab reads it.
+  PileCapResult get r => _r!;
+
+  /// True when the grades the cap is computed in are not the project's.
+  bool get _noGrades => _r == null;
 
   void _redesign() => setState(() => _r = _project.design());
 
@@ -51,12 +58,14 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   Color get _tone {
+    if (_noGrades) return context.palette.review;
     if (r.overLimit > 0) return context.palette.fail;
     if (r.notComputed > 0) return context.palette.review;
     return MColors.blue500;
   }
 
   String get _word {
+    if (_noGrades) return 'NOT COMPUTED';
     if (r.overLimit > 0) return 'FAIL';
     if (r.notComputed > 0) return 'REVIEW';
     return 'CHECKS PASS';
@@ -81,12 +90,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
-      unsetInputs: coverReadinessFromAppState().unset,
+      unsetInputs: [
+        ...coverReadinessFromAppState().unset,
+        // The grades the cap is computed in: f_cu enters the capacity through
+        // sqrt(fcu / gamma_c) and f_y the steel through 1/fy.
+        if (input.fcu == null) 'f_cu',
+        if (input.fy == null) 'f_y',
+      ],
       title: 'Pile cap',
       subtitle: 'OWN DESIGN',
       stateWord: _word,
       stateColor: _tone,
       actions: [
+        if (!_noGrades)
         ExportPdfButton(
           member: 'Pile cap',
           project: AppState.instance.projectName,
@@ -94,18 +110,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
             projectName: name,
             revision: 'A',
             date: DateTime.now(),
-            design: PileCapDesign(input),
+            design: PileCapDesign.tryFrom(input)!,
             isDemo: isDemo,
           ).build(),
         ),
         // The same cap as a DXF: plan with the piles and both mats, section
         // with the thickness and the piles under it.
+        if (!_noGrades)
         ExportDxfButton(
           member: 'Pile cap',
           project: AppState.instance.projectName,
           build: (name, isDemo) async => dxfBytes(
             PileCapDxf(
-              design: PileCapDesign(input),
+              design: PileCapDesign.tryFrom(input)!,
               name: 'PC1',
               projectName: name,
               revision: 'A',
@@ -119,6 +136,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
+        if (_noGrades && _tab == 3) ...[
+          _noGradesPanel(),
+          const SizedBox(height: 10),
+        ],
         // The guide is content about this sheet's own steps, not a general
         // action: named where a reader looks for content.
         GuideRow(
@@ -139,12 +160,18 @@ class _PileCapScreenState extends State<PileCapScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        ...switch (_tab) {
-          0 => _checks(),
-          1 => _cap(),
-          2 => _steel(),
-          _ => _inputs(),
-        },
+        // The tabs read the design, and there is none without the grades: the
+        // refusal above is the whole sheet until they are entered, except the
+        // INPUTS tab, which is where they are entered.
+        if (_noGrades && _tab != 3)
+          _noGradesPanel()
+        else
+          ...switch (_tab) {
+            0 => _checks(),
+            1 => _cap(),
+            2 => _steel(),
+            _ => _inputs(),
+          },
       ],
     );
   }
@@ -595,8 +622,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ),
       ]),
       _inputCard(tr('CONCRETE AND STEEL'), [
-        _numField(tr('fcu N/mm²'), i.fcu, (v) => _set(i.copyWith(fcu: v))),
-        _numField(tr('fy N/mm²'), i.fy, (v) => _set(i.copyWith(fy: v))),
+        _numField(tr('fcu N/mm²'), i.fcu ?? 0, (v) => _set(i.copyWith(fcu: v))),
+        _numField(tr('fy N/mm²'), i.fy ?? 0, (v) => _set(i.copyWith(fy: v))),
         _numField(
           tr('bottom bar mm'),
           i.bottomBarMm,
@@ -606,7 +633,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         // the area 6-7-2-2-6 requires, and the field shows what it chose.
         _numField(
           tr('top bar mm'),
-          i.topBarMm ?? PileCapDesign(i).topBarMmChosen,
+          i.topBarMm ?? PileCapDesign.tryFrom(i)?.topBarMmChosen ?? 0,
           (v) => _set(i.copyWith(topBarMm: v)),
         ),
       ]),
@@ -780,6 +807,43 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   /// A number the engineer types. Arabic-Indic digits are the normal input on
   /// his keyboard, so every field parses through parseNumber.
+  /// What the cap is waiting for, in the words the screen uses.
+  ///
+  /// The cap used to be computed on the engine's own 30/400 with nothing on the
+  /// screen saying so. Every number below - the punching capacity, the one-way
+  /// shear, the flexural steel - is a function of the two grades, so a cap
+  /// without them is not a cap with missing values; it is not a cap.
+  Widget _noGradesPanel() {
+    final missing = [
+      if (input.fcu == null) 'رتبة الخرسانة f_cu',
+      if (input.fy == null) 'رتبة الحديد f_y',
+    ];
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.palette.fail.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
+      ),
+      child: Text(
+        trf(
+          'مش مدخلة: {0}.\n'
+          'No pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) '
+          'and the steel is As ~ 1/fy, so both grades are part of the design. '
+          'Enter them on the slab screen with f_y, and the checks fill in.',
+          [missing.join(' · ')],
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          height: 1.45,
+          color: context.palette.ink,
+        ),
+      ),
+    );
+  }
+
   Widget _numField(String label, double value, ValueChanged<double> onValue) {
     final text = value == value.roundToDouble()
         ? value.toStringAsFixed(0)

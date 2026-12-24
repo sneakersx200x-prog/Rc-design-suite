@@ -9,7 +9,7 @@ import 'package:astruct/pile_cap_engine.dart';
 
 void main() {
   final input = PileCapInput.sampleCap();
-  final r = designPileCap(input);
+  final r = designPileCap(input)!;
 
   test('reactions are rigid and sum to Pu (cells C64..C70)', () {
     expect(r.centroidX, closeTo(2600, 1e-9));
@@ -150,7 +150,7 @@ void main() {
   test(
     'a cap that computes every check would report PASS, which the sheet cannot',
     () {
-      final full = designPileCap(input);
+      final full = designPileCap(input)!;
       final checks = full.checks
           .where((c) => c.verdict != CapVerdict.notComputed)
           .toList();
@@ -223,7 +223,7 @@ void main() {
     final square = input.copyWith(columnXMm: 600, columnYMm: 600);
     expect(square.minThicknessMm, 600);
     expect(
-      PileCapDesign(square.copyWith(thicknessMm: 600)).thicknessOk,
+      PileCapDesign.tryFrom(square.copyWith(thicknessMm: 600))!.thicknessOk,
       isTrue,
     );
 

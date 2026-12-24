@@ -459,7 +459,7 @@ class PileCapPdfReport {
             'Mu,max, x',
             _f(d.muMaxX, 0),
             'kN·m',
-            'Rmax ${_f(d.rMax, 3)} from Table 4-1 at fy ${_f(d.i.fy, 0)}',
+            'Rmax ${_f(d.rMax, 3)} from Table 4-1 at fy ${_f(d.i.fy!, 0)}',
             'ARITHMETIC',
           ),
           ReportShell.row(

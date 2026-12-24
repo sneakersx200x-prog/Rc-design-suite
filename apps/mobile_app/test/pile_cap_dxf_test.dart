@@ -9,7 +9,7 @@ import 'package:astruct/pile_cap_engine.dart';
 // the position the design holds, and the size and thickness are its own.
 void main() {
   test('the pile cap DXF carries the design it was drawn from', () {
-    final design = PileCapDesign(PileCapInput.sampleCap());
+    final design = PileCapDesign.tryFrom(PileCapInput.sampleCap())!;
     final doc = PileCapDxf(
       design: design,
       name: 'PC1',

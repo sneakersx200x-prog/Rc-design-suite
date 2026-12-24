@@ -21,7 +21,13 @@ Future<void> _loadManrope() async {
 }
 
 void main() {
-  setUp(PileCapProject.resetShared);
+  // The screen designs the cap the project holds, and a cap has no grades of
+  // its own: these tests are about the screen, so they give it the reference
+  // grades the engine's expected numbers were computed at.
+  setUp(() {
+    PileCapProject.resetShared();
+    PileCapProject.shared.update(const PileCapInput(fcu: 30, fy: 400));
+  });
   setUpAll(_loadManrope);
 
   Future<void> open(WidgetTester tester) async {
@@ -33,7 +39,7 @@ void main() {
   }
 
   testWidgets('opens on the engine design of the starter cap', (tester) async {
-    final design = designPileCap(const PileCapInput());
+    final design = designPileCap(const PileCapInput(fcu: 30, fy: 400))!;
     await open(tester);
 
     // The screen shows the engine's own answers, not a table read from a file.
@@ -52,7 +58,7 @@ void main() {
     await tester.tap(find.text('INPUTS'));
     await tester.pumpAndSettle();
 
-    final input = const PileCapInput();
+    final input = const PileCapInput(fcu: 30, fy: 400);
     expect(find.text('${input.lengthMm.toStringAsFixed(0)}'), findsWidgets);
     expect(find.text('${input.puKn.toStringAsFixed(0)}'), findsWidgets);
   });
@@ -68,8 +74,8 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    final before = designPileCap(const PileCapInput()).pileLoadMaxKn;
-    final after = designPileCap(const PileCapInput().copyWith(puKn: 12000))
+    final before = designPileCap(const PileCapInput(fcu: 30, fy: 400))!.pileLoadMaxKn;
+    final after = designPileCap(const PileCapInput(fcu: 30, fy: 400).copyWith(puKn: 12000))!
         .pileLoadMaxKn;
     expect(after, greaterThan(before));
 

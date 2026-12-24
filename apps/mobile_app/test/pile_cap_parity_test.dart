@@ -6,7 +6,7 @@ import 'package:astruct/pile_cap_engine.dart';
 /// Nothing is rounded to make a check pass: where the app disagrees, the
 /// test fails and says by how much.
 void main() {
-  final d = PileCapDesign(const PileCapInput());
+  final d = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!;
 
   test('inputs and depth reproduce his C7 to C25 and C77', () {
     expect(d.d, closeTo(1405, 0.5)); // C77
@@ -149,7 +149,7 @@ void main() {
 
 void diameterLoop() {
   test('the diameter loop reproduces his C277 to C280', () {
-    final d = PileCapDesign(const PileCapInput());
+    final d = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!;
     final o = d.barOptions();
     expect(o.length, 4);
 
