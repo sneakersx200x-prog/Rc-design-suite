@@ -65,11 +65,17 @@ void main() {
       Offset(6, 4),
     ]);
 
-    await _scrollTo(tester, 'USE THE DRAWN COLUMNS');
+    // The bays follow the columns as they are drawn: there is no button to
+    // press, because a screen that draws one building and designs another until
+    // somebody presses it is a screen that designs the wrong building.
+    await _scrollTo(tester, 'The bays came from the drawn columns');
     await tester.pumpAndSettle();
-    expect(find.text('USE THE DRAWN COLUMNS'), findsOneWidget);
-    await tester.tap(find.text('USE THE DRAWN COLUMNS'));
-    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('The bays came from the drawn columns'),
+      findsOneWidget,
+    );
+    // And the way back is there, for when the drawing moved his grid by mistake.
+    expect(find.text('رجّع بحوري'), findsOneWidget);
 
     // The model is now the drawing's grid: 2 x 2 columns on 6 m by 4 m.
     expect(find.text('4 COLUMNS'), findsOneWidget);
@@ -90,12 +96,18 @@ void main() {
       Offset(9, 7),
     ]);
 
-    await _scrollTo(tester, 'The drawn columns are not a complete grid');
+    // The column that shares no line is named, and nothing is converted: a
+    // drawing is not rounded onto a grid it does not have.
+    await _scrollTo(tester, 'is not on a line with any other column');
     await tester.pumpAndSettle();
     expect(
-      find.text('The drawn columns are not a complete grid'),
+      find.textContaining('is not on a line with any other column'),
       findsOneWidget,
     );
-    expect(find.text('USE THE DRAWN COLUMNS'), findsNothing);
+    expect(
+      find.textContaining('The bays came from the drawn columns'),
+      findsNothing,
+    );
+    expect(find.text('رجّع بحوري'), findsNothing);
   });
 }
