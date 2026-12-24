@@ -80,25 +80,19 @@ class _Step {
   const _Step.key(this.value, {this.settle = true}) : kind = _Kind.key;
   const _Step.text(this.value, {this.settle = true}) : kind = _Kind.text;
   const _Step.contains(this.value) : kind = _Kind.contains, settle = true;
-  const _Step.tooltip(this.value, {this.settle = true}) : kind = _Kind.tooltip;
+  const _Step.tooltip(this.value) : kind = _Kind.tooltip, settle = true;
 
   /// Type a number into every field on the sheet that is up. The wall editor
   /// saves whatever is typed, nulls included, and a wall with a missing number
   /// leaves the guide row dead - so the walk types the numbers a man types
   /// before it presses save.
-  const _Step.fill()
-    : kind = _Kind.fill,
-      value = '',
-      settle = true;
+  const _Step.fill() : kind = _Kind.fill, value = '', settle = true;
 
   /// Choose the first option in every dropdown on the sheet that is up. The
   /// wall editor's support case, exposure class, fire rating and seismic system
   /// start empty - they are new to the sheet, so there is nothing to default
   /// them from - and the guide needs them.
-  const _Step.pick()
-    : kind = _Kind.pick,
-      value = '',
-      settle = true;
+  const _Step.pick() : kind = _Kind.pick, value = '', settle = true;
   final String value;
   final _Kind kind;
 
@@ -231,9 +225,7 @@ void main() {
     _Walk(BeamsScreen, 'the Beams tile', [
       const _Step.key('home-module-beams'),
     ]),
-    _Walk(SlabScreen, 'the Slabs tile', [
-      const _Step.key('home-module-slabs'),
-    ]),
+    _Walk(SlabScreen, 'the Slabs tile', [const _Step.key('home-module-slabs')]),
     _Walk(PunchingScreen, 'the Punching tile', [
       const _Step.key('home-module-punching'),
     ]),
