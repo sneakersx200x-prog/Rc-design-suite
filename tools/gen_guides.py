@@ -20,6 +20,11 @@ import shutil
 import subprocess
 import sys
 
+# On by default: every step class carries `final List<GuideNumber> numbers`
+# (defaulted const []) and the card renders one row per number. --no-numbers is
+# the escape hatch for a clone whose step model has not caught up.
+EMIT_NUMBERS = True
+
 # The Dart string literal for one eq node. The grammar is the five kinds the
 # app renders: text, sym, frac, sqrt, seq, brk.
 def dart_str(s):
@@ -99,6 +104,20 @@ def emit_steps(steps, cls, status_prefix, list_name, extra_fields=()):
             lines.append('    clauses: [%s],' % cl)
         else:
             lines.append('    clauses: const [],')
+        nums = s.get('numbers') or []
+        if EMIT_NUMBERS and nums:
+            items = []
+            for nb in nums:
+                items.append('GuideNumber(%s)' % ', '.join([
+                    dart_str(str(nb.get('value', ''))),
+                    dart_str(str(nb.get('label', ''))),
+                    dart_str(str(nb.get('clause', ''))),
+                    dart_str(str(nb.get('page', ''))),
+                    'NumberKind.%s' % nb.get('kind', 'printed'),
+                    dart_str(str(nb.get('source', ''))),
+                    dart_str(str(nb.get('file', ''))),
+                ]))
+            lines.append('    numbers: [%s],' % ', '.join(items))
         if s.get('eq') is not None:
             lines.append('    eq: %s,' % eq_expr(s['eq']))
         lines.append('    status: %s.%s,' % (status_prefix, s.get('status', 'missing')))
@@ -431,6 +450,7 @@ class SlabMove {
 
 
 def main():
+    global EMIT_NUMBERS
     ap = argparse.ArgumentParser()
     ap.add_argument('--beams')
     ap.add_argument('--columns')
@@ -438,7 +458,12 @@ def main():
     ap.add_argument('--walls')
     ap.add_argument('--slabs')
     ap.add_argument('--out', default='apps/mobile_app/lib')
+    ap.add_argument('--numbers', dest='numbers', action='store_true', default=True,
+                    help='emit each step numbers array (the default)')
+    ap.add_argument('--no-numbers', dest='numbers', action='store_false',
+                    help='skip the numbers array, for a step model that has no field yet')
     a = ap.parse_args()
+    EMIT_NUMBERS = bool(a.numbers)
 
     if a.beams:
         d = json.load(open(a.beams, encoding='utf8'))

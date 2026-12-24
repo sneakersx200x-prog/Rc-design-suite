@@ -118,6 +118,38 @@ PREFIX = {'walls': 'WALL', 'beams': 'BEAM', 'columns': 'COL', 'footings': 'FOOT'
 STATUSES = {'inApp', 'missing', 'assumption', 'partial', 'sheetOnly', 'notRead'}
 
 
+SEISMIC_REF = re.compile(r'٦-٨-|٦-٧-٥-')
+CHAPTER8 = re.compile(r'الباب\s*[٨8]')
+EDITIONS = ('٢٠٣', '٢٠١')
+
+
+def is_seismic(card):
+    """A card is a seismic card if it cites 203's section 6-8 or 6-7-5, or its
+    title says so. The test is on the citation, not on a keyword in the prose,
+    because the prose is what we are checking."""
+    if 'زلازل' in str(card.get('title', '')):
+        return True
+    for pair in (card.get('clauses') or []):
+        if SEISMIC_REF.search(str(pair[0])):
+            return True
+    return False
+
+
+def seismic_edition_problems(card):
+    """The chapter number 8 means two different things in the two prints: in
+    201 it is seismic, in 203 it is quality control. A card that cites a
+    seismic rule has to name its print, because the footer is trimmed away in a
+    screenshot and in print. A bare «الباب ٨» names no print at all."""
+    out = []
+    text = '\n'.join(card_strings(card))
+    for pair in (card.get('clauses') or []):
+        if CHAPTER8.search(str(pair[0])) and not any(e in text for e in EDITIONS):
+            out.append('clause %r says الباب ٨ without naming the print' % pair[0])
+    if is_seismic(card) and not any(e in text for e in EDITIONS):
+        out.append('seismic card names no print: say ٢٠٣ or ٢٠١ in the card text')
+    return out
+
+
 def main():
     bad = 0
     pages, clauses = read_index()
@@ -203,6 +235,9 @@ def main():
                         bad += 1
                         print('%s %s card %d: page %s is not a recorded page'
                               % (f, el.get('element'), i, page))
+                for msg in seismic_edition_problems(card):
+                    bad += 1
+                    print('%s %s card %d: %s' % (f, el.get('element'), i, msg))
                 for s0 in card_strings(card):
                     for m in PAGE.finditer(s0):
                         page = re.sub(r'\s+', '', m.group(1))
