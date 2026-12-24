@@ -12,17 +12,11 @@ import '../analysis/line_solver.dart';
 import 'tokens.dart';
 
 class _Style {
-  const _Style(this.ink, this.soft, this.grid, this.brand, this.fail);
-  final Color ink, soft, grid, brand, fail;
+  const _Style(this.ink, this.soft, this.grid, this.brand, this.fail, this.ground);
+  final Color ink, soft, grid, brand, fail, ground;
 }
 
-_Style _style() => _Style(
-      Sheet.p.ink,
-      Sheet.p.muted,
-      Sheet.p.hairline,
-      Sheet.p.brand,
-      Sheet.p.fail,
-    );
+_Style _style(SheetPalette p) => _Style(p.ink, p.muted, p.hairline, p.brand, p.fail, p.ground);
 
 TextPainter _text(String s, Color c, double size, {FontWeight w = FontWeight.w500}) {
   final tp = TextPainter(
@@ -51,7 +45,10 @@ class LineStructurePainter extends CustomPainter {
     required this.solved,
     required this.refusal,
     required this.onLoadMoved,
+    required this.palette,
   });
+
+  final SheetPalette palette;
 
   final LineShape shape;
   final ShapeLoad? load;
@@ -64,7 +61,7 @@ class LineStructurePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final st = _style();
+    final st = _style(palette);
     final nodes = shape.model.nodes;
     if (nodes.isEmpty) return;
 
@@ -93,7 +90,7 @@ class LineStructurePainter extends CustomPainter {
         // A hinge at each end, drawn as a small circle: the drawing says what
         // the model says.
         for (final n in [mem.i, mem.j]) {
-          canvas.drawCircle(at(nodes[n].x, nodes[n].y), 2.6, Paint()..color = Sheet.p.ground);
+          canvas.drawCircle(at(nodes[n].x, nodes[n].y), 2.6, Paint()..color = palette.ground);
           canvas.drawCircle(
               at(nodes[n].x, nodes[n].y), 2.6, Paint()
                 ..color = st.ink
@@ -206,7 +203,10 @@ class LineDiagramPainter extends CustomPainter {
     this.markerAtM,
     this.markerValue,
     this.labelEveryPoint = true,
+    required this.palette,
   });
+
+  final SheetPalette palette;
 
   /// (chainage along the path, value).
   final List<DiagramPoint> points;
@@ -224,7 +224,7 @@ class LineDiagramPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final st = _style();
+    final st = _style(palette);
     if (points.isEmpty) return;
     const padL = 10.0, padR = 10.0, padT = 22.0, padB = 20.0;
     final total = points.last.atM;

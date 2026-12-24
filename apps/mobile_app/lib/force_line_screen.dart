@@ -58,7 +58,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
       title: tr('Internal forces'),
       subtitle: tr('N · Q · M AND INFLUENCE LINES'),
       stateWord: tr('OWN ENGINE'),
-      stateColor: Sheet.p.brand,
+      stateColor: context.palette.brand,
       tabs: [tr('DIAGRAMS'), tr('INFLUENCE LINES')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -102,13 +102,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: k == _kind ? Sheet.p.brand.withValues(alpha: 0.14) : Colors.transparent,
-              border: Border.all(color: k == _kind ? Sheet.p.brand : Sheet.p.hairline),
+              color: k == _kind ? context.palette.brand.withValues(alpha: 0.14) : Colors.transparent,
+              border: Border.all(color: k == _kind ? context.palette.brand : context.palette.hairline),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(_shapeName(k),
-                style: MTypeSheet.meta.copyWith(
-                    color: k == _kind ? Sheet.p.brand : Sheet.p.ink, fontWeight: FontWeight.w700)),
+                style: MTypeSheet.of(context).meta.copyWith(
+                    color: k == _kind ? context.palette.brand : context.palette.ink, fontWeight: FontWeight.w700)),
           ),
         ),
     ]);
@@ -128,9 +128,9 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
   Widget _structure(LineShape shape, ShapeLoad load, LineSolution? solved, String? refusal) {
     return Container(
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.04),
+        color: context.palette.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Sheet.p.hairline),
+        border: Border.all(color: context.palette.hairline),
       ),
       padding: const EdgeInsets.all(6),
       child: SizedBox(
@@ -156,6 +156,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
                 solved: solved,
                 refusal: refusal,
                 onLoadMoved: (_) {},
+                palette: context.palette,
               ),
             ),
           );
@@ -175,13 +176,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               margin: const EdgeInsets.only(right: 6),
               decoration: BoxDecoration(
-                color: k == _load.kind ? Sheet.p.brand.withValues(alpha: 0.14) : Colors.transparent,
-                border: Border.all(color: k == _load.kind ? Sheet.p.brand : Sheet.p.hairline),
+                color: k == _load.kind ? context.palette.brand.withValues(alpha: 0.14) : Colors.transparent,
+                border: Border.all(color: k == _load.kind ? context.palette.brand : context.palette.hairline),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(_loadName(k),
-                  style: MTypeSheet.meta.copyWith(
-                      color: k == _load.kind ? Sheet.p.brand : Sheet.p.ink, fontWeight: FontWeight.w700)),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                      color: k == _load.kind ? context.palette.brand : context.palette.ink, fontWeight: FontWeight.w700)),
             ),
           ),
         ],
@@ -195,7 +196,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
                 _load.kN.toStringAsFixed(0),
                 _load.atM.toStringAsFixed(2),
               ]),
-              style: MTypeSheet.meta),
+              style: MTypeSheet.of(context).meta),
         ),
         _step('−', () => setState(() => _load = _load.copyWith(kN: math.max(1, _load.kN - 10)))),
         _step('+', () => setState(() => _load = _load.copyWith(kN: _load.kN + 10))),
@@ -218,10 +219,10 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           margin: const EdgeInsets.only(left: 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            border: Border.all(color: Sheet.p.hairline),
+            border: Border.all(color: context.palette.hairline),
             borderRadius: BorderRadius.circular(6),
           ),
-          child: Text(label, style: MTypeSheet.item.copyWith(color: Sheet.p.ink, fontWeight: FontWeight.w700)),
+          child: Text(label, style: MTypeSheet.of(context).item.copyWith(color: context.palette.ink, fontWeight: FontWeight.w700)),
         ),
       );
 
@@ -229,17 +230,17 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Sheet.p.fail.withValues(alpha: 0.10),
-        border: Border.all(color: Sheet.p.fail.withValues(alpha: 0.5)),
+        color: context.palette.fail.withValues(alpha: 0.10),
+        border: Border.all(color: context.palette.fail.withValues(alpha: 0.5)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('NO RESULT'), style: MTypeSheet.section.copyWith(color: Sheet.p.fail)),
+        Text(tr('NO RESULT'), style: MTypeSheet.of(context).section.copyWith(color: context.palette.fail)),
         const SizedBox(height: 6),
-        Text(refusal, style: MTypeSheet.item.copyWith(color: Sheet.p.ink, height: 1.4)),
+        Text(refusal, style: MTypeSheet.of(context).item.copyWith(color: context.palette.ink, height: 1.4)),
         const SizedBox(height: 6),
         Text(tr('A missing value is not zero: the structure is not solved, so nothing is drawn.'),
-            style: MTypeSheet.unit),
+            style: MTypeSheet.of(context).unit),
       ]),
     );
   }
@@ -258,7 +259,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: tr('Axial force N'),
         unit: 'kN',
         points: n,
-        color: Sheet.p.muted,
+        color: context.palette.muted,
       ),
       const SizedBox(height: 16),
       _panel(
@@ -266,7 +267,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: tr('Shear Q'),
         unit: 'kN',
         points: q,
-        color: Sheet.p.brand,
+        color: context.palette.brand,
       ),
       const SizedBox(height: 16),
       _panel(
@@ -274,14 +275,14 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: tr('Bending moment M'),
         unit: 'kN·m',
         points: mm,
-        color: Sheet.p.pass,
+        color: context.palette.pass,
       ),
       const SizedBox(height: 14),
       Text(
           tr('The three diagrams come from one solve of the line as it is drawn: the loads in their '
               'positions, the supports as they are set, and the values written at every point where the '
               'diagram changes and at every extreme.'),
-          style: MTypeSheet.unit.copyWith(height: 1.4)),
+          style: MTypeSheet.of(context).unit.copyWith(height: 1.4)),
     ];
   }
 
@@ -321,18 +322,18 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         Row(children: [
           Expanded(
               child: Text(title,
-                  style: MTypeSheet.item.copyWith(fontWeight: FontWeight.w700, fontSize: 13))),
+                  style: MTypeSheet.of(context).item.copyWith(fontWeight: FontWeight.w700, fontSize: 13))),
           Text('${maxV.toStringAsFixed(1)} / ${minV.toStringAsFixed(1)} $unit',
-              style: MTypeSheet.meta.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+              style: MTypeSheet.of(context).meta.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
         ]),
         const SizedBox(height: 2),
         const _Badge(),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: Sheet.p.fill.withValues(alpha: 0.04),
+            color: context.palette.fill.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Sheet.p.hairline),
+            border: Border.all(color: context.palette.hairline),
           ),
           padding: const EdgeInsets.all(6),
           child: SizedBox(
@@ -341,7 +342,11 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
             child: CustomPaint(
               size: Size.infinite,
               painter: LineDiagramPainter(
-                  points: points, unit: unit, fill: color, labelEveryPoint: labelEveryPoint),
+                  points: points,
+                  unit: unit,
+                  fill: color,
+                  labelEveryPoint: labelEveryPoint,
+                  palette: context.palette),
             ),
           ),
         ),
@@ -399,13 +404,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(
-                color: k == _influenceOf ? Sheet.p.brand.withValues(alpha: 0.14) : Colors.transparent,
-                border: Border.all(color: k == _influenceOf ? Sheet.p.brand : Sheet.p.hairline),
+                color: k == _influenceOf ? context.palette.brand.withValues(alpha: 0.14) : Colors.transparent,
+                border: Border.all(color: k == _influenceOf ? context.palette.brand : context.palette.hairline),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(_influenceName(k),
-                  style: MTypeSheet.meta.copyWith(
-                      color: k == _influenceOf ? Sheet.p.brand : Sheet.p.ink, fontWeight: FontWeight.w700)),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                      color: k == _influenceOf ? context.palette.brand : context.palette.ink, fontWeight: FontWeight.w700)),
             ),
           ),
       ]),
@@ -417,7 +422,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
                   sectionM.toStringAsFixed(2),
                   '${shape.sectionMember + 1}',
                 ]),
-                style: MTypeSheet.meta)),
+                style: MTypeSheet.of(context).meta)),
         _step('−', () => setState(() => _sectionM = math.max(0, sectionM - 0.5))),
         _step('+', () => setState(() => _sectionM = sectionM + 0.5)),
       ]),
@@ -427,19 +432,19 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: trf('Influence line · {0}', [_influenceName(_influenceOf)]),
         unit: unit,
         points: points,
-        color: Sheet.p.review,
+        color: context.palette.review,
         labelEveryPoint: false,
       ),
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Sheet.p.fill.withValues(alpha: 0.04),
-          border: Border.all(color: Sheet.p.hairline),
+          color: context.palette.fill.withValues(alpha: 0.04),
+          border: Border.all(color: context.palette.hairline),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('AT THE LIVE LOAD'), style: MTypeSheet.section),
+          Text(tr('AT THE LIVE LOAD'), style: MTypeSheet.of(context).section),
           const SizedBox(height: 6),
           _valueRow(
             tr('Ordinate under the load'),
@@ -457,7 +462,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
               tr('The ordinate is the response per unit of moving load: multiply it by a load in that '
                   'position to get that load\'s share of the section response. The extreme over the line is '
                   'the worst position a single load can take.'),
-              style: MTypeSheet.unit.copyWith(height: 1.4)),
+              style: MTypeSheet.of(context).unit.copyWith(height: 1.4)),
         ]),
       ),
     ];
@@ -484,13 +489,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(children: [
-        Expanded(child: Text(label, style: MTypeSheet.item)),
+        Expanded(child: Text(label, style: MTypeSheet.of(context).item)),
         Text(value,
-            style: MTypeSheet.value.copyWith(
+            style: MTypeSheet.of(context).value.copyWith(
                 fontSize: 14, fontFeatures: const [FontFeature.tabularFigures()])),
         if (unit.isNotEmpty) ...[
           const SizedBox(width: 4),
-          Text(unit, style: MTypeSheet.unit),
+          Text(unit, style: MTypeSheet.of(context).unit),
         ],
       ]),
     );
@@ -509,11 +514,11 @@ class _Badge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          border: Border.all(color: Sheet.p.review.withValues(alpha: 0.6)),
+          border: Border.all(color: context.palette.review.withValues(alpha: 0.6)),
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(tr('ARITHMETIC ONLY'),
-            style: MTypeSheet.unit.copyWith(color: Sheet.p.review, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+            style: MTypeSheet.of(context).unit.copyWith(color: context.palette.review, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
       ),
     );
   }

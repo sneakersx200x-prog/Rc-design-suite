@@ -22,6 +22,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'force_line_screen.dart';
+
 import 'analysis_screen.dart';
 import 'app_route.dart';
 import 'design/iso_frame.dart';
@@ -156,6 +158,14 @@ List<_Group> _toolGroups() => [
         accent: 'other',
         source: SourceRef.method(tr('unit-load theorem')),
         open: (_) => const InfluenceScreen(),
+        links: [
+          ToolLink(
+            id: 'internal-forces',
+            label: 'Internal forces',
+            icon: Icons.multiline_chart,
+            open: (_) => const ForceLineScreen(),
+          ),
+        ],
       ),
     ],
   ),
