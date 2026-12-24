@@ -565,3 +565,9 @@ wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
 design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
+clear_spacing.dart	9	1	unit	the 9 in 1e-9: a float tolerance on a comparison, not a length
+report/column_drawing_pdf.dart	0.3528	1	unit	points to millimetres: 25.4 / 72 = 0.3528 mm in a point
+report/stair_pdf.dart	5	1	unresolved:the stair detail is drawn at 5:1 - a presentation scale, not a code value
+report/stair_pdf.dart	20	1	unresolved:20 pt of clearance so a detail label does not touch the cell edge - layout, not code
+report/stair_pdf.dart	0.3528	1	unit	points to millimetres: 25.4 / 72 = 0.3528 mm in a point
+report/stair_pdf.dart	0.3	1	unresolved:a third of a row is the overlap test for a label against the row below - layout, not code
