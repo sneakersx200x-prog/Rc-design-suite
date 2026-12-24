@@ -28,7 +28,8 @@ const List<({String number, String title})> builtSheets = [
 
 void main() {
   final model = hisProject().model;
-  final footings = footingsForModel(model);
+  // A footing is sized on the soil report's capacity, so a project without one has no footings.
+  final footings = footingsForModel(model, config: sampleFootingsConfig);
 
   DxfDocumentBundle all() => (
     cover: coverSheet(
