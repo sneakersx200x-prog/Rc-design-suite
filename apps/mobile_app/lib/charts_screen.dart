@@ -719,7 +719,8 @@ class _MnPanel extends StatelessWidget {
                           '${curve.axialCapacityKN.toStringAsFixed(1)} kN'
                     : '${tr('The section carries at this axial')}: '
                           '${capAtN.toStringAsFixed(1)} kN·m  ·  '
-                          '${tr('axial capacity')} ${curve.axialCapacityKN.toStringAsFixed(1)} kN',
+                          '${tr('axial capacity')} ${curve.axialCapacityKN.toStringAsFixed(1)} kN  ·  '
+                          'Eq 4-12-a, p. 4-11',
               ),
               _Line(
                 text:
