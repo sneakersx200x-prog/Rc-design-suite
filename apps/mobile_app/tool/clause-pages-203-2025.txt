@@ -116,3 +116,8 @@
 4-2-5-3|4-48|128|جساءة القطاع الخرساني في اللي - G C taken as 42% of the concrete modulus per 4-3-3-2, Eq [4-65-a], [4-65-b]
 4-2-2-2|4-25|125|البلاطات والقواعد (Slabs and Footings) - item 1 depth by Eq (4-29) with concrete alone; item 2 refers punching to clause 4-2-2-3
 4-2-2-3|4-25|125|القص الثاقب (Punching Shear) - item 1: resisted by concrete alone without reinforcement; applies to solid slabs and flat slabs thinner than 250 mm at the critical section; continues p.4-26 with Eq [4-44]
+4-2-1-2-4|4-20|100|heading read off the page; footer 4-20 confirmed
+4-2-1-2-5|4-21|101|heading read off the page; footer 4-21 confirmed
+4-3|4-23|103|heading read off the page; footer 4-23 confirmed
+4-4|4-28|108|heading read off the page; footer 4-28 confirmed
+4-4|4-29|109|heading read off the page; footer 4-29 confirmed
