@@ -56,6 +56,32 @@ void main() {
     expect(g.call, '—');
   });
 
+  test('the drawn section keeps the proportions of the section', () {
+    // 250 x 500 is drawn twice as tall as it is wide, whatever room the card
+    // gives it: a section drawn to a shape of its own reads as another member.
+    for (final (b, h) in [(250.0, 500.0), (300.0, 300.0), (200.0, 800.0), (600.0, 300.0)]) {
+      final g = beamSectionGeometry(sheet, widthMm: b, depthMm: h);
+      final drawn = g.rect.width / g.rect.height;
+      expect(
+        drawn,
+        closeTo(b / h, 0.01 * (b / h)),
+        reason: '${b.toInt()} x ${h.toInt()} drawn '
+            '${g.rect.width.toStringAsFixed(1)} x '
+            '${g.rect.height.toStringAsFixed(1)}',
+      );
+    }
+  });
+
+  test('a column section keeps its proportions too', () {
+    for (final (b, h) in [(450.0, 450.0), (300.0, 600.0)]) {
+      final g = columnSectionGeometry(sheet, widthMm: b, depthMm: h);
+      expect(
+        g.rect.width / g.rect.height,
+        closeTo(b / h, 0.01 * (b / h)),
+      );
+    }
+  });
+
   test('the link call names the link, and a missing link is a dash', () {
     expect(
       const BeamSectionPainter(linkDiaMm: 10, linkSpacingMm: 150).linkCall,

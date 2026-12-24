@@ -224,16 +224,48 @@ class BeamSectionGeometry {
   List<Offset> get dots => [...bottomDots, ...topDots];
 }
 
+/// The box a section is drawn in: its proportions are the section's own.
+///
+/// A section drawn to a shape of its own tells the reader the wrong thing about
+/// the member - a 250 x 500 beam drawn wide and short says 500 wide and 250
+/// deep, and the dimensions printed beside it then contradict the picture. So
+/// the drawn width and height keep the ratio of the two dimensions, and the
+/// scale is the one that fits the longer side into the room the card leaves.
+///
+/// There is no minimum thickness: a slender section is drawn slender. The floor
+/// is the bar and link line weights, which are in pixels and do not scale, so a
+/// section narrower than a link's own thickness is a section drawn at a scale
+/// nothing can read - the caller keeps it above that by giving the card room.
+({double w, double h}) sectionBox(
+  Size s,
+  double? bMm,
+  double? hMm, {
+  double left = 48,
+  double right = 28,
+  double top = 30,
+  double bottom = 40,
+}) {
+  final availW = math.max(8.0, s.width - left - right);
+  final availH = math.max(8.0, s.height - top - bottom);
+  if (bMm == null || hMm == null || bMm <= 0 || hMm <= 0) {
+    return (w: availW, h: availH);
+  }
+  final k = math.min(availW / bMm, availH / hMm);
+  return (w: bMm * k, h: hMm * k);
+}
+
 BeamSectionGeometry beamSectionGeometry(
   Size s, {
+  double? widthMm,
+  double? depthMm,
   BarLayer bottom = const BarLayer(),
   BarLayer top = const BarLayer(),
 }) {
-  final r = Rect.fromLTRB(
-    s.width * .18,
-    s.height * .18,
-    s.width * .82,
-    s.height * .70,
+  final box = sectionBox(s, widthMm, depthMm);
+  final r = Rect.fromCenter(
+    center: Offset(s.width / 2, s.height / 2 - 4),
+    width: box.w,
+    height: box.h,
   );
   final inner = r.deflate(7);
   return BeamSectionGeometry(
@@ -273,7 +305,13 @@ class BeamSectionPainter extends _Base {
 
   @override
   void paint(Canvas c, Size s) {
-    final g = beamSectionGeometry(s, bottom: bottom, top: top);
+    final g = beamSectionGeometry(
+      s,
+      widthMm: widthMm,
+      depthMm: depthMm,
+      bottom: bottom,
+      top: top,
+    );
     final r = g.rect;
     c.drawRect(r, fillOf(MColors.concrete));
     c.drawRect(r, strokeOf(MColors.concreteEdge));
@@ -346,15 +384,17 @@ class ColumnSectionGeometry {
 
 ColumnSectionGeometry columnSectionGeometry(
   Size s, {
+  double? widthMm,
+  double? depthMm,
   int? barsPerFaceB,
   int? barsPerFaceH,
   double? barDiaMm,
 }) {
-  final r = Rect.fromLTRB(
-    s.width * .26,
-    s.height * .14,
-    s.width * .74,
-    s.height * .70,
+  final box = sectionBox(s, widthMm, depthMm);
+  final r = Rect.fromCenter(
+    center: Offset(s.width / 2, s.height / 2 - 4),
+    width: box.w,
+    height: box.h,
   );
   final inner = r.deflate(6);
   final dots = <Offset>[];
@@ -417,6 +457,8 @@ class ColumnSectionPainter extends _Base {
   void paint(Canvas c, Size s) {
     final g = columnSectionGeometry(
       s,
+      widthMm: widthMm,
+      depthMm: depthMm,
       barsPerFaceB: barsPerFaceB,
       barsPerFaceH: barsPerFaceH,
       barDiaMm: barDiaMm,
