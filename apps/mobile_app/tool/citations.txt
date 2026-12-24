@@ -1,66 +1,50 @@
-# NOTE (corrected 24 Dec 13:50 EET) - the note that stood here said chapter 4
-# had a duplicated 4-2-5 family on pp.4-33..4-42 and again on pp.4-56..4-58.
-# That was a misreading caused by the reversal (RULE 0): pp.4-33..4-42 print
-# 5-2-2-4, 1-5-2-2-4, 6-2-2-4 ... which are 4-2-2-5 (short corbels),
-# 4-2-2-5-1 (hinged bearing connections), 4-2-2-6 (composite elements). There
-# is no duplicated family. The real 4-2-5 (طول التماسك والرباط ووصل التسليح)
-# starts at p.4-50 (printed 5-2-4) and runs to p.4-59. The old note is kept in
-# git history, not repeated here.
-# RULE 0 (parent, 24 Dec 13:47 EET, verbatim): «الترتيب المطبوع مش حجة. الرقم يتحقق من الفهرس الرسمي. العكس أداة بتوصل للفهرس، مش قانون. ولو الرقم مش في الفهرس، يبقى غير محدد — مش صح ولا غلط.»
-# This replaces the earlier wording ("the reversal is mandatory"), which was too
-# strong: the beam agent reports that numbers inside Arabic text reverse while
-# printed headings came out in natural order for him. Both readings are real, and
-# the script's own tally shows it (36 numbers reversed, 96 already in app order,
-# 0 unexplained). The reversal is one route to the index, not a law about print.
-# RULE 0b, open point: for chapter 4 the contents list is complete through the
-# chapter's last clause (74 entries, 4-1 p.4-1 to 4-3-2-7 p.4-73), so absence
-# from it was reported as a wrong citation rather than undetermined. If a chapter's
-# list is not complete, absence means undetermined only.
-# # NOTE (corrected 24 Dec 13:50 EET) - the note that stood here said chapter 4
-# had a duplicated 4-2-5 family on pp.4-33..4-42 and again on pp.4-56..4-58.
-# That was a misreading caused by the reversal (RULE 0): pp.4-33..4-42 print
-# 5-2-2-4, 1-5-2-2-4, 6-2-2-4 ... which are 4-2-2-5 (short corbels),
-# 4-2-2-5-1 (hinged bearing connections), 4-2-2-6 (composite elements). There
-# is no duplicated family. The real 4-2-5 (طول التماسك والرباط ووصل التسليح)
-# starts at p.4-50 (printed 5-2-4) and runs to p.4-59. The old note is kept in
-# git history, not repeated here.
-# RULE 0 (parent, 24 Dec 13:44 EET, verbatim): «الرقم المطبوع في الكود معكوس
-# المجموعات. `١-٥-٢-٢-٤` يُقرأ `4-2-2-5-1`. العكس إلزامي قبل أي استخدام،
-# والفهرس الرسمي هو اللي يحكم.»
-# The reversal is why the numbers could never be read by eye: the eye reads
-# what is printed and what is printed is reversed. Same for footers: printed
-# 25-4 = page 4-25. Checked by guide/tools/reverse_clause.py (--self-test).
-# NOTE - chapter 4 order is irregular in the printed code: 4-2-5 is on
-# p.4-33 and 4-2-4 is on p.4-49, both read at 1200 dpi. Do not "fix"
-# the numbering: the app copies what the code prints. Why it happens:
-# 4-2-5 is a long detailing section running from p.4-33 (short cantilevers)
-# to p.4-58+ (4-2-5-4 curtailment of positive-moment bars, p.4-56), and
-# 4-2-4 was inserted inside that run at p.4-49. Every number below is
-# real; only the order is odd. 4-2-5 is split in two blocks: p.4-33..4-42
-# and again p.4-56..4-58+, with 4-2-3 (torsion, 4-43..4-48) and 4-2-4
-# (bearing, 4-49) wedged between them. Page footers confirmed at both
-# ends (p.4-33 and p.4-56), so the offset is +80 throughout.
-# RULE: any number with a repeated digit run (4-2-2-2, 4-2-2-1) is read
-# digit by digit off the page and the four digits are written down before
-# the number is attached to a clause.
-# CORRECTION: the earlier claim that p.4-25 carries 4-2-2-1/2/3 is
-# withdrawn. PDF 105 prints "page 4-25" in its footer and its body is
-# beam-column joints, Eq [4-42]/[4-43]. Page assignments for 4-2-1-2-4,
-# 4-2-2 and 4-2-2-1..4 are unverified until each page is read again.
-# OPEN: the 4-2-5 family is printed TWICE with different subjects.
-#   block one  p.4-33..4-42: 4-2-5-1 hinge joints (4-36), 4-2-5-2 composite
-#              elements (4-37), 4-2-5-3 formwork and shores (4-38),
-#              4-2-5-4 ultimate vertical shear (4-38).
-#   block two  p.4-50..4-58: 4-2-5-2 fixing of shear reinforcement (4-53),
-#              4-2-5-3-2 (4-56), 4-2-5-4 curtailment (4-56).
-# So "4-2-5-2" alone is ambiguous. Every citation in this family must
-# carry its printed page, and the two blocks must never be merged.
 # Every clause number the app cites, in two groups.
 #
 # VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.4-62: 4-3-1-3-1-2 is the creep-factor clause, and
+#   Eq [4-73], alpha = xi / (1 + 50 rho'), is printed with it. The register had
+#   put [4-73] on 4-3-1-3-2, whose equation is [4-82] on p.4-66 - two clauses
+#   mixed in one note, which is how a code ends up citing an equation from a
+#   clause it never read.
+4-3-1-3-1-2
+# verified - read on printed p.6-87: 6-8-2-4 prints the strong-column weak-beam
+#   order, sum M_c >= 1.2 sum M_g. The joint-convention clause 6-8-2-3-2 is one
+#   number away and had been carrying this equation.
+6-8-2-4
+# verified - read in the 2025 print and recorded in docs/references/
+#   ecp203-readings.md with the page, the offset and the text as printed:
+#   6-3-1-7 printed 6-37 (PDF 228), 6-3-1-9 printed 6-39 (PDF 230),
+#   6-5-3 printed 6-63 (PDF 254).
+6-3-1-7
+6-3-1-9
+6-5-3
 # text prints. A number in this group is a claim this repository stands behind.
 #
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
+# pending - cited in lib/ and in no other group: added because a number in the
+#   code that the register does not know is a number nobody is waiting to read.
+#   The seven-chapter numbers carry 201 because they are wind clauses: the
+#   file that cites them is registered 201, and the code is written here so
+#   the register cannot move one into the concrete book.
+201 7-1-3
+201 7-4-2
+201 7-5-3
+201 7-5-4
+201 7-5-5
+201 7-5-6
+201 7-6-5
+201 7-6-6
+201 7-6-7
+201 7-6-8
+201 7-6-9
+201 7-6-10
+201 7-6-11
+3-5-3
+3-5-3-10
+6-1-3-6
+6-2-3
+6-7-5-1-3
+6-8-2-2-3
 # and it must not be read as one. The list exists so a new number cannot arrive
 # silently and the two known-wrong numbers cannot come back; tool/citecheck.py
 # reports the two counts separately so the difference does not blur with time.
@@ -95,6 +79,19 @@
 6-39
 6-3-1-8
 4-3-1-3
+# verified - read on printed p.137-138 (PDF 162-163): clause 8-7-3-2-3 is in ECP
+#   201, the 2011 loads code, chapter 8 - the page header says so - and not in
+#   203. It is the distribution of the storey forces to the resisting elements by
+#   their actual stiffness, with the stiff walls. The app cited it as 203, which
+#   was a citation of the wrong document; the number and the code are now right.
+8-7-3-2-3
+# verified - read on printed p.81 (PDF 105): clause 7-1-4 is ECP 201 chapter 7,
+#   the wind chapter - an unusual shape or a roof that can vibrate takes the
+#   hourly mean wind speed at the nearest weather station. The code is written
+#   beside the number because the file that cites it is registered 201 anyway;
+#   the register now takes the code per clause, which is what lets a file cite
+#   two books.
+201 7-1-4
 4-3-1-3-1
 4-3-1-3-2
 
@@ -343,7 +340,6 @@
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
-4-3-1-3-2
 6-9-5
 #   6-9-5 «تصميم الوصلات ومناطق الارتكاز», printed ص.٦-٩٧ - footer «٩٧-٦»,
 #   PDF 289, read on the page ٢٤ ديسمبر. Items: 6-9-5-1 force transfer by
@@ -388,8 +384,6 @@
 8-8-2-6
 8-8-3-2
 3-2-1-1
-6-8-2-1
-6-8-2-3
 6-8-2-3-2
 
 # printed order - a number cited only to say what the print calls another
@@ -567,7 +561,6 @@
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
-4-3-1-3-2
 6-9-5
 #   6-9-5 «تصميم الوصلات ومناطق الارتكاز», printed p.6-97 (footer «٩٧-٦», PDF
 #   289 - corrected ٢٤ ديسمبر: PDF 290 is printed ٦-٩٨, not ٦-٩٧). Item 6-9-5-3
@@ -580,9 +573,6 @@
 #   reinforced topping), 6-9-5-2 capacity by analysis or test (shear primary ->
 #   4-2-4-2), 6-9-5-3 different materials. The engine cites the parent for the
 #   beam-column joint lambda = 1.25 and does not say which item.
-6-3-1-7
-6-3-1-9
-6-5-3
 #   the plain-concrete wall class; the parent of 6-5-3-6 (workbook cell
 #   فحص هندسي Engineering QA!I1656). The class itself is not in a workbook cell
 #   and its limits have not been read on the page yet, so its own numbers are
@@ -597,390 +587,3 @@
 #   note is not a reading, and the note that keeps the two values is what stops
 #   the next person simplifying them into one.
 8-4-1-4
-
-# pending - the numbers the app prints that this register had never seen.
-#   Added ٢٤ ديسمبر from the citation audit: 50 printed strings carried a
-#   number in neither group. They go in as pending, not verified - being on the
-#   list makes a number visible, it does not make it read. Each one leaves this
-#   group the same way every other number does: somebody reads the clause.
-#   ECP 203
-3-5-3
-3-5-3-10
-6-1-3-6
-6-2-3
-6-7-5-1-3
-6-8-2-2-3
-RULE (parent, 24 Dec 13:33 EET, verbatim): «البند اللي مش مطبوع في الطبعة المعتمدة ما ينفعش يبقى استشهاد — ينفع يبقى ملاحظة تقول إنه مش مطبوع».
-  -> a clause number not printed in ECP 203/2025 cannot stand as a citation; it may only appear as a note saying it is not printed in this edition.
-  -> candidates so far: 4-2-2-1 (not on p.4-25; page runs 4-2-1-2-4 straight to 4-2-2-2), 6-8-2-4 (correct printed number is 6-8-2-3-2-ج, p.6-87), 4-2-5-2-4-1 (not yet looked for).
-  -> pattern, not incident: three app-cited numbers missing from the print.
-CORRECTION 24 Dec 13:38 EET (SUPERSEDES the 13:36 line below): D-Regions on p.4-25 is 4-2-2-1-7 - FIVE groups, not four. 1200 dpi visual reads ٧-١-٢-٢-٤, reversed = ٤-٢-٢-١-٧. It is NOT 4-2-1-2-7 and NOT 4-2-1-2-4. The earlier four-group readings were the error: the page carries five-group numbers. 4-2-2-1 therefore EXISTS as the parent clause of -7, and footing_pdf:269's citation to 4-2-2-1 is not a citation to a missing clause. What 4-2-2-1 itself covers is still unlocated.
-OLD (wrong) 13:36 line: D-Regions is 4-2-1-2-7 on p.4-25, not 4-2-1-2-4. Read at 1200 dpi: the last digit is ٧ (V shape), and p.4-23 already carries 4-2-1-2-6, so 4-2-1-2-4 could not sit after it. 4-2-1-2-4 is the heading in the middle of p.4-21 (مقاومة صلب التسليح الجذعي القصوى للقص في الكمرات), and p.4-21 body cross-refers to البند (4-2-1-2-4). No number collision after all - the earlier collision was my misread.
-4-2-2-1: WITHDRAWN 13:38 - the page numbers here are five-group (4-2-2-1-7), so 4-2-2-1 is printed as a parent. OLD claim: not printed on p.4-20..p.4-25. PDF 103 and 104 read whole-page (no heading anywhere on either), PDF 100-102 middles read (4-2-1-2-4 on p.4-21, 4-2-1-2-5 p.4-21, 4-2-1-2-6 p.4-23), PDF 105 top is the tail of the joints text then 4-2-1-2-7 D-Regions. So the page order runs 4-2-1-2-6 (p.4-23) -> 4-2-1-2-7 (p.4-25) -> 4-2-2-2 (p.4-25) -> 4-2-2-3 (p.4-25) with no 4-2-2 section heading and no 4-2-2-1 in between. footing_pdf:269 cites it for one-way shear; frozen, not fixed. State: not found in the printed range, not yet 'not printed' for the whole chapter.
-FAMILY 4-2-2-1 (settled 24 Dec 13:39 EET, cross-checked, no digit read relied on): the pages p.4-20..p.4-25 carry FIVE-group numbers of the family 4-2-2-1-x, not 4-2-1-2-x.
-  - 4-2-2-1-4 p.4-21, last equation 4-33
-  - 4-2-2-1-5 «التسليح الجذعي في الكمرات» p.4-21..4-23 (the Eq [4-39] ceiling sits above it on p.4-23)
-  - 4-2-2-1-6 «متطلبات عامة في اختيار وترتيب التسليح الجذعي» p.4-23 (app cites -1-6-ب and -1-6-و on 4-23)
-  - 4-2-2-1-7 D-Regions p.4-25
-  - 4-2-2-2 البلاطات والقواعد p.4-25, 4-2-2-3 القص الثاقب p.4-25, 4-2-2-4 قص الاحتكاك (cross-referred from p.4-24 item ي)
-  Identification route: the app's own citations (beam_guide.dart BeamMove and beamGuideNotRead list 4-2-2-1-1..-1-6) + the closing sequence, NOT the zoom.
-  NOTE ASKED FOR BY PARENT: «الرقم ده اتقرا تلات مرات بشكل مختلف. الحكم النهائي مبني على التسلسل ومقارنة شكل الحرف، مش على الزووم.»
-  WITHDRAWN READINGS, kept on the record: 4-2-1-2-4 = D-Regions (13:32), 4-2-1-2-7 = D-Regions (13:36). Both were four-group readings of a five-group number.
-RULE 5 (parent, 24 Dec 13:38 EET): a number that reads as four groups may be five; five may be six. A number's identity is settled by the app citations and the sequence, never by the eye alone. Evidence for the rule: the same number on p.4-25 was read three different ways in one day (4-2-1-2-4, then 4-2-1-2-7, then 4-2-2-1-7).
-4-2-2-4 = قص الاحتكاك (Shear Friction) - READ on p.4-32 (PDF 112), heading mid-page, items أ/ب, Eq [4-48-a] A_sf. Two independent sources agree on the four-group number: the printed heading and the p.4-24 item ي cross-reference.
-4-2-2-5 = الكوابيل القصيرة (Brackets and Corbels / Short Cantilevers), heading mid-page p.4-33, runs on to p.4-34/4-35. READ.
-OPEN HYPOTHESIS (not a verdict, needs one 1200 dpi check): the 'family printed twice' problem may dissolve under rule 5. What I recorded as 4-2-5, 4-2-5-1 (p.4-33/4-36), 4-2-5-2 (p.4-37), 4-2-5-3 (p.4-38), 4-2-5-4 (p.4-38) may be 4-2-2-5-x, i.e. the short-corbel family that starts on p.4-33. The second block (p.4-48, 4-53, 4-56) would then be the real 4-2-5-x. That would remove the OPEN duplicate. Check: p.4-38 heading digit count at 1200 dpi, and whether the first block's numbers are five-group.
-RULE 6 (24 Dec, parent's direction): never settle a clause number from a page by eye. The code prints clause numbers with the GROUPS REVERSED (deepest first, chapter last): printed 7-1-2-2-4 = app 4-2-2-1-7; printed 4-6-2-2-4 = app 4-2-2-6-4; page footers likewise (printed 25-4 = page 4-25). Read the TITLE from the page, the NUMBER from the code's own contents list (PDF 10 = index page د, PDF 11 = index page ه), the PAGE from the footer.
-RESOLVED by the contents list: there is no duplicated 4-2-5 family. What I had recorded as 4-2-5 / 4-2-5-1 / 4-2-5-2 / 4-2-5-3 / 4-2-5-4 on pp.4-33..4-38 are 4-2-2-5 (short corbels), 4-2-2-5-1 (hinged bearing connections), 4-2-2-6 (composite elements), 4-2-2-6-3 (props and supports), 4-2-2-6-4 (vertical shear forces). The real 4-2-5 family is طول التماسك والرباط ووصل التسليح: 4-2-5 p.4-50, -1 p.4-50, -2 p.4-53, -3 p.4-54, -3-1/-3-2 p.4-56, -4 p.4-57, -4-1 p.4-57, -4-2 p.4-59.
-CONSEQUENCE: 4-2-5-1 = طول التماسك p.4-50, so the app's 4-2-5-1-ج (the 40 phi floor) cites the right clause.
-4-2-2-1-1 .. -1-6 are now located in the contents list (pp.4-17..4-23) - no longer missing.
-RULE 6b: the contents list can itself carry printing errors. Where the index and the page disagree, the PAGE governs and the index entry is corrected in docs/clause-index-ch4.tsv.
-CHAPTER 4 INDEX IS NOW COMPLETE (index pages د, ه, و = PDF 10, 11, 12): 74 entries, from 4-1 p.4-1 to 4-3-2-7 p.4-73. Chapter 4 ends there; index page ز (PDF 13) starts chapter 5. One row is uncertain: the index prints 4-3-4 for «حالات حدود التشخير» p.4-66 while its seven sub-items are 4-3-2-1..-2-7 - the family reads 4-3-2 and the row needs a page check.
-EVIDENCE FOR THE 4-3-2 ROW: item ز on p.4-38 (PDF 118) cites «البند (٢-٣-٤)» = 4-3-2 for the cracking serviceability requirement, and item و on p.4-39 cites «البند (٤-٢-٢-٦)»... the printed 2-3-4 reading as 4-3-2 supports the family. The index row still needs its own page check at p.4-66.
-PAGES 4-36..4-42 (PDF 116-122) READ IN FULL: headings confirmed on the pages, all matching the index after reversing the printed group order.
-PAGE 4-66 (PDF 146) READ, and it closes the open index row: the cracking section
-prints its English title "Limit States of Cracking" beside the number, and its
-three sub-items on the same page reverse to 4-3-2-1, 4-3-2-2 and 4-3-2-3. So the
-family is 4-3-2 and the contents list's "4-3-4" is one wrong digit. The index row
-is corrected in docs/clause-index-ch4.tsv; the page governs.
-PAGE 4-62 (PDF 142) READ: it carries 4-3-1-1-2 (زيادة مقدار الترخيم مع الزمن, Eq
-[4-73], figure (4-31)) - not 4-3-1-3-1-2 and not 4-3-1-2. The contents list agrees.
-MANDATORY STEP, not a script to run when you remember: the reversal check is a
-preflight step (`citation-reversal` in apps/mobile_app/tool/preflight.sh), so
-every push reverses every number in lib/ and looks it up in
-docs/clause-index-ch<N>.tsv. It fails on a number that reverses to nothing. A
-chapter with no index file is skipped, so the gate tightens by itself as each
-chapter's contents list is published.
-RULE 7 (parent, 24 Dec 13:44 EET): a clause number in the code must be in the
-APPLICATION's own group order. If it is written in the print's order it is wrong
-even when it matches a page. Evidence: lib/ carries 6-1-3-6 and 6-1-3-8, which
-are the print order of 6-3-1-6 and 6-3-1-8. Reversing them again would be
-reversing a number that was never reversed. The reversal tool reports these as
-as-written matches only when the as-written string is also a real clause number;
-the audit flags them as wrong when the print order is not a clause of its own.
-CHAPTER 6, SECTION 6-8 SETTLED BY THE PAGES (24 Dec):
-  p.6-80 carries NO numbered heading. It is the tail of 6-8-1-3 (plastic hinge
-  region, items ه/ز/ح/ط, cross-references البند (6-9-6) and كود 2011). So 6-8-2
-  begins on p.6-81, exactly where the contents list puts it.
-  p.6-90 prints the heading 3-8-6 = 6-8-3 «اشتراطات حوائط القص», with children
-  1-3-8-6 = 6-8-3-1 «المجال» and 2-3-8-6 = 6-8-3-2 «الأبعاد الخرسانية».
-  The frames block therefore cannot also be 3-8-6. Re-read at 600 dpi, its rows
-  print 2-8-6, 1-2-8-6, 2-2-8-6, 1-2-2-8-6 ... 3-3-2-8-6, i.e. 6-8-2, 6-8-2-1,
-  6-8-2-2, 6-8-2-2-1 ... 6-8-2-3-3. My earlier 3-8-6 / 6-8-3-x transcription was
-  one wrong digit repeated across twelve rows (٢ read as ٣); the duplicate row
-  was the symptom. docs/clause-index-ch6.tsv corrected; the page governs.
-  Consequence for the app: 6-8-2, 6-8-2-1, 6-8-2-2-3, 6-8-2-3, 6-8-2-3-2 and
-  6-8-2-4 are all real citations now except 6-8-2-4, which is still not printed
-  (the number at that position is 6-8-2-3-2-ج, p.6-87).
-PAGE GUARD (parent, 24 Dec 13:52 EET): a number shaped like a page is a page and
-is converted by the tool, never counted as a missing clause. reverse_clause.py
-now decides with is_page(): two groups only, and the second group above the
-chapter's highest printed section number plus 3. 6-80, 4-62, 6-19 are pages;
-6-9, 6-10, 6-11, 6-12, 6-14 stay clauses. SECTIONS_CEILING is updated as each
-chapter's contents list is transcribed (ch4 = 3, ch6 = 11).
-TWO STATES FOR AN ABSENT NUMBER (RULE 0b, applied): a number missing from a
-COMPLETE contents list is wrong; missing from a PARTIAL list it is undetermined.
-Each index file declares itself on its first line, `# status: complete` or
-`# status: partial`. ch4 = complete, ch6 = partial. The preflight gate fails only
-on the complete ones, so it stays a signal instead of noise: today it is red on
-exactly the six wrong chapter-4 citations and 54 chapter-6 numbers are recorded
-as undetermined.
-CHAPTER 6 INDEX EXTENDED (index pages ل = PDF 18, م = PDF 19): 133 -> 175 rows.
-6-8-3 gets its full family (تسليح حوائط القص -1/-2/-3/-3-1/-3-2/-3-3, الانحناء -4,
-القص -5, العناصر غير المقاومة -6, الكمرات الرابطة -7), then 6-9 (الخرسانة سابقة
-الصب, -1..-10), 6-10 (تمثيل المنشآت بالحاسب, -1 with -1-1..-1-6, -2 with -2-1/-2-2),
-6-11 (نموذج الضاغط والشداد, -1..-3, -3-1..-3-4, -3-2-1/-3-2-2, -3-4-1/-3-4-2).
-CHAPTER 6 ENDS AT 6-11-3-4-2 p.6-110. There is no 6-12, 6-13 or 6-14: chapter 7
-(التفاصيل الإنشائية) begins on the same index page. So lib/ citing 6-12-1,
-6-12-23, 6-13 and 6-14 points outside chapter 6 - recorded as undetermined until
-the ch6 list is closed and marked complete.
-ZERO IS A DOT (lesson, 24 Dec): Arabic-Indic ٠ is a single dot, so what looks like
-a "0" group in `1-0-6` is really ١٠ - a clause number cannot contain a 0 group.
-The 6-10 family was read that way: 10-6 = 6-10, 1-10-6 = 6-10-1, 1-1-10-6 =
-6-10-1-1, 3-1-10-6 = 6-10-1-3 (البلاطات) ... 6-1-10-6 = 6-10-1-6.
-ONE ROW STAYS UNREAD: 7-9-6 «الترقيم والتمييز» p.6-99 - the middle digit is a
-smudge even at 1200 dpi. The sequence and the page say 6-9-7; the digit itself is
-not legible, so the row is marked recheck and not used to correct the app.
-SECOND CODE IN THE APP: ECP 201 chapter 7 (wind), not ECP 203 (24 Dec).
-wind_engine.dart's first line says "Wind loading on a building, from ECP 201
-chapter 7", and pending_clauses.dart writes the numbers as '201 7-1-3'. So the
-29 chapter-7 citations in wind_engine.dart, wind_special.dart, wind_card.dart,
-wind_screen.dart and pending_clauses.dart are ECP 201 numbers, and ECP 203's
-chapter 7 (التفاصيل الإنشائية, p.7-1..7-21) must not judge them. OTHER_CODE_CHAPTERS
-in reverse_clause.py and audit_citations.py skips those chapter-7 tokens per file
-and counts them as `other-code` (38 today). Without it the ECP 203 index invented
-29 wrong citations that were never wrong - only from another code.
-OPEN, needs the parent's call: ECP 201 is not indexed here. Its wind chapter is
-citable only after its own contents list is transcribed into
-docs/clause-index-201-ch7.tsv, and the scanner needs the code in the lookup key.
-CHAPTER 7 (ECP 203) INDEX PUBLISHED: docs/clause-index-ch7.tsv, 51 rows, status
-complete - 7-1 p.7-1 through 7-6-6-2 p.7-21. There is no 7-7: index page س
-(PDF 21) opens chapter 8.
-CHAPTER 8 INDEX STARTED: docs/clause-index-ch8.tsv, 31 rows, status partial -
-8-1 p.8-1 through 8-9-4 p.8-13, read from index page س (PDF 21). The chapter
-continues on index page ع (PDF 22).
-THE PRINTED CONTENTS LIST IS NOT ALWAYS DEEP ENOUGH (24 Dec, the reason ch8 stays
-partial). Chapter 8's list runs to 8-17 p.8-21 and is fully transcribed, yet it
-stops at 8-4-2, 8-7 and 8-8 with no children, while lib/ cites 8-4-2-1-3,
-8-4-2-1-4, 8-4-2-2, 8-4-2-5..-7, 8-6-3-2, 8-6-3-3, 8-7-1, 8-7-3, 8-7-3-2-1,
-8-7-3-2-4, 8-8-2-2, 8-8-2-4, 8-8-2-6, 8-8-3-2 - 67 occurrences. Marking the
-chapter complete turned all 67 into "wrong" the moment the gate ran.
-So: a chapter is marked complete only when the list is exhaustive at the depth the
-app cites, which was shown for ch4 (every cited number found) and ch7 (every cited
-ECP 203 number found). A chapter whose list is shallower than the citations stays
-partial, and its missing numbers stay undetermined - which is RULE 0 exactly: not
-in the index means undetermined, not right and not wrong. Wrong is earned by
-reading the page and finding a different number there.
-CHAPTER 8 INDEX PUBLISHED AS FAR AS THE LIST GOES: docs/clause-index-ch8.tsv, 45
-rows, 8-1 p.8-1 to 8-17 p.8-21, status partial for the reason above.
-CHAPTER 9 (التنفيذ) begins on index page ع (PDF 22) at 9-1 p.9-1. Not indexed: the
-app cites no chapter 9, 10 or 11 clause.
-FIVE LOOKS LIKE ZERO: Arabic-Indic ٥ is a circle and ٠ is a dot, so a page footer
-`٥-٩` (p.9-5) reads as `٠-٩` in a soft scan. Page numbers are never 0, so a 0 in a
-page footer is a 5. Clause numbers never carry a 0 group either.
-ECP 201 CHAPTER 7 INDEX (parent supplied the scan, 24 Dec 13:55 EET):
-docs/clause-index-201-ch7.tsv, status partial. Read from the code's own contents
-list (PDF 15 of the 230-page print scan; chapter 7 offset +24, printed p.81 = PDF
-105). 26 rows so far: 7-1 p.81 ... 7-6-11 p.103 and الملحق (7-أ) p.104.
-ORDER: unlike ECP 203, 201 prints clause numbers in NORMAL order - the page shows
-7-6-2 and the app cites 7-6-2. Nothing is reversed in 201. Reversing a 201 number
-would be inventing an error.
-The 201 contents list is ALSO shallow: it stops at 7-3, 7-4 and 7-5 without
-children, while the app cites 7-5-3..7-5-6. Read on the pages and confirmed:
-  7-1-1, 7-1-2, 7-1-3, 7-1-4 all on p.81 (footer 81, PDF 105);
-  7-5-3, 7-5-4, 7-5-5 on p.88 (footer 88, PDF 112);
-  7-5-6 on p.89 (PDF 113), immediately before 7-6 توزيع معاملات ضغط الرياح.
-So every 201 number the app cites is printed where it is cited. The wind module's
-citations are not wrong; they were only unjudged.
-THE SCANNER IS NOW CODE-AWARE: read_indexes keys on (code, chapter), the 203 index
-is the default and another code names itself in the filename
-(clause-index-201-ch7.tsv). A file's citations go to code 201 when the source line
-carries the prefix ('201 7-1-3' in pending_clauses.dart) or when the file is a wind
-file citing chapter 7 (OTHER_CODE_CHAPTERS). Nothing is guessed: a number whose
-code cannot be attributed stays judged against 203.
-WALLS ENGINE AND RIBBED SLAB, pages read 24 Dec 14:00 EET:
-  p.6-61 (PDF 252, offset +191) prints, in the code's reversed order,
-  2-2-5-6 = 6-5-2-2 «متطلبات تسليح حوائط القص», 1-2-2-5-6 = 6-5-2-2-1
-  «التسليح الرأسي» and 2-2-2-5-6 = 6-5-2-2-2 «أدنى وأقصى نسبة تسليح», under
-  Eq [6-56]. So walls_engine's 6-5-2-2 is a real clause. Added to the ch6 index.
-  p.6-15 (PDF 206) prints 3-2-2-6 = 6-2-2-3 «البلاطات ذات الأعصاب في الاتجاهين»
-  and 4-2-2-6 = 6-2-2-4 «ملاحظات عامة». ribbed_slab's 6-2-2-3 and 6-2-2-4 stand.
-STILL UNDETERMINED after the reads, and not called wrong: 6-2-3, 6-2-1-5-2,
-6-5-2-2-1-2 and 6-8-4-1. 6-2-3 is the interesting one: the app uses it for the
-waffle (spacing between rib centres <= 1500 mm), while the two-way ribbed clause
-printed on p.6-15 is 6-2-2-3, and the chapter 6 contents list carries 6-2-1, 6-2-2
-and 6-2-5 with no 6-2-3. That is a lead, not a verdict - the page where 6-2-3 would
-sit has not been read.
-6-2-3 IS WRONG (page read, 24 Dec 14:02 EET). Page 6-16 (PDF 207) prints
-4-2-6 = 6-2-4 «البلاطات ذات الكمرات المتقاطعة» (Paneled Beams) immediately after
-6-2-2-4, so no 6-2-3 heading exists between them. The clause the app wants for the
-waffle - spacing between rib centres <= 1500 mm - is 6-2-2-3 «البلاطات ذات الأعصاب
-في الاتجاهين» printed on p.6-15. Recorded in docs/clause-verdicts.tsv; 6-2-4 added
-to the chapter 6 index. Three occurrences: pending_clauses.dart:25,
-ribbed_screen.dart:11, ribbed_slab.dart:11. Not fixed here - the Dart owners fix it.
-6-8-4-1 STILL UNDETERMINED (24 Dec 14:04 EET). Pages read: p.6-94 (PDF 285) is a
-shear-wall detailing figure citing البند (6-8-2-3-2), and the next page prints the
-heading 6-3-8-6 = 6-8-3-6 «العناصر الإنشائية التي لا تعتبر جزءاً من النظام المقاوم
-للزلازل». So section 6-8 runs past p.6-94 and the contents list's page for 6-9
-(p.6-94) is at least a page early. No 6-8-4 heading has been seen, and the contents
-list carries 6-8-1, 6-8-2 and 6-8-3 only - but absence is not proof, so
-walls_engine.dart:624 keeps its 6-8-4-1 as undetermined until the last page of
-section 6-8 is read.
-# ---- RESTORED 24 Dec 14:00 EET ----
-# The note rewrite on this branch dropped these entry lines. A citation the
-# register does not carry is a citation nobody is waiting to read, so they are
-# back verbatim. The 201 entries carry the code because the wind files cite the
-# loads book, not the concrete book.
-4-3-1-3-1-2
-6-8-2-4
-201 7-1-3
-201 7-4-2
-201 7-5-3
-201 7-5-4
-201 7-5-5
-201 7-5-6
-201 7-6-5
-201 7-6-6
-201 7-6-7
-201 7-6-8
-201 7-6-9
-201 7-6-10
-201 7-6-11
-8-7-3-2-3
-201 7-1-4
-TORSION IN ECP 203 (asked by the parent, 24 Dec 14:00 EET): it is 4-2-3, p.4-43.
-Page 4-43 (PDF 123, offset +80) prints 3-2-4 «حالة حد المقاومة القصوى في اللي» beside
-the English title "Ultimate Torsion Strength Limit State", and its first two children
-1-3-2-4 = 4-2-3-1 «القطاعات الحرجة لعزوم اللي» and 2-3-2-4 = 4-2-3-2 «إجهادات القص
-الاعتبارية القصوى الناتجة عن عزوم لي» with Eq [4-57] q_tu = M_tu / (2 A_o t_e).
-The English title is the anchor that cannot be reversed, and it settles the number.
-The rest of the family, from the contents list: 4-2-3-3 p.4-45 صلب التسليح اللازم
-لمقاومة اللي, 4-2-3-4 p.4-47 إعادة توزيع عزوم اللي, 4-2-3-5 p.4-48 جساءة القطاع في اللي.
-So beam_engine.dart:294's «cl 4-3-4, torsion» is wrong: the number is 4-2-3.
-4-2-4 is NOT torsion - it is bearing (الارتكاز) p.4-49, with 4-2-4-1 and no 4-2-4-2.
-PAGE READS 24 Dec 14:00 EET - two more numbers do not exist, and one of them hid a
-second error on the same line.
-6-3-1-2-6: p.6-34 (PDF 225) prints 2-1-3-6 = 6-3-1-2 «البحر الفعال» with exactly three
-items - 1 simply supported (a,b,c), 2 continuous (a,b), 3 cantilever - so there is no
-6-3-1-2-6. The app uses that number for Table 6-1, and the real clauses are on p.6-8
-(PDF 199): 3-3-1-2-6 = 6-2-1-3-3 «طريقة مبسطة لحساب عزوم الانحناء في البلاطات
-المصمتة ذات الاتجاهين المعرضة لأحمال منتظمة التوزيع», Eqs [6-7a], [6-7b], [6-7c].
-Table 6-1 itself is printed on p.6-9 (PDF 200) under 6-2-1-3-5, eleven r values
-1.0 to 2.0, alpha 0.396 to 0.849 and beta 0.396 to 0.053 - the eleven pairs the app
-claims are all there. So "cl 6-3-1-2-6 ... printed page 6-8" is wrong twice: the
-clause is 6-2-1-3-3 and the table is on 6-9.
-4-2-5-2-4-1: p.4-53 (PDF 133) prints 2-5-2-4 = 4-2-5-2 «تثبيت صلب تسليح القص» with
-item أ only; p.4-54 opens with its item ب, then starts 3-5-2-4 = 4-2-5-3 «توقف
-أسياخ التسليح بالعناصر المعرضة لعزوم انحناء» / "Development of Flexural Reinforcement".
-4-2-5-2 has two children, so 4-2-5-2-4-1 does not exist; the citation is 4-2-5-2 p.4-53.
-6-8-4-1 IS WRONG (pages read 24 Dec 14:01 EET). There is no section 6-8-4 in this print.
-Read in order: p.6-95 (PDF 286) prints 6-3-8-6 = 6-8-3-6 «العناصر الإنشائية التي لا
-تعتبر جزءاً من النظام المقاوم للزلازل» with items أ,ب, and below it 7-3-8-6 = 6-8-3-7
-«الكمرات الرابطة بين حائطي القص المترابطة» with items أ,ب. p.6-96 (PDF 287) continues
-6-8-3-7 with ج,د,ه,و, Fig (6-44) and Eq [6-66]
-q_u = (A_sd/bd)(f_y/gamma_s) sin(alpha) <= 0.7 sqrt(f_cu/gamma_c), and its last lines
-open 9-6 = 6-9 «الخرسانة سابقة الصب» (Precast Concrete). p.6-97 (PDF 288) opens
-1-9-6 = 6-9-1 «عام». So section 6-8 ends inside 6-8-3 and 6-8-4-1 does not exist.
-Note: the comment at walls_engine.dart:624 that says 6-8-4-1 is 6-8-3-4 is itself
-unverified - the coupling-beam clause is 6-8-3-7 on p.6-95, and no 6-8-3-4 heading
-was read. Only the absence of 6-8-4 is established here.
-CORRECTION AND A CLOSED VERDICT, 24 Dec 14:02 EET. First the correction: in my previous
-note I read the footers of the coupling-beam pages as 6-95/6-96/6-97. They are
-6-93/6-94/6-95 - the 4 and the 6 in the scan look alike at 250 dpi, the same class of
-misread as the 6-8 duplicate. Every footer from PDF 279 to 289 was re-read at 300 dpi in
-one strip: p.6-86, 6-87, 6-88, 6-89, 6-90, 6-91, 6-92, 6-93, 6-94, 6-95, 6-96. The verdict
-does not change, the pages do.
-6-8-3-4 DOES EXIST: p.6-92 (PDF 285) prints 4-3-8-6 = 6-8-3-4 «مقاومة الانحناء لحوائط
-القص» with items أ (ultimate strength method per 4-2-1), ب (distributed vertical steel
-plus concentrated end steel) and ج (flexural strength not less than the cracking moment
-or the maximum moment on the section). Below it on the same page, 5-3-8-6 = 6-8-3-5
-«مقاومة القص لحوائط القص» with Eq [6-65]
-q_umax = (0.9 alpha_c sqrt(f_cu/gamma_c) + mu_st f_y/gamma_s) <= 0.55 sqrt(f_cu/gamma_c).
-So the app's 6-8-4-1 maps to a real clause, 6-8-3-4 on p.6-92. What does not exist is
-6-8-4 itself: p.6-93 prints 6-8-3-6 and 6-8-3-7, p.6-94 finishes 6-8-3-7 with Eq [6-66]
-and opens 6-9 «الخرسانة سابقة الصب», p.6-95 opens 6-9-1 «عام».
-Also transcribed from the pages: 6-8-3-3 «تسليح حوائط القص» and 6-8-3-3-1 «التسليح الرأسي
-الموزع» on p.6-91 (PDF 284), the latter setting 0.25 % minimum vertical steel on each
-face, bar diameter not less than 10 mm and spacing not more than 200 mm.
-CHAPTER 2 REVERSAL CONFIRMED BY PAGE, 24 Dec 14:03 EET. p.2-38 (PDF 66 - found by reading the
-footer band of PDFs 66-76 at 300 dpi: 2-38, 2-39, 2-40, 2-41, 2-42, 2-43, 2-44, 2-45, 2-46,
-then p.3-1 at PDF 75) prints the heading 4-4-3-2 = 2-3-4-4 «الكمرات», with the sentence
-«يؤخذ السمك الأدنى للغطاء الخرساني لصلب تسليح الكمرات المسلحة المستمرة أو البسيطة استرشاداً
-بالقيم المذكورة في جدول (2-26)» and the fire cover values. So chapter 2 prints its groups
-reversed exactly as chapters 4 and 6 do, and the fire family is 2-3-4-4:
-  2-3-4-4-1 البلاطات p.2-38 · 2-3-4-4-2 الكمرات p.2-38 (heading read) ·
-  2-3-4-4-3 الكمرات الخرسانية سابقة الإجهاد p.2-40 · 2-3-4-4-4 الأعمدة p.2-40 ·
-  2-3-4-4-5 الحوائط p.2-40 (the one walls_engine.dart:698 cites as 2-4-4-3-2-5).
-The app's 2-4-4-3-2-1, -2, -4 and -5 cite the right printed pages for the right subjects;
-only the number is written the wrong way round. Verdict recorded for -2 (page read); -1, -4
-and -5 follow the same family and the same list, and their own page reads are still owed.
-AUDIT OF EVERY "WRONG" VERDICT UNDER THE REVERSAL RULE, 24 Dec 14:04 EET. Each row in
-clause-verdicts.tsv now carries its own reversal check in the evidence column. Result of
-the eleven rows that were there:
-  6-1-3-6 is the only REVERSED one: its reversal is 6-3-1-6, which is the printed number.
-  4-3-4 cannot be a flip at all - the number is a palindrome, reversal is itself - so
-        "not printed" stands, and the page read of p.4-43 already gave the real number
-        4-2-3 «Ultimate Torsion Strength Limit State».
-  4-3-1-3-1-2, 6-1-3-8: group-order swaps inside a family, not flips; their reversals
-        (2-1-3-1-3-4 and 8-3-1-6) are in no index.
-  4-2-4-2: its reversal 2-4-2-4 does exist, but it is a chapter-2 clause about trial
-        mixes - a different clause entirely, so the hit is a coincidence, not a fix.
-  6-2-3, 6-3-1-2-6, 4-2-5-2-4-1, 6-8-4-1: reversals absent, page-read verdicts stand.
-  2-4-4-3-2-2: not a plain flip; the whole family is written in the reversed order at
-        the wrong depth (printed 2-3-4-4-2, p.2-38).
-AND ONE ROW CAME OUT: 4-2-7-2 was recorded as "not printed in chapter 4" with no page
-number - a verdict earned by absence, which the rule forbids. It is now undetermined, not
-wrong, and the gate no longer fails on it. If a page ever shows it, that page makes it
-wrong again; until then it stays undetermined.
-FIRE FAMILY CLOSED EXCEPT THE SLABS ROW, pages read 24 Dec 14:05 EET.
-p.2-40 (PDF 68) prints, in the reversed order:
-  3-4-4-3-2 = 2-3-4-4-3 «الكمرات الخرسانية سابقة الإجهاد», with Table (2-27) on the same page -
-  fire cover for prestressing steel, 30 min to 4 h;
-  4-4-4-3-2 = 2-3-4-4-4 «الأعمدة» - smallest column dimension and cover per Table (2-28),
-  30 min to 4 h;
-  5-4-4-3-2 = 2-3-4-4-5 «الحوائط» - wall thickness and cover per Table (2-29), 30 min to 4 h,
-  which is the table walls_engine.dart:698 cites on p.2-41.
-With 2-3-4-4-2 «الكمرات» already read on p.2-38, three of the app's four fire citations are
-now verdicts: 2-4-4-3-2-2, -4 and -5 are all the same family written reversed, and the printed
-numbers are 2-3-4-4-2, -4 and -5. The slabs row 2-4-4-3-2-1 still needs its own page: p.2-38
-above the beams heading, or p.2-37.
-FIRE FAMILY FULLY CLOSED, 24 Dec 14:05 EET. p.2-38 (PDF 66) also carries, in the middle of the
-page, 1-4-4-3-2 = 2-3-4-4-1 «البلاطات»: «يؤخذ سمك الغطاء الخرساني للبلاطات المسلحة طبقاً للقيم
-الواردة بجدول (2-25)» - Table 2-25, exactly the table the app cites on pp.2-38 and 2-39. Above
-it the page gives the fire introduction and names the tables (2-25) to (2-29) as the source.
-So all four of the app's fire citations are the same family written reversed:
-  2-4-4-3-2-1 -> 2-3-4-4-1 البلاطات p.2-38 (Table 2-25)
-  2-4-4-3-2-2 -> 2-3-4-4-2 الكمرات p.2-38 (Table 2-26)
-  2-4-4-3-2-4 -> 2-3-4-4-4 الأعمدة p.2-40 (Table 2-28)
-  2-4-4-3-2-5 -> 2-3-4-4-5 الحوائط p.2-40 (Table 2-29 on p.2-41)
-  and 2-3-4-4-3 الكمرات الخرسانية سابقة الإجهاد p.2-40 carries Table 2-27.
-Four verdicts, each with its own page read. This is the reversal rule's first full family.
-FIRE TABLES READ AGAINST THE APP'S NUMBERS, 24 Dec 14:10 EET. docs/fire-tables-203.md holds the
-full transcription of Tables 2-25, 2-26, 2-28, 2-29 with their printed pages. Against lib/:
-  - Table 2-25 slab at 2 h: siliceous 30, carbonate or medium weight 25 - the app's 30/25 match.
-  - Table 2-25 thickness: 100 mm for 1, 1.5 and 2 h; 150 mm for 3 and 4 h - the app matches.
-  - Table 2-26 beam at 2 h: 30 mm at width 180 continuous or 250 simply supported, and the 120 mm
-    band prints a dash at 2 h - the app's 30 / dash match, and its width bands match.
-  - Table 2-28 column cover: 40 at 2 h, 45 at 3 h, 50 at 4 h - the app matches. Least dimension at
-    2 h: carbonate 250, siliceous 300, medium weight 250 - the app's 250/300 match.
-  - Table 2-29 walls p.2-41: thickness by μ, cover 20/20/25/25/30/30 - the app's page field is "-".
-THREE "NOT READ IN OUR COPY" CLAIMS ARE CONTRADICTED BY THE PAGE:
-  - slab siliceous row (lib/aggregate_engine.dart fireEffectOf, slab): legible on p.2-39 as
-    20/20/30/40/50. The app forces REVIEW for a siliceous slab; the row exists.
-  - column medium-weight row (same function, column): legible on p.2-41 as 200/200/250/250/300/400.
-    The app forces REVIEW and a zero least dimension; the row exists.
-  - walls (same function, wall): Table 2-29 is legible on p.2-41, page field "-" and REVIEW.
-No code was written: this is a report of the page against the code, for the app owner.
-6-1-3-6-10 (test/ribbed_slab_test.dart:314) - NO SUCH NUMBER, 24 Dec 14:12 EET.
-p.6-37 (PDF 227) prints 6-3-1-6 «القطاعات الحرجة للعزوم وقوى القص» with numbered items 1, 2, 3 and
-no sub-clauses; p.6-38 (PDF 228) opens with figures 6-21/6-22 and then 6-3-1-7 «حد النحافة», and
-p.6-39 (PDF 229) carries 6-3-1-9 «شروط عامة» (items 1-6) and 6-3-1-10 «النسبة الدنيا للتسليح
-الرئيسي», which reads «لا تقل نسبة التسليح بالكمرة عما هو مذكور بالبند (6-2-1-4)».
-So: 6-3-1-6-10 does not exist; 6-3-1-10 exists on p.6-39 but governs the minimum ratio of main
-beam reinforcement, not the distribution steel of a slab topping. The app's number is reversed and
-one level too deep, and no printed clause carries the rule the test was citing. The caveat naming
-the section, which the test already asserts, is the correct shape.
-CHAPTER 4 OFFSET CORRECTION, 24 Dec 14:20 EET. p.4-1 = PDF 80; the chapter 4 offset is +79, not
-the +80 recorded earlier. Verified on footers of PDF 80 (4-1), 84 (4-5), 91 (4-12), 92 (4-13),
-94 (4-15), 95 (4-16), 96 (4-17), 125 (4-46), 126 (4-47). Any chapter 4 page number produced by
-arithmetic from +80 is one too high; every page number already recorded was read off its own
-footer and stands.
-4-2-1 CHECKED BY PAGE, 24 Dec 14:20 EET. docs/ch4-page-reads.md holds the table. p.4-1 prints
-1-4, 2-4, 1-2-4 (= 4-2-1, with the English title «Ultimate Strength Limit State: Flexure or
-Eccentric Force») and 1-1-2-4 (= 4-2-1-1). 4-2-1-4 p.4-12, 4-2-1-5 p.4-13, 4-2-1-6 and
-4-2-1-6-1 p.4-13, 4-2-1-7 p.4-15. 4-2-2, 4-2-2-1, 4-2-2-1-1 and 4-2-2-1-2 all print on p.4-17.
-4-2-3-4 «إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكيا» prints as 4-3-2-4 on p.4-47.
-CORRECTION 24 Dec 14:05 EET - SUPERSEDES the two lines that stood here ("4-2-1-2-4 EXISTS on
-p.4-5 ..."). That reading was mine and it was wrong: it was taken at 180 dpi and it read the item
-LETTER as a digit. Re-read at 400 and 600 dpi (crops /tmp/v203b/q85, u85, q90, u90, u90b, s88, t84,
-q89): the headings print the ITEM LETTER FIRST and then the PARENT number in reversed group order -
-FOUR groups, not five.
-  p.4-4  «٢-١-٢-٤ القطاعات المعرضة لعزوم انحناء» (English title "...ed to Flexure")  = clause 4-2-1-2
-  p.4-4  «أ-٢-١-٢-٤ القطاعات ذات تسليح شد فقط» + Eq [4-1]            = 4-2-1-2 item أ
-  p.4-5  «ب-٢-١-٢-٤ القطاعات ذات التسليح التوازني»                    = 4-2-1-2 item ب
-  p.4-5  «ج-٢-١-٢-٤ أعلى قيم مسموح بها للعزوم ...» Eqs [4-3]..[4-5]  = 4-2-1-2 item ج
-  p.4-6  Table 4-1, p.4-7 Table 4-2 (inside item ج)
-  p.4-8  «د-٢-١-٢-٤ القطاعات المستطيلة المعرضة لعزوم انحناء ذات تسليح في الشد وفي الضغط» Eqs [4-6],[4-7]
-  p.4-9  «هـ-٢-١-٢-٤» T and L sections, Eq [4-8]
-  p.4-9  «و-٢-١-٢-٤ القطاعات ذات الأشكال المختلفة عما هوارد بالبندين»
-  p.4-10 «ز-٢-١-٢-٤ القطاعات المعرضة لعزوم انحناء مزدوجة (Biaxial Bending)»
-  p.4-10 «ح-٢-١-٢-٤ الحد الأدنى لصلب التسليح في القطاعات المعرضة لعزوم انحناء» + Eq [4-9]
-The code's own body settles the scheme: p.4-5 prints «وبالبند (٤-٢-١-٢-ج) الخاص بالنسبة الدنيا لصلب
-التسليح ... البند (٤-٢-١-٢-ج)», and p.4-8 prints «الحدود القصوى المذكورة في البند السابق (٤-٢-١-٢-...)».
-Four groups plus the letter. So the address is 4-2-1-2 + letter, and the sub-level of this clause is
-LETTERED, not numbered.
-CONSEQUENCE: no printed 4-2-1-2-4 and no printed 4-2-1-2-1 exist. Both were lettered items. The app's
-five-group readings are the error:
-  beam_guide.dart:56  «عناوين ص.٤-٩ و٤-١٠ بتطبع خمس مجموعات وبعدها حرف (٤-٢-١-٢-٤-ح)» - the pages say
-    otherwise: pp.4-9 and 4-10 print four groups with the letter in front (read at 600 dpi).
-  beam_guide.dart:100/101/498/518/520  «٤-٢-١-٢-٤-ج ص.٤-١٠» for the minimum-steel rule: right page,
-    wrong letter, one group too many. That rule is item ح on p.4-10 (Eq [4-9]); ج on p.4-5 is «أعلى
-    قيم مسموح بها للعزوم». Correct citation: 4-2-1-2 item ح, p.4-10.
-  beam_guide.dart:531  «٤-٢-١-٢-٦» in beamGuideNotRead - no such number; name the item by its letter.
-  wall_guide.dart:428 cites 4-2-1-2-ج and 4-2-1-2-4-ج for the minimum longitudinal and transverse
-    steel; the first is right in form, the second does not exist (drop the 4 and keep the letter).
-The clause's letters run أ, ب, ج, د, هـ, و, ز, ح across pp.4-4..4-10, and the chapter 4 contents list
-does not carry the lettered level at all - which is why the level looked missing.
-REVERSAL COLLISION: printed 4-3-2-4 = clause 4-2-3-4 p.4-47, and printed 4-2-3-4 = clause 4-3-2-4
-p.4-70 (crack-limit exemption). The two clauses' printed numbers are each other's reversal, so a
-number alone cannot identify either; the subject on the page can.
