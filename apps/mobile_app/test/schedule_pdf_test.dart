@@ -6,10 +6,17 @@ import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/app_state.dart';
 
+import 'schedule_materials_fixture.dart';
+
 // The schedule sheet, in the set and on its own page: the rows must reach the
 // document, the total must be the sum of those rows, and the page must print.
 
 void main() {
+  // The grades and the loads are the project's: these read the app's own frame
+  // and its own beam design, and a project with no grades designs nothing - the
+  // refusal is the correct answer, so the test supplies a building.
+  setUp(projectWithMaterials);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the set carries the bar schedule and it prints', () async {
