@@ -458,9 +458,11 @@ class _CheckCard extends StatelessWidget {
       'REVIEW' => MaterialTokens.cement,
       _ => MaterialTokens.steel,
     };
-    // The bar is drawn on the limit, not on the worst row: a bar scaled to the
-    // worst value makes a passing row look full.
-    final fill = (row.utilisation / 1.0).clamp(0.0, 1.0);
+    // The bar runs from 0.50 to the limit at 1.00, not from zero: every
+    // footing in a real design sits between 0.9 and 1.0, and a bar drawn from
+    // zero shows those rows as identical. Below 0.50 the bar is empty, and the
+    // number beside it is still the truth.
+    final fill = ((row.utilisation - 0.5) / 0.5).clamp(0.0, 1.0);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
       decoration: BoxDecoration(
