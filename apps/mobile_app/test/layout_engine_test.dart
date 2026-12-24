@@ -397,7 +397,10 @@ void main() {
 
     test('says why, and names the fy correction it made', () {
       expect(s.reasons, isNotEmpty);
-      expect(s.reasons.any((r) => r.source.contains('4-3-1-5-2')), isTrue);
+      // The sub-clause is 4-3-1-3-2: 4-3-1-5-2 is not in the print, and the
+      // replacement is recorded in /workspace/citation-verification.md. This
+      // asserted the old number until the register was read.
+      expect(s.reasons.any((r) => r.source.contains('4-3-1-3-2')), isTrue);
       expect(s.hasSevereWarning, isFalse);
       // The project is at fy 400, not the 420 the table is stated for, so the
       // one warning is the correction the page prints, applied as printed - not

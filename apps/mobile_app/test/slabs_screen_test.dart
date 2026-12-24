@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_screen.dart';
+
+import 'app_frame.dart';
 
 void main() {
   testWidgets('the one slabs screen opens on the panel list', (tester) async {
@@ -59,10 +63,37 @@ void main() {
   testWidgets('the badge and the first panel row say the same word', (
     tester,
   ) async {
+    // A project with the seven loads and the survey entered, so the panels are
+    // designed and the rows carry steel. Without them every panel says 'not
+    // designed: the Loads screen has no ...' and there is no row to compare the
+    // badge with - which is the state this screen opens on, not the state this
+    // test is about.
+    AppState.instance.project = Project(
+      name: 'slabs badge',
+      modules: {
+        'model': {
+          'xSpans': [5, 5, 5],
+          'ySpans': [6, 6],
+          'floors': 5,
+          'storeyHeightM': 3.1,
+        },
+        'slab': {
+          'fcu': 30,
+          'fy': 400,
+          'cover': 20,
+          'barDia': 10,
+          'thickness': 140,
+        },
+      },
+    );
+    enterSurvey();
+    enterLoads();
+    enterCover();
+    addTearDown(() => AppState.instance.project = null);
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
+    await tester.pumpWidget(appFrame(const SlabScreen()));
     await tester.pumpAndSettle();
 
     // The badge used to be the design tab's verdict while the rows carried

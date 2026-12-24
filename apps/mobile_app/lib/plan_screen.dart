@@ -275,15 +275,26 @@ class PlanScreenState extends State<PlanScreen> {
   /// could not follow him.
   void _record() {
     final m = _model;
+    // A field he emptied is taken out of the project, not written as the app's
+    // default. The model still draws with a number - the tab has to draw
+    // something - but the project keeps what he entered and only that. Writing
+    // the fallback is what made an edit look reverted: clear the thickness,
+    // leave the screen, come back, and the 140 the app opened on is there.
+    final storey = parseNumber(_storey.text);
+    final columnSide = parseNumber(_columnSide.text);
+    final beamWidth = parseNumber(_beamWidth.text);
+    final slabThickness = parseNumber(_slabThickness.text);
     AppState.instance.setGeometry(
       xSpans: m.xSpans,
       ySpans: m.ySpans,
       floors: m.floors,
-      storeyHeightM: m.storeyHeightM,
-      storeyHeights: m.storeyHeights,
-      columnSideM: m.columnSideM,
-      beamWidthM: m.beamWidthM,
-      slabThicknessM: m.slabThicknessM,
+      storeyHeightM: storey,
+      storeyHeights: storey == null
+          ? null
+          : List<double>.filled(m.floors, storey),
+      columnSideM: columnSide == null ? null : columnSide / 1000,
+      beamWidthM: beamWidth == null ? null : beamWidth / 1000,
+      slabThicknessM: slabThickness == null ? null : slabThickness / 1000,
       designLoadKnm2: m.designLoadKnm2,
     );
   }

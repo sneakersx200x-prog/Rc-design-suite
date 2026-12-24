@@ -87,6 +87,36 @@ void enterSurvey({
   AppState.instance.touch('levels', 'slopeY', slopeY);
 }
 
+/// The cover and durability inputs he enters, at his file's values.
+///
+/// A project opens with none of them, and every screen that computes a cover -
+/// the slabs, the beams, the columns, the footings, the stairs - refuses and
+/// names which one is missing until they are set. A test that needs a design
+/// enters them here.
+void enterCover({
+  double slab = 20,
+  double beam = 25,
+  double column = 25,
+  double footing = 40,
+  double slabThickness = 140,
+  double columnLeast = 400,
+  double fireHours = 2,
+  String exposure = 'carbonation',
+  String aggregate = 'carbonate',
+  double aggregateSize = 20,
+}) {
+  AppState.instance.touch('cover', 'slab', slab);
+  AppState.instance.touch('cover', 'beam', beam);
+  AppState.instance.touch('cover', 'column', column);
+  AppState.instance.touch('cover', 'footing', footing);
+  AppState.instance.touch('cover', 'slabThickness', slabThickness);
+  AppState.instance.touch('cover', 'columnLeast', columnLeast);
+  AppState.instance.touch('cover', 'fireHours', fireHours);
+  AppState.instance.touch('cover', 'exposure', exposure);
+  AppState.instance.touch('cover', 'aggregate', aggregate);
+  AppState.instance.touch('cover', 'aggregateSize', aggregateSize);
+}
+
 /// The seven loads he enters, at his file's values.
 ///
 /// A project opens with no loads now: the seven are his facts, so until he

@@ -296,7 +296,9 @@ class AppState {
     required List<double> xSpans,
     required List<double> ySpans,
     required int floors,
-    required double storeyHeightM,
+    // Null when the field he typed it in is empty: the project then keeps no
+    // storey height rather than the app's 3.1 standing in for his decision.
+    double? storeyHeightM,
     double? designLoadKnm2,
     List<double>? storeyHeights,
     List<double>? stair,
@@ -309,14 +311,18 @@ class AppState {
     p.setValue('model', 'xSpans', xSpans);
     p.setValue('model', 'ySpans', ySpans);
     p.setValue('model', 'floors', floors);
-    p.setValue('model', 'storeyHeightM', storeyHeightM);
-    // One height per storey, always written: a project with a list of one value
-    // per storey is the same building a project with a single height was.
-    p.setValue(
-      'model',
-      'storeyHeights',
-      storeyHeights ?? List<double>.filled(floors, storeyHeightM),
-    );
+    if (storeyHeightM != null) {
+      p.setValue('model', 'storeyHeightM', storeyHeightM);
+    }
+    // One height per storey: a project with a list of one value per storey is
+    // the same building a project with a single height was. Written only when
+    // there is a height to write.
+    final heights =
+        storeyHeights ??
+        (storeyHeightM == null
+            ? null
+            : List<double>.filled(floors, storeyHeightM));
+    if (heights != null) p.setValue('model', 'storeyHeights', heights);
     // The bay he marked for the stair, as the two grid indices. An empty list
     // means he cleared it: no stair, and no opening drawn.
     if (stair != null) p.setValue('model', 'stair', stair);
