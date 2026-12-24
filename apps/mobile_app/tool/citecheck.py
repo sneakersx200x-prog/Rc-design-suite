@@ -306,6 +306,67 @@ def write_baseline(path, unknown, code_of=None):
     lines += [f"{code} {n} {counts[(code, n)]}" for code, n in sorted(counts)]
     path.write_text("\n".join(lines) + "\n")
 
+# Index coverage: every clause number in the register should have a row in its
+# chapter's contents list. A partial list cannot prove absence, so a number with
+# no row in a partial chapter is reported as a gap in the LIST, not as a wrong
+# citation. The point is that the gap stays visible instead of the guard passing
+# quietly on an index that was never finished.
+AR = str.maketrans("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669",
+                   "0123456789")
+CLAUSE = re.compile(r"\d+(?:-\d+)+")
+
+
+def load_index(docs):
+    rows, status = {}, {}
+    for path in sorted(docs.glob("clause-index-ch*.tsv")):
+        name = path.name
+        book = "201" if "201" in name else "203"
+        ch = re.search(r"ch(\d)", name)
+        if not ch:
+            continue
+        chapter = ch.group(1)
+        text = path.read_text(encoding="utf-8")
+        status[(book, chapter)] = "partial" if "# status: partial" in text else "complete"
+        for line in text.splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            found = CLAUSE.findall(line.translate(AR))
+            if not found:
+                continue
+            # A row carries both forms: printed_groups and app_number. Either one
+            # is a real row in the list, so both count as covered.
+            deep = [f for f in found if f.count("-") >= 2]
+            for m in deep or found:
+                rows[(book, m)] = 1
+    return rows, status
+
+
+def report_index_coverage(docs, seen, code_of):
+    rows, status = load_index(docs)
+    missing, partial = [], []
+    for number in sorted(seen):
+        if any((b, number) in rows for b in ("203", "201")):
+            continue
+        chapter = number.split("-")[0]
+        states = [(b, status.get((b, chapter), "none")) for b in ("203", "201")]
+        done = [b for b, st in states if st == "complete"]
+        if done:
+            missing.append((done[0], number))
+        else:
+            partial.append((number, ", ".join(f"{b} {st}" for b, st in states)))
+    if missing:
+        print(f"\n{len(missing)} clause number(s) have no row in a COMPLETE index:")
+        for book, number in missing:
+            print(f"  NO ROW  ECP {book} {number}")
+    if partial:
+        print(
+            f"\n{len(partial)} clause number(s) sit in a chapter whose index is "
+            f"not finished - the list gap, not a citation fault:"
+        )
+        for number, state in partial:
+            print(f"  LIST GAP {number} - chapter {number.split('-')[0]} index: {state}")
+    return len(missing), len(partial)
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -390,6 +451,9 @@ def main():
         f"{len(printed & seen)} a printed-order note, "
         f"{len(absent & seen)} absent from the print or from an earlier one)"
     )
+    docs = pathlib.Path(__file__).resolve().parents[3] / "docs"
+    if docs.is_dir():
+        report_index_coverage(docs, (verified | pending | set(workbook) | absent) & seen, code_of)
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:
