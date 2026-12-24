@@ -131,10 +131,11 @@ class _StartScreenState extends State<StartScreen>
     _readVersion();
     // Played once per launch: the flag is set before the first frame, so a
     // rebuild during the opening cannot start a second one.
-    if (widget.playIntro && !StartIntro.playedThisRun) {
-      StartIntro.playedThisRun = true;
-      _play = true;
-    }
+    // The opening is gone. He asked for the screen that turns over to be still,
+    // so there is nothing to play: the mark is the drawing from the first
+    // frame. The flag is still marked, because the rest of the app reads it as
+    // "this launch has been introduced".
+    StartIntro.playedThisRun = true;
   }
 
   Future<void> _readVersion() async {
@@ -589,83 +590,65 @@ class _SwitchingMark extends StatefulWidget {
   State<_SwitchingMark> createState() => _SwitchingMarkState();
 }
 
-class _SwitchingMarkState extends State<_SwitchingMark>
-    with SingleTickerProviderStateMixin {
-  // The mark holds for three seconds, then the turn takes 600 ms: the cycle is
-  // two holds and two turns, 7200 ms.
-  static const Duration _cycle = Duration(milliseconds: 9200);
-
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    duration: _cycle,
-  );
-  bool _running = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _maybeStart();
-  }
-
-  @override
-  void didUpdateWidget(covariant _SwitchingMark old) {
-    super.didUpdateWidget(old);
-    if (widget.started && !old.started) _maybeStart();
-  }
-
-  void _maybeStart() {
-    if (!widget.started || _running) return;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
-    _running = true;
-    _clock.repeat();
-  }
-
-  void _stop() {
-    _running = false;
-    _clock.stop();
-  }
-
-  @override
-  void dispose() {
-    _clock.dispose();
-    super.dispose();
-  }
-
-  /// The turn's angle at [ms] into the cycle, in radians, and which drawing is
-  /// on show. One function for both, so the swap and the angle cannot disagree.
-  static ({double theta, bool building}) _stateAt(double ms) {
-    const still = 4000.0, turn = 600.0, half = 300.0;
-    final p = ms % 9200.0;
-    double ramp(double x) {
-      final v = (x / half).clamp(0.0, 1.0);
-      return x < half
-          ? (v < 0.5 ? 4 * v * v * v : 1 - math.pow(-2 * v + 2, 3) / 2)
-                .toDouble()
-          : Curves.easeOutCubic.transform(v);
-    }
-
-    if (p < still) return (theta: 0, building: false);
-    if (p < still + half) {
-      return (theta: math.pi / 2 * ramp(p - still), building: false);
-    }
-    if (p < still + turn) {
-      return (
-        theta: math.pi / 2 * (1 - ramp(p - still - half)),
-        building: true,
-      );
-    }
-    final q = p - (still + turn);
-    if (q < still) return (theta: 0, building: true);
-    if (q < still + half) {
-      return (theta: math.pi / 2 * ramp(q - still), building: true);
-    }
-    if (q < still + turn) {
-      return (
-        theta: math.pi / 2 * (1 - ramp(q - still - half)),
-        building: false,
-      );
-    }
-    return (theta: 0, building: false);
+class _SwitchingMarkState extends State<_SwitchingMark> {
+  /// The mark as it is held: his own drawing, square on, at rest.
+  ///
+  /// There is no turn any more. The clock, the 9.2 s cycle and the squash that
+  /// turned the letter over to the drawing are gone with it: he asked for the
+  /// screen to look the same at the first frame as at the last, so nothing here
+  /// is left to start.
+  Widget _heldMark(BuildContext context) {
+    const state = (theta: 0.0, building: true);
+    final squash = math.cos(state.theta).abs().clamp(0.008, 1.0);
+    final tilt = -3.0 * math.sin(state.theta);
+    return Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, 0.0012)
+        ..rotateZ(tilt * math.pi / 180),
+      child: Transform.scale(
+        scaleX: squash,
+        child: RepaintBoundary(
+          key: kMarkCanvasKey,
+          child: SizedBox(
+            width: kMarkBoxWidth,
+            height: kMarkBoxHeight,
+            child: state.building
+                ? Transform.translate(
+                    offset: const Offset(0, kDrawingInkShiftDown),
+                    child: Transform.scale(
+                      scale: kDrawingInkScale,
+                      child: Image.asset(
+                        kDrawingAsset,
+                        key: kDrawingKey,
+                        fit: BoxFit.contain,
+                        // A 3.7x downscale through `high` alone
+                        // broke the drawing's dimension line and
+                        // its arrowheads into dots. Pre-scaling to
+                        // the device's own pixels once, then
+                        // letting the sampler mip, keeps them
+                        // joined.
+                        cacheWidth: _cacheWidth(context),
+                        filterQuality: FilterQuality.medium,
+                        isAntiAlias: true,
+                        errorBuilder: (context, _, _) =>
+                            const SizedBox.shrink(),
+                      ),
+                    ),
+                  )
+                : Image.asset(
+                    kMarkAsset,
+                    key: kMarkKey,
+                    fit: BoxFit.contain,
+                    cacheWidth: _cacheWidth(context),
+                    filterQuality: FilterQuality.medium,
+                    isAntiAlias: true,
+                    errorBuilder: (context, _, _) => const SizedBox.shrink(),
+                  ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -674,75 +657,14 @@ class _SwitchingMarkState extends State<_SwitchingMark>
       label: 'ASTRUCT',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          _stop();
-          widget.onStart?.call();
-        },
+        onTap: () => widget.onStart?.call(),
         // The mark's box is the letter's box, at the size the screen has always
         // drawn it: 180 x 210, centred. The drawing it turns over to takes the
         // same box, so the switch cannot jump in size.
         child: SizedBox(
           width: 180,
           height: 210,
-          child: Center(
-            child: AnimatedBuilder(
-              animation: _clock,
-              builder: (context, _) {
-                final state = _stateAt(_clock.value * 9200);
-                final squash = math.cos(state.theta).abs().clamp(0.008, 1.0);
-                final tilt = -3.0 * math.sin(state.theta);
-                return Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.identity()
-                    ..setEntry(3, 2, 0.0012)
-                    ..rotateZ(tilt * math.pi / 180),
-                  child: Transform.scale(
-                    scaleX: squash,
-                    child: RepaintBoundary(
-                      key: kMarkCanvasKey,
-                      child: SizedBox(
-                        width: kMarkBoxWidth,
-                        height: kMarkBoxHeight,
-                        child: state.building
-                            ? Transform.translate(
-                                offset: const Offset(0, kDrawingInkShiftDown),
-                                child: Transform.scale(
-                                  scale: kDrawingInkScale,
-                                  child: Image.asset(
-                                    kDrawingAsset,
-                                    key: kDrawingKey,
-                                    fit: BoxFit.contain,
-                                    // A 3.7x downscale through `high` alone
-                                    // broke the drawing's dimension line and
-                                    // its arrowheads into dots. Pre-scaling to
-                                    // the device's own pixels once, then
-                                    // letting the sampler mip, keeps them
-                                    // joined.
-                                    cacheWidth: _cacheWidth(context),
-                                    filterQuality: FilterQuality.medium,
-                                    isAntiAlias: true,
-                                    errorBuilder: (context, _, _) =>
-                                        const SizedBox.shrink(),
-                                  ),
-                                ),
-                              )
-                            : Image.asset(
-                                kMarkAsset,
-                                key: kMarkKey,
-                                fit: BoxFit.contain,
-                                cacheWidth: _cacheWidth(context),
-                                filterQuality: FilterQuality.medium,
-                                isAntiAlias: true,
-                                errorBuilder: (context, _, _) =>
-                                    const SizedBox.shrink(),
-                              ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+          child: Center(child: _heldMark(context)),
         ),
       ),
     );

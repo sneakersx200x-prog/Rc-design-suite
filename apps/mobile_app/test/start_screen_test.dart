@@ -93,18 +93,24 @@ void main() {
   });
 
   group('the mark turning over', () {
-    testWidgets('letter, then building, three seconds apart', (tester) async {
+    testWidgets('the drawing, from the first frame and after a full cycle', (
+      tester,
+    ) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
-      expect(find.byKey(kMarkKey), findsOneWidget);
-      expect(find.byKey(kDrawingKey), findsNothing);
-      // 4000 still, 600 turn, 4000 still, 600 turn: the drawing is on show from
-      // 4300 to 8900 of the 9200 cycle.
+      // He asked for the turn over to be gone: the mark is the drawing at the
+      // first frame, and the letter is not drawn at all.
+      expect(find.byKey(kDrawingKey), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsNothing);
+      // A whole old cycle was 9200 ms. Nothing turns in it now, and the drawing
+      // is still the mark at the end of it.
       await tester.pump(const Duration(milliseconds: 4400));
       expect(find.byKey(kDrawingKey), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 4500));
-      expect(find.byKey(kMarkKey), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsNothing);
+      await tester.pump(const Duration(milliseconds: 5000));
+      expect(find.byKey(kDrawingKey), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -115,12 +121,14 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 9));
-      expect(find.byKey(kMarkKey), findsOneWidget);
-      expect(find.byKey(kDrawingKey), findsNothing);
+      expect(find.byKey(kDrawingKey), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('pressing the button stops it', (tester) async {
+    testWidgets('pressing the button leaves the drawing where it is', (
+      tester,
+    ) async {
       StartIntro.playedThisRun = true;
       var started = 0;
       await tester.pumpWidget(
@@ -130,7 +138,8 @@ void main() {
       await tester.tap(find.text('ابدأ تصميم'));
       expect(started, 1);
       await tester.pump(const Duration(seconds: 9));
-      expect(find.byKey(kDrawingKey), findsNothing);
+      expect(find.byKey(kDrawingKey), findsOneWidget);
+      expect(find.byKey(kMarkKey), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
@@ -166,7 +175,7 @@ void main() {
       // The opening draws the mark itself. With reduced motion there is no
       // such layer: the screen at rest is the whole screen, and the mark is the
       // one the screen draws.
-      expect(find.byKey(kMarkKey), findsOneWidget);
+      expect(find.byKey(kDrawingKey), findsOneWidget);
       expect(find.text('ASTRUCT'), findsOneWidget);
       expect(find.text('ابدأ تصميم'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -221,7 +230,7 @@ void main() {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
-      expect(find.byKey(kMarkKey), findsOneWidget);
+      expect(find.byKey(kDrawingKey), findsOneWidget);
       // The file's own alpha is zero at its corner, so nothing is drawn behind
       // the mark: it sits on the black.
       expect(File('assets/brand/mark.png').existsSync(), isTrue);
