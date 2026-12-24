@@ -1,11 +1,11 @@
 # clause	page	title	spans	state
 4-2-1		الباب الرابع يبدأ بالقص والانحناء - الفهرس الجزئي لسه ناقص من ص.٤-١ لص.٤-٢٤	4-1	not indexed
-4-2-1-2-4	4-23	mu_min - Eq [4-39], [4-40], [4-41]		verified
-4-2-2	4-25	قسم يبدأ ص.٤-٢٥ وينتهي ص.٤-٣٢		verified
-4-2-2-1	4-25	مناطق عدم الاستمرارية (D-Regions)		verified
-4-2-2-2	4-25	البلاطات والقواعد		verified
-4-2-2-3	4-25	القص الثاقب - Eq [4-44] q_up = Q_up/(b_o d), Eq [4-47-c]	4-25..4-31	verified
-4-2-2-4	4-32	قص الاحتكاك - Eq [4-48-a], [4-48-b]		verified
+4-2-1-2-4		mu_min - Eq [4-39], [4-40], [4-41] (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause)		recheck - page assignment withdrawn
+4-2-2		قسم يبدأ ص.٤-٢٥ وينتهي ص.٤-٣٢ (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause)		recheck - page assignment withdrawn
+4-2-2-1		مناطق عدم الاستمرارية (D-Regions) (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause)		recheck - page assignment withdrawn
+4-2-2-2		البلاطات والقواعد (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause)		recheck - page assignment withdrawn
+4-2-2-3		القص الثاقب - Eq [4-44] q_up = Q_up/(b_o d), Eq [4-47-c] (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause)	4-25..4-31	recheck - page assignment withdrawn
+4-2-2-4		قص الاحتكاك - Eq [4-48-a], [4-48-b] (PAGE WITHDRAWN: PDF 105 is p.4-25 but carries beam-column joints Eq [4-42]/[4-43], not this clause)		recheck - page assignment withdrawn
 4-2-5	4-33	الكوابيل القصيرة (البلوك الأول)		verified
 4-2-5-1	4-36	وصلات الارتكاز المفصلية - Eq [4-54] Q_u = n A_h f_y/gamma_s		verified
 4-2-5-2	4-37	العناصر الخرسانية المركبة المعرضة لعزوم الانحناء (البلوك الأول)		verified
