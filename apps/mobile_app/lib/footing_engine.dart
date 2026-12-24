@@ -36,6 +36,24 @@ enum FootingType {
 
 /// Inputs and constants, all from the workbook's Inputs, Loads and Tables
 /// sheets. Defaults are the current state of build311.
+/// 6-7-1 item 3, p.6-69: the shrinkage and temperature steel is 0.10 % and not
+/// less than 20 % of the main steel, and the engine holds each direction to a
+/// quarter of the other, which is stricter.
+///
+/// It is a clamp on the two computed areas, and it is unreachable through the
+/// engine as it stands: measured over eight footings from a 150 mm column to a
+/// 10000 mm one, the ratio of the two directions converges on about 3.5 and
+/// never reaches 4, because both areas grow with the footing at the same rate
+/// for the bar diameters and spacings the engine offers. It stays because it is
+/// a code rule and not an optimisation - a larger bar or a different spacing
+/// changes that ratio - and it is tested directly on this function rather than
+/// through a design that cannot reach it.
+(double, double) quarterOfEachOther(double asB, double asL) {
+  final main = math.max(asB, asL);
+  final floor = main / 4;
+  return (math.max(asB, floor), math.max(asL, floor));
+}
+
 class FootingsConfig {
   const FootingsConfig({
     // No default. cl. 3-5-3-10, table (3-16), p.12: the table of indicative
@@ -675,7 +693,7 @@ class FootingsDesign {
     ].reduce(math.max);
     final dActual = thickness - c.coverMm - c.barDepthMm;
 
-    // cl. 6-7-1-2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
+    // cl. 6-7-1 item 2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
     // it does not divide on f_y. Mild steel: 0.25% of the gross concrete area.
     // High-strength (ribbed) steel: 0.15% at f_cu <= 30 rising to 0.18% at
     // f_cu >= 40, linear between. Plus 5 bars of 12 mm per metre, 565 mm2.
@@ -715,19 +733,24 @@ class FootingsDesign {
     final asB = math.max(flexuralSteel(momentB), asMinTotalMm2);
     final asL = math.max(flexuralSteel(momentL), asMinTotalMm2);
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
-    // The 200 mm cap is cl. 6-2-1-3-4-a, p.6-9 - a SLAB clause. Section 6-7
-    // carries no spacing cap for footings, so this is the app's own assumption,
-    // and it is stricter than the code. It is named as an assumption, not
-    // claimed as a check.
+    // The 200 mm cap is PRACTICE, not a clause. It was cited to 6-2-1-3-4-a
+    // p.6-9, which is a slab clause, and no footing clause prints a spacing cap:
+    // a footing sheet that cites one is borrowing a number from another chapter.
+    // It stays because it is a good practice and stricter than the code, and it
+    // is labelled here as what it is: PRACTICE - no footing clause caps bar
+    // spacing in section 6-7, and this number is the app's own.
     //
-    // asMinTotalMm2 above is the same in both directions. The print asks 0.10%
-    // for shrinkage and temperature steel and not less than 20% of the main
-    // steel, and it puts no clause number on that rule: 6-7-1 «اعتبارات عامة»
-    // (p.6-69) has no numbered sub-clauses, and the contents go straight from
-    // it to 6-7-2. Applying the main-steel minimum to both directions covers
-    // the rule by over-providing, which is an assumption and not a match.
-    final spacingB = _floorTo(math.min(200, barArea * 1000 / asB), 5);
-    final spacingL = _floorTo(math.min(200, barArea * 1000 / asL), 5);
+    // 6-7-1 «اعتبارات عامة» p.6-69 DOES have numbered items 1 to 5 - the comment
+    // here used to say it had none, which was wrong and was the reason the rule
+    // below went unapplied. Item 3 is the shrinkage and temperature steel:
+    // 0.10 % and not less than 20 % of the main steel. Item 2 is the five bars
+    // of 12 mm per metre, which asMinTotalMm2 already carries.
+    //
+    // So the secondary direction is held to a quarter of the main one below,
+    // instead of being given the same minimum and left there.
+    final (asBFinal, asLFinal) = quarterOfEachOther(asB, asL);
+    final spacingB = _floorTo(math.min(200, barArea * 1000 / asBFinal), 5);
+    final spacingL = _floorTo(math.min(200, barArea * 1000 / asLFinal), 5);
     final barsB = ((sizeL * 1000 - 2 * c.coverMm) / spacingB).floor() + 1;
     final barsL = ((sizeB * 1000 - 2 * c.coverMm) / spacingL).floor() + 1;
     final barLengthB =
@@ -800,8 +823,8 @@ class FootingsDesign {
       thicknessMm: thickness,
       dActualMm: dActual,
       asMinTotalMm2: asMinTotalMm2,
-      asB: asB,
-      asL: asL,
+      asB: asBFinal,
+      asL: asLFinal,
       spacingB: spacingB,
       spacingL: spacingL,
       barsB: barsB,
