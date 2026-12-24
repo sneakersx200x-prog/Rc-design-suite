@@ -1,0 +1,41 @@
+# Work rules
+
+Rules that were paid for. Each one came from a mistake that had a cost, and
+each one is written here rather than in a comment inside the file it was learned
+in, because a rule that lives in one file is a rule the next file does not have.
+
+## A real number on the wrong subject is worse than a number that is not there
+
+The missing number gets caught: a reader looks it up and finds nothing. The real
+number on the wrong subject reads as verified, passes every check that only asks
+"is this a clause?", and applies the right rule to the wrong element. When a
+citation is in doubt, name the subject or name nothing — never a plausible
+neighbouring clause.
+
+Where it came from: `walls_engine.dart` (line 224) records an old citation that
+named a number the print does not carry and put it on p.6-92, which is a
+shear-wall page; the rule the note described was a frame-column hoop rule. And
+on the same day, `٦-٨-٢-٣-٢` was read as `6-8-2-4` — a clause the chapter does
+not have — because the print's Arabic-Indic digits run right to left on the
+line.
+
+## Read a citation by its kind before judging it
+
+A `6-x` string is not necessarily a clause. In `walls_engine.dart`, 134
+occurrences resolved to 41 page references, 34 equation numbers, 11 table
+numbers, 3 figure numbers, and the rest clauses. Judging them all as clauses
+would have produced 89 false errors, and a report full of false errors is a
+report nobody reads. Split by kind first, then judge the clauses.
+
+## Not in the index is not wrong
+
+An index that is still being built produces "undetermined", and undetermined is
+a third state, not a synonym for wrong. Say which it is, and say what would
+settle it.
+
+## The page decides, and the page is read at 300 dpi
+
+A clause number read off a whole page at 120 dpi is a guess with a decimal
+point. Every quoted line in `docs/references/ecp203-readings.md` comes from a
+crop of that line at 300 dpi or more, and every offset is measured on that
+page's own footer.
