@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""Reverse a printed clause number, then match it against the chapter-4 index.
+"""Reverse a printed clause number, then match it against the chapter indexes.
 
 The code prints a clause number with its groups in reverse order, because the
 number is written right to left like the Arabic text around it:
 
-    printed 1-5-2-2-4  ->  app 4-2-2-5-1
-    printed 4-6-2-2-4  ->  app 4-2-2-6-4
-    printed 2-3-4      ->  app 4-3-2
-    footer printed 25-4 -> page 4-25
+    printed 1-5-2-2-4   ->  app 4-2-2-5-1
+    printed 4-6-2-2-4   ->  app 4-2-2-6-4
+    printed 2-3-4       ->  app 4-3-2
+    footer printed 25-4 ->  page 4-25
 
-Nothing in chapter 4 is read before this reversal, and the official contents
-list (docs/clause-index-ch4.tsv) is what decides whether the result exists.
+Nothing in a chapter is read before this reversal, and the official contents
+list (docs/clause-index-ch<N>.tsv) is what decides whether the result exists.
 
-    python3 guide/tools/reverse_clause.py 4-2-2-6-4        # one printed number
-    python3 guide/tools/reverse_clause.py --self-test      # the known pairs
-    python3 guide/tools/reverse_clause.py --scan           # every number in the maps
+    python3 guide/tools/reverse_clause.py 4-2-2-6-4        # one number, app order
+    python3 guide/tools/reverse_clause.py --printed 1-5-2-2-4
+    python3 guide/tools/reverse_clause.py --self-test
+    python3 guide/tools/reverse_clause.py --scan
+    python3 guide/tools/reverse_clause.py --scan --strict  # the CI gate
+
+A chapter with no index file is skipped, not failed: the gate tightens by
+itself as each chapter's contents list is published. --strict exits 1 only on
+a number in an indexed chapter that matches nothing, which is the one verdict
+that means a citation is wrong.
 """
 
 import argparse
@@ -24,15 +31,15 @@ import sys
 
 ARABIC = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')
 TOKEN = re.compile(r'[٠-٩۰-۹0-9]+(?:-[٠-٩۰-۹0-9]+)+')
-PAGE_AFTER_REVERSAL = re.compile(r'^[1-7]-[0-9]{1,3}$')
+PAGE_SHAPE = re.compile(r'^[1-7]-[0-9]{1,3}$')
 
-INDEX = os.path.join('docs', 'clause-index-ch4.tsv')
-UNCERTAIN = set()
 SCAN_FILES = [
     os.path.join('apps', 'mobile_app', 'tool', 'page-map-100-115.tsv'),
     os.path.join('apps', 'mobile_app', 'tool', 'page-map-116-135.tsv'),
     os.path.join('apps', 'mobile_app', 'tool', 'chapter4-verified.tsv'),
+    os.path.join('apps', 'mobile_app', 'tool', 'app-citation-review.tsv'),
 ]
+LIB = os.path.join('apps', 'mobile_app', 'lib')
 
 
 def latin(text):
@@ -44,14 +51,18 @@ def reverse(number):
     return '-'.join(reversed(latin(number).strip().split('-')))
 
 
-def read_index(repo):
-    """app_number -> (printed_groups, page, title)"""
-    path = os.path.join(repo, INDEX)
-    table = {}
-    if not os.path.exists(path):
-        return table
-    with open(path, encoding='utf-8') as fh:
-        for line in fh:
+def read_indexes(repo):
+    """chapter -> {app_number: (printed_groups, page, title)}"""
+    tables = {}
+    base = os.path.join(repo, 'docs')
+    if not os.path.isdir(base):
+        return tables
+    for name in sorted(os.listdir(base)):
+        m = re.match(r'^clause-index-ch([1-9])\.tsv$', name)
+        if not m:
+            continue
+        table = {}
+        for line in open(os.path.join(base, name), encoding='utf-8'):
             if line.startswith('#') or '\t' not in line:
                 continue
             cells = line.rstrip('\n').split('\t')
@@ -60,117 +71,179 @@ def read_index(repo):
             key = cells[1].strip().replace(' (?)', '')
             table[key] = (cells[0].strip(), cells[2].strip(),
                           cells[3].strip() if len(cells) > 3 else '')
-            if '(?)' in cells[1]:
-                UNCERTAIN.add(key)
-    return table
+        tables[m.group(1)] = table
+    return tables
 
 
-def classify(printed, table):
-    """Verdict for one printed number."""
-    flipped = reverse(printed)
-    if flipped in table:
-        page = table[flipped][1]
-        kind = 'clause-uncertain' if flipped in UNCERTAIN else 'clause'
-        return kind, flipped, page
-    if latin(printed) in table:
-        return 'already-app-order', latin(printed), table[latin(printed)][1]
-    if PAGE_AFTER_REVERSAL.match(flipped):
-        return 'page', flipped, ''
-    return 'no-match', flipped, ''
+def lookup(number, tables):
+    chapter = number.split('-')[0]
+    table = tables.get(chapter)
+    if table is None:
+        return 'no-index', None
+    if number in table:
+        return 'indexed', table[number]
+    return 'missing', None
 
 
-def self_test(table):
+def judge(token, tables, prefer):
+    """Verdict for one number. prefer says which order the source is written in.
+
+    The primary form decides whenever its own chapter has an index: a source
+    written in app order is judged as written, a page is judged reversed. The
+    other form is only consulted when the primary chapter has no index yet.
+    """
+    reversed_form = reverse(token)
+    if prefer == 'reversed':
+        primary, secondary = reversed_form, token
+        how_p = 'reversed'
+    else:
+        primary, secondary = token, reversed_form
+        how_p = 'as-written'
+    how_s = 'as-written' if how_p == 'reversed' else 'reversed'
+
+    # a two-group form is a page reference, not a clause: page 4-62 or a
+    # footer printed 62-4. Checked before the index, which holds clauses only.
+    if len(primary.split('-')) == 2 and PAGE_SHAPE.match(primary):
+        return 'page', primary, how_p, None, secondary
+
+    kind, hit = lookup(primary, tables)
+    if kind == 'indexed':
+        return 'ok', primary, how_p, hit, secondary
+    if kind == 'missing':
+        return 'missing', primary, how_p, None, secondary
+
+    kind2, hit2 = lookup(secondary, tables)
+    if kind2 == 'indexed':
+        return 'ok', secondary, how_s, hit2, primary
+
+    for form, how in ((token, how_p), (reversed_form, how_s)):
+        if PAGE_SHAPE.match(form):
+            return 'page', form, how, None, primary
+    return 'no-index', primary, how_p, None, secondary
+
+
+def self_test(tables):
     cases = [
-        ('١-٥-٢-٢-٤', '4-2-2-5-1'),
-        ('٤-٦-٢-٢-٤', '4-2-2-6-4'),
-        ('٢-٣-٤', '4-3-2'),
-        ('٤-٢-٤', '4-2-4'),
-        ('٢٥-٤', 'page 4-25'),
+        ('١-٥-٢-٢-٤', '4-2-2-5-1', 'reversed'),
+        ('٤-٦-٢-٢-٤', '4-2-2-6-4', 'reversed'),
+        ('٢-٣-٤', '4-3-2', 'reversed'),
+        ('٤-٢-٤', '4-2-4', 'reversed'),
+        ('1-5-2-2-4', '4-2-2-5-1', 'reversed'),
+        ('2-3-4', '4-3-2', 'reversed'),
+        ('4-2-5-1', '4-2-5-1', 'as-written'),
+        ('4-2-2-1-6', '4-2-2-1-6', 'as-written'),
+        ('25-4', 'page 4-25', 'reversed'),
+        ('4-62', 'page 4-62', 'as-written'),
     ]
     bad = 0
-    for printed, want in cases:
-        kind, got, page = classify(printed, table)
+    for printed, want, prefer in cases:
+        kind, got, how, hit, _ = judge(printed, tables, prefer)
         if want.startswith('page'):
             ok = kind == 'page' and got == want.split()[1]
             shown = 'page ' + got
         else:
-            ok = got == want
-            shown = got + (' p.' + page if page else '')
-        print('%-10s -> %-12s %s   %s' % (printed, shown,
-                                          'ok' if ok else 'WRONG',
-                                          '(not in the index)' if not ok and not want.startswith('page') and got not in table else ''))
+            ok = got == want and kind == 'ok'
+            shown = got + (' p.' + hit[1] if hit else '')
+        print('%-10s -> %-12s %-6s %s %s' % (printed, shown, how,
+                                             'ok' if ok else 'WRONG',
+                                             '' if hit or not ok else '(not in an index)'))
         bad += 0 if ok else 1
     print('\nself-test: %d of %d ok' % (len(cases) - bad, len(cases)))
     return 1 if bad else 0
 
 
-def scan(repo, table):
-    """Every printed number in the page maps and the verified table."""
+def scan(repo, tables, strict):
+    """Every number in the page maps and in the app source."""
     counts = {}
+    wrong = []
+    targets = []
     for rel in SCAN_FILES:
         path = os.path.join(repo, rel)
-        if not os.path.exists(path):
-            print('missing: %s' % rel)
-            continue
-        print('\n== %s' % rel)
+        if os.path.exists(path):
+            targets.append((rel, path, 'as-written'))
+    lib = os.path.join(repo, LIB)
+    if os.path.isdir(lib):
+        for root, _, files in os.walk(lib):
+            for name in sorted(files):
+                if name.endswith('.dart'):
+                    p = os.path.join(root, name)
+                    targets.append((os.path.relpath(p, repo), p, 'as-written'))
+
+    for rel, path, prefer in targets:
         seen = set()
-        with open(path, encoding='utf-8') as fh:
-            for line in fh:
-                if line.startswith('#'):
+        print('\n== %s' % rel)
+        for lineno, line in enumerate(open(path, encoding='utf-8', errors='replace'), 1):
+            if line.startswith('#'):
+                continue
+            for printed in TOKEN.findall(line):
+                if printed in seen:
                     continue
-                for printed in TOKEN.findall(line):
-                    if printed in seen:
-                        continue
-                    seen.add(printed)
-                    # a clause number has three groups or more; two groups are
-                    # a page reference (4-62) or an equation number ([4-57]),
-                    # unless the first group is big enough to be a printed
-                    # footer read backwards (25-4 = page 4-25).
-                    parts = latin(printed).split('-')
-                    if len(parts) == 2 and len(parts[0]) < 3:
-                        continue
-                    if all(len(x) == 3 for x in parts):
-                        continue  # a page range like 100-115, not a clause
-                    kind, got, page = classify(printed, table)
-                    counts[kind] = counts.get(kind, 0) + 1
-                    note = 'p.' + page if page else ''
-                    print('  %-12s -> %-12s %-18s %s' % (printed, got, kind, note))
+                seen.add(printed)
+                parts = latin(printed).split('-')
+                # a clause number has three groups or more; two groups are a
+                # page reference (4-62) or an equation number ([4-57]), unless
+                # the first group is big enough to be a printed footer read
+                # backwards (25-4 = page 4-25).
+                if len(parts) == 2 and len(parts[0]) < 3:
+                    continue
+                if all(len(x) == 3 for x in parts):
+                    continue  # a page range like 100-115, not a clause
+                kind, got, how, hit, other = judge(printed, tables, prefer)
+                counts[kind] = counts.get(kind, 0) + 1
+                note = ('p.' + hit[1] + ' ' + hit[2]) if hit else ''
+                print('  %-12s -> %-12s %-10s %-10s %s' % (printed, got, kind, how, note))
+                if kind == 'missing' and rel.startswith(LIB):
+                    wrong.append((rel, lineno, printed, got))
+                elif kind == 'ok' and other[1] != how:
+                    pass
     print('\nsummary')
     for kind in sorted(counts):
-        print('  %-18s %d' % (kind, counts[kind]))
-    bad = counts.get('no-match', 0)
-    if bad:
-        print('\n%d number(s) match nothing after the reversal: either a wrong '
-              'reading or an entry that is not printed in this edition.' % bad)
+        print('  %-10s %d' % (kind, counts[kind]))
+    if wrong:
+        print('\n%d number(s) match nothing in an indexed chapter:' % len(wrong))
+        for rel, lineno, printed, got in wrong:
+            print('  %s:%d  %s  (reversed %s)' % (rel, lineno, printed, got))
+    if strict and wrong:
+        print('\nstrict: FAILED - a number that reverses to nothing is a wrong citation')
+        return 1
     return 0
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('numbers', nargs='*', help='printed numbers to reverse')
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('numbers', nargs='*', help='numbers to check')
     ap.add_argument('--repo', default='.')
+    ap.add_argument('--printed', action='store_true',
+                    help='the numbers given are printed on the page, so reverse them first')
     ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--scan', action='store_true')
+    ap.add_argument('--strict', action='store_true',
+                    help='exit 1 when a number in an indexed chapter matches nothing')
     args = ap.parse_args()
 
-    table = read_index(args.repo)
-    if not table:
-        print('index not found: %s' % os.path.join(args.repo, INDEX))
+    tables = read_indexes(args.repo)
+    if not tables:
+        print('no index found under docs/clause-index-ch<N>.tsv')
         return 2
 
     if args.self_test:
-        return self_test(table)
+        return self_test(tables)
     if args.scan:
-        return scan(args.repo, table)
+        return scan(args.repo, tables, args.strict)
     if not args.numbers:
         ap.print_help()
         return 2
-    for printed in args.numbers:
-        kind, got, page = classify(printed, table)
-        title = table.get(got, ('', '', ''))[2]
-        print('%-12s -> %-12s %-18s %s %s'
-              % (printed, got, kind, 'p.' + page if page else '', title))
-    return 0
+    bad = 0
+    for number in args.numbers:
+        kind, got, how, hit, _ = judge(number, tables,
+                                       'reversed' if args.printed else 'as-written')
+        title = hit[2] if hit else ''
+        page = 'p.' + hit[1] if hit else ''
+        print('%-12s -> %-12s %-10s %-10s %s %s'
+              % (number, got, kind, how, page, title))
+        bad += 1 if kind == 'missing' else 0
+    return 1 if (args.strict and bad) else 0
 
 
 if __name__ == '__main__':

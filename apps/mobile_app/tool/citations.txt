@@ -627,3 +627,9 @@ family is 4-3-2 and the contents list's "4-3-4" is one wrong digit. The index ro
 is corrected in docs/clause-index-ch4.tsv; the page governs.
 PAGE 4-62 (PDF 142) READ: it carries 4-3-1-1-2 (زيادة مقدار الترخيم مع الزمن, Eq
 [4-73], figure (4-31)) - not 4-3-1-3-1-2 and not 4-3-1-2. The contents list agrees.
+MANDATORY STEP, not a script to run when you remember: the reversal check is a
+preflight step (`citation-reversal` in apps/mobile_app/tool/preflight.sh), so
+every push reverses every number in lib/ and looks it up in
+docs/clause-index-ch<N>.tsv. It fails on a number that reverses to nothing. A
+chapter with no index file is skipped, so the gate tightens by itself as each
+chapter's contents list is published.
