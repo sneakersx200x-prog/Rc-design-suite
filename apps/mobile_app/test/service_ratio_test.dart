@@ -23,10 +23,8 @@ LoadsResult loads({
     roofFinishes: 0,
     live: live,
     roofLive: 0,
-    gammaD: 1.4,
-    gammaL: 1.6,
   ),
-);
+)!;
 
 void main() {
   test('the ratio is the loads themselves, divided', () {

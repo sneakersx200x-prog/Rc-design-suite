@@ -1027,8 +1027,6 @@ LoadsResult? loadsFromAppState() {
   final roofFinishes = read('roofFinishes');
   final live = read('live');
   final roofLive = read('roofLive');
-  final gammaD = read('gammaD');
-  final gammaL = read('gammaL');
   if ([
     gConc,
     tSlab,
@@ -1039,8 +1037,6 @@ LoadsResult? loadsFromAppState() {
     roofFinishes,
     live,
     roofLive,
-    gammaD,
-    gammaL,
   ].any((v) => v == null)) {
     return null;
   }
@@ -1055,8 +1051,6 @@ LoadsResult? loadsFromAppState() {
       roofFinishes: roofFinishes!,
       live: live!,
       roofLive: roofLive!,
-      gammaD: gammaD!,
-      gammaL: gammaL!,
     ),
   );
 }
