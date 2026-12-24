@@ -141,6 +141,7 @@ class BeamDesign {
     required this.asNegMm2,
     required this.asMinMm2,
     required this.muLimKNm,
+    required this.muLimHogKNm,
     required this.muKNm,
     required this.qMPa,
     required this.qcuMPa,
@@ -172,7 +173,11 @@ class BeamDesign {
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
-  final double muLimKNm, muKNm;
+
+  /// The sagging limit at the bottom face and the hogging limit at the top
+  /// face. Both are checked: a beam whose support moment governs is not
+  /// accepted on its span moment alone.
+  final double muLimKNm, muLimHogKNm, muKNm;
   final double qMPa, qcuMPa;
 
   /// Eq 4-27's ceiling on the shear stress, shown beside q on the card whether
@@ -508,11 +513,15 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
                 r.torsion!.steel == null)) {
           continue;
         }
-        // The design moment here is sagging: the concrete's compression block
-        // is at the top and the steel that carries the tension is the bottom
-        // steel, so the limit is the one taken at dB. Read at the top face it
-        // was 0.4 % above a moment the bottom face could not take.
-        if (r.muLimBottom >= mu && spacing >= minBuildableSpacingMm) {
+        // Two moments, two faces. The sagging moment is carried on the bottom
+        // steel, so it is read against the limit at dB; the hogging moment is
+        // carried on the top steel, so it is read against the limit at dT. Only
+        // the sagging one used to be compared, and it was compared at the wrong
+        // face - so a section could be accepted for a hogging moment nobody
+        // checked, on a beam where the support moment governs.
+        final saggingOk = r.muLimBottom >= mu;
+        final hoggingOk = r.muLimTop >= asNeg;
+        if (saggingOk && hoggingOk && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
       }
@@ -548,7 +557,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         flangeLimitMm: inp.flangeLimitMm,
         flangeThicknessMm: inp.flangeThicknessMm,
       );
-      if (probe.muLimBottom >= mu) flexureOnly = depth;
+      if (probe.muLimBottom >= mu && probe.muLimTop >= asNeg) {
+        flexureOnly = depth;
+      }
     }
     if (inp.maxDepthMm > 0 && depth > inp.maxDepthMm) continue;
     for (final w in widths) {
@@ -594,6 +605,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       asNegMm2: 0,
       asMinMm2: 0,
       muLimKNm: 0,
+      muLimHogKNm: 0,
       muKNm: mu,
       qMPa: 0,
       qcuMPa: 0,
@@ -671,7 +683,11 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         ? chosen.asNegLeft
         : chosen.asNegRight,
     asMinMm2: chosen.asMinTotalMm2,
-    muLimKNm: chosen.muLimTop,
+    // The moment is sagging: it is carried on the bottom steel, so the limit it
+    // is read against is the one at dB. `muLimTop` here made flexureOk true for
+    // a section whose bottom face was short.
+    muLimKNm: chosen.muLimBottom,
+    muLimHogKNm: chosen.muLimTop,
     muKNm: mu,
     qMPa: chosen.q,
     qUmaxMPa: chosen.qUmax,
