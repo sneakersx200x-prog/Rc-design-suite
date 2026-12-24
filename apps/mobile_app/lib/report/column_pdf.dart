@@ -7,6 +7,7 @@ import '../column_engine.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
+import '../slab_two_way.dart';
 import '../app_identity.dart';
 
 /// One column group as a sheet: the numbers it was designed from, the section
@@ -369,28 +370,45 @@ class ColumnPdfReport {
   pw.Widget _verdict(ReportFonts f) {
     final g = group;
     final String word;
-    final String text;
+    // A key and the values that go in it, never a finished sentence: the sheet
+    // fills it in its own language, and a translated finished sentence breaks
+    // the moment the engine changes a word.
+    final ReviewLine text;
     if (!g.publishedCarriesDemand) {
       word = 'REVIEW';
-      text =
-          'The published size does not carry its own demand: at '
-          '${g.bMm.round()} x ${g.hMm.round()} mm the demand asks for '
-          '${g.requiredBAtSizeMm.round()} x ${g.requiredHAtSizeMm.round()} mm, and the capacity at the '
-          'published size is ${g.pCapKN.toStringAsFixed(1)} kN against a demand of '
-          '${g.pdKN.toStringAsFixed(1)} kN at that same size. The numbers below belong to the size '
-          'shown, and the size itself is a decision, not a result.';
+      text = ReviewLine(
+        'The published size does not carry its own demand: at {0} x {1} mm the '
+        'demand asks for {2} x {3} mm, and the capacity at the published size '
+        'is {4} kN against a demand of {5} kN at that same size. The numbers '
+        'below belong to the size shown, and the size itself is a decision, '
+        'not a result.',
+        [
+          '${g.bMm.round()}',
+          '${g.hMm.round()}',
+          '${g.requiredBAtSizeMm.round()}',
+          '${g.requiredHAtSizeMm.round()}',
+          g.pCapKN.toStringAsFixed(1),
+          g.pdKN.toStringAsFixed(1),
+        ],
+      );
     } else if (g.sizeFromRowAbove) {
       word = 'REVIEW';
-      text =
-          'The section was raised to the size of the group above: this group sized smaller on its '
-          'own load and was lifted to match. The numbers below belong to the size shown.';
+      text = const ReviewLine(
+        'The section was raised to the size of the group above: this group '
+        'sized smaller on its own load and was lifted to match. The numbers '
+        'below belong to the size shown.',
+        [],
+      );
     } else {
       word = 'ARITHMETIC ONLY';
-      text =
-          'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached cell for this row, '
-          'pinned row by row by the column engine test. The quantities tagged ARITHMETIC ONLY are the '
-          'engine\'s own route and were checked as arithmetic; the clause behind them was not checked. '
-          'Nothing on this sheet is claimed as verified against a code clause.';
+      text = const ReviewLine(
+        'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached '
+        'cell for this row, pinned row by row by the column engine test. The '
+        'quantities tagged ARITHMETIC ONLY are the engine\'s own route and were '
+        'checked as arithmetic; the clause behind them was not checked. Nothing '
+        'on this sheet is claimed as verified against a code clause.',
+        [],
+      );
     }
     return pw.Container(
       width: double.infinity,
@@ -417,7 +435,10 @@ class ColumnPdfReport {
             ],
           ),
           pw.SizedBox(height: 3),
-          pw.Text(text, style: f.t(7.6)),
+          pw.Text(
+            ReportShell.sayf(lang, text.key, text.values),
+            style: f.t(7.6),
+          ),
         ],
       ),
     );
