@@ -13,6 +13,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'tokens.dart';
+
 class DrawingInk {
   const DrawingInk({
     required this.face,
@@ -56,8 +58,15 @@ class DrawingInk {
   static const double tDim = 9.0;
 
   static DrawingInk of(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final on = Theme.of(context).colorScheme.onSurface;
+    // The sheet the drawing sits on decides the ink, not the Material theme.
+    // The two can disagree - the sheet palette is the app's own, and a widget
+    // built outside the app's tree has no Material theme above it at all - and
+    // when they did, a plan came out in the light theme's dark ink on the dark
+    // sheet: every line and every column invisible, and a selection frame that
+    // was there and could not be seen.
+    final sheet = SheetPalette.of(context);
+    final dark = sheet.brightness == Brightness.dark;
+    final on = sheet.ink;
     if (dark) {
       return DrawingInk(
         face: on.withValues(alpha: 0.88),

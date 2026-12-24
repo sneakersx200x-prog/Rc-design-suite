@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../layout_engine.dart';
+import '../theme.dart';
 import 'drawing_ink.dart';
 
 class SitePlanDrawing extends StatelessWidget {
@@ -94,10 +95,13 @@ class _SitePlanPainter extends CustomPainter {
   Color get _corner => inkSet.mainBar;
   Color get _edge => inkSet.link;
   Color get _interior => inkSet.face;
-  // The selected column is marked by weight, not by a hue of its own: a thicker
-  // outline in the drawing's own ink. It was blue, which on a drawing whose
-  // steel is blue read as a bar rather than a selection.
-  Color get _sel => inkSet.text;
+  // The selected column carries the palette's olive, the one colour in the app
+  // that means "this is what you are standing on". It was a blue that read as a
+  // steel bar, then a thicker outline in the drawing's own ink, which a grid of
+  // lines swallowed: a frame alone does not stand out on a plan. So the olive,
+  // heavier than any other frame here, over a wash of its own at a tenth - the
+  // wash is what the eye finds first, the frame says which square it is.
+  Color get _sel => kSelected;
 
   static const _left = 34.0, _right = 12.0, _top = 14.0, _bottom = 44.0;
 
@@ -194,6 +198,14 @@ class _SitePlanPainter extends CustomPainter {
         'edge' => _edge,
         _ => _interior,
       };
+      if (c.id == selected) {
+        // The wash first, under the column, so the square itself stays read as
+        // a column and the selection sits around it.
+        canvas.drawRect(
+          rect.inflate(4),
+          Paint()..color = _sel.withValues(alpha: 0.10),
+        );
+      }
       canvas.drawRect(rect, Paint()..color = color);
       canvas.drawRect(
         rect,
@@ -207,7 +219,7 @@ class _SitePlanPainter extends CustomPainter {
           rect.inflate(4),
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.8
+            ..strokeWidth = 2.0
             ..color = _sel,
         );
       }
