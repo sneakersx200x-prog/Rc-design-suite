@@ -95,6 +95,7 @@ class _HomePremiumState extends State<HomePremium> {
     // The tile opens the app's own beam lines, so the tile says what it is. The
     // workbook comparison lives inside a line's screen when a file is open.
     _Module(
+      'beams',
       'Beams',
       'Flexure, shear, stirrups',
       GlyphKind.beam,
@@ -102,6 +103,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const BeamsScreen(),
     ),
     _Module(
+      'slabs',
       'Slabs',
       'Solid, flat, panel tables',
       GlyphKind.slab,
@@ -109,6 +111,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const SlabScreen(),
     ),
     _Module(
+      'punching',
       'Punching',
       'Critical perimeter, both methods',
       GlyphKind.punch,
@@ -116,6 +119,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PunchingScreen(),
     ),
     _Module(
+      'columns',
       'Columns',
       'Axial and biaxial',
       GlyphKind.column,
@@ -123,6 +127,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(ColumnScreen()),
     ),
     _Module(
+      'rigid-frame',
       'Rigid frame',
       'One bay, monolithic joint',
       GlyphKind.analysis,
@@ -130,6 +135,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PortalFrameScreen(),
     ),
     _Module(
+      'walls',
       'Walls',
       'Shear walls, both routes',
       GlyphKind.wall,
@@ -137,6 +143,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const WallsScreen(),
     ),
     _Module(
+      'footings',
       'Footings',
       'Isolated footings',
       GlyphKind.footing,
@@ -144,6 +151,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(FootingScreen()),
     ),
     _Module(
+      'pile-cap',
       'Pile cap',
       'Caps and anchorage',
       GlyphKind.pileCap,
@@ -151,6 +159,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(PileCapScreen()),
     ),
     _Module(
+      'stairs',
       'Stairs',
       'One flight, one-way slab',
       GlyphKind.slab,
@@ -158,6 +167,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const StairsScreen(),
     ),
     _Module(
+      'levels',
       'Levels',
       'Benchmark and the survey',
       GlyphKind.slab,
@@ -165,6 +175,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LevelsScreen(),
     ),
     _Module(
+      'load-chain',
       'Load chain',
       'Slab to beam to column to soil',
       GlyphKind.analysis,
@@ -172,6 +183,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LoadChainScreen(),
     ),
     _Module(
+      'schedules',
       'Schedules',
       'Bars, counts, weights',
       GlyphKind.schedule,
@@ -179,6 +191,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const ScheduleScreen(),
     ),
     _Module(
+      'analysis',
       'Analysis',
       'The frame, line by line',
       GlyphKind.analysis,
@@ -189,6 +202,7 @@ class _HomePremiumState extends State<HomePremium> {
     // a truss or the project's own frame, and the unit-load line that goes with
     // them. It reads the open project, so it sits beside Analysis.
     _Module(
+      'influence',
       'Influence',
       'N, Q, M and influence lines',
       GlyphKind.analysis,
@@ -196,6 +210,7 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const InfluenceScreen(),
     ),
     _Module(
+      'reports',
       'Reports',
       'The set, as one PDF',
       GlyphKind.reports,
@@ -485,7 +500,7 @@ class _HomePremiumState extends State<HomePremium> {
                               // title (the Slabs module and the Slabs page).
                               child: _Tile(
                                 key: ValueKey<String>(
-                                  'home-module-${moduleSlug(m.title)}',
+                                  'home-module-${m.id}',
                                 ),
                                 module: m,
                               ),
@@ -958,13 +973,21 @@ enum _Engine { evaluator, ownEngine, none }
 
 class _Module {
   const _Module(
+    this.id,
     this.title,
     this.subtitle,
     this.glyph,
     this.engine,
     this.builder,
   );
-  final String title, subtitle;
+    /// A name the code and the tests hold, separate from the title he reads.
+  ///
+  /// The tile's key is built from this, not from the title: a key built from a
+  /// title breaks the moment the title is reworded, and the test that walks to
+  /// the screen would then fail for a reason that has nothing to do with
+  /// whether he can open it.
+  final String id;
+final String title, subtitle;
   final GlyphKind glyph;
   final _Engine engine;
   final WidgetBuilder? builder;
@@ -995,13 +1018,6 @@ class _Module {
     _Engine.none => const Color(0xFF6F8298),
   };
 }
-
-/// The name a tile is found by: its title, in one word, lower case.
-///
-/// It is the title and not an index, so a test names the module it means and a
-/// tile inserted above it does not move every key below.
-String moduleSlug(String title) =>
-    title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
 
 class _Tile extends StatelessWidget {
   const _Tile({super.key, required this.module});
