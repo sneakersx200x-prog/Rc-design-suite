@@ -35,6 +35,9 @@ contradicted itself in its own comment.
 **5. `bar_schedules.dart:1279` — "no stair opening is read from the project yet"**
 `app_state.dart:302` reads `project.modules['stairs']`, and `StairsProject`
 holds the room and the flight in the project file.
+*Fixed 24 Dec 2026 (`3476a9c`+): the sentence now says both numbers are held in
+the project file and the missing input is a room the stair fits, with its
+Arabic key changed in the same commit.*
 
 ## Half right: the gap is real but the sentence overstates it
 
@@ -52,6 +55,8 @@ finds them fine, and stops trusting the row.
 **8. `bar_schedules_screen.dart:691` — "the app has no slab panel design yet for this panel"**
 Printed when `twoWayDesignFor` refuses the panel. The capability is there and
 the panel was refused. Say the panel was refused, not that the app cannot.
+*Fixed 24 Dec 2026 (`3476a9c`+): the row now says the panel was refused by the
+two-way design and that the design says why, with its Arabic key.*
 
 ## Right: these name a gap that is real
 
