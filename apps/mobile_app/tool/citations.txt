@@ -4,7 +4,10 @@
 # 4-2-5 is a long detailing section running from p.4-33 (short cantilevers)
 # to p.4-58+ (4-2-5-4 curtailment of positive-moment bars, p.4-56), and
 # 4-2-4 was inserted inside that run at p.4-49. Every number below is
-# real; only the order is odd.
+# real; only the order is odd. 4-2-5 is split in two blocks: p.4-33..4-42
+# and again p.4-56..4-58+, with 4-2-3 (torsion, 4-43..4-48) and 4-2-4
+# (bearing, 4-49) wedged between them. Page footers confirmed at both
+# ends (p.4-33 and p.4-56), so the offset is +80 throughout.
 # Every clause number the app cites, in two groups.
 #
 # VERIFIED means the clause was read in the code and the number is the one the
