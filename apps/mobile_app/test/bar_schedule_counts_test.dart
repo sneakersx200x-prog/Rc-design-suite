@@ -17,7 +17,6 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
-import 'footing_fixture.dart';
 import 'schedule_materials_fixture.dart';
 
 void main() {

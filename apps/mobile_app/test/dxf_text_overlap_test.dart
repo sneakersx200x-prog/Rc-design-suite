@@ -24,7 +24,6 @@ import 'package:astruct/stair_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
-import 'footing_fixture.dart';
 
 import 'schedule_materials_fixture.dart';
 

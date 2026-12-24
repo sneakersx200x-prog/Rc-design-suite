@@ -23,7 +23,6 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
 import 'engine_fixtures.dart';
-import 'footing_fixture.dart';
 import 'schedule_materials_fixture.dart';
 import 'wall_fixture.dart';
 

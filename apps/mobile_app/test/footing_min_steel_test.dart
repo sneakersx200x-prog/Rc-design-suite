@@ -13,7 +13,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/footing_engine.dart';
 
-import 'footing_fixture.dart';
 
 void main() {
   /// The minimum percentage the engine asks, over the thickness it adopted.

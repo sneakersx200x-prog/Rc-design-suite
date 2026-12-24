@@ -10,7 +10,6 @@ import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/seismic_note_text.dart';
 
-import 'footing_fixture.dart';
 
 import 'pile_cap_fixture.dart';
 

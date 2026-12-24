@@ -644,6 +644,10 @@ class _WallsScreenState extends State<WallsScreen> {
     }
     final w = _rows[_selected];
     final i = w.input;
+    // The cover comes from the project, and a project that has not entered it
+    // designs no wall at all - so there are no rows to reach this line with.
+    final config = _config;
+    if (config == null) return const <Widget>[];
     return [
       SectionLabel(trf('WALL {0}', [i.id])),
       const SizedBox(height: 8),
@@ -659,7 +663,7 @@ class _WallsScreenState extends State<WallsScreen> {
           thicknessMm: i.t,
           lengthMm: i.length,
           heightMm: i.height,
-          coverMm: _config.cover,
+          coverMm: config.cover,
           asPerFaceMm2: w.asPerFace,
           slendernessCheck: w.slendernessCheck,
         ),

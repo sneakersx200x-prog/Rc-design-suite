@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/footing_engine.dart';
 
-import 'footing_fixture.dart';
 
 // 6-7-1 item 3, p.6-69: the shrinkage and temperature steel is 0.10 % and not
 // less than 20 % of the main steel. The engine holds each direction to a

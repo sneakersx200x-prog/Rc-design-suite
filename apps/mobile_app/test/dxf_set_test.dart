@@ -16,7 +16,6 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
-import 'footing_fixture.dart';
 
 import 'schedule_materials_fixture.dart';
 
@@ -31,7 +30,6 @@ import 'package:astruct/report/doc_l10n.dart';
 // The set: the same drawings the element modules make, on one sheet, each in its
 // own cell with its own name, and nothing cropped.
 void main() {
-======
   // The project's grades and loads: a schedule with no grades prints no steel,
   // which is the refusal working, so a test that wants rows supplies them.
   setUp(projectWithMaterials);

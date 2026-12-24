@@ -19,7 +19,6 @@ import 'schedule_materials_fixture.dart';
 
 import 'package:astruct/stairs_project.dart';
 
-import 'footing_fixture.dart';
 
 import 'dxf_guard.dart';
 import 'fixtures/his_project.dart';

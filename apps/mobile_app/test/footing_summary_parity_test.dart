@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/footing_engine.dart';
 
-import 'footing_fixture.dart';
 
 // His twelve footings through the app's engine, and his own summary block.
 //

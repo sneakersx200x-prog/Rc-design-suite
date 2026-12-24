@@ -5,7 +5,6 @@ import 'package:astruct/dxf/column_dxf.dart';
 import 'package:astruct/dxf/footing_dxf.dart';
 import 'package:astruct/footing_engine.dart';
 
-import 'footing_fixture.dart';
 
 import 'fixtures/his_project.dart';
 

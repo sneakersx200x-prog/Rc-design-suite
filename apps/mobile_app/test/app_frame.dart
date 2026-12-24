@@ -8,7 +8,6 @@ import 'package:astruct/app_theme.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
 
-import 'footing_fixture.dart';
 
 /// The app, as the app builds it, for a golden.
 ///
