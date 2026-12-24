@@ -268,6 +268,44 @@ class FootingInput {
 }
 
 /// One designed footing: the row of the sheet.
+/// Eq [6-59], printed p.6-70 (PDF 261): the short-direction steel of a footing
+/// is not spread evenly. The central band, of the footing's short dimension,
+/// carries
+///
+///   A_sm / A_s = 2 / ((A / B) + 1) = 2B / (A + B)
+///
+/// of the total short-direction steel, and the remainder is spread over the two
+/// outer bands.
+///
+/// **The direction of the error matters and it is not conservative.** Steel
+/// spread evenly puts B/A of the total in a band of width B. The clause asks
+/// 2B/(A+B), and 2/(A+B) is above 1/A whenever A > B - so a uniform mesh
+/// **under-provides in the central band** and over-provides at the edges. At
+/// A/B = 2 the band is 50 per cent of the steel where the clause asks 67, a
+/// third short; the ratio grows with A/B. On a square footing the two agree and
+/// nothing moves.
+({double share, double bandMm2, double uniformBandMm2, double ratio, bool under}) footingBandSteel({
+  required double asTotalMm2,
+  required double longMm,
+  required double shortMm,
+}) {
+  if (asTotalMm2 <= 0 || longMm <= 0 || shortMm <= 0) {
+    return (share: 0, bandMm2: 0, uniformBandMm2: 0, ratio: 1, under: false);
+  }
+  final long = math.max(longMm, shortMm);
+  final short = math.min(longMm, shortMm);
+  final share = 2 * short / (long + short);
+  final band = asTotalMm2 * share;
+  final uniform = asTotalMm2 * short / long;
+  return (
+    share: share,
+    bandMm2: band,
+    uniformBandMm2: uniform,
+    ratio: long / short,
+    under: uniform < band,
+  );
+}
+
 class FootingResult {
   FootingResult({
     required this.code,
@@ -328,6 +366,11 @@ class FootingResult {
     required this.steelGovernsL,
     required this.columnBMm,
     required this.columnHMm,
+    this.bandShareB = 0,
+    this.bandSteelBMm2 = 0,
+    this.bandShareL = 0,
+    this.bandSteelLMm2 = 0,
+
     required this.kernMm,
     required this.eccentricityRatio,
   });
@@ -362,6 +405,14 @@ class FootingResult {
   final double dActualMm;
   final double asMinTotalMm2;
   final double asB;
+
+  /// Eq [6-59] p.6-70: the share of the short-direction steel that belongs to
+  /// the central band, and the steel that share means. Zero when the band was
+  /// not computed for this footing.
+  final double bandShareB;
+  final double bandSteelBMm2;
+  final double bandShareL;
+  final double bandSteelLMm2;
   final double asL;
   final double spacingB;
   final double spacingL;
@@ -662,6 +713,18 @@ class FootingsDesign {
 
     final asB = math.max(flexuralSteel(momentB), asMinTotalMm2);
     final asL = math.max(flexuralSteel(momentL), asMinTotalMm2);
+    // Eq [6-59] p.6-70: each direction is banded on its own, and the band runs
+    // across the footing's other dimension.
+    final bandB = footingBandSteel(
+      asTotalMm2: asB,
+      longMm: sizeL * 1000,
+      shortMm: sizeB * 1000,
+    );
+    final bandL = footingBandSteel(
+      asTotalMm2: asL,
+      longMm: sizeB * 1000,
+      shortMm: sizeL * 1000,
+    );
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
     // The 200 mm cap is cl. 6-2-1-3-4-a, p.6-9 - a SLAB clause. Section 6-7
     // carries no spacing cap for footings, so this is the app's own assumption,
@@ -748,6 +811,10 @@ class FootingsDesign {
       asMinTotalMm2: asMinTotalMm2,
       asB: asB,
       asL: asL,
+      bandShareB: bandB.share,
+      bandSteelBMm2: bandB.bandMm2,
+      bandShareL: bandL.share,
+      bandSteelLMm2: bandL.bandMm2,
       spacingB: spacingB,
       spacingL: spacingL,
       barsB: barsB,
