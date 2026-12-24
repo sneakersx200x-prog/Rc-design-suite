@@ -50,32 +50,53 @@ class _SplashVectorState extends State<SplashVector>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // The picture, edge to edge, and nothing over the drawing.
+          // The picture, whole, and nothing over the drawing.
           const HeroRotator(),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(26, 18, 26, 22),
+              padding: const EdgeInsets.fromLTRB(0, 18, 0, 22),
               child: FadeTransition(
                 opacity: settle,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Stack(
                   children: [
-                    // His name, ink on the picture.
-                    Text(
-                      kAppName,
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 13,
-                        letterSpacing: 6,
-                        fontWeight: FontWeight.w600,
-                        color: _ink,
+                    // His name, ink on the picture. Left is left in both
+                    // languages: the logotype is Latin, and a masthead does
+                    // not swap sides when the interface does.
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 26),
+                        child: Text(
+                          kAppName,
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 13,
+                            letterSpacing: 6,
+                            fontWeight: FontWeight.w600,
+                            color: _ink,
+                          ),
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    // One word to start. A word, not a button.
-                    _StartWord(onStart: widget.onStart),
-                    const SizedBox(height: 12),
-                    const _Credit(),
+                    // One word to start, and his credit under it, centred on
+                    // the bottom black. Centred rather than start-aligned
+                    // because in an Arabic interface the start is the right,
+                    // and a single word pushed right reads as a label for
+                    // something rather than as the way in.
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _StartWord(onStart: widget.onStart),
+                            const SizedBox(height: 12),
+                            const _Credit(),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -129,11 +150,12 @@ class _Credit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
+          alignment: Alignment.center,
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Text(
@@ -153,7 +175,7 @@ class _Credit extends StatelessWidget {
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
+          alignment: Alignment.center,
           child: Text(
             Ownership.creditEn,
             maxLines: 1,

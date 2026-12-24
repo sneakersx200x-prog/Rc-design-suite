@@ -1,8 +1,8 @@
 // The plates the entry screen opens on.
 //
-// The pictures fill the screen, and the type sits in the black the pictures
-// already carry above and below the building. Nothing is laid over the
-// drawing: no scrim, no shadow, no plate, no gradient.
+// The pictures are drawn whole, and the type sits in the black they already
+// carry above and below the building. Nothing is laid over the drawing: no
+// scrim, no shadow, no plate, no gradient.
 
 import 'dart:async';
 
@@ -28,13 +28,13 @@ class HeroPlates {
   /// The night plate.
   static const String night = 'assets/brand/entry_hero_2_night.webp';
 
-  /// The night plate from the other side.
-  static const String nightAlt = 'assets/brand/entry_hero_3_night.webp';
+  /// The pencil drawing.
+  static const String sketch = 'assets/brand/entry_hero_3_sketch.webp';
 
-  static const List<String> all = [day, night, nightAlt];
+  static const List<String> all = [day, night, sketch];
 }
 
-/// The hero slot: the plates on a slow rotation, each filling the screen.
+/// The hero slot: the plates on a slow rotation, each drawn whole.
 ///
 /// Every plate is precached before the first is shown, so none is ever seen
 /// half-drawn. The timer stops when the app is not in front, and a device
@@ -157,7 +157,12 @@ class _HeroRotatorState extends State<HeroRotator> with WidgetsBindingObserver {
       child: Image.asset(
         widget.plates[_i],
         key: ValueKey<int>(_i),
-        fit: BoxFit.cover,
+        // Whole, never cropped. The plates are 9:16 and a phone is closer to
+        // 9:20, so `contain` leaves a strip of black above and below — and
+        // the plates carry their own black bands, so the two blacks meet and
+        // the strip is invisible. `cover` would instead scale the picture up
+        // by a fifth and cut the corner signature, which is his mark.
+        fit: BoxFit.contain,
         alignment: Alignment.center,
         filterQuality: FilterQuality.medium,
         errorBuilder: (context, error, stack) => widget.fallback,
