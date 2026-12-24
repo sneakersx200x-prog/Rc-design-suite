@@ -420,7 +420,7 @@ def load_index(docs):
 # The count is measured, not asserted: VERIFIED_WITHOUT_PAGE is what this tree
 # holds today, and the gate fails when the number grows. It comes down by
 # reading a clause or by moving it back to pending, never by raising the number.
-VERIFIED_WITHOUT_PAGE = 44
+VERIFIED_WITHOUT_PAGE = 34
 
 PAGE_REF = re.compile(r"(?:\bp\.\s*\d|\bpp\.\s*\d|PDF\s*\d|ص\.\s*\d)", re.I)
 
@@ -439,6 +439,7 @@ def report_verified_evidence(allow_path, readings_path):
                     read.add(cell.split()[0])
     where = None
     block = []
+    note = []          # the group note that governs the entries below it
     bare = []
     total = 0
     for raw in allow_path.read_text(encoding="utf-8").splitlines():
@@ -447,22 +448,36 @@ def report_verified_evidence(allow_path, readings_path):
             block = []
             continue
         if line.startswith("#"):
-            block.append(line)
             head = line.lstrip("# ").strip().lower()
+            starts_group = False
             for group in ("verified", "pending", "workbook", "printed",
                           "absent", "old edition"):
                 if head.startswith(group):
                     where = group
+                    starts_group = True
                     break
+            # A group header starts a new note. Without this the comments of
+            # the previous section merge into the next one, and the note that
+            # governs a run of numbers is read off the wrong header - which is
+            # how a chapter 7 number looked like it had no page.
+            block = [line] if starts_group else block + [line]
             continue
         if where == "verified":
             total += 1
             number = line.split()[-1]
-            named_here = any(PAGE_REF.search(b) for b in block)
-            named_in_group = any(
-                number in b and PAGE_REF.search(b) for b in block
+            if block and block[0].lstrip("# ").strip().lower().startswith("verified"):
+                if any(PAGE_REF.search(b) for b in block):
+                    note = block[:]
+            own = any(PAGE_REF.search(b) for b in block)
+            # 203 prints some clauses with the groups reversed: the register's
+            # 7-6-8 is the page's 8-6-7. The note names the page's form, so a
+            # number that only appears reversed is still named by its note -
+            # and a rule that demands one order invents gaps that are not there.
+            reversed_number = "-".join(reversed(number.split("-")))
+            named = any(
+                number in b or reversed_number in b for b in note
             )
-            if not (named_here or named_in_group or number in read):
+            if not (own or named or number in read):
                 bare.append(number)
         block = []
     print(
