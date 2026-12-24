@@ -157,6 +157,10 @@ void main() {
       project();
       await pump(tester, const SeismicScreen(), width: width, height: 4200);
       await shot(tester, 'seismic-not-entered-${width.toInt()}.png');
+      // The caveat's sentence, one tap behind the row.
+      await tester.tap(find.byKey(const ValueKey('caveat')));
+      await tester.pumpAndSettle();
+      await shot(tester, 'seismic-caveat-open-${width.toInt()}.png');
     });
 
     testWidgets('the refusal at ${width.toInt()}', (tester) async {
