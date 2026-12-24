@@ -68,6 +68,7 @@ lib/report/combined_footing_pdf.dart 203 11
 lib/report/footing_pdf.dart 203 10
 lib/report/pile_cap_pdf.dart 203 25
 lib/report/punch_pdf.dart 203 14
+lib/report/set_from_model.dart 203 1
 lib/report/schedule_pdf.dart 203 3
 lib/report/slab_pdf.dart 203 4
 lib/report/slab_report.dart 203 2

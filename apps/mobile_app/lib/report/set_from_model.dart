@@ -355,7 +355,7 @@ SetPdfReport setForModel(
               sheetCount: total,
               f: f,
               member: 'Combined footing',
-              subtitle: 'ECP 203-2025 · cl 6-7-3 · two columns on one base',
+              subtitle: 'ECP 203-2025 · cl 6-2-7-3 · two columns on one base',
               projectName: projectName,
               revision: revision,
               date: date,
