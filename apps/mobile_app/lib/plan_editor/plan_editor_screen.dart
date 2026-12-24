@@ -27,6 +27,7 @@ import 'plan_canvas.dart';
 import 'plan_doc.dart';
 import 'plan_geometry.dart';
 import 'plan_layers.dart';
+import 'plan_legend.dart';
 
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key, required this.initial, this.onChanged});
@@ -492,10 +493,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final p = SheetPalette.of(context);
-    final cols = _doc.columns.length;
-    final walls = _doc.walls.length;
-    final beams = _doc.beams.length;
-    final holes = _doc.openings.length;
     final drawing = _anchor != null;
 
     return Scaffold(
@@ -510,7 +507,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         ),
         child: SafeArea(
           child: Column(children: [
-            _topBar(walls, cols, beams, holes),
+            _topBar(),
             _toolRow(),
         const SizedBox(height: 5),
         _layerRow(),
@@ -523,7 +520,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
-  Widget _topBar(int walls, int cols, int beams, int holes) {
+  Widget _topBar() {
     final p = SheetPalette.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 10, 4),
@@ -564,12 +561,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         const SizedBox(width: 4),
         StateChip(
             word: [
-              '${walls}W',
-              if (beams > 0) '${beams}B',
-              '${cols}C',
-              if (holes > 0) '${holes}O',
+              for (final c in planCounts(_doc))
+                if (c.shown) '${c.count}${tr(c.letter)}',
             ].join(' · '),
-            color: _doc.isEmpty ? p.muted : MColors.olive),
+            color: _doc.isEmpty ? p.muted : MColors.accent),
       ]),
     );
   }
@@ -673,7 +668,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     }
     _commit(_doc.withLayer(id, layer));
     _syncRun(id);
-    setState(() => _note = tr('moved to ${layer.label}'));
+    setState(() => _note = trf('moved to {0}', [tr(layer.label)]));
   }
 
   Widget _toolRow() {
@@ -690,13 +685,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               height: 42,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(9),
-                color: on ? MColors.olive.withValues(alpha: 0.16) : p.fill.withValues(alpha: 0.035),
+                color: on ? MColors.accent.withValues(alpha: 0.16) : p.fill.withValues(alpha: 0.035),
                 border: Border.all(
-                    color: on ? MColors.olive : p.fill.withValues(alpha: 0.10),
+                    color: on ? MColors.accent : p.fill.withValues(alpha: 0.10),
                     width: on ? 1.4 : 1),
               ),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 16, color: on ? MColors.olive : p.muted),
+                Icon(icon, size: 16, color: on ? MColors.accent : p.muted),
                 const SizedBox(height: 2),
                 Text(tr(label),
                     maxLines: 1,
@@ -706,7 +701,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         fontSize: 8,
                         letterSpacing: 0.8,
                         fontWeight: FontWeight.w700,
-                        color: on ? MColors.olive : p.muted)),
+                        color: on ? MColors.accent : p.muted)),
               ]),
             ),
           ),
@@ -737,10 +732,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
-                color: on ? MColors.olive.withValues(alpha: 0.14) : Colors.transparent,
+                color: on ? MColors.accent.withValues(alpha: 0.14) : Colors.transparent,
                 border: Border.all(
                     color: on
-                        ? MColors.olive.withValues(alpha: 0.8)
+                        ? MColors.accent.withValues(alpha: 0.8)
                         : SheetPalette.of(context).fill.withValues(alpha: 0.14)),
               ),
               child: Text(label,
@@ -750,7 +745,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontSize: 8,
                       letterSpacing: 0.9,
                       fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-                      color: on ? MColors.olive : SheetPalette.of(context).mutedDeep)),
+                      color: on ? MColors.accent : SheetPalette.of(context).mutedDeep)),
             ),
           ),
         );
@@ -925,7 +920,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
                   color: (snap?.isSnap ?? false)
-                      ? MColors.olive.withValues(alpha: 0.7)
+                      ? MColors.accent.withValues(alpha: 0.7)
                       : p.fill.withValues(alpha: 0.12)),
             ),
             child: Text(snap?.label ?? tr('FREE'),
@@ -935,7 +930,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontSize: 7.5,
                     letterSpacing: 1,
                     fontWeight: FontWeight.w800,
-                    color: (snap?.isSnap ?? false) ? MColors.olive : p.mutedDeep)),
+                    color: (snap?.isSnap ?? false) ? MColors.accent : p.mutedDeep)),
           ),
           const Spacer(),
           if (drawing && anchor != null && cursor != null) ...[
@@ -952,7 +947,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 13,
-                    color: MColors.olive)),
+                    color: MColors.accent)),
           ] else if (_tool == PlanTool.select && _selectedId != null) ...[
             // What can be done to what is selected, where the selection is:
             // moved by a snap step, copied, turned. A move keeps the wall's name
@@ -1110,8 +1105,8 @@ class _Pill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
-          color: filled ? MColors.olive : Colors.transparent,
-          border: Border.all(color: filled ? MColors.olive : SheetPalette.of(context).fill.withValues(alpha: 0.16)),
+          color: filled ? MColors.accent : Colors.transparent,
+          border: Border.all(color: filled ? MColors.accent : SheetPalette.of(context).fill.withValues(alpha: 0.16)),
         ),
         child: Text(label,
             style: TextStyle(

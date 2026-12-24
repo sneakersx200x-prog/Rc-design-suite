@@ -2352,6 +2352,35 @@ const Map<String, String> _ar = {
       'تحديد',
   'WALL':
       'حيطة',
+  'BEAM': 'كمرة',
+  'Copy': 'نسخ',
+  'Move 0.25 m down': 'تحريك ٠٫٢٥ م لتحت',
+  'Move 0.25 m up': 'تحريك ٠٫٢٥ م لفوق',
+  'Move 0.25 m left': 'تحريك ٠٫٢٥ م للشمال',
+  'Move 0.25 m right': 'تحريك ٠٫٢٥ م لليمين',
+  'Rotate 90°': 'لف ٩٠°',
+  'Tap a wall, a beam, a column or a hole to pick it.':
+      'المس حيطة أو كمرة أو عمود أو فتحة تختارها.',
+  'Two taps draw a beam: a member the grid cannot place.':
+      'ضغطتين بيرسموا كمرة: عضو الشبكة مش قادرة تحطه.',
+  'Two taps draw a hole in the floor.': 'ضغطتين بيرسموا فتحة في البلاطة.',
+  'Tap for what this screen does not do yet.':
+      'اضغط تشوف اللي الشاشة دي لسه مش بتعمله.',
+  'that layer is locked': 'الطبقة دي مقفولة',
+  'a column or a hole stays on its own layer': 'العمود والفتحة بيفضلوا على طبقتهم',
+  'a hole that size is a slip of the finger': 'فتحة بالمقاس ده غلطة صباع',
+  'no project open: the wall was not written': 'مفيش مشروع مفتوح: الحيطة ما اتكتبتش',
+  'no project open: the member was not written': 'مفيش مشروع مفتوح: العضو ما اتكتبش',
+  'no project open: the column was not written': 'مفيش مشروع مفتوح: العمود ما اتكتبش',
+  'moved to {0}': 'اتنقلت على {0}',
+  'ALL DIMENSIONS IN mm · every wall, beam and hole is written to the project as it is drawn. ':
+      'كل الأبعاد بالمليمتر · كل حيطة وكمرة وفتحة بتتكتب في المشروع وهي بتترسم. ',
+  'NOT IN THIS BUILD: slabs · stairs · chained and angular dimensions · properties · DXF and PDF out of this drawing':
+      'مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة وزوايا · خصائص · DXF و PDF من الرسمة دي',
+  'W': 'ح',
+  'B': 'ك',
+  'C': 'ع',
+  'O': 'ف',
   'BEAM above slab': 'كمرة فوق البلاطة',
   'OPENING': 'فتحة',
   'ERASE':

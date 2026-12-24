@@ -35,3 +35,29 @@ List<PlanLegendEntry> planLegend(PlanDoc doc) => [
       if (doc.openings.isNotEmpty)
         const PlanLegendEntry(PlanLegendSymbol.opening, 'OPENING'),
     ];
+
+/// The count over the sheet: one letter per kind, from one place.
+///
+/// The letter is a dictionary key, so an Arabic screen reads ح/ك/ع/ف and a
+/// sheet reads W/B/C/O from the same entry. A letter typed into the screen is a
+/// letter that stops matching the moment one of the two changes.
+class PlanCount {
+  const PlanCount(this.count, this.letter, {this.always = false});
+  final int count;
+
+  /// The key the letter is looked up by, and the letter itself where no
+  /// dictionary is in force.
+  final String letter;
+
+  /// A kind that is always shown, so an empty sheet still says what it is.
+  final bool always;
+
+  bool get shown => always || count > 0;
+}
+
+List<PlanCount> planCounts(PlanDoc doc) => [
+      PlanCount(doc.walls.length, 'W', always: true),
+      PlanCount(doc.beams.length, 'B'),
+      PlanCount(doc.columns.length, 'C', always: true),
+      PlanCount(doc.openings.length, 'O'),
+    ];

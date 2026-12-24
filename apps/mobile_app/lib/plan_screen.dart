@@ -33,7 +33,7 @@ class PlanScreen extends StatefulWidget {
 }
 
 /// The selection colour, named once for this screen.
-const Color _olive = MColors.olive;
+const Color _accent = MColors.accent;
 
 class PlanScreenState extends State<PlanScreen> {
   // His own grid: three spans of 5 m across, two of 6 m deep on a new project,
@@ -729,15 +729,15 @@ class PlanScreenState extends State<PlanScreen> {
             padding: const EdgeInsets.fromLTRB(11, 9, 9, 9),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: _olive.withValues(alpha: 0.55)),
-              color: _olive.withValues(alpha: 0.10),
+              border: Border.all(color: _accent.withValues(alpha: 0.55)),
+              color: _accent.withValues(alpha: 0.10),
             ),
             child: Row(children: [
-              Icon(Icons.grid_on_outlined, size: 15, color: _olive),
+              Icon(Icons.grid_on_outlined, size: 15, color: _accent),
               const SizedBox(width: 9),
               Expanded(
                 child: Text(_gridNotice!,
-                    style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.35, color: _olive)),
+                    style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.35, color: _accent)),
               ),
               const SizedBox(width: 6),
               TextButton(
@@ -753,7 +753,7 @@ class PlanScreenState extends State<PlanScreen> {
                         fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
-                        color: _olive)),
+                        color: _accent)),
               ),
             ]),
           ),
