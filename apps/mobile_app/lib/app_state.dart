@@ -16,6 +16,8 @@ import 'walls_store.dart';
 import 'cover_inputs.dart';
 import 'stairs_project.dart';
 import 'app_settings.dart';
+import 'plan_columns.dart';
+import 'columns_store.dart';
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -171,30 +173,47 @@ class AppState {
   BuildingModel get model {
     final p = project;
     if (p == null) return _withFootings(BuildingModel());
-    return _withFootings(
-      BuildingModel(
-        walls: modelWalls(projectWalls()),
-        xSpans: p.numbers('model', 'xSpans', const [5, 5, 5]),
-        ySpans: p.numbers('model', 'ySpans', const [6, 6]),
-        floors: p.number('model', 'floors', 5).round(),
-        storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
-        storeyHeights: p.numbers('model', 'storeyHeights', const []).isEmpty
-            ? null
-            : p.numbers('model', 'storeyHeights', const []),
-        columnSideM: p.number('model', 'columnSideM', 0.50),
-        beamWidthM: p.number('model', 'beamWidthM', 0.25),
-        slabThicknessM: p.number('model', 'slabThicknessM', 0.14),
-        stairI: p.numbers('model', 'stair', const []).length == 2
-            ? p.numbers('model', 'stair', const [])[0].round()
-            : null,
-        stairJ: p.numbers('model', 'stair', const []).length == 2
-            ? p.numbers('model', 'stair', const [])[1].round()
-            : null,
-        // The areal load is the loads screen's own chain, computed from the
-        // thickness, the finishes and the live load. It is not a stored total.
-        loads: loads,
-      ),
+
+    BuildingModel build(List<DrawnColumn>? drawn) => BuildingModel(
+      walls: modelWalls(projectWalls()),
+      xSpans: p.numbers('model', 'xSpans', const [5, 5, 5]),
+      ySpans: p.numbers('model', 'ySpans', const [6, 6]),
+      floors: p.number('model', 'floors', 5).round(),
+      storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
+      storeyHeights: p.numbers('model', 'storeyHeights', const []).isEmpty
+          ? null
+          : p.numbers('model', 'storeyHeights', const []),
+      columnSideM: p.number('model', 'columnSideM', 0.50),
+      beamWidthM: p.number('model', 'beamWidthM', 0.25),
+      slabThicknessM: p.number('model', 'slabThicknessM', 0.14),
+      stairI: p.numbers('model', 'stair', const []).length == 2
+          ? p.numbers('model', 'stair', const [])[0].round()
+          : null,
+      stairJ: p.numbers('model', 'stair', const []).length == 2
+          ? p.numbers('model', 'stair', const [])[1].round()
+          : null,
+      // The areal load is the loads screen's own chain, computed from the
+      // thickness, the finishes and the live load. It is not a stored total.
+      loads: loads,
+      // The columns the plan placed by hand, beside the ones the grid places.
+      // The cells are cut against the grid's own columns, so the two sources
+      // share one rule instead of standing next to each other as two lists.
+      drawnColumns: drawn,
     );
+
+    final grid = build(null);
+    // Null when the drawing placed no column, and then this is the model it has
+    // always been: the grid's columns, and nothing switched underneath him.
+    final plan = planColumns(
+      projectColumns(),
+      grid: grid.columns,
+      plot: grid.siteGeometry?.outline ?? const [],
+    );
+    // A column placed on a grid point is the grid's own column: the model is
+    // the grid, not the grid plus an empty list, so nothing downstream reads a
+    // source that added nothing.
+    final added = plan?.columns ?? const <DrawnColumn>[];
+    return _withFootings(added.isEmpty ? grid : build(added));
   }
 
   /// True when this project has footings of its own in its file. A project
@@ -246,6 +265,7 @@ class AppState {
     stairI: m.stairI,
     stairJ: m.stairJ,
     walls: m.walls,
+    drawnColumns: m.drawnColumns,
     footings: projectHasFootings
         ? modelFootings(m, FootingsProject.shared.design())
         : null,

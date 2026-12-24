@@ -375,6 +375,26 @@ List<B3Box> buildBuildingBoxes(
       }
     }
 
+    // The columns the plan placed by hand, at the project's column size: no
+    // design covers them, so there is no designed section to draw, and drawing
+    // one would be a section the app made up. They stand where he put them, or
+    // they are not drawn at all.
+    for (final c in model.drawnColumns ?? const <DrawnColumn>[]) {
+      if (!plan.inPlan(c.xM, c.yM)) continue;
+      if (soffit <= below) continue;
+      out.add(
+        B3Box(
+          'column',
+          c.xM - half,
+          c.xM + half,
+          c.yM - half,
+          c.yM + half,
+          below,
+          soffit,
+        ),
+      );
+    }
+
     // Beams along each grid line, inside the plan and stopped at column faces.
     for (var j = 0; j < model.yLines.length; j++) {
       final y = model.yLines[j];

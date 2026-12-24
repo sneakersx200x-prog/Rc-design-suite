@@ -713,6 +713,23 @@ const Map<String, String> _ar = {
   'Footing': 'قاعدة',
   'Combined footing': 'قاعدة مشتركة',
   'wall': 'حائط',
+  // The plan's columns: the point a hold leaves, the column it becomes, and the
+  // source the screen names so a model that switched from the grid to the
+  // drawing is never silent.
+  'column': 'عمود',
+  'no project open: the column was not written':
+      'مفيش مشروع مفتوح: العمود مش اتكتب',
+  'placed as {0} at ({1}, {2})': 'اتحط كـ⁨{0}⁩ عند (⁨{1}⁩، ⁨{2}⁩)',
+  '{0} removed': '⁨{0}⁩ اتشال',
+  'the point is at ({0}, {1}) m: place a column here?':
+      'النقطة عند (⁨{0}⁩، ⁨{1}⁩) م: تحط عمود هنا؟',
+  'columns from the grid: {0}': 'الأعمدة من الشبكة: ⁨{0}⁩',
+  'columns from the grid: {0}; the {1} placed on the plan are on grid '
+          'points, so none was added':
+      'الأعمدة من الشبكة: \u2068{0}\u2069؛ والـ\u2068{1}\u2069 اللي اتحطوا على البلان على نقاط الشبكة، فمفيش واحد اتضاف',
+  'columns: {0} from the grid, {1} placed on the plan':
+      'الأعمدة: ⁨{0}⁩ من الشبكة، و⁨{1}⁩ مرسومة على البلان',
+  'remove {0}': 'شيل ⁨{0}⁩',
   'stair': 'سلم',
   'one-way slab panel': 'بلاطة باتجاه واحد',
   'main': 'الحديد الرئيسي',

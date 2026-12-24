@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'app_state.dart';
+import 'building_model.dart';
+import 'columns_store.dart';
 import 'plan_editor.dart';
 import 'plan_topology.dart';
 import 'wall_engine.dart';
@@ -40,6 +43,12 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
   /// The lines he has drawn since the section opened.
   List<PlanDrawnLine> _drawn = const [];
 
+  /// The columns the project holds, as marks on the surface.
+  List<PlanColumnMark> _fromProjectColumns = const [];
+
+  /// The point the last hold left, which is where a column would stand.
+  Offset? _point;
+
   String? _note;
 
   /// The surface, so the section's own buttons can take a line back and put it
@@ -53,6 +62,10 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
   }
 
   void _reload() {
+    _fromProjectColumns = [
+      for (final c in projectColumns() ?? const <ColumnInput>[])
+        PlanColumnMark(at: Offset(c.x, c.y), id: c.id),
+    ];
     final walls = projectWalls() ?? const <WallInput>[];
     _fromProject = [
       for (final w in walls)
@@ -150,6 +163,51 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     _editorKey.currentState?.reset(_fromProject);
   }
 
+  /// The next column name: P1, P2 ... counted from the names the project holds,
+  /// so a column deleted and another placed does not reuse the old name.
+  String _nextColumnId() {
+    var most = 0;
+    for (final c in projectColumns() ?? const <ColumnInput>[]) {
+      final n = int.tryParse(c.id.replaceFirst(RegExp('^P'), ''));
+      if (n != null && n > most) most = n;
+    }
+    return 'P${most + 1}';
+  }
+
+  /// Writes the point he held as a column of the project: the same row the
+  /// drawing reads back, and the same key the model reads the columns from.
+  void _writeColumn() {
+    final at = _editorKey.currentState?.lastPoint;
+    if (at == null) return;
+    final held = projectColumns() ?? const <ColumnInput>[];
+    final id = _nextColumnId();
+    saveColumnRow(ColumnInput(id: id, x: at.dx, y: at.dy));
+    final after = projectColumns();
+    if (after == null || after.length == held.length) {
+      setState(() => _note = tr('no project open: the column was not written'));
+      return;
+    }
+    setState(() {
+      _note = trf('placed as {0} at ({1}, {2})', [
+        id,
+        at.dx.toStringAsFixed(2),
+        at.dy.toStringAsFixed(2),
+      ]);
+    });
+    _editorKey.currentState?.clearPoint();
+    _reload();
+  }
+
+  /// Takes the last column the plan placed back out. A column placed by mistake
+  /// and impossible to remove is a column he has to live with in his schedule.
+  void _removeLastColumn() {
+    final held = projectColumns() ?? const <ColumnInput>[];
+    if (held.isEmpty) return;
+    deleteColumnRow(held.last.id);
+    setState(() => _note = trf('{0} removed', [held.last.id]));
+    _reload();
+  }
+
   /// The line under the surface: what the drawing makes, in numbers.
   Widget _shapeLine(Palette p) {
     final t = _topology;
@@ -230,9 +288,12 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               child: PlanEditor(
                 key: _editorKey,
                 initial: _fromProject,
+                initialColumns: _fromProjectColumns,
+                columnSideM: AppState.instance.model.columnSideM,
                 metresAcross: widget.metresAcross,
                 metresDeep: widget.metresDeep,
                 onChanged: (lines) => setState(() => _drawn = lines),
+                onPoint: (at) => setState(() => _point = at),
               ),
             ),
           ),
@@ -253,6 +314,30 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               ),
             ),
         ],
+        if (_point != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  trf('the point is at ({0}, {1}) m: place a column here?', [
+                    _point!.dx.toStringAsFixed(2),
+                    _point!.dy.toStringAsFixed(2),
+                  ]),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: p.textPrimary,
+                  ),
+                ),
+                _kindChip(p, tr('column'), () => _writeColumn()),
+              ],
+            ),
+          ),
         if (pending != null)
           Wrap(
             spacing: 8,
@@ -286,6 +371,22 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               color: p.textSecondary,
             ),
           ),
+        // The source of the columns, said every time: the grid, or the grid and
+        // the drawing. A model that switched source without saying so is a
+        // building nobody can name.
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            _columnsLine(),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: p.textSecondary,
+            ),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Wrap(
@@ -303,6 +404,14 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
                 () => setState(() => _editorKey.currentState?.endChain()),
                 enabled: _editorKey.currentState?.chainOpen ?? false,
               ),
+              if ((projectColumns() ?? const <ColumnInput>[]).isNotEmpty)
+                _kindChip(
+                  p,
+                  trf('remove {0}', [
+                    (projectColumns() ?? const <ColumnInput>[]).last.id,
+                  ]),
+                  () => setState(() => _removeLastColumn()),
+                ),
               _kindChip(
                 p,
                 tr('redo'),
@@ -343,6 +452,32 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
       '{0} of {1} walls are placed on the plan: the rest have no place yet',
       ['$drawn', '$stored'],
     );
+  }
+
+  /// Which source the columns come from, said in words: the grid, or the grid
+  /// and the drawing. A model that quietly switched source is a building nobody
+  /// can name, so the screen names it every time.
+  String _columnsLine() {
+    final m = AppState.instance.model;
+    final grid = m.columns.length;
+    final drawn = m.drawnColumns ?? const <DrawnColumn>[];
+    final placed = projectColumns() ?? const <ColumnInput>[];
+    if (placed.isEmpty) {
+      return trf('columns from the grid: {0}', ['$grid']);
+    }
+    if (drawn.isEmpty) {
+      // He placed one and it is the grid's own: saying nothing would leave him
+      // thinking a second column was added at the same point.
+      return trf(
+        'columns from the grid: {0}; the {1} placed on the plan are on grid '
+        'points, so none was added',
+        ['$grid', '${placed.length}'],
+      );
+    }
+    return trf('columns: {0} from the grid, {1} placed on the plan', [
+      '$grid',
+      '${drawn.length}',
+    ]);
   }
 
   Widget _kindChip(

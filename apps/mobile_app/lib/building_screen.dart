@@ -237,6 +237,10 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       stairJ: m.stairJ,
       walls: m.walls,
       footings: m.footings,
+      // The columns the plan placed. This list is rebuilt field by field, and a
+      // field left out of it is a column the model has and the picture does not:
+      // the 3D showed the same building with and without it, pixel for pixel.
+      drawnColumns: m.drawnColumns,
       columnSectionsMm: sections.columns,
       beamWidthMmPerLine: sections.beamWidths,
     );
