@@ -771,3 +771,10 @@ waffle (spacing between rib centres <= 1500 mm), while the two-way ribbed clause
 printed on p.6-15 is 6-2-2-3, and the chapter 6 contents list carries 6-2-1, 6-2-2
 and 6-2-5 with no 6-2-3. That is a lead, not a verdict - the page where 6-2-3 would
 sit has not been read.
+6-2-3 IS WRONG (page read, 24 Dec 14:02 EET). Page 6-16 (PDF 207) prints
+4-2-6 = 6-2-4 «البلاطات ذات الكمرات المتقاطعة» (Paneled Beams) immediately after
+6-2-2-4, so no 6-2-3 heading exists between them. The clause the app wants for the
+waffle - spacing between rib centres <= 1500 mm - is 6-2-2-3 «البلاطات ذات الأعصاب
+في الاتجاهين» printed on p.6-15. Recorded in docs/clause-verdicts.tsv; 6-2-4 added
+to the chapter 6 index. Three occurrences: pending_clauses.dart:25,
+ribbed_screen.dart:11, ribbed_slab.dart:11. Not fixed here - the Dart owners fix it.
