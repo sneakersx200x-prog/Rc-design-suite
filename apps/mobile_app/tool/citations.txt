@@ -874,3 +874,21 @@ reversed exactly as chapters 4 and 6 do, and the fire family is 2-3-4-4:
 The app's 2-4-4-3-2-1, -2, -4 and -5 cite the right printed pages for the right subjects;
 only the number is written the wrong way round. Verdict recorded for -2 (page read); -1, -4
 and -5 follow the same family and the same list, and their own page reads are still owed.
+AUDIT OF EVERY "WRONG" VERDICT UNDER THE REVERSAL RULE, 24 Dec 14:04 EET. Each row in
+clause-verdicts.tsv now carries its own reversal check in the evidence column. Result of
+the eleven rows that were there:
+  6-1-3-6 is the only REVERSED one: its reversal is 6-3-1-6, which is the printed number.
+  4-3-4 cannot be a flip at all - the number is a palindrome, reversal is itself - so
+        "not printed" stands, and the page read of p.4-43 already gave the real number
+        4-2-3 «Ultimate Torsion Strength Limit State».
+  4-3-1-3-1-2, 6-1-3-8: group-order swaps inside a family, not flips; their reversals
+        (2-1-3-1-3-4 and 8-3-1-6) are in no index.
+  4-2-4-2: its reversal 2-4-2-4 does exist, but it is a chapter-2 clause about trial
+        mixes - a different clause entirely, so the hit is a coincidence, not a fix.
+  6-2-3, 6-3-1-2-6, 4-2-5-2-4-1, 6-8-4-1: reversals absent, page-read verdicts stand.
+  2-4-4-3-2-2: not a plain flip; the whole family is written in the reversed order at
+        the wrong depth (printed 2-3-4-4-2, p.2-38).
+AND ONE ROW CAME OUT: 4-2-7-2 was recorded as "not printed in chapter 4" with no page
+number - a verdict earned by absence, which the rule forbids. It is now undetermined, not
+wrong, and the gate no longer fails on it. If a page ever shows it, that page makes it
+wrong again; until then it stays undetermined.
