@@ -234,8 +234,10 @@ class StairPdfReport {
     final detailCellW = math.min(w * 0.44, detailNeedW);
     final sectW = w - detailCellW;
     lastDrawingArea = <double>[kSheetMargin, bandTop + kSheetMargin, w, bandH];
-    final planW = w * 0.40;
-    final sideW = w * 0.25;
+    // The side view carries the notes, so it gets the width to print them on
+    // one line each; the elevation gives up what it does not need.
+    final planW = w * 0.38;
+    final sideW = w * 0.32;
 
     final sheets = sheets0;
     // _view takes the cell's top edge in the page's own coordinates, so a band
@@ -243,7 +245,16 @@ class StairPdfReport {
     final topEdge = y(bandTop);
     final midEdge = y(bandTop + topH);
     _view(canvas, font, sheets.plan, 0, topEdge, planW, topH);
-    _view(canvas, font, sheets.side, planW, topEdge, sideW, topH);
+    _view(
+      canvas,
+      font,
+      sheets.side,
+      planW,
+      topEdge,
+      sideW,
+      topH,
+      notesBelow: true,
+    );
     _view(
       canvas,
       font,
@@ -414,6 +425,7 @@ class StairPdfReport {
     int? ratio,
     String? title,
     bool footMarks = true,
+    bool notesBelow = false,
   }) {
     final yBottom = yTop - cellH;
     // The cell a reader sees includes the strip that carries its name and its
@@ -460,10 +472,17 @@ class StairPdfReport {
     // of the geometry still lands inside the cell. Text does not set the scale,
     // so it has to be given room instead.
     const titleH = 20.0, pad = 12.0, textRoom = 16.0;
+    // The view's own notes, when the cell prints them: a sentence belongs in a
+    // block under the cell's name, not on the slope it describes, and the block
+    // takes its height out of the drawing before the drawing is scaled.
+    final notes = notesBelow
+        ? view.texts.where((t) => t.isNote).toList()
+        : const <SheetText>[];
+    final noteBlockH = notes.isEmpty ? 0.0 : notes.length * 11.0 + 4;
     final areaLeft = x0 + pad;
     final areaBottom = yBottom + pad + 6;
     final areaW = cellW - 2 * pad;
-    final areaH = cellH - titleH - 2 * pad - textRoom;
+    final areaH = cellH - titleH - 2 * pad - textRoom - noteBlockH;
 
     final geo = _geo(view);
     final minX = geo.minX, minY = geo.minY;
@@ -474,7 +493,7 @@ class StairPdfReport {
     // The cell prints the view's name, so the copy inside the geometry is
     // dropped here rather than drawn twice.
     final labels = view.texts
-        .where((t) => t.text.trim() != view.title.trim())
+        .where((t) => t.text.trim() != view.title.trim() && !notes.contains(t))
         .toList();
     // The printed ratio has to be the ratio the drawing is actually at: a view
     // drawn at 1:36 and labelled 1:50 is a view someone measures off and gets
@@ -652,6 +671,17 @@ class StairPdfReport {
     canvas
       ..setFillColor(ReportShell.ink)
       ..drawString(font, 9.5, title ?? view.title, x0 + 6, yTop - 13);
+    for (var i = 0; i < notes.length; i++) {
+      var fs = minPt;
+      final room0 = cellW - 24;
+      final line = '${i + 1}. ${notes[i].text}';
+      while (fs > 4.6 && line.length * fs * 0.52 > room0) {
+        fs -= 0.2;
+      }
+      canvas
+        ..setFillColor(ReportShell.muted)
+        ..drawString(font, fs, line, x0 + 8, yTop - 26 - i * 11);
+    }
     // The notes are shrunk to the cell, never written past it: a note that runs
     // into the next cell is ink outside its own frame, which is what the pixel
     // check exists to catch.

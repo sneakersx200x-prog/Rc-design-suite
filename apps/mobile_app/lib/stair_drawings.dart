@@ -119,8 +119,14 @@ class SheetText {
     this.align = SheetAlign.left,
     this.bold = false,
     this.layer = SheetLayer.text,
+    this.isNote = false,
   });
   final SheetLayer layer;
+
+  /// A sentence about the drawing, not a mark on it. The sheet prints these in
+  /// a notes block, numbered, off the geometry: at print scale a note that
+  /// keeps its model anchor lands on the slope it describes.
+  final bool isNote;
   final SheetPoint at;
   final String text;
   final double heightMm;
@@ -871,6 +877,7 @@ class StairDrawing {
         SheetPoint(runEnd * 0.10, riseEnd * 0.88),
         'L_d ${past.round()} HORIZONTAL IN THE LANDING',
         heightMm: 36,
+      isNote: true,
       ),
     );
     // S1A: the landing's own bottom bar, running the other way through the same
@@ -920,6 +927,7 @@ class StairDrawing {
           'S2 ${s2Mark.cutLengthMm.round()} · L/4 = '
           '${(space.flightRunMm / 4).round()} EACH SIDE OF THE SUPPORT',
           heightMm: 38,
+        isNote: true,
         ),
       );
     }
@@ -950,6 +958,7 @@ class StairDrawing {
           SheetPoint(-proj + 30, bottomBarY + 130),
           'CRANK LINE · ALL ${s1Mark.count} S1 BARS',
           heightMm: 38,
+        isNote: true,
         ),
       );
     }
@@ -959,6 +968,7 @@ class StairDrawing {
         SheetPoint(-landing + 60, soffitAt(runEnd) - 560),
         'S1 TWO CRANKS · S1A STRAIGHT',
         heightMm: 45,
+      isNote: true,
       ),
     );
     texts.add(
@@ -1025,6 +1035,7 @@ class StairDrawing {
         'WAIST ${waist.round()}  ·  COVER ${cover.round()}  ·  '
         'CRANK BELOW, TURNS HORIZONTAL AT THE TOP',
         heightMm: 50,
+      isNote: true,
       ),
     );
 
