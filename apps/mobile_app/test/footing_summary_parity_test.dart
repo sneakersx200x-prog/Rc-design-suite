@@ -9,7 +9,7 @@ import 'package:astruct/footing_engine.dart';
 // It used to assert that the app reproduced his Footings sheet's numbers - every
 // footing 714 mm thick, every total matching. It passed because the engine and
 // the sheet shared one mistake: the dowel's 40 phi, an anchorage length, was a
-// term in the THICKNESS. cl 6-7-1-5 (p.6-69) sizes a footing; cl 4-2-5-1-ج
+// term in the THICKNESS. cl 6-7-1 (p.6-69) sizes a footing; cl 4-2-5-1-ج
 // (p.4-51) sizes the bar. Two implementations of one mistake agreeing is not
 // verification, it is a shared assumption.
 //
@@ -129,7 +129,7 @@ void main() {
           reason:
               '$code thickness: engine ${r.thicknessMm}, his sheet '
               '${_hisThickness[i]} - the 200 mm his sheet added was the '
-              "dowel's 40 phi, which cl 6-7-1-5 does not put in the thickness",
+              "dowel's 40 phi, which cl 6-7-1 does not put in the thickness",
         );
         expect(
           r.dActualMm,

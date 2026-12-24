@@ -1,6 +1,6 @@
 // The combined footing of two columns, and the strap beam when he asks for one.
 //
-// The chain is his Combined Footing sheet's: geometry and centroid (cl 6-7-1-1),
+// The chain is his Combined Footing sheet's: geometry and centroid (cl 6-7-1),
 // the bearing pressure (6-7-2), the rigidity gate that decides whether a linear
 // pressure may be used at all (6-2-7-3-2, Eq [6-60-a] and [6-60-b]), then the
 // ultimate pressure and the section table. This file carries the first three
@@ -478,7 +478,7 @@ class CombinedFootingDesign {
     }
 
     asBottomRequiredMm2 = asFrom(maxSaggingKnm);
-    // cl 6-7-1-2: 0.15 percent for high strength steel on the gross section, and
+    // cl 6-7-1: 0.15 percent for high strength steel on the gross section, and
     // the strip minimum of 5 bars of 12 per metre across B.
     asMinMm2 = 0.0015 * i.widthMm * i.thicknessMm;
     stripMinMm2 = 5 * math.pi * 12 * 12 / 4 * (i.widthMm / 1000);

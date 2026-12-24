@@ -1,5 +1,5 @@
 // The Mx–My contours at a fixed axial, from the code's own load-contour method
-// (cl. 6-4-7-5, p.6-54, Eq [6-47] and Table 6-12-ج). The design path's chord is
+// (cl. 6-4-6, p.6-54, Eq [6-47] and Table 6-12-ج). The design path's chord is
 // the straight-line form of the same inequality; these are the curves it
 // approximates.
 //

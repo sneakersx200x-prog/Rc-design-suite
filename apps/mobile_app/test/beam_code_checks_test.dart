@@ -6,7 +6,7 @@ import 'package:astruct/beam_engine.dart';
 // Two checks the beam engine did not make at all, and one number it was said to
 // get wrong and does not.
 //
-// 1. cl 6-3-1-7, p.6-3-8: the unbraced lateral length of a beam.
+// 1. cl 6-3-1-7, p.6-3-1-7: the unbraced lateral length of a beam.
 // 2. cl 4-2-4-1, p.4-49: the bearing of the concrete under the support.
 // 3. Eq 4-29 / Eq 4-30 already carry gamma_c in beam_engine.dart. A "fix" that
 //    divided by it again would make q_cu 22 per cent smaller than the clause,

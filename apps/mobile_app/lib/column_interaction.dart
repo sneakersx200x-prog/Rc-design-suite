@@ -572,7 +572,7 @@ double contourExponentFor(double axialRatio) {
 
 /// One Mx–My contour at a fixed axial, from the code's own load-contour method.
 ///
-/// Cl. 6-4-7-5, p.6-54, Eq [6-47]:
+/// Cl. 6-4-6, p.6-54, Eq [6-47]:
 ///   (M_x / M'_x)^alpha_c + (M_y / M'_y)^alpha_c <= 1
 /// with M'_x and M'_y what the section carries on each axis alone at that axial,
 /// taken from the same curve the design uses, and alpha_c from Table (6-12-ج).

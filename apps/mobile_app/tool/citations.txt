@@ -244,6 +244,11 @@
 6-8-3-3-1
 6-8-3-3-2
 6-8-3-3-3
+# verified - read on printed p.6-61 (PDF 252) ٢٤ ديسمبر: 6-5-2-2-1 is the
+#   shear-friction clause for a corbel, and the app cited 6-5-2-2-1-2, a
+#   numbered item inside it rather than a clause of its own.
+6-5-2-2-1
+
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
 # pending - cited in lib/ and in no other group: added because a number in the
 #   code that the register does not know is a number nobody is waiting to read.

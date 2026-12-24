@@ -18,7 +18,7 @@ void main() {
   // Old: the default rule put F1 at 714 mm and the corrected rule at 681, and
   // the difference was exactly the cover plus half a bar - because the cover
   // and the bar depth sat under the dowel's 40 phi in the thickness. cl
-  // 6-7-1-5 sizes a footing and says nothing about anchorage, so the cover no
+  // 6-7-1 sizes a footing and says nothing about anchorage, so the cover no
   // longer moves the thickness: both rules give the same 500 mm on F1, which is
   // the column's own dimension.
   //

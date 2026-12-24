@@ -383,7 +383,7 @@ void main() {
   // This test used to assert that every footing reproduced the sheet: 714 mm
   // thick, every total matching. It passed because the engine and the sheet
   // shared one mistake - the dowel's 40 phi, an anchorage length, was a term in
-  // the THICKNESS. cl 6-7-1-5 (p.6-69) sizes a footing on 300 mm, the smaller
+  // the THICKNESS. cl 6-7-1 (p.6-69) sizes a footing on 300 mm, the smaller
   // column dimension, shear on the concrete alone (4-2-2-2, eq 4-29) and
   // punching (4-2-2-3); cl 4-2-5-1-ج (p.4-51) sizes the BAR. Two
   // implementations of one mistake agreeing is not verification.
@@ -397,7 +397,7 @@ void main() {
   //   steel       1544.96 -> 1736.31 kg, MORE: the shallower section put
   //               flexure in charge of every footing, where ten of the twelve
   //               had been sitting on the minimum and telling us nothing
-  test('every footing is sized by cl 6-7-1-5, and the sheet\'s are the old '
+  test('every footing is sized by cl 6-7-1, and the sheet\'s are the old '
       'ones', () {
     for (var i = 0; i < expected.length; i++) {
       final e = expected[i];
@@ -486,7 +486,7 @@ void main() {
 
   // Old: 'anchorage sets the thickness on every footing' - and it was true.
   // The dowel's 40 phi was a term in the thickness, so all twelve were 714.
-  // cl 6-7-1-5 sizes a footing and says nothing about anchorage, so the
+  // cl 6-7-1 sizes a footing and says nothing about anchorage, so the
   // assertion is inverted: no footing's thickness is set by an anchorage, and
   // the anchorage is still carried, as a detail.
   test('no footing thickness is set by the dowel anchorage', () {
@@ -537,7 +537,7 @@ void main() {
   // Old: every total equalled the sheet's - steel 1544.96 kg, concrete 52.790
   // m3, excavation 170.483 m3, lean 8.622 m3, formwork 84.252 m2 - because
   // every footing was 714 mm. New: the totals are the sums of footings sized on
-  // cl 6-7-1-5, and the trade is the point of this test rather than a detail.
+  // cl 6-7-1, and the trade is the point of this test rather than a detail.
   test('the totals are the sums of the rows, and the trade is the trade', () {
     _near(
       design.totalSteelKg,

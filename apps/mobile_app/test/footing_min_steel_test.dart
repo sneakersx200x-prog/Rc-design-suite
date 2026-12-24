@@ -1,4 +1,4 @@
-// cl. 6-7-1-2, p.6-69: minimum reinforcement of footings divides on the steel
+// cl. 6-7-1, p.6-69: minimum reinforcement of footings divides on the steel
 // type and on f_cu, and not on f_y.
 //
 // Mild steel: 0.25% of the gross concrete area. High-strength (ribbed) steel:

@@ -22,7 +22,7 @@ import 'torsion_engine.dart';
 // sits on. Both are stated with their clause, and a check whose inputs are not
 // held says so instead of passing quietly.
 
-/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-3-8.
+/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-3-1-7.
 ///
 /// The unbraced lateral length may not exceed MIN(40 b_c, 200 b_c^2 / d) for a
 /// simply supported or continuous beam, and MIN(20 b_c, 80 b_c^2 / d) for a
@@ -246,7 +246,7 @@ class BeamResult {
     final l = lateral;
     if (l == null) {
       return 'not checked: the unbraced lateral length is not held '
-          '(cl 6-3-1-7, p.6-3-8)';
+          '(cl 6-3-1-7, p.6-3-1-7)';
     }
     final span = l.cantilever ? 'a cantilever' : 'a span';
     final head = l.ok ? 'PASS' : 'FAIL';
@@ -256,7 +256,7 @@ class BeamResult {
               'support the beam does not have';
     return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
         '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
-        '(cl 6-3-1-7, p.6-3-8): $tail';
+        '(cl 6-3-1-7, p.6-3-1-7): $tail';
   }
 
   /// What the bearing check says, in words, including when it was not

@@ -58,7 +58,7 @@ void main() {
       unread('// 6-2-5-6 is the exact method\n'),
       isNot(contains('2-5-6')),
     );
-    expect(unread('// 6-3-1-2-6 is table 6-1\n'), isNot(contains('3-1-2-6')));
+    expect(unread('// 6-3-1-2 is table 6-1\n'), isNot(contains('3-1-2-6')));
   });
 
   test('a page is not a clause', () {

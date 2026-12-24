@@ -215,7 +215,7 @@ class SlabPdfReport {
                   'M+ short, table route',
                   design.mPosShortTable.toStringAsFixed(2),
                   'kN·m',
-                  'Table 6-1, cl 6-3-1-2-6, Eqs 6-7a/b/c and 6-8',
+                  'Table 6-1, cl 6-3-1-2, Eqs 6-7a/b/c and 6-8',
                   'CODE-VERIFIED',
                 ),
                 _row(

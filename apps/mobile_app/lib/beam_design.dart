@@ -610,7 +610,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       shearKN: q,
       lateralLine:
           'not checked: no section was sized, so there is no section to '
-          'check for lateral slenderness (cl 6-3-1-7, p.6-3-8)',
+          'check for lateral slenderness (cl 6-3-1-7, p.6-3-1-7)',
       bearingLine:
           'not checked: no section was sized, so there is no loaded area to '
           'check for bearing (cl 4-2-4-1, p.4-49)',

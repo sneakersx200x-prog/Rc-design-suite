@@ -443,7 +443,7 @@ TwoWayDesign? designTwoWaySolid({
     dLongMm: dLong,
     caseNumber: caseNumber,
     reviews: [
-      'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2-6 (pp 6-8), divisors '
+      'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors '
           'Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the '
           'live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives '
           '${mPosShortCode.toStringAsFixed(2)} and ${mPosLongCode.toStringAsFixed(2)} sagging; the table '

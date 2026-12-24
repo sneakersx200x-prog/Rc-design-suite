@@ -11,7 +11,7 @@
 // Two routes, and the sheet keeps them separate:
 //   - capacity (Eq 6-56, p 6-61): the axial capacity of the wall section, with
 //     the effective length factor k the user enters, checked against Pu;
-//   - moment (6-5-2-1-1-1(a), p 6-58): the section designed as a column by
+//   - moment (6-5-2-1-1(a), p 6-58): the section designed as a column by
 //     6-4-2 to 6-4-6, with the minimum eccentricity, slenderness, the buckling
 //     length and Madd, and the capacity from the same interaction the columns
 //     use (Pb, Mcb, P0).
@@ -298,7 +298,7 @@ class WallDesign {
   /// حكم مسار العزم, AQ.
   final String momentCheck;
 
-  /// فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1-2, printed p.6-61.
+  /// فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1, printed p.6-61.
   ///
   /// The clause caps the vertical steel at 4 % of the actual concrete section.
   /// The maximum was computed, carried on this object and printed beside the
@@ -475,7 +475,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
       : null;
   final asPerFace = asProvided != null ? asProvided / 2 : null;
 
-  // AC against AJ: the 4 % maximum of 6-5-2-2-1-2 (printed p.6-61), on the
+  // AC against AJ: the 4 % maximum of 6-5-2-2-1 (printed p.6-61), on the
   // actual concrete section. Percentages of two different areas are kept
   // apart: the floor is a percentage of A_creq, this ceiling of Ac.
   String steelMaxCheck;
@@ -486,12 +486,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
   } else if (asProvided <= asMax) {
     steelMaxCheck =
         'OK ${(asProvided / asMax * 4).toStringAsFixed(2)} of 4 % '
-        '(6-5-2-2-1-2, p 6-61)';
+        '(6-5-2-2-1, p 6-61)';
   } else {
     steelMaxCheck =
         'FAIL ${_n(asProvided)} > ${_n(asMax)} mm2 — '
         '${(asProvided / ac! * 100).toStringAsFixed(2)} % of Ac over 4 % '
-        '(6-5-2-2-1-2, p 6-61)';
+        '(6-5-2-2-1, p 6-61)';
   }
 
   // AL, AM, AN: the interaction points, on the section as a column.

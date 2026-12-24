@@ -405,7 +405,7 @@ class PileCapPdfReport {
       sheetCount: sheetCount,
       f: f,
       member: 'Pile cap, steel',
-      subtitle: 'ECP 203-2025 · flexure 4-2-1, minimum steel 6-7-1-2, cracking 4-3-2 and Table 4-12',
+      subtitle: 'ECP 203-2025 · flexure 4-2-1, minimum steel 6-7-1, cracking 4-3-2 and Table 4-12',
       projectName: projectName,
       revision: revision,
       date: date,

@@ -823,11 +823,11 @@ enum BeamFrameType {
 /// compression exceeds 0.04 A_c f_cu the column moments must exceed 1.2 times
 /// the beams' - the strong-column weak-beam order the chapter asks for.
 ///
-/// The number here used to be 6-8-2-4, which is the other clause: 6-8-2-4,
+/// The number here used to be 6-8-2-3-2, which is the other clause: 6-8-2-3-2,
 /// p.6-85, is "beam and column joints in frames of limited ductility" and it
 /// asks for the overstrength factor lambda = 1.00 and the type-1 confinement
 /// factor k, not for this order. p.6-87 is headed "6-8-2-3, columns of frames of
-/// adequate ductility" and its item (ج) is this equation, Eq. [6-62]; 6-8-2-4
+/// adequate ductility" and its item (ج) is this equation, Eq. [6-62]; 6-8-2-3-2
 /// (ب) on p.6-85 points at 6-8-2-3-2 for column ties, which is the number of
 /// that column clause. So the order is a column rule for the adequate grade,
 /// and a limited-ductility frame is not asked for it at all.
@@ -1747,7 +1747,7 @@ extension SeismicElements on SeismicActions {
   /// cl 6-8-2-3-2 (ج), p.6-87: where N > 0.04 A_c f_cu the column
   /// moments at a joint must be at least 1.2 times the beams'. Below that
   /// compression the clause does not ask for it, and a check that is not asked
-  /// is not a pass. The clause is a column rule of the adequate grade; 6-8-2-4
+  /// is not a pass. The clause is a column rule of the adequate grade; 6-8-2-3-2
   /// (p.6-85) is the joints clause for the limited grade and asks for neither.
   static JointCapacity? jointCapacity({
     required List<double>? beamCapacitiesKNm,

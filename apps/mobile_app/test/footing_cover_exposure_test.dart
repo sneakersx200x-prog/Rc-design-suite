@@ -39,7 +39,7 @@ void main() {
 
   // Old: the thickness followed the cover - 676 at class 1 rising to 701 at
   // class 4 - because the dowel's 40 phi was a term in the thickness and the
-  // cover sat under it. cl 6-7-1-5 sizes a footing and says nothing about
+  // cover sat under it. cl 6-7-1 sizes a footing and says nothing about
   // anchorage, so the thickness no longer moves with the cover: it is the
   // column's 500 mm on this footing at every class.
   //

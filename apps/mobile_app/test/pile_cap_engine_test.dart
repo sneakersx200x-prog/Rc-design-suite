@@ -96,7 +96,7 @@ void main() {
     expect(r.wkFlexureOnly / r.wMax, greaterThan(2.2));
   });
 
-  test('minimum and top steel, cl 6-7-1-2 and 6-7-1-3 (cells C237, C238)', () {
+  test('minimum and top steel, cl 6-7-1 and 6-7-1-3 (cells C237, C238)', () {
     expect(r.asMin, closeTo(2250, 1e-9));
     expect(r.asTop, closeTo(1500, 1e-9));
     expect(r.asProvidedPerM, greaterThan(r.asMin));

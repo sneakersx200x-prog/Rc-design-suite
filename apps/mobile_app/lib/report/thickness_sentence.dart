@@ -40,7 +40,7 @@ String thicknessSentence({
       '${flexureMm.toStringAsFixed(0)}';
   switch (governing) {
     // Kept out of the order above, and the case is unreachable: a thickness is
-    // never set by an anchorage. cl 6-7-1-5 (p.6-69) sets it; cl 4-2-5-1-ج
+    // never set by an anchorage. cl 6-7-1 (p.6-69) sets it; cl 4-2-5-1-ج
     // sets the bar. The branch stays so a stored design from before the
     // change still prints a sentence rather than nothing.
     case 'anchorage':

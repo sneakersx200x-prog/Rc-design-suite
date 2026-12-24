@@ -939,7 +939,7 @@ class FootingsDesign {
       ),
     );
 
-    // The thickness is NOT sized by an anchorage length. cl 6-7-1-5, printed
+    // The thickness is NOT sized by an anchorage length. cl 6-7-1, printed
     // p.6-69, says a reinforced footing is at least 300 mm, not less than the
     // smaller column dimension, and enough for punching and shear - and it
     // says nothing about anchoring a dowel. The 40 phi of cl 4-2-5-1-ج, p.4-51
@@ -1181,7 +1181,7 @@ class FootingsDesign {
       depthFlexureMm: dFlexure,
       // The dowel's own length, kept on the result as a DETAIL: what the bar
       // needs below the column face. It is not a thickness candidate - cl
-      // 6-7-1-5 sets the thickness and says nothing about anchorage.
+      // 6-7-1 sets the thickness and says nothing about anchorage.
       anchorageMm: anchorage,
       dowelEmbedAvailableDepthMm: thickness - c.coverMm - c.barDepthMm,
       thicknessGoverns: _thicknessGoverns(
@@ -1210,7 +1210,7 @@ class FootingsDesign {
     FootingInput f,
     FootingsConfig c,
   ) {
-    // Anchorage is not a candidate: cl 6-7-1-5 (p.6-69) sizes the footing on
+    // Anchorage is not a candidate: cl 6-7-1 (p.6-69) sizes the footing on
     // 300 mm, the column section, punching and shear, and cl 4-2-5-1-ج sizes
     // the BAR. A footing made thicker to satisfy a bar's anchorage is the rule
     // of one clause applied to the subject of another.

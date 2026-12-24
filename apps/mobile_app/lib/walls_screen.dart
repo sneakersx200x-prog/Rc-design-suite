@@ -718,9 +718,9 @@ class _WallsScreenState extends State<WallsScreen> {
     'T': SourceRef.workbook('T'),
     'AQ': SourceRef.workbook('AQ'),
     // read on printed p.6-61 and p.6-46
-    'AB': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
-    'AC': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
-    'AC/AJ': SourceRef.code('6-5-2-2-1-2', page: '6-61'),
+    'AB': SourceRef.code('6-5-2-2-1', page: '6-61'),
+    'AC': SourceRef.code('6-5-2-2-1', page: '6-61'),
+    'AC/AJ': SourceRef.code('6-5-2-2-1', page: '6-61'),
     'U': SourceRef.code('6-37a', page: '6-46'),
     'V': SourceRef.code('6-37a', page: '6-46'),
     // from the workbook, not read against the print
