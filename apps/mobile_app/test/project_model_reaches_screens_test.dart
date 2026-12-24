@@ -4,6 +4,8 @@ import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/design/project_model.dart';
 import 'package:astruct/project_store.dart';
 
+import 'schedule_materials_fixture.dart';
+
 // A screen designs the project's building. Seven storeys at 3.5 m is seven
 // storeys at 3.5 m on every screen that computes, not five at 3.1 m.
 
@@ -27,6 +29,9 @@ void project({
   // at all, which is the point of the guard the schedule carries.
   p.setValue('model', 'fcu', 30.0);
   p.setValue('model', 'fy', 400.0);
+  // And the loads: the schedule prints no steel without a design load, and this
+  // project's design load is the loads' own result now.
+  putHisLoads(p);
   AppState.instance.project = p;
 }
 

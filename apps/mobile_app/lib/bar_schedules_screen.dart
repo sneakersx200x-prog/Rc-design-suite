@@ -617,6 +617,38 @@ ScheduleMaterials projectMaterialsForSchedule() {
 /// One element per family, none of them counted: the project has no materials,
 /// so there is no steel to print. The page still names every family, so a reader
 /// sees what is missing rather than a blank screen.
+/// The schedule when the project has no design load: every element uncounted,
+/// and the row names the load that is missing.
+_ScheduleSet _noLoadsSet(List<String> missing) {
+  ElementSchedule none(String code, String kind) => ElementSchedule(
+    code: code,
+    kind: kind,
+    gap: GapKind.noLoads,
+    basis: tr('per element'),
+    rows: [
+      BarScheduleRow.uncounted(
+        mark: '$code-1',
+        role: 'all bars',
+        gap: GapKind.noLoads,
+        cannotCount: trf(
+          'this project has no design load: {0} is not entered. The loads screen takes it, and this row fills itself from the load that results',
+          [missing.isEmpty ? tr('a load') : missing.join(', ')],
+        ),
+      ),
+    ],
+  );
+  return _ScheduleSet(
+    slabs: [none('S', 'Slab')],
+    beams: [none('B', 'Beam')],
+    columns: [none('C', 'Column')],
+    footings: [none('F', 'Footing')],
+    caps: [none('PC', 'Pile cap')],
+    walls: [none('W', 'Wall')],
+    combined: [none('CF', 'Combined footing')],
+    others: const [],
+  );
+}
+
 _ScheduleSet _noMaterialsSet(ScheduleMaterials m) {
   ElementSchedule none(String code, String kind) => ElementSchedule(
     code: code,
@@ -660,7 +692,12 @@ _ScheduleSet _buildScheduleSet(
   final fcu = materials.fcu!;
   final fy = materials.fy!;
 
-  final loads = computeLoads(referenceLoadsInputs())!;
+  // The project's loads, not his workbook's constants: a schedule designed on
+  // the reference values is a schedule for the sheet's building, not this one.
+  final loads = AppState.instance.loadsResult;
+  if (loads == null) {
+    return _noLoadsSet(AppState.instance.loadsInputs.missing);
+  }
   // The project's building, not the default one: every other screen designs the
   // model the project holds, and a schedule that counted the default three-bay
   // building for a two-panel project was counting someone else's steel.
