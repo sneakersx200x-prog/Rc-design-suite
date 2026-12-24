@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
-import 'drawing_units.dart';
 import 'plan_editor/plan_geometry.dart' show lengthText;
 
 /// One line he drew on the plan, in metres from the origin at the plan's

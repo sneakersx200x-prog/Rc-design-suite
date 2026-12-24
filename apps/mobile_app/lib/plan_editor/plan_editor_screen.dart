@@ -9,11 +9,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_state.dart';
+import '../beams_store.dart';
 import '../columns_store.dart';
 import '../drawing_units.dart';
 import '../design/sheet_scaffold.dart';
 import '../design/tokens.dart';
 import '../l10n.dart';
+import '../load_chain.dart' show SlabOpening;
 import '../plan_draw_section.dart' show wallFromLine;
 import '../plan_editor.dart' show PlanDrawnLine, PlanLineKind;
 import '../wall_engine.dart';
@@ -52,6 +55,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   String? _selectedId;
   double _wallThicknessM = 0.25;
   double _columnSizeM = 0.50;
+  double _beamWidthM = 0.25;
+
+  /// How many holes the store held when this drawing last read or wrote it.
+  /// A hole another screen added while the drawing is open is not this
+  /// drawing's to delete, so the write puts it back.
+  int _openingsSeen = 0;
   Size _canvasSize = Size.zero;
   String? _note;
   final Set<PlanLayer> _hidden = <PlanLayer>{};
@@ -82,6 +91,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     for (final c in projectColumns() ?? const <ColumnInput>[]) {
       doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50);
     }
+    for (final o in AppState.instance.openings) {
+      doc = doc.addOpening(Offset(o.x0, o.y0), Offset(o.x1, o.y1));
+    }
     return doc;
   }
 
@@ -98,14 +110,62 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// Writes one wall into the project and records the name the project gave
   /// it. The drawing's own id stays the drawing's: a line drawn on a sheet must
   /// never take the name of a wall somebody designed.
-  void _storeWall(String id) => _syncWall(id);
+  void _storeWall(String id) => _syncRun(id);
+
+  /// Writes one run where it belongs: a run on the beams layer is a member and
+  /// goes to the members' list, a run on the walls layer is a wall. The layer
+  /// is the only thing that decides, so there is no way to write a beam as a
+  /// wall or a wall as a beam.
+  void _syncRun(String id, {bool asNew = false}) {
+    final run = _doc.runById(id);
+    if (run == null) return;
+    if (run.isBeam) {
+      _syncBeam(run, asNew: asNew);
+    } else {
+      _syncWall(id, asNew: asNew);
+    }
+  }
+
+  /// Writes one member to the project's own list of members, with the name that
+  /// list gives it. A member that moves is the same member.
+  void _syncBeam(PlanRun run, {bool asNew = false}) {
+    final held = asNew ? null : run.storeId;
+    final name = held ?? nextBeamId();
+    saveBeamRow(BeamInput(
+      id: name,
+      x0: run.a.dx,
+      y0: run.a.dy,
+      x1: run.b.dx,
+      y1: run.b.dy,
+    ));
+    final after = projectBeams() ?? const <BeamInput>[];
+    if (!after.any((b) => b.id == name)) {
+      setState(() => _note = tr('no project open: the member was not written'));
+      return;
+    }
+    if (held == null) _commit(_doc.withStoreId(run.id, name));
+  }
+
+  /// Writes the holes the drawing holds. The store keeps its list in one place
+  /// ([AppState.setOpenings]); the drawing writes the holes it draws, and puts
+  /// back any hole that was added elsewhere while it was open.
+  void _syncOpenings() {
+    final held = [...AppState.instance.openings];
+    final extra = held.length > _openingsSeen ? held.sublist(_openingsSeen) : const <SlabOpening>[];
+    AppState.instance.setOpenings([
+      for (final o in _doc.openings)
+        SlabOpening(x0: o.box.minX, y0: o.box.minY, x1: o.box.maxX, y1: o.box.maxY),
+      ...extra,
+    ]);
+    _openingsSeen = _doc.openings.length + extra.length;
+  }
 
   /// Writes one wall to the project: as its own row when it has no name there
   /// yet, and over the row it already owns when it has. A wall that moves is
   /// the same wall, so it keeps its name and its steel.
   void _syncWall(String id, {bool asNew = false}) {
-    final wall = _doc.walls.where((w) => w.id == id).firstOrNull;
-    if (wall == null) return;
+    final wall = _doc.runById(id);
+    if (wall == null || wall.isBeam) return;
     final held = wall.storeId;
     if (!asNew && held != null) {
       final name = held;
@@ -132,7 +192,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final id = _selectedId;
     if (id == null) return;
     _commit(_doc.move(id, delta));
-    _syncWall(id);
+    _syncRun(id);
+    if (_doc.openingById(id) != null) _syncOpenings();
   }
 
   void _copySelection() {
@@ -141,11 +202,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final next = _doc.duplicate(id, const Offset(0.5, 0.5));
     if (identical(next, _doc)) return;
     _commit(next);
-    final made = next.walls.length > _doc.walls.length
-        ? next.walls.last.id
-        : next.columns.last.id;
+    final made = next.runs.length > _doc.runs.length
+        ? next.runs.last.id
+        : next.columns.length > _doc.columns.length
+            ? next.columns.last.id
+            : next.openings.last.id;
     setState(() => _selectedId = made);
-    _syncWall(made, asNew: true);
+    _syncRun(made, asNew: true);
+    if (next.openings.length > _doc.openings.length) _syncOpenings();
   }
 
   void _rotateSelection() {
@@ -154,7 +218,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final next = _doc.rotate(id, 90);
     if (identical(next, _doc)) return;
     _commit(next);
-    _syncWall(id);
+    _syncRun(id);
   }
 
   void _commit(PlanDoc next) {
@@ -169,7 +233,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         anchor: _anchor,
         segments: _doc.segments,
         points: _doc.snapPoints,
-        settings: _snap,
+        // A rectangle is two free corners, not a direction: with the right
+        // angle on, the second corner was pulled onto the first one's axis and
+        // every hole came out as a line - which the drawing then refused as too
+        // small, and rightly.
+        settings: _tool == PlanTool.opening
+            ? _snap.copyWith(ortho: false, perpendicular: false)
+            : _snap,
         pxPerM: _viewport.pxPerM,
       );
 
@@ -184,6 +254,41 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final hit = _resolve(raw);
     final p = hit.point;
     switch (_tool) {
+      case PlanTool.beam:
+        if (_anchor == null) {
+          setState(() {
+            _anchor = p;
+            _snapHit = hit;
+          });
+          return;
+        }
+        if ((p - _anchor!).distance < 0.05) {
+          setState(() => _anchor = null);
+          return;
+        }
+        final next = _doc.addBeam(_anchor!, p, widthM: _beamWidthM);
+        _anchor = p;
+        _selectedId = next.runs.isEmpty ? null : next.runs.last.id;
+        _snapHit = hit;
+        _commit(next);
+        if (_selectedId != null) _syncRun(_selectedId!);
+      case PlanTool.opening:
+        if (_anchor == null) {
+          setState(() {
+            _anchor = p;
+            _snapHit = hit;
+          });
+          return;
+        }
+        final next = _doc.addOpening(_anchor!, p);
+        _anchor = null;
+        if (identical(next, _doc)) {
+          setState(() => _note = tr('a hole that size is a slip of the finger'));
+          return;
+        }
+        _selectedId = next.openings.last.id;
+        _commit(next);
+        _syncOpenings();
       case PlanTool.wall:
         if (_anchor == null) {
           setState(() {
@@ -219,16 +324,22 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // A wall that carries a design is not deleted by a tap on a drawing:
         // its steel is in the schedule, and the refusal says so where the tap
         // was made.
-        final wall = _doc.walls.where((w) => w.id == h.id).firstOrNull;
-        if (wall?.storeId != null) {
-          final refusal = deleteWallRow(wall!.storeId!);
-          if (refusal != null) {
-            setState(() => _note = refusal);
-            return;
+        final run = _doc.runById(h.id);
+        if (run?.storeId != null) {
+          if (run!.isBeam) {
+            deleteBeamRow(run.storeId!);
+          } else {
+            final refusal = deleteWallRow(run.storeId!);
+            if (refusal != null) {
+              setState(() => _note = refusal);
+              return;
+            }
           }
         }
+        final wasOpening = h.kind == PlanHitKind.opening;
         setState(() => _selectedId = null);
         _commit(_doc.remove(h.id));
+        if (wasOpening) _syncOpenings();
     }
   }
 
@@ -289,6 +400,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final p = SheetPalette.of(context);
     final cols = _doc.columns.length;
     final walls = _doc.walls.length;
+    final beams = _doc.beams.length;
+    final holes = _doc.openings.length;
     final drawing = _anchor != null;
 
     return Scaffold(
@@ -303,7 +416,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         ),
         child: SafeArea(
           child: Column(children: [
-            _topBar(walls, cols),
+            _topBar(walls, cols, beams, holes),
             _toolRow(),
         const SizedBox(height: 5),
         _layerRow(),
@@ -316,7 +429,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
-  Widget _topBar(int walls, int cols) {
+  Widget _topBar(int walls, int cols, int beams, int holes) {
     final p = SheetPalette.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 10, 4),
@@ -356,7 +469,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         ),
         const SizedBox(width: 4),
         StateChip(
-            word: '${walls}W · ${cols}C', color: _doc.isEmpty ? p.muted : MColors.blue500),
+            word: [
+              '${walls}W',
+              if (beams > 0) '${beams}B',
+              '${cols}C',
+              if (holes > 0) '${holes}O',
+            ].join(' · '),
+            color: _doc.isEmpty ? p.muted : MColors.blue500),
       ]),
     );
   }
@@ -368,7 +487,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final sel = _selectedId;
     final selectedLayer = sel == null
         ? null
-        : _doc.walls.where((w) => w.id == sel).firstOrNull?.layer ??
+        : _doc.runById(sel)?.layer ??
             _doc.columns.where((c) => c.id == sel).firstOrNull?.layer;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -438,10 +557,28 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       setState(() => _note = tr('that layer is locked'));
       return;
     }
-    final wall = _doc.walls.where((w) => w.id == id).firstOrNull;
-    if (wall == null) return;
+    final run = _doc.runById(id);
+    if (run == null) {
+      setState(() => _note = tr('a column or a hole stays on its own layer'));
+      return;
+    }
+    final crossing = (run.layer == PlanLayer.beams) != (layer == PlanLayer.beams);
+    if (crossing && run.storeId != null) {
+      // The row belongs to the kind it was written as. Changing the kind makes
+      // a different member, so the old row goes and the new one is written with
+      // the name the other list gives it - never a wall's steel on a beam.
+      if (run.isBeam) {
+        deleteBeamRow(run.storeId!);
+      } else {
+        final refusal = deleteWallRow(run.storeId!);
+        if (refusal != null) {
+          setState(() => _note = refusal);
+          return;
+        }
+      }
+    }
     _commit(_doc.withLayer(id, layer));
-    _syncWall(id);
+    _syncRun(id);
     setState(() => _note = tr('moved to ${layer.label}'));
   }
 
@@ -488,7 +625,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       child: Row(children: [
         tool(PlanTool.select, Icons.near_me_outlined, 'SELECT'),
         tool(PlanTool.wall, Icons.horizontal_rule, 'WALL'),
+        tool(PlanTool.beam, Icons.more_horiz, 'BEAM'),
         tool(PlanTool.column, Icons.crop_square, 'COLUMN'),
+        tool(PlanTool.opening, Icons.highlight_alt, 'HOLE'),
         tool(PlanTool.erase, Icons.backspace_outlined, 'ERASE'),
       ]),
     );
@@ -637,6 +776,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       // The same unit as the dimensions on the sheet: a chip that says 25 cm
       // beside a dimension that says 250 is two spellings of one thickness.
       PlanTool.wall => '${dimTextOfMetres(_wallThicknessM)} mm',
+      PlanTool.beam => '${dimTextOfMetres(_beamWidthM)} mm',
       PlanTool.column => '${dimTextOfMetres(_columnSizeM)} mm',
       _ => '',
     };
@@ -646,6 +786,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         if (_tool == PlanTool.wall) {
           final i = _wallSteps.indexOf(_wallThicknessM);
           _wallThicknessM = _wallSteps[(i < 0 ? 0 : i + 1) % _wallSteps.length];
+        } else if (_tool == PlanTool.beam) {
+          final i = _wallSteps.indexOf(_beamWidthM);
+          _beamWidthM = _wallSteps[(i < 0 ? 0 : i + 1) % _wallSteps.length];
         } else if (_tool == PlanTool.column) {
           final i = _columnSteps.indexOf(_columnSizeM);
           _columnSizeM = _columnSteps[(i < 0 ? 0 : i + 1) % _columnSteps.length];
@@ -658,8 +801,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             ? tr('Next point, or DONE to end the wall.')
             : switch (_tool) {
             PlanTool.wall => tr('Two taps draw a wall.'),
+            PlanTool.beam => tr('Two taps draw a beam: a member the grid cannot place.'),
+            PlanTool.opening => tr('Two taps draw a hole in the floor.'),
             PlanTool.column => tr('One tap places a column.'),
-            PlanTool.select => tr('Tap a wall or a column to pick it.'),
+            PlanTool.select => tr('Tap a wall, a beam, a column or a hole to pick it.'),
                 PlanTool.erase => tr('Tap what should go.'),
               });
 
@@ -760,7 +905,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   border: Border.all(color: p.fill.withValues(alpha: 0.14)),
                 ),
                 child: Text(
-                    '${_tool == PlanTool.wall ? tr('WALL') : tr('COLUMN')} $sizeWord',
+                    '${switch (_tool) {
+                      PlanTool.wall => tr('WALL'),
+                      PlanTool.beam => tr('BEAM'),
+                      _ => tr('COLUMN'),
+                    }} $sizeWord',
                     style: TextStyle(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const ['NotoSansArabic'],
@@ -801,12 +950,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         Text(
           tr('ALL DIMENSIONS IN mm: the numbers on this screen are the numbers '
                   'the sheet prints. ') +
-              tr('SAVED: every wall is written to the project as it is drawn. ') +
+              tr('SAVED: every wall, beam and hole is written to the project as it '
+                  'is drawn. ') +
               tr('SELECT moves, copies and turns what it holds. ') +
               tr('A layer tap moves the selection there; long press locks. ') +
-              tr('NOT IN THIS BUILD: beams · slabs · stairs · openings · '
-              'chained and angular dimensions · properties · '
-              'DXF and PDF out of this drawing'),
+              tr('NOT IN THIS BUILD: slabs · stairs · chained and angular '
+              'dimensions · properties · DXF and PDF out of this drawing'),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],

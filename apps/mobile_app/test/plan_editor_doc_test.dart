@@ -50,7 +50,7 @@ void main() {
       final d = rectangle();
       final hit = d.hitTest(const Offset(3, 0.08));
       expect(hit, isNotNull);
-      expect(hit!.kind, PlanHitKind.wall);
+      expect(hit!.kind, PlanHitKind.run);
       expect(d.hitTest(const Offset(3, 2)), isNull);
     });
 

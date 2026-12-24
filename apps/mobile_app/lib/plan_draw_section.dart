@@ -178,15 +178,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
   }
 
   /// The next member name: D1, D2 ... counted from the names the project holds.
-  String _nextBeamId() {
-    var most = 0;
-    for (final b in projectBeams() ?? const <BeamInput>[]) {
-      final n = int.tryParse(b.id.replaceFirst(RegExp('^D'), ''));
-      if (n != null && n > most) most = n;
-    }
-    return 'D${most + 1}';
-  }
-
   /// Writes the last line as a member of the project: a row of its own, not a
   /// grid beam generated from the spans. This is the only thing that can reach a
   /// column the grid does not place.
@@ -194,7 +185,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     final line = _drawn.isEmpty ? null : _drawn.last;
     if (line == null) return;
     final held = projectBeams() ?? const <BeamInput>[];
-    final id = _nextBeamId();
+    final id = nextBeamId();
     saveBeamRow(
       BeamInput(
         id: id,

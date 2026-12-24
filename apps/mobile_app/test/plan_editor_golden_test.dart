@@ -77,6 +77,19 @@ void main() {
         matchesGoldenFile('goldens/plan_editor_drawn.png'));
   });
 
+  testWidgets('a plan with a beam and a hole in the floor', (tester) async {
+    // The two things the drawing could not hold before: a member the grid
+    // cannot place, drawn dashed because it is above the slab, and a hole with
+    // the two diagonals that say on a plan that this is a void.
+    final d = _plan()
+        .addBeam(const Offset(0, 2), const Offset(12, 2), widthM: 0.30)
+        .addBeam(const Offset(9, 0), const Offset(9, 4), widthM: 0.25)
+        .addOpening(const Offset(6.4, 4.4), const Offset(8.6, 7.4));
+    await _pump(tester, d);
+    await expectLater(find.byType(PlanEditorScreen),
+        matchesGoldenFile('goldens/plan_editor_members.png'));
+  });
+
   testWidgets('a wall being drawn, with its dimension on the sheet', (tester) async {
     await _pump(tester, _plan());
     final rect = tester.getRect(find.byType(PlanCanvas));

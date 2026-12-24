@@ -19,7 +19,7 @@ import 'plan_layers.dart';
 import 'plan_geometry.dart';
 
 /// What a finger does on the canvas.
-enum PlanTool { select, wall, column, erase }
+enum PlanTool { select, wall, beam, column, opening, erase }
 
 /// Model metres to screen pixels. Y is up in the drawing and down on the
 /// screen, and that flip lives here and nowhere else.
@@ -324,8 +324,10 @@ class PlanPainter extends CustomPainter {
     );
     if (showGrid) _grid(canvas, size);
     _axes(canvas, size);
+    _beams(canvas);
     _walls(canvas);
     _columns(canvas);
+    _openings(canvas);
     _dimensions(canvas, size);
     _pending(canvas);
     _scaleBar(canvas, size);
@@ -387,7 +389,7 @@ class PlanPainter extends CustomPainter {
     }
   }
 
-  Path _wallPath(PlanWall w, {double? thicknessM}) {
+  Path _wallPath(PlanRun w, {double? thicknessM}) {
     final a = viewport.toScreen(w.a);
     final b = viewport.toScreen(w.b);
     final d = b - a;
@@ -396,6 +398,67 @@ class PlanPainter extends CustomPainter {
     final half = (thicknessM ?? w.thicknessM) * viewport.pxPerM / 2;
     final n = Offset(-d.dy / len, d.dx / len) * half;
     return Path()..addPolygon([a + n, b + n, b - n, a - n], true);
+  }
+
+  /// A beam is above the slab, so it is drawn the way a drawing draws what is
+  /// overhead: two dashed edges at its width and a dashed centre line. Its own
+  /// number is the width it is drawn at, which is the width the member is.
+  void _beams(Canvas canvas) {
+    if (hidden.contains(PlanLayer.beams)) return;
+    for (final b in doc.beams) {
+      final selected = b.id == selectedId;
+      final colour = selected ? palette.brand : palette.ink.withValues(alpha: 0.75);
+      final edge = Paint()
+        ..color = colour
+        ..strokeWidth = selected ? 1.8 : 1.0
+        ..style = PaintingStyle.stroke;
+      final a = viewport.toScreen(b.a);
+      final c = viewport.toScreen(b.b);
+      final d = c - a;
+      final len = d.distance;
+      if (len < 1e-6) continue;
+      final half = b.thicknessM * viewport.pxPerM / 2;
+      final n = Offset(-d.dy / len, d.dx / len) * half;
+      _dashed(canvas, a + n, c + n, edge, dash: 7, gap: 3.5);
+      _dashed(canvas, a - n, c - n, edge, dash: 7, gap: 3.5);
+      _dashed(canvas, a, c,
+          Paint()
+            ..color = colour.withValues(alpha: 0.45)
+            ..strokeWidth = 1,
+          dash: 2, gap: 5);
+    }
+  }
+
+  /// A hole in the floor: its edges, and the two diagonals that say on a plan
+  /// that this is a void and not a slab.
+  void _openings(Canvas canvas) {
+    if (hidden.contains(PlanLayer.openings)) return;
+    for (final o in doc.openings) {
+      final selected = o.id == selectedId;
+      final colour = selected ? palette.brand : palette.ink.withValues(alpha: 0.65);
+      final r = Rect.fromPoints(
+        viewport.toScreen(o.box.bottomLeft),
+        viewport.toScreen(o.box.topRight),
+      );
+      canvas.drawRect(
+        r,
+        Paint()
+          ..color = palette.ground.withValues(alpha: 0.55)
+          ..style = PaintingStyle.fill,
+      );
+      canvas.drawRect(
+        r,
+        Paint()
+          ..color = colour
+          ..strokeWidth = selected ? 1.8 : 1.0
+          ..style = PaintingStyle.stroke,
+      );
+      final diag = Paint()
+        ..color = colour.withValues(alpha: 0.7)
+        ..strokeWidth = 0.9;
+      canvas.drawLine(r.topLeft, r.bottomRight, diag);
+      canvas.drawLine(r.topRight, r.bottomLeft, diag);
+    }
   }
 
   void _walls(Canvas canvas) {
@@ -446,7 +509,7 @@ class PlanPainter extends CustomPainter {
   void _dimensions(Canvas canvas, Size size) {
     final centroid = doc.centroid;
 
-    for (final w in doc.walls) {
+    for (final w in doc.runs) {
       final a = viewport.toScreen(w.a);
       final b = viewport.toScreen(w.b);
       final d = b - a;
@@ -565,7 +628,7 @@ class PlanPainter extends CustomPainter {
     if ((b - a).distance < 0.5) return;
 
     if (tool == PlanTool.wall) {
-      final preview = PlanWall(id: '_', a: a0, b: c0, thicknessM: wallThicknessM);
+      final preview = PlanRun(id: '_', a: a0, b: c0, thicknessM: wallThicknessM);
       final path = _wallPath(preview);
       canvas.drawPath(
         path,
@@ -582,9 +645,43 @@ class PlanPainter extends CustomPainter {
       final d = b - a;
       final len = d.distance;
       final n = Offset(-d.dy / len, d.dx / len);
-      final label = '${lengthText(segmentLength(a0, c0))} m  ·  ${angleText(segmentAngleDeg(a0, c0))}°';
+      final label = '${lengthText(segmentLength(a0, c0))}  ·  ${angleText(segmentAngleDeg(a0, c0))}°';
       final off = n * 20;
       _dimension(canvas, a, b, off, label, color: palette.brand, fontSize: 9.5);
+    } else if (tool == PlanTool.beam) {
+      final preview =
+          PlanRun(id: '_', a: a0, b: c0, thicknessM: wallThicknessM, layer: PlanLayer.beams);
+      final path = _wallPath(preview);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.fill
+          ..color = palette.brand.withValues(alpha: 0.08),
+      );
+      _dashed(canvas, a, b,
+          Paint()
+            ..color = palette.brand
+            ..strokeWidth = 1.4
+            ..style = PaintingStyle.stroke,
+          dash: 7, gap: 3.5);
+      final d = b - a;
+      final len = d.distance;
+      final n = Offset(-d.dy / len, d.dx / len);
+      _dimension(canvas, a, b, n * 20, lengthText(segmentLength(a0, c0)),
+          color: palette.brand, fontSize: 9.5);
+    } else if (tool == PlanTool.opening) {
+      final r = Rect.fromPoints(a, b);
+      canvas.drawRect(
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.3
+          ..color = palette.brand,
+      );
+      canvas.drawLine(r.topLeft, r.bottomRight, Paint()..color = palette.brand.withValues(alpha: 0.7));
+      canvas.drawLine(r.topRight, r.bottomLeft, Paint()..color = palette.brand.withValues(alpha: 0.7));
+      _text(canvas, lengthText(segmentLength(a0, c0)),
+          palette.brand, 9, mask: palette.ground);
     } else {
       _dashed(canvas, a, b, Paint()
         ..color = palette.brand.withValues(alpha: 0.6)
