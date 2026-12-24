@@ -222,7 +222,7 @@ BearingAtFounding bearingAtFounding(
       note:
           'الحاكم: ${bestKind?.labelAr ?? ''} في الجسة $bestHole من '
           '${bestFrom.toStringAsFixed(1)} لـ ${bestTo.toStringAsFixed(1)} م، '
-          'q_all = ${best.toStringAsFixed(0)} ك.ب (${bestSource.labelAr})',
+          'q_all = ${best.toStringAsFixed(0)} kPa (${bestSource.labelAr})',
     );
   }
 
@@ -236,7 +236,7 @@ BearingAtFounding bearingAtFounding(
     fromLayers: false,
     qAllSource: QAllSource.user,
     note: flatQAllKpa > 0
-        ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} ك.ب '
+        ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} kPa '
               'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
         : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
   );
@@ -450,7 +450,7 @@ FoundationRecommendation recommendFoundation(FoundationInputs i) {
       if (softClay || looseSand || isFill) {
         weakBelow = true;
         weakText = softClay
-            ? 'طفلة لينة cu ${l.cuKpa.toStringAsFixed(0)} ك.ب في الجسة ${b.id} عند '
+            ? 'طفلة لينة cu ${l.cuKpa.toStringAsFixed(0)} kPa في الجسة ${b.id} عند '
                   '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
             : looseSand
             ? 'تربة سائبة SPT ${l.sptN} في الجسة ${b.id} عند '
@@ -486,9 +486,9 @@ FoundationRecommendation recommendFoundation(FoundationInputs i) {
     kind = FoundationKind.piles;
     reasons.add(
       FoundationReason(
-        'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب أقل من ١٠٠ ك.ب — '
+        'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} kPa أقل من ١٠٠ kPa — '
             'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
-        'أصل هندسي: حد ١٠٠ ك.ب للتحول للخوازيق',
+        'أصل هندسي: حد ١٠٠ kPa للتحول للخوازيق',
       ),
     );
   } else if (weakBelow) {
@@ -527,7 +527,7 @@ FoundationRecommendation recommendFoundation(FoundationInputs i) {
       kind = FoundationKind.isolated;
       reasons.add(
         FoundationReason(
-          'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب والمساحة المطلوبة '
+          'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} kPa والمساحة المطلوبة '
               '${requiredArea.toStringAsFixed(0)} م² (${(areaFraction * 100).toStringAsFixed(0)}٪ من '
               'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
           'أصل هندسي: حد ٥٠٪ من المسقط',
@@ -539,7 +539,7 @@ FoundationRecommendation recommendFoundation(FoundationInputs i) {
     reasons.add(
       FoundationReason(
         i.allowableBearingKpa > 0
-            ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب كافية لقواعد منفصلة، '
+            ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} kPa كافية لقواعد منفصلة، '
                   'ومفيش طبقة ضعيفة تحت منسوب التأسيس'
             : 'قدرة التحمل مش مُدخلة، فالتوصية مبنية على نوع التربة بس — دخّل القدرة من تقرير '
                   'الجسات وارجع للنتيجة',
@@ -610,7 +610,7 @@ String _whyNot(
         : 'لبشة: محتاجة الحمل الكلي ومسقط المنشأ عشان تتحسب',
   FoundationKind.piles =>
     gwt > 0 && i.allowableBearingKpa >= 100
-        ? 'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب '
+        ? 'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
               'والمياه عند ${gwt.toStringAsFixed(1)} م — مش محتاجة خوازيق، وهي أغلى'
         : 'خوازيق: أغلى حل، ومفيش سبب في المدخلات يفرضها',
 };
@@ -680,14 +680,18 @@ class PileTypeInfo {
 const double kPileBaseReviewKpa = 10000;
 
 const String kPileBasis =
-    'PRACTICE — الكود ٢٠٣ مفيهوش بند خوازيق: مفيش أنواع ولا سعة '
+    'الكود ٢٠٣ مفيهوش بند خوازيق: مفيش أنواع ولا سعة '
     'ولا مسافات ولا حد أدنى لتسليح الخازوق. اللي فيه بس قص وثقب الهامة، ورد فعل الخازوق في '
     'القص، وزيادة الكانات ٥Ø بحد أدنى ٢ م زلزالياً';
+
+/// Said where the tip lands outside every layer. The screen turns it into a
+/// full sentence and the report prints it on its own, so it is named once.
+const String kNoBearingLayerAr = 'مفيش طبقة عند القاعدة';
 
 const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.boredCastInSitu: PileTypeInfo(
     type: PileType.boredCastInSitu,
-    labelAr: 'مصبوبة في المكان (Bored)',
+    labelAr: 'مصبوبة في المكان',
     shaftMinMm: 400,
     shaftMaxMm: 1500,
     alpha: 0.45,
@@ -701,7 +705,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   ),
   PileType.drivenPrecast: PileTypeInfo(
     type: PileType.drivenPrecast,
-    labelAr: 'مدقوقة سابقة الصب (Driven)',
+    labelAr: 'مدقوقة سابقة الصب',
     shaftMinMm: 250,
     shaftMaxMm: 600,
     alpha: 0.70,
@@ -713,7 +717,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   ),
   PileType.underReamed: PileTypeInfo(
     type: PileType.underReamed,
-    labelAr: 'مصبوبة بقاعدة موسّعة (Under-reamed)',
+    labelAr: 'مصبوبة بقاعدة موسّعة',
     shaftMinMm: 300,
     shaftMaxMm: 600,
     alpha: 0.50,
@@ -725,7 +729,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   ),
   PileType.franki: PileTypeInfo(
     type: PileType.franki,
-    labelAr: 'فرانكي (Franki)',
+    labelAr: 'فرانكي',
     shaftMinMm: 400,
     shaftMaxMm: 800,
     alpha: 0.60,
@@ -737,7 +741,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   ),
   PileType.microPile: PileTypeInfo(
     type: PileType.microPile,
-    labelAr: 'ميكرو (Micro)',
+    labelAr: 'ميكرو',
     shaftMinMm: 100,
     shaftMaxMm: 300,
     alpha: 0.55,
@@ -749,7 +753,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   ),
   PileType.cfa: PileTypeInfo(
     type: PileType.cfa,
-    labelAr: 'بريمة مستمرة (CFA)',
+    labelAr: 'بريمة مستمرة',
     shaftMinMm: 400,
     shaftMaxMm: 1000,
     alpha: 0.50,
@@ -950,7 +954,7 @@ PileGroupDesign pileGroup({
   final designLayer = _layerAtDepth(base.layers, foundingDepthM + base.lengthM);
   final tipDepth = foundingDepthM + length;
   final tipLevel = groundLevelM - tipDepth;
-  final bearingLayerAr = designLayer?.kind.labelAr ?? 'مفيش طبقة عند القاعدة';
+  final bearingLayerAr = designLayer?.kind.labelAr ?? kNoBearingLayerAr;
 
   String n(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
@@ -1052,8 +1056,8 @@ PileCapacityResult pileCapacity(PileInputs i) {
   final notes = <String>[
     kPileBasis,
     'الاحتكاك والارتكاز أصل هندسي — الكود ٢٠٣ مالوش بنود خوازيق، والكود ٢٠٢ مش متوفر',
-    'معاملات النوع (α=${alpha.toStringAsFixed(2)}، K=${k.toStringAsFixed(2)}) افتراضية قابلة '
-        'للتعديل، وتُستبدل بقيم تقرير الجسات لو أعطاها',
+    'معاملات النوع افتراضية قابلة للتعديل، وتُستبدل بقيم تقرير الجسات لو '
+        'أعطاها: α ${alpha.toStringAsFixed(2)} و K ${k.toStringAsFixed(2)}',
   ];
 
   final shares = <PileLayerShare>[];
@@ -1137,8 +1141,8 @@ PileCapacityResult pileCapacity(PileInputs i) {
     if (baseUnit > kPileBaseReviewKpa) {
       review = true;
       notes.add(
-        'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} ك.ب فوق '
-        '${kPileBaseReviewKpa.toStringAsFixed(0)} ك.ب: مفيش سقف مطبّق، '
+        'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} kPa فوق '
+        '${kPileBaseReviewKpa.toStringAsFixed(0)} kPa: مفيش سقف مطبّق، '
         'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
         '(فحص ممارسة، مفيش بند)',
       );
@@ -1146,7 +1150,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
     if (i.qbCapKpa > 0 && baseUnit > i.qbCapKpa) {
       baseUnit = i.qbCapKpa;
       notes.add(
-        'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} ك.ب',
+        'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} kPa',
       );
     }
   }

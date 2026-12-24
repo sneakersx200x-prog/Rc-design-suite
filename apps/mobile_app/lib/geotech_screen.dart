@@ -12,10 +12,33 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
-import 'design/widgets.dart';
 import 'geotech_engine.dart';
+import 'text/bidi.dart';
+
+/// A figure with its unit, or a range of them, set as one left-to-right run.
+///
+/// The paragraph on this screen is right to left, and a run with no strong
+/// direction of its own is reordered inside it: '968.8 kN' prints as
+/// 'kN 968.8', and a 250-600 mm range prints as 600-250. The override keeps the
+/// run in the order it was written.
+String _ltr(String s) => '\u202D$s\u202C';
+
+String _fig(String number, String unit) => _ltr('$number $unit');
+
+/// A unit in parentheses that a narrow column cannot split: the word joiner
+/// keeps 'kN' with both brackets when the label wraps at 1.5x text.
+String _unit(String u) => '(\u2060$u\u2060)';
+
+/// One layer's share of the pile capacity, each figure in its own run so the
+/// right-to-left paragraph cannot reorder it.
+String _shareLine(PileLayerShare s) =>
+    '${_fig('${s.fromM.toStringAsFixed(1)}–${s.toM.toStringAsFixed(1)}', 'م')} · '
+    '${s.kind.labelAr} · '
+    '${_fig(s.unitSkinKpa.toStringAsFixed(1), 'kPa')} · '
+    '${_fig(s.capacityKN.toStringAsFixed(1), 'kN')}';
 
 class GeotechScreen extends StatefulWidget {
   const GeotechScreen({super.key});
@@ -273,6 +296,18 @@ class _GeotechScreenState extends State<GeotechScreen> {
     ),
   );
 
+  /// Where the screen stands, in the app's one vocabulary: a missing bearing
+  /// pressure means nothing under it was designed, an open question on the pile
+  /// capacity means the number is not ready to be used, and otherwise the
+  /// screen is working.
+  ElementStatus get _status {
+    if (_bearing.qAllKpa <= 0) return ElementStatus.invalid;
+    if (_recommendation.onAssumption || _pile.review) {
+      return ElementStatus.review;
+    }
+    return ElementStatus.working;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = SheetPalette.of(context);
@@ -299,16 +334,22 @@ class _GeotechScreenState extends State<GeotechScreen> {
         children: [
           Row(
             children: [
-              MStatusChip(text: r.kind.labelAr),
+              _StateChip(status: _status),
               const SizedBox(width: MSpace.sm),
               Expanded(
                 child: Text(
-                  r.caveat,
-                  style: MTypeSheet.of(context).meta
-                      .copyWith(color: p.muted, height: 1.5),
+                  r.kind.labelAr,
+                  style: MTypeSheet.of(context).item
+                      .copyWith(color: p.ink, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: MSpace.sm),
+          Text(
+            isolateRuns(r.caveat),
+            style: MTypeSheet.of(context).meta
+                .copyWith(color: p.muted, height: 1.6),
           ),
           const SizedBox(height: MSpace.lg),
 
@@ -487,7 +528,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('qAll'),
-            label: 'قدرة التحمل المسموحة (ك.ب)',
+            label: 'قدرة التحمل المسموحة ${_unit('kPa')}',
             value: _qAll,
             source: 'من تقرير الجسات أو اختبار تحميل — مش محسوبة هنا',
             onChanged: (v) {
@@ -497,7 +538,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('load'),
-            label: 'الحمل الكلي للخدمة (kN)',
+            label: 'الحمل الكلي للخدمة ${_unit('kN')}',
             value: _load,
             source: 'مجموع أحمال الأعمدة — اختياري',
             onChanged: (v) {
@@ -542,7 +583,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           Container(
             padding: const EdgeInsets.all(MSpace.md),
             decoration: BoxDecoration(
-              color: p.fill,
+              color: p.fill.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(MRadius.md),
               border: Border.all(color: p.brand),
             ),
@@ -558,33 +599,36 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
-                      r.assumptionLine,
+                      isolateRuns(r.assumptionLine),
                       style: MTypeSheet.of(context).item
                           .copyWith(color: p.review, height: 1.5),
                     ),
                   ),
                 Text(
-                  'ضغط التصميم ${_bearing.qAllKpa.toStringAsFixed(0)} ك.ب — ${_bearing.note}',
+                  'ضغط التصميم '
+                  '${_fig(_bearing.qAllKpa.toStringAsFixed(0), 'kPa')} — '
+                  '${isolateRuns(_bearing.note)}',
                   style: MTypeSheet.of(context).item
                       .copyWith(color: p.inkSoft, height: 1.5),
                 ),
                 const SizedBox(height: MSpace.sm),
                 for (final reason in r.reasons) ...[
                   Text(
-                    reason.text,
+                    isolateRuns(reason.text),
                     style: MTypeSheet.of(context).item
                         .copyWith(color: p.ink, height: 1.5),
                   ),
                   Text(
-                    reason.source,
+                    isolateRuns(reason.source),
                     style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
                   ),
                   const SizedBox(height: MSpace.sm),
                 ],
                 if (r.requiredAreaM2 > 0)
                   Text(
-                    'المساحة المطلوبة ${r.requiredAreaM2.toStringAsFixed(0)} م²'
-                    '${r.areaFraction > 0 ? ' = ${(r.areaFraction * 100).toStringAsFixed(0)}٪ من المسقط' : ''}',
+                    'المساحة المطلوبة '
+                    '${_fig(r.requiredAreaM2.toStringAsFixed(0), 'م²')}'
+                    '${r.areaFraction > 0 ? ' = ${_ltr('${(r.areaFraction * 100).toStringAsFixed(0)}٪')} من المسقط' : ''}',
                     style: MTypeSheet.of(context).item
                         .copyWith(color: p.inkSoft),
                   ),
@@ -596,7 +640,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
-                '• ${rej.text}',
+                '• ${isolateRuns(rej.text)}',
                 style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
               ),
             ),
@@ -609,14 +653,16 @@ class _GeotechScreenState extends State<GeotechScreen> {
               padding: const EdgeInsets.all(MSpace.md),
               margin: const EdgeInsets.only(bottom: MSpace.sm),
               decoration: BoxDecoration(
-                color: p.fill,
+                color: p.fill.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(MRadius.sm),
                 border: Border.all(color: p.hairline),
               ),
               child: Text(
-                'مفيش بيانات خوازيق محفوظة للمشروع ده. القطر والطول اللي تحت '
-                'افتراضيين (٦٠٠ مم / ١٥ م) — مش من تصميمك، وأول ما تعدّلهم '
-                'بيتحفظوا مع الجسات.',
+                isolateRuns(
+                  'مفيش بيانات خوازيق محفوظة للمشروع ده. القطر والطول اللي تحت '
+                  'افتراضيين (٦٠٠ مم / ١٥ م) — مش من تصميمك، وأول ما تعدّلهم '
+                  'بيتحفظوا مع الجسات.',
+                ),
                 style: MTypeSheet.of(context).meta
                     .copyWith(color: p.ink, height: 1.5),
               ),
@@ -626,19 +672,22 @@ class _GeotechScreenState extends State<GeotechScreen> {
             padding: const EdgeInsets.all(MSpace.md),
             margin: const EdgeInsets.only(bottom: MSpace.md),
             decoration: BoxDecoration(
-              color: p.fill,
+              color: p.fill.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(MRadius.sm),
               border: Border.all(color: p.review),
             ),
             child: Text(
-              'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — راجعها مع تقرير الجسات.',
+              isolateRuns(
+                'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — '
+                'راجعها مع تقرير الجسات.',
+              ),
               style: MTypeSheet.of(context).item
                   .copyWith(color: p.ink, height: 1.5),
             ),
           ),
           _NumField(
             key: const ValueKey('pileTotalLoad'),
-            label: 'الحمل الكلي على الخوازيق (kN)',
+            label: 'الحمل الكلي على الخوازيق ${_unit('kN')}',
             value: _totalLoadKN,
             source: 'من تحليل المبنى — صفر يعني العدد مش محسوب',
             onChanged: (v) {
@@ -647,8 +696,10 @@ class _GeotechScreenState extends State<GeotechScreen> {
             },
           ),
           Text(
-            'الطبقات اللي السعة محسوبة عليها هي طبقات جسة ${_current.id} '
-            '(نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدّله تحت.',
+            isolateRuns(
+              'الطبقات اللي السعة محسوبة عليها هي طبقات جسة ${_current.id} '
+              '(نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدّله تحت.',
+            ),
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.inkSoft, height: 1.5),
           ),
@@ -658,13 +709,15 @@ class _GeotechScreenState extends State<GeotechScreen> {
               padding: const EdgeInsets.all(MSpace.md),
               margin: const EdgeInsets.only(bottom: MSpace.sm),
               decoration: BoxDecoration(
-                color: p.fill,
+                color: p.fill.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(MRadius.sm),
                 border: Border.all(color: p.review),
               ),
               child: Text(
-                'السعة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. '
-                'إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
+                isolateRuns(
+                  'السعة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. '
+                  'إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
+                ),
                 style: MTypeSheet.of(context).item
                     .copyWith(color: p.review, height: 1.5),
               ),
@@ -727,7 +780,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           Container(
             padding: const EdgeInsets.all(MSpace.md),
             decoration: BoxDecoration(
-              color: p.fill,
+              color: p.fill.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(MRadius.md),
               border: Border.all(color: p.hairline),
             ),
@@ -738,38 +791,43 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 _kv('المحيط', '${pile.perimeterM.toStringAsFixed(3)} م', p),
                 _kv(
                   'ارتكاز الوحدة',
-                  '${pile.baseUnitKpa.toStringAsFixed(1)} ك.ب',
+                  _fig(pile.baseUnitKpa.toStringAsFixed(1), 'kPa'),
                   p,
                 ),
                 _kv('الارتكاز', '${pile.baseKN.toStringAsFixed(1)} kN', p),
                 _kv('الاحتكاك', '${pile.skinKN.toStringAsFixed(1)} kN', p),
                 _kv('الأقصى', '${pile.ultimateKN.toStringAsFixed(1)} kN', p),
                 _kv(
-                  'المسموح (÷ ${pile.safetyFactor.toStringAsFixed(1)})',
+                  'المسموح (÷ ${_ltr(pile.safetyFactor.toStringAsFixed(1))})',
                   '${pile.allowableKN.toStringAsFixed(1)} kN',
                   p,
                   strong: true,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  kPileBasis,
+                  isolateRuns(kPileBasis),
                   style: MTypeSheet.of(context).meta
                       .copyWith(color: p.review, height: 1.5),
                 ),
                 const SizedBox(height: MSpace.sm),
+                // The basis is the line above; the engine also carries it in
+                // its notes, and printing it twice read as two findings.
                 for (final n in pile.notes)
-                  Text(
-                    '• $n',
-                    style: MTypeSheet.of(context).meta
-                        .copyWith(color: p.muted, height: 1.4),
-                  ),
+                  if (n != kPileBasis)
+                    Text(
+                      '• ${isolateRuns(n)}',
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(color: p.muted, height: 1.4),
+                    ),
               ],
             ),
           ),
           Text(
-            'فحص ممارسة: ارتكاز الوحدة فوق '
-            '${kPileBaseReviewKpa.toStringAsFixed(0)} ك.ب بيتعلَّم مراجعة — '
-            'ومفيش بند بيحدد السقف، فالرقم مش بيتسقّف.',
+            isolateRuns(
+              'فحص ممارسة: ارتكاز الوحدة فوق '
+              '${_fig(kPileBaseReviewKpa.toStringAsFixed(0), 'kPa')} بيتعلَّم '
+              'مراجعة — ومفيش بند بيحدد السقف، فالرقم مش بيتسقّف.',
+            ),
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.5),
           ),
@@ -798,7 +856,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 return Container(
                   padding: const EdgeInsets.all(MSpace.md),
                   decoration: BoxDecoration(
-                    color: p.fill,
+                    color: p.fill.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(MRadius.md),
                     border: Border.all(
                       color: g.feasible && g.warning.isEmpty
@@ -818,30 +876,39 @@ class _GeotechScreenState extends State<GeotechScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        g.line,
+                        isolateRuns(g.line),
                         style: MTypeSheet.of(context).item
                             .copyWith(color: p.ink, height: 1.5),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'القاعدة في ${g.bearingLayerAr} · أقصى طول في الجسة '
-                        '${g.maxLengthM.toStringAsFixed(1)} م',
+                        isolateRuns(
+                          g.bearingLayerAr == kNoBearingLayerAr
+                              ? 'قاعدة الخازوق مش جوّه أي طبقة · أقصى طول في '
+                                    'الجسة '
+                                    '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}'
+                              : 'القاعدة في ${g.bearingLayerAr} · أقصى طول في '
+                                    'الجسة '
+                                    '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}',
+                        ),
                         style: MTypeSheet.of(context).meta
                             .copyWith(color: p.muted, height: 1.4),
                       ),
                       if (g.warning.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Text(
-                          g.warning,
+                          isolateRuns(g.warning),
                           style: MTypeSheet.of(context).meta
                               .copyWith(color: p.review, height: 1.5),
                         ),
                       ],
                       const SizedBox(height: 6),
                       Text(
-                        'تقدير ممارسة (PRACTICE) — مش تصميم معتمد: العدد والطول '
-                        'بيتحسبوا بنفس معادلات السعة اللي فوق، والكود المصري ٢٠٣ '
-                        'مالوش بند خوازيق.',
+                        isolateRuns(
+                          'تقدير ممارسة — مش تصميم معتمد: العدد والطول '
+                          'بيتحسبوا بنفس معادلات السعة اللي فوق، والكود المصري '
+                          '٢٠٣ مالوش بند خوازيق.',
+                        ),
                         style: MTypeSheet.of(context).meta
                             .copyWith(color: p.muted, height: 1.5),
                       ),
@@ -855,7 +922,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           Container(
             padding: const EdgeInsets.all(MSpace.md),
             decoration: BoxDecoration(
-              color: p.fill,
+              color: p.fill.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(MRadius.sm),
               border: Border.all(color: p.hairline),
             ),
@@ -869,8 +936,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 const SizedBox(height: 4),
                 for (final s in pile.layers)
                   Text(
-                    '${s.fromM.toStringAsFixed(1)}–${s.toM.toStringAsFixed(1)} م · ${s.kind.labelAr} · '
-                    '${s.unitSkinKpa.toStringAsFixed(1)} ك.ب · ${s.capacityKN.toStringAsFixed(1)} kN',
+                    _shareLine(s),
                     style: MTypeSheet.of(context).meta
                         .copyWith(color: p.inkSoft),
                   ),
@@ -928,6 +994,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
             Text(
               v,
+              textDirection: TextDirection.ltr,
               style:
                   (strong
                           ? MTypeSheet.of(context).value
@@ -971,6 +1038,33 @@ class _Stored {
   final double pileTotalLoadKN;
 }
 
+/// The screen's state, in the app's one vocabulary and its one colour per
+/// state. What used to sit here was the recommendation's kind - a name, not a
+/// state - drawn in a status chip that printed OPEN under it in English.
+class _StateChip extends StatelessWidget {
+  const _StateChip({required this.status});
+
+  final ElementStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = status.colour(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(MRadius.sm),
+        border: Border.all(color: c.withValues(alpha: 0.45)),
+      ),
+      child: Text(
+        status.label(),
+        style: MTypeSheet.of(context).meta
+            .copyWith(color: c, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
 class _Chip extends StatelessWidget {
   const _Chip({
     required this.text,
@@ -994,7 +1088,7 @@ class _Chip extends StatelessWidget {
           vertical: MSpace.sm,
         ),
         decoration: BoxDecoration(
-          color: selected ? p.brand : p.fill,
+          color: selected ? p.brand : p.fill.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(MSpace.xl),
           border: Border.all(color: selected ? p.brand : p.hairline),
         ),
@@ -1042,7 +1136,7 @@ class _LayerRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(MSpace.sm),
       decoration: BoxDecoration(
-        color: p.fill,
+        color: p.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(MRadius.sm),
         border: Border.all(color: p.hairline),
       ),
@@ -1065,10 +1159,18 @@ class _LayerRow extends StatelessWidget {
                     color: p.groundTop,
                     borderRadius: BorderRadius.circular(MSpace.sm),
                   ),
-                  child: Text(
-                    '${layer.kind.labelAr} ▾',
-                    style: MTypeSheet.of(context).item
-                        .copyWith(color: p.ink, fontWeight: FontWeight.w600),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        layer.kind.labelAr,
+                        style: MTypeSheet.of(context).item.copyWith(
+                          color: p.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Icon(Icons.arrow_drop_down, size: 18, color: p.ink),
+                    ],
                   ),
                 ),
               ),
@@ -1105,7 +1207,7 @@ class _LayerRow extends StatelessWidget {
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('strength-$index'),
-                  label: layer.kind.cohesive ? 'cu ك.ب' : 'φ°',
+                  label: layer.kind.cohesive ? 'cu (kPa)' : 'φ°',
                   value: layer.kind.cohesive ? layer.cuKpa : layer.phiDeg,
                   onChanged: onStrength,
                 ),
@@ -1114,7 +1216,7 @@ class _LayerRow extends StatelessWidget {
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('qall-$index'),
-                  label: 'q_all ك.ب',
+                  label: 'q_all (kPa)',
                   value: layer.qAllKpa,
                   onChanged: onQAll,
                 ),
@@ -1137,11 +1239,11 @@ class _LayerRow extends StatelessWidget {
                 flex: 2,
                 child: Text(
                   groundLevelM == 0
-                      ? 'منسوب سطح الأرض مش مدخل — العمق ${layer.fromM.toStringAsFixed(2)}'
-                            ' لـ ${layer.toM.toStringAsFixed(2)} م'
-                      : 'منسوب ${(groundLevelM - layer.fromM).toStringAsFixed(2)}'
-                            ' لـ ${(groundLevelM - layer.toM).toStringAsFixed(2)} · '
-                            'سمك ${(layer.toM - layer.fromM).toStringAsFixed(2)} م',
+                      ? 'منسوب سطح الأرض مش مدخل — العمق '
+                            '${_fig('${layer.fromM.toStringAsFixed(2)}–${layer.toM.toStringAsFixed(2)}', 'م')}'
+                      : 'منسوب '
+                            '${_fig('${(groundLevelM - layer.toM).toStringAsFixed(2)}–${(groundLevelM - layer.fromM).toStringAsFixed(2)}', 'م')} · '
+                            'سمك ${_fig((layer.toM - layer.fromM).toStringAsFixed(2), 'م')}',
                   style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
                 ),
               ),
@@ -1154,15 +1256,31 @@ class _LayerRow extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                'مين اللي أعطى q_all: ${layer.qAllSource.labelAr} ▾',
-                style: MTypeSheet.of(context).meta.copyWith(
-                  color: layer.qAllSource == QAllSource.report
-                      ? p.pass
-                      : layer.qAllSource == QAllSource.assumed
-                      ? p.review
-                      : p.muted,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      'مين اللي أعطى q_all: ${layer.qAllSource.labelAr}',
+                      style: MTypeSheet.of(context).meta.copyWith(
+                        color: layer.qAllSource == QAllSource.report
+                            ? p.pass
+                            : layer.qAllSource == QAllSource.assumed
+                            ? p.review
+                            : p.muted,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_drop_down,
+                    size: 18,
+                    color: layer.qAllSource == QAllSource.report
+                        ? p.pass
+                        : layer.qAllSource == QAllSource.assumed
+                        ? p.review
+                        : p.muted,
+                  ),
+                ],
               ),
             ),
           ),
@@ -1192,7 +1310,7 @@ class _PileCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(MSpace.md),
         decoration: BoxDecoration(
-          color: p.fill,
+          color: p.fill.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(MRadius.md),
           border: Border.all(
             color: selected ? p.brand : p.hairline,
@@ -1216,7 +1334,11 @@ class _PileCard extends StatelessWidget {
                     style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                   ),
                   Text(
-                    '${info.shaftMinMm.toStringAsFixed(0)}–${info.shaftMaxMm.toStringAsFixed(0)} مم',
+                    _fig(
+                      '${info.shaftMinMm.toStringAsFixed(0)}–'
+                          '${info.shaftMaxMm.toStringAsFixed(0)}',
+                      'مم',
+                    ),
                     style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
                   ),
                   const SizedBox(height: 2),
@@ -1361,10 +1483,11 @@ class _MiniNumState extends State<_MiniNum> {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: p.groundTop,
+              fillColor: p.fill.withValues(alpha: 0.06),
               contentPadding: const EdgeInsets.symmetric(vertical: 6),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(6),
+                borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
               ),
             ),
             onChanged: (s) => widget.onChanged(double.tryParse(s.trim()) ?? 0),
@@ -1444,9 +1567,10 @@ class _NumFieldState extends State<_NumField> {
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
-                fillColor: p.fill,
+                fillColor: p.fill.withValues(alpha: 0.06),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(MRadius.sm),
+                  borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
                 ),
               ),
               onChanged: (s) =>
