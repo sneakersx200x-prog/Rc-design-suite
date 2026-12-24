@@ -48,7 +48,7 @@ class PileCapInput {
       (0.85, 0.85),
     ],
     this.bottomBarMm = 20,
-    this.topBarMm = 16,
+    this.topBarMm,
     this.maxAggregateMm = 20,
     this.exposureWmaxMm = 0.2,
   });
@@ -71,7 +71,13 @@ class PileCapInput {
   final double pileDiameterMm, pileCapacityKn;
   final int pileCount;
   final List<(double, double)> pileFractions;
-  final double bottomBarMm, topBarMm, maxAggregateMm, exposureWmaxMm;
+  final double bottomBarMm, maxAggregateMm, exposureWmaxMm;
+
+  /// The top bar diameter, when the engineer names one. Null otherwise, and the
+  /// engine then chooses it from the area cl. 6-7-2-2-6 requires (0.10% of the
+  /// gross section for shrinkage and temperature steel). It was a default of
+  /// 16 mm: a requirement standing in for a value nobody computed.
+  final double? topBarMm;
 
   // The names the plan drawing on the screen uses, so the screen and the sheet
   // read the same input and cannot drift apart.
@@ -417,12 +423,25 @@ class PileCapDesign {
         (i.widthMm - 2 * i.coverMm) /
         1000 *
         (_barArea(i.bottomBarMm) / 1e6 * 7850);
+    // cl. 6-7-2-2-6: 0.10% of the gross section, each way, for shrinkage and
+    // temperature steel. The area is the clause's; the diameter is chosen from
+    // it at the largest spacing that still provides it, so no bar size is
+    // assumed.
+    asTopPerMetre = 0.0010 * 1000 * i.thicknessMm;
+    topBarMmChosen = i.topBarMm ?? _chooseTopBar(asTopPerMetre);
+    topSpacingMm = _topSpacing(asTopPerMetre, topBarMmChosen);
+    // The count is still the sheet's own 39 bars each way, and it is not
+    // derived from the area: it is more than the shrinkage requirement asks
+    // (φ16 at 250 already provides 804 mm2/m against the 800 an 800 mm cap
+    // needs), so it may be his tension steel. Left as his number and named as
+    // his, not replaced by a count this engine cannot justify.
+    barsTopEachWay = 39;
     steelTopKg =
-        39 *
+        barsTopEachWay *
         2 *
         (i.widthMm - 2 * i.coverMm) /
         1000 *
-        (_barArea(i.topBarMm) / 1e6 * 7850);
+        (_barArea(topBarMmChosen) / 1e6 * 7850);
     concreteM3 = i.lengthMm * i.widthMm * i.thicknessMm / 1e9;
     formworkM2 = 4 * i.lengthMm * i.thicknessMm / 1e6;
 
@@ -513,12 +532,39 @@ class PileCapDesign {
       availableAnchorage,
       anchorageRatio;
   late final double steelBottomKg, steelTopKg, concreteM3, formworkM2;
+
+  /// The top mat: the area the clause asks for, the bar chosen to provide it,
+  /// and the spacing it lands on.
+  late final double asTopPerMetre, topBarMmChosen, topSpacingMm;
+  late final int barsTopEachWay;
   late final double minEdgeDistance, minSpacing, exMm, eyMm;
 
   /// True when no pile is in uplift, false when one is, null when the service
   /// pile load is unknown. It was defined and never read: the engine knew the
   /// answer and nobody asked it, so a cap with a pile in uplift passed.
   bool? get noTension => qMinService == null ? null : qMinService! >= 0;
+
+  /// The smallest diameter in the bar library whose 250 mm spacing provides
+  /// [requiredMm2], or the largest if none does. The same library the bottom mat
+  /// is chosen from, so both mats draw from one list.
+  double _chooseTopBar(double requiredMm2) {
+    // The smallest diameter that can still provide the area at the tightest
+    // spacing a top mat is built at, 100 mm. Testing at 250 mm instead chose a
+    // 25 mm bar on a 1400 mm cap, where φ16 at 125 mm provides the same area:
+    // the test has to be whether the bar CAN provide it, and the spacing is
+    // then set by [_topSpacing].
+    for (final d in PileCapBarOption.diameters) {
+      if (1000 / 100 * _barArea(d) >= requiredMm2) return d;
+    }
+    return PileCapBarOption.diameters.last;
+  }
+
+  /// The spacing that provides [requiredMm2] with [dia], at or under 250 mm,
+  /// rounded down to 25 mm and never tighter than 100 mm.
+  double _topSpacing(double requiredMm2, double dia) {
+    final s = (1000 * _barArea(dia) / requiredMm2 / 25).floorToDouble() * 25;
+    return s.clamp(100.0, 250.0);
+  }
 
   /// Null when there is no service pile load to compare, which is a gap and
   /// not a pass: false would have said the cap failed a check it never ran.

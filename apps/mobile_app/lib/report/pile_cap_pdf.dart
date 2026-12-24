@@ -758,7 +758,9 @@ class PileCapPdfReport {
             'Top steel',
             _f(d.steelTopKg, 0),
             'kg',
-            '39 φ${_f(d.i.topBarMm, 0)} each way',
+            '${d.barsTopEachWay} φ${_f(d.topBarMmChosen, 0)} at '
+                '${_f(d.topSpacingMm, 0)} each way, from 0.10% of the section '
+                '(6-7-2-2-6)',
             'ARITHMETIC',
           ),
           ReportShell.row(

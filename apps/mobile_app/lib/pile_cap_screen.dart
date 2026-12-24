@@ -537,9 +537,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
           i.bottomBarMm,
           (v) => _set(i.copyWith(bottomBarMm: v)),
         ),
+        // Empty until the engineer names a bar: the engine chooses one from
+        // the area 6-7-2-2-6 requires, and the field shows what it chose.
         _numField(
           tr('top bar mm'),
-          i.topBarMm,
+          i.topBarMm ?? PileCapDesign(i).topBarMmChosen,
           (v) => _set(i.copyWith(topBarMm: v)),
         ),
       ]),

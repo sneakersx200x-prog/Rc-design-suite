@@ -167,11 +167,14 @@ class PileCapDxf {
     // The top mat the sheet's own steel line counts (steelTopKg): same bar
     // count and spacing as the bottom mat, at the top cover.
     if (design.steelTopKg > 0) {
+      // The top mat the engine chose: 0.10% of the section at 6-7-2-2-6, and
+      // the bar that provides it. The input's diameter is null unless the
+      // engineer named one.
       mat(
-        design.barsX,
-        design.spacingX,
-        y + t - i.coverMm - i.topBarMm / 2,
-        i.topBarMm,
+        design.barsTopEachWay,
+        design.topSpacingMm,
+        y + t - i.coverMm - design.topBarMmChosen / 2,
+        design.topBarMmChosen,
       );
     }
 
