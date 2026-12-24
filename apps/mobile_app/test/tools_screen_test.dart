@@ -172,6 +172,8 @@ void main() {
         text,
         anyOf([
           startsWith('● code'),
+          startsWith('◇ office'),
+          startsWith('◆ method'),
           startsWith('◇ NO SOURCE'),
           startsWith('▷ entered'),
           startsWith('◐ code'),

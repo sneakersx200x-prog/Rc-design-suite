@@ -1790,6 +1790,17 @@ const Map<String, String> _ar = {
   'Size, type, clear spacing': 'المقاس والنوع والتباعد الصافي',
   'The benchmark and the survey': 'الروبير والقراءة',
   'Boreholes and piles': 'الجسات والخوازيق',
+  // The tools section's source references: labels in the reader's language,
+  // citations left as they are printed.
+  'stiffness solution': 'حلّ بالمصفوفات',
+  'the same solution': 'نفس الحل',
+  'unit-load theorem': 'نظرية حمل الوحدة',
+  "the project's loads": 'أحمال المشروع',
+  'densities x depth': 'الكثافات × العمق',
+  'the load path sum': 'مجموع مسار الحمل',
+  'the design section': 'قطاع التصميم',
+  'survey arithmetic': 'حساب المناسيب',
+  'the boreholes': 'الجسات',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

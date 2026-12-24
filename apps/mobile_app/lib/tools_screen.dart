@@ -93,7 +93,11 @@ class _Group {
 
 /// The section, in three groups: the analysis, the loads that feed it, and the
 /// calculations and charts that stand on their own.
-final List<_Group> _toolGroups = [
+///
+/// Built per build rather than held in a top-level final: a source reference is
+/// the app's own words and follows the page's language, and a list built once
+/// would keep the language it happened to be built in.
+List<_Group> _toolGroups() => [
   _Group(
     'Structural analysis',
     'The frame, solved and drawn, before anything is designed on it.',
@@ -105,7 +109,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.analysis,
         icon: Icons.account_tree_outlined,
         accent: 'other',
-        source: SourceRef.office('stiffness solution'),
+        source: SourceRef.method(tr('stiffness solution')),
         open: (_) => const AnalysisScreen(),
       ),
       ToolEntry(
@@ -115,7 +119,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.diagram,
         icon: Icons.multiline_chart,
         accent: 'other',
-        source: SourceRef.office('the same solution'),
+        source: SourceRef.method(tr('the same solution')),
         open: (_) => const FrameActionsScreen(),
       ),
       ToolEntry(
@@ -135,7 +139,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.influence,
         icon: Icons.timeline,
         accent: 'other',
-        source: SourceRef.office('unit-load theorem'),
+        source: SourceRef.method(tr('unit-load theorem')),
         open: (_) => const InfluenceScreen(),
       ),
     ],
@@ -151,7 +155,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.loads,
         icon: Icons.download_outlined,
         accent: 'beam',
-        source: SourceRef.office("the project's loads"),
+        source: SourceRef.method(tr("the project's loads")),
         open: (_) => const FrameLoadsScreen(),
       ),
       ToolEntry(
@@ -161,7 +165,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.slab,
         icon: Icons.layers_outlined,
         accent: 'slab',
-        source: SourceRef.office('densities x depth'),
+        source: SourceRef.office(tr('densities x depth')),
         open: (_) => const LoadsScreen(),
       ),
       ToolEntry(
@@ -191,7 +195,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.chain,
         icon: Icons.link,
         accent: 'schedule',
-        source: SourceRef.office('the load path sum'),
+        source: SourceRef.method(tr('the load path sum')),
         open: (_) => const LoadChainScreen(),
       ),
     ],
@@ -217,7 +221,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.chart,
         icon: Icons.insights,
         accent: 'column',
-        source: SourceRef.office('the design section'),
+        source: SourceRef.method(tr('the design section')),
         open: (_) => const ChartsScreen(),
       ),
       ToolEntry(
@@ -237,7 +241,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.levels,
         icon: Icons.height,
         accent: 'other',
-        source: SourceRef.office('survey arithmetic'),
+        source: SourceRef.office(tr('survey arithmetic')),
         open: (_) => const LevelsScreen(),
       ),
       ToolEntry(
@@ -247,7 +251,7 @@ final List<_Group> _toolGroups = [
         glyph: GlyphKind.borehole,
         icon: Icons.terrain_outlined,
         accent: 'footing',
-        source: SourceRef.entered('the boreholes'),
+        source: SourceRef.entered(tr('the boreholes')),
         open: (_) => const GeotechScreen(),
       ),
     ],
@@ -289,7 +293,7 @@ class ToolsScreen extends StatelessWidget {
                   children: [
                     const _ToolsHeader(),
                     const SizedBox(height: 12),
-                    for (final group in _toolGroups) ...[
+                    for (final group in _toolGroups()) ...[
                       _GroupHeader(label: group.label, note: group.note),
                       const SizedBox(height: 7),
                       for (final entry in group.entries) ...[
@@ -310,7 +314,7 @@ class ToolsScreen extends StatelessWidget {
   }
 
   int _count() =>
-      _toolGroups.fold(0, (sum, group) => sum + group.entries.length);
+      _toolGroups().fold(0, (sum, group) => sum + group.entries.length);
 }
 
 class _ToolsHeader extends StatelessWidget {

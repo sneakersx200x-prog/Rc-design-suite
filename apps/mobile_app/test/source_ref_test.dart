@@ -18,6 +18,8 @@ void main() {
   const leithy = SourceRef.book(BookSource.elLeithy, page: '41');
   const cell = SourceRef.workbook('Beams!DC8');
   const office = SourceRef.office('25 mm minimum bar spacing');
+  const method = SourceRef.method('the unit-load theorem');
+  const unaccounted = SourceRef.unaccounted('nothing said');
 
   test('the four kinds are told apart by badge, by label and by colour', () {
     final badges = {
@@ -26,8 +28,10 @@ void main() {
       beheiry.badge,
       cell.badge,
       office.badge,
+      method.badge,
+      unaccounted.badge,
     };
-    expect(badges, hasLength(5), reason: 'no two kinds share a badge');
+    expect(badges, hasLength(7), reason: 'no two kinds share a badge');
 
     const p = SheetPalette.dark;
     final colours = {
@@ -36,8 +40,10 @@ void main() {
       beheiry.colour(p),
       cell.colour(p),
       office.colour(p),
+      method.colour(p),
+      unaccounted.colour(p),
     };
-    expect(colours, hasLength(5), reason: 'no two kinds share a colour');
+    expect(colours, hasLength(7), reason: 'no two kinds share a colour');
   });
 
   test(
@@ -65,10 +71,18 @@ void main() {
     expect(leithy.label, 'El-Leithy, p. 41');
   });
 
-  test('a number with nothing published behind it prints NO SOURCE', () {
-    expect(office.label, startsWith('NO SOURCE - office value:'));
+  test('a value the app chose says so, and is not painted as a gap', () {
+    // The red NO SOURCE badge belongs to a number nobody can account for. A
+    // stiffness solution or a value this app chose are accounted for, and a red
+    // badge on them read as "this is broken" on the two screens he named.
+    expect(office.label, startsWith('office value:'));
     expect(office.isOfficeValue, isTrue);
-    expect(office.badge, contains('NO SOURCE'));
+    expect(office.badge, contains('office'));
+    expect(
+      const SourceRef.method('unit-load theorem').badge,
+      contains('method'),
+    );
+    expect(const SourceRef.unaccounted('nothing').badge, contains('NO SOURCE'));
   });
 
   test('two sources are equal when they say the same thing', () {
@@ -92,7 +106,7 @@ void main() {
         find.textContaining('ECP 203-2025 Eq 3-15, p. 3-5'),
         findsOneWidget,
       );
-      expect(find.textContaining('NO SOURCE'), findsOneWidget);
+      expect(find.textContaining('◇ office'), findsOneWidget);
     },
   );
 }
