@@ -91,10 +91,16 @@ class _PanelScreenState extends State<PanelScreen> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              trf(
-                'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², carried from Loads!C34 and not computed here',
-                [_wu(i).toStringAsFixed(3)],
-              ),
+              _wu(i) == null
+                  ? tr(
+                      'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
+                      'wu is not known: the Loads screen has a box empty, so no '
+                      'panel is designed here',
+                    )
+                  : trf(
+                      'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², the project\'s own design load',
+                      [_wu(i)!.toStringAsFixed(3)],
+                    ),
               style: TextStyle(
                 color: context.palette.review,
                 fontSize: 12,
@@ -122,10 +128,31 @@ class _PanelScreenState extends State<PanelScreen> {
 
   Widget cPanelCard(BuildContext context, int k, SlabInputs i) {
     final span = _v(_spans[k]);
+    final wu = _wu(i);
+    if (wu == null) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: context.palette.card,
+          borderRadius: BorderRadius.circular(6),
+          border: Border(
+            left: BorderSide(color: context.palette.review, width: 3),
+          ),
+        ),
+        child: Text(
+          trf('panel {0} is not designed: the Loads screen has no {1}', [
+            '${k + 1}',
+            AppState.instance.loadsInputs.missing.join(', '),
+          ]),
+          style: TextStyle(color: context.palette.review, fontSize: 12),
+        ),
+      );
+    }
     final r = designOneWayPanel(
       spanM: span,
       otherSpanM: span * 2.5,
-      wu: _wu(i),
+      wu: wu,
       fcu: i.fcu,
       fy: i.fy,
       thickness: i.thickness,
@@ -332,5 +359,8 @@ class _PanelScreenState extends State<PanelScreen> {
   /// Ultimate load as the workbook holds it: Loads!C34 = MAX(wu_f, wu_r) =
   /// 12.853 kN/m2 in build311, unchanged from build280. Carried, not derived, and the banner says
   /// so; the load build-up is a separate module that is not migrated.
-  double _wu(SlabInputs i) => 12.853;
+  /// The design load the project carries, or null while a load is missing.
+  /// It used to be the literal 12.853 written into this screen, which is his
+  /// sheet's number for his building and not this project's.
+  double? _wu(SlabInputs i) => AppState.instance.loadsResult?.ultimate;
 }
