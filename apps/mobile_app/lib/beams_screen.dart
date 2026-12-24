@@ -243,7 +243,7 @@ class _RefusedLineRow extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              tr('not designed: $why'),
+              trf('not designed: {0}', [why]),
               style: Type.caption(p)
                   .copyWith(color: p.textPrimary, height: 1.4),
             ),

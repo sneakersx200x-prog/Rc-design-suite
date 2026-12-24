@@ -790,7 +790,7 @@ class PlanScreenState extends State<PlanScreen> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    tr('رجّع بحوري'),
+                    tr('Restore my grid'),
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
