@@ -195,6 +195,21 @@ LineFrameMesh buildLineFrame(
   // it; the dead part takes the rest, so the two still add to the design load
   // and a span with its live removed is the dead case of that span.
   final design = designBeamLineWithLoads(model, line);
+  // A frame solved on a load that does not exist is not a frame: every column
+  // above it is sized on nothing, and the design that comes back looks like an
+  // answer. Refused by name instead, with the input it is missing, because a
+  // null here reaches the convergence loop as "nothing changed" and is read as
+  // a settled design.
+  final designLoad = design.designLoadKNm;
+  if (!designLoad.isFinite || designLoad <= 0) {
+    throw StateError(
+      'line ${line.name}: the beam has no design load ($designLoad kN/m). '
+      'The frame stands for the beam that is built, so it cannot be solved on '
+      'nothing. What it is computed from is the line\'s cover period and the '
+      'project\'s concrete and steel: if either is missing, the beam has no '
+      'design and neither has the column above it.',
+    );
+  }
   final dead = <double>[], live = <double>[];
   for (var i = 0; i < line.beams.length; i++) {
     final l = frameLoads.lines.firstWhere(
