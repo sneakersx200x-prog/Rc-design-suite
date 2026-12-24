@@ -1640,7 +1640,6 @@ const Map<String, String> _ar = {
   // Table (7-1) is a list of Egyptian sites, and the picker draws it on a
   // sheet: a name that stays in English there is the one English line on an
   // Arabic screen, in a list of 22 of them.
-  'not chosen': 'لم يُختَر',
   'Site, for the basic wind speed': 'الموقع، لسرعة الرياح الأساسية',
   'The site, from table (7-1)': 'الموقع، من جدول (7-1)',
   '{0} rows, each with the speed the table gives it': '{0} صفاً، كل صف بسرعته من الجدول',
@@ -1672,9 +1671,7 @@ const Map<String, String> _ar = {
   '{0} rows, each with the C_t it carries': '{0} صفاً، كل صف بمعامل C_t الخاص به',
   'Search a row, by its name or its number': 'ابحث في الصفوف بالاسم أو بالرقم',
   'Nothing in the table matches that.': 'لا يوجد في الجدول ما يطابق ذلك.',
-  'THE ANSWER': 'الإجابة',
   'THE SITE': 'الموقع',
-  'THE BUILDING': 'المبنى',
   'WHAT STOPS IT': 'الذي يوقفه',
   'Every number names the table it came from.': 'كل رقم مذكور بجانبه الجدول الذي جاء منه.',
   'not yet': 'لسه',
