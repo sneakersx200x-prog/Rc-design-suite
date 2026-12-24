@@ -1240,6 +1240,22 @@ ServiceRatio? serviceRatioFromAppState() {
   return loads == null ? null : serviceRatioOf(loads);
 }
 
+/// The demo building's numbers, declared once and named as the app's.
+///
+/// The app opens on a demo building when no project is open. Those grades are
+/// the app's own, not a fallback for a project that has not set them: they are
+/// written here under a name that says whose they are, and the screens that
+/// show them say they are the demo's. A project's missing grade is still a
+/// refusal - this is only the demo.
+class DemoMaterials {
+  const DemoMaterials._();
+
+  static const double fcu = 30;
+  static const double fy = 400;
+  static const double coverMm = 20;
+  static const double barMm = 10;
+}
+
 MaterialsReadiness materialsFromAppState() {
   final p = AppState.instance.project;
   if (p == null) {
