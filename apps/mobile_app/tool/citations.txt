@@ -940,3 +940,18 @@ So: 6-3-1-6-10 does not exist; 6-3-1-10 exists on p.6-39 but governs the minimum
 beam reinforcement, not the distribution steel of a slab topping. The app's number is reversed and
 one level too deep, and no printed clause carries the rule the test was citing. The caveat naming
 the section, which the test already asserts, is the correct shape.
+CHAPTER 4 OFFSET CORRECTION, 24 Dec 14:20 EET. p.4-1 = PDF 80; the chapter 4 offset is +79, not
+the +80 recorded earlier. Verified on footers of PDF 80 (4-1), 84 (4-5), 91 (4-12), 92 (4-13),
+94 (4-15), 95 (4-16), 96 (4-17), 125 (4-46), 126 (4-47). Any chapter 4 page number produced by
+arithmetic from +80 is one too high; every page number already recorded was read off its own
+footer and stands.
+4-2-1 CHECKED BY PAGE, 24 Dec 14:20 EET. docs/ch4-page-reads.md holds the table. p.4-1 prints
+1-4, 2-4, 1-2-4 (= 4-2-1, with the English title «Ultimate Strength Limit State: Flexure or
+Eccentric Force») and 1-1-2-4 (= 4-2-1-1). 4-2-1-4 p.4-12, 4-2-1-5 p.4-13, 4-2-1-6 and
+4-2-1-6-1 p.4-13, 4-2-1-7 p.4-15. 4-2-2, 4-2-2-1, 4-2-2-1-1 and 4-2-2-1-2 all print on p.4-17.
+4-2-3-4 «إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكيا» prints as 4-3-2-4 on p.4-47.
+4-2-1-2-4 EXISTS on p.4-5 as «القطاعات ذات التسليح التوازني» with items ب and ج; the chapter 4
+contents list does not carry it, so it is a level the list does not reach, not a missing clause.
+REVERSAL COLLISION: printed 4-3-2-4 = clause 4-2-3-4 p.4-47, and printed 4-2-3-4 = clause 4-3-2-4
+p.4-70 (crack-limit exemption). The two clauses' printed numbers are each other's reversal, so a
+number alone cannot identify either; the subject on the page can.
