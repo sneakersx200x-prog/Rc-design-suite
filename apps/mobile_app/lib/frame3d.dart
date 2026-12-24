@@ -56,6 +56,9 @@ class Frame3Member {
     required this.inertiaY,
     required this.inertiaZ,
     required this.torsionJ,
+    this.wDownKNm = 0,
+    this.wLocalY = 0,
+    this.wLocalZ = 0,
   });
 
   final int i, j;
@@ -67,6 +70,17 @@ class Frame3Member {
 
   /// Torsion constant, m4.
   final double torsionJ;
+
+  /// A uniform load per metre of member, acting downward in the global Y axis:
+  /// gravity. Positive is downward, the same axis and the same sign the 2D
+  /// solver's member load uses, so a member solves the same way in either. On a
+  /// horizontal member it is a transverse load; on a vertical member it is
+  /// axial, and both are carried.
+  final double wDownKNm;
+
+  /// A uniform load per metre in the member's own local y or z, for anything
+  /// that is not gravity.
+  final double wLocalY, wLocalZ;
 }
 
 /// A load at a node, in the global axes: forces in kN, moments in kN.m.
@@ -169,6 +183,42 @@ class Frame3 {
     return [ex, ey, ez];
   }
 
+  /// The member's uniform load in its own axes: gravity resolved onto them plus
+  /// whatever was given in local components.
+  List<double> _localLoad(Frame3Member m, List<List<double>> axes) {
+    // A downward load is (0, -w, 0); its components on the member's own axes
+    // are the dot product with each axis, which is the axis' y entry.
+    final p = [
+      -m.wDownKNm * axes[0][1],
+      -m.wDownKNm * axes[1][1] + m.wLocalY,
+      -m.wDownKNm * axes[2][1] + m.wLocalZ,
+    ];
+    return p;
+  }
+
+  /// Fixed-end forces of a uniform load on a member with both ends held, in the
+  /// member's own axes: what the member applies to its two ends when neither
+  /// can move.
+  ///
+  /// The axial part is exact as two equal end forces. The bending parts are the
+  /// standard wL/2 shear and wL^2/12 moment at each end, with the moment's sign
+  /// turning over between the two bending planes, exactly as the stiffness does.
+  List<double> _fixedEnd(Frame3Member m, double l, List<List<double>> axes) {
+    final p = _localLoad(m, axes);
+    final q = List<double>.filled(12, 0);
+    q[0] = p[0] * l / 2;
+    q[6] = p[0] * l / 2;
+    q[1] = p[1] * l / 2;
+    q[2] = p[2] * l / 2;
+    q[7] = p[1] * l / 2;
+    q[8] = p[2] * l / 2;
+    q[5] = p[1] * l * l / 12;
+    q[11] = -p[1] * l * l / 12;
+    q[4] = -p[2] * l * l / 12;
+    q[10] = p[2] * l * l / 12;
+    return q;
+  }
+
   /// The 12 by 12 stiffness of one member in its own axes.
   List<List<double>> _local(Frame3Member m, double l) {
     final k = List.generate(12, (_) => List<double>.filled(12, 0));
@@ -255,6 +305,7 @@ class Frame3 {
     final locals = <List<List<double>>>[];
     final transforms = <List<List<double>>>[];
     final globals = <List<List<double>>>[];
+    final fixedEnds = <List<double>>[];
     for (var mi = 0; mi < members.length; mi++) {
       final m = members[mi];
       final l = _lengths[mi];
@@ -286,6 +337,21 @@ class Frame3 {
       transforms.add(t);
       globals.add(kg);
 
+      // The fixed-end forces, in the member's own axes, are what the load puts
+      // into the member with its ends held. Carried to global axes they are
+      // subtracted from the load vector, which is the standard equivalent nodal
+      // load of a span load.
+      final qf = _fixedEnd(m, l, axes);
+      final qfg = List<double>.filled(12, 0);
+      for (var a = 0; a < 12; a++) {
+        var sum = 0.0;
+        for (var b = 0; b < 12; b++) {
+          sum += t[b][a] * qf[b];
+        }
+        qfg[a] = sum;
+      }
+      fixedEnds.add(qf);
+
       final map = [
         ...nodes[m.i].dofs,
         ...nodes[m.j].dofs,
@@ -293,6 +359,7 @@ class Frame3 {
       for (var a = 0; a < 12; a++) {
         final ra = map[a];
         if (ra < 0) continue;
+        f[ra] -= qfg[a];
         for (var b = 0; b < 12; b++) {
           final cb = map[b];
           if (cb >= 0) k[ra][cb] += kg[a][b];
@@ -326,7 +393,7 @@ class Frame3 {
       }
       final q = List<double>.filled(12, 0);
       for (var a = 0; a < 12; a++) {
-        var sum = 0.0;
+        var sum = fixedEnds[mi][a];
         for (var b = 0; b < 12; b++) {
           sum += locals[mi][a][b] * local[b];
         }

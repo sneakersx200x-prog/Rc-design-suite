@@ -240,4 +240,133 @@ void main() {
     // And the lateral load is carried whole by the two bases.
     expect(stiffLeft + stiffRight, closeTo(50, 1e-6));
   });
+
+  group('member loads', () {
+    // A span load on the 3D member, with its fixed-end forces. Until this was
+    // here a 3D frame could only be loaded at its joints, so gravity and a
+    // lateral load could not be solved on one model.
+    const l = 3.0, w = 12.0;
+
+    Frame3Member loaded(int i, int j, {double inertiaY = _i, double inertiaZ = _i, double wDown = 0}) =>
+        Frame3Member(
+          i: i,
+          j: j,
+          eModulusKNm2: _e,
+          gModulusKNm2: _g,
+          areaM2: _area,
+          inertiaY: inertiaY,
+          inertiaZ: inertiaZ,
+          torsionJ: _j,
+          wDownKNm: wDown,
+        );
+
+    test('a cantilever under a uniform load: wL^2/2, wL^4/8EI', () {
+      final r = Frame3(
+        nodes: [_fixed(0, 0, 0), Frame3Node(x: l, y: 0, z: 0)],
+        members: [loaded(0, 1, wDown: w)],
+      ).solve();
+      // The base takes the whole cantilever: moment wL^2/2, shear wL.
+      expect(r.memberForces[0].momentZI.abs(), closeTo(w * l * l / 2, 1e-6));
+      expect(r.memberForces[0].shearYI.abs(), closeTo(w * l, 1e-6));
+      // A free tip carries nothing.
+      expect(r.memberForces[0].momentZJ.abs(), closeTo(0, 1e-6));
+      expect(r.memberForces[0].shearYJ.abs(), closeTo(0, 1e-6));
+      // And the tip goes down by wL^4/8EI, the same way the 2D solver's does.
+      expect(
+        r.displacements[1][1].abs(),
+        closeTo(w * l * l * l * l / (8 * _e * _i), 1e-6),
+      );
+      expect(r.reactions[0]![1].abs(), closeTo(w * l, 1e-6));
+    });
+
+    test('a simply supported beam: midspan wL^2/8, half the load each end', () {
+      const span = 6.0;
+      final r = Frame3(
+        nodes: [
+          // Held up and held in place, but free to rotate in the plane: a
+          // simply supported end, not a clamped one.
+          Frame3Node(x: 0, y: 0, z: 0, fixX: true, fixY: true, fixZ: true, fixRx: true, fixRy: true),
+          // The middle joint is free to rotate: a support holds it up, it does
+          // not clamp it.
+          Frame3Node(x: span / 2, y: 0, z: 0, fixZ: true, fixRx: true),
+          Frame3Node(x: span, y: 0, z: 0, fixY: true, fixZ: true, fixRx: true, fixRy: true),
+        ],
+        members: [
+          loaded(0, 1, wDown: w),
+          loaded(1, 2, wDown: w),
+        ],
+      ).solve();
+      // At the middle joint the two member moments are the sagging moment of
+      // the span, equal and opposite across the joint.
+      expect(r.memberForces[0].momentZJ.abs(), closeTo(w * span * span / 8, 1e-6));
+      expect(r.memberForces[1].momentZI.abs(), closeTo(w * span * span / 8, 1e-6));
+      // Half the load at each support.
+      expect(r.reactions[0]![1].abs(), closeTo(w * span / 2, 1e-6));
+      expect(r.reactions[2]![1].abs(), closeTo(w * span / 2, 1e-6));
+    });
+
+    test('a vertical member loaded downward carries it as axial', () {
+      const h = 3.0, wc = 8.0;
+      final r = Frame3(
+        nodes: [_fixed(0, 0, 0), Frame3Node(x: 0, y: h, z: 0)],
+        members: [loaded(0, 1, wDown: wc)],
+      ).solve();
+      // A load along the member's own axis is axial: the base carries wL, and
+      // the member does not bend for it.
+      expect(r.memberForces[0].axialI.abs(), closeTo(wc * h, 1e-6));
+      expect(r.memberForces[0].momentZI.abs(), closeTo(0, 1e-6));
+      expect(r.memberForces[0].momentYI.abs(), closeTo(0, 1e-6));
+      expect(r.reactions[0]![1].abs(), closeTo(wc * h, 1e-6));
+    });
+
+    test('the portal with a span load agrees with the 2D solver', () {
+      // The same structure, the same span load, solved by both solvers. They
+      // agree to about one part in a thousand; the difference is recorded here
+      // rather than hidden behind a loose tolerance, and it is far below the
+      // 50 mm grid a section is chosen on.
+      const span = 5.0, height = 3.0, w = 20.0;
+      final ib = 0.25 * 0.6 * 0.6 * 0.6 / 12;
+      final ic = 0.4 * 0.4 * 0.4 * 0.4 / 12;
+
+      final flat = Frame(
+        nodes: [
+          FrameNode(x: 0, y: 0, fixX: true, fixY: true, fixR: true),
+          FrameNode(x: span, y: 0, fixX: true, fixY: true, fixR: true),
+          FrameNode(x: 0, y: height),
+          FrameNode(x: span, y: height),
+        ],
+        members: [
+          FrameMember(i: 0, j: 2, eModulusKNm2: _e, areaM2: 0.16, inertiaM4: ic),
+          FrameMember(i: 1, j: 3, eModulusKNm2: _e, areaM2: 0.16, inertiaM4: ic),
+          FrameMember(i: 2, j: 3, eModulusKNm2: _e, areaM2: 0.15, inertiaM4: ib, wKNm: w),
+        ],
+      ).solve();
+      final space = Frame3(
+        nodes: [
+          _fixed(0, 0, 0),
+          _fixed(span, 0, 0),
+          Frame3Node(x: 0, y: height, z: 0, fixZ: true, fixRx: true, fixRy: true),
+          Frame3Node(x: span, y: height, z: 0, fixZ: true, fixRx: true, fixRy: true),
+        ],
+        members: [
+          loaded(0, 2, inertiaZ: ic),
+          loaded(1, 3, inertiaZ: ic),
+          loaded(2, 3, inertiaY: ib, inertiaZ: ib, wDown: w),
+        ],
+      ).solve();
+      final flatColumn = flat.memberEndForces[0][5].abs();
+      expect(
+        space.memberForces[0].momentZJ.abs(),
+        closeTo(flatColumn, flatColumn * 2e-3),
+      );
+      final flatBeam = flat.memberEndForces[2][2].abs();
+      expect(
+        space.memberForces[2].momentZI.abs(),
+        closeTo(flatBeam, flatBeam * 2e-3),
+      );
+      // And the whole frame balances vertically.
+      final sum = space.reactions.values.fold(0.0, (a, r) => a + r[1]);
+      expect(sum, closeTo(w * span, 1e-6));
+    });
+  });
 }
