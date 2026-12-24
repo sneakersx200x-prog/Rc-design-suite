@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/seismic_engine.dart';
+import 'package:astruct/seismic_zones.dart';
 
 /// The worked building: six storeys of 3 m, 1000 kN each, no live load, so the
 /// mass is 6000 kN and the comparison with the printed numbers is exact.
@@ -20,6 +21,8 @@ List<SeismicStorey> sixStoreys({double? drift}) => [
 ];
 
 SeismicInput cairo({
+  String place = 'القاهرة',
+  double? agG,
   double? drift = 0.0018,
   bool? regularInPlan = true,
   bool? regularInElevation = true,
@@ -29,7 +32,8 @@ SeismicInput cairo({
   double? analysisPeriodS,
   List<SeismicStorey>? storeys,
 }) => SeismicInput(
-  place: 'القاهرة',
+  place: place,
+  agG: agG,
   spectralType: SpectralType.type1,
   soil: SoilClass.c,
   importance: ImportanceGroup.iii,
@@ -469,7 +473,7 @@ void main() {
         expect(d.srss, closeTo(math.sqrt(100 * 100 + 50 * 50), 1e-9));
         expect(d.thirtyPercent, closeTo(115, 1e-9));
         expect(d.combined, closeTo(115, 1e-9));
-        expect(d.governs, contains('٠٫٣٠'));
+        expect(d.governs, contains('٠.٣٠'));
         final e = SeismicActions.combineDirections(xKN: 100, yKN: 90);
         expect(e.combined, closeTo(e.srss, 1e-9));
       },
@@ -626,5 +630,48 @@ void main() {
         expect(horizontal.sd, isNot(closeTo(v1, 0.001)));
       },
     );
+  });
+  group('a governorate the table prints two zones for', () {
+    // Table (8-2-b) p.119 prints «٣،٢» for الجيزة and شمال سيناء: the
+    // governorate holds more than one zone, and the table leaves the choice
+    // inside it to the specific site. The row must not die at 8-4-1-1, and it
+    // must not pick a zone in silence.
+    test('the row is read, and the governing zone is taken', () {
+      final row = seismicZoneOf('الجيزة');
+      expect(row, isNotNull);
+      expect(row!.zone, '3,2');
+      expect(row.multiZone, isTrue);
+      expect(row.zones, ['3', '2']);
+      expect(row.agG, closeTo(0.15, 1e-9));
+      expect(seismicAgOf('الجيزة'), closeTo(0.15, 1e-9));
+    });
+
+    test('الجيزة computes instead of stopping at 8-4-1-1', () {
+      final r = SeismicActions.run(cairo(place: 'الجيزة'));
+      expect(r.status, SeismicStatus.computed, reason: r.gates.join('\n'));
+      expect(r.values!.zone, '3,2');
+      expect(r.values!.agG, closeTo(0.15, 1e-9));
+      expect(r.notes.join(' '), contains('٣،٢'));
+      expect(r.notes.join(' '), contains('٨-٤-١-٤'));
+    });
+
+    test('شمال سيناء is the same row, and the same answer', () {
+      final r = SeismicActions.run(cairo(place: 'شمال سيناء'));
+      expect(r.status, SeismicStatus.computed);
+      expect(r.values!.agG, closeTo(0.15, 1e-9));
+    });
+
+    test('an a_g read off the map wins on a two-zone row', () {
+      final r = SeismicActions.run(cairo(place: 'الجيزة', agG: 0.125));
+      expect(r.status, SeismicStatus.computed);
+      expect(r.values!.agG, closeTo(0.125, 1e-9));
+      expect(r.notes.join(' '), contains('الخريطة'));
+    });
+
+    test('a one-zone place still takes the table over a typed a_g', () {
+      final r = SeismicActions.run(cairo(place: 'القاهرة', agG: 0.30));
+      expect(r.values!.agG, closeTo(0.15, 1e-9));
+      expect(r.notes.join(' '), isNot(contains('٣،٢')));
+    });
   });
 }

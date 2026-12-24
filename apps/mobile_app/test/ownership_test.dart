@@ -25,6 +25,19 @@ void main() {
     expect(Ownership.plain, contains(Ownership.developedByEn));
   });
 
+  test('a line on paper is one script, not two', () {
+    // The sheet footer sets his Arabic line in the Arabic face and the Latin
+    // line in the Latin one. In an Arabic build the Latin line came back as
+    // Arabic and printed backwards, so the check is the script itself.
+    final arabic = RegExp(r'[\u0600-\u06FF]');
+    final latinLetter = RegExp(r'[A-Za-z]');
+    expect(arabic.hasMatch(Ownership.developedByEnLatin), isFalse);
+    expect(latinLetter.hasMatch(Ownership.developedByEnLatin), isTrue);
+    // His own line: Arabic words, and the code at the end with only digits.
+    expect(arabic.hasMatch(Ownership.copyrightAr), isTrue);
+    expect(latinLetter.hasMatch(Ownership.copyrightAr), isFalse);
+  });
+
   test('no other name appears as author or developer', () {
     // The notice names him and nobody else: one personal name, no second one.
     final text = Ownership.plain;

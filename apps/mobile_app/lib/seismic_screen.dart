@@ -1,0 +1,1812 @@
+// The seismic page: the zone, the spectrum, the period, the base shear, the
+// storey distribution and the two global checks, each step carrying the clause
+// and the page it came from in ECP 201 (2012) chapter 8.
+//
+// The calculation is lib/seismic_engine.dart and nothing here recomputes a
+// number: this file asks the engine's questions, prints its chain, and stops
+// where the engine stops. Every input starts empty - a_g is the table's or the
+// map's, never a default - and a question the engine needs that nobody answered
+// is named where the number would have been.
+//
+// Three states by name: «لسه مدخلتش» an input the engine asked for is missing,
+// «الكود بيرفض» the chapter forbids the building or the method, «مش منفّذ» the
+// app does not carry that part of the chapter. A refusal keeps its clause and
+// its page; it is never drawn as an unfinished form.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+import 'number_input.dart';
+import 'seismic_card.dart';
+import 'seismic_engine.dart';
+import 'seismic_project.dart';
+import 'seismic_zones.dart';
+
+/// A section header's top to the top of its first field, in pixels. The
+/// reference the UI pass set: a section reads as a section, and the gap under
+/// its name is the same on every one.
+const double kSeismicHeaderToField = 28.0;
+
+/// The blank between one section's last row and the next section's header.
+/// Tuned against the measured row height so that a section holding one field
+/// measures 142 px from its own header to the next header, the second number
+/// the UI pass set. test/seismic_screen_measure_test.dart prints both.
+const double kSeismicSectionGap = 53.0;
+
+/// The word the chip wears in each state.
+String _stateWord(bool blocked, bool refused, bool failed) {
+  if (blocked) return refused ? tr('the code refuses') : tr('not entered yet');
+  return failed ? tr('the code refuses') : tr('computed');
+}
+
+class SeismicScreen extends StatefulWidget {
+  const SeismicScreen({super.key, this.initial});
+
+  /// The inputs the page opens on, for a test or a render. Null is the screen
+  /// the engineer meets: every field empty.
+  final SeismicInput? initial;
+
+  @override
+  State<SeismicScreen> createState() => _SeismicScreenState();
+}
+
+class _SeismicScreenState extends State<SeismicScreen> {
+  String? _place;
+  final _ag = TextEditingController();
+  SpectralType? _type;
+  bool _coast = false;
+  bool _southOfSafaga = false;
+  SoilClass? _soil;
+  ImportanceGroup? _importance;
+  BuildingUse? _use;
+  StructuralSystem? _system;
+  DuctilityLevel? _ductility;
+  bool _flatSlab = false;
+  bool? _regularInPlan;
+  bool? _regularInElevation;
+  PeriodSource? _periodSource;
+  final _analysisPeriod = TextEditingController();
+  final _massRatio = TextEditingController();
+  final _planLength = TextEditingController();
+  final _planWidth = TextEditingController();
+  bool _baseIsolated = false;
+  bool _driftFixed = false;
+  final _friction = TextEditingController();
+  final _requiredOverturning = TextEditingController();
+  final _requiredSliding = TextEditingController();
+
+  final List<_StoreyEdit> _storeys = [_StoreyEdit()];
+
+  @override
+  void initState() {
+    super.initState();
+    // The project's own input first: the page opens on what he left it with.
+    // A test hands its input in instead, so a render can be a stated building.
+    final i =
+        widget.initial ??
+        decodeSeismicInput(
+          AppState.instance.project?.modules[kSeismicModule]?[kSeismicInputKey]
+              as String?,
+        );
+    if (i == null) return;
+    _place = i.place;
+    _ag.text = i.agG == null ? '' : _plain(i.agG!);
+    _type = i.spectralType;
+    _coast = i.nearMediterraneanCoast;
+    _southOfSafaga = i.southOfSafagaWithin40Km;
+    _soil = i.soil;
+    _importance = i.importance;
+    _use = i.use;
+    _system = i.system;
+    _ductility = i.ductility;
+    _flatSlab = i.flatSlabInSystem;
+    _regularInPlan = i.regularInPlan;
+    _regularInElevation = i.regularInElevation;
+    _periodSource = i.periodSource;
+    _analysisPeriod.text = i.analysisPeriodS == null
+        ? ''
+        : _plain(i.analysisPeriodS!);
+    _massRatio.text = i.participatingMassRatio == null
+        ? ''
+        : _plain(i.participatingMassRatio!);
+    _planLength.text = i.planLengthM == null ? '' : _plain(i.planLengthM!);
+    _planWidth.text = i.planWidthM == null ? '' : _plain(i.planWidthM!);
+    _baseIsolated = i.baseIsolated;
+    _driftFixed = i.driftLimitFixedElements;
+    _friction.text = i.frictionCoefficient == null
+        ? ''
+        : _plain(i.frictionCoefficient!);
+    _requiredOverturning.text = i.requiredOverturningFactor == null
+        ? ''
+        : _plain(i.requiredOverturningFactor!);
+    _requiredSliding.text = i.requiredSlidingFactor == null
+        ? ''
+        : _plain(i.requiredSlidingFactor!);
+    if (i.storeys.isNotEmpty) {
+      _storeys.clear();
+      for (final s in i.storeys) {
+        final e = _StoreyEdit();
+        e.height.text = _plain(s.heightM);
+        e.dead.text = _plain(s.deadKN);
+        e.live.text = _plain(s.liveKN);
+        e.drift.text = s.elasticDriftM == null ? '' : _plain(s.elasticDriftM!);
+        _storeys.add(e);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _ag,
+      _analysisPeriod,
+      _massRatio,
+      _planLength,
+      _planWidth,
+      _friction,
+      _requiredOverturning,
+      _requiredSliding,
+    ]) {
+      c.dispose();
+    }
+    for (final s in _storeys) {
+      s.dispose();
+    }
+    super.dispose();
+  }
+
+  static String _plain(double v) {
+    // A seeded value is written the way an engineer writes it, not with the
+    // four decimals of a printed number: 0.0018, not 0.00180000.
+    final s = v.toStringAsFixed(6);
+    return s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+  }
+
+  double? _num(TextEditingController c) => parseNumber(c.text);
+
+  /// A change the engineer made: redraw, and put the whole input in the
+  /// project so the page reopens on it and the report set can print it.
+  void _set(VoidCallback change) {
+    setState(change);
+    final p = AppState.instance.project;
+    if (p == null) return;
+    AppState.instance.touch(
+      kSeismicModule,
+      kSeismicInputKey,
+      encodeSeismicInput(_input()),
+    );
+  }
+
+  SeismicInput _input() => SeismicInput(
+    place: _place,
+    agG: _num(_ag),
+    spectralType: _type,
+    nearMediterraneanCoast: _coast,
+    southOfSafagaWithin40Km: _southOfSafaga,
+    soil: _soil,
+    importance: _importance,
+    use: _use,
+    system: _system,
+    ductility: _ductility,
+    flatSlabInSystem: _flatSlab,
+    storeys: [
+      for (final s in _storeys)
+        if (s.complete) s.toStorey(),
+    ],
+    planLengthM: _num(_planLength),
+    planWidthM: _num(_planWidth),
+    regularInPlan: _regularInPlan,
+    regularInElevation: _regularInElevation,
+    periodSource: _periodSource ?? PeriodSource.codeFormula,
+    analysisPeriodS: _num(_analysisPeriod),
+    participatingMassRatio: _num(_massRatio),
+    baseIsolated: _baseIsolated,
+    frictionCoefficient: _num(_friction),
+    requiredOverturningFactor: _num(_requiredOverturning),
+    requiredSlidingFactor: _num(_requiredSliding),
+    driftLimitFixedElements: _driftFixed,
+  );
+
+  /// The questions the engine cannot ask because its own fields default: the
+  /// period's source, and a storey row the engineer started and left. A default
+  /// here is a number he did not choose, so the page asks instead.
+  List<SeismicGate> _screenGates() {
+    final gates = <SeismicGate>[];
+    if (_periodSource == null) {
+      gates.add(
+        SeismicGate(
+          clause: '8-b-2',
+          page: 'p.156',
+          printed: tr('Where the period comes from'),
+          message: tr(
+            'The period is either the code formula (B-1) or one from an '
+            'analysis, and the two give different T₁: 5.0 and 7.0 on R are '
+            'not the only place a wrong T₁ hides. Nothing is computed until '
+            'the source is chosen.',
+          ),
+          codeRefusal: false,
+        ),
+      );
+    }
+    for (var k = 0; k < _storeys.length; k++) {
+      final s = _storeys[k];
+      if (!s.partial) continue;
+      final missing = [
+        if (s.heightM == null) tr('the height'),
+        if (s.deadKN == null) tr('the dead load'),
+        if (s.liveKN == null) tr('the live load'),
+      ].join(tr(' and '));
+      gates.add(
+        SeismicGate(
+          clause: '8-7-1',
+          page: 'p.134',
+          printed: tr('The storeys and their loads'),
+          message: trf('Storey {0} is started and its {1} is not entered.', [
+            '${k + 1}',
+            missing,
+          ]),
+          codeRefusal: false,
+        ),
+      );
+    }
+    return gates;
+  }
+
+  Future<void> _pickPlace() async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.palette.card,
+      builder: (_) => _PlaceSheet(selected: _place),
+    );
+    if (chosen == null) return;
+    _set(() => _place = chosen.isEmpty ? null : chosen);
+  }
+
+  void _addStorey() => _set(() => _storeys.add(_StoreyEdit()));
+
+  void _removeStorey(int index) => _set(() {
+    _storeys.removeAt(index).dispose();
+    if (_storeys.isEmpty) _storeys.add(_StoreyEdit());
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final report = SeismicActions.run(_input());
+    final gates = <SeismicGate>[...report.gates, ..._screenGates()];
+    final blocked = gates.isNotEmpty;
+    final refused = gates.any((g) => g.codeRefusal);
+    final failed = report.status == SeismicStatus.failed;
+    final values = blocked ? null : report.values;
+    final word = _stateWord(blocked, refused, failed);
+    final colour = blocked
+        ? (refused ? p.fail : p.review)
+        : (failed ? p.fail : p.pass);
+
+    return SheetScaffold(
+      title: tr('Seismic'),
+      subtitle: tr('ECP 201 · chapter 8'),
+      stateWord: word,
+      stateColor: colour,
+      stateHint: blocked
+          ? (refused
+                ? tr('The chapter does not permit this building or this method')
+                : tr('A question above is still open, so nothing under it ran'))
+          : (failed
+                ? tr('A check the chapter requires does not pass')
+                : tr('Every number below names its clause and its page')),
+      tabs: [tr('SEISMIC')],
+      tabIndex: 0,
+      onTab: (_) {},
+      footer: 'غير مُتحقَّق منه — لا يُستخدم في تصميم نهائي',
+      children: [
+        _AnswerStrip(values: values, colour: colour, word: word),
+        const SizedBox(height: 12),
+        _Line(
+          text: blocked
+              ? (refused
+                    ? trf('Stopped here: {0} — {1} {2}', [
+                        gates.first.printed,
+                        sym(gates.first.clause),
+                        sym(gates.first.page),
+                      ])
+                    : trf('Next: {0} — {1} {2}', [
+                        gates.first.printed,
+                        sym(gates.first.clause),
+                        sym(gates.first.page),
+                      ]))
+              : (failed
+                    ? tr(
+                        'The chain is complete and a check below does not pass',
+                      )
+                    : tr(
+                        'The chain is complete: zone, spectrum, period, shear',
+                      )),
+          colour: blocked || failed ? colour : p.muted,
+        ),
+        if (blocked) ...[
+          SizedBox(height: kSeismicSectionGap),
+          _Section(
+            id: 'missing',
+            name: refused ? 'WHAT THE CODE REFUSES' : 'WHAT IS STILL MISSING',
+            trailing: '${gates.length}',
+            children: [for (final g in gates) _GateRow(gate: g)],
+          ),
+        ] else ...[
+          SizedBox(height: kSeismicSectionGap),
+          _Section(
+            id: 'chain',
+            name: 'THE CHAIN, STEP BY STEP',
+            trailing: 'ECP 201 · 8',
+            children: [
+              for (final row in seismicChainRows(report)) _Row(row: row),
+            ],
+          ),
+          SizedBox(height: kSeismicSectionGap),
+          _Section(
+            id: 'storeys',
+            name: 'THE STOREYS',
+            trailing: '8-18',
+            children: [
+              _StoreyTable(values: report.values!),
+              const SizedBox(height: 8),
+              for (final row in seismicStoreyRows(report)) _Row(row: row),
+            ],
+          ),
+          if (report.checks.isNotEmpty) ...[
+            SizedBox(height: kSeismicSectionGap),
+            _Section(
+              id: 'checks',
+              name: 'THE CHECKS',
+              trailing: '${report.checks.length}',
+              children: [
+                for (final c in report.checks)
+                  _Row(
+                    row: SeismicRow(
+                      label: seismicCheckLabel(c.key),
+                      value: seismicCheckValue(c),
+                      source: '${c.clause} · ${c.page}',
+                      note: c.text,
+                      kind: c.pass
+                          ? SeismicRowKind.value
+                          : SeismicRowKind.refused,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          if (report.notes.isNotEmpty) ...[
+            SizedBox(height: kSeismicSectionGap),
+            _Section(
+              id: 'notes',
+              name: 'ASSUMPTIONS ON THE RECORD',
+              trailing: '${report.notes.length}',
+              children: [for (final n in report.notes) _Note(text: n)],
+            ),
+          ],
+        ],
+        SizedBox(height: kSeismicSectionGap),
+        _Section(
+          id: 'site',
+          name: 'THE SITE AND THE GROUND',
+          trailing: sym('8-2 · 8-3'),
+          children: [
+            _PlaceField(
+              key: const ValueKey('field-site'),
+              label: tr('The place, table (8-2-b)'),
+              place: _place,
+              onTap: _pickPlace,
+              onClear: () => _set(() => _place = null),
+            ),
+            _Num(
+              key: const ValueKey('field-ag'),
+              label: tr('a_g from the map, figure 8-1'),
+              unit: 'g',
+              controller: _ag,
+              onChanged: (_) => _set(() {}),
+            ),
+            _Pick<SpectralType>(
+              label: tr('The spectrum type'),
+              options: SpectralType.values,
+              labelOf: (v) => v == SpectralType.type1
+                  ? tr('Type 1, the whole country')
+                  : tr('Type 2, the coast'),
+              selected: _type,
+              onPick: (v) => _set(() => _type = v),
+            ),
+            _Pick<SoilClass>(
+              label: tr('The soil class, table (8-3)'),
+              options: SoilClass.values,
+              // The letter alone: the field's own label already says what it
+              // is, and a chip that mixes Arabic with a Latin letter is a chip
+              // the bidi algorithm prints the wrong way round.
+              labelOf: (v) => v.name.toUpperCase(),
+              selected: _soil,
+              onPick: (v) => _set(() => _soil = v),
+            ),
+            _Flag(
+              label: tr('Within 40 km of the Mediterranean'),
+              on: _coast,
+              onTap: () => _set(() => _coast = !_coast),
+            ),
+            _Flag(
+              label: tr('South of Safaga, within 40 km'),
+              on: _southOfSafaga,
+              onTap: () => _set(() => _southOfSafaga = !_southOfSafaga),
+            ),
+          ],
+        ),
+        SizedBox(height: kSeismicSectionGap),
+        _Section(
+          id: 'building',
+          name: 'THE BUILDING',
+          trailing: sym('8-8 · 6-8'),
+          children: [
+            _Pick<ImportanceGroup>(
+              label: tr('Importance group, table (8-9)'),
+              options: ImportanceGroup.values,
+              labelOf: _roman,
+              selected: _importance,
+              onPick: (v) => _set(() => _importance = v),
+            ),
+            _Pick<BuildingUse>(
+              label: tr('The use, table (8-7)'),
+              options: BuildingUse.values,
+              labelOf: (v) => switch (v) {
+                BuildingUse.residential => tr('Residential'),
+                BuildingUse.general => tr('General'),
+                BuildingUse.longTerm => tr('Long-term loads'),
+              },
+              selected: _use,
+              onPick: (v) => _set(() => _use = v),
+            ),
+            _Pick<StructuralSystem>(
+              label: tr('The system, table (8-8)'),
+              options: StructuralSystem.values,
+              labelOf: (v) => v.label,
+              selected: _system,
+              onPick: (v) => _set(() {
+                _system = v;
+                if (!v.hasDuctilityLevels) _ductility = null;
+              }),
+            ),
+            if (_system != null && _system!.hasDuctilityLevels)
+              _Pick<DuctilityLevel>(
+                label: tr('Ductility, 6-8-2-1'),
+                options: DuctilityLevel.values,
+                labelOf: (v) => switch (v) {
+                  DuctilityLevel.adequate => tr('Adequate'),
+                  DuctilityLevel.limited => tr('Limited'),
+                  DuctilityLevel.belowLimited => tr('Below the limited rules'),
+                },
+                selected: _ductility,
+                onPick: (v) => _set(() => _ductility = v),
+              ),
+            _Flag(
+              label: tr('A flat slab inside the system'),
+              on: _flatSlab,
+              onTap: () => _set(() => _flatSlab = !_flatSlab),
+            ),
+            _Regular(
+              label: tr('Regular in plan, 8-6-3-2'),
+              value: _regularInPlan,
+              onPick: (v) => _set(() => _regularInPlan = v),
+            ),
+            _Regular(
+              label: tr('Regular in elevation, 8-6-3-3'),
+              value: _regularInElevation,
+              onPick: (v) => _set(() => _regularInElevation = v),
+            ),
+          ],
+        ),
+        SizedBox(height: kSeismicSectionGap),
+        _Section(
+          id: 'storeyInputs',
+          name: 'THE STOREYS AND THE PLAN',
+          trailing: '8-7-1',
+          children: [
+            for (var k = 0; k < _storeys.length; k++)
+              _StoreyFields(
+                key: ValueKey('storey-$k'),
+                index: k,
+                edit: _storeys[k],
+                onChanged: () => _set(() {}),
+                onRemove: _storeys.length == 1 ? null : () => _removeStorey(k),
+              ),
+            _AddStorey(onTap: _addStorey),
+            _Num(
+              label: tr('Plan length, L, along the force'),
+              unit: 'm',
+              controller: _planLength,
+              onChanged: (_) => _set(() {}),
+            ),
+            _Num(
+              label: tr('Plan width, B, the resisting lever'),
+              unit: 'm',
+              controller: _planWidth,
+              onChanged: (_) => _set(() {}),
+            ),
+          ],
+        ),
+        SizedBox(height: kSeismicSectionGap),
+        _Section(
+          id: 'period',
+          name: 'THE PERIOD',
+          trailing: '8-b',
+          children: [
+            _Pick<PeriodSource>(
+              label: tr('Where the period comes from'),
+              options: PeriodSource.values,
+              labelOf: (v) => v == PeriodSource.codeFormula
+                  ? tr('The code formula (B-1)')
+                  : tr('An analysis'),
+              selected: _periodSource,
+              onPick: (v) => _set(() => _periodSource = v),
+            ),
+            if (_periodSource == PeriodSource.analysis) ...[
+              _Num(
+                label: tr('The period from the analysis'),
+                unit: 's',
+                controller: _analysisPeriod,
+                onChanged: (_) => _set(() {}),
+              ),
+              _Num(
+                label: tr('The participating mass ratio'),
+                unit: '-',
+                controller: _massRatio,
+                onChanged: (_) => _set(() {}),
+              ),
+            ],
+          ],
+        ),
+        SizedBox(height: kSeismicSectionGap),
+        _Section(
+          id: 'factors',
+          name: 'THE CHECKS AND THE FACTORS',
+          trailing: '8-8',
+          children: [
+            _Flag(
+              label: tr('Base isolated or damped'),
+              on: _baseIsolated,
+              onTap: () => _set(() => _baseIsolated = !_baseIsolated),
+            ),
+            _Flag(
+              label: tr('Elements fixed so they cannot move'),
+              on: _driftFixed,
+              onTap: () => _set(() => _driftFixed = !_driftFixed),
+            ),
+            _Num(
+              label: tr('Friction coefficient, mu'),
+              unit: '-',
+              controller: _friction,
+              onChanged: (_) => _set(() {}),
+            ),
+            _Num(
+              label: tr('Required overturning factor'),
+              unit: '-',
+              controller: _requiredOverturning,
+              onChanged: (_) => _set(() {}),
+            ),
+            _Num(
+              label: tr('Required sliding factor'),
+              unit: '-',
+              controller: _requiredSliding,
+              onChanged: (_) => _set(() {}),
+            ),
+          ],
+        ),
+        SizedBox(height: kSeismicSectionGap),
+        _Section(
+          id: 'limits',
+          name: 'WHAT THE PAGE DOES NOT DO',
+          trailing: 'EVERY TIME',
+          children: [for (final r in seismicLimitRows()) _Row(row: r)],
+        ),
+      ],
+    );
+  }
+
+  static String _roman(ImportanceGroup g) => switch (g) {
+    ImportanceGroup.i => 'I',
+    ImportanceGroup.ii => 'II',
+    ImportanceGroup.iii => 'III',
+    ImportanceGroup.iv => 'IV',
+  };
+}
+
+/// The values the page exists to produce, at the top, before any panel: the
+/// base shear, the spectrum, the period, the stability coefficient, the design
+/// shear and the foundation's R. A value that is not computed is a dash, and
+/// the word above says why.
+class _AnswerStrip extends StatelessWidget {
+  const _AnswerStrip({
+    required this.values,
+    required this.colour,
+    required this.word,
+  });
+
+  final SeismicValues? values;
+  final Color colour;
+  final String word;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final v = values;
+    String cell(double? value, int places) =>
+        value == null ? '—' : value.toStringAsFixed(places);
+
+    // R is the most overloaded symbol in the chapter: the response factor the
+    // engineer chose (table 8-8) and the foundation's share of it (8-8-2-6)
+    // are two different numbers, and a tile labelled only 'R' shows the one
+    // nobody expects. Each gets its own name and its own symbol.
+    final cells = <(String, String, String)>[
+      (tr('Base shear'), 'F_b', cell(v?.baseShearKN, 1)),
+      (tr('Spectrum'), 'S_d', cell(v?.sdG, 4)),
+      (tr('Period'), 'T₁', cell(v?.periodS, 3)),
+      (tr('Stability'), 'θ', cell(v?.thetaMax, 3)),
+      (tr('Response factor'), 'R', cell(v?.r, 2)),
+      (tr('Foundation factor'), 'R_f', cell(v?.foundationR, 2)),
+    ];
+
+    return Container(
+      key: const ValueKey('answer-strip'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: p.fill.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.fill.withValues(alpha: 0.10)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('THE ANSWER'),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    letterSpacing: 1.6,
+                    color: p.muted,
+                  ),
+                ),
+              ),
+              Text(
+                word,
+                style: MTypeSheet.of(context).meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w800,
+                  color: colour,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var row = 0; row < 2; row++)
+            Padding(
+              padding: EdgeInsets.only(top: row == 0 ? 0 : 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var col = 0; col < 3; col++)
+                    Expanded(
+                      child: _Cell(
+                        label: cells[row * 3 + col].$1,
+                        symbol: cells[row * 3 + col].$2,
+                        value: cells[row * 3 + col].$3,
+                        colour: v == null ? p.mutedDeep : p.ink,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Cell extends StatelessWidget {
+  const _Cell({
+    required this.label,
+    required this.symbol,
+    required this.value,
+    required this.colour,
+  });
+
+  final String label, symbol, value;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            letterSpacing: 0.4,
+            color: p.muted,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Flexible(
+              child: Text(
+                value,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 17,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                  color: colour,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            const SizedBox(width: 3),
+            Text(
+              sym(symbol),
+              style: MTypeSheet.of(context).unit.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 8.5,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One line under the strip: the next question while the page is waiting, the
+/// state of the chain once it is not.
+class _Line extends StatelessWidget {
+  const _Line({required this.text, required this.colour});
+
+  final String text;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 3,
+          height: 13,
+          margin: const EdgeInsets.only(top: 2, right: 8),
+          color: colour.withValues(alpha: 0.7),
+        ),
+        Expanded(
+          child: Text(
+            text,
+            style: MTypeSheet.of(context).item.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10.5,
+              color: colour,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A section: its name, the same 28 px under it before the first field, and
+/// whatever it holds.
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.id,
+    required this.name,
+    this.trailing,
+    required this.children,
+  });
+
+  final String id, name;
+  final String? trailing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionLabel(name, trailing: trailing, key: ValueKey('sec-$id')),
+        const SizedBox(height: kSeismicHeaderToField - 13),
+        ...children,
+      ],
+    );
+  }
+}
+
+/// One row of the page: what it is, the number, the clause and page it came
+/// from, and the sentence that makes it checkable. A row with no number carries
+/// the reason instead, in the state's own word.
+class _Row extends StatelessWidget {
+  const _Row({required this.row});
+
+  final SeismicRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final tone = switch (row.kind) {
+      SeismicRowKind.value => p.ink,
+      SeismicRowKind.unset => p.review,
+      SeismicRowKind.refused => p.fail,
+      SeismicRowKind.notBuilt => p.mutedDeep,
+    };
+    final word = switch (row.kind) {
+      SeismicRowKind.value => row.value,
+      SeismicRowKind.unset => tr('not entered yet'),
+      SeismicRowKind.refused => tr('the code refuses'),
+      SeismicRowKind.notBuilt => tr('not implemented'),
+    };
+    final style = MTypeSheet.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  tr(row.label),
+                  style: style.item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: row.kind == SeismicRowKind.value ? p.inkSoft : tone,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  word,
+                  textAlign: TextAlign.right,
+                  style: style.value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: row.kind == SeismicRowKind.value ? 15 : 10.5,
+                    color: tone,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (row.source.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                row.source,
+                style: style.meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  color: p.mutedDeep,
+                ),
+              ),
+            ),
+          if (row.note.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                tr(row.note),
+                style: style.meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  height: 1.45,
+                  letterSpacing: 0,
+                  color: row.kind == SeismicRowKind.value ? p.mutedDeep : tone,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One gate: the clause that stopped the run, what it prints, and what the
+/// screen says with this run's numbers.
+class _GateRow extends StatelessWidget {
+  const _GateRow({required this.gate});
+
+  final SeismicGate gate;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final tone = gate.codeRefusal ? p.fail : p.review;
+    final style = MTypeSheet.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr(gate.printed),
+                  style: style.item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: p.inkSoft,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                gate.codeRefusal
+                    ? tr('the code refuses')
+                    : tr('not entered yet'),
+                style: style.meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontWeight: FontWeight.w800,
+                  color: tone,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${gate.clause} · ${gate.page}',
+            style: style.meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              color: p.mutedDeep,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            gate.message,
+            style: style.meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              height: 1.5,
+              letterSpacing: 0,
+              color: tone,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+      child: Text(
+        text,
+        style: MTypeSheet.of(context).meta.copyWith(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9,
+          height: 1.5,
+          letterSpacing: 0,
+          color: context.palette.mutedDeep,
+        ),
+      ),
+    );
+  }
+}
+
+/// The storey forces as the table the chapter prints: the level, its height,
+/// its weight, its own force, the shear below it and its stability
+/// coefficient.
+class _StoreyTable extends StatelessWidget {
+  const _StoreyTable({required this.values});
+
+  final SeismicValues values;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final style = MTypeSheet.of(context);
+    final head = style.meta.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 8.5,
+      color: p.muted,
+    );
+    final cell = style.meta.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 9.5,
+      letterSpacing: 0,
+      color: p.inkSoft,
+    );
+    final rows = values.forces;
+    return Container(
+      key: const ValueKey('storey-table'),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      decoration: BoxDecoration(
+        color: p.fill.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.fill.withValues(alpha: 0.08)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _cell(tr('Level'), head, 34),
+              _cell('z', head, 40),
+              _cell('W_i', head, 58),
+              _cell('F_i', head, 58),
+              _cell('V_i', head, 58),
+              _cell('θ', head, 40),
+            ],
+          ),
+          const SizedBox(height: 4),
+          for (final f in rows.reversed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Row(
+                children: [
+                  _cell('${f.level}', cell, 34),
+                  _cell(f.zM.toStringAsFixed(1), cell, 40),
+                  _cell(f.weightKN.toStringAsFixed(0), cell, 58),
+                  _cell(f.forceKN.toStringAsFixed(2), cell, 58),
+                  _cell(f.shearKN.toStringAsFixed(2), cell, 58),
+                  _cell(
+                    f.theta == null ? '—' : f.theta!.toStringAsFixed(3),
+                    cell,
+                    40,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(String text, TextStyle style, double width) => SizedBox(
+    width: width,
+    child: Text(text, style: style, maxLines: 1),
+  );
+}
+
+/// The place: a tap opens table (8-2-b), and what comes back is the city the
+/// table names or the governorate it names alone.
+class _PlaceField extends StatelessWidget {
+  const _PlaceField({
+    super.key,
+    required this.label,
+    required this.place,
+    required this.onTap,
+    required this.onClear,
+  });
+
+  final String label;
+  final String? place;
+  final VoidCallback onTap, onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final style = MTypeSheet.of(context);
+    final row = place == null ? null : seismicZoneOf(place!);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: style.item.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            place == null
+                ? tr('not chosen')
+                : (row == null
+                      ? '$place · ${tr('not in the table')}'
+                      : '${row.governorate} · ${tr('zone')} ${sym(row.zone)}'),
+            style: style.meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              letterSpacing: 0,
+              color: place == null ? p.review : p.mutedDeep,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              _chip(
+                context,
+                label: place == null ? tr('Pick a place') : tr('Change'),
+                onTap: onTap,
+              ),
+              if (place != null) ...[
+                const SizedBox(width: 6),
+                _chip(context, label: tr('Clear'), onTap: onClear),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(
+    BuildContext context, {
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: p.fill.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: p.fill.withValues(alpha: 0.14)),
+        ),
+        child: Text(
+          label,
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            color: p.inkSoft,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Table (8-2-b) as a list that can be searched, because 38 rows of Arabic
+/// governorates is not a wrap of chips on a phone.
+class _PlaceSheet extends StatefulWidget {
+  const _PlaceSheet({required this.selected});
+
+  final String? selected;
+
+  @override
+  State<_PlaceSheet> createState() => _PlaceSheetState();
+}
+
+class _PlaceSheetState extends State<_PlaceSheet> {
+  final _filter = TextEditingController();
+
+  @override
+  void dispose() {
+    _filter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final q = _filter.text.trim();
+    final rows = kSeismicZones
+        .where(
+          (r) =>
+              q.isEmpty ||
+              r.governorate.contains(q) ||
+              (r.city ?? '').contains(q) ||
+              r.zone == q,
+        )
+        .toList();
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 14,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 14,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr('Table (8-2-b) p.119: the zone of each place'),
+              style: MTypeSheet.of(context).item.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                color: p.ink,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _filter,
+              onChanged: (_) => setState(() {}),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 13,
+                color: p.ink,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: tr('Search a governorate or a city'),
+                hintStyle: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 12,
+                  color: p.muted,
+                ),
+                filled: true,
+                fillColor: p.fill.withValues(alpha: 0.05),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: rows.length,
+                itemBuilder: (_, k) {
+                  final r = rows[k];
+                  final value = r.city ?? r.governorate;
+                  final chosen = value == widget.selected;
+                  return InkWell(
+                    onTap: () => Navigator.of(context).pop(value),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: p.fill.withValues(alpha: 0.07),
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  value,
+                                  style: MTypeSheet.of(context).item.copyWith(
+                                    fontFamily: 'Manrope',
+                                    fontFamilyFallback: const [
+                                      'NotoSansArabic',
+                                    ],
+                                    color: chosen ? p.brand : p.ink,
+                                  ),
+                                ),
+                                if (r.city != null)
+                                  Text(
+                                    r.governorate,
+                                    style: MTypeSheet.of(context).meta.copyWith(
+                                      fontFamily: 'Manrope',
+                                      fontFamilyFallback: const [
+                                        'NotoSansArabic',
+                                      ],
+                                      color: p.mutedDeep,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '${tr('zone')} ${r.zone}',
+                            style: MTypeSheet.of(context).meta.copyWith(
+                              fontFamily: 'Manrope',
+                              fontFamilyFallback: const ['NotoSansArabic'],
+                              color: p.inkSoft,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One number the engineer types. Empty means not entered, and the row says so
+/// rather than showing a zero.
+class _Num extends StatelessWidget {
+  const _Num({
+    super.key,
+    required this.label,
+    required this.unit,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final String label, unit;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final empty = controller.text.trim().isEmpty;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: MTypeSheet.of(context).item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  empty ? tr('not entered') : sym(unit),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: empty ? p.review : p.mutedDeep,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 96,
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              textAlign: TextAlign.right,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: MTypeSheet.of(context).value.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 15,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 8,
+                ),
+                filled: true,
+                fillColor: p.fill.withValues(alpha: 0.05),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: empty
+                        ? p.review.withValues(alpha: 0.45)
+                        : p.fill.withValues(alpha: 0.12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One choice out of a printed list. Nothing is selected until it is tapped.
+class _Pick<T> extends StatelessWidget {
+  const _Pick({
+    required this.label,
+    required this.options,
+    required this.labelOf,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final String label;
+  final List<T> options;
+  final String Function(T) labelOf;
+  final T? selected;
+  final ValueChanged<T> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: MTypeSheet.of(context).item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+              ),
+              if (selected == null)
+                Text(
+                  tr('not chosen'),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: p.review,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final o in options)
+                GestureDetector(
+                  onTap: () => onPick(o),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: o == selected
+                          ? p.brand.withValues(alpha: 0.18)
+                          : p.fill.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: o == selected
+                            ? p.brand
+                            : p.fill.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: Text(
+                      tr(labelOf(o)),
+                      style: MTypeSheet.of(context).meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        color: o == selected ? p.brand : p.inkSoft,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Regular or irregular: a question with no answer until the engineer answers
+/// it, because unknown is not regular.
+class _Regular extends StatelessWidget {
+  const _Regular({
+    required this.label,
+    required this.value,
+    required this.onPick,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: MTypeSheet.of(context).item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+              ),
+              if (value == null)
+                Text(
+                  tr('not chosen'),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: p.review,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (final v in [true, false])
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: GestureDetector(
+                    onTap: () => onPick(v),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: value == v
+                            ? p.brand.withValues(alpha: 0.18)
+                            : p.fill.withValues(alpha: 0.04),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: value == v
+                              ? p.brand
+                              : p.fill.withValues(alpha: 0.14),
+                        ),
+                      ),
+                      child: Text(
+                        v ? tr('Regular') : tr('Irregular'),
+                        style: MTypeSheet.of(context).meta.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          color: value == v ? p.brand : p.inkSoft,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A yes or no the engineer sets, off until they set it.
+class _Flag extends StatelessWidget {
+  const _Flag({required this.label, required this.on, required this.onTap});
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
+        child: Row(
+          children: [
+            Icon(
+              on ? Icons.check_box_outlined : Icons.check_box_outline_blank,
+              size: 18,
+              color: on ? p.brand : p.mutedDeep,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                style: MTypeSheet.of(context).item.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One storey: its height, its dead and live load and the elastic drift the
+/// analysis gave it. The drift is the one the engine cannot compute, so it is
+/// printed as a question rather than a zero.
+class _StoreyFields extends StatelessWidget {
+  const _StoreyFields({
+    super.key,
+    required this.index,
+    required this.edit,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  final int index;
+  final _StoreyEdit edit;
+  final VoidCallback onChanged;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+      decoration: BoxDecoration(
+        color: p.fill.withValues(alpha: 0.025),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.fill.withValues(alpha: 0.08)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                '${tr('Storey')} ${index + 1}',
+                style: MTypeSheet.of(context).meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontWeight: FontWeight.w800,
+                  color: p.inkSoft,
+                ),
+              ),
+              const Spacer(),
+              if (onRemove != null)
+                GestureDetector(
+                  onTap: onRemove,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(Icons.close, size: 14, color: p.mutedDeep),
+                  ),
+                ),
+            ],
+          ),
+          _Num(
+            label: tr('Height of the storey'),
+            unit: 'm',
+            controller: edit.height,
+            onChanged: (_) => onChanged(),
+          ),
+          _Num(
+            label: tr('Dead load of the storey'),
+            unit: 'kN',
+            controller: edit.dead,
+            onChanged: (_) => onChanged(),
+          ),
+          _Num(
+            label: tr('Live load of the storey'),
+            unit: 'kN',
+            controller: edit.live,
+            onChanged: (_) => onChanged(),
+          ),
+          _Num(
+            label: tr('Elastic drift from the analysis'),
+            unit: 'm',
+            controller: edit.drift,
+            onChanged: (_) => onChanged(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddStorey extends StatelessWidget {
+  const _AddStorey({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(top: 2, bottom: 6),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: p.fill.withValues(alpha: 0.16)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add, size: 15, color: p.brand),
+            const SizedBox(width: 6),
+            Text(
+              tr('Another storey'),
+              style: MTypeSheet.of(context).meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                color: p.brand,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One storey's four fields, kept as controllers so a rebuild never loses what
+/// was typed.
+class _StoreyEdit {
+  final height = TextEditingController();
+  final dead = TextEditingController();
+  final live = TextEditingController();
+  final drift = TextEditingController();
+
+  void dispose() {
+    height.dispose();
+    dead.dispose();
+    live.dispose();
+    drift.dispose();
+  }
+
+  double? get heightM => parseNumber(height.text);
+  double? get deadKN => parseNumber(dead.text);
+  double? get liveKN => parseNumber(live.text);
+  double? get driftM => parseNumber(drift.text);
+
+  bool get empty =>
+      height.text.trim().isEmpty &&
+      dead.text.trim().isEmpty &&
+      live.text.trim().isEmpty &&
+      drift.text.trim().isEmpty;
+
+  bool get complete => heightM != null && deadKN != null && liveKN != null;
+
+  bool get partial => !empty && !complete;
+
+  SeismicStorey toStorey() => SeismicStorey(
+    heightM: heightM!,
+    deadKN: deadKN!,
+    liveKN: liveKN!,
+    elasticDriftM: driftM,
+  );
+}
