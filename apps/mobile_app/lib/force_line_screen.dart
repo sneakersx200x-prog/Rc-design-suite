@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'analysis/closed_form.dart';
 import 'analysis/line_shapes.dart';
 import 'analysis/line_solver.dart';
 import 'design/force_line_painters.dart';
@@ -44,11 +45,11 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     LineSolution? solved;
     String? refusal;
     try {
-      final memberLoad = loadOn(shape, load, shape.path.first, tr: tr);
-      if (memberLoad == null) {
+      final memberLoads = _loadsFor(shape, load);
+      if (memberLoads.isEmpty) {
         refusal = tr('A truss carries its load at a joint, not between two joints. Move the load to a joint.');
       } else {
-        solved = solveLineModel(shape.model.withLoads([memberLoad]));
+        solved = solveLineModel(shape.model.withLoads(memberLoads));
       }
     } on UnstableStructure catch (e) {
       refusal = trf('Unstable: {0}', [e.toString()]);
@@ -73,10 +74,27 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           _refusalCard(refusal),
         ] else if (solved != null) ...[
           const SizedBox(height: 16),
-          if (_tab == 0) ..._diagramPanels(shape, solved) else ..._influencePanels(shape, solved, load, sectionM),
+          if (_tab == 0)
+            ..._diagramPanels(shape, solved, load)
+          else
+            ..._influencePanels(shape, solved, load, sectionM),
         ],
       ],
     );
+  }
+
+  /// A uniform load is a load on the line, so it covers every span of it: a
+  /// continuous beam carrying its own load is not a beam loaded on one span.
+  /// The other three are on one member, where the user put them.
+  List<MemberLoad> _loadsFor(LineShape shape, ShapeLoad load) {
+    if (load.kind == LoadKind.uniform) {
+      return [
+        for (final m in shape.path)
+          UniformLoad(member: m, fromM: 0, toM: shape.model.memberLength(m), kNPerM: load.kN),
+      ];
+    }
+    final one = loadOn(shape, load, shape.path.first, tr: tr);
+    return [if (one != null) one];
   }
 
   // A truss takes its load at a joint: the position snaps there instead of the
@@ -249,7 +267,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
   // The three diagrams
   // ---------------------------------------------------------------------------
 
-  List<Widget> _diagramPanels(LineShape shape, LineSolution solved) {
+  List<Widget> _diagramPanels(LineShape shape, LineSolution solved, ShapeLoad load) {
     final n = _alongPath(shape, solved, (s, m) => s.axial[m]);
     final q = _alongPath(shape, solved, (s, m) => s.shear[m]);
     final mm = _alongPath(shape, solved, (s, m) => s.moment[m]);
@@ -284,7 +302,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
               'diagram changes and at every extreme.'),
           style: MTypeSheet.of(context).unit.copyWith(height: 1.4)),
       const SizedBox(height: 14),
-      _verificationNote(),
+      _verificationBlock(shape, load, solved),
     ];
   }
 
@@ -357,38 +375,86 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
   }
 
 
-  /// What this engine was checked against, on the screen, where the other
-  /// screens carry their citations. The case named is the one that was
-  /// questioned: three equal spans, one point load at 0.6L in the first span,
-  /// worked out by hand from the three-moment equation.
-  Widget _verificationNote() {
+  /// What this engine was checked against, computed from the inputs that are on
+  /// the screen: the same load position, the same span, the same magnitude. A
+  /// block that quoted a case the screen was not showing would say "verified"
+  /// about something else, which is worse than saying nothing.
+  Widget _verificationBlock(LineShape shape, ShapeLoad load, LineSolution solved) {
     final t = MTypeSheet.of(context);
     final p = context.palette;
-    return Container(
-      key: const ValueKey('verification'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: p.fill.withValues(alpha: 0.04),
-        border: Border.all(color: p.hairline),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final check = closedFormCheck(shape, load, solved);
+    final span = shape.model.memberLength(shape.path.first);
+    final ratio = span == 0 ? 0.0 : load.atM / span;
+
+    Widget shell(List<Widget> children) => Container(
+          key: const ValueKey('verification'),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: p.fill.withValues(alpha: 0.04),
+            border: Border.all(color: p.hairline),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        );
+
+    if (check == null) {
+      return shell([
         Text(tr('VERIFIED AGAINST'), style: t.section),
         const SizedBox(height: 6),
         Text(
-            trf(
-                'Three equal spans of {0} m, one point load of {1} kN at 0.6L in the first span. '
-                'The three-moment equation worked by hand gives M at the second support {2} kN·m, '
-                'at the third {3}, and reactions {4} / {5} / {6} / {7} kN. This engine returns the same '
-                'numbers to 1e-6, and the moment under the load is {8} kN·m, not the simple beam\'s {9}.',
-                ['6.0', '100', '−61.44', '+15.36', '29.76', '83.04', '−15.36', '2.56', '107.14', '144.0']),
+            tr('No closed form on this screen covers this shape with this load, so nothing is claimed here. The engine is held by its own reference tests: the simple beam, the cantilever, the fixed-ended beam, two and three equal spans, and the reference triangle of an influence line.'),
             style: t.unit.copyWith(height: 1.45)),
-        const SizedBox(height: 6),
-        Text(
-            tr('A negative reaction is not a mistake: a continuous beam lifts at the far support when one span is loaded, and nothing in this model holds it down. A support that cannot hold down would need the beam re-solved without it.'),
-            style: t.unit.copyWith(height: 1.45)),
+      ]);
+    }
+
+    final agree = check.agrees;
+    return shell([
+      Row(children: [
+        Text(tr('VERIFIED AGAINST'), style: t.section),
+        const Spacer(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(
+            border: Border.all(color: agree ? p.pass : p.fail),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(agree ? tr('AGREES TO 1e-6') : trf('DISAGREES BY {0}', [check.maxDifference.toStringAsExponential(2)]),
+              style: t.unit.copyWith(color: agree ? p.pass : p.fail, fontWeight: FontWeight.w700)),
+        ),
       ]),
-    );
+      const SizedBox(height: 6),
+      Text(
+          trf('{0} · {1} kN · at {2} m ({3}L)', [
+            tr(check.caseKey),
+            load.kN.toStringAsFixed(0),
+            load.atM.toStringAsFixed(2),
+            ratio.toStringAsFixed(2),
+          ]),
+          style: t.item.copyWith(color: p.ink)),
+      const SizedBox(height: 2),
+      Text(check.expression, style: t.unit.copyWith(height: 1.4)),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(flex: 5, child: Text(tr('Quantity'), style: t.unit)),
+        Expanded(flex: 3, child: Text(tr('Closed form'), style: t.unit, textAlign: TextAlign.right)),
+        Expanded(flex: 3, child: Text(tr('This engine'), style: t.unit, textAlign: TextAlign.right)),
+      ]),
+      for (final row in check.rows)
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Row(children: [
+            Expanded(flex: 5, child: Text(tr(row.label), style: t.item)),
+            Expanded(
+                flex: 3,
+                child: Text(row.reference.toStringAsFixed(3),
+                    style: t.value.copyWith(fontSize: 12), textAlign: TextAlign.right)),
+            Expanded(
+                flex: 3,
+                child: Text(row.engine.toStringAsFixed(3),
+                    style: t.value.copyWith(fontSize: 12), textAlign: TextAlign.right)),
+          ]),
+        ),
+    ]);
   }
 
   // ---------------------------------------------------------------------------

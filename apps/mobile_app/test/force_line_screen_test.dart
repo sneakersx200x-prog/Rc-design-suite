@@ -41,7 +41,7 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<void> _pump(WidgetTester tester, Widget child, {Size size = const Size(360, 1400)}) async {
+Future<void> _pump(WidgetTester tester, Widget child, {Size size = const Size(360, 1750)}) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
