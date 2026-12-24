@@ -79,7 +79,7 @@ enum _Kind { key, text, contains, tooltip, fill, pick }
 class _Step {
   const _Step.key(this.value, {this.settle = true}) : kind = _Kind.key;
   const _Step.text(this.value, {this.settle = true}) : kind = _Kind.text;
-  const _Step.contains(this.value, {this.settle = true}) : kind = _Kind.contains;
+  const _Step.contains(this.value) : kind = _Kind.contains, settle = true;
   const _Step.tooltip(this.value, {this.settle = true}) : kind = _Kind.tooltip;
 
   /// Type a number into every field on the sheet that is up. The wall editor
