@@ -42,6 +42,7 @@ without a footer read is marked as not read rather than computed.
 | 8-7-3-2-4 | 139 | 164 | +25 | verification pass |
 | 8-7-3-3 | 139 | 164 | +25 | verification pass |
 | 8-7-3-5-1 | 143 | 168 | +25 | verification pass |
+| 8-7-3-5-2 | 145 | 170 | +25 | 24 December, from the image |
 | 8-7-4 | 146 | 171 | +25 | verification pass |
 | 8-8-2-2 | 150 | 175 | +25 | verification pass |
 | 8-8-2-4 | 151 | 176 | +25 | verification pass |
@@ -87,3 +88,91 @@ readings are not re-transcribed here: this file records where each number was
 read, and the two re-read on 24 December carry their images. A row with no image
 is a reading without a photograph, which is weaker than a photograph and is
 recorded as what it is.
+
+## 8-7-3-5-2, printed 145 (PDF 170), offset +25: the vertical component, read in full
+
+Read on the scan the user sent on 24 December, sha256
+`865118a1b4e279848daee6a6c953b5032e8e087e853db06a2c9d78ffa14ec284` - the same
+print this file was written from, so the page and the offset above are the ones
+already in the table. The footer of PDF 170 reads ١٤٥, PDF 169 reads ١٤٤ and PDF
+171 reads ١٤٦, so +25 is measured on this page and not carried over.
+
+The heading is «٨-٧-٣-٥-٢ المركبة الرأسية لأحمال الزلازل / Vertical Component of
+the Earthquake Action», and the clause is five items. Item 1, as printed:
+
+> ١- يجب أن تؤخذ المركبة الرأسية لأحمال الزلازل المعرفة في البند (٨-٤-٣-٢) في
+> حساب القوى على المنشآت في الحالات الآتية:
+> - جميع المنشآت في حالة ما إذا كانت المركبة الرأسية للعجلة الأرضية التصميمية
+>   (a_vg) أكبر من 0.25g.
+> - العناصر الأفقية وشبه الأفقية ذات بحور (٢٠.٠) متر أو أكثر.
+> - الكوابيل الأفقية وشبه الأفقية ذات البحور التي تزيد على ٥٠.٠ أمتار.
+> - الكمرات سابقة الإجهاد الأفقية وشبه الأفقية.
+> - الكمرات الحاملة للأعمدة (وذلك بالنسبة للمباني القائمة). أما المباني المستجدة،
+>   فيجب عمل الدراسات الخاصة في حالة السماح بعمل هذا النظام الإنشائي بها.
+> - المنشآت المعزولة زلزالياً (Base isolated structures).
+
+Item 2, the three combinations:
+
+> ٢- يتم تجميع تأثير المركبات الثلاث لأحمال الزلازل (باستثناء المنشآت المنفذة
+> بنظام الحوائط الحاملة من الطوب) كما يلي:
+> أ- E(Fx) + 0.30 E(Fy) + 0.30 E(Fz)
+> ب- 0.30 E(Fx) + E(Fy) + 0.30 E(Fz)
+> ج- 0.30 E(Fx) + 0.30 E(Fy) + E(Fz)
+> مع مراعاة أنه يجب أن تؤخذ إشارة كل مركبة في الاتجاه الأكبر تأثيراً على المنشأ.
+
+Items 3 and 4 say where the vertical effect is carried: the analysis may be a
+partial model of the structure holding only the elements under study, with the
+stiffness of their neighbours accounted for; and the vertical component is
+taken into account only for those elements and the members that support them
+directly.
+
+Item 5, as printed:
+
+> ٥- في حالة عمل تحليل غير إستاتيكي خطى للمنشأ non-linear static analysis فإنه
+> يمكن إهمال المركبة الرأسية للأحمال الناتجة عن الزلازل.
+
+### Three things a build can get wrong here
+
+**The gate is `a_vg > 0.25g`, not a fraction of the horizontal `a_g`.** The
+functions this module used to carry read table (8-5) as 0.45 or 0.90 of the
+horizontal acceleration. That is the size of the vertical acceleration; this
+item is the different question of whether it is large enough to be applied at
+all. A build that multiplies by 0.45 and stops has answered the second question
+with the first one's number.
+
+**The six cases are the only places the component applies.** Five of them are
+properties of the element - span of 20.0 m or more, a cantilever over 50.0 m,
+prestressed beams, beams carrying columns, base-isolated structures - and one
+is the acceleration gate. An element that is in none of them does not get a
+vertical component, whatever the spectrum says.
+
+**Two printed numbers are recorded as printed, not corrected.** «بحور (٢٠.٠)
+متر» and «التي تزيد على ٥٠.٠ أمتار» are what the page shows. A 50 m cantilever
+is a strange threshold for a load code, and if it is a typographical error of
+5.0 m the page does not say so; a build that needs the cantilever case has to
+ask rather than assume either reading. Item 5's Arabic («غير إستاتيكي خطى»,
+non-static linear) and its English gloss (`non-linear static analysis`) do not
+say the same thing either; both are on the page, and the discrepancy is the
+book's.
+
+**Ruling on that line, 24 December: the English decides.** The Arabic has the
+two words in the wrong order - «إستاتيكي غير خطى» is what the sentence means, and
+the printed English on the same line says it. So item 5 is read as: a non-linear
+static analysis may neglect the vertical component. The inversion is recorded
+here so that nobody after this reads the Arabic as printed and builds the
+opposite rule.
+
+**The two decimal numbers are recorded as printed and are not corrected.**
+«(٢٠.٠) متر» and «٥٠.٠ أمتار» are what the page shows, parenthesised decimal and
+all, and both are odd for a load code - a 50 m cantilever most of all. The build
+carries them as printed and shows them in the row; a reviewer decides whether
+the print is wrong. The engine's cantilever case carries `reviewNumber: true`
+for exactly this reason: the row says «الرقم المطبوع ٥٠.٠ م — راجعه» instead of
+choosing a smaller number.
+
+### What the module has for it
+
+Nothing. The vertical functions were removed from `seismic_engine.dart` on 24
+December because nothing called them, and the page says «مش منفّذ» under the
+vertical row. This reading is the caller's specification: a gate over the six
+cases, and the spectrum only behind it.

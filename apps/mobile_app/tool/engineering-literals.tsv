@@ -213,7 +213,7 @@ frame3d.dart	1.0	2	bare
 frame_actions_screen.dart	0.06	2	bare
 frame_actions_screen.dart	1.0	2	bare
 frame_diagrams.dart	9	1	bare
-frame_joint_checks.dart	0.40	1	code:ECP 203 6-8-2-3-2 (أ), printed p.6-87: the least side over the largest is not less than 0.40, so the limit is the shape of the section and not its area — but the page says «ويفضل ألا تقل نسبة البعد الأصغر إلى البعد الأكبر لقطاع العمود عن ٠.٤٠»: a preference, and the row prints a failure on it. Behaviour, not sourcing; the number is the page's.
+frame_joint_checks.dart	0.40	1	code:ECP 203 6-8-2-3-2 (أ), printed p.6-87: «ويفضل ألا تقل نسبة البعد الأصغر إلى البعد الأكبر لقطاع العمود عن ٠.٤٠». «يفضل» is a recommendation, so the row is advisory and never a failure, and it prints «توصية: يفضل ألا تقل عن 0.40» beside the two numbers
 frame_joint_checks.dart	20	2	code:ECP 203 6-8-2-3-2 (ب), printed p.6-87: the column depth along the beam is not less than 20 bar diameters, 20 x the largest bar passing through the joint
 frame_joint_checks.dart	200	1	code:ECP 203 6-8-2-2-3, printed p.6-84: over the rest of the height the spacing is twice s_o and never more than 200 mm
 frame_joint_checks.dart	200.0	1	code:ECP 203 6-8-2-2-3, printed p.6-84: the same 200 mm ceiling, taken as the governing limit where 2 s_o is the larger of the two
@@ -410,6 +410,7 @@ seismic_engine.dart	0.04	1	code:6-8-2-4 p.6-87: where N > 0.04 A_c f_cu the colu
 seismic_engine.dart	0.10	1	code:The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
 seismic_engine.dart	0.15	1	code:'فالمطلوب a_g من الخريطة أو مدينة من الجدول.',
 seismic_engine.dart	0.20	1	code:The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
+seismic_engine.dart	0.25	1	code:8-7-3-5-2 (١) p.145: «المركبة الرأسية للعجلة الأرضية التصميمية (a_vg) أكبر من 0.25g». It is the gate on whether the vertical component is applied at all, not the size of the acceleration; the size is table (8-5) p.124
 seismic_engine.dart	0.30	1	code:The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
 seismic_engine.dart	0.85	1	code:٥ — lambda, 8-7-3-2-2 p.137: 0.85 only for T1 ≤ 2 T_C and more than
 seismic_engine.dart	0.90	1	code:8-4-2-6 p.126: the period used in the design spectrum must carry more
@@ -418,8 +419,10 @@ seismic_engine.dart	1.2	1	code:printed: 'المعادلة (B-1) للمنشآت �
 seismic_engine.dart	1000.0	1	code:6-8-2-4 p.6-87: where N > 0.04 A_c f_cu the column
 seismic_engine.dart	2.0	4	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
 seismic_engine.dart	2.5	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
+seismic_engine.dart	20.0	1	code:8-7-3-5-2 (١) p.145: «العناصر الأفقية وشبه الأفقية ذات بحور (٢٠.٠) متر أو أكثر» — the printed parenthesised decimal, recorded as printed
 seismic_engine.dart	3.0	2	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
 seismic_engine.dart	4.0	2	code:No equation past 4 s (8-5 p.122, 8-14 p.125).
+seismic_engine.dart	50.0	1	code:8-7-3-5-2 (١) p.145: «الكوابيل الأفقية وشبه الأفقية ذات البحور التي تزيد على ٥٠.٠ أمتار» — 50.0 m as printed; odd for a load code and flagged for review, not corrected
 seismic_engine.dart	60.0	1	code:6-8-2-3 p.6-86: a flat slab inside a frame of adequate ductility is not
 seismic_screen.dart	22	1	bare
 slab_deflection.dart	0.37	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
