@@ -33,6 +33,230 @@
 6-8-3-2
 6-9-4
 6-9-4-2
+#   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed
+#   ص.٦-٩٦ (footer «٩٦-٦», PDF ٢٨٨) - precast columns by 1.4 A_g, precast walls
+#   by two ties of at least 45 kN each, and load-bearing precast walls of three
+#   storeys or more by 22 kN/m ties. ٦-٩-٥-٣ on printed ص.٦-٩٧ (footer «٩٧-٦»,
+#   PDF ٢٨٩) - different-material joints take relative stiffness, maximum
+#   strength and ductility into account. The parent 6-9-5 stays pending because
+#   its other two items were not read here.
+
+8-1-2
+8-4-1
+8-4-1-1
+8-4-2-1-3
+8-4-2-1-4
+8-4-2-2
+8-4-2-5
+8-4-2-6
+8-4-2-7
+8-6-3-2
+8-6-3-3
+8-7-1
+8-7-3
+8-7-3-2-1
+8-7-3-2-2
+8-7-3-2-4
+8-7-3-3
+8-7-3-5-1
+8-7-4
+8-8-2-2
+8-8-2-4
+8-8-2-6
+8-8-3-2
+3-2-1-1
+6-8-2-1
+6-8-2-3
+6-8-2-3-2
+
+# printed order - a number cited only to say what the print calls another
+#   clause. 203 prints this one with its groups reversed.
+2-1-1-2-3 | the printed number of clause 3-2-1-1 (203 pp.3-2 to 3-4)
+
+# workbook - copied from a cell in his workbook, not read from the code
+#   number | cell. A number here is the workbook's claim, not this
+#   repository's: it is not verified against the code and it must not be
+#   printed as if it were. The cell is the evidence and it is required.
+2-4-4-3-2-1 | المدخلات Inputs!A1878
+2-4-4-3-2-2 | المدخلات Inputs!A1891
+2-4-4-3-2-4 | المدخلات Inputs!A1926
+2-4-4-3-2-5 | المدخلات Inputs!A1947
+4-10 | الرئيسية Home!A109
+4-11 | الرئيسية Home!A110
+4-12 | الرئيسية Home!A110
+4-13 | الرئيسية Home!A110
+4-19 | المدخلات Inputs!I180
+4-2-1 | المدخلات Inputs!I526
+4-2-2 | المدخلات Inputs!I917
+4-2-2-1 | كاب خوازيق Pile Cap!B105
+4-2-2-2 | المدخلات Inputs!I1150
+4-2-3-2 | المدخلات Inputs!I340
+4-2-3-3 | المدخلات Inputs!I704
+4-2-4-1 | المدخلات Inputs!A908
+4-2-4-2 | كاب خوازيق Pile Cap!B169
+4-2-5-1 | المدخلات Inputs!I466
+4-2-5-3 | المدخلات Inputs!A380
+4-2-5-3-1 | الكمرات Beams!CJ50
+4-2-5-4 | المدخلات Inputs!A2161
+4-2-5-4-1 | المدخلات Inputs!C2162
+4-2-7-2 | كاب خوازيق Pile Cap!B157
+4-21 | المدخلات Inputs!I174
+4-24 | المدخلات Inputs!I162
+4-27 | المدخلات Inputs!I185
+4-28 | المدخلات Inputs!K284
+4-29 | المدخلات Inputs!I525
+4-3-1-4-2 | QA Test Register!J5478
+4-3-2 | الأعمدة Columns!A478
+4-3-4 | كاب خوازيق Pile Cap!A2
+4-30 | المدخلات Inputs!I187
+4-44 | المدخلات Inputs!I282
+4-46 | المدخلات Inputs!I276
+4-47 | المدخلات Inputs!I194
+4-50 | الرئيسية Home!A108
+4-51 | الرئيسية Home!A108
+4-52 | الرئيسية Home!A108
+4-53 | الرئيسية Home!A108
+4-56 | المدخلات Inputs!A870
+4-57 | المدخلات Inputs!B183
+4-58 | المدخلات Inputs!B186
+4-59 | المدخلات Inputs!A329
+4-61 | المدخلات Inputs!I189
+4-62 | المدخلات Inputs!I191
+4-63 | المدخلات Inputs!K217
+4-66 | المدخلات Inputs!A1709
+4-67 | المدخلات Inputs!A143
+4-68 | المدخلات Inputs!B391
+4-70 | المدخلات Inputs!I208
+4-72 | المدخلات Inputs!B437
+4-73 | المدخلات Inputs!B220
+4-74 | المدخلات Inputs!K217
+4-75 | المدخلات Inputs!I834
+4-76 | المدخلات Inputs!K217
+4-77 | المدخلات Inputs!B219
+4-78 | المدخلات Inputs!K444
+4-79 | المدخلات Inputs!I812
+4-80 | المدخلات Inputs!I222
+4-81 | الرئيسية Home!A109
+4-82 | الرئيسية Home!A110
+4-83 | المدخلات Inputs!A143
+4-84 | المدخلات Inputs!A143
+6-1-3-8 | الكمرات Beams!EG96
+6-12 | المدخلات Inputs!I1455
+6-12-1 | المدخلات Inputs!I2296
+6-14 | المدخلات Inputs!A727
+6-15 | المدخلات Inputs!I487
+6-2-1-1-1 | QA Test Register!J5641
+6-2-1-2 | المدخلات Inputs!I1333
+6-2-1-2-1 | المدخلات Inputs!I1339
+6-2-1-2-2 | المدخلات Inputs!I1344
+6-2-1-2-3 | المدخلات Inputs!A361
+6-2-1-3 | المدخلات Inputs!I1518
+6-2-1-3-1 | المدخلات Inputs!I1385
+6-2-1-3-2 | المدخلات Inputs!I1385
+6-2-1-5-2 | المدخلات Inputs!B1477
+6-2-2 | المدخلات Inputs!I1518
+6-2-2-1 | المدخلات Inputs!I1489
+6-2-2-2 | المدخلات Inputs!B1494
+6-2-2-3 | المدخلات Inputs!B1499
+6-2-2-4 | المدخلات Inputs!B1503
+6-2-2-5 | المدخلات Inputs!B1507
+6-2-5-6 | المدخلات Inputs!L285
+6-2-5-7-3 | المدخلات Inputs!I284
+6-20 | المدخلات Inputs!L285
+6-21 | المدخلات Inputs!L291
+6-23 | المدخلات Inputs!L285
+6-25 | المدخلات Inputs!I284
+6-27 | المدخلات Inputs!A1609
+6-3-1-2 | الكمرات Beams!EU7
+6-3-1-2-6 | البلاطات Slabs!CV23
+6-3-1-8 | المدخلات Inputs!L313
+6-30 | المدخلات Inputs!L295
+6-33 | المدخلات Inputs!I253
+6-38 | المدخلات Inputs!I264
+6-39 | المدخلات Inputs!B261
+6-4-2 | الرئيسية Home!A112
+6-4-3 | المدخلات Inputs!K543
+6-4-4 | QA Test Register!J5712
+6-4-5-2 | المدخلات Inputs!I2431
+6-4-6 | الرئيسية Home!A112
+6-4-7 | فحص هندسي Engineering QA!D105
+6-42 | الرئيسية Home!A112
+6-5-2-1-1 | QA Test Register!J5740
+6-5-2-1-1-1 | الرئيسية Home!A112
+6-5-2-1-2 | المدخلات Inputs!A296
+6-5-2-2 | المدخلات Inputs!I311
+6-5-3-6 | فحص هندسي Engineering QA!I1656
+6-54 | المدخلات Inputs!A727
+6-55 | المدخلات Inputs!A727
+6-56 | المدخلات Inputs!B310
+6-58 | الرئيسية Home!A112
+6-6-2 | المدخلات Inputs!I794
+6-60 | المدخلات Inputs!I741
+6-61 | الحوائط Walls!A21
+6-64 | المدخلات Inputs!I466
+6-7-1 | القواعد Footings!BG11
+6-7-1-1 | المدخلات Inputs!I2046
+6-7-1-2 | المدخلات Inputs!I2018
+6-7-2 | المدخلات Inputs!A346
+6-7-2-2-6 | قاعدة مشتركة Combined Footing!B230
+6-7-2-3-1 | المدخلات Inputs!I2018
+6-7-3-2 | Formula Audit!C791
+6-7-4 | كاب خوازيق Pile Cap!A2
+6-7-4-4 | كاب خوازيق Pile Cap!B157
+6-7-5 | كاب خوازيق Pile Cap!B216
+6-8-1-1 | المدخلات Inputs!I460
+6-8-3 | المدخلات Inputs!I453
+6-93 | المدخلات Inputs!I495
+7-3-3-1 | كاب خوازيق Pile Cap!B235
+7-3-7-1 | قاعدة مشتركة Combined Footing!B244
+
+# printed order - a number cited only to say what the print calls another
+#   clause. The 2025 book prints chapter-6 clauses with their groups reversed,
+#   so a comment that records the printed number is evidence about the print, not
+#   a clause to be read. Format: number | what it is.
+6-8-4-1 | the printed number of clause 6-8-3-4
+6-8-3-5 | the clause whose printed number is 6-8-4-3
+
+# absent - the app cites it and the 2025 print does not contain it. The reason is
+#   required: "not found" is not a finding, the nearest clause is.
+4-4-1 | the fourth chapter has no 4-4: the last clause of 4-2 is 4-2-4-5-4-2 p.4-59
+4-4-1-2 | the fourth chapter has no 4-4: 4-2 ends at 4-2-4-5-4-2 p.4-59, then 4-3 p.4-60
+4-4-1-3 | the fourth chapter has no 4-4: the deflection ratios are in 4-2; the nearest is 4-2-4-5-4-2
+4-2-5-4-7 | there is no 4-2-5: the nearest are 4-2-4-5-4-1 p.4-57 and 4-2-4-5-4-2 p.4-59
+6-1-3-6-10 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
+6-5-1-1 | 6-5-1 general is a single clause with no sub-clauses, p.6-58
+6-5-2-6-2 | 6-5-2 has only 6-5-2-1 under it
+6-8-1-3-1 | 6-8-1 has only 6-8-1-1 under it
+6-2-1-2-2-3 | six levels; the code has four. The nearest are 6-2-1-2-2 p.6-4 and 6-2-1-2-3 p.6-6
+6-2-3-1-2-2 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
+6-2-3-1-2-4 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
+
+# old edition - a number from an earlier print, with the number it became.
+6-11 | 6-6-2 p.6-70 (cl 6-6-1 refers to it as clause 6-11)
+8-1-2-6 | 6-3-1-8 p.6-38 (the workbook's mirrored number for the flange width)
+
+4-3-1-3
+4-2-4-5-4-1
+6-2-1-3-2
+6-2-1-3-4
+6-5-1
+6-5-2-6
+6-8-1
+# pending - cited by the app, not found in the workbook and not yet read against the code
+#   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
+
+4-3-1-3-2
+6-9-5
+#   6-9-5 «تصميم الوصلات ومناطق الارتكاز», printed ص.٦-٩٧ - footer «٩٧-٦»,
+#   PDF 289, read on the page ٢٤ ديسمبر. Items: 6-9-5-1 force transfer by
+#   grouted joints, shear keys, mechanical splices, bar splices, reinforced
+#   topping, or a combination, mechanical preferred with grouted joints or
+#   shear keys in buildings of three storeys or more; 6-9-5-2 capacity by
+#   analysis or test, and when shear is the primary load the print refers to
+#   بند (٤-٢-٢-٤) - NOT 4-2-4-2; 6-9-5-3 different materials take relative
+#   stiffness, maximum strength and ductility into account.
+6-9-5-1
+6-9-5-2
 6-9-5-3
 #   read on the page by this guide, ٢٤ ديسمبر: ٦-٩-٤ and ٦-٩-٤-٢ on printed
 #   ص.٦-٩٦ (footer «٩٦-٦», PDF ٢٨٨) - precast columns by 1.4 A_g, precast walls
