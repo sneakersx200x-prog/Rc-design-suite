@@ -708,10 +708,12 @@ ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
         'sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its '
         'grades has no bars to count. Enter them on the pile cap screen.',
         [
-          sym([
-            if (i.fcu == null) 'رتبة الخرسانة f_cu',
-            if (i.fy == null) 'رتبة الحديد f_y',
-          ].join(' · ')),
+          sym(
+            [
+              if (i.fcu == null) 'رتبة الخرسانة f_cu',
+              if (i.fy == null) 'رتبة الحديد f_y',
+            ].join(' · '),
+          ),
         ],
       ),
     ),

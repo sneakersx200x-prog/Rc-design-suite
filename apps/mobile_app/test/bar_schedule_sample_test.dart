@@ -32,7 +32,9 @@ void main() {
     FootingsProject.shared.setAllowableBearing(250);
   });
   setUp(() {
-    PileCapProject.shared.update(const PileCapInput(fcu: 30, fy: 400, thicknessMm: 1400));
+    PileCapProject.shared.update(
+      const PileCapInput(fcu: 30, fy: 400, thicknessMm: 1400),
+    );
     CombinedFootingProject.shared.update(
       const CombinedFootingInput(p1Kn: 1600),
     );

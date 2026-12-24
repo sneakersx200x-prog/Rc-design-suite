@@ -16,7 +16,10 @@ void main() {
   // 9 piles on the default fractions, centroid 0.5, sumD = 0.735 in each
   // direction. At P_s 1000 kN the axial share is 111.1 kN; M_s 0.5 kN m puts
   // 238.1 kN on the lightest pile, so pileLoadMinKn = -127.0 kN.
-  const uplift = PileCapInput(fcu: 30, fy: 400, puKn: 1400,
+  const uplift = PileCapInput(
+    fcu: 30,
+    fy: 400,
+    puKn: 1400,
     mxKnm: 3000,
     psKn: 1000,
     msXKnm: 2600,
@@ -69,12 +72,16 @@ void main() {
   });
 
   test('a zero ultimate moment needs no service moment', () {
-    final r = designPileCap(const PileCapInput(fcu: 30, fy: 400, psKn: 4000, mxKnm: 0))!;
+    final r = designPileCap(
+      const PileCapInput(fcu: 30, fy: 400, psKn: 4000, mxKnm: 0),
+    )!;
     expect(r.pileLoadMaxServiceKn, isNotNull);
   });
 
   test('a non-zero ultimate moment without its service one is unknown', () {
-    final r = designPileCap(const PileCapInput(fcu: 30, fy: 400, psKn: 4000, mxKnm: 0.7))!;
+    final r = designPileCap(
+      const PileCapInput(fcu: 30, fy: 400, psKn: 4000, mxKnm: 0.7),
+    )!;
     expect(r.pileLoadMaxServiceKn, isNull);
     expect(r.pileRatio, isNull);
     expect(

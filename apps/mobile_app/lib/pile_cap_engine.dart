@@ -58,6 +58,7 @@ class PileCapInput {
   });
 
   final double lengthMm, widthMm, thicknessMm, coverMm;
+
   /// The concrete and steel grades, from the project. Null when the project has
   /// not entered them, and then there is no design.
   final double? fcu;
@@ -353,7 +354,13 @@ class PileCapDesign {
     asY = _asRequired(momentY, i.lengthMm, flexureDepth);
     rMax = _rMax(i.fy!);
     muMaxX =
-        rMax * i.fcu! * i.widthMm * flexureDepth * flexureDepth / i.gammaC / 1e6;
+        rMax *
+        i.fcu! *
+        i.widthMm *
+        flexureDepth *
+        flexureDepth /
+        i.gammaC /
+        1e6;
     muMaxY =
         rMax *
         i.fcu! *

@@ -93,7 +93,10 @@ void main() {
         dMm: 200,
         qupKn: 400,
       );
-      expect(corner.design(const PunchConfig(fcu: 30))!.verdict, punchInteriorOnly);
+      expect(
+        corner.design(const PunchConfig(fcu: 30))!.verdict,
+        punchInteriorOnly,
+      );
     });
 
     test('an interior column with a blank M is never a pass', () {

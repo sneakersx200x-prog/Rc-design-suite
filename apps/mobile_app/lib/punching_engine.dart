@@ -63,9 +63,7 @@ class PunchConfig {
   final double betaCorner;
 
   /// What the block is missing, named one at a time.
-  List<String> get missing => [
-    if (fcu == null) 'the concrete grade f_cu',
-  ];
+  List<String> get missing => [if (fcu == null) 'the concrete grade f_cu'];
 
   double betaFor(int columnType) => switch (columnType) {
     1 => betaInterior,

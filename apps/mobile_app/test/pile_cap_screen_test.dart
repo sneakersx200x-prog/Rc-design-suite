@@ -74,9 +74,11 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    final before = designPileCap(const PileCapInput(fcu: 30, fy: 400))!.pileLoadMaxKn;
-    final after = designPileCap(const PileCapInput(fcu: 30, fy: 400).copyWith(puKn: 12000))!
+    final before = designPileCap(const PileCapInput(fcu: 30, fy: 400))!
         .pileLoadMaxKn;
+    final after = designPileCap(
+      const PileCapInput(fcu: 30, fy: 400).copyWith(puKn: 12000),
+    )!.pileLoadMaxKn;
     expect(after, greaterThan(before));
 
     // The redesign is what the cap tab now shows.

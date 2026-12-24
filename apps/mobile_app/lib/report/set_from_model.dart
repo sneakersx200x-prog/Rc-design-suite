@@ -17,7 +17,9 @@ import 'inputs_pdf.dart';
 import '../footing_engine.dart';
 import 'combined_footing_pdf.dart';
 import 'pile_cap_pdf.dart';
+
 import 'package:pdf/widgets.dart' as pw;
+
 import 'report_shell.dart';
 import '../pile_cap_engine.dart';
 import '../combined_footing_engine.dart';
@@ -374,7 +376,8 @@ SetPdfReport setForModel(
       // cap the project set but gave no grades for has no capacity and no
       // steel, and the set says so in the cap's place rather than leaving the
       // reader to notice a missing group.
-      if (pileCapIsSet() && PileCapDesign.tryFrom(PileCapProject.shared.input) == null)
+      if (pileCapIsSet() &&
+          PileCapDesign.tryFrom(PileCapProject.shared.input) == null)
         ReportMember(
           title: 'Pile cap',
           count: 1,
@@ -414,7 +417,8 @@ SetPdfReport setForModel(
             ),
           ],
         ),
-      if (pileCapIsSet() && PileCapDesign.tryFrom(PileCapProject.shared.input) != null)
+      if (pileCapIsSet() &&
+          PileCapDesign.tryFrom(PileCapProject.shared.input) != null)
         ReportMember(
           title: 'Pile cap',
           count: 3,

@@ -37,6 +37,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// numbers are the input, the engine is the calculation, and the screen says
   /// which of the two it is showing.
   final PileCapProject _project = PileCapProject.shared;
+
   /// The design, or null when the project has not given the cap its grades.
   late PileCapResult? _r = _project.design();
   int _tab = 0;
@@ -103,34 +104,34 @@ class _PileCapScreenState extends State<PileCapScreen> {
       stateColor: _tone,
       actions: [
         if (!_noGrades)
-        ExportPdfButton(
-          member: 'Pile cap',
-          project: AppState.instance.projectName,
-          build: (name, isDemo) => PileCapPdfReport(
-            projectName: name,
-            revision: 'A',
-            date: DateTime.now(),
-            design: PileCapDesign.tryFrom(input)!,
-            isDemo: isDemo,
-          ).build(),
-        ),
-        // The same cap as a DXF: plan with the piles and both mats, section
-        // with the thickness and the piles under it.
-        if (!_noGrades)
-        ExportDxfButton(
-          member: 'Pile cap',
-          project: AppState.instance.projectName,
-          build: (name, isDemo) async => dxfBytes(
-            PileCapDxf(
-              design: PileCapDesign.tryFrom(input)!,
-              name: 'PC1',
+          ExportPdfButton(
+            member: 'Pile cap',
+            project: AppState.instance.projectName,
+            build: (name, isDemo) => PileCapPdfReport(
               projectName: name,
               revision: 'A',
               date: DateTime.now(),
+              design: PileCapDesign.tryFrom(input)!,
               isDemo: isDemo,
             ).build(),
           ),
-        ),
+        // The same cap as a DXF: plan with the piles and both mats, section
+        // with the thickness and the piles under it.
+        if (!_noGrades)
+          ExportDxfButton(
+            member: 'Pile cap',
+            project: AppState.instance.projectName,
+            build: (name, isDemo) async => dxfBytes(
+              PileCapDxf(
+                design: PileCapDesign.tryFrom(input)!,
+                name: 'PC1',
+                projectName: name,
+                revision: 'A',
+                date: DateTime.now(),
+                isDemo: isDemo,
+              ).build(),
+            ),
+          ),
       ],
       tabs: const ['CHECKS', 'CAP', 'BARS', 'INPUTS'],
       tabIndex: _tab,

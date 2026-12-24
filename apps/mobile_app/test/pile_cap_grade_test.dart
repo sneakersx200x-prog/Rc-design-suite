@@ -25,12 +25,8 @@ void main() {
     });
 
     test('the grades it is given are the grades it computes in', () {
-      final at30 = PileCapDesign.tryFrom(
-        const PileCapInput(fcu: 30, fy: 400),
-      )!;
-      final at40 = PileCapDesign.tryFrom(
-        const PileCapInput(fcu: 40, fy: 400),
-      )!;
+      final at30 = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!;
+      final at40 = PileCapDesign.tryFrom(const PileCapInput(fcu: 40, fy: 400))!;
       // The punching capacity is a function of sqrt(fcu / gamma_c).
       expect(
         at40.qCupA / at30.qCupA,
@@ -40,12 +36,8 @@ void main() {
     });
 
     test('the steel grade the cap is given is the one it carries', () {
-      final d400 = PileCapDesign.tryFrom(
-        const PileCapInput(fcu: 30, fy: 400),
-      )!;
-      final d500 = PileCapDesign.tryFrom(
-        const PileCapInput(fcu: 30, fy: 500),
-      )!;
+      final d400 = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!;
+      final d500 = PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 500))!;
       // At this geometry the required steel is the clause minimum in both
       // grades, so the bars do not move: a higher f_y is not exploited here,
       // which is the safe direction, and it is the f_cu test above that shows
@@ -55,12 +47,14 @@ void main() {
       expect(d500.asRequiredX, d400.asRequiredX);
     });
 
-    test('a cap the project set but gave no grades for is refused, not counted',
-        () {
-      final row = noPileCapGradesSchedule(const PileCapInput());
-      expect(row.rows, hasLength(1));
-      expect(row.rows.single.cannotCount, contains('مش مدخلة'));
-      expect(row.rows.single.cannotCount, contains('f_cu'));
-    });
+    test(
+      'a cap the project set but gave no grades for is refused, not counted',
+      () {
+        final row = noPileCapGradesSchedule(const PileCapInput());
+        expect(row.rows, hasLength(1));
+        expect(row.rows.single.cannotCount, contains('مش مدخلة'));
+        expect(row.rows.single.cannotCount, contains('f_cu'));
+      },
+    );
   });
 }

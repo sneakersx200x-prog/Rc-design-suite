@@ -247,7 +247,8 @@ class _PunchingScreenState extends State<PunchingScreen> {
       if (_noGrade) ...[
         _verdictBox(
           punchNoFcu,
-          sub: 'The capacity is q_cup ~ sqrt(fcu / gamma_c), so it is a '
+          sub:
+              'The capacity is q_cup ~ sqrt(fcu / gamma_c), so it is a '
               'property of the concrete as much as of the column. Enter f_cu '
               'on the slab screen, beside f_y, and the block is computed; '
               'nothing here is a capacity until then.',

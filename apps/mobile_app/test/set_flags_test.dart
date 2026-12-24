@@ -33,7 +33,10 @@ void main() {
     // trap is proved rather than described: the reference test says "he set
     // this" about a cap carrying the starter numbers.
     expect(
-      identical(PileCapProject.shared.input, const PileCapInput(fcu: 30, fy: 400)),
+      identical(
+        PileCapProject.shared.input,
+        const PileCapInput(fcu: 30, fy: 400),
+      ),
       isFalse,
       reason: 'the old test would have called this cap his',
     );
@@ -73,7 +76,11 @@ void main() {
   });
 
   test('a project built on a cap of its own is set from the start', () {
-    expect(PileCapProject(input: PileCapInput(fcu: 30, fy: 400, pileCount: 4)).edited, isTrue);
+    expect(
+      PileCapProject(input: PileCapInput(fcu: 30, fy: 400, pileCount: 4))
+          .edited,
+      isTrue,
+    );
     expect(
       CombinedFootingProject(input: CombinedFootingInput()).edited,
       isTrue,

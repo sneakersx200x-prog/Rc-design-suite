@@ -35,7 +35,10 @@ Future<void> _shoot(WidgetTester t, String name) async {
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    const MaterialApp(debugShowCheckedModeBanner: false, home: PunchingScreen()),
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: PunchingScreen(),
+    ),
   );
   await t.pumpAndSettle();
   await expectLater(

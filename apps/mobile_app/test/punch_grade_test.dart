@@ -37,10 +37,7 @@ void main() {
       expect(at30, isNotNull);
       expect(at40, isNotNull);
       // q_cup ~ sqrt(fcu): 40 against 30 is sqrt(4/3) on every capacity term.
-      expect(
-        at40!.capacityKn / at30!.capacityKn,
-        closeTo(1.1547, 0.01),
-      );
+      expect(at40!.capacityKn / at30!.capacityKn, closeTo(1.1547, 0.01));
     });
 
     test('the betas stay the code\'s', () {
