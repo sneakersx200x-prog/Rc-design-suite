@@ -115,7 +115,7 @@ void main() {
       BuildingModel(),
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.first;
-    final s = columnElementSchedule(g);
+    final s = columnElementSchedule(g, fcu: 30, fy: 400);
     final main = s.rows[0];
     final links = s.rows[1];
     expect(main.count, g.barCount);
@@ -126,7 +126,7 @@ void main() {
     // where the reader cannot see which of the two it is.
     expect(main.cutMm, closeTo(g.groupHeightM * 1000, 1e-9));
     final splice = s.rows.firstWhere((r) => r.mark.endsWith('-LP'));
-    expect(splice.cutMm, closeTo(2 * columnSpliceMm(g.barDiaMm), 1e-9));
+    expect(splice.cutMm, closeTo(2 * columnSpliceMm(g.barDiaMm, fcu: 30, fy: 400)!, 1e-9));
     expect(splice.count, g.barCount);
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));

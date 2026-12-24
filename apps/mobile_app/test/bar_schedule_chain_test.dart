@@ -52,7 +52,7 @@ void main() {
     ).design.groups;
     expect(groups, isNotEmpty);
     for (final g in groups.take(6)) {
-      final s = columnElementSchedule(g);
+      final s = columnElementSchedule(g, fcu: 30, fy: 400);
       final main = s.rows.firstWhere((r) => r.mark.endsWith('-M'));
       expect(main.count, g.barCount, reason: '${g.code} main count');
       expect(main.diameterMm, g.barDiaMm, reason: '${g.code} main diameter');
