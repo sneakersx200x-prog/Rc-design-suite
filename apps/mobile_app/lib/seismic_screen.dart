@@ -15,11 +15,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
+import 'seismic_card.dart';
 import 'seismic_engine.dart';
+import 'seismic_project.dart';
 import 'seismic_zones.dart';
 
 /// A section header's top to the top of its first field, in pixels. The
@@ -37,20 +40,6 @@ const double kSeismicSectionGap = 53.0;
 String _stateWord(bool blocked, bool refused, bool failed) {
   if (blocked) return refused ? tr('the code refuses') : tr('not entered yet');
   return failed ? tr('the code refuses') : tr('computed');
-}
-
-enum _Kind {
-  /// A number from the engine.
-  value,
-
-  /// A question the engine asked and nobody answered.
-  unset,
-
-  /// The chapter forbids it.
-  refused,
-
-  /// The app does not carry it.
-  notBuilt,
 }
 
 class SeismicScreen extends StatefulWidget {
@@ -94,7 +83,14 @@ class _SeismicScreenState extends State<SeismicScreen> {
   @override
   void initState() {
     super.initState();
-    final i = widget.initial;
+    // The project's own input first: the page opens on what he left it with.
+    // A test hands its input in instead, so a render can be a stated building.
+    final i =
+        widget.initial ??
+        decodeSeismicInput(
+          AppState.instance.project?.modules[kSeismicModule]?[kSeismicInputKey]
+              as String?,
+        );
     if (i == null) return;
     _place = i.place;
     _ag.text = i.agG == null ? '' : _plain(i.agG!);
@@ -170,6 +166,19 @@ class _SeismicScreenState extends State<SeismicScreen> {
   }
 
   double? _num(TextEditingController c) => parseNumber(c.text);
+
+  /// A change the engineer made: redraw, and put the whole input in the
+  /// project so the page reopens on it and the report set can print it.
+  void _set(VoidCallback change) {
+    setState(change);
+    final p = AppState.instance.project;
+    if (p == null) return;
+    AppState.instance.touch(
+      kSeismicModule,
+      kSeismicInputKey,
+      encodeSeismicInput(_input()),
+    );
+  }
 
   SeismicInput _input() => SeismicInput(
     place: _place,
@@ -254,12 +263,12 @@ class _SeismicScreenState extends State<SeismicScreen> {
       builder: (_) => _PlaceSheet(selected: _place),
     );
     if (chosen == null) return;
-    setState(() => _place = chosen.isEmpty ? null : chosen);
+    _set(() => _place = chosen.isEmpty ? null : chosen);
   }
 
-  void _addStorey() => setState(() => _storeys.add(_StoreyEdit()));
+  void _addStorey() => _set(() => _storeys.add(_StoreyEdit()));
 
-  void _removeStorey(int index) => setState(() {
+  void _removeStorey(int index) => _set(() {
     _storeys.removeAt(index).dispose();
     if (_storeys.isEmpty) _storeys.add(_StoreyEdit());
   });
@@ -333,7 +342,9 @@ class _SeismicScreenState extends State<SeismicScreen> {
             id: 'chain',
             name: 'THE CHAIN, STEP BY STEP',
             trailing: 'ECP 201 · 8',
-            children: [for (final row in _chainRows(report)) _Row(row: row)],
+            children: [
+              for (final row in seismicChainRows(report)) _Row(row: row),
+            ],
           ),
           SizedBox(height: kSeismicSectionGap),
           _Section(
@@ -343,7 +354,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
             children: [
               _StoreyTable(values: report.values!),
               const SizedBox(height: 8),
-              for (final row in _storeyRows(report)) _Row(row: row),
+              for (final row in seismicStoreyRows(report)) _Row(row: row),
             ],
           ),
           if (report.checks.isNotEmpty) ...[
@@ -355,12 +366,14 @@ class _SeismicScreenState extends State<SeismicScreen> {
               children: [
                 for (final c in report.checks)
                   _Row(
-                    row: _RowData(
-                      label: _checkLabel(c.key),
-                      value: _checkValue(c),
+                    row: SeismicRow(
+                      label: seismicCheckLabel(c.key),
+                      value: seismicCheckValue(c),
                       source: '${c.clause} · ${c.page}',
                       note: c.text,
-                      kind: c.pass ? _Kind.value : _Kind.refused,
+                      kind: c.pass
+                          ? SeismicRowKind.value
+                          : SeismicRowKind.refused,
                     ),
                   ),
               ],
@@ -387,40 +400,43 @@ class _SeismicScreenState extends State<SeismicScreen> {
               label: tr('The place, table (8-2-b)'),
               place: _place,
               onTap: _pickPlace,
-              onClear: () => setState(() => _place = null),
+              onClear: () => _set(() => _place = null),
             ),
             _Num(
               key: const ValueKey('field-ag'),
               label: tr('a_g from the map, figure 8-1'),
               unit: 'g',
               controller: _ag,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _set(() {}),
             ),
             _Pick<SpectralType>(
               label: tr('The spectrum type'),
               options: SpectralType.values,
               labelOf: (v) => v == SpectralType.type1
-                  ? tr('Type (1), the whole country')
-                  : tr('Type (2), the coast'),
+                  ? tr('Type 1, the whole country')
+                  : tr('Type 2, the coast'),
               selected: _type,
-              onPick: (v) => setState(() => _type = v),
+              onPick: (v) => _set(() => _type = v),
             ),
             _Pick<SoilClass>(
               label: tr('The soil class, table (8-3)'),
               options: SoilClass.values,
-              labelOf: (v) => '${tr('Class')} ${v.name.toUpperCase()}',
+              // The letter alone: the field's own label already says what it
+              // is, and a chip that mixes Arabic with a Latin letter is a chip
+              // the bidi algorithm prints the wrong way round.
+              labelOf: (v) => v.name.toUpperCase(),
               selected: _soil,
-              onPick: (v) => setState(() => _soil = v),
+              onPick: (v) => _set(() => _soil = v),
             ),
             _Flag(
               label: tr('Within 40 km of the Mediterranean'),
               on: _coast,
-              onTap: () => setState(() => _coast = !_coast),
+              onTap: () => _set(() => _coast = !_coast),
             ),
             _Flag(
               label: tr('South of Safaga, within 40 km'),
               on: _southOfSafaga,
-              onTap: () => setState(() => _southOfSafaga = !_southOfSafaga),
+              onTap: () => _set(() => _southOfSafaga = !_southOfSafaga),
             ),
           ],
         ),
@@ -433,9 +449,9 @@ class _SeismicScreenState extends State<SeismicScreen> {
             _Pick<ImportanceGroup>(
               label: tr('Importance group, table (8-9)'),
               options: ImportanceGroup.values,
-              labelOf: (v) => '${tr('Group')} ${_roman(v)}',
+              labelOf: _roman,
               selected: _importance,
-              onPick: (v) => setState(() => _importance = v),
+              onPick: (v) => _set(() => _importance = v),
             ),
             _Pick<BuildingUse>(
               label: tr('The use, table (8-7)'),
@@ -446,14 +462,14 @@ class _SeismicScreenState extends State<SeismicScreen> {
                 BuildingUse.longTerm => tr('Long-term loads'),
               },
               selected: _use,
-              onPick: (v) => setState(() => _use = v),
+              onPick: (v) => _set(() => _use = v),
             ),
             _Pick<StructuralSystem>(
               label: tr('The system, table (8-8)'),
               options: StructuralSystem.values,
               labelOf: (v) => v.label,
               selected: _system,
-              onPick: (v) => setState(() {
+              onPick: (v) => _set(() {
                 _system = v;
                 if (!v.hasDuctilityLevels) _ductility = null;
               }),
@@ -468,22 +484,22 @@ class _SeismicScreenState extends State<SeismicScreen> {
                   DuctilityLevel.belowLimited => tr('Below the limited rules'),
                 },
                 selected: _ductility,
-                onPick: (v) => setState(() => _ductility = v),
+                onPick: (v) => _set(() => _ductility = v),
               ),
             _Flag(
               label: tr('A flat slab inside the system'),
               on: _flatSlab,
-              onTap: () => setState(() => _flatSlab = !_flatSlab),
+              onTap: () => _set(() => _flatSlab = !_flatSlab),
             ),
             _Regular(
               label: tr('Regular in plan, 8-6-3-2'),
               value: _regularInPlan,
-              onPick: (v) => setState(() => _regularInPlan = v),
+              onPick: (v) => _set(() => _regularInPlan = v),
             ),
             _Regular(
               label: tr('Regular in elevation, 8-6-3-3'),
               value: _regularInElevation,
-              onPick: (v) => setState(() => _regularInElevation = v),
+              onPick: (v) => _set(() => _regularInElevation = v),
             ),
           ],
         ),
@@ -498,7 +514,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
                 key: ValueKey('storey-$k'),
                 index: k,
                 edit: _storeys[k],
-                onChanged: () => setState(() {}),
+                onChanged: () => _set(() {}),
                 onRemove: _storeys.length == 1 ? null : () => _removeStorey(k),
               ),
             _AddStorey(onTap: _addStorey),
@@ -506,13 +522,13 @@ class _SeismicScreenState extends State<SeismicScreen> {
               label: tr('Plan length, L, along the force'),
               unit: 'm',
               controller: _planLength,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _set(() {}),
             ),
             _Num(
               label: tr('Plan width, B, the resisting lever'),
               unit: 'm',
               controller: _planWidth,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _set(() {}),
             ),
           ],
         ),
@@ -529,20 +545,20 @@ class _SeismicScreenState extends State<SeismicScreen> {
                   ? tr('The code formula (B-1)')
                   : tr('An analysis'),
               selected: _periodSource,
-              onPick: (v) => setState(() => _periodSource = v),
+              onPick: (v) => _set(() => _periodSource = v),
             ),
             if (_periodSource == PeriodSource.analysis) ...[
               _Num(
                 label: tr('The period from the analysis'),
                 unit: 's',
                 controller: _analysisPeriod,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _set(() {}),
               ),
               _Num(
                 label: tr('The participating mass ratio'),
                 unit: '-',
                 controller: _massRatio,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _set(() {}),
               ),
             ],
           ],
@@ -556,123 +572,39 @@ class _SeismicScreenState extends State<SeismicScreen> {
             _Flag(
               label: tr('Base isolated or damped'),
               on: _baseIsolated,
-              onTap: () => setState(() => _baseIsolated = !_baseIsolated),
+              onTap: () => _set(() => _baseIsolated = !_baseIsolated),
             ),
             _Flag(
               label: tr('Elements fixed so they cannot move'),
               on: _driftFixed,
-              onTap: () => setState(() => _driftFixed = !_driftFixed),
+              onTap: () => _set(() => _driftFixed = !_driftFixed),
             ),
             _Num(
               label: tr('Friction coefficient, mu'),
               unit: '-',
               controller: _friction,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _set(() {}),
             ),
             _Num(
               label: tr('Required overturning factor'),
               unit: '-',
               controller: _requiredOverturning,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _set(() {}),
             ),
             _Num(
               label: tr('Required sliding factor'),
               unit: '-',
               controller: _requiredSliding,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _set(() {}),
             ),
           ],
         ),
         SizedBox(height: kSeismicSectionGap),
-        const _Section(
+        _Section(
           id: 'limits',
           name: 'WHAT THE PAGE DOES NOT DO',
           trailing: 'EVERY TIME',
-          children: [
-            _Row(
-              row: _RowData(
-                label: 'Seismic actions on the foundations',
-                value: '',
-                source: '8-8-2-6 · p.152',
-                note:
-                    'No seismic force reaches a footing, a combined footing or '
-                    'a pile cap: the loads engine carries no seismic case, so '
-                    'those elements are designed on gravity alone. The '
-                    'combination exists in the engine and nothing feeds it.',
-                kind: _Kind.notBuilt,
-              ),
-            ),
-            _Row(
-              row: _RowData(
-                label: 'The vertical spectrum',
-                value: '',
-                source: '8-5 · p.124',
-                note:
-                    'The vertical spectrum has its own table, T_C 0.15 s and '
-                    'a factor of 3.0 against the horizontal 0.25-0.6 and 2.5. '
-                    'It is not computed on this page.',
-                kind: _Kind.notBuilt,
-              ),
-            ),
-            _Row(
-              row: _RowData(
-                label: 'The multimodal method',
-                value: '',
-                source: '8-7-3-3 · p.139',
-                note:
-                    'An irregular building is refused above, and the method '
-                    'the chapter sends it to is not implemented, so it gets no '
-                    'base shear here.',
-                kind: _Kind.notBuilt,
-              ),
-            ),
-            _Row(
-              row: _RowData(
-                label: 'The P-Delta analysis',
-                value: '',
-                source: '8-8-2-2 · p.151',
-                note:
-                    'When 0.20 < theta <= 0.30 the chapter asks for a '
-                    'second-order analysis. The module has P_tot and V_tot per '
-                    'storey; the second-order displacement is what is missing.',
-                kind: _Kind.notBuilt,
-              ),
-            ),
-            _Row(
-              row: _RowData(
-                label: 'The elastic drift',
-                value: '',
-                source: '8-7-4 · p.146',
-                note:
-                    'The module runs no analysis: d_e per storey is the '
-                    "engineer's number from his own model, and without it "
-                    'there is no theta and no drift check.',
-                kind: _Kind.notBuilt,
-              ),
-            ),
-            _Row(
-              row: _RowData(
-                label: 'The map of figure 8-1',
-                value: '',
-                source: '8-4-1 · p.118',
-                note:
-                    'The contours are not digitised. A place table (8-2-b) '
-                    'does not name needs a_g typed from the map.',
-                kind: _Kind.notBuilt,
-              ),
-            ),
-            _Row(
-              row: _RowData(
-                label: 'The element actions',
-                value: '',
-                source: '6-8-2-3 · p.6-86',
-                note:
-                    'The column moments, the joint capacity and the two '
-                    'directions are in the engine and on no screen yet.',
-                kind: _Kind.notBuilt,
-              ),
-            ),
-          ],
+          children: [for (final r in seismicLimitRows()) _Row(row: r)],
         ),
       ],
     );
@@ -683,240 +615,6 @@ class _SeismicScreenState extends State<SeismicScreen> {
     ImportanceGroup.ii => 'II',
     ImportanceGroup.iii => 'III',
     ImportanceGroup.iv => 'IV',
-  };
-
-  String _checkLabel(String key) => switch (key) {
-    'drift' => tr('The storey drift'),
-    'overturning' => tr('Overturning'),
-    'sliding' => tr('Sliding'),
-    _ => key,
-  };
-
-  String _checkValue(SeismicCheck c) {
-    // A drift is two lengths in millimetres, and the unit is written once so
-    // the pair stays on one line at 360.
-    final value = c.atLeast
-        ? c.value.toStringAsFixed(2)
-        : (c.value * 1000).toStringAsFixed(2);
-    final limit = c.atLeast
-        ? c.limit.toStringAsFixed(2)
-        : '${(c.limit * 1000).toStringAsFixed(2)} mm';
-    // One isolated run and one relation sign: "3.15 mm <= 22.50 mm" reads the
-    // same in both directions, and a pair separated by a slash does not.
-    return sym('$value ${c.atLeast ? '≥' : '≤'} $limit');
-  }
-
-  /// The chain, in the order it happens rather than the order the engine
-  /// appends its steps: the zone, the spectrum, the period, S_d, lambda, W, the
-  /// base shear, the distribution, theta and the foundation's R. Each row takes
-  /// its clause and page from the engine's own step, so a citation is written
-  /// once.
-  List<_RowData> _chainRows(SeismicReport report) {
-    final v = report.values!;
-    String cite(String key) {
-      for (final s in report.steps) {
-        if (s.key == key) return '${s.clause ?? ''} · ${s.page ?? ''}';
-      }
-      return '';
-    }
-
-    final rows = <_RowData>[
-      _RowData(
-        label: tr('The zone'),
-        value: sym(v.zone),
-        source: cite('zone'),
-        note: tr('Table (8-2-b) p.119'),
-      ),
-      _RowData(
-        label: tr('a_g'),
-        value: sym('${v.agG.toStringAsFixed(3)} g'),
-        source: '8-4-1-1 · p.116',
-        note: v.agFloored
-            ? trf('{0}: the floor of clause 8-4-2-1-4, a_g is not below it', [
-                sym('0.15 g'),
-              ])
-            : tr('Table (8-2-a) p.116'),
-      ),
-      _RowData(
-        label: tr('The spectrum factors'),
-        value: sym(
-          'S ${v.factors.s.toStringAsFixed(2)} · '
-          'T_C ${v.factors.tc.toStringAsFixed(2)} s',
-        ),
-        source: cite('spectrum'),
-        // One left-to-right run: five symbols separated by dots are a table,
-        // and a table reversed by the Arabic line around it reads as another
-        // table.
-        note: sym(
-          'T_B ${v.factors.tb.toStringAsFixed(2)} s · '
-          'T_D ${v.factors.td.toStringAsFixed(2)} s · '
-          'γ_I ${v.gammaI.toStringAsFixed(2)} · '
-          'ν ${v.nu.toStringAsFixed(2)} · '
-          'R ${v.r.toStringAsFixed(2)}',
-        ),
-      ),
-      _RowData(
-        label: tr('The period T₁'),
-        value: sym('${v.periodS.toStringAsFixed(4)} s'),
-        source: cite('t1'),
-        note: v.periodIsCodeFormula
-            ? tr('From (B-1): C_t × H^0.75, H from the top of the foundation')
-            : tr('From the analysis, under the 1.2 × (B-1) cap'),
-      ),
-      _RowData(
-        label: tr('The design spectrum S_d(T₁)'),
-        value: sym('${v.sdG.toStringAsFixed(4)} g'),
-        source: cite('sd'),
-        note: v.floorApplied
-            ? trf('Equation {0}, and the {1} floor governs it', [
-                sym('(${v.spectrumBranch})'),
-                sym('0.20 a_g γ_I'),
-              ])
-            : trf('Equation {0}', [sym('(${v.spectrumBranch})')]),
-      ),
-      _RowData(
-        label: tr('λ, the effective mass factor'),
-        value: v.lambda.toStringAsFixed(2),
-        source: cite('lambda'),
-        note: '',
-      ),
-      _RowData(
-        label: tr('The seismic weight W'),
-        value: sym('${v.weightKN.toStringAsFixed(1)} kN'),
-        source: cite('weight'),
-        note: tr(
-          'Table (8-7) p.134: D in full plus ψ_EI of L, storey by storey',
-        ),
-      ),
-      _RowData(
-        label: tr('The base shear F_b'),
-        value: sym('${v.baseShearKN.toStringAsFixed(2)} kN'),
-        source: cite('fb'),
-        note: trf(
-          'Equation {0}: S_d λ W, with S_d in g and no second division by g',
-          [sym('(8-16)')],
-        ),
-      ),
-      _RowData(
-        label: tr('The storey forces'),
-        value: sym(
-          'ΣF_i ${v.forces.fold<double>(0, (s, f) => s + f.forceKN).toStringAsFixed(2)} kN',
-        ),
-        source: cite('distribution'),
-        note: trf('Equation {0}: the distribution adds up to the base shear', [
-          sym('(8-18)'),
-        ]),
-      ),
-      _RowData(
-        label: tr('The stability coefficient θ'),
-        value: sym(v.thetaMax.toStringAsFixed(3)),
-        source: cite('theta'),
-        note: trf('{0} {1} · {2}{3}', [
-          tr('Storey'),
-          sym('${v.thetaLevel}'),
-          _bandText(v.thetaBand),
-          v.amplification == null
-              ? ''
-              : ' · ${sym('1/(1-θ) = ${v.amplification!.toStringAsFixed(3)}')}',
-        ]),
-      ),
-    ];
-    if (v.amplification != null) {
-      rows.add(
-        _RowData(
-          label: tr('The design base shear'),
-          value: sym('${v.designBaseShearKN.toStringAsFixed(2)} kN'),
-          source: '8-8-2-2 · p.151',
-          note: tr('Every seismic force multiplied by 1/(1-θ)'),
-        ),
-      );
-    }
-    rows.add(
-      _RowData(
-        label: tr('R for the foundation'),
-        value: sym(v.foundationR.toStringAsFixed(2)),
-        source: cite('foundation_r'),
-        note: trf('A pile takes {0}', [sym(v.pileR.toStringAsFixed(1))]),
-      ),
-    );
-    if (v.altTypeSdG != null) {
-      rows.add(
-        _RowData(
-          label: tr('The other type at T₁'),
-          value: sym('${v.altTypeSdG!.toStringAsFixed(4)} g'),
-          source: '8-4-2-1-3 · p.120',
-          note: tr(
-            'A coastal site is run on both types and the worse one governs',
-          ),
-        ),
-      );
-    }
-    return rows;
-  }
-
-  List<_RowData> _storeyRows(SeismicReport report) {
-    final v = report.values!;
-    final rows = <_RowData>[];
-    final top = v.forces.last;
-    if (top.eccentricityM > 0) {
-      rows.add(
-        _RowData(
-          label: tr('The accidental eccentricity'),
-          value: sym('${top.eccentricityM.toStringAsFixed(2)} m'),
-          source: '8-15 · p.135',
-          // One left-to-right run of symbols: a note that alternates Arabic
-          // words with two Latin runs is a note the bidi algorithm can put
-          // back to front, and this one is read by its symbols.
-          note: sym(
-            'e_ai = 0.05 L = ${top.eccentricityM.toStringAsFixed(2)} m · '
-            'M_ti = ${top.torsionKNm.toStringAsFixed(2)} kN·m',
-          ),
-        ),
-      );
-    } else {
-      rows.add(
-        const _RowData(
-          label: 'The accidental eccentricity',
-          value: '',
-          source: '8-15 · p.135',
-          note:
-              'Plan length L is not entered, so e_ai and the torsional '
-              'moment of every storey are not computed.',
-          kind: _Kind.unset,
-        ),
-      );
-    }
-    final drift = v.topDesignDriftM;
-    rows.add(
-      _RowData(
-        label: tr('The design drift d_r'),
-        value: drift == null
-            ? ''
-            : sym('${(drift * 1000).toStringAsFixed(2)} mm'),
-        source: '8-25 · p.146',
-        note: drift == null
-            ? tr('The elastic drift is not entered')
-            : sym(
-                'd_r = 0.7 R d_e = ${(drift * 1000).toStringAsFixed(2)} mm · '
-                'limit = ${((v.driftLimitM ?? 0) * 1000).toStringAsFixed(2)} mm',
-              ),
-        kind: drift == null ? _Kind.unset : _Kind.value,
-      ),
-    );
-    return rows;
-  }
-
-  static String _bandText(ThetaBand band) => switch (band) {
-    ThetaBand.neglected => tr(
-      'θ ≤ 0.10: the second-order effects are neglected',
-    ),
-    ThetaBand.amplify => tr(
-      '0.10 ≤ θ ≤ 0.20: the forces are multiplied by 1/(1-θ)',
-    ),
-    ThetaBand.pDeltaAnalysis => tr(
-      '0.20 < θ ≤ 0.30: a P-Delta analysis is required',
-    ),
-    ThetaBand.notPermitted => tr('θ > 0.30: not permitted'),
   };
 }
 
@@ -942,13 +640,17 @@ class _AnswerStrip extends StatelessWidget {
     String cell(double? value, int places) =>
         value == null ? '—' : value.toStringAsFixed(places);
 
+    // R is the most overloaded symbol in the chapter: the response factor the
+    // engineer chose (table 8-8) and the foundation's share of it (8-8-2-6)
+    // are two different numbers, and a tile labelled only 'R' shows the one
+    // nobody expects. Each gets its own name and its own symbol.
     final cells = <(String, String, String)>[
       (tr('Base shear'), 'F_b', cell(v?.baseShearKN, 1)),
       (tr('Spectrum'), 'S_d', cell(v?.sdG, 4)),
       (tr('Period'), 'T₁', cell(v?.periodS, 3)),
       (tr('Stability'), 'θ', cell(v?.thetaMax, 3)),
-      (tr('Design shear'), 'F_b,d', cell(v?.designBaseShearKN, 1)),
-      (tr('Foundation'), 'R', cell(v?.foundationR, 2)),
+      (tr('Response factor'), 'R', cell(v?.r, 2)),
+      (tr('Foundation factor'), 'R_f', cell(v?.foundationR, 2)),
     ];
 
     return Container(
@@ -1138,41 +840,28 @@ class _Section extends StatelessWidget {
   }
 }
 
-class _RowData {
-  const _RowData({
-    required this.label,
-    required this.value,
-    this.source = '',
-    this.note = '',
-    this.kind = _Kind.value,
-  });
-
-  final String label, value, source, note;
-  final _Kind kind;
-}
-
 /// One row of the page: what it is, the number, the clause and page it came
 /// from, and the sentence that makes it checkable. A row with no number carries
 /// the reason instead, in the state's own word.
 class _Row extends StatelessWidget {
   const _Row({required this.row});
 
-  final _RowData row;
+  final SeismicRow row;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final tone = switch (row.kind) {
-      _Kind.value => p.ink,
-      _Kind.unset => p.review,
-      _Kind.refused => p.fail,
-      _Kind.notBuilt => p.mutedDeep,
+      SeismicRowKind.value => p.ink,
+      SeismicRowKind.unset => p.review,
+      SeismicRowKind.refused => p.fail,
+      SeismicRowKind.notBuilt => p.mutedDeep,
     };
     final word = switch (row.kind) {
-      _Kind.value => row.value,
-      _Kind.unset => tr('not entered yet'),
-      _Kind.refused => tr('the code refuses'),
-      _Kind.notBuilt => tr('not implemented'),
+      SeismicRowKind.value => row.value,
+      SeismicRowKind.unset => tr('not entered yet'),
+      SeismicRowKind.refused => tr('the code refuses'),
+      SeismicRowKind.notBuilt => tr('not implemented'),
     };
     final style = MTypeSheet.of(context);
     return Padding(
@@ -1189,7 +878,7 @@ class _Row extends StatelessWidget {
                   style: style.item.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    color: row.kind == _Kind.value ? p.inkSoft : tone,
+                    color: row.kind == SeismicRowKind.value ? p.inkSoft : tone,
                   ),
                 ),
               ),
@@ -1201,7 +890,7 @@ class _Row extends StatelessWidget {
                   style: style.value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: row.kind == _Kind.value ? 15 : 10.5,
+                    fontSize: row.kind == SeismicRowKind.value ? 15 : 10.5,
                     color: tone,
                   ),
                 ),
@@ -1231,7 +920,7 @@ class _Row extends StatelessWidget {
                   fontSize: 9,
                   height: 1.45,
                   letterSpacing: 0,
-                  color: row.kind == _Kind.value ? p.mutedDeep : tone,
+                  color: row.kind == SeismicRowKind.value ? p.mutedDeep : tone,
                 ),
               ),
             ),

@@ -32,6 +32,9 @@ import '../schedule_engine.dart';
 import '../punching_engine.dart';
 import '../wall_engine.dart';
 import '../app_state.dart';
+import '../seismic_engine.dart';
+import '../seismic_project.dart';
+import 'seismic_pdf.dart';
 import '../cover_inputs.dart';
 
 /// The floor set for the project in the app: one document carrying a sheet for
@@ -91,6 +94,15 @@ SetPdfReport setForModel(
     date: date,
     isDemo: isDemo,
     members: [
+      // The seismic sheet first, beside the loads: it is the other half of the
+      // load the chapter gives the building. Absent when the page has not been
+      // filled, and the index says why rather than printing a sheet of nothing.
+      ...seismicMembers(
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
       ReportMember(
         title: 'Inputs and loads',
         count: 2,
@@ -519,3 +531,53 @@ TwoWayDesign? twoWayDesignFor(
     thicknessOverrideMm: slab.thicknessMm ?? model.slabThicknessM * 1000,
   );
 }
+/// The seismic sheet, or its absence. The input comes from the project, so the
+/// sheet prints what the page holds and not a second opinion: the same engine,
+/// the same rows, the same clause and page on every step.
+List<ReportMember> seismicMembers({
+  required String projectName,
+  required String revision,
+  required DateTime date,
+  required bool isDemo,
+}) {
+  final input = decodeSeismicInput(
+    AppState.instance.project?.modules[kSeismicModule]?[kSeismicInputKey]
+        as String?,
+  );
+  if (input == null) {
+    return const [
+      ReportMember(
+        title: 'Seismic',
+        count: 0,
+        absentReason:
+            'The seismic page has not been filled in this project: no zone, '
+            'no soil class, no storeys. Chapter 8 needs them before a base '
+            'shear exists.',
+      ),
+    ];
+  }
+  final report = SeismicActions.run(input);
+  return [
+    ReportMember(
+      title: 'Seismic',
+      count: SeismicPdfReport.sheetCount,
+      verdicts: [
+        report.values == null
+            ? 'NOT COMPUTED: ${report.gates.length} questions or refusals, '
+                  'named on the sheet with their clauses'
+            : 'ECP 201 chapter 8: F_b ${report.values!.baseShearKN.toStringAsFixed(2)} kN '
+                  'from zone ${report.values!.zone}, S_d '
+                  '${report.values!.sdG.toStringAsFixed(4)} g, theta '
+                  '${report.values!.thetaMax.toStringAsFixed(3)}',
+      ],
+      page: (f, doc, first, total) => SeismicPdfReport(
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+        report: report,
+      ).pages(f, doc, firstSheet: first, sheetCount: total),
+    ),
+  ];
+}
+

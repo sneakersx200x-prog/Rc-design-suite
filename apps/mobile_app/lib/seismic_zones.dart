@@ -18,9 +18,37 @@ class SeismicZoneEntry {
   /// governorate alone.
   final String? city;
 
-  /// '1' .. '5a' .. '5b' - the table prints six rows and calls them five
-  /// zones (table 8-2-a p.116).
+  /// The cell exactly as the table prints it: '1' .. '5a' .. '5b', and '3,2'
+  /// for the two governorates that hold more than one zone (p.119).
   final String zone;
+
+  /// The zones the cell names. One for most rows; two for الجيزة and
+  /// شمال سيناء, where the table prints «٣،٢» and leaves the choice inside the
+  /// governorate to the specific site.
+  List<String> get zones => [
+    for (final z in zone.split(','))
+      if (z.trim().isNotEmpty) z.trim(),
+  ];
+
+  /// True where the table prints more than one zone for the row.
+  bool get multiZone => zones.length > 1;
+
+  /// The design ground acceleration of this row in g, or null where a zone it
+  /// names has no value in table (8-2-a) p.116.
+  ///
+  /// A row that names two zones has no single value in the table. The
+  /// governing one - the higher - is taken, which is what clause 8-4-1-4
+  /// p.117 asks for ("designed on the maximum design ground acceleration"),
+  /// and the engine says so in a note every time it happens.
+  double? get agG {
+    double? highest;
+    for (final z in zones) {
+      final a = kZoneAg[z];
+      if (a == null) return null;
+      if (highest == null || a > highest) highest = a;
+    }
+    return highest;
+  }
 
   @override
   String toString() => '${city ?? governorate} - $zone';
@@ -100,7 +128,10 @@ SeismicZoneEntry? seismicZoneOf(String place) {
 /// table does not list it. Null is not zero: a place the table does not
 /// name is read from the map (figure 8-1 p.118), which this module does not
 /// digitise.
+///
+/// A row that names two zones answers with the governing one - see
+/// [SeismicZoneEntry.agG].
 double? seismicAgOf(String place) {
   final row = seismicZoneOf(place);
-  return row == null ? null : kZoneAg[row.zone];
+  return row?.agG;
 }
