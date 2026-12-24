@@ -144,6 +144,29 @@ def main():
             if _bad:
                 bad += 1
                 print('%s %s: status outside the set: %s' % (f, el.get('element'), sorted(set(map(str, _bad)))))
+            _ids = [st.get('id') or '' for st in el.get('steps', [])]
+            _keys = []
+            for _id in _ids:
+                _m = re.match(r'^%s-(\d{2})([A-Z]?)$'
+                              % re.escape(PREFIX.get(el.get('element')) or PREFIX.get(f.replace('-guide.json', ''), 'X')),
+                              _id)
+                if not _m:
+                    bad += 1
+                    print('%s %s: id %r is not PREFIX-NN' % (f, el.get('element'), _id))
+                    _keys.append(None)
+                else:
+                    _keys.append((int(_m.group(1)), _m.group(2) or ''))
+            _real = [k for k in _keys if k]
+            if len(set(_ids)) != len(_ids):
+                bad += 1
+                print('%s %s: duplicate id' % (f, el.get('element')))
+            if _real != sorted(_real):
+                bad += 1
+                print('%s %s: ids are not in card order: %s'
+                      % (f, el.get('element'), ' '.join(_ids)))
+            if _real and _real[0][0] != 1:
+                bad += 1
+                print('%s %s: the first id is not 01' % (f, el.get('element')))
             _c = Counter(_sts)
             if sum(_c.values()) != len(el.get('steps', [])):
                 bad += 1
@@ -226,11 +249,10 @@ def main():
                             break
                 _el = el.get('element')
                 _pref = PREFIX.get(_el) or PREFIX.get(f.replace('-guide.json', ''), 'X')
-                want = '%s-%02d' % (_pref, i)
-                if card.get('id') != want:
-                    bad += 1
-                    print('%s %s card %d: id %r should be %s'
-                          % (f, el.get('element'), i, card.get('id'), want))
+                # ids are checked as a sequence below, not against the card
+                # number: a sub-step (٥ب = WALL-05B) sits between two numbers,
+                # and renumbering twelve rows to insert one would break every
+                # reference to them.
                 ncell = re.sub(r'[\s.،]+', '', card.get('cell') or '')
                 ncheck = re.sub(r'[\s.،]+', '', card.get('check') or '')
                 if ncell and ncell == ncheck:
