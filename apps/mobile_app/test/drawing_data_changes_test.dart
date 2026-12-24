@@ -238,11 +238,15 @@ void main() {
     tester,
   ) async {
     Widget cap(double lengthMm, double widthMm, double puKn) {
+      // A fixed aggregate size is a test fixture, not a default: the engine
+      // has none (the project supplies it), and this test needs one number so
+      // two drawings differ by the thing under test and nothing else.
       const base = PileCapInput(
         fcu: 30,
         fy: 400,
         thicknessMm: 1400,
         coverMm: 75,
+        maxAggregateMm: 20,
       );
       final input = PileCapInput(
         fcu: base.fcu,
@@ -251,6 +255,7 @@ void main() {
         widthMm: widthMm,
         thicknessMm: base.thicknessMm,
         coverMm: base.coverMm,
+        maxAggregateMm: base.maxAggregateMm,
         puKn: puKn,
         mxKnm: 0,
         myKnm: 0,
@@ -285,6 +290,7 @@ void main() {
         widthMm: 2400,
         thicknessMm: thicknessMm,
         coverMm: 75,
+        maxAggregateMm: 20,
         puKn: puKn,
         mxKnm: 0,
         myKnm: 0,
