@@ -1030,12 +1030,12 @@ class _Hero extends StatelessWidget {
     final p = context.palette;
     final project = AppState.instance.project;
     final name = project?.name;
-    // The reference picture carries its own dimension annotations - 8.00 m and
-    // 10.00 m across the top, 6.50 m down the right - so the app's computed
-    // figures are drawn only over a picture he chose himself. Two numbers for
-    // one dimension is a card that contradicts itself, and his own photograph
-    // carries none.
-    final size = project?.imagePath == null ? null : _size(project);
+    // Drawn over every picture, the reference's included. The reference print
+    // does carry its own annotations, but at a tile's size they are a few
+    // pixels tall and read as texture, not as numbers; the app's are the ones
+    // he can read, and they are the project's own bays summed, not a picture's
+    // label.
+    final size = _size(project);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
