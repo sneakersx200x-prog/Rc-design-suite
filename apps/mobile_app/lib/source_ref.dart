@@ -40,6 +40,14 @@ enum SourceKind {
   /// A cell in his workbook: his own sheet's value, not a code value.
   workbook,
 
+  /// A value the project holds because the engineer typed it on this screen.
+  ///
+  /// Not the workbook: a cell letter says the number sits in a cell of his own
+  /// file, and a span typed on the slab screen sits nowhere. Not [office]
+  /// either: an office value is one this app chose. An input is a fifth state
+  /// of knowing, and it is the one the app is mostly made of.
+  entered,
+
   /// Nothing published stands behind it. This app chose it, and says so.
   office,
 }
@@ -86,6 +94,10 @@ class SourceRef {
          part: part,
        );
 
+  /// A value the engineer entered on this screen: the project's own input.
+  const SourceRef.entered(String what, {String note = ''})
+    : this._(SourceKind.entered, what, note: note);
+
   /// A cell in his workbook.
   const SourceRef.workbook(String cell, {String note = ''})
     : this._(SourceKind.workbook, cell, note: note);
@@ -111,6 +123,10 @@ class SourceRef {
   /// one the engineer must be able to spot without reading.
   bool get isOfficeValue => kind == SourceKind.office;
 
+  /// True for a value the project holds because he typed it. It is not a
+  /// source and must never be used as the answer to a missing one.
+  bool get isEntered => kind == SourceKind.entered;
+
   /// The short mark the screen prints beside the value: a symbol and a word, so
   /// the kinds are told apart by shape as well as by colour.
   String get badge {
@@ -125,6 +141,8 @@ class SourceRef {
         return '▣ book';
       case SourceKind.workbook:
         return '○ workbook';
+      case SourceKind.entered:
+        return '▷ entered';
       case SourceKind.office:
         return '◇ NO SOURCE';
     }
@@ -149,6 +167,8 @@ class SourceRef {
         return page.isEmpty ? reference : '$reference, p. $page';
       case SourceKind.workbook:
         return 'Workbook $reference';
+      case SourceKind.entered:
+        return 'مُدخل على الشاشة (entered on this screen)';
       case SourceKind.office:
         return 'NO SOURCE - office value: $reference';
     }
@@ -174,6 +194,8 @@ class SourceRef {
         return p.brand;
       case SourceKind.workbook:
         return p.mutedDeep;
+      case SourceKind.entered:
+        return p.ink;
       case SourceKind.office:
         return p.fail;
     }

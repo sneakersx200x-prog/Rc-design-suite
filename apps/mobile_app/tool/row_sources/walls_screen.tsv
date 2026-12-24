@@ -1,0 +1,34 @@
+# label	kind	reference
+# Generated from the screen's own _sources map, so the table and the code cannot disagree.
+t	workbook	C
+L	workbook	D
+H	workbook	E
+Lf	workbook	F
+bracing	workbook	G
+ρ	workbook	H
+k (6-56)	codeUnverified	6-56
+r = H / Lf	workbook	M
+k (6-54/55)	codeUnverified	6-54 / 6-55
+He	codeUnverified	6-56
+λ	codeUnverified	6-56
+λ limit	workbook	S
+slenderness	workbook	T
+Areq	codeUnverified	6-56
+As,min	code	6-5-2-2-1-2
+As,max	code	6-5-2-2-1-2
+As,max check	code	6-5-2-2-1-2
+capacity	codeUnverified	6-56
+utilisation	codeUnverified	6-56
+check	codeUnverified	6-56
+δ	code	6-37a
+Madd	code	6-37a
+Mi	codeUnverified	6-38 / 6-39
+emin	codeUnverified	6-4-3
+Md	codeUnverified	6-38 / 6-39
+z	codeUnverified	6-4-4
+As,prov	workbook	AJ
+Pb	codeUnverified	6-4-4
+Mcb	codeUnverified	6-4-4
+P0	codeUnverified	6-4-6
+Mcap	codeUnverified	6-4-4 / 6-4-6
+check	workbook	AQ

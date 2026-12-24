@@ -111,6 +111,10 @@ jobs:
       - name: citation checker selftest
         run: python3 tool/citecheck.py --selftest
 
+      - name: the rows that say where their number came from
+        run: |
+          python3 tool/row_sources.py --check lib/walls_screen.dart
+
       # lib/pending_clauses.dart is committed so a fresh clone compiles with no
       # manual step, and it is generated from tool/citations.txt so the two can
       # drift. This regenerates it and fails when the committed copy is not what
