@@ -233,9 +233,25 @@ class FootingDxf {
     // The drawing prints a bearing and a size, and neither was checked against
     // a seismic action: the same sentence the screen carries, wrapped for a
     // drawing that has one line per text entity.
+    // The note is longer than the column of rows above it. At the row size it
+    // ran past the last line of it and through the title rule at y = -2200:
+    // nine lines of 55 at 1.8 spacing reach -2542, and a drawing that prints a
+    // sentence across its own frame is a drawing a man cannot read. It is set
+    // smaller and tighter here, and measured so its last line lands above the
+    // rule rather than through it.
     at -= 40;
-    for (final line in seismicNoteLines()) {
-      row(line, size: 55);
+    final noteLines = seismicNoteLines();
+    const noteSize = 38.0;
+    const noteStep = 48.0;
+    const titleRuleY = -2200.0;
+    var noteY = at;
+    final noteBottom = noteY - (noteLines.length - 1) * noteStep;
+    if (noteBottom < titleRuleY + noteSize + 40) {
+      noteY = titleRuleY + noteSize + 40 + (noteLines.length - 1) * noteStep;
+    }
+    for (final line in noteLines) {
+      doc.text(line, x: x, y: noteY, heightMm: noteSize, layer: DxfLayers.text);
+      noteY -= noteStep;
     }
   }
 
