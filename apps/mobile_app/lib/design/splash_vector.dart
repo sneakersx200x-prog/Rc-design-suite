@@ -12,7 +12,6 @@ import '../l10n.dart';
 import '../ownership.dart';
 
 import 'hero_asset.dart';
-import 'iso_frame.dart';
 import 'tokens.dart';
 import '../app_identity.dart';
 
@@ -311,7 +310,11 @@ class _ActionState extends State<_Action> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ],
                 ),
               ),
