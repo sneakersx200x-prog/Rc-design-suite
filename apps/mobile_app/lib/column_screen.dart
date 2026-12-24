@@ -605,9 +605,54 @@ class _ColumnScreenState extends State<ColumnScreen> {
     );
   }
 
+  Widget _reasonLine(String text) => Text(
+    text,
+    textAlign: TextAlign.start,
+    textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+    style: TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 9.5,
+      height: 1.4,
+      color: context.palette.muted,
+    ),
+  );
+
   List<Widget> _groups() {
     final groups = design.groups;
+    final c = convergence;
     return [
+      // The reason a column needs review is not detail and does not live behind
+      // the "how was this computed" disclosure: it is why REVIEW is on the
+      // card. One line, the worst pair, and the building the design is for
+      // under it. The full list stays in the column's own tab.
+      if (c.cycles.isNotEmpty) ...[
+        _reasonLine(
+          trf(
+            '{0} alternates between {1} mm and {2} mm; the design did not '
+            'settle on one section.',
+            [
+              c.cycles.keys.first,
+              '${c.cycles[c.cycles.keys.first]!.$1}',
+              '${c.cycles[c.cycles.keys.first]!.$2}',
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+      ],
+      _reasonLine(
+        trf(
+          'Designed for {0} storeys: {1} m at the ground floor, {2} m '
+          'typical, cover {3} mm.',
+          [
+            '${_model.floors}',
+            _groundHeight.toStringAsFixed(2),
+            _typicalHeight.toStringAsFixed(2),
+            '${coverInputsFromAppState().column}',
+          ],
+        ),
+      ),
+      const SizedBox(height: 6),
       _notesRow(),
       if (_notesOpen) ...[
         const SizedBox(height: 6),
