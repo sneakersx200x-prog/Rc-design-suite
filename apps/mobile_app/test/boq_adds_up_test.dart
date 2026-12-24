@@ -29,7 +29,9 @@ BoqPdfReport _boq() {
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design,
     schedule: scheduleForModel(model),
-    pileCap: PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!,
+    pileCap: PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!,
     combined: CombinedFootingDesign.tryFrom(
       const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
     )!,

@@ -9,4 +9,4 @@ import 'package:astruct/pile_cap_engine.dart';
 
 /// 5200 square, 1500 thick, nine piles, on the grades the tests name.
 PileCapInput samplePileCapInput({double fcu = 30, double fy = 400}) =>
-    PileCapInput(fcu: fcu, fy: fy);
+    PileCapInput(fcu: fcu, fy: fy, maxAggregateMm: 20);

@@ -13,7 +13,9 @@ import 'package:astruct/design/tokens.dart' show SheetPalette;
 import 'package:astruct/pile_cap_engine.dart';
 
 void main() {
-  testWidgets('the pile cap in section, from the engine numbers', (tester) async {
+  testWidgets('the pile cap in section, from the engine numbers', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

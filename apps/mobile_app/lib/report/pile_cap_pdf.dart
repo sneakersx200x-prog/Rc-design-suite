@@ -557,7 +557,7 @@ class PileCapPdfReport {
             _f(d.spacingX - d.i.bottomBarMm, 1),
             'mm',
             'the floor is the greater of the bar and 1.5 x the 20 mm aggregate, '
-                '${_f(d.i.bottomBarMm > 1.5 * d.i.maxAggregateMm ? d.i.bottomBarMm : 1.5 * d.i.maxAggregateMm, 0)} mm; no maximum applies',
+                '${_f(d.i.bottomBarMm > 1.5 * d.i.maxAggregateMm! ? d.i.bottomBarMm : 1.5 * d.i.maxAggregateMm!, 0)} mm; no maximum applies',
             d.clearSpacingOk ? 'WITHIN' : 'REVIEW',
           ),
         ]),

@@ -357,7 +357,9 @@ void _foundationExports() {
         projectName: 'Villa Maadi / Block A',
         revision: 'B',
         date: DateTime(2026, 12, 22),
-        design: PileCapDesign.tryFrom(const PileCapInput(fcu: 30, fy: 400))!,
+        design: PileCapDesign.tryFrom(
+          const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+        )!,
         isDemo: false,
       ).build(),
       3,

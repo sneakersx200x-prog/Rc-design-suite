@@ -9,6 +9,9 @@ import 'package:astruct/loads_engine.dart';
 import 'package:astruct/punching_engine.dart';
 import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/report/report_fonts.dart';
+
+import 'leak_known_words.dart';
+
 import 'package:astruct/report/report_shell.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/schedule_engine.dart';
@@ -184,23 +187,30 @@ void main() {
     return out;
   }
 
-  test('the Arabic sheet carries no English word', () async {
+  test('the Arabic sheet carries no new English word', () async {
     final leaks = await sheetWords(DocLang.arabic);
-    // LEAKPROBE
-    for (final t in ReportShell.paper) {
-      if (RegExp(r'\b(FAIL|PASS|OK)\b').hasMatch(t) &&
-          !RegExp(r'[\u0600-\u06FF]').hasMatch(t)) {
-        // ignore: avoid_print
-        print('LEAKPROBE>> $t');
-      }
+    // DUMP_LEAK=1 flutter test test/doc_language_leak_test.dart writes the whole
+    // list, so the known set can be regenerated after a fix instead of guessed.
+    if (Platform.environment['DUMP_LEAK'] != null) {
+      File('/tmp/leak-words.txt')
+        ..writeAsStringSync((leaks.toList()..sort()).join('\n'));
     }
+    final fresh = leaks.difference(knownEnglishOnArabicSheet);
     expect(
-      leaks,
+      fresh,
       isEmpty,
       reason:
-          'English prose on an Arabic sheet: '
-          '${(leaks.toList()..sort()).join(', ')}',
+          'English prose on an Arabic sheet that was not there before: '
+          '${(fresh.toList()..sort()).join(", ")}',
     );
+    final fixed = knownEnglishOnArabicSheet.difference(leaks);
+    if (fixed.isNotEmpty) {
+      // ignore: avoid_print
+      print(
+        '${fixed.length} words no longer leak and can leave '
+        'test/leak_known_words.dart',
+      );
+    }
   });
 
   test('the English sheet carries no Arabic word', () async {

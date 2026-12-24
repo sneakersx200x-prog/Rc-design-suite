@@ -104,7 +104,7 @@ class EquationsTable {
           ),
         ]),
         pw.SizedBox(height: 6),
-        _notVerified(f, rows.where((r) => !r.isCode).toList()),
+        _notVerified(f, lang, rows.where((r) => !r.isCode).toList()),
       ],
     );
   }
@@ -115,11 +115,18 @@ class EquationsTable {
   );
 
   /// Every row whose law is not a printed clause, said out loud on the paper.
-  static pw.Widget _notVerified(ReportFonts f, List<EquationRow> rows) {
+  static pw.Widget _notVerified(
+    ReportFonts f,
+    String lang,
+    List<EquationRow> rows,
+  ) {
     if (rows.isEmpty) {
       return pw.Text(
-        'Every law on this sheet is a printed clause of ECP 203/2025, cited to '
-        'its page. Nothing here is an office rule.',
+        ReportShell.say(
+          lang,
+          'Every law on this sheet is a printed clause of ECP 203/2025, cited to '
+          'its page. Nothing here is an office rule.',
+        ),
         style: f.t(6.8, color: ReportShell.muted),
       );
     }
@@ -132,14 +139,18 @@ class EquationsTable {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            'NOT VERIFIED - NOT A CODE CLAUSE',
+            ReportShell.say(lang, 'NOT VERIFIED - NOT A CODE CLAUSE'),
             style: f.t(7.2, weight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 2),
           for (final r in rows)
             pw.Text(
-              '${r.symbol}: ${r.source}. The number is computed on a rule of this '
-              'office, not on a printed clause, and it is not to be cited as one.',
+              ReportShell.sayf(
+                lang,
+                '{0}: {1}. The number is computed on a rule of this office, not '
+                'on a printed clause, and it is not to be cited as one.',
+                [r.symbol, r.source],
+              ),
               style: f.t(6.6, color: ReportShell.muted),
             ),
         ],

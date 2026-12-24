@@ -9,6 +9,7 @@
 // The starter numbers are a nine-pile cap under a 600 column carrying 6000 kN,
 // which is the cap the code's own worked case is drawn for. They are a starting
 // point an engineer edits, not a design.
+import 'app_state.dart';
 import 'pile_cap_engine.dart';
 
 class PileCapProject {
@@ -44,7 +45,15 @@ class PileCapProject {
   bool edited;
 
   /// The cap's design, or null when the project has not given the grades.
-  PileCapResult? design() => designPileCap(input);
+  /// The input the engine designs from: the cap's own numbers plus the one
+  /// number that is not the cap's - the nominal maximum aggregate size, which
+  /// belongs to the project's cover inputs. It used to be the engine's own
+  /// default of 20 mm, so the clear-spacing floor was computed from a value no
+  /// one had entered.
+  PileCapInput get designInput =>
+      input.copyWith(maxAggregateMm: coverInputsFromAppState().aggregateSizeMm);
+
+  PileCapResult? design() => designPileCap(designInput);
 
   void update(PileCapInput next) {
     input = next;

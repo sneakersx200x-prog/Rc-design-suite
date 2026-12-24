@@ -56,7 +56,9 @@ void main() {
   });
 
   testWidgets('pile cap: the project grades', (t) async {
-    PileCapProject.shared.update(const PileCapInput(fcu: 40, fy: 500));
+    PileCapProject.shared.update(
+      const PileCapInput(fcu: 40, fy: 500, maxAggregateMm: 20),
+    );
     await _shoot(t, 'pilecap_grade_360');
   });
 }

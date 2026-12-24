@@ -400,7 +400,7 @@ class ColumnPdfReport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'VERDICT',
+                ReportShell.say(lang, 'VERDICT'),
                 style: f.t(
                   7,
                   weight: pw.FontWeight.bold,
@@ -415,9 +415,12 @@ class ColumnPdfReport {
           pw.Text(text, style: f.t(7.6)),
           pw.SizedBox(height: 3),
           pw.Text(
-            'HIS SHEET means the workbook\'s own cell, reproduced. ARITHMETIC ONLY means the '
-            'arithmetic was checked and the clause behind it was not. REVIEW means a value could '
-            'not be established and nothing was assumed to fill it.',
+            ReportShell.say(
+              lang,
+              'HIS SHEET means the workbook\'s own cell, reproduced. ARITHMETIC ONLY means the '
+              'arithmetic was checked and the clause behind it was not. REVIEW means a value could '
+              'not be established and nothing was assumed to fill it.',
+            ),
             style: f.t(6.6, color: ReportShell.muted),
           ),
         ],

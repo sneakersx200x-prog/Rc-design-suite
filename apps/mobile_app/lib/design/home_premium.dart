@@ -845,117 +845,93 @@ class _ProjectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final open = projectName != null;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        // The project card is the one raised surface on the page: the palette's
-        // card, its hairline, and a shadow that is a shadow on paper too rather
-        // than a black slab under a white sheet.
-        color: context.palette.card,
-        border: Border.all(color: context.palette.hairline),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr('CURRENT PROJECT'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    letterSpacing: 1.8,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.muted,
-                  ),
+    // No box. The spec's one rule for the home screen: the project is the page,
+    // not a card on it - no background, no border, no shadow, no padding. A
+    // raised surface here said "a panel inside a screen", and the screen is
+    // the thing he opens.
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('CURRENT PROJECT'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  letterSpacing: 1.8,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.muted,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  open ? projectName! : tr('No project yet'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 26,
-                    height: 1.1,
-                    letterSpacing: -0.5,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.ink,
-                  ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                open ? projectName! : tr('No project yet'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 26,
+                  height: 1.1,
+                  letterSpacing: -0.5,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.ink,
                 ),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    _Chip(
-                      open && verdict != null ? verdict! : tr('NO RESULTS YET'),
-                      accent: open && verdict != null,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  tr('Computed by the app, in the app'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: context.palette.muted,
-                  ),
-                ),
-                if (!open && onCreate != null) ...[
-                  const SizedBox(height: 10),
-                  // No project, no numbers, and nothing to open: this is the way in.
-                  GestureDetector(
-                    onTap: () => onCreate!(),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: MColors.blue500.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(
-                          color: MColors.blue500.withValues(alpha: 0.55),
-                        ),
-                      ),
-                      child: Text(
-                        tr('Create a project'),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: context.palette.ink,
-                        ),
-                      ),
-                    ),
+              ),
+              const SizedBox(height: 5),
+              Row(
+                children: [
+                  _Chip(
+                    open && verdict != null ? verdict! : tr('NO RESULTS YET'),
+                    accent: open && verdict != null,
                   ),
                 ],
+              ),
+              const SizedBox(height: 7),
+              Text(
+                tr('Computed by the app, in the app'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  color: context.palette.muted,
+                ),
+              ),
+              if (!open && onCreate != null) ...[
+                const SizedBox(height: 10),
+                // No project, no numbers, and nothing to open: this is the way in.
+                GestureDetector(
+                  onTap: () => onCreate!(),
+                  // The one filled control on the page: brand ground, dark
+                  // text, 48 high, radius 12, no border and no shadow.
+                  child: Container(
+                    height: 48,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: context.palette.brand,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      tr('Create a project'),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: context.palette.ground,
+                      ),
+                    ),
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
-          SizedBox(
-            width: 92,
-            height: 96,
-            child: Opacity(
-              opacity: open ? 0.95 : 0.55,
-              child: const IsoFrame(showDimensions: false, compact: true),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -1024,25 +1000,31 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = accent ? const Color(0xFFC77700) : const Color(0xFF7E93AA);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-        color: color.withValues(alpha: 0.08),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9,
-          letterSpacing: 0.9,
-          fontWeight: FontWeight.w700,
-          color: color,
+    final color = accent ? const Color(0xFFC77700) : context.palette.mutedDeep;
+    // The spec: no frame and no background on the home screen's status line.
+    // A coloured dot and the word in the status colour says the same thing
+    // without drawing a box around it.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-      ),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 9,
+            letterSpacing: 0.9,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+      ],
     );
   }
 }

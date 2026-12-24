@@ -1155,6 +1155,9 @@ const Map<String, String> docAr = {
   'lines': 'سطور',
   'lim': 'حد',
 
+  'Sheet': 'ورقة',
+  'of': 'من',
+
   // --- tags ------------------------------------------------------------
   'HIS SHEET': 'ورقته',
   'REFUSED': 'مرفوض',
@@ -1167,6 +1170,26 @@ const Map<String, String> docAr = {
   'CODE-VERIFIED': 'متحقَّق من الكود',
   'ARITHMETIC ONLY': 'حساب فقط',
   'REVIEW': 'مراجعة',
+  'VERDICT': 'الحكم',
+  'not designed: the project has not entered f_cu and f_y':
+      'مش متصمَّم: المشروع مفيهوش f_cu و f_y',
+  'Thickness {0} the required {1} mm; flexure {2}, shear {3}, deflection {4} on the span/depth rule that set the thickness.{5}{6}': 'السماكة {0} المطلوب {1} مم؛ الانحناء {2}، القص {3}، الترخيم {4} على قاعدة البحر/العمق اللي حددت السماكة.{5}{6}',
+  'meets': 'مستوفية',
+  'does not meet': 'مش مستوفية',
+  'passes': 'ناجح',
+  'fails': 'فاشل',
+  'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld (بند 4-2-5-1) {0} مم · محتاج ld + 0.30d = {1} مم · عنده 1.00(Mu/Qu) + la = {2} مم · {3} · سلمه {4} / {5} مم',
+  'met': 'مستوفي',
+  'below': 'أقل',
+  'His M294 sentence, English half: {0}':
+      'جملة M294 بتاعته، الجزء الإنجليزي: {0}',
+  'Every law on this sheet is a printed clause of ECP 203/2025, cited to its page. Nothing here is an office rule.': 'كل قانون على الورقة دي بند مطبوع من الكود المصري 203/2025، ومكتوب معاه صفحته. مفيش هنا قاعدة مكتب.',
+  'NOT VERIFIED - NOT A CODE CLAUSE': 'مش متحقَّق - مش بند كود',
+  '{0}: {1}. The number is computed on a rule of this office, not on a printed clause, and it is not to be cited as one.': '{0}: {1}. الرقم محسوب على قاعدة من قواعد المكتب، مش على بند مطبوع، ومينفعش يتستشهد بيه كبند.',
+  '{0} sheets including this cover.': '{0} ورقة بالغلاف ده.',
+  'The slab marks are on the bar schedule: {0} bars across the panels, each with its mark, its shape, its number and its cut length. They are not repeated here, because the schedule is the sheet the fixer works from and a second copy is a second thing to keep in step.': 'علامات البلاطات في جدول التسليح: {0} سيخ على البلاطات، كل واحد بعلامته وشكله وعدده وطول قطعه. مش مكررة هنا، لأن الجدول هو الورقة اللي الحداد بيشتغل منها، والنسخة التانية حاجة تانية لازم تتظبط معاه.',
+  "Bars, links, section and cover are the section schedule's own row for {0}. The bar mark on this drawing is the mark on that row.": 'الأسياخ والكانات والقطاع والغطا كلهم من صف جدول القطاعات بتاع {0}. علامة السيخ على الرسمة دي هي نفس العلامة على الصف ده.',
+
   'INVALID INPUT': 'مدخل غير صحيح',
   'NOT COMPUTED': 'لم يُحسب',
   'COMPUTED': 'محسوب',

@@ -985,7 +985,7 @@ ElementSchedule pileCapElementSchedule(
       role: 'bottom, across the cap',
       diameterMm: i.barDia,
       spacingMm: r.barSpacing,
-      cutMm: i.b - 2 * i.coverMm,
+      cutMm: i.l - 2 * i.coverMm,
       count: r.barCount,
       shape: ScheduleShape.straight,
       rule:

@@ -6,7 +6,6 @@
 // sections they belong to, to a common scale, with the sign shown by which side
 // of the span line they fall on. Nothing here is interpolated.
 
-
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
