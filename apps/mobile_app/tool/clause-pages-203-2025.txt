@@ -26,6 +26,17 @@
 #         Duplicated front matter is not specific to this file: the ECP 201 scan
 #         repeats its own preface (its PDF 7 and PDF 9 are the same page).
 #
+# OFFSET, CHAPTER 6  Measured from the footers read on the page, not from the
+#         contents. The offset changes once, where the scan repeats two pages:
+#           6: PDF = page + 191 up to PDF 276 (p.6-85)
+#           6: PDF 277 and 278 are a reprint of p.6-84 and p.6-85: the footer prints
+#              the same number on each (6-84 and 6-85) and the page is the same A4
+#              sheet. The edition carries those two pages twice; they are not extra
+#              unnumbered pages, so the page after them is 6-86, not 6-87.
+#           6: PDF = page + 193 from PDF 279 (p.6-86) onward (280 = 6-87, 282 = 6-89)
+#         A reader who keeps +191 past PDF 276 lands on PDF 277 and concludes the
+#         clause is missing. Use +193 from p.6-86 on.
+#
 # ECP 201 NOTE  The wind chapter is ECP 201, not 203. 201's current edition is the
 #         2012 text; a replacement loads and seismic code is in preparation. When
 #         it lands, every wind and seismic citation needs re-checking rather than
@@ -39,7 +50,7 @@
 
 6-4-2 | 6-41 | 232 | clause | المباني المقيدة جانبياً وغير المقيدة جانبياً: four numbered lateral-restraint conditions, and the clause is 6-4-2 itself - the contents page has no 6-4-2-1
 7-3-3-1 | 7-6 | 311 | clause | الحد الأدنى للمسافات بين الأسياخ: the minimum clear spacing between bars
-6-8-2-2-2 | 6-83 | 274 | clause | كمرات الإطارات ذات المطاولية المحدودة: heading on 6-83, items ج/د/ه on 6-84
+6-8-2-2-2 | 6-83 | 274 | clause | كمرات الإطارات ذات المطاولية المحدودة: heading on 6-83, items ج/د/ه on 6-84 - the clause spans two printed pages, so a reader who opens only 6-83 finds half of it
 6-8-2-2-3 | 6-84 | 277 | clause | أعمدة الإطارات ذات المطاولية المحدودة: link spacing s0, least of 8db, 24d, half the smaller column dimension, 150 mm
 6-8-2-3-1 | 6-86 | 279 | clause | كمرات الإطارات ذات المطاولية الكافية: critical-region links 50 mm first, least of h/4, 8db, 6db for fy 500, 24d, 150 mm; rest of span half the depth or 200 mm
 6-8-3-1 | 6-90 | 283 | clause | المجال

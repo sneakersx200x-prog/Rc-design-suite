@@ -756,6 +756,11 @@ PortalJointDesign _designJoint(
   BeamResult beam,
   PortalAnalysis a,
 ) {
+  // The values are the code's, and the pages that use them can be read: 6-6-2
+  // item 2 on printed p.6-65, and printed 4-3 / 4-4 carrying 0.67 f_cu/gamma_c
+  // and f_y/gamma_s. The clause item 2 points at (printed mirrored as 3-2-1-2,
+  // i.e. 2-1-2-3) is not in chapter 2 of this scan: printed 2-1 (PDF 29) has no
+  // sub-clauses and the contents list none. Open against the edition, not here.
   const gammaS = 1.15;
   const gammaC = 1.5;
   final lambda = input.jointType.lambda;
