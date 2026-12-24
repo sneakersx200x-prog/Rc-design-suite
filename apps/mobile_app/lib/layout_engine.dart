@@ -1669,8 +1669,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
           'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity), and never below the 80 mm of cl. 6-2-1-2-2. The conditions are spans under 6 m, '
           'a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module '
           'reads the first two from your inputs, declares the third, and does not check the fourth. The span it is '
-          'held to is the bay centre to centre, not the effective span: the project carries no beam widths yet, so the '
-          'half beam at each end is not taken off, and the number is on the larger side.',
+          'held to is the bay centre to centre, not the effective span: this module is not given the beam widths, so '
+          'the half beam at each end is not taken off here, and the number is on the larger side.',
       [
         sMax.toStringAsFixed(2),
         thickness.toStringAsFixed(0),

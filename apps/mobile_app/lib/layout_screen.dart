@@ -590,7 +590,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         const SizedBox(height: 8),
         Text(
           trf(
-            '{0} columns on {1} bays by {2} bays. Bays {3} m by {4} m, centre to centre. Tap a column for what it carries. The effective span is shorter by half a beam at each end, and this project has no beam widths yet, so the slab is held to the larger of the two spans.',
+            '{0} columns on {1} bays by {2} bays. Bays {3} m by {4} m, centre to centre. Tap a column for what it carries. The effective span is shorter by half a beam at each end; the slab is held to the bay centre to centre, which is the larger of the two.',
             [
               '${s.columnCount}',
               '${s.baysU.length}',
