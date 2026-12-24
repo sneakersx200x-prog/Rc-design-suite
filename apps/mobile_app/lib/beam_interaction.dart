@@ -13,6 +13,11 @@
 // Every constant here is the engine's: fcd = 0.67 fcu / 1.5, fyd = fy / 1.15,
 // As,min = max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, q_cu = 0.16 or 0.12 sqrt(fcu/1.5),
 // q_umax = min(0.70 sqrt(fcu/1.5), 4.4).
+//
+// Where those constants were read: the two reduction factors 1.50 and 1.15 are
+// Eq [3-15-a] and [3-15-b] on p.3-5 (cl. 3-2-1-2-3); the block 0.67 f_cu/gamma_c
+// and the steel f_y/gamma_s are Eq [4-1] on p.4-4 (cl. 4-2-1-2-ح); the shear
+// ceiling is Eq [4-27] on p.4-18, with the 4.4 N/mm2 cap printed beside it.
 
 import 'dart:math' as math;
 
