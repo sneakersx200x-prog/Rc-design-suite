@@ -1224,6 +1224,16 @@ MaterialsReadiness materialsFromAppState() {
 /// caller that designs footings - the schedule, the report, the DXF, the
 /// building view - takes it from here, so no two of them can design the same
 /// footing on different numbers, and none of them can design on a default.
+/// The columns' config, from the project's materials and from nowhere else.
+///
+/// The convergence reads f_cu and f_y from here: a set that designs its columns
+/// on the engine's own grades is a set for another building, and the columns
+/// refused in the set and in the DXF because nothing handed them the project's.
+ColumnsConfig columnsConfigFromAppState() => ColumnsConfig(
+  fcu: materialsFromAppState().fcu,
+  fy: materialsFromAppState().fy,
+);
+
 FootingsConfig footingsConfigFromAppState() {
   final c = FootingsProject.shared.config;
   final m = materialsFromAppState();
