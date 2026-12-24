@@ -18,8 +18,6 @@
 // is designed for 0.1 or 1.2, so it is written once, in [netOnSurface], and
 // every surface goes through it.
 
-import 'dart:math' as math;
-
 import 'wind_tables.dart';
 
 /// The air density the chapter prints with Eq. (7-4).
@@ -464,207 +462,42 @@ double? topStoreyMeanLevel(List<double> storeyLevels) {
 }
 
 // ---------------------------------------------------------------------------
-// The annex's C_s, as the annex states it.
+// The annex's C_s.
 //
-// Three classes of building take 1.00 and the equation is for everything else:
-// under 60 m, a lattice tower, and under four times the least plan dimension.
-// The equation needs the structure's material, its plan dimensions, the
-// exposure's z0 and a k read at zr, and it can never return under 1.00: the
-// coefficient adds to the pressure or matches it and never reduces it.
+// It is an input, and it is not computed here. The annex prints 1.00 for three
+// classes of building, and the equation (a-1) for the rest. The equation is
+// transcribed in docs/ but not implemented: its spectrum, Eq. (a-5a), is
+// printed with the exponent 0.67, and the standard form of that spectrum
+// carries 5/3. On an 80 m, 12 m-wide concrete building the printed exponent
+// gives C_s = 2.12 and 5/3 gives about 1.03, so one of the two is wrong, the
+// print says 0.67, and neither number can be defended from the page alone.
 //
-// This is a suggestion for the screen, not the value the engine uses. C_s is an
-// input, and the engineer enters it.
+// A coefficient that cannot be defended is not computed and then hedged in a
+// note. It is not computed. When the exponent is settled from another source
+// the chain goes in with a number behind it.
 // ---------------------------------------------------------------------------
 
-/// What the annex says C_s is for these inputs, with the case that decided it.
-class CsSuggestion {
-  const CsSuggestion({
-    required this.value,
-    required this.basis,
-    this.annexCase,
-    this.steps = const [],
-  });
-
-  /// The value, or null when the equation cannot be run from what is entered.
-  final double? value;
-
-  /// Which of the annex's three exemptions applied, or that the equation did.
-  final String basis;
-
-  /// 1, 2 or 3 for an exemption; null when the equation was needed.
-  final int? annexCase;
-
-  /// The equation's intermediates, in the order they were computed.
-  final List<(String, double)> steps;
-}
-
-/// The annex's answer for these inputs. It never invents an input: where the
-/// equation needs something that is not entered, the suggestion says which.
-CsSuggestion csSuggestion(WindInputs i) {
+/// The three classes of building the annex exempts, in the annex's own words,
+/// for a refusal that has to say what the page does give.
+String annexExemptions(WindInputs i) {
+  final out = <String>[
+    'case 1: a building under 60 m',
+    'case 2: a lattice tower at any height',
+    'case 3: a building whose height is under four times its least plan '
+        'dimension',
+  ];
   final h = i.heightM;
-  final b = i.widthM;
   final least = i.leastPlanDimensionM;
-  if (h == null) {
-    return const CsSuggestion(
-      value: null,
-      basis:
-          'the height is not entered, so none of the annex cases can be '
-          'checked',
-    );
+  final applying = <String>[];
+  if (h != null && h < 60) applying.add(out[0]);
+  if (i.latticeTower) applying.add(out[1]);
+  if (h != null && least != null && h < 4 * least) applying.add(out[2]);
+  if (applying.isEmpty) {
+    return 'the page prints three: ${out.join('; ')}; none of them is met by '
+        'the values entered so far';
   }
-  if (h < 60) {
-    return const CsSuggestion(
-      value: 1.00,
-      basis: 'annex 7-A, case 1: a building under 60 m takes C_s = 1.00',
-      annexCase: 1,
-    );
-  }
-  if (i.latticeTower) {
-    return const CsSuggestion(
-      value: 1.00,
-      basis:
-          'annex 7-A, case 2: a lattice tower takes C_s = 1.00 at any '
-          'height',
-      annexCase: 2,
-    );
-  }
-  if (least != null && h < 4 * least) {
-    return CsSuggestion(
-      value: 1.00,
-      basis:
-          'annex 7-A, case 3: the height ${h.toStringAsFixed(1)} m is under '
-          'four times the least plan dimension '
-          '(${(4 * least).toStringAsFixed(1)} m), so C_s = 1.00',
-      annexCase: 3,
-    );
-  }
-  final exposure = i.exposure;
-  final site = i.site;
-  final material = i.material;
-  if (exposure == null || site == null || b == null || material == null) {
-    final missing = [
-      if (exposure == null) 'the exposure',
-      if (site == null) 'the site',
-      if (b == null) 'the width',
-      if (material == null) 'the structure material',
-    ].join(', ');
-    return CsSuggestion(
-      value: null,
-      basis:
-          'none of the annex cases applies, so Eq. (a-1) is needed and it '
-          'needs $missing',
-    );
-  }
-  return _csEquation(
-    h: h,
-    b: b,
-    base: i.baseLevelM,
-    z0: exposure.z0,
-    v: site.speedMps,
-    beta: material.beta,
-    exposure: exposure,
-  );
-}
-
-/// Eq. (a-1) p. 7-104, with its chain from (a-2) to (a-6).
-CsSuggestion _csEquation({
-  required double h,
-  required double b,
-  required double base,
-  required double z0,
-  required double v,
-  required double beta,
-  required WindExposure exposure,
-}) {
-  // Figure (7-a) p. 7-107: the reference height. The low-and-long case is
-  // checked first, and the boundary b/zr = 0.5 is read as low-and-long, which
-  // the figure leaves open because it prints >= on one case and <= on the
-  // other.
-  final zrLow = base + h / 2;
-  final String shapeClass;
-  final double zr;
-  if (b / zrLow >= 0.5) {
-    shapeClass = 'low and long';
-    zr = zrLow;
-  } else if (h / zrLow <= 0.5) {
-    shapeClass = 'compact';
-    zr = zrLow;
-  } else {
-    shapeClass = 'tall and slender';
-    zr = 0.6 * h;
-  }
-  final kReading = kAt(zM: zr, exposure: exposure);
-  if (kReading == null) {
-    return CsSuggestion(
-      value: null,
-      basis:
-          'Eq. (a-1) reads k at zr = ${zr.toStringAsFixed(2)} m, which is '
-          'above the top of table (7-3)',
-    );
-  }
-  final k = kReading.low;
-  final steps = <(String, double)>[];
-  final n1 = 30 / h;
-  steps.add(('n1 = 30/h, Eq. (a-2b)', n1));
-  final izr = 1 / math.log(zr / z0);
-  steps.add(('I_zr = 1/ln(zr/z0), Eq. (a-3)', izr));
-  final alpha = 0.67 + 0.05 * math.log(z0);
-  steps.add(('alpha = 0.67 + 0.05 ln(z0), Eq. (a-4b)', alpha));
-  final lzr = 300 * math.pow(zr / 200, alpha).toDouble();
-  steps.add(('L(zr) = 300 (zr/200)^alpha, Eq. (a-4a)', lzr));
-  final vm = 0.67 * v * math.sqrt(k);
-  steps.add(('V_m = 0.67 V sqrt(k), Eq. (a-5c)', vm));
-  final fl = n1 * lzr / vm;
-  steps.add(('f_L = n1 L(zr)/V_m, Eq. (a-5b)', fl));
-  final sl = 6.8 * fl / math.pow(1 + 10.2 * fl, 0.67).toDouble();
-  steps.add(('S_L = 6.8 f_L/(1 + 10.2 f_L)^0.67, Eq. (a-5a)', sl));
-  final etaH = 4.6 * h * fl / lzr;
-  final etaB = 4.6 * b * fl / lzr;
-  final rh = _admittance(etaH);
-  final rb = _admittance(etaB);
-  steps.add(('R_h at eta = ${etaH.toStringAsFixed(3)}, Eq. (a-5d)', rh));
-  steps.add(('R_b at eta = ${etaB.toStringAsFixed(3)}, Eq. (a-5d)', rb));
-  final r2 = (math.pi / (4 * beta)) * sl * rh * rb;
-  steps.add(('R^2, Eq. (a-5)', r2));
-  final b2 = 1 / (1 + 0.9 * math.pow((b + h) / lzr, 0.63).toDouble());
-  steps.add(('B^2, Eq. (a-4)', b2));
-  final nu = n1 * math.sqrt(r2 / (b2 + r2));
-  steps.add(('nu = n1 sqrt(R^2/(B^2+R^2)), Eq. (a-2a)', nu));
-  final lnTnu = math.log(3600 * nu);
-  final root = math.sqrt(2 * lnTnu);
-  final g = root + 0.6 / root;
-  steps.add(('g, Eq. (a-2)', g));
-  final raw = (1 + 2 * g * izr * math.sqrt(b2 + r2)) / (1 + 7 * izr);
-  steps.add(('C_s before the floor, Eq. (a-1)', raw));
-  final cs = raw < 1.0 ? 1.0 : raw;
-  final floored = raw < 1.0
-      ? '; the annex prints C_s >= 1.00, so it is raised to 1.00'
-      : '';
-  // A C_s over 1.5 is not what the annex is for: the coefficient adds a little
-  // to the pressure. A chain that reaches this far is saying that one of its
-  // numbers is read wrong, and the first candidate is the exponent of Eq.
-  // (a-5a) - the page is read as 0.67 and the standard form of that spectrum
-  // is 5/3, which gives C_s near 1.03 on the same building. The suggestion
-  // says so rather than printing 2.12 as if the annex had.
-  final suspicion = cs > 1.5
-      ? '. That is far above what the annex is for, and the first number to '
-            're-read against the print is the exponent of Eq. (a-5a): it is '
-            'read here as 0.67 and the standard form of that spectrum is 5/3'
-      : '';
-  return CsSuggestion(
-    value: cs,
-    basis:
-        'annex 7-A Eq. (a-1): a $shapeClass building reads zr = '
-        '${zr.toStringAsFixed(2)} m, and the equation gives '
-        '${raw.toStringAsFixed(3)}$floored$suspicion',
-    steps: steps,
-  );
-}
-
-/// Eq. (a-5d): the aerodynamic admittance at an eta.
-double _admittance(double eta) {
-  if (eta.abs() < 1e-9) return 1.0;
-  return 1 / eta - 1 / (2 * eta * eta) * (1 - math.exp(-2 * eta));
+  return 'the page prints three: ${out.join('; ')}; ${applying.join(' and ')} '
+      'is met by the values entered';
 }
 
 // ---------------------------------------------------------------------------
@@ -838,18 +671,39 @@ WindResult windFor(WindInputs i) {
       ),
     );
   }
+  if (i.csEntered != null && i.csEntered! <= 0) {
+    refusals.add(
+      const WindRefusal(
+        code: 'CS_NOT_POSITIVE',
+        what: 'C_s, the structure coefficient',
+        why:
+            'C_s multiplies the pressure. A value of zero or less is not a '
+            'small coefficient, it is not a coefficient: it would delete the '
+            'wind from the design',
+        clause: 'annex 7-A',
+        page: '7-104',
+        effect: 'q, and every pressure under it',
+      ),
+    );
+  }
   if (i.csEntered == null) {
-    final s = csSuggestion(i);
     refusals.add(
       WindRefusal(
         code: 'WIND_CS_NOT_ENTERED',
         what: 'C_s, the structure coefficient',
         why:
-            'the annex states it rather than deriving it from the building in '
-            'this app: ${s.basis}. Enter the value the annex gives and it is '
-            'printed as entered',
+            'C_s is an input in this app and it is not computed. The annex '
+            'prints 1.00 for three classes of building - ${annexExemptions(i)} '
+            '- and the equation (a-1) for anything else, and the equation is '
+            'not implemented here: its spectrum, Eq. (a-5a), is printed with '
+            'the exponent 0.67, which on an 80 m concrete building gives '
+            'C_s = 2.12, where the standard form of the same spectrum carries '
+            '5/3 and gives about 1.03. One of the two is wrong and the print '
+            'says 0.67, and a number that cannot be defended is not computed '
+            'and then hedged: it is not computed. Enter the C_s the annex '
+            'gives, and the page prints it as entered',
         clause: 'annex 7-A',
-        page: '7-104',
+        page: '7-104 to 7-107',
         effect: 'q, and every pressure under it',
       ),
     );

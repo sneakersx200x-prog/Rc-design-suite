@@ -638,6 +638,14 @@ TableReading? chimneyCf({
 /// does not print is read between the two it brackets, and the reading says
 /// so; a ratio over 0.08 is outside the table.
 List<double> _circularColumns(double ratio) {
+  // A printed ratio is read as printed, exactly: 0.02 is a column of its own
+  // and reading it as the average of 0.00 and 0.08 would turn 0.90 into 1.05
+  // at h/d = 25.
+  for (final printed in chimneyCircularRatios) {
+    if ((ratio - printed).abs() <= 1e-9) {
+      return chimneyCircularCf[printed]!;
+    }
+  }
   if (ratio <= chimneyCircularRatios.first + 1e-9) {
     return chimneyCircularCf[0.0]!;
   }
