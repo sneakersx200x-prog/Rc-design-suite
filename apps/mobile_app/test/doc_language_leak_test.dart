@@ -186,6 +186,15 @@ void main() {
 
   test('the Arabic sheet carries no English word', () async {
     final leaks = await sheetWords(DocLang.arabic);
+    // PROBE2
+    const want = ['EARTHWORK','FORMWORK','MEASURE','Slenderness','Revision','FAIL','OK','refused','exact','groups','lines','cap','dowels','Section','Tables','Beam','Column','Wall','CONCRETE','Eq'];
+    for (final t in ReportShell.paper) {
+      if (want.any((w) => RegExp('\\b$w\\b').hasMatch(t)) &&
+          !RegExp(r'[\u0600-\u06FF]').hasMatch(t)) {
+        // ignore: avoid_print
+        print('PROBE2>> $t');
+      }
+    }
     // LEAKPROBE
     for (final t in ReportShell.paper) {
       if (RegExp(r'\b(FAIL|PASS|OK)\b').hasMatch(t) &&
