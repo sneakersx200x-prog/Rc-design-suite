@@ -165,6 +165,9 @@ jobs:
       # the checker falls back to a whitespace comparison and reports drift that
       # is not there.
       - name: the guides match their JSON
+        # From the repo root: the checker resolves guide/ and lib/ from the
+        # working directory, and this job's steps run in apps/mobile_app.
+        working-directory: ${{ github.workspace }}
         run: python3 tools/check_guides_in_sync.py
 
       # Errors and warnings fail the build. The 18 remaining infos are style
