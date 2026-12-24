@@ -47,6 +47,13 @@ void main() {
     project.setValue('slab', 'fcu', 30);
     project.setValue('slab', 'fy', 400);
     putHisLoads(project);
+    // The grades as well as the loads. The column engine refuses a building
+    // whose grade is not entered - there is no fallback to the app's own 30/400
+    // any more, on purpose - so a project with the loads and no grade draws a
+    // refusal card where the curve should be, and every finder below is empty.
+    AppState.instance.project!
+      ..setValue('slab', 'fcu', 30)
+      ..setValue('slab', 'fy', 400);
   });
 
   testWidgets('opens on the governing column and draws its curve', (

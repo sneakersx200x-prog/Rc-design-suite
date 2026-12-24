@@ -7,6 +7,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/set_for_app.dart';
 
+import 'schedule_materials_fixture.dart';
+
 /// The two fields the pdf writer takes from the clock, and nothing else.
 ///
 /// `/CreationDate(D:20261223091445Z)` is a fixed-width date, and the trailer's
@@ -89,6 +91,12 @@ void _expectSame(List<int> a, List<int> b, String why) {
 }
 
 void main() {
+  // The grades and the loads the schedule designs from: the engines refuse a
+  // building whose grade is not entered rather than designing it on their own
+  // 30/400, so a test that walks the rows hands the project what the app hands
+  // it. Without this every row is a refusal and the schedule is empty.
+  setUp(projectWithMaterials);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(

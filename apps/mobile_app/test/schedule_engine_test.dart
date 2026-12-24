@@ -6,6 +6,8 @@ import 'package:astruct/slab_schedule.dart';
 import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/schedule_engine.dart';
 
+import 'schedule_materials_fixture.dart';
+
 /// The fixture the report used to hard-code; a test states it now.
 const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);
 
@@ -16,6 +18,12 @@ const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);
 // leave out.
 
 void main() {
+  // The grades and the loads the schedule designs from: the engines refuse a
+  // building whose grade is not entered rather than designing it on their own
+  // 30/400, so a test that walks the rows hands the project what the app hands
+  // it. Without this every row is a refusal and the schedule is empty.
+  setUp(projectWithMaterials);
+
   test('one row per beam line, with bars that carry the area required', () {
     final model = BuildingModel();
     final schedule = scheduleForModel(model);
