@@ -492,7 +492,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final p = SheetPalette.of(context);
+    // The drawing sheet is black, and this screen is the drawing sheet: the
+    // chrome, the tools and the bars are painted on the same ground as the
+    // drawing, from the one palette that says so. It used to take the ambient
+    // sheet palette, which is the navy dark theme - so the canvas was black and
+    // the header, the tools and the bars were navy, and the screen was two
+    // screens stacked.
+    final p = SheetPalette.cad;
     final drawing = _anchor != null;
 
     return Scaffold(
@@ -521,7 +527,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   Widget _topBar() {
-    final p = SheetPalette.of(context);
+    final p = SheetPalette.cad;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 10, 4),
       child: Row(children: [
@@ -672,7 +678,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   Widget _toolRow() {
-    final p = SheetPalette.of(context);
+    final p = SheetPalette.cad;
     Widget tool(PlanTool t, IconData icon, String label) {
       final on = _tool == t;
       return Expanded(
@@ -736,7 +742,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 border: Border.all(
                     color: on
                         ? MColors.accent.withValues(alpha: 0.8)
-                        : SheetPalette.of(context).fill.withValues(alpha: 0.14)),
+                        : SheetPalette.cad.fill.withValues(alpha: 0.14)),
               ),
               child: Text(label,
                   style: TextStyle(
@@ -745,7 +751,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontSize: 8,
                       letterSpacing: 0.9,
                       fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-                      color: on ? MColors.accent : SheetPalette.of(context).mutedDeep)),
+                      color: on ? MColors.accent : SheetPalette.cad.mutedDeep)),
             ),
           ),
         );
@@ -783,7 +789,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   Widget _sheet() {
-    final p = SheetPalette.of(context);
+    final p = SheetPalette.cad;
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       child: Stack(children: [
@@ -835,8 +841,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(9),
-                  color: SheetPalette.of(context).ground.withValues(alpha: 0.75),
-                  border: Border.all(color: SheetPalette.of(context).fill.withValues(alpha: 0.10)),
+                  color: SheetPalette.cad.ground.withValues(alpha: 0.75),
+                  border: Border.all(color: SheetPalette.cad.fill.withValues(alpha: 0.10)),
                 ),
                 child: Text(
                   tr('Tap once for the start of a wall and once for its end. A column is one tap. The grid, the wall ends and the right angle catch the point for you.'),
@@ -846,7 +852,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontSize: 9,
                       height: 1.45,
                       letterSpacing: 0.2,
-                      color: SheetPalette.of(context).inkSoft),
+                      color: SheetPalette.cad.inkSoft),
                 ),
               ),
             ),
@@ -856,7 +862,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   Widget _statusBar(bool drawing) {
-    final p = SheetPalette.of(context);
+    final p = SheetPalette.cad;
     final snap = _snapHit;
     final anchor = _anchor;
     final cursor = snap?.point ?? _cursorRaw;
@@ -1074,7 +1080,7 @@ class _Readout extends StatelessWidget {
               fontSize: 8,
               letterSpacing: 1,
               fontWeight: FontWeight.w700,
-              color: SheetPalette.of(context).mutedDeep)),
+              color: SheetPalette.cad.mutedDeep)),
       const SizedBox(width: 3),
       SizedBox(
         width: 38,
@@ -1084,7 +1090,7 @@ class _Readout extends StatelessWidget {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 12,
-                color: SheetPalette.of(context).inkSoft)),
+                color: SheetPalette.cad.inkSoft)),
       ),
     ]);
   }
@@ -1106,7 +1112,7 @@ class _Pill extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
           color: filled ? MColors.accent : Colors.transparent,
-          border: Border.all(color: filled ? MColors.accent : SheetPalette.of(context).fill.withValues(alpha: 0.16)),
+          border: Border.all(color: filled ? MColors.accent : SheetPalette.cad.fill.withValues(alpha: 0.16)),
         ),
         child: Text(label,
             style: TextStyle(
@@ -1115,7 +1121,7 @@ class _Pill extends StatelessWidget {
                 fontSize: 8.5,
                 letterSpacing: 1.1,
                 fontWeight: FontWeight.w800,
-                color: filled ? Colors.white : SheetPalette.of(context).muted)),
+                color: filled ? Colors.white : SheetPalette.cad.muted)),
       ),
     );
   }
@@ -1142,9 +1148,9 @@ class _IconAction extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7),
             border: Border.all(
-                color: SheetPalette.of(context).fill.withValues(alpha: on ? 0.18 : 0.07)),
+                color: SheetPalette.cad.fill.withValues(alpha: on ? 0.18 : 0.07)),
           ),
-          child: Icon(icon, size: 15, color: on ? SheetPalette.of(context).inkSoft : SheetPalette.of(context).mutedDeep.withValues(alpha: 0.45)),
+          child: Icon(icon, size: 15, color: on ? SheetPalette.cad.inkSoft : SheetPalette.cad.mutedDeep.withValues(alpha: 0.45)),
         ),
       ),
     );
@@ -1169,10 +1175,10 @@ class _ZoomButton extends StatelessWidget {
           height: 30,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7),
-            color: SheetPalette.of(context).ground.withValues(alpha: 0.8),
-            border: Border.all(color: SheetPalette.of(context).fill.withValues(alpha: 0.14)),
+            color: SheetPalette.cad.ground.withValues(alpha: 0.8),
+            border: Border.all(color: SheetPalette.cad.fill.withValues(alpha: 0.14)),
           ),
-          child: Icon(icon, size: 15, color: SheetPalette.of(context).inkSoft),
+          child: Icon(icon, size: 15, color: SheetPalette.cad.inkSoft),
         ),
       ),
     );
