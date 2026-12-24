@@ -829,18 +829,30 @@ enum BeamFrameType {
     'إطار عادي — من غير تفاصيل 6-8-2-2',
     kUngradedResponseFactor,
     '6-8-2-1',
+    'p.6-81',
   ),
   intermediate(
     'إطار متوسط — مطاولية محدودة 6-8-2-2',
     kLimitedResponseFactor,
     '8-8',
+    'p.155',
   ),
-  special('إطار خاص — مطاولية كافية 6-8-2-3', kAdequateResponseFactor, '8-8');
+  special(
+    'إطار خاص — مطاولية كافية 6-8-2-3',
+    kAdequateResponseFactor,
+    '8-8',
+    'p.155',
+  );
 
-  const BeamFrameType(this.label, this.r, this.clause);
+  const BeamFrameType(this.label, this.r, this.clause, this.page);
   final String label;
   final double r;
   final String clause;
+
+  /// The printed page the clause was read on: 6-8-2-1 on 203's p.6-81, and
+  /// table (8-8) on 201's p.155. A clause without its page is a number a
+  /// reader cannot check.
+  final String page;
 }
 
 /// The joint's capacity check, 6-8-2-3-2 item c, printed p.6-87: where the

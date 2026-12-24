@@ -544,7 +544,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         _Section(
           id: 'storeyInputs',
           name: tr('THE STOREYS AND THE PLAN'),
-          trailing: '8-7-1',
+          trailing: '8-7-1 · p.134',
           children: [
             for (var k = 0; k < _storeys.length; k++)
               _StoreyFields(

@@ -43,8 +43,7 @@ import 'seismic_engine.dart';
 const double kAdequateResponseFactor = 7.0;
 const double kLimitedResponseFactor = 5.0;
 const double kUngradedFactor = 0.85;
-const double kUngradedResponseFactor =
-    kLimitedResponseFactor * kUngradedFactor;
+const double kUngradedResponseFactor = kLimitedResponseFactor * kUngradedFactor;
 
 /// A number, an equation or a reference as one left-to-right run.
 ///
@@ -112,14 +111,15 @@ class DetailingClause {
 /// The clause runs across the two pages; أ and ب are on 6-83, ج to هـ on 6-84.
 const DetailingClause limitedBeamClause = DetailingClause(
   clause: '6-8-2-2',
-  page: '6-83, 6-84',
+  page: 'p.6-83, p.6-84',
   title: 'كمرات الإطارات ذات المطاولية المحدودة',
   items: [
     DetailingItem(
       item: 'أ',
       text: 'عزم موجب عند وجه الركيزة لا يقل عن ثلث أكبر عزم سالب',
       state: DetailingState.missing,
-      note: 'محرك الكمرات بيصمم العزم اللي التحليل بيديه، ومش بيحط حد أدنى '
+      note:
+          'محرك الكمرات بيصمم العزم اللي التحليل بيديه، ومش بيحط حد أدنى '
           'للجانب الموجب.',
     ),
     DetailingItem(
@@ -154,17 +154,20 @@ const DetailingClause limitedBeamClause = DetailingClause(
 /// print numbers it 6-8-2-2-3, with no -2-1 or -2-2 on the page.
 const DetailingClause limitedColumnClause = DetailingClause(
   clause: '6-8-2-2-3',
-  page: '6-84',
+  page: 'p.6-84',
   title: 'أعمدة الإطارات ذات المطاولية المحدودة',
   items: [
     DetailingItem(
       item: 'أ',
-      text: 'المسافة بين الكانات في المناطق الحرجة ≤ s_o: 8\u2066d_b\u2069 لصلب 420 '
+      text:
+          'المسافة بين الكانات في المناطق الحرجة ≤ s_o: 8\u2066d_b\u2069 لصلب 420 '
           'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
       state: DetailingState.partial,
-      where: 'frame_joint_checks.dart · portal_frame_engine.dart '
+      where:
+          'frame_joint_checks.dart · portal_frame_engine.dart '
           '_limitedColumnChecks',
-      note: 'الـ420 والـ500 في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
+      note:
+          'الـ420 والـ500 في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
           'الإطار المفرد: s_o والمسافة المدخلة، ومدخل ناقص = مش محسوب. '
           'محرك الأعمدة نفسه لسه من غير تفصيل زلزالي.',
     ),
@@ -175,19 +178,21 @@ const DetailingClause limitedColumnClause = DetailingClause(
 /// ductility.
 const DetailingClause adequateBeamClause = DetailingClause(
   clause: '6-8-2-3-1',
-  page: '6-86, 6-87',
+  page: 'p.6-86, p.6-87',
   title: 'كمرات الإطارات ذات المطاولية الكافية',
   items: [
     DetailingItem(
       item: 'أ',
       text: 'عرض الكمرة ≥ 0.30 من عمقها وبحد أدنى 250 مم',
       state: DetailingState.missing,
-      note: 'الـ300 مم اللي على شيت الكمرة بتاعة العمود في 6-8-2-4 (أ)؛ '
+      note:
+          'الـ300 مم اللي على شيت الكمرة بتاعة العمود في 6-8-2-4 (أ)؛ '
           'الكمرة بتطلب 250 مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
     ),
     DetailingItem(
       item: 'ب',
-      text: 'الموجب عند وجه الركيزة ≥ 50٪ من السالب، وفي البحر ≥ ربع أكبر مقاومة',
+      text:
+          'الموجب عند وجه الركيزة ≥ 50٪ من السالب، وفي البحر ≥ ربع أكبر مقاومة',
       state: DetailingState.missing,
     ),
     DetailingItem(
@@ -206,7 +211,8 @@ const DetailingClause adequateBeamClause = DetailingClause(
       text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
       state: DetailingState.partial,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
-      note: 'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
+      note:
+          'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
           'الدرجة المحدودة على كمرة كافية.',
     ),
     DetailingItem(
@@ -225,10 +231,10 @@ const DetailingClause adequateBeamClause = DetailingClause(
 /// 2-3-2-8-6, and the first transcription of it came out as 6-8-2-4, a clause
 /// the chapter does not have. 6-8-2-3 runs from printed 6-86 to 6-89, and 6-8-3
 /// (shear walls) starts on 6-90. The items below are the ones read on 6-87;
-/// the clause carries more on 6-88, which are not transcribed yet.
+/// the clause carries more on p.6-88, which are not transcribed yet.
 const DetailingClause adequateColumnClause = DetailingClause(
   clause: '6-8-2-3-2',
-  page: '6-87',
+  page: 'p.6-87',
   title: 'أعمدة الإطارات ذات المطاولية الكافية',
   items: [
     DetailingItem(
@@ -236,7 +242,8 @@ const DetailingClause adequateColumnClause = DetailingClause(
       text: 'أصغر بعد ≥ 300 مم، ونسبة الأصغر إلى الأكبر ≥ 0.40',
       state: DetailingState.partial,
       where: 'dxf/column_dxf.dart:646, report/shop_sheets.dart:1801',
-      note: 'الرقمين بيتطبعوا على شيت العمود وجنبهم OK أو REVIEW، ومفيش '
+      note:
+          'الرقمين بيتطبعوا على شيت العمود وجنبهم OK أو REVIEW، ومفيش '
           'واحد منهم بيرفض القطاع.',
     ),
     DetailingItem(
@@ -244,7 +251,8 @@ const DetailingClause adequateColumnClause = DetailingClause(
       text: 'بعد العمود في اتجاه الكمرة ≥ 20 مثل قطر أكبر سيخ ممتد عبر الوصلة',
       state: DetailingState.partial,
       where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
-      note: 'بيتحسب على الإطار المفرد: بعد العمود مقابل 20 × قطر السيخ، '
+      note:
+          'بيتحسب على الإطار المفرد: بعد العمود مقابل 20 × قطر السيخ، '
           'وإطار بيقع بيسقط في الحكم. أعمدة المبنى نفسها لسه من غير الفحص ده.',
     ),
     DetailingItem(
@@ -252,7 +260,8 @@ const DetailingClause adequateColumnClause = DetailingClause(
       text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > 0.04 \u2066A_g f_cu\u2069',
       state: DetailingState.partial,
       where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
-      note: 'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل 1.2 ΣM_g على وصلة '
+      note:
+          'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل 1.2 ΣM_g على وصلة '
           'الإطار المفرد، والرقمين بيتطبعوا على الشاشة، وإطار بيقع بيسقط في '
           'الحكم. اللي لسه مش موجود: نفس الفحص على أعمدة المبنى، لأن مجموع '
           'مقاومة الأعمدة فوق وتحت كل وصلة مش محسوب في موديل المبنى.',
@@ -261,7 +270,9 @@ const DetailingClause adequateColumnClause = DetailingClause(
 );
 
 /// The clauses of a grade, in the order the chapter takes them.
-List<DetailingClause> detailingClauses(DuctilityLevel? level) => switch (level) {
+List<DetailingClause> detailingClauses(
+  DuctilityLevel? level,
+) => switch (level) {
   DuctilityLevel.adequate => const [adequateBeamClause, adequateColumnClause],
   DuctilityLevel.limited => const [limitedBeamClause, limitedColumnClause],
   // A frame that claims neither grade is judged against the limited rules: the
@@ -286,9 +297,7 @@ List<DetailingItem> detailingOpen(DuctilityLevel level) => [
 /// The pair is printed beside R, because a number without its count reads as a
 /// verdict and a count reads as a list of work.
 ({int applied, int all}) detailingCount(DuctilityLevel level) {
-  final items = [
-    for (final c in detailingClauses(level)) ...c.items,
-  ];
+  final items = [for (final c in detailingClauses(level)) ...c.items];
   return (
     applied: items.where((i) => i.state == DetailingState.applied).length,
     all: items.length,
