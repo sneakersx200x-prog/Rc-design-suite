@@ -1,50 +1,9 @@
 # Every clause number the app cites, in two groups.
 #
 # VERIFIED means the clause was read in the code and the number is the one the
-# verified - read on printed p.4-62: 4-3-1-3-1-2 is the creep-factor clause, and
-#   Eq [4-73], alpha = xi / (1 + 50 rho'), is printed with it. The register had
-#   put [4-73] on 4-3-1-3-2, whose equation is [4-82] on p.4-66 - two clauses
-#   mixed in one note, which is how a code ends up citing an equation from a
-#   clause it never read.
-4-3-1-3-1-2
-# verified - read on printed p.6-87: 6-8-2-4 prints the strong-column weak-beam
-#   order, sum M_c >= 1.2 sum M_g. The joint-convention clause 6-8-2-3-2 is one
-#   number away and had been carrying this equation.
-6-8-2-4
-# verified - read in the 2025 print and recorded in docs/references/
-#   ecp203-readings.md with the page, the offset and the text as printed:
-#   6-3-1-7 printed 6-37 (PDF 228), 6-3-1-9 printed 6-39 (PDF 230),
-#   6-5-3 printed 6-63 (PDF 254).
-6-3-1-7
-6-3-1-9
-6-5-3
 # text prints. A number in this group is a claim this repository stands behind.
 #
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
-# pending - cited in lib/ and in no other group: added because a number in the
-#   code that the register does not know is a number nobody is waiting to read.
-#   The seven-chapter numbers carry 201 because they are wind clauses: the
-#   file that cites them is registered 201, and the code is written here so
-#   the register cannot move one into the concrete book.
-201 7-1-3
-201 7-4-2
-201 7-5-3
-201 7-5-4
-201 7-5-5
-201 7-5-6
-201 7-6-5
-201 7-6-6
-201 7-6-7
-201 7-6-8
-201 7-6-9
-201 7-6-10
-201 7-6-11
-3-5-3
-3-5-3-10
-6-1-3-6
-6-2-3
-6-7-5-1-3
-6-8-2-2-3
 # and it must not be read as one. The list exists so a new number cannot arrive
 # silently and the two known-wrong numbers cannot come back; tool/citecheck.py
 # reports the two counts separately so the difference does not blur with time.
@@ -79,19 +38,6 @@
 6-39
 6-3-1-8
 4-3-1-3
-# verified - read on printed p.137-138 (PDF 162-163): clause 8-7-3-2-3 is in ECP
-#   201, the 2011 loads code, chapter 8 - the page header says so - and not in
-#   203. It is the distribution of the storey forces to the resisting elements by
-#   their actual stiffness, with the stiff walls. The app cited it as 203, which
-#   was a citation of the wrong document; the number and the code are now right.
-8-7-3-2-3
-# verified - read on printed p.81 (PDF 105): clause 7-1-4 is ECP 201 chapter 7,
-#   the wind chapter - an unusual shape or a roof that can vibrate takes the
-#   hourly mean wind speed at the nearest weather station. The code is written
-#   beside the number because the file that cites it is registered 201 anyway;
-#   the register now takes the code per clause, which is what lets a file cite
-#   two books.
-201 7-1-4
 4-3-1-3-1
 4-3-1-3-2
 
@@ -340,6 +286,7 @@
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
+4-3-1-3-2
 6-9-5
 #   6-9-5 «تصميم الوصلات ومناطق الارتكاز», printed ص.٦-٩٧ - footer «٩٧-٦»,
 #   PDF 289, read on the page ٢٤ ديسمبر. Items: 6-9-5-1 force transfer by
@@ -384,6 +331,8 @@
 8-8-2-6
 8-8-3-2
 3-2-1-1
+6-8-2-1
+6-8-2-3
 6-8-2-3-2
 
 # printed order - a number cited only to say what the print calls another
@@ -561,6 +510,7 @@
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
+4-3-1-3-2
 6-9-5
 #   6-9-5 «تصميم الوصلات ومناطق الارتكاز», printed p.6-97 (footer «٩٧-٦», PDF
 #   289 - corrected ٢٤ ديسمبر: PDF 290 is printed ٦-٩٨, not ٦-٩٧). Item 6-9-5-3
@@ -573,6 +523,9 @@
 #   reinforced topping), 6-9-5-2 capacity by analysis or test (shear primary ->
 #   4-2-4-2), 6-9-5-3 different materials. The engine cites the parent for the
 #   beam-column joint lambda = 1.25 and does not say which item.
+6-3-1-7
+6-3-1-9
+6-5-3
 #   the plain-concrete wall class; the parent of 6-5-3-6 (workbook cell
 #   فحص هندسي Engineering QA!I1656). The class itself is not in a workbook cell
 #   and its limits have not been read on the page yet, so its own numbers are
@@ -587,3 +540,16 @@
 #   note is not a reading, and the note that keeps the two values is what stops
 #   the next person simplifying them into one.
 8-4-1-4
+
+# pending - the numbers the app prints that this register had never seen.
+#   Added ٢٤ ديسمبر from the citation audit: 50 printed strings carried a
+#   number in neither group. They go in as pending, not verified - being on the
+#   list makes a number visible, it does not make it read. Each one leaves this
+#   group the same way every other number does: somebody reads the clause.
+#   ECP 203
+3-5-3
+3-5-3-10
+6-1-3-6
+6-2-3
+6-7-5-1-3
+6-8-2-2-3
