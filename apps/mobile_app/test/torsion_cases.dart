@@ -953,8 +953,13 @@ List<TorsionCase> torsionCases() {
     }),
     TorsionCase('beam with torsion and no type named: the row refuses and prints no spacing', () {
       final r = _beamRow8(torsion: 5);
-      if (r.sSupport != 0)
-        return 'a stirrup spacing was printed for an unnamed torsion type';
+      // No spacing at all, not a spacing of zero: the row has no design to
+      // print, and a zero is a number a person reads as "no links needed here",
+      // which is the opposite of the truth. The engine returns null for exactly
+      // that reason; this asserted zero until the engine changed.
+      if (r.sSupport != null)
+        return 'a stirrup spacing was printed for an unnamed torsion type: '
+            '${r.sSupport}';
       if (!r.asBoundary.contains('not chosen'))
         return 'the row does not say the type is missing: ${r.asBoundary}';
       return null;
