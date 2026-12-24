@@ -1,3 +1,4 @@
+import 'guide_numbers.dart';
 import 'eq/eq_node.dart';
 
 // GENERATED from footings-guide.json — do not hand-edit.
@@ -25,6 +26,10 @@ class FootingGuideStep {
   final List<FootingClause> clauses;
   final FootingStepStatus status;
   final EqRef? eq;
+
+  /// The numbers this step prints, with their clause and page. Empty when the
+  /// step prints none, which is most of them.
+  final List<GuideNumber> numbers;
   const FootingGuideStep({
     this.id = '',
     required this.key,
@@ -36,6 +41,7 @@ class FootingGuideStep {
     required this.clauses,
     required this.status,
     this.eq,
+    this.numbers = const [],
   });
 }
 
