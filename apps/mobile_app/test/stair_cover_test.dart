@@ -8,7 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/dxf/stair_sheet.dart';
 import 'package:astruct/stair_cover.dart';
+import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stairs_project.dart';
+
+// A stair design needs the project's concrete grade; its cover comes from this module.
+StairsProject _stairWithCoverModule(CoverInputs covers) => StairsProject(
+  base: const StairInput(fcu: 30, coverMm: 20),
+)..covers = covers;
 
 void main() {
   test('with no durability value read, the fire row governs at 25 mm', () {
@@ -58,8 +64,9 @@ void main() {
   });
 
   test('the stair designs at the cover the module decided', () {
-    final stair = StairsProject()
-      ..covers = const CoverInputs(durabilityCoverMm: 35);
+    final stair = _stairWithCoverModule(
+      const CoverInputs(durabilityCoverMm: 35),
+    );
     expect(stair.cover.mm, 35);
     expect(
       stair.detail.coverMm,
@@ -67,14 +74,17 @@ void main() {
       reason: 'the detail is designed at the governing cover',
     );
     // And without covers it falls back to what he typed, saying so.
-    final bare = StairsProject();
+    final bare = StairsProject(
+      base: const StairInput(fcu: 30, coverMm: 20),
+    );
     expect(bare.cover.governs, 'input');
     expect(bare.detail.coverMm, bare.base.coverMm);
   });
 
   test('the sheet prints the cover and the check that governs it', () {
-    final stair = StairsProject()
-      ..covers = const CoverInputs(durabilityCoverMm: 35);
+    final stair = _stairWithCoverModule(
+      const CoverInputs(durabilityCoverMm: 35),
+    );
     final dxf = stairSheetDxf(
       detail: stair.detail,
       projectName: 'Cover test',
