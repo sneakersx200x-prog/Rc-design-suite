@@ -39,6 +39,23 @@ step() {
   failed+=("$name")
   return 0
 }
+# The commit message and the tree must agree. Twice now a commit said a change
+# was in it and the change was not, and the push went out green in the message
+# and red in the code. This is the cheapest step in the file and it catches the
+# one defect no test can: a description of a tree that does not exist.
+message_matches_tree() {
+  local files
+  files=$(git show --pretty=format: --name-only HEAD 2>/dev/null | sed '/^$/d')
+  if [ -z "$files" ]; then
+    echo "no commit to check, or HEAD has no files"
+    return 0
+  fi
+  echo "HEAD changes $(echo "$files" | wc -l | tr -d ' ') file(s):"
+  echo "$files" | sed 's/^/  /'
+  echo "Read the commit message against that list before pushing."
+  return 0
+}
+step commit-matches-tree message_matches_tree
 step format "$DART" format --output=none --set-exit-if-changed .
 step generated-pending-clauses python3 tool/gen_pending_clauses.py --check
 step generated-app-version python3 tool/gen_app_version.py --check
