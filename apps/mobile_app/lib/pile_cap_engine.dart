@@ -97,8 +97,11 @@ class PileCapInput {
 
   // The names the plan drawing on the screen uses, so the screen and the sheet
   // read the same input and cannot drift apart.
-  double get b => lengthMm;
-  double get l => widthMm;
+  // b is the width and l is the length, the way a drawing and a bar cut both
+  // name them. They were the other way round: b carried the length, so every
+  // reader that took b for the short side read the long one.
+  double get b => widthMm;
+  double get l => lengthMm;
   double get colB => columnXMm;
   double get colH => columnYMm;
   double get colX => columnCentreXMm;
@@ -389,6 +392,9 @@ class PileCapDesign {
     spacingY = barsY <= 1 ? 0 : (i.lengthMm - 2 * i.coverMm) / (barsY - 1);
     asProvidedX = barsX * _barArea(i.bottomBarMm);
     asProvidedY = barsY * _barArea(i.bottomBarMm);
+    final clearFloor = math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm);
+    bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
+    bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
 
     // Cracking, his C180 to C189.
     asPerMetre = asProvidedX / (i.widthMm / 1000);
@@ -487,8 +493,19 @@ class PileCapDesign {
   }
 
   /// The cap's derived numbers, or null when the input is missing a grade.
-  static PileCapDesign? tryFrom(PileCapInput input) =>
-      input.missing.isEmpty ? PileCapDesign._(input) : null;
+  static PileCapDesign? tryFrom(PileCapInput input) {
+    if (input.missing.isNotEmpty) return null;
+    // The area decides how much steel, the steel decides how close the bars
+    // stand, and cl 7-3-3-1 decides whether that distance can be built. When it
+    // cannot, the answer is a larger bar, not more bars: more bars on the same
+    // width stand closer, which is the one direction that makes it worse.
+    for (final dia in PileCapBarOption.diameters) {
+      if (dia < input.bottomBarMm) continue;
+      final d = PileCapDesign._(input.copyWith(bottomBarMm: dia));
+      if (d.bottomMatClearOk) return d;
+    }
+    return PileCapDesign._(input);
+  }
 
   final PileCapInput i;
 
@@ -542,6 +559,12 @@ class PileCapDesign {
   late final double asCrackX, asCrackY, asRequiredX, asRequiredY;
   late final int barsX, barsY;
   late final double spacingX, spacingY, asProvidedX, asProvidedY;
+
+  /// Whether the bottom mat's spacing leaves the clear distance cl 7-3-3-1
+  /// asks for. A count taken from the area alone can land on a spacing no one
+  /// can place a bar at; [tryFrom] widens the bar until this holds.
+  late final bool bottomMatClearOkX, bottomMatClearOkY;
+  bool get bottomMatClearOk => bottomMatClearOkX && bottomMatClearOkY;
 
   late final double asPerMetre,
       aCef,

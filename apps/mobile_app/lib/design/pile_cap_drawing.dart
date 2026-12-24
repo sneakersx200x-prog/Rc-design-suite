@@ -30,10 +30,10 @@ class _PlanPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const pad = 34.0;
     final s = math.min(
-      (size.width - 2 * pad) / i.b,
-      (size.height - 2 * pad - 18) / i.l,
+      (size.width - 2 * pad) / i.l,
+      (size.height - 2 * pad - 18) / i.b,
     );
-    final w = i.b * s, h = i.l * s;
+    final w = i.l * s, h = i.b * s;
     final r = Rect.fromLTWH((size.width - w) / 2, pad, w, h);
 
     final ink = Paint()
@@ -55,8 +55,8 @@ class _PlanPainter extends CustomPainter {
     // Pile grid: hairlines through the centres.
     final centres = <Offset>[];
     for (var k = 0; k < i.pileCount; k++) {
-      final x = r.left + (i.pileX[k] / i.b) * w;
-      final y = r.top + (i.pileY[k] / i.l) * h;
+      final x = r.left + (i.pileX[k] / i.l) * w;
+      final y = r.top + (i.pileY[k] / i.b) * h;
       centres.add(Offset(x, y));
     }
     for (final c in centres) {
@@ -66,8 +66,8 @@ class _PlanPainter extends CustomPainter {
 
     // Column stub.
     final col = Rect.fromLTWH(
-      r.left + (i.colX / i.b) * w - i.colB / 2 * s,
-      r.top + (i.colY / i.l) * h - i.colH / 2 * s,
+      r.left + (i.colX / i.l) * w - i.colB / 2 * s,
+      r.top + (i.colY / i.b) * h - i.colH / 2 * s,
       i.colB * s,
       i.colH * s,
     );
@@ -92,12 +92,12 @@ class _PlanPainter extends CustomPainter {
       );
     }
 
-    // b under, l at the left.
+    // l under, b at the left.
     final by = r.bottom + 16;
     canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
     canvas.drawLine(Offset(r.left, by - 4), Offset(r.left, by + 4), dim);
     canvas.drawLine(Offset(r.right, by - 4), Offset(r.right, by + 4), dim);
-    _label(canvas, 'b = ${_n(i.b)}', Offset(r.center.dx, by + 11));
+    _label(canvas, 'l = ${_n(i.l)}', Offset(r.center.dx, by + 11));
 
     final lx = r.left - 14;
     canvas.drawLine(Offset(lx, r.top), Offset(lx, r.bottom), dim);
@@ -105,7 +105,7 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(lx - 4, r.bottom), Offset(lx + 4, r.bottom), dim);
     _label(
       canvas,
-      'l = ${_n(i.l)}',
+      'b = ${_n(i.b)}',
       Offset(lx - 12, r.center.dy),
       rotate: -math.pi / 2,
     );
