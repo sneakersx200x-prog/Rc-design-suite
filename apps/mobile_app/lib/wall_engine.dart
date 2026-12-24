@@ -861,7 +861,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
     momentCheck = '';
   } else {
     momentCheck =
-        'FAIL Mcap ${_n(mCap)} < Md ${_n(md)} kN·m (6-4-2..6-4-6, p 6-50)';
+        'FAIL Mcap ${_n(mCap)} < Md ${_n(md)} kN·m (6-4-4; the design moments '
+        'are 6-38 and 6-39, p.6-46)';
   }
 
   return WallDesign(
