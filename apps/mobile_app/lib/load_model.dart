@@ -73,6 +73,15 @@ class LoadModel {
   /// 1.6 x 2.000 = 12.853, the number his sheet prints.
   double get factoredKnm2 => deadFactor * totalDeadKnm2 + liveFactor * liveKnm2;
 
+  /// The service areal load, kN/m2: the same dead and live parts without the
+  /// factors. 6.895 + 2.000 = 8.895 against his 12.853 factored.
+  ///
+  /// This is not the factored load divided by a guessed factor. The parts are
+  /// the model's own - slab self weight, the superimposed dead, and the live -
+  /// and the factors of his Tables C9 are what separate them, so the service set
+  /// and the ultimate set are the same load cases at the same values.
+  double get serviceKnm2 => totalDeadKnm2 + liveKnm2;
+
   LoadModel copyWith({
     double? slabThicknessM,
     double? sdlKnm2,

@@ -16,6 +16,7 @@ import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/cover_inputs.dart';
+import 'package:astruct/load_model.dart';
 import 'package:astruct/project_store.dart';
 
 import 'fixtures/beam_inputs.dart';
@@ -102,6 +103,7 @@ void main() {
   });
 
   _deflectionDepthGroup();
+  _serviceLoadGroup();
 }
 
 // The deflection depth is not a zero.
@@ -122,5 +124,37 @@ void _deflectionDepthGroup() {
     expect(d.governing, 'not resolved');
     expect(d.assumptions.first, contains('span'));
     expect(d.assumptions.first, contains('C60'));
+  });
+}
+
+// The service set: the deflection's first missing input, closed with the
+// model's own factors rather than a guessed one.
+void _serviceLoadGroup() {
+  test('the service load is the same parts without the factors, not the '
+      'factored load divided by one', () {
+    const lm = LoadModel();
+    // His Loads C32 is 1.4 x 6.895 + 1.6 x 2.000 = 12.853, and the service load
+    // is 6.895 + 2.000 = 8.895. Dividing 12.853 by either factor gives neither.
+    expect(lm.totalDeadKnm2, closeTo(6.895, 1e-9));
+    expect(lm.liveKnm2, closeTo(2.0, 1e-9));
+    expect(lm.serviceKnm2, closeTo(8.895, 1e-9));
+    expect(lm.factoredKnm2, closeTo(12.853, 1e-9));
+  });
+
+  test('the line carries a service envelope beside the ultimate one', () {
+    final model = BuildingModel();
+    final d = designBeamLineWithLoads(
+      model,
+      model.beamLines.first,
+      mildSteel: false,
+      exposureClass: 1,
+    );
+    final service = d.serviceEnvelope;
+    expect(service, isNotNull);
+    // The service moment is smaller, and it is not the ultimate one scaled by a
+    // single factor: the dead and live parts carry 1.4 and 1.6, so the ratio
+    // differs from either.
+    expect(service!.maxAbsMomentKNm, greaterThan(0));
+    expect(service.maxAbsMomentKNm, lessThan(d.result.designMoment));
   });
 }

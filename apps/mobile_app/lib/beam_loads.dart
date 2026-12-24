@@ -153,6 +153,7 @@ class BeamLineDesign {
     required this.wallKNm,
     required this.selfWeightKNm,
     required this.shearLoadKNm,
+    this.serviceEnvelope,
   });
 
   final BeamDesign design;
@@ -164,6 +165,16 @@ class BeamLineDesign {
 
   /// The total uniform load the design was made against, kN/m, and its parts.
   final double designLoadKNm;
+
+  /// The same line at service load - the dead and live parts without the
+  /// factors - which is what a deflection is computed against. Null when the
+  /// line was not solved for service, and a deflection that needs it says so
+  /// rather than using the ultimate moment.
+  ///
+  /// It is not the ultimate envelope scaled down: the dead part carries 1.4 and
+  /// the live part 1.6, so the ratio differs span by span, and the envelope is
+  /// solved again on the service loads rather than divided.
+  final BeamPatternEnvelope? serviceEnvelope;
   final double slabLoadKNm;
   final double wallKNm;
   final double selfWeightKNm;
@@ -238,6 +249,13 @@ BeamLineDesign designBeamLineWithLoads(
   var usedInputs = const BeamDesignInputs();
   late BeamDesign d;
   late ContinuousBeamResult r;
+  var serviceEnvelope = const BeamPatternEnvelope(
+    maxAbsMomentKNm: 0,
+    maxHoggingKNm: 0,
+    maxSaggingKNm: 0,
+    maxShearAtFaceKN: 0,
+    patternsSolved: 0,
+  );
   var envelope = const BeamPatternEnvelope(
     maxAbsMomentKNm: 0,
     maxHoggingKNm: 0,
@@ -275,6 +293,22 @@ BeamLineDesign designBeamLineWithLoads(
       ],
       wLiveKnm: [
         for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL,
+      ],
+      columnWidthM: columnWidthM,
+    );
+    // The same two envelopes at service load: the dead part without its 1.4 and
+    // the live part without its 1.6, solved rather than divided, because the two
+    // parts do not scale by one number. A deflection needs these, and the
+    // ultimate moment is not a stand-in for them.
+    serviceEnvelope = envelopeBeam(
+      lengthsM: [for (final b in line.beams) b.spanM],
+      wDeadKnm: [
+        for (var i = 0; i < line.beams.length; i++)
+          slab.momentKNm[i] * (1 - lamL) / model.deadFactor + wall + self,
+      ],
+      wLiveKnm: [
+        for (var i = 0; i < line.beams.length; i++)
+          slab.momentKNm[i] * lamL / model.loads.liveFactor,
       ],
       columnWidthM: columnWidthM,
     );
@@ -341,6 +375,7 @@ BeamLineDesign designBeamLineWithLoads(
     wallKNm: wall,
     selfWeightKNm: self,
     shearLoadKNm: slab.shearKNm.first,
+    serviceEnvelope: serviceEnvelope,
   );
 }
 
