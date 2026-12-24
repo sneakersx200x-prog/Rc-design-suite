@@ -71,8 +71,10 @@ void main() {
       expect(a1.valueLine, '250 mm < 300 mm');
       // The ratio row is a separate comparison: a square 250 section passes
       // it while failing the size, so one number cannot stand for the other.
-      expect(byKey(base(leastMm: 250, largestMm: 250), 'a2').state,
-          FrameJointCheckState.passed);
+      expect(
+        byKey(base(leastMm: 250, largestMm: 250), 'a2').state,
+        FrameJointCheckState.passed,
+      );
     });
 
     test('(أ) the ratio: 300 x 900 is big enough and still fails 0.40', () {
@@ -112,15 +114,17 @@ void main() {
       expect(short.valueLine, '200.0 kN.m < 216.0 kN.m');
     });
 
-    test('(ج) the column above is part of the sum, and a missing one is not 0',
-        () {
-      final withAbove = byKey(base(below: 200, above: 200), 'c');
-      expect(withAbove.value, 400);
-      final missing = byKey(base(above: null), 'c');
-      expect(missing.state, FrameJointCheckState.notComputed);
-      expect(missing.note, contains('فوق الوصلة'));
-      expect(missing.value, isNull);
-    });
+    test(
+      '(ج) the column above is part of the sum, and a missing one is not 0',
+      () {
+        final withAbove = byKey(base(below: 200, above: 200), 'c');
+        expect(withAbove.value, 400);
+        final missing = byKey(base(above: null), 'c');
+        expect(missing.state, FrameJointCheckState.notComputed);
+        expect(missing.note, contains('فوق الوصلة'));
+        expect(missing.value, isNull);
+      },
+    );
 
     test('(ج) below 0.04 A_g f_cu the clause does not ask, and that is not a '
         'pass', () {
@@ -143,7 +147,10 @@ void main() {
           expect(c.pass, isFalse);
         }
       }
-      expect(base(grade: DuctilityLevel.limited).first.note, contains('٦-٨-٢-٢-٣'));
+      expect(
+        base(grade: DuctilityLevel.limited).first.note,
+        contains('٦-٨-٢-٢-٣'),
+      );
     });
 
     test('no beam capacity: not computed, never a pass', () {
@@ -158,6 +165,8 @@ void main() {
         'moved by a row that was not asked', () {
       final d = designPortalFrame(
         const PortalFrameInput(
+          fcu: 30,
+          fy: 400,
           ductility: DuctilityLevel.adequate,
           columnContinuous: false,
         ),
@@ -175,6 +184,8 @@ void main() {
     test('a 250 mm column fails (أ) and the verdict says 6-8-2-3-2', () {
       final d = designPortalFrame(
         const PortalFrameInput(
+          fcu: 30,
+          fy: 400,
           ductility: DuctilityLevel.adequate,
           columnContinuous: false,
           columnWidthMm: 250,
@@ -185,16 +196,23 @@ void main() {
       expect(d.reason, contains('250'));
     });
 
-    test('the same frame with no grade declared is not judged on the clause',
-        () {
-      final d = designPortalFrame(
-        const PortalFrameInput(columnWidthMm: 250, columnContinuous: false),
-      );
-      for (final c in d.jointChecks) {
-        expect(c.state, FrameJointCheckState.notAsked);
-      }
-      expect(d.reason, isNot(contains('6-8-2-3-2')));
-    });
+    test(
+      'the same frame with no grade declared is not judged on the clause',
+      () {
+        final d = designPortalFrame(
+          const PortalFrameInput(
+            fcu: 30,
+            fy: 400,
+            columnWidthMm: 250,
+            columnContinuous: false,
+          ),
+        );
+        for (final c in d.jointChecks) {
+          expect(c.state, FrameJointCheckState.notAsked);
+        }
+        expect(d.reason, isNot(contains('6-8-2-3-2')));
+      },
+    );
   });
 
   group('6-8-2-2-3, the limited frame\'s column', () {
@@ -253,8 +271,10 @@ void main() {
       expect(rest.limit, 200);
       expect(rest.state, FrameJointCheckState.passed);
       // 190 mm passes the rest of the height and fails the critical region.
-      expect(byKey(limited(spacing: 190), 'so').state,
-          FrameJointCheckState.failed);
+      expect(
+        byKey(limited(spacing: 190), 'so').state,
+        FrameJointCheckState.failed,
+      );
     });
 
     test('a spacing nobody entered is not computed, never a pass', () {
@@ -265,10 +285,14 @@ void main() {
     });
 
     test('(ب) three bars a face', () {
-      expect(byKey(limited(faces: 2), 'faces').state,
-          FrameJointCheckState.failed);
-      expect(byKey(limited(faces: 3), 'faces').state,
-          FrameJointCheckState.passed);
+      expect(
+        byKey(limited(faces: 2), 'faces').state,
+        FrameJointCheckState.failed,
+      );
+      expect(
+        byKey(limited(faces: 3), 'faces').state,
+        FrameJointCheckState.passed,
+      );
     });
 
     test('an adequate frame is not asked the limited clause', () {
@@ -286,14 +310,18 @@ void main() {
       // fails on the bars before the spacing is even entered.
       final defaultCage = designPortalFrame(
         const PortalFrameInput(
+          fcu: 30,
+          fy: 400,
           ductility: DuctilityLevel.limited,
           columnContinuous: false,
         ),
       );
       expect(defaultCage.jointChecks.length, 3);
       expect(defaultCage.jointChecks.first.clause, '6-8-2-2-3');
-      expect(byKey(defaultCage.jointChecks, 'faces').state,
-          FrameJointCheckState.failed);
+      expect(
+        byKey(defaultCage.jointChecks, 'faces').state,
+        FrameJointCheckState.failed,
+      );
       expect(defaultCage.verdict, 'FAIL');
       expect(defaultCage.reason, contains('6-8-2-2-3 (ب)'));
 
@@ -301,19 +329,24 @@ void main() {
       // spacing is not computed and does not move the verdict.
       final steel400 = designPortalFrame(
         const PortalFrameInput(
+          fcu: 30,
+          fy: 400,
           ductility: DuctilityLevel.limited,
           columnFaceBars: 3,
           columnStirrupSpacingMm: 120,
           columnContinuous: false,
         ),
       );
-      expect(byKey(steel400.jointChecks, 'so').state,
-          FrameJointCheckState.notComputed);
+      expect(
+        byKey(steel400.jointChecks, 'so').state,
+        FrameJointCheckState.notComputed,
+      );
       expect(steel400.reason, isNot(contains('(أ)')));
 
       // With 420 steel the same frame computes, and 200 mm is over s_o = 128.
       final failing = designPortalFrame(
         const PortalFrameInput(
+          fcu: 30,
           ductility: DuctilityLevel.limited,
           columnFaceBars: 3,
           fy: 420,
@@ -321,8 +354,10 @@ void main() {
           columnContinuous: false,
         ),
       );
-      expect(byKey(failing.jointChecks, 'so').state,
-          FrameJointCheckState.failed);
+      expect(
+        byKey(failing.jointChecks, 'so').state,
+        FrameJointCheckState.failed,
+      );
       expect(failing.verdict, 'FAIL');
       expect(failing.reason, contains('6-8-2-2-3 (أ)'));
       expect(failing.reason, contains('200'));
