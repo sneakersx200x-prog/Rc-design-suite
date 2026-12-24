@@ -53,6 +53,13 @@ void main() {
         foundingDepth: 1.5,
         exposureClass: exposure,
         fcu: fcu,
+        // The project's grade and load split: the config defaults neither, and
+        // without them the design refuses and there is no result to read the
+        // cover off. Neither number reaches what this test reads - the
+        // thickness is the column's own 500 mm and the tail is set by the
+        // cover - so this fixture carries them to get a design, not to set one.
+        fy: 420,
+        serviceRatio: 1.4,
         correctedCover: true,
       ),
       [
