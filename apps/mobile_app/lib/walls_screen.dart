@@ -756,15 +756,23 @@ class _WallsScreenState extends State<WallsScreen> {
     'AD': SourceRef.code('6-56', page: '6-61'),
     'AE': SourceRef.code('6-56', page: '6-61'),
     'AF': SourceRef.code('6-56', page: '6-61'),
-    'W': SourceRef.codeUnverified('6-38 / 6-39'),
+    // Eqs 6-38 and 6-39 read on printed p.6-46: the design moment as the
+    // largest of M2, M1 + Madd, M1 + Madd/2 and P e_min, and Mi = 0.4 M1 +
+    // 0.6 M2 >= 0.4 M2.
+    'W': SourceRef.code('6-38 / 6-39', page: '6-46'),
     'X': SourceRef.codeUnverified('6-4-3'),
-    'Y': SourceRef.codeUnverified('6-38 / 6-39'),
+    'Y': SourceRef.code('6-38 / 6-39', page: '6-46'),
     'AH': SourceRef.codeUnverified('6-4-4'),
     'AI': SourceRef.codeUnverified('6-4-4'),
     'AL': SourceRef.codeUnverified('6-4-4'),
     'AM': SourceRef.codeUnverified('6-4-4'),
     'AN': SourceRef.codeUnverified('6-4-6'),
-    'AO': SourceRef.codeUnverified('6-4-4 / 6-4-6'),
+    'AO': SourceRef.codeUnverified(
+      '6-4-4',
+      note:
+          '6-4-6 is the biaxial column clause, printed p.6-50, and this wall '
+          'bends on one axis',
+    ),
     // cl 6-8-3-3, read on printed p.6-91 (PDF 284). One entry per row above.
     'S1': SourceRef.code('6-8-3-3-1', page: '6-91'),
     'S2': SourceRef.code('6-8-3-3-1', page: '6-91'),
