@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/levels.dart';
+import 'package:astruct/levels_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_frame.dart';
 
@@ -354,6 +356,61 @@ void _benchmarkEnteredTests() {
     final levels = AppState.instance.levels;
     expect(levels.instrumentHeightM, isNotNull);
     expect(levels.instrumentHeightM, closeTo(13.92, 1e-9));
+  });
+
+  testWidgets('the site is flat in one tap, and the screen keeps saying so', (
+    tester,
+  ) async {
+    AppState.instance.startProjectIfNone('flat site test');
+    for (final k in [
+      'bmLevel',
+      'backsight',
+      'nglReading',
+      'fflReading',
+      'foundingDepth',
+      'slopeX',
+      'slopeY',
+    ]) {
+      AppState.instance.clearInput('levels', k);
+    }
+    // Everything entered except the fall of the ground.
+    enterSurvey(slopeX: 0, slopeY: 0);
+    AppState.instance.clearInput('levels', 'slopeX');
+    AppState.instance.clearInput('levels', 'slopeY');
+    // The one reading is at one point: away from it the ground is unknown.
+    expect(AppState.instance.levels.naturalGroundAt(15, 0), isNull);
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const LevelsScreen()));
+    await tester.pumpAndSettle();
+
+    final offer = find.textContaining('tap to say so');
+    await tester.scrollUntilVisible(
+      offer,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    // The project holds no fall yet, so the block is the offer, not the record.
+    expect(find.text('The site is flat'), findsNothing);
+
+    await tester.tap(offer);
+    await tester.pumpAndSettle();
+
+    // He said flat, and what he said is what the project holds.
+    expect(AppState.instance.levelsInput.groundSlopeX, 0.0);
+    expect(AppState.instance.levelsInput.groundSlopeY, 0.0);
+    expect(
+      AppState.instance.levels.naturalGroundAt(15, 0),
+      closeTo(AppState.instance.levels.naturalGroundM!, 1e-9),
+    );
+    // And the screen says the flat site is his decision, not the app's.
+    expect(find.text('The site is flat'), findsOneWidget);
+    expect(find.textContaining('because he said so'), findsOneWidget);
+    // The write is scheduled, not immediate: let it land before the test ends.
+    await tester.pump(const Duration(seconds: 1));
   });
 
   test('every survey box is empty until he fills it, and a box he empties '

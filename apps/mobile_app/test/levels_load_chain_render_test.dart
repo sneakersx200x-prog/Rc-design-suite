@@ -78,6 +78,12 @@ void main() {
     // The first number the survey gives, on the tab that is open. The rest of
     // the schedule is on the Levels tab and is held to the engine's own values
     // in levels_test, which compares them number by number.
+    //
+    // The survey tab is longer than one screen now that the flat-site block is
+    // on it, so the test scrolls to the figures the way a reader does instead
+    // of asserting about a row that was never built.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
     expect(find.text(levelText(levels.instrumentHeightM)), findsWidgets);
 
     final dir = _shots();
@@ -85,6 +91,11 @@ void main() {
       find.byType(LevelsScreen),
       matchesGoldenFile('${dir.path}/levels_survey.png'),
     );
+
+    // Back to the top before leaving the tab, so the list below is recorded
+    // from where a reader opens it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 700));
+    await tester.pumpAndSettle();
 
     // The list of every level, from the same object.
     await tester.tap(

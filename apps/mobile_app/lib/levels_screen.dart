@@ -93,6 +93,22 @@ class _LevelsScreenState extends State<LevelsScreen> {
     setState(() {});
   }
 
+  /// "The site is flat" as one tap.
+  ///
+  /// The fall of the ground is his fact about his site, so it is not the app's
+  /// to assume: it opens empty, and every level away from the one reading is
+  /// unknown until he says which it is. Saying it takes one tap rather than two
+  /// zeros typed by hand, and the tap leaves a mark on the screen - the block
+  /// keeps saying that he said flat, so a project shows a decision instead of
+  /// an assumption that looks the same.
+  void _sayTheSiteIsFlat() {
+    AppState.instance.touch('levels', 'slopeX', 0.0);
+    AppState.instance.touch('levels', 'slopeY', 0.0);
+    _edits['slopeX']?.text = '0';
+    _edits['slopeY']?.text = '0';
+    setState(() {});
+  }
+
   Levels get _levels => AppState.instance.levels;
 
   /// The top of the footing, footing by footing.
@@ -232,6 +248,10 @@ class _LevelsScreenState extends State<LevelsScreen> {
             controller: _edits['slopeY']!,
             onChanged: (v) => _write('slopeY', v),
             source: 'the footing under each column sits at its own ground',
+          ),
+          _FlatSite(
+            stated: l.input.groundSlopeX == 0 && l.input.groundSlopeY == 0,
+            onTap: _sayTheSiteIsFlat,
           ),
           const SizedBox(height: 6),
           const SectionLabel('What the readings give', trailing: 'OWN ENGINE'),
@@ -513,4 +533,80 @@ class _SectionPainter extends CustomPainter {
       old.levels.input.foundingDepthM != levels.input.foundingDepthM ||
       old.ink != ink ||
       old.paper != paper;
+}
+
+/// The one tap that says the site is flat.
+///
+/// Two zeros typed into two boxes is the same fact, but a tap is a decision he
+/// can see he made: the block stays on the screen afterwards and says so. When
+/// the slopes are still empty it is the offer; when they are zero it is the
+/// record of his answer.
+class _FlatSite extends StatelessWidget {
+  const _FlatSite({required this.stated, required this.onTap});
+
+  /// Whether the project already holds a flat site, entered by him.
+  final bool stated;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = stated ? context.palette.inkSoft : MColors.blue500;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 2),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: color.withValues(alpha: stated ? 0.05 : 0.14),
+            border: Border.all(color: color.withValues(alpha: 0.6)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                stated ? Icons.check_circle_outline : Icons.horizontal_rule,
+                size: 16,
+                color: color,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      stated
+                          ? 'The site is flat'
+                          : 'The site is flat: tap to say so',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      stated
+                          ? 'his call, not the app\'s: the fall is 0 in both '
+                                'directions because he said so'
+                          : 'the fall of the ground is his: until he says, '
+                                'every level away from the reading is unknown',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 9.5,
+                        color: context.palette.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
