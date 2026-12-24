@@ -63,7 +63,7 @@ class CombinedFootingDrawing extends StatelessWidget {
         muted: p.muted,
         accent: p.review,
         fail: p.fail,
-        band: p.review.withValues(alpha: 0.10),
+        band: p.review.withValues(alpha: 0.22),
       ),
       child: const SizedBox.expand(),
     );
@@ -233,6 +233,28 @@ class _CombinedPainter extends CustomPainter {
     // The baseline it sits on.
     canvas.drawLine(Offset(xOf(0), qTop + maxH),
         Offset(xOf(lMm), qTop + maxH), soft);
+
+    // Arrows, because a filled trapezoid says how much and not which way: the
+    // soil pushes up on the base, and the sheet draws the same arrows for the
+    // same reason. Equal lengths under uniform pressure, a wedge under an
+    // eccentric one.
+    final arrow = Paint()
+      ..color = accent.withValues(alpha: 0.55)
+      ..strokeWidth = 1.0
+      ..style = PaintingStyle.stroke;
+    const arrows = 9;
+    for (var k = 0; k <= arrows; k++) {
+      final t = k / arrows;
+      final x = xOf(lMm * t);
+      final q = qMax + (qMin - qMax) * t;
+      final top = yOf(q);
+      canvas.drawLine(Offset(x, qTop + maxH - 2), Offset(x, top + 3), arrow);
+      final head = Path()
+        ..moveTo(x - 2.5, top + 6)
+        ..lineTo(x, top + 2)
+        ..lineTo(x + 2.5, top + 6);
+      canvas.drawPath(head, arrow);
+    }
 
     _text(canvas, _f(qMax), Offset(xOf(0) - 6, leftY - 6),
         size: 9, color: accent, alignRight: true);

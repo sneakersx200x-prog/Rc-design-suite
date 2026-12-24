@@ -59,7 +59,7 @@ const _cases = <RefusalCase>[
   ),
   RefusalCase(
     screen: 'lib/combined_footing_screen.dart',
-    input: 'Concrete and steel grades',
+    input: 'Concrete grade f_cu',
     scope: 'slab',
     key: 'fcu',
     writer: 'lib/aggregate_screen.dart',
@@ -76,6 +76,26 @@ const _cases = <RefusalCase>[
     writerCall: "'haunchCombined'",
     reader: 'lib/app_state.dart',
     readerCall: 'haunchFromAppState',
+  ),
+  RefusalCase(
+    screen: 'lib/footing_screen.dart',
+    input: 'footing haunch thickness',
+    scope: 'footings',
+    key: 'haunchSingle',
+    writer: 'lib/footing_screen.dart',
+    writerCall: "'haunchSingle'",
+    reader: 'lib/app_state.dart',
+    readerCall: 'haunchFromAppState',
+  ),
+  RefusalCase(
+    screen: 'lib/pile_cap_screen.dart',
+    input: "'f_y'",
+    scope: 'slab',
+    key: 'fy',
+    writer: 'lib/slab_screen.dart',
+    writerCall: "_touch('fy'",
+    reader: 'lib/app_state.dart',
+    readerCall: 'materialsFromAppState',
   ),
 ];
 
@@ -113,6 +133,20 @@ void main() {
     }
   });
 
+  test('no refusal row names two keys', () {
+    // A row naming two keys is a door onto two rooms with one handle: it clears
+    // whichever key its route happens to write and leaves the other standing.
+    // The combined footing had exactly that - «Concrete and steel grades» on the
+    // concrete mix screen, which writes f_cu and not f_y.
+    final src = _source('lib/combined_footing_screen.dart');
+    final start = src.indexOf('Widget _refusal()');
+    final end = src.indexOf('List<Widget> _design()');
+    expect(start, greaterThan(0));
+    final block = src.substring(start, end > start ? end : src.length);
+    expect(block.contains('||'), isFalse,
+        reason: 'a refusal row must name one key, so one route can clear it');
+  });
+
   testWidgets('following the routes a refusal offers clears it', (t) async {
     CombinedFootingProject.resetShared();
     FootingsProject.resetShared();
@@ -120,13 +154,17 @@ void main() {
     AppState.instance.project = Project(name: 'bare');
 
     Future<void> pump() async {
-      // A fresh mount, which is what arriving at the screen does. A re-pump of
-      // the same State keeps the design it already built even with the
-      // recompute in `build`: `pumpWidget` does not force that rebuild here, and
-      // the app's own navigation remounts the screen. The staleness is named in
-      // the report rather than papered over.
-      await t.pumpWidget(const SizedBox());
-      await t.pumpWidget(const MaterialApp(home: CombinedFootingScreen()));
+      // The same State, re-pumped: a route clears the store, and the screen has
+      // to show that it cleared. This is the behaviour the three-way key check
+      // cannot catch - every key was right, the store changed, the screen did
+      // not.
+      // A wrapper that is a new widget on every pump: an identical `const`
+      // MaterialApp short-circuits the rebuild, so `build` would never run and
+      // the cache would never be re-keyed. The screen is the same screen; the
+      // tree above it is what forces the rebuild a returning route forces.
+      await t.pumpWidget(
+        MaterialApp(home: Builder(builder: (_) => CombinedFootingScreen())),
+      );
       await t.pumpAndSettle();
     }
 

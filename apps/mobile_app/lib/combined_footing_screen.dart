@@ -11,6 +11,7 @@ import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/usage_guide.dart';
 import 'footing_screen.dart';
+import 'slab_screen.dart';
 import 'dxf/combined_footing_dxf.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
@@ -41,15 +42,17 @@ class CombinedFootingScreen extends StatefulWidget {
 class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   final CombinedFootingProject _project = CombinedFootingProject.shared;
 
-  /// The design, or null when the soil report or the grades are missing.
+  /// The design, and the key it was built from.
   ///
-  /// Built from [input], not from the project's raw footing, so the haunch the
-  /// footings screen holds is the haunch the design uses. It was not: the
-  /// screen refused when `footings/haunchCombined` was unset, and then designed
-  /// on the engine's own 300 mm even when the project had set another number.
-  /// A refusal on a value the design then ignores is worse than no refusal,
-  /// because it reads as though the number was used.
-  late CombinedFootingDesign? _d = CombinedFootingDesign.tryFrom(input);
+  /// A design built once and kept is a cached answer to a question whose inputs
+  /// can change, and this screen showed the refusal from before the reader went
+  /// to the footings screen and entered the number. So the cache is invalidated
+  /// by the values that feed it - the bearing pressure, the grades, the haunch,
+  /// and the screen's own footing - and rebuilt in `build` when any of them has
+  /// moved. A stored value that looks computed is the defect; a cache that
+  /// carries its own key is the fix.
+  CombinedFootingDesign? _d;
+  Object? _dKey;
 
   /// The design, for the sheet. Only reached when it exists: [build] returns
   /// the refusal before the numbers.
@@ -84,7 +87,28 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
 
   void _set(CombinedFootingInput next) {
     _project.update(next);
-    setState(() => _d = CombinedFootingDesign.tryFrom(input));
+    setState(_syncDesign);
+  }
+
+  /// Rebuild the design when anything it is built from has moved.
+  void _syncDesign() {
+    final i = input;
+    final key = (
+      i.qAllKnm2,
+      i.fcu,
+      i.fy,
+      i.minThicknessMm,
+      identityHashCode(_project.input),
+    );
+    if (_dKey == key) return;
+    _dKey = key;
+    _d = CombinedFootingDesign.tryFrom(i);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncDesign();
   }
 
   bool get _fails =>
@@ -103,15 +127,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Until he edits a field on this screen the design follows the project, so
-    // a number entered on the footings or the concrete mix screen is the number
-    // designed with when he comes back. `_d` was built once, in a `late` field,
-    // and the screen then showed the answer from before his visit - the same
-    // «door onto the same room» one level down: the route cleared the refusal
-    // in the store and not on the screen.
-    if (!_project.edited) {
-      _d = CombinedFootingDesign.tryFrom(input);
-    }
+    _syncDesign();
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
@@ -185,11 +201,21 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           where: tr('Footings screen, beside the single footing haunch'),
           screen: () => const FootingScreen(),
         ),
-      if (input.fcu == null || input.fy == null)
+      // One row, one key, one writer, one reader. The row that named both
+      // grades pointed at the concrete mix screen, which writes f_cu and not
+      // f_y - so it cleared half of what it named, and the steel grade is
+      // written on the slab screen. Two rows, two doors.
+      if (input.fcu == null)
         (
-          what: tr('Concrete and steel grades'),
+          what: tr('Concrete grade f_cu'),
           where: tr('Concrete mix screen'),
           screen: () => const AggregateScreen(),
+        ),
+      if (input.fy == null)
+        (
+          what: tr('Steel grade f_y'),
+          where: tr('Slab screen'),
+          screen: () => const SlabScreen(),
         ),
     ];
     return Container(
