@@ -599,19 +599,24 @@ class SeismicActions {
     if (!system.hasDuctilityLevels) return system.r;
     if (d == null) return null;
     return switch (d) {
-      DuctilityLevel.adequate => detailingMet(DuctilityLevel.adequate)
-          ? kAdequateResponseFactor
-          : kUngradedResponseFactor,
-      DuctilityLevel.limited => detailingMet(DuctilityLevel.limited)
-          ? kLimitedResponseFactor
-          : kUngradedResponseFactor,
+      DuctilityLevel.adequate =>
+        detailingMet(DuctilityLevel.adequate)
+            ? kAdequateResponseFactor
+            : kUngradedResponseFactor,
+      DuctilityLevel.limited =>
+        detailingMet(DuctilityLevel.limited)
+            ? kLimitedResponseFactor
+            : kUngradedResponseFactor,
       DuctilityLevel.belowLimited => kUngradedResponseFactor,
     };
   }
 
   /// Why the page prints the R it prints, when the grade asked for a larger
   /// one. Empty when the grade's own value is the one on the page.
-  static String responseFactorReason(StructuralSystem system, DuctilityLevel? d) {
+  static String responseFactorReason(
+    StructuralSystem system,
+    DuctilityLevel? d,
+  ) {
     if (!system.hasDuctilityLevels || d == null) return '';
     final r = responseFactor(system, d);
     final own = switch (d) {
@@ -797,14 +802,17 @@ class SeismicColumnActions {
   /// does not, and it waits on a frame analysis.
   static const SeismicGate elementActionsGap = SeismicGate(
     clause: '8-7-3-2-3',
-    page: 'p.138',
+    // The clause's title and its items 1-3 are on printed p.137; items 4-5,
+    // including Eq 8-18, run on to 138. The distribution this gap names is the
+    // clause's own subject, so the page is the page the clause opens on.
+    page: 'p.137',
     printed:
         'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
         'مع الحوائط الصلبة',
     message:
         'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
         '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
-        'بالجساءات الفعلية (8-7-3-2-3 ص.138)، وده مش منفّذ.',
+        'بالجساءات الفعلية (8-7-3-2-3 ص.137)، وده مش منفّذ.',
     codeRefusal: false,
   );
 
@@ -817,7 +825,11 @@ class SeismicColumnActions {
 /// ductility levels plus 203's discount, and the mapping is printed beside each
 /// value so the number is never separated from its clause.
 enum BeamFrameType {
-  ordinary('إطار عادي — من غير تفاصيل 6-8-2-2', kUngradedResponseFactor, '6-8-2-1'),
+  ordinary(
+    'إطار عادي — من غير تفاصيل 6-8-2-2',
+    kUngradedResponseFactor,
+    '6-8-2-1',
+  ),
   intermediate(
     'إطار متوسط — مطاولية محدودة 6-8-2-2',
     kLimitedResponseFactor,

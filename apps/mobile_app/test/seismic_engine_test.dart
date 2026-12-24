@@ -60,7 +60,10 @@ void main() {
       expect(a.complete, isFalse);
       final g = a.refusal!;
       expect(g.clause, '8-7-3-2-3');
-      expect(g.page, 'p.138');
+      // The clause opens on printed p.137: its title and items 1-3 are there,
+      // and items 4-5 (Eq 8-18) run on to 138. The index of the print's own
+      // chapter 8 is what settled it - the page the clause opens on is 137.
+      expect(g.page, 'p.137');
       // Not a refusal by the code: this build does not produce the
       // distribution, so a screen says NOT IMPLEMENTED, not REFUSED.
       expect(g.codeRefusal, isFalse);
@@ -627,30 +630,27 @@ void main() {
       },
     );
 
-    test(
-      'the area that sets the threshold is the gross area, not the concrete one',
-      () {
-        // 6-8-2-3-2 item c prints 0.04 A_g f_cu. On a 500 x 500 column with
-        // f_cu 30 the threshold is 0.04 x 250000 x 30 = 300 kN. A hollow
-        // section of the same outside size has A_c < A_g, and its threshold
-        // would sit lower: 0.04 x 200000 x 30 = 240 kN. A column at 270 kN is
-        // between the two, and the clause sends it to the check only on the
-        // smaller area - so the gross area is the one that must be passed, and
-        // the band is a band the clause does NOT ask about.
-        JointCapacity at(double area) => SeismicActions.jointCapacity(
-          beamCapacitiesKNm: const [150, 150],
-          sumColumnCapacitiesKNm: 400,
-          axialKN: 270,
-          grossAreaMm2: area,
-          fcu: 30,
-        )!;
-        expect(at(250000).required, isFalse);
-        expect(at(250000).pass, isNull);
-        // The same column judged on the concrete area would have been sent to
-        // a check the clause does not ask for.
-        expect(at(200000).required, isTrue);
-      },
-    );
+    test('the area that sets the threshold is the gross area, not the concrete one', () {
+      // 6-8-2-3-2 item c prints 0.04 A_g f_cu. On a 500 x 500 column with
+      // f_cu 30 the threshold is 0.04 x 250000 x 30 = 300 kN. A hollow
+      // section of the same outside size has A_c < A_g, and its threshold
+      // would sit lower: 0.04 x 200000 x 30 = 240 kN. A column at 270 kN is
+      // between the two, and the clause sends it to the check only on the
+      // smaller area - so the gross area is the one that must be passed, and
+      // the band is a band the clause does NOT ask about.
+      JointCapacity at(double area) => SeismicActions.jointCapacity(
+        beamCapacitiesKNm: const [150, 150],
+        sumColumnCapacitiesKNm: 400,
+        axialKN: 270,
+        grossAreaMm2: area,
+        fcu: 30,
+      )!;
+      expect(at(250000).required, isFalse);
+      expect(at(250000).pass, isNull);
+      // The same column judged on the concrete area would have been sent to
+      // a check the clause does not ask for.
+      expect(at(200000).required, isTrue);
+    });
 
     test('no beam capacities, no joint check - never a pass', () {
       expect(
