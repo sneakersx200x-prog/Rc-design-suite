@@ -21,6 +21,7 @@ class DrawingInk {
     required this.hatch,
     required this.mainBar,
     required this.link,
+    required this.cover,
     required this.dim,
     required this.text,
   });
@@ -37,6 +38,11 @@ class DrawingInk {
   /// The links and stirrups.
   final Color link;
 
+  /// The face the cover ends on: the line between the concrete's outer skin and
+  /// the steel it protects. It is the drawing's own token, not a tint of the
+  /// ink, because it says the same thing on every section.
+  final Color cover;
+
   /// Dimension and extension lines.
   final Color dim;
 
@@ -46,11 +52,24 @@ class DrawingInk {
   // Widths, in logical pixels. A 360-wide phone draws at these; the same
   // drawing at 3x for a page keeps the ratios because they scale with the
   // canvas, not with the section.
-  static const double wFace = 1.6;
+  //
+  // The four weights are the drawing's order of importance, written once:
+  // the concrete face is heaviest, the main bar next, the link below that, the
+  // cover face under the link, and the dimension and the hatch lightest. A
+  // section that drew its hatch as heavy as its face was a grey block with no
+  // readable outline.
+  static const double wFace = 2.0;
   static const double wBar = 1.2;
-  static const double wLink = 1.0;
-  static const double wDim = 0.7;
-  static const double wHatch = 0.6;
+  static const double wLink = 1.5;
+  static const double wCover = 0.9;
+  static const double wDim = 0.75;
+  static const double wHatch = 0.75;
+
+  /// The 45 degree hatch pitch, in logical pixels. One number for every
+  /// section: concrete is the same material on a slab and on a footing, and a
+  /// hatch that changes pitch between two drawings of the same material reads
+  /// as two materials.
+  static const double hatchPitch = 6.0;
 
   // Type sizes: the bar call-out is the number a fixer reads first, the
   // dimensions next, the section's own name last.
@@ -79,6 +98,7 @@ class DrawingInk {
         mainBar: sheet.rebar,
         // A link is grey: the bar owns the colour, the link owns the shape.
         link: on.withValues(alpha: 0.72),
+        cover: MColors.coverFace,
         dim: on.withValues(alpha: 0.60),
         text: on.withValues(alpha: 0.92),
       );
@@ -88,6 +108,7 @@ class DrawingInk {
       hatch: on.withValues(alpha: 0.16),
       mainBar: sheet.rebar,
       link: on.withValues(alpha: 0.70),
+      cover: MColors.coverFace,
       dim: on.withValues(alpha: 0.58),
       text: on.withValues(alpha: 0.92),
     );

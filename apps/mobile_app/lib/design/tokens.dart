@@ -162,6 +162,7 @@ class SheetPalette {
     required this.review,
     required this.fail,
     required this.pass,
+    required this.open,
     required this.brightness,
   });
 
@@ -185,6 +186,16 @@ class SheetPalette {
   /// light theme they are darkened so a verdict still reads as a verdict on
   /// paper and does not fade into the ground.
   final Color review, fail, pass;
+
+  /// The fourth state: a value the engine computed but whose reference has not
+  /// been read yet, and a value the inputs have not reached at all. It is not a
+  /// verdict, so it is not green, amber or red: it is the blue-grey of a thing
+  /// that is waiting.
+  ///
+  /// Declared here rather than in a screen, because a colour that means "not
+  /// decided yet" appearing in three screens in three greys is the reader
+  /// being told three different things about the same state.
+  final Color open;
 
   /// Which theme this palette is. A block drawn inside a sheet needs it to
   /// hand the design-system [Palette] the brightness it is actually painted
@@ -254,6 +265,7 @@ class SheetPalette {
     review: MColors.review,
     fail: MColors.fail,
     pass: MColors.pass,
+    open: Color(0xFF8C93A8),
     rebar: rebarInk,
     brightness: Brightness.dark,
   );
@@ -278,6 +290,7 @@ class SheetPalette {
     review: Color(0xFF8A5200),
     fail: Color(0xFFA62B1D),
     pass: Color(0xFF0F6B41),
+    open: Color(0xFF5C6675),
     brightness: Brightness.light,
   );
 }

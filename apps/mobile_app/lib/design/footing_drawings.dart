@@ -14,6 +14,38 @@ import 'package:material_ui/material_ui.dart';
 
 import 'drawing_ink.dart';
 
+/// One bar of a footing's bottom mesh, where the section cuts it: its distance
+/// along the pad and its height above the soffit, both in millimetres.
+class FootingMeshBar {
+  const FootingMeshBar(this.xMm, this.yMm);
+  final double xMm, yMm;
+}
+
+/// The bars a footing section draws, worked out away from the canvas so a test
+/// can count them.
+///
+/// No diameter or no spacing means no bars: the list is empty and the drawing
+/// leaves the pad empty rather than drawing a layer at a spacing nobody chose.
+List<FootingMeshBar> footingMeshBars({
+  required double sizeBM,
+  required double? coverMm,
+  required double? barDiaMm,
+  required double? spacingMm,
+}) {
+  final dia = barDiaMm, spacing = spacingMm, cover = coverMm;
+  if (dia == null || dia <= 0) return const [];
+  if (spacing == null || spacing <= 0) return const [];
+  final widthMm = sizeBM * 1000;
+  if (widthMm <= 0) return const [];
+  final c = cover ?? 0;
+  final y = c + dia / 2;
+  final bars = <FootingMeshBar>[];
+  for (var x = c + dia / 2; x <= widthMm - c; x += spacing) {
+    bars.add(FootingMeshBar(x, y));
+  }
+  return bars;
+}
+
 /// The plan and the section, one under the other, from one set of numbers.
 class FootingDrawing extends StatelessWidget {
   const FootingDrawing({
@@ -169,10 +201,11 @@ class _PlanPainter extends CustomPainter {
         canvas.drawLine(Offset(x, field.top), Offset(x, field.bottom), mesh);
       }
     }
-    if (sb == null || sl == null) {
-      canvas.drawLine(field.topLeft, field.bottomRight, thin);
-      canvas.drawLine(field.topRight, field.bottomLeft, thin);
-    }
+    // No spacing in the design means no mesh on the pad: nothing is drawn in
+    // its place. A cross or a single line standing in for the steel would be a
+    // shape the design never asked for, and the call-outs already read T—. The
+    // outline is still the pad's, so an empty pad reads as an empty pad.
+    thin.strokeWidth = 0;
 
     // B under, L at the left.
     final by = r.bottom + 14;
@@ -393,26 +426,53 @@ class _SectionPainter extends CustomPainter {
       canvas.drawRect(r, face);
     }
 
-    // The mesh in the bottom of the pad: the bars running across the cut as
-    // circles on the cover, and the layer above them as a line.
+    // The cover face: the line the steel is protected by, on the bottom and up
+    // both sides. A footing's cover is on three faces in this cut, and drawing
+    // only the bottom one lets a bar read as touching the side of the pad.
+    final coverFace = _stroke(ink.cover, DrawingInk.wCover);
     final c = (cover ?? 0) / 1000.0;
+    if (cover != null) {
+      final inner = Rect.fromLTRB(
+        pad.left + c * s,
+        pad.top + c * s,
+        pad.right - c * s,
+        pad.bottom - c * s,
+      );
+      canvas.drawLine(
+        Offset(pad.left, inner.top),
+        Offset(pad.left, pad.bottom),
+        coverFace,
+      );
+      canvas.drawLine(
+        Offset(pad.right, inner.top),
+        Offset(pad.right, pad.bottom),
+        coverFace,
+      );
+      canvas.drawLine(
+        Offset(pad.left, inner.bottom),
+        Offset(pad.right, inner.bottom),
+        coverFace,
+      );
+    }
+
+    // The mesh in the bottom of the pad: the bars running across the cut as
+    // circles on the cover. No spacing in the design means no bars at all - the
+    // call-out reads T— and the pad stays empty. A single line drawn across the
+    // pad at the bar level was a layer the design never placed.
     final rad = math.max(1.8, (barDia ?? 0) / 2 / 1000.0 * s);
     final yBar = pad.bottom - (c + (barDia ?? 0) / 1000.0 / 2) * s;
-    final sb = spacingB;
-    if (sb != null && sb > 0) {
-      for (
-        var x = pad.left + c * s + rad;
-        x < pad.right - c * s;
-        x += sb / 1000 * s
-      ) {
-        canvas.drawCircle(Offset(x, yBar), rad, barP);
-      }
-    } else {
-      // No spacing: the layer is named on the call-out, not drawn at a guess.
-      canvas.drawLine(
-        Offset(pad.left + c * s, yBar),
-        Offset(pad.right - c * s, yBar),
-        _stroke(ink.mainBar, DrawingInk.wBar),
+    final bars = footingMeshBars(
+      sizeBM: sizeB,
+      coverMm: cover,
+      barDiaMm: barDia,
+      spacingMm: spacingB,
+    );
+    final hasMesh = bars.isNotEmpty;
+    for (final b in bars) {
+      canvas.drawCircle(
+        Offset(pad.left + b.xMm / 1000.0 * s, pad.bottom - b.yMm / 1000.0 * s),
+        rad,
+        barP,
       );
     }
 
@@ -458,6 +518,41 @@ class _SectionPainter extends CustomPainter {
       Offset(cx1 - 6, cy),
       alignRight: true,
     );
+
+    // The column's own width, over the stub: c1, the dimension a fixer checks
+    // the starter bars against. It is the column the pad was designed for, and
+    // it is drawn where the column is, not beside the pad.
+    final c1y = stub.top - 12;
+    canvas.drawLine(Offset(stub.left, c1y), Offset(stub.right, c1y), dim);
+    for (final x in [stub.left, stub.right]) {
+      canvas.drawLine(Offset(x - 3, c1y + 3), Offset(x + 3, c1y - 3), dim);
+    }
+    _text(
+      canvas,
+      'c1 = ${columnB.toStringAsFixed(0)}',
+      Offset(stub.center.dx, c1y - 9),
+    );
+
+    // The mesh call-out, on a leader that lands on the bar row it names. With
+    // no steel in the design it prints T— and points at nothing.
+    final meshCall = _meshCallout(barDia, spacingB);
+    final callAt = Offset(pad.right + 8, yBar - 22);
+    final tp = _tp(meshCall, DrawingInk.tCallout)..layout();
+    tp.paint(canvas, callAt);
+    if (hasMesh) {
+      canvas.drawLine(
+        Offset(callAt.dx, callAt.dy + tp.height),
+        Offset(pad.right - c * s - 2, yBar),
+        dim,
+      );
+    }
+  }
+
+  /// T16@150, or T— when the design holds no steel for this pad.
+  static String _meshCallout(double? dia, double? spacing) {
+    if (dia == null || dia <= 0) return 'T—';
+    if (spacing == null || spacing <= 0) return 'T${dia.toStringAsFixed(0)}';
+    return 'T${dia.toStringAsFixed(0)}@${spacing.toStringAsFixed(0)}';
   }
 
   Paint _stroke(Color c, double w) => Paint()
@@ -501,6 +596,7 @@ class _SectionPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SectionPainter old) =>
       old.sizeB != sizeB ||
+      old.columnB != columnB ||
       old.thickness != thickness ||
       old.spacingB != spacingB ||
       old.barDia != barDia ||

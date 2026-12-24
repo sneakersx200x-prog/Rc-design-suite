@@ -27,9 +27,15 @@ class BeamSectionDrawing extends StatelessWidget {
     required this.stirrupSpacingMm,
     required this.bottom,
     required this.top,
+    this.effectiveDepthMm,
   });
 
   final double widthMm, depthMm, coverMm, stirrupDiaMm, stirrupSpacingMm;
+
+  /// The effective depth the design used, when it states one. Null means the
+  /// drawing works it out from the section it has - and says on the drawing that
+  /// it worked it out, so a computed depth is never read as a stated one.
+  final double? effectiveDepthMm;
 
   /// The bottom layer as the engine laid it out: its count, its diameter and
   /// how many bars stand in a row. Null when the design holds no layer: the
@@ -56,6 +62,7 @@ class BeamSectionDrawing extends StatelessWidget {
         stirrupSpacing: stirrupSpacingMm,
         bottom: bottom,
         top: top,
+        dMm: effectiveDepthMm,
       ),
       child: const SizedBox.expand(),
     );
@@ -72,11 +79,13 @@ class _SectionPainter extends CustomPainter {
     required this.stirrupSpacing,
     required this.bottom,
     required this.top,
+    this.dMm,
   });
 
   final DrawingInk ink;
   final double b, h, cover, stirrupDia, stirrupSpacing;
   final BeamBarLayout? bottom, top;
+  final double? dMm;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -102,14 +111,25 @@ class _SectionPainter extends CustomPainter {
     canvas.drawRect(r, Paint()..color = ink.hatch);
     canvas.save();
     canvas.clipRect(r);
-    for (var x = r.left - r.height; x < r.right + r.height; x += 7) {
+    for (
+      var x = r.left - r.height;
+      x < r.right + r.height;
+      x += DrawingInk.hatchPitch
+    ) {
       canvas.drawLine(Offset(x, r.bottom), Offset(x + r.height, r.top), hatch);
     }
     canvas.restore();
     canvas.drawRect(r, face);
 
-    // The stirrup, on the cover.
-    final st = r.deflate(cover * s);
+    // The cover face, and the stirrup on its own centre line half a link inside
+    // it. Two lines, because they are two facts: where the cover ends and where
+    // the link is. Drawn on one rectangle the reader cannot tell whether the
+    // link is on the cover or outside it.
+    canvas.drawRect(
+      r.deflate(cover * s),
+      _stroke(ink.cover, DrawingInk.wCover),
+    );
+    final st = r.deflate((cover + stirrupDia / 2) * s);
     canvas.drawRect(st, link);
 
     // The layers the engine laid out: its count, its diameter, and as many rows
@@ -185,6 +205,26 @@ class _SectionPainter extends CustomPainter {
       canvas.drawLine(Offset(x - 3, cy + 3), Offset(x + 3, cy - 3), dim);
     }
     _text(canvas, 'c = ${_n(cover)}', Offset(cx1 + 8, cy - 6), left: true);
+
+    // The effective depth: the design's when it states one, otherwise the
+    // distance the bars actually sit at, and the drawing says which.
+    final bottomYForD = firstRowY(bottom, true);
+    final statedD = dMm;
+    final computedD = h - cover - stirrupDia - (bottom?.diameterMm ?? 0) / 2;
+    final dValue = statedD ?? computedD;
+    if (dValue > 0) {
+      final dx = r.right - (cover * s) - 4;
+      canvas.drawLine(Offset(dx, r.top), Offset(dx, bottomYForD), dim);
+      for (final y in [r.top, bottomYForD]) {
+        canvas.drawLine(Offset(dx - 3, y + 3), Offset(dx + 3, y - 3), dim);
+      }
+      _text(
+        canvas,
+        statedD == null ? 'd = ${_n(dValue)} (calc)' : 'd = ${_n(dValue)}',
+        Offset(dx - 6, (r.top + bottomYForD) / 2),
+        rotate: -math.pi / 2,
+      );
+    }
 
     // The three call-outs. A row the design does not hold prints a dash.
     final topY = firstRowY(top, false);
@@ -290,6 +330,7 @@ class _SectionPainter extends CustomPainter {
       old.stirrupSpacing != stirrupSpacing ||
       old.bottom?.count != bottom?.count ||
       old.top?.count != top?.count ||
+      old.dMm != dMm ||
       old.ink.face != ink.face;
 }
 

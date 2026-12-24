@@ -79,11 +79,41 @@ class SlabSectionPainter extends _Base {
     this.barDiameterMm,
     this.spacingMm,
     this.showDimensions = false,
+    this.bottomMain,
+    this.bottomOther,
+    this.topMain,
+    this.topOther,
+    this.bottomSpacingMm,
+    this.topSpacingMm,
   });
   final double? thicknessMm;
   final double? coverMm;
+
+  /// The bottom layer cut by the section: the bars running the other way, drawn
+  /// as circles. Kept as the plain diameter and spacing for the one-way slab the
+  /// older screens draw; a two-way slab passes [bottomMain] instead, which
+  /// carries the count and the diameter together.
   final double? barDiameterMm;
   final double? spacingMm;
+
+  /// A slab spanning two ways is steeled two ways, and a section through it
+  /// shows both: the bars running across the cut as circles, and the bars
+  /// running along it as a line at their own level. One direction on the drawing
+  /// was a one-way slab drawn for a two-way floor.
+  final BarLayer? bottomMain, bottomOther, topMain, topOther;
+
+  /// The spacing of each direction, in mm. Null when the design holds none.
+  final double? bottomSpacingMm, topSpacingMm;
+
+  /// The layer the section cuts in the bottom direction: the explicit one when
+  /// the screen passes it, otherwise the plain diameter and spacing.
+  BarLayer? get _bottomMain =>
+      bottomMain ??
+      (barDiameterMm == null ? null : BarLayer(count: 1, diaMm: barDiameterMm));
+
+  /// The spacing that belongs to the bottom direction the section cuts.
+  double? get _bottomSpacing =>
+      bottomMain != null ? bottomSpacingMm : (spacingMm ?? bottomSpacingMm);
 
   /// Dimensions are drawn only on the element screen, where the inputs exist.
   /// On a 44 px tile they would be unreadable, so they are omitted entirely.
@@ -114,22 +144,57 @@ class SlabSectionPainter extends _Base {
       Offset(r.right, coverY),
       strokeOf(MColors.coverFace, 1.6),
     );
-    // main bars on the bottom layer
+    // The bottom layer the section cuts, and the layer running along it.
     final barY = coverY - 3;
-    final spacing = spacingMm;
-    if (spacing != null && spacing > 0) {
+    final topY = r.top + (r.top == coverY ? 3 : 3);
+    final main = _bottomMain;
+    final spacing = _bottomSpacing;
+    final dotR = main?.diaMm == null ? 2.2 : (main!.diaMm! / 8).clamp(2.0, 4.0);
+    if (main?.known == true && spacing != null && spacing > 0) {
       final step = (r.width / (r.width / (spacing / 4))).clamp(6.0, 24.0);
       for (var x = r.left + 6; x < r.right - 2; x += step) {
-        c.drawCircle(Offset(x, barY), 2.2, fillOf(MColors.rebar));
+        c.drawCircle(Offset(x, barY), dotR, fillOf(MColors.rebar));
       }
     } else {
       for (var i = 1; i <= 6; i++) {
         c.drawCircle(
           Offset(r.left + r.width * i / 7, barY),
-          2.2,
+          dotR,
           fillOf(MColors.rebar),
         );
       }
+    }
+    // The other direction of a two-way slab: a line at its own level, because
+    // the section runs along those bars instead of cutting them.
+    void along(BarLayer? layer, double y) {
+      if (layer == null || layer.diaMm == null || layer.diaMm! <= 0) return;
+      c.drawLine(
+        Offset(r.left + 4, y),
+        Offset(r.right - 4, y),
+        strokeOf(MColors.rebar, (layer.diaMm! / 10).clamp(0.8, 1.6)),
+      );
+    }
+
+    along(bottomOther, barY - 4);
+    if (topMain != null || topOther != null) {
+      final topDia = topMain?.diaMm ?? topOther?.diaMm;
+      final topSpacing = topSpacingMm;
+      if (topDia != null && topDia > 0) {
+        if (topSpacing != null && topSpacing > 0) {
+          final step = (r.width / (r.width / (topSpacing / 4))).clamp(
+            6.0,
+            24.0,
+          );
+          for (var x = r.left + 6; x < r.right - 2; x += step) {
+            c.drawCircle(
+              Offset(x, topY + 3),
+              (topDia / 8).clamp(2.0, 4.0),
+              fillOf(MColors.rebar),
+            );
+          }
+        }
+      }
+      along(topOther, topY);
     }
     if (!showDimensions) return;
     // dimensions
@@ -167,7 +232,13 @@ class SlabSectionPainter extends _Base {
       oldDelegate.coverMm != coverMm ||
       oldDelegate.barDiameterMm != barDiameterMm ||
       oldDelegate.spacingMm != spacingMm ||
-      oldDelegate.showDimensions != showDimensions;
+      oldDelegate.showDimensions != showDimensions ||
+      oldDelegate.bottomMain?.diaMm != bottomMain?.diaMm ||
+      oldDelegate.bottomOther?.diaMm != bottomOther?.diaMm ||
+      oldDelegate.topMain?.diaMm != topMain?.diaMm ||
+      oldDelegate.topOther?.diaMm != topOther?.diaMm ||
+      oldDelegate.bottomSpacingMm != bottomSpacingMm ||
+      oldDelegate.topSpacingMm != topSpacingMm;
 }
 
 /// One layer of steel in a section: how many bars the engine placed, how thick,
