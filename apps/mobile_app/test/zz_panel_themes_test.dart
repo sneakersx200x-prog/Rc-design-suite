@@ -37,6 +37,19 @@ void main() {
         name: 'render',
         modules: {
           'app': {'language': 'en', 'theme': light ? 'light' : 'dark'},
+          // The panel is designed on the project's own design load now: a
+          // project with an empty load box designs nothing, which is the rule
+          // this page's own refusal states.
+          'loads': {
+            'gConc': 25.0,
+            'finishes': 1.995,
+            'plaster': 0.4,
+            'partitions': 1.0,
+            'extra': 0.0,
+            'roofFinishes': 2.0,
+            'live': 2.0,
+            'roofLive': 2.0,
+          },
         },
       );
       tester.view.physicalSize = const Size(1080, 2400);

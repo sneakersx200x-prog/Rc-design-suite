@@ -11,6 +11,8 @@ import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'schedule_materials_fixture.dart';
+
 void main() {
   tearDown(() => AppState.instance.project = null);
 
@@ -38,6 +40,7 @@ void main() {
     final p = Project(name: 'with grades');
     p.setValue('model', 'fcu', 30.0);
     p.setValue('model', 'fy', 400.0);
+    putHisLoads(p);
     AppState.instance.project = p;
     final elements = scheduleElementsForTest();
     final counted = elements

@@ -245,6 +245,11 @@ enum GapKind {
   /// this page is where steel is cut from, and a row built on a grade the
   /// project does not hold is a row for another building.
   noMaterials,
+
+  /// The project carries no design load - one of the loads is not entered - so
+  /// the element cannot be designed at all. The row names the load that is
+  /// missing instead of designing the building on the app's own number.
+  noLoads,
 }
 
 extension GapKindLabel on GapKind {
@@ -254,6 +259,7 @@ extension GapKindLabel on GapKind {
     GapKind.noBarCall => 'NO BAR CALL',
     GapKind.sampleInput => 'SAMPLE INPUT',
     GapKind.noMaterials => 'NO MATERIALS',
+    GapKind.noLoads => 'NO LOADS',
   };
 
   /// What the label means, in one clause. The page's legend is built from these
@@ -272,6 +278,9 @@ extension GapKindLabel on GapKind {
     GapKind.noMaterials =>
       'the project carries no concrete grade or no steel grade, so no steel is '
           'printed for that element',
+    GapKind.noLoads =>
+      'the project carries no design load, so no steel is printed for that '
+          'element until the loads are entered',
   };
 }
 

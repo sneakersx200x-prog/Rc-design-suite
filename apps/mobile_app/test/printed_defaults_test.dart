@@ -32,6 +32,7 @@ void main() {
     AppState.instance.project = Project(name: 'مشروع')
       ..setValue('model', 'fcu', 30.0)
       ..setValue('model', 'fy', 400.0);
+    putHisLoads(AppState.instance.project!);
     final elements = scheduleElementsForTest();
     final walls = elements.where((e) => e.kind == 'Wall').toList();
     expect(walls.length, 1);
@@ -52,6 +53,7 @@ void main() {
     AppState.instance.project = Project(name: 'مشروع')
       ..setValue('model', 'fcu', 30.0)
       ..setValue('model', 'fy', 400.0);
+    putHisLoads(AppState.instance.project!);
     seedWalls([
       const WallInput(
         id: 'W9',
@@ -83,6 +85,7 @@ void main() {
     AppState.instance.project = Project(name: 'مشروع')
       ..setValue('model', 'fcu', 30.0)
       ..setValue('model', 'fy', 400.0);
+    putHisLoads(AppState.instance.project!);
     final set = appSet();
     final wallMembers = set.members
         .where((m) => m.title.toLowerCase().startsWith('wall'))
@@ -96,6 +99,7 @@ void main() {
     AppState.instance.project = Project(name: 'مشروع')
       ..setValue('model', 'fcu', 30.0)
       ..setValue('model', 'fy', 400.0);
+    putHisLoads(AppState.instance.project!);
     seedWalls([
       const WallInput(
         id: 'W9',

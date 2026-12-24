@@ -33,6 +33,18 @@ void _project({bool panel = false}) {
     modules: {
       'app': {'language': 'en'},
       'slab': {'fcu': 30.0, 'fy': 400.0},
+      // The panel is designed on the project's design load, which is the
+      // loads' own result: a project with an empty load box has no panel.
+      'loads': {
+        'gConc': 25.0,
+        'finishes': 1.995,
+        'plaster': 0.4,
+        'partitions': 1.0,
+        'extra': 0.0,
+        'roofFinishes': 2.0,
+        'live': 2.0,
+        'roofLive': 2.0,
+      },
       'cover': {
         'slab': 20.0,
         'beam': 25.0,
