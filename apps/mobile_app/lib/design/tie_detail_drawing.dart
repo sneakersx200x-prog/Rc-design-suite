@@ -363,7 +363,7 @@ class _TiePainter extends CustomPainter {
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 8.5,
+          fontSize: DrawingInk.tCallout,
           letterSpacing: 0.3,
           fontWeight: FontWeight.w600,
           color: pal.inkSoft,
@@ -560,7 +560,7 @@ class _SpacingPainter extends CustomPainter {
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 7.5,
+          fontSize: DrawingInk.tDim,
           letterSpacing: 0.2,
           fontWeight: FontWeight.w600,
           color: pal.inkSoft,
