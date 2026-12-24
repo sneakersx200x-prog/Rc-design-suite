@@ -260,7 +260,7 @@ const Map<String, String> _ar = {
   'the project is missing {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'المشروع يفتقد \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يُطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'the concrete grade (fcu)': 'رتبة الخرسانة (fcu)',
   'the steel grade (fy)': 'رتبة الحديد (fy)',
-  'Not entered: {0}. No footing is designed until you enter them, because the depth, the steel and the pressure all come from these values. Enter them on the {1} tab.': 'مش مدخلة: \u2068{0}\u2069. القاعدة مش هتتصمم قبل ما تدخلها، العمق والحديد والضغط كلهم خارجين من القيم دي. تدخلها من تبويب \u2068{1}\u2069.',
+  'Not entered: {0}. No footing is designed while anything here is missing: the depth, the steel and the pressure all come from these values. Enter them on the {1} tab.': 'مش مدخلة: \u2068{0}\u2069. القاعدة مش هتتصمم وهي ناقصة: العمق والحديد والضغط كلهم خارجين من القيم دي. تدخلها من تبويب \u2068{1}\u2069.',
   'the bearing pressure from the soil report': 'قدرة التحمّل من تقرير الجسات',
   'the concrete grade f_cu': 'رتبة الخرسانة f_cu',
   'the steel grade f_y': 'رتبة الحديد f_y',

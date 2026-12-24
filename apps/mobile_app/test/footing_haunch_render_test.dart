@@ -110,7 +110,9 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(
-      find.textContaining('No footing is designed until you enter them'),
+      find.textContaining(
+        'No footing is designed while anything here is missing',
+      ),
       findsOneWidget,
     );
     await t.tap(find.text('INPUTS'));

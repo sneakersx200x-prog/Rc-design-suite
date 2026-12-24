@@ -741,9 +741,14 @@ class _FootingScreenState extends State<FootingScreen> {
         // it is in the dictionary beside this English, written whole rather
         // than assembled from fragments - the fragments are how «الحوش», a
         // courtyard, came to stand for a haunch.
+        // A template that names a list must not use a pronoun whose number
+        // depends on the list: «until you enter them» was written for two
+        // missing grades and printed for one missing haunch. English forces
+        // the choice and Arabic often does not, which is how that slips
+        // through in one language and not the other.
         trf(
-          'Not entered: {0}. No footing is designed until you enter them, '
-          'because the depth, the steel and the pressure all come from these '
+          'Not entered: {0}. No footing is designed while anything here is '
+          'missing: the depth, the steel and the pressure all come from these '
           'values. Enter them on the {1} tab.',
           [_missingLabels.join(isArabic ? ' · ' : ', '), tr('INPUTS')],
         ),
