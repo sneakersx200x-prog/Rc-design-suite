@@ -267,9 +267,28 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           const SizedBox(height: 6),
         ],
-        ...(_tab == 0 ? _groups() : _detail()),
+        ..._body(),
       ],
     );
+  }
+
+  /// The screen's content for the project that is actually loaded.
+  ///
+  /// A project with no storeys and no spans has no column at any grid point, so
+  /// there is no group to select and nothing to design. The screen used to read
+  /// the first group of an empty list and fall over: the app closed on a new
+  /// project, which is the one moment a reader has done nothing wrong yet.
+  List<Widget> _body() {
+    if (design.groups.isEmpty) {
+      return [
+        NoticeStrip(
+          text: tr(
+            'No column is designed yet: this project has no spans or no storeys. Set the plan and the floors, and every grid point brings its column here.',
+          ),
+        ),
+      ];
+    }
+    return _tab == 0 ? _groups() : _detail();
   }
 
   /// One tap and this group's sheet exists as a PDF, named after his project.

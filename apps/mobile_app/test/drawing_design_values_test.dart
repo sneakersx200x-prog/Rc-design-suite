@@ -11,12 +11,14 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/building_model.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/slab_drawings.dart';
 import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_screen.dart';
+
+import 'app_frame.dart';
 
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
@@ -32,10 +34,19 @@ void main() {
   testWidgets('the column section is drawn with the design\'s cover', (
     tester,
   ) async {
+    // A project that is a project: loads, a cover and a grade. The screen
+    // designs what the project holds, so a test that leaves the project empty
+    // is testing the empty screen, not the drawing.
+    final project = AppState.instance.startProjectIfNone('column cover');
+    enterLoads();
+    enterCover();
+    project.setValue('slab', 'fcu', 35.0);
+    project.setValue('slab', 'fy', 460.0);
     final design = modelColumnDesign(
-      BuildingModel(),
-      const ColumnsConfig(fcu: 30, fy: 400),
+      AppState.instance.model,
+      const ColumnsConfig(fcu: 35, fy: 460),
     );
+    expect(design.groups, isNotEmpty, reason: 'no group to draw');
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
