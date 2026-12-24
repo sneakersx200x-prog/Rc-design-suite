@@ -404,18 +404,22 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // the cover card, the material, the load. It is not a pass count with a
     // caveat on it, and there is no tally under it, because a size printed
     // beside a refusal is read as a design.
-    final text = c.refusal ??
+    final text =
+        c.refusal ??
         (ok
-        ? trf(
-            'Analysis and design settled in {0} passes; the moments come from the sections the design '
-            'adopted, so they are FRESH.',
-            ['${c.passCount}'],
-          )
-        : trf(
-            'NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments '
-            'come from sections it no longer uses and the design is refused, not shown with a caveat.',
-            ['${c.passCount}', '${c.passes.isEmpty ? 0 : c.passes.last.moved}'],
-          ));
+            ? trf(
+                'Analysis and design settled in {0} passes; the moments come from the sections the design '
+                'adopted, so they are FRESH.',
+                ['${c.passCount}'],
+              )
+            : trf(
+                'NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments '
+                'come from sections it no longer uses and the design is refused, not shown with a caveat.',
+                [
+                  '${c.passCount}',
+                  '${c.passes.isEmpty ? 0 : c.passes.last.moved}',
+                ],
+              ));
     // The distribution is over the rows this strip sits above, not over the
     // columns behind them: a man reads the strip and then counts the list, and
     // the two must be the same population.
@@ -494,31 +498,31 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
           ],
           if (c.refusal == null) ...[
-          const SizedBox(height: 4),
-          Text(
-            trf(
-              '{0} groups from {1} columns. Sizes over the {2} groups: {3}. Highest bending utilisation {4}. '
-              '{5} of {6} groups STALE.',
-              [
-                '${groups.length}',
-                '${c.sectionsMm.length}',
-                '${groups.length}',
-                sizes,
-                sym(c.maxBendingUtilisation.toStringAsFixed(3)),
-                '$stale',
-                '${groups.length}',
-              ],
+            const SizedBox(height: 4),
+            Text(
+              trf(
+                '{0} groups from {1} columns. Sizes over the {2} groups: {3}. Highest bending utilisation {4}. '
+                '{5} of {6} groups STALE.',
+                [
+                  '${groups.length}',
+                  '${c.sectionsMm.length}',
+                  '${groups.length}',
+                  sizes,
+                  sym(c.maxBendingUtilisation.toStringAsFixed(3)),
+                  '$stale',
+                  '${groups.length}',
+                ],
+              ),
+              textAlign: TextAlign.start,
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.4,
+                color: context.palette.muted,
+              ),
             ),
-            textAlign: TextAlign.start,
-            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9.5,
-              height: 1.4,
-              color: context.palette.muted,
-            ),
-          ),
           ],
         ],
       ),

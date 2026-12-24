@@ -209,8 +209,12 @@ ColumnConvergence convergeColumns(
   /// A refusal: the loop has no design to report, and it says why in one
   /// sentence. Nothing is published beside it - no section, no tally - because
   /// a size printed beside a refusal is read as a design.
-  ColumnConvergence refused(String why, List<String> codes,
-      {List<ColumnPass> passes = const [], ColumnsDesign? designed}) {
+  ColumnConvergence refused(
+    String why,
+    List<String> codes, {
+    List<ColumnPass> passes = const [],
+    ColumnsDesign? designed,
+  }) {
     // No design is run here. A refusal that solved the model to build its
     // answer would throw on the very inputs it is refusing over, and a screen
     // needs a sentence, not a stack trace.
@@ -299,9 +303,9 @@ ColumnConvergence convergeColumns(
     final absent = columnDesignMissing(model);
     return 'no column design: nothing was computed for $shown$more'
         '${absent.isEmpty ? '' : ' (${absent.join('; ')})'}. A column the '
-              'design has no row for does not inherit the section it was '
-              'created with: that is the loop\'s own starting guess, not a '
-              'design, so the design is refused.';
+        'design has no row for does not inherit the section it was '
+        'created with: that is the loop\'s own starting guess, not a '
+        'design, so the design is refused.';
   }
 
   final cycles = <String, (int, int)>{};
@@ -401,7 +405,9 @@ ColumnConvergence convergeColumns(
         .take(6)
         .map((p) => '${p.$1} (${p.$2} mm)')
         .join(', ');
-    final more = atCeiling.length > 6 ? ' and ${atCeiling.length - 6} more' : '';
+    final more = atCeiling.length > 6
+        ? ' and ${atCeiling.length - 6} more'
+        : '';
     refusal =
         'no column design: $shown$more '
         '${atCeiling.length == 1 ? 'sits' : 'sit'} at the largest section the '

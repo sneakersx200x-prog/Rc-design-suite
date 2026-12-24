@@ -1396,8 +1396,7 @@ ColumnsDesign modelColumnDesign(
         // to carry the largest reaction any pattern can put on it. The moments
         // still come from the frame, which is what tells you how the joint
         // shares.
-        reactionKN:
-            ex[c.i] * fx + ey[c.j] * fy,
+        reactionKN: ex[c.i] * fx + ey[c.j] * fy,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xByStorey,

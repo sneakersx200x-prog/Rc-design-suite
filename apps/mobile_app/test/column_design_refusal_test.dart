@@ -43,17 +43,20 @@ LoadModel incompleteLoads() => LoadModel.of(
 void main() {
   tearDown(() => AppState.instance.project = null);
 
-  test('a project with no live load publishes no section, and the load is named', () {
-    final c = convergeColumns(BuildingModel(loads: incompleteLoads()));
-    expect(c.converged, isFalse);
-    expect(
-      c.sectionsMm,
-      isEmpty,
-      reason: 'the section the loop started on is not a section it designed',
-    );
-    expect(c.refusal, isNotNull);
-    expect(c.refusal!.toLowerCase(), contains('live'));
-  });
+  test(
+    'a project with no live load publishes no section, and the load is named',
+    () {
+      final c = convergeColumns(BuildingModel(loads: incompleteLoads()));
+      expect(c.converged, isFalse);
+      expect(
+        c.sectionsMm,
+        isEmpty,
+        reason: 'the section the loop started on is not a section it designed',
+      );
+      expect(c.refusal, isNotNull);
+      expect(c.refusal!.toLowerCase(), contains('live'));
+    },
+  );
 
   test('the sentence names the cover and the material when they are absent', () {
     // A project that holds nothing: no cover card, no f_cu or f_y. The app's
@@ -88,7 +91,11 @@ void main() {
     expect(c.converged, isFalse);
     expect(c.refusal, isNotNull);
     for (final g in c.design.groups) {
-      expect(g.reactionKN, greaterThan(0), reason: '${g.code} was sized on zero');
+      expect(
+        g.reactionKN,
+        greaterThan(0),
+        reason: '${g.code} was sized on zero',
+      );
     }
     expect(
       c.sectionsMm,
@@ -97,17 +104,20 @@ void main() {
     );
   });
 
-  test('a design that settles publishes a section for every column, and an axial', () {
-    final c = convergeColumns(BuildingModel());
-    expect(c.converged, isTrue, reason: 'the demo building settles');
-    expect(c.refusal, isNull);
-    expect(c.sectionsMm.length, c.design.groups.length);
-    for (final g in c.design.groups) {
-      expect(
-        g.reactionKN,
-        greaterThan(0),
-        reason: '${g.code} was sized with no axial at all',
-      );
-    }
-  });
+  test(
+    'a design that settles publishes a section for every column, and an axial',
+    () {
+      final c = convergeColumns(BuildingModel());
+      expect(c.converged, isTrue, reason: 'the demo building settles');
+      expect(c.refusal, isNull);
+      expect(c.sectionsMm.length, c.design.groups.length);
+      for (final g in c.design.groups) {
+        expect(
+          g.reactionKN,
+          greaterThan(0),
+          reason: '${g.code} was sized with no axial at all',
+        );
+      }
+    },
+  );
 }
