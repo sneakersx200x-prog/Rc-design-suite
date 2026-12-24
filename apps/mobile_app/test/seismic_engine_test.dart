@@ -55,22 +55,26 @@ SeismicInput cairo({
 
 void main() {
   group('the element-action holder refuses rather than showing a zero', () {
-    test('an empty holder carries the gap and refuses without a clause', () {
-      const a = SeismicColumnActions();
-      expect(a.complete, isFalse);
-      final g = a.refusal!;
-      // The number came off because nobody could point at where it was read.
-      // A page number beside a clause is a claim, not a record: the gate now
-      // names the gap and the input, and cites nothing it cannot show.
-      expect(g.clause, isEmpty);
-      expect(g.page, isEmpty);
-      expect(g.source, isEmpty);
-      // Not a refusal by the code: this build does not produce the
-      // distribution, so a screen says NOT IMPLEMENTED, not REFUSED.
-      expect(g.codeRefusal, isFalse);
-      expect(g.printed, contains('توزيع'));
-      expect(a.missing, hasLength(3));
-    });
+    test(
+      'an empty holder carries the gap, and the gate has no clause until the '
+      'read is recorded',
+      () {
+        const a = SeismicColumnActions();
+        expect(a.complete, isFalse);
+        final g = a.refusal!;
+        // The number came off because nobody could point at where it was read.
+        // A page number beside a clause is a claim, not a record: the gate now
+        // names the gap and the input, and cites nothing it cannot show.
+        expect(g.clause, isEmpty);
+        expect(g.page, isEmpty);
+        expect(g.source, isEmpty);
+        // Not a refusal by the code: this build does not produce the
+        // distribution, so a screen says NOT IMPLEMENTED, not REFUSED.
+        expect(g.codeRefusal, isFalse);
+        expect(g.printed, contains('توزيع'));
+        expect(a.missing, hasLength(3));
+      },
+    );
 
     test('a filled holder has nothing to refuse', () {
       const a = SeismicColumnActions(
