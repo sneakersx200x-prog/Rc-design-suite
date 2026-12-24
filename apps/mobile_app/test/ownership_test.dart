@@ -12,7 +12,7 @@ void main() {
       Ownership.copyrightAr,
       'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085',
     );
-    expect(Ownership.productLine, 'Monsha · RC Design Suite');
+    expect(Ownership.productLine, 'ASTRUCT · RC Design Suite');
     expect(
       Ownership.developedByAr,
       'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد',
