@@ -102,3 +102,6 @@
 4-2-5-4|4-56|136|توقف أسياخ التسليح للعزوم الموجبة - Eq [4-69] alpha(Mu/Qu)+la >= ld+0.3d - items a,b
 4-2-5-3-2|4-56|136|before 4-2-5-4 on the same page - bar layers, code cites 4-2-5-3-2-a
 4-2-5-2|4-37|117|العناصر الخرسانية المركبة المعرضة لعزوم الانحناء - follows 4-2-5-1 which ends p.4-36
+4-2-3|4-43|123|حالة حد المقاومة القصوى في اللي - Ultimate Torsion Strength Limit State
+4-2-3-1|4-43|123|القطاعات الحرجة لعزوم اللي - critical sections at d/2 from the face of the support
+4-2-3-2|4-43|123|إجهادات القص الاعتبارية الناتجة عن عزوم لي - item a Eq [4-57] q_tu = M_tu/(2 A_o t_e)
