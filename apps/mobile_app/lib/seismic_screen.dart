@@ -2223,10 +2223,11 @@ class _VerticalRow extends StatelessWidget {
       VerticalCase.cantilever =>
         'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكوابيل الطويلة، والرقم '
             'المطبوع للحد محتاج مراجعة.',
-      null => gate.applies == null
-          ? 'المركبة الرأسية: لسه مش محسومة. الحالات اللي الصفحة دي مابتقراهاش '
-                'مش مدخلة، والحالة اللي مش مدخلة مش «لأ».'
-          : 'المركبة الرأسية: مش مطبقة. مفيش حالة من الستة اتحققت.',
+      null =>
+        gate.applies == null
+            ? 'المركبة الرأسية: لسه مش محسومة. الحالات اللي الصفحة دي مابتقراهاش '
+                  'مش مدخلة، والحالة اللي مش مدخلة مش «لأ».'
+            : 'المركبة الرأسية: مش مطبقة. مفيش حالة من الستة اتحققت.',
     };
 
     // Every number on this block names where it came from, one caption per
@@ -2260,9 +2261,7 @@ class _VerticalRow extends StatelessWidget {
       ('ج', '0.30 E(Fx) + 0.30 E(Fy) + 1.00 E(Fz)'),
     ];
 
-    final tone = applied
-        ? p.ink
-        : (gate.applies == null ? p.review : p.muted);
+    final tone = applied ? p.ink : (gate.applies == null ? p.review : p.muted);
     final style = TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -2289,10 +2288,7 @@ class _VerticalRow extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 3),
-          Text(
-            'التوليفات الثلاثة، البند (٢):',
-            style: style,
-          ),
+          Text('التوليفات الثلاثة، البند (٢):', style: style),
           for (final c in combinations)
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 8),
