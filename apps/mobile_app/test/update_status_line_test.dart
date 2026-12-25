@@ -35,6 +35,16 @@ Future<void> _settings(WidgetTester t, LastCheck? last) async {
   // The notifications probe on the same screen asks Android and gives up after
   // three seconds; the test waits it out rather than leaving a timer behind.
   await t.pump(const Duration(seconds: 4));
+  // The line under About sits 2130 points down a 600-point page, and a list
+  // does not build what is off its screen: the phrase was not there because
+  // the row was not built, not because the screen said nothing. The test
+  // scrolls to the end of the settings the way a man does.
+  await t.drag(find.byType(Scrollable).first, const Offset(0, -2400));
+  await t.pumpAndSettle();
+  // Scrolling builds the notifications notice, and that asks Android and gives
+  // up after three seconds: the clock runs again so it does not outlive the
+  // test.
+  await t.pump(const Duration(seconds: 4));
 }
 
 void main() {
