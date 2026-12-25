@@ -8,6 +8,12 @@ import 'package:astruct/line_frame.dart';
 import 'app_frame.dart';
 import 'loads_fixture.dart';
 
+/// The grade these tests build their frames on. The frame has no default
+/// any more - a frame on the engine's own 30 is a frame for another
+/// building - so each test states its own. The numbers below are the ones
+/// they had when 30 was the default.
+const double _frameFcu = 30;
+
 // The space frame's column moment, against a hand solve of the same frame.
 //
 // One bay 6.0 m, columns 3.1 m, base fixed, every beam level loaded at the load
@@ -57,7 +63,7 @@ void main() {
       floors: 2,
       loads: loadsFor(2.0),
     );
-    final mf = frame3ForModel(model);
+    final mf = frame3ForModel(model, fcuMpa: _frameFcu);
     final r = mf.frame.solve();
     final moments = spaceColumnMoments(mf, r, model);
 
@@ -80,7 +86,7 @@ void main() {
       floors: 1,
       loads: loadsFor(2.0),
     );
-    final mf = frame3ForModel(model);
+    final mf = frame3ForModel(model, fcuMpa: _frameFcu);
     final r = mf.frame.solve();
     final moments = spaceColumnMoments(mf, r, model);
     final first = moments.where((e) => e.columnId == model.columns.first.id);
@@ -96,7 +102,7 @@ void main() {
       floors: 2,
       loads: loadsFor(2.0),
     );
-    final mf = frame3ForModel(model);
+    final mf = frame3ForModel(model, fcuMpa: _frameFcu);
     final other = frame3ForModel(
       BuildingModel(
         xSpans: const [6.0],
@@ -104,6 +110,7 @@ void main() {
         floors: 3,
         loads: loadsFor(2.0),
       ),
+      fcuMpa: _frameFcu,
     );
     expect(
       () => spaceColumnMoments(mf, other.frame.solve(), model),
@@ -127,8 +134,7 @@ void sectionMapTests() {
       for (final c in model.columns) '${c.id}-G1': 300,
       for (final c in model.columns) '${c.id}-G2': 700,
     };
-    final mf = frame3ForModel(
-      model,
+    final mf = frame3ForModel(model, fcuMpa: _frameFcu,
       columnSideMmByCode: map,
       floorsPerGroup: 1,
     );
@@ -155,7 +161,7 @@ void sectionMapTests() {
     // section is exactly what this refusal exists to stop.
     final map = <String, int>{for (final c in model.columns) '${c.id}-G1': 400};
     expect(
-      () => frame3ForModel(model, columnSideMmByCode: map, floorsPerGroup: 1),
+      () => frame3ForModel(model, fcuMpa: _frameFcu, columnSideMmByCode: map, floorsPerGroup: 1),
       throwsA(
         isA<StateError>().having(
           (e) => e.message,
@@ -185,8 +191,7 @@ void interiorJointTests() {
       loads: loadsFor(2.0),
     );
     final map = <String, int>{for (final c in model.columns) '${c.id}-G1': 400};
-    final mf = frame3ForModel(
-      model,
+    final mf = frame3ForModel(model, fcuMpa: _frameFcu,
       columnSideMmByCode: map,
       floorsPerGroup: 3,
     );
@@ -250,8 +255,7 @@ void envelopeTests() {
       // 1. All spans loaded: the interior joint balances and the column carries
       //    nothing, which is why a design read off that one case is a design on
       //    zero.
-      final gravity = frame3ForModel(
-        model,
+      final gravity = frame3ForModel(model, fcuMpa: _frameFcu,
         columnSideMmByCode: map,
         floorsPerGroup: 3,
       );

@@ -8,6 +8,12 @@ import 'package:astruct/line_frame.dart';
 import 'app_frame.dart';
 import 'loads_fixture.dart';
 
+/// The grade these tests build their frames on. The frame has no default
+/// any more - a frame on the engine's own 30 is a frame for another
+/// building - so each test states its own. The numbers below are the ones
+/// they had when 30 was the default.
+const double _frameFcu = 30;
+
 // The plane frame's column moment, compared with the space frame's, over the
 // storeys. This is the test that would have caught the comparison that cost a
 // day: the two numbers were printed side by side and one of them was the
@@ -82,7 +88,7 @@ void main() {
       final model = BuildingModel();
       final line = model.beamLines.first; // X1
       final f = solveLineFrameEnveloped(model, line)!;
-      final mf = frame3ForModel(model);
+      final mf = frame3ForModel(model, fcuMpa: _frameFcu);
       final r = mf.frame.solve();
       final space = spaceColumnMoments(mf, r, model)
           .where((e) => e.columnId == model.columns.first.id)
