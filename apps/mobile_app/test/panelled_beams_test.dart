@@ -128,4 +128,77 @@ void main() {
       isNull,
     );
   });
+  _perimeterAndHangers();
+}
+
+void _perimeterAndHangers() {
+  group('perimeter beams B3/B4', () {
+    // Lecture 2 slide 30: b = 300, t = 700, (o.w.)u = 1.4 * 0.3 * 0.7 * 25 =
+    // 7.35 kN/m, and w3 = 7.35 + 2.625 * 13.87 = 43.75 kN/m.
+    final b3 = perimeterBeamFor(
+      wAverageKnm2: 13.87,
+      areaFactorM: 2.625,
+      spanM: 10.5,
+      beamWidthMm: 300,
+      beamDepthMm: 700,
+      coverMm: 50,
+      barMm: 16,
+      fcu: 25,
+      fy: 360,
+    )!;
+
+    test('own weight and line load match the lecture', () {
+      expect(b3.selfWeightKNm, closeTo(7.35, 0.005));
+      expect(b3.lineLoadKNm, closeTo(43.75, 0.02));
+    });
+
+    test('the interior coefficient is the larger of the two', () {
+      expect(b3.momentInteriorKNm / b3.momentEdgeKNm, closeTo(11 / 9, 1e-9));
+      expect(b3.designMomentKNm, b3.momentInteriorKNm);
+    });
+
+    test('the basis says PRACTICE and names the clause that is silent', () {
+      expect(b3.basis, contains('PRACTICE'));
+      expect(b3.basis, contains('6-2-4 p.6-16'));
+    });
+
+    test('a zero factor is refused rather than guessed', () {
+      expect(
+        perimeterBeamFor(
+          wAverageKnm2: 13.87,
+          areaFactorM: 0,
+          spanM: 10.5,
+          beamWidthMm: 300,
+          beamDepthMm: 700,
+          coverMm: 50,
+          barMm: 16,
+          fcu: 25,
+          fy: 360,
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('hangers', () {
+    test('the lecture band is 0.1 to 0.2 of the crossing steel', () {
+      final h = hangerSteelFor(2228);
+      expect(h.low, closeTo(222.8, 0.05));
+      expect(h.high, closeTo(445.6, 0.05));
+      expect(h.basis, contains('PRACTICE'));
+    });
+  });
+
+  group('the lecture second example 12.0 x 10.0', () {
+    // Slide 45 uses Dr Shaker's table for r = 1.20: alpha 0.45, beta 0.25.
+    // Grashoff on the same ratio gives 0.6747 / 0.3253. The two are different
+    // methods and the engine follows Grashoff (slide 7), so the test records
+    // both numbers instead of forcing the engine onto the table's.
+    test('Grashoff shares of r = 1.2 sum to one and favour the short span', () {
+      final s = panelledShares(longSpanM: 12.0, shortSpanM: 10.0)!;
+      expect(s.alpha + s.beta, closeTo(1.0, 1e-9));
+      expect(s.alpha, closeTo(0.6747, 5e-4));
+      expect(s.beta, closeTo(0.3253, 5e-4));
+    });
+  });
 }

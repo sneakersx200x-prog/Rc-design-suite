@@ -321,3 +321,99 @@ String barsFor(
   }
   return 'does not fit two layers up to phi 25';
 }
+
+/// A perimeter beam of the grid, B3 or B4.
+class PerimeterBeamDesign {
+  const PerimeterBeamDesign({
+    required this.selfWeightKNm,
+    required this.lineLoadKNm,
+    required this.momentEdgeKNm,
+    required this.momentInteriorKNm,
+    required this.designMomentKNm,
+    required this.asMm2,
+    required this.bars,
+    required this.basis,
+  });
+
+  /// 1.4 b t gammaC, the beam's own factored weight, kN/m.
+  final double selfWeightKNm;
+  final double lineLoadKNm;
+  /// w L^2 / 11 at the edge of the panel.
+  final double momentEdgeKNm;
+  /// w L^2 / 9 inside.
+  final double momentInteriorKNm;
+  final double designMomentKNm;
+  final double asMm2;
+  final String bars;
+  final String basis;
+}
+
+/// A perimeter beam of the grid, from the lecture's two coefficients.
+///
+/// The coefficients are the lecture's (slides 20 and 21) and the code prints
+/// no such thing for a perimeter beam: 6-2-4 p.6-16 describes the grid and
+/// stops. They are marked PRACTICE and the screen carries the basis.
+///
+/// [areaFactorM] is the panel area per metre of beam the lecture uses to carry
+/// the slab load onto the perimeter beam. It is an input: the lecture's own
+/// 2.625 m on its worked example is not derivable from a printed rule, and a
+/// guessed factor is a guessed load.
+PerimeterBeamDesign? perimeterBeamFor({
+  required double wAverageKnm2,
+  required double areaFactorM,
+  required double spanM,
+  required double beamWidthMm,
+  required double beamDepthMm,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+  double concreteUnitWeightKnm3 = 25,
+}) {
+  if (wAverageKnm2 <= 0 ||
+      areaFactorM <= 0 ||
+      spanM <= 0 ||
+      beamWidthMm <= 0 ||
+      beamDepthMm <= 0 ||
+      fcu <= 0 ||
+      fy <= 0) {
+    return null;
+  }
+  final self = 1.4 *
+      beamWidthMm /
+      1000 *
+      beamDepthMm /
+      1000 *
+      concreteUnitWeightKnm3;
+  final w = self + areaFactorM * wAverageKnm2;
+  final mEdge = w * spanM * spanM / 11;
+  final mInterior = w * spanM * spanM / 9;
+  final mDesign = mInterior > mEdge ? mInterior : mEdge;
+  final d = beamDepthMm - coverMm - barMm / 2;
+  if (d <= 0) return null;
+  final as = flexureAs(mDesign, d, 0.67 * fcu / 1.5, fy / 1.15, b: beamWidthMm);
+  return PerimeterBeamDesign(
+    selfWeightKNm: self,
+    lineLoadKNm: w,
+    momentEdgeKNm: mEdge,
+    momentInteriorKNm: mInterior,
+    designMomentKNm: mDesign,
+    asMm2: as,
+    bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
+    basis: 'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
+        '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '
+        '6-2-4 p.6-16 prints no coefficient for a perimeter beam.',
+  );
+}
+
+/// The hanger steel where a beam crosses another, in mm2.
+///
+/// The lecture's 0.1 to 0.2 of the crossing beam's steel (slide 19). The code
+/// prints no such fraction for this system: 6-2-4 p.6-16 stops at the grid.
+/// Marked PRACTICE, and the screen carries that word.
+({double low, double high, String basis}) hangerSteelFor(double asMm2) => (
+      low: 0.1 * asMm2,
+      high: 0.2 * asMm2,
+      basis: 'PRACTICE | lecture 2 slide 19: hangers = (0.1 to 0.2) As of the '
+          'crossing beam. Not printed in 6-2-4 p.6-16.',
+    );
