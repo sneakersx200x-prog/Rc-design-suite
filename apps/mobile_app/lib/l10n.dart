@@ -2835,7 +2835,8 @@ const Map<String, String> _ar = {
   'Section cut': 'مقطع',
   'Drag the load': 'اسحب الحمل',
   'Selected': 'محدد',
-  'blue = tension (+) · orange = compression (−)': 'أزرق = شد (+) · برتقالي = ضغط (−)',
+  'blue = tension (+) · orange = compression (−)':
+      'أزرق = شد (+) · برتقالي = ضغط (−)',
   'a written closed solution (P/sinθ and P) + equilibrium at every joint':
       'حل مغلق مكتوب (P/sinθ وP) + اتزان كل عقدة',
   'Beams tab guide': 'دليل تبويب الكمرات',
@@ -2920,6 +2921,134 @@ const Map<String, String> _ar = {
   'The depth and the connection': 'العمق والوصلة',
   'The beam depth and the column depth come from the ratio, and you can pin them or change them.':
       'عمق الكمرة وعمق العمود بيتحسبوا من النسبة، وتقدر تثبّتهم أو تغيّرهم.',
+  'Hall frame - the type from the soil, the depth from the ratio':
+      'إطار القاعة — النوع من التربة، والعمق من النسبة',
+  'Soil': 'التربة',
+  'weak (clay)': 'ضعيفة (طفلة)',
+  'no data': 'مفيش بيانات',
+  'stiff': 'صلبة',
+  'The lecture picks for {0} and a span of {1} m: {2} - {3} ({4})':
+      'المحاضرة تختار لـ{0} وبحر {1} م: {2} — {3} ({4})',
+  'ordinary frame': 'إطار عادي',
+  'independent rigid frame (monolithic)': 'جاسئ مستقل (مونوليث)',
+  'Monolithic forces a fixed base, so the type is "fixed" - choosing another type leaves the monolithic system.': 'المونوليث يفرض قاعدة مثبتة، فالنوع «مثبت» — اختيار نوع تاني بيخرج من نظام المونوليث.',
+  'three-hinged': '٣ مفاصل',
+  'two-hinged': '٢ مفصلي',
+  'level': 'أفقي',
+  'sloping': 'مايل',
+  'Apex height': 'ارتفاع القمة',
+  'The sloping span L′ = {0} m, and the ratio applies to it, not to the level span (lecture 8, p 7)': 'البحر المايل L′ = {0} م، والنسبة بتتطبق عليه لا على البحر الأفقي (محاضرة 8 ص 7)',
+  'Column height': 'ارتفاع العمود',
+  'Secondary-beam bay': 'بحرية الكمرات الثانوية',
+  'A choice that goes against the soil/span': 'اختيار يخالف التربة/البحر',
+  'Source: {0}': 'المصدر: {0}',
+  'The depth from the span': 'العمق من البحر',
+  'The ratio {0} ({1}) on {2} m: the depth runs from ⁦{3}⁩ to ⁦{4}⁩ mm.':
+      'النسبة {0} ({1}) على {2} م: العمق من ⁦{3}⁩ إلى ⁦{4}⁩ مم.',
+  'Chosen beam depth': 'عمق الكمرة المختار',
+  'Chosen column depth': 'عمق العمود المختار',
+  'Load on the beam': 'الحمل على الكمرة',
+  'from the area': 'من مساحة',
+  '{0} kN/m² × {1} m': '{0} kN/m² × {1} م',
+  'Beam depth': 'عمق الكمرة',
+  'The chosen depth is below the ratio\'s limit by ⁦{0}⁩ mm - the lecture\'s own example on p 34 took 1.40 m instead of 1.43 m, 28.6 mm below the ratio.': 'العمق المختار أقل من حد النسبة بـ⁦{0}⁩ مم — مثال المحاضرة ص 34 نفسه أخذ 1.40 م بدل 1.43 م، أي أقل من النسبة بـ28.6 مم.',
+  'The beam-to-column connection': 'الوصلة بين الكمرة والعمود',
+  'Column depth': 'عمق العمود',
+  'The analysis': 'التحليل',
+  'Vertical at the base V': 'الرأسي عند القاعدة V',
+  'Horizontal thrust H': 'الدفع الأفقي H',
+  'Connection moment': 'عزم الوصلة',
+  'Crown moment': 'عزم القمة',
+  'Largest moment in the beam': 'أقصى عزم في الكمرة',
+  'Base moment': 'عزم القاعدة',
+  '{0} - {1}': '{0} — {1}',
+  'Equilibrium residual ⁦{0}⁩ · total load ⁦{1}⁩ kN · ⁦ΣV = {2}⁩ kN':
+      'باقي الاتزان ⁦{0}⁩ · الحمل الكلي ⁦{1}⁩ kN · ⁦ΣV = {2}⁩ kN',
+  'The internal forces in every member': 'القوى الداخلية لكل عضو',
+  'The member is designed for M and N together (lecture 8, p 14), not for the moment alone: a column ⁦{0}⁩ mm with a moment ⁦{1}⁩ kN·m and an axial force ⁦{2}⁩ kN is not a column with the same moment and no force.': 'العضو بيتصمم على M و N مع بعض (محاضرة 8 ص 14)، مش على العزم لوحده: عمود ⁦{0}⁩ مم بعزم ⁦{1}⁩ kN·m وقوة محورية ⁦{2}⁩ kN غير عمود بنفس العزم من غير قوة.',
+  'A monolithic connection - connection design (clause 6-6-2)':
+      'وصلة مونوليث — تصميم الوصلات (clause 6-6-2)',
+  'The page cited is the PDF page (confirmed), not the printed page: clause 6-6-2 - PDF p. 256 · Table 6-15 - PDF p. 258 · Eq 6-58 - PDF p. 257 · Eq 6-63a/b - PDF p. 282 · Eq 6-64 - PDF p. 283 · Table 4-9 - PDF p. 133.': 'الاستشهاد برقم صفحة الـPDF (مؤكد) مش الصفحة المطبوعة: clause 6-6-2 — PDF p. 256 · Table 6-15 — PDF p. 258 · Eq 6-58 — PDF p. 257 · Eq 6-63a/b — PDF p. 282 · Eq 6-64 — PDF p. 283 · Table 4-9 — PDF p. 133.',
+  'Connection type': 'نوع الوصلة',
+  'type I': 'نوع I',
+  'type II (seismic)': 'نوع II (زلازل)',
+  'The column': 'العمود',
+  'end (roof)': 'منتهي (سطح)',
+  'Confinement': 'الحصر',
+  'four faces': '٤ أوجه',
+  'three faces': '٣ أوجه',
+  'other': 'غير ذلك',
+  'λ ({0})': 'λ ({0})',
+  'Effective connection width': 'عرض الوصلة الفعال',
+  'Connection depth': 'عمق الوصلة',
+  'Q_beam (the elastic frame shear)': 'Q_beam (قص الإطار المرن)',
+  'Shear capacity': 'سعة القص',
+  'Utilisation on Q_beam': 'استغلال على Q_beam',
+  'Q_ujh (the connection steel)': 'Q_ujh (حديد الوصلة)',
+  'A_s at the face (provided)': 'A_s عند الوش (provided)',
+  '{0} mm²{1}': '{0} مم²{1}',
+  'Beam cover of the connection face - the confinement limit is 75%':
+      'نسبة تغطية وجه الوصلة بالكمرة — حد الحصر ٧٥٪',
+  'type II': 'نوع II',
+  'not continuous': 'غير مستمر',
+  '{0} - the code table, page 258': '{0} — جدول الكود، صفحة ٢٥٨',
+  'the connection is confined': 'الوصلة محصورة',
+  'the connection is not confined': 'الوصلة غير محصورة',
+  'the connection type - clause six, page 256':
+      'نوع الوصلة — البند السادس، صفحة ٢٥٦',
+  'If the beam were confining, the coefficient kj rises and the ratio changes with the column size - the condition is for each connection, not a general rule.': 'لو الكمرة كانت حاصرة، معامل kj بيزيد، والنسبة بتتغير مع مقاس العمود — الشرط لكل وصلة مش حكم عام.',
+  '{0} governs - the critical-region ties, page 282':
+      'يحكم {0} — كانات المنطقة الحرجة، صفحة ٢٨٢',
+  'An added condition: at least three longitudinal bars on every face of the column - page 282.':
+      'شرط إضافي: ٣ أسياخ طولية على الأقل في كل وجه من أوجه العمود — صفحة ٢٨٢.',
+  'the base value before the coefficients': 'الحد الأساسي قبل المعاملات',
+  '{0} governs - the connection tie equation, page 282':
+      'يحكم {0} — معادلة كانتات الوصلة، صفحة ٢٨٢',
+  'A_st provided = {0} branches φ{1} = {2} mm²{3}':
+      'A_st المتاح = {0} أفرع φ{1} = {2} مم²{3}',
+  ' - short by {0} mm²': ' — ناقص {0} مم²',
+  ' - enough': ' — كافي',
+  'Suggested: {0} branches φ{1} = {2} mm²{3} - instead of {4} branches φ{5} ({6} mm²)':
+      'المقترح: {0} أفرع φ{1} = {2} مم²{3} — بدل {4} أفرع φ{5} ({6} مم²)',
+  ' (or {0} branches φ{1} = {2} mm² - the smallest area that is enough)':
+      ' (أو {0} أفرع φ{1} = {2} مم² — أقل مساحة كافية)',
+  'a vertical extension of not less than 12φ - the beam hook equation, page 283':
+      'امتداد رأسي لا يقل عن ١٢φ — معادلة خطاف الكمرة، صفحة ٢٨٣',
+  'from the beam engine at the column face, not a new calculation':
+      'من محرك الكمرة عند وش العمود، مش حساب جديد',
+  'The provided area comes from the beam engine, and the code takes it on from there.':
+      'المتاح من محرك الكمرة، والكود بياخد الموضوع.',
+  'No bar combination is chosen, so the connection steel is the minimum.':
+      'مفيش تركيبة أسياخ مختارة، فحديد الوصلة حد أدنى.',
+  'the connection steel equation, page 257': 'معادلة حديد الوصلة، صفحة ٢٥٧',
+  'governed by {0} - {1}': 'محكوم بـ {0} — {1}',
+  'the smaller of the two - {0}': 'الأصغر من الاثنين — {0}',
+  'the beam moment at the column face, from the frame analysis':
+      'عزم الكمرة عند وش العمود من تحليل الإطار',
+  'The moment on the opposite face is zero - the hall connection has one beam.':
+      'العزم على الوش المقابل صفر — وصلة القاعة فيها كمرة واحدة.',
+  'the elastic frame shear, not Q_ujh - {0}': 'قص الإطار المرن، مش Q_ujh — {0}',
+  'Code check: Q_ujh {0} kN {1} Q_ujmax {2} kN (utilisation {3}) - {4} ({5} · {6})': 'فحص الكود: Q_ujh {0} kN {1} Q_ujmax {2} kN (استغلال {3}) — {4} ({5} · {6})',
+  'the connection passes': 'الوصلة تجتاز',
+  'the connection does not pass: the column has to be enlarged or the beam steel reduced':
+      'الوصلة ما تجتازش: لازم تكبير العمود أو تقليل حديد الكمرة',
+  'On the elastic shear: Q_beam {0} is more than {1} kN - the column has to be enlarged or the moment reduced, and the connection is not accepted ({2})': 'على القص المرن: Q_beam {0} أكبر من {1} kN — لازم تكبير العمود أو تقليل العزم، والوصلة لا تُعتمد ({2})',
+  'The elastic shear (Q_beam): {0} of a capacity of {1} kN (utilisation {2}) - this is an indicator of the elastic shear, not the code check - the check that counts above is Q_ujh against Q_ujmax ({3})': 'القص المرن (Q_beam): {0} من سعة {1} kN (استغلال {2}) — ده مؤشر على القص المرن مش فحص الكود — الفحص المعتمد فوق هو Q_ujh مقابل Q_ujmax ({3})',
+  'On the elastic shear: Q_beam {0} ≤ {1} kN at a utilisation of {2} ({3})':
+      'على القص المرن: Q_beam {0} ≤ {1} kN باستغلال {2} ({3})',
+  'Qucol (the column shear)': 'Qucol (قص العمود)',
+  'The detail on the grades the project holds: fcu {0} and fy {1}':
+      'التفصيلة على درجات المشروع: fcu {0} و fy {1}',
+  'the code table, page 133{0}': 'جدول الكود، صفحة ١٣٣{0}',
+  'REVIEW: the hook comes from the assumption "the available is half the column depth", and the real vertical space in a {0} mm beam is more than Ld - the assumption needs a decision: is the bond vertical inside the beam (so it stays straight), or horizontal past the column axis (so it is a hook)?': 'REVIEW: الخطاف ناتج عن افتراض «المتاح = نصف عمق العمود»، والفراغ الرأسي الحقيقي في كمرة {0} مم أكبر من Ld — الافتراض محتاج قرار: هل التماسك رأسي جوه الكمرة (يبقى على استقامة) ولا أفقي بعد محور العمود (يبقى خطاف)؟',
+  'The real hinge': 'المفصل الحقيقي',
+  'gap ⁦{0}⁩ mm · x = ⁦{1}⁩ mm · e = ⁦{2}⁩ mm - {3}':
+      'فراغ ⁦{0}⁩ مم · x = ⁦{1}⁩ مم · e = ⁦{2}⁩ مم — {3}',
+  'An allowable-stress method - from the lecture, not used in the design':
+      'طريقة إجهادات مسموحة — من المحاضرة، مش مستخدمة في التصميم',
+  'The lecture gives allowable stresses for steel of 0.60 fy in compression and shear (lecture 8, p 31). The design in the app is by design strength (the Egyptian code 203), so this number is for reading only and enters no design calculation.': 'المحاضرة تعطي إجهادات مسموحة للحديد 0.60 fy للضغط والقص (محاضرة 8 ص 31). التصميم في البرنامج بالقوة التصميمية (الكود المصري 203)، فالرقم ده للقراءة فقط ولا يدخل في أي حساب تصميم.',
+  'The detail needs fcu and fy from the project':
+      'التفصيلة محتاجة fcu و fy من المشروع',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -23,10 +23,7 @@ enum FrameSoil {
 
 String soilLabel(FrameSoil s) => switch (s) {
   FrameSoil.weak => pickText('تربة ضعيفة (طفلة)', 'weak soil (clay)'),
-  FrameSoil.none => pickText(
-    'مفيش بيانات تربة / رمل',
-    'no soil data / sand',
-  ),
+  FrameSoil.none => pickText('مفيش بيانات تربة / رمل', 'no soil data / sand'),
   FrameSoil.hard => pickText(
     'تربة صلبة (صخر أو رمل مدكوك)',
     'stiff soil (rock or compacted sand)',
@@ -134,8 +131,8 @@ frameDepthMm(
           reason: pickText(
             'تربة ضعيفة: النظام المحدد لا يتأثر بالهبوط المختلف (ص 8)، والبحر 12→22 م يقع في مدى ٣ مفاصل',
             'weak soil: a determinate system does not feel differential '
-            'settlement (p 8), and a span of 12→22 m falls in the three-hinged '
-            'range',
+                'settlement (p 8), and a span of 12→22 m falls in the three-hinged '
+                'range',
           ),
           source: pickText('محاضرة 8 ص 9', 'lecture 8, p 9'),
         );
@@ -145,7 +142,7 @@ frameDepthMm(
         reason: pickText(
           'بحر أكبر من 22 م: المحاضرة تسمح بـ٣ مفاصل حتى 24 م في التربة الضعيفة فقط بقرار من المصمم',
           'span over 22 m: the lecture allows three hinges up to 24 m in weak '
-          'soil only, and only on the designer\'s decision',
+              'soil only, and only on the designer\'s decision',
         ),
         source: pickText('محاضرة 8 ص 6 و9', 'lecture 8, p 6 and 9'),
       );
