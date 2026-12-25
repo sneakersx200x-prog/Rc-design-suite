@@ -7,12 +7,24 @@ row by row, and they are the only thing a clause number is looked up in.
 
 | File | Code | Chapter | Status |
 |---|---|---|---|
+| `clause-index-ch1.tsv` | ECP 203/2025 | 1 | complete (4 clauses, 3 pages) |
+| `clause-index-ch2.tsv` | ECP 203/2025 | 2 | partial |
+| `clause-index-ch3.tsv` | ECP 203/2025 | 3 | complete |
 | `clause-index-ch4.tsv` | ECP 203/2025 | 4 | complete |
+| `clause-index-ch5.tsv` | ECP 203/2025 | 5 | 72 read, 5 UNREAD (the print has no p.5-35/5-36) |
 | `clause-index-ch6.tsv` | ECP 203/2025 | 6 | partial |
 | `clause-index-ch7.tsv` | ECP 203/2025 | 7 | complete |
 | `clause-index-ch8.tsv` | ECP 203/2025 | 8 | partial |
+| `clause-index-ch9.tsv` | ECP 203/2025 | 9 | complete (17 rows) |
 | `clause-index-201-ch7.tsv` | ECP 201/2012 | 7 | partial |
 | `clause-verdicts.tsv` | — | — | page-earned wrong verdicts |
+| `edition-check.tsv` | 203/2025 vs 203/2020 | — | 27 rows compared |
+| `execution-tolerances.tsv` | ECP 203/2025 | 9 | 48 tolerance rows, pp.9-18…9-25 |
+| `open-clause-gaps.tsv` | — | — | clause branches that exist but are not reachable |
+
+An index that lives in a branch of its own is an index nobody finds. Chapter 3
+and chapter 5 were written on their own branches and are here now, with the
+rest.
 
 Columns: `printed_groups | app_number | page | title`. `printed_groups` is what the
 page or the contents list actually prints; `app_number` is what the app cites.
