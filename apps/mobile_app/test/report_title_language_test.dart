@@ -16,8 +16,14 @@ final _word = RegExp(r'[A-Za-z]{2,}');
 
 void main() {
   test(
-    'a report title that carries the project name translates its own words',
+    'every title that carries the project name has Arabic for its own words',
     () {
+      // The title is translated at one end or the other: a writer may pass its
+      // member name through docTr, or the page translates the whole sentence
+      // when it draws it (the third test below holds that end). What neither
+      // end can fix is a title whose words are not in the dictionary at all -
+      // docTrSentence returns its input when it has no entry, so a missing key
+      // is an English title on an Arabic sheet with nothing to report it.
       final bad = <String>[];
       for (final f in Directory(
         'lib/report',
@@ -26,16 +32,17 @@ void main() {
         for (final m in _title.allMatches(src)) {
           final body = m.group(2)!;
           if (!body.contains(r'$projectName')) continue;
-          // A title that is nothing but a mark and the project name has no word
-          // to translate: '$member — $projectName'.
-          final words = _word
-              .allMatches(body.replaceAll(r'$projectName', ''))
-              .map((w) => w.group(0)!)
-              .where((w) => w != 'member' && w != 'title')
-              .toList();
-          if (words.isEmpty) continue;
-          if (body.contains('docTr(')) continue;
-          bad.add('${f.path}: ${m.group(0)}');
+          // What is left once the values are taken out: a member name, or
+          // nothing at all when the title is only a mark and the project name.
+          final words = body
+              .replaceAll(RegExp(r'\$\{[^}]*\}'), ' ')
+              .replaceAll(RegExp(r'\$[A-Za-z_][A-Za-z0-9_]*'), ' ')
+              .replaceAll('—', ' ')
+              .trim();
+          if (!_word.hasMatch(words)) continue;
+          if (docArabicOf(words) == null) {
+            bad.add('${f.path}: "$words"');
+          }
         }
       }
       expect(
