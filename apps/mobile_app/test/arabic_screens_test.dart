@@ -189,16 +189,25 @@ void main() {
   ///
   /// The number is a ceiling like the one below: it may fall without an edit
   /// and only a rise fails.
-  /// Measured today, and every one of them is a screen whose Arabic was typed
-  /// into its engine or its data rather than into the dictionary. The stairs'
-  /// ninety-seven are mostly the guide's own Arabic prose; the rest are labels
-  /// a few engines still carry. They may fall without an edit and only a rise
-  /// fails.
-  const knownArabicOnEnglish = <String, int>{
-    'columns': 0,
-    'bar schedules': 0,
-    'pile cap': 0,
-    'stairs': 96,
+  /// Measured, with the reason beside every number.
+  ///
+  /// A bare number gets raised by whoever hits it next; a number with a reason
+  /// is a decision somebody made and the next person can argue with. That is the
+  /// same rule as the dead-clause test, which lets a quoted clause number stand
+  /// only when the line names the page it came from: the exception has to prove
+  /// what it is, not just be listed.
+  ///
+  /// The count is a ceiling: it may fall without an edit, and only a rise fails.
+  const knownArabicOnEnglish = <String, ({int count, String reason})>{
+    'stairs': (
+      count: 69,
+      reason:
+          'The guide data is Arabic and is known to be Arabic. An English-mode '
+          'reader gets an Arabic guide, and the guide screen says so in one line '
+          'at the top of it: a second English copy of forty paragraphs would go '
+          'stale on its own and then contradict the screens. If this number has '
+          'to rise, that is a decision, not a translation.',
+    ),
   };
 
   for (final e in screens.entries) {
@@ -257,13 +266,18 @@ void main() {
         }
       }
 
-      final budget = knownArabicOnEnglish[e.key] ?? 0;
+      final known = knownArabicOnEnglish[e.key];
+      final budget = known?.count ?? 0;
       if (problems.length > budget) {
         expect(
           problems,
           isEmpty,
           reason: '${problems.length} Arabic lines on an English screen, and '
-              'the budget is $budget:\n${problems.join("\n")}',
+              'the ceiling is $budget.\n'
+              '${known == null ? 'Nothing is recorded for this screen: it is '
+                  'held at zero.' : 'The recorded reason for the ceiling:\n'
+                  '${known.reason}'}\n'
+              '${problems.join("\n")}',
         );
       }
     });
