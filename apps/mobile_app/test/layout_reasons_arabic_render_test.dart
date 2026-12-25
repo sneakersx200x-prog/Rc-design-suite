@@ -57,21 +57,75 @@ String outsideIsolation(String s) => s
 /// Everything else in Latin letters is a word, and a word on the Arabic page
 /// has to be Arabic, or isolated as a reference.
 const _symbols = <String>{
-  'fy', 'fcu', 'fcu2', 'wu', 'W', 'kN', 'MPa', 'kPa', 'kg', 'mm', 'cm', 'L',
-  't', 'd', 'b', 'h', 'c', 's', 'r', 'e', 'p', 'Q', 'N', 'M', 'V', 'T', 'R',
-  'E', 'I', 'K', 'A', 'S', 'Mx', 'My', 'Md', 'Nd', 'Pu', 'Pd', 'Mu', 'Vu',
-  'Tu', 'Mc', 'As', 'Ag', 'Ac', 'Ic', 'Es', 'Ec', 'Ld', 'ld', 'Lt', 'lt',
-  'bp', 'bj', 'c2', 'sc', 'cap', 'min', 'max', 'lim', 'deg',
+  'fy',
+  'fcu',
+  'fcu2',
+  'wu',
+  'W',
+  'kN',
+  'MPa',
+  'kPa',
+  'kg',
+  'mm',
+  'cm',
+  'L',
+  't',
+  'd',
+  'b',
+  'h',
+  'c',
+  's',
+  'r',
+  'e',
+  'p',
+  'Q',
+  'N',
+  'M',
+  'V',
+  'T',
+  'R',
+  'E',
+  'I',
+  'K',
+  'A',
+  'S',
+  'Mx',
+  'My',
+  'Md',
+  'Nd',
+  'Pu',
+  'Pd',
+  'Mu',
+  'Vu',
+  'Tu',
+  'Mc',
+  'As',
+  'Ag',
+  'Ac',
+  'Ic',
+  'Es',
+  'Ec',
+  'Ld',
+  'ld',
+  'Lt',
+  'lt',
+  'bp',
+  'bj',
+  'c2',
+  'sc',
+  'cap',
+  'min',
+  'max',
+  'lim',
+  'deg',
 };
 
 List<String> latinWords(String s) => RegExp(r'[A-Za-z]{2,}')
     .allMatches(
       // An identifier written with an underscore (f_y, K_lim, W_av) is one
       // symbol, not a word with a tail.
-      outsideIsolation(s).replaceAll(
-        RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'),
-        ' ',
-      ),
+      outsideIsolation(s)
+          .replaceAll(RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'), ' '),
     )
     .map((m) => m.group(0)!)
     .where((w) => !_symbols.contains(w))
@@ -433,7 +487,8 @@ void main() {
     expect(
       tpls.length,
       27,
-      reason: 'the extractor found ${tpls.length} templates, not 27: 23 in the '
+      reason:
+          'the extractor found ${tpls.length} templates, not 27: 23 in the '
           'engine before the grid reason was split into four whole sentences, '
           'plus the three the split added',
     );

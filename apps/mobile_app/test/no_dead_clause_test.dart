@@ -21,6 +21,11 @@ void main() {
       // 2-4-4-3, so a bare 4-4 after a digit is a different clause and not a
       // dead one. The look-behind is what keeps this test off those.
       for (final m in RegExp(r'(?<![0-9-])4-4-\d[0-9-]*').allMatches(text)) {
+        // 4-4-7-6 is the one number in this family the print carries: the
+        // heading on p.6-76 reads «٤-٤-٧-٦ البلاطات الخرسانية المسلحة», read off
+        // the page itself, not off the index. The index drops it, which is why
+        // it looked dead; the page is what decides.
+        if (m.group(0) == '4-4-7-6') continue;
         offenders.add('${e.path}: ${m.group(0)}');
       }
     }
