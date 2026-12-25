@@ -583,7 +583,12 @@ bool soilIsSample(List<Borehole> holes) => holes.any((b) => b.isSample);
 /// it right, because the screen it appears on is the first one he opens.
 const String kSampleSoilRefusalAr =
     'التربة اللي على الشاشة عيّنة، مش موقعك — مفيش تصميم عليها. '
-    'الطبقات لسه عيّنة لحد ما تعدّل بيانات طبقة (النوع، من/إلى، SPT، cu أو φ، q_all) '
+    // Every Latin token inside the Arabic sentence carries its own isolate,
+    // or the closing bracket of the list lands on the wrong side of the
+    // line: an unisolated run is laid out left to right, and the bracket
+    // after it goes with the run instead of with the sentence.
+    'الطبقات لسه عيّنة لحد ما تعدّل بيانات طبقة '
+    '(النوع، من/إلى، \u2066SPT\u2069، \u2066cu\u2069 أو \u2066φ\u2069، \u2066q_all\u2069) '
     'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلّوا التربة بتاعتك، '
     'لأنهم مش بيقولوا حاجة عن مقاومتها.';
 
