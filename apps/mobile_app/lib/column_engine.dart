@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'beam_loads.dart';
 import 'continuous_beam.dart';
 import 'building_model.dart';
+import 'frame3_for_model.dart';
 import 'line_frame.dart';
 import 'stirrup_detail.dart';
 
@@ -1469,6 +1470,12 @@ ColumnsDesign modelColumnDesign(
   Map<String, LineFrameResult>? frameCache,
   Map<String, int> heldMm = const {},
   Map<String, LineFrameResult>? analysis,
+  // The lateral cases the space frame is to be solved with: wind in each
+  // direction, and seismic where the project is seismic. Passed in, the
+  // column's design moment is the space frame's envelope over gravity, the
+  // live patterns and these cases, storey by storey, instead of the plane
+  // frame's gravity moment. Empty leaves the design exactly as it was.
+  List<LateralCase> lateralCases = const [],
 ]) {
   // A seismic project with no seismic case has no column design at all. Not a
   // warning beside a design, and not a design on gravity: the numbers a caller
@@ -1512,6 +1519,25 @@ ColumnsDesign modelColumnDesign(
     }
   }
 
+  // The space frame's envelope, when the caller has lateral cases to give it.
+  // Empty here means the design keeps the plane frame's moment, which is what
+  // every screen gets today.
+  final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
+  if (lateralCases.isNotEmpty) {
+    final e = frame3Envelope(
+      model,
+      fcuMpa: config.fcu ?? 30,
+      columnSideMmByCode: columnSideMmByCode,
+      floorsPerGroup: config.floorsPerGroup,
+      fcuForBeams: config.fcu,
+      fyForBeams: config.fy,
+      lateralCases: lateralCases,
+    );
+    for (final m in e.moments) {
+      (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
+    }
+  }
+
   final locations = <ColumnLocation>[];
   final unanalysed = <String>[];
   for (var k = 0; k < model.columns.length; k++) {
@@ -1535,8 +1561,32 @@ ColumnsDesign modelColumnDesign(
       ];
     }
 
-    final xByStorey = momentsAt(xFrame, c.i);
-    final yByStorey = momentsAt(yFrame, c.j);
+    var xByStorey = momentsAt(xFrame, c.i);
+    var yByStorey = momentsAt(yFrame, c.j);
+    if (envelope.isNotEmpty) {
+      final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
+      // Every storey, or the column is refused: a storey the envelope did not
+      // reach is a storey designed on a zero, which is the number this whole
+      // chain exists to keep out.
+      final xs = <double>[];
+      final ys = <double>[];
+      var complete = true;
+      for (var storey = 1; storey <= config.nFloors; storey++) {
+        final m = per[storey];
+        if (m == null) {
+          complete = false;
+          break;
+        }
+        xs.add(m.momentXKNm.abs());
+        ys.add(m.momentYKNm.abs());
+      }
+      if (!complete) {
+        unanalysed.add('C${c.id}');
+        continue;
+      }
+      xByStorey = xs;
+      yByStorey = ys;
+    }
     // A column whose line has no frame has no joint moment, and a joint moment
     // of zero is not the same thing: it is a column designed as if it carried
     // no bending, which is the one number the analysis must never be replaced
