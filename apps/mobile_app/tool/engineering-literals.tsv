@@ -612,3 +612,6 @@ design/project_dashboard.dart	0.95	1	code:95% of the limit is the review band be
 feedback/feedback_capture.dart	220	1	code:the number of visible texts a report carries before it is truncated
 feedback/feedback_capture.dart	1.0	1	code:the capture is taken at the screen's own pixel ratio, not doubled
 assistant/assistant_screen.dart	12.5	1	code:the guide line's type size, set so a citation stays legible inside the card
+design/home_deck.dart	8.0	1	code:the plan width the deck draws when the model holds none, a fallback page size and not a building dimension
+design/home_deck.dart	10.0	1	code:the plan depth the deck draws when the model holds none, the same fallback page size
+design/home_deck.dart	1.0	1	code:utilisation of exactly 1.0 is the limit itself, not over it
