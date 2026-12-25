@@ -1156,6 +1156,20 @@ DxfDocument columnDetailsSheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
+  // Nothing on this page means no cell to draw in, and the arithmetic that
+  // sizes a cell divides by the number of drawings per row: an empty list made
+  // that zero, the division a NaN, and the whole sheet threw before it drew.
+  // A sheet with nothing to detail says so on the page it already has.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no column to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1305,6 +1319,18 @@ DxfDocument beamDetailsSheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
+  // An empty page divides a height by nothing: the cell comes out infinite and
+  // the sheet throws while it draws. It says what it has none of instead.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no beam to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   // One beam to the width of the sheet: two across left each of them 1.51 mm of
   // text. The page carries two rows instead.
   final perRow = 1;
@@ -1501,6 +1527,20 @@ DxfDocument footingDetailsSheet({
   );
 
   final area = sheet.drawnArea;
+  // Nothing on this page means no cell to draw in, and the arithmetic that
+  // sizes a cell divides by the number of drawings per row: an empty list made
+  // that zero, the division a NaN, and the whole sheet threw before it drew.
+  // A sheet with nothing to detail says so on the page it already has.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no column to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1721,6 +1761,20 @@ DxfDocument columnStoreySheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
+  // Nothing on this page means no cell to draw in, and the arithmetic that
+  // sizes a cell divides by the number of drawings per row: an empty list made
+  // that zero, the division a NaN, and the whole sheet threw before it drew.
+  // A sheet with nothing to detail says so on the page it already has.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no column to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =

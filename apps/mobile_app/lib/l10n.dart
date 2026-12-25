@@ -2607,6 +2607,10 @@ const Map<String, String> _ar = {
   'Elevation, floors, loads': 'المناسيب والأدوار والأحمال',
   'Two columns, one base': 'عمودين وقاعدة واحدة',
   'Hollow block': 'بلوك مفرغ',
+  'Calculation tools': 'أدوات الحساب',
+  'AutoCAD': 'أوتوكاد',
+  'Every screen that works a number out, in the catalogue\'s order.'
+      : 'كل شاشة بتطلع رقم، بترتيب الكتالوج.',
   'Ribbed slab, 6-2-2': 'بلاطة أعصاب، 6-2-2',
   'Panelled beams': 'كمرات متقاطعة',
   'Grid, 6-2-4': 'شبكة، 6-2-4',
