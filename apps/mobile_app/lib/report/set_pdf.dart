@@ -74,9 +74,22 @@ class SetPdfReport {
   static const String author = 'Abdelrahman Mamdouh Khalaf';
   static const String creator = kAppName;
 
+  /// What each member printed, once [build] has laid it out. Null before that.
+  ///
+  /// A member declares how many sheets it means to take, and a table cannot
+  /// know until it is laid out: `pw.MultiPage` splits a member over as many
+  /// pages as its rows need, so the Bill of quantities takes two sheets on a
+  /// project whose rows do not fit one. Counting the addPage calls counts the
+  /// members, not the pages, which is how a cover said nine over a file of ten.
+  List<int>? _printed;
+
   /// The number of sheets the set will have, cover included. The footers, the
   /// cover's counts and its closing line all read this one number.
-  int get sheetCount => 1 + members.fold<int>(0, (s, m) => s + m.count);
+  int get sheetCount {
+    final printed = _printed;
+    if (printed != null) return 1 + printed.fold<int>(0, (a, b) => a + b);
+    return 1 + members.fold<int>(0, (s, m) => s + m.count);
+  }
 
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
@@ -86,15 +99,37 @@ class SetPdfReport {
       subject: '$kAppName design report',
       creator: creator,
     );
+    // Laid out once into a throwaway document to find out how many pages each
+    // member really takes. The same builder runs again for the real document,
+    // so this is a measurement of the same code, not an estimate of it.
+    final printed = <int>[];
+    for (final m in members) {
+      final build = m.page;
+      if (m.absent || build == null) {
+        printed.add(m.count);
+        continue;
+      }
+      final probe = pw.Document();
+      for (final page in build(f, probe, 1, 1)) {
+        probe.addPage(page);
+      }
+      final bytes = await probe.save();
+      printed.add(
+        RegExp(r'/Type\s*/Page[^s]')
+            .allMatches(String.fromCharCodes(bytes))
+            .length,
+      );
+    }
+    _printed = printed;
     final total = sheetCount;
     // Where each member starts, so the cover is an index and not a list of
     // names: a man looking for the wall sheet should not have to page through
     // thirty-nine sheets to find it.
     final firstPage = <int>[];
     var p = 2;
-    for (final m in members) {
+    for (var i = 0; i < members.length; i++) {
       firstPage.add(p);
-      p += m.count;
+      p += printed[i];
     }
     doc.addPage(_cover(f, total, firstPage));
     var next = 2;
@@ -114,9 +149,13 @@ class SetPdfReport {
     // match it, the set is wrong and it says so here rather than on a sheet a man
     // reads: forty-five pages under footers that say forty-four is exactly the
     // defect this guard exists for.
-    if (next - 1 != total) {
+    // The guard counts what the document carries, not the addPage calls: a
+    // member built as a MultiPage is one addPage and three pages. Counting the
+    // calls was the other half of the same mistake as counting the members.
+    final produced = doc.document.pdfPageList.pages.length;
+    if (produced != total) {
       throw StateError(
-        'the set emitted ${next - 1} sheets but its footers and cover say $total',
+        'the set emitted $produced sheets but its footers and cover say $total',
       );
     }
     return doc.save();

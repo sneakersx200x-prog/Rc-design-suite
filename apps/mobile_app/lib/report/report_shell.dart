@@ -199,6 +199,7 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
+    List<pw.Widget>? tableHeader,
   }) => _fixedPage(
     f: f,
     lang: lang,
@@ -216,6 +217,7 @@ class ReportShell {
     showDrawing: showDrawing,
     sheetNumber: sheetNumber,
     sheetCount: sheetCount,
+    tableHeader: tableHeader,
   );
 
   static pw.Page _fixedPage({
@@ -239,7 +241,76 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
+
+    /// The column names of a table that runs past one page. A sheet passes the
+    /// same header row it puts at the top of its flow, and the shell prints it
+    /// again at the top of every continuation page: a table that continues
+    /// without its column names asks the reader to reconstruct them from
+    /// memory, and on a bar schedule that is where a T16 becomes a T8.
+    ///
+    /// The first page does not get it from here - the sheet's own flow already
+    /// opens with it - so this is drawn from page 2 on, inside the page header
+    /// where the title band and the meta strip already repeat.
+    List<pw.Widget>? tableHeader,
   }) {
+    // A sheet with no drawing is a table, and a table has no fixed length: the
+    // bar schedule is two lines per bar line and the next project has more of
+    // them than this one. A `pw.Page` lays its flow out once, and whatever runs
+    // past the page boundary is painted outside the page - not clipped, simply
+    // nowhere. Nobody sees it: not the reader, not a test. That is how the
+    // seismic sheet lost its limits section while its own subtitle still
+    // promised them.
+    //
+    // `pw.MultiPage` is a `Page` that splits the same widgets over as many
+    // pages as they need, so a sheet with more rows than fit grows a page
+    // instead of losing rows. The page number and the count come from the
+    // document, because a sheet that grew cannot honestly print «1 of 1».
+    if (!showDrawing) {
+      return pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.fromLTRB(
+          sideMargin,
+          topMargin,
+          sideMargin,
+          bottomMargin,
+        ),
+        header: (ctx) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            titleBlock(
+              f,
+              lang: lang,
+              member: member,
+              subtitle: subtitle,
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              isDemo: isDemo,
+              sheetNumber: ctx.pageNumber,
+              sheetCount: ctx.pagesCount,
+            ),
+            pw.SizedBox(height: 5),
+            metaStrip(f, lang, meta),
+            if (tableHeader != null && ctx.pageNumber > 1) ...[
+              pw.SizedBox(height: 6),
+              ...tableHeader!,
+            ],
+          ],
+        ),
+        footer: (ctx) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(
+              _s(lang, _cap(note)),
+              style: _style(f, lang, 6.4, color: muted),
+            ),
+            pw.SizedBox(height: footerReserve),
+            footer(f, lang),
+          ],
+        ),
+        build: (ctx) => flow,
+      );
+    }
     return pw.Page(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(

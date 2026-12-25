@@ -7,6 +7,7 @@
 // the table.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/seismic_engine.dart';
 
 SeismicInput _cairo({double? agG}) => SeismicInput(
@@ -59,9 +60,17 @@ void main() {
   test('a typed value that disagrees with the table says both', () {
     final r = SeismicActions.run(_cairo(agG: 0.60));
     final note = r.notes.join('\n');
-    expect(note, contains('a_g المكتوبة'));
+    // The sentence is English in the engine with its Arabic in the dictionary,
+    // and both numbers ride on their own line, each with the source it came
+    // from. Neither statement was dropped to get the sentence out of the engine.
+    final sentence = r.notes.firstWhere(
+      (n) => n.contains('prints a different value'),
+      orElse: () => '',
+    );
+    expect(sentence, isNotEmpty, reason: note);
+    expect(docArabicOf(sentence), contains('a_g المكتوبة'));
+    expect(note, contains('a_g typed = 0.6000 g'));
+    expect(note, contains('table (8-2-a) p.116 = 0.1500 g'));
     expect(note, contains('القاهرة'));
-    expect(note, contains('0.6'));
-    expect(note, contains('0.15'));
   });
 }
