@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
+import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
 import 'home_premium.dart' show kModuleCatalogue, ModuleGroup;
 import 'material_tokens.dart';
@@ -69,11 +70,9 @@ class DashboardScreen extends StatefulWidget {
   /// The project's own plan, drawn by the editor's painter.
   final PlanDoc plan;
 
-  /// What the top bar calls the open project. A build with no project shows
-  /// this and says so, rather than borrowing a name it does not have.
+  /// What the top bar calls the open project, and what the header line says
+  /// about the building - all read from the model.
   final String projectLabel;
-
-  /// What the header line says about the building, read from the model.
   final int floors;
   final double widthM;
   final double depthM;
@@ -86,9 +85,8 @@ class DashboardScreen extends StatefulWidget {
     defaultValue: true,
   );
 
-  /// Opens the drawer on the first frame, so the module list can be
-  /// photographed from a real build. A drawer nobody has seen is a drawer
-  /// nobody has checked.
+  /// Opens the module panel on the first frame, so the panel can be
+  /// photographed from a real build.
   static const bool openDrawerOnStart = bool.fromEnvironment('DRAWER_OPEN');
 
   @override
@@ -567,6 +565,29 @@ class _LivePlanPanel extends StatelessWidget {
 
   final PlanDoc plan;
 
+  /// The same numbers the painter is given, so the axes sit on the grid they
+  /// name and not near it.
+  static const double _pxPerM = 10;
+  static const Offset _origin = Offset(42, 168);
+
+  List<(double, double, String)> get _axes {
+    final g = DrawnGrid.of(plan);
+    if (g == null) return const [];
+    return [
+      for (var i = 0; i < g.xs.length; i++)
+        (_origin.dx + g.xs[i] * _pxPerM, 0, String.fromCharCode(65 + i)),
+    ];
+  }
+
+  List<(double, double, String)> get _rows {
+    final g = DrawnGrid.of(plan);
+    if (g == null) return const [];
+    return [
+      for (var i = 0; i < g.ys.length; i++)
+        (0, _origin.dy - g.ys[i] * _pxPerM, '${i + 1}'),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -594,7 +615,7 @@ class _LivePlanPanel extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '${plan.columns.length} columns, ${plan.runs.length} walls',
+                  'N.T.S.',
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 9,
@@ -610,28 +631,105 @@ class _LivePlanPanel extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: PlanPainter(
-                    doc: plan,
-                    viewport: const PlanViewport(
-                      pxPerM: 10,
-                      origin: Offset(42, 168),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        size: Size.infinite,
+                        painter: PlanPainter(
+                          doc: plan,
+                          viewport: const PlanViewport(
+                            pxPerM: 10,
+                            origin: Offset(42, 168),
+                          ),
+                          settings: const SnapSettings(),
+                          tool: PlanTool.select,
+                          palette: SheetPalette.cad,
+                          wallThicknessM: 0.25,
+                          columnSizeM: 0.4,
+                        ),
+                      ),
                     ),
-                    settings: const SnapSettings(),
-                    tool: PlanTool.select,
-                    palette: SheetPalette.cad,
-                    wallThicknessM: 0.25,
-                    columnSizeM: 0.4,
-                  ),
+                    // The axes the direction draws: letters across the top,
+                    // numbers down the side, read from the drawing's own
+                    // column grid rather than typed here.
+                    for (final axis in _axes)
+                      Positioned(
+                        left: axis.$1 - 4,
+                        top: 30,
+                        child: Text(
+                          axis.$3,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: p.muted,
+                          ),
+                        ),
+                      ),
+                    for (final row in _rows)
+                      Positioned(
+                        left: 4,
+                        top: row.$2 - 6,
+                        child: Text(
+                          row.$3,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: p.muted,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final layer in const [
+                  'Grid',
+                  'Columns',
+                  'Walls',
+                  'Dimensions',
+                ])
+                  Container(
+                    height: 20,
+                    padding: const EdgeInsetsDirectional.only(start: 7, end: 9),
+                    decoration: BoxDecoration(
+                      color: p.card,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: p.hairline),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check, size: 10, color: p.muted),
+                        const SizedBox(width: 4),
+                        Text(
+                          layer,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: p.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
             child: Text(
-              'the project\'s own grid, drawn by the plan editor',
+              '${plan.columns.length} columns, ${plan.runs.length} walls',
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 9.5,
