@@ -3670,6 +3670,7 @@ const Map<String, String> _statusAr = {
   'Not in the total, no price yet: {0}': 'خارج الإجمالي، بدون سعر: {0}',
   'Enter the prices': 'أدخل الأسعار',
   'not priced': 'بدون سعر',
+  'nothing to total': 'مفيش إجمالي يتحسب',
   'Material prices': 'أسعار المواد',
   'COST / PRICES': 'التكلفة / الأسعار',
   "The quantities are the design's. The prices are yours, and they are saved with this project.":
@@ -3699,7 +3700,11 @@ bool get isArabic => AppState.instance.language == 'ar';
 /// hook that makes the drift catchable.
 const Map<String, String> translations = _ar;
 
-String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
+/// The two dictionaries, one lookup: the main one, then the status block the
+/// materials and report files write their own keys into. A key that lives in
+/// the second map used to fall back to English on an Arabic page - the cost
+/// card and the report button were English for exactly that reason.
+String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? _statusAr[en] ?? en) : en;
 
 /// The one place a two-language pair is chosen for a sentence the dictionary
 /// cannot hold: one the engine builds with its own numbers inside it.

@@ -309,7 +309,6 @@ class ResultsData {
           ('Beams', 'كمرات', scheduleSet?.beams ?? const <ElementSchedule>[]),
           ('Columns', 'أعمدة', scheduleSet?.columns ?? const <ElementSchedule>[]),
           ('Footings', 'قواعد', scheduleSet?.footings ?? const <ElementSchedule>[]),
-          ('Tie beams', 'شدادات', scheduleSet?.caps ?? const <ElementSchedule>[]),
         ])
           if (e.$3.any((x) => x.totalKg > 0))
             SteelKind(
@@ -522,6 +521,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                             surfaceTone:
                                 (dark ? DeckDark.surfaceAlt : DeckLight.surfaceAlt),
                             columnSideM: data.plan.columnSideM,
+                            beamWidthM: data.plan.beamWidthM,
+                            beamDepthM: data.plan.beamDepthM,
                           ),
                         ),
                       ),
@@ -1056,6 +1057,8 @@ class _PlanPainter extends CustomPainter {
     required this.accent,
     required this.surfaceTone,
     required this.columnSideM,
+    required this.beamWidthM,
+    required this.beamDepthM,
   });
 
   final List<double> xSpans, ySpans;
@@ -1067,6 +1070,11 @@ class _PlanPainter extends CustomPainter {
   /// The column side, m: the square drawn on the plan is the column's own size
   /// at the drawing's scale, not a marker of a fixed size.
   final double columnSideM;
+
+  /// The designed beam, m: the width the model takes as input and the depth the
+  /// engine designed for the deepest line. The size printed on the drawing is
+  /// this member's, never a literal.
+  final double beamWidthM, beamDepthM;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1222,7 +1230,8 @@ class _PlanPainter extends CustomPainter {
     // One beam, named on the member itself: the deck writes the size once, on a
     // representative beam, and leaves the drawing's other lines clean.
     if (beams) {
-      text('250 × 500', Offset(p(w * 0.30, 0).dx, p(0, 0).dy - 5), 6.5, accent);
+      final beam = '${(beamWidthM * 1000).round()} × ${(beamDepthM * 1000).round()}';
+      text(beam, Offset(p(w * 0.30, 0).dx, p(0, 0).dy - 5), 6.5, accent);
     }
     // The ground level the floor sits on, under the drawing's left corner.
     text('GL ±0.00', Offset(p(0, h).dx - 8, oy + h * s + 27), 6.5, faint);
@@ -1300,6 +1309,8 @@ class _PlanPainter extends CustomPainter {
       old.xSpans != xSpans ||
       old.ySpans != ySpans ||
       old.columnSideM != columnSideM ||
+      old.beamWidthM != beamWidthM ||
+      old.beamDepthM != beamDepthM ||
       old.accent != accent;
 }
 
@@ -1396,35 +1407,41 @@ class _RangeRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            color: muted,
+          ),
+        ),
+        const SizedBox(height: 3),
+        // The value keeps its own line: trailing the band (or the label) it lost
+        // its superscripts and units at 360 px in both directions.
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  color: muted,
-                ),
-              ),
-            ),
             Text(
               v == null ? (isArabic ? 'مش محسوب' : 'not computed') : v.toStringAsFixed(2),
               textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: v == null ? faint : ink,
               ),
             ),
-            const SizedBox(width: 3),
-            Text(
-              unit,
-              style: TextStyle(fontFamily: 'Manrope', fontSize: 8, color: faint),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                unit,
+                maxLines: 1,
+                overflow: TextOverflow.clip,
+                style: TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: faint),
+              ),
             ),
           ],
         ),
@@ -2536,6 +2553,7 @@ class _ElevationPainter extends CustomPainter {
     final padH = padThicknessM == null
         ? 9.0
         : (padThicknessM! / storeyM * storeyPx).clamp(7.0, storeyPx * 0.5);
+    var sized = false;
     for (final cx in [left + 4.0, right - 4.0]) {
       final r = Rect.fromCenter(
         center: Offset(cx, ground + padH / 2),
@@ -2544,25 +2562,18 @@ class _ElevationPainter extends CustomPainter {
       );
       canvas.drawRect(r, inkFill);
       canvas.drawRect(r, blue);
-      // Each pad carries its own size under it.
-      if (padWidthM != null) {
+      // The pad size is written once, under the first pad: repeated under every
+      // pad the figures collided at 360 px.
+      if (padWidthM != null && !sized) {
+        sized = true;
         text(
           '${padWidthM!.toStringAsFixed(2)} × ${padThicknessM!.toStringAsFixed(2)}',
           Offset(cx, ground + padH + 3),
-          5.5,
+          6,
           faint,
           centre: true,
         );
       }
-    }
-    if (padWidthM != null) {
-      text(
-        '${padWidthM!.toStringAsFixed(2)} × ${padThicknessM!.toStringAsFixed(2)} m',
-        Offset(left + frameW / 2, ground + padH + 3),
-        6.5,
-        faint,
-        centre: true,
-      );
     }
 
     // The level of every floor, on the drawing's right, and the floor limit at
@@ -2586,5 +2597,6 @@ class _ElevationPainter extends CustomPainter {
       old.floors != floors ||
       old.storeyM != storeyM ||
       old.slabM != slabM ||
-      old.padWidthM != padWidthM;
+      old.padWidthM != padWidthM ||
+      old.padThicknessM != padThicknessM;
 }
