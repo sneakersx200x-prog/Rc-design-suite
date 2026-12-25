@@ -167,7 +167,7 @@ void main() {
     'columns': 24,
     'footings': 10,
     'pile cap': 3,
-    'stairs': 0,
+    'stairs': 96,
   };
 
   final screens = <String, Widget>{
@@ -198,7 +198,7 @@ void main() {
     'columns': 4,
     'bar schedules': 6,
     'pile cap': 4,
-    'stairs': 97,
+    'stairs': 96,
   };
 
   for (final e in screens.entries) {

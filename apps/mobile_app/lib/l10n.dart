@@ -1658,6 +1658,7 @@ const Map<String, String> _ar = {
   'Comfort 2R + T, low': 'الراحة 2R + T، منخفضة',
   'Going, maximum': 'النائمة، الأقصى',
   'Practice, upper bound on a going': 'ممارسة، حد أعلى للنائمة',
+  ' then ': ' ثم ',
 
   // --- the geotech screen: the soil, the provenance and the pile types ------
   'an assumption, not from the report': 'افتراض — مش من تقرير',

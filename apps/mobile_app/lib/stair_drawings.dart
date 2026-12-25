@@ -1247,7 +1247,12 @@ class StairDrawing {
       note: trf(
         'Every flight carries the same number of risers the plan numbers: '
         '{0}, {1} in all.',
-        [space.risersPerFlight.join(' ثم '), '${space.risersTotal}'],
+        [
+          // The joiner is a word, so it comes from the dictionary too: a
+          // hardcoded «ثم» left Arabic inside the English sentence.
+          space.risersPerFlight.join(tr(' then ')),
+          '${space.risersTotal}',
+        ],
       ),
     );
   }
