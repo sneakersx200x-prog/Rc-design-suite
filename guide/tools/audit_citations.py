@@ -178,6 +178,9 @@ def scan(repo):
                     t = m.group(1)
                     if t.split('-')[0] in OTHER_CODE_CHAPTERS.get(f, set()):
                         continue
+                    if any(t == p or t.startswith(p + '-')
+                           for p in ECP202_FILES.get(f, ())):
+                        continue
                     hits.setdefault(t, []).append(
                         '%s:%d' % (os.path.relpath(path, repo), n))
     return hits
@@ -199,6 +202,55 @@ def neighbour(t, v):
     return False
 
 
+REGISTER = os.path.join('apps', 'mobile_app', 'tool', 'citations.txt')
+# The groups the register sorts a number into, and what each one claims.
+REGISTER_GROUPS = ('verified', 'absent', 'pending', 'unverified', 'candidate',
+                   'mapped-by-equation', 'ecp202')
+# A file whose own citation declares the 202 book for a number: ECP 202 is the
+# soil code, not 203. A 203 register cannot settle a 202 number, and counting it
+# as a 203 gap reads a real clause as a missing one.
+ECP202_FILES = {
+    'footing_engine.dart': ('3-5-3',),
+    'footing_screen.dart': ('3-5-3',),
+    'pending_clauses.dart': ('3-5-3',),
+}
+
+
+def register(repo):
+    """The register's own verdict on each number, group by group.
+
+    This is the difference between a list of everything unread and a list of
+    what nobody is waiting to read. The register is the app's record: a number
+    is verified when its clause was read on a page, absent when the print does
+    not carry it and the entry says why, and pending when it is cited and
+    nobody has read it yet. All of those are accounted for. Only a number that
+    sits in no group at all is unaccounted, and that is the pile this tool
+    exists to empty: 127 on the tree before the register was read, 0 after.
+    """
+    groups = {g: set() for g in REGISTER_GROUPS}
+    reasons = {}
+    cur = None
+    path = os.path.join(repo, REGISTER)
+    if not os.path.exists(path):
+        return groups, reasons
+    for raw in open(path, encoding='utf-8'):
+        s = raw.strip()
+        if not s:
+            continue
+        if s.startswith('#'):
+            body = s.lstrip('#').strip()
+            low = body.lower()
+            for g in REGISTER_GROUPS:
+                if low == g or low.startswith(g + ' ') or low.startswith(g + ' -'):
+                    cur = g
+                    reasons.setdefault(g, body)
+                    break
+            continue
+        if TOKEN.fullmatch(s) and cur:
+            groups[cur].add(s)
+    return groups, reasons
+
+
 def main():
     repo = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else '.'
     tsv = None
@@ -208,6 +260,7 @@ def main():
     if '--report' in sys.argv:
         report = sys.argv[sys.argv.index('--report') + 1]
     v, m = verified(repo), mapped(repo)
+    reg, reasons = register(repo)
     hits = scan(repo)
     rows = []
     for t, where in hits.items():
@@ -220,8 +273,20 @@ def main():
             pile = 'partly'
         elif t in MISSING:
             pile = 'missing'
-        elif t in v:
+        elif t in v or t in reg['verified']:
             pile = 'read'
+        elif t in reg['absent']:
+            pile = 'absent'
+        elif t in reg['pending']:
+            pile = 'pending'
+        elif t in reg['unverified']:
+            pile = 'unverified'
+        elif t in reg['candidate']:
+            pile = 'candidate'
+        elif t in reg['mapped-by-equation']:
+            pile = 'mapped-by-equation'
+        elif t in reg['ecp202']:
+            pile = 'ecp202'
         elif t in m:
             pile = 'mapped'
         else:
@@ -230,13 +295,15 @@ def main():
             # the right page and the next clause along.
             pile = 'neighbour' if neighbour(t, v) else 'unaccounted'
         rows.append((pile, len(where), t, where[0]))
-    order = {'missing': 0, 'partly': 1, 'neighbour': 2, 'unaccounted': 3, 'mapped': 4,
-             'read': 5, 'eq-or-table': 6}
+    order = {'missing': 0, 'partly': 1, 'neighbour': 2, 'unaccounted': 3,
+             'absent': 4, 'unverified': 5, 'candidate': 6, 'mapped-by-equation': 7,
+             'pending': 8, 'ecp202': 9, 'mapped': 10, 'read': 11, 'eq-or-table': 12}
     rows.sort(key=lambda r: (order[r[0]], -r[1], r[2]))
     counts = {k: sum(1 for r in rows if r[0] == k) for k in order}
     print('distinct clause-shaped tokens in lib/: %d' % len(rows))
-    for k in ('missing', 'partly', 'neighbour', 'unaccounted', 'mapped',
-              'read', 'eq-or-table'):
+    for k in ('missing', 'partly', 'neighbour', 'unaccounted', 'absent',
+              'unverified', 'candidate', 'mapped-by-equation', 'pending',
+              'ecp202', 'mapped', 'read', 'eq-or-table'):
         print('  %-12s %3d' % (k, counts[k]))
     print()
     print('neighbour and unaccounted, with 3+ groups, are the clause pile.')
@@ -250,6 +317,10 @@ def main():
             print('            %s' % PARTLY[t])
         if pile == 'missing':
             print('            %s' % MISSING[t])
+        if pile in ('absent', 'pending', 'unverified', 'candidate'):
+            why = reasons.get(pile, '')
+            if why:
+                print('            %s' % why)
     if tsv:
         with open(tsv, 'w', encoding='utf-8') as fh:
             fh.write('pile\tuses\tclause\tfirst site\n')

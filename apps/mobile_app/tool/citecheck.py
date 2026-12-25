@@ -25,6 +25,12 @@ import pathlib
 import re
 import sys
 
+# The books a citation can belong to. 202 is ECP 202 (2007), soil mechanics and
+# foundations: the footing files cite its 3-5-3 for bearing and settlement, and a
+# register that knows only 203 and 201 reads a 202 clause as a 203 one and calls
+# it missing.
+BOOKS = frozenset(("201", "202", "203"))
+
 # Numbers that do not exist in ECP 203-2025, with the right one beside them.
 FORBIDDEN = {
     "4-2-4-2-3": "the punching clause is 4-2-2-3 (pp. 4-25 to 4-29)",
@@ -115,7 +121,7 @@ def read_allow(path):
             absent.add(line.partition("|")[0].strip())
         elif where is not None:
             parts = line.split()
-            if len(parts) == 2 and parts[0] in ("201", "203"):
+            if len(parts) == 2 and parts[0] in BOOKS:
                 where.add(parts[1])
                 allow_code[parts[1]] = parts[0]
             else:
@@ -372,7 +378,7 @@ def read_codes(path):
         if not line or line.startswith("#"):
             continue
         parts = line.split()
-        if len(parts) >= 2 and set(parts[1].split("+")) <= {"201", "203"}:
+        if len(parts) >= 2 and set(parts[1].split("+")) <= BOOKS:
             pattern = "^"
             if len(parts) >= 3 and parts[2].startswith("^"):
                 pattern = parts[2]
@@ -475,30 +481,61 @@ def compare_baseline(unknown, base, allow, codes=None):
 
 
 def write_baseline(path, unknown, codes=None):
+    """Add to the baseline and update it. Never rebuild it.
+
+    This used to write the file from the citations it could see, so a run on a
+    branch that cites three numbers wrote three lines and dropped every entry it
+    did not happen to see: 43 entries became 6 on a real file, and 22 of them were
+    other people's debt. So: new citations are added, changed counts are updated,
+    an entry nothing cites any more is KEPT and reported on stdout, because
+    deleting a line is a decision about someone else's debt and not a side effect
+    of running a command.
+    """
+    old_counts, header = {}, []
+    if path.exists():
+        for raw in path.read_text().splitlines():
+            s = raw.strip()
+            if not s:
+                continue
+            if s.startswith("#"):
+                header.append(raw)
+                continue
+            parts = s.split()
+            if len(parts) == 3 and parts[2].isdigit():
+                old_counts[(parts[0], parts[1])] = int(parts[2])
     counts = {}
     for f, _, number in unknown:
         key = (code_key(codes, f, number), number)
         counts[key] = counts.get(key, 0) + 1
-    lines = [
+    merged = dict(old_counts)
+    merged.update(counts)
+    added = sorted(set(counts) - set(old_counts))
+    changed = sorted(k for k in counts if k in old_counts and old_counts[k] != counts[k])
+    vanished = sorted(k for k in old_counts if k not in counts)
+    # The file's own header wins: it carries the notes the last editor wrote there,
+    # and a default header is only for a file that has none yet.
+    lines = header if header else [
         "# The citations that are in the code and have not been read in the print yet.",
         "#",
         "# One line per clause number and the number of places that cite it. This is a",
         "# debt, written down so it can be paid, not a list of numbers we are happy with.",
         "# Every entry here is a citation nobody has checked against a page.",
         "#",
-        "# Rules, because a baseline that can grow is a baseline that hides:",
-        "#   * this file only shrinks. A commit that raises it must say which new",
-        "#     citation and why, and that is a review question, not a merge;",
-        "#   * an entry leaves this file when the clause is read and registered in",
-        "#     tool/citations.txt - not when the line is deleted from the code;",
-        "#   * citecheck fails when a citation that is not on this list appears, when a",
-        "#     clause here is cited more times than it says, and when an entry vanishes",
-        "#     without being registered.",
-        "#",
-        "# Regenerate with: python3 tool/citecheck.py --write-baseline",
+        "# Regenerate with: python3 tool/citecheck.py --write-baseline, which adds and",
+        "# updates and never deletes: an entry it no longer sees is kept and printed.",
     ]
-    lines += [f"{code} {n} {counts[(code, n)]}" for code, n in sorted(counts)]
+    lines += [f"{code} {n} {merged[(code, n)]}" for code, n in sorted(merged)]
     path.write_text("\n".join(lines) + "\n")
+    print(f"baseline: {len(old_counts)} entries in, {len(added)} added, "
+          f"{len(changed)} count(s) updated, {len(merged)} written")
+    for code, n in added:
+        print(f"  ADDED    {code} {n} {counts[(code, n)]}")
+    for code, n in changed:
+        print(f"  UPDATED  {code} {n} {old_counts[(code, n)]} -> {counts[(code, n)]}")
+    for code, n in vanished:
+        print(f"  KEPT     {code} {n} {old_counts[(code, n)]} - no longer an unknown "
+              f"citation (read, registered, or gone from the code); kept, and this "
+              f"line is the report")
 
 
 def main():
