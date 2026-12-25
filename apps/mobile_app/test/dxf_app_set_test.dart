@@ -19,6 +19,11 @@ void enterProjectValues() {
   putHisLoads(project);
   project.setValue('slab', 'fcu', 30.0);
   project.setValue('slab', 'fy', 400.0);
+  // The aggregate the bar schedule counts its rows on. Without it every beam
+  // line has a schedule with no counted row, and the set leaves the line out
+  // rather than drawing a call nobody produced - which is right, and is why a
+  // project that has entered its numbers has to enter this one too.
+  project.setValue('cover', 'aggregateSize', 20.0);
   AppState.instance.reseedFootingsFromChain();
   FootingsProject.shared
     ..setAllowableBearing(250)
