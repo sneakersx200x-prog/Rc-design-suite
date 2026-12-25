@@ -371,40 +371,59 @@ class StateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The same pill the dashboard's own chips are drawn from: a dot in the
+    // state's colour, a 12-radius box and the word beside it. A module screen
+    // and the dashboard are the same app, and two shapes for one status made
+    // the screens look like two products.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      height: 24,
+      padding: const EdgeInsetsDirectional.only(start: 7, end: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-        color: color.withValues(alpha: 0.10),
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
       ),
       // Scale the word down rather than let it run past the bar: at the text
       // sizes a phone offers this box is wide enough for the word as drawn,
       // so the scale is 1.0 and nothing moves.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerRight,
-        // A word made of Latin letters and digits inside a right-to-left
-        // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
-        // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip is
-        // a code, not prose, so it is laid out left to right whatever the
-        // screen's direction is.
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            statusText(word),
-            maxLines: 1,
-            softWrap: false,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 9.5,
-              letterSpacing: 1.3,
-              fontWeight: FontWeight.w800,
-              color: color,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              // A word made of Latin letters and digits inside a right-to-left
+              // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
+              // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip
+              // is a code, not prose, so it is laid out left to right whatever the
+              // screen's direction is.
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  statusText(word),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    letterSpacing: 0,
+                    fontWeight: FontWeight.w600,
+                    height: 1.1,
+                    color: color,
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
