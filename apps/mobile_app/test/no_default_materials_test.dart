@@ -58,6 +58,32 @@ const List<String> knownCallSiteDefaults = [];
 /// The count above, as a number that may only go down.
 const int knownCallSiteDefaultCount = 0;
 
+/// Function parameters that still default a grade, by file and by the line
+/// itself, with how many times that exact line appears. Debt, like the two
+/// ratchets above: it only shrinks.
+///
+/// Every entry is the same defect as `frame3ForModel`'s `fcuMpa = 30` was -
+/// a helper that will build on the engine's own grade when the project has
+/// none - and none of them is fixed yet because each one moves a number in a
+/// schedule or a development length, which is a design decision and not a
+/// tidy-up.
+const Map<String, int> knownParamDefaults = {
+  // The app's own default material pair. Not a helper's fallback but the
+  // constant a screen reads when the project states no grade; whether it
+  // should exist at all is a question for the engineer, not for this test.
+  'lib/app_state.dart  static const double fcu = 30;': 1,
+  'lib/app_state.dart  static const double fy = 400;': 1,
+  // Bar schedules and the slab schedule build their rows on a grade they were
+  // not given. A schedule on 30/400 is a schedule for another building.
+  'lib/bar_schedules.dart  double fcu = 30,': 2,
+  'lib/slab_schedule.dart  List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {': 1,
+  'lib/slab_schedule.dart  SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(': 1,
+  // Development length and the shop sheets: the same pair, the same defect.
+  'lib/development_length.dart  double bendDiameterFor({required double phiMm, double fy = 400}) =>': 1,
+  'lib/dxf/shop_sheets.dart  double fcu = 30,': 1,
+  'lib/dxf/shop_sheets.dart  double fy = 400,': 1,
+};
+
 void main() {
   test('no engine constructor defaults a grade or a bearing pressure', () {
     final offenders = <String>[];
@@ -91,6 +117,76 @@ void main() {
           'project holds these or the design refuses; a default here is a '
           'design for another building that prints a plausible number.\n'
           '${offenders.join('\n')}',
+    );
+  });
+
+  test('no function takes a grade with a literal default', () {
+    // The constructor ratchet above reads `this.x = ...` and cannot see a
+    // plain parameter list. `double fcuMpa = 30` in a top-level function is
+    // the same defect as a constructor default, and it sat in
+    // lib/frame3_for_model.dart with this file green: E is 4700*sqrt(fcu), so
+    // the space frame had the stiffness of a grade the project never entered
+    // and every column moment it handed the design was for another building.
+    // A guard that watches constructors only is present, green, and not
+    // looking where the defect lives - the second time that sentence has been
+    // written in this file.
+    //
+    // This is a ratchet like the two above: the map below is the debt as it
+    // stands, it may only shrink, and a new default anywhere else fails here.
+    // The sites in it are real and are the next modules of this job, not
+    // allowed values.
+    final offenders = <String, int>{};
+    final pattern = RegExp(
+      r'(?<![\w.])(?:fcu|fy|fcuMpa|fyMpa|qAllow\w*|bearingKpa\w*'
+      r'|allowableBearingKpa)\s*=\s*(-?[0-9][0-9.]*)',
+    );
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      final src = f.readAsStringSync();
+      final isVectorFile = RegExp(
+        r'final\s+double\s+[^;]*\bfx\b[^;]*\bfy\b[^;]*;',
+      ).hasMatch(src);
+      for (final line in src.split('\n')) {
+        final t = line.trim();
+        // A comment or a sentence about a grade is not a default. `this.x` is
+        // the constructor ratchet's, `??` is the call-site test's.
+        if (t.startsWith('//') || t.contains("'") || t.contains('"')) continue;
+        if (line.contains('this.') || line.contains('??')) continue;
+        for (final m in pattern.allMatches(line)) {
+          if (line.contains(' fy ') && isVectorFile) continue;
+          final v = double.tryParse(m.group(1)!);
+          if (v == null || v == 0) continue;
+          final key = '${f.path}  $t';
+          offenders[key] = (offenders[key] ?? 0) + 1;
+        }
+      }
+    }
+    final added = <String>[];
+    for (final e in offenders.entries) {
+      final allowed = knownParamDefaults[e.key] ?? 0;
+      if (e.value > allowed) added.add('${e.key}  (${e.value}x, allowed $allowed)');
+    }
+    final gone = <String>[];
+    for (final e in knownParamDefaults.entries) {
+      final found = offenders[e.key] ?? 0;
+      if (found < e.value) gone.add('${e.key}  (${e.value}x listed, $found found)');
+    }
+    expect(
+      added,
+      isEmpty,
+      reason:
+          'A function parameter was given a literal default for a value the '
+          'project owns. The project holds these or the design refuses; a '
+          'default here is a design for another building that prints a '
+          'plausible number.\n${added.join('\n')}',
+    );
+    expect(
+      gone,
+      isEmpty,
+      reason:
+          'A site on the ratchet is gone. Take its line out of '
+          'knownParamDefaults: the list is the debt and it only comes down.\n'
+          '${gone.join('\n')}',
     );
   });
 

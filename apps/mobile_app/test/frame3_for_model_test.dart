@@ -8,6 +8,12 @@ import 'package:astruct/frame3d.dart';
 import 'app_frame.dart';
 import 'loads_fixture.dart';
 
+/// The grade these tests build their frames on. The frame has no default
+/// any more - a frame on the engine's own 30 is a frame for another
+/// building - so each test states its own. The numbers below are the ones
+/// they had when 30 was the default.
+const double _frameFcu = 30;
+
 // The building as one space frame, and the two laws it has to obey.
 //
 // frame3d.dart solves a space frame and had no builder, so a finished solver
@@ -35,7 +41,7 @@ void main() {
 
   test('the frame carries the building\'s own load and balances it', () {
     final model = building();
-    final mf = frame3ForModel(model);
+    final mf = frame3ForModel(model, fcuMpa: _frameFcu);
     final r = mf.frame.solve();
 
     // Twelve columns over five storeys, and every line's spans above the base:
@@ -64,10 +70,9 @@ void main() {
 
   test('a push at one corner of the roof reaches every column', () {
     final model = building();
-    final probe = frame3ForModel(model);
+    final probe = frame3ForModel(model, fcuMpa: _frameFcu);
     final roof = probe.nodeOf.last;
-    final pushed = frame3ForModel(
-      model,
+    final pushed = frame3ForModel(model, fcuMpa: _frameFcu,
       loads: [Frame3Load(roof.first, fx: 100)],
     );
     final r = pushed.frame.solve();
@@ -94,7 +99,7 @@ void main() {
 
   test('every joint sums to zero, and the moments are not all zero', () {
     final model = BuildingModel();
-    final mf = frame3ForModel(model);
+    final mf = frame3ForModel(model, fcuMpa: _frameFcu);
     final r = mf.frame.solve();
     final joints = mf.frame.jointMoments(r);
 

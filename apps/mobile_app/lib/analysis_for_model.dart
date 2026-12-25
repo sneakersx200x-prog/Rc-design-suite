@@ -66,7 +66,9 @@ class AnalysisLine {
   ModelFrame3? space;
   Frame3Result? spaceResult;
   try {
-    space = frame3ForModel(model);
+    final fcu = config.fcu;
+    if (fcu == null) throw StateError('no concrete grade for the space frame');
+    space = frame3ForModel(model, fcuMpa: fcu);
     spaceResult = space.frame.solve();
   } catch (_) {
     // A space frame that cannot be built is not a reason to lose the plane

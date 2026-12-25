@@ -55,7 +55,11 @@ class ModelFrame3 {
 /// rotate, which is what a pad footing on soil is.
 ModelFrame3 frame3ForModel(
   BuildingModel model, {
-  double fcuMpa = 30,
+  // No default. E is 4700*sqrt(fcu), so a frame built on the engine's own 30
+  // has the wrong stiffness and hands every column a moment for another
+  // building - and it looks exactly like a result. The caller passes the
+  // project's grade or does not build the frame.
+  required double fcuMpa,
   double gRatio = 2.4,
   List<Frame3Load> loads = const [],
 
