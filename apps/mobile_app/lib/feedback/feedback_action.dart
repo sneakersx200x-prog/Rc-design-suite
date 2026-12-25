@@ -35,7 +35,7 @@ class FeedbackAction extends StatelessWidget {
     final ar = AppState.instance.language == 'ar';
     return IconButton(
       tooltip: ar ? 'بلغ عن مشكلة' : 'Report a problem',
-      icon: const Icon(Icons.flag_outlined, size: 16),
+      icon: const Icon(Icons.flag_outlined, size: 13),
       onPressed: () => showFeedbackSheet(
         context,
         screen: screen,

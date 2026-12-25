@@ -362,10 +362,10 @@ class SheetTopBar extends StatelessWidget {
                 IconButtonTheme(
                       data: IconButtonThemeData(
                         style: IconButton.styleFrom(
-                          minimumSize: const Size(28, 34),
+                          minimumSize: const Size(24, 28),
                           padding: EdgeInsets.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          iconSize: 16,
+                          iconSize: 13,
                           // An action reads as an action. At the default
                           // onSurface variant these two sat at a third of the
                           // title's contrast and read as disabled buttons
@@ -385,7 +385,7 @@ class SheetTopBar extends StatelessWidget {
                               padding: EdgeInsets.zero,
                               icon: Icon(
                                 Icons.more_vert,
-                                size: 16,
+                                size: 13,
                                 color: context.palette.ink,
                               ),
                               itemBuilder: (context) => [
@@ -1510,9 +1510,9 @@ class SheetBarActions extends StatelessWidget {
             child: IconButton(
               key: const ValueKey('sheet-drawer-button'),
               onPressed: onMenu,
-              icon: Icon(Icons.menu, size: 16, color: p.ink),
+              icon: Icon(Icons.menu, size: 13, color: p.ink),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 34),
+              constraints: const BoxConstraints(minWidth: 24, minHeight: 28),
               tooltip: tr('Modules'),
             ),
           ),
@@ -1526,7 +1526,7 @@ class SheetBarActions extends StatelessWidget {
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
-                Icon(Icons.notifications_none_rounded, size: 16, color: p.ink),
+                Icon(Icons.notifications_none_rounded, size: 13, color: p.ink),
                 if (attention > 0)
                   Positioned(
                     right: -3,
@@ -1555,7 +1555,7 @@ class SheetBarActions extends StatelessWidget {
               ],
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            constraints: const BoxConstraints(minWidth: 24, minHeight: 28),
             tooltip: tr('Needs attention'),
           ),
         ),
@@ -1568,11 +1568,11 @@ class SheetBarActions extends StatelessWidget {
               AppState.instance.themeMode == 'dark'
                   ? Icons.light_mode_outlined
                   : Icons.dark_mode_outlined,
-              size: 16,
+              size: 13,
               color: p.ink,
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 30, minHeight: 32),
+            constraints: const BoxConstraints(minWidth: 24, minHeight: 28),
             tooltip: tr('Theme'),
           ),
         ),

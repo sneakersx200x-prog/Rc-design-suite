@@ -33,6 +33,6 @@ void main() {
       sizes.add(icon.size ?? 0);
     }
     expect(sizes.length, 1, reason: 'the bar mixes icon sizes: $sizes');
-    expect(sizes.single, 16, reason: 'the bar icons are not the agreed 16');
+    expect(sizes.single, 13, reason: 'the bar icons are not the agreed 13');
   });
 }
