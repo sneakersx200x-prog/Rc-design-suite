@@ -2223,13 +2223,30 @@ class _VerticalRow extends StatelessWidget {
           : 'المركبة الرأسية: مش مطبقة. مفيش حالة من الستة اتحققت.',
     };
 
-    final equations = <String>[
-      'a_vg = ${avg.toStringAsFixed(3)}g = ${ratio.toStringAsFixed(2)} × a_g',
-      if (gate.caseName == VerticalCase.acceleration) 'a_vg > 0.25g',
+    // Every number on this block names where it came from, one caption per
+    // group, in the same one-language-per-line shape as the equations.
+    final equations = <(String, String)>[
+      (
+        'a_vg = ${avg.toStringAsFixed(3)}g = ${ratio.toStringAsFixed(2)} × a_g',
+        'جدول (8-5) ص.124',
+      ),
+      if (gate.caseName == VerticalCase.acceleration)
+        ('a_vg > 0.25g', 'البند (١) ص.145'),
       if (vv != null)
-        'V_v = ${vv.toStringAsFixed(1)} kN  ·  T₁ = '
-            '${values.periodS.toStringAsFixed(3)} s',
-      'E(Fx) = E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} kN',
+        (
+          'V_v = ${vv.toStringAsFixed(1)} kN  ·  T₁ = '
+              '${values.periodS.toStringAsFixed(3)} s',
+          'المعادلات (8-6) إلى (8-9) ص.124',
+        ),
+      (
+        'E(Fx) = ${values.baseShearKN.toStringAsFixed(1)} kN',
+        '8-7-3-2-2 ص.137',
+      ),
+      (
+        'E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} kN',
+        'الاتجاه التاني مأخوذ مساوياً للأول لأن المنشأ منتظم في المسقط، '
+            'وده افتراض الصفحة مش رقم من البند',
+      ),
     ];
     const combinations = [
       ('أ', '1.00 E(Fx) + 0.30 E(Fy) + 0.30 E(Fz)'),
@@ -2255,11 +2272,16 @@ class _VerticalRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(sentence, style: style),
-          for (final e in equations)
+          for (final e in equations) ...[
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 8),
-              child: Text(sym(e), style: mono),
+              child: Text(sym(e.$1), style: mono),
             ),
+            Padding(
+              padding: const EdgeInsets.only(top: 1, right: 16),
+              child: Text(e.$2, style: mono.copyWith(fontSize: 9)),
+            ),
+          ],
           const SizedBox(height: 3),
           Text(
             'التوليفات الثلاثة، البند (٢):',
