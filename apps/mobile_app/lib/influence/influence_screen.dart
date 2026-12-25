@@ -344,7 +344,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       // Arabic screen: the bar keeps its words, and tr() leaves an Arabic key
       // alone.
       title: 'أفعال القوى الداخلية وخطوط التأثير',
-      subtitle: 'أفعال القوى الداخلية / خطوط التأثير',
+      // The eyebrow names the sheet and what it draws, not the title again:
+      // a bar that repeats its own name spends the one line it has.
+      subtitle: 'خطوط التأثير / كمرات · جمالونات · إطارات',
       // This page draws what the solver produced; it grades nothing.
       tabs: const [],
       tabIndex: 0,
