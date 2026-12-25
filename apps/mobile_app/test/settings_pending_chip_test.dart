@@ -1,6 +1,3 @@
-@Tags(['golden'])
-library;
-
 // The pending chip, recorded.
 //
 // The switch answers on the frame of the tap: the chip shows the value it is
@@ -77,38 +74,72 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  testWidgets('the pending language chip, dark, English app', (tester) async {
-    await tester.runAsync(() async {
-      await AppState.instance.ensureLoaded();
-      AppState.instance.project = await AppState.instance.store.create('م');
-      AppState.instance.setLanguage('en');
-      AppState.instance.setThemeMode('dark');
-    });
+  testWidgets(
+    'a normal report-language tap settles without changing the palette',
+    (tester) async {
+      final state = AppState.instance;
+      state.setLanguage('en');
+      state.setDocumentLanguage('ar');
+      await tester.pumpWidget(
+        _root(const SettingsScreen(), arabic: false, b: Brightness.dark),
+      );
+      await tester.pumpAndSettle();
+      final row = find
+          .ancestor(
+            of: find.text('Report language'),
+            matching: find.byType(Row),
+          )
+          .first;
+      await tester.tap(
+        find.descendant(of: row, matching: find.text('العربية')),
+      );
+      await tester.pumpAndSettle();
+      expect(state.documentLanguage, 'en');
+      expect(
+        find.descendant(of: row, matching: find.text('English')),
+        findsOneWidget,
+      );
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    },
+  );
 
-    await tester.pumpWidget(
-      _root(const SettingsScreen(), arabic: false, b: Brightness.dark),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'the pending language chip, dark, English app',
+    (tester) async {
+      await tester.runAsync(() async {
+        await AppState.instance.ensureLoaded();
+        AppState.instance.project = await AppState.instance.store.create('م');
+        AppState.instance.setLanguage('en');
+        AppState.instance.setThemeMode('dark');
+      });
 
-    // The tap: the chip answers on this frame with the value it is moving to.
-    await tester.tap(find.text('English').first, warnIfMissed: false);
-    await tester.pump();
-    // The mark is drawn a little way into its turn, the way a reader's eye
-    // catches it rather than as the first dot of the arc.
-    await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpWidget(
+        _root(const SettingsScreen(), arabic: false, b: Brightness.dark),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byType(CircularProgressIndicator),
-      findsOneWidget,
-      reason: 'the tap paints a mark beside the value it is moving to',
-    );
+      // The tap: the chip answers on this frame with the value it is moving to.
+      await tester.tap(find.text('English').first, warnIfMissed: false);
+      await tester.pump();
+      // The mark is drawn a little way into its turn, the way a reader's eye
+      // catches it rather than as the first dot of the arc.
+      await tester.pump(const Duration(milliseconds: 150));
 
-    await expectLater(
-      find.byType(SettingsScreen),
-      matchesGoldenFile('goldens/settings_pending_chip.png'),
-    );
+      expect(
+        find.byType(CircularProgressIndicator),
+        findsOneWidget,
+        reason: 'the tap paints a mark beside the value it is moving to',
+      );
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 10));
-  }, timeout: const Timeout(Duration(minutes: 10)));
+      await expectLater(
+        find.byType(SettingsScreen),
+        matchesGoldenFile('goldens/settings_pending_chip.png'),
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 10));
+    },
+    tags: 'golden',
+    timeout: const Timeout(Duration(minutes: 10)),
+  );
 }
