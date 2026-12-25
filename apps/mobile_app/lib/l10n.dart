@@ -1115,6 +1115,9 @@ const Map<String, String> _ar = {
   'Below the {0} mm floor for bond and durability.':
       'أقل من الحد الأدنى {0} مم للتماسك والديمومة.',
   '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed': 'ديمومة {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تُقرأ القيمة من الجدول لا يُطالب بحكم ديمومة',
+  // The space frame's refusal for a model that carries no gravity load. Key is
+  // the engine's constant kFrameNoLoadRefusal, character for character.
+  'The frame has no gravity load: the project holds no design load for its lines, so there is nothing to analyse. A frame solved without it answers a question nobody asked.': 'الإطار مفيهوش حمل جاذبية: المشروع مفيهوش حمل تصميم لخطوطه، فمفيش حاجة تتحلل. إطار بيتحل من غير الحمل ده بيجاوب على سؤال محدش سأله.',
   // The column engine's refusal for a seismic project with no seismic case.
   // The key is the engine's constant kSeismicCaseRefusal, character for
   // character: a key that drifts is a sentence that prints in English on an

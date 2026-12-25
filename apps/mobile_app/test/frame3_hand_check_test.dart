@@ -80,4 +80,28 @@ void main() {
     expect(shearKN, closeTo(handShearKN, 0.01));
     expect(coupleKNm.abs(), closeTo(handOverturningKNm, 0.1));
   });
+
+  test('a frame with no gravity load is refused by name', () {
+    // The load comes from the project, so a model built with no project has
+    // none. Before this refusal the frame came back with totalLoadKN 0 and
+    // solved to nothing, which is the shape of defect this codebase keeps
+    // meeting: zero standing in for a value nobody computed.
+    AppState.instance.project = null;
+    final model = BuildingModel(
+      xSpans: const [5, 5],
+      ySpans: const [6, 6],
+      floors: 2,
+      loads: loadsFor(12.853),
+    );
+    expect(
+      () => frame3ForModel(model, fcuMpa: 30),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          kFrameNoLoadRefusal,
+        ),
+      ),
+    );
+  });
 }

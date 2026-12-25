@@ -20,6 +20,24 @@ Each module carries its checks, its verdict and the reason for it. Where the cod
 is silent, or a table's source cannot be identified, the screen says so rather
 than printing a number that looks certain.
 
+## Zero is not a value
+
+A value the analysis has not produced is `null`, never zero, and never a default
+standing in for it. This is a rule for the whole repository, not for one module,
+because the same defect keeps arriving in a new shape:
+
+- a zero sentinel in a column override, which silently discarded every override
+  a user typed;
+- an empty case list, which designed every column on a gravity moment of zero;
+- `fcuMpa = 30` on a frame builder, which gave a building the stiffness of a
+  grade nobody entered and printed the result;
+- a frame with no project behind it, which came back with `totalLoadKN` 0 and
+  solved a problem with no load in it.
+
+Each one looked like a result. A refusal by name is the answer: the engine
+throws or returns `null`, the screen prints the sentence in the reader's
+language, and nothing is designed on a number that does not exist.
+
 ## The repository is public on purpose
 
 The app checks `https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest`

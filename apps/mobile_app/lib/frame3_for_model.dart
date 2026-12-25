@@ -16,6 +16,16 @@ import 'frame3d.dart';
 // diaphragms are built, so a lateral load applied at a floor will reach every
 // column on it the moment there is one.
 
+/// Refused when the model carries no gravity load.
+///
+/// English here and Arabic in lib/l10n.dart under the same characters, which is
+/// the pattern every refusal in this app follows: the engine hands the screen a
+/// sentence, and the screen's dictionary turns it into the reader's language.
+const String kFrameNoLoadRefusal =
+    'The frame has no gravity load: the project holds no design load for its '
+    'lines, so there is nothing to analyse. A frame solved without it answers '
+    'a question nobody asked.';
+
 /// A building in the space-frame solver's terms, with the map back.
 class ModelFrame3 {
   const ModelFrame3({
@@ -242,6 +252,20 @@ ModelFrame3 frame3ForModel(
         );
       }
     }
+  }
+
+  // A frame with no gravity is not a frame: it is a stiffness skeleton the
+  // solver will happily answer, and the answer looks like a result. The load
+  // comes from the project, so a caller that has none - no project open, or a
+  // model whose lines carry no design load - gets a refusal by name instead of
+  // a frame that solves to nothing.
+  //
+  // This is not a safety net for the screens: every screen that builds this
+  // frame has a project. It is here because a test that forgets the project
+  // silently checks arithmetic about an unloaded structure, which is exactly
+  // how a hand check was read as a solver defect.
+  if (totalLoad <= 0) {
+    throw StateError(kFrameNoLoadRefusal);
   }
 
   // One rigid floor per level above the base.
