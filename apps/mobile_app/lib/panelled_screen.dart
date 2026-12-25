@@ -189,11 +189,11 @@ class _PanelledScreenState extends State<PanelledScreen> {
       // there before he reads the numbers below.
       _block(
         isArabic
-            ? '٦-٢-٤ ص.٦-١٦ بيطلب شبكة كمرات مستطيلة أو مثلثة أو مائلة بنسبة '
-                  'بحر بين ١٫٠ و١٫٥، وتحليل بخطوط الخضوع مع اتزان وتوافق، '
-                  'وكمرات ٦-٣-١-٦. البند مابيطبعش معاملات توزيع، فالمعاملات '
+            ? 'بيطلب البند ‎6-2-4‎ صفحة ‎6-16‎ شبكة كمرات مستطيلة أو مثلثة أو مائلة بنسبة '
+                  'بحر بين ‎1.0‎ و‎1.5‎، وتحليل بخطوط الخضوع مع اتزان وتوافق، '
+                  'وكمرات ‎6-3-1-6‎. البند مابيطبعش معاملات توزيع، فالمعاملات '
                   'اللي تحت جاية من المرجع اللي بعده: '
-                  '${_method == 'grashoff' ? 'معادلات جراشوف (الخيار المختار)' : 'جدول د. شاكر البهيري ص.١٧٨ (الافتراضي)'}'
+                  '${_method == 'grashoff' ? 'معادلات جراشوف (الخيار المختار)' : 'جدول د. شاكر البهيري صفحة ‎178‎ (الافتراضي)'}'
                   '، وموسومة PRACTICE على السطر.'
             : '6-2-4 p.6-16 asks for a rectangular, triangular or skew grid '
                   'with a bay ratio between 1.0 and 1.5, an analysis by '
@@ -469,10 +469,10 @@ class _PanelledScreenState extends State<PanelledScreen> {
       const SizedBox(height: 6),
       _block(
         isArabic
-            ? 'الكود مابيطبعش معاملات توزيع (٦-٢-٤ ص.٦-١٦)، فالمرجع اللي بعده '
-                  'في الترتيب هو جدول د. شاكر البهيري (ص.١٧٨) وهو الافتراضي. '
+            ? 'الكود مابيطبعش معاملات توزيع (‎6-2-4‎ صفحة ‎6-16‎)، فالمرجع اللي بعده '
+                  'في الترتيب هو جدول د. شاكر البهيري (صفحة ‎178‎) وهو الافتراضي. '
                   'جراشوف هو الخيار التاني. الاتنين مابيدّوش نفس الأرقام، '
-                  'وألفا وبيتا في الجدول مش أنصبة: بيضربوا W_av، فمجموعهم مش ١.'
+                  'وألفا وبيتا في الجدول مش أنصبة: بيضربوا W_av، فمجموعهم مش ‎1‎.'
             : 'The code prints no distribution coefficients (6-2-4 p.6-16), so '
                   'the first reference after it is Dr Shaker El-Beheiry\'s '
                   'table (p.178) and it is the default. Grashoff is the other '
@@ -515,7 +515,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
       _block(
         isArabic
             ? 'معامل المساحة هو مساحة البلاطة اللي بيشيلها متر واحد من كمرة '
-                  'المحيط، بالمتر. مثال المحاضرة بياخد ٢٫٦٢٥ م؛ مفيش قاعدة '
+                  'المحيط، بالمتر. مثال المحاضرة بياخد ‎2.625‎ م؛ مفيش قاعدة '
                   'مطبوعة بتدي الرقم ده، فبيتدخل هنا بدل ما يتفترض.'
             : 'The area factor is the panel area one metre of perimeter beam '
                   'carries, in m. The lecture\'s worked example uses 2.625 m; '
@@ -526,8 +526,8 @@ class _PanelledScreenState extends State<PanelledScreen> {
       _block(
         isArabic
             ? 'كمرة المحيط بتمتد بين كمرات الشبكة، فبحرها بيجي من تخطيط '
-                  'الكمرات مش من البلاطة: مثال المحاضرة بياخد ٥٫٢٥ م لـB3 '
-                  'و٦٫٠ م لـB4 على بلاطة ١٠٫٥ × ١٢٫٠. بيتدخل هنا بدل ما '
+                  'الكمرات مش من البلاطة: مثال المحاضرة بياخد ‎5.25‎ م لـB‎3‎ '
+                  'و‎6.0‎ م لـB‎4‎ على بلاطة ‎10.5‎ × ‎12.0‎. بيتدخل هنا بدل ما '
                   'يتشتق من البلاطة.'
             : 'The perimeter beam spans between the grid beams, so its span is '
                   'the beam layout\'s, not the bay\'s: the lecture\'s worked '
@@ -546,6 +546,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
         initialValue: v == null
             ? ''
             : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v'),
+        // A stored value is not a hint: it is drawn in the sheet's own ink, so
+        // an entered number cannot be mistaken for placeholder text.
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          color: context.palette.ink,
+          fontSize: 13,
+        ),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: tr(label)),
         onChanged: (t) {
