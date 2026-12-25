@@ -196,7 +196,7 @@ class ToolsScreen extends StatelessWidget {
     final p = context.palette;
     return Scaffold(
       backgroundColor: p.ground,
-      bottomNavigationBar: const AppBottomBar(current: 'tools'),
+      bottomNavigationBar: AppBottomBar(current: 'tools'),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(

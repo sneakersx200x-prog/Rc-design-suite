@@ -9,6 +9,7 @@ import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
+import 'materials/project_materials.dart';
 import 'design/dashboard_screen.dart';
 import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
@@ -261,6 +262,32 @@ final ThemeData _darkTheme = appTheme(Brightness.dark);
 /// it again. On the frame the app opens that was eleven computations of the same
 /// building - 863 ms before the first pixel - and a rebuild paid it again.
 /// One model, one design, eleven reads.
+/// Cement, sand, gravel and bricks for the building on screen.
+///
+/// The volumes are the sheet's own: D17 is the RC concrete plus the pile cap
+/// with the 3 % waste, and the plaster area includes two sides of every beam
+/// above the slab. The pile cap is zero here because this building has none;
+/// the perimeter, the floor area and the beam length all come from the grid,
+/// not from typed numbers.
+ProjectMaterials _dashMaterials(
+  BuildingModel m,
+  List<FootingResult> design,
+) {
+  final w = m.xSpans.fold<double>(0, (a, s) => a + s);
+  final d = m.ySpans.fold<double>(0, (a, s) => a + s);
+  final beamLength = (m.ySpans.length + 1) * w + (m.xSpans.length + 1) * d;
+  final soffit = 2 * (m.beamDepthM - m.slabThicknessM) * beamLength * m.floors;
+  return projectMaterialsFor(
+    project: AppState.instance.store.active,
+    rcConcreteM3: design.fold(0.0, (a, r) => a + r.concreteM3),
+    pileCapM3: 0,
+    perimeterM: 2 * (w + d),
+    planAreaM2: w * d,
+    floors: m.floors,
+    beamSoffitAreaM2: soffit,
+  );
+}
+
 Widget _dashboard() {
   final key =
       '${identityHashCode(AppState.instance.project)}'
@@ -296,6 +323,7 @@ Widget _dashboard() {
     depthM: model.ySpans.fold<double>(0, (a, s) => a + s),
     steelByElement: steelByElement,
     concreteByElement: concreteByElement,
+    materials: _dashMaterials(model, design),
   );
   _dashKey = key;
   _dashCached = widget;

@@ -123,7 +123,7 @@ class SheetScaffold extends StatelessWidget {
         // The bar is on every screen: the drawer moves sideways, the bar moves
         // between the four places the app is made of, and neither is the other's
         // substitute.
-        bottomNavigationBar: const AppBottomBar(),
+        bottomNavigationBar: AppBottomBar(),
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(

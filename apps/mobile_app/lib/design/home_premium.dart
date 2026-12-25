@@ -258,7 +258,7 @@ class _HomePremiumState extends State<HomePremium> {
       // Not const: a const child is the same instance on every rebuild, so the
       // element is never rebuilt and the bar kept the language it was first
       // built in - English labels under Arabic tiles.
-      bottomNavigationBar: const AppBottomBar(current: 'home'),
+      bottomNavigationBar: AppBottomBar(current: 'home'),
       body: Container(
         // The gradient is the app's face. It is the palette's own three
         // grounds, so on paper it is a pale blue page shading into white and on

@@ -4,7 +4,6 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'diagnostics/crash_log.dart';
-import 'l10n.dart';
 
 /// The last failures the app caught.
 ///

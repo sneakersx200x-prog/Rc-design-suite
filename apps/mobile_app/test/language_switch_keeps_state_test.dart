@@ -121,11 +121,13 @@ void main() {
     );
     nav.currentState!.push(appRoute<void>((_) => const SettingsScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+    // Two: the screen's own title, and the bar's label under the same word.
+    // Both are on the page the app opens, so both have to change.
+    expect(find.text('Settings'), findsNWidgets(2));
 
     AppState.instance.setLanguage('ar');
     await tester.pumpAndSettle();
-    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsNWidgets(2));
 
     // The screen asks the platform about notifications with a three second
     // timeout; let it land before the test ends.
