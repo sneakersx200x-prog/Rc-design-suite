@@ -357,10 +357,14 @@ class SheetPalette {
     open: DeckDark.muted,
     label: DeckDark.muted,
     online: DeckLight.green,
-    rebar: DeckLight.cyan,
-    diagramMoment: DeckLight.blue,
-    diagramShear: DeckLight.violet,
-    diagramAxial: DeckLight.teal,
+    rebar: DeckDark.cyan,
+    // The dark page takes the deck's light degree of each hue. The deep 600
+    // values are ink for paper: as a 1.1 px curve on #09090B the blue and the
+    // teal measured under 3.6:1 and the contrast test caught them. Same hue,
+    // the degree that reads on the ground it is drawn on.
+    diagramMoment: DeckDark.blue,
+    diagramShear: DeckDark.pink,
+    diagramAxial: DeckDark.amber,
     brightness: Brightness.dark,
   );
 

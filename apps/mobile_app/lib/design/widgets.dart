@@ -57,9 +57,13 @@ class MPrimaryButton extends StatelessWidget {
           label,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
+        // The deck's primary button is the page's own ink on its own ground:
+        // white on black in the dark theme, black on white in the light one.
+        // A filled button in a data colour would read as a verdict, and the
+        // colour on this screen belongs to the numbers.
         style: FilledButton.styleFrom(
-          backgroundColor: MColors.blue600,
-          foregroundColor: context.palette.ink,
+          backgroundColor: context.palette.ink,
+          foregroundColor: context.palette.ground,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(MRadius.md),
           ),

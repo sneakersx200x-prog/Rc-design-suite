@@ -18,12 +18,13 @@ import '../geotech_screen.dart';
 import '../slab_screen.dart';
 import 'app_bottom_bar.dart';
 import 'module_done_mark.dart';
+import 'module_glyphs.dart';
+import 'modules_page.dart';
 import 'module_drawer.dart';
 import 'module_state.dart';
 import 'home_project_plan.dart';
 import '../climate_project.dart';
 import '../climate_tables.dart';
-import 'home_line_icon.dart';
 import '../loads_screen.dart';
 import '../seismic_screen.dart';
 import '../wind_screen.dart';
@@ -699,7 +700,7 @@ class _ProjectCard extends StatelessWidget {
                   const SizedBox(height: 7),
                   Row(
                     children: [
-                      HomeLineIcon(DeckIconKind.cube, ink: p.ink, size: 17),
+                      ModuleGlyph(GlyphKind.diagram, size: 17, accent: p.ink),
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
@@ -753,6 +754,13 @@ class _ProjectCard extends StatelessWidget {
               spacing: 10,
               runSpacing: 4,
               children: [
+                if (saved != null)
+                  _HomeButton(
+                    key: const ValueKey('home-open-project-button'),
+                    label: tr('Open project'),
+                    filled: true,
+                    onTap: onOpen,
+                  ),
                 _HomeButton(
                   key: const ValueKey('home-add-project'),
                   label: tr('Add project'),
@@ -989,6 +997,7 @@ class _HomeTileFace extends StatelessWidget {
     required this.title,
     required this.detail,
     required this.art,
+    required this.ink,
     this.mark,
     this.onTap,
     this.dim = false,
@@ -996,6 +1005,9 @@ class _HomeTileFace extends StatelessWidget {
 
   final String title, detail;
   final Widget art;
+
+  /// The element's own colour, used for the halo behind the drawing.
+  final Color ink;
   final Widget? mark;
   final VoidCallback? onTap;
   final bool dim;
@@ -1022,13 +1034,29 @@ class _HomeTileFace extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(width: 34, height: 34, child: Center(child: art)),
+                    // The halo is the element's own hue held back to a wash, so
+                    // the drawing sits in its own light without a second colour
+                    // entering the card.
+                    Container(
+                      width: 52,
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: ink.withValues(alpha: dim ? 0.07 : 0.14),
+                        border: Border.all(
+                          color: ink.withValues(alpha: dim ? 0.18 : 0.40),
+                        ),
+                      ),
+                      child: art,
+                    ),
                     const Spacer(),
                     if (mark != null) mark!,
                   ],
                 ),
-                const SizedBox(height: 7),
+                const SizedBox(height: 10),
                 Text(
                   title,
                   maxLines: 2,
@@ -1036,10 +1064,24 @@ class _HomeTileFace extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 13,
+                    fontSize: 14.5,
                     height: 1.2,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: dim ? p.muted : p.ink,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    height: 1.35,
+                    fontWeight: FontWeight.w400,
+                    color: dim ? p.muted : p.muted,
                   ),
                 ),
               ],
@@ -1057,14 +1099,16 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, ink) = HomeLineIcon.forModule(module.id);
     return _HomeTileFace(
       title: tr(module.title),
       detail: '${tr(module.subtitle)} · ${tr(module.status)}',
-      art: HomeLineIcon(
-        icon,
-        size: 32,
-        ink: module.built ? ink : ink.withValues(alpha: 0.60),
+      ink: deckInkOf(module.id),
+      art: ModuleGlyph(
+        glyphOf(module.id),
+        dim: !module.built,
+        size: 40,
+        weight: 2,
+        accent: deckInkOf(module.id),
       ),
       mark: ModuleDoneMark(
         key: ValueKey<String>('home-done-${module.id}'),
@@ -1185,11 +1229,16 @@ class _DesignPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = (key as ValueKey<String>).value.substring('home-page-'.length);
-    final (kind, ink) = HomeLineIcon.forModule(id);
     return _HomeTileFace(
       title: title,
       detail: subtitle,
-      art: HomeLineIcon(kind, ink: ink, size: 30),
+      ink: deckInkOf(id),
+      art: ModuleGlyph(
+        glyphOf(id),
+        size: 40,
+        weight: 2,
+        accent: deckInkOf(id),
+      ),
       onTap: onTap,
     );
   }
