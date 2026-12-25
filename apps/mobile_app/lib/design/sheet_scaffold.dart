@@ -313,10 +313,6 @@ class SheetTopBar extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (stateWord != null && stateColor != null) ...[
-                          const SizedBox(width: 8),
-                          Flexible(child: _chip(context)),
-                        ],
                       ],
                     ),
                   ],
