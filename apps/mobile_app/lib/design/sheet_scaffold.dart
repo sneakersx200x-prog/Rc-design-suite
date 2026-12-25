@@ -967,8 +967,10 @@ class SheetValue extends StatelessWidget {
                       unit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: MTypeSheet.of(context).unit
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).unit.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                      ),
                     ),
                   ),
                 ),
@@ -996,8 +998,10 @@ class SheetValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [?source, ?note].join('   '),
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                      ),
                     ),
                   ),
                 ],
