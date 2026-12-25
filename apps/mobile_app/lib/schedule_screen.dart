@@ -36,7 +36,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   // opened on `BuildingModel()` printed bars for five 5 m bays whatever the
   // project held.
   late final BuildingModel _model = widget.model ?? AppState.instance.model;
-  late final BarSchedule _schedule = scheduleForModel(_model);
+  // The grades the beam sheets are designed on, handed to the schedule: without
+  // them the line design falls back to the project's materials and a project
+  // whose grades live in the slab settings got no beam row at all.
+  late final BarSchedule _schedule = scheduleForModel(
+    _model,
+    fcu: slabSettingsFromAppState().fcu,
+    fy: slabSettingsFromAppState().fy,
+  );
 
   /// Why there are no rows, when there are none: the grades, or the loads. A
   /// page that says "0 LINES" and stops reads as a page with nothing to count,

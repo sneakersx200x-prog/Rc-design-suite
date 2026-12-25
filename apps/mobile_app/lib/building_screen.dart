@@ -144,7 +144,14 @@ class _SetReportButtonState extends State<_SetReportButton> {
           // worse than a page with no inputs at all, so the differences are
           // collected here and printed as their own rows.
           movedOn: _movedSince(model),
-          schedule: scheduleForModel(model),
+          // The same grades the set designs its beams on: a schedule built
+          // without them had no beam row, and the bill printed 0.0 kg of beam
+          // steel beside seven drawn beams.
+          schedule: scheduleForModel(
+            model,
+            fcu: slabSettingsFromAppState().fcu,
+            fy: slabSettingsFromAppState().fy,
+          ),
           punching: projectPunching(),
         ).build(),
       );
