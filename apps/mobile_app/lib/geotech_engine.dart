@@ -490,7 +490,7 @@ List<String> layerDisagreementNotesIn(
         'قدرة الانهيار للتربة المتماسكة في حدود 5–6 أضعاف cu، '
         'فالرقم ده مش معقول. راجع الرقم أو الوحدة.',
     explanationEn:
-        'The bearing capacity of cohesive soil runs at 5-6 times cu, so this '
+        'The bearing capacity of cohesive soil is typically 5-6 times cu, so this '
         'number is not plausible. Check the number or the unit.',
   );
 }
@@ -626,8 +626,8 @@ class FoundationRecommendation {
       ? 'فيه جسات على المشروع، بس منسوب التأسيس واقع تحت آخر طبقة مسجّلة، '
             'فمفيش طبقة استناد مقروءة عند المنسوب ده. التوصية مبنية على افتراض، '
             'ومش صالحة للاعتماد قبل ما تتحقق طبقة الاستناد من تقرير الجسات.'
-      : 'Boreholes are on the project, but the founding level sits below the '
-            'last recorded layer, so no bearing layer is read at that level. '
+      : 'Boreholes are on the project, but the founding level lies below the '
+            'last recorded layer, so the level falls in no recorded layer. '
             'The recommendation stands on an assumption and is not valid for '
             'approval until the bearing layer is verified against the soil '
             'report.';
@@ -700,9 +700,9 @@ const String kSampleSoilRefusalAr =
 const String kSampleSoilRefusalEn =
     'The soil on this screen is a sample, not your site, so nothing is '
     'designed on it. The layers stay a sample until you change a layer\'s '
-    'data (kind, from/to, SPT, cu or φ, q_all) or add your own borehole; the '
-    'ground level and the water level alone do not make the soil yours, '
-    'because they say nothing about its strength.';
+    'data (kind, from/to, SPT, cu or φ, q_all) or add your own borehole. The '
+    'ground level and the water level alone do not make the soil yours: they '
+    'say nothing about its strength.';
 
 /// The one sentence an empty sheet earns, for the same reason as the sample's:
 /// a type on no ground is a type on somebody else's ground.
@@ -711,7 +711,8 @@ const String kNoSoilRefusalAr =
     'تقرير الجسات، وساعتها بس يبدأ التصميم.';
 
 const String kNoSoilRefusalEn =
-    'No borehole on the project: no recommendation and no design. Add one and '
+    'No boreholes are entered on the project: no recommendation and no design. '
+    'Add one and '
     'write its layers from the soil report, and only then does the design '
     'start.';
 
@@ -854,7 +855,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
         textEn:
             'Rock at the founding level, ${i.foundingDepthM.toStringAsFixed(1)} m - '
             'high bearing capacity and small settlement, so isolated footings '
-            'are enough',
+            'are adequate',
         sourceEn: 'Input from the soil report',
       ),
     );
@@ -866,8 +867,8 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
             'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
         'أصل هندسي: حد ١٠٠ kPa للتحول للخوازيق',
         textEn:
-            'Allowable bearing ${i.allowableBearingKpa.toStringAsFixed(0)} kPa is '
-            'under 100 kPa - the surface layer does not carry the structure, and '
+            'Allowable bearing pressure ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
+            'is below 100 kPa - the surface layer cannot carry the structure, and '
             'piles take the load down to a deeper layer',
         sourceEn: 'Engineering basis: the 100 kPa line for going to piles',
       ),
@@ -915,7 +916,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
           textEn:
               'The footing side, ${perFootingSide.toStringAsFixed(2)} m, against a '
               'bay of ${i.columnSpacingM.toStringAsFixed(2)} m - the two footings '
-              'come within less than 0.5 m of each other, so they are poured '
+              'would come within 0.5 m of each other, so they are poured '
               'together',
           sourceEn: 'Engineering basis: the 0.5 m between two footings',
         ),
@@ -929,10 +930,11 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
               'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
           'أصل هندسي: حد ٥٠٪ من المسقط',
           textEn:
-              'Bearing ${i.allowableBearingKpa.toStringAsFixed(0)} kPa and a '
+              'Allowable bearing pressure ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
+              'and a '
               'required area of ${requiredArea.toStringAsFixed(0)} m2 '
               '(${(areaFraction * 100).toStringAsFixed(0)}% of the footprint) - '
-              'isolated footings carry it and nothing touches',
+              'isolated footings carry it and no two of them touch',
           sourceEn: 'Engineering basis: the 50% of footprint line',
         ),
       );
@@ -971,7 +973,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
         textEn:
             'Groundwater at ${gwt.toStringAsFixed(1)} m, at or above the founding '
             'level of ${i.foundingDepthM.toStringAsFixed(1)} m - the excavation '
-            'will need dewatering, which favours ${kind.labelEn} on cost',
+            'will need dewatering, which makes ${kind.labelEn} the cheaper choice',
         sourceEn: 'Input from the soil report',
       ),
     );
@@ -1190,7 +1192,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     useAr:
         'الأكثر شيوعاً في مصر؛ مناسبة للتربة الطينية والرملية وللأقطار الكبيرة',
     useEn:
-        'The commonest pile in Egypt; suits clay and sand and the larger '
+        'The commonest pile in Egypt; suits clay, sand and the larger '
         'diameters',
   ),
   PileType.drivenPrecast: PileTypeInfo(
@@ -1603,9 +1605,9 @@ PileCapacityResult pileCapacity(PileInputs i) {
   ];
   final notesEn = <String>[
     kPileBasisEn,
-    'Skin friction and end bearing are an engineering basis: code 203 has no '
-        'pile clauses, and code 202 is not held',
-    'The type factors are defaults and open to change; the soil report\'s '
+    'Skin friction and end bearing rest on an engineering basis: code 203 has '
+        'no pile clauses, and code 202 is not available',
+    'The type factors are defaults and can be changed; the soil report\'s '
         'values replace them where it gives them: α '
         '${alpha.toStringAsFixed(2)} and K ${k.toStringAsFixed(2)}',
   ];
@@ -1631,7 +1633,8 @@ PileCapacityResult pileCapacity(PileInputs i) {
       'Layer ${noGamma.map((l) => '${l.fromM.toStringAsFixed(1)}-'
           '${l.toM.toStringAsFixed(1)} m').join(', ')}: no γ (unit weight), so '
       'the vertical stress in it is taken as zero and both the skin friction and '
-      'the end bearing are short - enter γ from the soil report before the '
+      'the end bearing are underestimated - enter γ from the soil report before '
+      'the '
       'number is used',
     );
   }
@@ -1681,8 +1684,8 @@ PileCapacityResult pileCapacity(PileInputs i) {
           notesEn.add(
             'Layer ${l.kind.labelEn} from ${from.toStringAsFixed(1)} to '
             '${to.toStringAsFixed(1)} m: ${l.sptN > 0 ? 'SPT = ${l.sptN} but no φ' : 'no φ and no SPT'}. '
-            'The skin friction in it is taken as zero and the capacity is under '
-            'the truth - enter φ from the report (or the relation the report '
+            'The skin friction in it is taken as zero and the capacity is '
+            'underestimated - enter φ from the report (or the relation the report '
             'used) before the number is used',
           );
         }
@@ -1720,7 +1723,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
       );
       notesEn.add(
         'End bearing on rock is not computed here: the rock capacity is an input '
-        'from the soil report, and no default is written in its place',
+        'from the soil report, and no default value is substituted',
       );
     } else {
       baseUnit = i.nq * sigmaTip;
@@ -1734,10 +1737,10 @@ PileCapacityResult pileCapacity(PileInputs i) {
         '(فحص ممارسة، مفيش بند)',
       );
       notesEn.add(
-        'Unit end bearing ${baseUnit.toStringAsFixed(0)} kPa is over '
-        '${kPileBaseReviewKpa.toStringAsFixed(0)} kPa: no cap is applied and the '
-        'number is left as it is - check the end bearing against the soil report '
-        '(a practice check, no clause)',
+        'Unit end bearing ${baseUnit.toStringAsFixed(0)} kPa is over the '
+        '${kPileBaseReviewKpa.toStringAsFixed(0)} kPa review line. No cap is '
+        'applied and the value stands; check it against the soil report (a '
+        'practice check, no clause)',
       );
     }
     if (i.qbCapKpa > 0 && baseUnit > i.qbCapKpa) {

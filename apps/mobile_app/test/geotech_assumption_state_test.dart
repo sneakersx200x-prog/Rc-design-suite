@@ -60,7 +60,7 @@ void main() {
       ),
     );
     expect(r, isNull);
-    expect(kNoSoilRefusalEn, contains('No borehole on the project'));
+    expect(kNoSoilRefusalEn, contains('No boreholes are entered on the project'));
     expect(kNoSoilRefusalAr, contains('مفيش جسات على المشروع'));
   });
 
