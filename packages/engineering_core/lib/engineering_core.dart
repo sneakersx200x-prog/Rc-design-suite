@@ -8,4 +8,6 @@ library;
 export 'src/calc_status.dart';
 export 'src/result.dart';
 export 'src/materials.dart';
+export 'src/mix_design.dart';
+export 'src/material_takeoff.dart';
 export 'src/anchorage.dart';
