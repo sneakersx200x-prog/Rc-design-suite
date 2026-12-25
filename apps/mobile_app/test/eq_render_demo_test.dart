@@ -22,6 +22,7 @@ import 'package:astruct/wall_guide.dart';
 import 'package:astruct/wall_guide_screen.dart';
 
 import 'app_frame.dart';
+
 import 'package:astruct/walls_engine.dart';
 
 Future<void> _loadFonts() async {

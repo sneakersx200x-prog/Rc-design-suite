@@ -71,10 +71,7 @@ void main() {
       // And the check block does not claim a verdict: the formula it carries is
       // written for a pin and a roller, and this is another structure. A
       // disagreement here would be the formula's, reported as the engine's.
-      expect(
-        find.textContaining('مفيش صيغة مقفولة'),
-        findsWidgets,
-      );
+      expect(find.textContaining('مفيش صيغة مقفولة'), findsWidgets);
       expect(find.textContaining('مختلف بمقدار'), findsNothing);
       expect(find.textContaining('مطابق ل'), findsNothing);
 
