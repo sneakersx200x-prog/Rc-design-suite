@@ -567,7 +567,7 @@ const Map<String, String> docAr = {
   'T{} stirrups at {} mm': 'كانات T{} كل {} مم',
   'shear stress  V over b d': 'إجهاد القص  V على b d',
   'effective depth  depth less cover, stirrup and half a bar':
-      'العمق الفعال  العمق ناقص الغطاء والكانة ونص سيخ',
+      'العمق الفعال = العمق ناقص الغطاء والكانة ونص سيخ',
   'a stirrup diameter is missing from the strip, the note or the drawing':
       'قطر الكانة ناقص من الشريط أو الملاحظة أو الرسم',
   'effective depth: the note gives {}, the design says {}':
@@ -620,7 +620,7 @@ const Map<String, String> docAr = {
   'axial utilisation  Pd / P cap': 'استغلال المحوري  Pd / P cap',
   'steel ratio  As / (b h)': 'نسبة الحديد  As / (b h)',
   'bending utilisation  the higher of Meq x / M cap x and Meq y / M cap y':
-      'استغلال الانحناء  الأكبر من Meq x / M cap x وMeq y / M cap y',
+      'استغلال الانحناء = الأكبر من Meq x / M cap x وMeq y / M cap y',
   'axial utilisation: Pd {} over P cap {} gives {}, the design says {}':
       'الاستغلال المحوري: Pd {} على P cap {} بيدّي {}، والتصميم بيقول {}',
   'steel ratio: As over b h gives {} %, the design says {} %':

@@ -65,4 +65,17 @@ void main() {
     }
     expect(bad, isEmpty, reason: 'wrong plural:\n${bad.join('\n')}');
   });
+
+  test('no copy runs two Arabic words together with a double space', () {
+    // A double space was used as a separator between a name and its
+    // definition, which reads as a typo on a screen and worse in a report. The
+    // separator is « = » when it defines, and « : » when it is a status.
+    final bad = <String>[];
+    for (final (line, _) in copyLines()) {
+      if (RegExp('[\u0621-\u064a]  +[\u0621-\u064a]').hasMatch(line)) {
+        bad.add(line.trim());
+      }
+    }
+    expect(bad, isEmpty, reason: 'double space in copy:\n${bad.join('\n')}');
+  });
 }
