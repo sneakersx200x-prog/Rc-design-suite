@@ -15,6 +15,8 @@ import '../app_state.dart';
 import '../beams_store.dart';
 import '../columns_store.dart';
 import '../drawing_units.dart';
+import '../design/app_bottom_bar.dart';
+import '../design/module_drawer.dart';
 import '../design/sheet_scaffold.dart';
 import '../design/tokens.dart';
 import '../l10n.dart';
@@ -509,7 +511,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DrawerOverlay(builder: _buildEditor);
+
+  Widget _buildEditor(BuildContext context, VoidCallback openMenu) {
     // The drawing sheet is black, and this screen is the drawing sheet: the
     // chrome, the tools and the bars are painted on the same ground as the
     // drawing, from the one palette that says so. It used to take the ambient
@@ -521,6 +525,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
     return Scaffold(
       backgroundColor: p.ground,
+      bottomNavigationBar: AppBottomBar(),
       body: Container(
         decoration: BoxDecoration(
           // The chrome is one step above the drawing ground, not the same
@@ -535,7 +540,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              _topBar(),
+              _topBar(openMenu),
               _toolRow(),
               const SizedBox(height: 5),
               _layerRow(),
@@ -549,7 +554,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
-  Widget _topBar() {
+  Widget _topBar(VoidCallback openMenu) {
     final p = SheetPalette.cad;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 10, 4),
@@ -588,6 +593,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
               ],
             ),
+          ),
+          _IconAction(
+            icon: Icons.menu,
+            tooltip: tr('Modules'),
+            onTap: openMenu,
           ),
           _IconAction(
             icon: Icons.undo,
