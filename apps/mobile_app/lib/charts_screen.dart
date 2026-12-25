@@ -241,24 +241,23 @@ class _ChartsScreenState extends State<ChartsScreen> {
     // instead.
     if (design.groups.isEmpty) {
       final model = widget.model ?? AppState.instance.model;
-      return Scaffold(
-        backgroundColor: context.palette.ground,
-        appBar: AppBar(
-          backgroundColor: context.palette.ground,
-          elevation: 0,
-          foregroundColor: context.palette.ink,
-          title: Text(tr('Charts')),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
+      return SheetScaffold(
+        title: tr('Charts'),
+        subtitle: tr('CHARTS / INTERACTION'),
+        // Nothing is computed on this branch, so it claims no state: a chip
+        // here would be a word about a number that does not exist.
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          Text(
             'No column is designed: '
             '${model.designLoadMissing ?? "the design has no groups"}. '
             'Enter the loads on the Loads screen and the chart draws the '
             'column it designs.',
             style: TextStyle(color: context.palette.review, height: 1.5),
           ),
-        ),
+        ],
       );
     }
     final g = _group;
