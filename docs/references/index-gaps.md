@@ -96,3 +96,19 @@ like it is telling you where something ends, and the only way to know is to read
 the page after it. `4-4-7-6` therefore stays unverified, because no page at the
 real end of chapter 4 has been read yet.
 
+
+## An index row that the page contradicts
+
+`docs/clause-index-ch6.tsv` carries `6-2-1-3-1` on p.6-7 with the title «عام».
+The page does not agree, and the two pages either side of it settle the shape:
+
+- p.6-6 (PDF 197) prints «٣-١-٢-٦ التسليح» — that is `6-2-1-3`, the
+  reinforcement clause of solid slabs — and under it a list numbered ١, ٢, ٣…
+  There is no «عام» heading and no `-1`.
+- p.6-7 (PDF 198) opens with «٢-٣-١-٢-٦ البلاطات المصممة المستطيلة ذات
+  الاتجاهين», which is `6-2-1-3-2`, then «٣-١-٢-٦ السمك الأدنى».
+
+So `6-2-1-3-1` is not a printed clause: the children of `6-2-1-3` start at -2.
+A citation of `6-2-1-3-1` names the parent `6-2-1-3` «التسليح» and nothing
+deeper, and the index row that says otherwise is corrected here rather than
+trusted. Read ٢٥ ديسمبر ٢٠٢٦ on both pages at 3x.
