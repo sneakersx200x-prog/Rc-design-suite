@@ -82,6 +82,11 @@ step design-system-golden "$FLUTTER" test --tags golden test/design_system_golde
 # where the leak was and costs a minute; `bash tool/tests_alone.sh --all` is the
 # full sweep and belongs in a nightly run, not in front of every push.
 step tests-alone bash tool/tests_alone.sh
+# A test file that uses one of the four objects that outlive a widget - the
+# footing project, the pile-cap project, the store's timer, the opening's played
+# flag - has to reset it. A file that leaves one set is a test that passes in
+# the suite and fails alone.
+step test-state python3 tool/test_state.py
 step row-sources python3 tool/row_sources.py --check lib/walls_screen.dart
 # The register of everything the app carries, and the proof of each. This is the
 # guard for «مش عايز حاجة من اللي عملناها تضيع»: a capability that loses its test,

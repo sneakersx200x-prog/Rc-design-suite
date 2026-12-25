@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/home_premium.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/splash_premium.dart';
 import 'package:astruct/column_screen.dart';
@@ -93,6 +94,12 @@ Future<void> pumpHome(WidgetTester tester) async {
 }
 
 void main() {
+  // The store holds a debounce timer: a test that ends with one
+  // pending fails on its own timer, not on what it tested.
+  tearDown(() {
+    AppState.instance.store.dispose();
+  });
+
   setUpAll(() async {
     await _loadFonts();
   });

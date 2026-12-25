@@ -80,6 +80,7 @@ void main() {
   // The grades and the loads are the project's, and the app has no fallback
   // for them: a test with no project gets a refusal from every engine it asks.
   setUp(() {
+    FootingsProject.resetShared();
     installFixtureProject();
     projectWithMaterials();
   });

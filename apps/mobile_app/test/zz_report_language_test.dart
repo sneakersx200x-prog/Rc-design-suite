@@ -19,6 +19,12 @@ import 'wall_fixture.dart';
 // of Arabic. Both are written to /tmp so the pages can be read back and looked
 // at; the checks on what leaked are the next test, not this one.
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the set is made in both languages', () async {

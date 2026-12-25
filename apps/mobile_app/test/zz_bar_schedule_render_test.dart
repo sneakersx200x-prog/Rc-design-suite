@@ -84,6 +84,13 @@ void _setMode(String mode, {String language = 'en'}) {
 }
 
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    PileCapProject.resetShared();
+    FootingsProject.resetShared();
+  });
+
   setUpAll(_loadFonts);
 
   testWidgets('the combined page, top', (t) async {

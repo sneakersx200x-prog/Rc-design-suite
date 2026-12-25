@@ -17,6 +17,12 @@ StairsProject _stairWithCoverModule(CoverInputs covers) =>
       ..covers = covers;
 
 void main() {
+  // One shared stair project: a flight left behind is a flight
+  // the next test did not enter.
+  setUp(() {
+    StairsProject.resetShared();
+  });
+
   test('with no durability value read, the fire row governs at 25 mm', () {
     // جدول ٢-٢٥ at two hours: 25 mm of cover for a slab. Nothing else claims a
     // value, so the stair is designed at 25 and the sheet says why.

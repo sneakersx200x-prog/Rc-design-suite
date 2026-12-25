@@ -212,6 +212,9 @@ jobs:
       # The same three guards the analyze workflow runs, here because this is
       # the workflow that produces the APK: a build must not go out over a
       # capability that lost its proof, or over a checker a merge put back.
+      - name: every test file resets the shared state it touches
+        run: python3 tool/test_state.py
+
       - name: the capability register
         run: python3 tool/capability_gate.py
 

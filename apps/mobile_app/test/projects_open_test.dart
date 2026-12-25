@@ -28,6 +28,7 @@ void main() {
   });
 
   tearDown(() {
+    AppState.instance.store.dispose();
     AppState.instance.project = null;
   });
 

@@ -29,6 +29,12 @@ const List<({String number, String title})> builtSheets = [
 ];
 
 void main() {
+  // One shared stair project: a flight left behind is a flight
+  // the next test did not enter.
+  setUp(() {
+    StairsProject.resetShared();
+  });
+
   // The grades and the loads the schedule designs from: the engines refuse a
   // building whose grade is not entered rather than designing it on their own
   // 30/400, so a test that walks the rows hands the project what the app hands

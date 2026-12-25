@@ -43,6 +43,12 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   setUpAll(_loadFonts);
 
   testWidgets('the column section, drawn from the design', (tester) async {
