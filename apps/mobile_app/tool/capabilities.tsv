@@ -87,3 +87,6 @@ page.plan_editor	module	Plan editor	lib/plan_editor/plan_editor_screen.dart	test
 page.panelled	module	Panelled beams	lib/panelled_screen.dart	test/panelled_screen_test.dart::the sheet renders and carries its sources	proven
 screen.dashboard	screen	Dashboard	lib/design/dashboard_screen.dart	test/dashboard_screen_test.dart::the dashboard reads one building, and the module list opens	proven
 tool.test-state	tool	a test file resets the shared state it touches	tool/test_state.py	tool/test_state.py	proven
+engine.analysis-model	engine	the frame the analysis screen reads	lib/analysis_for_model.dart	test/analysis_test.dart::every line has a frame, and every frame balances	proven
+engine.levels	engine	benchmark, backsight, height	lib/levels.dart	test/levels_test.dart::instrument height is the benchmark plus the backsight	proven
+check.cover-inputs	check	cover and fire, as the inputs screen sets them	lib/cover_inputs.dart	test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable	proven
