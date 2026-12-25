@@ -916,6 +916,17 @@ class PlanScreenState extends State<PlanScreen> {
         ),
       ),
       const SizedBox(height: 6),
+      // The drawing first: it is the thing the reader came to see, and the
+      // thing the sections below it describe. It used to sit last, behind two
+      // and a half screens of scroll, under a tab called PLAN.
+      SectionLabel('PLAN, DRAWN', trailing: tr('from the project')),
+      // The surface is the project's own footprint, not a 20 by 15 sheet: the
+      // plan he draws on is the plan he has, so the drawing fills the surface
+      // instead of sitting in the bottom half of an empty one.
+      ..._drawingEntry(),
+      const SizedBox(height: 12),
+      PlanDrawSection(metresAcross: m.widthM, metresDeep: m.depthM),
+      const SizedBox(height: 18),
       // The grid is the only place the size is set. The rectangle is what
       // the grid adds up to, printed as a value rather than offered as a
       // second field: two writable controls for one dimension is how a
@@ -1187,19 +1198,6 @@ class PlanScreenState extends State<PlanScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
         ),
       ),
-      // The plan drawn by hand, after the grid it is derived from: the walls
-      // the project holds are on it, and a line he draws and calls a wall is
-      // written back to the list the walls screen reads. The gap above it is
-      // the section's own: the line over it runs to the right edge, and two
-      // lines that touch are two lines nobody reads.
-      const SizedBox(height: 22),
-      SectionLabel('PLAN, DRAWN', trailing: tr('from the project')),
-      // The surface is the project's own footprint, not a 20 by 15 sheet: the
-      // plan he draws on is the plan he has, so the drawing fills the surface
-      // instead of sitting in the bottom half of an empty one.
-      ..._drawingEntry(),
-      const SizedBox(height: 12),
-      PlanDrawSection(metresAcross: m.widthM, metresDeep: m.depthM),
       const SizedBox(height: 18),
     ];
   }
