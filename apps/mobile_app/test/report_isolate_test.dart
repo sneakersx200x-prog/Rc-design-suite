@@ -119,10 +119,14 @@ void main() {
       await ReportFonts.load();
       final man = await rootBundle.load(ReportFonts.latinAsset);
       final ar = await rootBundle.load(ReportFonts.arabicAsset);
+      // The bold face travels with the two others: an isolate that has the
+      // regular face and not the bold one prints the same report in a second
+      // style, which is the defect this test exists to catch.
+      final bold = await rootBundle.load(ReportFonts.boldAsset);
 
       final onMain = await appSet(date: fixed).build();
       final onIsolate = await Isolate.run(() {
-        ReportFonts.preload(man, ar);
+        ReportFonts.preload(man, ar, bold);
         // The isolate starts with no project: the set it builds has to be the
         // same building's set, or the comparison measures the missing project.
         installFullProject();

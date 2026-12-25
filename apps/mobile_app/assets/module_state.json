@@ -285,6 +285,20 @@
         "screen.ownership: test/screens_from_home_test.dart::walk:AboutScreen; test/ownership_test.dart::the About surface shows all four lines, Arabic right to left",
         "check.about-lines: test/ownership_test.dart::the About surface shows all four lines, Arabic right to left"
       ]
+    },
+    "frame": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "module.frame: test/trolley_position_test.dart::the load sits where the reader put it; test/support_type_visible_test.dart::the support type is written on the screen; test/load_train_negative_test.dart::a line that is negative everywhere reports its real maximum"
+      ]
+    },
+    "autocad": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "module.autocad: test/cad_screen_test.dart::the page lists the sheets of the open project"
+      ]
     }
   }
 }

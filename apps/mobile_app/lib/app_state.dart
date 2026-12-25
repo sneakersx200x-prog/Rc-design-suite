@@ -971,9 +971,12 @@ class AppState {
   /// seeds the first launch after the move, and from the first tap it is his
   /// setting that decides - opening another project cannot change it.
   void adoptStoredLanguage() {
-    final stored =
-        AppSettings.instance['language'] ??
-        project?.value<String>('app', 'language');
+    // The setting and nothing else. The project used to be a fallback, and a
+    // fallback is a second source of truth: a project written before the move
+    // could put the language back on him every time it was opened, which is
+    // the complaint - the words changed on their own. Opening a project does
+    // not choose the language any more; only he does.
+    final stored = AppSettings.instance['language'];
     _languageOverride = stored == 'ar' ? 'ar' : 'en';
   }
 

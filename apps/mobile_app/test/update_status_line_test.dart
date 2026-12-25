@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_settings.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_version.dart';
 import 'package:astruct/project_store.dart';
@@ -15,10 +16,14 @@ import 'package:astruct/update/release_check.dart';
 // look".
 
 Future<void> _settings(WidgetTester t, LastCheck? last) async {
+  // The language is the app's setting, not the project's: a project no longer
+  // carries one, so the fixture sets the setting the screen actually reads.
+  AppSettings.instance.set('language', 'ar');
+  AppState.instance.adoptStoredLanguage();
   AppState.instance.project = Project(
     name: 'probe',
     modules: {
-      'app': {'theme': 'dark', 'language': 'ar'},
+      'app': {'theme': 'dark'},
     },
   );
   AppState.instance.revision.value++;
