@@ -2658,7 +2658,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         tr('Trolley position'),
         at,
         0,
-        reach <= 1e-9 ? 0.01 : reach,
+        // A trolley longer than the beam cannot move; the row still needs a
+        // width, so it takes the beam's own length and the value stays at 0.
+        reach <= 1e-9 ? model.length : reach,
         (v) => setState(() => _trainAt = v),
         unit: 'm',
       ),

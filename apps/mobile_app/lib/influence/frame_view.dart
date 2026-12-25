@@ -22,9 +22,8 @@ class _DraftMember {
   double b, h;
 
   /// A transverse load on the member itself: uniform over its length, or a
-  /// single concentrated load at [loadAt] metres from node i.
+  /// single concentrated load whose place is set on the member's card.
   MemberLoad? load;
-  double loadAt = 0.5;
 }
 
 class FrameView extends StatefulWidget {
@@ -465,6 +464,14 @@ class _FrameViewState extends State<FrameView> {
     return (p - proj).distance;
   }
 
+  /// The drawn length of member [index], the distance its point load is
+  /// placed along.
+  double _memberLengthOf(int index) {
+    final m = _members[index];
+    final a = _nodes[m.i], b = _nodes[m.j];
+    return math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
+  }
+
   Widget _nodeControls(Palette p) {
     final n = _selectedNode!;
     final kind = _supports[n];
@@ -667,6 +674,15 @@ class _FrameViewState extends State<FrameView> {
           ),
         ],
       ),
+      if (m.load?.isPoint == true)
+        _slider(
+          p,
+          tr('Load position'),
+          m.load!.a,
+          0,
+          _memberLengthOf(_selectedMember!),
+          (v) => setState(() => m.load = MemberLoad.point(v, m.load!.p)),
+        ),
       const SizedBox(height: 8),
       Row(
         children: [
