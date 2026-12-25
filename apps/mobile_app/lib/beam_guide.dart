@@ -409,7 +409,7 @@ const List<BeamGuideStep> beamGuideSteps = [
           page: '4-56',
         ),
         EqCited(
-          EqSeq([EqText('D = 4φ ، 6φ ، 8φ')]),
+          EqSeq([EqText('D = 4φ، 6φ، 8φ')]),
           ref: 'جدول 4-7',
           page: '4-52',
         ),
