@@ -103,16 +103,28 @@ def main(argv):
                             % (path, lost, ref, mine.count(b'\n'), old.count(b'\n')))
             continue
 
-        # Whose version is this? The commit that last touched train's copy must
-        # be in our history; when it is not, our copy predates it.
-        last = git('log', '-1', '--format=%H', ref, '--', path)
-        if last.returncode == 0 and last.stdout.strip():
-            commit = last.stdout.strip()
-            if git('merge-base', '--is-ancestor', commit, 'HEAD').returncode != 0:
-                subject = git('log', '-1', '--format=%h %s', commit).stdout.strip()
-                failures.append('%s: %s has this file from %s, which is not in '
-                                'this branch. The copy here is older than train.'
-                                % (path, ref, subject))
+        # Whose version is this? Compare WHEN each side last changed the file,
+        # not whether train's commit is an ancestor: a branch that edits the
+        # file after train - dropping rows for numbers that no longer exist,
+        # which the capability gate requires - has a NEWER copy, and calling
+        # that a regression stops the only fix the gate accepts. A branch that
+        # edits a file without building on train's change has an older copy,
+        # and that is the case this check was written for.
+        def changed_at(rev):
+            out = git('log', '-1', '--format=%ct', rev, '--', path)
+            if out.returncode != 0 or not out.stdout.strip():
+                return None
+            return int(out.stdout.strip())
+
+        theirs_at = changed_at(ref)
+        ours_at = changed_at('HEAD')
+        if theirs_at is not None and (ours_at is None or ours_at < theirs_at):
+            last = git('log', '-1', '--format=%H', ref, '--', path).stdout.strip()
+            subject = git('log', '-1', '--format=%h %s', last).stdout.strip()
+            failures.append('%s: %s last changed this file at %s, this branch at '
+                            '%s. The copy here is older than train.'
+                            % (path, ref, theirs_at,
+                               ours_at if ours_at is not None else 'never'))
 
     if failures:
         print('tree regression: FAILED (%d of %d files)' % (len(failures), checked))
