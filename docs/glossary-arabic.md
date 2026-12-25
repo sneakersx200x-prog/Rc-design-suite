@@ -161,3 +161,26 @@ Cost: 362 distinct literals in `lib/l10n.dart` would have to be annotated, and
 every `trf` call site checked against them. Not a change to make at the end of a
 day; it belongs in its own pass with the same green-tests-per-commit discipline
 as the proofread.
+
+### How deep the wrong-noun class is, and why
+
+One instance (the stair landing), found by reading a call site. A heuristic over
+all 391 `trf` call sites looked for a count in a dimension slot or a dimension in
+a count slot and returned nine candidates; all nine are false positives, because
+`mm(...)` wrapping a value is a length by construction and Dart's `.length` on a
+string or a list is not a count any sentence prints.
+
+The class cannot spread here for a structural reason worth keeping: the
+sentences are built from templates whose slots are filled with `sym(mm(...))` or
+with a count at the point of writing, so the noun and the value are decided in
+the same place. The stair row broke that rule by passing `_m(midLandingMm)` into
+a slot the English described as a count.
+
+### Unfinished
+
+The shapes above are covered across the corpus. The middle of it - the 741 long
+sentences - has **not** been read end to end; it has been worked by shape
+(verdict word, cause and consequence, idiom, noun, unit), which is not the same
+thing. That read is a separate pass over several sessions, in module order, and
+the order should follow what the engineer opens first (beam and slab before
+geotech), not the file tree.
