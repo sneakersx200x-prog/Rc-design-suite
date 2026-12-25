@@ -666,10 +666,16 @@ class StairDetailer {
             'detailed by practice: the section is the slab clause, the '
             'anchorage is Eq 4-66, and the down-turn at the free end has no '
             'clause behind it.',
-        'Every main bar is at the TOP face and anchored into the beam the '
-            'flight hangs from: '
-            '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend against '
-            '${supportMm == null ? 'an unknown beam depth' : '${available.toStringAsFixed(0)} mm of beam'}.',
+        trf(
+          'Every main bar is at the TOP face and anchored into the beam the '
+          'flight hangs from: {0} mm with a 90 deg bend against {1}.',
+          [
+            ldHooked.toStringAsFixed(0),
+            supportMm == null
+                ? tr('an unknown beam depth')
+                : trf('{0} mm of beam', [available.toStringAsFixed(0)]),
+          ],
+        ),
         'WARNING: The reference notes allow riser 180 mm and going 260 mm '
             '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
             'BC 119/2008, so a stair built to those notes alone is not '
@@ -1015,8 +1021,8 @@ class StairDetailer {
           name: name,
           passes: passes,
           detail:
-              '${value.toStringAsFixed(0)} ${rule.unit} ${tr(comparison)} '
-              '${rule.value.round()} ${rule.unit}',
+              '${value.toStringAsFixed(0)} ${tr(rule.unit)} ${tr(comparison)} '
+              '${rule.value.round()} ${tr(rule.unit)}',
           source: '${tr(rule.citation)}$secondary',
         ),
       );
@@ -1270,21 +1276,25 @@ class StairDetailer {
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
         detail: switch (support) {
-          LandingSupport.notStated =>
+          LandingSupport.notStated => tr(
             'no support at the landing level is stated. It has to be a beam or '
-                'a wall, even where the flat slab at that level carries no stair '
-                'load. Say which one it is.',
-          LandingSupport.beam =>
+            'a wall, even where the flat slab at that level carries no stair '
+            'load. Say which one it is.',
+          ),
+          LandingSupport.beam => tr(
             'a beam at the landing level: the landing edge is carried, and the '
-                'flat slab at that level gets its beam even where it carries no '
-                'stair load',
-          LandingSupport.wall =>
+            'flat slab at that level gets its beam even where it carries no '
+            'stair load',
+          ),
+          LandingSupport.wall => tr(
             'a wall at the landing level: the landing edge is carried on the '
-                'wall, and no beam is needed there',
-          LandingSupport.slabOnly =>
+            'wall, and no beam is needed there',
+          ),
+          LandingSupport.slabOnly => tr(
             'the slab alone: a landing slab cannot carry a flight, and the '
-                'reference requires the beam at floor level even where the slab '
-                'beside it carries nothing from the stair',
+            'reference requires the beam at floor level even where the slab '
+            'beside it carries nothing from the stair',
+          ),
         },
         source:
             'Reference pp.200, 202: a beam at floor level carries the stair even '
@@ -1296,9 +1306,10 @@ class StairDetailer {
       StairCheck(
         name: 'Anchorage into the landing',
         passes: landing + 1e-6 >= ld,
-        detail:
-            '${landing.toStringAsFixed(0)} mm of landing available, '
-            '${ld.toStringAsFixed(0)} mm of L_d needed',
+        detail: trf('{0} mm of landing available, {1} mm of L_d needed', [
+          landing.toStringAsFixed(0),
+          ld.toStringAsFixed(0),
+        ]),
         source:
             'Eq 4-66 (4-50), minimum item ج (4-51). gamma_s 1.15 · gamma_c 1.50 '
             '- ECP p.3-5, Eq 3-15',
@@ -1410,25 +1421,41 @@ class StairDetailer {
         'The 2025 print has no stair clause. The flight is designed as a '
             'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, and the '
             'drawing says so where a reader will look for a clause.',
-        'The main bar is cranked at the bottom kink: '
-            '${space.slopeDeg.toStringAsFixed(1)} degrees, a 4 phi bend, with '
-            'L_d = ${ld.toStringAsFixed(0)} mm into the bottom landing. At the '
-            'top the bar turns at the SOFFIT kink and runs horizontal in the '
-            'landing, with L_d = ${ld.toStringAsFixed(0)} mm measured '
-            'HORIZONTALLY from the support face: carried on up the slope it '
-            'would rise ${(ld * math.sin(theta)).round()} mm against a '
-            '${base.thicknessMm.round()} mm landing and leave the concrete. '
-            'The kink it is never bent at is the one at the top face, which is '
-            'concave: a bend there throws its thrust away from the corner and '
-            'spalls the cover, so S1A, the landing bar, crosses it straight. '
-            'The cranks are practice, the anchorage is Eq 4-66.',
-        'The landing bottom bars are anchored into their support with a '
-            '${hookAngleDeg.toStringAsFixed(0)} deg hook: '
-            '${ldHooked.toStringAsFixed(0)} mm of anchorage needed against '
-            '${availableIntoSupport == null ? 'a support width the project has not stated' : '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing ${base.bearingMm.toStringAsFixed(0)} plus a ${supportWidth!.toStringAsFixed(0)} mm support)'}. '
-            'Without the hook the same bar needs ${ld.toStringAsFixed(0)} mm. '
-            'L_d is developed from the support face, Eq 4-66 (4-50); the hook '
-            'factor 0.75 is table 4-7.',
+        trf(
+          'The main bar is cranked at the bottom kink: {0} degrees, a 4 phi '
+          'bend, with L_d = {1} mm into the bottom landing. At the top the bar '
+          'turns at the SOFFIT kink and runs horizontal in the landing, with '
+          'L_d = {1} mm measured HORIZONTALLY from the support face: carried on '
+          'up the slope it would rise {2} mm against a {3} mm landing and leave '
+          'the concrete. The kink it is never bent at is the one at the top '
+          'face, which is concave: a bend there throws its thrust away from the '
+          'corner and spalls the cover, so S1A, the landing bar, crosses it '
+          'straight. The cranks are practice, the anchorage is Eq 4-66.',
+          [
+            space.slopeDeg.toStringAsFixed(1),
+            ld.toStringAsFixed(0),
+            '${(ld * math.sin(theta)).round()}',
+            '${base.thicknessMm.round()}',
+          ],
+        ),
+        trf(
+          'The landing bottom bars are anchored into their support with a {0} '
+          'deg hook: {1} mm of anchorage needed against {2}. Without the hook '
+          'the same bar needs {3} mm. L_d is developed from the support face, '
+          'Eq 4-66 (4-50); the hook factor 0.75 is table 4-7.',
+          [
+            hookAngleDeg.toStringAsFixed(0),
+            ldHooked.toStringAsFixed(0),
+            availableIntoSupport == null
+                ? tr('a support width the project has not stated')
+                : trf('{0} mm available (bearing {1} plus a {2} mm support)', [
+                    availableIntoSupport.toStringAsFixed(0),
+                    base.bearingMm.toStringAsFixed(0),
+                    supportWidth!.toStringAsFixed(0),
+                  ]),
+            ld.toStringAsFixed(0),
+          ],
+        ),
         'WARNING: The reference notes allow riser 180 mm and going 260 mm '
             '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
             'BC 119/2008, so a stair built to those notes alone is not '

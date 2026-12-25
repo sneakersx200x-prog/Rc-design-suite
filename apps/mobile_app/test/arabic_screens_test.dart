@@ -63,6 +63,8 @@ const _symbols = <String>{
   'Lc', 'fcd', 'cos', 'theta', 'wL', 'ts', 'dropMm', 'mm2', 'bars',
   // 'Eq 4-66' is how the code names its own equation: a label, not a word.
   'Eq',
+  // 'BC' is the building code's own abbreviation, and ECP is the other code's.
+  'BC',
   // 'phi' is how the sheets write the bar diameter symbol in a sentence.
   'phi',
 };
@@ -160,7 +162,7 @@ void main() {
     'columns': 24,
     'footings': 10,
     'pile cap': 3,
-    'stairs': 22,
+    'stairs': 13,
   };
 
   final screens = <String, Widget>{

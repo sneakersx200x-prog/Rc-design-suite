@@ -338,11 +338,11 @@ class StairResult {
   /// by the sheet.
   String get minThicknessBasis => switch (restraint) {
     StairRestraint.cantilever =>
-      'Lc / 10, reference p.27: practice, not a code clause',
-    StairRestraint.continuousBothEnds => 'span / 40, 6-2-1-3-2',
-    StairRestraint.continuousOneEnd => 'span / 35, 6-2-1-3-2',
+      tr('Lc / 10, reference p.27: practice, not a code clause'),
+    StairRestraint.continuousBothEnds => tr('span / 40, 6-2-1-3-2'),
+    StairRestraint.continuousOneEnd => tr('span / 35, 6-2-1-3-2'),
     StairRestraint.simplySupported =>
-      'span / 30 for a simply supported slab, 6-2-1-3-2',
+      tr('span / 30 for a simply supported slab, 6-2-1-3-2'),
   };
 
   /// The waist thickness that was entered, which the check compares against.
