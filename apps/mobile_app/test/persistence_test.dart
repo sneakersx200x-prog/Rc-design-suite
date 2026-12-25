@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_settings.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
@@ -96,7 +97,27 @@ void main() {
     expect(c8.axialUtil, isNot(closeTo(plain.axialUtil, 1e-9)));
   });
 
-  test('the language is the project\'s own and the theme is the app\'s', () async {
+  // The language and the theme are the app's, not the project's.
+  //
+  // The language used to be written into the open project, which made it a
+  // property of the building he happened to have open: a language tap encoded
+  // the whole project and queued a write of it on the frame the words changed,
+  // and the app opened on whichever project was modified last. Both settings
+  // now live in the small settings file, and a tap on either writes that file
+  // and nothing else - the project is not touched, so nothing of his building
+  // moves when the words or the colours do.
+  test('a language tap writes the setting, not the project', () async {
+    final settingsDir = await Directory.systemTemp.createTemp(
+      'astruct-settings',
+    );
+    addTearDown(() async {
+      AppSettings.instance.resetForTest();
+      if (await settingsDir.exists()) await settingsDir.delete(recursive: true);
+    });
+    AppSettings.instance.resetForTest();
+    AppSettings.instance.overrideDir = settingsDir;
+    await AppSettings.instance.load();
+
     final p = await store.createWithGeometry(
       name: 'settings',
       xSpans: [5],
@@ -105,17 +126,22 @@ void main() {
       storeyHeightM: 3.0,
     );
     AppState.instance.project = p;
+
     AppState.instance.setLanguage('ar');
     AppState.instance.setThemeMode('light');
+    await AppSettings.instance.settled();
     await AppState.instance.flush();
 
+    // The choice is in the app's settings file, where the next launch reads it.
+    expect(AppSettings.instance['language'], 'ar');
+    expect(AppSettings.instance['theme'], 'light');
+    // And nothing of it reached the building: the project on disk carries
+    // neither, so a project carried to another phone does not bring its words
+    // or its colours with it.
     final again = (await ProjectStore(
       root: dir,
     ).list()).firstWhere((x) => x.name == 'settings');
-    expect(again.value<String>('app', 'language'), 'ar');
-    // The theme is the app's, not the project's: it lives in the settings file
-    // so switching it on one project does not restyle another, and a project
-    // carried to another phone does not bring its colour with it.
+    expect(again.value<String>('app', 'language'), isNull);
     expect(again.value<String>('app', 'theme'), isNull);
   });
 }
