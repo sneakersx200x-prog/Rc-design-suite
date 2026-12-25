@@ -328,68 +328,10 @@ class SheetTopBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new,
-                  size: 16,
-                  color: context.palette.muted,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // The name is the first thing read on a screen and it is
-                    // never cut. A screen that adds a fourth action has to take
-                    // that room from somewhere, and it does not take it from the
-                    // title: the title keeps its whole word and shrinks by the few
-                    // percent it needs instead of turning 'Footings' into 'Footi…'.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        style: MTypeSheet.of(context).screen.copyWith(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    // One line, and it stays one line: the eyebrow names the sheet
-                    // and the tab, and a wrapped eyebrow pushes the tabs down on
-                    // one screen and not on the next.
-                    // The chip shares this line with the eyebrow: the name
-                    // keeps its whole line and the bar keeps its height,
-                    // because a line of its own pushed every sheet's content
-                    // down by thirty points and a screen that fitted stopped
-                    // fitting.
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              eyebrow,
-                              maxLines: 1,
-                              style: MTypeSheet.of(context).eyebrow.copyWith(
-                                fontFamily: 'Manrope',
-                                fontFamilyFallback: const ['NotoSansArabic'],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              // The controls sit at the row's start, which is the right edge in
+              // Arabic and the right edge in English: the reader's thumb finds
+              // the menu in the same place on every sheet, and the back arrow
+              // and the name follow it.
               // The actions take the room their icons need and not the room a
               // thumb target wants: this bar is one row of a sheet, and every
               // pixel an empty margin takes is a pixel the screen's name loses.
@@ -452,6 +394,68 @@ class SheetTopBar extends StatelessWidget {
               // The chip keeps its own slot in the bar, and the name keeps
               // its whole word: the name is bounded and the chip takes the
               // width it needs, so neither paints over the other.
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 16,
+                  color: context.palette.muted,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The name is the first thing read on a screen and it is
+                    // never cut. A screen that adds a fourth action has to take
+                    // that room from somewhere, and it does not take it from the
+                    // title: the title keeps its whole word and shrinks by the few
+                    // percent it needs instead of turning 'Footings' into 'Footi…'.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        style: MTypeSheet.of(context).screen.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    // One line, and it stays one line: the eyebrow names the sheet
+                    // and the tab, and a wrapped eyebrow pushes the tabs down on
+                    // one screen and not on the next.
+                    // The chip shares this line with the eyebrow: the name
+                    // keeps its whole line and the bar keeps its height,
+                    // because a line of its own pushed every sheet's content
+                    // down by thirty points and a screen that fitted stopped
+                    // fitting.
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              eyebrow,
+                              maxLines: 1,
+                              style: MTypeSheet.of(context).eyebrow.copyWith(
+                                fontFamily: 'Manrope',
+                                fontFamilyFallback: const ['NotoSansArabic'],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               if (stateWord != null && stateColor != null) ...[
                 const SizedBox(width: 6),
                 _chip(context),
