@@ -1005,8 +1005,10 @@ class StairDetailer {
       String comparison,
     ) {
       final secondary = rule.source == StairRuleSource.code
-          ? ' (secondary copy: the 119/2008 text held here came from two web '
-                'sources, not the official gazette)'
+          ? tr(
+              ' (secondary copy: the 119/2008 text held here came from two web '
+              'sources, not the official gazette)',
+            )
           : '';
       checks.add(
         StairCheck(
@@ -1015,7 +1017,7 @@ class StairDetailer {
           detail:
               '${value.toStringAsFixed(0)} ${rule.unit} ${tr(comparison)} '
               '${rule.value.round()} ${rule.unit}',
-          source: '${rule.citation}$secondary',
+          source: '${tr(rule.citation)}$secondary',
         ),
       );
     }
@@ -1040,10 +1042,11 @@ class StairDetailer {
         passes:
             space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,
-        detail:
-            '${space.comfortMm.toStringAsFixed(0)} mm inside '
-            '${StairRules.comfortMin.value.round()} to '
-            '${StairRules.comfortMax.value.round()} mm',
+        detail: trf('{0} mm inside {1} to {2} mm', [
+          space.comfortMm.toStringAsFixed(0),
+          '${StairRules.comfortMin.value.round()}',
+          '${StairRules.comfortMax.value.round()}',
+        ]),
         source: StairRules.comfortMin.citation,
       ),
     );

@@ -88,7 +88,7 @@ class SlabMinThickness {
     final t = thicknessMm.toStringAsFixed(0);
     final req = requiredMm.toStringAsFixed(0);
     final head = passes(thicknessMm)
-        ? 'PASS  t = $t ≥ $req mm'
+        ? trf('{0}  t = {1} ≥ {2} mm', [tr('PASS'), t, req])
         : 'FAIL  t = $t < $req mm required';
     final basis = floorGoverns
         ? 'the absolute minimum of cl. $clause, p $page'

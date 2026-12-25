@@ -8,6 +8,7 @@
 import 'dart:math' as math;
 
 import 'cover_inputs.dart';
+import 'l10n.dart';
 
 /// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
 /// number chooses the span-to-depth ratio: 30, 35, 40.
@@ -377,11 +378,11 @@ class StairResult {
     final t = thicknessMm.toStringAsFixed(0);
     final req = minThicknessMm.toStringAsFixed(0);
     final head = thicknessPasses
-        ? 'PASS  t = $t ≥ $req mm'
-        : 'FAIL  t = $t < $req mm required';
+        ? trf('{0}  t = {1} ≥ {2} mm', [tr('PASS'), t, req])
+        : trf('{0}  t = {1} < {2} mm required', [tr('FAIL'), t, req]);
     final basis = minThicknessFromSpanMm >= minThicknessAbsoluteMm
-        ? 'the span/depth minimum'
-        : 'the absolute minimum';
+        ? tr('the span/depth minimum')
+        : tr('the absolute minimum');
     return '$head  ($basis)';
   }
 }

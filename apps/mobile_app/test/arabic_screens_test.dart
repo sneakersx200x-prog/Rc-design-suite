@@ -63,6 +63,8 @@ const _symbols = <String>{
   'Lc', 'fcd', 'cos', 'theta', 'wL', 'ts', 'dropMm', 'mm2', 'bars',
   // 'Eq 4-66' is how the code names its own equation: a label, not a word.
   'Eq',
+  // 'phi' is how the sheets write the bar diameter symbol in a sentence.
+  'phi',
 };
 
 String outsideIsolation(String s) => s
@@ -158,7 +160,7 @@ void main() {
     'columns': 24,
     'footings': 10,
     'pile cap': 3,
-    'stairs': 37,
+    'stairs': 22,
   };
 
   final screens = <String, Widget>{

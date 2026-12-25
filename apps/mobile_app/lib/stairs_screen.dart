@@ -1086,7 +1086,7 @@ class _StairsScreenState extends State<StairsScreen> {
     final fireText = f.fireApplies
         ? trf('fire {0} ({1}, {2} h, {3})', [
             f.fireMinimumMm.toStringAsFixed(0),
-            f.aggregate.label,
+            tr(f.aggregate.label),
             '${f.fireHours.round()}',
             f.tableName,
           ])
@@ -1100,7 +1100,7 @@ class _StairsScreenState extends State<StairsScreen> {
             f.exposure?.label ?? tr('exposure not chosen'),
           ])
         : tr('durability not entered');
-    final which = f.durabilityGoverns ? 'durability' : 'fire';
+    final which = tr(f.durabilityGoverns ? 'durability' : 'fire');
     return SheetValue(
       label: 'Cover, from the cover module',
       value: governing.toStringAsFixed(0),
