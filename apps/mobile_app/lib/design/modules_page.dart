@@ -18,6 +18,8 @@ import '../new_project_screen.dart';
 import '../project_store.dart';
 import '../l10n.dart';
 import 'module_drawer.dart';
+import '../guide_steps.dart';
+import 'guide_registry.dart';
 import 'module_done_mark.dart';
 import 'module_glyphs.dart';
 import 'module_nav.dart';
@@ -307,6 +309,37 @@ class _NoProject extends StatelessWidget {
   }
 }
 
+/// The book on a card whose module has a design guide: every step, its clause
+/// and its page, opened from the module rather than from inside the screen.
+class _GuideButton extends StatelessWidget {
+  const _GuideButton({required this.entry});
+
+  final NavEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final guide = guideForModule(entry.id)!;
+    return GestureDetector(
+      key: ValueKey('module-guide-${entry.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).push(
+        appRoute<void>(
+          (_) => GuideStepsScreen(
+            title: guide.title,
+            subtitle: guide.subtitle,
+            steps: guide.steps(),
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: Icon(Icons.menu_book_outlined, size: 14, color: p.mutedDeep),
+      ),
+    );
+  }
+}
+
 /// A group's name, and how many modules it holds.
 class _GroupHeader extends StatelessWidget {
   const _GroupHeader({required this.group, required this.count});
@@ -452,6 +485,10 @@ class _ModuleCard extends StatelessWidget {
                     key: ValueKey('module-done-${entry.id}'),
                     state: entry.state,
                   ),
+                  if (guideForModule(entry.id) != null) ...[
+                    const SizedBox(width: 2),
+                    _GuideButton(entry: entry),
+                  ],
                   if (!built) ...[
                     const SizedBox(width: 6),
                     Text(
