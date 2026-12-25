@@ -46,6 +46,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
   LoadKind _loadKind = LoadKind.point;
   int? _dragNode;
   int _influenceMember = 0;
+  ResponseKind _influenceKind = ResponseKind.moment;
+  double? _sectionAtM;
   bool _confirmDelete = false;
 
   static const _worldM = 12.0; // the drawing is 12 m wide
@@ -161,12 +163,13 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           solved = solveLineModel(shape.model);
           env = envelopeOfModel(shape.model, shape.path, shape.model.loads);
           final m = _influenceMember.clamp(0, shape.model.members.length - 1);
-          final at = shape.model.memberLength(m) / 2;
+          final at = (_sectionAtM ?? shape.model.memberLength(m) / 2)
+              .clamp(0.0, shape.model.memberLength(m));
           influence = influenceAtSection(
             shape.model,
             m,
             at,
-            ResponseKind.moment,
+            _influenceKind,
             path: shape.path,
             samples: 24,
           );
@@ -368,13 +371,49 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            trf('Influence line: M at {0} m on member {1}', [
+            trf('Influence line: {0} at {1} m on member {2}', [
+              _kindLabel(_influenceKind),
               _fmt(line.atM),
               '${line.member + 1}',
             ]),
             style: MTypeSheet.of(context).item,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final k in const [
+                ResponseKind.moment,
+                ResponseKind.shear,
+                ResponseKind.axial,
+              ])
+                _button('free-influence-${k.name}', tr(_kindLabel(k)), () {
+                  _edit(() => _influenceKind = k);
+                }),
+              _button('free-section-back', '−', () {
+                _edit(() {
+                  final m = _influenceMember.clamp(
+                    0,
+                    _draft.members.length - 1,
+                  );
+                  final l = _draft.model.memberLength(m);
+                  _sectionAtM = ((_sectionAtM ?? l / 2) - 0.5).clamp(0.0, l);
+                });
+              }),
+              _button('free-section-fwd', '+', () {
+                _edit(() {
+                  final m = _influenceMember.clamp(
+                    0,
+                    _draft.members.length - 1,
+                  );
+                  final l = _draft.model.memberLength(m);
+                  _sectionAtM = ((_sectionAtM ?? l / 2) + 0.5).clamp(0.0, l);
+                });
+              }),
+            ],
+          ),
+          const SizedBox(height: 6),
           SizedBox(
             height: 150,
             width: double.infinity,
@@ -382,8 +421,12 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
               size: Size.infinite,
               painter: LineDiagramPainter(
                 points: points,
-                unit: 'm',
-                fill: context.palette.diagramMoment,
+                unit: _influenceKind == ResponseKind.moment ? 'm' : 'kN/kN',
+                fill: switch (_influenceKind) {
+                  ResponseKind.moment => context.palette.diagramMoment,
+                  ResponseKind.shear => context.palette.diagramShear,
+                  ResponseKind.axial => context.palette.diagramAxial,
+                },
                 palette: context.palette,
               ),
             ),
@@ -406,6 +449,21 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
   }
 
   String _fmt(double v) => v.toStringAsFixed(1);
+
+  String _kindLabel(ResponseKind k) => switch (k) {
+    ResponseKind.moment => tr('Moment'),
+    ResponseKind.shear => tr('Shear'),
+    ResponseKind.axial => tr('Axial'),
+  };
+
+  /// How far a point is from a segment, in pixels: a tap on a member picks it.
+  double _distanceToSegment(Offset p, Offset a, Offset b) {
+    final ab = b - a;
+    final len2 = ab.dx * ab.dx + ab.dy * ab.dy;
+    if (len2 == 0) return (p - a).distance;
+    final t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2).clamp(0.0, 1.0);
+    return (p - (a + ab * t)).distance;
+  }
 
   String _kindWord(LoadKind k) => switch (k) {
     LoadKind.point => tr('Point'),
