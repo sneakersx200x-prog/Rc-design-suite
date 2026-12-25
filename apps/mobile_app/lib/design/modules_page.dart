@@ -414,9 +414,11 @@ class _ModuleCard extends StatelessWidget {
         onTap: built ? () => onOpen(entry) : null,
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+          // The module card carries its surface and nothing else: no border,
+          // no shadow. The project header above it keeps its own hairline,
+          // because that one is a panel rather than one of thirty-four cards.
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: p.hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

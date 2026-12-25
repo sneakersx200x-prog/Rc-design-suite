@@ -997,16 +997,13 @@ class _Tile extends StatelessWidget {
           color: built
               ? context.palette.card
               : context.palette.card.withValues(alpha: 0.55),
-          border: Border.all(color: context.palette.hairline),
-          boxShadow: built
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.32),
-                    blurRadius: 22,
-                    offset: const Offset(0, 12),
-                  ),
-                ]
-              : null,
+          // No shadow. A card is separated from the page by its hairline and
+          // its own surface, not by a grey band under it: the shadow read as a
+          // second, dirty edge under every tile, and on the light page it was
+          // the darkest thing in the grid.
+          // No border and no shadow: the card is told apart from the page by
+          // its surface alone, a step lighter on navy and a step paler on
+          // paper. An outline here read as a second edge under every tile.
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
