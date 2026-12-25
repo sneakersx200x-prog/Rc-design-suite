@@ -52,7 +52,7 @@ void main() {
     await pump(t, wall(rho: 0));
     // How many widgets carry the clause number is the layout, not the
     // behaviour; the subject is that the screen says REVIEW.
-    expect(find.textContaining('٦-٥-٣'), findsWidgets);
+    expect(find.textContaining('6-5-3'), findsWidgets);
     expect(find.textContaining('REVIEW'), findsOneWidget);
     // The class this engine does not design must not print a steel figure for
     // the wall: no percentage and no area.

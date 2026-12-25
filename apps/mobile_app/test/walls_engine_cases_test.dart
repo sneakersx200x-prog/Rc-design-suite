@@ -144,7 +144,7 @@ void main() {
     final s = steps.single;
     expect(s.computed, isFalse);
     expect(s.value, isNull);
-    expect(s.reason, contains('٦-٥-٣'));
+    expect(s.reason, contains('6-5-3'));
     expect(s.reason, contains('REVIEW'));
     // It must not hand back a steel percentage for a class it did not design.
     expect(s.reason, isNot(contains('As ≥')));
