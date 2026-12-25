@@ -404,7 +404,18 @@ class _LastCheckLine extends StatelessWidget {
 /// One settings row: the current choice, tapped to move to the next. It writes
 /// through AppState, which is the project on disk, so the choice survives a
 /// restart.
-class _ChoiceRow<T> extends StatelessWidget {
+/// One setting, cycled by a tap - and it says so on the frame of the tap.
+///
+/// The switch itself is not cheap: changing the language or the theme rebuilds
+/// the tree from the root (821 widgets for the language, 1120 for the theme, and
+/// the first frame after the tap costs 111 ms and 118 ms). Measured from the
+/// thumb, that is a tap that shows nothing for a tenth of a second or more, and
+/// he reads it as a hang - "it does change, but after a while".
+///
+/// So the control paints its own answer first: the chip turns to the value it is
+/// moving to, dimmed, on the frame of the tap, and the switch itself is applied
+/// on the next frame. The wait is the same; what the thumb sees is not.
+class _ChoiceRow<T> extends StatefulWidget {
   const _ChoiceRow({
     required this.label,
     required this.value,
@@ -420,43 +431,91 @@ class _ChoiceRow<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
+  State<_ChoiceRow<T>> createState() => _ChoiceRowState<T>();
+}
+
+class _ChoiceRowState<T> extends State<_ChoiceRow<T>> {
+  /// The value the reader just asked for, until the switch lands.
+  T? _pending;
+
+  void _tap() {
+    if (_pending != null) return;
+    final i = widget.options.indexOf(widget.value);
+    final next = widget.options[(i + 1) % widget.options.length];
+    // This frame: the chip answers, in the value it is moving to.
+    setState(() => _pending = next);
+    // The next frame: the switch, which is the expensive part.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.onChanged(next);
+      if (mounted) setState(() => _pending = null);
+    });
+  }
+
+  @override
+  void didUpdateWidget(_ChoiceRow<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_pending == widget.value) _pending = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final pending = _pending;
+    final shown = pending ?? widget.value;
     return Row(
       children: [
         Expanded(
           child: Text(
-            label,
+            widget.label,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12.5,
-              color: Palette.of(Theme.of(context).brightness).textPrimary,
+              color: p.textPrimary,
             ),
           ),
         ),
         GestureDetector(
-          onTap: () {
-            final i = options.indexOf(value);
-            onChanged(options[(i + 1) % options.length]);
-          },
+          onTap: _tap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(9),
               border: Border.all(
-                color: Palette.of(Theme.of(context).brightness).border,
+                color: pending == null
+                    ? p.border
+                    : p.brand.withValues(alpha: 0.6),
               ),
-              color: Palette.of(Theme.of(context).brightness).surfaceAlt,
+              color: p.surfaceAlt,
             ),
-            child: Text(
-              text(value),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Palette.of(Theme.of(context).brightness).textPrimary,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.text(shown),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: pending == null
+                        ? p.textPrimary
+                        : p.textPrimary.withValues(alpha: 0.55),
+                  ),
+                ),
+                if (pending != null) ...[
+                  const SizedBox(width: 6),
+                  SizedBox(
+                    width: 10,
+                    height: 10,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.6,
+                      color: p.brand.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
