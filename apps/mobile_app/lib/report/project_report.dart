@@ -46,6 +46,7 @@ class ProjectReportData {
     required this.cost,
     this.isDemo = false,
     this.revision,
+    this.quantitiesNote,
     this.costNote,
     this.ownershipAr,
     this.ownershipEn,
@@ -68,6 +69,11 @@ class ProjectReportData {
   final bool isDemo;
 
   final String? revision;
+
+  /// A sentence under the quantities table: what a figure is taken from, when
+  /// it is not the whole of it. A steel line that is one element's steel has to
+  /// say so on the page, or it reads as the building's.
+  final String? quantitiesNote;
 
   /// A sentence under the cost table: what is not priced, or why.
   final String? costNote;
@@ -459,6 +465,16 @@ class ProjectReport {
             _heading(section.title),
             for (final row in section.rows) _pair(row),
           ],
+          if (data.quantitiesNote != null)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 3),
+              child: _text(
+                data.quantitiesNote!,
+                7,
+                color: muted,
+                align: _nameAlign,
+              ),
+            ),
           _heading(_s('MATERIAL COST', 'تكلفة المواد')),
           _costTable(),
           if (data.costNote != null)
