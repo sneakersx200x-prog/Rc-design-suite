@@ -20,18 +20,26 @@ void main() {
       // Chapter 4 is cited as 4-x; the fire clauses of chapter two read
       // 2-4-4-3, so a bare 4-4 after a digit is a different clause and not a
       // dead one. The look-behind is what keeps this test off those.
+      //
+      // A number in quotes, on a line that also names the page it is printed
+      // on, is a quotation of the edition rather than a citation: the slab
+      // guide records that the print carries «4-4-7-6» on p.6-76, a page of
+      // chapter six. That is a fact about the book and a reader who follows it
+      // finds the page. A bare number, or a quoted one with no page beside it,
+      // is still a failure - which is the whole point: authority is claimed by
+      // the page, and a quotation that names its page claims none.
+      final quoted = RegExp(r'[«"\u201c][^»"\u201d]*[»"\u201d]');
+      final page = RegExp(r'(p\.\s*\d+-\d+|ص\.\s*\d+-\d+)');
       for (var i = 0; i < lines.length; i++) {
-        // A line that quotes the edition's own numbering is not a citation.
-        // The slab guide records one: the print carries «4-4-7-6» on p.6-76, a
-        // page of chapter six, and its note says so. That is a fact about the
-        // book, not a claim to authority, so it is marked and skipped: a
-        // citation is dead when the file asks a reader to go and read it.
-        if (lines[i].contains('PRINT-ANOMALY')) continue;
-        final m = RegExp(
+        final line = lines[i];
+        for (final m in RegExp(
           r'(?<![0-9-])4-4-\d[0-9-]*',
-        ).allMatches(lines[i]);
-        for (final hit in m) {
-          offenders.add('${e.path}:${i + 1}: ${hit.group(0)}');
+        ).allMatches(line)) {
+          final isQuoted = quoted.allMatches(line).any(
+            (q) => m.start >= q.start && m.end <= q.end,
+          );
+          if (isQuoted && page.hasMatch(line)) continue;
+          offenders.add('${e.path}:${i + 1}: ${m.group(0)}');
         }
       }
     }
