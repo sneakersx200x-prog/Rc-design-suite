@@ -83,6 +83,19 @@ class SchedulePdfReport {
     withTotal: true,
   );
 
+  /// True when every row prints the same ld line, so the table carries it once.
+  bool get uniformLd {
+    final seen = <String>{};
+    for (final r in schedule.rows) {
+      seen.add(
+        '${r.ldCodeMm}|${r.ldRequiredMm}|${r.ldLeftMm}|'
+        '${r.ldBottomMm}|${r.ldTopMm}',
+      );
+      if (seen.length > 1) return false;
+    }
+    return true;
+  }
+
   pw.Page _sheet(
     ReportFonts f,
     pw.Document doc,
@@ -120,8 +133,17 @@ class SchedulePdfReport {
           for (final r in rows)
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [_row(f, r), _ldLine(f, r)],
+              children: [
+                _row(f, r),
+                // A row whose ld is the same as every other row's does not get
+                // its own copy of the sentence: eighteen identical lines down a
+                // page are noise, and they were also the eighteen lines whose
+                // direction had to be fought. The table carries it once, under
+                // the rows, and only a row that differs keeps its own.
+                if (!uniformLd) _ldLine(f, r),
+              ],
             ),
+          if (uniformLd && rows.isNotEmpty) _ldLine(f, rows.first),
           if (withTotal) ...[
             pw.SizedBox(height: 3),
             pw.Container(height: 0.5, color: ReportShell.rule),
@@ -190,6 +212,12 @@ class SchedulePdfReport {
   /// The anchorage line under a row: the code's ld, what the clause asks at a
   /// simple support, what the row's own geometry gives, and his ladder beside
   /// it as his own sheet's test.
+  /// The ld line, printed once under the table when every row shares it.
+  ///
+  /// Set as one sentence the Arabic sheet lays it out with its parentheses
+  /// mirrored and its numbers out of order; that is still open, and it is one
+  /// line per sheet now instead of one per row. The direction work belongs to a
+  /// render of its own.
   pw.Widget _ldLine(ReportFonts f, ScheduleRow r) => pw.Padding(
     padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
     child: pw.Text(

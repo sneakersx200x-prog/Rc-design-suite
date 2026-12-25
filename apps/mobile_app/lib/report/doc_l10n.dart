@@ -227,6 +227,8 @@ const Map<String, String> docAr = {
   'COLUMNS, ONE ROW PER GROUP': 'الأعمدة، صف لكل مجموعة',
   'BEAMS, ONE ROW PER LINE': 'الكمرات، صف لكل خط',
   'Lines': 'السطور',
+  'overview': 'نظرة عامة',
+  'the ld line, one for the table': 'طول التماسك: البند 4-2-5-1',
   'Beams': 'الكمرات',
   'Tonnes': 'الأطنان',
   'Every row is the design object that produced the sheet for that member, so a mark here and a mark there are the same mark. The column cover is the family cover the design used; where a family chooses no bar the row says so on the next sheet rather than leaving a blank.': 'كل صف هو نفس كائن التصميم اللي طلعت منه ورقة العنصر، فالعلامة هنا والعلامة هناك هي نفس العلامة. وغطاء العمود هو غطاء العائلة اللي التصميم استخدمه؛ ولما عائلة متختارش سيخ، الصف بيقول كده في الورقة اللي بعدها بدل ما يسيب خانة فاضية.',

@@ -109,6 +109,9 @@ void main() {
         r'^B\d+\s',
         multiLine: true,
       ).allMatches(sheets[i]).length;
+      // Every row in this model carries the same ld, so the sheet prints the
+      // line once under the table rather than eighteen identical copies, and
+      // every sheet carries it once.
       final lds = RegExp(r'ld \(cl 4-2-5-1').allMatches(sheets[i]).length;
       // The column names travel with the table: a continuation page without
       // them asks the reader to carry Mark, Section, Bottom, Top and kg in his
@@ -120,7 +123,7 @@ void main() {
       );
       expect(
         lds,
-        marks,
+        1,
         reason:
             'sheet ${i + 1} carries $marks marks and $lds ld lines: a '
             'member is split across the page break',
