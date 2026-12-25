@@ -137,6 +137,10 @@ class SectionsPdfReport {
                 ),
             ],
           ),
+          // A 2 pt gap before the rule: the header's descenders - the p of TOP,
+          // the g of a column - sat on the line itself at 0, and on a table
+          // that prints on every sheet it reads as a smudged row.
+          pw.SizedBox(height: 2),
           pw.Container(height: 0.6, color: ReportShell.rule),
           for (final r in rows)
             pw.Padding(
