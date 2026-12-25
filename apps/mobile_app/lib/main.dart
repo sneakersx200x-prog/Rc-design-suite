@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
@@ -79,7 +80,15 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // splash appeared late and the app read as frozen on the way in. It still
     // lands before he can reach a screen that asks for numbers, and a screen
     // that asks early says it is loading rather than showing nothing.
-    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The sheets that design every element of the building - beams, slabs,
+      // the frame, the analysis - compute their list on their first frame, and
+      // that frame is the one the reader is waiting on when he taps the module:
+      // 313 ms for the beams sheet, 213 for the frame, 204 for the analysis.
+      // The work is done here instead, once, after the app is up and he has had
+      // the frame he asked for. A screen opened after this lands on an answer.
+      Future<void>.delayed(const Duration(seconds: 2), warmBeamVerdicts);
+    });
     // Ask which release is the newest, beside the splash and not in front of
     // it. This is the launch ask; a return from the background asks again. The answer only ever adds the update gate: a missing network, a
     // timeout, an HTTP error or a body that is not what was expected all leave

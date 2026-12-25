@@ -29,6 +29,90 @@ class BeamsScreen extends StatefulWidget {
   State<BeamsScreen> createState() => _BeamsScreenState();
 }
 
+/// The verdicts for a model, kept for the project and its value revision.
+///
+/// A language switch rebuilds a route from its own constructor - `appRoute`
+/// keys the page on the language - so a cache on the State died with it and
+/// every switch ran the analysis for every line again. The key is the project
+/// and the revision of its values: the same inputs give the same key back, a
+/// changed input does not.
+String? _cacheKey;
+BeamSheet? _cacheValue;
+
+/// One line of the building, designed: the design the row prints, or null when
+/// the engine refused it, and the verdict the sheet's strip is built from.
+class BeamSheet {
+  BeamSheet(this.lines, this.designs, this.verdicts);
+
+  final List<BeamLine> lines;
+  final List<BeamLineDesign?> designs;
+  final List<BeamVerdictResult> verdicts;
+}
+
+/// Every line designed once, for the project and its value revision.
+///
+/// Two places asked the engine for the same designs on the same frame: the
+/// strip at the top (for the verdict) and the list (for each row). Each asked
+/// for the whole building again, and both asked again on every rebuild - a
+/// language switch, a theme switch, any revision bump. The first frame of the
+/// sheet cost 340 ms because of it. The answer is kept here and handed to both.
+BeamSheet beamSheetFor(BuildingModel model) {
+  final fire = AppState.instance.beamFirePeriodHours;
+  final key =
+      '${identityHashCode(AppState.instance.project)}'
+      '|${AppState.instance.valueRevision.value}|$fire';
+  final cached = _cacheKey == key ? _cacheValue : null;
+  if (cached != null) return cached;
+
+  final lines = model.beamLines;
+  final designs = <BeamLineDesign?>[];
+  final verdicts = <BeamVerdictResult>[];
+  for (final line in lines) {
+    final d = designBeamLineWithLoads(
+      model,
+      line,
+      columnWidthM: model.columnSideM,
+      firePeriodHours: fire,
+    );
+    designs.add(d);
+    if (d != null) verdicts.add(beamVerdictOf(d));
+  }
+  final sheet = BeamSheet(lines, designs, verdicts);
+  _cacheKey = key;
+  _cacheValue = sheet;
+  return sheet;
+}
+
+/// The building the beams sheet designs on, from the project.
+///
+/// The same model the sheet builds when it opens, so a warm cache is a cache
+/// the sheet can use: same spans, same floors, same load, same key.
+BuildingModel beamsModelOfProject() {
+  final loads = AppState.instance.loads;
+  return BuildingModel(
+    xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
+    ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
+    floors: AppState.instance.number('model', 'floors', 5).round(),
+    storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
+    storeyHeights:
+        AppState.instance.numbers('model', 'storeyHeights', const []).isEmpty
+        ? null
+        : AppState.instance.numbers('model', 'storeyHeights', const []),
+    loads: loads,
+  );
+}
+
+/// Designs every line once, so the sheet opens on an answer instead of
+/// computing one in front of the reader.
+///
+/// The first frame of the sheet cost 340 ms: the analysis and the steel for
+/// every line in the building, on the frame of the tap. The sheet cannot print a
+/// verdict it does not have, so the work is done before he asks for it, once the
+/// app is up and idle. A project whose values change gets a new key and is
+/// designed again on the frame that changes it, which is the rule the sheet
+/// already followed.
+void warmBeamVerdicts() => beamSheetFor(beamsModelOfProject());
+
 class _BeamsScreenState extends State<BeamsScreen> {
   /// The building the project holds: its own bays, floors and load, so a grid
   /// he typed is the grid the beams are designed on. With no project it opens
@@ -42,19 +126,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// says which box is empty instead of designing on the app's own number.
   double? get loadKnm2 => loads.factoredKnm2;
 
-  late BuildingModel model = BuildingModel(
-    xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
-    ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
-    floors: AppState.instance.number('model', 'floors', 5).round(),
-    storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
-    // The heights the project actually holds, one per storey: the single
-    // height is only what a project with equal storeys opens on.
-    storeyHeights:
-        AppState.instance.numbers('model', 'storeyHeights', const []).isEmpty
-        ? null
-        : AppState.instance.numbers('model', 'storeyHeights', const []),
-    loads: loads,
-  );
+  /// The heights the project actually holds, one per storey: the single
+  /// height is only what a project with equal storeys opens on.
+  late BuildingModel model = beamsModelOfProject();
 
   /// Every line designed, once.
   ///
@@ -71,39 +145,17 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// analysis for every line again. The key is the project and the revision of
   /// its values: the same inputs give the same key back, a changed input does
   /// not.
-  static String? _cacheKey;
-  static List<BeamVerdictResult>? _cacheValue;
 
-  List<BeamVerdictResult> _verdicts() {
-    final fire = AppState.instance.beamFirePeriodHours;
-    final key =
-        '${identityHashCode(AppState.instance.project)}'
-        '|${AppState.instance.valueRevision.value}|$fire';
-    final cached = _cacheKey == key ? _cacheValue : null;
-    if (cached != null) return cached;
-    final list = [
-      for (final line in model.beamLines)
-        if (designBeamLineWithLoads(
-              model,
-              line,
-              columnWidthM: model.columnSideM,
-              firePeriodHours: fire,
-            )
-            case final d?)
-          beamVerdictOf(d),
-    ];
-    _cacheKey = key;
-    _cacheValue = list;
-    return list;
-  }
+  BeamSheet _sheet() => beamSheetFor(model);
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    final lines = model.beamLines;
+    final sheet = _sheet();
+    final lines = sheet.lines;
     // One verdict for the sheet, from the worst line: a screen that says PASS
     // while one beam cannot be designed is the defect this fixes.
-    final verdicts = _verdicts();
+    final verdicts = sheet.verdicts;
     final worst = verdicts.isEmpty
         ? null
         : verdicts.reduce(
@@ -211,18 +263,15 @@ class _BeamsScreenState extends State<BeamsScreen> {
           ],
         ),
         const SizedBox(height: Space.lg),
-        for (final line in lines) ...[
-          if (designBeamLineWithLoads(
-                model,
-                line,
-                columnWidthM: model.columnSideM,
-              )
-              case final d?)
+        for (var i = 0; i < lines.length; i++) ...[
+          if (sheet.designs[i] case final d?)
             _LineRow(
-              line: line,
+              line: lines[i],
               design: d,
               onTap: () => Navigator.of(context).push(
-                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+                appRoute<void>(
+                  (_) => BeamLineScreen(line: lines[i], model: model),
+                ),
               ),
             )
           else
@@ -230,12 +279,15 @@ class _BeamsScreenState extends State<BeamsScreen> {
             // out of the list made the sheet look complete: the line existed in
             // the model, the reader counted nine rows and the tenth was gone.
             _RefusedLineRow(
-              line: line,
-              why: beamLineRefusal(model, line) ?? 'the loads are not entered',
+              line: lines[i],
+              why:
+                  beamLineRefusal(model, lines[i]) ?? 'the loads are not entered',
               // A refused line still has a page, and that page says what is
               // missing: the row is the way to it, not a dead end.
               onTap: () => Navigator.of(context).push(
-                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+                appRoute<void>(
+                  (_) => BeamLineScreen(line: lines[i], model: model),
+                ),
               ),
             ),
           const SizedBox(height: Space.sm),
