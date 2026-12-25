@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/tokens.dart';
-import 'package:astruct/design/dashboard_screen.dart';
+import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/main.dart';
 import 'package:astruct/project_store.dart';
 
@@ -45,16 +45,15 @@ void main() {
 
     await t.pumpWidget(const RcDesignSuiteApp());
     await settleFrames(t);
-    // The app opens on the dashboard now, so the splash's button is not always
-    // there. When it is, it is pressed; when it is not, the home is already up.
+    // Enter through the splash when it is present, then hold the appearance
+    // branch's restored home on screen throughout both palette swaps.
     if (find.textContaining('Start a design').evaluate().isNotEmpty) {
       await t.tap(find.textContaining('Start a design'));
       await settleFrames(t);
     }
-    expect(
-      SheetPalette.of(t.element(find.byType(DashboardScreen))),
-      same(SheetPalette.dark),
-    );
+    final home = find.byType(HomePremium);
+    final originalHome = t.element(home);
+    expect(SheetPalette.of(originalHome), same(SheetPalette.dark));
 
     // The switch, through the same call the settings screen makes.
     AppState.instance.setThemeMode('light');
@@ -62,9 +61,9 @@ void main() {
 
     // The same screen is still up - nothing navigated, nothing restarted - and
     // it is now painted in the light palette.
-    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(t.element(home), same(originalHome));
     expect(
-      SheetPalette.of(t.element(find.byType(DashboardScreen))),
+      SheetPalette.of(t.element(find.byType(HomePremium))),
       same(SheetPalette.light),
     );
     final app = t.widget<MaterialApp>(find.byType(MaterialApp));
@@ -72,9 +71,9 @@ void main() {
 
     AppState.instance.setThemeMode('dark');
     await settleFrames(t);
-    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(t.element(home), same(originalHome));
     expect(
-      SheetPalette.of(t.element(find.byType(DashboardScreen))),
+      SheetPalette.of(t.element(find.byType(HomePremium))),
       same(SheetPalette.dark),
     );
   });
