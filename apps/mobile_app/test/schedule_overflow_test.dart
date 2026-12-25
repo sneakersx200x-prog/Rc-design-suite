@@ -92,9 +92,19 @@ void main() {
     // continuation of one member with its mark left on the page before.
     final sheets = text.split('\f');
     for (var i = 0; i < sheets.length; i++) {
+      // pdftotext ends every page with a form feed, so the last chunk is empty.
+      if (sheets[i].trim().isEmpty) continue;
       final marks =
           RegExp(r'^B\d+\s', multiLine: true).allMatches(sheets[i]).length;
       final lds = RegExp(r'ld \(cl 4-2-5-1').allMatches(sheets[i]).length;
+      // The column names travel with the table: a continuation page without
+      // them asks the reader to carry Mark, Section, Bottom, Top and kg in his
+      // head from the page before.
+      expect(
+        RegExp(r'Stirrups end').allMatches(sheets[i]).length,
+        1,
+        reason: 'sheet ${i + 1} does not repeat the column header',
+      );
       expect(
         lds,
         marks,

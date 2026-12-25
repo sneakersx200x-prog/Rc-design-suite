@@ -83,6 +83,9 @@ class SchedulePdfReport {
       // All table, nothing to draw.
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
+      // The column names again on every page the table continues onto: the
+      // same widgets the flow opens with, so the two cannot drift apart.
+      tableHeader: [_header(f)],
       note:
           'The schedule is built from the designs this set carries, so a bar '
           'here is the bar the member was designed with and not a second opinion. '
@@ -190,6 +193,9 @@ class SchedulePdfReport {
       ],
       drawing: (height) => pw.SizedBox(height: height),
       showDrawing: false,
+      // The column names again on every page the table continues onto. Same
+      // widgets the flow opens with, so the two cannot drift apart.
+      tableHeader: [_header(f)],
       note:
           'Each mark is the mark its own slab sheet prints, with the same cut length and the same '
           'weight, so the two cannot disagree. The cut lengths carry the anchorage his own rules give '
