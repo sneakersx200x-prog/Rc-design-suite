@@ -127,7 +127,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final p = context.palette;
     final concreteM3 = widget.concreteM3;
     final steelKg = widget.steelKg;
-    final formworkM2 = widget.formworkM2;
     final footings = widget.footings;
     final checks = widget.checks;
     final plan = widget.plan;
@@ -139,15 +138,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final concreteByElement = widget.concreteByElement;
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
+      // The six cards his page carries, in its order. Four of them have no
+      // engine behind them yet, and they say so in place instead of holding
+      // the shape of the page hostage to a number nobody can source: a card
+      // that prints "not computed" is a to-do, a card that prints 0 is a lie.
       MaterialCard(
-        name: 'Concrete',
+        name: 'RC concrete',
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
         parts: [for (final e in concreteByElement.values) e],
-        // The steel per cubic metre belongs to the steel card. Repeating it
-        // here would give two cards one number and say nothing new, so this
-        // card carries what is true of the concrete itself.
         secondary: footings > 0
             ? '${(concreteM3 / footings).toStringAsFixed(2)} m³ per footing'
             : null,
@@ -155,7 +155,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         note: note,
       ),
       MaterialCard(
-        name: 'Steel',
+        name: 'Reinforcing steel',
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
@@ -167,15 +167,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
         note: note,
       ),
       MaterialCard(
-        name: 'Formwork',
+        name: 'Cement',
+        colour: MaterialTokens.steel,
+        icon: Icons.inventory_2_outlined,
+        value: null,
+        parts: const [],
+        secondary: null,
+        unit: 'bags',
+        note: 'not computed',
+      ),
+      MaterialCard(
+        name: 'Sand',
+        colour: MaterialTokens.concrete,
+        icon: Icons.grain,
+        value: null,
+        parts: const [],
+        secondary: null,
+        unit: 'm³',
+        note: 'not computed',
+      ),
+      MaterialCard(
+        name: 'Gravel / dolomite',
+        colour: MaterialTokens.concrete,
+        icon: Icons.landscape_outlined,
+        value: null,
+        parts: const [],
+        secondary: null,
+        unit: 'm³',
+        note: 'not computed',
+      ),
+      MaterialCard(
+        name: 'Bricks',
         colour: MaterialTokens.formwork,
-        icon: Icons.dashboard_customize_outlined,
-        value: formworkM2,
-        secondary: concreteM3 > 0
-            ? '${(formworkM2 / concreteM3).toStringAsFixed(2)} m² / m³ concrete'
-            : null,
-        unit: 'm²',
-        note: note,
+        icon: Icons.grid_view_outlined,
+        value: null,
+        parts: const [],
+        secondary: null,
+        unit: 'pcs',
+        note: 'not computed',
       ),
     ];
     final sorted = [...checks]
@@ -408,14 +437,31 @@ class _Header extends StatelessWidget {
             color: p.muted,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
+        Text(
+          '${checks.length} checks computed · ${pass} pass',
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 10, color: p.muted),
+        ),
+        const SizedBox(height: 6),
+        // Two chips, the way his page carries them: what still asks a question
+        // and what came out numerically wrong. A third chip for the passes was
+        // a count nobody acts on, and it pushed the two that matter apart.
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Chip(word: 'PASS', count: pass, colour: MColors.pass),
-            _Chip(word: 'REVIEW', count: review, colour: MColors.review),
-            _Chip(word: 'FAIL', count: fail, colour: MColors.fail),
+            _Chip(
+              word: 'Review required ·',
+              count: review,
+              colour: MColors.review,
+              countFirst: false,
+            ),
+            _Chip(
+              word: fail == 1 ? 'numeric failure' : 'numeric failures',
+              count: fail,
+              colour: fail == 0 ? MColors.pass : MColors.fail,
+              countFirst: true,
+            ),
           ],
         ),
       ],
@@ -425,11 +471,20 @@ class _Header extends StatelessWidget {
 
 /// One status chip: a dot in the state's colour, the count, and the word.
 class _Chip extends StatelessWidget {
-  const _Chip({required this.word, required this.count, required this.colour});
+  const _Chip({
+    required this.word,
+    required this.count,
+    required this.colour,
+    this.countFirst = true,
+  });
 
   final String word;
   final int count;
   final Color colour;
+
+  /// "0 numeric failures" reads count first; "Review required · 4" reads the
+  /// words first. One chip cannot have both orders, so the caller says which.
+  final bool countFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -451,7 +506,7 @@ class _Chip extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            '$count $word',
+            countFirst ? '$count $word' : '$word $count',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: 11.5,
@@ -1096,6 +1151,22 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                 ),
               ],
             ),
+          // What the total covers. The numbers come from the elements the app
+          // has designed, and on a project whose footings are the only designed
+          // element that is not the whole building: a total that does not say
+          // what it totals is a number the reader will use for the wrong thing.
+          if (total > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              'computed elements only: '
+              '${rows.map((r) => r.key).join(' · ')}',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 9.5,
+                color: p.mutedDeep,
+              ),
+            ),
+          ],
         ],
       ),
     );
