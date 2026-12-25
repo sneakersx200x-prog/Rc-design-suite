@@ -132,7 +132,12 @@ class FootingPdfReport {
         ('Load', 'each column ground group, named on its row'),
         (
           'Soil',
-          'net allowable ${_f(results.isEmpty ? 0 : results.first.netAllowable, 1)} kN/m²',
+          // No footing means no net allowable was ever read off a result, and a
+          // 0.0 in the strip reads as a soil that carries nothing rather than
+          // as a number that was never entered.
+          results.isEmpty
+              ? 'net allowable - kN/m²'
+              : 'net allowable ${_f(results.first.netAllowable, 1)} kN/m²',
         ),
         (
           'Service ratio',
@@ -147,6 +152,20 @@ class FootingPdfReport {
           lang,
           'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS',
           [
+            // A sheet with no rows used to print a heading over nothing, and a
+            // man holding the set cannot tell that from a drawing that failed
+            // to appear. The detail sheet has always refused in words; this one
+            // now does the same, with the design's own reason.
+            if (results.isEmpty)
+              ReportShell.row(
+                f,
+                lang,
+                'This sheet',
+                'refused',
+                '',
+                design.refusal ?? 'the design produced no footing',
+                'REFUSED',
+              ),
             for (var i = 0; i < results.length; i++)
               ReportShell.row(
                 f,
