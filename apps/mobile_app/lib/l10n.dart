@@ -1698,6 +1698,8 @@ const Map<String, String> _ar = {
   'No connection.': 'مفيش اتصال بالنت.',
   'The file did not match what was published, so it was deleted and nothing was installed.':
       'الملف مش مطابق للنسخة المنشورة، فاتحذف ومفيش حاجة اتثبتت.',
+  'The file did not arrive whole: its size is not the size that was published, so it was deleted and nothing was installed.':
+      'الملف ما وصلش كامل: حجمه مش الحجم اللي اتنشر، فاتحذف ومفيش حاجة اتثبتت.',
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',

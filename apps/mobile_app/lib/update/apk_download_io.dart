@@ -40,6 +40,7 @@ Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256 = '',
+  int expectedSize = 0,
   String? intoPath,
 }) async {
   // No usable hash, no download. There is no path in this app that installs a
@@ -97,6 +98,16 @@ Future<DownloadResult> downloadApk(
         'stopped at $received of $total bytes',
       );
     }
+    // The length the release published, before the hash: a file that stopped
+    // short is that, and saying so is more use than "the hash did not match".
+    // The response's own Content-Length is the server's word; this one is the
+    // release's, and they are two different claims.
+    if (expectedSize > 0 && received != expectedSize) {
+      return DownloadResult.failed(
+        DownloadFailure.size,
+        'got $received of $expectedSize bytes',
+      );
+    }
     if (hasher != null) {
       final actual = hasher.close();
       if (actual != expectedSha256.toLowerCase()) {
@@ -143,12 +154,22 @@ bool _usableSha256(String value) =>
 /// A file that does not match is deleted here, so a stale one can never be
 /// installed and a good one does not cost 25 MB again on a phone that may be on
 /// a metered connection.
-Future<String?> verifiedApk(String expectedSha256, {String? intoPath}) async {
+Future<String?> verifiedApk(
+  String expectedSha256, {
+  String? intoPath,
+  int expectedSize = 0,
+}) async {
   if (!_usableSha256(expectedSha256)) return null;
   try {
     final dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
     final file = File('${dir.path}/$kApkName');
     if (!await file.exists()) return null;
+    // The length first: it is one number, and a file of the wrong length is
+    // not the published one whatever its bytes hash to.
+    if (expectedSize > 0 && await file.length() != expectedSize) {
+      await file.delete();
+      return null;
+    }
     final hasher = Sha256();
     await for (final chunk in file.openRead()) {
       hasher.add(chunk);

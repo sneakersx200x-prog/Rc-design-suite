@@ -58,7 +58,12 @@ void main() {
       _host(
         release: _unhashed,
         download:
-            (url, {required onProgress, String expectedSha256 = ''}) async {
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) async {
               downloaded = true;
               return const DownloadResult.done('/tmp/x.apk');
             },
@@ -97,10 +102,16 @@ void main() {
     final gate = Completer<DownloadResult>();
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress, String expectedSha256 = ''}) {
-          onProgress(4 * 1024 * 1024, 12 * 1024 * 1024);
-          return gate.future;
-        },
+        download:
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) {
+              onProgress(4 * 1024 * 1024, 12 * 1024 * 1024);
+              return gate.future;
+            },
       ),
     );
     await tester.pumpAndSettle();
@@ -119,7 +130,12 @@ void main() {
     await tester.pumpWidget(
       _host(
         download:
-            (url, {required onProgress, String expectedSha256 = ''}) async {
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) async {
               onProgress(2400, 2400);
               return const DownloadResult.done('/tmp/astruct-update.apk');
             },
@@ -146,6 +162,7 @@ void main() {
           url, {
           required onProgress,
           String expectedSha256 = '',
+          int expectedSize = 0,
         }) async => const DownloadResult.failed(DownloadFailure.disk),
       ),
     );
@@ -167,6 +184,7 @@ void main() {
           url, {
           required onProgress,
           String expectedSha256 = '',
+          int expectedSize = 0,
         }) async => const DownloadResult.done('/tmp/astruct-update.apk'),
         install: (path) async => InstallOutcome.needsPermission,
         openSettings: () async {
@@ -183,5 +201,93 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened, isTrue);
     expect(find.text('Install'), findsOneWidget);
+  });
+
+  testWidgets('a file that is not the published size is refused with words', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        download:
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) async => const DownloadResult.failed(
+              DownloadFailure.size,
+              'got 31480000 of 31485219 bytes',
+            ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Download update'));
+    await tester.pumpAndSettle();
+    // The sentence says what happened to the file, and the downloader's own
+    // numbers are under it: a person can read both without a log.
+    expect(
+      find.text(
+        'The file did not arrive whole: its size is not the size that was published, so it was deleted and nothing was installed.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('31485219'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Later'), findsOneWidget);
+  });
+
+  testWidgets('the notice opens over the screen he is on and leaves it as it '
+      'was', (tester) async {
+    // The project is open and half typed into when the notice arrives. What he
+    // asked for is that the notice is a layer, not a detour: the screen, the
+    // route and what is in the field are all still there when it closes.
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                TextField(controller: controller),
+                TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => UpdateDialog(
+                      release: _release,
+                      download:
+                          (
+                            url, {
+                            required onProgress,
+                            String expectedSha256 = '',
+                            int expectedSize = 0,
+                          }) async => const DownloadResult.done(
+                            '/tmp/astruct-update.apk',
+                          ),
+                      install: (path) async => InstallOutcome.started,
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'مشروع 12');
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update required'), findsOneWidget);
+    // Downloaded, so this one can be put away.
+    await tester.tap(find.text('Download update'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update required'), findsNothing);
+    // The screen is the same route, and the field still says what he typed.
+    expect(find.byType(TextField), findsOneWidget);
+    expect(controller.text, 'مشروع 12');
   });
 }

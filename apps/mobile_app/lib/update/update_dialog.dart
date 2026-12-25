@@ -17,6 +17,7 @@ typedef ApkDownloader = Future<DownloadResult> Function(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256,
+  int expectedSize,
 });
 
 typedef ApkInstaller = Future<InstallOutcome> Function(String path);
@@ -109,6 +110,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
     final result = await _download(
       widget.release.downloadUrl,
       expectedSha256: widget.release.sha256,
+      expectedSize: widget.release.size,
       onProgress: (received, total) {
         if (!mounted || _attempt != attempt) return;
         setState(() {
@@ -230,6 +232,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
         DownloadFailure.corrupt => tr(
           'The file did not match what was published, so it was deleted and nothing was installed.',
         ),
+        DownloadFailure.size => tr(
+          'The file did not arrive whole: its size is not the size that was published, so it was deleted and nothing was installed.',
+        ),
         DownloadFailure.unverified => tr(
           'This release was published without a usable hash, so it will not be downloaded or installed.',
         ),
@@ -271,6 +276,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
   String _reason() {
     if (_failedAtTheInstall()) return '';
     if (_failure?.failure == DownloadFailure.corrupt) return '';
+    if (_failure?.failure == DownloadFailure.size) return '';
     if (_failure?.failure == DownloadFailure.unverified) return '';
     return switch (_failure?.failure ?? DownloadFailure.server) {
       DownloadFailure.noNetwork => tr('No connection.'),
@@ -281,6 +287,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
       DownloadFailure.none => tr('The server answered with an error.'),
       DownloadFailure.unsupported ||
       DownloadFailure.corrupt ||
+      DownloadFailure.size ||
       DownloadFailure.unverified => '',
     };
   }

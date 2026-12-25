@@ -53,6 +53,12 @@ class UpdateCheckReceiver : BroadcastReceiver() {
     }
 
     private fun check(context: Context) {
+        // The phone's data is limited and the release list does not change every
+        // hour. The newest line in the log says when the last question was
+        // asked, by this half or by the app; a question asked five minutes ago
+        // is not asked again. An attempt that never reached the server spent
+        // nothing, so it may try again much sooner than six hours.
+        if (!checkDue(lastCheck(context), System.currentTimeMillis())) return
         val installed = installedVersion(context)
         if (installed == null) {
             record(context, null, REASON_NO_VERSION)
@@ -103,6 +109,24 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
             .apply { timeZone = TimeZone.getTimeZone("UTC") }
             .format(Date())
+
+    /** The newest line of the log both halves write, or null when there is none. */
+    private fun lastCheck(context: Context): LastCheck? {
+        return try {
+            val file = File(File(context.cacheDir, "update"), "last_check.txt")
+            if (!file.exists()) return null
+            val line = file.readLines().lastOrNull { it.isNotBlank() } ?: return null
+            val parts = line.trim().split(WHITESPACE)
+            if (parts.size < 3) return null
+            val at = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+                .apply { timeZone = TimeZone.getTimeZone("UTC") }
+                .parse(parts[0]) ?: return null
+            LastCheck(at.time, parts[1] == "ok", parts[2])
+        } catch (t: Throwable) {
+            // An unreadable log is no reason to stay silent for ever.
+            null
+        }
+    }
 
     private fun post(context: Context, version: String) {
         // The app is open: the notice inside it says the same thing, and a
@@ -205,10 +229,14 @@ class UpdateCheckReceiver : BroadcastReceiver() {
                 val url = asset.optString("browser_download_url")
                 if (!name.endsWith(".apk", ignoreCase = true)) continue
                 if (!url.startsWith("https://")) continue
+                // The tag carries the version, the build and the branch the APK
+                // was built from: `v1.18.3-30-train` and `v1.18.0+26` are both
+                // published here. A tag this cannot read is not a release the
+                // app acts on.
+                val version = tagVersionOf(tag) ?: return Fetched(null, REASON_MALFORMED)
                 return Fetched(
                     Release(
-                        version = tag.removePrefix("v").removePrefix("V")
-                            .substringBefore("+"),
+                        version = version,
                         build = buildNumber(tag),
                         downloadUrl = url,
                     ),
@@ -255,7 +283,9 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         const val NOTIFICATION_ID = 4101
         const val RELEASE_URL =
             "https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest"
-        private const val INTERVAL_MS = 6L * 60L * 60L * 1000L
+        private const val SIX_HOURS_MS = 6L * 60L * 60L * 1000L
+        private const val OFFLINE_RETRY_MS = 15L * 60L * 1000L
+        private const val INTERVAL_MS = SIX_HOURS_MS
         private const val TAG = "update-check"
         private const val PREFS = "update-check"
         private const val DECLINED = "declined-version"
@@ -312,11 +342,40 @@ class UpdateCheckReceiver : BroadcastReceiver() {
                 installedBuild = installed.build,
             )
 
-        /** The build a tag carries after "+", or null when it carries none. */
+        /**
+         * Whether a check is allowed now, given the newest line in the log.
+         *
+         * The app's half asks the same question in `lib/update/update_gate.dart`
+         * with the same two numbers, so the phone's data is spent once every six
+         * hours whichever half asks. An attempt that never reached the network
+         * spent nothing, so it may try again after fifteen minutes.
+         */
+        internal fun checkDue(
+            last: LastCheck?,
+            nowMs: Long,
+            intervalMs: Long = SIX_HOURS_MS,
+            offlineRetryMs: Long = OFFLINE_RETRY_MS,
+        ): Boolean {
+            if (last == null) return true
+            val age = nowMs - last.atMs
+            // A phone whose clock moved backwards must not lock the check out.
+            if (age < 0) return true
+            if (!last.ok &&
+                (last.detail == REASON_NO_NETWORK || last.detail == REASON_TIMEOUT)
+            ) {
+                return age >= offlineRetryMs
+            }
+            return age >= intervalMs
+        }
+
+        /** The build a tag carries after "+", or after the version as
+         *  "-30-" in `v1.18.3-30-train`, or null when it carries none. */
         private fun buildNumber(tag: String): Int? {
-            val plus = tag.indexOf('+')
-            if (plus < 0) return null
-            return tag.substring(plus + 1).trim().toIntOrNull()
+            val text = tag.trim()
+            val plus = text.indexOf('+')
+            if (plus >= 0) return text.substring(plus + 1).trim().toIntOrNull()
+            val match = DASH_BUILD.find(text) ?: return null
+            return match.groupValues[1].toIntOrNull()
         }
     }
 }
@@ -324,7 +383,6 @@ class UpdateCheckReceiver : BroadcastReceiver() {
 /**
  * The comparison both halves of the update check make: a published release
  * against the build on the phone.
- *
  * The version decides first, compared as numbers. When the versions are equal
  * the build number decides, because two builds can be published under one
  * version and a phone on the earlier one has to hear about it. A tag that
@@ -355,13 +413,29 @@ internal fun isNewerRelease(
     return (latestBuild ?: 0) > installedBuild
 }
 
+/** The newest line of the check log, as the phone's clock reads it. */
+internal class LastCheck(val atMs: Long, val ok: Boolean, val detail: String)
+
+/** The version at the front of a tag: `v1.18.3-30-train` gives "1.18.3". */
+internal fun tagVersionOf(tag: String): String? {
+    val match = VERSION_AT_START.find(tag.trim()) ?: return null
+    return match.groupValues[1]
+}
+
+/** The number at the front of a tag or a version name. */
+private val VERSION_AT_START = Regex("^[vV]?(\\d+(?:\\.\\d+)*)")
+
+/** A build written after the version: the `-30-` in `v1.18.3-30-train`. */
+private val DASH_BUILD = Regex("^[vV]?\\d+(?:\\.\\d+)*-(\\d+)(?:-|$)")
+
+private val WHITESPACE = Regex("\\s+")
+
 /** The dotted numbers of a version, or null when there is no number in it. */
 private fun versionNumbers(version: String): List<Int>? {
-    val text = version.removePrefix("v").removePrefix("V").substringBefore("+")
-    if (text.isEmpty()) return null
+    val match = VERSION_AT_START.find(version.trim()) ?: return null
     val parts = mutableListOf<Int>()
-    for (piece in text.split(".")) {
+    for (piece in match.groupValues[1].split(".")) {
         parts.add(piece.toIntOrNull() ?: return null)
     }
-    return parts
+    return if (parts.isEmpty()) null else parts
 }

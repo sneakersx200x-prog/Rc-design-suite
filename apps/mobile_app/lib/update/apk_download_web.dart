@@ -8,12 +8,16 @@ Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256 = '',
+  int expectedSize = 0,
   String? intoPath,
 }) async => const DownloadResult.failed(DownloadFailure.unsupported);
 
 /// Nothing is ever downloaded here, so there is never a file to reuse.
-Future<String?> verifiedApk(String expectedSha256, {String? intoPath}) async =>
-    null;
+Future<String?> verifiedApk(
+  String expectedSha256, {
+  String? intoPath,
+  int expectedSize = 0,
+}) async => null;
 
 /// Nothing was downloaded, so there is nothing to sweep.
 Future<void> clearDownloadedApks({String? keep}) async {}

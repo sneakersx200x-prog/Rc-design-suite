@@ -14,6 +14,7 @@ class ReleaseInfo {
     required this.version,
     required this.downloadUrl,
     this.sha256 = '',
+    this.size = 0,
     this.notes = '',
     this.pageUrl = '',
     this.build,
@@ -41,6 +42,14 @@ class ReleaseInfo {
   /// The published SHA-256 of the APK, lower-case hex, empty when the release
   /// does not publish one. A file that does not match it is never installed.
   final String sha256;
+
+  /// How many bytes the release says the APK is, or 0 when it does not say.
+  ///
+  /// The hash is the real check, but the length is the cheap one: it is known
+  /// before a byte of the file is hashed, and a download that stopped early
+  /// says so in the file's own size rather than only in the digest at the end.
+  /// A file whose length is not this number is deleted and never offered.
+  final int size;
 
   /// True when the release published a hash the app can actually check a
   /// download against. A missing or malformed one means nothing can be
@@ -72,6 +81,7 @@ class ReleaseInfo {
     if (assets is! List) return null;
     String? apk;
     var digest = '';
+    var size = 0;
     for (final asset in assets) {
       if (asset is! Map) continue;
       final name = asset['name'];
@@ -80,6 +90,8 @@ class ReleaseInfo {
       if (!name.toLowerCase().endsWith('.apk')) continue;
       if (!url.startsWith('https://')) continue;
       apk = url;
+      final publishedSize = asset['size'];
+      if (publishedSize is int && publishedSize > 0) size = publishedSize;
       // GitHub publishes "sha256:<hex>" beside every asset it stores. It is
       // what makes a downloaded file checkable before it is installed.
       final published = asset['digest'];
@@ -96,28 +108,39 @@ class ReleaseInfo {
       build: parseBuild(tag),
       downloadUrl: apk,
       sha256: digest,
+      size: size,
       notes: notes is String ? notes : '',
       pageUrl: page is String ? page : '',
     );
   }
 }
 
-/// The numeric parts of a version: "v1.12.3", "1.12.3" and "1.12.3+13" all
-/// give [1, 12, 3]. Null when there is no number in it.
+/// The dotted version a tag or a stamp starts with: "v1.12.3", "1.12.3+13"
+/// and "v1.2.3-30-train" all give [1, 12, 3] / [1, 2, 3]. Null when it does
+/// not start with a number.
+///
+/// It reads the number at the front rather than splitting the whole string,
+/// because a release tag carries more than a version: the build, and the branch
+/// the APK was built from. Splitting "1.2.3-30-train" on "." gave "3-30-train"
+/// as the last part, which is not a number, so the whole tag read as no version
+/// at all - and the app answered "malformed" to the release it actually ships.
 List<int>? parseVersion(String text) {
-  var s = text.trim();
-  if (s.startsWith('v') || s.startsWith('V')) s = s.substring(1);
-  final plus = s.indexOf('+');
-  if (plus >= 0) s = s.substring(0, plus);
-  if (s.isEmpty) return null;
+  final match = _versionAtStart.firstMatch(text.trim());
+  if (match == null) return null;
   final parts = <int>[];
-  for (final piece in s.split('.')) {
+  for (final piece in match.group(1)!.split('.')) {
     final n = int.tryParse(piece);
     if (n == null || n < 0) return null;
     parts.add(n);
   }
-  return parts;
+  return parts.isEmpty ? null : parts;
 }
+
+final RegExp _versionAtStart = RegExp(r'^[vV]?(\d+(?:\.\d+)*)');
+
+/// A build written as a separate part of the tag: the "-30-" in
+/// "v1.2.3-30-train". The branch label after it is not part of the number.
+final RegExp _dashBuild = RegExp(r'^[vV]?\d+(?:\.\d+)*-(\d+)(?:-|$)');
 
 /// The version as it is written on screen: "v1.12.3" gives "1.12.3".
 String bareVersion(String text) {
@@ -126,19 +149,37 @@ String bareVersion(String text) {
   return s;
 }
 
-/// The tag without its leading "v" and without its build: "v1.13.0+14" gives
-/// "1.13.0", which is what the screens print and what the version comparison
-/// reads.
-String tagVersion(String tag) => bareVersion(tag.split('+').first);
+/// The tag's version alone: "v1.13.0+14" and "v1.2.3-30-train" both give
+/// "1.13.0" / "1.2.3", which is what the screens print and what the version
+/// comparison reads. A tag with no number in it comes back as it was written,
+/// minus a leading "v", so nothing is invented.
+String tagVersion(String tag) {
+  final parts = parseVersion(tag);
+  if (parts == null) return bareVersion(tag.split('+').first);
+  return parts.join('.');
+}
 
-/// The build a tag carries after "+", or null when it carries none or the
-/// number cannot be read. "v1.13.0+14" gives 14, "v1.13.0" gives null.
+/// The build a tag carries, or null when it carries none or the number cannot
+/// be read.
+///
+/// Two shapes are published on this repository and both have to read:
+/// "v1.13.0+14" (the build after a plus, the pubspec's own form) and
+/// "v1.2.3-30-train" (the build after the version, then the branch the APK was
+/// built from). "v1.13.0" gives null: a release that names no build is build 0
+/// and cannot claim to be ahead of a phone that has one.
 int? parseBuild(String text) {
-  final plus = text.indexOf('+');
-  if (plus < 0) return null;
-  final rest = text.substring(plus + 1).trim();
-  if (rest.isEmpty) return null;
-  final n = int.tryParse(rest);
+  final s = text.trim();
+  final plus = s.indexOf('+');
+  if (plus >= 0) {
+    final rest = s.substring(plus + 1).trim();
+    if (rest.isEmpty) return null;
+    final n = int.tryParse(rest);
+    if (n == null || n < 0) return null;
+    return n;
+  }
+  final match = _dashBuild.firstMatch(s);
+  if (match == null) return null;
+  final n = int.tryParse(match.group(1)!);
   if (n == null || n < 0) return null;
   return n;
 }
