@@ -59,6 +59,14 @@ class _HallFrameViewState extends State<HallFrameView> {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
+    // درجات المشروع، مش ٣٠/٤٠٠ المكتوبة. الوصلة كانت بتتحسب على ٣٠ للخرسانة
+    // و٤٠٠ للحديد مهما كان مشروعه، ولو المشروع مش حامل درجاته اللوحة بتفضل
+    // تشتغل على الزوج ده — لكن بتقول على وشها إنه افتراضي للعرض، لأن رقم
+    // التفصيلة ده بيقراه اللي بيفتح اللوحة قبل ما يدخل مشروع.
+    final materials = materialsFromAppState();
+    final fcuMpa = materials.fcu ?? 30;
+    final fyMpa = materials.fy ?? 400;
+    final gradesAssumed = materials.fcu == null || materials.fy == null;
     // المونوليث يفرض قاعدة مثبتة: النوع المعروض والمحسوب واحد.
     final typeUsed = _monolithic ? HallFrameType.fixed : _type;
     final g = HallFrameGeometry(
@@ -120,7 +128,7 @@ class _HallFrameViewState extends State<HallFrameView> {
             qjuKN: demand.qBeamKN!,
             kj: kjUsed,
             ajMm2: area.ajMm2,
-            fcuMPa: 30,
+            fcuMPa: fcuMpa,
           );
     final stirrups = criticalStirrupSpacing(
       phiLongMm: 16,
@@ -139,14 +147,18 @@ class _HallFrameViewState extends State<HallFrameView> {
       y1Mm: coreMm,
       agMm2: agMm2,
       akMm2: akMm2,
-      fcuMPa: 30,
-      fystMPa: 400,
+      fcuMPa: fcuMpa,
+      fystMPa: fyMpa,
     );
     const branches = 4;
     final aStProvidedMm2 = branches * math.pi * tieDiaMm * tieDiaMm / 4;
     final aStShort = aStProvidedMm2 < aSt.requiredMm2;
     final aStProposal = stirrupProposal(requiredMm2: aSt.requiredMm2);
-    final hook = hookDevelopmentLength(fyMPa: 400, fcuMPa: 30, phiMm: 16);
+    final hook = hookDevelopmentLength(
+      fyMPa: fyMpa,
+      fcuMPa: fcuMpa,
+      phiMm: 16,
+    );
     // A_s عند وش العمود من محرك الكمرة نفسه (designBeam): العزم السالب عند
     // الوش بيدي حديد علوي، والعزم الموجب بيدي سفلي — والأكبر هو اللي بيدخل
     // في Q_ujh. مفيش رقم مخترع: المصدر مكتوب على اللوحة.
@@ -154,8 +166,8 @@ class _HallFrameViewState extends State<HallFrameView> {
     final beamDesign = designBeam(
       width: _beamWidthMm,
       depth: beamMm,
-      fcu: 30,
-      fy: 400,
+      fcu: fcuMpa,
+      fy: fyMpa,
       cover: coverMm,
       bottomBar: 16,
       topBar: 16,
@@ -195,7 +207,11 @@ class _HallFrameViewState extends State<HallFrameView> {
         (qujh.qUjhKN != null && check != null && check.capacityKN > 0)
         ? qujh.qUjhKN! / check.capacityKN
         : null;
-    final ld = developmentLengthMm(fcuMPa: 30, fyMPa: 400, barDiaMm: 16);
+    final ld = developmentLengthMm(
+      fcuMPa: fcuMpa,
+      fyMPa: fyMpa,
+      barDiaMm: 16,
+    );
     final continuity = ld.ldMm == null
         ? null
         : continuityCheck(ldMm: ld.ldMm!, columnDepthMm: colMm);
@@ -1102,6 +1118,20 @@ class _HallFrameViewState extends State<HallFrameView> {
               (v) => setState(() => _qucolKN = v),
             ),
             const SizedBox(height: 4),
+            // رقم التفصيلة اللي تحت: درجات المشروع لو موجودة، والزوج الافتراضي
+            // معلن على وش اللوحة لو مش موجودة.
+            Text(
+              gradesAssumed
+                  ? 'التفصيلة على fcu ٣٠ و fy ٤٠٠ — افتراضية للعرض: المشروع مش '
+                        'حامل درجاته، فمفيش درجة تتكتب على إنها بتاعته'
+                  : 'التفصيلة على درجات المشروع: fcu ${fcuMpa.toStringAsFixed(0)} '
+                        'و fy ${fyMpa.toStringAsFixed(0)}',
+              style: TextStyle(
+                color: gradesAssumed ? p.warning : p.textSecondary,
+                fontSize: 10.5,
+                height: 1.45,
+              ),
+            ),
             const SizedBox(height: 6),
             Container(
               height: 500,

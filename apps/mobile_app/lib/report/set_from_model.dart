@@ -24,7 +24,6 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'report_shell.dart';
 import '../pile_cap_engine.dart';
-import '../combined_footing_engine.dart';
 import 'footing_pdf.dart';
 import 'geotech_pdf.dart';
 import 'column_pdf.dart';
@@ -609,12 +608,18 @@ SetPdfReport setForModel(
             ).design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
-            // The sample cap and the sample footing, with the reference grades
-            // they were drawn at: the BOQ's lines are the engines' samples, not
-            // this project's. Both are checked helpers that say what the engine
-            // was missing rather than asserting the sample exists.
-            pileCap: _sampleCap(),
-            combined: _sampleCombined(),
+            // The project's own cap and combined footing, or null. These were
+            // the engines' samples - a 200 kPa cap and a 30/400 footing that
+            // belonged to no project - printed as priced concrete and steel
+            // lines under a bill headed with this building's name. A bill with
+            // a sample in it is a bill for a building nobody has: the page now
+            // prints one line naming what is missing, and prices nothing for it.
+            pileCap: pileCapIsSet()
+                ? PileCapDesign.tryFrom(PileCapProject.shared.designInput)
+                : null,
+            combined: combinedFootingIsSet()
+                ? CombinedFootingProject.shared.design()
+                : null,
             wallCount: walls.length,
             storeys: model.floors,
             overallHeightM: model.heightM,
@@ -787,30 +792,3 @@ List<ReportMember> seismicMembers({
   ];
 }
 
-/// The BOQ prints a line for the reference pile cap and the reference combined
-/// footing. Both engines refuse by returning null, and the reason is the
-/// input's own `missing` list: these two builders name it, so a set that cannot
-/// build says which value is absent instead of throwing a bare null check.
-PileCapDesign _sampleCap() {
-  const input = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
-  final design = PileCapDesign.tryFrom(input);
-  if (design == null) {
-    throw StateError(
-      'the set cannot print the sample pile cap: the engine refused it, '
-      'missing ${input.missing.join(', ')}',
-    );
-  }
-  return design;
-}
-
-CombinedFootingDesign _sampleCombined() {
-  const input = CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400);
-  final design = CombinedFootingDesign.tryFrom(input);
-  if (design == null) {
-    throw StateError(
-      'the set cannot print the sample combined footing: the engine refused '
-      'it, missing ${input.missing.join(', ')}',
-    );
-  }
-  return design;
-}

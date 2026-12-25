@@ -51,6 +51,7 @@ BoqPdfReport _boq() {
 }
 
 void main() {
+  boqWithoutCapOrCombined();
   test('the bill states its scope before it prints a total', () {
     final boq = _boq();
     final scope = boq.scopeText;
@@ -144,4 +145,52 @@ double _pow10(int places) {
     v *= 10;
   }
   return v;
+}
+
+// A bill of quantities with a sample in it is a bill for a building nobody has.
+//
+// The page priced a reference pile cap and a reference combined footing - a
+// 200 kPa cap and a 30/400 footing, both the engines' own samples - under a bill
+// headed with this project's name. A project that has designed neither gets one
+// line naming what is missing and no quantity, and the totals add only what the
+// page actually prices.
+void boqWithoutCapOrCombined() {
+  test('a project with no cap and no combined footing prices neither', () {
+    final model = BuildingModel();
+    final boq = BoqPdfReport(
+      lang: DocLang.english,
+      projectName: 'No cap',
+      revision: 'A',
+      date: DateTime(2026, 12, 25),
+      isDemo: false,
+      footings: footingsForModel(model),
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
+      schedule: scheduleForModel(model),
+      pileCap: null,
+      combined: null,
+      wallCount: 0,
+      storeys: model.floors,
+      overallHeightM: model.heightM,
+      columnLocations: 0,
+      columnGroups: 0,
+      beamLineCount: 0,
+    );
+    final concrete = boq.sections().first;
+    final cap = concrete.lines.firstWhere((l) => l.label == 'Pile cap');
+    final combined = concrete.lines.firstWhere(
+      (l) => l.label == 'Combined footing',
+    );
+    expect(cap.value, '—');
+    expect(cap.amount, 0);
+    expect(cap.source, contains('not designed'));
+    expect(combined.value, '—');
+    expect(combined.amount, 0);
+    // And the total is the footings and the columns only: nothing priced for a
+    // member the project has not designed.
+    final total = concrete.lines.firstWhere((l) => l.isTotal);
+    expect(total.amount, closeTo(boq.footingRc + boq.footingLean + boq.columns.concreteM3, 1e-9));
+  });
 }
