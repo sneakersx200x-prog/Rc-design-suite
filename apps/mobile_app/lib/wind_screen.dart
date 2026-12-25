@@ -912,12 +912,20 @@ class _Row extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                row.value,
-                style: MTypeSheet.of(context).value.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  color: tone,
+              // The value is a number the engine printed, and a long one - a
+              // coefficient, a stress, a note - is wider than the phone: a plain
+              // Text here took its own width and pushed the row 940 pixels past
+              // the edge, which is the striped band he saw when the phone was
+              // turned. It wraps inside its half of the row instead.
+              Flexible(
+                child: Text(
+                  row.value,
+                  textAlign: TextAlign.end,
+                  style: MTypeSheet.of(context).value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: tone,
+                  ),
                 ),
               ),
             ],
