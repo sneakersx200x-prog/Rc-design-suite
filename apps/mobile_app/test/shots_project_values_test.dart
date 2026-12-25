@@ -23,8 +23,21 @@ void main() {
     String name, {
     double height = 780,
   }) async {
-    t.view.physicalSize = Size(360, height);
-    t.view.devicePixelRatio = height > 1000 ? 1.0 : 2.0;
+    // 360 dp wide, whatever the height. This used to keep the surface 360 px
+    // and double the pixel ratio for the short shots, which recorded a 180 dp
+    // phone into a 360 px picture: the file was the width of a phone and the
+    // screen in it was half of one, so every layout it recorded was the layout
+    // of a screen nobody holds. A shot is 360 dp or it says what it is.
+    const dpr = 1.0;
+    t.view.physicalSize = Size(360 * dpr, height * dpr);
+    t.view.devicePixelRatio = dpr;
+    // And it is checked, not intended: this file recorded a 180 dp screen into
+    // a 360 px picture for months because nothing asked what the surface was.
+    expect(
+      t.view.physicalSize.width / t.view.devicePixelRatio,
+      360,
+      reason: 'a shot at any width but 360 dp is a shot of a phone nobody holds',
+    );
     addTearDown(t.view.reset);
     await t.pumpWidget(appFrame(screen));
     await t.pumpAndSettle();
