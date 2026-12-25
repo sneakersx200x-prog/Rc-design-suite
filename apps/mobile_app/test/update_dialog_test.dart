@@ -101,7 +101,9 @@ void main() {
     expect(find.text('Update available'), findsOneWidget);
   });
 
-  testWidgets('the download shows how far it has got', (tester) async {
+  testWidgets('the download starts on the tap, in the same frame', (
+    tester,
+  ) async {
     final gate = Completer<DownloadResult>();
     await tester.pumpWidget(
       _host(
@@ -118,9 +120,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Nothing is downloading before the tap: no warm-up, no check in between.
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     await tester.tap(find.text('Install'));
+    // One frame, not a settle: the bar is on the screen in the frame after the
+    // tap, and the button says the same number the bar does.
     await tester.pump();
-    expect(find.text('Downloading…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    // The percentage is fenced for the bidi layout, so it is found by its
+    // number rather than by the whole string: on the bar's own line and on the
+    // button, which is where he reads it while the bar is the only thing moving.
+    expect(find.textContaining('Downloading…'), findsOneWidget);
+    expect(find.textContaining('33%'), findsNWidgets(2));
     expect(find.textContaining('of'), findsOneWidget);
     expect(find.text('Later'), findsNothing);
     gate.complete(const DownloadResult.failed(DownloadFailure.noNetwork));
@@ -172,7 +183,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
-    expect(find.text('The download did not finish.'), findsOneWidget);
+    // No paragraph: the state is one short line and the button that acts on it.
+    expect(find.text('The download did not finish.'), findsNothing);
     expect(find.text('No room on the phone for it.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
@@ -199,8 +211,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
-    expect(find.text('Open settings'), findsOneWidget);
-    await tester.tap(find.text('Open settings'));
+    expect(find.text('Open settings to allow install'), findsOneWidget);
+    await tester.tap(find.text('Open settings to allow install'));
     await tester.pumpAndSettle();
     expect(opened, isTrue);
     expect(find.text('Install'), findsOneWidget);
@@ -226,14 +238,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
-    // The sentence says what happened to the file, and the downloader's own
-    // numbers are under it: a person can read both without a log.
-    expect(
-      find.text('The file arrived incomplete. Try again.'),
-      findsOneWidget,
-    );
-    // No digest and no byte count on the screen: one sentence he can act on.
+    // Nothing but the title, the button that acts on it and the two builds: no
+    // sentence, no digest, no byte count. The button says what to do next.
     expect(find.textContaining('31485219'), findsNothing);
+    expect(find.textContaining('incomplete'), findsNothing);
+    expect(find.text('Update available'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
   });
@@ -261,7 +270,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
-    expect(find.text('Open settings'), findsOneWidget);
+    expect(find.text('Open settings to allow install'), findsOneWidget);
     // The way out that needs no permission: the same APK on the page.
     expect(find.text('Download from the page'), findsOneWidget);
     await tester.tap(find.text('Download from the page'));

@@ -243,50 +243,40 @@ class _UpdateDialogState extends State<UpdateDialog> {
     await _openPage(widget.release.pageUrl);
   }
 
+  /// The dialog has three things on it: the title, the action, and the two
+  /// builds under them. He said so, twice, and the second time was after seeing
+  /// a one-line version of this paragraph: the explanation is gone, not
+  /// shortened.
+  ///
+  /// One state keeps a sentence, and it is not an explanation: a release
+  /// published without a usable digest cannot be downloaded or installed at
+  /// all, and the button there is Close. A dead end with no reason is the one
+  /// thing worse than a paragraph.
   String _sentence() {
-    // A release with no usable hash is not offered at all: nothing is installed
-    // in this app without something to check it against.
     if (!widget.release.hasVerifiableDigest) {
       return tr(
         'This release was published without a usable hash, so it will not be downloaded or installed.',
       );
     }
-    return switch (_phase) {
-      _Phase.offer => tr(
-        'The app downloads it and opens the install screen. Android needs one '
-        'tap from you there, because no app installs itself.',
-      ),
-      _Phase.downloading => tr('Downloading the update…'),
-      _Phase.ready => tr('The update is downloaded. Install it to finish.'),
-      _Phase.needsPermission => tr(
-        'Android needs your permission once: allow this app to install apps, '
-        'then come back and press Install. The file comes from the same place '
-        'the app was installed from, so it replaces the old copy and keeps '
-        'your projects.',
-      ),
-      _Phase.failed => switch (_failure?.failure) {
-        DownloadFailure.unsupported => tr(
-          'The update is downloaded, but the phone did not open the install screen.',
-        ),
-        DownloadFailure.corrupt => tr(
-          'The file arrived incomplete. Try again.',
-        ),
-        DownloadFailure.size => tr('The file arrived incomplete. Try again.'),
-        DownloadFailure.unverified => tr(
-          'This release was published without a usable hash, so it will not be downloaded or installed.',
-        ),
-        _ => tr('The download did not finish.'),
-      },
-    };
+    return '';
   }
 
   String _confirmLabel() {
     if (!widget.release.hasVerifiableDigest) return tr('Close');
     return switch (_phase) {
       _Phase.offer => tr('Install'),
-      _Phase.downloading => tr('Downloading…'),
+      // The button says what the bar says: a dead button with no number on it
+      // reads as a hang.
+      _Phase.downloading =>
+        _total > 0
+            ? trf('Downloading… {0}', [
+                sym('${(_received / _total * 100).round()}%'),
+              ])
+            : tr('Downloading…'),
       _Phase.ready => tr('Install'),
-      _Phase.needsPermission => tr('Open settings'),
+      // Why the button opens a settings screen instead of installing: in the
+      // label, because there is no paragraph left to say it in.
+      _Phase.needsPermission => tr('Open settings to allow install'),
       _Phase.failed => tr('Retry'),
     };
   }

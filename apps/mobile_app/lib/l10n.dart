@@ -1698,6 +1698,8 @@ const Map<String, String> _ar = {
   'No connection.': 'مفيش اتصال بالنت.',
   'The file arrived incomplete. Try again.': 'الملف وصل ناقص، جرّب تاني.',
   'You have {0} · New {1}': 'عندك {0} · الجديد {1}',
+  'Open settings to allow install': 'فتح الإعدادات للسماح بالتثبيت',
+  'Downloading… {0}': 'بيتنزّل… {0}',
   'The app downloads it and opens the install screen. Android needs one tap from you there, because no app installs itself.': 'التطبيق ينزّله ويفتح شاشة التثبيت، وأندرويد محتاج ضغطة واحدة منك هناك، لأن مفيش تطبيق بيثبّت نفسه.',
   'Download from the page': 'نزّل من الصفحة',
   'The release file is not there.': 'ملف الإصدار مش موجود.',

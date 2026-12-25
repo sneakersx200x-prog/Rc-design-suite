@@ -97,17 +97,19 @@ class SheetDialog extends StatelessWidget {
                           color: context.palette.ink,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        body,
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
-                          fontSize: 12.5,
-                          height: 1.55,
-                          color: context.palette.inkSoft,
+                      if (body.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          body,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: ['NotoSansArabic'],
+                            fontSize: 12.5,
+                            height: 1.55,
+                            color: context.palette.inkSoft,
+                          ),
                         ),
-                      ),
+                      ],
                       if (field != null) ...[
                         const SizedBox(height: 16),
                         field!,
