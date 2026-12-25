@@ -130,7 +130,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(tr('Download update')));
+    await tester.tap(find.text(tr('Install')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await _shoot(tester, '2-downloading');
@@ -158,7 +158,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(tr('Download update')));
+    await tester.tap(find.text(tr('Install')));
     await tester.pumpAndSettle();
     await _shoot(tester, '3-ready');
   });
@@ -183,7 +183,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(tr('Download update')));
+      await tester.tap(find.text(tr('Install')));
       await tester.pumpAndSettle();
       await _shoot(tester, '4-permission');
     },
@@ -208,7 +208,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(tr('Download update')));
+    await tester.tap(find.text(tr('Install')));
     await tester.pumpAndSettle();
     await _shoot(tester, '5-corrupt');
   });

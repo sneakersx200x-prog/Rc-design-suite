@@ -79,12 +79,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Download update'), findsNothing);
+    expect(find.text('Install'), findsNothing);
     expect(find.text('Close'), findsOneWidget);
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(downloaded, isFalse);
-    expect(find.text('Update required'), findsNothing);
+    expect(find.text('Update available'), findsNothing);
   });
 
   testWidgets('before the file is on the phone there is no way past it', (
@@ -92,13 +92,13 @@ void main() {
   ) async {
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
-    expect(find.text('Update required'), findsOneWidget);
-    expect(find.text('Download update'), findsOneWidget);
+    expect(find.text('Update available'), findsOneWidget);
+    expect(find.text('Install'), findsOneWidget);
     expect(find.text('Later'), findsNothing);
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    expect(find.text('Update required'), findsOneWidget);
+    expect(find.text('Update available'), findsOneWidget);
   });
 
   testWidgets('the download shows how far it has got', (tester) async {
@@ -118,7 +118,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pump();
     expect(find.text('Downloading…'), findsOneWidget);
     expect(find.textContaining('of'), findsOneWidget);
@@ -149,7 +149,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     expect(handed, '/tmp/astruct-update.apk');
     expect(find.text('Install'), findsOneWidget);
@@ -170,7 +170,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     expect(find.text('The download did not finish.'), findsOneWidget);
     expect(find.text('No room on the phone for it.'), findsOneWidget);
@@ -197,7 +197,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     expect(find.text('Open settings'), findsOneWidget);
     await tester.tap(find.text('Open settings'));
@@ -224,17 +224,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     // The sentence says what happened to the file, and the downloader's own
     // numbers are under it: a person can read both without a log.
     expect(
-      find.text(
-        'The file did not arrive whole: its size is not the size that was published, so it will not be installed.',
-      ),
+      find.text('The file arrived incomplete. Try again.'),
       findsOneWidget,
     );
-    expect(find.textContaining('31485219'), findsOneWidget);
+    // No digest and no byte count on the screen: one sentence he can act on.
+    expect(find.textContaining('31485219'), findsNothing);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
   });
@@ -260,7 +259,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     expect(find.text('Open settings'), findsOneWidget);
     // The way out that needs no permission: the same APK on the page.
@@ -313,13 +312,13 @@ void main() {
     await tester.enterText(find.byType(TextField), 'مشروع 12');
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('Update required'), findsOneWidget);
+    expect(find.text('Update available'), findsOneWidget);
     // Downloaded, so this one can be put away.
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Later'));
     await tester.pumpAndSettle();
-    expect(find.text('Update required'), findsNothing);
+    expect(find.text('Update available'), findsNothing);
     // The screen is the same route, and the field still says what he typed.
     expect(find.byType(TextField), findsOneWidget);
     expect(controller.text, 'مشروع 12');

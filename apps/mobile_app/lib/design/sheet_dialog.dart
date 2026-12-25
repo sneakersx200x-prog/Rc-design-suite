@@ -22,6 +22,7 @@ class SheetDialog extends StatelessWidget {
     this.confirmOnly = false,
     this.onConfirm,
     this.confirmEnabled = true,
+    this.footer,
   });
 
   final String title, body;
@@ -43,6 +44,11 @@ class SheetDialog extends StatelessWidget {
   /// False greys the action out while there is nothing to press yet, which is
   /// how a download in progress says so without a button that does nothing.
   final bool confirmEnabled;
+
+  /// One small line under the actions, for a fact that is read after the choice
+  /// rather than before it: which build is on the phone and which one is being
+  /// offered. Null on the dialogs that have nothing to add.
+  final Widget? footer;
 
   /// Arabic letters join, so tracking them apart breaks the word. The label is
   /// tracked only where the script allows it.
@@ -164,6 +170,7 @@ class SheetDialog extends StatelessWidget {
                   ),
                 ],
               ),
+              if (footer != null) ...[const SizedBox(height: 10), footer!],
             ],
           ),
         ),

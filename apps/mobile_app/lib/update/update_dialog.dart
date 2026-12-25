@@ -168,17 +168,11 @@ class _UpdateDialogState extends State<UpdateDialog> {
   @override
   Widget build(BuildContext context) {
     return SheetDialog(
-      title: tr('Update required'),
+      title: tr('Update available'),
       body: _sentence(),
       field: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildRow(
-            tr('Installed'),
-            'v$kAppVersion\u00A0(build\u00A0$kAppBuild)',
-          ),
-          const SizedBox(height: 8),
-          _buildRow(tr('Newest release'), 'v${widget.release.stamp}'),
           if (_phase == _Phase.downloading) ...[
             const SizedBox(height: 14),
             _progress(),
@@ -224,6 +218,16 @@ class _UpdateDialogState extends State<UpdateDialog> {
       confirmLabel: _confirmLabel(),
       onConfirm: _confirmAction(),
       cancelLabel: tr('Later'),
+      // The two builds, in one line under the button: which one he has and which
+      // one he is being offered. It is read after the choice, so it does not
+      // stand between him and the button.
+      footer: Text(
+        trf('You have {0} · New {1}', [
+          sym('v$kAppVersion (build $kAppBuild)'),
+          sym('v${widget.release.stamp}'),
+        ]),
+        style: _labelStyle.copyWith(fontSize: 10.5),
+      ),
     );
   }
 
@@ -249,9 +253,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
     }
     return switch (_phase) {
       _Phase.offer => tr(
-        'A newer release is published. The app downloads it and opens the '
-        'install screen; Android needs one tap from you there, because no app '
-        'installs itself.',
+        'The app downloads it and opens the install screen. Android needs one '
+        'tap from you there, because no app installs itself.',
       ),
       _Phase.downloading => tr('Downloading the update…'),
       _Phase.ready => tr('The update is downloaded. Install it to finish.'),
@@ -266,11 +269,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
           'The update is downloaded, but the phone did not open the install screen.',
         ),
         DownloadFailure.corrupt => tr(
-          'The file that arrived is not the published one, so it will not be installed.',
+          'The file arrived incomplete. Try again.',
         ),
-        DownloadFailure.size => tr(
-          'The file did not arrive whole: its size is not the size that was published, so it will not be installed.',
-        ),
+        DownloadFailure.size => tr('The file arrived incomplete. Try again.'),
         DownloadFailure.unverified => tr(
           'This release was published without a usable hash, so it will not be downloaded or installed.',
         ),
@@ -282,7 +283,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
   String _confirmLabel() {
     if (!widget.release.hasVerifiableDigest) return tr('Close');
     return switch (_phase) {
-      _Phase.offer => tr('Download update'),
+      _Phase.offer => tr('Install'),
       _Phase.downloading => tr('Downloading…'),
       _Phase.ready => tr('Install'),
       _Phase.needsPermission => tr('Open settings'),
@@ -329,7 +330,16 @@ class _UpdateDialogState extends State<UpdateDialog> {
   }
 
   /// The downloader's own words, when they say more than the sentence.
+  ///
+  /// A hash and a byte count are how a developer reads a failure; he asked for
+  /// one sentence instead, so the two failures a person can do something about
+  /// (a file that did not arrive, a file that arrived wrong) say their sentence
+  /// and keep the digest off the screen. It is still in the log.
   String _detail() {
+    if (_failure?.failure == DownloadFailure.corrupt ||
+        _failure?.failure == DownloadFailure.size) {
+      return '';
+    }
     final text = (_failure?.detail ?? '').trim();
     if (text.isEmpty || text == _reason()) return '';
     return text;
@@ -373,14 +383,6 @@ class _UpdateDialogState extends State<UpdateDialog> {
     final mb = bytes / (1024 * 1024);
     return '${mb.toStringAsFixed(mb >= 10 ? 0 : 1)} MB';
   }
-
-  Widget _buildRow(String label, String value) => Row(
-    children: [
-      Text(label, style: _labelStyle),
-      const Spacer(),
-      Text(sym(value), style: _valueStyle),
-    ],
-  );
 
   TextStyle get _labelStyle => TextStyle(
     fontFamily: 'Manrope',
