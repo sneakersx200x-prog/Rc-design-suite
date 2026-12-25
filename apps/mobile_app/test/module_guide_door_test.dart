@@ -101,4 +101,42 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(UsageGuideScreen), findsOneWidget);
   });
+
+  // The hollow block card reads two elements, so its door asks which guide
+  // before it opens one. A door that quietly opened the ribbed slab and never
+  // mentioned the waffle would hide twenty cards of the code.
+  testWidgets('the hollow block card offers both its guides', (t) async {
+    t.view.physicalSize = const Size(360, 1500);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.light),
+        builder: (context, child) => palette.SheetScope(
+          palette: palette.SheetPalette.light,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: const ModulesPage(),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 400));
+    await t.tap(find.byKey(const ValueKey('module-guide-ribbed')));
+    await t.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('guide-choice-Hollow block guide')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('guide-choice-Waffle guide')),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const ValueKey('guide-choice-Waffle guide')));
+    await t.pumpAndSettle();
+    expect(find.byType(GuideStepsScreen), findsOneWidget);
+    expect(
+      find.textContaining('${waffleGuideStepData().length}'),
+      findsWidgets,
+    );
+  });
 }

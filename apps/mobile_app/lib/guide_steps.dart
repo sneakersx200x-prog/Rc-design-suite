@@ -20,6 +20,9 @@ import 'footing_guide.dart';
 import 'slab_guide.dart';
 import 'stair_guide.dart';
 import 'wall_guide.dart';
+import 'waffle_guide.dart';
+import 'ribbed_guide.dart';
+import 'panelled_guide.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
@@ -210,6 +213,57 @@ List<GuideStepData> footingGuideStepData() => [
       status: _footingStatus(s.status),
       eq: s.eq,
       numbers: s.numbers,
+    ),
+];
+
+GuideStatus _waffleStatus(WaffleStepStatus s) => _statusOf(s);
+
+GuideStatus _ribbedStatus(RibbedStepStatus s) => _statusOf(s);
+
+GuideStatus _panelledStatus(PanelledStepStatus s) => _statusOf(s);
+
+/// The waffle slab's guide. The app designs a ribbed slab on the hollow block
+/// screen and has no waffle screen yet, so the guide is the only place the
+/// waffle's clauses (6-2-3 p.6-15) are read together.
+List<GuideStepData> waffleGuideStepData() => [
+  for (final s in waffleGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _waffleStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
+List<GuideStepData> ribbedGuideStepData() => [
+  for (final s in ribbedGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _ribbedStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
+List<GuideStepData> panelledGuideStepData() => [
+  for (final s in panelledGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _panelledStatus(s.status),
+      eq: s.eq,
     ),
 ];
 

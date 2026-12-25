@@ -321,12 +321,111 @@ class _GuideButton extends StatelessWidget {
     return GestureDetector(
       key: ValueKey('module-guide-${entry.id}'),
       behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).push(
-        appRoute<void>((_) => guide.screen()),
-      ),
+      onTap: () {
+        // One guide opens straight away; a module that reads more than one
+        // element (the hollow block reads the ribbed slab and the waffle) asks
+        // which first, because a door that silently picked one would hide the
+        // other as surely as having no door at all.
+        if (guide.all.length == 1) {
+          Navigator.of(context).push(appRoute<void>((_) => guide.screen()));
+          return;
+        }
+        showModalBottomSheet<void>(
+          context: context,
+          backgroundColor: p.card,
+          builder: (_) => _GuideChooser(guides: guide.all),
+        );
+      },
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: Icon(Icons.menu_book_outlined, size: 14, color: p.mutedDeep),
+      ),
+    );
+  }
+}
+
+
+/// The guides one module's card can open, when it has more than one.
+class _GuideChooser extends StatelessWidget {
+  const _GuideChooser({required this.guides});
+
+  final List<ModuleGuide> guides;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Text(
+              tr('Design guides'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12,
+                letterSpacing: 0.8,
+                fontWeight: FontWeight.w700,
+                color: p.mutedDeep,
+              ),
+            ),
+          ),
+          for (final g in guides)
+            InkWell(
+              key: ValueKey('guide-choice-${g.title}'),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(appRoute<void>((_) => g.screen()));
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.menu_book_outlined,
+                      size: 16,
+                      color: p.mutedDeep,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tr(g.title),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontFamilyFallback: const ['NotoSansArabic'],
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            trf('{0} steps', ['${g.count}']),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontFamilyFallback: const ['NotoSansArabic'],
+                              fontSize: 10.5,
+                              color: p.mutedDeep,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }

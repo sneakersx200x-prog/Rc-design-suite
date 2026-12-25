@@ -30,6 +30,8 @@ import '../l10n.dart';
 import '../loads_guide.dart';
 import '../portal_frame_guide.dart';
 import '../wall_guide.dart';
+import '../waffle_guide.dart';
+import '../ribbed_guide.dart';
 import 'usage_guide.dart';
 import 'usage_guide_screen.dart';
 
@@ -43,6 +45,7 @@ class ModuleGuide {
     List<GuideGapData> Function()? gaps,
     List<GuideMoveData> Function()? moves,
     this.intro = const [],
+    this.also = const [],
   })  : _steps = steps,
         _gaps = gaps,
         _moves = moves,
@@ -53,6 +56,7 @@ class ModuleGuide {
     required this.title,
     required this.subtitle,
     required UsageGuide guide,
+    this.also = const [],
   })  : usage = guide,
         intro = const [],
         _steps = null,
@@ -65,6 +69,15 @@ class ModuleGuide {
   /// Lines the guide says before its first step. Arabic by nature, so they are
   /// held as they are rather than translated.
   final List<String> intro;
+
+  /// Guides that belong to the same module and would otherwise be unreachable.
+  /// A module with one of these shows a choice before the guide; a module with
+  /// none opens its guide straight away, which is every module but one.
+  final List<ModuleGuide> also;
+
+  /// This guide and the ones that share its module, in the order they are
+  /// offered.
+  List<ModuleGuide> get all => [this, ...also];
 
   final List<GuideStepData> Function()? _steps;
   final List<GuideGapData> Function()? _gaps;
@@ -136,6 +149,24 @@ final Map<String, ModuleGuide> kModuleGuides = {
     subtitle: 'ECP 203/2025 · every step, its clause and its page',
     steps: wallGuideStepData,
     intro: wallGuideIntro,
+  ),
+  // The hollow block module designs a ribbed slab and reads the waffle's
+  // clauses too (6-2-3 p.6-15), and the app has no waffle screen: the waffle
+  // guide is the only place those rules are together, so it hangs off the same
+  // card rather than waiting for a module it may never get.
+  'ribbed': const ModuleGuide.steps(
+    title: 'Hollow block guide',
+    subtitle: 'RIBBED SLAB / 6-2-2, EVERY STEP AND ITS PAGE',
+    steps: ribbedGuideStepData,
+    intro: ribbedGuideIntro,
+    also: [
+      ModuleGuide.steps(
+        title: 'Waffle guide',
+        subtitle: 'WAFFLE SLAB / 6-2-3, EVERY STEP AND ITS PAGE',
+        steps: waffleGuideStepData,
+        intro: waffleGuideIntro,
+      ),
+    ],
   ),
   'loads': ModuleGuide.usage(
     title: 'Loads',
