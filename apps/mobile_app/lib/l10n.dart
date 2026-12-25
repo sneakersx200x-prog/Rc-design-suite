@@ -635,6 +635,13 @@ const Map<String, String> _ar = {
   'Slabs': 'البلاطات',
   'Model': 'المجسم',
   'The building in 3D': 'المجسم ثلاثي الأبعاد',
+  'Stairs': 'السلالم',
+  'The building': 'المبنى',
+  // The layout module is named after its own screen, 'Site layout' ->
+  // 'توزيع الموقع'. 'المسقط' is already the Plan module's name, and two
+  // modules reading the same word in the drawer is a list that cannot be
+  // navigated by reading it.
+  'Layout': 'توزيع الموقع',
   'drag to turn, pinch to zoom, and the plane cuts the building':
       'اسحب للدوران، وقرّب بإصبعين، والمستوى يقطع المبنى',
   'whole': 'كامل',
