@@ -99,7 +99,10 @@ void main() {
       );
     }
 
-    await measure('theme->light', () => AppState.instance.setThemeMode('light'));
+    await measure(
+      'theme->light',
+      () => AppState.instance.setThemeMode('light'),
+    );
     await measure('theme->dark', () => AppState.instance.setThemeMode('dark'));
     await measure(
       'docLanguage->ar',
@@ -141,7 +144,9 @@ void main() {
       tap();
       await tester.pump();
       sw.stop();
-      _say('$name\ttap_frame_ms=${(sw.elapsedMicroseconds / 1000).toStringAsFixed(1)}');
+      _say(
+        '$name\ttap_frame_ms=${(sw.elapsedMicroseconds / 1000).toStringAsFixed(1)}',
+      );
     }
 
     await measure('heavy theme->light', () {

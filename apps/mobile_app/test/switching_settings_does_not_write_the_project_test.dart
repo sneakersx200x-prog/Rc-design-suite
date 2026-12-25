@@ -38,10 +38,7 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  Future<void> expectProjectUntouched(
-    String name,
-    void Function() tap,
-  ) async {
+  Future<void> expectProjectUntouched(String name, void Function() tap) async {
     final p = await AppState.instance.store.create('مشروع');
     AppState.instance.project = p;
     final file = File('${tmp.path}/${p.fileName}');
@@ -71,14 +68,16 @@ void main() {
     expect(AppState.instance.language, 'ar');
   });
 
-  test('the report language switch writes the setting, not the project',
-      () async {
-    await expectProjectUntouched(
-      'the report language switch',
-      () => AppState.instance.setDocumentLanguage('ar'),
-    );
-    expect(AppSettings.instance['documentLanguage'], 'ar');
-  });
+  test(
+    'the report language switch writes the setting, not the project',
+    () async {
+      await expectProjectUntouched(
+        'the report language switch',
+        () => AppState.instance.setDocumentLanguage('ar'),
+      );
+      expect(AppSettings.instance['documentLanguage'], 'ar');
+    },
+  );
 
   test('the theme switch writes the setting, not the project', () async {
     await expectProjectUntouched(

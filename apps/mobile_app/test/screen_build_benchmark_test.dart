@@ -25,7 +25,11 @@ import 'app_frame.dart';
 /// frame long.
 final _log = File('/tmp/bench.log');
 void _say(String line) {
-  _log.writeAsStringSync('${DateTime.now().toIso8601String()} $line\n', mode: FileMode.append, flush: true);
+  _log.writeAsStringSync(
+    '${DateTime.now().toIso8601String()} $line\n',
+    mode: FileMode.append,
+    flush: true,
+  );
 }
 
 void main() {
