@@ -14,6 +14,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_bottom_bar.dart';
+import 'module_drawer.dart';
 import 'sheet_scaffold.dart';
 import 'tokens.dart';
 
@@ -38,7 +40,12 @@ class SheetBodyScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return DrawerOverlay(builder: _buildSheet);
+  }
+
+  Widget _buildSheet(BuildContext context, VoidCallback openMenu) {
     return Scaffold(
+      bottomNavigationBar: AppBottomBar(),
       backgroundColor: context.palette.ground,
       body: Container(
         decoration: BoxDecoration(
@@ -58,6 +65,7 @@ class SheetBodyScaffold extends StatelessWidget {
               child: Column(
                 children: [
                   SheetTopBar(
+                    onMenu: openMenu,
                     title: title,
                     subtitle: subtitle,
                     stateWord: stateWord,

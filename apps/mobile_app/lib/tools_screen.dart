@@ -27,6 +27,7 @@ import 'force_line_screen.dart';
 
 import 'app_route.dart';
 import 'design/app_bottom_bar.dart';
+import 'design/module_drawer.dart';
 import 'design/module_glyphs.dart';
 import 'design/module_nav.dart';
 import 'design/modules_page.dart';
@@ -192,7 +193,9 @@ class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DrawerOverlay(builder: _buildTools);
+
+  Widget _buildTools(BuildContext context, VoidCallback openMenu) {
     final p = context.palette;
     return Scaffold(
       backgroundColor: p.ground,
@@ -218,7 +221,7 @@ class ToolsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const _ToolsHeader(),
+                    _ToolsHeader(onMenu: openMenu),
                     const SizedBox(height: 12),
                     for (final group in _toolGroups()) ...[
                       _GroupHeader(label: group.label, note: group.note),
@@ -242,7 +245,9 @@ class ToolsScreen extends StatelessWidget {
 }
 
 class _ToolsHeader extends StatelessWidget {
-  const _ToolsHeader();
+  const _ToolsHeader({required this.onMenu});
+
+  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -278,6 +283,12 @@ class _ToolsHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
               ),
               child: const ModuleGlyph(GlyphKind.tools, size: 26),
+            ),
+            IconButton(
+              key: const ValueKey('sheet-drawer-button'),
+              tooltip: tr('Modules'),
+              onPressed: onMenu,
+              icon: Icon(Icons.menu, size: 18, color: p.ink),
             ),
           ],
         ),

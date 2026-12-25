@@ -147,14 +147,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 _field(p, tr('Bays along Y, metres'), _ySpans, 'spans'),
                 _field(p, tr('Floors'), _floors, 'number'),
                 _field(p, tr('Storey height, metres'), _storey, 'decimal'),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Space.sm),
-                    child: Text(
-                      _error!,
-                      style: Type.caption(p).copyWith(color: p.error),
-                    ),
-                  ),
                 const SizedBox(height: Space.md),
                 Text(
                   tr(
@@ -165,6 +157,21 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               ],
             ),
           ),
+          // Keep a validation or write error beside the button even when
+          // the form scrolls on a phone with the navigation bar visible.
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                0,
+                Space.lg,
+                Space.sm,
+              ),
+              child: Text(
+                _error!,
+                style: Type.caption(p).copyWith(color: p.error),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
             child: FilledButton(

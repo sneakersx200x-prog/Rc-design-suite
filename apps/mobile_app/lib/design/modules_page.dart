@@ -17,6 +17,7 @@ import '../app_state.dart';
 import '../new_project_screen.dart';
 import '../project_store.dart';
 import '../l10n.dart';
+import 'app_bottom_bar.dart';
 import 'module_drawer.dart';
 import 'guide_registry.dart';
 import 'module_done_mark.dart';
@@ -48,6 +49,7 @@ class _ModulesPageState extends State<ModulesPage> {
     final built = kNavCatalogue.where((e) => e.built).length;
     return Scaffold(
       backgroundColor: p.ground,
+      bottomNavigationBar: AppBottomBar(current: 'modules'),
       body: Stack(
         children: [
           SafeArea(

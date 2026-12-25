@@ -62,8 +62,11 @@ class AppBottomBar extends StatelessWidget {
                         icon: Icons.apps,
                         label: tr('Modules'),
                         active: current == 'modules',
-                        onTap: () => Navigator.of(context)
-                            .push(appRoute<void>((_) => const ModulesPage())),
+                        onTap: current == 'modules'
+                            ? null
+                            : () => Navigator.of(context).push(
+                                appRoute<void>((_) => const ModulesPage()),
+                              ),
                       ),
                       AppBottomBarItem(
                         key: const ValueKey('bar-projects'),
