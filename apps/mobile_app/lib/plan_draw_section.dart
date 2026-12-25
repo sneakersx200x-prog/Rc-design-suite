@@ -26,6 +26,7 @@ class PlanDrawSection extends StatefulWidget {
     this.height = 220,
     this.metresAcross = 20,
     this.metresDeep = 15,
+    this.gridColumns = const [],
   });
 
   final double height;
@@ -33,6 +34,11 @@ class PlanDrawSection extends StatefulWidget {
   /// The footprint the surface is a plan of. The project's own, so the grid is
   /// his building and not a sheet with room to spare.
   final double metresAcross, metresDeep;
+
+  /// The columns the grid puts on the plan, drawn where they stand. The project
+  /// stores only the columns he placed by hand, so a model whose columns come
+  /// from the grid drew an empty plan under a line that counted them.
+  final List<PlanColumnMark> gridColumns;
 
   @override
   State<PlanDrawSection> createState() => _PlanDrawSectionState();
@@ -64,10 +70,12 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
   }
 
   void _reload() {
-    _fromProjectColumns = [
-      for (final c in projectColumns() ?? const <ColumnInput>[])
-        PlanColumnMark(at: Offset(c.x, c.y), id: c.id),
-    ];
+    final placed = projectColumns() ?? const <ColumnInput>[];
+    _fromProjectColumns = placed.isEmpty
+        ? widget.gridColumns
+        : [
+            for (final c in placed) PlanColumnMark(at: Offset(c.x, c.y), id: c.id),
+          ];
     final walls = projectWalls() ?? const <WallInput>[];
     _fromProject = [
       for (final w in walls)

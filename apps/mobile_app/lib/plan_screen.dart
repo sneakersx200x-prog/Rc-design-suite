@@ -11,6 +11,7 @@ import 'design/rectangle_plan.dart';
 import 'design/site_geometry.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'plan_editor.dart';
 import 'plan_draw_section.dart';
 import 'plan_editor/plan_doc.dart';
 import 'plan_editor/plan_editor_screen.dart';
@@ -706,17 +707,17 @@ class PlanScreenState extends State<PlanScreen> {
           padding: const EdgeInsets.fromLTRB(13, 10, 11, 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: MColors.selection.withValues(alpha: 0.12),
+            color: context.palette.brand.withValues(alpha: 0.10),
             border: Border.all(
-              color: MColors.selection.withValues(alpha: 0.55),
+              color: context.palette.brand.withValues(alpha: 0.45),
             ),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.architecture,
                 size: 18,
-                color: MColors.selection,
+                color: context.palette.brand,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -725,13 +726,13 @@ class PlanScreenState extends State<PlanScreen> {
                   children: [
                     Text(
                       tr('DRAW THE PLAN'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 10,
                         letterSpacing: 1.4,
                         fontWeight: FontWeight.w800,
-                        color: MColors.selection,
+                        color: context.palette.brand,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -745,10 +746,10 @@ class PlanScreenState extends State<PlanScreen> {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right,
                 size: 18,
-                color: MColors.selection,
+                color: context.palette.brand,
               ),
             ],
           ),
@@ -925,7 +926,17 @@ class PlanScreenState extends State<PlanScreen> {
       // instead of sitting in the bottom half of an empty one.
       ..._drawingEntry(),
       const SizedBox(height: 12),
-      PlanDrawSection(metresAcross: m.widthM, metresDeep: m.depthM),
+      PlanDrawSection(
+        metresAcross: m.widthM,
+        metresDeep: m.depthM,
+        // The grid's own columns, drawn where they stand. The section used to
+        // mark only the columns he placed by hand, so a model with twelve
+        // columns from the grid drew an empty plan under a line that counted
+        // them.
+        gridColumns: [
+          for (final c in cols) PlanColumnMark(at: Offset(c.xM, c.yM), id: c.id),
+        ],
+      ),
       const SizedBox(height: 18),
       // The grid is the only place the size is set. The rectangle is what
       // the grid adds up to, printed as a value rather than offered as a
