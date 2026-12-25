@@ -305,26 +305,43 @@ void stacked() {
     expect(pass.detail, contains('495'));
   });
 
-  test('a saw-tooth is detailed like the inclined slab it is', () {
-    // The Egyptian saw-tooth is the inclined stair slab itself: straight soffit,
-    // steps cast on top. So it carries the same marks as the waist slab - they
-    // are the same bars - and what differs is the weight, which the engine
-    // counts per step instead of per metre of slope.
+  test('a saw-tooth is detailed as its own section, not as a waist slab', () {
+    // This test used to hold the opposite rule: a saw-tooth was called the
+    // inclined slab itself, so it carried the waist slab's marks. It is not:
+    // its soffit falls to t2 at every riser, its section is t_av, and its steel
+    // is counted per step. A waist-slab schedule on a saw-tooth section is a
+    // schedule for a different stair.
     final waist = _detail(
       null,
       const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
     final saw = _detail(
       null,
-      const StairInput(fy: 400, fcu: 25, coverMm: 20, type: StairType.sawTooth),
+      const StairInput(
+        fy: 400,
+        fcu: 25,
+        coverMm: 20,
+        type: StairType.sawTooth,
+        toothNoseMm: 150,
+        toothRiserMm: 210,
+      ),
     );
     expect(saw.refused, isFalse);
-    expect(saw.marks.map((m) => m.mark), waist.marks.map((m) => m.mark));
+    expect(saw.type, StairType.sawTooth);
+    expect(saw.marks.map((m) => m.mark), isNot(waist.marks.map((m) => m.mark)));
+    expect(saw.marks.map((m) => m.mark), ['T1', 'T2', 'T3', 'T4', 'T5', 'T6']);
     // Same geometry, different weight: the saw-tooth has no fill over the
     // waist, so its own weight is the step volume, and the factored load moves.
     final a = StairEngine.run(const StairInput(fy: 400, fcu: 25, coverMm: 20));
     final b = StairEngine.run(
-      const StairInput(fy: 400, fcu: 25, coverMm: 20, type: StairType.sawTooth),
+      const StairInput(
+        fy: 400,
+        fcu: 25,
+        coverMm: 20,
+        type: StairType.sawTooth,
+        toothNoseMm: 150,
+        toothRiserMm: 210,
+      ),
     );
     expect(b.selfWeightKnm2, isNot(closeTo(a.selfWeightKnm2, 0.01)));
     expect(

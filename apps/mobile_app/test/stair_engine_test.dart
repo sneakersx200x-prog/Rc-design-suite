@@ -134,11 +134,15 @@ void main() {
 void typesAndLd() {
   test('a saw-tooth weighs the steps, not the slope plus fill', () {
     const waist = StairInput(fy: 400, fcu: 25, coverMm: 20);
+    // t1 = t2 = 150, so t_av = 150 and the comparison is with the same 150 mm
+    // the waist slab has: only the weight rule differs.
     final saw = StairInput(
       fy: 400,
       fcu: 25,
       coverMm: 20,
       type: StairType.sawTooth,
+      toothNoseMm: 150,
+      toothRiserMm: 150,
     );
     final w1 = StairEngine.run(waist).selfWeightKnm2;
     final w2 = StairEngine.run(saw).selfWeightKnm2;
@@ -161,7 +165,14 @@ void typesAndLd() {
     final perStep = (t / 1000) * (sl / 1000) * gamma;
     final perM2 = perStep / (go / 1000);
     final engine = StairEngine.run(
-      const StairInput(fy: 400, fcu: 25, coverMm: 20, type: StairType.sawTooth),
+      const StairInput(
+        fy: 400,
+        fcu: 25,
+        coverMm: 20,
+        type: StairType.sawTooth,
+        toothNoseMm: 150,
+        toothRiserMm: 150,
+      ),
     ).selfWeightKnm2;
     expect(engine, closeTo(perM2, 0.01));
     expect(perM2, closeTo(4.17, 0.01));
