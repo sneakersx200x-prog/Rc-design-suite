@@ -125,7 +125,7 @@ List<_Group> _toolGroups() => [
   _Group(
     'Structural analysis',
     'The frame, solved and drawn, before anything is designed on it.',
-    [_entryFrom('analysis')],
+    [_entryFrom('analysis'), _entryFrom('frame')],
   ),
   _Group(
     'Influence lines',
@@ -510,10 +510,12 @@ class _ToolsFooter extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              tr(
-                'Two tools: the analysis and the influence lines. Every other '
-                'screen in the app keeps the way in it already had from the '
-                'home page.',
+              // The count is read off the list, not typed: it said "Two
+              // tools" after the frame got its own door.
+              trf(
+                '{0} tools. Every other screen in the app keeps the way in it '
+                'already had from the home page.',
+                ['${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}'],
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',

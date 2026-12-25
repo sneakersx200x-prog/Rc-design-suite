@@ -20,42 +20,51 @@ import 'package:astruct/design/module_nav.dart';
 ///
 /// Read against [kNavCatalogue] by position: the catalogue is the list the
 /// drawer, the modules page and this table all draw from.
-const List<String> kCatalogueScreens = [
-  'BeamsScreen',
-  'SlabScreen',
-  'PunchingScreen',
-  'ColumnScreen',
-  'WallsScreen',
-  'FootingScreen',
-  'PileCapScreen',
-  'CombinedFootingScreen',
-  'StairsScreen',
-  'RibbedScreen',
-  'PortalFrameScreen',
-  'InputsScreen',
-  'LoadsScreen',
-  'WindScreen',
-  'SeismicScreen',
-  'BuildingScreen',
-  'PlanScreen',
-  'LayoutScreen',
-  'LevelsScreen',
-  'LoadChainScreen',
-  'AnalysisScreen',
-  'FrameLoadsScreen',
-  'FrameActionsScreen',
-  'InfluenceScreen',
-  'ChartsScreen',
-  'GeotechScreen',
-  'AggregateScreen',
-  'ScheduleScreen',
-  'BarSchedulesScreen',
-  'ReportsScreen',
-  'ToolsScreen',
-  'ProjectsScreen',
-  'SettingsScreen',
-  'AboutScreen',
-];
+/// The rows of the catalogue, in the drawer's order, each with the screen it
+/// builds, by id.
+///
+/// The id is what is unique, not the class: 'frame' and 'influence' both open
+/// InfluenceScreen on purpose - one is the frame analysis, the other the
+/// influence lines - and a reader who sees the same class twice here is seeing
+/// one screen with two doors, not a copy to delete.
+const Map<String, String> kCatalogueScreens = {
+  'beams': 'BeamsScreen',
+  'slabs': 'SlabScreen',
+  'punching': 'PunchingScreen',
+  'columns': 'ColumnScreen',
+  'walls': 'WallsScreen',
+  'footings': 'FootingScreen',
+  'pile-cap': 'PileCapScreen',
+  'combined-footing': 'CombinedFootingScreen',
+  'stairs': 'StairsScreen',
+  'ribbed': 'RibbedScreen',
+  'rigid-frame': 'PortalFrameScreen',
+  'inputs': 'InputsScreen',
+  'loads': 'LoadsScreen',
+  'wind': 'WindScreen',
+  'seismic': 'SeismicScreen',
+  'building': 'BuildingScreen',
+  'plan': 'PlanScreen',
+  'layout': 'LayoutScreen',
+  'levels': 'LevelsScreen',
+  'load-chain': 'LoadChainScreen',
+  'analysis': 'AnalysisScreen',
+  'frame': 'InfluenceScreen',
+  'frame-loads': 'FrameLoadsScreen',
+  'straining-actions': 'FrameActionsScreen',
+  'influence': 'InfluenceScreen',
+  'charts': 'ChartsScreen',
+  'geotech': 'GeotechScreen',
+  'aggregate': 'AggregateScreen',
+  'schedules': 'ScheduleScreen',
+  'bar-schedules': 'BarSchedulesScreen',
+  'autocad': 'CadScreen',
+  'reports': 'ReportsScreen',
+  'tools': 'ToolsScreen',
+  'projects': 'ProjectsScreen',
+  'settings': 'SettingsScreen',
+  'about': 'AboutScreen',
+};
 
 /// The screens that are not a drawer row: each is opened from a screen that is
 /// one, and the list names which. A screen that takes an element - a beam line,
@@ -119,7 +128,11 @@ Set<String> _screensInLib() {
 void main() {
   test('the table of catalogue screens still matches the catalogue', () {
     expect(kCatalogueScreens.length, kNavCatalogue.length);
-    expect(kCatalogueScreens.toSet().length, kCatalogueScreens.length);
+    expect(
+      kCatalogueScreens.keys.toSet(),
+      kNavCatalogue.map((e) => e.id).toSet(),
+      reason: 'the table and the catalogue name different rows',
+    );
     for (final e in kNavCatalogue) {
       expect(e.built, isTrue, reason: '${e.id} is a row with no screen');
     }
@@ -127,7 +140,7 @@ void main() {
 
   test('every screen class has a way in', () {
     final declared = <String>{
-      ...kCatalogueScreens,
+      ...kCatalogueScreens.values,
       ...kOpenedFrom.keys,
       ...kRoots,
       ...kNotAScreen.keys,
@@ -146,7 +159,7 @@ void main() {
     // class a screen builds; both are doors.
     final known = <String>{
       for (final e in kNavCatalogue) e.id,
-      ...kCatalogueScreens,
+      ...kCatalogueScreens.values,
       ...kOpenedFrom.keys,
       ...kRoots,
     };
@@ -161,7 +174,10 @@ void main() {
     }
   });
 
-  test('the drawer and the modules page show the same 34 modules', () {
-    expect(kNavCatalogue.where((e) => e.built).length, 34);
+  test('the drawer and the modules page show the same 36 rows', () {
+    expect(
+      kNavCatalogue.where((e) => e.built).length,
+      kCatalogueScreens.length,
+    );
   });
 }

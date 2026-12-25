@@ -20,6 +20,11 @@ const Map<String, String> _ar = {
   'Joint {0}: {1} kN in tension': 'العقدة {0}: {1} kN شد',
   'Support {0}: {1} kNm': 'الركيزة {0}: {1} kNm',
   'Restore the symmetric beam': 'رجّع الكمرة المتماثلة',
+  '{0} tools. Every other screen in the app keeps the way in it already had from the home page.': '{0} أدوات. وأي شاشة تانية في التطبيق سايبالها طريقها اللي كان ليها من الرئيسية.',
+  'direct stiffness': 'الصلابة المباشرة',
+  'Joints and members, loads on both, N, Q, M and a member line':
+      'عقد وأعضاء وأحمال على الاتنين، وN وQ وM وخط تأثير لعضو',
+  'Frame': 'إطار',
   'Direct stiffness on the plane frame: the reactions and N, Q and M are arithmetic, checked against closed solutions and equilibrium in the automated test. No clause of the code decides them.': 'حل الإطار بالصلابة المباشرة: ردود الأفعال وN وQ وM حسابية، متحقَّقة مقابل حلول مغلقة والتوازن في التست الآلي. ولا بند من الكود بيحددها.',
   'Simple beam - {0} m, {1} supports': 'كمرة بسيطة — {0} م، {1} ركيزة',
   'Continuous beam - {0} spans x {1} m, {2} supports':

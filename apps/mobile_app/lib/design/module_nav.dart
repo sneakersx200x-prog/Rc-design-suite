@@ -292,6 +292,18 @@ final List<NavEntry> kNavCatalogue = [
     (_) => const AnalysisScreen(),
     blurb: 'The frame, line by line',
   ),
+  // The frame is a tool of its own and gets its own door: it was a tab inside
+  // the influence lines, so a reader looking for a frame in the tools found
+  // beams and trusses and said there was no frame. The rigid frame below is a
+  // different thing - a design module for a portal frame, not this analysis.
+  NavEntry(
+    'frame',
+    'Frame',
+    NavGroup.tools,
+    ModuleInk.analysis,
+    (_) => const InfluenceScreen(initialTab: 2),
+    blurb: 'Joints and members, loads on both, N, Q, M and a member line',
+  ),
   NavEntry(
     'frame-loads',
     'Frame loads',

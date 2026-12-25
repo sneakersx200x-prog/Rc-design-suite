@@ -23,6 +23,7 @@ import 'app_frame.dart';
 /// test taps the door a reader taps.
 const Map<String, Type> _doors = {
   'analysis': AnalysisScreen,
+  'frame': InfluenceScreen,
   'influence': InfluenceScreen,
 };
 
