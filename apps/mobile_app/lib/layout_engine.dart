@@ -1745,18 +1745,46 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     if ((t.angleDeg - chosenDeg).abs() < 0.05) continue;
     if (runnerUp == null || t.columns < runnerUp.columns) runnerUp = t;
   }
-  final against = runnerUp == null
-      ? 'Every edge of this plot runs on the two axes, so there was no other direction to try'
-      : 'The next orientation tried (${runnerUp.angleDeg.toStringAsFixed(1)} deg) would need ${runnerUp.columns}';
+  // Four sentences, not one sentence with a fragment dropped into it: a
+  // fragment built here stays English inside the Arabic sentence it lands in,
+  // and the dictionary can only translate a whole sentence. Every branch below
+  // is the same sentence the engine printed before, split at the slot.
+  final axisAligned = frame.angle.abs() < 1e-9;
+  final runnerUpDeg = runnerUp?.angleDeg.toStringAsFixed(1);
+  final String gridTemplate;
+  final List<String> gridArgs;
+  if (axisAligned && runnerUp == null) {
+    gridTemplate =
+        'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. '
+        'Every edge of this plot runs on the two axes, so there was no other direction to try. '
+        'A grid parallel to the boundary puts the beams parallel to the walls.';
+    gridArgs = ['${columns.length}'];
+  } else if (axisAligned) {
+    gridTemplate =
+        'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. '
+        'The next orientation tried ({1} deg) would need {2}. '
+        'A grid parallel to the boundary puts the beams parallel to the walls.';
+    gridArgs = ['${columns.length}', runnerUpDeg!, '${runnerUp!.columns}'];
+  } else if (runnerUp == null) {
+    gridTemplate =
+        'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. '
+        'Every edge of this plot runs on the two axes, so there was no other direction to try.';
+    gridArgs = [chosenDeg.toStringAsFixed(1), '${columns.length}'];
+  } else {
+    gridTemplate =
+        'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. '
+        'The next orientation tried ({2} deg) would need {3}.';
+    gridArgs = [
+      chosenDeg.toStringAsFixed(1),
+      '${columns.length}',
+      runnerUpDeg!,
+      '${runnerUp.columns}',
+    ];
+  }
   reasons.add(
     LayoutReason(
-      frame.angle.abs() < 1e-9
-          ? 'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. {1}. '
-                'A grid parallel to the boundary puts the beams parallel to the walls.'
-          : 'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. {2}.',
-      frame.angle.abs() < 1e-9
-          ? ['${columns.length}', against]
-          : [chosenDeg.toStringAsFixed(1), '${columns.length}', against],
+      gridTemplate,
+      gridArgs,
       'engineering origin (fewest supports among the edge directions of the plot)',
     ),
   );
