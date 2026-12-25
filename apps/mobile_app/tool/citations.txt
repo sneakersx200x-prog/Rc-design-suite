@@ -1328,3 +1328,12 @@
 2-3-4-4-2
 2-3-4-4-2-1
 2-3-4-4-2-2
+
+# verified - read on printed p.6-15 (PDF 205) ٢٥ ديسمبر: the page prints
+#   «٣-٢-٢-٦ البلاطات ذات الأعصاب في الاتجاهين» = 6-2-2-3, the two-way ribbed
+#   slab, under 6-2-2. Its children are numbered items, not clauses: item 1 is
+#   the case with full compression flanges, taking its moment coefficients from
+#   table (٢-٦) when the live load is 5 kN/m2 or less and from table (٣-٦) when
+#   it is more, and item 2 is the T-rib case. There is no printed 6-2-2-3-1 or
+#   6-2-2-3-2, so those two numbers came off the shape and now cite 6-2-2-3.
+6-2-2-3
