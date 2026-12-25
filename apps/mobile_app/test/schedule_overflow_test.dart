@@ -87,5 +87,20 @@ void main() {
     ]).stdout.toString();
     expect(text, contains('BARS BY MEMBER'));
     expect(text, contains('B80'));
+
+    // A bar's ld line belongs to the bar: the sheet must not open a page on a
+    // continuation of one member with its mark left on the page before.
+    final sheets = text.split('\f');
+    for (var i = 0; i < sheets.length; i++) {
+      final marks =
+          RegExp(r'^B\d+\s', multiLine: true).allMatches(sheets[i]).length;
+      final lds = RegExp(r'ld \(cl 4-2-5-1').allMatches(sheets[i]).length;
+      expect(
+        lds,
+        marks,
+        reason: 'sheet ${i + 1} carries $marks marks and $lds ld lines: a '
+            'member is split across the page break',
+      );
+    }
   });
 }
