@@ -168,8 +168,8 @@ class SheetScaffold extends StatelessWidget {
                                     [unsetInputs.join(', ')],
                                   )),
                       actions: [
-                        ...?actions,
                         SheetBarActions(onMenu: openMenu, screenTitle: title),
+                        ...?actions,
                       ],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
@@ -376,17 +376,6 @@ class SheetTopBar extends StatelessWidget {
               // The chip keeps its own slot in the bar, and the name keeps
               // its whole word: the name is bounded and the chip takes the
               // width it needs, so neither paints over the other.
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new,
-                  size: 16,
-                  color: context.palette.muted,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
-              ),
-              const SizedBox(width: 4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,6 +434,17 @@ class SheetTopBar extends StatelessWidget {
                   ],
                 ),
               ),
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 16,
+                  color: context.palette.muted,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
+              ),
+              const SizedBox(width: 4),
             ],
           ),
         ],
