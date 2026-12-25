@@ -1907,7 +1907,7 @@ DxfDocument columnStoreySheet({
       'phi ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
       '${g.stirrupMidMm.toStringAsFixed(0)} between (middle)',
       x: groupX,
-      y: groupY + sheet.smallMm * 2.2,
+      y: groupY + sheet.smallMm * 2.6,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );

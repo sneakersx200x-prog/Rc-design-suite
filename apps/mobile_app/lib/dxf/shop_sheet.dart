@@ -270,7 +270,7 @@ class ShopSheet {
     // multiple of the text size breaks the next time a row height changes.
     // +1 row: the total sits under the last mark, and a strip measured without
     // it leaves the total line below the sheet's bottom margin.
-    final needed = smallMm * 6.6 + (perBlock + 1) * rowH;
+    final needed = smallMm * 7.6 + (perBlock + 1) * rowH;
     final cap = h * (notToScale ? 0.78 : 0.30);
     return needed > cap ? cap : needed;
   }
@@ -435,7 +435,7 @@ class ShopSheet {
       final to = math.min(bars.length, from + perBlock);
       if (from >= to) break;
       final bx = x0 + b * blockW;
-      var y = top - smallMm * 4.6;
+      var y = top - smallMm * 5.6;
 
       // The numbers are right-aligned under their headings and the mark is
       // left, so a column of figures reads as a column and not as a ragged
@@ -450,7 +450,9 @@ class ShopSheet {
         doc.text(
           s,
           x: bx + blockW * at,
-          y: y,
+          // A third of a row above its rule: a value written on the rule is a
+          // value read through the line.
+          y: y + rowH * 0.35,
           heightMm: size ?? smallMm,
           layer: DxfLayers.text,
           align: right ? DxfAlign.right : DxfAlign.left,
@@ -463,7 +465,7 @@ class ShopSheet {
           doc.text(
             ar,
             x: bx + blockW * at,
-            y: y + smallMm * 1.7,
+            y: y + smallMm * 2.15,
             heightMm: smallMm,
             layer: DxfLayers.text,
             align: right ? DxfAlign.right : DxfAlign.left,
@@ -549,22 +551,24 @@ class ShopSheet {
       doc.text(
         'SUBTOTAL ${subtotal.toStringAsFixed(1)} kg',
         x: bx + blockW * 0.62,
-        y: y,
+        y: y + rowH * 0.35,
         heightMm: smallMm,
         layer: DxfLayers.title,
       );
     }
 
     final total = bars.fold<double>(0, (a, b) => a + b.weightKg);
-    // The sheet's own total, at the left of the strip under the heading, where
-    // it does not land on the last block's subtotal.
-    doc.text(
-      'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
-      x: x0 + smallMm * 1.2,
-      y: bottom + smallMm * 0.5,
-      heightMm: smallMm,
-      layer: DxfLayers.title,
-    );
+    // One total. A single block's subtotal IS the sheet total, and printing the
+    // same number twice in two places is how a reader comes to doubt both.
+    if (blocks > 1) {
+      doc.text(
+        'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
+        x: x0 + smallMm * 1.2,
+        y: bottom + smallMm * 0.9,
+        heightMm: smallMm,
+        layer: DxfLayers.title,
+      );
+    }
   }
 
   void _notes(
@@ -656,7 +660,7 @@ class ShopSheet {
         }
         if (aline.isNotEmpty) arLines.add(aline);
         for (var k = 0; k < arLines.length; k++) {
-          y -= smallMm * 1.55;
+          y -= smallMm * 1.8;
           doc.text(
             k == 0 ? '${i + 1}. ${arLines[k]}' : arLines[k],
             x: x + notesW - smallMm * 2.4,
@@ -782,13 +786,38 @@ void drawTitleBlock(
     // The label sits under the band's top line and the value on the band's
     // floor. A DXF height is a capital height, so a 2.5 mm word needs about
     // 3.3 mm of line: at the old offsets the value hung into the band below.
-    doc.text(
-      label,
-      x: cx + t * 0.6,
-      y: top - t * 0.35,
-      heightMm: t,
-      layer: DxfLayers.title,
-    );
+    //
+    // A DXF text is one string in one font, so "المشروع / PROJECT" cannot be
+    // one entity: a CAD viewer draws it in a single font and the Arabic comes
+    // out as boxes, while a renderer that splits the string places the two
+    // halves on top of each other. The two halves are two texts, one at each
+    // end of the cell, and each is correct on its own.
+    final parts = label.split(' / ');
+    if (parts.length == 2) {
+      doc.text(
+        parts[0],
+        x: cx + cw - t * 0.5,
+        y: top - t * 0.35,
+        heightMm: t * 0.8,
+        layer: DxfLayers.title,
+        align: DxfAlign.right,
+      );
+      doc.text(
+        parts[1],
+        x: cx + t * 0.5,
+        y: top - t * 0.35,
+        heightMm: t * 0.8,
+        layer: DxfLayers.title,
+      );
+    } else {
+      doc.text(
+        label,
+        x: cx + t * 0.6,
+        y: top - t * 0.35,
+        heightMm: t,
+        layer: DxfLayers.title,
+      );
+    }
     doc.text(
       value,
       x: cx + t * 0.6,
@@ -800,19 +829,22 @@ void drawTitleBlock(
     doc.line(cx + cw, top, cx + cw, top - bandH, layer: DxfLayers.title);
   }
 
+  // The logo column is in the top band only. Every band under it runs to the
+  // sheet edge: stopping at the logo's edge left the DATE and REV cells 14 mm
+  // wide, and a 14 mm cell cannot hold its label and its value.
   final right = 1.0 - logoW / width;
   cell(1, 0, 0.55, 'المشروع / PROJECT', projectName);
   cell(1, 0.55, right, 'المالك / OWNER', isDemo ? '—' : projectName);
-  cell(2, 0, right, 'اسم اللوحة / SHEET', '$number   $title');
+  cell(2, 0, 1.0, 'اسم اللوحة / SHEET', '$number   $title');
   cell(3, 0, 0.34, 'الراسم / DRAWN', kAppName);
   cell(3, 0.34, 0.67, 'المراجع / CHECKED', '—');
-  cell(3, 0.67, right, 'التاريخ / DATE', stamp);
+  cell(3, 0.67, 1.0, 'التاريخ / DATE', stamp);
   cell(4, 0, 0.34, 'مقياس الرسم / SCALE',
       notToScale ? 'N.T.S.' : '1:${drawingScale ?? scale}');
   cell(4, 0.34, 0.67, 'رقم اللوحة / SHEET No.', number);
-  cell(4, 0.67, right, 'الإصدار / REV', revision);
+  cell(4, 0.67, 1.0, 'الإصدار / REV', revision);
   cell(5, 0, 0.5, 'الكود / CODE', 'ECP 203-2025');
-  cell(5, 0.5, right, 'المقاس / SIZE', paper.label);
+  cell(5, 0.5, 1.0, 'المقاس / SIZE', paper.label);
 }
 
 /// A scale bar: the printed scale drawn, not only written.
