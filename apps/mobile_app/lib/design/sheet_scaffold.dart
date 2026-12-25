@@ -362,10 +362,10 @@ class SheetTopBar extends StatelessWidget {
                 IconButtonTheme(
                       data: IconButtonThemeData(
                         style: IconButton.styleFrom(
-                          minimumSize: const Size(34, 34),
+                          minimumSize: const Size(28, 34),
                           padding: EdgeInsets.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          iconSize: 18,
+                          iconSize: 16,
                           // An action reads as an action. At the default
                           // onSurface variant these two sat at a third of the
                           // title's contrast and read as disabled buttons
@@ -1512,7 +1512,7 @@ class SheetBarActions extends StatelessWidget {
               onPressed: onMenu,
               icon: Icon(Icons.menu, size: 16, color: p.ink),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 34),
               tooltip: tr('Modules'),
             ),
           ),
@@ -1572,7 +1572,7 @@ class SheetBarActions extends StatelessWidget {
               color: p.ink,
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            constraints: const BoxConstraints(minWidth: 30, minHeight: 32),
             tooltip: tr('Theme'),
           ),
         ),
@@ -1581,8 +1581,8 @@ class SheetBarActions extends StatelessWidget {
             onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 30,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
