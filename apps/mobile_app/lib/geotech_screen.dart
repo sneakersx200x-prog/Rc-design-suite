@@ -364,15 +364,42 @@ class _GeotechScreenState extends State<GeotechScreen> {
   /// True while the soil on the screen is the sample, not his site.
   bool get _sample => soilIsSample(_holes);
 
+  /// The bottom of the deepest recorded layer, m. Zero where nothing is
+  /// recorded.
+  double get _layersEndM => _holes.isEmpty
+      ? 0
+      : _holes
+            .expand((b) => b.layers)
+            .fold<double>(0, (a, l) => l.toM > a ? l.toM : a);
+
+  /// True where the founding level falls on no recorded layer at all: below
+  /// the last one, or inside a gap between two.
+  ///
+  /// The absence of a record is not a record of good ground. This used to fall
+  /// through to the automatic recommendation, which read the missing layer as
+  /// "no weak layer here" and answered with a footing type and a capacity.
+  bool get _noLayerAtFounding =>
+      _holes.isNotEmpty &&
+      !_sample &&
+      _founding > 0 &&
+      _holes.every((b) => b.layerAt(_founding) == null);
+
   /// The one thing standing between him and a recommendation, in the order the
   /// gates run. The sentence above the sheet and the card below it read the
   /// same getter, so neither can name a reason the other does not have.
   String get _refusalCause => _noHoles
-      ? kNoSoilRefusalAr
+      ? (isArabic ? kNoSoilRefusalAr : kNoSoilRefusalEn)
       : _sample
-      ? kSampleSoilRefusalAr
+      ? (isArabic ? kSampleSoilRefusalAr : kSampleSoilRefusalEn)
       : _founding <= 0
-      ? kNoFoundingRefusalAr
+      ? (isArabic ? kNoFoundingRefusalAr : kNoFoundingRefusalEn)
+      : _noLayerAtFounding
+      ? noLayerAtFoundingRefusal(
+          arabic: isArabic,
+          foundingDepthM: _founding,
+          layersEndM: _layersEndM,
+          inGap: _founding < _layersEndM,
+        )
       : '';
 
   FoundationRecommendation? get _recommendation => recommendFoundation(
@@ -459,7 +486,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
         ),
         const SizedBox(height: MSpace.sm),
         Text(
-          isolateRuns(r?.caveat ?? _refusalCause),
+          isolateRuns(r?.caveatIn(arabic: isArabic) ?? _refusalCause),
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.6),
         ),
@@ -701,7 +728,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
           ),
         ],
-        if (layerDisagreementNotes(_holes) case final disagreements
+        if (layerDisagreementNotesIn(_holes, arabic: isArabic)
+            case final disagreements
             when disagreements.isNotEmpty) ...[
           const SizedBox(height: MSpace.md),
           Container(
@@ -806,6 +834,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
             p: p,
             noHoles: _noHoles,
             noFounding: !_noHoles && !_sample && _founding <= 0,
+            noLayer: _noLayerAtFounding,
+            founding: _founding,
+            layersEnd: _layersEndM,
             onClear: _sample ? _clearSample : null,
           ),
           const SizedBox(height: MSpace.lg),
@@ -831,7 +862,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
-                      isolateRuns(r.assumptionLine),
+                      isolateRuns(r.assumptionLineIn(arabic: isArabic)),
                       style: MTypeSheet.of(context).item
                           .copyWith(color: p.review, height: 1.5),
                     ),
@@ -839,19 +870,19 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 Text(
                   '${tr('Design pressure')} '
                   '${_fig(_bearing.qAllKpa.toStringAsFixed(0), 'kPa')} — '
-                  '${isolateRuns(_bearing.note)}',
+                  '${isolateRuns(_bearing.noteIn(arabic: isArabic))}',
                   style: MTypeSheet.of(context).item
                       .copyWith(color: p.inkSoft, height: 1.5),
                 ),
                 const SizedBox(height: MSpace.sm),
                 for (final reason in r.reasons) ...[
                   Text(
-                    isolateRuns(reason.text),
+                    isolateRuns(reason.textIn(arabic: isArabic)),
                     style: MTypeSheet.of(context).item
                         .copyWith(color: p.ink, height: 1.5),
                   ),
                   Text(
-                    isolateRuns(reason.source),
+                    isolateRuns(reason.sourceIn(arabic: isArabic)),
                     style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
                   ),
                   const SizedBox(height: MSpace.sm),
@@ -931,7 +962,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
-                '• ${isolateRuns(rej.text)}',
+                '• ${isolateRuns(rej.textIn(arabic: isArabic))}',
                 style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
               ),
             ),
@@ -1129,7 +1160,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 const SizedBox(height: MSpace.sm),
                 // The basis is the line above; the engine also carries it in
                 // its notes, and printing it twice read as two findings.
-                for (final n in pile.notes)
+                for (final n in pile.notesIn(arabic: isArabic))
                   if (n != kPileBasis)
                     Text(
                       '• ${isolateRuns(n)}',
@@ -1202,7 +1233,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
                       const SizedBox(height: 4),
                       Text(
                         isolateRuns(
-                          g.bearingLayerAr == kNoBearingLayerAr
+                          _bearingLayerName(g) ==
+                              kNoBearingLayerIn(arabic: isArabic)
                               ? '${tr('The pile tip is inside no layer')} · '
                                     '${tr('the longest in the borehole')} '
                                     '${_fig(g.maxLengthM.toStringAsFixed(1), tr('m'))}'
@@ -1649,7 +1681,8 @@ class _LayerRow extends StatelessWidget {
                         .copyWith(color: p.fail, height: 1.5),
                   ),
                   TextSpan(
-                    text: ' — ${note.explanation}',
+                    text: ' — '
+                        '${isArabic ? note.explanation : note.explanationEn}',
                     style: MTypeSheet.of(context).meta
                         .copyWith(color: p.muted, height: 1.5),
                   ),
@@ -1716,12 +1749,12 @@ class _PileCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    info.construction,
+                    info.constructionIn(arabic: isArabic),
                     style: MTypeSheet.of(context).meta
                         .copyWith(color: p.inkSoft, height: 1.4),
                   ),
                   Text(
-                    info.useAr,
+                    info.useIn(arabic: isArabic),
                     style: MTypeSheet.of(context).meta
                         .copyWith(color: p.muted, height: 1.4),
                   ),
@@ -1974,8 +2007,17 @@ class _RefusalCard extends StatelessWidget {
     required this.p,
     this.noHoles = false,
     this.noFounding = false,
+    this.noLayer = false,
+    this.founding = 0,
+    this.layersEnd = 0,
     this.onClear,
   });
+
+  /// True where the level falls on no recorded layer: below the last one or in
+  /// a gap. The card says so, and says the automatic answer is withheld.
+  final bool noLayer;
+  final double founding;
+  final double layersEnd;
 
   final SheetPalette p;
 
@@ -2010,6 +2052,10 @@ class _RefusalCard extends StatelessWidget {
                 ? tr('No boreholes - add yours')
                 : noFounding
                 ? tr('The founding level is not entered')
+                : noLayer
+                ? (isArabic
+                      ? 'مفيش طبقة عند منسوب التأسيس'
+                      : 'No layer at the founding level')
                 : tr(
                     'The layers are still the sample - edit a layer or add '
                     'your borehole',
@@ -2027,8 +2073,15 @@ class _RefusalCard extends StatelessWidget {
                       'report, and only then does the design start.',
                     )
                   : noFounding
-                  ? kNoFoundingRefusalAr
-                  : kSampleSoilRefusalAr,
+                  ? (isArabic ? kNoFoundingRefusalAr : kNoFoundingRefusalEn)
+                  : noLayer
+                  ? noLayerAtFoundingRefusal(
+                      arabic: isArabic,
+                      foundingDepthM: founding,
+                      layersEndM: layersEnd,
+                      inGap: founding < layersEnd,
+                    )
+                  : (isArabic ? kSampleSoilRefusalAr : kSampleSoilRefusalEn),
             ),
             style: MTypeSheet.of(context).item
                 .copyWith(color: p.ink, height: 1.5),

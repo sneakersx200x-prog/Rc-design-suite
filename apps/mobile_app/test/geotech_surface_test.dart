@@ -97,7 +97,16 @@ void main() {
           .map((t) => t.data ?? '')
           .join('\n'),
     );
-    expect(texts, contains(plain(r.caveat)));
+    // The screen draws the caveat in the language it is being read in, so the
+    // test asserts that one and that the other is absent: a screen that drew
+    // both, or the wrong one, would pass a contains on either alone.
+    final arabic = AppState.instance.language == 'ar';
+    expect(texts, contains(plain(arabic ? r.caveat : r.caveatEn)));
+    expect(
+      texts,
+      isNot(contains(plain(arabic ? r.caveatEn : r.caveat))),
+      reason: 'the caveat of the other language was drawn too',
+    );
     // The project's debounced save has to land before the test ends.
     await tester.pump(const Duration(seconds: 1));
     // The assumption line is NOT checked here: driving the screen into that
