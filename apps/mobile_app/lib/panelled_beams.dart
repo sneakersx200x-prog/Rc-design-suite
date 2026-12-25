@@ -392,8 +392,9 @@ class PerimeterBeamDesign {
   /// The larger of the moment's steel and the minimum below.
   final double asMm2;
   final double asFromMomentMm2;
-  /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the printed
-  /// minimum is the 0.1 percent of 4-2-1-2-4 p.4-5 below, which is lower.
+  /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the clause
+  /// that asks for a minimum steel ratio is 4-2-1-2-4(c) p.4-5, and the ratio
+  /// printed there is lower than this one.
   final double asMinMm2;
   /// AS8's max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, PRACTICE: no printed clause
   /// for a beam's minimum steel has been read.
