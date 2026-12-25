@@ -938,34 +938,38 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
     // One sheet per floor: a column is built floor by floor, and the bars are
     // the ones the group that floor falls in was designed with.
     for (var floor = 1; floor <= model.floors; floor++)
-      (
-        number: floor == 1
-            ? 'S-05'
-            : 'S-05${String.fromCharCode(96 + floor - 1)}',
-        title: 'COLUMNS - FLOOR $floor',
-        sheet: columnStoreySheet(
-          sheetNumber: floor == 1
+      if (columnStoreyHasDetails(columns, floor, columns.config.floorsPerGroup))
+        (
+          number: floor == 1
               ? 'S-05'
               : 'S-05${String.fromCharCode(96 + floor - 1)}',
-          model: model,
-          columns: columns,
-          // The grades the columns were designed with: a shop sheet drawn on a
-          // config without them prints bars for a section nobody designed.
-          config: ColumnsConfig(
-            fcu: columns.config.fcu,
-            fy: columns.config.fy,
-            coverMm: columnCoverMm,
+          title: 'COLUMNS - FLOOR $floor',
+          sheet: columnStoreySheet(
+            sheetNumber: floor == 1
+                ? 'S-05'
+                : 'S-05${String.fromCharCode(96 + floor - 1)}',
+            model: model,
+            columns: columns,
+            // The grades the columns were designed with: a shop sheet drawn on a
+            // config without them prints bars for a section nobody designed.
+            config: ColumnsConfig(
+              fcu: columns.config.fcu,
+              fy: columns.config.fy,
+              coverMm: columnCoverMm,
+            ),
+            projectName: projectName,
+            levelNote: levelFor(
+              'FFL floor $floor',
+              levels?.storeyLevelM(floor),
+            ),
+            coverNote: coverFor('column'),
+            storey: floor,
+            storeyNote: 'floor to floor ${model.storeyHeightM} m',
+            revision: revision,
+            date: date,
+            isDemo: isDemo,
           ),
-          projectName: projectName,
-          levelNote: levelFor('FFL floor $floor', levels?.storeyLevelM(floor)),
-          coverNote: coverFor('column'),
-          storey: floor,
-          storeyNote: 'floor to floor ${model.storeyHeightM} m',
-          revision: revision,
-          date: date,
-          isDemo: isDemo,
         ),
-      ),
     (
       number: 'S-06',
       title: 'BEAM FRAME PLAN',
@@ -1591,6 +1595,19 @@ DxfDocument footingDetailsSheet({
 /// steel change with the storey, the bars lap above each floor, and the men on
 /// site work one floor at a time. So the sheet is one storey - its elevation at
 /// the storey's own height, its section, its bars, and the lap zone at its head.
+/// Whether a storey has any column group to draw. A floor whose group is not
+/// in the design produces no sheet at all, rather than a page with a title
+/// block, a schedule and an empty drawing area.
+bool columnStoreyHasDetails(
+  ColumnsDesign columns,
+  int storey,
+  int floorsPerGroup,
+) {
+  final perGroup = floorsPerGroup <= 0 ? 1 : floorsPerGroup;
+  final band = 'G${((storey - 1) ~/ perGroup) + 1}';
+  return columns.groups.any((g) => g.code.endsWith('-$band'));
+}
+
 DxfDocument columnStoreySheet({
   String sheetNumber = 'S-05',
   required BuildingModel model,
@@ -1710,10 +1727,14 @@ DxfDocument columnStoreySheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
-  final perRow = math.min(2, list.length);
+  // A page with no detail on it is not a page: the caller asks
+  // columnStoreyPageHasDetails() before it builds one, and this guard is the
+  // second line - a division by an empty list is how the guard test fell over
+  // three times, and a number is cheaper than a crash.
+  final perRow = list.isEmpty ? 1 : math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
-  final cellH =
-      (area.y1 - area.y0 - sheet.textMm * 12) / (list.length / perRow).ceil();
+  final cellRows = list.isEmpty ? 1 : (list.length / perRow).ceil();
+  final cellH = (area.y1 - area.y0 - sheet.textMm * 12) / cellRows;
 
   for (var i = 0; i < list.length; i++) {
     final g = list[i];

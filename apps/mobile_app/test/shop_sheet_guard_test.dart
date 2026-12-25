@@ -121,4 +121,28 @@ void main() {
       );
     }
   });
+
+  test('a storey with no column group gets no sheet at all', () {
+    final columns = convergeColumns(model).design;
+    // A floor past the designed groups has nothing to draw, so the set must
+    // not carry a page for it: a page with a title block and an empty drawing
+    // area is the defect the guard test fell over on, three times.
+    final beyond = model.floors + 3;
+    expect(
+      columnStoreyHasDetails(columns, beyond, columns.config.floorsPerGroup),
+      isFalse,
+      reason: 'floor $beyond has no group, so it must not ask for a sheet',
+    );
+    final numbers = set().map((s) => s.number).toList();
+    expect(
+      numbers.where((n) => n.startsWith('S-05') && n.length > 4).length,
+      lessThanOrEqualTo(model.floors),
+      reason: 'one sheet per floor at most: $numbers',
+    );
+    expect(
+      numbers.toSet().length,
+      numbers.length,
+      reason: 'two sheets share a number: $numbers',
+    );
+  });
 }
