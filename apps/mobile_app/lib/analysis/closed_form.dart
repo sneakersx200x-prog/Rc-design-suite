@@ -48,6 +48,11 @@ ClosedFormCheck? closedFormCheck(
   ShapeLoad load,
   LineSolution solved,
 ) {
+  // A formula is written for one support arrangement. With the supports moved,
+  // the engine's answer is for a different structure, and comparing it to the
+  // formula would report a failure that belongs to the comparison, not to the
+  // engine. No closed form is claimed here.
+  if (shape.supportsChanged) return null;
   final l = shape.model.memberLength(shape.path.first);
   final isPoint = load.kind == LoadKind.point;
   final isUniform = load.kind == LoadKind.uniform;

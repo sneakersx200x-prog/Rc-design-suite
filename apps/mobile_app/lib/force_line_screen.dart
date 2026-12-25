@@ -757,7 +757,9 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         const SizedBox(height: 6),
         Text(
           tr(
-            'No closed form on this screen covers this shape with this load, so nothing is claimed here. The engine is held by its own reference tests: the simple beam, the cantilever, the fixed-ended beam, two and three equal spans, and the reference triangle of an influence line.',
+            shape.supportsChanged
+                ? 'No closed form for this support arrangement, so the engine is not cross-checked here. The formula on this screen is written for the supports the shape ships with.'
+                : 'No closed form on this screen covers this shape with this load, so nothing is claimed here. The engine is held by its own reference tests: the simple beam, the cantilever, the fixed-ended beam, two and three equal spans, and the reference triangle of an influence line.',
           ),
           style: t.unit.copyWith(height: 1.45),
         ),

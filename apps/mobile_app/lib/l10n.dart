@@ -2481,6 +2481,7 @@ const Map<String, String> _ar = {
   // wall on the app's own numbers.
   'No wall is drawn: the project has not entered {0}.':
       'مفيش حيطة مرسومة: المشروع مادخلش {0}.',
+  'No closed form for this support arrangement, so the engine is not cross-checked here. The formula on this screen is written for the supports the shape ships with.': 'مفيش صيغة مقفولة لترتيب الركائز ده، فالمحرك مش متقاطَع عليه هنا. الصيغة اللي على الشاشة مكتوبة لركائز الشكل زي ما هو جاي.',
   'N is zero everywhere: this line carries no axial load, so there is no axial diagram to draw.': 'قوة النون صفر على طول الخط: مفيش حمل محوري مطبق، فمفيش رسمة محورية تترسم.',
   'Q is zero everywhere: this line carries no transverse load, so there is no shear diagram to draw.':
       'قوة القص صفر على طول الخط: مفيش حمل عرضي مطبق، فمفيش رسمة قص تترسم.',

@@ -25,6 +25,7 @@ class LineShape {
     required this.sectionMember,
     required this.sectionM,
     required this.isTruss,
+    this.supportsChanged = false,
   });
 
   final LineShapeKind kind;
@@ -36,6 +37,12 @@ class LineShape {
   final int sectionMember;
   final double sectionM;
   final bool isTruss;
+
+  /// Whether the reader has moved a support away from the arrangement the
+  /// shape ships with. A closed-form answer is written for one arrangement, and
+  /// comparing the engine to it under a different one reports a disagreement
+  /// that is the formula's, not the engine's.
+  final bool supportsChanged;
 
   double get totalLengthM =>
       path.fold(0.0, (a, m) => a + model.memberLength(m));
@@ -66,6 +73,7 @@ class LineShape {
     sectionMember: sectionMember,
     sectionM: sectionM,
     isTruss: isTruss,
+    supportsChanged: true,
   );
 }
 

@@ -97,6 +97,13 @@ void main() {
       reason: 'a fixed-fixed span does not carry PL/4 at midspan',
     );
 
+    // And the check block does not claim a verdict: the formula it carries is
+    // written for a pin and a roller, and this is another structure. A
+    // disagreement here would be the formula's, reported as the engine's.
+    expect(find.textContaining('No closed form for this support arrangement'), findsWidgets);
+    expect(find.textContaining('DISAGREES'), findsNothing);
+    expect(find.textContaining('AGREES'), findsNothing);
+
     // Both ends free: nothing resists the beam. The screen says so and prints
     // no numbers at all.
     await setSupport(0, 'Free');
