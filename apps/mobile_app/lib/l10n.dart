@@ -2831,6 +2831,7 @@ const Map<String, String> _ar = {
   'The position shown is where the trolley (its first axle) gives the value, not where the section is - the section is fixed at {0} m.': 'الموضع المكتوب هو موضع العربية (المحور الأول) اللي بيدي القيمة، مش موضع المقطع — المقطع ثابت عند {0} m.',
   'Verification: linear superposition on the moment influence line, and the influence line itself is checked by a closed solution (simple beam: M = PL/4) and by equilibrium - the value here inherits that.': 'طريقة التحقق: تركيب خطي على خط تأثير العزم، وخط التأثير نفسه متحقق بحل مغلق (كمرة بسيطة: M = PL/4) وبالاتزان — القيمة هنا بتورث تحققه.',
   'Support {0}': 'الركيزة {0}',
+  'degree of indeterminacy': 'درجة عدم التحديد',
   'a written closed solution (P/sinθ and P) + equilibrium at every joint':
       'حل مغلق مكتوب (P/sinθ وP) + اتزان كل عقدة',
 };
@@ -2881,6 +2882,15 @@ bool get isArabic => AppState.instance.language == 'ar';
 const Map<String, String> translations = _ar;
 
 String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
+
+/// The one place a two-language pair is chosen for a sentence the dictionary
+/// cannot hold: one the engine builds with its own numbers inside it.
+///
+/// The twin is written beside the sentence, never as a fragment of it, so a
+/// screen set to English never draws an Arabic judgement inside an English
+/// line. A test walks every call and refuses a pair whose halves are not one
+/// sentence each.
+String pickText(String ar, String en) => isArabic ? ar : en;
 
 /// A hyphenated number inside an Arabic line, kept in one left-to-right run.
 ///

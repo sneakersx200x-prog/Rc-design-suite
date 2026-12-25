@@ -902,9 +902,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            free?.error != null
-                ? trf('Rejected: {0}', [free!.error!])
-                : stability.message,
+            free?.error ?? stability.message,
             style: TextStyle(
               color: (free?.error != null || stability.state != 'determinate')
                   ? p.error
@@ -921,9 +919,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 formula: 'm + r − 2j',
                 subst: '${stability.m} + ${stability.r} − ${stability.dof}',
                 result: '${stability.m + stability.r - stability.dof}',
-                source:
-                    'degree of indeterminacy - counting the members, the '
-                    'reactions and the joints',
+                source: tr('degree of indeterminacy'),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
