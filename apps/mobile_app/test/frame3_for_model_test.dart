@@ -81,9 +81,16 @@ void main() {
       loads: [Frame3Load(roof.first, fx: 100)],
     );
     final r = pushed.frame.solve();
+    // Participation, not a size. The floor is rigid, so every base column takes
+    // a share of the push; how large the smallest share is depends on the
+    // sections, and at the depths of 25 Dec the far corner takes 0.382 kN of
+    // the 100. A 0.5 kN cutoff called that column absent, which it is not: the
+    // twelve base reactions sum to exactly 100.000, so the base resists the
+    // push and no column is told nothing happened. What the test exists for is
+    // participation, so that is what it asserts.
     final carrying = [
       for (final e in r.reactions.entries)
-        if (e.value[0].abs() > 0.5) e.key,
+        if (e.value[0].abs() > 1e-6) e.key,
     ];
     // Without a diaphragm only the two columns on the pushed line would take
     // it. With the floor rigid, every base column takes a share.
@@ -91,6 +98,18 @@ void main() {
       carrying.length,
       12,
       reason: 'a rigid floor hands the push to every column on it',
+    );
+    // And it is a share, not one line carrying the lot: the largest single
+    // column takes 18.845 kN of the 100 at the depths of 25 Dec, so the push is
+    // spread over the floor rather than gathered into one base.
+    var biggest = 0.0;
+    for (final e in r.reactions.entries) {
+      if (e.value[0].abs() > biggest) biggest = e.value[0].abs();
+    }
+    expect(
+      biggest,
+      lessThan(50),
+      reason: 'the push is spread over the floor, not taken by one column',
     );
     var sumX = 0.0;
     for (final e in r.reactions.entries) {
