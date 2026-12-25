@@ -5,7 +5,10 @@
 // a price, because a building also buys the laps, the anchorage at every
 // terminating bar, and the waste on the site. The sheet's own bill is 22.43 t
 // on this building (its BOQ cell E32, from `stl_gross`) against the schedule's
-// designed 12.07 t, and the gap is exactly those three parts.
+// designed 12.07 t. That 10.4 t gap is not laps, anchorage and waste: those
+// three come to about 2.7 t here. The rest is the slab mesh - the sheet carries
+// full mesh both ways and the app's slab rows do not, so the two totals are not
+// the same quantity and neither can be derived from the other.
 //
 // So this file splits the total into the parts and says, for each, what it is
 // computed from. A part that cannot be computed from what the tree holds is
