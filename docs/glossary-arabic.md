@@ -125,3 +125,39 @@ The site-layout screen (`layout_screen.dart`, `layout_engine.dart`) is written
 against this glossary. The other modules follow as their reasons are
 translated; until a module is done, its reasons still print English and this
 file does not claim otherwise.
+
+## Checks on the Arabic, and what they cannot see
+
+`test/l10n_keys_test.dart` asserts every `tr('...')` literal has an Arabic
+entry. `test/l10n_schedule_notes_test.dart` walks the schedule page's own
+elements. `test/l10n_slot_arity_test.dart` reads every `trf` call site and
+asserts the literal's `{n}` slots match the arguments passed.
+
+The arity check catches **a value with nowhere to go** - a number the code
+computed that the sentence never prints. `column_screen.dart:1513` passed the
+tie count to a three-slot sentence for as long as that sentence existed.
+
+It cannot catch **a value in the wrong place**. "three flights of {0} with {1}
+half landings" had two slots and two arguments; the arity was right and the
+meaning was wrong, because `stair_space.dart:791` passes a half-landing length
+in metres into a slot the English described as a count. The Arabic translated
+the English faithfully and inherited the bug. Nothing that reads only the
+dictionary or only the arity can see that.
+
+Recorded wrong-noun instances, with their call sites:
+
+| sentence | slot holds | call site |
+| --- | --- | --- |
+| `three flights of {0} with a {1} landing` | half-landing length, m | `stair_space.dart:791` |
+
+### Proposal: typed slots
+
+A slot carries its kind in the literal - `{1:length_m}`, `{0:count}` - and the
+call site must pass a value of that kind. That is what would have caught the
+stair row on the day it was written, and it is the only shape found so far that
+no check reads.
+
+Cost: 362 distinct literals in `lib/l10n.dart` would have to be annotated, and
+every `trf` call site checked against them. Not a change to make at the end of a
+day; it belongs in its own pass with the same green-tests-per-commit discipline
+as the proofread.
