@@ -16,12 +16,23 @@ void main() {
     final offenders = <String>[];
     for (final e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
-      final text = e.readAsStringSync();
+      final lines = e.readAsStringSync().split('\n');
       // Chapter 4 is cited as 4-x; the fire clauses of chapter two read
       // 2-4-4-3, so a bare 4-4 after a digit is a different clause and not a
       // dead one. The look-behind is what keeps this test off those.
-      for (final m in RegExp(r'(?<![0-9-])4-4-\d[0-9-]*').allMatches(text)) {
-        offenders.add('${e.path}: ${m.group(0)}');
+      for (var i = 0; i < lines.length; i++) {
+        // A line that quotes the edition's own numbering is not a citation.
+        // The slab guide records one: the print carries «4-4-7-6» on p.6-76, a
+        // page of chapter six, and its note says so. That is a fact about the
+        // book, not a claim to authority, so it is marked and skipped: a
+        // citation is dead when the file asks a reader to go and read it.
+        if (lines[i].contains('PRINT-ANOMALY')) continue;
+        final m = RegExp(
+          r'(?<![0-9-])4-4-\d[0-9-]*',
+        ).allMatches(lines[i]);
+        for (final hit in m) {
+          offenders.add('${e.path}:${i + 1}: ${hit.group(0)}');
+        }
       }
     }
     expect(offenders, isEmpty, reason: 'clauses that do not exist: $offenders');

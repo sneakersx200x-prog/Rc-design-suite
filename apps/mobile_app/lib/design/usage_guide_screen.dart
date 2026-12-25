@@ -5,6 +5,8 @@
 // right: a page nobody can push is a page that does not exist.
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
+
 import 'sheet_scaffold.dart';
 import 'usage_guide.dart';
 
@@ -53,6 +55,21 @@ class UsageGuideScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // The gap, said where a reader meets it: the guides are written
+              // in Arabic, and an English-mode screen shows them in Arabic
+              // rather than in a second English copy that would go stale on its
+              // own. One line, in the reader's language, instead of forty
+              // paragraphs nobody maintains.
+              Text(
+                pickText(
+                  'الدليل ده مكتوب بالعربي، ووضع الإنجليزية بيعرضه عربي لحد ما '
+                  'يتكتب بالإنجليزي.',
+                  'This guide is written in Arabic; in English mode it still '
+                  'reads Arabic until an English pass is written.',
+                ),
+                style: style(9, muted),
+              ),
+              const SizedBox(height: 6),
               Text(guide.subtitle, style: style(9.5, muted)),
               const SizedBox(height: 6),
               Text(

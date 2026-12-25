@@ -78,6 +78,7 @@ class _ModulesPageState extends State<ModulesPage> {
                         '$built / ${kNavCatalogue.length}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
                           fontSize: 9,
                           letterSpacing: 1.2,
                           fontWeight: FontWeight.w700,
@@ -163,6 +164,7 @@ class _GroupHeader extends StatelessWidget {
           '$count',
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9,
             fontWeight: FontWeight.w700,
             color: p.mutedDeep,
@@ -277,6 +279,7 @@ class _ModuleCard extends StatelessWidget {
                       tr('planned'),
                       style: TextStyle(
                         fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 8,
                         letterSpacing: 0.6,
                         fontWeight: FontWeight.w700,

@@ -57,6 +57,18 @@ Project fullFixtureProject({
   p.setValue('cover', 'footing', 50);
   p.setValue('cover', 'fireHours', fireHours);
   p.setValue('cover', 'slabThickness', 140);
+  // A borehole, because a project with none draws the geotech screen's refusal
+  // and nothing else: the recommendation, the layer table and the pile rows are
+  // never rendered, so a render test of that screen measures an empty page and
+  // reports it clean.
+  p.setValue(
+    'geotech',
+    'state',
+    '{"holes":[{"id":"BH-1","x":0,"y":0,"gwt":4,"groundLevel":12,'
+        '"layers":[{"from":0,"to":6,"kind":4,"cu":80,"gamma":18},'
+        '{"from":6,"to":15,"kind":1,"spt":20,"phi":32,"gamma":19}]}],'
+        '"founding":2,"qAll":150,"pileDiameterMm":600,"pileLengthM":15}',
+  );
   return p;
 }
 
