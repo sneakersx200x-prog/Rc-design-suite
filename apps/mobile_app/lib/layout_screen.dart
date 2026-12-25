@@ -1038,7 +1038,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         _metric(
           tr('Slab min'),
           '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm',
-          '${tr('slab engine')} · cl 6-2-1-2-1 item 3 (p.6-4) · ${tr('static loads')}',
+          '${tr('slab engine')} · ${tr('cl 6-2-1-2-1 item 3 (p.6-4)')} · ${tr('static loads')}',
         ),
       ],
     );
