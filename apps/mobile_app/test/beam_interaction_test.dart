@@ -60,11 +60,15 @@ void main() {
             : 1.1 / inputs.fy) *
         design.widthMm *
         design.dBottomMm;
-    expect(byHand, closeTo(351.9973248466794, 1e-6));
-    // The engine's floor is the clause's three parts, read at the steel the
-    // project holds: fy 400 is deformed, so the percentage floor is 0.15 per
-    // cent of A_c and not the mild 0.25, and on this section it is 271.5 -
-    // under Eq [4-9], which therefore governs again.
+    // The section this fixture designs to, stated so a design change fails
+    // here with its cause instead of in three unrelated literals below. It was
+    // 250 x 500 at d 457 until redistribution lowered the moment the depth
+    // search is sized on; 250 x 450 at d 407 is what the engine chooses now.
+    expect(design.widthMm, 250);
+    expect(design.depthMm, 450);
+    expect(design.dBottomMm, 407);
+    // 0.225 sqrt(30)/400 x 250 x 407. The old section gave 351.997.
+    expect(byHand, closeTo(313.48558252209745, 1e-6));
     final clause = beamAsMinMm2(
       widthMm: design.widthMm,
       effectiveDepthMm: design.dBottomMm,
@@ -76,13 +80,15 @@ void main() {
       flangeThicknessMm: inputs.flangeThicknessMm,
       mildSteel: inputs.mildSteel,
     );
-    // A_c = 250*500 + (650-250)*140 = 181000 mm2, so 0.15 percent is 271.5.
-    // The floor is Eq [4-9] here at 351.997. With the mild stand-in it was
-    // 452.5 - the difference is the steel type, and the project states one.
-    expect(clause.acMm2, closeTo(181000, 1e-9));
+    // A_c = 250*450 + (650-250)*140 = 168500 mm2. The project states fy 400,
+    // so the percentage floor is the deformed 0.15 per cent: 252.75, under
+    // Eq [4-9] at 313.486, which therefore governs. With the mild stand-in the
+    // floor was 421.25 and it governed instead; the difference is the steel
+    // type, and the project states one.
+    expect(clause.acMm2, closeTo(168500, 1e-9));
     expect(clause.percent, 0.15);
     expect(clause.governing, 'mu_min b d');
-    expect(clause.percentFloorMm2, closeTo(271.5, 1e-9));
+    expect(clause.percentFloorMm2, closeTo(252.75, 1e-9));
     expect(clause.mm2, closeTo(byHand, 1e-6));
     expect(curve.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(design.asMinMm2, closeTo(clause.mm2, 1e-6));
