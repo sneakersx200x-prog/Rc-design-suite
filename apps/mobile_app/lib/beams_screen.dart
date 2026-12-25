@@ -56,23 +56,44 @@ class _BeamsScreenState extends State<BeamsScreen> {
     loads: loads,
   );
 
+  /// Every line designed, once.
+  ///
+  /// This list was built inside `build`, so every rebuild of the screen ran the
+  /// continuous-beam analysis and the steel design for every line in the
+  /// building again: the first frame cost 328 ms and a language switch, a theme
+  /// switch or any revision bump paid it again. The model this screen designs
+  /// is the one it was opened with, so the answer only changes when the fire
+  /// period does; the list is kept and handed back.
+  List<BeamVerdictResult>? _verdictCache;
+  double? _verdictFirePeriod;
+
+  List<BeamVerdictResult> _verdicts() {
+    final fire = AppState.instance.beamFirePeriodHours;
+    final cached = _verdictCache;
+    if (cached != null && _verdictFirePeriod == fire) return cached;
+    final list = [
+      for (final line in model.beamLines)
+        if (designBeamLineWithLoads(
+              model,
+              line,
+              columnWidthM: model.columnSideM,
+              firePeriodHours: fire,
+            )
+            case final d?)
+          beamVerdictOf(d),
+    ];
+    _verdictFirePeriod = fire;
+    _verdictCache = list;
+    return list;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     final lines = model.beamLines;
     // One verdict for the sheet, from the worst line: a screen that says PASS
     // while one beam cannot be designed is the defect this fixes.
-    final verdicts = [
-      for (final line in lines)
-        if (designBeamLineWithLoads(
-              model,
-              line,
-              columnWidthM: model.columnSideM,
-              firePeriodHours: AppState.instance.beamFirePeriodHours,
-            )
-            case final d?)
-          beamVerdictOf(d),
-    ];
+    final verdicts = _verdicts();
     final worst = verdicts.isEmpty
         ? null
         : verdicts.reduce(
