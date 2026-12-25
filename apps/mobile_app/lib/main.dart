@@ -305,11 +305,12 @@ Widget _dashboard() {
   // showed a footing set designed on a 250 kPa sample beside a board that had
   // no footings in it at all. A demo that needs a sample says it is a demo;
   // these two never disagree.
-  final design = footingsForModel(
+  final footingDesign = footingsForModel(
     model,
     config: footingsConfigFromAppState(),
     lateralCases: AppState.instance.lateralCasesForFrame,
-  ).results;
+  );
+  final design = footingDesign.results;
   double sum(double Function(FootingResult) of) =>
       design.fold(0.0, (a, r) => a + of(r));
   final steelByElement = <String, double>{};
@@ -329,6 +330,7 @@ Widget _dashboard() {
     formworkM2: sum((r) => r.formworkM2),
     footings: design.length,
     checks: _dashChecks(design),
+    checksNote: footingDesign.refusal,
     plan: _dashPlan(),
     projectLabel: _dashLabel(),
     floors: model.floors,
