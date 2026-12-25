@@ -3373,17 +3373,18 @@ String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
 /// sentence each.
 String pickText(String ar, String en) => isArabic ? ar : en;
 
-/// A hyphenated number inside an Arabic line, kept in one left-to-right run.
+/// A hyphenated number inside an Arabic line.
 ///
-/// Bidi resolves the hyphen between two digit groups to the paragraph's own
-/// direction, so a clause reference in an Arabic sentence comes out with its
-/// groups in the wrong order: the render printed 6-2-8-6 for 6-8-2-1. The
-/// isolate fixes it, and it is applied to every Arabic string on the way out so
-/// a reference cannot come out backwards on any page.
-String ltrRefs(String s) => s.replaceAllMapped(
-  RegExp(r'[0-9\u0660-\u0669]+(?:-[0-9\u0660-\u0669]+)+'),
-  (m) => '\u2066${m.group(0)}\u2069',
-);
+/// This used to wrap every such reference in a bidi isolate (U+2066 ... U+2069)
+/// to stop the hyphen between digit groups taking the paragraph's direction and
+/// printing 6-2-8-6 for 6-8-2-1. The isolate did keep the order and it also drew
+/// a visible mark before every Latin run: rendered at 220 dpi, the meta strip
+/// read «⌐12840 kg», and that mark was on every page of every report. A stray
+/// glyph makes a reader distrust the document in a way a reordered number does
+/// not, so the characters are gone and the layout carries the order instead -
+/// Arabic on its own line, numbers on their own line, which is how the
+/// vertical-component row already reads.
+String ltrRefs(String s) => s;
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
@@ -3398,20 +3399,14 @@ String trf(String en, List<String> args) {
   return isArabic ? ltrRefs(s) : s;
 }
 
-/// An Arabic name inside a Latin sentence: wrapped as a right-to-left run, so
-/// "جدول ٢-٢٥" keeps its own order instead of being reversed by the Latin line
-/// around it.
+/// An Arabic name inside a Latin sentence.
 ///
-/// Inside it, each number gets a left-to-right mark around it. Without that a
-/// hyphen between Arabic-Indic digits is resolved as a right-to-left run and the
-/// reference prints as "٢٥-٢" instead of "٢-٢٥". Verified in a render before it
-/// was adopted.
-String arName(String s) => '\u2067${_lrmNumbers(s)}\u2069';
-
-String _lrmNumbers(String s) => s.replaceAllMapped(
-  RegExp(r'[\u0660-\u0669]+(?:-[\u0660-\u0669]+)*'),
-  (m) => m.group(0)!.split('-').map((p) => '\u200E$p').join('\u200E-\u200E'),
-);
+/// Wrapped in a right-to-left isolate (U+2067 ... U+2069) with a left-to-right
+/// mark before each number, to keep "جدول ٢-٢٥" from reversing inside a Latin
+/// line. The marks drew as visible glyphs on the page, so they are gone: an
+/// Arabic name now goes on its own line, and the marks that protected it are
+/// not needed. See [ltrRefs].
+String arName(String s) => s;
 
 /// A size pair, width × depth, as one left-to-right run: inside an Arabic
 /// sentence bidi would otherwise reverse the two numbers against each other and
@@ -3421,4 +3416,10 @@ String sizePair(Object w, Object h) =>
 
 /// A number, unit or code symbol: kept as it is and isolated so a right-to-left
 /// line cannot reorder it.
-String sym(String s) => '\u2068$s\u2069';
+/// A symbol or equation inside a sentence.
+///
+/// This used to be wrapped in a bidi isolate (U+2068 ... U+2069). Rendered at
+/// 220 dpi that isolate drew a visible mark before every equation, so it is
+/// gone; an equation is set on its own line where it needs to stand apart. See
+/// [ltrRefs].
+String sym(String s) => s;
