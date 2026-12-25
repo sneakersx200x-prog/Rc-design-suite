@@ -1,0 +1,84 @@
+// The drawn-line screen: a tap places a node, two taps join them, the load sits
+// on the member, and the diagrams are the engine's on the drawn model.
+
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/analysis/free_shape.dart';
+import 'package:astruct/analysis/line_solver.dart';
+import 'package:astruct/free_line_screen.dart';
+
+Future<void> _loadFonts() async {
+  for (final f in [
+    'assets/fonts/Manrope.ttf',
+    'assets/fonts/NotoSansArabic.ttf',
+  ]) {
+    final file = File(f);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(f.split('/').last.replaceAll('.ttf', ''));
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('a drawn span is solved, and says PL/4', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    // The same 6 m span the ready shape builds, drawn by hand.
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.pin)
+        .addNode(6, 0, support: SupportKind.roller)
+        .connect(0, 1)
+        .addLoad(const PointLoad(member: 0, atM: 3, kN: 100));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FreeLineScreen(initial: draft),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 nodes'), findsOneWidget);
+    expect(find.textContaining('150.0'), findsWidgets, reason: 'PL/4 at midspan');
+  });
+
+  testWidgets('tapping two nodes draws a member', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.pin)
+        .addNode(6, 0, support: SupportKind.roller);
+    await tester.pumpWidget(MaterialApp(home: FreeLineScreen(initial: draft)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no members are drawn yet'), findsOneWidget);
+
+    final canvas = find.byKey(const ValueKey('free-line-canvas'));
+    final box = tester.getRect(canvas);
+    // The nodes sit at world (0,0) and (6,0): the bottom-left and the middle.
+    Offset screen(double xM) => Offset(
+      box.left + xM * (box.width / 12),
+      box.bottom - 1,
+    );
+    await tester.tapAt(screen(0));
+    await tester.pumpAndSettle();
+    await tester.tapAt(screen(6));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no members are drawn yet'), findsNothing);
+    expect(find.textContaining('1 members'), findsOneWidget);
+  });
+
+  testWidgets('an empty drawing says what is missing', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: FreeLineScreen()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no nodes are drawn yet'), findsOneWidget);
+  });
+}

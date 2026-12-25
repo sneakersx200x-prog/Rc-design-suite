@@ -13,6 +13,7 @@ import 'package:astruct/analysis/line_shapes.dart';
 import 'package:astruct/analysis/line_solver.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/force_line_screen.dart';
+import 'package:astruct/free_line_screen.dart';
 import 'package:astruct/tools_screen.dart';
 
 import 'app_frame.dart';
@@ -128,6 +129,18 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
     expect(find.byType(ForceLineScreen), findsOneWidget);
+
+    // And the drawn line has its own door beside it.
+    final back = tester.state<NavigatorState>(find.byType(Navigator));
+    back.pop();
+    await tester.pumpAndSettle();
+    final draw = find.byKey(const ValueKey('tools-link-draw-a-line'));
+    expect(draw, findsOneWidget, reason: 'no draw-a-line link on Tools');
+    await tester.ensureVisible(draw);
+    await tester.pumpAndSettle();
+    await tester.tap(draw);
+    await tester.pumpAndSettle();
+    expect(find.byType(FreeLineScreen), findsOneWidget);
   });
 
   testWidgets('the screen draws the reference case and states its numbers', (

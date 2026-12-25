@@ -1,0 +1,433 @@
+// The free shape: the engineer draws the nodes and the members, sets the
+// supports, puts a load on a member, and reads the three diagrams. The engine
+// is the same one the ready shapes use - a drawn frame, a drawn continuous beam
+// and a drawn truss are one model with different members.
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'analysis/free_shape.dart';
+import 'analysis/line_shapes.dart';
+import 'analysis/line_envelope.dart';
+import 'analysis/line_solver.dart';
+import 'design/force_line_painters.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+
+class FreeLineScreen extends StatefulWidget {
+  const FreeLineScreen({super.key, this.initial});
+
+  /// A drawing to open on, so a test (or a link) does not have to tap one out.
+  final LineDraft? initial;
+
+  @override
+  State<FreeLineScreen> createState() => _FreeLineScreenState();
+}
+
+class _FreeLineScreenState extends State<FreeLineScreen> {
+  late LineDraft _draft = widget.initial ?? const LineDraft();
+  int? _selected;
+  int? _loadMember;
+  double _loadAtM = 3;
+  double _loadKN = 100;
+
+  static const _worldM = 12.0; // the drawing is 12 m wide
+  static const _heightM = 6.0;
+
+  Offset _toWorld(Offset local, Size size) {
+    final scale = size.width / _worldM;
+    return Offset(
+      snapToGrid(local.dx / scale),
+      snapToGrid((size.height - local.dy) / scale),
+    );
+  }
+
+  Offset _toScreen(Offset world, Size size) {
+    final scale = size.width / _worldM;
+    return Offset(world.dx * scale, size.height - world.dy * scale);
+  }
+
+  void _onTap(Offset local, Size size) {
+    final w = _toWorld(local, size);
+    // A tap near an existing node picks it; a second pick joins the two.
+    for (var i = 0; i < _draft.nodes.length; i++) {
+      final p = _toScreen(
+        Offset(_draft.nodes[i].x, _draft.nodes[i].y),
+        size,
+      );
+      if ((p - local).distance < 22) {
+        setState(() {
+          if (_selected == null) {
+            _selected = i;
+          } else if (_selected == i) {
+            _selected = null;
+          } else {
+            _draft = _draft.connect(_selected!, i);
+            _loadMember ??= _draft.members.length - 1;
+            _selected = null;
+          }
+        });
+        return;
+      }
+    }
+    setState(() {
+      _draft = _draft.addNode(w.dx, w.dy);
+      _selected = _draft.nodes.length - 1;
+    });
+  }
+
+  void _cycleSupport() {
+    final i = _selected;
+    if (i == null) return;
+    setState(() {
+      final now = _draft.nodes[i].support;
+      _draft = _draft.withSupport(
+        i,
+        switch (now) {
+          SupportKind.free => SupportKind.pin,
+          SupportKind.pin => SupportKind.roller,
+          SupportKind.roller => SupportKind.fixed,
+          SupportKind.fixed => SupportKind.free,
+        },
+      );
+    });
+  }
+
+  void _addLoad() {
+    final m = _loadMember;
+    if (m == null || m >= _draft.members.length) return;
+    final l = _draft.model.memberLength(m);
+    setState(() {
+      _draft = _draft.clearLoads().addLoad(
+        PointLoad(
+          member: m,
+          atM: _loadAtM.clamp(0.0, l),
+          kN: _loadKN,
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = MTypeSheet.of(context);
+    final refusal = _draft.refusal;
+    LineSolution? solved;
+    String? unstable;
+    LineEnvelope? env;
+    if (refusal == null) {
+      final shape = _draft.toShape();
+      if (shape != null) {
+        try {
+          solved = solveLineModel(shape.model);
+          env = envelopeOf(
+            shape,
+            ShapeLoad(
+              kind: LoadKind.point,
+              kN: _loadKN,
+              atM: _loadAtM,
+            ),
+          );
+        } on UnstableStructure catch (e) {
+          unstable = e.toString();
+        }
+      }
+    }
+
+    return SheetScaffold(
+      title: tr('Internal forces'),
+      subtitle: tr('DRAWN LINE'),
+      stateWord: tr('OWN ENGINE'),
+      stateColor: p.brand,
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        Text(
+          tr(
+            'Tap an empty space to place a node. Tap one node, then another, to join them with a member. Tap a node and press Support to change what holds it.',
+          ),
+          style: t.unit.copyWith(height: 1.5),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          decoration: BoxDecoration(
+            color: p.fill.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: p.hairline),
+          ),
+          padding: const EdgeInsets.all(6),
+          child: SizedBox(
+            height: 240,
+            width: double.infinity,
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final size = Size(c.maxWidth, c.maxHeight);
+                return GestureDetector(
+                  key: const ValueKey('free-line-canvas'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) => _onTap(d.localPosition, size),
+                  child: CustomPaint(
+                    size: size,
+                    painter: _DraftPainter(
+                      draft: _draft,
+                      selected: _selected,
+                      palette: p,
+                      toScreen: (o) => _toScreen(o, size),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            _button('free-support', tr('Support'), _cycleSupport),
+            _button('free-load', tr('Put the load on the last member'), () {
+              setState(() {
+                _loadMember = _draft.members.isEmpty
+                    ? null
+                    : _draft.members.length - 1;
+                _loadAtM = _loadMember == null
+                    ? 3
+                    : _draft.model.memberLength(_loadMember!) / 2;
+              });
+              _addLoad();
+            }),
+            _button('free-clear', tr('Clear'), () {
+              setState(() {
+                _draft = const LineDraft();
+                _selected = null;
+                _loadMember = null;
+              });
+            }),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (refusal != null)
+          _card(tr(refusal), p.review)
+        else if (unstable != null)
+          _card(trf('Unstable: {0}', [unstable]), p.fail)
+        else if (solved != null) ...[
+          _card(
+            trf('{0} nodes, {1} members, {2} load cases in the envelope', [
+              '${_draft.nodes.length}',
+              '${_draft.members.length}',
+              '${env?.caseCount ?? 0}',
+            ]),
+            p.muted,
+          ),
+          const SizedBox(height: 12),
+          _diagram(tr('Bending moment M'), 'kN·m', solved.moment,
+              p.diagramMoment, env, (e) => (e.maxM, e.minM)),
+          const SizedBox(height: 12),
+          _diagram(tr('Shear Q'), 'kN', solved.shear, p.diagramShear, env,
+              (e) => (e.maxQ, e.minQ)),
+          const SizedBox(height: 12),
+          _diagram(tr('Axial force N'), 'kN', solved.axial, p.diagramAxial, env,
+              (e) => (e.maxN, e.minN)),
+        ],
+        const SizedBox(height: 14),
+        Text(
+          tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
+          style: t.meta.copyWith(color: p.review),
+        ),
+      ],
+    );
+  }
+
+  String _fmt(double v) => v.toStringAsFixed(1);
+
+  Widget _button(String key, String label, VoidCallback onTap) => GestureDetector(
+    key: ValueKey(key),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: context.palette.fill.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: context.palette.hairline),
+      ),
+      child: Text(label, style: MTypeSheet.of(context).meta),
+    ),
+  );
+
+  Widget _card(String text, Color color) => Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: color.withValues(alpha: 0.5)),
+    ),
+    padding: const EdgeInsets.all(11),
+    child: Text(text, style: MTypeSheet.of(context).unit.copyWith(height: 1.5)),
+  );
+
+  Widget _diagram(
+    String title,
+    String unit,
+    List<MemberDiagram> diagrams,
+    Color color,
+    LineEnvelope? env,
+    (double, double) Function(EnvelopePoint) pick,
+  ) {
+    final points = <DiagramPoint>[];
+    final band = <(double, double, double)>[];
+    var acc = 0.0;
+    for (var m = 0; m < diagrams.length; m++) {
+      for (final pt in diagrams[m].points) {
+        points.add(DiagramPoint(acc + pt.atM, pt.value));
+      }
+      final e = env?.of(m);
+      if (e != null) {
+        for (final ep in e.points) {
+          final (hi, lo) = pick(ep);
+          band.add((acc + ep.atM, hi, lo));
+        }
+      }
+      acc += _draft.model.memberLength(m);
+    }
+    if (points.isEmpty) return const SizedBox.shrink();
+    return Container(
+      decoration: BoxDecoration(
+        color: context.palette.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.palette.hairline),
+      ),
+      padding: const EdgeInsets.all(6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(title, style: MTypeSheet.of(context).item)),
+              Text(
+                '${_fmt(points.map((e) => e.value).reduce(math.max))} / '
+                '${_fmt(points.map((e) => e.value).reduce(math.min))} $unit',
+                style: MTypeSheet.of(context).meta.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 150,
+            width: double.infinity,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: LineDiagramPainter(
+                points: points,
+                unit: unit,
+                fill: color,
+                stroke: color == context.palette.diagramShear
+                    ? DiagramStroke.dashed
+                    : color == context.palette.diagramAxial
+                    ? DiagramStroke.dotted
+                    : DiagramStroke.solid,
+                band: band,
+                palette: context.palette,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DraftPainter extends CustomPainter {
+  _DraftPainter({
+    required this.draft,
+    required this.selected,
+    required this.palette,
+    required this.toScreen,
+  });
+
+  final LineDraft draft;
+  final int? selected;
+  final SheetPalette palette;
+  final Offset Function(Offset) toScreen;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final member = Paint()
+      ..color = palette.ink
+      ..strokeWidth = 2;
+    for (final m in draft.members) {
+      final a = draft.nodes[m.i], b = draft.nodes[m.j];
+      canvas.drawLine(
+        toScreen(Offset(a.x, a.y)),
+        toScreen(Offset(b.x, b.y)),
+        member,
+      );
+    }
+    for (var i = 0; i < draft.nodes.length; i++) {
+      final n = draft.nodes[i];
+      final c = toScreen(Offset(n.x, n.y));
+      final paint = Paint()
+        ..color = selected == i ? palette.brand : palette.ink
+        ..style = PaintingStyle.fill;
+      canvas.drawCircle(c, 4.5, paint);
+      // The support, drawn as the symbol a reader knows.
+      final s = Paint()
+        ..color = palette.inkSoft
+        ..strokeWidth = 1.6;
+      switch (n.support) {
+        case SupportKind.fixed:
+          canvas.drawLine(c + const Offset(-8, 10), c + const Offset(8, 10), s);
+          for (var k = -8; k <= 8; k += 4) {
+            canvas.drawLine(
+              c + Offset(k.toDouble(), 10),
+              c + Offset(k.toDouble() - 3, 16),
+              s,
+            );
+          }
+        case SupportKind.pin:
+          final path = Path()
+            ..moveTo(c.dx, c.dy + 2)
+            ..lineTo(c.dx - 7, c.dy + 12)
+            ..lineTo(c.dx + 7, c.dy + 12)
+            ..close();
+          canvas.drawPath(path, Paint()..color = palette.inkSoft);
+        case SupportKind.roller:
+          canvas.drawCircle(c + const Offset(0, 10), 4, Paint()..color = palette.inkSoft);
+        case SupportKind.free:
+          break;
+      }
+    }
+    // The load, on its member.
+    for (final l in draft.loads) {
+      if (l is! PointLoad) continue;
+      final m = draft.members[l.member];
+      final a = draft.nodes[m.i], b = draft.nodes[m.j];
+      final len = math.sqrt(
+        math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2),
+      );
+      final f = len == 0 ? 0.0 : l.atM / len;
+      final at = Offset(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+      final c = toScreen(at);
+      final arrow = Paint()
+        ..color = palette.diagramShear
+        ..strokeWidth = 2;
+      canvas.drawLine(c + const Offset(0, -26), c + const Offset(0, -4), arrow);
+      final head = Path()
+        ..moveTo(c.dx, c.dy - 2)
+        ..lineTo(c.dx - 5, c.dy - 12)
+        ..lineTo(c.dx + 5, c.dy - 12)
+        ..close();
+      canvas.drawPath(head, Paint()..color = palette.diagramShear);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DraftPainter old) =>
+      old.draft != draft || old.selected != selected;
+}

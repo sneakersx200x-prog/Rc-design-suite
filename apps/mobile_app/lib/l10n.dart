@@ -2482,6 +2482,15 @@ const Map<String, String> _ar = {
   'No wall is drawn: the project has not entered {0}.':
       'مفيش حيطة مرسومة: المشروع مادخلش {0}.',
   'No closed form for this support arrangement, so the engine is not cross-checked here. The formula on this screen is written for the supports the shape ships with.': 'مفيش صيغة مقفولة لترتيب الركائز ده، فالمحرك مش متقاطَع عليه هنا. الصيغة اللي على الشاشة مكتوبة لركائز الشكل زي ما هو جاي.',
+  'Envelope over {0} load cases': 'المغلّف على {0} حالة تحميل',
+  '{0} nodes, {1} members, {2} load cases in the envelope': '{0} عقدة، {1} عضو، {2} حالة تحميل في المغلّف',
+  'DRAWN LINE': 'خط مرسوم',
+  'Draw a line': 'ارسم خط',
+  'Tap an empty space to place a node. Tap one node, then another, to join them with a member. Tap a node and press Support to change what holds it.': 'دوس في مكان فاضي تحط عقدة. دوس على عقدة وبعدين على تانية تربطهم بعضو. ودوس على عقدة واضغط «الركيزة» تغيّر اللي شايلها.',
+  'Support': 'الركيزة',
+  'Put the load on the last member': 'حط الحمل على آخر عضو',
+  'no nodes are drawn yet': 'مفيش عقد مرسومة لسه',
+  'no members are drawn yet': 'مفيش أعضاء مرسومة لسه',
   'N is zero everywhere: this line carries no axial load, so there is no axial diagram to draw.': 'قوة النون صفر على طول الخط: مفيش حمل محوري مطبق، فمفيش رسمة محورية تترسم.',
   'Q is zero everywhere: this line carries no transverse load, so there is no shear diagram to draw.':
       'قوة القص صفر على طول الخط: مفيش حمل عرضي مطبق، فمفيش رسمة قص تترسم.',

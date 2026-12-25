@@ -22,6 +22,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'free_line_screen.dart';
 import 'force_line_screen.dart';
 
 import 'analysis_screen.dart';
@@ -164,6 +165,12 @@ List<_Group> _toolGroups() => [
             label: 'Internal forces',
             icon: Icons.multiline_chart,
             open: (_) => const ForceLineScreen(),
+          ),
+          ToolLink(
+            id: 'draw-a-line',
+            label: 'Draw a line',
+            icon: Icons.draw,
+            open: (_) => const FreeLineScreen(),
           ),
         ],
       ),
