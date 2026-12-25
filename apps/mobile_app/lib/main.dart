@@ -388,7 +388,8 @@ Map<String, double> _dashSteelByElement() {
   for (final e in elementsFromProject()) {
     final kg = e.totalKg * e.elements;
     if (kg <= 0) continue;
-    out[e.kind] = (out[e.kind] ?? 0) + kg;
+    final kind = tr(e.kind);
+    out[kind] = (out[kind] ?? 0) + kg;
   }
   return out;
 }
@@ -396,7 +397,8 @@ Map<String, double> _dashSteelByElement() {
 Map<String, double> _dashConcreteByElement() {
   final out = <String, double>{};
   for (final r in _dashDesign()) {
-    out['Footing'] = (out['Footing'] ?? 0) + r.concreteM3;
+    final kind = tr('Footing');
+    out[kind] = (out[kind] ?? 0) + r.concreteM3;
   }
   return out;
 }
@@ -406,7 +408,10 @@ String _dashLabel() {
   final m = _dashModel();
   final w = m.xSpans.fold<double>(0, (a, s) => a + s);
   final d = m.ySpans.fold<double>(0, (a, s) => a + s);
-  return 'SAMPLE GRID ${w.toStringAsFixed(1)} × ${d.toStringAsFixed(1)} m';
+  return trf('SAMPLE GRID {0} × {1} m', [
+    w.toStringAsFixed(1),
+    d.toStringAsFixed(1),
+  ]);
 }
 
 PlanDoc _dashPlan() {
@@ -448,8 +453,10 @@ List<CheckRow> _dashChecks() => [
   for (final r in _dashDesign())
     CheckRow(
       name: r.code,
-      detail:
-          '${r.puKN.toStringAsFixed(0)} kN on ${(r.sizeBM * r.sizeLM).toStringAsFixed(2)} m²',
+      detail: trf('{0} kN on {1} m²', [
+        r.puKN.toStringAsFixed(0),
+        (r.sizeBM * r.sizeLM).toStringAsFixed(2),
+      ]),
       utilisation: r.utilisation,
     ),
 ];

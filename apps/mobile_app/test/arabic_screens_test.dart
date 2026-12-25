@@ -24,6 +24,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/column_screen.dart';
+import 'package:astruct/design/dashboard_screen.dart';
+import 'package:astruct/materials/project_materials.dart';
+import 'package:astruct/l10n.dart';
+import 'package:astruct/plan_editor/plan_doc.dart';
 
 import 'app_frame.dart';
 import 'full_project_fixture.dart';
@@ -139,9 +143,48 @@ void main() {
     AppState.instance.project = p;
   });
 
-  final screens = <String, Widget>{
-    'columns': const ColumnScreen(),
-    'beams': const BeamsScreen(),
+  // Built inside the test, not here: a screen whose strings are worked out in
+  // its constructor would be built before setUp has set the language, and the
+  // guard would then be reading English it asked for itself.
+  final screens = <String, Widget Function()>{
+    'columns': () => const ColumnScreen(),
+    'beams': () => const BeamsScreen(),
+    // The home screen: the first thing he sees, and it printed English on every
+    // line of it in an Arabic app.
+    'dashboard': () => DashboardScreen(
+      concreteM3: 42.5,
+      steelKg: 3200,
+      formworkM2: 180,
+      footings: 12,
+      checks: [
+        CheckRow(
+          name: 'F1',
+          detail: trf('{0} kN on {1} m²', ['620', '2.25']),
+          utilisation: 0.86,
+        ),
+        CheckRow(
+          name: 'F2',
+          detail: trf('{0} kN on {1} m²', ['480', '1.80']),
+          utilisation: 1.08,
+        ),
+      ],
+      materials: projectMaterialsFor(
+        project: null,
+        rcConcreteM3: 42.5,
+        pileCapM3: 0,
+        perimeterM: 34,
+        planAreaM2: 75,
+        floors: 5,
+        beamSoffitAreaM2: 40,
+      ),
+      plan: PlanDoc.empty,
+      projectLabel: trf('SAMPLE GRID {0} × {1} m', ['6.0', '5.0']),
+      floors: 5,
+      widthM: 6,
+      depthM: 5,
+      steelByElement: {tr('Footing'): 3200},
+      concreteByElement: {tr('Footing'): 42.5},
+    ),
   };
 
   for (final e in screens.entries) {
@@ -150,7 +193,7 @@ void main() {
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(appFrame(e.value));
+      await tester.pumpWidget(appFrame(e.value()));
       await tester.pumpAndSettle();
 
       final problems = <String>[];

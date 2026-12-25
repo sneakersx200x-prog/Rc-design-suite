@@ -11,6 +11,7 @@ import 'modules_page.dart';
 import '../materials/project_materials.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
+import '../l10n.dart';
 
 /// One line of the checks panel: the check's own name, the number that decides
 /// it, and its utilisation against the limit.
@@ -42,6 +43,11 @@ class CheckRow {
 
   int get _rank => status == 'FAIL' ? 0 : 1;
 }
+
+/// The reason a material card has no number, in his language. The words are
+/// built by the materials engine and printed here, so they are translated where
+/// they are shown rather than left as the engine's English.
+String? _reason(String? text) => text == null ? null : tr(text);
 
 /// The dashboard: the drawer, the top bar, the six material cards, the plan and
 /// the checks.
@@ -145,74 +151,80 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final steelByElement = widget.steelByElement;
     final concreteByElement = widget.concreteByElement;
     final materials = widget.materials;
-    final note = '$footings footings, from the engine';
+    final note = trf('{0} footings, from the engine', ['$footings']);
     final cards = <Widget>[
       // The six cards his page carries, in its order. Four of them have no
       // engine behind them yet, and they say so in place instead of holding
       // the shape of the page hostage to a number nobody can source: a card
       // that prints "not computed" is a to-do, a card that prints 0 is a lie.
       MaterialCard(
-        name: 'RC concrete',
+        name: tr('RC concrete'),
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
         parts: [for (final e in concreteByElement.values) e],
         secondary: footings > 0
-            ? '${(concreteM3 / footings).toStringAsFixed(2)} m³ per footing'
+            ? trf('{0} m³ per footing', [
+                (concreteM3 / footings).toStringAsFixed(2),
+              ])
             : null,
         unit: 'm³',
         note: note,
       ),
       MaterialCard(
-        name: 'Reinforcing steel',
+        name: tr('Reinforcing steel'),
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
         parts: [for (final e in steelByElement.values) e],
         secondary: concreteM3 > 0
-            ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
+            ? trf('{0} kg / m³ concrete', [
+                (steelKg / concreteM3).toStringAsFixed(1),
+              ])
             : null,
-        unit: 'kg',
+        unit: tr('kg'),
         note: note,
       ),
       _materialCard(
         context,
-        name: 'Cement',
+        name: tr('Cement'),
         colour: MaterialTokens.cement,
         icon: Icons.inventory_2_outlined,
         value: materials.takeoff?.cementTotalT,
-        unit: 't',
+        unit: tr('t'),
         secondary: materials.takeoff == null
             ? null
-            : '${materials.takeoff!.cementBags.toStringAsFixed(0)} bags of 50 kg',
-        reason: materials.missingReason,
+            : trf('{0} bags of 50 kg', [
+                materials.takeoff!.cementBags.toStringAsFixed(0),
+              ]),
+        reason: _reason(materials.missingReason),
       ),
       _materialCard(
         context,
-        name: 'Sand',
+        name: tr('Sand'),
         colour: MaterialTokens.aggregate,
         icon: Icons.grain_outlined,
         value: materials.takeoff?.sandTotalM3,
         unit: 'm³',
-        reason: materials.missingReason,
+        reason: _reason(materials.missingReason),
       ),
       _materialCard(
         context,
-        name: 'Gravel / dolomite',
+        name: tr('Gravel / dolomite'),
         colour: MaterialTokens.aggregate,
         icon: Icons.landscape_outlined,
         value: materials.takeoff?.gravelM3,
         unit: 'm³',
-        reason: materials.missingReason,
+        reason: _reason(materials.missingReason),
       ),
       _materialCard(
         context,
-        name: 'Bricks',
+        name: tr('Bricks'),
         colour: MaterialTokens.formwork,
         icon: Icons.grid_view_outlined,
         value: materials.takeoff?.bricksTotal,
-        unit: 'pcs',
-        reason: materials.missingReason,
+        unit: tr('pcs'),
+        reason: _reason(materials.missingReason),
       ),
     ];
     final sorted = [...checks]
@@ -254,7 +266,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Dashboard',
+                        tr('Dashboard'),
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: ['NotoSansArabic'],
@@ -362,8 +374,11 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          '$floors floors · ${widthM.toStringAsFixed(1)} × '
-          '${depthM.toStringAsFixed(1)} m · ECP 203/2025',
+          trf('{0} floors · {1} × {2} m · ECP 203/2025', [
+            '$floors',
+            widthM.toStringAsFixed(1),
+            depthM.toStringAsFixed(1),
+          ]),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
@@ -373,7 +388,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          '${checks.length} checks computed · ${pass} pass',
+          trf('{0} checks computed · {1} pass', ['${checks.length}', '$pass']),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
@@ -390,13 +405,13 @@ class _Header extends StatelessWidget {
           runSpacing: 8,
           children: [
             _Chip(
-              word: 'Review required ·',
+              word: tr('Review required ·'),
               count: review,
               colour: MColors.review,
               countFirst: false,
             ),
             _Chip(
-              word: fail == 1 ? 'numeric failure' : 'numeric failures',
+              word: tr(fail == 1 ? 'numeric failure' : 'numeric failures'),
               count: fail,
               colour: fail == 0 ? MColors.pass : MColors.fail,
               countFirst: true,
@@ -546,7 +561,7 @@ class _LivePlanPanel extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  'LIVE PLAN',
+                  tr('LIVE PLAN'),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -558,7 +573,7 @@ class _LivePlanPanel extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  'N.T.S.',
+                  tr('N.T.S.'),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -658,7 +673,7 @@ class _LivePlanPanel extends StatelessWidget {
                         Icon(Icons.check, size: 10, color: p.muted),
                         const SizedBox(width: 4),
                         Text(
-                          layer,
+                          tr(layer),
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: ['NotoSansArabic'],
@@ -676,7 +691,10 @@ class _LivePlanPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
             child: Text(
-              '${plan.columns.length} columns, ${plan.runs.length} walls',
+              trf('{0} columns, {1} walls', [
+                '${plan.columns.length}',
+                '${plan.runs.length}',
+              ]),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -714,7 +732,7 @@ class _ChecksPanel extends StatelessWidget {
           Row(
             children: [
               Text(
-                'CHECKS',
+                tr('CHECKS'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -726,7 +744,7 @@ class _ChecksPanel extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '${rows.length} checks, $failing failing',
+                trf('{0} checks, {1} failing', ['${rows.length}', '$failing']),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -790,7 +808,7 @@ class _CheckCard extends StatelessWidget {
                 ),
               ),
               Text(
-                row.status,
+                tr(row.status),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -804,7 +822,8 @@ class _CheckCard extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '${row.detail} · utilisation ${row.utilisation.toStringAsFixed(2)}',
+            '${row.detail} · '
+            '${trf('utilisation {0}', [row.utilisation.toStringAsFixed(2)])}',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
@@ -851,7 +870,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final parts = _steel ? widget.steel : widget.concrete;
-    final unit = _steel ? 'kg' : 'm³';
+    final unit = tr(_steel ? 'kg' : 'm³');
     final colour = _steel ? MaterialTokens.steel : MaterialTokens.concrete;
     final total = parts.values.fold<double>(0, (a, b) => a + b);
     final rows = parts.entries.toList()
@@ -869,7 +888,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
           Row(
             children: [
               Text(
-                'QUANTITIES',
+                tr('QUANTITIES'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -881,7 +900,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
               ),
               const Spacer(),
               Text(
-                'by element',
+                tr('by element'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -913,7 +932,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          isSteel ? 'Steel' : 'Concrete',
+                          tr(isSteel ? 'Steel' : 'Concrete'),
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: ['NotoSansArabic'],
@@ -931,7 +950,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
           const SizedBox(height: 12),
           if (total <= 0)
             Text(
-              'nothing scheduled yet',
+              tr('nothing scheduled yet'),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -1048,8 +1067,9 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
           if (total > 0) ...[
             const SizedBox(height: 10),
             Text(
-              'computed elements only: '
-              '${rows.map((r) => r.key).join(' · ')}',
+              trf('computed elements only: {0}', [
+                rows.map((r) => r.key).join(' · '),
+              ]),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
