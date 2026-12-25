@@ -51,6 +51,49 @@ class UpdateGate {
   /// How long after an answer a return to the foreground is not a new question.
   static const Duration resumeGap = Duration(seconds: 30);
 
+  /// The shortest gap between two checks on this phone, from either half of
+  /// the check. His data is limited and the release list does not change every
+  /// hour: one question a day is the whole budget, and it is the same day the
+  /// alarm keeps. A build that is handed to other people must not spend their
+  /// data either.
+  ///
+  /// The one exception is an attempt that never reached the server. A phone
+  /// with no signal, or one that timed out, spent nothing, so it is allowed
+  /// another try sooner rather than being silent for a day because it was
+  /// in a lift when the app opened.
+  static const Duration checkInterval = Duration(hours: 24);
+
+  /// How soon a phone whose last attempt never reached the network may ask
+  /// again. No bytes were spent on that attempt; this is only long enough that
+  /// a launch loop cannot turn into a request loop.
+  static const Duration offlineRetryGap = Duration(minutes: 15);
+
+  /// Whether a check is allowed now, given the last one.
+  ///
+  /// The record is the one line both halves write (`check_log.dart`), so a
+  /// background check an hour ago also holds back the in-app one: the rule is
+  /// about the phone's data, not about which half asked.
+  @visibleForTesting
+  static bool checkDue(
+    LastCheck? last,
+    DateTime now, {
+    Duration interval = checkInterval,
+    Duration offlineRetry = offlineRetryGap,
+  }) {
+    if (last == null) return true;
+    final age = now.difference(last.at);
+    // A clock that moved backwards (a time zone change, a phone whose date was
+    // set wrong) must not lock the check out for ever.
+    if (age.isNegative) return true;
+    if (!last.ok) {
+      final offline =
+          last.failure == CheckFailure.noNetwork ||
+          last.failure == CheckFailure.timeout;
+      if (offline) return age >= offlineRetry;
+    }
+    return age >= interval;
+  }
+
   /// Asks what the newest release is and shows the notice when this build is
   /// older than it.
   ///
@@ -68,6 +111,10 @@ class UpdateGate {
       final last = _lastFinishedAt;
       if (last != null && DateTime.now().difference(last) < resumeGap) return;
     }
+    // The phone's budget, before anything goes on the network: the newest line
+    // in the log, whichever half wrote it. A launch an hour after the alarm
+    // checked asks nothing.
+    if (!checkDue(await CheckLog.read(), DateTime.now())) return;
     _running = true;
     try {
       await _run(navigator, check ?? checkForLatestRelease);
@@ -126,7 +173,7 @@ class UpdateGate {
     // published hash. His connection is not free, and closing the app before
     // installing should not cost him the same 25 MB twice. A file that no longer
     // matches is deleted here rather than offered.
-    final ready = await verifiedApk(latest.sha256);
+    final ready = await verifiedApk(latest.sha256, expectedSize: latest.size);
     unawaited(clearDownloadedApks(keep: ready));
     final context = navigator.currentContext;
     if (context == null || !context.mounted) return;

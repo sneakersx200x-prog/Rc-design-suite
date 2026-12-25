@@ -20,12 +20,53 @@ Two readers ask that one URL and nothing else:
 
 | Reader | Where | When |
 | --- | --- | --- |
-| Launch check | `lib/update/release_source_io.dart` | once per app start |
-| Background check | `UpdateCheckReceiver.kt` | an alarm, about every six hours |
+| Launch check | `lib/update/release_source_io.dart` | on opening the app, and on coming back to it, but never more than once a day |
+| Background check | `UpdateCheckReceiver.kt` | an alarm, about once a day |
 
 Both compare the release's tag against the version installed and do nothing
 unless the release is newer. They cannot disagree, because it is one number
-compared to one number.
+compared to one number - and both read the tag the same way (see below).
+
+## How often it asks
+
+His connection is metered, and the release list does not change every hour. **One
+question a day**, counted across both halves: the newest line in
+`<cache>/update/last_check.txt` says when the last question was asked and by
+whom, so a launch ten minutes after the alarm checked asks nothing at all
+(`UpdateGate.checkDue`, `UpdateCheckReceiver.checkDue` - the same two numbers on
+both sides). The build is handed to other people, and their data is not his to
+spend either: the same day applies to every phone the app is installed on.
+
+The one exception is an attempt that never reached the server: no network, or a
+timeout. It spent nothing, so another try is allowed after fifteen minutes
+rather than being silent for a day because the app was opened in a lift. A
+phone whose clock has moved backwards is never locked out.
+
+The cost of the rule is that a release published just after a check is noticed up
+to a day later. That is the trade the budget asks for.
+
+## What a tag has to look like
+
+The tag carries the version, the build and (on some releases) the branch the APK
+was built from. Two shapes are published on this repository and both are read:
+
+| Tag | Version | Build |
+| --- | --- | --- |
+| `v1.17.0+22` | 1.17.0 | 22 |
+| `v1.16.1` | 1.16.1 | none - build 0, never newer than a phone with a build |
+| `v1.2.3-30-train` | 1.2.3 | 30 |
+
+The version is the dotted number at the front; the build is what follows a `+`,
+or a `-` and a number. A branch label after the build (`-train`) is ignored, and
+a tag with no number in it is not a release the app acts on.
+
+**This is not a detail.** The `-<build>-<branch>` shape arrived on 25 Dec, and a
+parser that split the whole tag on `.` read `1.18.3-30-train` as no version at
+all: `releases/latest` answered "malformed", the notice never came again, and
+nothing on the phone said why. `test/fixtures/release_latest.json` is the real
+answer saved from the endpoint, and `test/release_latest_fixture_test.dart` reads
+it - so a parser that stops reading the shape this repository publishes fails a
+test instead of going quiet.
 
 ## Fail-open, and why it is not negotiable
 
@@ -61,8 +102,8 @@ he switched to another app for a minute.
 | offer | Download update | No. This is the gate he asked for. |
 | downloading | (disabled) with a bar and a byte count | No |
 | ready (downloaded, install screen opened) | Install | Yes, "Later" |
-| needsPermission (Android wants its one permission) | Open settings | Yes, "Later" |
-| failed | Retry | Yes, "Later" |
+| needsPermission (Android wants its one permission) | Open settings, or "Download from the page" | Yes, "Later" |
+| failed | Retry, or "Download from the page" when the installer would not open | Yes, "Later" |
 
 No cancel before the file is on the phone, and one after that, or after a
 failure, or when Android is waiting on a permission. A gate the app cannot
@@ -77,9 +118,24 @@ on a bar that never moves.
    `<cache>/update/astruct-update.apk`, streaming to `.part` first so a broken
    connection never leaves something installable behind. Progress goes to the
    dialog. Failures are classified: no connection, file gone, server, no room.
-2. The bytes are hashed as they arrive (`lib/update/sha256.dart`) and compared
-   with the `digest` the release publishes beside the APK. A mismatch deletes
-   the file and reports it: an APK that fails its hash is never offered.
+2. The file is checked against **two numbers the release publishes beside it**,
+   in this order:
+   - **its length** (`size` on the asset), before a byte is hashed: a download
+     that stopped early, or a server that answered with something else, is named
+     as that (`DownloadFailure.size`, "got N of M bytes") instead of arriving as
+     a vague hash failure;
+   - **its SHA-256** (`digest`), over the finished file
+     (`lib/update/sha256.dart`), computed in its own isolate: 25 MB of hashing on
+     the main isolate is a stutter in the middle of a download, and nothing in
+     this path may freeze the screen he is working on. The bytes themselves are
+     written by async I/O as they arrive, which never blocks the UI either.
+
+   Either one failing keeps the file under `astruct-update.apk.bad` and reports
+   it: an APK that is not the published file is never offered, and the bytes are
+   kept rather than swept, so the failure has evidence. Nothing installs a
+   `.bad` file and nothing offers one; the next launch sweeps it. The length is
+   also checked when a file from an earlier attempt is re-used after a restart,
+   before it is hashed, and a stale file there is deleted.
 
    **No usable digest means no update.** If the release publishes no `digest`,
    or one that is not 64 hex characters, the app does not download and does not
@@ -118,13 +174,16 @@ can, and that is the road to a silent update later.
 
 `UpdateCheckReceiver.kt`:
 
-- **Interval.** Six hours, set as a one-shot and re-armed on every fire, on app
+- **Interval.** A day, set as a one-shot and re-armed on every fire, on app
   start (`MainActivity.onCreate`) and on `BOOT_COMPLETED`. Inexact on purpose:
-  the phone may move it to save battery.
+  the phone may move it to save battery. A fire whose last check (from either
+  half) is younger than a day returns without asking anything.
 - **Work.** One `HttpURLConnection` GET of the same URL, 8 s timeouts, on a
   thread behind `goAsync()`. It parses `tag_name` and the first `https` `.apk`
   asset, compares against the version `PackageManager` reports for the package,
-  and posts one notification if the release is newer.
+  and posts one notification if the release is newer. The tag is read by the same
+  rules as the app's (`tagVersionOf`, `buildNumber` in the receiver), including
+  the `-<build>-<branch>` shape.
 - **Notification.** Channel `updates`, one notification id. Text lives in
   `res/values/strings.xml` and `res/values-ar/strings.xml`. It says a new
   version is available and that tapping downloads it; it never says the app has
@@ -155,7 +214,7 @@ can, and that is the road to a silent update later.
   once.
 - A **reboot** clears all alarms; `BOOT_COMPLETED` re-arms them.
 - **Doze**: alarms do not fire while the device is in Doze and are deferred
-  until it leaves, so a six-hourly check can arrive late.
+  until it leaves, so a daily check can arrive late.
 - **App standby buckets**: the bucket decides how often an app may trigger
   alarms, and the restricted bucket on Android 12+ is the most restrictive.
 - **Hibernation** on Android 12+: months without interaction let the system

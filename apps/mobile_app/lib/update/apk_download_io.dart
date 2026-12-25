@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
 
@@ -8,6 +10,39 @@ import 'sha256.dart';
 
 /// One name, so the sweep at launch knows which files are ours.
 const String kApkName = 'astruct-update.apk';
+
+/// A file that arrived and is not the published one. It is kept, under a name
+/// nothing can install and nothing offers: he asked to be told what happened,
+/// not to have the evidence swept before he could look at it. The next launch
+/// sweeps it.
+const String kBadSuffix = '.bad';
+
+/// The digest of a file, computed in its own isolate.
+///
+/// Twenty-five megabytes of SHA-256 on the main isolate is a stutter in the
+/// middle of a download, and nothing this updater does may freeze the screen he
+/// is working on. `Isolate.run` hands the file to a second isolate and the UI
+/// keeps drawing while it hashes.
+Future<String> sha256OfFile(String path) =>
+    Isolate.run(() => sha256OfFileSync(path));
+
+/// The same digest, synchronously, for the isolate that runs it. Exposed so the
+/// digest can be checked against the published one without a phone.
+String sha256OfFileSync(String path) {
+  final hasher = Sha256();
+  final raf = File(path).openSync();
+  try {
+    final buffer = Uint8List(64 * 1024);
+    while (true) {
+      final n = raf.readIntoSync(buffer);
+      if (n <= 0) break;
+      hasher.add(n == buffer.length ? buffer : buffer.sublist(0, n));
+    }
+  } finally {
+    raf.closeSync();
+  }
+  return hasher.close();
+}
 
 /// The APK is written here and handed to the installer from here. The phone's
 /// temporary folder, because it is the one place a phone lets an app write a
@@ -40,6 +75,7 @@ Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256 = '',
+  int expectedSize = 0,
   String? intoPath,
 }) async {
   // No usable hash, no download. There is no path in this app that installs a
@@ -59,7 +95,6 @@ Future<DownloadResult> downloadApk(
   final target = File('${dir.path}/$kApkName');
   final partial = File('${dir.path}/$kApkName.part');
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
-  final hasher = expectedSha256.isEmpty ? null : Sha256();
   IOSink? sink;
   try {
     final request = await client
@@ -82,9 +117,11 @@ Future<DownloadResult> downloadApk(
     var received = 0;
     sink = partial.openWrite();
     onProgress(0, total);
+    // The bytes go to disk as they arrive; nothing is hashed here. The hash
+    // runs on the finished file, in its own isolate, so the bar keeps moving and
+    // the screen keeps drawing.
     await for (final chunk in response) {
       sink.add(chunk);
-      hasher?.add(chunk);
       received += chunk.length;
       onProgress(received, total);
     }
@@ -92,18 +129,30 @@ Future<DownloadResult> downloadApk(
     await sink.close();
     sink = null;
     if (total > 0 && received != total) {
+      await _keepAsBad(partial);
       return DownloadResult.failed(
         DownloadFailure.server,
         'stopped at $received of $total bytes',
       );
     }
-    if (hasher != null) {
-      final actual = hasher.close();
-      if (actual != expectedSha256.toLowerCase()) {
-        // The bytes are not the published file. The partial is swept in the
-        // finally below, so nothing installable is left on the phone.
-        return DownloadResult.failed(DownloadFailure.corrupt, 'sha256 $actual');
-      }
+    // The length the release published, before the hash: a file that stopped
+    // short is that, and saying so is more use than "the hash did not match".
+    // The response's own Content-Length is the server's word; this one is the
+    // release's, and they are two different claims.
+    if (expectedSize > 0 && received != expectedSize) {
+      await _keepAsBad(partial);
+      return DownloadResult.failed(
+        DownloadFailure.size,
+        'got $received of $expectedSize bytes',
+      );
+    }
+    // The hash, on the finished file, off the main isolate.
+    final actual = await sha256OfFile(partial.path);
+    if (actual != expectedSha256.toLowerCase()) {
+      // The bytes are not the published file. They are kept under a name
+      // nothing installs and nothing offers, so the failure has evidence.
+      await _keepAsBad(partial);
+      return DownloadResult.failed(DownloadFailure.corrupt, 'sha256 $actual');
     }
     if (await target.exists()) await target.delete();
     await partial.rename(target.path);
@@ -126,10 +175,24 @@ Future<DownloadResult> downloadApk(
     }
     client.close(force: true);
     try {
+      // Only a file that was not kept as evidence: a failure that kept the
+      // bytes renamed them, so there is nothing here to sweep.
       if (await partial.exists()) await partial.delete();
     } catch (_) {
       // A partial file that will not delete is swept at the next launch.
     }
+  }
+}
+
+/// Renames a file that failed its check to a name nothing installs.
+Future<void> _keepAsBad(File partial) async {
+  try {
+    if (!await partial.exists()) return;
+    final bad = File('${partial.parent.path}/$kApkName$kBadSuffix');
+    if (await bad.exists()) await bad.delete();
+    await partial.rename(bad.path);
+  } catch (_) {
+    // If it cannot be renamed it is swept like a partial at the next launch.
   }
 }
 
@@ -143,17 +206,27 @@ bool _usableSha256(String value) =>
 /// A file that does not match is deleted here, so a stale one can never be
 /// installed and a good one does not cost 25 MB again on a phone that may be on
 /// a metered connection.
-Future<String?> verifiedApk(String expectedSha256, {String? intoPath}) async {
+Future<String?> verifiedApk(
+  String expectedSha256, {
+  String? intoPath,
+  int expectedSize = 0,
+}) async {
   if (!_usableSha256(expectedSha256)) return null;
   try {
     final dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
     final file = File('${dir.path}/$kApkName');
     if (!await file.exists()) return null;
-    final hasher = Sha256();
-    await for (final chunk in file.openRead()) {
-      hasher.add(chunk);
+    // The length first: it is one number, and a file of the wrong length is
+    // not the published one whatever its bytes hash to.
+    if (expectedSize > 0 && await file.length() != expectedSize) {
+      await file.delete();
+      return null;
     }
-    if (hasher.close() == expectedSha256.toLowerCase()) return file.path;
+    // Off the main isolate: this runs at launch, over a file that may be 25 MB,
+    // and the app is already drawing by then.
+    if (await sha256OfFile(file.path) == expectedSha256.toLowerCase()) {
+      return file.path;
+    }
     await file.delete();
     return null;
   } catch (_) {
@@ -174,7 +247,9 @@ Future<void> clearDownloadedApks({String? keep}) async {
       if (entity is! File) continue;
       // Only what a download writes. The check log lives in the same folder and
       // is not a download.
-      if (!entity.path.endsWith('.apk') && !entity.path.endsWith('.part')) {
+      if (!entity.path.endsWith('.apk') &&
+          !entity.path.endsWith('.part') &&
+          !entity.path.endsWith(kBadSuffix)) {
         continue;
       }
       if (keep != null && entity.path == keep) continue;

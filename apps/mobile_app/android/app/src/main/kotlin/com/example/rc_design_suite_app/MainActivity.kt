@@ -54,6 +54,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "installApk" -> installApk(call.argument<String>("path"), result)
                     "openInstallSettings" -> openInstallSettings(result)
+                    "openUrl" -> openUrl(call.argument<String>("url"), result)
                     "notificationsEnabled" -> notificationsEnabled(result)
                     "declineVersion" -> {
                         val version = call.argument<String>("version")
@@ -120,6 +121,24 @@ class MainActivity : FlutterActivity() {
         }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         result.success(manager?.areNotificationsEnabled() ?: true)
+    }
+
+    // The release page, in whatever the phone opens links with. It is the way
+    // out when the person will not let this app install anything: the same APK
+    // is there and a browser download is the route every phone understands.
+    private fun openUrl(url: String?, result: MethodChannel.Result) {
+        if (url.isNullOrEmpty()) {
+            result.success(false)
+            return
+        }
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            result.success(true)
+        } catch (e: Exception) {
+            result.success(false)
+        }
     }
 
     // The one Android screen that turns on "install unknown apps" for this app.

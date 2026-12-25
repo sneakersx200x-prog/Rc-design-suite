@@ -1668,7 +1668,7 @@ const Map<String, String> _ar = {
   // The update notice. It is the one screen the app puts in front of
   // everything else, so it says which build is on the phone, which one it
   // wants, and what the phone is doing about it right now.
-  'Update required': 'تحديث مطلوب',
+  'Update available': 'يوجد تحديث',
   'Installed': 'المثبَّت عندك',
   'Newest release': 'أحدث إصدار',
   'A newer release is published. The app downloads it and opens the install screen; Android needs one tap from you there, because no app installs itself.': 'نزل إصدار أحدث من التطبيق. التطبيق ينزّله ويفتح شاشة التثبيت، وأندرويد محتاج ضغطة منك هناك، لأن مفيش تطبيق بيثبّت نفسه.',
@@ -1696,8 +1696,12 @@ const Map<String, String> _ar = {
   'The update is downloaded, but the phone did not open the install screen.':
       'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
   'No connection.': 'مفيش اتصال بالنت.',
-  'The file did not match what was published, so it was deleted and nothing was installed.':
-      'الملف مش مطابق للنسخة المنشورة، فاتحذف ومفيش حاجة اتثبتت.',
+  'The file arrived incomplete. Try again.': 'الملف وصل ناقص، جرّب تاني.',
+  'You have {0} · New {1}': 'عندك {0} · الجديد {1}',
+  'Open settings to allow install': 'فتح الإعدادات للسماح بالتثبيت',
+  'Downloading… {0}': 'بيتنزّل… {0}',
+  'The app downloads it and opens the install screen. Android needs one tap from you there, because no app installs itself.': 'التطبيق ينزّله ويفتح شاشة التثبيت، وأندرويد محتاج ضغطة واحدة منك هناك، لأن مفيش تطبيق بيثبّت نفسه.',
+  'Download from the page': 'نزّل من الصفحة',
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',

@@ -73,6 +73,23 @@ Future<void> recordDeclinedVersion(String version) async {
   }
 }
 
+/// Opens the release page in the phone's browser.
+///
+/// The way out when Android will not install from this app and he does not want
+/// to grant that: the same APK is on the page, and a download from a browser is
+/// the route every phone understands. No dependency: the Android side opens it
+/// with an intent, the way the installer is opened.
+Future<bool> openReleasePage(String url) async {
+  try {
+    final opened = await _channel
+        .invokeMethod<bool>('openUrl', {'url': url})
+        .timeout(const Duration(seconds: 5));
+    return opened ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Opens the one Android screen that turns on "install unknown apps" for this
 /// app. It is a settings screen, not a browser, and the setting is per app on
 /// Android 8 and later.
