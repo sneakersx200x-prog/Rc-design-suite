@@ -193,14 +193,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('free-influence-shear')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Shear at 3.0 m on member 1'), findsOneWidget);
-    expect(find.textContaining('Peak ordinate -0.50'), findsOneWidget);
+    expect(find.textContaining('0.50 m at 3.00 m along the line'), findsOneWidget);
 
     // One step back puts the section at 2.5 m: the shear line is -2.5/6 on the
     // left and (6-2.5)/6 = 0.583 on the right, sampled at 2.6 -> 0.567.
     await tester.tap(find.byKey(const ValueKey('free-section-back')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Shear at 2.5 m on member 1'), findsOneWidget);
-    expect(find.textContaining('Peak ordinate 0.54 m at 2.75 m'), findsOneWidget);
+    expect(find.textContaining('Peak ordinate 0.58 m at 2.50 m'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('free-section-fwd')));
     await tester.pumpAndSettle();
 
@@ -213,5 +213,6 @@ void main() {
     }
     expect(find.textContaining('at 1.5 m on member 1'), findsOneWidget);
     expect(find.textContaining('Peak ordinate 1.1'), findsOneWidget);
+    expect(find.textContaining('at 1.50 m along the line'), findsOneWidget);
   });
 }

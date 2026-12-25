@@ -445,6 +445,10 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
             ]),
             style: MTypeSheet.of(context).unit,
           ),
+          Text(
+            tr('The curve is drawn from samples; the peak is read at the section, not at the nearest sample.'),
+            style: MTypeSheet.of(context).unit,
+          ),
         ],
       ),
     );

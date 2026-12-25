@@ -2488,6 +2488,7 @@ const Map<String, String> _ar = {
   'Confirm delete': 'أكّد المسح',
   'Influence line: {0} at {1} m on member {2}': 'خط التأثير: {0} عند {1} م على العضو {2}',
   'Axial': 'محوري',
+  'The curve is drawn from samples; the peak is read at the section, not at the nearest sample.': 'المنحنى مرسوم من عينات؛ والقمة بتتقري عند المقطع نفسه مش عند أقرب عينة.',
   'Peak ordinate {0} m at {1} m along the line': 'أقصى ترتيبة {0} م عند {1} م على الخط',
   'DRAWN LINE': 'خط مرسوم',
   'Draw a line': 'ارسم خط',

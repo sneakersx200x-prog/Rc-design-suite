@@ -923,6 +923,21 @@ InfluenceLine influenceAtSection(
 }) {
   final route = path ?? [member];
   final stops = _routeStops(model, route, samples, also: (member, atM));
+  // The section's own two faces. A unit load placed a hair either side of the
+  // section leaves the force constant all the way up to the section, so the
+  // ordinate read there is the exact face value - no sample spacing in it. It
+  // is what the peak is read from: a peak taken from the nearest sample is a
+  // peak short by up to one step.
+  final l = model.memberLength(member);
+  final eps = l * 1e-7;
+  final sectionChainage = _chainageOf(model, route, member, atM);
+  if (atM - eps > 0) {
+    stops.add((member, sectionChainage - eps, atM - eps));
+  }
+  if (atM + eps < l) {
+    stops.add((member, sectionChainage + eps, atM + eps));
+  }
+  stops.sort((a, b) => a.$2.compareTo(b.$2));
   final values = <double>[];
   for (final stop in stops) {
     // An influence line is a property of the bare structure: the moving unit
@@ -962,6 +977,17 @@ InfluenceLine influenceOfReaction(
   return _line(route.first, 0, stops.map((e) => e.$2).toList(), values);
 }
 
+
+/// Where [atM] on [member] sits along [route].
+double _chainageOf(LineModel model, List<int> route, int member, double atM) {
+  var acc = 0.0;
+  for (final r in route) {
+    if (r == member) return acc + atM;
+    acc += model.memberLength(r);
+  }
+  return acc + atM;
+}
+
 /// (member, chainage along the path, offset on the member) for every sample.
 List<(int, double, double)> _routeStops(
   LineModel model,
@@ -985,6 +1011,14 @@ List<(int, double, double)> _routeStops(
   }
 
   final chainages = <double>{0.0, total};
+  // Every member end: the influence line is piecewise linear and only bends at
+  // a node or at the section, so the ends are the only places a peak can hide
+  // between samples.
+  var running = 0.0;
+  for (var i = 0; i + 1 < route.length; i++) {
+    running += lengths[i];
+    chainages.add(running);
+  }
   if (also != null) {
     final (m, at) = also;
     var acc = 0.0;
