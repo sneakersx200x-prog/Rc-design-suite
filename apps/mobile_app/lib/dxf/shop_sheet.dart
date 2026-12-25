@@ -270,7 +270,7 @@ class ShopSheet {
     // multiple of the text size breaks the next time a row height changes.
     // +1 row: the total sits under the last mark, and a strip measured without
     // it leaves the total line below the sheet's bottom margin.
-    final needed = smallMm * 7.6 + (perBlock + 1) * rowH;
+    final needed = smallMm * 9.2 + (perBlock + 1) * rowH;
     final cap = h * (notToScale ? 0.78 : 0.30);
     return needed > cap ? cap : needed;
   }
@@ -409,9 +409,9 @@ class ShopSheet {
     );
     doc.line(
       x0,
-      top - smallMm * 2.8,
+      top - smallMm * 4.6,
       x0 + width,
-      top - smallMm * 2.8,
+      top - smallMm * 4.6,
       layer: DxfLayers.concrete,
     );
 
@@ -435,7 +435,7 @@ class ShopSheet {
       final to = math.min(bars.length, from + perBlock);
       if (from >= to) break;
       final bx = x0 + b * blockW;
-      var y = top - smallMm * 5.6;
+      var y = top - smallMm * 7.2;
 
       // The numbers are right-aligned under their headings and the mark is
       // left, so a column of figures reads as a column and not as a ragged
@@ -548,27 +548,21 @@ class ShopSheet {
         y + rowH * 0.40,
         layer: DxfLayers.concrete,
       );
-      doc.text(
-        'SUBTOTAL ${subtotal.toStringAsFixed(1)} kg',
-        x: bx + blockW * 0.62,
-        y: y + rowH * 0.35,
-        heightMm: smallMm,
-        layer: DxfLayers.title,
-      );
+      // No per-block subtotal: a set of numbers that adds up twice on one
+      // sheet is a sheet a reader has to check. The strip prints one total.
     }
 
     final total = bars.fold<double>(0, (a, b) => a + b.weightKg);
     // One total. A single block's subtotal IS the sheet total, and printing the
     // same number twice in two places is how a reader comes to doubt both.
-    if (blocks > 1) {
-      doc.text(
-        'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
-        x: x0 + smallMm * 1.2,
-        y: bottom + smallMm * 0.9,
-        heightMm: smallMm,
-        layer: DxfLayers.title,
-      );
-    }
+    doc.text(
+      'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
+      x: x0 + width - smallMm * 1.2,
+      y: bottom + smallMm * 1.0,
+      heightMm: smallMm,
+      layer: DxfLayers.title,
+      align: DxfAlign.right,
+    );
   }
 
   void _notes(
@@ -797,16 +791,16 @@ void drawTitleBlock(
       doc.text(
         parts[0],
         x: cx + cw - t * 0.5,
-        y: top - t * 0.35,
-        heightMm: t * 0.8,
+        y: top - t * 1.4,
+        heightMm: t,
         layer: DxfLayers.title,
         align: DxfAlign.right,
       );
       doc.text(
         parts[1],
         x: cx + t * 0.5,
-        y: top - t * 0.35,
-        heightMm: t * 0.8,
+        y: top - t * 1.4,
+        heightMm: t,
         layer: DxfLayers.title,
       );
     } else {
@@ -821,7 +815,7 @@ void drawTitleBlock(
     doc.text(
       value,
       x: cx + t * 0.6,
-      y: top - bandH + t * 1.1,
+      y: top - bandH + t * 1.15,
       heightMm: size ?? t,
       layer: DxfLayers.title,
     );

@@ -318,8 +318,22 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   // the SCALE cell are one number. rawFit is only a guard: a sheet that cannot
   // hold its plan at that scale is drawn as large as it fits.
   final fit = math.min(rawFit, sheet.fitUnits);
-  final ox = area.x0 + sheet.textMm * 3 + (availW - totalX * fit) / 2;
-  final oy = area.y0 + sheet.textMm * 14 + (availH - totalY * fit) / 2;
+  var ox = area.x0 + sheet.textMm * 3 + (availW - totalX * fit) / 2;
+  var oy = area.y0 + sheet.textMm * 14 + (availH - totalY * fit) / 2;
+  // The grid carries more than its lines: a row of bubbles above it and the
+  // dimension chain below and to the left. Centring the grid alone puts the
+  // bubbles over the frame on a plan that fills its zone, so the grid is pulled
+  // back inside the room its own annotations need.
+  const bubbleMm = 2600.0, chainMm = 3600.0;
+  if (oy + totalY * fit + bubbleMm > area.y1) {
+    oy = area.y1 - bubbleMm - totalY * fit;
+  }
+  if (ox - chainMm < area.x0) {
+    ox = area.x0 + chainMm;
+  }
+  if (oy < area.y0 + chainMm) {
+    oy = area.y0 + chainMm;
+  }
 
   double px(double xMm) => ox + xMm * fit;
   double py(double yMm) => oy + yMm * fit;
