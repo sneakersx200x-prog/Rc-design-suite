@@ -180,11 +180,13 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
     canvas.drawLine(Offset(r.left, by - 4), Offset(r.left, by + 4), dim);
     canvas.drawLine(Offset(r.right, by - 4), Offset(r.right, by + 4), dim);
-    // The engine's own getters name the sides the other way round from a sheet:
-    // `b` is lengthMm and `l` is widthMm. The drawing prints what the numbers
-    // are, not what the fields are called, so the long side reads L and the
-    // short side B - the same letters the other drawings use.
-    _label(canvas, 'L = ${_n(i.b)}', Offset(r.center.dx, by + 11));
+    // The box is laid out with X across the cap's width and Y down its length:
+    // every pile and the column stub are placed by dividing by `i.b` across and
+    // `i.l` down (pile_cap_engine.dart:109-110, b => widthMm, l => lengthMm).
+    // So the horizontal side is the width and reads B, and the vertical side is
+    // the length and reads L - the letters the other drawings use. This was
+    // printed the other way round, which put the length on the width.
+    _label(canvas, 'B = ${_n(i.b)}', Offset(r.center.dx, by + 11));
 
     final lx = r.left - 14;
     canvas.drawLine(Offset(lx, r.top), Offset(lx, r.bottom), dim);
@@ -192,7 +194,7 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(lx - 4, r.bottom), Offset(lx + 4, r.bottom), dim);
     _label(
       canvas,
-      'B = ${_n(i.l)}',
+      'L = ${_n(i.l)}',
       Offset(lx - 12, r.center.dy),
       rotate: -math.pi / 2,
     );
