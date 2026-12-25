@@ -341,10 +341,10 @@ class PunchPdfReport {
     final review = v.startsWith('ℹ');
     final word = failed ? 'OVER' : (review ? 'REVIEW' : 'CLEARS');
     final colour = failed
-        ? PdfColor.fromInt(0xFF9B1C1C)
+        ? DrawingPalette.verdictFail
         : (review
-              ? PdfColor.fromInt(0xFF8A5A00)
-              : PdfColor.fromInt(0xFF1B5E20));
+              ? DrawingPalette.verdictReview
+              : DrawingPalette.verdictPass);
     // The English half of his sentence, named branch by branch rather than
     // scraped out of the string: a regex over it printed "q qcup".
     final english = switch (v) {

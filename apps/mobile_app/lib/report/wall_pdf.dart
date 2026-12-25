@@ -453,10 +453,10 @@ class WallPdfReport {
     final review = !failed && all.any((c) => c.startsWith('REVIEW'));
     final word = failed ? 'FAIL' : (review ? 'REVIEW' : 'PASS');
     final colour = failed
-        ? PdfColor.fromInt(0xFF9B1C1C)
+        ? DrawingPalette.verdictFail
         : (review
-              ? PdfColor.fromInt(0xFF8A5A00)
-              : PdfColor.fromInt(0xFF1B5E20));
+              ? DrawingPalette.verdictReview
+              : DrawingPalette.verdictPass);
     final text = failed
         ? 'A route is over its capacity, or the wall is under the seismic minimum of 6-8-3-3, '
               'and the numbers are printed above.'

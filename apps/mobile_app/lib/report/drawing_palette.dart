@@ -32,6 +32,15 @@ class DrawingPalette {
   /// so the two sets of drawings print the same shade.
   static const warning = PdfColor.fromInt(0xFF806400);
 
+  // The three states a verdict prints in. They are text, not drawing ink, so
+  // they are not in `all` - but they are here rather than typed into each
+  // painter, because the same red was written out in two files and a sheet
+  // that says FAIL in a different red than the next one is two sheets from two
+  // drawings.
+  static const verdictFail = PdfColor.fromInt(0xFF9B1C1C);
+  static const verdictReview = PdfColor.fromInt(0xFF8A5A00);
+  static const verdictPass = PdfColor.fromInt(0xFF1B5E20);
+
   // Line widths in points, the same printed millimetres the DXF uses: 1 mm is
   // 2.835 pt. A monochrome printer has no colour, so the widths carry the order
   // on their own: main steel over links over mesh over outline over dimension.
