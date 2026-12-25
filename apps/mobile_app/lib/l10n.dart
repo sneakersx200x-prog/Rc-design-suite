@@ -3043,7 +3043,15 @@ const Map<String, String> _ar = {
   // Nine literals the screens already translate and the dictionary did not
   // carry: l10n_keys_test lists them, and each one printed English on an
   // Arabic screen.
-  '{0}: {1} - {2}.': '{0}: {1} - {2}.',
+  '{0}: {1} - {2}.': '\u2068{0}\u2069: \u2068{1}\u2069 - \u2068{2}\u2069.',
+  'the panel': 'البلاطة',
+  'the column': 'العمود',
+  'the footing': 'القاعدة',
+  'clear {0} mm against {1} mm required ({2}, Ø{3}, aggregate {4} mm)':
+      'الخلوص \u2068{0}\u2069 مم مقابل \u2068{1}\u2069 مم المطلوبة (\u2068{2}\u2069، Ø\u2068{3}\u2069، الركام \u2068{4}\u2069 مم)',
+  'PASS cl. 7-3-3-1 item ب: {0}': 'مطابق cl. 7-3-3-1 فقرة ب: \u2068{0}\u2069',
+  'FAIL cl. 7-3-3-1 item ب: {0} - the bars as detailed cannot be poured at this spacing':
+      'غير مطابق cl. 7-3-3-1 فقرة ب: \u2068{0}\u2069 - الأسياخ كما هي مرسومة لا يمكن صبها بهذا التقارب',
   '{0}: no bar in this schedule is at centres, so cl. 7-3-3-1 item ب has no row to check.': '{0}: مفيش سيخ في الجدول ده على مسافات، فبند 7-3-3-1 فقرة ب مش عنده صف يتراجع.',
   '{0} {1}. {2}': '{0} {1}. {2}',
   'per footing, {0} × {1} m': 'لكل قاعدة، {0} × {1} م',
