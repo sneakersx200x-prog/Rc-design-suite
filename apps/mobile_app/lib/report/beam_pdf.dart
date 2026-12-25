@@ -6,6 +6,7 @@ import '../torsion_screen.dart';
 import '../beam_design.dart';
 import 'report_fonts.dart';
 import '../bar_schedules.dart';
+import '../schedule_engine.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
 
@@ -495,32 +496,57 @@ class BeamPdfReport {
 
     // The bars the schedule prints, at the count and the diameter it prints
     // them at: a fixer builds what is drawn, and three bars drawn under a call
-    // of seven is a cage four bars light.
-    void row(int count, double diaMm, double cy) {
+    // of seven is a cage four bars light. When the count does not fit one line
+    // in the web the engine says how many lines it needs, and the drawing puts
+    // them in that many: seven T12 drawn in one line of a 250 web is a cage
+    // that cannot be built, and the sheet would have shown it as if it could.
+    final clearMm = b - 2 * inputs.coverMm - 2 * inputs.stirrupMm;
+    double gapFor(double diaMm) => diaMm > 25 ? diaMm : 25.0;
+    int perLayer(double diaMm) {
+      final g = gapFor(diaMm);
+      return ((clearMm + g) / (diaMm + g)).floor();
+    }
+
+    void group(int count, double diaMm, double edgeY, double dir) {
       if (count <= 0 || diaMm <= 0) return;
       final r = (diaMm * scale / 2).clamp(1.4, 3.2);
-      final inset = cover + inputs.stirrupMm * scale + diaMm * scale / 2;
-      final span = w - 2 * inset;
+      final per = perLayer(diaMm);
+      if (per <= 0) return;
+      final layers = (count / per).ceil();
+      final pitch = (diaMm + gapFor(diaMm)) * scale;
       canvas.setColor(DrawingPalette.mainSteel);
-      for (var k = 0; k < count; k++) {
-        final x = count == 1
-            ? ox + inset + span / 2
-            : ox + inset + span * k / (count - 1);
-        canvas.drawEllipse(x, cy, r, r);
+      var left = count;
+      for (var layer = 0; layer < layers && left > 0; layer++) {
+        final n = left < per ? left : per;
+        left -= n;
+        final inset = cover + inputs.stirrupMm * scale + diaMm * scale / 2;
+        final cy = edgeY + dir * (inset + layer * pitch);
+        final span = w - 2 * inset;
+        for (var k = 0; k < n; k++) {
+          final x = n == 1
+              ? ox + inset + span / 2
+              : ox + inset + span * k / (n - 1);
+          canvas.drawEllipse(x, cy, r, r);
+        }
       }
       canvas.fillPath();
     }
 
-    row(
-      calls.bottomCount,
-      calls.bottomDiaMm,
-      oy + cover + inputs.stirrupMm * scale + calls.bottomDiaMm * scale / 2,
+    final bottomLayers = layersInWeb(
+      widthMm: b,
+      coverMm: inputs.coverMm,
+      stirrupMm: inputs.stirrupMm,
+      groups: [(calls.bottomCount, calls.bottomDiaMm)],
     );
-    row(
-      calls.topCount,
-      calls.topDiaMm,
-      oy + ht - cover - inputs.stirrupMm * scale - calls.topDiaMm * scale / 2,
+    final topLayers = layersInWeb(
+      widthMm: b,
+      coverMm: inputs.coverMm,
+      stirrupMm: inputs.stirrupMm,
+      groups: [(calls.topCount, calls.topDiaMm)],
     );
+
+    group(calls.bottomCount, calls.bottomDiaMm, oy + cover, 1);
+    group(calls.topCount, calls.topDiaMm, oy + ht - cover, -1);
 
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     canvas
@@ -567,8 +593,17 @@ class BeamPdfReport {
       cy -= size + 3.2;
     }
 
-    callout('top ${calls.topLabel}', 7.5, ink);
-    callout('bottom ${calls.bottomLabel}', 7.5, ink);
+    callout(
+      'top ${calls.topLabel}${topLayers > 1 ? ' in $topLayers layers' : ''}',
+      7.5,
+      ink,
+    );
+    callout(
+      'bottom ${calls.bottomLabel}'
+      '${bottomLayers > 1 ? ' in $bottomLayers layers' : ''}',
+      7.5,
+      ink,
+    );
     // The stirrups come off the design, not off the schedule row: the row's
     // spacing is 0 on a beam whose links were never counted, and a section
     // printed "T10 @ 0" is a call no fixer can build. The sheet's own table

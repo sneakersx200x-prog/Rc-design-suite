@@ -68,6 +68,11 @@ void main() {
         date: DateTime(2026, 12, 24),
         isDemo: true,
         walls: designWalls(demoWalls, demoWallConfig),
+        // The walls are designed on this config, so the set is given the same
+        // one: the elevation prints the cover it was drawn at instead of the
+        // dash a sheet prints when nobody told it the number. No assertion
+        // changes; the fixture only stops contradicting itself.
+        wallConfig: demoWallConfig,
         schedule: scheduleForModel(model),
         punching: punch.design(const PunchConfig(fcu: 30))!,
         slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),

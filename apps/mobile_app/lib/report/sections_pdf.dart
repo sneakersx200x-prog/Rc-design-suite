@@ -32,6 +32,7 @@ class SectionsPdfReport {
     required this.footings,
     required this.walls,
     required this.slabMarkCount,
+    this.beamCoverMm,
   });
 
   final String lang;
@@ -44,6 +45,11 @@ class SectionsPdfReport {
   final FootingsDesign footings;
   final List<WallDesign> walls;
   final int slabMarkCount;
+
+  /// The cover the beam design used, from the inputs of the beam lines the set
+  /// drew. Null when the set draws no beam line: the cover column then prints
+  /// an em dash rather than a number nothing in the set gave.
+  final double? beamCoverMm;
 
   String _f(double v, int places) => v.toStringAsFixed(places);
 
@@ -67,7 +73,7 @@ class SectionsPdfReport {
         r.section.replaceAll('×', ' x '),
         r.bottomBars,
         r.stirrups,
-        _f(25, 0),
+        beamCoverMm == null ? '\u2014' : _f(beamCoverMm!, 0),
         r.topBars,
       ],
   ];
@@ -201,7 +207,17 @@ class SectionsPdfReport {
       pw.SizedBox(height: 10),
       ReportShell.heading(f, lang, 'BEAMS, ONE ROW PER LINE'),
       pw.SizedBox(height: 2),
-      _table(f, _beamHead, beamRows),
+      if (beamRows.isEmpty)
+        pw.Text(
+          'No beam row reached this table. The bar schedule designs each line '
+          'from the loads and grades it can read, and a line it cannot design is '
+          'left out rather than printed with a section nobody gave. The beam '
+          'sheets in this set are drawn from the line designs themselves, so a '
+          'sheet can stand where this table has no row.',
+          style: f.t(7.4),
+        )
+      else
+        _table(f, _beamHead, beamRows),
     ],
     showDrawing: false,
     drawing: (height) => pw.SizedBox(height: height),
@@ -237,7 +253,13 @@ class SectionsPdfReport {
     flow: [
       ReportShell.heading(f, lang, 'FOOTINGS, ONE ROW PER FOOTING'),
       pw.SizedBox(height: 2),
-      _table(f, _footingHead, footingRows),
+      if (footingRows.isEmpty)
+        pw.Text(
+          'No footing is designed in this set, so there is no row to print.',
+          style: f.t(7.4),
+        )
+      else
+        _table(f, _footingHead, footingRows),
       pw.SizedBox(height: 10),
       ReportShell.heading(f, lang, 'SLABS'),
       pw.SizedBox(height: 2),

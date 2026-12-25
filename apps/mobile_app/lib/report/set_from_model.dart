@@ -680,6 +680,10 @@ SetPdfReport setForModel(
             ),
             walls: walls,
             slabMarkCount: (withSlabs ?? schedule)?.slabMarks.length ?? 0,
+            // The cover the beam design used, read off the lines the set draws.
+            // Every line is designed on the same inputs, so the first is the
+            // project's; with no line the column prints an em dash.
+            beamCoverMm: beams.isEmpty ? null : beams.first.design.inputs.coverMm,
           );
           return [
             sections.pageOne(f, doc, sheetNumber: first, sheetCount: total),

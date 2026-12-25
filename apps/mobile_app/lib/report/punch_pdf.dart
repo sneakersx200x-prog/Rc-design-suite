@@ -13,6 +13,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../punching_engine.dart';
+import 'drawing_palette.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
@@ -431,15 +432,18 @@ class PunchPdfReport {
       seg(x, y + h, x, y);
     }
 
-    // The column itself, solid: what is there.
-    canvas.setStrokeColor(PdfColor.fromInt(0xFF1F3A5F));
-    canvas.setLineWidth(1.0);
+    // The column itself, solid: what is there. The palette's ink, because a
+    // drawing takes its colours from the one file that says what they mean.
+    canvas.setStrokeColor(DrawingPalette.ink);
+    canvas.setLineWidth(DrawingPalette.strokeOutline);
     box(il, ib, iw, ih);
 
     // The critical perimeter, dashed: what the clause measures, at d/2 from
     // every face, which is why bo is 2(a+b+2d) on an interior column.
-    canvas.setStrokeColor(PdfColor.fromInt(0xFF2F82FF));
-    canvas.setLineWidth(1.1);
+    // Dashed in the notes colour: the perimeter is what the clause measures,
+    // not a member, and the legend has no other line for it.
+    canvas.setStrokeColor(DrawingPalette.notes);
+    canvas.setLineWidth(DrawingPalette.strokeDim);
     const dash = 6.0, gap = 4.0;
     void dashed(double x1, double y1, double x2, double y2) {
       final len = math.sqrt(math.pow(x2 - x1, 2) + math.pow(y2 - y1, 2));
@@ -458,7 +462,25 @@ class PunchPdfReport {
     dashed(ol + ow, ob + oh, ol, ob + oh);
     dashed(ol, ob + oh, ol, ob);
 
-    _label(canvas, font, 'a = ${_f(a, 0)} mm', il, ob - 13);
+    // The column's own two sides, dimensioned with a line and ticks so the
+    // number is on the side it measures: a bare label beside a figure leaves
+    // the reader to work out which of the two rectangles it belongs to.
+    canvas
+      ..setStrokeColor(DrawingPalette.ink)
+      ..setLineWidth(0.5);
+    final dimA = ob + oh + 9, dimB = ol - 13;
+    seg(il, dimA, il + iw, dimA);
+    seg(il, dimA - 3, il, dimA + 3);
+    seg(il + iw, dimA - 3, il + iw, dimA + 3);
+    seg(il, ib + ih, il, dimA);
+    seg(il + iw, ib + ih, il + iw, dimA);
+    seg(dimB, ib, dimB, ib + ih);
+    seg(dimB - 3, ib, dimB + 3, ib);
+    seg(dimB - 3, ib + ih, dimB + 3, ib + ih);
+    seg(il, ib, dimB, ib);
+    seg(il, ib + ih, dimB, ib + ih);
+
+    _label(canvas, font, 'a = ${_f(a, 0)} mm', il + iw / 2 - 14, dimA + 4);
     _label(canvas, font, 'b = ${_f(b, 0)} mm', ol - 52, ib + ih / 2);
     _label(
       canvas,
@@ -468,6 +490,15 @@ class PunchPdfReport {
       ob - 22,
     );
     _label(canvas, font, 'd/2 = ${_f(dd / 2, 0)} mm', ol + ow + 10, cy - 2);
+    // The ratio the figure is drawn at, computed from the fit: a drawing
+    // without it asks the reader to measure the page to know what he is seeing.
+    _label(
+      canvas,
+      font,
+      'scale 1:${(1 / (scale * 0.3528)).round()}',
+      size.x - 72,
+      10,
+    );
   }
 
   void _label(
@@ -478,7 +509,7 @@ class PunchPdfReport {
     double y,
   ) {
     canvas
-      ..setFillColor(PdfColor.fromInt(0xFF33475B))
+      ..setFillColor(DrawingPalette.ink)
       ..drawString(font, 7, text, x, y);
   }
 
