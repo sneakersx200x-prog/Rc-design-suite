@@ -90,6 +90,8 @@ const Map<String, List<String>> kOpenedFrom = {
   'PlanEditorScreen': ['plan'],
   // من المشاريع: مشروع جديد
   'NewProjectScreen': ['projects'],
+  // من الإعدادات: سجل الأخطاء
+  'ErrorLogScreen': ['settings'],
   // من شاشة الأدوات
   'ForceLineScreen': ['tools'],
   // من شاشة الأدوات
