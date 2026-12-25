@@ -315,6 +315,14 @@
         "screen.panelled_screen: test/panelled_screen_test.dart::the sheet renders and carries its sources; test/panelled_screen_test.dart::an input the design cannot read is said, not filled in",
         "engine.panelled_beams: test/panelled_beams_test.dart::B1: the lecture numbers, line load to bars; test/panelled_beams_test.dart::the shares are Grashoff at g = 1.143, as the lecture prints"
       ]
+    },
+    "project-data": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "page.project_data: lib/design/module_nav.dart row 'project-data' opens ProjectDataScreen; test/project_data_screen_test.dart::the sheet is the first row under the inputs",
+        "sheet.project_data: test/project_data_screen_test.dart::an empty field is missing, not zero; ::every line carries the door that edits it"
+      ]
     }
   }
 }
