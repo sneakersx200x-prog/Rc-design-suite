@@ -401,6 +401,7 @@ class LateralCase {
     required this.name,
     required this.axis,
     required this.storeyForcesKN,
+    this.storeyTorsionKNm = const [],
   }) : assert(axis == 'x' || axis == 'y', "axis is 'x' or 'y'");
 
   /// The name the envelope prints beside the moment it governs.
@@ -413,6 +414,17 @@ class LateralCase {
   /// in kN. A storey that carries nothing is 0.0 and stays in the list: the
   /// list is the building's height, not the loads.
   final List<double> storeyForcesKN;
+
+  /// The torsional moment at each storey, in kNm about the vertical, when the
+  /// plan is eccentric. Empty is a case that carries none.
+  ///
+  /// The wind and the seismic modules both compute it - e times the storey
+  /// force, or the code's accidental eccentricity - and a frame that takes only
+  /// the central force is a frame that misses the push a corner column gets
+  /// when the building twists. It is applied as a force pair, not as a nodal
+  /// moment: the columns are connected at their tops by a slab that turns as a
+  /// rigid body, and the frame has no diaphragm constraint to say so.
+  final List<double> storeyTorsionKNm;
 
   bool get isSeismic => name.toLowerCase().contains('seismic');
 }
@@ -465,6 +477,14 @@ Frame3Envelope frame3Envelope(
   );
 
   for (final c in lateralCases) {
+    if (c.storeyTorsionKNm.length > model.floors) {
+      throw ArgumentError.value(
+        c.name,
+        'lateralCases',
+        'a case carries torsion at ${c.storeyTorsionKNm.length} storeys and the '
+            'building has ${model.floors}',
+      );
+    }
     if (c.storeyForcesKN.length > model.floors) {
       throw ArgumentError.value(
         c.name,
@@ -486,14 +506,45 @@ Frame3Envelope frame3Envelope(
       final nodes = probe.nodeOf[level];
       if (nodes.isEmpty) continue;
       final share = c.storeyForcesKN[s] / nodes.length;
-      for (final n in nodes) {
-        out.add(
-          Frame3Load(
-            n,
-            fx: c.axis == 'x' ? share : 0,
-            fz: c.axis == 'y' ? share : 0,
-          ),
-        );
+      // The torsion turns the floor about its own centre of stiffness, which
+      // for a plan of equal columns is the centroid of the columns. The force
+      // on each column is the rotation's share: M times its lever arm over the
+      // sum of the squares of the arms, which is what makes the pair's moment
+      // come back to M and its net force come back to zero.
+      final torsion = s < c.storeyTorsionKNm.length ? c.storeyTorsionKNm[s] : 0.0;
+      final arms = <double>[];
+      if (torsion != 0) {
+        // The lever of a rotation about the vertical: a turn displaces a point
+        // along Z in proportion to how far it is along X, and along X in
+        // proportion to how far it is along Z. The arm is therefore the
+        // coordinate along the wind, not across it - the other one gives a pair
+        // of forces that lean on each other instead of turning the floor.
+        final columns = model.columns;
+        final mean = columns.fold(
+              0.0,
+              (a, col) => a + (c.axis == 'x' ? col.xM : col.yM),
+            ) /
+            columns.length;
+        for (final col in columns) {
+          arms.add((c.axis == 'x' ? col.xM : col.yM) - mean);
+        }
+      }
+      final sumSq = arms.fold(0.0, (a, r) => a + r * r);
+      for (var k = 0; k < nodes.length; k++) {
+        final n = nodes[k];
+        var fx = c.axis == 'x' ? share : 0.0;
+        var fz = c.axis == 'y' ? share : 0.0;
+        if (torsion != 0 && sumSq > 0 && k < arms.length) {
+          // A push along x turned about the vertical gives a force along z, and
+          // the other way round. The sign is the arm's own.
+          final f = torsion * arms[k] / sumSq;
+          if (c.axis == 'x') {
+            fz += f;
+          } else {
+            fx += f;
+          }
+        }
+        out.add(Frame3Load(n, fx: fx, fz: fz));
       }
     }
     return out;

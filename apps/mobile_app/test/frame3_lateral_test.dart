@@ -102,6 +102,50 @@ void main() {
     expect(e.casesMissing.containsKey('wind, along Y'), isTrue);
   });
 
+  test('a torsional moment turns the floor, and the far end carries it', () {
+    final m = building();
+    final plain = frame3Envelope(
+      m,
+      lateralCases: const [
+        LateralCase(name: 'wind, along X', axis: 'x', storeyForcesKN: [80, 60]),
+      ],
+    );
+    final twisted = frame3Envelope(
+      m,
+      lateralCases: const [
+        LateralCase(
+          name: 'wind, along X, eccentric',
+          axis: 'x',
+          storeyForcesKN: [80, 60],
+          storeyTorsionKNm: [320, 240],
+        ),
+      ],
+    );
+    // A push along X turned about the vertical puts its extra force along Z, so
+    // the moment about Y is what moves - and it moves most at the ends of the
+    // plan, which is where a rotation puts its displacement.
+    expect(
+      at(twisted, 'C7', 2).momentYKNm,
+      greaterThan(at(plain, 'C7', 2).momentYKNm + 1),
+    );
+    expect(at(twisted, 'C7', 2).governingCaseY, contains('eccentric'));
+    // The end that the arm points at and the one it points away from are no
+    // longer the same column: that difference is the rotation.
+    final endA = at(twisted, 'C2', 2).momentYKNm;
+    final endB = at(twisted, 'C8', 2).momentYKNm;
+    expect(endA, closeTo(endB, 1e-9), reason: 'this plan is symmetric in x');
+    expect(
+      at(twisted, 'C2', 2).momentYKNm,
+      greaterThan(at(plain, 'C2', 2).momentYKNm + 1),
+    );
+    // The push it already had is untouched: the torsion does not strengthen
+    // the wind, it turns the floor.
+    expect(
+      at(twisted, 'C7', 2).momentXKNm,
+      closeTo(at(plain, 'C7', 2).momentXKNm, 1e-6),
+    );
+  });
+
   test('a case taller than the building is refused, not truncated', () {
     expect(
       () => frame3Envelope(
