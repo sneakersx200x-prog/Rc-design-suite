@@ -272,16 +272,22 @@ class BoqPdfReport {
         'Beams',
         _f(beamSteel, 1),
         'kg',
-        'the bar schedule is one storey: ${_f(schedule.steelKg, 1)} x $storeys '
-            'storeys; stirrups are outside that schedule',
+        docTrf(
+          lang,
+          'the bar schedule is one storey: {0} x {1} storeys; stirrups are '
+          'outside that schedule',
+          [_f(schedule.steelKg, 1), '$storeys'],
+        ),
         beamSteel,
       ),
       BoqLine(
         'Slabs',
         _f(slabSteel, 1),
         'kg',
-        'the slab marks are one floor: ${_f(schedule.slabSteelKg, 1)} x $storeys '
-            'floors',
+        docTrf(lang, 'the slab marks are one floor: {0} x {1} floors', [
+          _f(schedule.slabSteelKg, 1),
+          '$storeys',
+        ]),
         slabSteel,
       ),
       BoqLine(
@@ -423,8 +429,12 @@ class BoqPdfReport {
             'Walls',
             'no quantity',
             '',
-            '$wallCount walls are designed on the Wall pages; that engine picks no bar and '
-                'rolls up no steel or concrete, so a line would be a guess',
+            docTrf(
+              lang,
+              '{0} walls are designed on the Wall pages; that engine picks no '
+              'bar and rolls up no steel or concrete, so a line would be a guess',
+              ['$wallCount'],
+            ),
             'REVIEW',
           ),
           ReportShell.row(

@@ -501,10 +501,10 @@ const Map<String, String> docAr = {
       'حديد رئيسي وكانات، مجموعة من صفحات الأعمدة',
   'bottom {} and top {}, from the Pile cap pages':
       'سفلي {} وعلوي {}، من صفحات قاعدة الخازوق',
-  'the bar schedule is one storey: {} x \$storeys storeys; stirrups are outside that schedule':
-      'جدول الحديد لدور واحد: {} × \$storeys دور؛ والكانات بره الجدول ده',
-  'the slab marks are one floor: {} x \$storeys floors':
-      'علامات البلاطات لدور واحد: {} × \$storeys دور',
+  'the bar schedule is one storey: {0} x {1} storeys; stirrups are outside that schedule':
+      'جدول الحديد لدور واحد: {} × {1} دور؛ والكانات بره الجدول ده',
+  'the slab marks are one floor: {0} x {1} floors':
+      'علامات البلاطات لدور واحد: {} × {1} دور',
   'Steel, total': 'الحديد، الإجمالي',
   'the five lines above, added; laps and beam stirrups are in no page of this set': 'الخمس سطور اللي فوق، مجموعة؛ والتراكب وكانات الكمرات مش في أي صفحة في المجموعة دي',
   'from the Footings pages': 'من صفحات القواعد',
@@ -524,7 +524,7 @@ const Map<String, String> docAr = {
   '{} footings, {} column groups': '{} قاعدة، و{} مجموعة أعمدة',
   'NOT CARRIED, AND WHY': 'مش متحمَّل، وليه',
   'no quantity': 'مفيش كمية',
-  '\$wallCount walls are designed on the Wall pages; that engine picks no bar and rolls up no steel or concrete, so a line would be a guess': '\$wallCount حيطة متصممة في صفحات الحيوط؛ والمحرك ده مش بيختار سيخ ومش بيجمع حديد ولا خرسانة، فالسطر هيكون تخمين',
+  '{0} walls are designed on the Wall pages; that engine picks no bar and rolls up no steel or concrete, so a line would be a guess': '{0} حيطة متصممة في صفحات الحيوط؛ والمحرك ده مش بيختار سيخ ومش بيجمع حديد ولا خرسانة، فالسطر هيكون تخمين',
   'Combined footing steel': 'حديد القاعدة المشتركة',
   'the sheet designs the area per metre and the bar count, but rolls nothing into kilograms, so no line is printed': 'الورقة بتصمم المساحة لكل متر وعدد الأسياخ، بس مش بتحوّل حاجة لكيلوجرام، فمفيش سطر مطبوع',
   'Slabs and beams, concrete': 'البلاطات والكمرات، خرسانة',
