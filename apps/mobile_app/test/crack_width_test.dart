@@ -74,9 +74,43 @@ void main() {
     expect(sustained.wkMm, greaterThan(shortTerm.wkMm));
   });
 
-  test('a wider bar at the same area gives a wider crack', () {
+  test('at nearly the same area, a thicker bar gives a wider crack', () {
+    // 4T16 is 804 mm2 and 2T22 is 760, 5.5 per cent less steel, so this holds
+    // the area roughly while the diameter changes. s_rm carries phi over rho_r,
+    // so the thicker bar widens the crack: 0.1788 against 0.1414 mm.
+    //
+    // The case that used to sit here was 4T16 against 4T25 and called itself
+    // "at the same area". It was not: keeping the count and going from 16 to 25
+    // takes the area from 804 to 1963 mm2, which more than doubles rho_r, and
+    // phi/rho_r then falls, so the crack narrows to 0.1240. The engine was
+    // right and the test's title was the only thing wrong with it.
     final thin = crackWidth(_input());
     final thick = crackWidth(CrackWidthInput(
+      section: ExposureSection.first,
+      fcu: 30,
+      fy: 400,
+      bMm: 250,
+      hMm: 600,
+      coverMm: 25,
+      barDiaMm: 22,
+      barCount: 2,
+      serviceMomentKnm: 150,
+      igMm4: 4.5e9,
+      ytMm: 300,
+      crackingMomentKnm: 49.29,
+      steelStressMpa: 200,
+    ));
+    expect(thin.wkMm, closeTo(0.1414, 0.0005));
+    expect(thick.wkMm, closeTo(0.1788, 0.0005));
+    expect(thick.wkMm, greaterThan(thin.wkMm));
+  });
+
+  test('the same count of a thicker bar is more steel, and a narrower crack',
+      () {
+    // 4T16 against 4T25: the area goes from 804 to 1963 mm2 and the crack
+    // narrows, which is the engine following rho_r rather than the diameter.
+    // Kept as its own case so the two effects cannot be confused again.
+    final four = crackWidth(CrackWidthInput(
       section: ExposureSection.first,
       fcu: 30,
       fy: 400,
@@ -91,7 +125,8 @@ void main() {
       crackingMomentKnm: 49.29,
       steelStressMpa: 200,
     ));
-    expect(thick.wkMm, greaterThan(thin.wkMm));
+    expect(four.wkMm, closeTo(0.1240, 0.0005));
+    expect(four.wkMm, lessThan(crackWidth(_input()).wkMm));
   });
 
   test('the result says a reading in it is unsettled, and the line carries it', () {
