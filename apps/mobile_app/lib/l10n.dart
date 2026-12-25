@@ -1034,7 +1034,7 @@ const Map<String, String> _ar = {
   'circular': 'دائرية',
   '{0} closed tie, {1} x {2} mm outside, {3} mm cover, hooked on the corner bar.': 'كانة مقفولة {0}، {1} × {2} مم من الخارج، غطاء {3} مم، والقفل ملفوف على سيخ الركن.',
   'closed tie, {0}, hook {1}°': 'كانة مقفولة {0}، الخطاف {1}°',
-  '{0} at {1} centres in the middle of the storey and {2} over the confinement length at each end, which is the lap zone at the bottom of every storey. The hooks change corner from one tie to the next, so the column is not tied on one face all the way up (أصل تفصيل).': '{0} بتباعد {1} في وسط الدور و{2} على طول التكثيف عند كل طرف، وهو منطقة وصل الحديد في أسفل كل دور. والقفل بيتنقل ركن من كانة للتانية، فمافيش وش عمود مربوط على طول (أصل تفصيل).',
+  '{0} at {1} centres in the middle of the storey and {2} over the confinement length at each end, {3} ties in all, which is the lap zone at the bottom of every storey. The hooks change corner from one tie to the next, so the column is not tied on one face all the way up (أصل تفصيل).': '{0} بتباعد {1} في وسط الدور و{2} على طول الإحاطة عند كل طرف، و{3} كانة في العمود كله، وهو منطقة وصل الحديد في أسفل كل دور. والقفل بيتنقل ركن من كانة للتانية، فمافيش وش عمود مربوط على طول (أصل تفصيل).',
   'Per storey: {0} ties in each end zone at {1} mm, {2} in the middle at {3} mm, so {4} ties a storey; {5} storeys plus the closing tie is {6}, the count above.': 'في الدور الواحد: {0} كانة في كل منطقة تكثيف بتباعد {1} مم، و{2} في الوسط بتباعد {3} مم، أي {4} كانة للدور؛ و{5} أدوار زائد كانة الغلق تساوي {6}، وهو العدد في الجدول فوق.',
   'inner tie, weight only': 'كانة داخلية، وزن فقط',
   'inner ties, {0} per set at 0.6 of the outer':
