@@ -410,25 +410,34 @@ class _ClimateScreenState extends State<ClimateScreen> {
         ],
 
         const SizedBox(height: 30),
-        const SectionLabel('TEMPERATURE', trailing: 'NOT READ FROM A PLACE'),
+        const SectionLabel('TEMPERATURE, CLAUSE 5-10', trailing: 'p. 53'),
         const SizedBox(height: 6),
-        _Note(
-          tr(
-            'The copies this app has read print no design temperature range against a governorate, so the screen does not fill one: a number filled here would be a number no page says. What is entered is used as the design range, and the row says it is entered.',
+        _Line(
+          label: tr('The design temperature range, concrete'),
+          value:
+              '±${kDesignTemperatureConcreteK.toStringAsFixed(0)} K',
+          source: kTemperatureSource,
+          note: trf(
+            'The page prints one range for the whole country and carries no map and no governorate, so this number is the same in every place: the governorate does not move it. Steel and composite structures take ±{0} K on the same item, and a concrete column ±{1} K between opposite faces.', [
+              kDesignTemperatureSteelK.toStringAsFixed(0),
+              kDesignTemperatureColumnFacesK.toStringAsFixed(0),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
         _Num(
-          label: tr('The design temperature range'),
+          label: tr('A range you enter instead'),
           unit: 'K',
           controller: _temperature,
           onChanged: (_) => _set(() {}),
         ),
         if (_num(_temperature) != null)
           _Line(
-            label: tr('The design temperature range'),
+            label: tr('What the design uses'),
             value: '${_plain(_num(_temperature))} K',
             source: tr('manual, not from the code'),
+            note: trf(
+              'clause 5-10 p.53 prints ±{0} K for concrete. The number you typed stands in its place on every page that reads this project.', [kDesignTemperatureConcreteK.toStringAsFixed(0)],
+            ),
             caveat: true,
           ),
 

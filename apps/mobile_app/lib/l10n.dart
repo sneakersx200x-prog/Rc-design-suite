@@ -17,6 +17,10 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'The design temperature range, concrete': 'مدى حرارة التصميم للخرسانة',
+  'A range you enter instead': 'مدى تكتبه بدله',
+  'The page prints one range for the whole country and carries no map and no governorate, so this number is the same in every place: the governorate does not move it. Steel and composite structures take ±{0} K on the same item, and a concrete column ±{1} K between opposite faces.': 'الصفحة بتطبع مدى واحد للبلد كله ومفيهاش خريطة ولا محافظة، فالرقم ده واحد في كل مكان: المحافظة مابتحركهوش. المنشآت المعدنية والمركبة بتاخد ±{0} K في نفس البند، والعمود الخرساني ±{1} K بين الوشين المتقابلين.',
+  'clause 5-10 p.53 prints ±{0} K for concrete. The number you typed stands in its place on every page that reads this project.': 'بند 5-10 ص.53 بيطبع ±{0} K للخرسانة. الرقم اللي كتبته بيقف مكانه في كل شاشة بتقرا المشروع.',
   'C_t, the topography coefficient': 'C_t، معامل الطبوغرافيا',
   'Exposure, table (7-3) p.7-88': 'التعرض، جدول (7-3) ص.7-88',
   'Governorate': 'المحافظة',

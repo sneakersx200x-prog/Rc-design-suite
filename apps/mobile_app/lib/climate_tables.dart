@@ -14,10 +14,10 @@
 //   sometimes against a city inside it. Its rows are the ones seismic_zones.dart
 //   already carries, read from the page; this file only says which of them
 //   belong to which governorate.
-// * the design temperature range is not a place at all: nothing in the copies
-//   this repository has read prints a range against a governorate, so the
-//   screen asks for it instead of inventing one. See the note in
-//   climate_screen.dart.
+// * the design temperature range is not a place either: ECP 201-2012 clause
+//   5-10, printed p.53, gives one range for the whole country and no map and no
+//   governorate values, so the screen prints the clause's number and says that
+//   it does not move with the place.
 //
 // Nothing here computes and nothing here interpolates. A number that a page
 // prints is carried with the row it was read from; a number no page prints is
@@ -138,3 +138,39 @@ Governorate? governorateOf(String? name) {
 /// Null when it holds none (a refusal) or several (a choice the engineer makes).
 WindSite? soleWindSite(Governorate g) =>
     g.windSites.length == 1 ? g.windSites.first : null;
+
+// ---------------------------------------------------------------------------
+// The design temperature range, ECP 201-2012 clause 5-10, printed p.53.
+//
+// Read off the page, not remembered. The clause assumes a mean temperature of
+// 20 degrees and then:
+//
+// * item 1: a change of +/- 30 K for steel and composite structures, and
+//   +/- 20 K for concrete ones - the number an RC building is designed on.
+// * item 2: the top surface against the bottom, or the reverse: +/- 15 K steel
+//   and composite, +/- 5 K concrete.
+// * item 3: the difference between parts of one structure: +/- 10 K steel and
+//   composite, +/- 5 K concrete.
+// * item 4: where those are combined, the largest difference between two
+//   elements is +/- 20 K steel and composite, +/- 10 K concrete.
+// * item 5: in concrete columns and piers, +/- 5 K between opposite faces.
+// * item 6: the movement of bearings and expansion joints, in a table: steel
+//   and composite bridges +60 / -20, concrete bridges +50 / -10.
+//
+// The page carries no map and no governorate, so the range is the same
+// everywhere in Egypt: this is the one input on the place screen that the place
+// does not answer, and the screen says so instead of pretending otherwise.
+const double kDesignTemperatureConcreteK = 20;
+
+/// The same clause for a steel or composite structure, kept beside it so the
+/// two are never confused: the page prints 30 for steel and 20 for concrete,
+/// and a factor of 1.5 between them is the kind of difference a reader who took
+/// the first number on the page would carry into a concrete design.
+const double kDesignTemperatureSteelK = 30;
+
+/// The face-to-face range of item 5, for a concrete column or pier.
+const double kDesignTemperatureColumnFacesK = 5;
+
+/// Where the three numbers were read.
+const String kTemperatureSource =
+    'ECP 201-2012, clause 5-10, printed p.53';
