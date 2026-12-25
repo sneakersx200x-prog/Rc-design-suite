@@ -13,6 +13,66 @@
 
 import 'aggregate_engine.dart' show spacingRequirement;
 
+// ---- anchorage and laps, cl. 4-2-5 ----------------------------------------
+// Transcribed from ECP 203-2025:
+//   Ld itself comes from lib/influence/development_length.dart, which carries
+//   the transcribed Table 4-9 row and eqs [4-66]/[4-67] behind it.
+//   cl. 4-2-5-3-a p.4-54: a stopped bar extends Ld + 0.30 d
+//   cl. 4-2-5-4-1 p.4-57, p.4-58: tension lap = Ld, and 1.3 Ld when the section
+//     holds under twice what is required or more than half is spliced;
+//     compression lap = Ld in compression, and above fy 420 the larger of that
+//     and max(24 phi, 0.13 fy phi). p.4-58 item e forbids a lap in a member in
+//     axial tension; p.4-58 item h forbids a lap above 32 mm.
+
+/// Ld + 0.30 d, the extension a stopped bar carries, cl. 4-2-5-3-a p.4-54.
+double stoppedBarExtensionM({required double ldM, required double dMm}) =>
+    ldM + 0.30 * dMm / 1000;
+
+/// Lap length, cl. 4-2-5-4-1 p.4-57 and p.4-58. Null when a lap is not allowed.
+double? lapLengthM({
+  required bool tension,
+  required bool memberInAxialTension,
+  required double ldTensionM,
+  required double ldCompressionM,
+  required double phiMm,
+  required double fy,
+  double asRequired = 0,
+  double asProvided = 0,
+  bool moreThanHalfSpliced = false,
+}) {
+  if (memberInAxialTension) return null;
+  final underTwice =
+      asRequired > 0 && asProvided > 0 && asProvided < 2 * asRequired;
+  final stagger = underTwice || moreThanHalfSpliced;
+  if (tension) return ldTensionM * (stagger ? 1.3 : 1.0);
+  var lap = ldCompressionM;
+  if (fy > 420) {
+    final t = ldTensionM * (stagger ? 1.3 : 1.0);
+    final alt = (24 * phiMm > 0.13 * fy * phiMm ? 24 * phiMm : 0.13 * fy * phiMm) / 1000;
+    lap = t > alt ? t : alt;
+    if (lap < ldCompressionM) lap = ldCompressionM;
+  }
+  return lap;
+}
+
+/// The same bar with its anchorage added once its diameter is known.
+BarChoice withAnchorage(BarChoice b,
+    {required double ldM, required double dMm, double lapTotalM = 0}) {
+  final extra = 2 * stoppedBarExtensionM(ldM: ldM, dMm: dMm) + lapTotalM;
+  return BarChoice(
+    mark: b.mark,
+    count: b.count,
+    diameterMm: b.diameterMm,
+    areaMm2: b.areaMm2,
+    requiredMm2: b.requiredMm2,
+    lengthM: b.lengthM + extra,
+    weightKg: b.count * (b.lengthM + extra) * barKgPerM(b.diameterMm),
+    position: b.position,
+    lengthBasis: 'anchorage Ld ${(ldM * 1000).round()} mm + 0.30 d each end'
+        '${lapTotalM > 0 ? ', lap ${(lapTotalM * 1000).round()} mm' : ', no lap'}',
+  );
+}
+
 class BarChoice {
   const BarChoice({
     required this.mark,
@@ -23,6 +83,7 @@ class BarChoice {
     required this.lengthM,
     required this.weightKg,
     required this.position,
+    this.lengthBasis = '',
   });
 
   final String mark;
@@ -33,6 +94,10 @@ class BarChoice {
   final double lengthM;
   final double weightKg;
   final String position;
+
+  /// Which length rule the row used, in words. A schedule that prints one rule
+  /// and cuts another is the failure this field exists to prevent.
+  final String lengthBasis;
 
   String get label => '$count T${diameterMm.toStringAsFixed(0)}';
 }
