@@ -111,6 +111,14 @@
         "engine.loads_engine: test/project_values_not_defaults_test.dart::the project sets it from its own loads"
       ]
     },
+    "place": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "page.climate: lib/design/module_nav.dart row 'place' opens ClimateScreen; test/screen_reachability_test.dart::the table of catalogue screens still matches the catalogue holds the row to its screen",
+        "engine.climate_tables: test/climate_tables_test.dart::table (7-1) p.86 prints five speeds and twenty-two places, and the eleven governorates it does not name"
+      ]
+    },
     "wind": {
       "state": "built",
       "reason": "",

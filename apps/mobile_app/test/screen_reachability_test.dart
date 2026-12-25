@@ -42,6 +42,7 @@ const Map<String, String> kCatalogueScreens = {
   'rigid-frame': 'PortalFrameScreen',
   'inputs': 'InputsScreen',
   'loads': 'LoadsScreen',
+  'place': 'ClimateScreen',
   'wind': 'WindScreen',
   'seismic': 'SeismicScreen',
   'building': 'BuildingScreen',
@@ -105,6 +106,8 @@ const List<String> kRoots = ['StartScreen', 'DashboardScreen', 'ModulesPage'];
 /// drawn at 595 by 842 points and captured for print; it is a document.
 const Map<String, String> kNotAScreen = {
   'ReportPage': 'an A4 page drawn for print, not a screen',
+  'WindPage':
+      "the wind project's stored page of inputs - a data class, not a screen",
 };
 
 final _screenClass = RegExp(r'class\s+([A-Za-z0-9]+(?:Screen|Page))\b');
