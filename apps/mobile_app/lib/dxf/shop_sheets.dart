@@ -453,8 +453,11 @@ DxfDocument columnPlanSheet({
     // The links: the two end zones at the tight spacing and the middle at the
     // wide one, counted the way the drawing spaces them.
     final endZone = g.confineLengthMm;
-    final endCount = (endZone / g.stirrupEndMm).ceil() * 2;
-    final midCount = endZone <= 0
+    // A spacing of zero is not a count: dividing by it gives Infinity, and
+    // Infinity.toInt() is the crash the guard test was failing on.
+    final endCount =
+        g.stirrupEndMm <= 0 ? 0 : (endZone / g.stirrupEndMm).ceil() * 2;
+    final midCount = endZone <= 0 || g.stirrupMidMm <= 0
         ? 0
         : ((height - 2 * endZone) / g.stirrupMidMm).ceil();
     rows.add(
@@ -1778,6 +1781,10 @@ DxfDocument columnStoreySheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
+  // A page with no detail on it is not a page, and nothing below can be
+  // computed for one: the cells divide by the row count and the captions divide
+  // by a fit that an empty drawing does not have.
+  if (list.isEmpty) return doc;
   // A page with no detail on it is not a page: the caller asks
   // columnStoreyPageHasDetails() before it builds one, and this guard is the
   // second line - a division by an empty list is how the guard test fell over
@@ -1823,28 +1830,33 @@ DxfDocument columnStoreySheet({
       );
     }
 
+    // The words are sized from the scale the drawing is placed at, not from a
+    // loop that chases the smallest or the largest one: the column drawing
+    // prints its own words at 140 units, so the scale that prints them at the
+    // sheet's size is sheet.smallMm / (140 * fit). fit moves as the words grow,
+    // so it settles in two or three passes and every word on the drawing moves
+    // together - the numbers stay the size of the geometry they measure.
+    const baseText = 140.0;
     var wordScale = 1.0;
     var d = viewOf(g, part, wordScale);
     var fit = fitOf(d);
-    var printed = d.smallestText * fit;
-    for (
-      var pass = 0;
-      pass < kWordPasses && printed < sheet.smallMm;
-      pass++
-    ) {
-      final smallest = d.smallestText;
-      if (smallest <= 0 || fit <= 0) break;
-      // Capped at 2.5: the loop scales every word up to the floor, and a
-      // drawing whose smallest word is a 0.5 mm dimension number then prints
-      // its 2.5 mm notes at 12 mm.
-      wordScale = (wordScale * sheet.smallMm * 1.004 / printed).clamp(
-        0.05,
-        2.5,
-      );
+    for (var pass = 0; pass < 4; pass++) {
+      // The scale-based size puts the drawing's nominal 140-unit words at the
+    // sheet's size. A drawing with a smaller word than that still has to hold
+    // the floor, so it is corrected once against its own smallest word.
+    var printed = baseText * wordScale * fit;
+    if (d.smallestText > 0 && d.smallestText * fit < sheet.smallMm) {
+      wordScale *= sheet.smallMm / (d.smallestText * fit);
       d = viewOf(g, part, wordScale);
       fit = fitOf(d);
       printed = d.smallestText * fit;
     }
+      if (printed <= 0 || (printed - sheet.smallMm).abs() < 1) break;
+      wordScale *= sheet.smallMm / printed;
+      d = viewOf(g, part, wordScale);
+      fit = fitOf(d);
+    }
+    final printed = baseText * wordScale * fit;
     final ex = d.extent;
     return (
       doc: d,

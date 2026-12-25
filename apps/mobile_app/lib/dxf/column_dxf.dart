@@ -415,7 +415,7 @@ class ColumnDxf {
       axis: DxfDimAxis.y,
       lineAtMm: x - 300,
       layer: DxfLayers.dims,
-      textHeightMm: 50,
+      textHeightMm: 140,
       arrowMm: 70,
       textOverride: view.heightMm.toStringAsFixed(0),
     );
@@ -432,7 +432,7 @@ class ColumnDxf {
       // however it is measured.
       lineAtMm: y - 600,
       layer: DxfLayers.dims,
-      textHeightMm: 50,
+      textHeightMm: 140,
       arrowMm: 70,
     );
     // The two confined end zones, on the right of the elevation, when the
@@ -449,7 +449,7 @@ class ColumnDxf {
         lineAtMm: x + width + 220,
         textOutside: true,
         layer: DxfLayers.dims,
-        textHeightMm: 50,
+        textHeightMm: 140,
         arrowMm: 70,
       );
       doc.dimension(
@@ -459,7 +459,7 @@ class ColumnDxf {
         lineAtMm: x + width + 220,
         textOutside: true,
         layer: DxfLayers.dims,
-        textHeightMm: 50,
+        textHeightMm: 140,
         arrowMm: 70,
       );
     }

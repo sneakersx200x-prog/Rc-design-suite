@@ -631,6 +631,23 @@ class DxfDocument {
     return min.isFinite ? min : 0;
   }
 
+  /// The largest text on the drawing, in drawing units. A sheet that grows a
+  /// drawing's words until its smallest one reaches the floor grows the biggest
+  /// one too, and a section whose title prints twice the size of its geometry is
+  /// a drawing read at two scales.
+  double get largestText {
+    var max = 0.0;
+    for (final e in entities) {
+      final h = switch (e) {
+        DxfText(:final heightMm) => heightMm,
+        DxfDimension(:final textHeightMm) => textHeightMm,
+        _ => 0.0,
+      };
+      if (h > max) max = h;
+    }
+    return max;
+  }
+
   /// The drawing's own bounding box, so AutoCAD opens zoomed to the drawing
   /// rather than to the origin.
   ({double minX, double minY, double maxX, double maxY}) _extent({
