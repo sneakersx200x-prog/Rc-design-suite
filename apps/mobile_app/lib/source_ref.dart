@@ -222,7 +222,7 @@ class SourceRef {
       case SourceKind.codeUnverified:
         final tail = page.isEmpty ? '' : ', ${_t('p.', 'ص.')} $page';
         return 'ECP 203-2025 $reference$tail '
-            '${_t('(from the workbook, not yet checked against the print)', '(من الورقة، ولم يُراجَع على المطبوع بعد)')}';
+            '${_t('(from the workbook, not yet checked against the print)', '(من الورقة، ولم يراجع على المطبوع بعد)')}';
       case SourceKind.book:
         return page.isEmpty ? reference : '$reference, ${_t('p.', 'ص.')} $page';
       case SourceKind.workbook:

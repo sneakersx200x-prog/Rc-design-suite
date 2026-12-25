@@ -84,7 +84,7 @@ jointEffectiveArea({
     depthMm: columnDepthMm,
     ajMm2: width * columnDepthMm,
     governing: byDepth < byDistance ? 'b + c₂' : 'b + 2x',
-    source: 'تعريف b_j و A_j، ص ٦-٦٦ (PDF ٢٥٧)',
+    source: 'تعريف b_j و A_j، ص 6-66 (PDF 257)',
   );
 }
 
@@ -129,7 +129,7 @@ jointShearCheck({
         ? 'مساحة الكمرة ${beamAreaMm2.round()} مم² = $pct٪ من وجه الوصلة '
               '${jointFaceAreaMm2.round()} مم² ≥ ٧٥٪ — الكمرة حاصرة'
         : 'مساحة الكمرة ${beamAreaMm2.round()} مم² = $pct٪ من وجه الوصلة '
-              '${jointFaceAreaMm2.round()} مم²، أقل من ٧٥٪ — الكمرة مش حاصرة، '
+              '${jointFaceAreaMm2.round()} مم²، أقل من 75٪ — الكمرة مش حاصرة، '
               'وكج بياخد صف «غير ذلك»',
   );
 }
@@ -161,7 +161,7 @@ jointHorizontalShear({
       qUjhKN: null,
       blocked:
           'Q_ujh محتاج مساحة حديد الكمرة عند الوش (A_s علوي وسفلي). '
-          'الموديول مش بيصمّم حديد الكمرة، فالمساحة مش محسوبة — ومش هفترضها.',
+          'الموديول مش بيصمم حديد الكمرة، فالمساحة مش محسوبة — ومش هفترضها.',
       source: source,
       formula: formula,
     );

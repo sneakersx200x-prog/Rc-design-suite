@@ -1145,7 +1145,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     'ب' => 'b',
     'ج' => 'c',
     'د' => 'd',
-    'هـ' => 'e',
+    'ه' => 'e',
     _ => item,
   };
 

@@ -8,7 +8,7 @@
 //   Eq [4-67] on printed 4-51:  f_bu = 0.30 √(f_cu / γ_c)
 //   α, Table (4-7) on 4-52, β, Table (4-8) on 4-53, η per bar as noted below.
 //   The minimums are item ج on 4-51, keyed on the bar's surface, not its grade.
-//   The laps are items ج, د and هـ on 4-58; the spacing between spliced bars is
+//   The laps are items ج, د and ه on 4-58; the spacing between spliced bars is
 //   item أ on 4-57.
 //
 // γ_s = 1.15 and γ_c = 1.5 match the workbook's arithmetic. The printed clause
@@ -221,7 +221,7 @@ double tensionLapMm({
 /// is the compression development length.
 double compressionLapMm({required double ldCompressionMm}) => ldCompressionMm;
 
-/// Item هـ on 4-58: no lap splices at all in a member in axial tension.
+/// Item ه on 4-58: no lap splices at all in a member in axial tension.
 bool lapsPermitted({required bool axialTension}) => !axialTension;
 
 /// Item أ on 4-57: the clear distance between the axes of any two spliced bars

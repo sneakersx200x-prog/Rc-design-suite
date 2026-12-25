@@ -697,7 +697,7 @@ class _GeometryCard extends StatelessWidget {
             child: Text(
               covers.slabMinimumThicknessMm <= 0
                   ? trf('No {0} thickness row is transcribed for this period', [
-                      arName('جدول\u00A0٢-٢٥'),
+                      arName('جدول\u00A02-25'),
                     ])
                   : trf('{0} mm is the least thickness at {1} h ({2})', [
                       covers.slabMinimumThicknessMm.toStringAsFixed(0),
@@ -706,7 +706,7 @@ class _GeometryCard extends StatelessWidget {
                             ? 0
                             : 1,
                       ),
-                      arName('جدول\u00A0٢-٢٥'),
+                      arName('جدول\u00A02-25'),
                     ]),
               style: Type.caption(p).copyWith(
                 color: covers.slabThicknessOk ? p.textSecondary : p.error,

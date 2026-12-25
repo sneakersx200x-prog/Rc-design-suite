@@ -48,7 +48,7 @@ class TrussModel {
 
   /// Why this truss cannot be solved. Null when it is usable.
   String? get problem {
-    if (joints.length < 3) return 'الجمالون محتاج ٣ عقد على الأقل.';
+    if (joints.length < 3) return 'الجمالون محتاج 3 عقد على الأقل.';
     if (members.isEmpty) return 'مفيش أعضاء في الجمالون.';
     if (supports.isEmpty) return 'مفيش ركيزة.';
     if (supports.length == 1) return 'ركيزة واحدة مش كفاية. ضيف ركيزة تانية.';

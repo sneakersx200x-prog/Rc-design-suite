@@ -469,7 +469,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   // The two grades differ in four places, and only one of them is a cap:
   //
   //   limited, cl 6-8-2-2-2 (د), p.6-84: h/4, 8 d_b, 24 d_s, 200 mm
-  //   adequate, cl 6-8-2-3-1 (هـ), p.6-86: h/4, 8 d_b at f_y 420 or 6 d_b at
+  //   adequate, cl 6-8-2-3-1 (ه), p.6-86: h/4, 8 d_b at f_y 420 or 6 d_b at
   //                                         f_y 500, 24 d_s, 150 mm
   //
   // The f_y split is the one that runs the other way: at f_y 500 the adequate
@@ -515,7 +515,7 @@ SeismicStirrupLimits seismicStirrupLimits({
       SeismicStirrupRow(
         requirement: 'first link from the face of the support',
         value: '${SeismicStirrupLimits.firstFromFaceMm.toStringAsFixed(0)} mm',
-        source: 'cl $clause ${adequate ? '(هـ)' : '(د)'}, p.$page',
+        source: 'cl $clause ${adequate ? '(ه)' : '(د)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'critical-region link spacing, the least of',
@@ -524,12 +524,12 @@ SeismicStirrupLimits seismicStirrupLimits({
             '${barTerm.toStringAsFixed(0)}, 24 d_s = '
             '${twentyFourLinks.toStringAsFixed(0)}, cap '
             '${cap.toStringAsFixed(0)} -> ${end.toStringAsFixed(0)} mm',
-        source: 'cl $clause ${adequate ? '(هـ)' : '(د)'}, p.$page',
+        source: 'cl $clause ${adequate ? '(ه)' : '(د)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'link spacing over the rest of the span',
         value: 'the lesser of h/2 and 200 -> ${mid.toStringAsFixed(0)} mm',
-        source: 'cl $clause ${adequate ? '(و)' : '(هـ)'}, p.$page',
+        source: 'cl $clause ${adequate ? '(و)' : '(ه)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'concrete shear resistance in the critical region',
@@ -572,7 +572,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl ٤-٢-١-٢-٤-ج, ص.٤-١٠: the percentage floor on the actual concrete
+/// cl 4-2-1-2-4-ج, ص.4-10: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
@@ -603,7 +603,7 @@ double beamConcreteAreaMm2({
   return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
 }
 
-/// The minimum steel of cl ٤-٢-١-٢-٤-ج, all three parts of it, kept separate
+/// The minimum steel of cl 4-2-1-2-4-ج, all three parts of it, kept separate
 /// so that a test can say which part it is checking:
 ///
 ///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
@@ -755,7 +755,7 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
-  /// cl ٤-٢-١-٢-٤-ج: which steel the beam is, because the percentage floor is
+  /// cl 4-2-1-2-4-ج: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
   /// caller not having said, and then the mild figure stands in and the note
   /// says so.
@@ -799,7 +799,7 @@ BeamResult designBeam({
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
 
-  // cl ٤-٢-١-٢-٤-ج, all three parts of it. asMinFor is the floor for a given
+  // cl 4-2-1-2-4-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
   BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(

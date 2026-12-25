@@ -36,7 +36,7 @@ import 'torsion_engine.dart';
 const double columnLapMm = 1040;
 
 /// The splice the code asks of a column bar in tension: 1.3 L_d, item ج on
-/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك").
+/// printed 4-58, read at 4x on the 2025 copy ("مساويا 1,3 طول التماسك").
 ///
 /// L_d moves with the bar and with both grades, so all three are arguments: a
 /// splice computed on the app's own 30/400 is a splice for another building, and
@@ -1238,7 +1238,7 @@ ElementSchedule footingsRefusedSchedule(
   String? reason,
 }) {
   final missing = [
-    if (config.qAllow == null) 'قدرة التحمّل من تقرير الجسات',
+    if (config.qAllow == null) 'قدرة التحمل من تقرير الجسات',
     if (config.fcu == null) 'رتبة الخرسانة f_cu',
     if (config.fy == null) 'رتبة الحديد f_y',
     if (config.serviceRatio == null) 'نسبة الأحمال الميتة إلى الحية',
@@ -1323,7 +1323,7 @@ ElementSchedule noCombinedFootingValuesSchedule(
         [
           sym(
             [
-              if (i.qAllKnm2 == null) 'قدرة التحمّل من تقرير الجسات',
+              if (i.qAllKnm2 == null) 'قدرة التحمل من تقرير الجسات',
               if (i.fcu == null) 'رتبة الخرسانة f_cu',
               if (i.fy == null) 'رتبة الحديد f_y',
             ].join(' · '),

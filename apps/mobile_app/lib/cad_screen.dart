@@ -175,7 +175,7 @@ class _CadScreenState extends State<CadScreen> {
                     'One file: every sheet stacked in its own frame, at 1:100 '
                         'on A3 (the column sheets on A2). The Layout opens at '
                         'the sheet size, so Plot prints it as it is.',
-                    'ملف واحد: كل لوحة في إطارها، بمقياس ١:١٠٠ على A3 '
+                    'ملف واحد: كل لوحة في إطارها، بمقياس 1:100 على A3 '
                         '(ولوحات الأعمدة على A2). اللوحة بتفتح بمقاس الورق، '
                         'فالطباعة تطلع زي ما هي.',
                   ),

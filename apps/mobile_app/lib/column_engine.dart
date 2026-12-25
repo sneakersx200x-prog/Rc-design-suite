@@ -255,22 +255,22 @@ class ColumnsConfig {
       confirmed: braceWallsConcrete,
     ),
     BraceCondition(
-      code: '6-4-2 · ١',
-      clause: 'توزيع متماثل تقريباً في المسقط',
+      code: '6-4-2 · 1',
+      clause: 'توزيع متماثل تقريبا في المسقط',
       confirmed: braceSymmetric,
     ),
     BraceCondition(
-      code: '6-4-2 · ٢',
+      code: '6-4-2 · 2',
       clause: 'لا فتحات كبيرة تؤثر على تشكلات القص',
       confirmed: braceNoLargeOpenings,
     ),
     BraceCondition(
-      code: '6-4-2 · ٣',
-      clause: 'لا تغيّر فجائي في الجساءة على الارتفاع',
+      code: '6-4-2 · 3',
+      clause: 'لا تغير فجائي في الجساءة على الارتفاع',
       confirmed: braceNoSuddenStiffness,
     ),
     BraceCondition(
-      code: '6-4-2 · ٤',
+      code: '6-4-2 · 4',
       clause: 'انتظام الأحمال على كامل الارتفاع',
       confirmed: braceUniformLoads,
     ),
@@ -512,8 +512,8 @@ class ColumnLocation {
   final candidates = <(double, String)>[
     (barFactor * smallestBarMm, '${barFactor.toStringAsFixed(0)} d_b'),
     (24 * stirrupDiaMm, '24 d_s'),
-    (leastSideMm / 2, 'نصف أصغر بُعد'),
-    (150.0, '١٥٠ مم'),
+    (leastSideMm / 2, 'نصف أصغر بعد'),
+    (150.0, '150 مم'),
   ];
   var best = candidates.first;
   for (final c in candidates) {

@@ -636,7 +636,7 @@ class ReportShell {
       // His line is Arabic and the pdf writer lays text out left to right, so
       // it goes through the same shaper every other Arabic sentence on the
       // sheet does. Set raw inside a right-to-left Directionality it printed
-      // with its letters unjoined and its words in the wrong order: "٥٢٠٢٢٠٨٥
+      // with its letters unjoined and its words in the wrong order: "52022085
       // :دوك — فلخ" instead of his own name.
       pw.Text(shapeArabic(Ownership.copyrightAr), style: f.ar(7.2)),
       // The Latin line, in Latin. [Ownership.developedByEn] follows the

@@ -58,7 +58,7 @@ parseTrussInput({required String jointsText, required String membersText}) {
       joints: const [],
       members: const [],
       error: pickText(
-        'الجمالون محتاج ٣ عقد على الأقل — مكتوب ${joints.length}.',
+        'الجمالون محتاج 3 عقد على الأقل — مكتوب ${joints.length}.',
         'The truss needs at least three joints - ${joints.length} written.',
       ),
     );
@@ -103,7 +103,7 @@ parseTrussInput({required String jointsText, required String membersText}) {
         members: const [],
         error: pickText(
           'العضو رقم ${k + 1} بيشاور على عقدة مش موجودة ($i، $j) — عندك '
-              '${joints.length} عقدة (من 0 لـ${joints.length - 1}).',
+              '${joints.length} عقدة (من 0 ل${joints.length - 1}).',
           'Member ${k + 1} points at a joint that does not exist ($i, $j) - '
               'you have ${joints.length} joints (from 0 to '
               '${joints.length - 1}).',
@@ -171,12 +171,12 @@ parseTrussInput({required String jointsText, required String membersText}) {
           'are no numbers.',
     ),
     'determinate' => pickText(
-      'محدد استاتيكياً: الأعضاء + ردود الفعل = $known = درجات الحرية $dof.',
+      'محدد استاتيكيا: الأعضاء + ردود الفعل = $known = درجات الحرية $dof.',
       'Statically determinate: members + reactions = $known = the degrees of '
           'freedom $dof.',
     ),
     _ => pickText(
-      'غير محدد استاتيكياً: الأعضاء + ردود الفعل = $known أكبر من درجات الحرية $dof '
+      'غير محدد استاتيكيا: الأعضاء + ردود الفعل = $known أكبر من درجات الحرية $dof '
           '(زيادة ${known - dof}) — الطريقة دي مش بتحله، ومفيش أرقام.',
       'Statically indeterminate: members + reactions = $known is more than the '
           'degrees of freedom $dof (over by ${known - dof}) - this method does '

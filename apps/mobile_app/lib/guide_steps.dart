@@ -29,7 +29,7 @@ import 'design/tokens.dart';
 import 'l10n.dart';
 
 /// A clause reference is read left to right even inside an Arabic sentence: the
-/// code prints ٦-٧-٢-٢-٥ with the ٦ on the left, and a bidi paragraph reverses
+/// code prints 6-7-2-2-5 with the 6 on the left, and a bidi paragraph reverses
 /// an Arabic-Indic number run on its own. Each run is set as its own LTR span,
 /// which the layout engine honours, rather than left to the paragraph.
 /// The one way a guide string reaches the reader: its own base direction, the
@@ -68,7 +68,7 @@ const _statusAr = {
   GuideStatus.missing: 'مفيش خانة',
   GuideStatus.sheetOnly: 'في الشيت بس',
   GuideStatus.partial: 'جزئي',
-  GuideStatus.inApp: 'منفّذ',
+  GuideStatus.inApp: 'منفذ',
   GuideStatus.assumption: 'افتراض',
   GuideStatus.notRead: 'لسه مقروء',
 };
@@ -575,7 +575,7 @@ class GuideStepsScreen extends StatelessWidget {
       stateColor: MColors.blue500,
       tabs: const [],
       tabIndex: 0,
-      footer: 'غير مُتحقَّق منه — لا يُستخدم في تصميم نهائي',
+      footer: 'غير متحقق منه — لا يستخدم في تصميم نهائي',
       onTab: (_) {},
       children: [
         if (intro.isNotEmpty) ...[

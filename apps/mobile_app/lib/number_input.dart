@@ -6,7 +6,7 @@
 // "the app does not save" or "adding a project does nothing". Every number the
 // app reads from a text field goes through here.
 
-const String _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+const String _arabicIndic = '0123456789';
 const String _extendedIndic = '۰۱۲۳۴۵۶۷۸۹';
 
 /// The ASCII form of a number typed in any of the digit sets an Arabic keyboard

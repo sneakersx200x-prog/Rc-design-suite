@@ -503,7 +503,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
         isArabic
             ? 'الكود مابيطبعش معاملات توزيع (‎6-2-4‎ صفحة ‎6-16‎)، فالمرجع اللي بعده '
                   'في الترتيب هو جدول د. شاكر البهيري (صفحة ‎178‎) وهو الافتراضي. '
-                  'جراشوف هو الخيار التاني. الاتنين مابيدّوش نفس الأرقام، '
+                  'جراشوف هو الخيار التاني. الاتنين مابيدوش نفس الأرقام، '
                   'وألفا وبيتا في الجدول مش أنصبة: بيضربوا W_av، فمجموعهم مش ‎1‎.'
             : 'The code prints no distribution coefficients (6-2-4 p.6-16), so '
                   'the first reference after it is Dr Shaker El-Beheiry\'s '
@@ -558,8 +558,8 @@ class _PanelledScreenState extends State<PanelledScreen> {
       _block(
         isArabic
             ? 'كمرة المحيط بتمتد بين كمرات الشبكة، فبحرها بيجي من تخطيط '
-                  'الكمرات مش من البلاطة: مثال المحاضرة بياخد ‎5.25‎ م لـB‎3‎ '
-                  'و‎6.0‎ م لـB‎4‎ على بلاطة ‎10.5‎ × ‎12.0‎. بيتدخل هنا بدل ما '
+                  'الكمرات مش من البلاطة: مثال المحاضرة بياخد ‎5.25‎ م لB‎3‎ '
+                  'و‎6.0‎ م لB‎4‎ على بلاطة ‎10.5‎ × ‎12.0‎. بيتدخل هنا بدل ما '
                   'يتشتق من البلاطة.'
             : 'The perimeter beam spans between the grid beams, so its span is '
                   'the beam layout\'s, not the bay\'s: the lecture\'s worked '

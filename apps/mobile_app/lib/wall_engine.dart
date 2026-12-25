@@ -735,7 +735,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   }
 
   // 6-5-2-2-1, printed p.6-61: «على ألا تقل نسبة التسليح الرأسي الكلي عن
-  // ٠٫٤٠٪» - a floor on the TOTAL vertical steel, the distributed bars plus the
+  // 0.40٪» - a floor on the TOTAL vertical steel, the distributed bars plus the
   // concentrated ones at the ends. It is not a floor on the distributed steel,
   // so the two are separate rows: the distributed steel has its own minimum
   // (Table 6-14 and the seismic floor of 6-8-3-3-1), and this one is on their

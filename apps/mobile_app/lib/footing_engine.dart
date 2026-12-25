@@ -901,7 +901,7 @@ class FootingsDesign {
     //
     // This used to read "cl 4-2-5-1". The clause prints its parts as letters,
     // not numbers - the footnote under table 4-9 on p.4-53 says "مع مراعاة ما جاء
-    // بالبند (٤-٢-٥-١-ج)" - so 4-2-5-1 is not a number the print contains, and
+    // بالبند (4-2-5-1-c)" - so 4-2-5-1 is not a number the print contains, and
     // the citation is 4-2-5-1 with the item named in words where it matters.
     //
     // The 40 phi of table 4-9's compression column (p.4-53) sits above the

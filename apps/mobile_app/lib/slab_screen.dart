@@ -65,7 +65,7 @@ class _SlabScreenState extends State<SlabScreen> {
     // keystroke was stored, the store bumped, the text was replaced from the
     // store, and a number typed in Arabic-Indic digits came out as 0 with the
     // whole floor INVALID. The comparison is on the numbers, not the text, so
-    // "140" and "140.0" and "١٤٠" are the same value and nothing is replaced.
+    // "140" and "140.0" and "140" are the same value and nothing is replaced.
     if (parseNumber(_t.text) == parseNumber(stored)) return;
     setState(() => _t.text = stored);
   }
