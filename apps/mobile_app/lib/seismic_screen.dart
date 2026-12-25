@@ -2213,13 +2213,18 @@ class _VerticalRow extends StatelessWidget {
         ? 'ومفيش معادلة بعد ٤ ث فالقيمة مش محسوبة'
         : 'V_v = ${vv.toStringAsFixed(1)} ك.ن على '
               'T₁ = ${values.periodS.toStringAsFixed(3)} ث';
+    // «مطبقة» is not a verdict against the building: the clause asks for the
+    // component and the page supplies it, so the row is neither red nor green.
+    // Red is for a check that does not pass, and amber for one still open.
+    final applied = gate.applies == true;
     final text =
         'المركبة الرأسية: $verdict — $ag = ${avg.toStringAsFixed(3)}g '
         '(${SeismicActions.verticalAgRatio(values.type).toStringAsFixed(2)} × '
-        'a_g). ${gate.reason} ولو اتطبقت: $number، وبتدخل التوليفات بمعامل '
-        '1.00 E(Fz) مرة و0.30 E(Fz) مرتين. البند $ref $page.';
-    final tone = gate.applies == true
-        ? p.fail
+        'a_g). ${gate.reason} ${applied ? number : 'ولو اتطبقت: $number'}، '
+        'وبتدخل التوليفات بمعامل 1.00 E(Fz) مرة و0.30 E(Fz) مرتين. '
+        'البند $ref $page.';
+    final tone = applied
+        ? p.ink
         : (gate.applies == null ? p.review : p.muted);
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 2),

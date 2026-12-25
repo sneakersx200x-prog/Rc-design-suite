@@ -720,10 +720,15 @@ void main() {
       expect(r.notes.join(' '), contains('الخريطة'));
     });
 
-    test('a one-zone place still takes the table over a typed a_g', () {
+    test('a one-zone place uses the typed a_g and says the table disagrees', () {
+      // Reversed on 24 December by the user's decision: the a_g field is an
+      // input, and a page that accepts a number and then computes from the
+      // city table is worse than a page with no field. The typed value wins on
+      // every row; what stays specific to a two-zone row is its own note.
       final r = SeismicActions.run(cairo(place: 'القاهرة', agG: 0.30));
-      expect(r.values!.agG, closeTo(0.15, 1e-9));
+      expect(r.values!.agG, closeTo(0.30, 1e-9));
       expect(r.notes.join(' '), isNot(contains('3،2')));
+      expect(r.notes.join(' '), contains('a_g المكتوبة'));
     });
   });
 }

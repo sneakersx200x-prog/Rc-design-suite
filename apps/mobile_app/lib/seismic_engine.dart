@@ -1247,13 +1247,33 @@ extension SeismicRun on SeismicActions {
     double? ag;
     if (entry == null) {
       ag = i.agG;
-    } else if (entry.multiZone && i.agG != null) {
+    } else if (i.agG != null) {
+      // An a_g the engineer typed wins over the table for every row, not only
+      // the multi-zone ones. The table is where the number comes from when
+      // nobody typed one; a value read off the map (figure 8-1 p.118) or out of
+      // a report is the site's own, and a field that accepts a number and then
+      // discards it is worse than a field that is not there. Where the two
+      // disagree the note says both, so the reader sees the difference instead
+      // of a silent override.
       ag = i.agG;
-      notes.add(
-        'الجدول (8-2-ب) p.119 بيطبع «${_zoneCell(entry.zone)}» لـ${entry.governorate}: '
-        'المحافظة فيها أكتر من منطقة، والاختيار للموقع المحدد. الحساب هنا على '
-        'a_g = ${_g(ag!)} اللي اتكتبت من الخريطة (شكل 8-1 p.118).',
-      );
+      final table = entry.agG;
+      if (entry.multiZone) {
+        notes.add(
+          'الجدول (8-2-ب) p.119 بيطبع «${_zoneCell(entry.zone)}» لـ${entry.governorate}: '
+          'المحافظة فيها أكتر من منطقة، والاختيار للموقع المحدد. الحساب هنا على '
+          'a_g = ${_g(ag!)} اللي اتكتبت من الخريطة (شكل 8-1 p.118).',
+        );
+      } else if (table != null && (table - ag!).abs() > 0.000001) {
+        notes.add(
+          'a_g المكتوبة ${_g(ag!)} هي اللي بتحكم، والجدول (8-2-أ) p.116 بيطبع '
+          '${_g(table)} لـ${entry.governorate}. الاتنين معروضين لأن الفرق قرار '
+          'المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
+        );
+      } else {
+        notes.add(
+          'a_g المكتوبة ${_g(ag!)} مطابقة لجدول (8-2-أ) p.116 لـ${entry.governorate}.',
+        );
+      }
     } else {
       ag = entry.agG;
       if (entry.multiZone && ag != null) {

@@ -404,6 +404,7 @@ ribbed_slab.dart	700	1	bare
 ribbed_slab.dart	9	2	bare
 seismic_detailing.dart	5.0	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81: kLimitedResponseFactor, the R of the limited grade. 4.25 is this x 0.85 and is computed, so it has no literal and no row
 seismic_engine.dart	0.0	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
+seismic_engine.dart	0.000001	1	unit: the tolerance on comparing a typed a_g with the table value, so a number equal to the table is not reported as a disagreement
 seismic_engine.dart	0.0075	1	code:as gamma_I (table 8-10 p.154).
 seismic_engine.dart	0.010	1	code:as gamma_I (table 8-10 p.154).
 seismic_engine.dart	0.04	1	code:6-8-2-4 p.6-87: where N > 0.04 A_c f_cu the column
