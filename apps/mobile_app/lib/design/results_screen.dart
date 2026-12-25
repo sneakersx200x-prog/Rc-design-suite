@@ -257,12 +257,11 @@ class ResultsData {
             // The count goes on the two tiles that are the structure's own; the
             // others are the mix and the brickwork, whose count is the same set
             // of elements and would only repeat it.
-            countEn: t.key == 'concrete' || t.key == 'steel'
-                ? countEn
-                : null,
-            countAr: t.key == 'concrete' || t.key == 'steel'
-                ? countAr
-                : null,
+            // The counts go on the concrete tile, whose figure they are made
+            // of. The steel tile carries its rates instead: the figure is a
+            // bill, and the two rates are what a reader checks it against.
+            countEn: t.key == 'concrete' ? countEn : null,
+            countAr: t.key == 'concrete' ? countAr : null,
             label: isArabic ? look[t.key]!.$4 : look[t.key]!.$3,
             value: t.key == 'steel'
                 ? (billKg == null ? null : (billKg / 1000).toStringAsFixed(2))

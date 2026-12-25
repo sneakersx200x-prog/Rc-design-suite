@@ -54,11 +54,11 @@ class ProjectCost {
   /// takeoff's own figures are only the fallback for a build that has a board
   /// without tiles.
   MaterialCost? withPrices(MaterialPrices prices) {
-    final b = board;
-    if (b != null) {
-      return MaterialCost.of(MaterialQuantities.fromBoard(b), prices);
-    }
-    return quantities == null ? null : MaterialCost.of(quantities!, prices);
+    // The card prices this project's own six, the ones the tiles read - not a
+    // second set built from the board here. The steel among them is the bill.
+    final q = quantities ??
+        (board == null ? null : MaterialQuantities.fromBoard(board!));
+    return q == null ? null : MaterialCost.of(q, prices);
   }
 }
 
@@ -172,7 +172,10 @@ ProjectCost projectCost() {
     // the same material - 303.5 m3 of concrete on the tile and 335.25 on the
     // cost card, 3,843 bags of cement and 4,107 - so the card now reads the
     // board and there is one figure per material on the page.
-    quantities: quantitiesFromBoard(board),
+    quantities: quantitiesFromBoard(
+      board,
+      steelTon: bill != null && bill.complete ? bill.computedKg / 1000 : null,
+    ),
     board: board,
     steelBill: bill,
   );
@@ -182,7 +185,7 @@ ProjectCost projectCost() {
 ///
 /// Null when the board has no figure for that material: a line with no quantity
 /// prints nothing rather than a zero, and the card says which one is missing.
-MaterialQuantities quantitiesFromBoard(QuantityBoard board) {
+MaterialQuantities quantitiesFromBoard(QuantityBoard board, {double? steelTon}) {
   double? v(String key) {
     for (final t in board.tiles) {
       if (t.key == key) return t.value;
@@ -192,7 +195,9 @@ MaterialQuantities quantitiesFromBoard(QuantityBoard board) {
 
   return MaterialQuantities(
     concreteM3: v('concrete') ?? 0,
-    steelTon: v('steel') ?? 0,
+    // The steel the card prices is the bill, not the designed fold: the tile
+    // above it prints the bill, and one material carries one figure on a page.
+    steelTon: steelTon ?? v('steel') ?? 0,
     cementBags: v('cement') ?? 0,
     sandM3: v('sand') ?? 0,
     dolomiteM3: v('gravel') ?? 0,
