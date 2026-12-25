@@ -967,11 +967,11 @@ class _HomeGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      const gap = 8.0;
+      const gap = 18.0;
       // 77 logical pixels per card at 360, or two columns when the reader
       // enlarges the text enough to need room for the same full words.
       final scale = MediaQuery.textScalerOf(context).scale(11.5) / 11.5;
-      final columns = scale > 1.2 || bounds.maxWidth < 300 ? 2 : 4;
+      final columns = bounds.maxWidth < 300 || scale > 1.6 ? 1 : 2;
       final width = (bounds.maxWidth - gap * (columns - 1)) / columns;
       return Wrap(
         spacing: gap,
@@ -1013,15 +1013,19 @@ class _HomeTileFace extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            height: 49 + 49 * scale,
+            height: 96 + 34 * scale,
             child: Stack(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: p.hairline),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(height: 44, child: Center(child: art)),
+                      SizedBox(height: 56, child: Center(child: art)),
                       Expanded(
                         child: Center(
                           child: Text(
@@ -1032,9 +1036,9 @@ class _HomeTileFace extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontFamilyFallback: const ['NotoSansArabic'],
-                              fontSize: 11.5,
-                              height: 1.18,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                              height: 1.22,
+                              fontWeight: FontWeight.w800,
                               color: dim ? p.muted : p.ink,
                             ),
                           ),
@@ -1066,7 +1070,7 @@ class _Tile extends StatelessWidget {
       detail: '${tr(module.subtitle)} · ${tr(module.status)}',
       art: HomeLineIcon(
         icon,
-        size: 40,
+        size: 88,
         ink: module.built ? ink : ink.withValues(alpha: 0.60),
       ),
       mark: ModuleDoneMark(

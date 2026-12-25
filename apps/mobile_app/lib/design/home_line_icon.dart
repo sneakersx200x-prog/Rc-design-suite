@@ -7,6 +7,7 @@ import 'dashboard_palette.dart';
 /// columns, grid, load, quantities and report outlines anchor this family.
 enum DeckIconKind {
   beam,
+  beamSection,
   slab,
   punch,
   columns,
@@ -51,7 +52,7 @@ class HomeLineIcon extends StatelessWidget {
 
   /// Catalogue identity expressed in the exact saturated colours of the deck.
   static (DeckIconKind, Color) forModule(String id) => switch (id) {
-    'beams' => (DeckIconKind.beam, DeckLight.blue),
+    'beams' => (DeckIconKind.beamSection, DeckLight.blue),
     'slabs' => (DeckIconKind.slab, DeckDark.cyan),
     'punching' => (DeckIconKind.punch, DeckLight.pink),
     'columns' => (DeckIconKind.columns, DeckLight.amber),
@@ -171,6 +172,32 @@ class _DeckIconPainter extends CustomPainter {
     }
 
     switch (kind) {
+      case DeckIconKind.beamSection:
+        // A beam in elevation, longer than it is deep: the span runs across the
+        // card, the stirrups stand inside it, three bars run through the top and
+        // three through the bottom, and the span is dimensioned under it.
+        canvas.drawRRect(
+          RRect.fromLTRBR(2.0, 6.0, 22.0, 15.0, const Radius.circular(0.6)),
+          pen,
+        );
+        for (var x = 4.6; x < 21.4; x += 2.6) {
+          line(x, 7.1, x, 13.9, detail);
+        }
+        line(3.2, 7.9, 20.8, 7.9, pen);
+        line(3.2, 13.1, 20.8, 13.1, pen);
+        line(1.0, 18.0, 23.0, 18.0, detail);
+        line(1.0, 16.6, 1.0, 19.4, detail);
+        line(23.0, 16.6, 23.0, 19.4, detail);
+        path(const [
+          Offset(2.0, 15.0),
+          Offset(0.6, 20.0),
+          Offset(3.4, 20.0),
+        ], close: true);
+        path(const [
+          Offset(22.0, 15.0),
+          Offset(20.6, 20.0),
+          Offset(23.4, 20.0),
+        ], close: true);
       case DeckIconKind.beam:
         box(2, 7, 22, 16);
         for (final x in [6.0, 10.0, 14.0, 18.0]) {
