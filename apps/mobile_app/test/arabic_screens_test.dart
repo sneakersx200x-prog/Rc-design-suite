@@ -108,6 +108,14 @@ void main() {
   /// printed from there; they need the dictionary entry at the print site, which
   /// is the next pass.
   const knownEnglish = <String, List<String>>{
+    // His workbook's own tab names, quoted inside two notes. They are
+    // identifiers, not words, so the fix is to isolate each name as one
+    // unbreakable run - and that edit is not a text replace: the value of an
+    // entry can be several adjacent literals, so the editor has to own the whole
+    // value range and write it back as one literal without touching the key.
+    // Nobody has built that editor; two attempts broke the entry, and the second
+    // printed the note in English. They stay here until a render test fails on
+    // them for a better reason than the list not being empty.
     'bar schedules': [
       'البلاطات Slabs',
       'Engineering Formula Library',

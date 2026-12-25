@@ -23,7 +23,7 @@ const Map<String, String> _ar = {
   'Support {0} is fixed and takes {1} kN in tension':
       'الركيزة {0} مثبتة وبتتحمل شد {1} kN',
   'M - bending moment (kNm)': 'M — عزم الانحناء (kNm)',
-  'Q - shear force (kN)': 'Q — قوة القص (kN)',
+  'Q - shear force (kN)': 'Q — قوة القص (ك.نيوتن)',
   'Influence lines - a unit load travelling the span':
       'خطوط التأثير — حِمل وحدة بيمشي على البحر',
   'Reactions (R)': 'ردود الأفعال (R)',
@@ -734,7 +734,7 @@ const Map<String, String> _ar = {
   'Bays along Y, metres': 'البحور في اتجاه Y، بالمتر',
   'Floors': 'عدد الأدوار',
   'Storey height, metres': 'ارتفاع الدور، بالمتر',
-  'Design load, kN/m²': 'حمل التصميم، kN/m²',
+  'Design load, kN/m²': 'حمل التصميم، ك.نيوتن/م²',
   'Create the project': 'إنشاء المشروع',
   'Saving…': 'جارٍ الحفظ…',
 
@@ -1452,7 +1452,7 @@ const Map<String, String> _ar = {
       'الحديد بيخضع قبل ما الخرسانة تنهار',
   'the curve': 'المنحنى',
   'points': 'نقطة',
-  'units: kN·m across, kN up': 'الوحدات: kN·m أفقي، kN رأسي',
+  'units: kN·m across, kN up': 'الوحدات: ك.نيوتن·م أفقي، ك.نيوتن رأسي',
   'axial': 'محوري',
   'moment': 'عزم',
   'used': 'مستخدم',
