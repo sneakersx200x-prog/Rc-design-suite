@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
+import 'package:astruct/building_model.dart';
 import 'package:astruct/dxf/dxf_document.dart';
+import 'package:astruct/dxf/shop_sheet.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/footing_engine.dart';
 
@@ -51,6 +53,45 @@ void main() {
     }
     return (w: w, h: h);
   }
+
+  // The dimension on the sheet is the building's own distance, not the length
+  // of the line on the paper: a bay of 5 m printed 10 000 when the plan went
+  // from 1:100 to 1:50, and a doubled dimension is a set that gets built wrong.
+  List<String> dimTexts(int drawingScale, SheetPaper paper) {
+    final d = foundationPlanSheet(
+      model: model,
+      footings: footings,
+      projectName: 'Guard project',
+      levelNote: '-1.50 m',
+      coverNote: '50 mm',
+      paper: paper,
+      drawingScale: drawingScale,
+    );
+    return [
+      for (final e in d.entities)
+        if (e is DxfDimension && e.textOverride != null) e.textOverride!,
+    ];
+  }
+
+  test('a dimension prints the model distance at any drawing scale', () {
+    final at100 = dimTexts(100, SheetPaper.a3);
+    final at50 = dimTexts(50, SheetPaper.a2);
+    expect(at50, at100, reason: 'the printed number must not follow the scale');
+    // The guard project is 15 m x 12 m in three bays of 5 m and two of 6 m.
+    final xSpans = model.xSpans.map((s) => (s * 1000).round()).toList();
+    final ySpans = model.ySpans.map((s) => (s * 1000).round()).toList();
+    expect(xSpans.fold<int>(0, (a, b) => a + b), 15000);
+    expect(ySpans.fold<int>(0, (a, b) => a + b), 12000);
+    for (final s in xSpans) {
+      expect(at50.where((t) => t == s.toString()).length,
+          xSpans.where((v) => v == s).length);
+    }
+    for (final s in ySpans) {
+      expect(at50.where((t) => t == s.toString()).length,
+          ySpans.where((v) => v == s).length);
+    }
+    expect(at50, isNot(contains('10000')));
+  });
 
   test('every sheet is exactly the paper it prints on', () {
     const a3 = (w: 42000.0, h: 29700.0);

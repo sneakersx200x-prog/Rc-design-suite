@@ -169,6 +169,10 @@ DxfDocument foundationPlanSheet({
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
+  // The paper and the drawing scale are parameters so a test can print the same
+  // plan at 1:100 and at 1:50 and compare what the dimensions say.
+  SheetPaper paper = SheetPaper.a2,
+  int? drawingScale,
 }) {
   final rows = <BarRow>[];
   for (final f in footings.results) {
@@ -199,8 +203,8 @@ DxfDocument foundationPlanSheet({
     number: 'S-02',
     title: 'FOUNDATION PLAN',
     scale: 100,
-    paper: SheetPaper.a2,
-    drawingScale: planDrawingScale(model, SheetPaper.a2),
+    paper: paper,
+    drawingScale: drawingScale ?? planDrawingScale(model, paper),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -380,6 +384,10 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       layer: DxfLayers.dims,
       textHeightMm: sheet.smallMm,
       arrowMm: sheet.smallMm * 0.35,
+      // The printed number is the building's own millimetres, read from the
+      // model before any scaling: a dimension that measures the drawing
+      // doubles when the drawing scale changes, and a bay of 5 m reads 10 m.
+      textOverride: (model.xSpans[i] * 1000).round().toString(),
     );
   }
   for (var j = 0; j < model.ySpans.length; j++) {
@@ -391,6 +399,7 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       layer: DxfLayers.dims,
       textHeightMm: sheet.smallMm,
       arrowMm: sheet.smallMm * 0.35,
+      textOverride: (model.ySpans[j] * 1000).round().toString(),
     );
   }
   return PlanGrid(ox: ox, oy: oy, fit: fit, xs: xs, ys: ys);
