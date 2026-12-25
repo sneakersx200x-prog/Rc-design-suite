@@ -1,0 +1,562 @@
+{
+  "lib/aggregate_engine.dart": {
+    "english": 0,
+    "arabic": 15
+  },
+  "lib/aggregate_iso.dart": {
+    "english": 0,
+    "arabic": 4
+  },
+  "lib/aggregate_screen.dart": {
+    "english": 4,
+    "arabic": 40
+  },
+  "lib/analysis_screen.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/app_state.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/bar_schedules.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/bar_schedules_screen.dart": {
+    "english": 0,
+    "arabic": 5
+  },
+  "lib/beam_engine.dart": {
+    "english": 9,
+    "arabic": 2
+  },
+  "lib/beam_guide.dart": {
+    "english": 0,
+    "arabic": 38
+  },
+  "lib/beam_line_screen.dart": {
+    "english": 10,
+    "arabic": 0
+  },
+  "lib/beams_screen.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/building_screen.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/charts_screen.dart": {
+    "english": 19,
+    "arabic": 0
+  },
+  "lib/column_engine.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/column_guide.dart": {
+    "english": 0,
+    "arabic": 32
+  },
+  "lib/column_screen.dart": {
+    "english": 13,
+    "arabic": 0
+  },
+  "lib/column_seismic_checklist.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/column_seismic_detail.dart": {
+    "english": 11,
+    "arabic": 10
+  },
+  "lib/combination_engine.dart": {
+    "english": 0,
+    "arabic": 19
+  },
+  "lib/combined_footing_guide.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/combined_footing_screen.dart": {
+    "english": 61,
+    "arabic": 0
+  },
+  "lib/cover_inputs.dart": {
+    "english": 4,
+    "arabic": 0
+  },
+  "lib/equation_rows.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/footing_guide.dart": {
+    "english": 0,
+    "arabic": 40
+  },
+  "lib/footing_screen.dart": {
+    "english": 54,
+    "arabic": 0
+  },
+  "lib/force_line_screen.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/frame_actions_screen.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/frame_joint_checks.dart": {
+    "english": 0,
+    "arabic": 11
+  },
+  "lib/frame_loads_screen.dart": {
+    "english": 6,
+    "arabic": 0
+  },
+  "lib/free_line_screen.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/geotech_engine.dart": {
+    "english": 0,
+    "arabic": 1
+  },
+  "lib/geotech_screen.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/inputs_screen.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/layout_screen.dart": {
+    "english": 12,
+    "arabic": 0
+  },
+  "lib/levels.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/levels_screen.dart": {
+    "english": 45,
+    "arabic": 0
+  },
+  "lib/load_chain.dart": {
+    "english": 20,
+    "arabic": 0
+  },
+  "lib/load_chain_screen.dart": {
+    "english": 83,
+    "arabic": 0
+  },
+  "lib/loads_guide.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/loads_screen.dart": {
+    "english": 11,
+    "arabic": 0
+  },
+  "lib/main.dart": {
+    "english": 1,
+    "arabic": 3
+  },
+  "lib/ownership.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/panel_screen.dart": {
+    "english": 0,
+    "arabic": 1
+  },
+  "lib/panelled_screen.dart": {
+    "english": 15,
+    "arabic": 0
+  },
+  "lib/pile_cap_engine.dart": {
+    "english": 4,
+    "arabic": 0
+  },
+  "lib/pile_cap_screen.dart": {
+    "english": 50,
+    "arabic": 0
+  },
+  "lib/plan_screen.dart": {
+    "english": 24,
+    "arabic": 0
+  },
+  "lib/port_notice.dart": {
+    "english": 1,
+    "arabic": 1
+  },
+  "lib/portal_frame_guide.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/portal_frame_screen.dart": {
+    "english": 25,
+    "arabic": 0
+  },
+  "lib/projects_screen.dart": {
+    "english": 14,
+    "arabic": 0
+  },
+  "lib/punching_screen.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/reports_screen.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/ribbed_screen.dart": {
+    "english": 4,
+    "arabic": 0
+  },
+  "lib/schedule_engine.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/schedule_screen.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/seismic_card.dart": {
+    "english": 22,
+    "arabic": 0
+  },
+  "lib/seismic_detailing.dart": {
+    "english": 0,
+    "arabic": 30
+  },
+  "lib/seismic_engine.dart": {
+    "english": 0,
+    "arabic": 18
+  },
+  "lib/seismic_frame_geometry.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/seismic_screen.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/slab_engine.dart": {
+    "english": 0,
+    "arabic": 1
+  },
+  "lib/slab_guide.dart": {
+    "english": 0,
+    "arabic": 36
+  },
+  "lib/slab_screen.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/slabs_screen.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/source_ref.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/stair_detailing.dart": {
+    "english": 28,
+    "arabic": 2
+  },
+  "lib/stair_drawings.dart": {
+    "english": 15,
+    "arabic": 0
+  },
+  "lib/stair_guide.dart": {
+    "english": 1,
+    "arabic": 37
+  },
+  "lib/stairs_guide.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/stairs_screen.dart": {
+    "english": 84,
+    "arabic": 0
+  },
+  "lib/tools_screen.dart": {
+    "english": 7,
+    "arabic": 0
+  },
+  "lib/torsion_engine.dart": {
+    "english": 42,
+    "arabic": 1
+  },
+  "lib/torsion_screen.dart": {
+    "english": 15,
+    "arabic": 0
+  },
+  "lib/wall_guide.dart": {
+    "english": 0,
+    "arabic": 54
+  },
+  "lib/wall_guide_screen.dart": {
+    "english": 0,
+    "arabic": 4
+  },
+  "lib/walls_screen.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/wind_card.dart": {
+    "english": 13,
+    "arabic": 0
+  },
+  "lib/wind_engine.dart": {
+    "english": 16,
+    "arabic": 0
+  },
+  "lib/wind_screen.dart": {
+    "english": 18,
+    "arabic": 0
+  },
+  "lib/wind_special.dart": {
+    "english": 27,
+    "arabic": 0
+  },
+  "lib/wind_tables.dart": {
+    "english": 10,
+    "arabic": 0
+  },
+  "lib/design/bar_schedule_table.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/design/bar_shapes.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/design/continuous_beam_diagrams.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/design/dashboard_screen.dart": {
+    "english": 17,
+    "arabic": 0
+  },
+  "lib/design/home_premium.dart": {
+    "english": 1,
+    "arabic": 1
+  },
+  "lib/design/module_drawer.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/design/modules_page.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/design/pi_extension_rows.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/design/start_screen.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/design/usage_guide_screen.dart": {
+    "english": 0,
+    "arabic": 1
+  },
+  "lib/dxf/beam_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/column_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/combined_footing_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/dxf_set.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/dxf/dxf_set_app.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/footing_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/pile_cap_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/shop_set.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/shop_sheet.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/shop_sheets.dart": {
+    "english": 32,
+    "arabic": 0
+  },
+  "lib/dxf/slab_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/stair_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/stair_sheet.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/dxf/wall_dxf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/influence/building_frame.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/influence/building_frame_view.dart": {
+    "english": 1,
+    "arabic": 13
+  },
+  "lib/influence/development_length.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/influence/equation.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/influence/frame_view.dart": {
+    "english": 4,
+    "arabic": 17
+  },
+  "lib/influence/hall_frame.dart": {
+    "english": 0,
+    "arabic": 6
+  },
+  "lib/influence/hall_frame_view.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/influence/influence_guide.dart": {
+    "english": 10,
+    "arabic": 0
+  },
+  "lib/influence/influence_painters.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/influence/influence_screen.dart": {
+    "english": 7,
+    "arabic": 0
+  },
+  "lib/influence/joint_shear.dart": {
+    "english": 0,
+    "arabic": 5
+  },
+  "lib/influence/load_path.dart": {
+    "english": 0,
+    "arabic": 2
+  },
+  "lib/plan_editor/plan_editor_screen.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/report/beam_pdf.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/report/boq_pdf.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/report/column_drawing_pdf.dart": {
+    "english": 4,
+    "arabic": 0
+  },
+  "lib/report/column_pdf.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/report/combined_footing_pdf.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/report/footing_pdf.dart": {
+    "english": 5,
+    "arabic": 2
+  },
+  "lib/report/geotech_pdf.dart": {
+    "english": 4,
+    "arabic": 0
+  },
+  "lib/report/inputs_pdf.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/report/pile_cap_pdf.dart": {
+    "english": 7,
+    "arabic": 0
+  },
+  "lib/report/punch_pdf.dart": {
+    "english": 4,
+    "arabic": 0
+  },
+  "lib/report/report_page.dart": {
+    "english": 3,
+    "arabic": 0
+  },
+  "lib/report/schedule_pdf.dart": {
+    "english": 4,
+    "arabic": 0
+  },
+  "lib/report/sections_pdf.dart": {
+    "english": 5,
+    "arabic": 0
+  },
+  "lib/report/seismic_pdf.dart": {
+    "english": 17,
+    "arabic": 0
+  },
+  "lib/report/set_from_model.dart": {
+    "english": 24,
+    "arabic": 0
+  },
+  "lib/report/set_pdf.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/report/slab_pdf.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/report/slab_report.dart": {
+    "english": 27,
+    "arabic": 0
+  },
+  "lib/report/stair_pdf.dart": {
+    "english": 1,
+    "arabic": 0
+  },
+  "lib/report/wall_pdf.dart": {
+    "english": 2,
+    "arabic": 0
+  },
+  "lib/report/wind_pdf.dart": {
+    "english": 2,
+    "arabic": 0
+  }
+}

@@ -1004,8 +1004,15 @@ class _StairsScreenState extends State<StairsScreen> {
     );
   }
 
-  Widget _kv(BuildContext context, String k, String v) => Row(
-    mainAxisSize: MainAxisSize.min,
+  /// A label and its value, side by side while they fit.
+  ///
+  /// It was a Row, and a Row does not fit Arabic: «عرض الارتكاز عند البسطة» is
+  /// half again the width of 'Support width at the landing', and at 360 dp the
+  /// pair overflowed by a pixel and a bit. A Wrap puts the value under its
+  /// label when the label needs the whole line, which is what the reader wants
+  /// anyway.
+  Widget _kv(BuildContext context, String k, String v) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       Text(
         '${tr(k)} ',

@@ -39,6 +39,8 @@ import 'package:astruct/beams_screen.dart';
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/stairs_screen.dart';
+import 'package:astruct/design/sheet_scaffold.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/column_screen.dart';
 
@@ -131,6 +133,26 @@ void main() {
     ],
   };
 
+  /// Lines still English behind the tabs, per screen, as a count that may only
+  /// go down.
+  ///
+  /// These were invisible until the test walked the tab bar: it read the tab a
+  /// screen opens on, so the stairs sheet kept an English design tab behind a
+  /// green test. A count is the honest record here rather than a fragment per
+  /// line, because there are a hundred of them and the failure below names the
+  /// tab and the line the moment one is added. A screen that is not in this map
+  /// is held at zero.
+  ///
+  /// The remaining ones are sentences the stair and column engines build - "565
+  /// mm2/m provided, 252 mm2/m" - so each needs a key with slots and a change at
+  /// its print site, not another dictionary entry.
+  const knownCounts = <String, int>{
+    'columns': 24,
+    'footings': 10,
+    'pile cap': 3,
+    'stairs': 102,
+  };
+
   final screens = <String, Widget>{
     'columns': const ColumnScreen(),
     'beams': const BeamsScreen(),
@@ -153,16 +175,48 @@ void main() {
       final known = knownEnglish[e.key] ?? const <String>[];
       final problems = <String>[];
       final seenKnown = <String>{};
-      for (final s in rendered(tester)) {
-        final words = latinWords(s);
-        if (words.isEmpty) continue;
-        final hit = known.where(s.contains).toList();
-        if (hit.isNotEmpty) {
-          seenKnown.addAll(hit);
-          continue;
+
+      void read(String where) {
+        for (final s in rendered(tester)) {
+          final words = latinWords(s);
+          if (words.isEmpty) continue;
+          final hit = known.where(s.contains).toList();
+          if (hit.isNotEmpty) {
+            seenKnown.addAll(hit);
+            continue;
+          }
+          problems.add('$where: a Latin word survives: '
+              '${words.join(", ")} in: $s');
         }
-        problems.add('a Latin word survives: ${words.join(", ")} in: $s');
       }
+
+      // Every tab, not only the one the screen opens on.
+      //
+      // A tab that is never drawn cannot fail a test that reads the render, and
+      // that is exactly how the stairs sheet kept an English design tab behind
+      // a green test: the geometry tab was Arabic, the test read the geometry
+      // tab, and the other four were never pumped. So the test walks the tab
+      // bar itself - SheetTabs carries its own labels - and reads every tab.
+      final bars = find.byType(SheetTabs);
+      final barCount = bars.evaluate().length;
+      if (barCount == 0) {
+        read('the screen');
+      } else {
+        for (var bar = 0; bar < barCount; bar++) {
+          final barFinder = bars.at(bar);
+          final tabs = tester.widget<SheetTabs>(barFinder).tabs;
+          for (var i = 0; i < tabs.length; i++) {
+            final chip = find
+                .descendant(of: barFinder, matching: find.byType(InkWell))
+                .at(i);
+            await tester.ensureVisible(chip);
+            await tester.tap(chip);
+            await tester.pumpAndSettle();
+            read('the ${tr(tabs[i])} tab');
+          }
+        }
+      }
+
       // A recorded line that no longer prints is a line that was translated:
       // the list has to shrink with it.
       for (final k in known) {
@@ -171,11 +225,22 @@ void main() {
               'translated and its entry is stale: $k');
         }
       }
+      final budget = knownCounts[e.key] ?? 0;
+      if (problems.length > budget) {
+        expect(
+          problems,
+          isEmpty,
+          reason: '${problems.length} lines are not Arabic, and the budget for '
+              'this screen is $budget:\n${problems.join("\n")}',
+        );
+      }
+      // A budget above what the screen prints is a budget that has been paid
+      // down: it has to come down with it, or the next line hides in the slack.
       expect(
-        problems,
-        isEmpty,
-        reason: '${problems.length} lines are not Arabic:\n'
-            '${problems.join("\n")}',
+        budget,
+        lessThanOrEqualTo(problems.length),
+        reason: 'this screen prints ${problems.length} English lines and the '
+            'budget still says $budget: set it to ${problems.length}',
       );
     });
   }
