@@ -35,7 +35,7 @@ void main() {
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await r.toImage(pixelRatio: 1);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        await File('/downloads/shell/dash-${b.name}.png')
+        await File('${Directory.systemTemp.path}/dash-${b.name}.png')
             .writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });

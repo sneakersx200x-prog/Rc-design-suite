@@ -44,7 +44,7 @@ void main() {
         final image = await r.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         await File(
-          '/downloads/shell/bar19-${e.key}.png',
+          '${Directory.systemTemp.path}/bar19-${e.key}.png',
         ).writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
