@@ -4,6 +4,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/app_bottom_bar.dart';
 import 'package:astruct/design/home_premium.dart';
+import 'package:astruct/design/module_glyphs.dart';
+import 'package:astruct/design/module_nav.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 
 // The home screen opens on the project, and the way to start another one is
@@ -74,6 +76,33 @@ void main() {
         matching: find.byKey(const ValueKey('home-add-project')),
       ),
       findsNothing,
+    );
+  });
+
+  testWidgets('the home groups modules, inputs and tools in catalogue order', (
+    t,
+  ) async {
+    await _pumpHome(t);
+    final beams = find.byKey(const ValueKey('home-module-beams'));
+    final inputs = find.byKey(const ValueKey('home-group-inputs'));
+    final tools = find.byKey(const ValueKey('home-group-tools'));
+    final glyph = find.descendant(
+      of: beams,
+      matching: find.byType(ModuleGlyph),
+    );
+    final beamEntry = kNavCatalogue.singleWhere((entry) => entry.id == 'beams');
+    expect(
+      t.widget<ModuleGlyph>(glyph).accent,
+      palette.ModuleInk.on(beamEntry.ink, palette.SheetPalette.light),
+    );
+    final scroll = find.byType(Scrollable).first;
+    await t.scrollUntilVisible(inputs, 500, scrollable: scroll);
+    expect(t.state<ScrollableState>(scroll).position.pixels, greaterThan(0));
+    final inputOffset = t.state<ScrollableState>(scroll).position.pixels;
+    await t.scrollUntilVisible(tools, 500, scrollable: scroll);
+    expect(
+      t.state<ScrollableState>(scroll).position.pixels,
+      greaterThan(inputOffset),
     );
   });
 }

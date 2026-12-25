@@ -73,8 +73,8 @@ class _HomePremiumState extends State<HomePremium> {
   /// tiles while the drawer had 34, and the count above it read 15 of a plan of
   /// 18 that nothing kept. A number on the home screen that does not count the
   /// thing under it is worse than no number.
-  List<_Module> get _modules => [
-    for (final e in kNavCatalogue)
+  List<_Module> _modulesFor(NavGroup group) => [
+    for (final e in navEntriesIn(group))
       _Module(
         e.id,
         e.title,
@@ -83,6 +83,7 @@ class _HomePremiumState extends State<HomePremium> {
         e.built ? _Engine.ownEngine : _Engine.none,
         e.builder,
         e.state,
+        e.ink,
       ),
   ];
 
@@ -349,32 +350,48 @@ class _HomePremiumState extends State<HomePremium> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final m in _modules)
-                            SizedBox(
-                              width: w,
-                              // A tile carries a name a test can hold: the
-                              // audit that asks "can he get to this screen"
-                              // taps the tile, and a tile found by its title
-                              // text is ambiguous where two tiles share a
-                              // title (the Slabs module and the Slabs page).
-                              child: _Tile(
-                                key: ValueKey<String>('home-module-${m.id}'),
-                                module: m,
+                  for (final group in NavGroup.values) ...[
+                    const SizedBox(height: 16),
+                    if (group != NavGroup.modules) ...[
+                      Text(
+                        group.label(context),
+                        key: ValueKey('home-group-${group.name}'),
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: context.palette.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    LayoutBuilder(
+                      builder: (context, c) {
+                        const gap = 12.0;
+                        final w = (c.maxWidth - gap) / 2;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (final m in _modulesFor(group))
+                              SizedBox(
+                                width: w,
+                                // A tile carries a name a test can hold: the
+                                // audit that asks "can he get to this screen"
+                                // taps the tile, and a tile found by its title
+                                // text is ambiguous where two tiles share a
+                                // title (the Slabs module and the Slabs page).
+                                child: _Tile(
+                                  key: ValueKey<String>('home-module-${m.id}'),
+                                  module: m,
+                                ),
                               ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                   const SizedBox(height: 26),
                   // The design pages he can enter now. They are not part of his
                   // eight-module grid, so the count on that grid stays his.
@@ -925,9 +942,10 @@ class _Module {
     this.subtitle,
     this.glyph,
     this.engine,
-    this.builder, [
-    this.state = ModuleState.inProgress,
-  ]);
+    this.builder,
+    this.state,
+    this.ink,
+  );
 
   /// A name the code and the tests hold, separate from the title he reads.
   ///
@@ -943,25 +961,13 @@ class _Module {
 
   /// The module's own state, from the catalogue.
   final ModuleState state;
+  final Color ink;
 
   bool get built => engine != _Engine.none;
   String get status => switch (engine) {
     _Engine.evaluator => 'EVALUATOR',
     _Engine.ownEngine => 'OWN ENGINE',
     _Engine.none => 'NOT AVAILABLE',
-  };
-
-  /// Which element this module is about, so its tile carries that element's
-  /// colour instead of the one blue every tile used to have.
-  String get element => switch (glyph) {
-    GlyphKind.slab => 'slab',
-    GlyphKind.beam => 'beam',
-    GlyphKind.column => 'column',
-    GlyphKind.footing => 'footing',
-    GlyphKind.wall => 'wall',
-    GlyphKind.pileCap => 'cap',
-    GlyphKind.schedule => 'schedule',
-    _ => 'other',
   };
 
   Color get statusColor => switch (engine) {
@@ -978,10 +984,7 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final built = module.built;
-    final tileColour = MColors.element(
-      module.element,
-      Theme.of(context).brightness,
-    );
+    final tileColour = ModuleInk.on(module.ink, context.palette);
     return GestureDetector(
       onTap: built
           ? () {
