@@ -83,6 +83,53 @@ PARTLY = {
              'وص.٦-٨٩ (٦-٨-٢-٣-٣).',
 }
 
+# Read by hand, on the page. The number is not printed, but the equation or the
+# table the file applies is printed on a page, and it matches the code word for
+# word. Stronger than a subject candidate and weaker than a reading: the number
+# still has to be read, the content is already settled. ٢٤ ديسمبر page reads.
+MAPPED_BY_EQUATION = {
+    '6-8-4-3': 'الرقم مش مطبوع، والبند اللي وراه مقروء: 6-8-3-5 «مقاومة القص '
+               'لحوائط القص» ص.٦-٩٢ (PDF 285)، وعليها Eq [6-65] q_umax = '
+               '(0.9α_c √(f_cu/γ_c) + μ_st f_y/γ_s) ≤ 0.55 √(f_cu/γ_c) — وهي '
+               'نفس المعادلة اللي walls_engine.dart:286 بيطبّقها.',
+    '6-2-7-3': 'الرقم مش مطبوع، والبند اللي وراه مقروء: 6-7-2-3 ص.٦-٧٤، وعليها '
+               'Eq [6-60a] K_r = E_c I_b / (E_soil b³) وEq [6-60b] β = '
+               '(K b / 4 E_c I_b)^(1/4) — ودي المعادلات اللي ملفات القواعد '
+               'المشتركة بتطبّقها. ودليل مساند: فهرس الباب السادس بيوقف أبناء '
+               '6-2 عند 6-2-5-10 ص.٦-٣٢، يعني 6-2 ملهوش 6-2-7.',
+}
+
+# Read by hand. The link to the real clause is by SUBJECT only: no page prints
+# the number and no equation pins it. A candidate is a number to read, not a
+# number that is settled.
+CANDIDATE = {
+    '6-8-4-1': 'الرقم مش مطبوع. الربط بالموضوع: مقاومة انحناء حائط قص = 6-8-3-4 '
+               'ص.٦-٩٢، والصفحة مقروءة. محتاج قراءة رقم، مش قراءة موضوع.',
+    '6-2-7-3-2': 'ابن لرقم مش مطبوع. نفس الصفحة ونفس الاستدلال بتاع 6-2-7-3: '
+                 'البند هو 6-7-2-3 ص.٦-٧٤، والـ-2 تحته هو الشرط التاني من '
+                 'شرطيه. مرشّح بالموضوع، مش قراءة رقم.',
+}
+
+# Read by hand, on the page. The number is not in the print at all, and the page
+# that proves it was read: 4-1 «اعتبارات عامة» عنوان مفرد على ص.٤-١ و4-2 بيبدأ
+# على نفس الصفحة، فمفيش أبناء مرقّمين تحت 4-1.
+ABSENT_READ = {
+    '4-1-4-6': 'الرقم مش موجود، ودليل الصفحة: ص.٤-١ (PDF 81) بتطبع 4-1 '
+               '«اعتبارات عامة» وبعدها 4-2 «حالة حد المقاومة القصوى» و4-2-1 '
+               '«حالة حد المقاومة القصوى لعزوم انحناء» على نفس الصفحة — '
+               '4-1 ملوش أبناء مرقّمين.',
+}
+
+# Read by hand. Nothing settles these yet: no page read, no index row, and no
+# equation to map them to. They stay here so they are counted, not forgotten.
+UNVERIFIED = {
+    '4-4-7-6': 'لسه مش متحقق: آخر صفحة في الباب الرابع ما اتقرتش. ص.٤-٦٧ نصها '
+               'فاضي وبتقرا كأنها آخر الباب، وص.٤-٦٨ لسه فيها جدول (٤-١١) بتاع '
+               'الباب الرابع — فالباب مكمّل، ومحله الحقيقي لسه ما اتقريش.',
+    '6-12-1': 'مش بند: «Table 6-12-1» اسم جدول في column_interaction.dart:671، '
+              'والفهرس بيوقف عند 6-11-3 ص.٦-١٠٤ — الباب السادس ملوش 6-12.',
+}
+
 # Read by hand, on the page. A clause number that does not exist anywhere in
 # the code: 6-8-2 has -1 general, -2 limited, -3 adequate, and 6-8-3 follows on
 # p.6-90. There is no fourth. The value is the number that should be cited.
@@ -273,6 +320,14 @@ def main():
             pile = 'partly'
         elif t in MISSING:
             pile = 'missing'
+        elif t in MAPPED_BY_EQUATION:
+            pile = 'mapped-by-equation'
+        elif t in CANDIDATE:
+            pile = 'candidate'
+        elif t in ABSENT_READ:
+            pile = 'absent'
+        elif t in UNVERIFIED:
+            pile = 'unverified'
         elif t in v or t in reg['verified']:
             pile = 'read'
         elif t in reg['absent']:
@@ -317,7 +372,11 @@ def main():
             print('            %s' % PARTLY[t])
         if pile == 'missing':
             print('            %s' % MISSING[t])
-        if pile in ('absent', 'pending', 'unverified', 'candidate'):
+        hand = (MAPPED_BY_EQUATION.get(t) or CANDIDATE.get(t)
+                or ABSENT_READ.get(t) or UNVERIFIED.get(t))
+        if hand:
+            print('            %s' % hand)
+        elif pile in ('absent', 'pending'):
             why = reasons.get(pile, '')
             if why:
                 print('            %s' % why)
