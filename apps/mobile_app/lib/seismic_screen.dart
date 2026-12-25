@@ -2004,7 +2004,12 @@ class _RWarning extends StatelessWidget {
     final r = SeismicActions.responseFactor(system, level);
     final reason = SeismicActions.responseFactorReason(system, level);
     final held = reason.isEmpty;
-    final tone = held ? p.mutedDeep : p.fail;
+    // Amber, not red: a substituted R is a statement about the source - the
+    // number the grade asked for is not available from the code and this is
+    // what the build uses instead - not a verdict against the element. Red is
+    // for a check that fails, and a check that fails on this R still goes red
+    // on its own row.
+    final tone = held ? p.mutedDeep : p.review;
     final gradeWord = switch (level) {
       DuctilityLevel.adequate => tr('Adequate'),
       DuctilityLevel.limited => tr('Limited'),
