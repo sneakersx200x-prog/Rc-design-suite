@@ -1,0 +1,456 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+import 'panelled_beams.dart';
+
+// ---- panelled beams (الكمرات المتقاطعة) -------------------------------------
+// A grid of beams in two directions, no beam carrying another. 6-2-4 p.6-16 is
+// the clause: it is qualitative (a rectangular, triangular or skew grid, a bay
+// ratio between 1.0 and 1.5) and prints no distribution coefficients, so the
+// shares are the lecture's Grashoff formulas, the perimeter beams' L^2/11 and
+// L^2/9 are the lecture's, and the hangers' 0.1 to 0.2 is the lecture's. Every
+// one of those three carries PRACTICE with the slide number on the row.
+//
+// The engine's own numbers are the code's: the flange of 6-3-1-8 Eq [6-27a/b]
+// pp.6-38/39, the shear of Eq [4-24] p.4-17 with its ceiling Eq [4-27] p.4-18,
+// q_cu Eq [4-29] p.4-19 and the cracked q_cu Eq [4-30] p.4-20 the stirrups are
+// designed against, and d measured to the steel's level by Fig (4-3) p.4-3 with
+// 4-2-1-1 item 1 p.4-1.
+class PanelledScreen extends StatefulWidget {
+  const PanelledScreen({super.key});
+
+  @override
+  State<PanelledScreen> createState() => _PanelledScreenState();
+}
+
+class _PanelledScreenState extends State<PanelledScreen> {
+  int _tab = 0;
+
+  double? _in(String key) =>
+      AppState.instance.project?.value<num>('panelled', key)?.toDouble();
+
+  void _set(String key, double v) {
+    AppState.instance.touch('panelled', key, v);
+    setState(() {});
+  }
+
+  List<String> get _unset => [
+    for (final entry in {
+      'W_av kN/m²': 'wAverageKnm2',
+      'short span m': 'shortSpanM',
+      'long span m': 'longSpanM',
+      'B1 spacing m': 'b1SpacingM',
+      'B2 spacing m': 'b2SpacingM',
+      'beam width mm': 'beamWidthMm',
+      'beam depth mm': 'beamDepthMm',
+      'slab thickness mm': 'slabThicknessMm',
+      'cover mm': 'coverMm',
+      'fcu': 'fcu',
+      'fy': 'fy',
+      'B3/B4 area factor m': 'areaFactorM',
+    }.entries)
+      if (_in(entry.value) == null) entry.key,
+  ];
+
+  /// The share one direction takes, and the beam designed on it.
+  PanelledBeamDesign? _beam({required bool shortDirection}) {
+    final w = _in('wAverageKnm2');
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    final spacing = _in(shortDirection ? 'b1SpacingM' : 'b2SpacingM');
+    final other = _in(shortDirection ? 'b2SpacingM' : 'b1SpacingM');
+    final width = _in('beamWidthMm');
+    final depth = _in('beamDepthMm');
+    final slab = _in('slabThicknessMm');
+    final cover = _in('coverMm');
+    final fcu = _in('fcu');
+    final fy = _in('fy');
+    if (w == null ||
+        short == null ||
+        long == null ||
+        spacing == null ||
+        other == null ||
+        width == null ||
+        depth == null ||
+        slab == null ||
+        cover == null ||
+        fcu == null ||
+        fy == null) {
+      return null;
+    }
+    final shares = panelledShares(longSpanM: long, shortSpanM: short);
+    if (shares == null) return null;
+    return panelledBeamFor(
+      wAverageKnm2: w,
+      share: shortDirection ? shares.alpha : shares.beta,
+      spacingM: spacing,
+      spanM: shortDirection ? short : long,
+      otherSpacingM: other,
+      slabThicknessMm: slab,
+      beamWidthMm: width,
+      beamDepthMm: depth,
+      coverMm: cover,
+      barMm: 22,
+      fcu: fcu,
+      fy: fy,
+    );
+  }
+
+  /// The comparison line under the stirrups.
+  ///
+  /// The engine designs against Eq [4-30] p.4-20, the cracked q_cu of
+  /// 0.12 sqrt(fcu/gammaC). The lecture used 0.24 sqrt, so the same section
+  /// gives two spacings; the line prints both so the difference is a number on
+  /// the sheet rather than a sentence about a difference.
+  String _qCuLine(PanelledBeamDesign d, double fcu, double fy, double b) {
+    final lectureQ = 0.24 * _sqrt(fcu / 1.5);
+    final qSuLecture = d.qU > lectureQ ? d.qU - lectureQ : 0.0;
+    final stirrupArea = 2 * 3.141592653589793 * 8 * 8 / 4;
+    final sLecture = qSuLecture <= 0 || b <= 0
+        ? null
+        : stirrupArea * (fy / 1.15) / (b * qSuLecture);
+    final here = d.stirrupSpacingMm.isFinite
+        ? '${d.stirrupSpacingMm.toStringAsFixed(0)} mm'
+        : 'none needed';
+    return 'q_cu(cracked) = ${d.qCuCracked.toStringAsFixed(3)} N/mm2 from '
+        'Eq [4-30] p.4-20 gives $here. The lecture used '
+        '0.24 sqrt(fcu/gammaC) = ${lectureQ.toStringAsFixed(3)}, which would '
+        'give ${sLecture == null ? "no stirrups" : "${sLecture.toStringAsFixed(0)} mm"}. '
+        'The code value is the one designed to.';
+  }
+
+  static double _sqrt(double x) {
+    var g = x / 2;
+    for (var i = 0; i < 40; i++) {
+      g = 0.5 * (g + x / g);
+    }
+    return g;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b1 = _beam(shortDirection: true);
+    final b2 = _beam(shortDirection: false);
+    final refused = (b1 != null && b1.refusal != null) ||
+        (b2 != null && b2.refusal != null);
+    return SheetScaffold(
+      unsetInputs: _unset,
+      title: 'Panelled beams',
+      subtitle: 'GRID / 6-2-4',
+      stateWord: _unset.isNotEmpty || refused
+          ? 'REVIEW'
+          : (b1 == null ? 'EMPTY' : 'OPEN'),
+      stateColor: _unset.isNotEmpty || refused
+          ? context.palette.review
+          : context.palette.pass,
+      tabs: const ['DESIGN', 'INPUTS'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0 ? _designTab(b1, b2) : _inputsTab(),
+    );
+  }
+
+  List<Widget> _designTab(PanelledBeamDesign? b1, PanelledBeamDesign? b2) {
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    final shares = (short != null && long != null)
+        ? panelledShares(longSpanM: long, shortSpanM: short)
+        : null;
+    return [
+      // The clause is qualitative, and that is the first thing the sheet says:
+      // a reader who expects a coefficient from the code has to know it is not
+      // there before he reads the numbers below.
+      _block(
+        '6-2-4 p.6-16 asks for a rectangular, triangular or skew grid with a '
+        'bay ratio between 1.0 and 1.5, an analysis by yield-line theory with '
+        'equilibrium and compatibility, and the beams of 6-3-1-6. It prints '
+        'no distribution coefficients. The shares below are the lecture\'s '
+        'Grashoff formulas, marked PRACTICE on the row.',
+      ),
+      const SizedBox(height: 10),
+      SectionLabel(tr('THE SHARES'), trailing: 'PRACTICE | slide 7'),
+      const SizedBox(height: 4),
+      SheetValue(
+        label: tr('Span ratio g'),
+        value: shares == null ? tr('not set') : shares.spanRatio.toStringAsFixed(2),
+        source: shares?.basis ?? '',
+        note: shares != null &&
+                (shares.spanRatio < 1.0 || shares.spanRatio > 1.5)
+            ? tr('outside the 1.0 to 1.5 the clause asks for')
+            : '',
+      ),
+      SheetValue(
+        label: tr('alpha, short direction'),
+        value: shares == null ? tr('not set') : shares.alpha.toStringAsFixed(4),
+        note: tr('the share of W_av the beams spanning the short way take'),
+      ),
+      SheetValue(
+        label: tr('beta, long direction'),
+        value: shares == null ? tr('not set') : shares.beta.toStringAsFixed(4),
+        note: tr('alpha + beta = 1 by the formula, not by the code'),
+      ),
+      const SizedBox(height: 10),
+      for (final entry in [
+        (tr('B1, short direction'), b1),
+        (tr('B2, long direction'), b2),
+      ]) ...[
+        SectionLabel(entry.$1, trailing: '6-3-1-8'),
+        const SizedBox(height: 4),
+        if (entry.$2 == null)
+          _block(tr('Not designed: a field is empty.'))
+        else if (entry.$2!.refusal != null)
+          _block(entry.$2!.refusal!)
+        else ...[
+          SheetValue(
+            label: tr('Line load'),
+            value: entry.$2!.lineLoadKNm.toStringAsFixed(2),
+            unit: 'kN/m',
+            note: tr('share × spacing × W_av'),
+          ),
+          SheetValue(
+            label: tr('Moment wL²/8'),
+            value: entry.$2!.momentKNm.toStringAsFixed(1),
+            unit: 'kNm',
+          ),
+          SheetValue(
+            label: tr('after the sin theta reduction'),
+            value: entry.$2!.designMomentKNm.toStringAsFixed(1),
+            unit: 'kNm',
+            note: 'theta ${entry.$2!.angleDeg.toStringAsFixed(1)}°, '
+                'RF ${entry.$2!.reduction.toStringAsFixed(3)}',
+          ),
+          SheetValue(
+            label: tr('Flange b'),
+            value: entry.$2!.flangeWidthMm.toStringAsFixed(0),
+            unit: 'mm',
+            source: '6-3-1-8 Eqs [6-27a] [6-27b] pp.6-38, 6-39',
+            note: tr('the least of 16 ts + b, the spacing, and b + L/5'),
+          ),
+          SheetValue(
+            label: tr('Effective depth d'),
+            value: entry.$2!.effectiveDepthMm.toStringAsFixed(1),
+            unit: 'mm',
+            source: 'Fig (4-3) p.4-3 with 4-2-1-1 item 1 p.4-1',
+            note: tr('to the level of As, so the centre of the layers'),
+          ),
+          SheetValue(
+            label: tr('Steel As'),
+            value: entry.$2!.asMm2.toStringAsFixed(0),
+            unit: 'mm²',
+            note: '${entry.$2!.bars} · ${entry.$2!.layers} layer(s)',
+          ),
+          SheetValue(
+            label: tr('q_u'),
+            value: entry.$2!.qU.toStringAsFixed(2),
+            unit: 'N/mm²',
+            source: 'Eq [4-24] p.4-17',
+          ),
+          SheetValue(
+            label: tr('q_umax'),
+            value: entry.$2!.qUmax.toStringAsFixed(2),
+            unit: 'N/mm²',
+            source: 'Eq [4-27] p.4-18',
+          ),
+          SheetValue(
+            label: tr('Stirrups'),
+            value: entry.$2!.stirrupSpacingMm.isFinite
+                ? entry.$2!.stirrupSpacingMm.toStringAsFixed(0)
+                : tr('none'),
+            unit: entry.$2!.stirrupSpacingMm.isFinite ? 'mm' : '',
+            source: 'Eq [4-33] p.4-20 and Eq [4-34] p.4-21',
+            note: _qCuLine(
+              entry.$2!,
+              _in('fcu') ?? 0,
+              _in('fy') ?? 0,
+              _in('beamWidthMm') ?? 0,
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+      ],
+      SectionLabel(tr('PERIMETER BEAMS B3/B4'), trailing: 'PRACTICE | slides 20-31'),
+      const SizedBox(height: 4),
+      ..._perimeterRows(),
+      const SizedBox(height: 10),
+      SectionLabel(tr('HANGERS'), trailing: 'PRACTICE | slide 19'),
+      const SizedBox(height: 4),
+      if (b1 != null && b1.asMm2 > 0) ...[
+        SheetValue(
+          label: tr('At a crossing, from B1'),
+          value: '${hangerSteelFor(b1.asMm2).low.toStringAsFixed(0)} – '
+              '${hangerSteelFor(b1.asMm2).high.toStringAsFixed(0)}',
+          unit: 'mm²',
+          source: hangerSteelFor(b1.asMm2).basis,
+        ),
+      ] else
+        _block(tr('The crossing beam has no steel yet.')),
+    ];
+  }
+
+  List<Widget> _perimeterRows() {
+    final w = _in('wAverageKnm2');
+    final factor = _in('areaFactorM');
+    final width = _in('beamWidthMm');
+    final depth = _in('beamDepthMm');
+    final cover = _in('coverMm');
+    final fcu = _in('fcu');
+    final fy = _in('fy');
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    if (w == null ||
+        factor == null ||
+        width == null ||
+        depth == null ||
+        cover == null ||
+        fcu == null ||
+        fy == null ||
+        short == null ||
+        long == null) {
+      return [_block(tr('Not designed: a field is empty.'))];
+    }
+    return [
+      for (final entry in [
+        (tr('B3, spanning the short way'), short),
+        (tr('B4, spanning the long way'), long),
+      ])
+        Builder(
+          builder: (context) {
+            final beam = perimeterBeamFor(
+              wAverageKnm2: w,
+              areaFactorM: factor,
+              spanM: entry.$2,
+              beamWidthMm: width,
+              beamDepthMm: depth,
+              coverMm: cover,
+              barMm: 22,
+              fcu: fcu,
+              fy: fy,
+            );
+            if (beam == null) return _block(tr('Not designed: a field is empty.'));
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SheetValue(
+                  label: entry.$1,
+                  value: '${beam.lineLoadKNm.toStringAsFixed(2)} kN/m',
+                  source: beam.basis,
+                  note: 'own weight ${beam.selfWeightKNm.toStringAsFixed(2)} '
+                      '+ ${factor.toStringAsFixed(3)} × ${w.toStringAsFixed(2)}',
+                ),
+                SheetValue(
+                  label: tr('M at the edge, wL²/11'),
+                  value: beam.momentEdgeKNm.toStringAsFixed(1),
+                  unit: 'kNm',
+                ),
+                SheetValue(
+                  label: tr('M inside, wL²/9'),
+                  value: beam.momentInteriorKNm.toStringAsFixed(1),
+                  unit: 'kNm',
+                  note: '${tr('designed for')} '
+                      '${beam.designMomentKNm.toStringAsFixed(1)} kNm',
+                ),
+                SheetValue(
+                  label: tr('Steel As'),
+                  value: beam.asMm2.toStringAsFixed(0),
+                  unit: 'mm²',
+                  note: beam.bars,
+                ),
+              ],
+            );
+          },
+        ),
+    ];
+  }
+
+  List<Widget> _inputsTab() {
+    return [
+      SectionLabel(tr('THE GRID'), trailing: tr('YOURS TO SET')),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          _num('W_av kN/m²', 'wAverageKnm2'),
+          _num('Short span m', 'shortSpanM'),
+          _num('Long span m', 'longSpanM'),
+          _num('B1 spacing m', 'b1SpacingM'),
+          _num('B2 spacing m', 'b2SpacingM'),
+        ],
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('THE BEAM'), trailing: '6-3-1-6'),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          _num('Width mm', 'beamWidthMm'),
+          _num('Depth mm', 'beamDepthMm'),
+          _num('Slab mm', 'slabThicknessMm'),
+          _num('Cover mm', 'coverMm'),
+          _num('fcu', 'fcu'),
+          _num('fy', 'fy'),
+        ],
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('THE PERIMETER BEAM'), trailing: 'PRACTICE | slide 21'),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [_num('Area factor m', 'areaFactorM')],
+      ),
+      const SizedBox(height: 6),
+      _block(
+        'The area factor is the panel area one metre of perimeter beam carries, '
+        'in m. The lecture\'s worked example uses 2.625 m; no printed rule gives '
+        'it, so it is entered here rather than assumed.',
+      ),
+    ];
+  }
+
+  Widget _num(String label, String key) {
+    final v = _in(key);
+    return SizedBox(
+      width: 118,
+      child: TextFormField(
+        initialValue: v == null
+            ? ''
+            : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v'),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: tr(label)),
+        onChanged: (t) {
+          final p = double.tryParse(t.trim());
+          if (p == null || p <= 0) return;
+          _set(key, p);
+        },
+      ),
+    );
+  }
+
+  Widget _block(String text) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.palette.review.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: context.palette.review.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          height: 1.5,
+          color: context.palette.ink,
+        ),
+      ),
+    );
+  }
+}
