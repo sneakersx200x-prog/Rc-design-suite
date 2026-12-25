@@ -70,7 +70,12 @@ class DrawingInk {
   static const double wFace = 2.0; // outline, and a section cut
   static const double wBar = 1.4; // reinforcement, 0.70 of the outline
   static const double wLink = 1.2; // a link, one class under the main bar
-  static const double wCover = 0.75; // cover face, 0.375 of the outline
+  // The cover face is its own class, between the link and the dimension: the
+  // comment above orders it above the dimension and the hatch, and at 0.75 it
+  // was the dimension's own weight, so the line that separates the concrete's
+  // skin from its steel could not be told from a dimension line on a
+  // monochrome page. 0.9 keeps it under the link (1.2) and over the dim (0.75).
+  static const double wCover = 0.9; // cover face, 0.45 of the outline
   static const double wDim = 0.75; // dimensions, leaders
   static const double wHatch = 0.75; // hatching
 

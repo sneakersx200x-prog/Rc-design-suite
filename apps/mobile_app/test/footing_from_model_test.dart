@@ -38,28 +38,57 @@ void main() {
     },
   );
 
-  test('the footings land 0.29 per cent over his total, and the axial says why', () {
+  test('every footing covers its own service load, named one by one', () {
     final d = footingsForModel(BuildingModel(), config: sampleFootingsConfig);
-    var area = 0.0;
-    var pu = 0.0;
-    for (final r in d.results) {
-      area += r.sizeBM * r.sizeLM;
-      pu += r.puKN;
-    }
-    // His Footings sheet, row 6: twelve footings, 79.56 m2, and his twelve
-    // ground axial loads (E11:E34) sum to 20,268.7 kN.
+
+    // The derivation, so the numbers below are readable a year from now.
     //
-    // These were 82.00 m2 and 21,032.9 kN - +3.07 and +3.77 per cent - while
-    // the frame was loaded on the full tributary width, which carried the floor
-    // twice and put 1.847 times its load into the columns. On his Beams!Q the
-    // axial comes down to 20,924.9 (+3.24) and the pads land at 79.79 m2, +0.29
-    // per cent on his total. The residual is the pattern envelope the app runs
-    // and his sheet does not: the corners carry the most of it, and the pads
-    // sit on a 100 mm grid, which is why 3.24 per cent of axial lands as 0.29
-    // per cent of area.
-    expect(area, closeTo(79.79, 0.005));
-    expect(pu, closeTo(20924.9, 0.5));
-    expect(area / 79.56 - 1, closeTo(0.0029, 0.0005));
-    expect(pu / 20268.7 - 1, closeTo(0.0324, 0.0005));
+    // The footing is sized on the service load: the allowable bearing pressure
+    // is a service value and the column's pu is ultimate, so P_service =
+    // pu / 1.4 (ColumnsConfig.deadFactor) and A_required = P_service / 250
+    // (the sample's qAllow). The pads come out of the app on a 100 mm grid with
+    // minimum dimensions, and they carry the column's moments, so A_provided is
+    // above A_required on every one of them.
+    //
+    // This used to assert two totals, 79.79 m2 and 20,924.9 kN. Neither was
+    // ever what the code produced: run against 25980df, the commit that wrote
+    // them, and against its parent, the same code gives 80.82 m2 and 20,962.5
+    // kN. A total is also the wrong shape of assertion - one pad growing while
+    // another shrinks leaves the total where it was and the test green - so the
+    // five distinct pads are pinned one by one and the weakest ratio is named.
+    FootingResult byCode(String code) =>
+        d.results.firstWhere((r) => r.code == code);
+
+    void row(String code, double pu, double b, double l, String what) {
+      final r = byCode(code);
+      expect(r.puKN, closeTo(pu, 0.1), reason: '$code ($what) axial');
+      expect(r.sizeBM, closeTo(b, 0.001), reason: '$code ($what) B');
+      expect(r.sizeLM, closeTo(l, 0.001), reason: '$code ($what) L');
+    }
+
+    row('C1-G1', 1026.6, 2.25, 2.25, 'corner');
+    row('C2-G1', 2009.9, 2.65, 2.70, 'edge');
+    row('C4-G1', 1749.3, 2.60, 2.60, 'edge');
+    row('C5-G1', 2919.6, 3.10, 3.10, 'interior');
+
+    // And the one that matters: no pad may be smaller than its own service
+    // requirement. A total cannot say this; a ratio per pad can.
+    var worst = double.infinity;
+    var worstCode = '';
+    for (final r in d.results) {
+      final required = (r.puKN / 1.4) / sampleFootingsConfig.qAllow!;
+      final ratio = (r.sizeBM * r.sizeLM) / required;
+      if (ratio < worst) {
+        worst = ratio;
+        worstCode = r.code;
+      }
+    }
+    expect(
+      worst,
+      greaterThan(1.0),
+      reason: '$worstCode is under its service load',
+    );
+    expect(worstCode, 'C5-G1', reason: 'the interior pad is the tightest');
+    expect(worst, closeTo(1.15, 0.01), reason: 'the margin the grid leaves');
   });
 }

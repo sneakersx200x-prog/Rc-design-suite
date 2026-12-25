@@ -106,40 +106,45 @@ void main() {
     expect(find.text('Haunch mm'), findsOneWidget);
   });
 
-  testWidgets('with no inputs entered the screen refuses, and names them', (
-    t,
-  ) async {
-    AppState.instance.project = Project(name: 'no-haunch', modules: _modules());
-    AppState.instance.revision.value++;
-    t.view.physicalSize = const Size(360, 780);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      const MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: FootingScreen(),
-      ),
-    );
-    await t.pumpAndSettle();
-    expect(
-      find.textContaining(
-        'No footing is designed while anything here is missing',
-      ),
-      findsOneWidget,
-    );
-    await t.tap(find.text('INPUTS'));
-    await t.pumpAndSettle();
-    expect(find.text('Haunch mm'), findsOneWidget);
-    // The refusal is the most important behaviour on this screen, so it is
-    // guarded by a picture and not only by a finder.
-    await t.tap(find.text('FOOTINGS'));
-    await t.pumpAndSettle();
-    await expectLater(
-      find.byType(Scaffold).first,
-      matchesGoldenFile('goldens/x_footings_refusal.png'),
-    );
-    AppState.instance.project = null;
-  });
+  testWidgets(
+    'with no inputs entered the screen refuses, and names them',
+    tags: 'golden', // the pixel comparison: see dart_test.yaml
+    (t) async {
+      AppState.instance.project = Project(
+        name: 'no-haunch',
+        modules: _modules(),
+      );
+      AppState.instance.revision.value++;
+      t.view.physicalSize = const Size(360, 780);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        const MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: FootingScreen(),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'No footing is designed while anything here is missing',
+        ),
+        findsOneWidget,
+      );
+      await t.tap(find.text('INPUTS'));
+      await t.pumpAndSettle();
+      expect(find.text('Haunch mm'), findsOneWidget);
+      // The refusal is the most important behaviour on this screen, so it is
+      // guarded by a picture and not only by a finder.
+      await t.tap(find.text('FOOTINGS'));
+      await t.pumpAndSettle();
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile('goldens/x_footings_refusal.png'),
+      );
+      AppState.instance.project = null;
+    },
+  );
 
   testWidgets('a project with the haunch but no allowable is still refused', (
     t,

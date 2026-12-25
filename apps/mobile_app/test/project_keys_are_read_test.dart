@@ -76,7 +76,13 @@ const _deliberateWrites = {
 
 const _knownDead = {
   'test/zzz_memory_test.dart: schedule|rows',
-  'test/zzz_timings_test.dart: beams|lines',
+  // `test/zzz_timings_test.dart: beams|lines` was here, and it had to go: the
+  // timing test writes a hundred and twenty beam lines to measure a save, and
+  // nothing in the app reads them - but the word 'lines' is now a key in
+  // lib/report/doc_l10n.dart, so the text scan counts the pair as read. That is
+  // the hole this guard names in its own header - a key read from the wrong
+  // module passes it - showing up the other way round, and the entry failed as
+  // stale for a reason that has nothing to do with the app.
 };
 
 void main() {

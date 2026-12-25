@@ -295,8 +295,11 @@ class SourceRef {
         return p.ink;
       case SourceKind.method:
         // A method is a source. Painting it like a failure is what made honest
-        // rows read as broken ones.
-        return p.inkSoft;
+        // rows read as broken ones. It is a soft ink of its own rather than
+        // `inkSoft`, because in the dark palette `inkSoft` and `muted` are the
+        // same grey - so a method row and an office row printed in one colour
+        // and a reader could not tell a source from a value with none.
+        return p.ink.withValues(alpha: 0.72);
       case SourceKind.office:
         return p.muted;
       case SourceKind.unaccounted:

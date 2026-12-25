@@ -210,28 +210,12 @@ class _WallsScreenState extends State<WallsScreen> {
   @override
   Widget build(BuildContext context) {
     final config = _config;
-    if (config == null) {
-      // No grades, no wall: the screen names the two inputs rather than drawing
-      // a wall for a building nobody entered.
-      return SheetScaffold(
-        title: tr('Walls'),
-        subtitle: 'WALLS / ECP 203-2025',
-        stateWord: tr('NO RESULT'),
-        stateColor: context.palette.fail,
-        tabs: const ['WALLS'],
-        tabIndex: 0,
-        onTab: (_) {},
-        children: [
-          Text(
-            trf(
-              'No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.',
-              ['${materialsFromAppState().unset.join(' and ')}'],
-            ),
-            style: MTypeSheet.of(context).item.copyWith(height: 1.45),
-          ),
-        ],
-      );
-    }
+    // No grades, no design - and still his walls. This used to replace the whole
+    // screen with one sentence, so a project holding the walls he drew on the
+    // plan showed an empty walls screen: the walls looked gone from the project.
+    // They are listed, the sentence names the input the design waits for, and
+    // the editor that wrote them is one tap away.
+    if (config == null) return _undesignedScaffold();
     final family = FamilyVerdict.of(_rows.map(_statusOf));
     return SheetScaffold(
       title: tr('Walls'),
@@ -267,7 +251,7 @@ class _WallsScreenState extends State<WallsScreen> {
     final guideInput = _rows.isEmpty ? null : _guideInput(_rows[_selected]);
     return [
       SectionLabel(
-        trf('{0} WALLS', ['${_rows.length}']),
+        trf('{0} WALLS', ['${_undesignable ? _walls.length : _rows.length}']),
         trailing: tr('tap a row'),
       ),
       const SizedBox(height: 8),
@@ -280,26 +264,32 @@ class _WallsScreenState extends State<WallsScreen> {
             // A strip of zeros on a project that has no walls reads as a
             // failure report. With nothing to count there is nothing to say,
             // and the sentence below says the only true thing: the project
-            // holds no walls yet.
-            ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text(
-                  tr('No walls yet'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.muted,
-                  ),
-                ),
-              )
+            // holds no walls yet. A project that holds walls it cannot design
+            // is a third state, and it says that instead of counting zeros.
+            ? (_undesignable
+                  ? _noGradesBanner()
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text(
+                        tr('No walls yet'),
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: context.palette.muted,
+                        ),
+                      ),
+                    ))
             : FamilyVerdictStrip(
                 verdict: FamilyVerdict.of(_rows.map(_statusOf)),
                 label: trf('{0} walls', ['${_rows.length}']),
               ),
       ),
-      for (var i = 0; i < _rows.length; i++) _wallRow(i, _rows[i]),
+      if (_undesignable)
+        for (var i = 0; i < _walls.length; i++) _bareRow(i, _walls[i])
+      else
+        for (var i = 0; i < _rows.length; i++) _wallRow(i, _rows[i]),
       const SizedBox(height: 10),
       if (_isDemo)
         Container(
@@ -324,7 +314,7 @@ class _WallsScreenState extends State<WallsScreen> {
             ),
           ),
         ),
-      if (_rows.isEmpty) ...[
+      if (_walls.isEmpty) ...[
         const SizedBox(height: 8),
         Text(
           tr(
@@ -422,6 +412,186 @@ class _WallsScreenState extends State<WallsScreen> {
           height: 1.4,
           color: context.palette.muted,
         ),
+      ),
+    ];
+  }
+
+  /// A project that has not entered its concrete and steel grades designs no
+  /// wall at all, but it still holds the walls he drew on the plan. This screen
+  /// used to replace itself with one sentence in that case, so a project with
+  /// walls in it showed an empty walls screen and the walls looked gone from
+  /// the project. They are listed, and the sentence names the input.
+  bool get _undesignable => _config == null && _walls.isNotEmpty;
+
+  /// The screen with no design to show and walls to show. Two tabs, the same
+  /// two as the designed screen, so a wall he taps opens the same editor.
+  Widget _undesignedScaffold() {
+    return SheetScaffold(
+      title: tr('Walls'),
+      subtitle: 'WALLS / ECP 203-2025',
+      // The word is the app's own vocabulary, not one typed here: a required
+      // input is missing, so nothing under it was designed.
+      stateWord: ElementStatus.invalid.label(),
+      stateColor: ElementStatus.invalid.colour(context),
+      tabs: const ['WALLS', 'DETAIL'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0 ? _list() : _bareDetail(),
+    );
+  }
+
+  String get _missingGrades =>
+      materialsFromAppState().unset.map(tr).join(' and ');
+
+  /// One drawn wall with no design: the name, the three sizes, and the place.
+  /// It taps into the same detail and the same editor as a designed row.
+  Widget _bareRow(int i, WallInput w) {
+    final selected = i == _selected;
+    final tone = context.palette.review;
+    return GestureDetector(
+      onTap: () => setState(() {
+        _selected = i;
+        _tab = 1;
+      }),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: context.palette.fill.withValues(alpha: selected ? 0.07 : 0.03),
+          border: Border.all(
+            color: selected
+                ? MColors.blue500.withValues(alpha: 0.55)
+                : context.palette.fill.withValues(alpha: 0.08),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    w.id,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: context.palette.ink,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    't ${_mm(w.t)}  L ${_mm(w.length)}  H ${_mm(w.height)}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: context.palette.ink,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: tone.withValues(alpha: 0.14),
+                  ),
+                  child: Text(
+                    trf('not designed: {0}', [_missingGrades]),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: tone,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              w.placed
+                  ? '${w.x0!.toStringAsFixed(2)}, ${w.y0!.toStringAsFixed(2)} → '
+                        '${w.x1!.toStringAsFixed(2)}, ${w.y1!.toStringAsFixed(2)}'
+                  : '—',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.35,
+                color: context.palette.muted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _noGradesBanner() => Container(
+    margin: const EdgeInsets.only(bottom: 6),
+    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(10),
+      color: context.palette.review.withValues(alpha: 0.10),
+      border: Border.all(color: context.palette.review.withValues(alpha: 0.35)),
+    ),
+    child: Text(
+      trf(
+        'No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.',
+        [_missingGrades],
+      ),
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 9.5,
+        height: 1.4,
+        color: context.palette.review,
+      ),
+    ),
+  );
+
+  /// The detail of a drawn wall that has no design yet: its name, the input the
+  /// design waits for, its sizes and its place, and the two buttons that edit
+  /// or add a row. Everything below them needs a design, so nothing else is
+  /// printed rather than printed empty.
+  List<Widget> _bareDetail() {
+    final i = _selected.clamp(0, _walls.length - 1);
+    final w = _walls[i];
+    return [
+      SectionLabel(trf('WALL {0}', [w.id])),
+      const SizedBox(height: 8),
+      _noGradesBanner(),
+      Row(
+        children: [
+          OutlinedButton(
+            onPressed: _isDemo ? null : () => _edit(i),
+            child: Text(tr('Edit')),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(onPressed: () => _edit(null), child: Text(tr('Add'))),
+        ],
+      ),
+      const SizedBox(height: 8),
+      _kv('t', _mm(w.t), 'mm', 'C'),
+      _kv('L', _mm(w.length), 'mm', 'D'),
+      _kv('H', _mm(w.height), 'mm', 'E'),
+      _kv(
+        tr('place'),
+        w.placed
+            ? '${w.x0!.toStringAsFixed(2)}, ${w.y0!.toStringAsFixed(2)} → '
+                  '${w.x1!.toStringAsFixed(2)}, ${w.y1!.toStringAsFixed(2)}'
+            : '—',
+        'm',
+        '—',
       ),
     ];
   }
@@ -630,6 +800,10 @@ class _WallsScreenState extends State<WallsScreen> {
 
   List<Widget> _detail() {
     if (_rows.isEmpty) {
+      // A wall that is drawn and not designed is still his wall: the detail
+      // says where it stands and which input the design is waiting for,
+      // instead of telling him the project holds no walls.
+      if (_undesignable) return _bareDetail();
       return [
         SectionLabel(tr('NO WALLS')),
         const SizedBox(height: 8),

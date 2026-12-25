@@ -2484,6 +2484,18 @@ const Map<String, String> _ar = {
   'M is zero everywhere: this line carries no load, so there is no bending diagram to draw.':
       'عزم الانحناء صفر على طول الخط: مفيش حمل مطبق، فمفيش رسمة عزم تترسم.',
   'No wall is designed: the project has not entered {0}. A wall sized on a grade nobody entered is a wall for another building.': 'مفيش حيطة متصممة: المشروع مادخلش {0}. والحيطة اللي بتتحسب على رتبة محدش دخلها هي حيطة مبنى تاني.',
+  // Nine literals the screens already translate and the dictionary did not
+  // carry: l10n_keys_test lists them, and each one printed English on an
+  // Arabic screen.
+  '{0}: {1} - {2}.': '{0}: {1} - {2}.',
+  '{0}: no bar in this schedule is at centres, so cl. 7-3-3-1 item ب has no row to check.': '{0}: مفيش سيخ في الجدول ده على مسافات، فبند 7-3-3-1 فقرة ب مش عنده صف يتراجع.',
+  '{0} {1}. {2}': '{0} {1}. {2}',
+  'per footing, {0} × {1} m': 'لكل قاعدة، {0} × {1} م',
+  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ٢-٢٨\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطا مش القطاع: {0} مم متوفرة مقابل {1} مم اللي \u2068جدول ٢-٢٨\u2069 بيطلبها عند {2} h. حساب كل قطاع بيعدّي؛ الغطا هو الناقص.',
+  'Not stated': 'غير مذكور',
+  'Column stirrup spacing': 'تباعد كانات العمود',
+  'not asked': 'مش متسأل',
+  'not computed': 'مش محسوب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

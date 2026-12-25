@@ -37,6 +37,11 @@ class ClearSpacingCheck {
   SpacingRequirement get requirement =>
       spacingRequirement(barDiaMm: barMm, nominalMaxAggMm: aggregateMm);
 
+  /// The 1e-9 is a comparison tolerance, not a length: two doubles that are
+  /// the same millimetre do not compare equal, and a gap that is exactly the
+  /// required one must not fail on the last bit. The register carries it as a
+  /// unit, for the same reason - a reader who finds "9" in a table of
+  /// engineering numbers will take it for a dimension unless this says so.
   bool get pass =>
       !requirement.review && clearMm + 1e-9 >= requirement.requiredMm;
 
