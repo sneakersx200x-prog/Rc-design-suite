@@ -437,8 +437,13 @@ class LateralCase {
 /// takes the walls' share down, which moves the centre of rigidity back toward
 /// the columns and puts more of the torsion on them.
 ///
-/// The day a clause is read into the register, this constant becomes that
-/// clause's number and the tests that use it say which.
+/// In the app's own vocabulary of sources (lib/source_ref.dart) this is an
+/// office value, `SourceKind.office`: this app's choice, not a clause value and
+/// not a reading of the workbook. It is written as a constant with a name
+/// rather than a literal so that every screen and every test that feels it can
+/// say so, and so that the day a clause is read into the register the number
+/// changes in one place. A half here moves every sway in the building and every
+/// second-order effect that follows from it, which is why it is not inlined.
 const double kWallCrackedStiffness = 0.5;
 
 /// The column moments over the cases that break the symmetry.
@@ -478,6 +483,9 @@ Frame3Envelope frame3Envelope(
   /// of rigidity is worked out. Defaults to [kWallCrackedStiffness]; a caller
   /// that has read a clause passes that clause's factor instead, and a test
   /// passes 1.0 to see the uncracked answer beside the cracked one.
+  ///
+  /// The default is this app's choice, not a clause value - see the constant's
+  /// own note. A caller that leaves it alone is taking the app's assumption.
   double wallStiffnessFactor = kWallCrackedStiffness,
 }) {
   final spans = <(String, int)>[
