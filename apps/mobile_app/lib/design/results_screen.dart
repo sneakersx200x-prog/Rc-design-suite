@@ -1414,7 +1414,7 @@ class _RangeRow extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
+            fontSize: 10,
             color: muted,
           ),
         ),

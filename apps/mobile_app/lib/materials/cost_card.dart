@@ -87,9 +87,15 @@ class MaterialCostCard extends StatelessWidget {
           children: [
             AstructSectionLabel(
               text: tr('Material cost'),
+              // Counted off the lines themselves: a line with no quantity and
+              // no price is neither priced nor waiting for a price, and a fixed
+              // six would have called it priced.
               trailing: material == null
                   ? null
-                  : trf('{0} of 6 priced', ['${6 - unpriced.length}']),
+                  : trf('{0} of {1} priced', [
+                      '${material.pricedLines.length}',
+                      '${material.lines.length}',
+                    ]),
             ),
             const SizedBox(height: Space.sm),
             AstructCard(

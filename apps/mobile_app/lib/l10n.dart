@@ -3665,6 +3665,7 @@ const Map<String, String> _statusAr = {
   'pcs': 'عدد',
   'Material cost': 'تكلفة المواد',
   '{0} of 6 priced': '{0} من 6 مسعّرة',
+  '{0} of {1} priced': 'مسعّرة {0} من {1}',
   'No quantities yet': 'لا توجد كميات بعد',
   'Not computed: {0}': 'غير محسوبة: {0}',
   'Not in the total, no price yet: {0}': 'خارج الإجمالي، بدون سعر: {0}',
