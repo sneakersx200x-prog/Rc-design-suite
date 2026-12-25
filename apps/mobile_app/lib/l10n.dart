@@ -3538,6 +3538,8 @@ const Map<String, String> _ar = {
   'No saved plan': 'لا يوجد مسقط محفوظ',
   'PROJECT DATA / EVERY NUMBER THE PROJECT HOLDS':
       'بيانات المشروع / كل رقم في المشروع',
+  'RESULTS BOARD / THE DECK DESIGN CHECKS':
+      'لوحة النتائج / فحوص التصميم من الديك',
   'the building the modules design': 'المبنى اللي الموديولات بتصممه',
   'Spans in X': 'البحور في اتجاه X',
   'Spans in Y': 'البحور في اتجاه Y',
