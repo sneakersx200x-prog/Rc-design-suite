@@ -212,7 +212,14 @@ DxfSet appDxfSet({DateTime? date}) {
 /// exist today, assembled in their order, with the cover built from that same
 /// list. [stairSheet] is the stair module's own A3 sheet: when it is passed it
 /// becomes S-09, and until then the set says nothing about a stair.
-DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
+/// The sheets of the set, in the order the set reads them, from the open
+/// project. The page lists these and exports one of them; [appShopSet] stacks
+/// the same list into one file. One builder, so a sheet that is listed is a
+/// sheet that is in the file.
+List<({String number, String title, DxfDocument sheet})> appShopSheets({
+  DxfDocument? stairSheet,
+  DateTime? date,
+}) {
   final model = AppState.instance.model;
   final name = AppState.instance.projectName ?? 'Default model (demo)';
   final isDemo = AppState.instance.project == null;
@@ -249,7 +256,7 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
             )
           : null);
 
-  final sheets = builtShopSheets(
+  return builtShopSheets(
     model: model,
     columns: convergeColumns(
       model,
@@ -272,8 +279,15 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
     date: stamp,
     isDemo: isDemo,
   );
-  return shopSet(sheets, projectName: name);
 }
+
+/// The whole set as one drawing: the sheets stacked in their order, each in its
+/// own frame. The cover is built from the list that was built, so the index and
+/// the sheets cannot disagree.
+DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) => shopSet(
+  appShopSheets(stairSheet: stairSheet, date: date),
+  projectName: AppState.instance.projectName ?? 'Default model (demo)',
+);
 
 /// The sheet a set carries for a combined footing that is set and cannot be
 /// designed: the same rule the screen follows, on paper.

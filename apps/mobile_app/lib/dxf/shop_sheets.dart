@@ -12,7 +12,6 @@ import '../beam_loads.dart';
 import '../building_model.dart';
 import '../column_engine.dart';
 import '../cover_inputs.dart';
-import 'dxf_document.dart' show DxfDocument;
 import '../footing_engine.dart';
 import '../levels.dart';
 import '../slab_two_way.dart';
@@ -1143,30 +1142,17 @@ DxfDocument columnDetailsSheet({
       date: date,
       isDemo: isDemo,
     ).build();
-    // The drawing's own words, measured and re-sized so the smallest of them
-    // prints at the sheet's 2.5 mm: the drawing is made at 1:1 and scaled onto
-    // the sheet, so its text would otherwise print at whatever the fit gives.
-    // Scale, re-measure, scale again: the words are part of the drawing's
-    // extent, so growing them grows the drawing and shrinks the fit it lands
-    // at. One pass left the smallest note at 246 units on S-03 - the fit had
-    // moved under it - so the loop runs until the printed size is the sheet's.
-    for (var pass = 0; pass < 4; pass++) {
-      final ex = drawing.extent;
-      final f = math.min(
-        0.92 * cellW / (ex.maxX - ex.minX),
-        0.90 * cellH / (ex.maxY - ex.minY),
-      );
-      final s = drawing.smallestText;
-      if (f <= 0 || s <= 0) break;
-      // A hair over the floor: 2.5 mm exactly rounds to a number that is
-      // still under it once the file is written and read back.
-      final k = sheet.smallMm * 1.004 / (s * f);
-      if ((k - 1).abs() < 0.004) break;
-      drawing.scaleText(k);
-    }
+    // The drawing's own words set to one size, then the whole drawing sized so
+    // that size prints at the sheet's own: see [fitDrawingOnSheet].
+    final fit = fitDrawingOnSheet(
+      drawing,
+      cellW: cellW,
+      cellH: cellH,
+      textMm: sheet.smallMm,
+      pad: 0.90,
+    );
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
@@ -1506,29 +1492,19 @@ DxfDocument footingDetailsSheet({
       titleStrip: false,
       labelBlock: false,
     ).build();
-    // The same treatment as every other sheet: the smallest word the footing
-    // drawing carries is measured, and the drawing is re-sized so that word
-    // prints at the sheet's 2.5 mm.
+    // The same treatment as every other sheet: every word at one size, and the
+    // drawing sized so that size prints at the sheet's own.
     // 0.86 of the cell, not 0.92: the plan's width dimension is written to the
-    // left of the plan, and at 0.92 its own box reached past the sheet's margin
-    // once the text was grown to 2.5 mm.
-    for (var pass = 0; pass < 4; pass++) {
-      final ex = drawing.extent;
-      final f = math.min(
-        0.86 * cellW / (ex.maxX - ex.minX),
-        0.86 * cellH / (ex.maxY - ex.minY),
-      );
-      final s = drawing.smallestText;
-      if (f <= 0 || s <= 0) break;
-      // A hair over the floor: 2.5 mm exactly rounds to a number that is
-      // still under it once the file is written and read back.
-      final k = sheet.smallMm * 1.004 / (s * f);
-      if ((k - 1).abs() < 0.004) break;
-      drawing.scaleText(k);
-    }
+    // left of the plan, and at 0.92 its own box reached past the sheet's margin.
+    final fit = fitDrawingOnSheet(
+      drawing,
+      cellW: cellW,
+      cellH: cellH,
+      textMm: sheet.smallMm,
+      pad: 0.86,
+    );
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.86 * cellW / w, 0.86 * cellH / h);
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
@@ -1726,45 +1702,24 @@ DxfDocument columnStoreySheet({
       textScale: textScale,
     ).build();
 
-    double fitOf(DxfDocument d) {
-      final ex = d.extent;
-      // 0.98 and 0.96, not 0.92 and 0.90: a drawing made mostly of words is
-      // scale-invariant, so growing its text only shrinks the fit and the
-      // printed size settles where the pad puts it. The pad IS the printed
-      // size, and at 0.92 it settled at 249 units - one short of the floor.
-      return math.min(
-        0.98 * cellW / (ex.maxX - ex.minX),
-        0.96 * cellH / (ex.maxY - ex.minY),
-      );
-    }
-
-    // The drawing is measured at its own text size, then its words are set so
-    // they PRINT at the sheet's 2.5 mm: at an A2 cell the fit is about six, and
-    // the drawing's own 140-unit words would come out at 8 mm and run off the
-    // left of the sheet. Every pass is measured again, because growing the
-    // words grows the drawing and shrinks the fit: one pass left S-05 printing
-    // its dimensions at 234 units, six short of the floor.
-    var wordScale = 1.0;
-    var two = column(wordScale);
-    var fit = fitOf(two);
-    var printedMm = two.smallestText * fit;
-    for (
-      var pass = 0;
-      pass < kWordPasses && printedMm < sheet.smallMm;
-      pass++
-    ) {
-      final smallest = two.smallestText;
-      if (smallest <= 0 || fit <= 0) break;
-      wordScale = (wordScale * sheet.smallMm * 1.004 / printedMm).clamp(
-        0.05,
-        12.0,
-      );
-      two = column(wordScale);
-      fit = fitOf(two);
-      printedMm = two.smallestText * fit;
-    }
-    // A loop that cannot reach the floor says so on the sheet. A drawing that
-    // keeps shrinking to make its words fit ends up unreadable and silent.
+    // Every word at one size, then the drawing sized so that size prints at
+    // the sheet's own. The drawing's notes are written at 140 units and its
+    // dimension numbers at 50; fitted on the smallest of them, the notes came
+    // out at 7 mm on a sheet whose text is 2.5 mm - the loudest thing on the
+    // plate was its smallest content.
+    final two = column(1.0);
+    final fit = fitDrawingOnSheet(
+      two,
+      cellW: cellW,
+      cellH: cellH,
+      textMm: sheet.smallMm,
+      // 0.88, not 0.96: the caption above the drawing is written outside its
+      // own box, and at 0.96 the first floor's heading ran over the top frame.
+      pad: 0.88,
+    );
+    final printedMm = two.smallestText * fit;
+    // A drawing that cannot reach the floor says so on the sheet. A drawing
+    // that keeps shrinking to make its words fit ends up unreadable and silent.
     final wordsReadable = printedMm >= sheet.smallMm;
     final e = two.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;

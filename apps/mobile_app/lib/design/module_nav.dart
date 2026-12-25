@@ -18,6 +18,7 @@ import '../analysis_screen.dart';
 import '../bar_schedules_screen.dart';
 import '../beams_screen.dart';
 import '../building_screen.dart';
+import '../cad_screen.dart';
 import '../charts_screen.dart';
 import '../column_screen.dart';
 import '../combined_footing_screen.dart';
@@ -354,6 +355,13 @@ final List<NavEntry> kNavCatalogue = [
     ModuleInk.barSchedules,
     (_) => const BarSchedulesScreen(),
     blurb: 'A schedule per element',
+  ),
+  NavEntry(
+    'autocad',
+    'AutoCAD',
+    NavGroup.tools,
+    ModuleInk.autocad,
+    (_) => const CadScreen(),
   ),
   NavEntry(
     'reports',

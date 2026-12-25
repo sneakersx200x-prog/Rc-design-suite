@@ -671,6 +671,8 @@ abstract final class ModuleInk {
   static const schedules = Color(0xFF9AA3AC); // linkInk
   static const barSchedules = Color(0xFF8C93A8);
   static const reports = Color(0xFF7FA08F);
+  // The AutoCAD page: the set's own ink, the green of a plotted sheet.
+  static const autocad = Color(0xFF79A79B);
   static const tools = Color(0xFF8C93A8);
   static const projects = Color(0xFF9C9C98);
   static const settings = Color(0xFF9C9C98);

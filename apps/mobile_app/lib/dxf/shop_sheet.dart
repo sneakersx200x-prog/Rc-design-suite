@@ -272,7 +272,15 @@ class ShopSheet {
     String? levelLine,
     String? coverLine,
   }) {
-    final doc = DxfDocument(title: 'Sheet $number');
+    // The paper and the scale travel into the file: the Layout opens at the
+    // sheet's own size and at 1:scale, so Plot prints the sheet without a man
+    // setting either.
+    final doc = DxfDocument(
+      title: 'Sheet $number',
+      paperWidthMm: paper.widthMm,
+      paperHeightMm: paper.heightMm,
+      plotScale: scale.toDouble(),
+    );
     addElementLayers(doc);
     doc.layer('SHEET', kDxfBlack, lineWeightMm: 0.25);
 
@@ -397,7 +405,20 @@ class ShopSheet {
       cell('SPACING', 0.62, right: true);
       cell('LENGTH', 0.78, right: true);
       cell('WEIGHT', 0.99, right: true);
-      y -= rowH * 0.9;
+      // A row and a quarter: the rule under the headings needs a gap of its
+      // own, or it crosses the top of the first row's figures - measured at
+      // 0.9 of a row, the rule sat 0.36 of a text height under the heading and
+      // the first mark's own letters ran through it.
+      y -= rowH * 1.15;
+      // The rule under the headings: without it the first row of figures is
+      // read as another line of the heading.
+      doc.line(
+        bx,
+        y + smallMm * 1.15,
+        bx + blockW - smallMm,
+        y + smallMm * 1.15,
+        layer: DxfLayers.title,
+      );
 
       var subtotal = 0.0;
       for (var i = from; i < to; i++) {
@@ -419,25 +440,48 @@ class ShopSheet {
         y -= rowH;
       }
       y -= rowH * 0.4;
+      // One block is the sheet: its subtotal is the total, and printing both
+      // put the same number on the sheet twice under two names. Two names for
+      // one quantity is how a man starts checking a table that is right.
       doc.text(
-        'SUBTOTAL ${subtotal.toStringAsFixed(1)} kg',
+        blocks == 1
+            ? 'TOTAL ${subtotal.toStringAsFixed(1)} kg'
+            : 'SUBTOTAL ${subtotal.toStringAsFixed(1)} kg',
         x: bx + blockW * 0.62,
         y: y,
         heightMm: smallMm,
         layer: DxfLayers.title,
       );
+      // The rule between the last row and the block's total: a table of
+      // numbers with nothing under it is a list of numbers, and a site copy is
+      // read with a straightedge. It sits above the total, not under it - under
+      // it the line landed in the notes strip below the schedule.
+      // Only when the rule has a line of its own to sit on: on a short table
+      // the last row is already at the strip's foot, and the rule then runs
+      // through the sheet's total written under it.
+      if (y + smallMm * 1.3 > bottom + smallMm * 2.4) {
+        doc.line(
+          bx,
+          y + smallMm * 1.3,
+          bx + blockW - smallMm,
+          y + smallMm * 1.3,
+          layer: DxfLayers.title,
+        );
+      }
     }
 
-    final total = bars.fold<double>(0, (a, b) => a + b.weightKg);
-    // The sheet's own total, at the left of the strip under the heading, where
-    // it does not land on the last block's subtotal.
-    doc.text(
-      'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
-      x: x0 + textMm,
-      y: bottom + smallMm * 0.4,
-      heightMm: smallMm,
-      layer: DxfLayers.title,
-    );
+    if (blocks > 1) {
+      final total = bars.fold<double>(0, (a, b) => a + b.weightKg);
+      // The sheet's own total, at the left of the strip under the heading, where
+      // it does not land on the last block's subtotal.
+      doc.text(
+        'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
+        x: x0 + textMm,
+        y: bottom + smallMm * 0.4,
+        heightMm: smallMm,
+        layer: DxfLayers.title,
+      );
+    }
   }
 
   void _notes(
@@ -446,14 +490,15 @@ class ShopSheet {
     String? levelLine,
     String? coverLine,
   }) {
-    var y = margin + smallMm * 1.2;
     final x = margin + textMm;
     // The notes live in the foot strip, left of the title block: a note that
     // runs under the title block is a note nobody prints.
-
-    // The bottom-up order: the notes sit at the foot, and the level and cover
-    // above them, so a man reading the sheet's foot reads what it was built
-    // from before he reads what to watch for.
+    //
+    // They read downward, 1 at the top. They used to be written from the foot
+    // upward, which printed 3, 2, 1 on every sheet of the set: a numbered list
+    // read from the bottom is a list a man has to reverse in his head before he
+    // can follow it, and the number is the whole reason the list is numbered.
+    var y = margin + smallMm * 1.2;
     if (coverLine != null) {
       doc.text(
         'COVER: $coverLine',
@@ -472,23 +517,66 @@ class ShopSheet {
         heightMm: smallMm,
         layer: DxfLayers.text,
       );
-      y += smallMm * 2.2;
     }
     if (notes.isNotEmpty) {
-      doc.text('NOTES', x: x, y: y, heightMm: smallMm, layer: DxfLayers.title);
-      y += smallMm * 2.0;
+      // From the top of the strip downward, so the last note ends above the
+      // level and the cover and never runs into them.
+      var top = margin + notesStripH(_noteCount) - smallMm * 1.6;
+      doc.text('NOTES', x: x, y: top, heightMm: smallMm, layer: DxfLayers.title);
+      top -= smallMm * 2.0;
       for (var i = 0; i < notes.length; i++) {
         doc.text(
           '${i + 1}. ${notes[i]}',
           x: x,
-          y: y,
+          y: top,
           heightMm: smallMm,
           layer: DxfLayers.text,
         );
-        y += smallMm * 1.8;
+        top -= smallMm * 1.8;
       }
     }
   }
+}
+
+/// Places an element's own drawing in a cell of a sheet, at one text size.
+///
+/// The drawing is authored with its words at whatever size its views were made
+/// at - the column's notes at 140 units, its dimension numbers at 50 - and a
+/// sheet that fits such a drawing on its smallest word prints the notes at 2.8
+/// times the sheet's own text: 7 mm on a 2.5 mm sheet. So the words are set to
+/// one height first, and then the whole drawing is sized so that height prints
+/// at the sheet's own size.
+///
+/// Returns the scale the drawing lands at, which is the caption's denominator:
+/// a drawing placed at 2.2 is drawn at 1:45.
+///
+/// [pad] is how much of the cell the drawing may take: a view whose dimension
+/// lines run outside its outline needs the room.
+double fitDrawingOnSheet(
+  DxfDocument drawing, {
+  required double cellW,
+  required double cellH,
+  required double textMm,
+  double pad = 0.92,
+}) {
+  drawing.unifyText();
+  var fit = 1.0;
+  for (var pass = 0; pass < 6; pass++) {
+    final e = drawing.extent;
+    final w = e.maxX - e.minX, h = e.maxY - e.minY;
+    if (w <= 0 || h <= 0) return 1;
+    fit = math.min(pad * cellW / w, pad * cellH / h);
+    final smallest = drawing.smallestText;
+    if (smallest <= 0 || fit <= 0) return fit;
+    final printed = smallest * fit;
+    // Between the sheet's text and a third over it: a caption 30 per cent
+    // larger than its neighbour is emphasis; 180 per cent larger is a defect.
+    if (printed >= textMm * 0.99 && printed <= textMm * 1.35) return fit;
+    final k = (textMm * 1.12 / printed).clamp(0.05, 20.0);
+    if ((k - 1).abs() < 0.004) return fit;
+    drawing.scaleText(k);
+  }
+  return fit;
 }
 
 /// The one title block in the set: the same box, the same four lines, in the
