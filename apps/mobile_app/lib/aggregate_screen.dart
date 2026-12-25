@@ -409,7 +409,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           ),
         ),
         const SizedBox(height: MSpace.lg),
-        const SectionLabel('ظروف التعرض — جدول ٢-٢١'),
+        const SectionLabel('ظروف التعرض — جدول 2-21'),
         Text(
           'الغطاء البيئي من ${ExposureCondition.table} (${ExposureCondition.page}): '
           'الشرط اللي العنصر شايفه هو اللي بيطلّعه.',
@@ -630,7 +630,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           ),
           child: Text(
             'الكود المصري ٢٠٣ مفيش فيه قايمة مقاسات اسمية للركام: بند الركام بيحوّل التدرج '
-            'للمواصفة م.ق.م ١١٠٩، والجداول ٢-١ لـ ٢-٤-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
+            'للمواصفة م.ق.م ١١٠٩، والجداول 2-1 لـ 2-4-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
             'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: ٣٨ مم مسلحة، ٢٥ مم سابقة الإجهاد، '
             '١/٥ الشدة، ١/٣ سمك البلاطة، ٣/٤ المسافة الصافية.',
             style: MTypeSheet.of(context).item

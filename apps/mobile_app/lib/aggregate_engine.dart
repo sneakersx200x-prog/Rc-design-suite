@@ -519,7 +519,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         variesWithAggregate: false,
         state: CheckState.review,
         text:
-            'للحوائط جدولها الخاص (٢-٢٩)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
+            'للحوائط جدولها الخاص (2-29)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
             'بدل ما نستعير صف عنصر تاني',
       );
     case AggregateMember.footing:
@@ -677,7 +677,7 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: fireMm,
         what: 'الحريق',
-        source: 'جدول 2-25 / ٢-٢٦ / ٢-٢٨',
+        source: 'جدول 2-25 / 2-26 / 2-28',
       ),
     if (durabilityMm > 0)
       CoverContributor(

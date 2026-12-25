@@ -594,7 +594,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final c = coverInputsFromAppState();
     return trf(
       'Every group is REVIEW for one reason, and it is the cover, not the section: '
-      '{0} mm provided against the {1} mm \u2068جدول ٢-٢٨\u2069 asks at {2} h. The arithmetic of '
+      '{0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of '
       'each section passes; the cover is short.',
       [
         sym(c.columnMm.toStringAsFixed(0)),
@@ -1052,7 +1052,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               design.config.fireCoverRequired.toStringAsFixed(0),
               design.config.fireHours.toString(),
               design.fireCoverPass ? tr('Passes.') : tr('Fails.'),
-              arName('جدول\u00A0٢-٢٨'),
+              arName('جدول\u00A02-28'),
             ],
           ),
           style: TextStyle(

@@ -442,7 +442,7 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     StepValue.computed(
       'seismic_vertical',
-      '6-8-3-3-1 (أ) ص.٦-٩١: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
+      '6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
           '${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
           ' · و6-5 طالب ${fmt(m.vertical65Mm2, 0)} مم²'
           ' · الحاكم: ${m.verticalFromSeismic ? "الحد الزلزالي 6-8-3-3-1" : "بند 6-5"}'
@@ -460,7 +460,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       const StepValue.notComputed(
         'seismic_vertical_bar',
-        'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) ص.٦-٩١: القطر ≥ ١٠ مم '
+        'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
             'والتباعد ≤ ٢٠٠ مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
       ),
     );
@@ -469,7 +469,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_vertical_bar',
-        '6-8-3-3-1 (ب) ص.٦-٩١: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} ١٠ مم'
+        '6-8-3-3-1 (ب) p.6-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} ١٠ مم'
             ' · التباعد ${fmt(vs, 0)} مم ${m.verticalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
             ' — ${ok ? "مقبول" : "مرفوض"}',
         StepBasis.code,
@@ -483,7 +483,7 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     StepValue.computed(
       'seismic_horizontal',
-      '6-8-3-3-2 (أ) ص.٦-٩١: الأفقي الموزع الكلي ≥ ٠٫٢٥٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
+      '6-8-3-3-2 (أ) p.6-91: الأفقي الموزع الكلي ≥ ٠٫٢٥٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
           ' · و6-5-2-2 طالب ${fmt(m.horizontal65Pct, 2)}٪ = ${fmt(m.horizontal65Mm2, 0)} مم²'
           ' · الحاكم: ${m.horizontalFromSeismic ? "الحد الزلزالي 6-8-3-3-2" : "بند 6-5-2-2"}'
           ' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
@@ -499,7 +499,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       const StepValue.notComputed(
         'seismic_horizontal_bar',
-        'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) ص.٦-٩١: القطر ≥ ١٠ مم '
+        'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
             'والتباعد ≤ ٢٠٠ مم.',
       ),
     );
@@ -508,7 +508,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_horizontal_bar',
-        '6-8-3-3-2 (ب) ص.٦-٩١: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} ١٠ مم'
+        '6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} ١٠ مم'
             ' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
             ' — ${ok ? "مقبول" : "مرفوض"}',
         StepBasis.code,
@@ -521,7 +521,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_ties',
-        '6-8-3-3-2 (ج) ص.٦-٩١: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن ١٪ من المقطع، '
+        '6-8-3-3-2 (ج) p.6-91: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن ١٪ من المقطع، '
             'والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² مقابل ١٪ = '
             '${fmt(m.tieTriggerMm2, 0)} مم²'
             ' · ولو زاد: كانتون مغلق ≥ ٨ مم أو ٠٫٢٥ من قطر السيخ الرأسي أيهما أكبر، مخترق لسمك الحائط، '
@@ -539,7 +539,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_ties',
-        '6-8-3-3-2 (ج) ص.٦-٩١: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من ١٪ '
+        '6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من ١٪ '
             '(${fmt(m.verticalProvidedMm2, 0)} > ${fmt(m.tieTriggerMm2, 0)} مم²)'
             ' · كانتون مغلق ≥ ${fmt(m.tieMinMm, 0)} مم ($which)'
             ' · مخترق لسمك الحائط بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
@@ -558,8 +558,8 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     const StepValue.notComputed(
       'seismic_concentrated',
-      'REVIEW: 6-8-3-3-3 (أ) ص.٦-٩١ بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
-          'وكذلك عند الأركان وأماكن تقاطعات الحوائط حسب شكل (٦-٤٣)، و(د) بيربط أسياخ التركيز '
+      'REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
+          'وكذلك عند الأركان وأماكن تقاطعات الحوائط حسب شكل (6-43)، و(د) بيربط أسياخ التركيز '
           'بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحرك مش بيوزّع أسياخ، '
           'ومدخلات الدليل مفيهاش مخطط يقرأ منه الأركان والتقاطعات — فالسطر بيسمّي الشرط ومش بيحسب أسياخ.',
     ),
@@ -919,7 +919,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'k',
-        'k = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "٦-٥٤ (أكثر من دعامة)" : "٦-٥٥ (دعامة واحدة)"}، H / Lf = ${fmt(i.hw / i.lf, 2)}',
+        'k = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "6-54 (أكثر من دعامة)" : "6-55 (دعامة واحدة)"}، H / Lf = ${fmt(i.hw / i.lf, 2)}',
         StepBasis.code,
       ),
     );
@@ -974,11 +974,11 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'method',
-        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من ٦-٥٦" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
+        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
                   ? "أ (المحصلة برّه القلب)"
                   : !thickOk
                   ? "ج (السمك)"
-                  : "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام 6-5-2-1-1 (p.6-58) طبقاً للبنود 6-4-4 إلى 6-4-6، وسعة ٦-٥٦ مش منطبقة"}',
+                  : "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام 6-5-2-1-1 (p.6-58) طبقاً للبنود 6-4-4 إلى 6-4-6، وسعة 6-56 مش منطبقة"}',
         StepBasis.code,
       ),
     );
@@ -1019,8 +1019,8 @@ class WallsEngine {
         'emin',
         'e_min في اتجاه السمك = ${fmt(emin)} مم (٥٪ × ${fmt(i.t, 0)}) · '
             'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (٥٪ × ${fmt(i.lw, 0)}) — '
-            'والاتنين بحد أدنى ٢٠ مم · البند ٦-٤-٣ مستعار من باب الأعمدة لأن بند '
-            'الحوائط ٦-٥-٣-٣ مقيّد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
+            'والاتنين بحد أدنى ٢٠ مم · البند 6-4-3 مستعار من باب الأعمدة لأن بند '
+            'الحوائط 6-5-3-3 مقيّد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
             'للامركزية لحائط مسلح · الحد لكل اتجاه على حدة، واتجاه البحر كان ناقص '
             'من المحرك',
         StepBasis.code,
@@ -1066,7 +1066,7 @@ class WallsEngine {
       out.add(
         StepValue.computed(
           'second_order',
-          'δ = ${fmt(delta)} مم من ٦-٣٧-أ وMadd = ${fmt(madd, 1)} ك.ن.م من ٦-٣٦ — الحائط نحيف في مبنى مقيد جانبياً (6-4-5-2 p.6-45 و٦-٤٦)',
+          'δ = ${fmt(delta)} مم من 6-37-أ وMadd = ${fmt(madd, 1)} ك.ن.م من 6-36 — الحائط نحيف في مبنى مقيد جانبياً (6-4-5-2 p.6-45 و6-46)',
           StepBasis.code,
         ),
       );
@@ -1099,7 +1099,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'horizontal_steel',
-        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (٦-٨-٣-٣-٢-ب ص.٦-٩١)',
+        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (6-8-3-3-2-ب p.6-91)',
         StepBasis.code,
       ),
     );
@@ -1117,7 +1117,7 @@ class WallsEngine {
         'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ ١٢ مم · خارج المنطقة الحرجة '
             '≥ ٠٫١٪ من المقطع ${fmt(ac, 0)} مم² = ${fmt(centralOutsideMm2, 0)} مم² '
             'لكل نهاية · جوه المنطقة الحرجة ≥ ٠٫٢٪ = ${fmt(centralInsideMm2, 0)} مم² '
-            'لكل نهاية · البند ٦-٨-٣-٣-٣ ص.٦-٩١ (أ/ب/ج)',
+            'لكل نهاية · البند 6-8-3-3-3 p.6-91 (أ/ب/ج)',
         StepBasis.code,
       ),
     );
@@ -1136,7 +1136,7 @@ class WallsEngine {
               'كانات ربط مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
                   'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
                   '٨ مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
-                  'على جانبي الحائط · ٦-٨-٣-٣-٢-ج ص.٦-٩١ · '
+                  'على جانبي الحائط · 6-8-3-3-2-ج p.6-91 · '
                   '⚠ قطر السيخ الرأسي مش مدخل في المحرك، فالقطر الحاكم مش محسوب',
               StepBasis.code,
             )
@@ -1144,7 +1144,7 @@ class WallsEngine {
               'wall_ties',
               'كانات الربط مش مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
                   'مش أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
-                  '٦-٨-٣-٣-٢-ج ص.٦-٩١',
+                  '6-8-3-3-2-ج p.6-91',
               StepBasis.code,
             ),
     );
@@ -1154,7 +1154,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'axial',
-        'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من ٦-٥٦ بمعامل نحافة ${fmt(axialFactor, 2)}',
+        'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من 6-56 بمعامل نحافة ${fmt(axialFactor, 2)}',
         StepBasis.code,
       ),
     );
