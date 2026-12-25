@@ -16,6 +16,7 @@ import '../footing_engine.dart';
 import '../schedule_engine.dart';
 import '../wall_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -161,7 +162,7 @@ class SectionsPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Sections and bars — $projectName',
+      title: '${docTr(lang, 'Sections and bars')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,

@@ -7,6 +7,7 @@ import 'package:astruct/influence/influence_painters.dart';
 import 'package:astruct/influence/influence_screen.dart';
 
 import 'app_frame.dart';
+import 'package:astruct/l10n.dart';
 
 // The drawing against the engine, not against the picture.
 //
@@ -203,11 +204,11 @@ void main() {
       expect(loads.first.p, closeTo(10, 1e-9));
 
       // Add it: it becomes the list's first load and it is selected.
-      await tester.tap(find.text('أضف الحمل ده للكمرة'));
+      await tester.tap(find.text(tr('Add this load to the beam')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(painter().selectedLoad, 0);
-      expect(find.textContaining('واتحدد'), findsOneWidget);
+      expect(find.textContaining(tr('was added and selected')), findsOneWidget);
 
       // Drag its handle on the drawing: the load moves, and the analysis moves
       // with it.

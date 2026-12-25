@@ -17,6 +17,97 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Joint {0}: {1} kN in tension': 'العقدة {0}: {1} kN شد',
+  'Support {0}: {1} kNm': 'الركيزة {0}: {1} kNm',
+  'Support {0} = {1} kN in tension': 'الركيزة {0} = {1} kN شد',
+  'Support {0} is fixed and takes {1} kN in tension':
+      'الركيزة {0} مثبتة وبتتحمل شد {1} kN',
+  'M - bending moment (kNm)': 'M — عزم الانحناء (kNm)',
+  'Q - shear force (kN)': 'Q — قوة القص (kN)',
+  'Influence lines - a unit load travelling the span':
+      'خطوط التأثير — حِمل وحدة بيمشي على البحر',
+  'Reactions (R)': 'ردود الأفعال (R)',
+  'Free truss - joints and members': 'جمالون حر — العقد والأعضاء',
+  'Unit load path (the influence line)': 'مسار حمل الوحدة (خط التأثير)',
+  'Pick a member - its influence line': 'اختر العضو — خط تأثير العضو',
+  'Supports - largest and smallest reaction, with the case':
+      'الركائز — أقصى وأقل رد فعل مع الحالة',
+  'Reactions - the closed solution beside the engine':
+      'ردود الأفعال — الحل المغلق جنب المحرك',
+  'Load cases and the envelope': 'حالات التحميل والمغلّف',
+  'Uplift at a support - the truss will lift':
+      'شد عند الركيزة — الجمالون هيرتفع',
+  'A pinned or roller support does not hold tension. The end needs a hold-down or a weight.':
+      'الركيزة المفصلية والبعجل مش بتمسك شد. لازم تثبيت أو وزن.',
+  'Uplift at a support - the beam will lift': 'شد عند الركيزة — الكمرة هترتفع',
+  'Pinned and roller supports carry compression only, not tension. The end needs a hold-down or a weight, or make the support fixed.': 'المفصلية والبعجل بيشيلوا ضغط بس، مش شد. لازم تثبيت (hold-down) أو وزن يمسك الطرف، أو خلي الركيزة مثبتة.',
+  'Negative moment over an internal support - the top fibre is in tension':
+      'عزم سالب فوق ركيزة داخلية — القمة بتاخد شد',
+  'The beam is continuous over the support, so the moment is negative and the top surface is in tension. Top steel over the support, wide enough, is what carries it - and this number is for that design, not a positive moment.': 'الكمرة مستمرة فوق الركيزة، فالعزم سالب والسطح العلوي بيتشد. لازم سليح علوي فوق الركيزة بعرض كافٍ — والرقم ده للتصميم، مش عزم موجب.',
+  'Internal force actions and influence lines':
+      'أفعال القوى الداخلية وخطوط التأثير',
+  'Internal force actions / influence lines':
+      'أفعال القوى الداخلية / خطوط التأثير',
+  'Influence lines / beams · trusses · frames':
+      'خطوط التأثير / كمرات · جمالونات · إطارات',
+  'simple beam': 'كمرة بسيطة',
+  'cantilever': 'كابولي',
+  'two spans, one internal support': 'بحرين بركيزة داخلية',
+  'three spans': '٣ بحور',
+  'four spans': '٤ بحور',
+  'fixed at both ends': 'مثبتة من الطرفين',
+  'Support type': 'نوع الركيزة',
+  'Load type': 'نوع الحمل',
+  'Distributed shape': 'شكل الموزّع',
+  'uniform': 'منتظم',
+  'triangular': 'مثلث',
+  'trapezoidal': 'شبه منحرف',
+  'Reading section': 'مقطع القراءة',
+  'Number of panels': 'عدد البحور',
+  'No numbers': 'مفيش أرقام',
+  'Clear the selection': 'إلغاء التحديد',
+  'Clear the added loads': 'امسح الأحمال المضافة',
+  'selected': 'محدد',
+  'joint': 'عقدة',
+  'member': 'عضو',
+  'beams': 'كمرات',
+  'trusses': 'جمالونات',
+  'frame': 'إطار',
+  'building frame': 'فريم مبنى',
+  'hall frame': 'إطار قاعة',
+  'pin joint': 'عقدة المفصل',
+  'roller joint': 'عقدة الرولر',
+  'from joint': 'من عقدة',
+  'to joint': 'إلى عقدة',
+  'Slab length': 'طول البلاطة',
+  'Truss height': 'ارتفاع الجمالون',
+  'Load value P': 'قيمة الحمل P',
+  'Number of axles': 'عدد المحاور',
+  'Axle spacing': 'المسافة بين المحاور',
+  'Axle load': 'حمل المحور',
+  'Largest positive moment': 'أقصى عزم موجب',
+  'Largest negative moment': 'أقصى عزم سالب',
+  'Load length': 'طول الحمل',
+  'Intensity at the other end': 'الشدة عند الطرف التاني',
+  'Load position': 'مكان الحمل',
+  'Position of the selected load': 'مكان الحمل المحدد',
+  'dead': 'دائم',
+  'Largest positive M': 'أقصى M موجب',
+  'Largest negative M': 'أقصى M سالب',
+  'Member': 'العضو',
+  'Largest tension': 'أقصى شد',
+  'Largest compression': 'أقصى ضغط',
+  'Closed solution for a simple beam': 'حل مغلق لكمرة بسيطة',
+  'Trolley': 'العربة',
+  'Span length': 'طول البحر',
+  'Moment value M': 'قيمة العزم M',
+  'Load intensity w': 'شدة الحمل w',
+  'Trolley length': 'طول العربية',
+  'pinned': 'مفصلية',
+  'on rollers': 'بعجل',
+  'fixed': 'مثبتة',
+  'free support': 'مسند حر',
+  'No layer at the founding level': 'مفيش طبقة عند منسوب التأسيس',
   'You chose {0} instead of the soil\'s recommendation ({1}) - say why, because this is what is read later.':
       'اخترت {0} بدل توصية التربة ({1}) — اكتب ليه، لأن ده اللي هيتقرا بعدين.',
   'the depth': 'العمق',
@@ -2652,6 +2743,317 @@ const Map<String, String> _ar = {
       'مش مصمَّم: مفيش كاب خوازيق، فمفيش شدة خشبية متسعّرة له',
   'the lines above, added; a line marked — is a member this project has not designed and adds nothing': 'السطور اللي فوق مجموعها؛ والسطر المعلَّم بـ — عضو المشروع ما صمَّمهوش، وبيضيف صفر',
   'the lines above, added; laps and beam stirrups are in no page of this set, and a line marked — adds nothing': 'السطور اللي فوق مجموعها؛ الوصلات وكانات الكمرات مش في أي صفحة من المجموعة، والسطر المعلَّم بـ — بيضيف صفر',
+  'P = {0} kN at {1} m': 'P = {0} kN عند {1} m',
+  'w = {0} kN/m from {1} to {2} m': 'w = {0} kN/m من {1} إلى {2} m',
+  'M = {0} kNm at {1} m': 'M = {0} kNm عند {1} m',
+  'The truss needs at least three joints - you have {0}.':
+      'الجمالون محتاج ٣ عقد على الأقل — عندك {0}.',
+  'No members: add at least one member.':
+      'مفيش أعضاء — ضيف عضو واحد على الأقل.',
+  'No valid members: every member has to join two different joints.':
+      'مفيش أعضاء صالحة — كل عضو لازم يوصل عقدتين مختلفتين.',
+  'two spans': 'بحرين',
+  'fixed both ends': 'مثبتة الطرفين',
+  'point': 'مركّز',
+  'distributed': 'موزّع',
+  'L = {0} m · {1} supports': 'L = {0} m · {1} ركيزة',
+  'Tap a support to change its type, and a load to select it.':
+      'دوس على ركيزة تغيّر نوعها، وعلى حمل تحدده.',
+  'The beam is not stable.': 'الكمرة مش ثابتة.',
+  'N = 0 at every section: the beam carries vertical load only, so there is no axial force.':
+      'N = 0 في كل مقطع: الكمرة محمّلة عمودي بس، مفيش قوة محورية.',
+  'Shear Q at the section {0} m': 'القص Q عند المقطع {0} m',
+  'Moment M at the section {0} m': 'العزم M عند المقطع {0} m',
+  'Shear and moment at {0} m': 'القص والعزم عند {0} m',
+  'Equilibrium of the left part - the engine gives the same number':
+      'اتزان الجزء الشمال — المحرك يعطي نفس الرقم',
+  'Method: equilibrium of the part left of the section - the reaction less every load to its left.':
+      'الطريقة: اتزان الجزء الشمال من المقطع — رد الفعل ناقص كل حمل على شماله.',
+  'Simple beam - the influence line by equation at x* = {0} m':
+      'الكمرة البسيطة — خط التأثير بالمعادلة عند x* = {0} m',
+  'Shear at support A - the engine at the same position':
+      'قص عند الركيزة A — المحرك عند نفس الموضع',
+  'Shear at support B - the engine at the same position':
+      'قص عند الركيزة B — المحرك عند نفس الموضع',
+  'Moment at the section {0} m': 'عزم عند المقطع {0} m',
+  'free': 'حر',
+  'EXAMPLE - a ready example, not your data': 'مثال جاهز — مش بياناتك',
+  'Supports: pin at joint {0} and roller at joint {1} - change them with the two sliders below.': 'الإسناد: مفصل عند عقدة {0} ورولر عند عقدة {1} — غيّرهما من السلايدرين تحت.',
+  'Return the path to the bottom chord': 'رجّع المسار للوتر السفلي',
+  'Rejected: {0}': 'مرفوض: {0}',
+  '{0} The shape has to be statically determinate (m + r = 2j) before forces or influence lines come out. Change the members or the supports.': '{0} الشكل لازم يكون محدد استاتيكياً (m + r = 2j) قبل ما تطلع قوى أو خطوط تأثير. عدّل الأعضاء أو الإسناد.',
+  'free truss · {0} joints · {1} members': 'جمالون حر · {0} عقدة · {1} عضو',
+  '{0} truss · {1} members': 'جمالون {0} · {1} عضو',
+  'length {0} m': 'طول {0} m',
+  'Drag the load along the bottom chord; it snaps to the joints.':
+      'اسحب الحمل على الشريط السفلي وهو بينط على العقد.',
+  'Joint coordinates: {0} · diagonal length {1} m and its angle {2}°':
+      'إحداثيات العقد: {0} · طول القطري {1} m وزاويته {2}°',
+  'The truss is not stable.': 'الجمالون مش ثابت.',
+  'A unit load travels the joints of the bottom chord, and the value is the member force. Positive = tension, negative = compression. Equilibrium at every joint: {0} kN.': 'حِمل وحدة بيمشي على عقد الشريط السفلي، والقيمة هي قوة العضو. موجب = شد، سالب = ضغط. اتزان كل عقدة: {0} kN.',
+  'Free shape: checked by equilibrium at every joint (residual {0} kN) and by the degree of indeterminacy - not by a written closed solution. The shape is statically determinate, and the numbers are as right as the engine.': 'شكل حر: متحقق بالاتزان على كل عقدة (الباقي {0} kN) وبعدد درجات عدم التحديد — مش بحل مغلق مكتوب. الشكل محدد استاتيكياً، والأرقام صحيحة بقدر ما المحرك صحيح.',
+  'Warren is checked by a written closed solution (P/sinθ and P) and by equilibrium.':
+      'Warren متحقق بحل مغلق مكتوب (P/sinθ وP) وبالاتزان.',
+  'The {0} template is checked by equilibrium (every joint) and by the degree of indeterminacy - not by a written closed solution. The numbers are as right as the engine, and equilibrium alone is not proof.': 'قالب {0} متحقق بالاتزان (كل عقدة) وعدد درجات عدم التحديد — مش بحل مغلق مكتوب. الأرقام صحيحة بقدر ما المحرك صحيح، والاتزان مش إثبات وحيد.',
+  'From the app engine, compared with the closed solutions in the automated test.':
+      'من محرك التطبيق، ومقارنته بالحلول المغلقة في الاختبار الآلي.',
+  'The sliders move: a new load not added yet.':
+      'السلايدرين بيحرّكوا: حمل جديد لسه ما اتضافش.',
+  'The sliders move: load number {0}, selected.':
+      'السلايدرين بيحرّكوا: الحمل رقم {0} المحدد.',
+  'Load number {0} was added and selected - move it with the slider, or drag it on the drawing.':
+      'اتضاف حمل رقم {0} واتحدد — حرّكه بالسلايدر، أو اسحبه على الرسمة.',
+  'Add this load to the beam': 'أضف الحمل ده للكمرة',
+  'Add a new load': 'أضف حمل جديد',
+  'Joints ({0})': 'العقد ({0})',
+  'Every joint has an x and a y. Tap "Tap the drawing to add a joint" and the joint lands exactly where you tapped, and you can drag any joint on the drawing to move it.': 'كل عقدة ليها x و y. دوس على «دوس على الرسمة» وتقدر تضيف عقدة مكان دوسك بالظبط، وتسحب أي عقدة على الرسمة تغيّر مكانها.',
+  'Members ({0})': 'الأعضاء ({0})',
+  'Tap the drawing to add a joint': 'دوس على الرسمة يضيف عقدة',
+  'The envelope was not computed: {0}': 'المغلّف مش اتحسب: {0}',
+  'Every span carries its dead and live load. Cases solved: {0}':
+      'لكل بحر حمله الدائم والحيّ. عدد الحالات اللي اتحلت: {0}',
+  'Alternating loading needs at least two spans, so the cases here are: dead, and dead + full live.': 'التحميل بالتناوب محتاج بحرين على الأقل، فالحالات هنا: دائم، ودائم + حيّ كامل.',
+  'Span {0}': 'البحر {0}',
+  'Tap a critical value to see the case that produced it.':
+      'دوس على القيمة الحرجة تشوف الحالة اللي أنتجتها بمنحناها.',
+  'Open case: {0}': 'الحالة المفتوحة: {0}',
+  'This case alone: Mmin = {0} kNm · Mmax = {1} kNm':
+      'الحالة دي لوحدها: Mmin = {0} kNm · Mmax = {1} kNm',
+  'Every member at once - the largest tension, compression and load position':
+      'كل الأعضاء مرة واحدة — أقصى شد وضغط وموضع الحمل',
+  'The unit load travels the joints of the bottom chord, and the values are multiplied by the load P = {0} kN. The position is where the load gives the value.': 'حمل الوحدة بيمشي على عقد الشريط السفلي، والقيم مضروبة في الحمل P = {0} kN. الموضع = موضع الحمل اللي بيدي القيمة.',
+  'Verification: {0} - every number in the table rests on an influence line computed by the same engine, and no number is without a method.': 'طريقة التحقق: {0} — كل رقم في الجدول مبني على خط تأثير محسوب بنفس المحرك، ومفيش رقم بلا طريقة.',
+  'equilibrium at every joint + the degree of indeterminacy':
+      'اتزان كل عقدة + درجة عدم التحديد',
+  'The matrix solve for the same load - the two numbers have to match':
+      'حل المصفوفة لنفس الحمل — الرقمين لازم يتطابقوا',
+  'The member influence line - equilibrium at every joint with the load at {0} m':
+      'خط تأثير العضو — اتزان كل عقدة عند الحمل على {0} m',
+  'Axle train - the moment at the section {0} m':
+      'عربة أحمال — العزم عند المقطع {0} m',
+  'The trolley moves as one piece: the response at any position is the sum of (axle load x the influence value there). Method: {0}.': 'العربة بتتحرك كوحدة واحدة: استجابة أي موضع = مجموع (حمل المحور × قيمة خط التأثير عنده). الطريقة: {0}.',
+  'axle': 'محور',
+  'The position shown is where the trolley (its first axle) gives the value, not where the section is - the section is fixed at {0} m.': 'الموضع المكتوب هو موضع العربية (المحور الأول) اللي بيدي القيمة، مش موضع المقطع — المقطع ثابت عند {0} m.',
+  'Verification: linear superposition on the moment influence line, and the influence line itself is checked by a closed solution (simple beam: M = PL/4) and by equilibrium - the value here inherits that.': 'طريقة التحقق: تركيب خطي على خط تأثير العزم، وخط التأثير نفسه متحقق بحل مغلق (كمرة بسيطة: M = PL/4) وبالاتزان — القيمة هنا بتورث تحققه.',
+  'Support {0}': 'الركيزة {0}',
+  'degree of indeterminacy': 'درجة عدم التحديد',
+  'Section cut': 'مقطع',
+  'Drag the load': 'اسحب الحمل',
+  'Selected': 'محدد',
+  'blue = tension (+) · orange = compression (−)':
+      'أزرق = شد (+) · برتقالي = ضغط (−)',
+  'a written closed solution (P/sinθ and P) + equilibrium at every joint':
+      'حل مغلق مكتوب (P/sinθ وP) + اتزان كل عقدة',
+  'Beams tab guide': 'دليل تبويب الكمرات',
+  'N · Q · M and the influence lines': 'N · Q · M وخطوط التأثير',
+  '1) Pick the support type 2) Pick the load type and place it 3) Tap "Add" 4) Pick the load from the list and move it with the slider, or drag it on the drawing.': '١) اختار نوع الركيزة ٢) اختار نوع الحمل وحطّه ٣) دوس «أضف» ٤) اختار الحمل من اللستة وحرّكه بالسلايدر أو اسحبه على الرسمة.',
+  'Simply supported, cantilever, two spans, three or four spans, or fixed both ends. This is what sets the beam shape and the number of reactions.': 'بسيطة، كابولي، بحرين، ٣ أو ٤ بحور، أو مثبتة الطرفين. ده اللي بيحدد شكل الكمرة وعدد ردود الأفعال.',
+  'Point, distributed, or moment. The shape follows the type: distributed asks for a length, moment asks for its value.': 'مركّز، موزّع، أو عزم. الشكل بيتغيّر مع النوع: الموزّع بيسأل عن طول، والعزم عن قيمته.',
+  'The drawing is the control panel': 'الرسمة هي لوحة التحكم',
+  'Tap any support to change its type on its own. Tap an added load to select it. Drag the selected load along the beam and it moves, and the numbers follow the drag.': 'دوس على أي ركيزة تغيّر نوعها لوحدها. دوس على حمل مضااف تحدده. اسحب الحمل المحدد على الكمرة يتحرك مكانه، والأرقام بتتغير مع السحب.',
+  'The slider and the box': 'السلايدر والخانة',
+  'Every value has a slider and a box beside it: the slider moves it as you drag, and the box writes the number exactly. Both are the same value.': 'كل قيمة ليها شريط وخانة جنبه: الشريط بيحركها وهو بيتحرك، والخانة بتكتب الرقم بالظبط. الاتنين نفس القيمة.',
+  'It turns the load on the sliders into a fixed load on the beam, and selects it at once. After that the sliders edit the selected load instead of making a new one.': 'بيحوّل الحمل اللي على السلايدرات لحمل ثابت على الكمرة، وبيحدده فورًا. السلايدرات بعد كده بتعدّل الحمل المحدد، مش بتعمل حمل جديد.',
+  'The load list': 'لستة الأحمال',
+  'Every added load sits under the drawing: tap it to select it (it takes a colour on the drawing), and "delete" removes it. The slider edits only the selected one.': 'كل حمل مضااف تحت الرسمة: دوس عليه يحدده (بيتلون على الرسمة)، و«حذف» بيشيله. السلايدر بيعدّل اللي محدد بس.',
+  'The reading section': 'مقطع القراءة',
+  'The slider sets where the shear and the moment are read, and the dashed line on the drawing is the same place.': 'السلايدر بيحدد مكان قراءة القص والعزم، والخط المتقطع على الرسمة هو نفسه.',
+  'The diagrams and the influence lines': 'المخططات وخطوط التأثير',
+  'M and Q under the drawing, and the influence lines under them: a unit load travelling the span, each drawing at its own scale.': 'M و Q تحت الرسمة، وتحتها خطوط التأثير: حِمل وحدة بيمشي على البحر، وكل رسمة بمقياسها.',
+  'The load cases': 'حالات التحميل',
+  'Every span carries its dead and live load, and the envelope gathers the cases and gives the largest and the smallest value.': 'لكل بحر حمله الدائم والحيّ، والمغلّف بيجمع الحالات ويطلع أقصى وأقل قيمة.',
+  'The beam carries vertical load only, so N = 0 at every section.':
+      'الكمرة محمّلة عمودي بس، فـ N = 0 في كل مقطع.',
+  'Pin and roller give the same numbers in a beam with vertical loads; the difference shows in the frame.': 'المفصلية والبعجل بيدّوا نفس الأرقام في كمرة بأحمال رأسية؛ الفرق بيظهر في الإطار.',
+  'Trusses tab guide': 'دليل تبويب الجمالونات',
+  'Joints and members · tension and compression · influence lines':
+      'عقد وأعضاء · قوى شد وضغط · خطوط تأثير',
+  '1) Pick the shape or build a free truss 2) Add the joints 3) Connect the members 4) Set the pin and the roller - and the numbers come out on their own.': '١) اختار الشكل أو ابني جمالون حر ٢) ضيف العقد ٣) وصّل الأعضاء ٤) حدد المفصل والرولر — والأرقام تطلع لوحدها.',
+  'Warren, Pratt, Howe or free. The ready shapes change by the number of panels and by their length and height on the sliders.': 'وارن أو برات أو هو أو «حر». الأشكال الجاهزة بتتغيّر بعدد البنلات وطولها وارتفاعها بالسلايدرات.',
+  'Joints': 'العقد',
+  'Every joint has an x box and a y box. There is no line where you write coordinates: you can type the two numbers, or tap the drawing to add a joint where you tapped.': 'كل عقدة ليها خانة x وخانة y. مفيش سطر بتكتب فيه إحداثيات: تقدر تكتب الرقمين، أو تدوس على الرسمة تضيف عقدة في المكان اللي دوست عليه.',
+  'Members': 'الأعضاء',
+  'Every member runs from joint to joint, from two lists. "Delete" removes the member, and joints left unconnected stay visible.': 'كل عضو من عقدة لعقدة، من قايمتين. «امسح» بيشيل العضو، والعقد اللي مش متوصّلة بتفضل ظاهرة.',
+  'Supports': 'الإسناد',
+  'The pin and the roller are set by joint. If both sit on the same joint or on the same vertical, the screen says why and gives no numbers.': 'المفصل والرولر بيتحددوا بالعقدة. لو الاتنين على نفس العقدة أو على نفس الرأسي، الشاشة بتقول السبب ومابتطلعش أرقام.',
+  'The unit load path': 'مسار حمل الوحدة',
+  'The influence line is read on a path: the bottom chord by default, or from joint to joint with the two sliders.': 'خط التأثير بيتقرأ على مسار: الوتر السفلي افتراضيًا، أو من عقدة لعقدة بالسلايدرين.',
+  'The forces': 'القوى',
+  'Every member in its colour: tension or compression, with the number on the member itself. The member table under them gives the largest tension and the largest compression.': 'كل عضو بلونه: شد أو ضغط، والرقم على العضو نفسه. وجدول الأعضاء تحتهم بأقصى شد وأقصى ضغط.',
+  'A free truss has to be statically determinate (m + r = 2j) before numbers come out.':
+      'الجمالون الحر لازم يكون محدد استاتيكيًا (m + r = 2j) قبل ما تطلع أرقام.',
+  'A joint added from the drawing takes the place you tapped, so it moves as you draw.':
+      'العقد اللي بتتضاف من الرسمة بتاخد مكان الدوسة نفسه، فتتحرك زي ما ترسم.',
+  'Frame tab guide': 'دليل تبويب الإطار',
+  'Joints, members and sections': 'عقد وأعضاء ومقاطع',
+  '1) Tap a joint or a member on the drawing 2) Change the support, the load or the size from the card that appears 3) Drag the joint itself if you want to change the shape.': '١) دوس على عقدة أو عضو في الرسمة ٢) غيّر الإسناد أو الحمل أو المقاس من الكارت اللي بيظهر ٣) اسحب العقدة نفسها لو عايز تغيّر الشكل.',
+  'The joint': 'العقدة',
+  'Tap a joint: you set its support (fixed, pin, roller, none) and its vertical load.':
+      'دوس على عقدة: تختار إسنادها (مثبتة، مفصلية، بعجل، بدون) وحملها الرأسي.',
+  'The member': 'العضو',
+  'Tap a member: its width and depth on the sliders, its length and angle by typing. Splitting the member from the drawing adds a joint on the member itself.': 'دوس على عضو: عرضه وعمقه بالسلايدرات، وطوله وزاويته بالكتابة. تقسيم العضو من الرسمة بيضيف عقدة على العضو نفسه.',
+  '"Example frame" brings back the default shape, and "delete member" and "delete joint" remove the one you selected.': '«مثال إطار» بيرجّع الشكل الافتراضي، و«امسح العضو» و«امسح العقدة» بيشيلوا اللي انت محدد.',
+  'The slab thickness and the sections: every value has a slider and a box, and both are the same number.':
+      'سماكة البلاطة والمقاطع: كل قيمة ليها شريط وخانة، والاتنين نفس الرقم.',
+  'Building frame tab guide': 'دليل تبويب فريم المبنى',
+  'A frame line from the project data': 'خط إطار من بيانات المشروع',
+  '1) Pick the X or Y axis 2) Pick the frame line 3) Pick the column base - and the rest is read from the project.': '١) اختار المحور X أو Y ٢) اختار خط الإطار ٣) اختار قاعدة الأعمدة — والباقي بيتقرا من المشروع.',
+  'The axis and the line': 'المحور والخط',
+  'Every frame line comes from the project data: the spans and the levels from the project screen, not typed here.': 'كل خط إطار من بيانات المشروع: البحور والمناسيب من شاشة المشروع، مش مكتوبة هنا.',
+  'The column base': 'قاعدة الأعمدة',
+  'Fixed or pinned. This sets the base moments and how the moments are shared onto the beams.':
+      'مثبت أو مفصلي. ده اللي بيحدد عزوم القاعدة وتوزيع العزوم على الكمرات.',
+  'The sections': 'المقاطع',
+  'The column and beam sections come from the design engine itself, so the frame solves with the section the sheet designs with.': 'مقاطع الأعمدة والكمرات من محرك التصميم نفسه، فالفريم بيحل بالمقطع اللي الشيت بيصمم بيه.',
+  'The numbers': 'الأرقام',
+  'The total load, Σ base reactions, the difference and the largest moment - with the rest of the equilibrium.':
+      'الحمل الكلي، Σ ردود القواعد، الفرق، وأقصى عزم — مع باقي الاتزان.',
+  'The screen needs an open project with its dimensions; without one it says "missing inputs".':
+      'الشاشة بتحتاج مشروع مفتوح بأبعاده؛ من غيره بتقول «مدخلات ناقصة».',
+  'Hall frame tab guide': 'دليل تبويب إطار القاعة',
+  'One span · the connection type from the soil':
+      'بحر واحد · نوع الوصلة من التربة',
+  '1) Pick the soil 2) Pick the system, the type and the slope 3) Move the span and the height - and the depth and the connection are computed.': '١) اختار التربة ٢) اختار النظام والنوع والميل ٣) حرّك البحر والارتفاع — والعمق والوصلة بيتحسبوا.',
+  'Weak or stiff: it suggests the connection type and the system, and the decision shows in the line under it.':
+      'ضعيفة أو صلبة: بترشّح نوع الوصلة والنظام، والقرار بيظهر في سطر تحتها.',
+  'The system': 'النظام',
+  'An ordinary frame or an independent rigid frame (monolithic). Monolithic forces a fixed base.':
+      'إطار عادي أو جاسئ مستقل (مونوليث). المونوليث بيفرض قاعدة مثبتة.',
+  'The type and the slope': 'النوع والميل',
+  'The number of hinges, and whether the span is level or sloping. The ratio applies to the sloping span L′.': 'عدد المفاصل، والبحر أفقي أو مايل. البحر المايل L′ هو اللي النسبة بتتطبق عليه.',
+  'The dimensions': 'الأبعاد',
+  'The apex height, the span, the column height, the secondary-beam bay: all of them on the slider and the box.': 'ارتفاع القمة، البحر، ارتفاع العمود، بحرة الكمرات الثانوية: كلها بالسلايدر والخانة.',
+  'The depth and the connection': 'العمق والوصلة',
+  'The beam depth and the column depth come from the ratio, and you can pin them or change them.':
+      'عمق الكمرة وعمق العمود بيتحسبوا من النسبة، وتقدر تثبّتهم أو تغيّرهم.',
+  'Hall frame - the type from the soil, the depth from the ratio':
+      'إطار القاعة — النوع من التربة، والعمق من النسبة',
+  'Soil': 'التربة',
+  'weak (clay)': 'ضعيفة (طفلة)',
+  'no data': 'مفيش بيانات',
+  'stiff': 'صلبة',
+  'The lecture picks for {0} and a span of {1} m: {2} - {3} ({4})':
+      'المحاضرة تختار لـ{0} وبحر {1} م: {2} — {3} ({4})',
+  'ordinary frame': 'إطار عادي',
+  'independent rigid frame (monolithic)': 'جاسئ مستقل (مونوليث)',
+  'Monolithic forces a fixed base, so the type is "fixed" - choosing another type leaves the monolithic system.': 'المونوليث يفرض قاعدة مثبتة، فالنوع «مثبت» — اختيار نوع تاني بيخرج من نظام المونوليث.',
+  'three-hinged': '٣ مفاصل',
+  'two-hinged': '٢ مفصلي',
+  'level': 'أفقي',
+  'sloping': 'مايل',
+  'Apex height': 'ارتفاع القمة',
+  'The sloping span L′ = {0} m, and the ratio applies to it, not to the level span (lecture 8, p 7)': 'البحر المايل L′ = {0} م، والنسبة بتتطبق عليه لا على البحر الأفقي (محاضرة 8 ص 7)',
+  'Column height': 'ارتفاع العمود',
+  'Secondary-beam bay': 'بحرية الكمرات الثانوية',
+  'A choice that goes against the soil/span': 'اختيار يخالف التربة/البحر',
+  'Source: {0}': 'المصدر: {0}',
+  'The depth from the span': 'العمق من البحر',
+  'The ratio {0} ({1}) on {2} m: the depth runs from ⁦{3}⁩ to ⁦{4}⁩ mm.':
+      'النسبة {0} ({1}) على {2} م: العمق من ⁦{3}⁩ إلى ⁦{4}⁩ مم.',
+  'Chosen beam depth': 'عمق الكمرة المختار',
+  'Chosen column depth': 'عمق العمود المختار',
+  'Load on the beam': 'الحمل على الكمرة',
+  'from the area': 'من مساحة',
+  '{0} kN/m² × {1} m': '{0} kN/m² × {1} م',
+  'Beam depth': 'عمق الكمرة',
+  'The chosen depth is below the ratio\'s limit by ⁦{0}⁩ mm - the lecture\'s own example on p 34 took 1.40 m instead of 1.43 m, 28.6 mm below the ratio.': 'العمق المختار أقل من حد النسبة بـ⁦{0}⁩ مم — مثال المحاضرة ص 34 نفسه أخذ 1.40 م بدل 1.43 م، أي أقل من النسبة بـ28.6 مم.',
+  'The beam-to-column connection': 'الوصلة بين الكمرة والعمود',
+  'Column depth': 'عمق العمود',
+  'The analysis': 'التحليل',
+  'Vertical at the base V': 'الرأسي عند القاعدة V',
+  'Horizontal thrust H': 'الدفع الأفقي H',
+  'Connection moment': 'عزم الوصلة',
+  'Crown moment': 'عزم القمة',
+  'Largest moment in the beam': 'أقصى عزم في الكمرة',
+  'Base moment': 'عزم القاعدة',
+  '{0} - {1}': '{0} — {1}',
+  'Equilibrium residual ⁦{0}⁩ · total load ⁦{1}⁩ kN · ⁦ΣV = {2}⁩ kN':
+      'باقي الاتزان ⁦{0}⁩ · الحمل الكلي ⁦{1}⁩ kN · ⁦ΣV = {2}⁩ kN',
+  'The internal forces in every member': 'القوى الداخلية لكل عضو',
+  'The member is designed for M and N together (lecture 8, p 14), not for the moment alone: a column ⁦{0}⁩ mm with a moment ⁦{1}⁩ kN·m and an axial force ⁦{2}⁩ kN is not a column with the same moment and no force.': 'العضو بيتصمم على M و N مع بعض (محاضرة 8 ص 14)، مش على العزم لوحده: عمود ⁦{0}⁩ مم بعزم ⁦{1}⁩ kN·m وقوة محورية ⁦{2}⁩ kN غير عمود بنفس العزم من غير قوة.',
+  'A monolithic connection - connection design (clause 6-6-2)':
+      'وصلة مونوليث — تصميم الوصلات (clause 6-6-2)',
+  'The page cited is the PDF page (confirmed), not the printed page: clause 6-6-2 - PDF p. 256 · Table 6-15 - PDF p. 258 · Eq 6-58 - PDF p. 257 · Eq 6-63a/b - PDF p. 282 · Eq 6-64 - PDF p. 283 · Table 4-9 - PDF p. 133.': 'الاستشهاد برقم صفحة الـPDF (مؤكد) مش الصفحة المطبوعة: clause 6-6-2 — PDF p. 256 · Table 6-15 — PDF p. 258 · Eq 6-58 — PDF p. 257 · Eq 6-63a/b — PDF p. 282 · Eq 6-64 — PDF p. 283 · Table 4-9 — PDF p. 133.',
+  'Connection type': 'نوع الوصلة',
+  'type I': 'نوع I',
+  'type II (seismic)': 'نوع II (زلازل)',
+  'The column': 'العمود',
+  'end (roof)': 'منتهي (سطح)',
+  'Confinement': 'الحصر',
+  'four faces': '٤ أوجه',
+  'three faces': '٣ أوجه',
+  'other': 'غير ذلك',
+  'λ ({0})': 'λ ({0})',
+  'Effective connection width': 'عرض الوصلة الفعال',
+  'Connection depth': 'عمق الوصلة',
+  'Q_beam (the elastic frame shear)': 'Q_beam (قص الإطار المرن)',
+  'Shear capacity': 'سعة القص',
+  'Utilisation on Q_beam': 'استغلال على Q_beam',
+  'Q_ujh (the connection steel)': 'Q_ujh (حديد الوصلة)',
+  'A_s at the face (provided)': 'A_s عند الوش (provided)',
+  '{0} mm²{1}': '{0} مم²{1}',
+  'Beam cover of the connection face - the confinement limit is 75%':
+      'نسبة تغطية وجه الوصلة بالكمرة — حد الحصر ٧٥٪',
+  'type II': 'نوع II',
+  'not continuous': 'غير مستمر',
+  '{0} - the code table, page 258': '{0} — جدول الكود، صفحة ٢٥٨',
+  'the connection is confined': 'الوصلة محصورة',
+  'the connection is not confined': 'الوصلة غير محصورة',
+  'the connection type - clause six, page 256':
+      'نوع الوصلة — البند السادس، صفحة ٢٥٦',
+  'If the beam were confining, the coefficient kj rises and the ratio changes with the column size - the condition is for each connection, not a general rule.': 'لو الكمرة كانت حاصرة، معامل kj بيزيد، والنسبة بتتغير مع مقاس العمود — الشرط لكل وصلة مش حكم عام.',
+  '{0} governs - the critical-region ties, page 282':
+      'يحكم {0} — كانات المنطقة الحرجة، صفحة ٢٨٢',
+  'An added condition: at least three longitudinal bars on every face of the column - page 282.':
+      'شرط إضافي: ٣ أسياخ طولية على الأقل في كل وجه من أوجه العمود — صفحة ٢٨٢.',
+  'the base value before the coefficients': 'الحد الأساسي قبل المعاملات',
+  '{0} governs - the connection tie equation, page 282':
+      'يحكم {0} — معادلة كانتات الوصلة، صفحة ٢٨٢',
+  'A_st provided = {0} branches φ{1} = {2} mm²{3}':
+      'A_st المتاح = {0} أفرع φ{1} = {2} مم²{3}',
+  ' - short by {0} mm²': ' — ناقص {0} مم²',
+  ' - enough': ' — كافي',
+  'Suggested: {0} branches φ{1} = {2} mm²{3} - instead of {4} branches φ{5} ({6} mm²)':
+      'المقترح: {0} أفرع φ{1} = {2} مم²{3} — بدل {4} أفرع φ{5} ({6} مم²)',
+  ' (or {0} branches φ{1} = {2} mm² - the smallest area that is enough)':
+      ' (أو {0} أفرع φ{1} = {2} مم² — أقل مساحة كافية)',
+  'a vertical extension of not less than 12φ - the beam hook equation, page 283':
+      'امتداد رأسي لا يقل عن ١٢φ — معادلة خطاف الكمرة، صفحة ٢٨٣',
+  'from the beam engine at the column face, not a new calculation':
+      'من محرك الكمرة عند وش العمود، مش حساب جديد',
+  'The provided area comes from the beam engine, and the code takes it on from there.':
+      'المتاح من محرك الكمرة، والكود بياخد الموضوع.',
+  'No bar combination is chosen, so the connection steel is the minimum.':
+      'مفيش تركيبة أسياخ مختارة، فحديد الوصلة حد أدنى.',
+  'the connection steel equation, page 257': 'معادلة حديد الوصلة، صفحة ٢٥٧',
+  'governed by {0} - {1}': 'محكوم بـ {0} — {1}',
+  'the smaller of the two - {0}': 'الأصغر من الاثنين — {0}',
+  'the beam moment at the column face, from the frame analysis':
+      'عزم الكمرة عند وش العمود من تحليل الإطار',
+  'The moment on the opposite face is zero - the hall connection has one beam.':
+      'العزم على الوش المقابل صفر — وصلة القاعة فيها كمرة واحدة.',
+  'the elastic frame shear, not Q_ujh - {0}': 'قص الإطار المرن، مش Q_ujh — {0}',
+  'Code check: Q_ujh {0} kN {1} Q_ujmax {2} kN (utilisation {3}) - {4} ({5} · {6})': 'فحص الكود: Q_ujh {0} kN {1} Q_ujmax {2} kN (استغلال {3}) — {4} ({5} · {6})',
+  'the connection passes': 'الوصلة تجتاز',
+  'the connection does not pass: the column has to be enlarged or the beam steel reduced':
+      'الوصلة ما تجتازش: لازم تكبير العمود أو تقليل حديد الكمرة',
+  'On the elastic shear: Q_beam {0} is more than {1} kN - the column has to be enlarged or the moment reduced, and the connection is not accepted ({2})': 'على القص المرن: Q_beam {0} أكبر من {1} kN — لازم تكبير العمود أو تقليل العزم، والوصلة لا تُعتمد ({2})',
+  'The elastic shear (Q_beam): {0} of a capacity of {1} kN (utilisation {2}) - this is an indicator of the elastic shear, not the code check - the check that counts above is Q_ujh against Q_ujmax ({3})': 'القص المرن (Q_beam): {0} من سعة {1} kN (استغلال {2}) — ده مؤشر على القص المرن مش فحص الكود — الفحص المعتمد فوق هو Q_ujh مقابل Q_ujmax ({3})',
+  'On the elastic shear: Q_beam {0} ≤ {1} kN at a utilisation of {2} ({3})':
+      'على القص المرن: Q_beam {0} ≤ {1} kN باستغلال {2} ({3})',
+  'Qucol (the column shear)': 'Qucol (قص العمود)',
+  'The detail on the grades the project holds: fcu {0} and fy {1}':
+      'التفصيلة على درجات المشروع: fcu {0} و fy {1}',
+  'the code table, page 133{0}': 'جدول الكود، صفحة ١٣٣{0}',
+  'REVIEW: the hook comes from the assumption "the available is half the column depth", and the real vertical space in a {0} mm beam is more than Ld - the assumption needs a decision: is the bond vertical inside the beam (so it stays straight), or horizontal past the column axis (so it is a hook)?': 'REVIEW: الخطاف ناتج عن افتراض «المتاح = نصف عمق العمود»، والفراغ الرأسي الحقيقي في كمرة {0} مم أكبر من Ld — الافتراض محتاج قرار: هل التماسك رأسي جوه الكمرة (يبقى على استقامة) ولا أفقي بعد محور العمود (يبقى خطاف)؟',
+  'The real hinge': 'المفصل الحقيقي',
+  'gap ⁦{0}⁩ mm · x = ⁦{1}⁩ mm · e = ⁦{2}⁩ mm - {3}':
+      'فراغ ⁦{0}⁩ مم · x = ⁦{1}⁩ مم · e = ⁦{2}⁩ مم — {3}',
+  'An allowable-stress method - from the lecture, not used in the design':
+      'طريقة إجهادات مسموحة — من المحاضرة، مش مستخدمة في التصميم',
+  'The lecture gives allowable stresses for steel of 0.60 fy in compression and shear (lecture 8, p 31). The design in the app is by design strength (the Egyptian code 203), so this number is for reading only and enters no design calculation.': 'المحاضرة تعطي إجهادات مسموحة للحديد 0.60 fy للضغط والقص (محاضرة 8 ص 31). التصميم في البرنامج بالقوة التصميمية (الكود المصري 203)، فالرقم ده للقراءة فقط ولا يدخل في أي حساب تصميم.',
+  'The detail needs fcu and fy from the project':
+      'التفصيلة محتاجة fcu و fy من المشروع',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -2700,6 +3102,15 @@ bool get isArabic => AppState.instance.language == 'ar';
 const Map<String, String> translations = _ar;
 
 String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
+
+/// The one place a two-language pair is chosen for a sentence the dictionary
+/// cannot hold: one the engine builds with its own numbers inside it.
+///
+/// The twin is written beside the sentence, never as a fragment of it, so a
+/// screen set to English never draws an Arabic judgement inside an English
+/// line. A test walks every call and refuses a pair whose halves are not one
+/// sentence each.
+String pickText(String ar, String en) => isArabic ? ar : en;
 
 /// A hyphenated number inside an Arabic line, kept in one left-to-right run.
 ///

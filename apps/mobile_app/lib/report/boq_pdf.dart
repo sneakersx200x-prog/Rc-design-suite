@@ -16,6 +16,7 @@ import '../footing_engine.dart';
 import '../pile_cap_engine.dart';
 import '../schedule_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -358,7 +359,7 @@ class BoqPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Bill of quantities — $projectName',
+      title: '${docTr(lang, 'Bill of quantities')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,

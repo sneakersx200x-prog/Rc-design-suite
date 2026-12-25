@@ -71,10 +71,10 @@ class _PlanPainter extends CustomPainter {
     // reason is long, and two of them on one line collide.
     const pad = 54.0;
     final s = math.min(
-      (size.width - 2 * pad) / i.b,
-      (size.height - 2 * pad - 18) / i.l,
+      (size.width - 2 * pad) / i.l,
+      (size.height - 2 * pad - 18) / i.b,
     );
-    final w = i.b * s, h = i.l * s;
+    final w = i.l * s, h = i.b * s;
     final r = Rect.fromLTWH((size.width - w) / 2, pad, w, h);
 
     final ink = Paint()
@@ -96,8 +96,8 @@ class _PlanPainter extends CustomPainter {
     // Pile grid: hairlines through the centres.
     final centres = <Offset>[];
     for (var k = 0; k < i.pileCount; k++) {
-      final x = r.left + (i.pileX[k] / i.b) * w;
-      final y = r.top + (i.pileY[k] / i.l) * h;
+      final x = r.left + (i.pileX[k] / i.l) * w;
+      final y = r.top + (i.pileY[k] / i.b) * h;
       centres.add(Offset(x, y));
     }
     for (final c in centres) {
@@ -107,8 +107,8 @@ class _PlanPainter extends CustomPainter {
 
     // Column stub.
     final col = Rect.fromLTWH(
-      r.left + (i.colX / i.b) * w - i.colB / 2 * s,
-      r.top + (i.colY / i.l) * h - i.colH / 2 * s,
+      r.left + (i.colX / i.l) * w - i.colB / 2 * s,
+      r.top + (i.colY / i.b) * h - i.colH / 2 * s,
       i.colB * s,
       i.colH * s,
     );
@@ -180,11 +180,13 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
     canvas.drawLine(Offset(r.left, by - 4), Offset(r.left, by + 4), dim);
     canvas.drawLine(Offset(r.right, by - 4), Offset(r.right, by + 4), dim);
-    // The engine's own getters name the sides the other way round from a sheet:
-    // `b` is lengthMm and `l` is widthMm. The drawing prints what the numbers
-    // are, not what the fields are called, so the long side reads L and the
-    // short side B - the same letters the other drawings use.
-    _label(canvas, 'L = ${_n(i.b)}', Offset(r.center.dx, by + 11));
+    // The box is the cap in the engine's own axes: the engine's pileX runs
+    // along lengthMm (pile_cap_engine.dart:175-178) and its pileY along
+    // widthMm, so the long side is drawn across and reads L, and the vertical
+    // side reads B. The piles, the column stub and the two labels all take
+    // their axis from that one reading - a label that agrees with the numbers
+    // while the piles sit outside the box is not a fixed drawing.
+    _label(canvas, 'L = ${_n(i.l)}', Offset(r.center.dx, by + 11));
 
     final lx = r.left - 14;
     canvas.drawLine(Offset(lx, r.top), Offset(lx, r.bottom), dim);
@@ -192,7 +194,7 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(lx - 4, r.bottom), Offset(lx + 4, r.bottom), dim);
     _label(
       canvas,
-      'B = ${_n(i.l)}',
+      'B = ${_n(i.b)}',
       Offset(lx - 12, r.center.dy),
       rotate: -math.pi / 2,
     );
@@ -203,17 +205,21 @@ class _PlanPainter extends CustomPainter {
     // The clear distance between two bars is what a fixer's hand needs, and it
     // is checked on the drawing rather than left for the site to find. The
     // limit is the larger of 25 mm and 1.5 x the largest aggregate.
-    final limit = math.max(25.0, 1.5 * i.maxAggregateMm!);
+    // The aggregate is the project's, and a caller that has not entered one
+    // gets the call with no check on it: a null read here crashed the paint
+    // rather than saying which number is missing.
+    final aggMm = i.maxAggregateMm;
+    final limit = aggMm == null ? null : math.max(25.0, 1.5 * aggMm);
     final clearX = (spX != null && bottomX.diaMm != null)
         ? spX - bottomX.diaMm!
         : null;
     final clearY = (spY != null && bottomY.diaMm != null)
         ? spY - bottomY.diaMm!
         : null;
-    final failX = clearX != null && clearX < limit;
-    final failY = clearY != null && clearY < limit;
+    final failX = limit != null && clearX != null && clearX < limit;
+    final failY = limit != null && clearY != null && clearY < limit;
     String withCheck(String call, double? clear, bool bad) =>
-        bad ? '$call  FAIL: clear ${_n(clear!)} < ${_n(limit)}' : call;
+        bad ? '$call  FAIL: clear ${_n(clear!)} < ${_n(limit!)}' : call;
     final callX = withCheck(bottomX.callAt(spX), clearX, failX);
     final callY = withCheck(bottomY.callAt(spY), clearY, failY);
     _call(

@@ -1144,6 +1144,7 @@ const Map<String, String> docAr = {
   'ARITHMETIC': 'حساب',
   'Backfill': 'ردم',
   'Beam': 'كمرة',
+  'Footings': 'القواعد',
   'Bracing': 'تدعيم',
   'CONCRETE': 'خرسانة',
   'Capacity': 'المقاومة',

@@ -13,6 +13,7 @@ import '../seismic_note_text.dart';
 
 import '../combined_footing_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -46,7 +47,7 @@ class CombinedFootingPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Combined footing — $projectName',
+      title: '${docTr(lang, 'Combined footing')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,

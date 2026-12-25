@@ -6,8 +6,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/system/tokens.dart';
+
+import 'app_frame.dart';
 
 // The columns card end to end, tall enough to carry the fire block that the
 // short capture cut off. A screenshot that stops before the claim is not
@@ -34,6 +37,14 @@ void main() {
     tester.view.physicalSize = const Size(1080, 9000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The screen reads the project it is designing for: without one it draws
+    // its empty state and the row it opens does not exist. The sheet test
+    // sets one the same way.
+    final project = AppState.instance.startProjectIfNone('column fire');
+    enterLoads();
+    enterCover();
+    project.setValue('slab', 'fcu', 30.0);
+    project.setValue('slab', 'fy', 400.0);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,

@@ -6,8 +6,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/system/tokens.dart';
+
+import 'app_frame.dart';
 
 // The column card as it renders after the sizing change: the published size,
 // the demand at that size, the capacity at that size and the check's own
@@ -34,6 +37,13 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The screen reads the project it is designing for: without one it draws
+    // its empty state and there is no row to open. The sheet test sets one.
+    final project = AppState.instance.startProjectIfNone('column card');
+    enterLoads();
+    enterCover();
+    project.setValue('slab', 'fcu', 30.0);
+    project.setValue('slab', 'fy', 400.0);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,

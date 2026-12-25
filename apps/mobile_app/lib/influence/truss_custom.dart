@@ -11,6 +11,8 @@ library;
 
 import 'dart:math' as math;
 
+import '../l10n.dart';
+
 import 'truss_model.dart';
 
 /// نتيجة قراءة النص: عقد وأعضاء، أو سبب رفض بالنص.
@@ -31,8 +33,10 @@ parseTrussInput({required String jointsText, required String membersText}) {
       return (
         joints: const [],
         members: const [],
-        error:
-            'العقدة رقم ${i + 1} مش (x, y): "${jointLines[i]}" — اكتب رقمين مفصولين بفاصلة.',
+        error: pickText(
+          'العقدة رقم ${i + 1} مش (x, y): "${jointLines[i]}" — اكتب رقمين مفصولين بفاصلة.',
+          'Joint ${i + 1} is not (x, y): "${jointLines[i]}" - write two numbers separated by a comma.',
+        ),
       );
     }
     final x = double.tryParse(parts[0]);
@@ -41,7 +45,10 @@ parseTrussInput({required String jointsText, required String membersText}) {
       return (
         joints: const [],
         members: const [],
-        error: 'العقدة رقم ${i + 1} فيها قيمة مش رقم: "${jointLines[i]}".',
+        error: pickText(
+          'العقدة رقم ${i + 1} فيها قيمة مش رقم: "${jointLines[i]}".',
+          'Joint ${i + 1} has a value that is not a number: "${jointLines[i]}".',
+        ),
       );
     }
     joints.add(TrussJoint(x, y));
@@ -50,7 +57,10 @@ parseTrussInput({required String jointsText, required String membersText}) {
     return (
       joints: const [],
       members: const [],
-      error: 'الجمالون محتاج ٣ عقد على الأقل — مكتوب ${joints.length}.',
+      error: pickText(
+        'الجمالون محتاج ٣ عقد على الأقل — مكتوب ${joints.length}.',
+        'The truss needs at least three joints - ${joints.length} written.',
+      ),
     );
   }
 
@@ -69,7 +79,10 @@ parseTrussInput({required String jointsText, required String membersText}) {
       return (
         joints: joints,
         members: const [],
-        error: 'العضو رقم ${k + 1} مش (i, j): "${memberLines[k]}".',
+        error: pickText(
+          'العضو رقم ${k + 1} مش (i, j): "${memberLines[k]}".',
+          'Member ${k + 1} is not (i, j): "${memberLines[k]}".',
+        ),
       );
     }
     final i = int.tryParse(parts[0]);
@@ -78,23 +91,33 @@ parseTrussInput({required String jointsText, required String membersText}) {
       return (
         joints: joints,
         members: const [],
-        error: 'العضو رقم ${k + 1} فيه رقم عقدة مش صحيح.',
+        error: pickText(
+          'العضو رقم ${k + 1} فيه رقم عقدة مش صحيح.',
+          'Member ${k + 1} has a joint number that is not valid.',
+        ),
       );
     }
     if (i < 0 || j < 0 || i >= joints.length || j >= joints.length) {
       return (
         joints: joints,
         members: const [],
-        error:
-            'العضو رقم ${k + 1} بيشاور على عقدة مش موجودة ($i، $j) — عندك '
-            '${joints.length} عقدة (من 0 لـ${joints.length - 1}).',
+        error: pickText(
+          'العضو رقم ${k + 1} بيشاور على عقدة مش موجودة ($i، $j) — عندك '
+              '${joints.length} عقدة (من 0 لـ${joints.length - 1}).',
+          'Member ${k + 1} points at a joint that does not exist ($i, $j) - '
+              'you have ${joints.length} joints (from 0 to '
+              '${joints.length - 1}).',
+        ),
       );
     }
     if (i == j) {
       return (
         joints: joints,
         members: const [],
-        error: 'العضو رقم ${k + 1} من عقدة لنفسها ($i).',
+        error: pickText(
+          'العضو رقم ${k + 1} من عقدة لنفسها ($i).',
+          'Member ${k + 1} runs from a joint to itself ($i).',
+        ),
       );
     }
     final a = joints[i], b = joints[j];
@@ -102,7 +125,10 @@ parseTrussInput({required String jointsText, required String membersText}) {
       return (
         joints: joints,
         members: const [],
-        error: 'العضو رقم ${k + 1} بين عقدتين على نفس النقطة — طوله صفر.',
+        error: pickText(
+          'العضو رقم ${k + 1} بين عقدتين على نفس النقطة — طوله صفر.',
+          'Member ${k + 1} joins two joints at the same point - its length is zero.',
+        ),
       );
     }
     members.add(TrussMember(i, j, label: 'M${k + 1}'));
@@ -111,7 +137,10 @@ parseTrussInput({required String jointsText, required String membersText}) {
     return (
       joints: joints,
       members: const [],
-      error: 'مفيش أعضاء — اكتب عضو واحد على الأقل.',
+      error: pickText(
+        'مفيش أعضاء — اكتب عضو واحد على الأقل.',
+        'No members: write at least one member.',
+      ),
     );
   }
   return (joints: joints, members: members, error: null);
@@ -134,14 +163,25 @@ parseTrussInput({required String jointsText, required String membersText}) {
       ? 'determinate'
       : 'indeterminate';
   final message = switch (state) {
-    'mechanism' =>
+    'mechanism' => pickText(
       'ميكانيزم: الأعضاء + ردود الفعل = $known، ودرجات الحرية = $dof '
           '(ناقص ${dof - known}) — الشكل غير مستقر، ومفيش أرقام.',
-    'determinate' =>
+      'Mechanism: members + reactions = $known, and the degrees of freedom = '
+          '$dof (short by ${dof - known}) - the shape is unstable, and there '
+          'are no numbers.',
+    ),
+    'determinate' => pickText(
       'محدد استاتيكياً: الأعضاء + ردود الفعل = $known = درجات الحرية $dof.',
-    _ =>
+      'Statically determinate: members + reactions = $known = the degrees of '
+          'freedom $dof.',
+    ),
+    _ => pickText(
       'غير محدد استاتيكياً: الأعضاء + ردود الفعل = $known أكبر من درجات الحرية $dof '
           '(زيادة ${known - dof}) — الطريقة دي مش بتحله، ومفيش أرقام.',
+      'Statically indeterminate: members + reactions = $known is more than the '
+          'degrees of freedom $dof (over by ${known - dof}) - this method does '
+          'not solve it, and there are no numbers.',
+    ),
   };
   return (
     state: state,
@@ -166,20 +206,32 @@ parseTrussInput({required String jointsText, required String membersText}) {
       pinJoint >= joints.length ||
       rollerJoint < 0 ||
       rollerJoint >= joints.length) {
-    return (model: null, error: 'الإسناد بيشاور على عقدة مش موجودة.');
+    return (
+      model: null,
+      error: pickText(
+        'الإسناد بيشاور على عقدة مش موجودة.',
+        'The supports point at a joint that does not exist.',
+      ),
+    );
   }
   if (pinJoint == rollerJoint) {
     return (
       model: null,
-      error: 'المفصل والرولر على نفس العقدة — الشكل بيلف، مفيش اتزان.',
+      error: pickText(
+        'المفصل والرولر على نفس العقدة — الشكل بيلف، مفيش اتزان.',
+        'The pin and the roller sit on the same joint - the shape turns, there is no equilibrium.',
+      ),
     );
   }
   final a = joints[pinJoint], b = joints[rollerJoint];
   if ((a.x - b.x).abs() < 1e-9) {
     return (
       model: null,
-      error:
-          'المفصل والرولر على نفس الرأسي (x = ${a.x.toStringAsFixed(2)}) — الرولر مش بيمنع الدوران.',
+      error: pickText(
+        'المفصل والرولر على نفس الرأسي (x = ${a.x.toStringAsFixed(2)}) — الرولر مش بيمنع الدوران.',
+        'The pin and the roller are on the same vertical '
+            '(x = ${a.x.toStringAsFixed(2)}) - the roller does not stop rotation.',
+      ),
     );
   }
   return (
@@ -190,7 +242,7 @@ parseTrussInput({required String jointsText, required String membersText}) {
       loads: {
         loadJoint.clamp(0, math.max(0, joints.length - 1)): (0.0, -loadKN),
       },
-      label: 'حر',
+      label: pickText('حر', 'free'),
     ),
     error: null,
   );

@@ -8,6 +8,7 @@ import '../app_state.dart';
 import '../bar_schedule.dart';
 import '../beam_engine.dart';
 import '../design/system/tokens.dart';
+import '../l10n.dart';
 import 'equation.dart';
 import 'development_length.dart';
 import 'frame_system.dart';
@@ -185,7 +186,7 @@ class _HallFrameViewState extends State<HallFrameView> {
     final faceBars = chooseBars(
       requiredMm2: math.max(asFaceTopMm2, asFaceBottomMm2),
       lengthM: _spanM,
-      position: 'علوي عند وش العمود',
+      position: pickText('علوي عند وش العمود', 'top, at the column face'),
       mark: 'J1',
     );
     final asProvidedMm2 = faceBars.areaMm2 > 0
@@ -223,7 +224,7 @@ class _HallFrameViewState extends State<HallFrameView> {
       children: [
         _card(p, [
           Text(
-            'إطار القاعة — النوع من التربة، والعمق من النسبة',
+            tr('Hall frame - the type from the soil, the depth from the ratio'),
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 12,
@@ -234,27 +235,27 @@ class _HallFrameViewState extends State<HallFrameView> {
           Row(
             children: [
               Text(
-                'التربة',
+                tr('Soil'),
                 style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
               const SizedBox(width: 8),
               _pick(
                 p,
-                'ضعيفة (طفلة)',
+                tr('weak (clay)'),
                 _soil == FrameSoil.weak,
                 () => setState(() => _soil = FrameSoil.weak),
               ),
               const SizedBox(width: 6),
               _pick(
                 p,
-                'مفيش بيانات',
+                tr('no data'),
                 _soil == FrameSoil.none,
                 () => setState(() => _soil = FrameSoil.none),
               ),
               const SizedBox(width: 6),
               _pick(
                 p,
-                'صلبة',
+                tr('stiff'),
                 _soil == FrameSoil.hard,
                 () => setState(() => _soil = FrameSoil.hard),
               ),
@@ -262,8 +263,16 @@ class _HallFrameViewState extends State<HallFrameView> {
           ),
           const SizedBox(height: 6),
           Text(
-            'المحاضرة تختار لـ${soilLabel(_soil)} وبحر ${_spanM.toStringAsFixed(1)} م: '
-            '${typeLabel(suggest.type)} — ${suggest.reason} (${suggest.source})',
+            trf(
+              'The lecture picks for {0} and a span of {1} m: {2} - {3} ({4})',
+              [
+                soilLabel(_soil),
+                _spanM.toStringAsFixed(1),
+                typeLabel(suggest.type),
+                suggest.reason,
+                suggest.source,
+              ],
+            ),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10,
@@ -275,20 +284,20 @@ class _HallFrameViewState extends State<HallFrameView> {
           Row(
             children: [
               Text(
-                'النظام',
+                tr('System'),
                 style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
               const SizedBox(width: 8),
               _pick(
                 p,
-                'إطار عادي',
+                tr('ordinary frame'),
                 !_monolithic,
                 () => setState(() => _monolithic = false),
               ),
               const SizedBox(width: 6),
               _pick(
                 p,
-                'جاسئ مستقل (مونوليث)',
+                tr('independent rigid frame (monolithic)'),
                 _monolithic,
                 () => setState(() => _monolithic = true),
               ),
@@ -298,8 +307,10 @@ class _HallFrameViewState extends State<HallFrameView> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'المونوليث يفرض قاعدة مثبتة، فالنوع «مثبت» — '
-                'اختيار نوع تاني بيخرج من نظام المونوليث.',
+                tr(
+                  'Monolithic forces a fixed base, so the type is "fixed" - '
+                  'choosing another type leaves the monolithic system.',
+                ),
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
@@ -311,13 +322,13 @@ class _HallFrameViewState extends State<HallFrameView> {
           Row(
             children: [
               Text(
-                'النوع',
+                tr('Type'),
                 style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
               const SizedBox(width: 8),
               _pick(
                 p,
-                '٣ مفاصل',
+                tr('three-hinged'),
                 typeUsed == HallFrameType.threeHinged,
                 () => setState(() {
                   _type = HallFrameType.threeHinged;
@@ -327,7 +338,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               const SizedBox(width: 6),
               _pick(
                 p,
-                '٢ مفصلي',
+                tr('two-hinged'),
                 typeUsed == HallFrameType.twoHinged,
                 () => setState(() {
                   _type = HallFrameType.twoHinged;
@@ -337,7 +348,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               const SizedBox(width: 6),
               _pick(
                 p,
-                'مثبت',
+                tr('fixed'),
                 typeUsed == HallFrameType.fixed,
                 () => setState(() => _type = HallFrameType.fixed),
               ),
@@ -348,14 +359,14 @@ class _HallFrameViewState extends State<HallFrameView> {
             children: [
               _pick(
                 p,
-                'أفقي',
+                tr('level'),
                 !_inclined,
                 () => setState(() => _inclined = false),
               ),
               const SizedBox(width: 6),
               _pick(
                 p,
-                'مايل',
+                tr('sloping'),
                 _inclined,
                 () => setState(() => _inclined = true),
               ),
@@ -364,16 +375,19 @@ class _HallFrameViewState extends State<HallFrameView> {
           if (_inclined) ...[
             _slider(
               p,
-              'ارتفاع القمة',
+              tr('Apex height'),
               _riseM,
               0.5,
               8,
-              'م',
+              tr('m'),
               (v) => setState(() => _riseM = v),
             ),
             Text(
-              'البحر المايل L\u2032 = ${g.inclinedSpanM.toStringAsFixed(2)} م، والنسبة بتتطبق عليه '
-              'لا على البحر الأفقي (محاضرة 8 ص 7)',
+              trf(
+                'The sloping span L\u2032 = {0} m, and the ratio applies to it, '
+                'not to the level span (lecture 8, p 7)',
+                [g.inclinedSpanM.toStringAsFixed(2)],
+              ),
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
@@ -383,11 +397,11 @@ class _HallFrameViewState extends State<HallFrameView> {
           ],
           _slider(
             p,
-            'البحر',
+            tr('Span'),
             _spanM,
             12,
             30,
-            'م',
+            tr('m'),
             (v) => setState(() {
               _spanM = v;
               _beamDepthMm = null;
@@ -396,20 +410,20 @@ class _HallFrameViewState extends State<HallFrameView> {
           ),
           _slider(
             p,
-            'ارتفاع العمود',
+            tr('Column height'),
             _heightM,
             4,
             14,
-            'م',
+            tr('m'),
             (v) => setState(() => _heightM = v),
           ),
           _slider(
             p,
-            'بحرية الكمرات الثانوية',
+            tr('Secondary-beam bay'),
             _secondarySpacingM,
             2,
             6,
-            'م',
+            tr('m'),
             (v) => setState(() => _secondarySpacingM = v),
           ),
         ]),
@@ -426,7 +440,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'اختيار يخالف التربة/البحر',
+                    tr('A choice that goes against the soil/span'),
                     style: TextStyle(
                       color: p.warning,
                       fontSize: 11.5,
@@ -443,7 +457,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                     ),
                   ),
                   Text(
-                    'المصدر: ${conflict.source}',
+                    trf('Source: {0}', [conflict.source]),
                     style: TextStyle(color: p.textSecondary, fontSize: 9.5),
                   ),
                 ],
@@ -452,7 +466,7 @@ class _HallFrameViewState extends State<HallFrameView> {
           ]),
         _card(p, [
           Text(
-            'العمق من البحر',
+            tr('The depth from the span'),
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 12,
@@ -461,9 +475,17 @@ class _HallFrameViewState extends State<HallFrameView> {
           ),
           const SizedBox(height: 4),
           Text(
-            'النسبة ${depth.ratio} (${depth.source}) على ${g.ratioSpanM.toStringAsFixed(2)} م: '
-            'العمق من \u2066${depth.shallowestMm.round()}\u2069 إلى '
-            '\u2066${depth.deepestMm.round()}\u2069 مم.',
+            trf(
+              'The ratio {0} ({1}) on {2} m: the depth runs from \u2066{3}\u2069 '
+              'to \u2066{4}\u2069 mm.',
+              [
+                depth.ratio,
+                depth.source,
+                g.ratioSpanM.toStringAsFixed(2),
+                '${depth.shallowestMm.round()}',
+                '${depth.deepestMm.round()}',
+              ],
+            ),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
@@ -475,23 +497,34 @@ class _HallFrameViewState extends State<HallFrameView> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _chip(p, 'عمق الكمرة المختار', '${beamMm.round()} مم'),
-              _chip(p, 'عمق العمود المختار', '${colMm.round()} مم'),
-              _chip(p, 'الحمل على الكمرة', '${fmt(_loadKNm)} kN/m'),
               _chip(
                 p,
-                'من مساحة',
-                '${fmt(_arealKNm2)} kN/m\u00B2 × ${_secondarySpacingM.toStringAsFixed(1)} م',
+                tr('Chosen beam depth'),
+                trf('{0} mm', ['${beamMm.round()}']),
+              ),
+              _chip(
+                p,
+                tr('Chosen column depth'),
+                trf('{0} mm', ['${colMm.round()}']),
+              ),
+              _chip(p, tr('Load on the beam'), '${fmt(_loadKNm)} kN/m'),
+              _chip(
+                p,
+                tr('from the area'),
+                trf('{0} kN/m\u00B2 × {1} m', [
+                  fmt(_arealKNm2),
+                  _secondarySpacingM.toStringAsFixed(1),
+                ]),
               ),
             ],
           ),
           _slider(
             p,
-            'عمق الكمرة',
+            tr('Beam depth'),
             beamMm,
             depth.shallowestMm * 0.8,
             depth.deepestMm * 1.2,
-            'مم',
+            tr('mm'),
             (v) => setState(() {
               _beamDepthMm = v;
               _columnDepthMm = null;
@@ -499,15 +532,18 @@ class _HallFrameViewState extends State<HallFrameView> {
           ),
           if (beamMm < depth.shallowestMm - 0.5)
             Text(
-              'العمق المختار أقل من حد النسبة بـ'
-              '\u2066${(depth.shallowestMm - beamMm).round()}\u2069 مم — '
-              'مثال المحاضرة ص 34 نفسه أخذ 1.40 م بدل 1.43 م، أي أقل من النسبة بـ28.6 مم.',
+              trf(
+                'The chosen depth is below the ratio\'s limit by \u2066{0}\u2069 '
+                'mm - the lecture\'s own example on p 34 took 1.40 m instead of '
+                '1.43 m, 28.6 mm below the ratio.',
+                ['${(depth.shallowestMm - beamMm).round()}'],
+              ),
               style: TextStyle(color: p.warning, fontSize: 10, height: 1.45),
             ),
         ]),
         _card(p, [
           Text(
-            'الوصلة بين الكمرة والعمود',
+            tr('The beam-to-column connection'),
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 12,
@@ -524,7 +560,7 @@ class _HallFrameViewState extends State<HallFrameView> {
             ),
           ),
           Text(
-            'المصدر: ${joint.source}',
+            trf('Source: {0}', [joint.source]),
             style: TextStyle(color: p.textSecondary, fontSize: 9.5),
           ),
           if (joint.options.isNotEmpty) ...[
@@ -544,17 +580,17 @@ class _HallFrameViewState extends State<HallFrameView> {
           ],
           _slider(
             p,
-            'عمق العمود',
+            tr('Column depth'),
             colMm,
             250,
             1200,
-            'مم',
+            tr('mm'),
             (v) => setState(() => _columnDepthMm = v),
           ),
         ]),
         _card(p, [
           Text(
-            'التحليل',
+            tr('The analysis'),
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 12,
@@ -566,29 +602,39 @@ class _HallFrameViewState extends State<HallFrameView> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _chip(p, 'الرأسي عند القاعدة V', '${fmt(result.vKN)} kN'),
-              _chip(p, 'الدفع الأفقي H', '${fmt(result.hKN)} kN'),
-              _chip(p, 'عزم الوصلة', '${fmt(result.mEaveKNm)} kN·m'),
-              _chip(p, 'عزم القمة', '${fmt(result.mCrownKNm)} kN·m'),
-              _chip(p, 'أقصى عزم في الكمرة', '${fmt(result.mBeamMaxKNm)} kN·m'),
-              _chip(p, 'عزم القاعدة', '${fmt(result.mBaseKNm)} kN·m'),
+              _chip(p, tr('Vertical at the base V'), '${fmt(result.vKN)} kN'),
+              _chip(p, tr('Horizontal thrust H'), '${fmt(result.hKN)} kN'),
+              _chip(p, tr('Connection moment'), '${fmt(result.mEaveKNm)} kN·m'),
+              _chip(p, tr('Crown moment'), '${fmt(result.mCrownKNm)} kN·m'),
+              _chip(
+                p,
+                tr('Largest moment in the beam'),
+                '${fmt(result.mBeamMaxKNm)} kN·m',
+              ),
+              _chip(p, tr('Base moment'), '${fmt(result.mBaseKNm)} kN·m'),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            '${result.method} — ${result.source}',
+            trf('{0} - {1}', [result.method, result.source]),
             style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
           ),
           Text(
-            'باقي الاتزان \u2066${fmt(result.residual)}\u2069 · '
-            'الحمل الكلي \u2066${fmt(_loadKNm * _spanM)}\u2069 kN · '
-            '\u2066ΣV = ${fmt(result.vKN * 2)}\u2069 kN',
+            trf(
+              'Equilibrium residual \u2066{0}\u2069 · total load \u2066{1}\u2069 '
+              'kN · \u2066ΣV = {2}\u2069 kN',
+              [
+                fmt(result.residual),
+                fmt(_loadKNm * _spanM),
+                fmt(result.vKN * 2),
+              ],
+            ),
             style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
           ),
         ]),
         _card(p, [
           Text(
-            'القوى الداخلية لكل عضو',
+            tr('The internal forces in every member'),
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 12,
@@ -598,7 +644,7 @@ class _HallFrameViewState extends State<HallFrameView> {
           const SizedBox(height: 6),
           Row(
             children: [
-              _cell(p, 'العضو', head: true),
+              _cell(p, tr('Member'), head: true),
               _cell(p, 'N', head: true),
               _cell(p, 'Q', head: true),
               _cell(p, 'M', head: true),
@@ -615,9 +661,13 @@ class _HallFrameViewState extends State<HallFrameView> {
             ),
           const SizedBox(height: 6),
           Text(
-            'العضو بيتصمم على M و N مع بعض (محاضرة 8 ص 14)، مش على العزم لوحده: '
-            'عمود \u2066${colMm.round()}\u2069 مم بعزم \u2066${fmt(result.mEaveKNm)}\u2069 kN·m '
-            'وقوة محورية \u2066${fmt(result.vKN)}\u2069 kN غير عمود بنفس العزم من غير قوة.',
+            trf(
+              'The member is designed for M and N together (lecture 8, p 14), '
+              'not for the moment alone: a column \u2066{0}\u2069 mm with a '
+              'moment \u2066{1}\u2069 kN·m and an axial force \u2066{2}\u2069 kN '
+              'is not a column with the same moment and no force.',
+              ['${colMm.round()}', fmt(result.mEaveKNm), fmt(result.vKN)],
+            ),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10,
@@ -628,7 +678,7 @@ class _HallFrameViewState extends State<HallFrameView> {
         if (_monolithic)
           _card(p, [
             Text(
-              'وصلة مونوليث — تصميم الوصلات (clause 6-6-2)',
+              tr('A monolithic connection - connection design (clause 6-6-2)'),
               style: TextStyle(
                 color: p.textPrimary,
                 fontSize: 12,
@@ -637,29 +687,32 @@ class _HallFrameViewState extends State<HallFrameView> {
             ),
             const SizedBox(height: 4),
             Text(
-              'الاستشهاد برقم صفحة الـPDF (مؤكد) مش الصفحة المطبوعة: '
-              'clause 6-6-2 — PDF p. 256 · Table 6-15 — PDF p. 258 · Eq 6-58 — PDF p. 257 · '
-              'Eq 6-63a/b — PDF p. 282 · Eq 6-64 — PDF p. 283 · Table 4-9 — PDF p. 133.',
+              tr(
+                'The page cited is the PDF page (confirmed), not the printed '
+                'page: clause 6-6-2 - PDF p. 256 · Table 6-15 - PDF p. 258 · '
+                'Eq 6-58 - PDF p. 257 · Eq 6-63a/b - PDF p. 282 · Eq 6-64 - '
+                'PDF p. 283 · Table 4-9 - PDF p. 133.',
+              ),
               style: TextStyle(color: p.warning, fontSize: 10, height: 1.45),
             ),
             const SizedBox(height: 6),
             Row(
               children: [
                 Text(
-                  'نوع الوصلة',
+                  tr('Connection type'),
                   style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
                 const SizedBox(width: 6),
                 _pick(
                   p,
-                  'نوع I',
+                  tr('type I'),
                   _jointType == JointType.type1,
                   () => setState(() => _jointType = JointType.type1),
                 ),
                 const SizedBox(width: 6),
                 _pick(
                   p,
-                  'نوع II (زلازل)',
+                  tr('type II (seismic)'),
                   _jointType == JointType.type2,
                   () => setState(() => _jointType = JointType.type2),
                 ),
@@ -669,13 +722,13 @@ class _HallFrameViewState extends State<HallFrameView> {
             Row(
               children: [
                 Text(
-                  'العمود',
+                  tr('The column'),
                   style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
                 const SizedBox(width: 6),
                 _pick(
                   p,
-                  'مستمر',
+                  tr('continuous'),
                   _jointPosition == JointColumnPosition.continuous,
                   () => setState(
                     () => _jointPosition = JointColumnPosition.continuous,
@@ -684,7 +737,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 const SizedBox(width: 6),
                 _pick(
                   p,
-                  'منتهي (سطح)',
+                  tr('end (roof)'),
                   _jointPosition == JointColumnPosition.terminating,
                   () => setState(
                     () => _jointPosition = JointColumnPosition.terminating,
@@ -696,13 +749,13 @@ class _HallFrameViewState extends State<HallFrameView> {
             Row(
               children: [
                 Text(
-                  'الحصر',
+                  tr('Confinement'),
                   style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
                 const SizedBox(width: 6),
                 _pick(
                   p,
-                  '٤ أوجه',
+                  tr('four faces'),
                   _confinement == JointConfinement.fourFaces,
                   () =>
                       setState(() => _confinement = JointConfinement.fourFaces),
@@ -710,7 +763,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 const SizedBox(width: 6),
                 _pick(
                   p,
-                  '٣ أوجه',
+                  tr('three faces'),
                   _confinement == JointConfinement.threeFaces,
                   () => setState(
                     () => _confinement = JointConfinement.threeFaces,
@@ -719,7 +772,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 const SizedBox(width: 6),
                 _pick(
                   p,
-                  'غير ذلك',
+                  tr('other'),
                   _confinement == JointConfinement.other,
                   () => setState(() => _confinement = JointConfinement.other),
                 ),
@@ -732,37 +785,52 @@ class _HallFrameViewState extends State<HallFrameView> {
               children: [
                 _chip(
                   p,
-                  'λ (${_jointType == JointType.type1 ? 'نوع I' : 'نوع II (زلازل)'})',
+                  trf('λ ({0})', [
+                    _jointType == JointType.type1
+                        ? tr('type I')
+                        : tr('type II (seismic)'),
+                  ]),
                   fmt(lambda),
                 ),
                 _chip(p, 'kj (Table 6-15)', fmt(kjUsed)),
                 _chip(p, 'Aj', '${(area.ajMm2 / 1e6).toStringAsFixed(3)} m²'),
-                _chip(p, 'عرض الوصلة الفعال', '${area.widthMm.round()} مم'),
-                _chip(p, 'عمق الوصلة', '${area.depthMm.round()} مم'),
                 _chip(
                   p,
-                  'Q_beam (قص الإطار المرن)',
+                  tr('Effective connection width'),
+                  trf('{0} mm', ['${area.widthMm.round()}']),
+                ),
+                _chip(
+                  p,
+                  tr('Connection depth'),
+                  trf('{0} mm', ['${area.depthMm.round()}']),
+                ),
+                _chip(
+                  p,
+                  tr('Q_beam (the elastic frame shear)'),
                   demand.qBeamKN == null ? '—' : '${fmt(demand.qBeamKN!)} kN',
                 ),
                 _chip(
                   p,
-                  'سعة القص',
+                  tr('Shear capacity'),
                   check == null ? '—' : '${fmt(check.capacityKN)} kN',
                 ),
                 _chip(
                   p,
-                  'استغلال على Q_beam',
+                  tr('Utilisation on Q_beam'),
                   check == null ? '—' : fmt(check.utilisation),
                 ),
                 _chip(
                   p,
-                  'Q_ujh (حديد الوصلة)',
+                  tr('Q_ujh (the connection steel)'),
                   qujh.qUjhKN == null ? '—' : '${fmt(qujh.qUjhKN!)} kN',
                 ),
                 _chip(
                   p,
-                  'A_s عند الوش (provided)',
-                  '${fmt(asProvidedMm2)} مم²${faceBars.count > 0 ? ' (${faceBars.label})' : ''}',
+                  tr('A_s at the face (provided)'),
+                  trf('{0} mm²{1}', [
+                    fmt(asProvidedMm2),
+                    faceBars.count > 0 ? ' (${faceBars.label})' : '',
+                  ]),
                 ),
               ],
             ),
@@ -775,7 +843,9 @@ class _HallFrameViewState extends State<HallFrameView> {
                     '${(_beamWidthMm * beamMm).round()} / ${(colMm * colMm).round()}',
                 result: (confCheck.ratio * 100).toStringAsFixed(1),
                 unit: '%',
-                source: 'نسبة تغطية وجه الوصلة بالكمرة — حد الحصر ٧٥٪',
+                source: tr(
+                  'Beam cover of the connection face - the confinement limit is 75%',
+                ),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
@@ -785,16 +855,19 @@ class _HallFrameViewState extends State<HallFrameView> {
                 symbol: 'k_j',
                 table: 'Table 6-15',
                 conditions:
-                    '${_jointType == JointType.type1 ? 'نوع I' : 'نوع II'} · '
+                    '${_jointType == JointType.type1 ? tr('type I') : tr('type II')} · '
                     '${_confinement == JointConfinement.fourFaces
-                        ? '٤ أوجه'
+                        ? tr('four faces')
                         : _confinement == JointConfinement.threeFaces
-                        ? '٣ أوجه'
-                        : 'غير ذلك'} · '
-                    '${_jointPosition == JointColumnPosition.continuous ? 'مستمر' : 'غير مستمر'}',
+                        ? tr('three faces')
+                        : tr('other')} · '
+                    '${_jointPosition == JointColumnPosition.continuous ? tr('continuous') : tr('not continuous')}',
                 result: fmt(kjUsed),
-                source:
-                    '${confCheck.ok ? 'الوصلة محصورة' : 'الوصلة غير محصورة'} — جدول الكود، صفحة ٢٥٨',
+                source: trf('{0} - the code table, page 258', [
+                  confCheck.ok
+                      ? tr('the connection is confined')
+                      : tr('the connection is not confined'),
+                ]),
               ),
               textColor: confCheck.ok ? p.textPrimary : p.warning,
               subtleColor: p.textSecondary,
@@ -806,14 +879,17 @@ class _HallFrameViewState extends State<HallFrameView> {
                     'lambda (type ${_jointType == JointType.type1 ? 'I' : 'II'})',
                 subst: '',
                 result: fmt(lambda),
-                source: 'نوع الوصلة — البند السادس، صفحة ٢٥٦',
+                source: tr('the connection type - clause six, page 256'),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
             ),
             Text(
-              'لو الكمرة كانت حاصرة، معامل kj بيزيد، والنسبة بتتغير مع مقاس العمود — '
-              'الشرط لكل وصلة مش حكم عام.',
+              tr(
+                'If the beam were confining, the coefficient kj rises and the '
+                'ratio changes with the column size - the condition is for each '
+                'connection, not a general rule.',
+              ),
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
@@ -829,14 +905,19 @@ class _HallFrameViewState extends State<HallFrameView> {
                     '${(stirrups.bMinMm / 2).toStringAsFixed(1)}, 150)',
                 result: '${stirrups.s5Mm.round()}',
                 unit: 'mm',
-                source:
-                    'يحكم ${stirrups.governing} — كانات المنطقة الحرجة، صفحة ٢٨٢',
+                source: trf(
+                  '{0} governs - the critical-region ties, page 282',
+                  [stirrups.governing],
+                ),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
             ),
             Text(
-              'شرط إضافي: ٣ أسياخ طولية على الأقل في كل وجه من أوجه العمود — صفحة ٢٨٢.',
+              tr(
+                'An added condition: at least three longitudinal bars on every '
+                'face of the column - page 282.',
+              ),
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
@@ -852,7 +933,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                     '${aSt.sMm}×${aSt.y1Mm.toStringAsFixed(1)}×(30/1.5)/(400/1.15)',
                 result: aSt.base.toStringAsFixed(1),
                 unit: 'mm²',
-                source: 'الحد الأساسي قبل المعاملات',
+                source: tr('the base value before the coefficients'),
               ),
               textColor: p.textSecondary,
               subtleColor: p.textSecondary,
@@ -867,15 +948,25 @@ class _HallFrameViewState extends State<HallFrameView> {
                     '0.1×${aSt.base.toStringAsFixed(1)})',
                 result: fmt(aSt.requiredMm2),
                 unit: 'mm²',
-                source:
-                    'يحكم ${aSt.governing} — معادلة كانتات الوصلة، صفحة ٢٨٢',
+                source: trf(
+                  '{0} governs - the connection tie equation, page 282',
+                  [aSt.governing],
+                ),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
             ),
             Text(
-              'A_st المتاح = $branches أفرع φ${tieDiaMm.round()} = ${fmt(aStProvidedMm2)} مم²'
-              '${aStShort ? ' — ناقص ${fmt(aSt.requiredMm2 - aStProvidedMm2)} مم²' : ' — كافي'}',
+              trf('A_st provided = {0} branches φ{1} = {2} mm²{3}', [
+                '$branches',
+                '${tieDiaMm.round()}',
+                fmt(aStProvidedMm2),
+                aStShort
+                    ? trf(' - short by {0} mm²', [
+                        fmt(aSt.requiredMm2 - aStProvidedMm2),
+                      ])
+                    : tr(' - enough'),
+              ]),
               style: TextStyle(
                 color: aStShort ? p.warning : p.textPrimary,
                 fontSize: 10.5,
@@ -884,10 +975,31 @@ class _HallFrameViewState extends State<HallFrameView> {
             ),
             if (aStShort && aStProposal.simplest != null)
               Text(
-                'المقترح: ${aStProposal.simplest!.legs} أفرع φ${aStProposal.simplest!.phiMm.round()} '
-                '= ${fmt(aStProposal.simplest!.areaMm2)} مم²'
-                '${aStProposal.smallest != null && aStProposal.smallest!.areaMm2 < aStProposal.simplest!.areaMm2 - 0.01 ? ' (أو ${aStProposal.smallest!.legs} أفرع φ${aStProposal.smallest!.phiMm.round()} = ${fmt(aStProposal.smallest!.areaMm2)} مم² — أقل مساحة كافية)' : ''} '
-                '— بدل $branches أفرع φ${tieDiaMm.round()} (${fmt(aStProvidedMm2)} مم²)',
+                trf(
+                  'Suggested: {0} branches φ{1} = {2} mm²{3} - instead of '
+                  '{4} branches φ{5} ({6} mm²)',
+                  [
+                    '${aStProposal.simplest!.legs}',
+                    '${aStProposal.simplest!.phiMm.round()}',
+                    fmt(aStProposal.simplest!.areaMm2),
+                    aStProposal.smallest != null &&
+                            aStProposal.smallest!.areaMm2 <
+                                aStProposal.simplest!.areaMm2 - 0.01
+                        ? trf(
+                            ' (or {0} branches φ{1} = {2} mm² - the smallest area '
+                            'that is enough)',
+                            [
+                              '${aStProposal.smallest!.legs}',
+                              '${aStProposal.smallest!.phiMm.round()}',
+                              fmt(aStProposal.smallest!.areaMm2),
+                            ],
+                          )
+                        : '',
+                    '$branches',
+                    '${tieDiaMm.round()}',
+                    fmt(aStProvidedMm2),
+                  ],
+                ),
                 style: TextStyle(
                   color: p.textPrimary,
                   fontSize: 10.5,
@@ -902,8 +1014,10 @@ class _HallFrameViewState extends State<HallFrameView> {
                     '0.20×(${hook.fyMPa}/1.15)/√(${hook.fcuMPa}/1.5)×${hook.phiMm}',
                 result: fmt(hook.ldhMm),
                 unit: 'mm',
-                source:
-                    'امتداد رأسي لا يقل عن ١٢φ — معادلة خطاف الكمرة، صفحة ٢٨٣',
+                source: tr(
+                  'a vertical extension of not less than 12φ - the beam hook '
+                  'equation, page 283',
+                ),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
@@ -925,15 +1039,24 @@ class _HallFrameViewState extends State<HallFrameView> {
                           'max(${fmt(asFaceTopMm2)}, ${fmt(asFaceBottomMm2)})',
                       result: fmt(math.max(asFaceTopMm2, asFaceBottomMm2)),
                       unit: 'mm²',
-                      source: 'من محرك الكمرة عند وش العمود، مش حساب جديد',
+                      source: tr(
+                        'from the beam engine at the column face, not a new '
+                        'calculation',
+                      ),
                     ),
                     textColor: p.textPrimary,
                     subtleColor: p.textSecondary,
                   ),
                   Text(
                     faceBars.count > 0
-                        ? 'المتاح من محرك الكمرة، والكود بياخد الموضوع.'
-                        : 'مفيش تركيبة أسياخ مختارة، فحديد الوصلة حد أدنى.',
+                        ? tr(
+                            'The provided area comes from the beam engine, and '
+                            'the code takes it on from there.',
+                          )
+                        : tr(
+                            'No bar combination is chosen, so the connection '
+                            'steel is the minimum.',
+                          ),
                     style: TextStyle(
                       color: p.textSecondary,
                       fontSize: 10,
@@ -948,7 +1071,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                           '${fmt(asProvidedMm2)}×${fmt(lambda)}×400/1.15/1000 − ${fmt(_qucolKN)}',
                       result: fmt(qujh.qUjhKN!),
                       unit: 'kN',
-                      source: 'معادلة حديد الوصلة، صفحة ٢٥٧',
+                      source: tr('the connection steel equation, page 257'),
                     ),
                     textColor: p.textPrimary,
                     subtleColor: p.textSecondary,
@@ -964,7 +1087,10 @@ class _HallFrameViewState extends State<HallFrameView> {
                 subst: '${area.widthMm.round()}×${area.depthMm.round()}',
                 result: '${area.ajMm2.round()}',
                 unit: 'mm²',
-                source: 'محكوم بـ ${area.governing} — ${area.source}',
+                source: trf('governed by {0} - {1}', [
+                  area.governing,
+                  area.source,
+                ]),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
@@ -978,7 +1104,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                     '${(_beamWidthMm + 2 * ((colMm - _beamWidthMm) / 2)).round()})',
                 result: '${area.widthMm.round()}',
                 unit: 'mm',
-                source: 'الأصغر من الاثنين — ${area.source}',
+                source: trf('the smaller of the two - {0}', [area.source]),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
@@ -999,13 +1125,19 @@ class _HallFrameViewState extends State<HallFrameView> {
                       subst: '',
                       result: fmt(monolithicResult.mEaveKNm.abs()),
                       unit: 'kN·m',
-                      source: 'عزم الكمرة عند وش العمود من تحليل الإطار',
+                      source: tr(
+                        'the beam moment at the column face, from the frame '
+                        'analysis',
+                      ),
                     ),
                     textColor: p.textPrimary,
                     subtleColor: p.textSecondary,
                   ),
                   Text(
-                    'العزم على الوش المقابل صفر — وصلة القاعة فيها كمرة واحدة.',
+                    tr(
+                      'The moment on the opposite face is zero - the hall '
+                      'connection has one beam.',
+                    ),
                     style: TextStyle(
                       color: p.textSecondary,
                       fontSize: 10,
@@ -1021,7 +1153,9 @@ class _HallFrameViewState extends State<HallFrameView> {
                           '${fmt(beamMm * 0.9 / 1000)} − ${fmt(_qucolKN)}',
                       result: fmt(demand.qBeamKN!),
                       unit: 'kN',
-                      source: 'قص الإطار المرن، مش Q_ujh — ${demand.source}',
+                      source: trf('the elastic frame shear, not Q_ujh - {0}', [
+                        demand.source,
+                      ]),
                     ),
                     textColor: p.textPrimary,
                     subtleColor: p.textSecondary,
@@ -1053,11 +1187,24 @@ class _HallFrameViewState extends State<HallFrameView> {
                   border: Border.all(color: qujhPass ? p.brand : p.warning),
                 ),
                 child: Text(
-                  'فحص الكود: Q_ujh ${fmt(qujh.qUjhKN!)} kN '
-                  '${qujhPass ? '≤' : '>'} Q_ujmax ${fmt(check.capacityKN)} kN '
-                  '(استغلال ${qujhUtil == null ? '—' : fmt(qujhUtil)}) — '
-                  '${qujhPass ? 'الوصلة تجتاز' : 'الوصلة ما تجتازش: لازم تكبير العمود أو تقليل حديد الكمرة'} '
-                  '(${qujh.source} · ${check.source})',
+                  trf(
+                    'Code check: Q_ujh {0} kN {1} Q_ujmax {2} kN '
+                    '(utilisation {3}) - {4} ({5} · {6})',
+                    [
+                      fmt(qujh.qUjhKN!),
+                      qujhPass ? '≤' : '>',
+                      fmt(check.capacityKN),
+                      qujhUtil == null ? '—' : fmt(qujhUtil),
+                      qujhPass
+                          ? tr('the connection passes')
+                          : tr(
+                              'the connection does not pass: the column has to '
+                              'be enlarged or the beam steel reduced',
+                            ),
+                      qujh.source,
+                      check.source,
+                    ],
+                  ),
                   style: TextStyle(
                     color: qujhPass ? p.textPrimary : p.warning,
                     fontSize: 10.5,
@@ -1078,17 +1225,39 @@ class _HallFrameViewState extends State<HallFrameView> {
                 ),
                 child: Text(
                   !check.pass
-                      ? 'على القص المرن: Q_beam ${fmt(demand.qBeamKN!)} أكبر من '
-                            '${fmt(check.capacityKN)} kN — لازم تكبير العمود أو تقليل العزم، '
-                            'والوصلة لا تُعتمد (${check.source})'
+                      ? trf(
+                          'On the elastic shear: Q_beam {0} is more than {1} kN '
+                          '- the column has to be enlarged or the moment '
+                          'reduced, and the connection is not accepted ({2})',
+                          [
+                            fmt(demand.qBeamKN!),
+                            fmt(check.capacityKN),
+                            check.source,
+                          ],
+                        )
                       : check.utilisation < 0.5
-                      ? 'القص المرن (Q_beam): ${fmt(demand.qBeamKN!)} من سعة '
-                            '${fmt(check.capacityKN)} kN (استغلال ${fmt(check.utilisation)}) — '
-                            'ده مؤشر على القص المرن مش فحص الكود — '
-                            'الفحص المعتمد فوق هو Q_ujh مقابل Q_ujmax (${check.source})'
-                      : 'على القص المرن: Q_beam ${fmt(demand.qBeamKN!)} ≤ '
-                            '${fmt(check.capacityKN)} kN باستغلال ${fmt(check.utilisation)} '
-                            '(${check.source})',
+                      ? trf(
+                          'The elastic shear (Q_beam): {0} of a capacity of '
+                          '{1} kN (utilisation {2}) - this is an indicator of '
+                          'the elastic shear, not the code check - the check '
+                          'that counts above is Q_ujh against Q_ujmax ({3})',
+                          [
+                            fmt(demand.qBeamKN!),
+                            fmt(check.capacityKN),
+                            fmt(check.utilisation),
+                            check.source,
+                          ],
+                        )
+                      : trf(
+                          'On the elastic shear: Q_beam {0} ≤ {1} kN at a '
+                          'utilisation of {2} ({3})',
+                          [
+                            fmt(demand.qBeamKN!),
+                            fmt(check.capacityKN),
+                            fmt(check.utilisation),
+                            check.source,
+                          ],
+                        ),
                   style: TextStyle(
                     color: !check.pass ? p.warning : p.textPrimary,
                     fontSize: 10.5,
@@ -1098,16 +1267,16 @@ class _HallFrameViewState extends State<HallFrameView> {
               ),
             _slider(
               p,
-              'عرض الكمرة',
+              tr('Beam width'),
               _beamWidthMm,
               200,
               600,
-              'مم',
+              tr('mm'),
               (v) => setState(() => _beamWidthMm = v),
             ),
             _slider(
               p,
-              'Qucol (قص العمود)',
+              tr('Qucol (the column shear)'),
               _qucolKN,
               0,
               400,
@@ -1119,8 +1288,10 @@ class _HallFrameViewState extends State<HallFrameView> {
             // when the project has not entered them, so this line can only
             // print grades the project actually holds.
             Text(
-              'التفصيلة على درجات المشروع: fcu ${fcuMpa.toStringAsFixed(0)} '
-              'و fy ${fyMpa.toStringAsFixed(0)}',
+              trf(
+                'The detail on the grades the project holds: fcu {0} and fy {1}',
+                [fcuMpa.toStringAsFixed(0), fyMpa.toStringAsFixed(0)],
+              ),
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
@@ -1164,24 +1335,30 @@ class _HallFrameViewState extends State<HallFrameView> {
                 conditions: ld.basis,
                 result: ld.ldMm == null ? '—' : '${ld.ldMm!.round()}',
                 unit: 'mm',
-                source:
-                    'جدول الكود، صفحة ١٣٣${continuity == null ? '' : ' · ${continuity.note}'}',
+                source: trf('the code table, page 133{0}', [
+                  continuity == null ? '' : ' · ${continuity.note}',
+                ]),
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
             ),
             if (continuity != null && !continuity.straightOk)
               Text(
-                'REVIEW: الخطاف ناتج عن افتراض «المتاح = نصف عمق العمود»، '
-                'والفراغ الرأسي الحقيقي في كمرة ${beamMm.round()} مم أكبر من Ld — '
-                'الافتراض محتاج قرار: هل التماسك رأسي جوه الكمرة (يبقى على استقامة) '
-                'ولا أفقي بعد محور العمود (يبقى خطاف)؟',
+                trf(
+                  'REVIEW: the hook comes from the assumption "the available is '
+                  'half the column depth", and the real vertical space in a '
+                  '{0} mm beam is more than Ld - the assumption needs a '
+                  'decision: is the bond vertical inside the beam (so it stays '
+                  'straight), or horizontal past the column axis (so it is a '
+                  'hook)?',
+                  ['${beamMm.round()}'],
+                ),
                 style: TextStyle(color: p.warning, fontSize: 10, height: 1.45),
               ),
           ]),
         _card(p, [
           Text(
-            'المفصل الحقيقي',
+            tr('The real hinge'),
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 12,
@@ -1190,9 +1367,16 @@ class _HallFrameViewState extends State<HallFrameView> {
           ),
           const SizedBox(height: 4),
           Text(
-            'فراغ \u2066${hinge.gapMm.round()}\u2069 مم · '
-            'x = \u2066${hinge.xMm.round()}\u2069 مم · '
-            'e = \u2066${hinge.eMm.round()}\u2069 مم — ${hinge.source}',
+            trf(
+              'gap \u2066{0}\u2069 mm · x = \u2066{1}\u2069 mm · '
+              'e = \u2066{2}\u2069 mm - {3}',
+              [
+                '${hinge.gapMm.round()}',
+                '${hinge.xMm.round()}',
+                '${hinge.eMm.round()}',
+                hinge.source,
+              ],
+            ),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
@@ -1212,7 +1396,10 @@ class _HallFrameViewState extends State<HallFrameView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'طريقة إجهادات مسموحة — من المحاضرة، مش مستخدمة في التصميم',
+                tr(
+                  'An allowable-stress method - from the lecture, not used in the '
+                  'design',
+                ),
                 style: TextStyle(
                   color: p.warning,
                   fontSize: 11.5,
@@ -1221,9 +1408,12 @@ class _HallFrameViewState extends State<HallFrameView> {
               ),
               const SizedBox(height: 4),
               Text(
-                'المحاضرة تعطي إجهادات مسموحة للحديد 0.60 fy للضغط والقص (محاضرة 8 ص 31). '
-                'التصميم في البرنامج بالقوة التصميمية (الكود المصري 203)، فالرقم ده للقراءة فقط '
-                'ولا يدخل في أي حساب تصميم.',
+                tr(
+                  'The lecture gives allowable stresses for steel of 0.60 fy in '
+                  'compression and shear (lecture 8, p 31). The design in the '
+                  'app is by design strength (the Egyptian code 203), so this '
+                  'number is for reading only and enters no design calculation.',
+                ),
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
@@ -1264,7 +1454,7 @@ class _HallFrameViewState extends State<HallFrameView> {
           ),
         ),
         Text(
-          '${unit == 'مم' ? value.round() : fmt(value)} $unit',
+          '${unit == tr('mm') ? value.round() : fmt(value)} $unit',
           textDirection: TextDirection.ltr,
           style: TextStyle(
             color: p.textPrimary,
@@ -1370,7 +1560,7 @@ class _MissingGrades extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'التفصيلة محتاجة fcu و fy من المشروع',
+          tr('The detail needs fcu and fy from the project'),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontFamily: 'Manrope',

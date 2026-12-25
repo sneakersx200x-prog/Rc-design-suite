@@ -68,7 +68,11 @@ class _SectionPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const left = 26.0, right = 58.0, top = 46.0, bottom = 44.0;
-    final l = i.b; // the engine's b is lengthMm
+    // The cut runs along the cap's length, which is where the engine puts its
+    // pileX (pile_cap_engine.dart:175-178: pileX spans lengthMm, pileY spans
+    // widthMm). Taking `i.b` here drew the width as the length and put the
+    // piles at length-axis positions across a width-sized box, outside it.
+    final l = i.l;
     final t = i.thicknessMm;
     final pileDia = i.pileDiameterMm;
     final stubH = math.min(i.columnYMm, t * 0.6);
@@ -224,11 +228,14 @@ class _SectionPainter extends CustomPainter {
 
     // The call, with the same clear-distance check the plan carries: a spacing
     // the bars cannot be built at is printed in the fail colour with the reason.
-    final limit = math.max(25.0, 1.5 * i.maxAggregateMm!);
+    // The aggregate is the project's: without one the call carries no check
+    // rather than crashing the paint on a null.
+    final aggMm = i.maxAggregateMm;
+    final limit = aggMm == null ? null : math.max(25.0, 1.5 * aggMm);
     final clear = (sp != null && bottomBar.diaMm != null)
         ? sp - bottomBar.diaMm!
         : null;
-    final bad = clear != null && clear < limit;
+    final bad = limit != null && clear != null && clear < limit;
     final call = bottomBar.callAt(sp);
     _text(
       canvas,

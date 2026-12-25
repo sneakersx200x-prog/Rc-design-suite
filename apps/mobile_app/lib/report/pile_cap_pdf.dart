@@ -16,6 +16,7 @@ import '../seismic_note_text.dart';
 
 import '../pile_cap_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -52,7 +53,7 @@ class PileCapPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Pile cap — $projectName',
+      title: '${docTr(lang, 'Pile cap')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,

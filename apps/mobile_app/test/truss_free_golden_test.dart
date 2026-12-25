@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/influence/influence_screen.dart';
+import 'package:astruct/l10n.dart';
 
 Future<void> _loadFonts() async {
   const files = {
@@ -53,7 +54,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap(const InfluenceScreen(initialTab: 1)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حر').first);
+    await tester.tap(find.text(tr('free')).first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(InfluenceScreen),
@@ -67,7 +68,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap(const InfluenceScreen(initialTab: 1)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حر').first);
+    await tester.tap(find.text(tr('free')).first);
     await tester.pumpAndSettle();
     // عضو ناقص: نفس العقد بتمان أعضاء → ميكانيزم.
     //

@@ -13,15 +13,27 @@ import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/design/tokens.dart' show SheetPalette;
 import 'package:astruct/pile_cap_engine.dart';
 
+/// The nominal maximum aggregate, mm - the project's own input, read on the
+/// aggregate sheet as "nominalMaxMm" (aggregate_engine.dart:412). 20 mm is the
+/// value that sheet carries in its own fixture and the one the cap's clear
+/// distance is checked against here; the engine refuses to design without it.
+const double _nominalMaxAggregateMm = 20.0;
+
 void main() {
   testWidgets('the pile cap, from the engine numbers', (tester) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    const input = PileCapInput(
+    final input = PileCapInput(
       fcu: 30,
       fy: 400,
+      // cl 7-3-3-1 ب checks the clear distance between bars against 1.5 x the
+      // largest aggregate, so the cap needs the project's aggregate size. It
+      // is the project's own input, entered here the way the aggregate sheet
+      // enters it (aggregate_engine's nominalMaxMm); the engine refuses
+      // without it rather than assume one.
+      maxAggregateMm: _nominalMaxAggregateMm,
       lengthMm: 6000,
       widthMm: 2400,
       thicknessMm: 1400,
