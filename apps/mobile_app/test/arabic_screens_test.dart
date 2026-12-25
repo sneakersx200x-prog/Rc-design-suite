@@ -38,6 +38,7 @@ import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
+import 'package:astruct/stairs_screen.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/column_screen.dart';
 
@@ -137,6 +138,7 @@ void main() {
     'footings': const FootingScreen(),
     'walls': const WallsScreen(),
     'pile cap': const PileCapScreen(),
+    'stairs': const StairsScreen(),
   };
 
   for (final e in screens.entries) {

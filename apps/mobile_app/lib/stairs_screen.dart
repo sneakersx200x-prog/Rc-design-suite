@@ -80,7 +80,7 @@ class _StairsScreenState extends State<StairsScreen> {
           ? 'DOES NOT FIT'
           : (detail.refused
                 ? 'NOT DESIGNED'
-                : (detail.passes ? 'CHECKS PASS' : 'REVIEW')),
+                : (detail.passes ? tr('CHECKS PASS') : tr('REVIEW'))),
       stateColor: !l.fits
           ? MColors.fail
           : (detail.refused
@@ -321,7 +321,7 @@ class _StairsScreenState extends State<StairsScreen> {
         value: '${l.totalRisers}',
         source: l.risersPerFlight.isEmpty
             ? 'not arranged'
-            : 'flight by flight: ${l.risersPerFlight.join(' + ')}',
+            : trf('flight by flight: {0}', [l.risersPerFlight.join(' + ')]),
       ),
       SheetValue(
         label: 'Slope',
@@ -351,7 +351,9 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Stair width',
         value: l.widthMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'art. 100 at ${space.unitsPerFloor} units on the floor',
+        source: trf('art. 100 at {0} units on the floor', [
+          '${space.unitsPerFloor}',
+        ]),
       ),
       const SizedBox(height: 14),
       const SectionLabel(
@@ -475,7 +477,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 ),
                 Text(
                   isBuildingCode
-                      ? '${rule.citation} · ${tr('building code')}'
+                      ? '${tr(rule.citation)} · ${tr('building code')}'
                       : '${tr(rule.citation)} · '
                             '${isCode ? tr('code') : tr('practice')}',
                   style: TextStyle(
@@ -490,7 +492,7 @@ class _StairsScreenState extends State<StairsScreen> {
             ),
           ),
           Text(
-            '${rule.value.toStringAsFixed(0)} ${rule.unit}',
+            '${rule.value.toStringAsFixed(0)} ${tr(rule.unit)}',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -529,12 +531,13 @@ class _StairsScreenState extends State<StairsScreen> {
           label: 'Landing beam, designed',
           value: d.landingBeamDesign!.asMm2.toStringAsFixed(0),
           unit: 'mm2',
-          source:
-              '${d.landingBeamDesign!.section}, load '
-              '${d.landingBeamDesign!.loadKnm.toStringAsFixed(1)} kN/m, moment '
-              '${d.landingBeamDesign!.momentKnm.toStringAsFixed(1)} kN.m, '
-              'stirrups phi8@${d.landingBeamDesign!.stirrupSpacingMm.round()} — '
-              'the beam engine, not a guess',
+          source: trf('{0}, load {1} kN/m, moment {2} kN.m, stirrups '
+              'phi8@{3} — the beam engine, not a guess', [
+            d.landingBeamDesign!.section,
+            d.landingBeamDesign!.loadKnm.toStringAsFixed(1),
+            d.landingBeamDesign!.momentKnm.toStringAsFixed(1),
+            '${d.landingBeamDesign!.stirrupSpacingMm.round()}',
+          ]),
           state: d.landingBeamDesign!.passes ? 'OK' : 'CHECK',
           stateColor: d.landingBeamDesign!.passes ? MColors.pass : MColors.fail,
         ),
@@ -546,7 +549,7 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Clear span',
         value: worst.spanMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'goings × going, flight ${worst.index}',
+        source: trf('goings × going, flight {0}', ['${worst.index}']),
       ),
       SheetValue(
         label: 'Effective span',
@@ -624,9 +627,10 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Steel per step',
         value: r.asPerStepMm2.toStringAsFixed(0),
         unit: 'mm2/step',
-        source:
-            'S = going (${(r.goingM * 1000).round()} mm), 1.0 m = width; '
-            'reference p.18-19',
+        source: trf(
+          'S = going ({0} mm), 1.0 m = width; reference p.18-19',
+          ['${(r.goingM * 1000).round()}'],
+        ),
       ),
       SheetValue(
         label: 'Bars per step',
@@ -1040,17 +1044,26 @@ class _StairsScreenState extends State<StairsScreen> {
       state: ok ? 'OK' : 'REVIEW',
       stateColor: ok ? MColors.pass : MColors.review,
       source: ok
-          ? '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
-                '${(rise / 1000).toStringAsFixed(2)} m, which is the storey in '
-                'the building'
-          : 'the height is what is wrong here, not the design: '
-                '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
-                '${(rise / 1000).toStringAsFixed(2)} m and the storey is '
-                '${(storeyMm / 1000).toStringAsFixed(2)} m, so the stair is '
-                '${(diff / 1000).toStringAsFixed(2)} m '
-                '${rise < storeyMm ? 'short of the floor' : 'over the storey'}. '
-                'Set floor to floor to ${storeyMm.round()} mm and the risers '
-                'are counted again from the height',
+          ? trf('{0} risers of {1} mm make {2} m, which is the storey in the '
+                'building', [
+              '${s.risersTotal}',
+              '${s.riserMm.round()}',
+              (rise / 1000).toStringAsFixed(2),
+            ])
+          : trf('the height is what is wrong here, not the design: {0} risers '
+                'of {1} mm make {2} m and the storey is {3} m, so the stair is '
+                '{4} m {5}. Set floor to floor to {6} mm and the risers are '
+                'counted again from the height', [
+              '${s.risersTotal}',
+              '${s.riserMm.round()}',
+              (rise / 1000).toStringAsFixed(2),
+              (storeyMm / 1000).toStringAsFixed(2),
+              (diff / 1000).toStringAsFixed(2),
+              rise < storeyMm
+                  ? tr('short of the floor')
+                  : tr('over the storey'),
+              '${storeyMm.round()}',
+            ]),
     );
   }
 

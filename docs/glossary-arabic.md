@@ -128,9 +128,48 @@ So a clause is «بند 6-8-1-3», a code is «الكود المصري 203/2025�
 | governing panel | البلاطة الحاكمة | |
 | trial, orientation tried | اتجاه اتجرب | |
 
+## The stair sheet
+
+One term per idea, and the same term on every screen that prints it. The
+stair's geometry has its own vocabulary and it is fixed here so the stairs
+sheet, the stair report and the drawings cannot drift apart.
+
+| English | Arabic | note |
+| --- | --- | --- |
+| riser | القائمة | one step's height |
+| risers | القوائم | the count, plural |
+| going | النائمة | one step's depth |
+| goings | النائمات | the count, plural |
+| 2R + T | 2R + T | the comfort rule's own symbols, Latin |
+| slope | الميل | the flight's angle |
+| half landing | البسطة الوسطى | **open**: the user has not settled this word; Egyptian practice says «بسطة» and the qualifier is mine |
+| clear height over the flight | الارتفاع الصافي فوق القلبة | **open**: «الخلوص» is the other candidate; both are used in practice |
+| stair width | عرض السلم | |
+| clear span | البحر الصافي | |
+| effective span | البحر الفعّال | |
+| waist | الشاحط | the inclined slab the steps sit on |
+| waist thickness | سماكة الشاحط | |
+| landing beam | كمرة البسطة | |
+| crank | الكسحة | the bent-up point of a bar |
+| bend diameter | قطر العطفة | |
+| anchorage length | طول التثبيت | the symbol Ld stays Latin |
+| short of the floor | أقل من الأرضية | the stair's rise against the storey |
+| over the storey | أعلى من الدور | |
+| OK / FAIL | سليم / فاشل | the state words the sheets already used |
+| OVER / UNDER | أعلى من الحد / أقل من الحد | a limit the value crosses |
+| IN BAND / OUT | داخل المدى / خارج المدى | the comfort band |
+| LOW | منخفض | |
+| CHECK | تحقق | |
+| REVIEW | مراجعة | the verdict chip, unchanged from the site layout |
+
+The rules table's own labels are translated as labels, not as sentences:
+«القائمة، الأقصى», «القوائم في القلبة الواحدة», «البسطة، بالنائمات».
+
+
 ## Status
 
-The site-layout screen (`layout_screen.dart`, `layout_engine.dart`) is written
-against this glossary. The other modules follow as their reasons are
-translated; until a module is done, its reasons still print English and this
-file does not claim otherwise.
+The site-layout screen (`layout_screen.dart`, `layout_engine.dart`) and the
+stairs sheet (`stairs_screen.dart`, `stair_space.dart`) are written against this
+glossary. The other modules follow as their reasons are translated; until a
+module is done, its reasons still print English and this file does not claim
+otherwise.

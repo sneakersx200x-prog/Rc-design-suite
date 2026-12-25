@@ -934,7 +934,11 @@ class SheetValue extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    label,
+                    // The row's own words go through the dictionary here, once,
+                    // for every sheet that draws a SheetValue: a label, a state
+                    // word and a source line are words on screen, and the call
+                    // sites pass them as literals from engines and consts.
+                    tr(label),
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -979,7 +983,7 @@ class SheetValue extends StatelessWidget {
                     // The state word is a note on the value, not a badge: no box,
                     // no border, just the word in the colour that carries meaning.
                     Text(
-                      state!,
+                      tr(state!),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: ['NotoSansArabic'],
@@ -992,7 +996,7 @@ class SheetValue extends StatelessWidget {
                   ],
                   Expanded(
                     child: Text(
-                      [?source, ?note].join('   '),
+                      [?source, ?note].map(tr).join('   '),
                       // The note carries Arabic like the label above it, so it
                       // needs the same fallback: without it every Arabic note
                       // on every sheet renders as empty boxes.
