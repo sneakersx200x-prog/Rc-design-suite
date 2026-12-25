@@ -160,4 +160,34 @@ void main() {
       expect(legend, isEmpty);
     });
   });
+
+  test(
+    'a screen title names its element, and an unrelated title names none',
+    () {
+      expect(moduleForScreenTitle('الكمرات'), 'beams');
+      expect(moduleForScreenTitle('Beams'), 'beams');
+      expect(moduleForScreenTitle('قواعد الخوازيق'), 'pile caps');
+      // Nothing of the sort: a screen that is not an element must not bend the
+      // ranking toward one.
+      expect(moduleForScreenTitle('الإعدادات'), isNull);
+      expect(moduleForScreenTitle(''), isNull);
+      expect(moduleForScreenTitle(null), isNull);
+    },
+  );
+
+  test('the screen the question was asked from decides a tie', () {
+    // «الغطاء» is a word of every element's guide, so on its own it lands on
+    // the beams step. From the slabs sheet it has to land on the slabs step:
+    // the reader is asking about the slab he is looking at.
+    final plain = searchGuides('الغطاء');
+    expect(plain.hits.first.entry.module, 'beams');
+    for (final hint in ['slabs', 'walls']) {
+      final biased = searchGuides('الغطاء', moduleHint: hint);
+      expect(biased.hits.first.entry.module, hint);
+    }
+    // And it does not invent a hit: an element with no such word keeps the
+    // answer the question earned.
+    final columns = searchGuides('الغطاء', moduleHint: 'columns');
+    expect(columns.hits.first.entry.module, 'beams');
+  });
 }

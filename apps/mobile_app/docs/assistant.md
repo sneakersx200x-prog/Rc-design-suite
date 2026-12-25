@@ -71,6 +71,24 @@ about reading it as one: the reference speaks for itself. The online model is
 given the same word in its grounding, so it says the same thing rather than
 guessing.
 
+**The number itself is printed only when the page was read.** A number on this
+screen is read as "we checked this", and an engineer who quotes an unread clause
+to a reviewer is the defect the rule exists to prevent. So a step whose clause
+is pending, printed, a sheet cell, absent or unlisted shows the step and says
+why it carries no number, in one line, before the guide's own paragraph - which
+may quote the number, and the line above it says that is the guide speaking.
+The online grounding follows the same rule, so the model never receives a
+number the app withheld.
+
+## The screen the question was asked from
+
+The assistant is opened while the reader is standing on a sheet, and "why did
+this fail" is about what is on that sheet. `moduleForScreenTitle` maps the
+screen's title to its element, and that element's steps win a tie in the
+ranking. It only decides a tie: a word that belongs to another element's guide
+still reaches that element, and a screen that is not an element (settings,
+reports, projects) bends nothing.
+
 ## A report is a file, not a request
 
 The app is offline, so `بلغ عن مشكلة` in every sheet's top bar saves a report and

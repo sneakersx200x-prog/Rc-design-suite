@@ -11,7 +11,11 @@ import '../l10n.dart';
 import 'assistant_screen.dart';
 
 class AssistantAction extends StatelessWidget {
-  const AssistantAction({super.key, this.initialQuestion});
+  const AssistantAction({super.key, this.initialQuestion, this.screenTitle});
+
+  /// The title of the screen the button sits in, so the page can say which
+  /// element it is answering about and rank that element's guide first.
+  final String? screenTitle;
 
   /// A question to run on open, for a field's own "إيه ده؟" button.
   final String? initialQuestion;
@@ -23,7 +27,10 @@ class AssistantAction extends StatelessWidget {
       icon: const Icon(Icons.help_outline, size: 20),
       onPressed: () => Navigator.of(context).push(
         appRoute<void>(
-          (_) => AssistantScreen(initialQuestion: initialQuestion),
+          (_) => AssistantScreen(
+            initialQuestion: initialQuestion,
+            screenTitle: screenTitle,
+          ),
         ),
       ),
     );

@@ -1390,7 +1390,7 @@ const Map<String, String> _ar = {
   'Capacity at that size  P cap': 'القدرة عند هذا المقاس  P cap',
   'Leave a field as it is and the engine\\\'s own value stands. Type one and it replaces the engine\\\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.': 'اترك الحقل كما هو فيسري رقم المحرك. وإذا كتبت فيه حلا محله في هذا السطر: السعات والحديد والاستغلال تحسب على رقمك.',
   'STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED':
-      'تحقق توافق الانفعالات  غير متحقق منه',
+      'تحقق توافق الانفعالات: غير متحقق منه',
   'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, shown with the cell it came from, and nothing here was worked out by the app.': 'التطبيق لا يملك حساب قاعدة مشتركة خاصا به. كل رقم في هذه الشاشة قيمة خزنها ملفه، معروضة مع الخلية التي جاءت منها، ولا شيء هنا حسبه التطبيق.',
   'C4 his status, B5 his verdict line, exactly as his sheet writes them':
       'C4 حالته، وB5 سطر حكمه، كما يكتبهما الشيت حرفيا',

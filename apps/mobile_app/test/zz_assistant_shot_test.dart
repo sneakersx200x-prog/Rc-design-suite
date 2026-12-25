@@ -101,7 +101,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       _framed(
-        const AssistantScreen(initialQuestion: 'ليه البلاطة فشلت في القص'),
+        const AssistantScreen(
+          initialQuestion: 'ليه البلاطة فشلت في القص',
+          screenTitle: 'البلاطات',
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -110,6 +113,29 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _shot(tester, 'assistant-answer');
+  });
+
+  // The other half of the same rule: a clause that was read is printed with
+  // its number, and the two shots sit side by side so the difference is
+  // visible rather than argued.
+  testWidgets('the assistant prints a clause that was read', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _framed(
+        const AssistantScreen(
+          initialQuestion: 'الحد الأدنى للتسليح',
+          screenTitle: 'البلاطات',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 400)),
+    );
+    await tester.pumpAndSettle();
+    await _shot(tester, 'assistant-clause-read');
   });
 
   testWidgets('the assistant when it does not know', (tester) async {

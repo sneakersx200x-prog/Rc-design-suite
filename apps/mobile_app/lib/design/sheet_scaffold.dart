@@ -173,7 +173,7 @@ class SheetScaffold extends StatelessWidget {
                       // forgets them cannot exist.
                       actions: [
                         ...?actions,
-                        const AssistantAction(),
+                        AssistantAction(screenTitle: title),
                         FeedbackAction(screen: title, subtitle: subtitle),
                       ],
                     ),

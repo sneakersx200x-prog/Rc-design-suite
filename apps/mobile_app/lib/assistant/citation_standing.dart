@@ -78,6 +78,26 @@ String? clauseNumber(String ref) {
   return m?.group(0);
 }
 
+/// The clause as a card prints it: the reference, not the description the
+/// register sometimes stores beside it. «4-2-2-1-4-أ (لو q_u عدّى …)» is
+/// printed as «4-2-2-1-4-أ», because the line beside a step is a citation, not
+/// a paragraph. A reference with no clause-shaped head is printed whole.
+String clauseRefLabel(String ref) {
+  final t = ref.trim();
+  final m = RegExp(r'^[\[\(]?[0-9٠-٩]+(?:-[0-9٠-٩]+)*(?:-[ء-ي])?[\]\)]?')
+      .firstMatch(t);
+  return m?.group(0) ?? t;
+}
+
+/// The page as the register holds it, with the word for "page" only when it
+/// does not already carry one. Half the register writes «ص.4-66» and half
+/// writes «4-66», and printing «ص ص.4-66» is the kind of detail that makes a
+/// reader stop trusting the line it sits in.
+String pageLabel(String page) {
+  final p = page.trim();
+  return p.startsWith('ص') ? p : 'ص $p';
+}
+
 /// The standing in the reader's words. Null when there is nothing to say,
 /// which is the case for a table or a figure: the reference speaks for itself.
 String? standingNote(CitationStanding standing, {required bool arabic}) =>
@@ -102,6 +122,44 @@ String? standingNote(CitationStanding standing, {required bool arabic}) =>
             : 'not in the register of read clauses',
       CitationStanding.notAClause => null,
     };
+
+/// Why a card prints no clause number, in the reader's words.
+///
+/// The card prints a number only when the page was read, so this line is what
+/// stands in its place. It says which kind of unread reference it is: an index
+/// entry, a cell in his sheet, a clause that is not in the 2025 copy. One
+/// sentence, because a card that carries three lines of apology is a card the
+/// reader scrolls past.
+String withheldClauseLine(
+  CitationStanding standing, {
+  required bool arabic,
+}) => switch (standing) {
+  CitationStanding.workbook =>
+    arabic
+        ? 'مفيش رقم بند هنا: الخطوة دي بتشاور على خانة في الشيت، مش على بند من الكود.'
+        : 'No clause number here: this step points at a cell in the sheet, not at a clause.',
+  CitationStanding.absent =>
+    arabic
+        ? 'مفيش رقم بند هنا: البند ده مش مطبوع في نسخة ٢٠٢٥.'
+        : 'No clause number here: the clause is not printed in the 2025 copy.',
+  CitationStanding.printed =>
+    arabic
+        ? 'مفيش رقم بند هنا: ده رقم مطبوع، ومحدش قراه كبند.'
+        : 'No clause number here: a printed number, not a clause anybody read.',
+  CitationStanding.pending =>
+    arabic
+        ? 'مفيش رقم بند هنا: الإحالة دي من الفهرس، ولسه ماتقرتش على الصفحة.'
+        : 'No clause number here: it comes from the index and has not been read on the page.',
+  _ => arabic ? 'مفيش رقم بند هنا: الإحالة دي لسه ماتحققتش على الصفحة.' : 'No clause number here: the reference has not been checked on the page.',
+};
+
+/// Said only when the guide's own paragraph quotes the same number the card
+/// withheld: without it the reader meets a number below a line that says there
+/// is none, and concludes the app is careless rather than careful.
+String guideQuotesNumberLine({required bool arabic}) => arabic
+    ? 'ولو كلام الجايد تحت فيه رقم، ده كلام الجايد نفسه، مش مرجع متحقق.'
+    : "Where the guide's own paragraph below quotes a number, that is the guide "
+          'speaking, not a checked citation.';
 
 /// The one word the online model is given, so it can say the same thing. Kept
 /// short: the model is told what the standing is, not asked to judge it.

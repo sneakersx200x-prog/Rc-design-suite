@@ -29,7 +29,17 @@ import 'online/online_store.dart';
 import 'symbol_legend.dart';
 
 class AssistantScreen extends StatefulWidget {
-  const AssistantScreen({super.key, this.initialQuestion, this.onlineStore});
+  const AssistantScreen({
+    super.key,
+    this.initialQuestion,
+    this.onlineStore,
+    this.screenTitle,
+  });
+
+  /// The title of the screen this page was opened from, when it was opened from
+  /// one. It names the element the question is about and tilts the search
+  /// toward that element's guide; null when it was opened from the menu.
+  final String? screenTitle;
 
   /// A test's own online settings; the app reads the phone's folder.
   final OnlineStore? onlineStore;
@@ -132,9 +142,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
       // ranked highest, which is the same order the screen shows.
       grounding: [
         for (final hit in (answer?.hits ?? const <KbHit>[]).take(3))
+          // The same rule as the screen: a clause number only when it was
+          // read. An unread one is described, not numbered, so the model
+          // cannot hand back a number we never checked.
           '${hit.entry.moduleAr} ${hit.entry.n} — ${hit.entry.title}: '
               '${hit.entry.check}'
-              '${hit.entry.firstClause == null ? '' : ' (بند ${hit.entry.firstClause!.ref} ص ${hit.entry.firstClause!.page} — ${standingForPrompt(standingOf(hit.entry.firstClause!.ref))})'}',
+              '${hit.entry.firstClause == null ? '' : ' (${standingOf(hit.entry.firstClause!.ref) == CitationStanding.verified ? 'بند ${hit.entry.firstClause!.ref} ص ${hit.entry.firstClause!.page} — ${standingForPrompt(standingOf(hit.entry.firstClause!.ref))}' : 'بند غير مقروء — ${standingForPrompt(standingOf(hit.entry.firstClause!.ref))}'})'}',
       ],
     );
 
@@ -205,10 +218,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
     }
   }
 
+  /// The element the reader is standing on, if any.
+  String? get _moduleHint => moduleForScreenTitle(widget.screenTitle);
+
   Future<void> _run(String question) async {
     final id = ++_asked;
     setState(() => _busy = true);
-    final answer = await askGuides(question);
+    final answer = await askGuides(question, moduleHint: _moduleHint);
     if (!mounted || id != _asked) return;
     setState(() {
       _answer = answer;
@@ -254,6 +270,24 @@ class _AssistantScreenState extends State<AssistantScreen> {
           ),
           style: style(10, muted),
         ),
+        if (_moduleHint != null) ...[
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(Icons.my_location, size: 12, color: scheme.primary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: guideText(
+                  t(
+                    'Answering about this screen: ${widget.screenTitle}',
+                    'بجاوب على شاشة ${widget.screenTitle}',
+                  ),
+                  style(10, scheme.primary, weight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         TextField(
           controller: _text,
@@ -534,6 +568,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final e = hit.entry;
     final clause = e.firstClause;
     final ar = AppState.instance.language == 'ar';
+    // The guide's own paragraph sometimes quotes the number the card withheld.
+    // The card says so, rather than leaving the reader to find the number under
+    // a line that says there is none.
+    final quotesInNote =
+        clause != null &&
+        e.note != null &&
+        e.note!.contains(clauseRefLabel(clause.ref));
     // The step's own numbers first - the guide labels those explicitly - then
     // the names the guide writes beside a symbol in its sentences. A symbol the
     // numbers already named is not named twice.
@@ -581,6 +622,81 @@ class _AssistantScreenState extends State<AssistantScreen> {
           ),
           const SizedBox(height: 5),
           guideText(plain(e.check), style(12.5, scheme.onSurface)),
+          // A clause number is printed only when the page it names has been
+          // read. The register knows which ones were read and which are only
+          // index entries, and a number on this screen is read as "we checked
+          // this": an engineer who quotes an unread clause to a reviewer is the
+          // defect this rule exists to prevent. The step is still shown; the
+          // number is not.
+          if (clause != null &&
+              standingOf(clause.ref) == CitationStanding.verified) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: guideText(
+                t(
+                  'Clause ${clauseRefLabel(clause.ref)} · ${pageLabel(clause.page)}',
+                  'البند ${clauseRefLabel(clause.ref)} · ${pageLabel(clause.page)}',
+                ),
+                style(10, scheme.primary, weight: FontWeight.w700),
+              ),
+            ),
+            // Whether that clause was read on the page or is only an index
+            // entry, said beside the citation and in the register's own words.
+            // An answer that prints both with the same confidence teaches the
+            // engineer to trust the wrong one.
+            if (standingNote(standingOf(clause.ref), arabic: ar) != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: guideText(
+                  standingNote(standingOf(clause.ref), arabic: ar)!,
+                  style(
+                    9.5,
+                    standingOf(clause.ref) == CitationStanding.verified
+                        ? scheme.primary
+                        : scheme.error,
+                  ),
+                ),
+              ),
+          ] else if (clause != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  guideText(
+                    withheldClauseLine(standingOf(clause.ref), arabic: ar),
+                    style(10, scheme.error),
+                  ),
+                  if (quotesInNote)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: guideText(
+                        guideQuotesNumberLine(arabic: ar),
+                        style(9.5, scheme.error),
+                      ),
+                    ),
+                  if (standingNote(standingOf(clause.ref), arabic: ar) != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: guideText(
+                        standingNote(standingOf(clause.ref), arabic: ar)!,
+                        style(9.5, scheme.error),
+                      ),
+                    ),
+                ],
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: guideText(
+                t(
+                  'No clause: the guide carries none for this step',
+                  'مفيش بند: الجايد مابيحملش بند للخطوة دي',
+                ),
+                style(10, muted),
+              ),
+            ),
           if (e.cell != null)
             Padding(
               padding: const EdgeInsets.only(top: 3),
@@ -604,45 +720,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       child: guideText(line, style(12, muted)),
                     ),
                 ],
-              ),
-            ),
-          if (clause != null) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: guideText(
-                t(
-                  'Clause ${clause.ref} · page ${clause.page}',
-                  'البند ${clause.ref} · ص ${clause.page}',
-                ),
-                style(10, scheme.primary, weight: FontWeight.w700),
-              ),
-            ),
-            // Whether that clause was read on the page or is only an index
-            // entry, said beside the citation and in the register's own words.
-            // An answer that prints both with the same confidence teaches the
-            // engineer to trust the wrong one.
-            if (standingNote(standingOf(clause.ref), arabic: ar) != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: guideText(
-                  standingNote(standingOf(clause.ref), arabic: ar)!,
-                  style(
-                    9.5,
-                    standingOf(clause.ref) == CitationStanding.verified
-                        ? scheme.primary
-                        : scheme.error,
-                  ),
-                ),
-              ),
-          ] else
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: guideText(
-                t(
-                  'No clause: the guide carries none for this step',
-                  'مفيش بند: الجايد مابيحملش بند للخطوة دي',
-                ),
-                style(10, muted),
               ),
             ),
           if (legend.isNotEmpty)

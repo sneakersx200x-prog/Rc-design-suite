@@ -325,6 +325,7 @@ const Map<String, String> kCitationStanding = {
   '7-3-3-1': 'verified',
   '7-3-3-2': 'verified',
   '7-3-7-1': 'absent',
+  '8-1-1': 'pending',
   '8-1-2': 'verified',
   '8-1-2-6': 'old edition',
   '8-4-1': 'verified',

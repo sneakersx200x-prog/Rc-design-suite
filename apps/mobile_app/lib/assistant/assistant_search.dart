@@ -55,15 +55,15 @@ class KbAnswer {
 }
 
 /// Ask the guides. Runs off the main isolate where the platform has isolates.
-Future<KbAnswer> askGuides(String question) async {
+Future<KbAnswer> askGuides(String question, {String? moduleHint}) async {
   final q = question.trim();
   if (q.isEmpty) return KbAnswer(question: q, hits: const []);
-  if (kIsWeb) return searchGuides(q);
-  return Isolate.run(() => searchGuides(q));
+  if (kIsWeb) return searchGuides(q, moduleHint: moduleHint);
+  return Isolate.run(() => searchGuides(q, moduleHint: moduleHint));
 }
 
 /// The search itself: pure, synchronous, and the only thing a test needs.
-KbAnswer searchGuides(String question, {int limit = 8}) {
+KbAnswer searchGuides(String question, {int limit = 8, String? moduleHint}) {
   final words = tokens(question);
   final clause = clauseReference(question);
   if (words.isEmpty && clause == null) {
@@ -101,6 +101,13 @@ KbAnswer searchGuides(String question, {int limit = 8}) {
         }
       }
     }
+    // The screen the question was asked from, not the question alone: the
+    // reader is standing on the beams sheet and asking "why did it fail", and
+    // "it" is the beam. A step of that element wins the tie, and a step of
+    // another element is not thrown out: a question can be about a neighbour.
+    if (score > 0 && moduleHint != null && entry.module == moduleHint) {
+      score *= _screenBias;
+    }
     if (score > 0) scored.add(KbHit(entry, score, matched));
   }
 
@@ -122,6 +129,11 @@ KbAnswer searchGuides(String question, {int limit = 8}) {
 /// One word in a title is worth this much. Tuned on the guide data, not on a
 /// feeling: a question with two ordinary words still reaches its step.
 const double _floor = 1.4;
+
+/// What the step of the screen the reader is standing on is worth against the
+/// same words in another element's guide. Enough to decide a tie, not enough to
+/// answer a question that the other element answers better.
+const double _screenBias = 1.6;
 
 class _Field {
   const _Field(this.words, this.weight);

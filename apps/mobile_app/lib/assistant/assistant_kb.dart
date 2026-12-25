@@ -253,6 +253,25 @@ const Map<String, String> kAssistantModules = {
   'walls': 'الحوائط',
 };
 
+/// The module a screen is about, from that screen's own title.
+///
+/// The assistant is opened while the reader is standing on a screen, and the
+/// question "why did this fail" is about that screen. A title that is none of
+/// the modules returns null: a screen that is not an element must not bend the
+/// ranking toward an element it has nothing to do with.
+String? moduleForScreenTitle(String? title) {
+  final t = (title ?? '').trim();
+  if (t.isEmpty) return null;
+  for (final e in kAssistantModules.entries) {
+    if (t.toLowerCase() == e.key || t == e.value) return e.key;
+  }
+  // The bar's title is the element's name, sometimes with the tab after it.
+  for (final e in kAssistantModules.entries) {
+    if (t.startsWith(e.value)) return e.key;
+  }
+  return null;
+}
+
 /// Every step of every guide. Built once, on first use: the guides are const
 /// lists, but the flattened copy is not, and rebuilding it per keystroke is
 /// work on the frame the reader is typing into.

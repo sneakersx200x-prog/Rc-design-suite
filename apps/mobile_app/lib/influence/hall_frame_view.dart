@@ -142,8 +142,8 @@ class _HallFrameViewState extends State<HallFrameView> {
       phiTieMm: 8,
       bMinMm: colMm,
     );
-    // كانات الوصلة: A_st (٦-٦٣-أ/ب) — الغطا ٤٠ مم وقطر الكانة ٨ مم، فالقلب
-    // (العمود − ٢×(غطا + قطر الكانة)) على كل جانب.
+    // كانات الوصلة: A_st (٦-٦٣-أ/ب) — الغطاء ٤٠ مم وقطر الكانة ٨ مم، فالقلب
+    // (العمود − ٢×(غطاء + قطر الكانة)) على كل جانب.
     const coverMm = 40.0;
     const tieDiaMm = 8.0;
     final coreMm = colMm - 2 * (coverMm + tieDiaMm);
