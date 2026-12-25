@@ -36,6 +36,8 @@ class Kpi {
     required this.value,
     required this.unit,
     this.rate,
+    this.countEn,
+    this.countAr,
     this.share,
     required this.colour,
     required this.icon,
@@ -47,6 +49,10 @@ class Kpi {
   final String? value;
   final String unit;
   final String? rate;
+
+  /// What the figure was counted from, in words: the elements behind it, in
+  /// the two languages the page is read in.
+  final String? countEn, countAr;
 
   /// The composition bar's fill, 0..1. Null draws no bar.
   final double? share;
@@ -67,6 +73,8 @@ class ResultsData {
     this.padWidthM,
     this.padThicknessM,
     this.steelByElement = const [],
+    this.elementCountEn = '',
+    this.elementCountAr = '',
     this.factsConcreteRate,
     this.factsSteelRate,
   });
@@ -81,6 +89,10 @@ class ResultsData {
   /// because the section shows one footing under one column.
   final double? padWidthM, padThicknessM;
 
+
+  /// How many elements each family of the schedule stands for, so a tile can
+  /// say what its figure was counted from.
+  final String elementCountEn, elementCountAr;
 
   /// The steel per element kind, kg: the schedule's own families, so the chart
   /// and the table beside it are the same numbers read two ways.
@@ -180,10 +192,21 @@ class ResultsData {
       'gravel': (DeckDark.teal, Icons.landscape_outlined, 'Gravel / dolomite', 'زلط / دولوميت'),
       'brick': (DeckDark.rose, Icons.grid_view_outlined, 'Bricks', 'طوب'),
     };
+    final countEn = _counts(scheduleSet, false);
+    final countAr = _counts(scheduleSet, true);
     final kpis = <Kpi>[
       for (final t in board?.tiles ?? const <QuantityTile>[])
         if (look[t.key] != null)
           Kpi(
+            // The count goes on the two tiles that are the structure's own; the
+            // others are the mix and the brickwork, whose count is the same set
+            // of elements and would only repeat it.
+            countEn: t.key == 'concrete' || t.key == 'steel'
+                ? countEn
+                : null,
+            countAr: t.key == 'concrete' || t.key == 'steel'
+                ? countAr
+                : null,
             label: isArabic ? look[t.key]!.$4 : look[t.key]!.$3,
             value: t.value == null ? null : _grouped(t.value!, t.key),
             unit: isArabic ? _unitAr(t.unit) : _unitEn(t.unit),
@@ -278,6 +301,8 @@ class ResultsData {
       padThicknessM: design.isEmpty
           ? null
           : design.map((r) => r.thicknessMm / 1000).reduce((a, b) => a > b ? a : b),
+      elementCountEn: countEn,
+      elementCountAr: countAr,
       steelByElement: [
         for (final e in <(String, String, List<ElementSchedule>)>[
           ('Slabs', 'بلاطات', scheduleSet?.slabs ?? const <ElementSchedule>[]),
@@ -563,6 +588,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
                             label: isArabic ? 'البلاطة' : 'Slab',
                             value:
                                 '${(data.plan.slabThicknessM * 1000).round()} mm',
+                            muted: muted,
+                            ink: ink,
+                          ),
+                          _FigureRow(
+                            label: isArabic ? 'الكمرة' : 'Beam',
+                            value: '${(data.plan.beamWidthM * 1000).round()} × '
+                                '${(data.plan.beamDepthM * 1000).round()} mm',
                             muted: muted,
                             ink: ink,
                           ),
@@ -960,9 +992,13 @@ class _Tile extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            kpi.rate ?? (isArabic ? 'مفيش مصدر للنسبة' : 'no rate source'),
-            textDirection: kpi.rate == null ? null : TextDirection.ltr,
-            maxLines: 1,
+            (isArabic ? kpi.countAr : kpi.countEn) ??
+                kpi.rate ??
+                (isArabic ? 'مفيش مصدر للنسبة' : 'no rate source'),
+            textDirection: (isArabic ? kpi.countAr : kpi.countEn) != null
+                ? null
+                : (kpi.rate == null ? null : TextDirection.ltr),
+            maxLines: (isArabic ? kpi.countAr : kpi.countEn) != null ? 2 : 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: 'Manrope',
@@ -1098,6 +1134,26 @@ class _PlanPainter extends CustomPainter {
           panel++;
           final r = Rect.fromPoints(p(x, y), p(x + dx, y + dy)).deflate(1.5);
           canvas.drawRect(r, Paint()..color = surfaceTone);
+          // The hatch: a plan hatches its slab so the panel reads as concrete
+          // and not as an empty box.
+          canvas.save();
+          canvas.clipRect(r);
+          final hatch = Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.6
+            ..color = ink.withValues(alpha: 0.12);
+          for (var hx = r.left - r.height; hx < r.right; hx += 7) {
+            canvas.drawLine(
+              Offset(hx, r.bottom),
+              Offset(hx + r.height, r.top),
+              hatch,
+            );
+          }
+          canvas.restore();
+          canvas.drawRect(r, Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.8
+            ..color = ink.withValues(alpha: 0.25));
           text('S$panel', r.center, 8.5, ink.withValues(alpha: 0.75),
               fw: FontWeight.w600);
           x += dx;
@@ -1160,6 +1216,16 @@ class _PlanPainter extends CustomPainter {
         if (i < ySpans.length) y += ySpans[i];
       }
     }
+
+    // The member sizes on the drawing: one beam each way and one column, so a
+    // reader can size a member without opening the schedule.
+    // One beam, named on the member itself: the deck writes the size once, on a
+    // representative beam, and leaves the drawing's other lines clean.
+    if (beams) {
+      text('250 × 500', Offset(p(w * 0.30, 0).dx, p(0, 0).dy - 5), 6.5, accent);
+    }
+    // The ground level the floor sits on, under the drawing's left corner.
+    text('GL ±0.00', Offset(p(0, h).dx - 8, oy + h * s + 27), 6.5, faint);
 
     // The grid letters and numbers: A, B, C along the top edge of the drawing
     // and 1, 2, 3 down its left, so a bay can be named the way a drawing names
@@ -1429,6 +1495,19 @@ class _BandPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BandPainter old) => old.value != value;
+}
+
+/// What the concrete and steel tiles were counted from: the schedule's own
+/// families and how many elements each stands for.
+String _counts(ScheduleSet? set, bool arabic) {
+  if (set == null) return '';
+  String one(String en, String ar, int n) => '$n ${arabic ? ar : en}';
+  return [
+    if (set.slabs.isNotEmpty) one('slabs', 'بلاطات', set.slabs.length),
+    if (set.beams.isNotEmpty) one('beams', 'كمرات', set.beams.length),
+    if (set.columns.isNotEmpty) one('columns', 'أعمدة', set.columns.length),
+    if (set.footings.isNotEmpty) one('footings', 'قواعد', set.footings.length),
+  ].join(' · ');
 }
 
 /// The steel tile's two rates, which the deck prints side by side: kg per cubic
@@ -2411,6 +2490,24 @@ class _ElevationPainter extends CustomPainter {
         Rect.fromLTWH(left, yTop, frameW, slabPx),
         blue,
       );
+      // The slab's thickness, written on the band itself.
+      if (slabPx >= 6) {
+        text(
+          '${(slabM * 1000).round()}',
+          Offset(left + frameW / 2, yTop + slabPx / 2),
+          5.5,
+          ink.withValues(alpha: 0.85),
+          centre: true,
+        );
+      }
+      // The storey's height, written inside the storey beside the section.
+      text(
+        'h ${storeyM.toStringAsFixed(2)}',
+        Offset(left + frameW / 2, (yTop + yBottom) / 2),
+        6.5,
+        accent,
+        centre: true,
+      );
       // The storey's own height, on a dimension line at the section's left.
       final dimX = left - 16;
       canvas.drawLine(Offset(dimX, yTop), Offset(dimX, yBottom), blue);
@@ -2447,6 +2544,16 @@ class _ElevationPainter extends CustomPainter {
       );
       canvas.drawRect(r, inkFill);
       canvas.drawRect(r, blue);
+      // Each pad carries its own size under it.
+      if (padWidthM != null) {
+        text(
+          '${padWidthM!.toStringAsFixed(2)} × ${padThicknessM!.toStringAsFixed(2)}',
+          Offset(cx, ground + padH + 3),
+          5.5,
+          faint,
+          centre: true,
+        );
+      }
     }
     if (padWidthM != null) {
       text(
