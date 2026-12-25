@@ -21,6 +21,7 @@ import '../guide_numbers.dart' show GuideNumber;
 import '../guide_steps.dart' show guideText, plain;
 import 'assistant_kb.dart';
 import 'assistant_search.dart';
+import 'symbol_legend.dart';
 
 class AssistantScreen extends StatefulWidget {
   const AssistantScreen({super.key, this.initialQuestion});
@@ -287,6 +288,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
   ) {
     final e = hit.entry;
     final clause = e.firstClause;
+    // The step's own numbers first - the guide labels those explicitly - then
+    // the names the guide writes beside a symbol in its sentences. A symbol the
+    // numbers already named is not named twice.
+    final legend = <SymbolName>[
+      for (final n in _labelled(e.numbers)) SymbolName(n.value, n.label),
+      for (final l in legendOf(e))
+        if (!_labelled(e.numbers).any((n) => n.value.trim() == l.symbol)) l,
+    ];
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
@@ -373,7 +382,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 style(10, muted),
               ),
             ),
-          if (e.numbers.isNotEmpty)
+          if (legend.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 7),
               child: Column(
@@ -384,11 +393,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     style: style(9, muted, weight: FontWeight.w700),
                   ),
                   const SizedBox(height: 3),
-                  for (final n in _labelled(e.numbers))
+                  for (final l in legend)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
                       child: guideText(
-                        '${n.value} — ${n.label}',
+                        '${l.symbol} — ${l.name}',
                         style(11, scheme.onSurface),
                       ),
                     ),

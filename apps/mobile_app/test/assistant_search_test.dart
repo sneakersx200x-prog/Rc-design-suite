@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/assistant/assistant_kb.dart';
 import 'package:astruct/assistant/assistant_search.dart';
+import 'package:astruct/assistant/symbol_legend.dart';
 
 // The assistant's two promises, tested where they can actually fail:
 //
@@ -100,5 +101,63 @@ void main() {
   test('an empty question is not a search', () {
     expect(searchGuides('').found, isFalse);
     expect(searchGuides('   ').found, isFalse);
+  });
+
+  // The legend is the only place the assistant explains a symbol, and it is
+  // allowed to say nothing. These cases are the rule he set: a name that sits
+  // immediately before the symbol, no stop word between them, no second opinion
+  // when the guides disagree, and silence when there is no name.
+  group('a symbol is named only when the guide names it', () {
+    KbEntry entry({
+      String title = '',
+      String check = '',
+      String? cell,
+      String? note,
+    }) => KbEntry(
+      module: 'slabs',
+      moduleAr: 'البلاطات',
+      id: 'T-1',
+      n: '1',
+      title: title,
+      check: check,
+      cell: cell,
+      note: note,
+      clauses: const [],
+      status: 'inApp',
+    );
+
+    test('an Arabic name right before the symbol is taken', () {
+      final legend = legendOf(
+        entry(cell: 'إجهاد القص q_u', note: 'مقاومة القص q_cu'),
+      );
+      expect([
+        for (final l in legend) '${l.symbol}=${l.name}',
+      ], containsAll(['q_u=إجهاد القص', 'q_cu=مقاومة القص']));
+    });
+
+    test('a stop word between the name and the symbol leaves it unnamed', () {
+      final legend = legendOf(entry(note: 'لو q_u عدّى الحد'));
+      expect(legend, isEmpty);
+    });
+
+    test('one word before the symbol is not a name', () {
+      final legend = legendOf(entry(note: 'احسب q_u من المعادلة'));
+      expect(legend, isEmpty);
+    });
+
+    test(
+      'a symbol the guides name two ways is dropped, not picked between',
+      () {
+        final legend = legendOf(
+          entry(cell: 'إجهاد القص q_u', note: 'قوة القص q_u'),
+        );
+        expect(legend.where((l) => l.symbol == 'q_u'), isEmpty);
+      },
+    );
+
+    test('an English word is not a symbol', () {
+      final legend = legendOf(entry(note: 'البلاطة المصمتة concrete slab'));
+      expect(legend, isEmpty);
+    });
   });
 }
