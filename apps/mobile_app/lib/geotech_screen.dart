@@ -2053,9 +2053,7 @@ class _RefusalCard extends StatelessWidget {
                 : noFounding
                 ? tr('The founding level is not entered')
                 : noLayer
-                ? (isArabic
-                      ? 'مفيش طبقة عند منسوب التأسيس'
-                      : 'No layer at the founding level')
+                ? tr('No layer at the founding level')
                 : tr(
                     'The layers are still the sample - edit a layer or add '
                     'your borehole',
