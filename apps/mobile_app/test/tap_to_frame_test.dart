@@ -1,8 +1,10 @@
-// The interval a thumb feels: pointer up to the first frame that looks different.
+// The interval a thumb feels, in two parts: the frame that answers the tap, and
+// the frame that actually applies the switch.
 //
 // Not a paint time. A tap that changes nothing visible for a second reads as a
-// hang even when the app is working, and that is what he describes: "it does
-// change, but after a while".
+// hang even when the app is working - "it does change, but after a while" - and
+// a palette swap that rebuilds every route is the reason the second frame is
+// long.
 
 import 'dart:io';
 
@@ -66,20 +68,12 @@ Widget root(Widget home) {
   );
 }
 
-/// Everything visible, as one string: what the reader can tell apart.
 String visible(WidgetTester tester) {
   final texts = tester
       .widgetList<Text>(find.byType(Text))
       .map((t) => t.data ?? '')
       .join('|');
-  // The brightness the tree is actually painting in: a theme tap changes no
-  // words, so the words alone would never show it.
-  final brightness = find.byType(SettingsScreen).evaluate().isEmpty
-      ? ''
-      : Theme.of(tester.element(find.byType(SettingsScreen).first))
-            .brightness
-            .name;
-  return '${AppState.instance.language}/$brightness/$texts';
+  return '${AppState.instance.language}/${AppState.instance.themeMode}/$texts';
 }
 
 void main() {
@@ -101,7 +95,7 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  testWidgets('tap to first different frame, language and theme', (
+  testWidgets('tap to visible, then the frame that applies the switch', (
     tester,
   ) async {
     await tester.runAsync(() async {
@@ -117,50 +111,76 @@ void main() {
     nav.push(appRoute<void>((_) => const SettingsScreen()));
     await tester.pumpAndSettle();
 
-    Future<void> measure(String label, String text) async {
+    Future<void> measure(
+      String label,
+      String text,
+      String Function() applied,
+    ) async {
       final finder = find.text(text);
-      if (finder.evaluate().isEmpty) {
-        _say('MISSING $label ($text)');
-        return;
-      }
-      final before = visible(tester);
+      expect(finder, findsWidgets, reason: label);
+      final beforeVisible = visible(tester);
+      final beforeApplied = applied();
 
       var rebuilt = 0;
-      final kinds = <String, int>{};
       debugOnRebuildDirtyWidget = (element, builtOnce) {
         rebuilt++;
-        final name = element.widget.runtimeType.toString();
-        kinds[name] = (kinds[name] ?? 0) + 1;
       };
 
       final sw = Stopwatch()..start();
       await tester.tap(finder.first, warnIfMissed: false);
       final tapCost = sw.elapsedMicroseconds;
-      var frames = 0;
-      final frameCosts = <int>[];
-      while (frames < 60) {
+
+      // Frame 1: what the thumb sees first.
+      var f1 = Stopwatch()..start();
+      await tester.pump();
+      f1.stop();
+      final rebuiltAfterFirst = rebuilt;
+      final sawChange = visible(tester) != beforeVisible;
+      expect(sawChange, isTrue, reason: '$label must answer on its tap frame');
+
+      // Frames 2..n: until the switch has actually been applied.
+      var frames = 1;
+      var applyCost = 0;
+      var applyRebuilt = 0;
+      while (frames < 30) {
+        final before = rebuilt;
         final f = Stopwatch()..start();
         await tester.pump();
         f.stop();
-        frameCosts.add(f.elapsedMicroseconds);
         frames++;
-        if (visible(tester) != before) break;
+        if (applied() != beforeApplied) {
+          applyCost = f.elapsedMicroseconds;
+          applyRebuilt = rebuilt - before;
+          break;
+        }
       }
       sw.stop();
       debugOnRebuildDirtyWidget = null;
+      expect(applied(), isNot(beforeApplied), reason: label);
 
       _say(
         '$label tap_ms=${(tapCost / 1000).toStringAsFixed(1)}'
-        ' frames_to_visible=$frames'
-        ' total_ms=${(sw.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
-        ' widgets_rebuilt=$rebuilt'
-        ' frame_costs=${frameCosts.map((f) => (f / 1000).toStringAsFixed(0)).join(",")}',
+        ' first_frame_ms=${(f1.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
+        ' first_frame_rebuilt=$rebuiltAfterFirst'
+        ' visible_on_first=$sawChange'
+        ' frames_to_apply=$frames'
+        ' apply_frame_ms=${(applyCost / 1000).toStringAsFixed(1)}'
+        ' apply_rebuilt=$applyRebuilt'
+        ' total_ms=${(sw.elapsedMicroseconds / 1000).toStringAsFixed(1)}',
       );
       await tester.pumpAndSettle();
     }
 
-    await measure('language en->ar', 'English');
-    await measure('theme dark->light', 'غامق');
+    await measure(
+      'language en->ar',
+      'English',
+      () => AppState.instance.language,
+    );
+    await measure(
+      'theme dark->light',
+      'غامق',
+      () => AppState.instance.themeMode,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 10));

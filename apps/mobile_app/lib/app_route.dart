@@ -26,8 +26,12 @@ class _FollowsSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The language, not every revision: a theme tap is a palette swap and the
+    // page below it repaints through the inherited palette without being built
+    // again. A route that shows a number it does not own listens for that
+    // number itself.
     return ValueListenableBuilder<int>(
-      valueListenable: AppState.instance.revision,
+      valueListenable: AppState.instance.languageRevision,
       builder: (context, _, _) => LanguageRebuild(child: page(context)),
     );
   }

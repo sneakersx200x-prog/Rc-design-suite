@@ -31,7 +31,14 @@ class SettingsScreen extends StatelessWidget {
   final Future<LastCheck?> Function()? readLastCheck;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: AppState.instance.revision,
+    builder: (context, _, _) => _settings(context),
+  );
+
+  // The visible choices still follow changes that do not repaint the palette,
+  // such as choosing a different report language or the current system theme.
+  Widget _settings(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;

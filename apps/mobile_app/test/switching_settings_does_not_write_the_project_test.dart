@@ -87,6 +87,18 @@ void main() {
     expect(AppSettings.instance['theme'], 'light');
   });
 
+  test('only the interface language wakes pushed route builders', () {
+    final state = AppState.instance;
+    state.setLanguage('en');
+    final before = state.languageRevision.value;
+    state.setThemeMode('light');
+    state.setDocumentLanguage('ar');
+    state.setLanguage('en');
+    expect(state.languageRevision.value, before);
+    state.setLanguage('ar');
+    expect(state.languageRevision.value, before + 1);
+  });
+
   test('one tap bumps the revision once', () async {
     await AppState.instance.store.create('مشروع').then((p) {
       AppState.instance.project = p;

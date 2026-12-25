@@ -51,6 +51,9 @@ class AppState {
   /// changed from elsewhere listens to this, so it shows the stored number
   /// rather than rebuilding the whole app on every keystroke.
   final ValueNotifier<int> valueRevision = ValueNotifier<int>(0);
+
+  /// Route builders follow language changes, not palette or project changes.
+  final ValueNotifier<int> languageRevision = ValueNotifier<int>(0);
   void _bump() => revision.value++;
 
   /// False when there is nowhere to write: a browser, or a device whose
@@ -969,6 +972,7 @@ class AppState {
 
   void setLanguage(String code) {
     final value = code == 'ar' ? 'ar' : 'en';
+    final changed = language != value;
     // The session field first, so the frame after the tap paints in the
     // language he picked whether or not a project is open to write it into.
     _languageOverride = value;
@@ -979,6 +983,7 @@ class AppState {
     // a language switch was slow. Nothing of his building changes when the
     // words do.
     AppSettings.instance.set('language', value);
+    if (changed) languageRevision.value++;
     // One bump, not two: touch() bumped the revision as well, so the whole
     // tree was rebuilt twice for one tap.
     _bump();
