@@ -11,6 +11,8 @@ import '../l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 import '../design/sheet_scaffold.dart';
 import '../design/system/tokens.dart';
 import '../design/usage_guide.dart';
@@ -3372,10 +3374,10 @@ class _NumFieldState extends State<_NumField> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(6),
-      borderSide: BorderSide(color: scheme.onSurface.withValues(alpha: 0.16)),
+      borderSide: BorderSide(color: p.hairline),
     );
     return SizedBox(
       width: 56,
@@ -3392,12 +3394,12 @@ class _NumFieldState extends State<_NumField> {
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11,
-          color: scheme.onSurface,
+          color: p.ink,
         ),
         decoration: InputDecoration(
           isDense: true,
           filled: true,
-          fillColor: scheme.onSurface.withValues(alpha: 0.05),
+          fillColor: p.fill,
           contentPadding: const EdgeInsets.symmetric(vertical: 6),
           border: border,
           enabledBorder: border,

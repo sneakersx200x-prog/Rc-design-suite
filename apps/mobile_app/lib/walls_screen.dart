@@ -358,7 +358,7 @@ class _WallsScreenState extends State<WallsScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
+              color: context.palette.hairline,
             ),
           ),
           child: Row(
@@ -374,7 +374,7 @@ class _WallsScreenState extends State<WallsScreen> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: context.palette.ink,
                   ),
                 ),
               ),
@@ -383,7 +383,7 @@ class _WallsScreenState extends State<WallsScreen> {
                     ? Icons.chevron_left
                     : Icons.chevron_right,
                 size: 16,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                color: context.palette.muted,
               ),
             ],
           ),
