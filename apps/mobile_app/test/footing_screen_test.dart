@@ -189,6 +189,13 @@ void main() {
     await tester.tap(find.text('INPUTS'));
     await tester.pumpAndSettle();
     final project = FootingsProject.shared;
+    // The state chip opens the body now, so the first row sits lower than it
+    // did: the walk scrolls to the row the way a person does.
+    await tester.scrollUntilVisible(
+      find.text(project.columns.first.code),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text(project.columns.first.code), findsWidgets);
     // The table the cover comes from is an input at the top of this tab.
     expect(find.textContaining('Exposure class'), findsWidgets);
@@ -220,6 +227,11 @@ void main() {
     // By its label, not by its value: 664.2 against 664 is a coincidence of
     // formatting, and a finder that depends on how a number is printed breaks
     // the next time someone changes a decimal. The label is stable.
+    await tester.scrollUntilVisible(
+      find.text('Pu kN'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     final field = find.widgetWithText(TextFormField, 'Pu kN').first;
     // The design the screen is showing before the edit, read from the same
     // object the screen reads: a second model of the world built here from the

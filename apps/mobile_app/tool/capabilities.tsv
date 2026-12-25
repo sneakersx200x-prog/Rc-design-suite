@@ -99,3 +99,6 @@ check.project-actions	check	a project is created, renamed and deleted on the lis
 check.about-lines	check	the About page shows the four lines, in Arabic	lib/ownership.dart	test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven
 screen.results	screen	Results	lib/design/results_screen.dart	test/results_screen_test.dart::the results page opens and its ring switches quantity	proven
 screen.cost-prices	screen	Material prices	lib/materials/cost_prices_screen.dart	test/cost_prices_screen_test.dart::the prices screen opens on a field for each material	proven
+screen.assistant	screen	Assistant	lib/assistant/assistant_screen.dart	test/assistant_and_report_screens_test.dart::the assistant screen opens and asks its question	proven
+screen.feedback	screen	Report	lib/feedback/feedback_screen.dart	test/assistant_and_report_screens_test.dart::the report screen opens and carries its fields	proven
+screen.project_data	screen	Project data	lib/design/project_data_screen.dart	test/assistant_and_report_screens_test.dart::the project data sheet opens with its rows	proven

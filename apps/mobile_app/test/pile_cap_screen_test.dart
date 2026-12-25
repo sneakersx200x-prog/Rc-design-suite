@@ -63,6 +63,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final input = const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    // The chip opens the body now, so the cap's rows sit lower than they did.
+    // The sheet's own list is the one that holds them; dragging it is what a
+    // person does to reach them.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -320));
+    await tester.pumpAndSettle();
     expect(find.text('${input.lengthMm.toStringAsFixed(0)}'), findsWidgets);
     expect(find.text('${input.puKn.toStringAsFixed(0)}'), findsWidgets);
   });
@@ -73,6 +78,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // 6000 kN typed with Arabic-Indic digits, because that is his keyboard.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -320));
+    await tester.pumpAndSettle();
     final field = find.text('6000').first;
     await tester.enterText(field, '١٢٠٠٠');
     await tester.testTextInput.receiveAction(TextInputAction.done);

@@ -84,7 +84,6 @@ building_screen.dart	0.4	1	bare
 building_screen.dart	0.72	1	bare
 building_screen.dart	1.0	1	bare
 building_screen.dart	89.0	1	bare
-cad_screen.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
 charts_screen.dart	0.6	1	code:What the concrete carries alone, and the ceiling Eq 4-27 puts on it.
 charts_screen.dart	0.95	4	bare
 charts_screen.dart	1.0	6	bare
@@ -149,7 +148,6 @@ cover_inputs.dart	40	1	code:Note (أ) on p 2-41: where the cover outside the lin
 design/bar_schedule_table.dart	0.05	1	bare
 design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
 design/home_premium.dart	0.6	1	bare
-design/module_done_mark.dart	0.2	2	unresolved:the ground is dark below this relative luminance, so the mark takes the ink measured on the dark stock (#09090B) rather than the light one (#F6F6F4)
 design/pile_cap_section_drawing.dart	1.5	1	unresolved: a clear-spacing multiple of the largest aggregate in the pile cap section; no clause for it has been read here, so it is counted and printed, not claimed
 design/pile_cap_section_drawing.dart	25.0	1	unresolved: the floor under that clear-spacing limit, 25 mm; a construction tolerance rather than a code figure, and no clause for it has been read here
 design/start_screen.dart	0.0	1	code:specification's - 0-420 ms the turn, 420-840 ms the return - the horizontal
@@ -604,3 +602,13 @@ wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
 design/results_screen.dart	10	1	code: the deck palette switches to its teal at the tenth ring segment, the deck's own legend break
 design/results_screen.dart	0.0	1	code: an empty bar draws no fill, which is a zero-length rect and not a number read off the building
 materials/quantity_board.dart	0.0	1	input:builtAreaM2
+assistant/assistant_search.dart	0.45	1	code:a hit below 45% of the top score is noise, not an answer
+assistant/assistant_search.dart	2.0	1	code:an exact field match weighs twice a partial one
+assistant/online/online_client.dart	200	1	code:the first success status of HTTP
+assistant/online/online_client.dart	300	1	code:the first status that is not a success
+cad_screen.dart	0.18	1	code:the brand luminance below which white ink reads and above which black does
+design/project_dashboard.dart	1.0	2	code:utilisation of exactly 1.0 is the limit itself, not over it
+design/project_dashboard.dart	0.95	1	code:95% of the limit is the review band before it is a failure
+feedback/feedback_capture.dart	220	1	code:the number of visible texts a report carries before it is truncated
+feedback/feedback_capture.dart	1.0	1	code:the capture is taken at the screen's own pixel ratio, not doubled
+assistant/assistant_screen.dart	12.5	1	code:the guide line's type size, set so a citation stays legible inside the card
