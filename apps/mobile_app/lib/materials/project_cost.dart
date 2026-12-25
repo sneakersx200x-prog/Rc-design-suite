@@ -12,7 +12,6 @@ import '../footing_engine.dart';
 import '../l10n.dart';
 import 'building_concrete.dart';
 import 'material_cost.dart';
-import 'material_quantities.dart';
 import 'project_materials.dart';
 import 'quantity_board.dart';
 

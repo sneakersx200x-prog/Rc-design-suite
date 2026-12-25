@@ -3618,6 +3618,7 @@ const Map<String, String> _ar = {
       'الأساسات لسه ما اتصممتش ({0})، فالخرسانة اللي تحت الأرض مش داخلة في الأرقام دي.',
   "Bricks {0} - {1} % external walls{2}. The mortar share is the takeoff's own: mortar volume over wall volume, not a chosen percentage.":
       'الطوب {0} — {1}% حوائط خارجية{2}. نسبة المونة من حساب الكميات نفسه: حجم المونة على حجم الحوائط، مش نسبة مختارة.',
+  '{0} of {1} priced': '{0} من {1} مسعّرة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

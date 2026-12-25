@@ -19,8 +19,6 @@ import '../materials/project_cost.dart';
 import '../materials/steel_schedule.dart';
 import '../report/export_button.dart';
 import '../report/project_report_button.dart' show buildProjectReport;
-import '../materials/building_concrete.dart';
-import '../materials/project_materials.dart';
 import '../materials/quantity_board.dart';
 import 'app_bottom_bar.dart';
 import 'dashboard_palette.dart';
@@ -135,7 +133,7 @@ class ResultsData {
     // projectCost(), which reads the open project, the model and the schedules
     // exactly the way the rest of the app does.
     final cost = projectCost();
-    final board = cost?.board;
+    final board = cost.board;
     // The concrete under the ground, as the footings design gives it: the ring
     // splits the board's total against this.
     final concrete = design.fold<double>(0, (a, r) => a + r.concreteM3);
