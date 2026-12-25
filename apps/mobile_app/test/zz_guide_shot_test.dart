@@ -9,8 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/guide_registry.dart';
+import 'package:astruct/design/modules_page.dart';
 import 'package:astruct/design/tokens.dart' as palette;
-import 'package:astruct/guide_steps.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -26,35 +26,102 @@ Future<void> _loadFonts() async {
   }
 }
 
+Widget _frame(Widget home) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: appTheme(Brightness.light),
+  builder: (context, child) => palette.SheetScope(
+    palette: palette.SheetPalette.light,
+    child: child ?? const SizedBox.shrink(),
+  ),
+  home: home,
+);
+
 void main() {
   setUpAll(_loadFonts);
-
-  testWidgets('slab guide', (t) async {
+  setUp(() {
     AppState.instance.project = null;
     AppState.instance.setLanguage('en');
-    final g = guideForModule('slabs')!;
-    t.view.physicalSize = const Size(360, 900);
+  });
+
+  testWidgets('modules page with guide doors', (t) async {
+    t.view.physicalSize = const Size(360, 1500);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: appTheme(Brightness.light),
-        builder: (context, child) => palette.SheetScope(
-          palette: palette.SheetPalette.light,
-          child: child ?? const SizedBox.shrink(),
-        ),
-        home: GuideStepsScreen(
-          title: g.title,
-          subtitle: g.subtitle,
-          steps: g.steps(),
-        ),
-      ),
-    );
+    await t.pumpWidget(_frame(const ModulesPage()));
     await t.pump(const Duration(milliseconds: 400));
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/guide_slabs.png'),
+      matchesGoldenFile('goldens/guide_modules.png'),
+    );
+  });
+
+  testWidgets('the hollow block chooser', (t) async {
+    t.view.physicalSize = const Size(360, 900);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_frame(const ModulesPage()));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.tap(find.byKey(const ValueKey('module-guide-ribbed')));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/guide_chooser.png'),
+    );
+  });
+
+  for (final entry in {
+    'slabs': 'guide_slabs',
+    'walls': 'guide_walls',
+    'ribbed': 'guide_hollow_block',
+    'panelled': 'guide_panelled',
+  }.entries) {
+    testWidgets('${entry.key} guide', (t) async {
+      t.view.physicalSize = const Size(360, 900);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(_frame(guideForModule(entry.key)!.screen()));
+      await t.pump(const Duration(milliseconds: 400));
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/${entry.value}.png'),
+      );
+    });
+  }
+
+  testWidgets('waffle guide', (t) async {
+    t.view.physicalSize = const Size(360, 900);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_frame(guideForModule('ribbed')!.also.first.screen()));
+    await t.pump(const Duration(milliseconds: 400));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/guide_waffle.png'),
+    );
+  });
+
+  testWidgets('panelled guide in Arabic', (t) async {
+    AppState.instance.setLanguage('ar');
+    t.view.physicalSize = const Size(360, 900);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_frame(guideForModule('panelled')!.screen()));
+    await t.pump(const Duration(milliseconds: 400));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/guide_panelled_ar.png'),
+    );
+  });
+
+  testWidgets('loads usage guide', (t) async {
+    t.view.physicalSize = const Size(360, 900);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_frame(guideForModule('loads')!.screen()));
+    await t.pump(const Duration(milliseconds: 400));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/guide_loads.png'),
     );
   });
 }

@@ -646,6 +646,7 @@ abstract final class ModuleInk {
   static const combinedFooting = Color(0xFF6E86A8);
   static const stairs = Color(0xFF9AD1B0);
   static const ribbed = Color(0xFFB9C6A0);
+  static const panelled = Color(0xFFCBB08A);
   static const rigidFrame = Color(0xFF7F9FB8);
 
   // The inputs.

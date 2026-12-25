@@ -290,14 +290,22 @@
       "state": "built",
       "reason": "",
       "evidence": [
-        "module.frame: test/trolley_position_test.dart::the load sits where the reader put it; test/support_type_visible_test.dart::the support type is written on the screen; test/load_train_negative_test.dart::a line that is negative everywhere reports its real maximum"
+        "page.frame: test/influence_beam_test.dart::Mmax = PL/4 at midspan; test/influence_beam_test.dart::reactions follow P(L-a)/L and Pa/L at two load positions"
       ]
     },
     "autocad": {
       "state": "built",
       "reason": "",
       "evidence": [
-        "module.autocad: test/cad_screen_test.dart::the page lists the sheets of the open project"
+        "page.autocad: test/cad_screen_test.dart::the page lists the sheets of the open project; test/dxf_app_set_test.dart::the app set carries the elements the engines design"
+      ]
+    },
+    "panelled": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "screen.panelled_screen: test/panelled_screen_test.dart::the sheet renders and carries its sources; test/panelled_screen_test.dart::an input the design cannot read is said, not filled in",
+        "engine.panelled_beams: test/panelled_beams_test.dart::B1: the lecture numbers, line load to bars; test/panelled_beams_test.dart::the shares are Grashoff at g = 1.143, as the lecture prints"
       ]
     }
   }

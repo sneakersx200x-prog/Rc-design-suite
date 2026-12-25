@@ -40,6 +40,7 @@ import '../portal_frame_screen.dart';
 import '../projects_screen.dart';
 import '../punching_screen.dart';
 import '../reports_screen.dart';
+import 'package:astruct/panelled_screen.dart';
 import '../ribbed_screen.dart';
 import '../schedule_screen.dart';
 import '../seismic_screen.dart';
@@ -199,6 +200,14 @@ final List<NavEntry> kNavCatalogue = [
     ModuleInk.ribbed,
     (_) => const RibbedScreen(),
     blurb: 'Hollow block, one way',
+  ),
+  NavEntry(
+    'panelled',
+    'Panelled',
+    NavGroup.modules,
+    ModuleInk.panelled,
+    (_) => const PanelledScreen(),
+    blurb: 'Crossing beams, both ways',
   ),
   NavEntry(
     'rigid-frame',
