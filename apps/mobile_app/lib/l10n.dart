@@ -829,6 +829,8 @@ const Map<String, String> _ar = {
   'What needs attention': 'اللي محتاج انتباه',
   'Nothing needs attention.': 'مفيش حاجة محتاجة انتباه.',
   '{0} things need attention.': '{0} حاجة محتاجة انتباه.',
+  'the bar diameter': 'قطر السيخ',
+  'the cover': 'الغطاء',
   'Language': 'اللغة',
   'Theme': 'المظهر',
   'Dark': 'غامق',

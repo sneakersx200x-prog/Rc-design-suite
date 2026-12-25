@@ -27,6 +27,7 @@ import 'wall_engine.dart';
 import 'plan_columns.dart';
 import 'columns_store.dart';
 import 'project_store.dart';
+import 'l10n.dart';
 
 // ---------------------------------------------------------------------------
 // The one project the app is working on. Screens read their starting values
@@ -1091,8 +1092,11 @@ class SlabSettings {
   List<String> get missing => [
     if (fcu == null) 'fcu',
     if (fy == null) 'fy',
-    if (cover == null) 'the cover',
-    if (barDiameter == null) 'the bar diameter',
+    // The words are the reader's: they are put inside an Arabic sentence, and
+    // an English parameter name in the middle of it was the one line on the
+    // slab sheet that read like a programmer's note.
+    if (cover == null) tr('the cover'),
+    if (barDiameter == null) tr('the bar diameter'),
   ];
 }
 
