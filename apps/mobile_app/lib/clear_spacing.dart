@@ -45,6 +45,30 @@ class ClearSpacingCheck {
   bool get pass =>
       !requirement.review && clearMm + 1e-9 >= requirement.requiredMm;
 
+  /// The numbers as a template and its slots.
+  ///
+  /// The print site translates the sentence rather than the numbers: the words
+  /// are the same on every row, and only the five values move. [numbers] stays
+  /// the English sentence for the callers that read it directly.
+  String get numbersTemplate => 'clear {0} mm against {1} mm required '
+      '({2}, Ø{3}, aggregate {4} mm)';
+
+  /// The five values [numbersTemplate] fills, in its slot order.
+  List<String> get numberArgs => <String>[
+        mmText(clearMm),
+        mmText(requirement.requiredMm),
+        requirement.governing,
+        mmText(barMm),
+        mmText(aggregateMm),
+      ];
+
+  /// The verdict as a template, so the Arabic page can print it in Arabic:
+  /// a verdict left in English is a line the reader has to translate himself.
+  String get lineTemplate => pass
+      ? 'PASS cl. 7-3-3-1 item ب: {0}'
+      : 'FAIL cl. 7-3-3-1 item ب: {0} - the bars as detailed cannot be '
+            'poured at this spacing';
+
   /// The numbers, in the words the row prints.
   String get numbers =>
       'clear ${mmText(clearMm)} mm against '

@@ -157,6 +157,14 @@ class ClearSpacingRow {
   final double asPerMetreMm2;
 }
 
+/// A clear-spacing verdict in the page's language.
+///
+/// The sentence is built from two templates - the verdict and its numbers - so
+/// the Arabic page prints Arabic words with the numbers in their slots, instead
+/// of an English verdict carrying Arabic numbers inside it.
+String clearSpacingLineText(ClearSpacingCheck c) =>
+    trf(c.lineTemplate, <String>[trf(c.numbersTemplate, c.numberArgs)]);
+
 ({String note, BarScheduleRow? failRow}) clearSpacingVerdict({
   required String code,
   required String element,
@@ -186,7 +194,7 @@ class ClearSpacingRow {
       note: trf('{0}: {1} - {2}.', [
         sym(element),
         sym(worst.what),
-        sym(worst.check.line),
+        clearSpacingLineText(worst.check),
       ]),
       failRow: null,
     );
@@ -201,14 +209,14 @@ class ClearSpacingRow {
     note: trf('{0}: {1} - {2}.', [
       sym(element),
       sym(worst.what),
-      sym(worst.check.line),
+      clearSpacingLineText(worst.check),
     ]),
     failRow: BarScheduleRow.uncounted(
       mark: '$code-SP',
       role: 'clear spacing, cl. 7-3-3-1 ب',
       cannotCount: trf('{0} {1}. {2}', [
         sym(worst.what),
-        sym(worst.check.line),
+        clearSpacingLineText(worst.check),
         sym(way),
       ]),
     ),
@@ -290,7 +298,7 @@ ElementSchedule slabElementSchedule(
         );
   final verdict = clearSpacingVerdict(
     code: id.isEmpty ? 'S' : id,
-    element: 'the panel',
+    element: tr('the panel'),
     rows: spacingRows,
     moves: moves,
     dependent: 'the panel\'s flexure and its d',
@@ -323,8 +331,8 @@ ElementSchedule slabElementSchedule(
     ],
     notes: [
       verdict.note,
-      'The top marks are two strips, one at each support the bars serve, so the '
-          'count of a top row is the strip count times two.',
+      tr('The top marks are two strips, one at each support the bars serve, so '
+          'the count of a top row is the strip count times two.'),
     ],
   );
 }
@@ -735,7 +743,7 @@ ElementSchedule columnElementSchedule(
   }
   final verdict = clearSpacingVerdict(
     code: code,
-    element: 'the column',
+    element: tr('the column'),
     rows: rows,
     moves: moves,
     dependent: 'the column\'s capacity and its slenderness',
@@ -973,7 +981,7 @@ ElementSchedule footingElementSchedule(
         );
   final verdict = clearSpacingVerdict(
     code: f.code,
-    element: 'the footing',
+    element: tr('the footing'),
     rows: rows,
     moves: moves,
     dependent:
