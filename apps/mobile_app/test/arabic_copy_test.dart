@@ -49,6 +49,10 @@ void main() {
   /// by a thousand, and no engineering figure can afford that.
   bool groupedNumber(String text) => RegExp(r'[0-9],[0-9]{3}').hasMatch(text);
 
+  /// «اتقرأ» is read; «اتقرا» is the same word with its hamza dropped, and it
+  /// sits on the sentence that tells the engineer whether to trust a clause.
+  bool bareRead(String text) => RegExp('اتقرا(?!ء)').hasMatch(text);
+
   /// The plural of جدول is جداول.
   bool wrongPlural(String text) =>
       text.contains('الجدولات') || text.contains('جدولات ');
@@ -73,6 +77,11 @@ void main() {
     );
   });
 
+  test('the read word keeps its hamza', () {
+    final bad = offences(bareRead);
+    expect(bad, isEmpty, reason: 'اتقرا without its hamza:\n${bad.join('\n')}');
+  });
+
   test('the plural of جدول is جداول', () {
     final bad = offences(wrongPlural);
     expect(bad, isEmpty, reason: 'wrong plural:\n${bad.join('\n')}');
@@ -95,6 +104,14 @@ void main() {
     expect(bareCover("'Cover': 'غطاء'"), isFalse);
     // The hamza not on the alef is a different letter and not this defect.
     expect(bareCover('غطاء الكمرة والقواعد'), isFalse);
+  });
+
+  test('the read word is caught without its hamza and passed with it', () {
+    expect(bareRead('اللي اتقرا منها'), isTrue);
+    expect(bareRead('لسه ما اتقراش'), isTrue);
+    expect(bareRead('اللي اتقرأ منها'), isFalse);
+    expect(bareRead('لسه ما اتقرأش من الصفحة'), isFalse);
+    expect(bareRead('مقروء من صفحة الكود'), isFalse);
   });
 
   test('the other three rules catch their defect and pass clean text', () {

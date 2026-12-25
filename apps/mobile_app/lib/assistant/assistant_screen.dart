@@ -250,7 +250,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 'this app already carries, with the clause and page it was '
                 'read from.',
             'اسأل بكلامك. الإجابة من جايدات العناصر اللي جوه التطبيق، ومعاها '
-                'البند والصفحة اللي اتقرا منها.',
+                'البند والصفحة اللي اتقرأ منها.',
           ),
           style: style(10, muted),
         ),

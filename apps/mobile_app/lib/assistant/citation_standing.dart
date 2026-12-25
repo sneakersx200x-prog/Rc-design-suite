@@ -86,7 +86,7 @@ String? standingNote(CitationStanding standing, {required bool arabic}) =>
         arabic ? 'مقروء من صفحة الكود' : 'read on the printed page',
       CitationStanding.pending =>
         arabic
-            ? 'من الفهرس — لسه ما اتقراش من الصفحة'
+            ? 'من الفهرس — لسه ما اتقرأش من الصفحة'
             : 'from the index, not read on the page yet',
       CitationStanding.printed =>
         arabic ? 'رقم مطبوع — مش مقروء كبند' : 'printed as a number, not read',

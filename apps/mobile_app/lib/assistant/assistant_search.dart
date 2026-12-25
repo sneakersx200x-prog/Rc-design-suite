@@ -182,8 +182,11 @@ String normalize(String s) {
 
 const String _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
-/// A clause number in the question ("٤-٢-٢-٧", "4-2-2-7", "بند 6-2-1-1"),
+/// A clause number in the question, in the reader's digits or the code's,
 /// normalised to the form the guides print. Null when the question holds none.
+///
+/// The numbers themselves are not written here: a number in this file is a
+/// citation, and this function reads one rather than making one.
 String? clauseReference(String question) {
   final n = normalize(question);
   final m = RegExp(r'\d+(?:-\d+){2,}').firstMatch(n);
