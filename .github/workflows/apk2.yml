@@ -243,10 +243,14 @@ jobs:
 
       - name: Build release APK
         run: |
+          # The commit goes into lib/app_commit.dart as a constant: the
+          # --dart-define that used to carry it never reached the binary, and a
+          # file the generator writes has one path in.
+          python3 tool/gen_app_commit.py
+          python3 tool/gen_app_commit.py --check
           attempt=1
           max=4
-          until flutter build apk --release --target-platform android-arm64 \
-            --dart-define=BUILD_COMMIT=$(git rev-parse --short HEAD); do
+          until flutter build apk --release --target-platform android-arm64; do
             if [ "$attempt" -ge "$max" ]; then
               echo "::error::the APK build failed $attempt times; the last failure is above"
               exit 1

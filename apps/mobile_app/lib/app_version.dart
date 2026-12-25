@@ -2,17 +2,18 @@
 // defect report can name the build it came from instead of "the latest one".
 // Generated from pubspec.yaml by tool/gen_app_version.py, and checked by
 // app_version_test.dart and by CI: one version is set, in the pubspec.
+import 'app_commit.dart';
+
+export 'app_commit.dart';
+
 const String kAppVersion = '1.18.3';
 const int kAppBuild = 32;
 
-/// The commit this binary was built from, passed in by the build script. He
-/// could not tell which file was on his phone and there was no way to ask him
-/// again, so the binary now says it itself: the version, the build number and
-/// the first characters of the commit, on the home and the settings screens.
-const String kAppCommit = String.fromEnvironment(
-  'BUILD_COMMIT',
-  defaultValue: 'local',
-);
+/// The commit this binary was built from. It lives in app_commit.dart, which
+/// tool/gen_app_commit.py writes at build time: he could not tell which file
+/// was on his phone and there was no way to ask him again, so the binary says
+/// it itself - the version, the build number and the commit, on the settings
+/// screen.
 
 /// The stamp a golden prints. The release number changes every release, so a
 /// picture that carries it has to be re-cut every release and nobody looks at
