@@ -6,6 +6,7 @@
 library;
 
 import 'dart:math' as math;
+import '../l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -282,12 +283,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   }
 
   String get _patternName => switch (_pattern) {
-    0 => 'كمرة بسيطة',
-    1 => 'كابولي',
-    2 => 'بحرين بركيزة داخلية',
-    3 => '٣ بحور',
-    4 => '٤ بحور',
-    _ => 'مثبتة من الطرفين',
+    0 => tr('simple beam'),
+    1 => tr('cantilever'),
+    2 => tr('two spans, one internal support'),
+    3 => tr('three spans'),
+    4 => tr('four spans'),
+    _ => tr('fixed at both ends'),
   };
 
   void _setPattern(int p) {
@@ -343,8 +344,8 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     return SheetScaffold(
       // Arabic screen: the bar keeps its words, and tr() leaves an Arabic key
       // alone.
-      title: 'أفعال القوى الداخلية وخطوط التأثير',
-      subtitle: 'أفعال القوى الداخلية / خطوط التأثير',
+      title: tr('Internal force actions and influence lines'),
+      subtitle: tr('Internal force actions / influence lines'),
       // This page draws what the solver produced; it grades nothing.
       tabs: const [],
       tabIndex: 0,
@@ -381,14 +382,14 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     return [
       _chips(
         p,
-        'نوع الركيزة',
-        const ['بسيطة', 'كابولي', 'بحرين', '٣ بحور', '٤ بحور', 'مثبتة الطرفين'],
+        tr('Support type'),
+        ['بسيطة', tr('cantilever'), 'بحرين', tr('three spans'), tr('four spans'), 'مثبتة الطرفين'],
         _pattern,
         _setPattern,
       ),
       _chips(
         p,
-        'نوع الحمل',
+        tr('Load type'),
         const ['مركّز', 'موزّع', 'عزم'],
         _kind.index,
         (i) => setState(() {
@@ -401,8 +402,8 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       if (_kind == LoadKind.distributed)
         _chips(
           p,
-          'شكل الموزّع',
-          const ['منتظم', 'مثلث', 'شبه منحرف'],
+          tr('Distributed shape'),
+          [tr('uniform'), tr('triangular'), tr('trapezoidal')],
           _distShape,
           (i) => setState(() {
             _distShape = i;
@@ -516,7 +517,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           const SizedBox(height: 2),
           _slider(
             p,
-            'مقطع القراءة',
+            tr('Reading section'),
             section,
             0,
             model.length,
@@ -737,7 +738,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     final header = <Widget>[
       _chips(
         p,
-        'الشكل',
+        tr('Shape'),
         const ['Warren', 'Pratt', 'Howe', 'حر'],
         _freeTruss ? 3 : _style.index,
         (i) => setState(() {
@@ -752,7 +753,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       if (!_freeTruss)
         _chips(
           p,
-          'عدد البحور',
+          tr('Number of panels'),
           const ['٢', '٣', '٤'],
           _panels - 2,
           (i) => setState(() => _panels = i + 2),
@@ -799,7 +800,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
           _slider(
             p,
-            'عقدة المفصل',
+            tr('pin joint'),
             _pinJoint.toDouble(),
             0,
             (base.joints.length - 1).toDouble().clamp(0, 99),
@@ -811,7 +812,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
           _slider(
             p,
-            'عقدة الرولر',
+            tr('roller joint'),
             _rollerJoint.toDouble(),
             0,
             (base.joints.length - 1).toDouble().clamp(0, 99),
@@ -833,7 +834,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               Expanded(
                 child: _slider(
                   p,
-                  'من عقدة',
+                  tr('from joint'),
                   (_pathFrom ?? path.joints.first).toDouble(),
                   0,
                   (base.joints.length - 1).toDouble().clamp(0, 99),
@@ -845,7 +846,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               Expanded(
                 child: _slider(
                   p,
-                  'إلى عقدة',
+                  tr('to joint'),
                   (_pathTo ?? path.joints.last).toDouble(),
                   0,
                   (base.joints.length - 1).toDouble().clamp(0, 99),
@@ -896,7 +897,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ...header,
         _card(p, [
           Text(
-            'مفيش أرقام',
+            tr('No numbers'),
             style: TextStyle(
               color: p.error,
               fontSize: 13,
@@ -939,7 +940,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         if (!_freeTruss) ...[
           _slider(
             p,
-            'طول البلاطة',
+            tr('Slab length'),
             _panelLen,
             2,
             6,
@@ -948,7 +949,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
           _slider(
             p,
-            'ارتفاع الجمالون',
+            tr('Truss height'),
             _trussHeight,
             1.0,
             4.0,
@@ -958,7 +959,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ],
         _slider(
           p,
-          'قيمة الحمل P',
+          tr('Load value P'),
           _trussP,
           1,
           40,
@@ -995,8 +996,8 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               'R${String.fromCharCode(65 + entry.key)}',
               '${fmt(entry.value.$2)} kN',
             ),
-          ('أقصى شد', '${_minus(fmt(maxT))} kN'),
-          ('أقصى ضغط', '${_minus(fmt(maxC))} kN'),
+          (tr('Largest tension'), '${_minus(fmt(maxT))} kN'),
+          (tr('Largest compression'), '${_minus(fmt(maxC))} kN'),
         ]),
         _reactionEqCard(p, base, solution),
         _memberTableCard(p, colors, base, path),
@@ -1097,12 +1098,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   border: Border.all(color: _tab == i ? p.brand : p.border),
                 ),
                 child: Text(
-                  const [
-                    'كمرات',
-                    'جمالونات',
-                    'إطار',
-                    'فريم مبنى',
-                    'إطار قاعة',
+                  [
+                    tr('beams'),
+                    tr('trusses'),
+                    tr('frame'),
+                    tr('building frame'),
+                    tr('hall frame'),
                   ][i],
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1155,9 +1156,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       LoadKind.moment => 'kNm',
     };
     final valueLabel = switch (kind) {
-      LoadKind.point => 'قيمة الحمل P',
-      LoadKind.distributed => 'شدة الحمل w',
-      LoadKind.moment => 'قيمة العزم M',
+      LoadKind.point => tr('Load value P'),
+      LoadKind.distributed => tr('Load intensity w'),
+      LoadKind.moment => tr('Moment value M'),
     };
     final valueMax = switch (kind) {
       LoadKind.point => 50.0,
@@ -1166,7 +1167,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     };
 
     return [
-      _slider(p, 'طول البحر', _span, 2, 12, (v) {
+      _slider(p, tr('Span length'), _span, 2, 12, (v) {
         setState(() {
           _span = v;
           _pos = _pos.clamp(0.0, _spanCount * v);
@@ -1208,7 +1209,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    'إلغاء التحديد',
+                    tr('Clear the selection'),
                     style: TextStyle(color: p.textSecondary, fontSize: 10),
                   ),
                 ),
@@ -1218,7 +1219,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       ),
       _slider(
         p,
-        sel == null ? 'مكان الحمل' : 'مكان الحمل المحدد',
+        sel == null ? tr('Load position') : tr('Position of the selected load'),
         position,
         0,
         model.length,
@@ -1236,7 +1237,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       if (kind == LoadKind.distributed)
         _slider(
           p,
-          'طول الحمل',
+          tr('Load length'),
           selected == null ? _patch : (selected.x2 - selected.x1),
           0.5,
           model.length,
@@ -1276,7 +1277,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               : (selected.w1 - selected.w2).abs() > 1e-9))
         _slider(
           p,
-          'الشدة عند الطرف التاني',
+          tr('Intensity at the other end'),
           selected == null ? _w2 : selected.w2,
           0,
           valueMax,
@@ -1316,7 +1317,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 _selectedLoad = null;
                 _addNotice = null;
               }),
-              child: const Text('امسح الأحمال المضافة'),
+              child: Text(tr('Clear the added loads')),
             ),
         ],
       ),
@@ -1365,7 +1366,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: Text(
-                      'محدد',
+                      tr('selected'),
                       style: TextStyle(color: p.brand, fontSize: 9.5),
                     ),
                   ),
@@ -1381,7 +1382,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(4),
                     child: Text(
-                      'حذف',
+                      tr('Delete'),
                       style: TextStyle(color: p.error, fontSize: 10),
                     ),
                   ),
@@ -1573,7 +1574,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           TextButton.icon(
             onPressed: _addNode,
             icon: const Icon(Icons.add, size: 16),
-            label: const Text('عقدة'),
+            label: Text(tr('joint')),
           ),
         ],
       ),
@@ -1592,7 +1593,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           TextButton.icon(
             onPressed: _addMember,
             icon: const Icon(Icons.add, size: 16),
-            label: const Text('عضو'),
+            label: Text(tr('member')),
           ),
         ],
       ),
@@ -1608,7 +1609,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             _placingNode,
             () => setState(() => _placingNode = !_placingNode),
           ),
-          _pick(p, 'امسح التحديد', _selectedJoint == null, () {
+          _pick(p, tr('Clear the selection'), _selectedJoint == null, () {
             setState(() => _selectedJoint = null);
           }),
         ],
@@ -1699,7 +1700,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
             ),
           ),
-          Text('من', style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          Text(tr('from'), style: TextStyle(color: p.textSecondary, fontSize: 10)),
           _nodePicker(
             p,
             from,
@@ -1708,7 +1709,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               _freeEdited = true;
             }),
           ),
-          Text('إلى', style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          Text(tr('to'), style: TextStyle(color: p.textSecondary, fontSize: 10)),
           _nodePicker(
             p,
             to,
@@ -1973,7 +1974,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'دائم',
+                  tr('dead'),
                   style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                 ),
                 SizedBox(
@@ -1995,7 +1996,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  'حيّ',
+                  tr('live'),
                   style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                 ),
                 SizedBox(
@@ -2053,7 +2054,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
               child: _chipBox(
                 p,
-                'أقصى M موجب',
+                tr('Largest positive M'),
                 '${fmt(env.globalMaxM)} kNm',
                 env.maxMCase[iMax],
               ),
@@ -2065,7 +2066,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 ),
                 child: _chipBox(
                   p,
-                  'أقصى M سالب',
+                  tr('Largest negative M'),
                   '${fmt(env.globalMinM)} kNm',
                   env.minMCase[iMin],
                 ),
@@ -2245,10 +2246,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       ),
       const SizedBox(height: 6),
       _reportRow(p, [
-        'العضو',
-        'أقصى شد',
+        tr('Member'),
+        tr('Largest tension'),
         'عند',
-        'أقصى ضغط',
+        tr('Largest compression'),
         'عند',
       ], header: true),
       for (final r in rows)
@@ -2312,7 +2313,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             subst: '${fmt(_trussP)}×$xPart/${fmt(span)}',
             result: fmt(closed),
             unit: 'kN',
-            source: 'حل مغلق لكمرة بسيطة',
+            source: tr('Closed solution for a simple beam'),
           ),
           textColor: p.textPrimary,
           subtleColor: p.textSecondary,
@@ -2436,7 +2437,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       const SizedBox(height: 6),
       _slider(
         p,
-        'عدد المحاور',
+        tr('Number of axles'),
         _axles.toDouble(),
         1,
         4,
@@ -2445,7 +2446,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       ),
       _slider(
         p,
-        'المسافة بين المحاور',
+        tr('Axle spacing'),
         _axleSpacing,
         0.5,
         6,
@@ -2454,7 +2455,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       ),
       _slider(
         p,
-        'حمل المحور',
+        tr('Axle load'),
         _axleKN,
         10,
         200,
@@ -2463,16 +2464,16 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       ),
       _summary(p, [
         (
-          'أقصى عزم موجب',
+          tr('Largest positive moment'),
           '${fmt(sweep.maxValue)} kNm @ ${fmt(sweep.maxAtM)} m',
         ),
         (
-          'أقصى عزم سالب',
+          tr('Largest negative moment'),
           sweep.minValue.abs() < 1e-6
               ? 'none'
               : '${fmt(sweep.minValue)} kNm @ ${fmt(sweep.minAtM)} m',
         ),
-        ('طول العربية', '${fmt(sweep.trainLengthM)} m'),
+        (tr('Trolley length'), '${fmt(sweep.trainLengthM)} m'),
       ]),
       Text(
         'الموضع المكتوب هو موضع العربية (المحور الأول) اللي بيدي القيمة، مش موضع المقطع — '
@@ -2484,7 +2485,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         height: 132,
         child: CustomPaint(
           painter: InfluencePainter(
-            lines: [InfluenceLine('العربة', sweep.positions, sweep.values)],
+            lines: [InfluenceLine(tr('Trolley'), sweep.positions, sweep.values)],
             span: model.length,
             colors: colors,
             background: p.surface,
@@ -2542,7 +2543,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   /// apart); they part company in a frame, and the fixed end adds a moment.
   Widget _supportChooser(Palette p, int index) {
     final name = String.fromCharCode(65 + index);
-    const labels = ['مفصلية', 'بعجل', 'مثبتة', 'مسند حر'];
+    final labels = [tr('pinned'), tr('on rollers'), tr('fixed'), tr('free support')];
     final current = _kinds[index];
     final values = <SupportKind?>[
       SupportKind.pin,
