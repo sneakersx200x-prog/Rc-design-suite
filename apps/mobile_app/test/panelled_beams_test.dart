@@ -108,6 +108,28 @@ void main() {
     expect(d.refusal, contains('4-27'));
   });
 
+  test('no bar size is invented when the steel is not a number', () {
+    expect(barDiameterFor(double.nan, widthMm: 250, coverMm: 50), isNull);
+    expect(barDiameterFor(-5, widthMm: 250, coverMm: 50), isNull);
+    expect(
+      panelledBeamFor(
+        wAverageKnm2: double.nan,
+        share: 0.6,
+        spacingM: 4,
+        spanM: 10,
+        otherSpacingM: 4,
+        slabThicknessMm: 100,
+        beamWidthMm: 250,
+        beamDepthMm: 700,
+        coverMm: 50,
+        barMm: 22,
+        fcu: 25,
+        fy: 360,
+      ),
+      isNull,
+    );
+  });
+
   test('nothing is designed from a missing span', () {
     expect(panelledShares(longSpanM: 0, shortSpanM: 10), isNull);
     expect(

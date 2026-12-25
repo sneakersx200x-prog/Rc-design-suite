@@ -163,27 +163,43 @@ class _PanelledScreenState extends State<PanelledScreen> {
     final b2 = _beam(shortDirection: false);
     final refused = (b1 != null && b1.refusal != null) ||
         (b2 != null && b2.refusal != null);
+    // Every field is filled and the shares are known, yet no beam came back:
+    // the engine refused an input rather than invent a size. That is said on
+    // the sheet, not left as an empty row.
+    final invalid = _unset.isEmpty && _shares().shares != null && b1 == null;
     return SheetScaffold(
       unsetInputs: _unset,
       title: 'Panelled beams',
       subtitle: 'GRID / 6-2-4',
-      stateWord: _unset.isNotEmpty || refused
+      stateWord: _unset.isNotEmpty || refused || invalid
           ? 'REVIEW'
           : (b1 == null ? 'EMPTY' : 'OPEN'),
-      stateColor: _unset.isNotEmpty || refused
+      stateColor: _unset.isNotEmpty || refused || invalid
           ? context.palette.review
           : context.palette.pass,
       tabs: const ['DESIGN', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: _tab == 0 ? _designTab(b1, b2) : _inputsTab(),
+      children: _tab == 0 ? _designTab(b1, b2, invalid) : _inputsTab(),
     );
   }
 
-  List<Widget> _designTab(PanelledBeamDesign? b1, PanelledBeamDesign? b2) {
+  List<Widget> _designTab(
+    PanelledBeamDesign? b1,
+    PanelledBeamDesign? b2, [
+    bool invalid = false,
+  ]) {
     final table = _shares();
     final shares = table.shares;
     return [
+      if (invalid)
+        _block(
+          isArabic
+              ? 'مدخلات غير صالحة: الحساب اترفض لأن أحد المدخلات مش رقم صالح. '
+                    'البرنامج مابيدّيش قطر بديل من عنده.'
+              : 'Invalid inputs: the design was refused because an input is '
+                    'not a valid number. No bar size is invented in its place.',
+        ),
       // The clause is qualitative, and that is the first thing the sheet says:
       // a reader who expects a coefficient from the code has to know it is not
       // there before he reads the numbers below.

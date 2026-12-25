@@ -175,6 +175,22 @@ PanelledBeamDesign? panelledBeamFor({
   required double fy,
   double stirrupMm = 8,
 }) {
+  // A value that is not a finite number is not a dimension: NaN passes every
+  // "<= 0" test below, so it is rejected here rather than carried into the
+  // arithmetic.
+  if (!wAverageKnm2.isFinite ||
+      !share.isFinite ||
+      !spacingM.isFinite ||
+      !spanM.isFinite ||
+      !otherSpacingM.isFinite ||
+      !beamWidthMm.isFinite ||
+      !beamDepthMm.isFinite ||
+      !coverMm.isFinite ||
+      !barMm.isFinite ||
+      !fcu.isFinite ||
+      !fy.isFinite) {
+    return null;
+  }
   if (wAverageKnm2 <= 0 ||
       share <= 0 ||
       share > 1 ||
@@ -219,7 +235,11 @@ PanelledBeamDesign? panelledBeamFor({
   var as = flexureAs(designMoment, d, fcd, fyd, b: flange);
   var layers = barLayersFor(as, widthMm: beamWidthMm, coverMm: coverMm, barMm: bar);
   for (var pass = 0; pass < 3; pass++) {
-    final chosen = barDiameterFor(as, widthMm: beamWidthMm, coverMm: coverMm);
+    // No diameter means the steel is not a number a bar can be chosen from.
+    // The bar the caller asked for is kept, and the refusals below say why
+    // there is no design; a size is never made up in its place.
+    final chosen = barDiameterFor(as, widthMm: beamWidthMm, coverMm: coverMm) ??
+        bar;
     final nextD = beamDepthMm -
         coverMm -
         (layers > 1 ? chosen + clearBetweenLayersMm / 2 : chosen / 2);
@@ -483,13 +503,26 @@ PerimeterBeamDesign? perimeterBeamFor({
 
 /// The diameter the bars of [asMm2] would be, from the same list [barsFor]
 /// prints, so the depth is computed for the bar the sheet names.
-double barDiameterFor(
+///
+/// Null when the steel, the width or the cover is not a number a bar can be
+/// chosen from. A diameter invented here would be a size on the sheet that no
+/// steel asked for, so there is no fallback: the caller reports the input.
+double? barDiameterFor(
   double asMm2, {
   required double widthMm,
   required double coverMm,
   double linkMm = 8,
 }) {
-  if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0 || widthMm <= 0) return 16;
+  if (asMm2.isNaN ||
+      asMm2.isInfinite ||
+      asMm2 <= 0 ||
+      widthMm.isNaN ||
+      widthMm.isInfinite ||
+      widthMm <= 0 ||
+      coverMm.isNaN ||
+      coverMm.isInfinite) {
+    return null;
+  }
   const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
   const clearBetween = 25.0;
   for (final dia in diameters) {
