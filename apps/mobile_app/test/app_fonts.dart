@@ -29,7 +29,19 @@ Future<void> loadAppFonts() async {
     if (any) await loader.load();
   }
 
-  await load('Manrope', ['assets/fonts/Manrope.ttf']);
+  // The seven static weights, not the variable file. A FontLoader given the
+  // variable face registers one instance at its default axis, which is the
+  // 200 ExtraLight end: every golden in the repo was drawn in a weight the app
+  // never uses. The statics carry their own weight, so a 700 style picks 700.
+  await load('Manrope', [
+    'assets/fonts/Manrope-w200.ttf',
+    'assets/fonts/Manrope-w300.ttf',
+    'assets/fonts/Manrope-w400.ttf',
+    'assets/fonts/Manrope-w500.ttf',
+    'assets/fonts/Manrope-w600.ttf',
+    'assets/fonts/Manrope-w700.ttf',
+    'assets/fonts/Manrope-w800.ttf',
+  ]);
   await load('NotoSansArabic', ['assets/fonts/NotoSansArabic-Regular.ttf']);
   // The maths face. Without it every symbol in an equation card is drawn in
   // the test's fallback face, which paints one solid box per glyph: the
