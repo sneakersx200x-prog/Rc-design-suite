@@ -11,8 +11,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/pile_cap_screen.dart';
+
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -30,7 +33,19 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  setUp(PileCapProject.resetShared);
+  setUp(() {
+    PileCapProject.resetShared();
+    // The cap designs on the project's grades and takes its aggregate from the
+    // project's cover inputs, so a screen pumped with neither draws the
+    // refusal: "Not computed: f_cu is not set". The cover is entered the way
+    // the other sheet tests enter it.
+    AppState.instance.startProjectIfNone('pile cap screen');
+    enterCover();
+    // The cap's grades are the cap's own fields, entered on its INPUTS tab:
+    // the screen refuses while they are null ("f_cu is not set").
+    final cap = PileCapProject.shared;
+    cap.update(cap.input.copyWith(fcu: 30, fy: 400));
+  });
   setUpAll(_loadFonts);
 
   Future<void> pump(WidgetTester t, String tab) async {

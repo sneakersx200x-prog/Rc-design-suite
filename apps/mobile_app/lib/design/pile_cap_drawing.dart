@@ -71,10 +71,10 @@ class _PlanPainter extends CustomPainter {
     // reason is long, and two of them on one line collide.
     const pad = 54.0;
     final s = math.min(
-      (size.width - 2 * pad) / i.b,
-      (size.height - 2 * pad - 18) / i.l,
+      (size.width - 2 * pad) / i.l,
+      (size.height - 2 * pad - 18) / i.b,
     );
-    final w = i.b * s, h = i.l * s;
+    final w = i.l * s, h = i.b * s;
     final r = Rect.fromLTWH((size.width - w) / 2, pad, w, h);
 
     final ink = Paint()
@@ -96,8 +96,8 @@ class _PlanPainter extends CustomPainter {
     // Pile grid: hairlines through the centres.
     final centres = <Offset>[];
     for (var k = 0; k < i.pileCount; k++) {
-      final x = r.left + (i.pileX[k] / i.b) * w;
-      final y = r.top + (i.pileY[k] / i.l) * h;
+      final x = r.left + (i.pileX[k] / i.l) * w;
+      final y = r.top + (i.pileY[k] / i.b) * h;
       centres.add(Offset(x, y));
     }
     for (final c in centres) {
@@ -107,8 +107,8 @@ class _PlanPainter extends CustomPainter {
 
     // Column stub.
     final col = Rect.fromLTWH(
-      r.left + (i.colX / i.b) * w - i.colB / 2 * s,
-      r.top + (i.colY / i.l) * h - i.colH / 2 * s,
+      r.left + (i.colX / i.l) * w - i.colB / 2 * s,
+      r.top + (i.colY / i.b) * h - i.colH / 2 * s,
       i.colB * s,
       i.colH * s,
     );
@@ -180,13 +180,13 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
     canvas.drawLine(Offset(r.left, by - 4), Offset(r.left, by + 4), dim);
     canvas.drawLine(Offset(r.right, by - 4), Offset(r.right, by + 4), dim);
-    // The box is laid out with X across the cap's width and Y down its length:
-    // every pile and the column stub are placed by dividing by `i.b` across and
-    // `i.l` down (pile_cap_engine.dart:109-110, b => widthMm, l => lengthMm).
-    // So the horizontal side is the width and reads B, and the vertical side is
-    // the length and reads L - the letters the other drawings use. This was
-    // printed the other way round, which put the length on the width.
-    _label(canvas, 'B = ${_n(i.b)}', Offset(r.center.dx, by + 11));
+    // The box is the cap in the engine's own axes: the engine's pileX runs
+    // along lengthMm (pile_cap_engine.dart:175-178) and its pileY along
+    // widthMm, so the long side is drawn across and reads L, and the vertical
+    // side reads B. The piles, the column stub and the two labels all take
+    // their axis from that one reading - a label that agrees with the numbers
+    // while the piles sit outside the box is not a fixed drawing.
+    _label(canvas, 'L = ${_n(i.l)}', Offset(r.center.dx, by + 11));
 
     final lx = r.left - 14;
     canvas.drawLine(Offset(lx, r.top), Offset(lx, r.bottom), dim);
@@ -194,7 +194,7 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(lx - 4, r.bottom), Offset(lx + 4, r.bottom), dim);
     _label(
       canvas,
-      'L = ${_n(i.l)}',
+      'B = ${_n(i.b)}',
       Offset(lx - 12, r.center.dy),
       rotate: -math.pi / 2,
     );
