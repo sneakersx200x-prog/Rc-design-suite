@@ -342,9 +342,15 @@ class SheetTopBar extends StatelessWidget {
                     children: actions!,
                   ),
                 ),
+              // The chip keeps its own slot in the bar, and the name keeps
+              // its whole word: the name is bounded and the chip takes the
+              // width it needs, so neither paints over the other.
+              if (stateWord != null && stateColor != null) ...[
+                const SizedBox(width: 6),
+                _chip(context),
+              ],
             ],
           ),
-          _chip(context),
         ],
       ),
     );
