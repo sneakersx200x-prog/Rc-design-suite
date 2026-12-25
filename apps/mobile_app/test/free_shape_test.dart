@@ -89,4 +89,16 @@ void main() {
         .connect(1, 0);
     expect(draft.members.length, 1);
   });
+
+  test('moving a node changes the span the model reports', () {
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.pin)
+        .addNode(6, 0, support: SupportKind.roller)
+        .connect(0, 1);
+    expect(draft.model.memberLength(0), closeTo(6, 1e-9));
+    final moved = draft.moveNode(1, 4, 0);
+    expect(moved.model.memberLength(0), closeTo(4, 1e-9));
+    // And the support it carried stays with it.
+    expect(moved.nodes[1].support, SupportKind.roller);
+  });
 }

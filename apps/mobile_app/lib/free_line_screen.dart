@@ -33,6 +33,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
   double _loadAtM = 3;
   double _loadKN = 100;
   LoadKind _loadKind = LoadKind.point;
+  int? _dragNode;
+  bool _confirmDelete = false;
 
   static const _worldM = 12.0; // the drawing is 12 m wide
   static const _heightM = 6.0;
@@ -174,6 +176,34 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                   key: const ValueKey('free-line-canvas'),
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) => _onTap(d.localPosition, size),
+                  onPanStart: (d) {
+                    for (var i = 0; i < _draft.nodes.length; i++) {
+                      final p = _toScreen(
+                        Offset(_draft.nodes[i].x, _draft.nodes[i].y),
+                        size,
+                      );
+                      if ((p - d.localPosition).distance < 22) {
+                        setState(() {
+                          _dragNode = i;
+                          _selected = i;
+                        });
+                        return;
+                      }
+                    }
+                  },
+                  onPanUpdate: (d) {
+                    final i = _dragNode;
+                    if (i == null) return;
+                    final w = _toWorld(d.localPosition, size);
+                    setState(() {
+                      _draft = _draft.moveNode(
+                        i,
+                        w.dx.clamp(0.0, _worldM),
+                        w.dy.clamp(0.0, _heightM),
+                      );
+                    });
+                  },
+                  onPanEnd: (_) => setState(() => _dragNode = null),
                   child: CustomPaint(
                     size: size,
                     painter: _DraftPainter(
@@ -215,6 +245,27 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
               });
               _addLoad();
             }),
+            _button(
+              'free-delete-member',
+              _confirmDelete
+                  ? tr('Confirm delete')
+                  : tr('Delete the last member'),
+              () {
+                if (!_confirmDelete) {
+                  setState(() => _confirmDelete = true);
+                  return;
+                }
+                setState(() {
+                  if (_draft.members.isNotEmpty) {
+                    _draft = _draft.removeMember(_draft.members.length - 1);
+                    _loadMember = _draft.members.isEmpty
+                        ? null
+                        : _draft.members.length - 1;
+                  }
+                  _confirmDelete = false;
+                });
+              },
+            ),
             _button('free-clear', tr('Clear'), () {
               setState(() {
                 _draft = const LineDraft();
@@ -302,7 +353,15 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     var acc = 0.0;
     for (var m = 0; m < diagrams.length; m++) {
       for (final pt in diagrams[m].points) {
-        points.add(DiagramPoint(acc + pt.atM, pt.value));
+        // The end of one member and the start of the next are one point of the
+        // line: the drawing printed its number twice there.
+        final at = acc + pt.atM;
+        if (points.isNotEmpty &&
+            (points.last.atM - at).abs() < 1e-9 &&
+            (points.last.value - pt.value).abs() < 1e-9) {
+          continue;
+        }
+        points.add(DiagramPoint(at, pt.value));
       }
       final e = env?.of(m);
       if (e != null) {

@@ -2484,6 +2484,8 @@ const Map<String, String> _ar = {
   'No closed form for this support arrangement, so the engine is not cross-checked here. The formula on this screen is written for the supports the shape ships with.': 'مفيش صيغة مقفولة لترتيب الركائز ده، فالمحرك مش متقاطَع عليه هنا. الصيغة اللي على الشاشة مكتوبة لركائز الشكل زي ما هو جاي.',
   'Envelope over {0} load cases': 'المغلّف على {0} حالة تحميل',
   '{0} nodes, {1} members, {2} load cases in the envelope': '{0} عقدة، {1} عضو، {2} حالة تحميل في المغلّف',
+  'Delete the last member': 'امسح آخر عضو',
+  'Confirm delete': 'أكّد المسح',
   'DRAWN LINE': 'خط مرسوم',
   'Draw a line': 'ارسم خط',
   'Tap an empty space to place a node. Tap one node, then another, to join them with a member. Tap a node and press Support to change what holds it.': 'دوس في مكان فاضي تحط عقدة. دوس على عقدة وبعدين على تانية تربطهم بعضو. ودوس على عقدة واضغط «الركيزة» تغيّر اللي شايلها.',

@@ -101,4 +101,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('45.0'), findsWidgets, reason: 'wL^2/8');
   });
+
+  testWidgets('deleting a member needs a second tap', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.pin)
+        .addNode(6, 0, support: SupportKind.roller)
+        .connect(0, 1);
+    await tester.pumpWidget(MaterialApp(home: FreeLineScreen(initial: draft)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 members'), findsOneWidget);
+
+    final del = find.byKey(const ValueKey('free-delete-member'));
+    await tester.tap(del);
+    await tester.pumpAndSettle();
+    // The first tap only asks.
+    expect(find.text('Confirm delete'), findsOneWidget);
+    expect(find.textContaining('1 members'), findsOneWidget);
+
+    await tester.tap(del);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no members are drawn yet'), findsOneWidget);
+  });
 }
