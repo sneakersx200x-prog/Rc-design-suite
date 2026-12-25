@@ -75,6 +75,9 @@ DxfDocument coverSheet({
           'every sheet comes from the engine that designed it, and every bar call '
           'prints the area it provides beside the area it was made for.',
     ],
+    notesAr: [
+      'الطقم ده متولّد من المشروع اللي التطبيق صممه: كل رقم على أي لوحة جاي من المحرك اللي صممها، وكل نداء سيخ مطبوع جنبه المساحة اللي بيوفّرها والمساحة اللي اتصمم عشانها.',
+    ],
     levelLine: levelNote,
     coverLine: coverNote,
   );
@@ -243,6 +246,11 @@ DxfDocument foundationPlanSheet({
       'Footings are set out on the grid lines shown; every size is the designed size.',
       'The level is the underside of the footing; the lean concrete is below it.',
       'Bars are bottom only unless the schedule carries a top mark for that footing.',
+    ],
+    notesAr: [
+      'القواعد متحددة على محاور الشبكة المرسومة؛ وكل مقاس هو المقاس المصمم.',
+      'المنسوب هو وش القاعدة السفلي، والخرسانة العادية تحته.',
+      'الحديد سفلي فقط إلا لو جدول الحديد فيه علامة علوي للقاعدة دي.',
     ],
   );
 
@@ -513,6 +521,10 @@ DxfDocument columnPlanSheet({
           'every column group and the bars it carries.',
       'A column is drawn at its designed size b x h on the grid lines shown.',
     ],
+    notesAr: [
+      'علامة العمود هي تقاطع المحاور اللي واقف عليه؛ والجدول بيسرد كل مجموعة أعمدة والحديد اللي فيها.',
+      'العمود مرسوم بمقاسه المصمم b × h على محاور الشبكة المرسومة.',
+    ],
   );
 
   final g = drawGrid(doc, sheet, model);
@@ -625,6 +637,10 @@ DxfDocument beamFramePlanSheet({
           'along the X axis, Y for the lines running the other way.',
       'Every beam line is designed continuously over its supports, as one member.',
     ],
+    notesAr: [
+      'علامة الكمرة هي محور الشبكة اللي الكمرة ماشية عليه: X للمحاور الماشية في اتجاه X، وY للمحاور الماشية في الاتجاه التاني.',
+      'كل كمرة مصممة مستمرة على ركائزها كعضو واحد.',
+    ],
   );
 
   final g = drawGrid(doc, sheet, model);
@@ -733,6 +749,11 @@ DxfDocument barBendingScheduleSheet({
       'Every row is a row of a sheet: the SHEET column says which sheet lists it.',
       'CUT is the cut length. Bar legs (A/B/C) are not yet broken out.',
       'The weight is the engine\'s own, at 0.00617 x phi squared kg per metre.',
+    ],
+    notesAr: [
+      'كل صف هو صف على لوحة: عمود SHEET بيقول أي لوحة بتسرده.',
+      'CUT هو طول القطع. أرجل السيخ (A/B/C) لسه ما اتفصلتش.',
+      'الوزن من المحرك نفسه، على 0.00617 × φ² كجم لكل متر.',
     ],
   );
 
@@ -1218,6 +1239,11 @@ DxfDocument columnDetailsSheet({
       'Links are at the tight spacing over Lc at both ends and at the wide '
           'spacing between, as the schedule states.',
     ],
+    notesAr: [
+      'تفصيلة واحدة لكل مقاس مقطع؛ والجدول بيسرد كل مجموعة بتستخدمه.',
+      'المنسوب مقطوع: الطولين المرسومين هما العلوي والقاعدة، والارتفاع الكلي مكتوب على البعد.',
+      'الكانات بمسافة ضيقة على Lc في الطرفين وبالمسافة الواسعة بينهم، زي ما الجدول بيقول.',
+    ],
   );
 
   // One group per distinct section, in the order the catalogue lists them.
@@ -1366,6 +1392,10 @@ DxfDocument beamDetailsSheet({
           'line that uses it, with its bottom, top and link steel.',
       'Bottom bars are the designed count over the whole span; top bars are the '
           'designed count over the supports.',
+    ],
+    notesAr: [
+      'منسوب واحد ومقطع واحد لكل مقاس كمرة؛ والجدول بيسرد كل كمرة بتستخدمه، مع حديدها السفلي والعلوي والكانات.',
+      'الحديد السفلي هو العدد المصمم على البحر كله؛ والعلوي هو العدد المصمم على الركائز.',
     ],
   );
 
@@ -1573,6 +1603,11 @@ DxfDocument footingDetailsSheet({
       'The bars are bottom only: no top steel for gravity (6-7-2-2-6). Seismic '
           'uplift is not checked (6-7-5-1-3), and a column that can go into '
           'tension needs a top mat.',
+    ],
+    notesAr: [
+      'مخطط ومقطع واحد لكل مقاس مختلف: القواعد اللي بنفس المقاس بتشترك في الرسم، والجدول بيسرد كل قاعدة بعلامتها.',
+      'المنسوب هو وش القاعدة السفلي، والخرسانة العادية تحته.',
+      'الحديد سفلي فقط: مفيش حديد علوي للأحمال الرأسية (6-7-2-2-6). رفع الزلزال مش متحقق منه (6-7-5-1-3)، وعمود ممكن يدخل في شد محتاج شبكة علوية.',
     ],
   );
 
@@ -1791,6 +1826,16 @@ DxfDocument columnStoreySheet({
           'at or below 150 mm there.',
       'l_conf is not L_c, the clear span of a beam in Eq 6-x, and it is not the '
           'lap length: the lap is Ld, above.',
+    ],
+    notesAr: [
+      'الحديد ده مصمم كمجموعة $band، بتغطي الأدوار $firstFloor لـ $lastFloor: الدور ده مش تصميم لوحده، والأدوار في المجموعة بتشترك في نفس الحديد.',
+      'اللوحة دي للدور $storey بس ($storeyNote).',
+      'الحديد بيتلاقى فوق منسوب الدور في منطقة التراكب عند رأس العمود.',
+      'الكانات بمسافة ضيقة على Lc في طرفي الدور وبالمسافة الواسعة بينهم.',
+      'l_conf هي منطقة التحنيط: الأكبر من b العمود، أو h، أو سُدس الارتفاع الصافي، أو 450 مم، ومحسوبة لكل مجموعة.',
+      'الـ 450 مم دي قيمة افتراضية في التطبيق - الكود ماعندهوش طول رقمي لها (شكل 6-35 سايبها l) - وبتتحرك مع المحرك لما يتلاقى بند.',
+      'اللي الكود بيحكمه جوه المنطقة دي هو مسافة الكانة: s0 متثبتة على 150 مم أو أقل هناك.',
+      'l_conf مش هي L_c، البحر الصافي للكمرة في معادلة 6-x، ومش طول التراكب: التراكب هو Ld، فوق.',
     ],
   );
 
@@ -2133,6 +2178,12 @@ DxfDocument slabPlanSheet({
       'Thickness is shown on each panel; bars are called as diameter @ spacing c/c.',
       'The long direction is marked on the panel it belongs to.',
     ],
+    notesAr: [
+      'كل بلاطة مصممة بطريقتين بأرقام المشروع نفسه: fcu ${slab.fcu!.toStringAsFixed(0)}، fy ${slab.fy!.toStringAsFixed(0)}، الغطاء ${slab.cover!.toStringAsFixed(0)} مم. المشروع ماحددش ${slab.missing.join()}، فمفيش بلاطة مصممة والجدول فاضي.',
+      'لوحة مابتقدرش تطبع تصميم مبني على أرقام محدش اختارها.',
+      'السُمك مرسوم على كل بلاطة؛ والحديد مكتوب قطر @ مسافة c/c.',
+      'الاتجاه الطويل معلّم على البلاطة اللي بتخصه.',
+    ],
   );
 
   final g = drawGrid(doc, sheet, model);
@@ -2230,6 +2281,11 @@ DxfDocument wallsSheet({
       'The areas are on each wall below; where the area is a number, the call '
           'chosen from it is printed on the wall and carried in the schedule.',
       'The slenderness check is the engine\'s own, printed with the wall.',
+    ],
+    notesAr: [
+      'مفيش نداء سيخ مطبوع لحائط: المحرك بيقول مساحة الحديد اللي كل وش محتاجه كنسبة لكل متر ومختارش قطر ولا مسافة، فأي نداء على اللوحة دي هيبقى سيخ التصميم ماعملهوش.',
+      'المساحات على كل حائط تحت؛ ولما المساحة تبقى رقم، النداء المختار منها بيتطبع على الحائط وبيتحمل في الجدول.',
+      'فحص النحافة من المحرك نفسه، ومطبوع مع الحائط.',
     ],
   );
 
