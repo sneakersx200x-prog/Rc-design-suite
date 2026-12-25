@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_version.dart';
 import 'package:astruct/climate_project.dart';
+import 'package:astruct/climate_screen.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/project_store.dart';
@@ -100,6 +101,7 @@ void main() {
     await openFromMenu(tester, height: 9000);
 
     // The screen, opened by the door the app has, not by being handed in.
+    expect(find.byType(ClimateScreen), findsOneWidget);
     expect(find.text('المنطقة'), findsWidgets);
 
     await tester.tap(find.text('المحافظة'));

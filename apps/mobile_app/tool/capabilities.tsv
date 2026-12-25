@@ -87,7 +87,7 @@ screen.start_screen	screen	StartScreen	lib/design/start_screen.dart	test/start_s
 page.plan_editor	module	Plan editor	lib/plan_editor/plan_editor_screen.dart	test/plan_editor_writes_store_test.dart::the drawing is there when the screen is opened again; test/plan_editor_members_test.dart::a beam drawn on the screen is a member row, not a wall	proven
 page.panelled	module	Panelled beams	lib/panelled_screen.dart	test/panelled_screen_test.dart::the sheet renders and carries its sources	proven
 screen.dashboard	screen	Dashboard	lib/design/dashboard_screen.dart	test/dashboard_screen_test.dart::the dashboard reads one building, and the module list opens	proven
-screen.climate_screen	screen	ClimateScreen	lib/climate_screen.dart	-	gap
+screen.climate_screen	screen	ClimateScreen	lib/climate_screen.dart	test/place_screen_test.dart::the menu opens the region screen, and Cairo answers from the tables	proven
 tool.test-state	tool	a test file resets the shared state it touches	tool/test_state.py	tool/test_state.py	proven
 engine.analysis-model	engine	the frame the analysis screen reads	lib/analysis_for_model.dart	test/analysis_test.dart::every line has a frame, and every frame balances	proven
 engine.levels	engine	benchmark, backsight, height	lib/levels.dart	test/levels_test.dart::instrument height is the benchmark plus the backsight	proven
