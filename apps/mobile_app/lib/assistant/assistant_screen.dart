@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../design/sheet_scaffold.dart';
+import '../guide_steps.dart' show guideText, plain;
 import 'assistant_kb.dart';
 import 'assistant_search.dart';
 
@@ -159,8 +160,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
         ),
         const SizedBox(height: 8),
         if (answer == null) _whatItKnows(t, style, muted, scheme),
-        if (answer != null && !answer.found)
+        if (answer != null && !answer.found) ...[
           _notSure(answer, t, style, muted, scheme),
+          const SizedBox(height: 12),
+          // What it does know, under the sentence that says it does not know
+          // this: the reader's next tap is there instead of being a dead end.
+          _whatItKnows(t, style, muted, scheme),
+        ],
         if (answer != null && answer.found) ...[
           if (answer.clauseQuery != null)
             Padding(
@@ -307,48 +313,52 @@ class _AssistantScreenState extends State<AssistantScreen> {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
-                  e.title,
-                  style: style(12, scheme.onSurface, weight: FontWeight.w700),
+                // Every guide string goes through guideText: the guides mix
+                // Arabic with Latin symbols (q_cu, b·d, Q), and a plain Text
+                // reverses the Arabic around them - the one thing the rest of
+                // the app already solved in one place.
+                child: guideText(
+                  plain(e.title),
+                  style(12, scheme.onSurface, weight: FontWeight.w700),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 5),
-          Text(e.check, style: style(11, scheme.onSurface)),
+          guideText(plain(e.check), style(11, scheme.onSurface)),
           if (e.cell != null)
             Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text(
+              child: guideText(
                 t('Sheet cell: ${e.cell}', 'خانة الشيت: ${e.cell}'),
-                style: style(9.5, muted),
+                style(9.5, muted),
               ),
             ),
           if (e.note != null)
             Padding(
               padding: const EdgeInsets.only(top: 5),
-              child: Text(e.note!, style: style(10.5, muted)),
+              child: guideText(plain(e.note!), style(10.5, muted)),
             ),
           if (clause != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: guideText(
                 t(
                   'Clause ${clause.ref} · page ${clause.page}',
                   'البند ${clause.ref} · ص ${clause.page}',
                 ),
-                style: style(10, scheme.primary, weight: FontWeight.w700),
+                style(10, scheme.primary, weight: FontWeight.w700),
               ),
             )
           else
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: guideText(
                 t(
                   'No clause: the guide carries none for this step',
                   'مفيش بند: الجايد مابيحملش بند للخطوة دي',
                 ),
-                style: style(10, muted),
+                style(10, muted),
               ),
             ),
           if (e.id.isNotEmpty)

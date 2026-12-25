@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../design/sheet_scaffold.dart';
+import '../guide_steps.dart' show guideText;
 import '../report/report_action.dart';
 import 'feedback_entry.dart';
 import 'feedback_store.dart';
@@ -190,27 +191,29 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   style: style(12, scheme.onSurface, weight: FontWeight.w700),
                 ),
               ),
-              Text(
+              // Through guideText: a date and a time beside an Arabic label
+              // are exactly the mixed run that reads backwards without it.
+              guideText(
                 '${r.at.year}-${r.at.month.toString().padLeft(2, '0')}-'
                 '${r.at.day.toString().padLeft(2, '0')} '
                 '${r.at.hour.toString().padLeft(2, '0')}:'
                 '${r.at.minute.toString().padLeft(2, '0')}',
-                style: style(9.5, muted),
+                style(9.5, muted),
               ),
             ],
           ),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(note, style: style(11, scheme.onSurface)),
+              child: guideText(note, style(11, scheme.onSurface)),
             ),
           Padding(
             padding: const EdgeInsets.only(top: 5),
-            child: Text(
+            child: guideText(
               'v${r.version} (build ${r.build}) · ${r.language} · '
               '${r.shown.length} ${t('lines', 'سطر')}'
               '${r.shot == null ? '' : ' · ${t('picture', 'صورة')}'}',
-              style: style(9.5, muted),
+              style(9.5, muted),
             ),
           ),
         ],
