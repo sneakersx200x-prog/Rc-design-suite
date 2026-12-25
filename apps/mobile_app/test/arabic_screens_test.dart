@@ -32,6 +32,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/footing_screen.dart';
+import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/column_screen.dart';
 
@@ -45,7 +46,7 @@ const _symbols = <String>{
   'h', 'c', 's', 'r', 'e', 'p', 'Q', 'N', 'M', 'V', 'T', 'R', 'E', 'I', 'K',
   'A', 'S', 'Mx', 'My', 'Md', 'Nd', 'Pu', 'Pd', 'Mu', 'Vu', 'Tu', 'Mc', 'As',
   'Ag', 'Ac', 'Ic', 'Es', 'Ec', 'Ld', 'ld', 'Lt', 'lt', 'bp', 'bj', 'c2', 'sc',
-  'cap', 'min', 'max', 'lim', 'deg', 'ECP',
+  'cap', 'min', 'max', 'lim', 'deg', 'ECP', 'sqrt', 'abs',
   // Element marks: a row in a schedule is named HB1 or PC-01, and a mark is an
   // identifier, not a word. The list is the prefixes the schedules use.
   'HB', 'WF', 'ST', 'PC', 'CF', 'CUT', 'AXT', 'TK', 'WASTE',
@@ -130,6 +131,7 @@ void main() {
     'bar schedules': const BarSchedulesScreen(),
     'footings': const FootingScreen(),
     'walls': const WallsScreen(),
+    'pile cap': const PileCapScreen(),
   };
 
   for (final e in screens.entries) {

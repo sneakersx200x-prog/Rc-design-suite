@@ -769,7 +769,10 @@ class _StairsScreenState extends State<StairsScreen> {
                               borderRadius: BorderRadius.circular(5),
                             ),
                             child: Text(
-                              'REVIEW',
+                              // The chip is a word on screen, so it follows the
+                              // reader's language; it printed the English word
+                              // alone in the Arabic sheet.
+                              tr('REVIEW'),
                               style: TextStyle(
                                 fontSize: 8,
                                 fontWeight: FontWeight.w800,
