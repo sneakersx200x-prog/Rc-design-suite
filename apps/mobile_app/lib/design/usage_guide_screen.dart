@@ -26,7 +26,6 @@ class UsageGuideScreen extends StatelessWidget {
     // shade of the same app: two guides opened from two cards looked like two
     // products.
     final p = context.palette;
-    final scheme = Theme.of(context).colorScheme;
     final muted = p.muted;
     const arabic = ['NotoSansArabic'];
     TextStyle style(
@@ -57,9 +56,9 @@ class UsageGuideScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: scheme.primary.withValues(alpha: 0.08),
+            color: p.brand.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
+            border: Border.all(color: p.brand.withValues(alpha: 0.40)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

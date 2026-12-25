@@ -23,6 +23,7 @@
 //
 // Arabic-Indic digits (4، 6.5) are what he types on his own keyboard, so they
 // are read as numbers here rather than rejected.
+import 'tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The ASCII form of a number typed on an Arabic keyboard.
@@ -209,8 +210,8 @@ class _ValueRowState extends State<ValueRow> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurface.withValues(alpha: 0.62);
+    final p = context.palette;
+    final muted = context.palette.muted;
     final v = _shown;
     final lo = widget.min < widget.max ? widget.min : widget.max;
     final hi = widget.max > widget.min ? widget.max : widget.min;
@@ -239,9 +240,9 @@ class _ValueRowState extends State<ValueRow> {
                 trackHeight: 3,
                 thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-                activeTrackColor: scheme.primary,
-                inactiveTrackColor: scheme.onSurface.withValues(alpha: 0.16),
-                thumbColor: scheme.primary,
+                activeTrackColor: p.brand,
+                inactiveTrackColor: p.hairline,
+                thumbColor: p.brand,
               ),
               child: Slider(
                 value: thumb,
@@ -261,11 +262,11 @@ class _ValueRowState extends State<ValueRow> {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
-                color: scheme.onSurface.withValues(alpha: 0.05),
+                color: p.fill,
                 border: Border.all(
                   color: _focus.hasFocus
-                      ? scheme.primary
-                      : scheme.onSurface.withValues(alpha: 0.16),
+                      ? p.brand
+                      : p.hairline,
                 ),
               ),
               child: Center(
@@ -279,13 +280,13 @@ class _ValueRowState extends State<ValueRow> {
                     decimal: true,
                     signed: true,
                   ),
-                  cursorColor: scheme.primary,
+                  cursorColor: p.brand,
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
+                    color: p.ink,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                   decoration: const InputDecoration(
