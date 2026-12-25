@@ -68,11 +68,6 @@ const int knownCallSiteDefaultCount = 0;
 /// schedule or a development length, which is a design decision and not a
 /// tidy-up.
 const Map<String, int> knownParamDefaults = {
-  // The app's own default material pair. Not a helper's fallback but the
-  // constant a screen reads when the project states no grade; whether it
-  // should exist at all is a question for the engineer, not for this test.
-  'lib/app_state.dart  static const double fcu = 30;': 1,
-  'lib/app_state.dart  static const double fy = 400;': 1,
   // Bar schedules and the slab schedule build their rows on a grade they were
   // not given. A schedule on 30/400 is a schedule for another building.
   'lib/bar_schedules.dart  double fcu = 30,': 2,
@@ -146,8 +141,16 @@ void main() {
       final isVectorFile = RegExp(
         r'final\s+double\s+[^;]*\bfx\b[^;]*\bfy\b[^;]*;',
       ).hasMatch(src);
+      var inDemo = false;
       for (final line in src.split('\n')) {
         final t = line.trim();
+        // The demo building's grades are the app's own and are named as such -
+        // they are not a fallback for a project that has not set one, and a
+        // project without a grade still refuses. That class is skipped by its
+        // name rather than by an entry in the ratchet, because it is not debt.
+        if (t.startsWith('class DemoMaterials')) inDemo = true;
+        if (inDemo && t == '}') inDemo = false;
+        if (inDemo) continue;
         // A comment or a sentence about a grade is not a default. `this.x` is
         // the constructor ratchet's, `??` is the call-site test's.
         if (t.startsWith('//') || t.contains("'") || t.contains('"')) continue;
