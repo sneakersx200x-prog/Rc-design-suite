@@ -429,6 +429,18 @@ class LateralCase {
   bool get isSeismic => name.toLowerCase().contains('seismic');
 }
 
+/// How much of an uncracked wall's lateral stiffness a cracked wall keeps.
+///
+/// This is an assumption and it is named as one: no clause in the project's
+/// codes gives a factor for a wall's stiffness in a frame analysis, so a value
+/// here would be a clause invented. A half is the conservative first step - it
+/// takes the walls' share down, which moves the centre of rigidity back toward
+/// the columns and puts more of the torsion on them.
+///
+/// The day a clause is read into the register, this constant becomes that
+/// clause's number and the tests that use it say which.
+const double kWallCrackedStiffness = 0.5;
+
 /// The column moments over the cases that break the symmetry.
 ///
 /// Under full gravity every interior joint balances: the two hogging moments
@@ -457,6 +469,12 @@ Frame3Envelope frame3Envelope(
   /// them", and the envelope then names them missing rather than designing a
   /// column on gravity alone.
   List<LateralCase> lateralCases = const [],
+
+  /// How much of a wall's uncracked lateral stiffness it keeps when the centre
+  /// of rigidity is worked out. Defaults to [kWallCrackedStiffness]; a caller
+  /// that has read a clause passes that clause's factor instead, and a test
+  /// passes 1.0 to see the uncracked answer beside the cracked one.
+  double wallStiffnessFactor = kWallCrackedStiffness,
 }) {
   final spans = <(String, int)>[
     for (final l in model.beamLines)
@@ -511,9 +529,11 @@ Frame3Envelope frame3Envelope(
       // on each column is the rotation's share: M times its lever arm over the
       // sum of the squares of the arms, which is what makes the pair's moment
       // come back to M and its net force come back to zero.
-      final torsion = s < c.storeyTorsionKNm.length ? c.storeyTorsionKNm[s] : 0.0;
+      // Null, not zero: a storey the case does not list is a storey nobody
+      // gave a torque, and a torque of zero is a stated symmetric floor.
+      final torsion = s < c.storeyTorsionKNm.length ? c.storeyTorsionKNm[s] : null;
       final arms = <double>[];
-      if (torsion != 0) {
+      if (torsion != null && torsion != 0) {
         // The lever of a rotation about the vertical: a turn displaces a point
         // along Z in proportion to how far it is along X, and along X in
         // proportion to how far it is along Z. The arm is therefore the
@@ -558,10 +578,15 @@ Frame3Envelope frame3Envelope(
               : (wall.y1 - wall.y0).abs();
           if (length <= 0 || wall.thicknessM <= 0) continue;
           final wallH = wall.heightM > 0 ? wall.heightM : h;
-          // In-plane bending of a wall: I = t L^3 / 12, and 12 E I / h^3.
+          // In-plane bending of a wall: I = t L^3 / 12, and 12 E I / h^3 - on
+          // the cracked section, because a wall that has cracked is not the
+          // uncracked rectangle the drawing shows, and a torsion computed on
+          // the uncracked one is slightly on the wrong side: it hands the stiff
+          // side more of the push than it will take.
           holds.add((
             alongX ? (wall.y0 + wall.y1) / 2 : (wall.x0 + wall.x1) / 2,
-            wall.thicknessM *
+            wallStiffnessFactor *
+                wall.thicknessM *
                 length *
                 length *
                 length /
@@ -569,11 +594,19 @@ Frame3Envelope frame3Envelope(
           ));
         }
         final total = holds.fold(0.0, (a, e) => a + e.$2);
+        if (total <= 0) {
+          // Nothing resists this direction: there is no point the floor turns
+          // about, and a centre of zero would put the torsion somewhere real.
+          throw StateError(
+            '${c.name}: no element resists a push along ${c.axis} at storey '
+            '$level, so the floor has no centre of rigidity',
+          );
+        }
         var centre = 0.0;
         for (final e in holds) {
           centre += e.$2 * e.$1;
         }
-        centre = total > 0 ? centre / total : 0.0;
+        centre = centre / total;
         for (final col in columns) {
           arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
         }
@@ -583,7 +616,7 @@ Frame3Envelope frame3Envelope(
         final n = nodes[k];
         var fx = c.axis == 'x' ? share : 0.0;
         var fz = c.axis == 'y' ? share : 0.0;
-        if (torsion != 0 && sumSq > 0 && k < arms.length) {
+        if (torsion != null && torsion != 0 && sumSq > 0 && k < arms.length) {
           // A push along x turned about the vertical gives a force along z, and
           // the other way round. The sign is the arm's own.
           final f = torsion * arms[k] / sumSq;

@@ -231,6 +231,51 @@ void main() {
   });
 
 
+  test('a cracked wall moves the turning point, a little', () {
+    // A short wall whose stiffness is the same order as the columns': the one
+    // case where the cracked factor has somewhere to go.
+    final m = BuildingModel(
+      xSpans: const [5, 5],
+      ySpans: const [6, 6],
+      floors: 2,
+      loads: loadsFor(12.853),
+      walls: const [
+        WallNode(
+          id: 'W1',
+          x0: 0,
+          y0: 0,
+          x1: 2,
+          y1: 0,
+          thicknessM: 0.25,
+          heightM: 3.1,
+        ),
+      ],
+    );
+    const torsion = LateralCase(
+      name: 'wind, along X, eccentric',
+      axis: 'x',
+      storeyForcesKN: [80, 60],
+      storeyTorsionKNm: [320, 240],
+    );
+    final cracked = frame3Envelope(m, lateralCases: const [torsion]);
+    final uncracked = frame3Envelope(
+      m,
+      lateralCases: const [torsion],
+      wallStiffnessFactor: 1.0,
+    );
+    double at(Frame3Envelope e, String id) =>
+        e.moments.firstWhere((x) => x.columnId == id && x.storey == 2).momentYKNm;
+    // The factor is honoured: a wall that keeps half its stiffness holds the
+    // floor less, so the point moves and the far column takes more.
+    expect(at(cracked, 'C8'), greaterThan(at(uncracked, 'C8')));
+    expect(at(cracked, 'C8') - at(uncracked, 'C8'), greaterThan(0.01));
+    // And it is small here: the wall is not what decides this floor's torsion.
+    // Saying so in a test keeps anyone from expecting the factor to move a
+    // design on its own.
+    expect(at(cracked, 'C8') - at(uncracked, 'C8'), lessThan(1.0));
+  });
+
+
   test('a case taller than the building is refused, not truncated', () {
     expect(
       () => frame3Envelope(
