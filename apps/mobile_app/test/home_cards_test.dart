@@ -83,26 +83,33 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('four cards to a row at 360 logical pixels', (tester) async {
+  testWidgets('two cards to a row at 360 logical pixels', (tester) async {
     await open(tester);
-    const columns = 4;
+    const columns = 2;
     const margin = 14.0;
-    const gap = 8.0;
+    const gap = 18.0;
     const content = 360 - 2 * margin;
-    const width = (content - 3 * gap) / columns;
-    expect(width, 77.0);
+    final width = (content - (columns - 1) * gap) / columns;
+    final boxes = <Rect>[];
     final rows = <double, List<Rect>>{};
     for (final id in _ids) {
       final card = find.byKey(ValueKey('home-page-$id'));
       expect(card, findsOneWidget, reason: id);
       final box = tester.getRect(card);
-      expect(box.width, closeTo(width, 0.5), reason: id);
+      boxes.add(box);
+      expect(
+        box.width,
+        greaterThan(120),
+        reason: '$id is wide enough for a detail drawing',
+      );
+      expect(box.width, closeTo(boxes.first.width, 0.5), reason: id);
       rows.putIfAbsent(box.top, () => []).add(box);
     }
     for (final row in rows.values) {
       expect(row.length, lessThanOrEqualTo(columns));
       row.sort((a, b) => a.left.compareTo(b.left));
       expect(row.first.left, closeTo(margin, 0.5));
+      expect(360 - row.last.right, closeTo(row.first.left, 0.5));
       for (var i = 1; i < row.length; i++) {
         expect(row[i].left - row[i - 1].right, closeTo(gap, 0.5));
       }
