@@ -2226,17 +2226,46 @@ class _VerticalRow extends StatelessWidget {
     final tone = applied
         ? p.ink
         : (gate.applies == null ? p.review : p.muted);
+    final style = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 10.5,
+      height: 1.5,
+      color: tone,
+    );
+    // Item 2's three combinations, each on its own row with its own
+    // coefficients. They are not summed into one number: the combination acts
+    // on the element forces out of the analysis, and a page that adds two base
+    // shears and calls it a design base shear would be printing a number the
+    // clause does not define.
+    final magnitudes = vv == null
+        ? 'E(Fx) = E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} ك.ن'
+        : 'E(Fx) = E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} ك.ن · '
+              'E(Fz) = ${vv.toStringAsFixed(1)} ك.ن';
+    // The letter is Arabic and the expression is left to right, so the two are
+    // kept apart: inside one isolate the letter runs first and the leading
+    // coefficient lands at the wrong end of the line.
+    const combinations = [
+      ('أ', '1.00 E(Fx) + 0.30 E(Fy) + 0.30 E(Fz)'),
+      ('ب', '0.30 E(Fx) + 1.00 E(Fy) + 0.30 E(Fz)'),
+      ('ج', '0.30 E(Fx) + 0.30 E(Fy) + 1.00 E(Fz)'),
+    ];
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 10.5,
-          height: 1.5,
-          color: tone,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text, style: style),
+          for (final c in combinations)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, right: 8),
+              child: Text('${c.$1} · ${sym(c.$2)}', style: style),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 3, right: 8),
+            child: Text(sym(magnitudes), style: style),
+          ),
+        ],
       ),
     );
   }
