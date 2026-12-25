@@ -35,8 +35,8 @@ enum HallFrameType { threeHinged, twoHinged, fixed }
 
 String typeLabel(HallFrameType t, {bool inclined = false}) {
   final base = switch (t) {
-    HallFrameType.threeHinged => pickText('٣ مفاصل', 'three-hinged'),
-    HallFrameType.twoHinged => pickText('٢ مفصلي', 'two-hinged'),
+    HallFrameType.threeHinged => pickText('3 مفاصل', 'three-hinged'),
+    HallFrameType.twoHinged => pickText('2 مفصلي', 'two-hinged'),
     HallFrameType.fixed => pickText('مثبت', 'fixed'),
   };
   return inclined ? pickText('$base مايل', '$base, sloping') : base;
@@ -129,7 +129,7 @@ frameDepthMm(
         return (
           type: HallFrameType.threeHinged,
           reason: pickText(
-            'تربة ضعيفة: النظام المحدد لا يتأثر بالهبوط المختلف (ص 8)، والبحر 12→22 م يقع في مدى ٣ مفاصل',
+            'تربة ضعيفة: النظام المحدد لا يتأثر بالهبوط المختلف (ص 8)، والبحر 12→22 م يقع في مدى 3 مفاصل',
             'weak soil: a determinate system does not feel differential '
                 'settlement (p 8), and a span of 12→22 m falls in the three-hinged '
                 'range',
@@ -140,7 +140,7 @@ frameDepthMm(
       return (
         type: HallFrameType.fixed,
         reason: pickText(
-          'بحر أكبر من 22 م: المحاضرة تسمح بـ٣ مفاصل حتى 24 م في التربة الضعيفة فقط بقرار من المصمم',
+          'بحر أكبر من 22 م: المحاضرة تسمح ب3 مفاصل حتى 24 م في التربة الضعيفة فقط بقرار من المصمم',
           'span over 22 m: the lecture allows three hinges up to 24 m in weak '
               'soil only, and only on the designer\'s decision',
         ),
@@ -254,7 +254,7 @@ frameDepthMm(
       rigid: false,
       verdict: pickText(
         'وصلة مفصلية: t_c = ${tc.round()} ≈ t_b/2 = ${(tb / 2).round()} مم، '
-            'والعمود لا يأخذ عزماً من الكمرة',
+            'والعمود لا يأخذ عزما من الكمرة',
         'Pinned connection: t_c = ${tc.round()} ≈ t_b/2 = ${(tb / 2).round()} '
             'mm, and the column takes no moment from the beam',
       ),
@@ -286,7 +286,7 @@ frameDepthMm(
             'less (t_b ≤ t_c/0.8 = ${maxBeamForRigidMm.toStringAsFixed(0)} mm)',
       ),
       pickText(
-        'مفصلية: قلل عمق الكمرة أو كبّر العمود لحد t_b ≥ 2 t_c = '
+        'مفصلية: قلل عمق الكمرة أو كبر العمود لحد t_b ≥ 2 t_c = '
             '${minBeamForHingedMm.toStringAsFixed(0)} مم',
         'Pinned: reduce the beam depth, or enlarge the column until '
             't_b ≥ 2 t_c = ${minBeamForHingedMm.toStringAsFixed(0)} mm',

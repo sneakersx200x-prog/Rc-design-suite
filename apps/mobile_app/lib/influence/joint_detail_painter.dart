@@ -255,12 +255,12 @@ class JointDetailPainter extends CustomPainter {
       'مقياس واحد للرسمة كلها · كمرة ${beamWidthMm.round()}×${beamDepthMm.round()} · '
           'عمود ${columnDepthMm.round()}×${columnDepthMm.round()} مقطوع (المقاس الحقيقي على خط البعد)',
       'Ld = ${ld.round()} (Table 4-9، PDF p. 133) = استقامة ${straight.round()} + خطاف ${hookLen.round()} '
-          '(٤٥° — تفصيل الكود لم يُراجع)',
+          '(45° — تفصيل الكود لم يراجع)',
       'المتاح ${available.round()} = نصف عمق العمود (افتراض المحرك، مش بند كود) · '
           'كانات المنطقة الحرجة s5 = ${stirrupMm.round()} مم (PDF p. 282)',
-      'سيخ واحد ممثَّل · فراغ ${restMm.round()} مم فوق التثبيت · '
+      'سيخ واحد ممثل · فراغ ${restMm.round()} مم فوق التثبيت · '
           'الخطاف ${hookLen.round()} مم ${ldhMm <= 0 ? '' : (hookLen >= ldhMm ? '≥' : '<')} '
-          'l_dh = ${ldhMm.round()} مم (Eq 6-64، ورأسي ≥ ١٩٢ مم)',
+          'l_dh = ${ldhMm.round()} مم (Eq 6-64، ورأسي ≥ 192 مم)',
     ];
     for (var i = 0; i < legend.length; i++) {
       drawLabel(

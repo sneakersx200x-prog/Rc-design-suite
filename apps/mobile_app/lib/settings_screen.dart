@@ -543,7 +543,7 @@ class _AggregateSettingsState extends State<AggregateSettings> {
                 )
               : t(
                   'Default 20 mm — not yours until you type one.',
-                  'افتراضي ٢٠ مم — مش اختيارك لحد ما تكتب مقاس.',
+                  'افتراضي 20 مم — مش اختيارك لحد ما تكتب مقاس.',
                 ),
           style: label.copyWith(fontSize: 11, color: p.textSecondary),
         ),
@@ -584,8 +584,8 @@ class _AggregateSettingsState extends State<AggregateSettings> {
         const SizedBox(height: 4),
         Text(
           t(
-            'The type changes one requirement only: the slab fire table (٢-٢٥، ص.٢-٣٩).',
-            'النوع بيفرّق في اشتراط واحد: جدول حريق البلاطات (٢-٢٥، ص.٢-٣٩).',
+            'The type changes one requirement only: the slab fire table (2-25، ص.2-39).',
+            'النوع بيفرق في اشتراط واحد: جدول حريق البلاطات (2-25، ص.2-39).',
           ),
           style: label.copyWith(fontSize: 11, color: p.textSecondary),
         ),
@@ -1082,7 +1082,7 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
                       )
                     : t(
                         'Changed in this project. The sheet\'s values are still one tap away.',
-                        'متغيّرة في المشروع ده. قيم الشيت لسه على بُعد ضغطة.',
+                        'متغيرة في المشروع ده. قيم الشيت لسه على بعد ضغطة.',
                       ),
                 style: label.copyWith(fontSize: 11, color: p.textSecondary),
               ),
@@ -1101,7 +1101,7 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
                   color: p.surfaceAlt,
                 ),
                 child: Text(
-                  t('Restore sheet values', 'رجّع قيم الشيت'),
+                  t('Restore sheet values', 'رجع قيم الشيت'),
                   style: label.copyWith(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,

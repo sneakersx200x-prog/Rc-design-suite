@@ -27,7 +27,7 @@ class NewProjectScreen extends StatefulWidget {
 class _NewProjectScreenState extends State<NewProjectScreen> {
   // Empty, not pre-filled: typing into a field that already says
   // "مشروع جديد" appended to it and the project came out as
-  // "فيلا٢٠٢٦مشروع جديد". A hint says what the field is for; the value is his.
+  // "فيلا2026مشروع جديد". A hint says what the field is for; the value is his.
   final _name = TextEditingController();
   final _xSpans = TextEditingController(text: '5, 5, 5');
   final _ySpans = TextEditingController(text: '6, 6');

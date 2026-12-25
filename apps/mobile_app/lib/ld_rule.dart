@@ -67,14 +67,14 @@ class LdRule {
     bool top = false,
   }) {
     final ld = forBar(diameterMm, top: top);
-    if (availableMm >= ld) return 'ℹ كافٍ';
+    if (availableMm >= ld) return 'ℹ كاف';
     if (availableMm >= 0.75 * ld) return '⚠ بخطاف';
     return '⚠ قصير';
   }
 
   /// The English gloss for the printed sheet, where Arabic cannot be set.
   static String english(String verdict) {
-    if (verdict.contains('كافٍ')) return 'sufficient';
+    if (verdict.contains('كاف')) return 'sufficient';
     if (verdict.contains('بخطاف')) return 'with hook';
     return 'short';
   }

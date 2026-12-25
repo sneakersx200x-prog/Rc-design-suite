@@ -200,7 +200,7 @@ class RibbedTwoWayBranch {
   /// Why there is no table, in words the screen can print.
   final String? refusal;
 
-  /// The clause the answer comes from. The page prints 6-2-2-3 as «٣-٢-٢-٦»,
+  /// The clause the answer comes from. The page prints 6-2-2-3 as «3-2-2-6»,
   /// and the two cases under its item «ب» are numbered 1 and 2 in a plain list,
   /// so there is no printed sub-item number to quote: the case is described in
   /// words instead.
@@ -231,7 +231,7 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
     );
   }
   if (liveLoadKnm2 <= kRibbedHeavyLiveKnm2) {
-    // The page prints this table as (أ-٢-٦). The print's clause numbers are
+    // The page prints this table as (أ-2-6). The print's clause numbers are
     // set in mirror, so that reads 6-2-a, and the printed title names two-way
     // ribbed slabs whose compression flange is complete as well as solid slabs
     // on walls. Read again at 450 dpi on 24 Dec 2026, and the numbers match the
@@ -742,7 +742,7 @@ class TransverseRibs {
   final int count;
 
   /// The clause and page the count comes from. The clause prints its spans in
-  /// METRES - «٥٫٠٠ م», and «٤٫٠٠ م و٧٫٠٠ م» - so there is no reading to warn
+  /// METRES - «5.00 م», and «4.00 م و7.00 م» - so there is no reading to warn
   /// about here: this is the code's own sentence, printed as it prints it.
   final String basis;
 }

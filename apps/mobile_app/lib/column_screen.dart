@@ -1512,9 +1512,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                   Text(
                     trf(
                       '{0} at {1} centres in the middle of the storey and {2} over the confinement length at '
-                      'each end, which is the lap zone at the bottom of every storey. The hooks change corner '
-                      'from one tie to the next, so the column is not tied on one face all the way up '
-                      '(أصل تفصيل).',
+                      'each end, {3} ties in all, which is the lap zone at the bottom of every storey. The '
+                      'hooks change corner from one tie to the next, so the column is not tied on one face '
+                      'all the way up (أصل تفصيل).',
                       [
                         sym('Ø${mm(t.diaMm)}'),
                         sym(mm(t.spacingMidMm)),

@@ -72,10 +72,10 @@ extension MarketAggregateText on MarketAggregate {
   /// settles carbonate against siliceous.
   String get noteAr => switch (this) {
     MarketAggregate.gravel =>
-      'غالبًا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
-    MarketAggregate.crushedStone => 'غالبًا سيليسي؛ ولو المحجر جيري أو دولوميت يبقى كربوناتي — يتأكد من التقرير',
+      'غالبا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
+    MarketAggregate.crushedStone => 'غالبا سيليسي؛ ولو المحجر جيري أو دولوميت يبقى كربوناتي — يتأكد من التقرير',
     MarketAggregate.manufactured =>
-      'غالبًا متوسط الوزن (طَفلة ممددة أو خبث) — يتأكد من التقرير',
+      'غالبا متوسط الوزن (طفلة ممددة أو خبث) — يتأكد من التقرير',
   };
 
   AggregateType get suggested => switch (this) {
@@ -258,7 +258,7 @@ class AggregateResult {
     CheckState.pass => 'مطابق',
     CheckState.fail => 'مرفوض',
     CheckState.review =>
-      missingInputChecks.isNotEmpty ? 'مدخلات ناقصة' : 'مش منفّذ',
+      missingInputChecks.isNotEmpty ? 'مدخلات ناقصة' : 'مش منفذ',
   };
 }
 
@@ -772,8 +772,8 @@ SpacingRequirement spacingRequirement({
   //   a = the greater of the bundle's equivalent diameter phi-e, 1.5 x the
   //       nominal maximum aggregate, and the nominal maximum aggregate + 15 mm.
   //       phi-e is defined in cl. 4-2-5-1 item و, printed p.4-50 «طول التماسك»;
-  //       the page prints that reference's letter last (٤-٢-٥-١-و) while a
-  //       clause heading prints it first (١-٣-٣-٧), and both are one rule: the
+  //       the page prints that reference's letter last (4-2-5-1-f) while a
+  //       clause heading prints it first (1-3-3-7), and both are one rule: the
   //       letter is a level, and where it sits on the line is the page's
   //       typography and not the number.
   //   b = the greater of the largest single bar's diameter, phi-e, and 1.5 x
@@ -1016,7 +1016,7 @@ SpacingAudit spacingAudit({
   );
 }
 
-/// The cover the code asks for, table ٤-١٣, and in every case not less than the
+/// The cover the code asks for, table 4-13, and in every case not less than the
 /// largest bar diameter. The exposure class is the user's, read off جدول 4-11.
 class CoverRequirement {
   const CoverRequirement({
@@ -1065,7 +1065,7 @@ CoverRequirement codeCover({
     note:
         'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
         '${_mm(table)} مم من الجدول'
-        '${largestBarMm > table ? '، والغطاء رُفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
+        '${largestBarMm > table ? '، والغطاء رفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
   );
 }
 
@@ -1102,8 +1102,8 @@ ColumnDimensionCheck columnDimensionCheck({
       requiredMm: 0,
       pass: true,
       line:
-          'مفيش صف مقروء لـ $fireHours ساعة في ${ColumnDimensionCheck.table}، '
-          'فمفيش حكم على بُعد العمود',
+          'مفيش صف مقروء ل $fireHours ساعة في ${ColumnDimensionCheck.table}، '
+          'فمفيش حكم على بعد العمود',
     );
   }
   // Three rows, and only two of them are transcribed. Carbonate is 250 at two
@@ -1127,9 +1127,9 @@ ColumnDimensionCheck columnDimensionCheck({
     requiredMm: required,
     pass: leastMm >= required,
     line: leastMm >= required
-        ? 'أقل بُعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
+        ? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
               '(${kind.labelAr})'
-        : 'أقل بُعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
+        : 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
               '(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
   );
 }

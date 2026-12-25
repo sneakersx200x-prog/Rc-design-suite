@@ -566,7 +566,7 @@ List<InteractionOption> rankOptions(
 
 /// The exponent in the code's load-contour method.
 ///
-/// Table (6-12-ج), p.6-54, by the applied axial over the section's axial
+/// Table (6-12-c), p.6-54, by the applied axial over the section's axial
 /// capacity: 1.20 up to 0.40, 1.25 to 0.60, 1.30 to 0.80, 1.40 above it. Read on
 /// the page, with Eq [6-47] beside it.
 double contourExponentFor(double axialRatio) {
@@ -582,7 +582,7 @@ double contourExponentFor(double axialRatio) {
 /// Cl. 6-4-6, p.6-54, Eq [6-47]:
 ///   (M_x / M'_x)^alpha_c + (M_y / M'_y)^alpha_c <= 1
 /// with M'_x and M'_y what the section carries on each axis alone at that axial,
-/// taken from the same curve the design uses, and alpha_c from Table (6-12-ج).
+/// taken from the same curve the design uses, and alpha_c from Table (6-12-c).
 /// The design path's chord is the straight-line approximation of this same
 /// inequality, so the two are drawn together rather than one instead of the
 /// other.

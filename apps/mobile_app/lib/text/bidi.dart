@@ -54,7 +54,7 @@ String isolateRuns(String s) {
 /// The base direction a guide string is set in. The app's own direction is left
 /// to right, so an Arabic paragraph left to inherit it is laid out with a
 /// left-to-right base and every number and punctuation mark at a run boundary
-/// lands in the wrong place: a reader sees «٠٫٢٤ أو أو ٧٠٪» and clause numbers
+/// lands in the wrong place: a reader sees «0.24 أو أو 70٪» and clause numbers
 /// written backwards. An Arabic line is set right to left, on purpose, wherever
 /// it is drawn.
 TextDirection directionOf(String s) => RegExp('[\u0600-\u06FF]').hasMatch(s)

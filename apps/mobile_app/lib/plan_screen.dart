@@ -508,7 +508,7 @@ class PlanScreenState extends State<PlanScreen> {
   }
 
   /// The spans the grid had before the drawing changed them, and what the
-  /// drawing's columns said. Kept so "رجّع بحوري" puts back what he had, and so
+  /// drawing's columns said. Kept so "رجع بحوري" puts back what he had, and so
   /// the notice can name the grid it made.
   ({List<double> x, List<double> y})? _spansBeforeDrawing;
   String? _gridNotice;

@@ -17,7 +17,7 @@ String coverVerdictLine(CoverInputs covers, CoverField f) {
     return trf(
       '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block '
       'of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed',
-      [label, arName('جدول ٢-٢٥'), arName('جدول ٢-٧')],
+      [label, arName('جدول 2-25'), arName('جدول 2-7')],
     );
   }
   if (!f.fireValueTranscribed && f.key != 'footing') {
@@ -71,8 +71,8 @@ String coverDurabilityLine(CoverInputs covers, CoverField f) {
       'durability verdict is claimed',
       [
         tr(f.label),
-        arName('جدول ٢-٢١'),
-        arName('٢-٢٣'),
+        arName('جدول 2-21'),
+        arName('2-23'),
         tr(covers.exposure.label),
         sym(covers.exposure.printedRange),
       ],
@@ -85,8 +85,8 @@ String coverDurabilityLine(CoverInputs covers, CoverField f) {
       tr(f.label),
       f.durabilityMinimumMm.toStringAsFixed(0),
       tr(covers.exposure.label),
-      arName('جدول ٢-٢١'),
-      arName('٢-٢٣'),
+      arName('جدول 2-21'),
+      arName('2-23'),
       sym(covers.exposure.printedRange),
       fire.toStringAsFixed(0),
       tr(f.durabilityGoverns ? 'durability' : 'fire'),

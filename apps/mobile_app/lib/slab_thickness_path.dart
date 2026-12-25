@@ -219,7 +219,7 @@ SlabThickness slabThickness({
 
   final conditions = <SlabCondition>[
     SlabCondition(
-      // The page says «بحور أقل من ٦ متر» - less than six, with no "or equal":
+      // The page says «بحور أقل من 6 متر» - less than six, with no "or equal":
       // a 6.00 m bay is outside the clause, so the comparison is strict.
       'spans less than 6 m',
       (s < 6 && l < 6) ? ConditionResult.pass : ConditionResult.fail,

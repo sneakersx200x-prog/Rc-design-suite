@@ -21,14 +21,14 @@
 // range, because the range is a convenience for the thumb, not a limit on the
 // engineering. The thumb then sits at the nearest end and the number stands.
 //
-// Arabic-Indic digits (٤، ٦٫٥) are what he types on his own keyboard, so they
+// Arabic-Indic digits (4، 6.5) are what he types on his own keyboard, so they
 // are read as numbers here rather than rejected.
 import 'package:material_ui/material_ui.dart';
 
 /// The ASCII form of a number typed on an Arabic keyboard.
 ///
-/// Arabic-Indic ٠١٢٣٤٥٦٧٨٩, the extended Persian forms, the Arabic decimal
-/// separator ٫ and the thousands separator ٬. The separators are dropped or
+/// Arabic-Indic 0123456789, the extended Persian forms, the Arabic decimal
+/// separator . and the thousands separator ,. The separators are dropped or
 /// turned into the point the parser reads; a comma typed as a thousands mark
 /// would otherwise end the number at it.
 String normalizeDigits(String s) {

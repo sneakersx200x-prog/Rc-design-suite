@@ -28,8 +28,8 @@ double get kLdBarRatio => kLdTranscribedRow.ldMm / kLdTranscribedRow.barMm;
       blocked:
           'الجدول المنقول فيه صف واحد بس: fcu = ${row.fcuMPa.round()} و'
           'fy = ${row.fyMPa.round()}. طلب fcu = ${fcuMPa.round()} وfy = ${fyMPa.round()} '
-          'مش في المنقول، وباقي جدول ٤-٩ مش منقول — مش هخمّنه.',
-      basis: 'جدول ٤-٩ (ld_tens)، ص ٤-٥٣',
+          'مش في المنقول، وباقي جدول 4-9 مش منقول — مش هخمنه.',
+      basis: 'جدول 4-9 (ld_tens)، ص 4-53',
     );
   }
   return (
@@ -61,6 +61,6 @@ double get kLdBarRatio => kLdTranscribedRow.ldMm / kLdTranscribedRow.barMm;
     note:
         'طول التماسك \u2066${ldMm.round()}\u2069 مم أكبر من المتاح على استقامة '
         '\u2066${available.round()}\u2069 مم (نصف عمق العمود) — السيخ محتاج انحناء أو خطاف. '
-        'ده افتراض هندسي من الرسمة، وتفصيل الانحناء منصوص في الكود ولم يُراجع بعد.',
+        'ده افتراض هندسي من الرسمة، وتفصيل الانحناء منصوص في الكود ولم يراجع بعد.',
   );
 }

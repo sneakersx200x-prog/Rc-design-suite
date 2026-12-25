@@ -139,12 +139,12 @@ class FrameModel {
     }
     if (d == 0) {
       return pickText(
-        'محدد استاتيكياً: \u2066$expr\u2069.',
+        'محدد استاتيكيا: \u2066$expr\u2069.',
         'Statically determinate: \u2066$expr\u2069.',
       );
     }
     return pickText(
-      'غير محدد استاتيكياً بدرجة \u2066$d\u2069: \u2066$expr\u2069.',
+      'غير محدد استاتيكيا بدرجة \u2066$d\u2069: \u2066$expr\u2069.',
       'Statically indeterminate to degree \u2066$d\u2069: \u2066$expr\u2069.',
     );
   }
@@ -201,7 +201,7 @@ class FrameModel {
     }
     if (restraints < 3) {
       return pickText(
-        'الركائز مش كفاية: فيه $restraints قيد بس، والشكل محتاج ٣ على الأقل '
+        'الركائز مش كفاية: فيه $restraints قيد بس، والشكل محتاج 3 على الأقل '
             '(مثبتة، أو مفصلة + تدحرجية).',
         'Not enough supports: $restraints restraint(s) only, and the shape '
             'needs at least three (fixed, or pin + roller).',
