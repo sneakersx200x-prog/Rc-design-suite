@@ -1,14 +1,14 @@
-# file	literal	places	source
-# Every number that decides something, and where it comes from.
-# source is one of:
-#   input:<name>      read from the project, or from an input on a screen
+#                     a gate that stops everything gets switched off.
+#                     and may only fall: a new bare number fails.
+#                     printed by --counts; it does not stop a build, because
+#   bare              nobody has looked. Counted in tool/capability-floor.txt
 #   code:<clause>     a factor or a limit the code gives, with its clause
+#   input:<name>      read from the project, or from an input on a screen
 #   unit              a conversion or a tolerance (1000, 1e-6, a half)
 #   unresolved:<note> nobody can source it yet. Accepted, counted and
-#                     printed by --counts; it does not stop a build, because
-#                     a gate that stops everything gets switched off.
-#   bare              nobody has looked. Counted in tool/capability-floor.txt
-#                     and may only fall: a new bare number fails.
+# Every number that decides something, and where it comes from.
+# file	literal	places	source
+# source is one of:
 aggregate_engine.dart	0.75	1	bare
 aggregate_engine.dart	10	2	bare
 aggregate_engine.dart	25	1	code:static const String clause = 'جدول ٤-١٣';
@@ -20,6 +20,9 @@ analysis/closed_form.dart	9	3	bare
 analysis/line_shapes.dart	9	1	bare
 analysis/line_solver.dart	9	5	unit: the exponent of the 1e-9 tolerance that merges two ordinates at the same station: two readings closer than that are one point, not two, and the line must not carry a duplicate
 app_version.dart	7	2	bare
+bar_schedule.dart	0.13	1	code:compression lap above fy 420 takes the larger of Ld and max(24 phi, 0.13 fy phi), cl. 4-2-5-4-1 p.4-57
+bar_schedule.dart	24	2	code:the same rule's 24 phi term, cl. 4-2-5-4-1 p.4-57
+bar_schedule.dart	420	1	code:the grade above which the compression lap takes the larger of the two, cl. 4-2-5-4-1 p.4-57
 bar_schedule.dart	9	1	unit: the exponent of 1e-9, a float tolerance on the clear-spacing comparison, so 30.000000001 is not read as a failure
 bar_schedules.dart	280	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
 bar_schedules.dart	35.0	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
@@ -262,6 +265,9 @@ influence/beam_solver.dart	7	1	bare
 influence/beam_solver.dart	9	9	bare
 influence/building_frame_view.dart	0.0	1	bare
 influence/building_frame_view.dart	9	1	bare
+influence/development_length.dart	35	1	code:the 35 phi floor on Ld, p.4-51 item ج «الحد الأدنى 35φ أو 400 مم في الشد», beside eq [4-66] p.4-50
+influence/development_length.dart	400	1	code:the 400 mm floor beside the 35 phi one, p.4-51 item ج; written 400.0 in the same expression
+influence/development_length.dart	400.0	1	code:the 400 mm floor beside the 35 phi one, p.4-51 item ج; written 400.0 in the same expression
 influence/equation.dart	0.02	1	bare
 influence/frame_model.dart	9	1	bare
 influence/frame_painter.dart	0.3	2	bare
