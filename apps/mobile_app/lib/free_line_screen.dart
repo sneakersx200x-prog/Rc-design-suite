@@ -45,6 +45,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
   double _loadKN = 100;
   LoadKind _loadKind = LoadKind.point;
   int? _dragNode;
+  int _influenceMember = 0;
   bool _confirmDelete = false;
 
   static const _worldM = 12.0; // the drawing is 12 m wide
@@ -152,12 +153,23 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     LineSolution? solved;
     String? unstable;
     LineEnvelope? env;
+    InfluenceLine? influence;
     if (refusal == null) {
       final shape = _draft.toShape();
       if (shape != null) {
         try {
           solved = solveLineModel(shape.model);
           env = envelopeOfModel(shape.model, shape.path, shape.model.loads);
+          final m = _influenceMember.clamp(0, shape.model.members.length - 1);
+          final at = shape.model.memberLength(m) / 2;
+          influence = influenceAtSection(
+            shape.model,
+            m,
+            at,
+            ResponseKind.moment,
+            path: shape.path,
+            samples: 24,
+          );
         } on UnstableStructure catch (e) {
           unstable = e.toString();
         }
@@ -324,11 +336,72 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           const SizedBox(height: 12),
           _diagram(tr('Axial force N'), 'kN', solved.axial, p.diagramAxial, env,
               (e) => (e.maxN, e.minN)),
+          if (influence != null) ...[
+            const SizedBox(height: 14),
+            _influencePanel(influence),
+          ],
         ],
         // Room for the sheet's own band, which sits above the bottom of the
         // screen: a diagram that runs under it is a diagram nobody can read.
         const SizedBox(height: 88),
       ],
+    );
+  }
+
+  /// The influence line of the bending moment at the middle of the member the
+  /// reader last touched. It is the same computation the ready shapes use: a
+  /// unit load walked along the drawn path, solved each time.
+  Widget _influencePanel(InfluenceLine line) {
+    final points = [
+      for (var i = 0; i < line.positions.length; i++)
+        DiagramPoint(line.positions[i], line.ordinates[i]),
+    ];
+    return Container(
+      key: const ValueKey('free-influence'),
+      decoration: BoxDecoration(
+        color: context.palette.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.palette.hairline),
+      ),
+      padding: const EdgeInsets.all(6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            trf('Influence line: M at {0} m on member {1}', [
+              _fmt(line.atM),
+              '${line.member + 1}',
+            ]),
+            style: MTypeSheet.of(context).item,
+          ),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 150,
+            width: double.infinity,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: LineDiagramPainter(
+                points: points,
+                unit: 'm',
+                fill: context.palette.diagramMoment,
+                palette: context.palette,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            trf('Peak ordinate {0} m at {1} m along the line', [
+              _fmt(line.maxOrdinate.abs() >= line.minOrdinate.abs()
+                  ? line.maxOrdinate
+                  : line.minOrdinate),
+              _fmt(line.maxOrdinate.abs() >= line.minOrdinate.abs()
+                  ? line.maxAtM
+                  : line.minAtM),
+            ]),
+            style: MTypeSheet.of(context).unit,
+          ),
+        ],
+      ),
     );
   }
 

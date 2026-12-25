@@ -2486,6 +2486,8 @@ const Map<String, String> _ar = {
   '{0} nodes, {1} members, {2} load cases in the envelope': '{0} عقدة، {1} عضو، {2} حالة تحميل في المغلّف',
   'Delete the last member': 'امسح آخر عضو',
   'Confirm delete': 'أكّد المسح',
+  'Influence line: M at {0} m on member {1}': 'خط التأثير: عزم عند {0} م على العضو {1}',
+  'Peak ordinate {0} m at {1} m along the line': 'أقصى ترتيبة {0} م عند {1} م على الخط',
   'DRAWN LINE': 'خط مرسوم',
   'Draw a line': 'ارسم خط',
   'Tap an empty space to place a node. Tap one node, then another, to join them with a member. Tap a node and press Support to change what holds it.': 'دوس في مكان فاضي تحط عقدة. دوس على عقدة وبعدين على تانية تربطهم بعضو. ودوس على عقدة واضغط «الركيزة» تغيّر اللي شايلها.',

@@ -156,4 +156,20 @@ void main() {
     // and the test binding refuses to finish with one.
     AppState.instance.store.dispose();
   });
+
+  testWidgets('the influence line on a drawn span peaks at L/4', (tester) async {
+    tester.view.physicalSize = const Size(1200, 4200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.pin)
+        .addNode(6, 0, support: SupportKind.roller)
+        .connect(0, 1);
+    await tester.pumpWidget(MaterialApp(home: FreeLineScreen(initial: draft)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('free-influence')), findsOneWidget);
+    // The moment influence ordinate at the middle of a 6 m span is L/4 = 1.5 m,
+    // and the peak is at the section itself.
+    expect(find.textContaining('Peak ordinate 1.5'), findsOneWidget);
+  });
 }
