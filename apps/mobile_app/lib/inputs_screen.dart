@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
 import 'l10n.dart';
 import 'cover_inputs.dart';
 import 'cover_text.dart';
@@ -65,143 +66,129 @@ class _InputsScreenState extends State<InputsScreen> {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        foregroundColor: p.textPrimary,
-        elevation: 0,
-        title: Text(
-          tr('Inputs'),
-          style: const TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
+    return SheetScaffold(
+      title: tr('Inputs'),
+      subtitle: tr('INPUTS / THE PROJECT NUMBERS'),
+      // Every field here is an input, not a result: there is no verdict to
+      // put a word on.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        AstructSectionLabel(
+          text: tr('Concrete cover'),
+          trailing: trf('fire period {0} h', [
+            covers.fireHours.toStringAsFixed(
+              covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1,
+            ),
+          ]),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(Space.lg),
-        children: [
-          AstructSectionLabel(
-            text: tr('Concrete cover'),
-            trailing: trf('fire period {0} h', [
+        const SizedBox(height: Space.md),
+        _PeriodCard(covers: covers, onChanged: _commit),
+        const SizedBox(height: Space.md),
+        _DurabilityCard(covers: covers, onChanged: _commit),
+        const SizedBox(height: Space.md),
+        for (final f in covers.fields) ...[
+          _CoverCard(
+            field: f,
+            covers: covers,
+            onCover: (v) => _commit(covers.withValue(f.key, v)),
+            onPlaster: (v) => _commit(
+              covers.withPlaster(
+                f.key,
+                v,
+                covers.fields.firstWhere((x) => x.key == f.key).plasterType ==
+                        PlasterType.none
+                    ? PlasterType.cementMortar
+                    : covers.fields
+                          .firstWhere((x) => x.key == f.key)
+                          .plasterType,
+              ),
+            ),
+            onPlasterType: (t) => _commit(
+              covers.withPlaster(
+                f.key,
+                covers.fields.firstWhere((x) => x.key == f.key).plasterMm,
+                t,
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.md),
+        ],
+        const SizedBox(height: Space.sm),
+        _GeometryCard(covers: covers, onChanged: _commit),
+        const SizedBox(height: Space.md),
+        Text(
+          trf(
+            'Your number stays your number. Under each field is the cover the code asks for at {0} '
+            'hours, from the table named beside it, measured to the outside of the links. A plaster '
+            'layer counts as additional equivalent cover at 0.6 of its thickness for cement mortar, '
+            'capped at 25 mm for lightweight insulating plaster, which is the note on p 2-41 to 2-42. '
+            'The app never raises a cover for you: a check that would only pass at a higher cover is '
+            'reported, not repaired.',
+            [
               covers.fireHours.toStringAsFixed(
                 covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1,
               ),
-            ]),
+            ],
           ),
-          const SizedBox(height: Space.md),
-          _PeriodCard(covers: covers, onChanged: _commit),
-          const SizedBox(height: Space.md),
-          _DurabilityCard(covers: covers, onChanged: _commit),
-          const SizedBox(height: Space.md),
-          for (final f in covers.fields) ...[
-            _CoverCard(
-              field: f,
-              covers: covers,
-              onCover: (v) => _commit(covers.withValue(f.key, v)),
-              onPlaster: (v) => _commit(
-                covers.withPlaster(
-                  f.key,
-                  v,
-                  covers.fields.firstWhere((x) => x.key == f.key).plasterType ==
-                          PlasterType.none
-                      ? PlasterType.cementMortar
-                      : covers.fields
-                            .firstWhere((x) => x.key == f.key)
-                            .plasterType,
-                ),
+          style: Type.caption(p),
+        ),
+        const SizedBox(height: Space.lg),
+        AstructCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AstructSectionLabel(
+                text: tr('FIRE VERDICT'),
+                trailing: tr('per element'),
               ),
-              onPlasterType: (t) => _commit(
-                covers.withPlaster(
-                  f.key,
-                  covers.fields.firstWhere((x) => x.key == f.key).plasterMm,
-                  t,
-                ),
-              ),
-            ),
-            const SizedBox(height: Space.md),
-          ],
-          const SizedBox(height: Space.sm),
-          _GeometryCard(covers: covers, onChanged: _commit),
-          const SizedBox(height: Space.md),
-          Text(
-            trf(
-              'Your number stays your number. Under each field is the cover the code asks for at {0} '
-              'hours, from the table named beside it, measured to the outside of the links. A plaster '
-              'layer counts as additional equivalent cover at 0.6 of its thickness for cement mortar, '
-              'capped at 25 mm for lightweight insulating plaster, which is the note on p 2-41 to 2-42. '
-              'The app never raises a cover for you: a check that would only pass at a higher cover is '
-              'reported, not repaired.',
-              [
-                covers.fireHours.toStringAsFixed(
-                  covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1,
-                ),
-              ],
-            ),
-            style: Type.caption(p),
-          ),
-          const SizedBox(height: Space.lg),
-          AstructCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AstructSectionLabel(
-                  text: tr('FIRE VERDICT'),
-                  trailing: tr('per element'),
-                ),
-                const SizedBox(height: Space.sm),
-                for (final f in covers.fields)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Space.xs),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: 3,
-                            right: Space.sm,
-                          ),
-                          child: Icon(
-                            !f.fireApplies
-                                ? Icons.remove_circle_outline
-                                : (f.meetsOnPlainCover
-                                      ? Icons.check_circle_outline
-                                      : (f.meetsWithPlaster
-                                            ? Icons.info_outline
-                                            : Icons.error_outline)),
-                            size: 14,
-                            color: !f.fireApplies
-                                ? p.textSecondary
-                                : (f.meetsOnPlainCover
-                                      ? p.success
-                                      : (f.meetsWithPlaster
-                                            ? p.warning
-                                            : p.error)),
+              const SizedBox(height: Space.sm),
+              for (final f in covers.fields)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.xs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3, right: Space.sm),
+                        child: Icon(
+                          !f.fireApplies
+                              ? Icons.remove_circle_outline
+                              : (f.meetsOnPlainCover
+                                    ? Icons.check_circle_outline
+                                    : (f.meetsWithPlaster
+                                          ? Icons.info_outline
+                                          : Icons.error_outline)),
+                          size: 14,
+                          color: !f.fireApplies
+                              ? p.textSecondary
+                              : (f.meetsOnPlainCover
+                                    ? p.success
+                                    : (f.meetsWithPlaster
+                                          ? p.warning
+                                          : p.error)),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          coverVerdictLine(covers, f),
+                          style: Type.caption(p).copyWith(
+                            color: f.belowFireMinimum
+                                ? p.error
+                                : (f.meetsWithPlaster
+                                      ? p.warning
+                                      : p.textPrimary),
                           ),
                         ),
-                        Expanded(
-                          child: Text(
-                            coverVerdictLine(covers, f),
-                            style: Type.caption(p).copyWith(
-                              color: f.belowFireMinimum
-                                  ? p.error
-                                  : (f.meetsWithPlaster
-                                        ? p.warning
-                                        : p.textPrimary),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
