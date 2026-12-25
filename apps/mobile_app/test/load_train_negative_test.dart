@@ -8,14 +8,12 @@ import 'package:astruct/influence/load_train.dart';
 
 void main() {
   test('a line that is negative everywhere reports its real maximum', () {
-    final il = InfluenceLine('R_X', const [0, 1, 2, 3, 4], const [-1, -2, -3, -2, -1]);
-    final s = trainSweep(
-      il: il,
-      spanM: 4,
-      axles: 2,
-      spacingM: 1,
-      axleKN: 1,
+    final il = InfluenceLine(
+      'R_X',
+      const [0, 1, 2, 3, 4],
+      const [-1, -2, -3, -2, -1],
     );
+    final s = trainSweep(il: il, spanM: 4, axles: 2, spacingM: 1, axleKN: 1);
     // Two axles 1 m apart: the worst sum is -2 + -3 = -5, the best is -1 + -2 = -3.
     expect(s.maxValue, closeTo(-3, 1e-9));
     expect(s.minValue, closeTo(-5, 1e-9));

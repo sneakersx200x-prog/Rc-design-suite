@@ -10,8 +10,12 @@ import 'package:astruct/influence/influence_screen.dart';
 
 import 'app_frame.dart';
 
-Future<void> shoot(WidgetTester t, String name,
-    {Brightness brightness = Brightness.dark, double height = 3400}) async {
+Future<void> shoot(
+  WidgetTester t,
+  String name, {
+  Brightness brightness = Brightness.dark,
+  double height = 3400,
+}) async {
   t.view.physicalSize = Size(1080, height * 3);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);

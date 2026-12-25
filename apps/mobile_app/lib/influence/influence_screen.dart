@@ -466,11 +466,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
             ),
           ),
-        Row(
-          children: [
-            const SizedBox.shrink(),
-          ],
-        ),
+        Row(children: [const SizedBox.shrink()]),
         const SizedBox(height: 6),
         _beamPanel(p, colors, model, section),
         _supportStrip(p),
@@ -2699,12 +2695,20 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             key: const ValueKey('trolley-chart'),
             behavior: HitTestBehavior.opaque,
             onTapDown: (d) => setState(() {
-              _trainAt =
-                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+              _trainAt = _metresAt(
+                d.localPosition.dx,
+                box.maxWidth,
+                model.length,
+                26.0,
+              );
             }),
             onHorizontalDragUpdate: (d) => setState(() {
-              _trainAt =
-                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+              _trainAt = _metresAt(
+                d.localPosition.dx,
+                box.maxWidth,
+                model.length,
+                26.0,
+              );
             }),
             child: CustomPaint(
               painter: InfluencePainter(
@@ -2840,10 +2844,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               key: ValueKey('support-type-$i'),
               onTap: () => setState(() => _selectedSupport = i),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: _selectedSupport == i ? p.surfaceAlt : p.surface,
                   borderRadius: BorderRadius.circular(Radii.pill),
@@ -2873,10 +2874,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 _selectedSupport = null;
               }),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: p.surface,
                   borderRadius: BorderRadius.circular(Radii.pill),

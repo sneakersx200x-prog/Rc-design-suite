@@ -15,8 +15,9 @@ String text(WidgetTester t) => t
     .join(' | ');
 
 void main() {
-  testWidgets('every support says what it is, and the beam can be put back',
-      (t) async {
+  testWidgets('every support says what it is, and the beam can be put back', (
+    t,
+  ) async {
     t.view.physicalSize = const Size(1080, 2400 * 3);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -40,7 +41,10 @@ void main() {
 
     expect(text(t), contains('C · fixed'));
     expect(text(t), isNot(contains('RC: max 1.006')));
-    expect(find.byKey(const ValueKey('restore-symmetric-beam')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('restore-symmetric-beam')),
+      findsOneWidget,
+    );
 
     await t.tap(find.byKey(const ValueKey('restore-symmetric-beam')));
     await t.pump(const Duration(seconds: 1));

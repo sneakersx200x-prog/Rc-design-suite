@@ -22,7 +22,8 @@ const Map<String, String> _ar = {
   'Restore the symmetric beam': 'رجّع الكمرة المتماثلة',
   'Direct stiffness on the plane frame: the reactions and N, Q and M are arithmetic, checked against closed solutions and equilibrium in the automated test. No clause of the code decides them.': 'حل الإطار بالصلابة المباشرة: ردود الأفعال وN وQ وM حسابية، متحقَّقة مقابل حلول مغلقة والتوازن في التست الآلي. ولا بند من الكود بيحددها.',
   'Simple beam - {0} m, {1} supports': 'كمرة بسيطة — {0} م، {1} ركيزة',
-  'Continuous beam - {0} spans x {1} m, {2} supports': 'كمرة مستمرة — {0} بحور × {1} م، {2} ركيزة',
+  'Continuous beam - {0} spans x {1} m, {2} supports':
+      'كمرة مستمرة — {0} بحور × {1} م، {2} ركيزة',
   'Frame - draw joints and members': 'إطار — ارسم عقد وأعضاء',
   '{0} joints · {1} members': '{0} عقدة · {1} عضو',
   'Tap the empty space to add a joint, tap a joint and then another to make a member, drag a joint to move it, tap a member to select it.': 'دوس في الفراغ تضيف عقدة، دوس على عقدة وبعدين على عقدة تانية تعمل عضو، اسحب عقدة تحركها، دوس على عضو تختاره.',
@@ -37,18 +38,22 @@ const Map<String, String> _ar = {
   'Member {0}-{1}': 'العضو {0}-{1}',
   'Member length': 'طول العضو',
   'Angle': 'الزاوية',
-  'Type the number or drag the joint - the two keep each other right.': 'اكتب الرقم أو اسحب العقدة — الاتنين بيحدّثوا بعض.',
+  'Type the number or drag the joint - the two keep each other right.':
+      'اكتب الرقم أو اسحب العقدة — الاتنين بيحدّثوا بعض.',
   'Width b': 'عرض b',
   'Depth h': 'عمق h',
-  'The change goes into the analysis itself: A = {0} m² and I = {1} m⁴.': 'التغيير يدخل التحليل نفسه: A = {0} m² و I = {1} m⁴.',
+  'The change goes into the analysis itself: A = {0} m² and I = {1} m⁴.':
+      'التغيير يدخل التحليل نفسه: A = {0} m² و I = {1} m⁴.',
   'no load': 'مفيش حمل',
   'distributed -10': 'موزّع −10',
   'distributed -20': 'موزّع −20',
   'point -20': 'مركّز −20',
-  'Tap the member where you want the support': 'دوس على العضو في المكان اللي عايز الركيزة فيه',
+  'Tap the member where you want the support':
+      'دوس على العضو في المكان اللي عايز الركيزة فيه',
   'Add a support at a point': 'ضيف ركيزة عند نقطة',
   'Member {0}-{1} - N, Q and M': 'العضو {0}-{1} — N و Q و M',
-  'Influence line - a unit load travelling member {0}-{1}': 'خط تأثير — حِمل وحدة بيمشي على العضو {0}-{1}',
+  'Influence line - a unit load travelling member {0}-{1}':
+      'خط تأثير — حِمل وحدة بيمشي على العضو {0}-{1}',
   'Section at': 'المقطع عند',
   'Trolley position': 'موضع العربة',
   'Value at this position: {0} kNm': 'القيمة عند الموضع ده: {0} kNm',

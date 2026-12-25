@@ -165,7 +165,9 @@ class _FrameViewState extends State<FrameView> {
           ),
           const SizedBox(height: 4),
           Text(
-            tr('Tap the empty space to add a joint, tap a joint and then another to make a member, drag a joint to move it, tap a member to select it.'),
+            tr(
+              'Tap the empty space to add a joint, tap a joint and then another to make a member, drag a joint to move it, tap a member to select it.',
+            ),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
@@ -625,13 +627,35 @@ class _FrameViewState extends State<FrameView> {
         ],
       ),
       Text(
-        tr('Type the number or drag the joint - the two keep each other right.'),
+        tr(
+          'Type the number or drag the joint - the two keep each other right.',
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10),
       ),
-      _slider(p, tr('Width b'), m.b, 0.20, 0.60, (v) => setState(() => m.b = v)),
-      _slider(p, tr('Depth h'), m.h, 0.30, 1.20, (v) => setState(() => m.h = v)),
+      _slider(
+        p,
+        tr('Width b'),
+        m.b,
+        0.20,
+        0.60,
+        (v) => setState(() => m.b = v),
+      ),
+      _slider(
+        p,
+        tr('Depth h'),
+        m.h,
+        0.30,
+        1.20,
+        (v) => setState(() => m.h = v),
+      ),
       Text(
-        trf('The change goes into the analysis itself: A = {0} m² and I = {1} m⁴.', [fmt(m.b * m.h, digits: 3), fmt(m.b * m.h * m.h * m.h / 12, digits: 4)]),
+        trf(
+          'The change goes into the analysis itself: A = {0} m² and I = {1} m⁴.',
+          [
+            fmt(m.b * m.h, digits: 3),
+            fmt(m.b * m.h * m.h * m.h / 12, digits: 4),
+          ],
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10.5),
       ),
       const SizedBox(height: 8),
@@ -726,7 +750,10 @@ class _FrameViewState extends State<FrameView> {
     final minQv = stations.map((s) => s.q).reduce(math.min);
     return _card(p, [
       Text(
-        trf('Member {0}-{1} - N, Q and M', ['${_members[index].i + 1}', '${_members[index].j + 1}']),
+        trf('Member {0}-{1} - N, Q and M', [
+          '${_members[index].i + 1}',
+          '${_members[index].j + 1}',
+        ]),
         style: TextStyle(
           color: p.textPrimary,
           fontSize: 12,
@@ -777,7 +804,10 @@ class _FrameViewState extends State<FrameView> {
       ),
       const SizedBox(height: 10),
       Text(
-        trf('Influence line - a unit load travelling member {0}-{1}', ['${_members[index].i + 1}', '${_members[index].j + 1}']),
+        trf('Influence line - a unit load travelling member {0}-{1}', [
+          '${_members[index].i + 1}',
+          '${_members[index].j + 1}',
+        ]),
         style: TextStyle(
           color: p.textPrimary,
           fontSize: 11.5,

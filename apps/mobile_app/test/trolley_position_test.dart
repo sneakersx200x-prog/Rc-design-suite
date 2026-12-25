@@ -9,8 +9,9 @@ import 'package:astruct/influence/influence_screen.dart';
 import 'app_frame.dart';
 
 void main() {
-  testWidgets('the trolley can be placed, and the value follows the place',
-      (t) async {
+  testWidgets('the trolley can be placed, and the value follows the place', (
+    t,
+  ) async {
     t.view.physicalSize = const Size(1080, 4000 * 3);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -19,8 +20,11 @@ void main() {
     await t.tap(find.text('three spans').first);
     await t.pump(const Duration(seconds: 1));
 
-    expect(find.text('Trolley position'), findsOneWidget,
-        reason: 'the position control is on the card');
+    expect(
+      find.text('Trolley position'),
+      findsOneWidget,
+      reason: 'the position control is on the card',
+    );
     expect(find.byKey(const ValueKey('trolley-chart')), findsOneWidget);
 
     String valueText() => t
@@ -34,7 +38,11 @@ void main() {
     final chart = find.byKey(const ValueKey('trolley-chart'));
     await t.dragFrom(t.getCenter(chart), const Offset(120, 0));
     await t.pump(const Duration(seconds: 1));
-    expect(valueText(), isNot(before), reason: 'the value follows the position');
+    expect(
+      valueText(),
+      isNot(before),
+      reason: 'the value follows the position',
+    );
 
     await t.pump(const Duration(seconds: 2));
   });
