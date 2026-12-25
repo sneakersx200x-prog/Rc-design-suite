@@ -67,6 +67,12 @@ class AppState {
   String? lastActionError;
 
   Future<void> ensureLoaded() async {
+    // The app's own settings are read before anything else: the language and
+    // the theme are decided from them, and the first frame already has to know
+    // both. They were never read at startup, so the file was dead in the app -
+    // every write went nowhere and every choice came back as the project's
+    // value, which is the language changing on him.
+    await AppSettings.instance.load();
     try {
       await _load();
       storageError = null;
@@ -940,16 +946,31 @@ class AppState {
   }
 
   void setLanguage(String code) {
+    final value = code == 'ar' ? 'ar' : 'en';
     // The session field first, so the frame after the tap paints in the
     // language he picked whether or not a project is open to write it into.
-    _languageOverride = code;
-    touch('app', 'language', code);
+    _languageOverride = value;
+    // The app's own setting is what the next launch opens on. The language
+    // used to be written into the open project and nowhere else, which made it
+    // a property of the building he happened to have open: creating a project
+    // or opening another one put it back to whatever that file carried, and the
+    // app changed language on him without being asked.
+    AppSettings.instance.set('language', value);
+    // The project still carries it too, so a project that travels to another
+    // phone is read in the language it was written in. It is read back only
+    // when this phone has never been told a language.
+    touch('app', 'language', value);
     _bump();
   }
 
   /// The language the app opens on, read once when a project is loaded or
   /// opened. It used to be read on every build, which made it depend on when
   /// it was read rather than on what he chose.
+  ///
+  /// The app's own setting comes first and the project is only the older
+  /// carrier of it: a project saved before the language was a setting still
+  /// seeds the first launch after the move, and from the first tap it is his
+  /// setting that decides - opening another project cannot change it.
   void adoptStoredLanguage() {
     final stored =
         AppSettings.instance['language'] ??
