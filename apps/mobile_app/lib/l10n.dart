@@ -3212,8 +3212,7 @@ const Map<String, String> _ar = {
   'The influence line is read on a path: the bottom chord by default, or from joint to joint with the two sliders.': 'خط التأثير بيتقرأ على مسار: الوتر السفلي افتراضيا، أو من عقدة لعقدة بالسلايدرين.',
   'The forces': 'القوى',
   'Every member in its colour: tension or compression, with the number on the member itself. The member table under them gives the largest tension and the largest compression.': 'كل عضو بلونه: شد أو ضغط، والرقم على العضو نفسه. وجدول الأعضاء تحتهم بأقصى شد وأقصى ضغط.',
-  'A free truss has to be statically determinate (m + r = 2j) before numbers come out.':
-      'الجمالون الحر لازم يكون محدد استاتيكياًً (m + r = 2j) قبل ما تطلع أرقام.',
+  'A free truss has to be statically determinate (m + r = 2j) before numbers come out.': 'الجمالون الحر لازم يكون محدد استاتيكياًً (m + r = 2j) قبل ما تطلع أرقام.',
   'A joint added from the drawing takes the place you tapped, so it moves as you draw.':
       'العقد اللي بتتضاف من الرسمة بتاخد مكان الدوسة نفسه، فتتحرك زي ما ترسم.',
   'Frame tab guide': 'دليل تبويب الإطار',
