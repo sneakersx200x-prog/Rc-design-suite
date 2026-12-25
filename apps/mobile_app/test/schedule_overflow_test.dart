@@ -62,9 +62,13 @@ void main() {
       schedule: _bigSchedule(),
       isDemo: false,
     );
-    for (final page in [report.page(fonts, doc)]) {
+    final tableSheets = report.pages(fonts, doc, first: 1, total: report.sheetCount);
+    for (final page in tableSheets) {
       doc.addPage(page);
     }
+    // Fixed rows per sheet: the same data takes the same number of pages in
+    // either language, which is what keeps sheet N on page N in both.
+    expect(tableSheets.length, (80 / SchedulePdfReport.rowsPerPage).ceil());
     final bytes = await doc.save();
     final file = File('/tmp/schedule-overflow.pdf')..writeAsBytesSync(bytes);
 

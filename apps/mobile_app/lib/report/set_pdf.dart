@@ -77,7 +77,7 @@ class SetPdfReport {
   /// What each member printed, once [build] has laid it out. Null before that.
   ///
   /// A member declares how many sheets it means to take, and a table cannot
-  /// know until it is laid out: `pw.MultiPage` splits a member over as many
+  /// know until it is laid out: a flowing page splits a member over as many
   /// pages as its rows need, so the Bill of quantities takes two sheets on a
   /// project whose rows do not fit one. Counting the addPage calls counts the
   /// members, not the pages, which is how a cover said nine over a file of ten.
@@ -150,8 +150,10 @@ class SetPdfReport {
     // reads: forty-five pages under footers that say forty-four is exactly the
     // defect this guard exists for.
     // The guard counts what the document carries, not the addPage calls: a
-    // member built as a MultiPage is one addPage and three pages. Counting the
-    // calls was the other half of the same mistake as counting the members.
+    // member that paginates itself is one addPage per sheet it decides to take,
+    // and a member built by a flowing page was one addPage and three pages.
+    // Counting the calls was the other half of the same mistake as counting the
+    // members.
     final produced = doc.document.pdfPageList.pages.length;
     if (produced != total) {
       throw StateError(
