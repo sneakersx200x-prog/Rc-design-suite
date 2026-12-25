@@ -344,7 +344,6 @@ class _GuideButton extends StatelessWidget {
   }
 }
 
-
 /// The guides one module's card can open, when it has more than one.
 class _GuideChooser extends StatelessWidget {
   const _GuideChooser({required this.guides});

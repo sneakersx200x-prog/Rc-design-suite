@@ -47,10 +47,10 @@ class ModuleGuide {
     List<GuideMoveData> Function()? moves,
     this.intro = const [],
     this.also = const [],
-  })  : _steps = steps,
-        _gaps = gaps,
-        _moves = moves,
-        usage = null;
+  }) : _steps = steps,
+       _gaps = gaps,
+       _moves = moves,
+       usage = null;
 
   /// A usage guide: the flow, then the steps to work through it.
   const ModuleGuide.usage({
@@ -58,11 +58,11 @@ class ModuleGuide {
     required this.subtitle,
     required UsageGuide guide,
     this.also = const [],
-  })  : usage = guide,
-        intro = const [],
-        _steps = null,
-        _gaps = null,
-        _moves = null;
+  }) : usage = guide,
+       intro = const [],
+       _steps = null,
+       _gaps = null,
+       _moves = null;
 
   final String title, subtitle;
   final UsageGuide? usage;

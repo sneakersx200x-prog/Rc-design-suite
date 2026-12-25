@@ -849,7 +849,6 @@ class _FoldableNote extends StatefulWidget {
   State<_FoldableNote> createState() => _FoldableNoteState();
 }
 
-
 /// The text as far as the fold shows it, cut back to the last whole word.
 String _upToWholeWord(String text, TextPainter painter, double width) {
   final at = painter

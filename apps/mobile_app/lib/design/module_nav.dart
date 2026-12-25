@@ -40,7 +40,9 @@ import '../portal_frame_screen.dart';
 import '../projects_screen.dart';
 import '../punching_screen.dart';
 import '../reports_screen.dart';
+
 import 'package:astruct/panelled_screen.dart';
+
 import '../ribbed_screen.dart';
 import '../schedule_screen.dart';
 import '../seismic_screen.dart';
