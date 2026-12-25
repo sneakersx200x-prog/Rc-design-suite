@@ -84,8 +84,12 @@ void main() {
       isNewerRelease('1.18.3', '1.9.0', latestBuild: 34, installedBuild: 5),
       isTrue,
     );
+    // The release offered is the next build of this one, whatever build this
+    // tree is at: the comparison is on the numbers, not on a fixed pair.
     expect(
-      UpdateGate.noticeDue(ReleaseCheck.ok(_release('1.18.3', build: 34))),
+      UpdateGate.noticeDue(
+        ReleaseCheck.ok(_release(kAppVersion, build: kAppBuild + 1)),
+      ),
       isTrue,
     );
   });
