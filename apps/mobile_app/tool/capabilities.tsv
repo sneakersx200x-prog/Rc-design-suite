@@ -20,6 +20,7 @@ module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_
 module.influence	module	Influence	lib/influence/influence_screen.dart	test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x	proven
 module.reports	module	Reports	lib/reports_screen.dart	test/screens_from_home_test.dart::walk:ReportsScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
 module.autocad	module	AutoCAD drawings	lib/cad_screen.dart	test/cad_screen_test.dart::the page lists the sheets of the open project	proven
+page.project-data	module	Project Data	lib/design/project_data_screen.dart	test/bottom_bar_on_every_sheet_test.dart::Project Data is one tap away and is selected on its sheet	proven
 page.tools	module	Tools	lib/tools_screen.dart	test/tools_screen_test.dart::the section is reachable from the home page	proven
 page.loads	module	Loads	lib/loads_screen.dart	test/screens_from_home_test.dart::walk:LoadsScreen; test/loads_screen_saved_values_test.dart::the Loads screen opens on the project\'s loads	proven
 page.wind	module	Wind	lib/wind_screen.dart	test/screens_from_home_test.dart::walk:WindScreen; test/wind_result_first_test.dart::the page opens on its numbers, above the list of what is missing	proven
