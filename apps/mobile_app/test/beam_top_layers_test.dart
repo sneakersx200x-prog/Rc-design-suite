@@ -71,40 +71,40 @@ void main() {
     );
   });
 
-  test('the steel is the section the flange gives, not the rectangle', () {
+  test('the row weights on his model, held to the gram', () {
     // Printing an arrangement must not design anything, so the row weights are
-    // held here, to the gram. They moved once, and not because of the
-    // arrangement: the section is a T only when the flange thickness says so
-    // (cl 6-3-1-9 (4), printed p.6-39 - a flange thinner than half the web is
-    // not a T beam). The model's slab is 140 mm against a 250 mm web, so the
-    // flange counts, and the minimum steel of cl 4-2-1-2-4-c is taken on the
-    // T's concrete area rather than on the web rectangle. The proof that this
-    // is the whole of the change: drop the flange (a slab thickness of 0) and
-    // the same run prints 152.700 and 1034.8113 exactly - the old numbers.
+    // held here, to the gram.
+    //
+    // They moved when the minimum steel stopped taking the mild percentage
+    // regardless of the grade. cl 4-2-1-2-ح gives 0.25 per cent of A_c for mild
+    // and 0.15 for deformed at f_cu 30; his project is fy 400, so the floor is
+    // 0.15 per cent, and on all seven lines it now sits below the moment's
+    // steel - 352 against 509 on X1, 506 against 608 on Y2 - where at 0.25 it
+    // was binding on X2, Y1 and Y4. The T's concrete area only ever reached
+    // these rows through that percentage floor, so with the floor no longer
+    // binding the flange stops moving the schedule; it still sets the flexure,
+    // which is computed on the flange width.
     final demo = scheduleForModel(BuildingModel());
     final byMark = {for (final r in demo.rows) r.mark: r.steelKg};
-    for (final mark in ['X1', 'X3']) {
-      expect(byMark[mark], closeTo(166.017, 0.001), reason: mark);
+    for (final mark in ['X1', 'X2', 'X3']) {
+      expect(byMark[mark], closeTo(152.700, 0.001), reason: mark);
     }
-    expect(byMark['X2'], closeTo(179.334, 0.001), reason: 'X2');
     for (final mark in ['Y1', 'Y4']) {
-      expect(byMark[mark], closeTo(154.831, 0.001), reason: mark);
+      expect(byMark[mark], closeTo(144.178, 0.001), reason: mark);
     }
     for (final mark in ['Y2', 'Y3']) {
       // Y2 and Y3 are the two lines that carry seven T12 in their top zone.
       // The continuous group's cap was six, the count that fits one layer in a
       // 250 web, so nothing fit and the row printed "0 T0 cont + 7 T16 extra";
       // the cap is eight now, the same as the bottom and the extra groups take,
-      // and the row carries 7 T12 continuous. The steel that comes out is the
-      // same bars in the same zone at a smaller diameter, which is why the
-      // weight moved from 155.305 to 184.424 rather than the section changing.
-      expect(byMark[mark], closeTo(184.424, 0.001), reason: mark);
+      // and the row carries 7 T12 continuous.
+      expect(byMark[mark], closeTo(174.481, 0.001), reason: mark);
     }
     final total = demo.rows.fold<double>(0, (a, r) => a + r.steelKg);
-    expect(total, closeTo(1189.8792, 0.001));
+    expect(total, closeTo(1095.418, 0.001));
     // And his building is the same set of lines, so the same numbers.
     final his = scheduleForModel(hisProject().model);
     final hisTotal = his.rows.fold<double>(0, (a, r) => a + r.steelKg);
-    expect(hisTotal, closeTo(1189.8792, 0.001));
+    expect(hisTotal, closeTo(1095.418, 0.001));
   });
 }
