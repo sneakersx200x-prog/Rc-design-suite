@@ -23,6 +23,7 @@ class WallPdfReport {
     required this.date,
     required this.wall,
     required this.isDemo,
+    this.config,
   });
 
   final String lang;
@@ -31,6 +32,13 @@ class WallPdfReport {
   final DateTime date;
   final WallDesign wall;
   final bool isDemo;
+
+  /// The project's grades and its cover. The cover is the one number the
+  /// elevation needs that the design does not carry: d-prime is cover plus the
+  /// link plus half a bar, and a drawing that has to back d-prime out of itself
+  /// prints a number nobody entered. Null when the project has no config, and
+  /// the drawing then calls the cover '-' rather than assume one.
+  final WallConfig? config;
 
   pw.Page page(
     ReportFonts f,
@@ -251,9 +259,10 @@ class WallPdfReport {
           'the steel along the length. In-plane shear is not computed either: section 6-5 has one shear '
           'clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the '
           'horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm². '
-          'Nothing on this sheet is a shear pass for a reinforced wall. Bar selection is not made '
-          'here either: the steel is stated as the area each face needs, and no bar size is chosen, '
-          'so no Ld is printed for a bar this sheet never picked.',
+          'Nothing on this sheet is a shear pass for a reinforced wall. The bar on the drawing is '
+          'the arrangement the engine picks for the area each face needs: the smallest diameter '
+          'whose spacing holds the 3t/300 cap of 6-5 and still clears the bar itself. Anchorage is '
+          'not checked here, so no Ld is printed.',
     );
   }
 
@@ -305,62 +314,133 @@ class WallPdfReport {
   }
 
   /// The wall in elevation, drawn to its own proportions: the two faces, the
-  /// vertical bars inside, the beam across the top, and the dimensions.
+  /// vertical bars at the arrangement the engine chose, the horizontal steel
+  /// when the wall has one, the beam across the top, and the callouts and
+  /// dimensions a man fixing the steel reads.
   void _elevation(
     PdfGraphics canvas,
     PdfPoint size,
     WallDesign w,
     pw.Document doc,
   ) {
-    final l = w.input.length ?? 3000;
-    final h = w.input.height ?? 3000;
-    const pad = 30.0;
-    final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / l);
-    final wPix = l * scale, hPix = h * scale;
-    final ox = (size.x - wPix) / 2, oy = (size.y - hPix) / 2;
-
+    final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     final ink = ReportShell.ink;
     final muted = ReportShell.muted;
+    final l = w.input.length, h = w.input.height;
 
-    // The beam the wall carries, above the outline.
+    // No elevation without the two numbers it is drawn from. The rest of the
+    // sheet already refuses to print a number nobody entered; a wall drawn on a
+    // length of 3000 that was never typed is the same lie in a picture.
+    if (l == null || h == null || l <= 0 || h <= 0) {
+      canvas
+        ..setColor(muted)
+        ..drawString(
+          font,
+          7.5,
+          'no elevation: L and H are not entered',
+          2,
+          size.y - 10,
+        );
+      return;
+    }
+
+    // The pads are what the dimensions and the callouts need and nothing else:
+    // the wall takes every point left over, so the elevation is drawn at the
+    // largest scale the card allows instead of a fraction of it.
+    const padL = 46.0; // the vertical dimension, outside the left face
+    const padR = 106.0; // the callouts, outside the right face
+    const padT = 26.0; // the beam above the wall and its word
+    const padB = 30.0; // the length dimension, under the wall
+    final boxW = size.x - padL - padR, boxH = size.y - padT - padB;
+    if (boxW <= 0 || boxH <= 0) {
+      canvas
+        ..setColor(muted)
+        ..drawString(font, 7, 'no room for the elevation', 2, size.y - 10);
+      return;
+    }
+    final scale = (boxH / h).clamp(0.0, boxW / l);
+    final wPix = l * scale, hPix = h * scale;
+    final ox = padL + (boxW - wPix) / 2, oy = padT + (boxH - hPix) / 2;
+
+    final coverMm = config?.cover;
+    final coverPt = coverMm == null ? 0.0 : coverMm * scale;
+
+    // The beam the wall carries, above the outline. This coordinate space has
+    // y up, so above is a larger y, and the band sat under the wall for as long
+    // as it was drawn at oy - 10.
     canvas
       ..setColor(ReportShell.band)
-      ..drawRect(ox - 8, oy - 10, wPix + 16, 9)
+      ..drawRect(ox - 8, oy + hPix + 6, wPix + 16, 9)
       ..fillPath()
       ..setColor(ink)
       ..setLineWidth(0.6)
-      ..drawRect(ox - 8, oy - 10, wPix + 16, 9)
-      ..strokePath();
+      ..drawRect(ox - 8, oy + hPix + 6, wPix + 16, 9)
+      ..strokePath()
+      ..setColor(muted)
+      ..drawString(font, 6, 'beam above', ox, oy + hPix + 16);
 
-    // The wall's own outline, and its vertical bars inside.
+    // The wall's own outline.
     canvas
       ..setColor(DrawingPalette.ink)
       ..setLineWidth(DrawingPalette.strokeOutline)
       ..drawRect(ox, oy, wPix, hPix)
-      ..strokePath()
-      // The vertical bars, in the steel's own colour.
-      ..setColor(DrawingPalette.mainSteel)
-      ..setLineWidth(DrawingPalette.strokeMain * 0.6);
-    const bars = 6;
-    for (var i = 1; i < bars; i++) {
-      final x = ox + wPix * i / bars;
-      canvas
-        ..moveTo(x, oy + 2)
-        ..lineTo(x, oy + hPix - 2);
-    }
-    canvas.strokePath();
+      ..strokePath();
 
-    // Dimensions, outside the outline, in the same hand as the column sheet.
-    final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
+    // The vertical bars at the arrangement the engine chose, the first one a
+    // cover off the end face and the last one a cover off the other: the count
+    // drawn is the count the callout names, which is the rule the column sheet
+    // keeps too. No arrangement means no bars and a callout that says so.
+    final dBar = w.barDiaMm, sBar = w.barSpacingMm;
+    if (dBar != null && sBar != null && sBar > 0) {
+      final n = ((l - 2 * coverPt / scale) / sBar).floor();
+      // A hairline for a bar: at 1:73 a 130 mm spacing is 1.7 mm of paper, and
+      // the main-steel width would close the gaps into a red slab over the wall.
+      canvas
+        ..setColor(DrawingPalette.mainSteel)
+        ..setLineWidth(0.4);
+      for (var i = 0; i <= n && i < 400; i++) {
+        final x = ox + coverPt + i * sBar * scale;
+        if (x > ox + wPix - coverPt + 0.5) break;
+        canvas
+          ..moveTo(x, oy + 1)
+          ..lineTo(x, oy + hPix - 1);
+      }
+      canvas.strokePath();
+    }
+
+    // The horizontal steel, when the wall has a bar entered for it.
+    final hBar = w.input.hBarDiaMm, hSpace = w.input.hBarSpacingMm;
+    if (hBar != null && hSpace != null && hSpace > 0) {
+      canvas
+        ..setColor(DrawingPalette.mesh)
+        ..setLineWidth(DrawingPalette.strokeMesh);
+      for (var i = 0; i <= 400; i++) {
+        final y = oy + coverPt + i * hSpace * scale;
+        if (y > oy + hPix - coverPt + 0.5) break;
+        canvas
+          ..moveTo(ox + 1, y)
+          ..lineTo(ox + wPix - 1, y);
+      }
+      canvas.strokePath();
+    }
+
+    // Dimensions, outside the outline, in the same hand as the column sheet:
+    // the length under the wall, the height beside its left face.
     canvas
       ..setColor(muted)
-      ..setLineWidth(0.5)
-      ..moveTo(ox, oy + hPix + 12)
-      ..lineTo(ox + wPix, oy + hPix + 12)
-      ..moveTo(ox, oy + hPix + 9)
-      ..lineTo(ox, oy + hPix + 15)
-      ..moveTo(ox + wPix, oy + hPix + 9)
-      ..lineTo(ox + wPix, oy + hPix + 15)
+      ..setLineWidth(DrawingPalette.strokeDim)
+      ..moveTo(ox, oy - 10)
+      ..lineTo(ox + wPix, oy - 10)
+      ..moveTo(ox, oy - 7)
+      ..lineTo(ox, oy - 13)
+      ..moveTo(ox + wPix, oy - 7)
+      ..lineTo(ox + wPix, oy - 13)
+      ..moveTo(ox - 12, oy)
+      ..lineTo(ox - 12, oy + hPix)
+      ..moveTo(ox - 15, oy)
+      ..lineTo(ox - 9, oy)
+      ..moveTo(ox - 15, oy + hPix)
+      ..lineTo(ox - 9, oy + hPix)
       ..strokePath()
       ..setColor(ink)
       ..drawString(
@@ -368,22 +448,46 @@ class WallPdfReport {
         7,
         '${l.toStringAsFixed(0)} mm',
         ox + wPix / 2 - 14,
-        oy + hPix + 18,
+        oy - 22,
       )
       ..drawString(
         font,
         7,
         '${h.toStringAsFixed(0)} mm',
-        ox + wPix + 8,
-        oy + hPix / 2,
-      )
-      ..drawString(
-        font,
-        7,
-        't ${(w.input.t ?? 0).toStringAsFixed(0)} mm',
-        ox + wPix + 8,
-        oy + hPix / 2 - 10,
+        ox - 42,
+        oy + hPix / 2 - 2,
       );
+
+    // The callouts, to the right of the outline: the bar, the cover it sits off
+    // the face, the thickness, the other direction's steel, and the ratio the
+    // view is printed at - a reader who wants to measure the drawing needs to
+    // know what a millimetre of paper is.
+    final cx = ox + wPix + 12;
+    var cy = oy + hPix - 1;
+    void callout(String text, double size, PdfColor colour) {
+      canvas
+        ..setColor(colour)
+        ..drawString(font, size, text, cx, cy);
+      cy -= size + 3.2;
+    }
+
+    callout(
+      dBar == null || sBar == null
+          ? 'vertical steel -'
+          : 'T${_f(dBar, 0)} @ ${_f(sBar, 0)} c/c, each face',
+      7,
+      ink,
+    );
+    callout(coverMm == null ? 'cover -' : 'cover ${_f(coverMm, 0)} mm', 7, ink);
+    callout(w.input.t == null ? 't -' : 't ${_f(w.input.t, 0)} mm', 7, ink);
+    callout(
+      hBar == null || hSpace == null
+          ? 'horizontal -'
+          : 'H${_f(hBar, 0)} @ ${_f(hSpace, 0)} c/c',
+      6,
+      muted,
+    );
+    callout('scale 1:${(1 / (scale * 0.3528)).round()}', 6, muted);
   }
 
   static String _f(double? v, int digits) =>

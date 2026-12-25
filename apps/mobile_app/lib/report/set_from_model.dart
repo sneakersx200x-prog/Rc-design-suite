@@ -249,6 +249,7 @@ SetPdfReport setForModel(
                 date: date,
                 wall: walls[i],
                 isDemo: isDemo,
+                config: wallConfig ?? wallConfigFromAppState(),
               ).page(f, doc, sheetNumber: first + i, sheetCount: total),
           ],
         ),
