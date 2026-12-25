@@ -954,8 +954,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         number: group == 1
             ? 'S-05'
             : 'S-05${String.fromCharCode(96 + group - 1)}',
-        title:
-            'COLUMNS - ${_floorRangeFor(model, group, columns.config)}',
+        title: 'COLUMNS - ${_floorRangeFor(model, group, columns.config)}',
         sheet: columnStoreySheet(
           model: model,
           columns: columns,
@@ -1579,7 +1578,6 @@ DxfDocument footingDetailsSheet({
   }
   return doc;
 }
-
 
 /// How many floors the column engine designs as one group.
 int _floorsPerGroup(ColumnsConfig config) =>

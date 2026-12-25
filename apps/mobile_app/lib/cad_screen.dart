@@ -39,8 +39,9 @@ class _CadScreenState extends State<CadScreen> {
   /// is what makes the numbers on them the project's numbers, so the list is
   /// built from the same call that exports them and never from a table of
   /// names: a sheet that is listed is a sheet that exists.
-  late final Future<List<ShopSheetEntry>> _sheets =
-      Future.value(appShopSheets());
+  late final Future<List<ShopSheetEntry>> _sheets = Future.value(
+    appShopSheets(),
+  );
 
   bool _busy = false;
 

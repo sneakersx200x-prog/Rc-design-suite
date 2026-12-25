@@ -533,7 +533,13 @@ class ShopSheet {
       // From the top of the strip downward, so the last note ends above the
       // level and the cover and never runs into them.
       var top = margin + notesStripH(_noteCount) - smallMm * 1.6;
-      doc.text('NOTES', x: x, y: top, heightMm: smallMm, layer: DxfLayers.title);
+      doc.text(
+        'NOTES',
+        x: x,
+        y: top,
+        heightMm: smallMm,
+        layer: DxfLayers.title,
+      );
       top -= smallMm * 2.0;
       for (var i = 0; i < notes.length; i++) {
         doc.text(

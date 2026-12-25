@@ -52,9 +52,6 @@ void main() {
     );
     expect(find.textContaining('BAR BENDING SCHEDULE'), findsWidgets);
     // One button for the whole set, and it says how many sheets it writes.
-    expect(
-      find.textContaining('EXPORT THE WHOLE SET'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('EXPORT THE WHOLE SET'), findsOneWidget);
   });
 }
