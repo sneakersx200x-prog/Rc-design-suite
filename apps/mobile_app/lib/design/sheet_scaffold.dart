@@ -6,6 +6,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
+import '../assistant/assistant_action.dart';
+import '../feedback/feedback_action.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import 'app_bottom_bar.dart';
@@ -1515,6 +1517,8 @@ class SheetBarActions extends StatelessWidget {
               tooltip: tr('Modules'),
             ),
           ),
+        action(FeedbackAction(screen: screenTitle, subtitle: tr('OWN ENGINE'))),
+        action(AssistantAction(screenTitle: screenTitle)),
         action(
           IconButton(
             onPressed: () => _attention(context),
