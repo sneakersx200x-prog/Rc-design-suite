@@ -133,7 +133,7 @@ class AppBottomBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? MColors.blue500 : const Color(0xFF7C8FA6);
+    final color = active ? context.palette.brand : context.palette.mutedDeep;
     // An item with no screen behind it is a label, not a button: it is inert
     // and it does not swallow a tap that would otherwise do nothing.
     final body = Column(

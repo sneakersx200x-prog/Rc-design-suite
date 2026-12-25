@@ -46,10 +46,10 @@ class MColors {
   /// step up so the eye can tell where the sheet ends.
   static const surfaceDeep = Color(0xFF0D0D0C);
   static const surfaceDeepAlt = Color(0xFF141413);
-  static const borderDeep = Color(0xFF2A2A26);
+  static const borderDeep = Color(0xFF274158);
 
   /// The sheet's secondary ink, for the design-system palette that aliases it.
-  static const mutedSheet = Color(0xFF9C9C9C);
+  static const mutedSheet = Color(0xFFA6BFD8);
 
   // Content
   static const page = Color(0xFFF3F6FB);
@@ -269,9 +269,9 @@ class SheetPalette {
     grid: Color(0xFF242424),
     ink: Color(0xFFF4F4F4),
     inkSoft: Color(0xFFD6D6D6),
-    muted: Color(0xFF9C9C9C),
-    mutedDeep: Color(0xFF7C7C7C),
-    hairline: Color(0xFF2A2A26),
+    muted: MColors.mutedSheet,
+    mutedDeep: Color(0xFF799DBD),
+    hairline: MColors.borderDeep,
     card: Color(0xFF141413),
     fill: Color(0xFFFFFFFF),
     brand: Color(0xFFFF9A4D),
@@ -280,7 +280,7 @@ class SheetPalette {
     pass: Color(0xFF4CD97B),
     rebar: Color(0xFF9FE0F0),
     open: Color(0xFF8C93A8),
-    label: Color(0xFF9C9C98),
+    label: Color(0xFFA2B9CF),
     online: Color(0xFF4CD97B),
     diagramMoment: Color(0xFF7CB0FF),
     diagramShear: Color(0xFFD96FAD),
@@ -336,30 +336,27 @@ class SheetPalette {
   static const Color rebarOnPaperInk = Color(0xFF2C8CA6);
 
   /// The dark sheet, in the palette of his own design (branch
-  /// design/his-dashboard, lib/theme/tokens.dart, read from the file and not
-  /// from a picture): zinc neutrals and the ten-colour spectrum for data.
-  ///
-  /// The values are his hexes, unchanged. The names are the ones this app
-  /// already reads, because twenty files read them and a rename is a second
-  /// change inside a colour change.
+  /// design/his-dashboard): the original grounds and spectrum are unchanged.
+  /// Secondary ink and rules use cool blue instead of neutral grey, while
+  /// drawings keep their own layer colours.
   static const dark = SheetPalette(
     ground: Color(0xFF09090B),
     groundTop: Color(0xFF111113),
     groundBottom: Color(0xFF09090B),
     grid: Color(0xFF26262B),
     ink: Color(0xFFFAFAFA),
-    inkSoft: Color(0xFFA1A1AA),
-    muted: Color(0xFFA1A1AA),
-    mutedDeep: Color(0xFF80808A),
-    hairline: Color(0xFF26262B),
+    inkSoft: Color(0xFFA9C0D7),
+    muted: Color(0xFFA9C0D7),
+    mutedDeep: Color(0xFF87A6C2),
+    hairline: Color(0xFF2B445A),
     card: Color(0xFF111113),
     fill: Color(0xFF17171A),
     brand: Color(0xFF5B9CFF),
     review: Color(0xFFFBBF24),
     fail: Color(0xFFFB7185),
     pass: Color(0xFF4ADE80),
-    open: Color(0xFF80808A),
-    label: Color(0xFF80808A),
+    open: Color(0xFF87A6C2),
+    label: Color(0xFF87A6C2),
     online: Color(0xFF4ADE80),
     rebar: Color(0xFF38BDF8),
     diagramMoment: Color(0xFF5B9CFF),
@@ -377,10 +374,10 @@ class SheetPalette {
     groundBottom: Color(0xFFF6F6F4),
     grid: Color(0xFFE4E4E0),
     ink: Color(0xFF0A0A0B),
-    inkSoft: Color(0xFF5C5C63),
-    muted: Color(0xFF5C5C63),
-    mutedDeep: Color(0xFF74747C),
-    hairline: Color(0xFFE4E4E0),
+    inkSoft: Color(0xFF3F546C),
+    muted: Color(0xFF3F546C),
+    mutedDeep: Color(0xFF4E6882),
+    hairline: Color(0xFFCADCEA),
     card: Color(0xFFFFFFFF),
     fill: Color(0xFFFAFAF9),
     brand: Color(0xFF2563EB),
@@ -388,8 +385,8 @@ class SheetPalette {
     review: Color(0xFFD97706),
     fail: Color(0xFFE11D48),
     pass: Color(0xFF16A34A),
-    open: Color(0xFF74747C),
-    label: Color(0xFF74747C),
+    open: Color(0xFF4E6882),
+    label: Color(0xFF4E6882),
     online: Color(0xFF16A34A),
     diagramMoment: Color(0xFF2563EB),
     diagramShear: Color(0xFF7C3AED),
@@ -651,7 +648,7 @@ abstract final class ModuleInk {
   static const rigidFrame = Color(0xFF7F9FB8);
 
   // The inputs.
-  static const inputs = Color(0xFF9C9C98); // label
+  static const inputs = Color(0xFF9C9C98); // original module ink
   /// The project's own data: the sheet every other screen reads from, so
   /// its ink is the quietest of the group. It is a slate, not the label
   /// grey beside it, so the row that opens everything is told from the
@@ -667,7 +664,7 @@ abstract final class ModuleInk {
   static const loadChain = Color(0xFF8F9E86);
 
   // The tools.
-  static const dashboard = Color(0xFF9C9C9C); // muted
+  static const dashboard = Color(0xFF9C9C9C); // original module ink
   static const analysis = Color(0xFF7CB0FF);
   static const frameLoads = Color(0xFFC9A0C4);
   static const straining = Color(0xFFD96FAD);
