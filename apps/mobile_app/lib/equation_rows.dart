@@ -42,10 +42,10 @@ class EquationSource {
   /// The engine's `qUmaxMPa` is exactly that, cap included.
   static const String shearCeiling = 'ECP 203 Eq 4-27, p.4-18';
 
-  /// The flexural relation. Read on page 4-4, clause 4-2-1-2-ح, Eq. [4-1]:
+  /// The flexural relation. Read on page 4-4, clause 4-2-1-2-أ, Eq. [4-1]:
   /// M_u = (A_s f_y / gamma_s)(d - a/2) >= M_u(applied), with a = 0.8c under the
   /// equivalent rectangular stress block drawn on the same page.
-  static const String flexure = 'ECP 203 Eq 4-1, p.4-4 (cl. 4-2-1-2-ح)';
+  static const String flexure = 'ECP 203 Eq 4-1, p.4-4 (cl. 4-2-1-2-أ)';
 
   /// The material reduction factors. The two divisors were read on p.4-4: the
   /// block is 0.67 f_cu / gamma_c and Eq 4-1 divides the steel by gamma_s. The
@@ -64,10 +64,10 @@ class EquationSource {
 
   /// The axial capacity the design path prints and checks. Read on page 4-11:
   /// P_u = 0.35 f_cu (A_c - A_sc) + 0.67 f_y A_sc >= P_u(applied), the equation
-  /// for a section with separated ties, under clause 4-2-1-2-ح. It was labelled
+  /// for a section with separated ties, under clause 4-2-1-2-أ. It was labelled
   /// an office rule here only because the page had not been opened.
   static const String axialCapacity =
-      'ECP 203 Eq 4-12-a, p.4-11 (cl. 4-2-1-2-ح)';
+      'ECP 203 Eq 4-12-a, p.4-11 (cl. 4-2-1-2-أ)';
 }
 
 /// One line of the arithmetic: what it is, what it says, this project's numbers

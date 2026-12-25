@@ -16,7 +16,7 @@
 //
 // Where those constants were read: the two reduction factors 1.50 and 1.15 are
 // Eq [3-15-a] and [3-15-b] on p.3-5 (cl. 3-2-1-2-3); the block 0.67 f_cu/gamma_c
-// and the steel f_y/gamma_s are Eq [4-1] on p.4-4 (cl. 4-2-1-2-ح); the shear
+// and the steel f_y/gamma_s are Eq [4-1] on p.4-4 (cl. 4-2-1-2-أ); the shear
 // ceiling is Eq [4-27] on p.4-18, with the 4.4 N/mm2 cap printed beside it.
 //
 // What is still the engine's own, and says so: As,min = max(0.225 sqrt(fcu)/fy,
