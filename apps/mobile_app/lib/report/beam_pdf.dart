@@ -467,11 +467,16 @@ class BeamPdfReport {
     // asserts on a NaN - so a beam that has no section did not print a refusal,
     // it crashed the sheet.
     if (b <= 0 || h <= 0 || size.x <= 80 || size.y <= 80) return;
-    const pad = 40.0;
-    final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
+    // The pads are what the dimensions and the callouts need, and the section
+    // takes the rest: 40 on every side was a section drawn small in a card that
+    // had the room for it.
+    const padL = 44.0, padR = 104.0, padT = 34.0, padB = 40.0;
+    final boxW = size.x - padL - padR, boxH = size.y - padT - padB;
+    if (boxW <= 0 || boxH <= 0) return;
+    final scale = (boxH / h).clamp(0.0, boxW / b);
     if (!scale.isFinite || scale <= 0) return;
     final w = b * scale, ht = h * scale;
-    final ox = (size.x - w) / 2, oy = (size.y - ht) / 2;
+    final ox = padL + (boxW - w) / 2, oy = padB + (boxH - ht) / 2;
     final ink = ReportShell.ink;
 
     canvas
@@ -547,20 +552,38 @@ class BeamPdfReport {
         '${h.toStringAsFixed(0)} mm',
         ox - 34,
         oy + ht / 2 - 2,
-      )
-      ..drawString(
-        font,
-        8,
-        'As ${d.asPosMm2.toStringAsFixed(0)} / ${d.asNegMm2.toStringAsFixed(0)} mm²',
-        ox + w + 10,
-        oy + ht / 2,
-      )
-      ..drawString(
-        font,
-        7,
-        printed()['drawing.stirrups']!,
-        ox + w + 10,
-        oy + ht / 2 - 11,
       );
+
+    // The callouts, beside the section and in the order the bars sit: the top
+    // steel, the bottom steel, the stirrups, the cover and the ratio the section
+    // is printed at. "As 509 / 692 mm2" did not say which was which, and a
+    // number a man cannot place is a number he has to guess at.
+    final cx = ox + w + 12;
+    var cy = oy + ht - 2;
+    void callout(String text, double size, PdfColor colour) {
+      canvas
+        ..setColor(colour)
+        ..drawString(font, size, text, cx, cy);
+      cy -= size + 3.2;
+    }
+
+    callout('top ${calls.topLabel}', 7.5, ink);
+    callout('bottom ${calls.bottomLabel}', 7.5, ink);
+    // The stirrups come off the design, not off the schedule row: the row's
+    // spacing is 0 on a beam whose links were never counted, and a section
+    // printed "T10 @ 0" is a call no fixer can build. The sheet's own table
+    // prints the same design value, so the two agree.
+    callout(
+      'stirrups T${d.stirrupBarMm.toStringAsFixed(0)} @ '
+      '${d.stirrupSpacingMm.toStringAsFixed(0)} mm',
+      7,
+      ink,
+    );
+    callout('cover ${inputs.coverMm.toStringAsFixed(0)} mm', 7, ink);
+    callout(
+      'scale 1:${(1 / (scale * 0.3528)).round()}',
+      6.5,
+      ReportShell.muted,
+    );
   }
 }
