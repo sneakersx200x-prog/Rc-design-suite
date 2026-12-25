@@ -71,8 +71,6 @@ const Map<String, int> knownParamDefaults = {
   // Bar schedules and the slab schedule build their rows on a grade they were
   // not given. A schedule on 30/400 is a schedule for another building.
   // Development length and the shop sheets: the same pair, the same defect.
-  'lib/dxf/shop_sheets.dart  double fcu = 30,': 1,
-  'lib/dxf/shop_sheets.dart  double fy = 400,': 1,
   // The stirrup grade. The beam engine designs shear on 240 and the schedule
   // cuts the link on `bendDiameterFor`'s 400 default, so the two halves of one
   // beam disagree about what the link is made of. Fixing it needs the grade to
