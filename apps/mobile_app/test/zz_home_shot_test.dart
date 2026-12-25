@@ -37,9 +37,7 @@ void main() {
   ) async {
     AppState.instance.project = null;
     AppState.instance.startProjectIfNone('Riverside Tower');
-    debugLoadModuleStates(
-      File('assets/module_state.json').readAsStringSync(),
-    );
+    debugLoadModuleStates(File('assets/module_state.json').readAsStringSync());
     AppState.instance.setLanguage(lang);
     final ar = lang == 'ar';
     t.view.physicalSize = const Size(360, 900);

@@ -54,9 +54,6 @@ void main() {
     await t.tap(door);
     await t.pumpAndSettle();
     expect(find.byType(GuideStepsScreen), findsOneWidget);
-    expect(
-      find.textContaining('${slabGuideStepData().length}'),
-      findsWidgets,
-    );
+    expect(find.textContaining('${slabGuideStepData().length}'), findsWidgets);
   });
 }

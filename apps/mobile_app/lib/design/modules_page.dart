@@ -452,9 +452,7 @@ class _ModuleCard extends StatelessWidget {
           // The module card carries its surface and nothing else: no border,
           // no shadow. The project header above it keeps its own hairline,
           // because that one is a panel rather than one of thirty-four cards.
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
