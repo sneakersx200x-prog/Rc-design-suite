@@ -192,7 +192,7 @@ jobs:
       # may only go down - each note is dated when its chapter's work touches it.
       - name: a behaviour note carries the date it was true
         working-directory: ${{ github.workspace }}
-        run: python3 tools/check_note_dates.py --baseline 58
+        run: python3 tools/check_note_dates.py --baseline 38
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
