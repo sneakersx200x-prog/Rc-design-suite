@@ -1029,12 +1029,19 @@ class _Row extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                row.value,
-                style: MTypeSheet.of(context).value.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  color: tone,
+              // A value is a sentence as often as it is a number: a refusal and
+              // a table reading both run long, and a Row that gives the label
+              // the flexible width and the value none overflows the sheet the
+              // moment a site is chosen. Both sides wrap now.
+              Flexible(
+                child: Text(
+                  row.value,
+                  textAlign: TextAlign.end,
+                  style: MTypeSheet.of(context).value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: tone,
+                  ),
                 ),
               ),
             ],
