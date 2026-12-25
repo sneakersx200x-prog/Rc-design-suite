@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/tokens.dart';
-import 'package:astruct/design/dashboard_screen.dart';
+import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/main.dart';
 import 'package:astruct/project_store.dart';
 
@@ -52,7 +52,7 @@ void main() {
       await settleFrames(t);
     }
     expect(
-      SheetPalette.of(t.element(find.byType(DashboardScreen))),
+      SheetPalette.of(t.element(find.byType(HomePremium))),
       same(SheetPalette.dark),
     );
 
@@ -62,9 +62,9 @@ void main() {
 
     // The same screen is still up - nothing navigated, nothing restarted - and
     // it is now painted in the light palette.
-    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.byType(HomePremium), findsOneWidget);
     expect(
-      SheetPalette.of(t.element(find.byType(DashboardScreen))),
+      SheetPalette.of(t.element(find.byType(HomePremium))),
       same(SheetPalette.light),
     );
     final app = t.widget<MaterialApp>(find.byType(MaterialApp));
@@ -72,9 +72,9 @@ void main() {
 
     AppState.instance.setThemeMode('dark');
     await settleFrames(t);
-    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.byType(HomePremium), findsOneWidget);
     expect(
-      SheetPalette.of(t.element(find.byType(DashboardScreen))),
+      SheetPalette.of(t.element(find.byType(HomePremium))),
       same(SheetPalette.dark),
     );
   });

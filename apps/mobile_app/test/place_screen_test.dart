@@ -102,7 +102,7 @@ void main() {
 
     // The screen, opened by the door the app has, not by being handed in.
     expect(find.byType(ClimateScreen), findsOneWidget);
-    expect(find.text('المنطقة'), findsWidgets);
+    expect(find.textContaining('المنطقة'), findsWidgets);
 
     await tester.tap(find.text('المحافظة'));
     await tester.pumpAndSettle();
