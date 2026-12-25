@@ -1523,7 +1523,8 @@ class _HallFrameViewState extends State<HallFrameView> {
           child: Text(
             label,
             style: TextStyle(
-              color: on ? Colors.white : p.textSecondary,
+              // p.onBrand, not white: the dark sheet's brand is pale.
+              color: on ? p.onBrand : p.textSecondary,
               fontSize: 11,
               fontWeight: on ? FontWeight.w700 : FontWeight.w500,
             ),
