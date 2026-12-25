@@ -50,6 +50,7 @@ class BeamDesignInputs {
     this.torsionLongBarMm = 16,
     this.seismicBeam,
     this.ductility,
+    this.mildSteel,
   });
 
   /// The frame's ductility grade, from the seismic module. Null is not stated,
@@ -58,6 +59,14 @@ class BeamDesignInputs {
   final DuctilityLevel? ductility;
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
+
+  /// cl 4-2-1-2-ح: whether this beam's bars are mild steel, because the
+  /// percentage floor is 0.25 per cent of A_c for mild and 0.15 to 0.18 per
+  /// cent for deformed. It is derived from the grade at the one place the grade
+  /// is read (beam_loads.dart, fy <= 240 as development_length.dart already
+  /// draws that boundary), so a beam at fy 400 is not held to the mild figure.
+  /// Null is a caller that did not say, and then the mild figure stands in.
+  final bool? mildSteel;
 
   /// The flange width the beam is designed with, from his own AQ8 formula in
   /// lib/beam_loads.dart: bw + MIN(alpha L / 2, ...). That is a different cell
@@ -431,6 +440,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           qSupport: q,
           seismicBeam: inp.seismicBeam,
           ductility: inp.ductility,
+          mildSteel: inp.mildSteel,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -553,6 +563,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),
         qSupport: q,
+        mildSteel: inp.mildSteel,
         flangeWidth: inp.flangeWidthMm,
         flangeLimitMm: inp.flangeLimitMm,
         flangeThicknessMm: inp.flangeThicknessMm,

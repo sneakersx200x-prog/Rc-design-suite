@@ -50,9 +50,9 @@ void main() {
 
   test('the minimum steel is drawn where the engine puts it', () {
     final curve = BeamFlexureCurve.of(design, inputs);
-    // The old line was max(0.225 sqrt(fcu)/fy, 1.1/fy) b d and it gave 351.997
-    // here. It is kept as the old number, not as the assertion: the clause
-    // (٤-٢-١-٢-٤-ج) has three parts and that product is only the first of them.
+    // Eq [4-9] alone, max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, gives 351.997 here.
+    // It is only the first of the clause's three parts, so it is kept as a
+    // number to compare against and not as the assertion.
     final byHand =
         (0.225 * (inputs.fcu > 0 ? _sqrt(inputs.fcu) : 0) / inputs.fy >
                 1.1 / inputs.fy
@@ -61,9 +61,10 @@ void main() {
         design.widthMm *
         design.dBottomMm;
     expect(byHand, closeTo(351.9973248466794, 1e-6));
-    // The engine's floor is the clause's three parts, and on this section the
-    // percentage floor governs: 0.25 percent of A_c, the mild figure standing
-    // in because nobody has said which steel this beam is.
+    // The engine's floor is the clause's three parts, read at the steel the
+    // project holds: fy 400 is deformed, so the percentage floor is 0.15 per
+    // cent of A_c and not the mild 0.25, and on this section it is 271.5 -
+    // under Eq [4-9], which therefore governs again.
     final clause = beamAsMinMm2(
       widthMm: design.widthMm,
       effectiveDepthMm: design.dBottomMm,
@@ -73,18 +74,16 @@ void main() {
       asFlexMm2: design.asPosMm2,
       flangeWidthMm: inputs.flangeWidthMm,
       flangeThicknessMm: inputs.flangeThicknessMm,
+      mildSteel: inputs.mildSteel,
     );
-    // A_c = 250*500 + (650-250)*140 = 181000 mm2, so 0.25 percent is 452.5.
-    // The old floor was 351.997 and it is the same 351.997 the by-hand product
-    // above still gives: the engine moved because the clause's percentage floor
-    // is on the section the concrete actually has, and the slab over the beam
-    // is part of it. The mild 0.25 percent is standing in because no caller
-    // says which steel this beam is yet.
+    // A_c = 250*500 + (650-250)*140 = 181000 mm2, so 0.15 percent is 271.5.
+    // The floor is Eq [4-9] here at 351.997. With the mild stand-in it was
+    // 452.5 - the difference is the steel type, and the project states one.
     expect(clause.acMm2, closeTo(181000, 1e-9));
-    expect(clause.percent, 0.25);
-    expect(clause.governing, 'percentage of A_c');
-    expect(clause.mm2, closeTo(452.5, 1e-9));
-    expect(clause.mm2, greaterThan(byHand));
+    expect(clause.percent, 0.15);
+    expect(clause.governing, 'mu_min b d');
+    expect(clause.percentFloorMm2, closeTo(271.5, 1e-9));
+    expect(clause.mm2, closeTo(byHand, 1e-6));
     expect(curve.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(design.asMinMm2, closeTo(clause.mm2, 1e-6));
     expect(curve.momentAtMinSteelKNm, greaterThan(0));

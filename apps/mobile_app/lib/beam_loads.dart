@@ -268,6 +268,13 @@ BeamLineDesign? designBeamLineWithLoads(
       // carry is a beam for another building.
       fcu: gradeFcu,
       fy: gradeFy,
+      // cl 4-2-1-2-ح: the clause's percentage floor is 0.25 per cent of A_c for
+      // mild steel and 0.15 to 0.18 per cent for deformed. The grade is the
+      // only place the app holds that fact, and fy <= 240 is the boundary
+      // development_length.dart already draws for the same two cases. Without
+      // this every beam took the mild figure, 725 mm2 where the clause asks
+      // 435 on a 250 x 600 with a 1250 x 140 flange.
+      mildSteel: gradeFy <= 240,
       // The bar diameters the schedule prints, from the same place: the project
       // when it holds them, the sheet's value when it does not. Two callers,
       // one source.

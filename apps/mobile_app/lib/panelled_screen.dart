@@ -123,6 +123,11 @@ class _PanelledScreenState extends State<PanelledScreen> {
       barMm: 22,
       fcu: fcu,
       fy: fy,
+      // cl 4-2-1-2-ح: 0.25 per cent of A_c for mild steel, 0.15 to 0.18 for
+      // deformed. The grade says which, at the same boundary the bend diameter
+      // uses in development_length.dart. Not stated stays null and the mild
+      // figure stands in, which is the heavier of the two.
+      mildSteel: fy > 0 ? fy <= 240 : null,
     );
   }
 
@@ -413,6 +418,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
               barMm: 22,
               fcu: fcu,
               fy: fy,
+              mildSteel: fy > 0 ? fy <= 240 : null,
             );
             if (beam == null)
               return _block(tr('Not designed: a field is empty.'));
