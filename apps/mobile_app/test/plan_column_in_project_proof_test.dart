@@ -8,11 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:astruct/columns_store.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_store.dart';
 
 // A column in one tap, on a project that is really open: the row is written to
 // the project as it is placed, the editor closed and opened again reads it back
@@ -51,6 +54,27 @@ void main() {
       floors: 3,
       storeyHeightM: 3.0,
     );
+    // A room to place the column in, written the way the walls screen writes
+    // it: the drawing opens on the project's own walls, so the column is seen
+    // on a plan and not alone on an empty sheet.
+    const room = [
+      ['W1', 0.0, 0.0, 12.0, 0.0],
+      ['W2', 12.0, 0.0, 12.0, 8.0],
+      ['W3', 12.0, 8.0, 0.0, 8.0],
+      ['W4', 0.0, 8.0, 0.0, 0.0],
+    ];
+    for (final w in room) {
+      saveWallRow(
+        WallInput(
+          id: w[0] as String,
+          x0: w[1] as double,
+          y0: w[2] as double,
+          x1: w[3] as double,
+          y1: w[4] as double,
+          t: 250,
+        ),
+      );
+    }
   });
 
   tearDown(() async {
@@ -63,8 +87,15 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The app's own theme, not the test's default light one: the 3D sits in
+    // an AspectRatio, and the strip that box leaves shows the container under
+    // it. On the app's dark theme that strip is dark; on a light default it is
+    // a light band that reads as a fault in the app.
     await tester.pumpWidget(
       MaterialApp(
+        theme: appTheme(Brightness.dark),
+        darkTheme: appTheme(Brightness.dark),
+        themeMode: ThemeMode.dark,
         home: Scaffold(
           body: PlanEditorScreen(key: UniqueKey(), initial: PlanDoc.empty),
         ),

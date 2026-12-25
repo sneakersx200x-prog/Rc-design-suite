@@ -538,20 +538,42 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (s.width <= 0 || _viewIsHis) return;
     // The sheet changed size under a view the screen still owns, so the
     // drawing is fitted again on the sheet it is now on - but only when the
-    // sheet really changed. The note bar under the drawing comes and goes by a
-    // dozen pixels, and a plan that jumps every time a note appears is a plan
-    // that cannot be drawn on: a change too small to change the fit is not a
-    // change.
+    // change matters. The note bar under the drawing comes and goes by a dozen
+    // pixels, and a plan that jumps every time a note appears is a plan that
+    // cannot be drawn on. A change matters when the drawing would be shown at
+    // a different size, or when it no longer fits on the sheet at all: the 3D
+    // taking two fifths of the height cuts a room off at the bottom even when
+    // the scale it needs is the same one it had.
     final b = _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
     final next = PlanViewport.fit(b, s);
     final before = was.isEmpty ? null : PlanViewport.fit(b, was);
-    final moved =
+    final rescale =
         before == null ||
         ((next.pxPerM - before.pxPerM).abs() / before.pxPerM) > 0.05;
-    if (!moved) return;
+    if (!rescale && _wholeOn(_viewport, b, s)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _fit();
     });
+  }
+
+  /// Whether [v] shows the whole of [b] on a sheet [s] across.
+  static bool _wholeOn(PlanViewport v, PlanBox b, Size s) {
+    const edge = 1.0;
+    for (final m in [
+      Offset(b.minX, b.minY),
+      Offset(b.maxX, b.minY),
+      Offset(b.maxX, b.maxY),
+      Offset(b.minX, b.maxY),
+    ]) {
+      final p = v.toScreen(m);
+      if (p.dx < edge ||
+          p.dy < edge ||
+          p.dx > s.width - edge ||
+          p.dy > s.height - edge) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @override
