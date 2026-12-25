@@ -488,6 +488,14 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     for (final m in shape.path) {
       final d = of(solved, m);
       for (final p in d.points) {
+        // The end of one member and the start of the next are the same point
+        // of the line: the diagram printed its number twice there, which reads
+        // as two values where the structure has one.
+        if (out.isNotEmpty &&
+            (out.last.atM - (acc + p.atM)).abs() < 1e-9 &&
+            (out.last.value - p.value).abs() < 1e-9) {
+          continue;
+        }
         out.add(DiagramPoint(acc + p.atM, p.value));
       }
       acc += shape.model.memberLength(m);
