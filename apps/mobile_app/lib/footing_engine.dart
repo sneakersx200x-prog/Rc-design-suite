@@ -1,5 +1,6 @@
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'frame3_for_model.dart';
 import 'development_length.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
 //
@@ -1608,6 +1609,11 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
 FootingsDesign footingsForModel(
   BuildingModel model, {
   FootingsConfig config = const FootingsConfig(),
+  // The lateral cases the column design inside this takes. Empty keeps the
+  // design on gravity, which is what a project with no seismic case gets; a
+  // project that has one gets the same sections here as on the column screen,
+  // because the two are one design and not two.
+  List<LateralCase> lateralCases = const [],
 }) {
   // The footings stand on the columns, and the columns are designed on the
   // project's grades. This used to call modelColumnDesign with its default
@@ -1616,7 +1622,17 @@ FootingsDesign footingsForModel(
   // footings' own config, which is the same project.
   final design = modelColumnDesign(
     model,
-    ColumnsConfig(fcu: config.fcu, fy: config.fy),
+    ColumnsConfig(
+      fcu: config.fcu,
+      fy: config.fy,
+      seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
+    ),
+    const {},
+    null,
+    null,
+    const {},
+    null,
+    lateralCases,
   );
   final inputs = <FootingInput>[];
   for (var k = 0; k < design.locations.length; k++) {

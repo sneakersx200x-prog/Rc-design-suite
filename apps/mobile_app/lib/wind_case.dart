@@ -260,6 +260,62 @@ class WindCases {
       : cases.first.reason;
 }
 
+/// One direction's wind as a force at every storey.
+///
+/// [windCases] carries the total shear and the overturning moment; a space
+/// frame needs the distribution that produced them - a force per level, at the
+/// level it acts on. Both come off the same coefficients and the same face
+/// areas, and a test holds the two together: the forces here sum to the case's
+/// shear, and their first moment equals its overturning moment. A wind case
+/// whose totals and whose storey forces disagreed would size a building twice,
+/// two different ways.
+///
+/// The refusal is the case's own reason, not a new sentence: a module that did
+/// not finish has no storey forces, and the reason it gave is the reason the
+/// frame will print.
+({List<double> forcesKN, List<double> levelsM, String? refusal})
+windStoreyForcesKN({
+  required WindResult result,
+  required WindExposure exposure,
+  required List<WindStoreyBand>? bands,
+  String axis = 'x',
+}) {
+  final c = windCases(
+    result: result,
+    exposure: exposure,
+    bands: bands,
+    axis: axis,
+  ).single;
+  if (!c.complete) {
+    return (forcesKN: const <double>[], levelsM: const <double>[], refusal: c.reason);
+  }
+  final path = result.path!;
+  final geometry = bands!;
+  final ward = path.surface(WindSurface.windward)!;
+  final lee = path.surface(WindSurface.leeward)!;
+  final ceWard = ward.ce.low;
+  final ceLee = lee.ce.low;
+  final ci = ward.ciValues.first;
+  final forces = <double>[];
+  final levels = <double>[];
+  for (final b in geometry) {
+    final k = kAt(zM: b.levelM, exposure: exposure)?.low;
+    if (k == null) {
+      return (
+        forcesKN: const <double>[],
+        levelsM: const <double>[],
+        refusal: 'the height ${b.levelM.toStringAsFixed(2)} m is outside table '
+            '(7-3): there is no k, so there is no force',
+      );
+    }
+    final netWard = netOnSurface(ce: ceWard, ci: ci, k: k, q: path.qKnm2);
+    final netLee = netOnSurface(ce: ceLee, ci: ci, k: k, q: path.qKnm2);
+    forces.add(netWard * b.mainFaceAreaM2 - netLee * b.mainFaceAreaM2);
+    levels.add(b.levelM);
+  }
+  return (forcesKN: forces, levelsM: levels, refusal: null);
+}
+
 /// Both directions, checked against the contract before they leave the module.
 WindCases windCasesForBothAxes({
   required WindResult result,

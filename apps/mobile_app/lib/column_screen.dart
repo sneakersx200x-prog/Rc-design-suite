@@ -121,7 +121,16 @@ class _ColumnScreenState extends State<ColumnScreen> {
     braceUniformLoads: _braceUniformLoads,
   );
 
-  late final ColumnsDesign _base = modelColumnDesign(_model, _config);
+  late final ColumnsDesign _base = modelColumnDesign(
+    _model,
+    _config,
+    const {},
+    null,
+    null,
+    const {},
+    null,
+    AppState.instance.lateralCasesForFrame,
+  );
 
   @override
   void dispose() {

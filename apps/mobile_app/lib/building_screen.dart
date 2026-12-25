@@ -82,6 +82,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
     final footings = footingsForModel(
       model,
       config: footingsConfigFromAppState(),
+      lateralCases: AppState.instance.lateralCasesForFrame,
     ).config;
     if (covers.footingMm != footings.coverMm) {
       out.add(

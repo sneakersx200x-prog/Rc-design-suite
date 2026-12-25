@@ -344,7 +344,16 @@ ColumnConvergence convergeColumns(
   final undesigned = <String>[];
 
   for (var p = 1; p <= maxPasses; p++) {
-    design = modelColumnDesign(model, cfg, overrides, used, frameCache);
+    design = modelColumnDesign(
+      model,
+      cfg,
+      overrides,
+      used,
+      frameCache,
+      const {},
+      null,
+      AppState.instance.lateralCasesForFrame,
+    );
     final adopted = adopt(used, undesigned);
     // A column the frame did not reach, or one the design has no row for, means
     // this pass is not a pass over the whole building: refuse now, naming it,
@@ -389,6 +398,8 @@ ColumnConvergence convergeColumns(
         holdAt,
         frameCache,
         held,
+        null,
+        AppState.instance.lateralCasesForFrame,
       );
       passes.add(
         ColumnPass(
