@@ -1092,12 +1092,27 @@ class _Tile extends StatelessWidget {
       title: tr(module.title),
       detail: '${tr(module.subtitle)} · ${tr(module.status)}',
       ink: deckInkOf(module.id),
-      art: ModuleGlyph(
-        glyphOf(module.id),
-        dim: !module.built,
-        size: 40,
-        weight: 2,
-        accent: deckInkOf(module.id),
+      // The deck draws a module's mark inside a ruled square, not on the card
+      // bare: the rule is the mark's own colour at low alpha, never a fill, so
+      // the drawing keeps the white and the black of its own details.
+      art: Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(
+            color: deckInkOf(module.id).withValues(alpha: 0.45),
+            width: 1,
+          ),
+        ),
+        child: ModuleGlyph(
+          glyphOf(module.id),
+          dim: !module.built,
+          size: 22,
+          weight: 2,
+          accent: deckInkOf(module.id),
+        ),
       ),
       mark: ModuleDoneMark(
         key: ValueKey<String>('home-done-${module.id}'),
