@@ -653,12 +653,16 @@ BeamMinSteel beamAsMinMm2({
   final bd = widthMm * effectiveDepthMm;
   final muMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy);
   final mu = bd <= 0 ? 0.0 : asFlexMm2 / bd;
-  // Part 2, written as the print writes it: where the computed ratio is below
-  // mu_min the ratio taken is the computed plus 0.30 percent, and the result
-  // does not pass mu_min. Above mu_min the clause's floor is mu_min·b·d and the
+  // Part 2, as the print writes it: where the computed ratio is below mu_min
+  // the ratio taken is the computed increased by 30 per cent OF ITSELF, and the
+  // result does not pass mu_min. It is relative, not an addition of 0.30
+  // percentage points: 0.30 points is above mu_min at every f_cu and f_y the
+  // app designs for, so the cap would bind on every beam and the floor would be
+  // mu_min b d everywhere - more steel than the clause asks on every lightly
+  // reinforced beam, in a number that looks like a minimum. Above mu_min the clause's floor is mu_min·b·d and the
   // flexure is already larger, so this floor stays the clause's number and is
   // not restated as the flexural steel.
-  final ratio = mu < muMin ? minOf2(mu + 0.003, muMin) : muMin;
+  final ratio = mu < muMin ? minOf2(1.30 * mu, muMin) : muMin;
   final ratioFloorMm2 = ratio * bd;
   final acMm2 = beamConcreteAreaMm2(
     widthMm: widthMm,
