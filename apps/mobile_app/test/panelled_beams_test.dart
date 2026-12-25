@@ -277,6 +277,47 @@ void _secondExample() {
       expect(b1.barMm, 22);
       expect(b1.effectiveDepthMm, closeTo(615.5, 0.01));
     });
+
+    test('the panelled beam gets the clause minimum, and says which governs', () {
+      // cl 4-2-1-2-ح p.4-10. Before this the steel was the flexure alone and
+      // the minimum was never compared: a beam the moment barely loaded came
+      // out at one bar.
+      //
+      // B1: 250 x 700 with a 1850 flange and a 100 slab, A_c = 335000 mm2. The
+      // mild 0.25 per cent of A_c is 837.5 mm2, the moment's steel is 2227.6,
+      // so the moment governs here and the row says so.
+      expect(b1.asFlexMm2, closeTo(2227.6, 1.0));
+      expect(b1.asMinMm2, closeTo(837.5, 1.0));
+      expect(b1.governedByMinimum, isFalse);
+      expect(b1.asMm2, closeTo(2227.6, 1.0));
+      expect(b1.minNote, contains('4-2-1-2-ح'));
+    });
+
+    test('a lightly loaded panelled beam is set by the minimum', () {
+      // 3 kN/m2 on a 4 x 4 m panel, 250 x 600 with a 120 slab: the moment asks
+      // for 60.9 mm2, which is one bar. The clause's floor is 615.0 mm2 - the
+      // percentage of A_c, 246000 mm2 at the mild 0.25 per cent - and that is
+      // what the beam is built with.
+      final light = panelledBeamFor(
+        wAverageKnm2: 3.0,
+        share: 0.5,
+        spacingM: 4.0,
+        spanM: 4.0,
+        otherSpacingM: 4.0,
+        slabThicknessMm: 120,
+        beamWidthMm: 250,
+        beamDepthMm: 600,
+        coverMm: 25,
+        barMm: 16,
+        fcu: 30,
+        fy: 400,
+      )!;
+      expect(light.asFlexMm2, closeTo(60.9, 0.5));
+      expect(light.asMinMm2, closeTo(615.0, 1.0));
+      expect(light.governedByMinimum, isTrue);
+      expect(light.asMm2, closeTo(615.0, 1.0));
+      expect(light.bars, '4 phi 16');
+    });
   });
 }
 

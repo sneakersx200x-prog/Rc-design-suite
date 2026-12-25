@@ -44,13 +44,20 @@ void main() {
       expect(r.q, closeTo(0.83318411509484, 1e-12));
     });
 
-    test('concrete shear is exceeded, so the screen says FAIL and not PASS', () {
+    test('concrete shear is exceeded and the stirrups carry the excess', () {
       // qu = 0.833 MPa against q_cu = 0.12*sqrt(fcu/1.5) = 0.537 MPa: the
       // concrete alone cannot carry it, which is normal for a 250x500 beam and
-      // means shear reinforcement is required. Stirrup design is not migrated,
-      // so this must read FAIL rather than being dressed as a pass.
-      expect(r.shearOk, isFalse);
-      expect(r.qBoundary, contains('FAIL'));
+      // means shear reinforcement is required.
+      //
+      // That is not a failure. This test used to assert FAIL here, and the
+      // reason it gave was that stirrup design was not migrated. It is: the
+      // same result carries the spacing, the area and the count. A section is
+      // failed in shear when it is over q_umax, Eq [4-27], where no spacing
+      // exists to design - and the row says so instead of a bare word.
+      expect(r.shearOk, isTrue);
+      expect(r.qBoundary, contains('stirrups carry the excess'));
+      expect(r.qBoundary, isNot(contains('FAIL')));
+      expect(r.sSupport, greaterThan(0));
     });
 
     test(

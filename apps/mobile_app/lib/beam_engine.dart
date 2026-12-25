@@ -250,7 +250,15 @@ class BeamResult {
   /// held, and [bearingLine] says so.
   final BearingAtSupport? bearing;
 
-  bool get shearOk => q <= qcu;
+  /// True when the section itself is adequate in shear: q_u inside the ceiling
+  /// of Eq [4-27], which is the only stress limit the concrete sets on the
+  /// section. It is NOT "q_u <= q_cu": q_cu is the concrete's own share of the
+  /// stress, and above it the excess is carried by the stirrups whose spacing
+  /// and area this result also returns (Eq [4-33] and Eq [4-34]). A getter that
+  /// read q against q_cu printed FAIL on sections that are perfectly adequate
+  /// with stirrups, which is the false failure the verification tab was
+  /// printing, waiting here for the first caller to show it on a screen.
+  bool get shearOk => q <= qUmax;
   bool get sectionOk => q <= qUmax;
   bool get flexureOk => muLimTop > 0;
   bool get lateralOk => lateral?.ok ?? false;
@@ -572,7 +580,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl ٤-٢-١-٢-٤-ج, ص.٤-١٠: the percentage floor on the actual concrete
+/// cl ٤-٢-١-٢-ح, ص.٤-١٠: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
@@ -603,20 +611,28 @@ double beamConcreteAreaMm2({
   return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
 }
 
-/// The minimum steel of cl ٤-٢-١-٢-٤-ج, all three parts of it, kept separate
+/// The minimum steel of cl ٤-٢-١-٢-ح, all three parts of it, kept separate
 /// so that a test can say which part it is checking:
 ///
 ///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
 ///     over f_cu alone, not over the ratio.
 ///  2. where the computed ratio mu = As/(b·d) is below mu_min, the ratio taken
-///     is mu + 0.30 percent, and that result does not exceed mu_min itself.
+///     is mu increased by 30 per cent OF ITSELF, and that result does not
+///     exceed mu_min itself.
 ///  3. the percentage floor of [beamMinSteelPercent], on A_c, not on b·d.
 ///
-/// Part 2 is a cap, and it is written as the print writes it. At every f_cu and
-/// f_y the app designs for, 0.30 percent is larger than mu_min (mu_min is 0.281
-/// percent at f_cu 25 / f_y 400 and 0.225 percent at f_cu 25 / f_y 500), so the
-/// cap binds and the ratio floor is mu_min·b·d. The test says so in the open
-/// instead of leaving a term nobody can see working.
+/// Part 2 is relative, not an addition of 0.30 percentage points. The print,
+/// p.4-10 item 1: where the calculated flexural ratio is below Eq [4-9], the
+/// minimum ratio in the section is that calculated ratio increased by 30 per
+/// cent, on condition the increased ratio does not exceed Eq [4-9]'s value.
+/// Read at 600 dpi on PDF 90 (offset +80) and again at 400 dpi.
+///
+/// The addition was what this file carried, and it could not be seen working:
+/// 0.30 percentage points is above mu_min at every f_cu and f_y the app designs
+/// for (mu_min is 0.281 percent at f_cu 25 / f_y 400), so the cap bound on every
+/// beam and the floor was mu_min·b·d everywhere - more steel than the clause
+/// asks on every lightly reinforced beam, and a number that looks like a
+/// minimum, which is why nothing ever flagged it.
 class BeamMinSteel {
   const BeamMinSteel({
     required this.mm2,
@@ -649,12 +665,12 @@ BeamMinSteel beamAsMinMm2({
   final bd = widthMm * effectiveDepthMm;
   final muMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy);
   final mu = bd <= 0 ? 0.0 : asFlexMm2 / bd;
-  // Part 2, written as the print writes it: where the computed ratio is below
-  // mu_min the ratio taken is the computed plus 0.30 percent, and the result
-  // does not pass mu_min. Above mu_min the clause's floor is mu_min·b·d and the
-  // flexure is already larger, so this floor stays the clause's number and is
-  // not restated as the flexural steel.
-  final ratio = mu < muMin ? minOf2(mu + 0.003, muMin) : muMin;
+  // Part 2, as the print writes it: where the computed ratio is below mu_min
+  // the ratio taken is the computed increased by 30 per cent of itself, and the
+  // result does not pass mu_min. Above mu_min the clause's floor is mu_min·b·d
+  // and the flexure is already larger, so this floor stays the clause's number
+  // and is not restated as the flexural steel.
+  final ratio = mu < muMin ? minOf2(1.30 * mu, muMin) : muMin;
   final ratioFloorMm2 = ratio * bd;
   final acMm2 = beamConcreteAreaMm2(
     widthMm: widthMm,
@@ -681,7 +697,7 @@ BeamMinSteel beamAsMinMm2({
     acMm2: acMm2,
     governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
     note:
-        'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
+        'cl ٤-٢-١-٢-ح: ${mm2.toStringAsFixed(0)} mm2, set by '
         '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
         'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
         '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
@@ -755,7 +771,7 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
-  /// cl ٤-٢-١-٢-٤-ج: which steel the beam is, because the percentage floor is
+  /// cl ٤-٢-١-٢-ح: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
   /// caller not having said, and then the mild figure stands in and the note
   /// says so.
@@ -799,7 +815,7 @@ BeamResult designBeam({
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
 
-  // cl ٤-٢-١-٢-٤-ج, all three parts of it. asMinFor is the floor for a given
+  // cl ٤-٢-١-٢-ح, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
   BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(
@@ -1145,7 +1161,10 @@ BeamResult designBeam({
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
     q,
     qcu,
-    q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
+    q <= qcu
+        ? 'q_u ≤ q_cu (Eq 4-29): the concrete alone carries the shear'
+        : 'q_u > q_cu (Eq 4-29): the concrete is cracked, and the stirrups '
+              'carry the excess, q_su = q_u − q_cu (Eq 4-33)',
     torsionKnm > 0
         ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
               '${torsion.reason}'

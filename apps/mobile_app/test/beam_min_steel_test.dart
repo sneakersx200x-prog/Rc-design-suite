@@ -1,4 +1,4 @@
-// cl ٤-٢-١-٢-٤-ج, ص.٤-١٠. The clause has three parts and the engine had none
+// cl ٤-٢-١-٢-ح, ص.٤-١٠. The clause has three parts and the engine had none
 // of the last two: it took b·d where the clause says A_c, and it applied
 // neither the 0.30 percent of part 2 nor the percentage floor of part 3.
 //
@@ -31,7 +31,7 @@ void main() {
     mildSteel: mildSteel,
   );
 
-  group('cl ٤-٢-١-٢-٤-ج, one part at a time', () {
+  group('cl ٤-٢-١-٢-ح, one part at a time', () {
     test('part 1: mu_min is 0.225 root(f_cu) over f_y, the root over f_cu alone', () {
       // Above mu_min, so the clause's floor is mu_min·b·d itself.
       final r = floorFor(asFlex: 900);
@@ -47,28 +47,30 @@ void main() {
       expect(lean.muMin, closeTo(0.0022, 1e-12));
     });
 
-    test('part 2: the computed ratio plus 0.30 percent, and the result does not '
-        'pass mu_min - at every f_cu and f_y the app designs for, the cap binds', () {
-      // A lightly reinforced beam: mu = 100/135000 = 0.000741, so the clause's
-      // sum is 0.000741 + 0.003 = 0.003741, which passes mu_min 0.003081. The
-      // cap holds it at mu_min and the floor is mu_min·b·d, not the sum.
+    test('part 2: the calculated ratio increased by 30 per cent of itself, '
+        'capped at mu_min - relative, not 0.30 percentage points', () {
+      // A lightly reinforced beam: mu = 100/135000 = 0.000741. The clause takes
+      // that ratio and adds 30 per cent of it: 0.000963, which is 130.0 mm2 on
+      // b·d, far under mu_min·b·d 415.93. The addition this file used to carry
+      // - mu + 0.003 - came to 0.003741, was capped at mu_min, and so asked for
+      // 415.93 on the same section: 3.2 times the clause's floor.
       final light = floorFor(asFlex: 100);
       expect(light.mu, closeTo(100 / 135000, 1e-12));
-      expect(light.ratioFloorMm2, closeTo(415.9268, 0.001));
-      // The part this clause does move, and it moves it DOWN: a section with no
-      // flexural demand at all takes 0.30 percent of b·d, 405.0 mm2, which is
-      // under mu_min·b·d 415.93. The print's cap is what allows that, and a
-      // floor that is not mu_min everywhere is the reason part 2 is written out
-      // rather than folded into part 1.
+      expect(light.ratioFloorMm2, closeTo(1.30 * 100, 1e-9));
+      // The cap is the clause's other half: once 1.30 mu passes mu_min, the
+      // floor is mu_min·b·d and the beam is not asked for more than Eq [4-9].
+      final capped = floorFor(asFlex: 400);
+      expect(1.30 * capped.mu, greaterThan(capped.muMin));
+      expect(capped.ratioFloorMm2, closeTo(415.9268, 0.001));
+      // No moment at all: there is no ratio to increase, and the floor falls to
+      // part 3's percentage of A_c. With no steel stated the mild 0.25 per cent
+      // stands in: 0.25 per cent of 150000 = 375.0.
       final none = floorFor();
-      expect(none.ratioFloorMm2, closeTo(405.0, 1e-9));
-      expect(none.ratioFloorMm2, lessThan(none.muMin * 135000));
-      // The same cap at f_cu 20 / f_y 500, where the 1.1/f_y arm sets mu_min
-      // at 0.0022: still under 0.30 percent, so the cap holds it at mu_min.
-      final lean = floorFor(asFlex: 100, fcu: 20, fy: 500);
-      expect(lean.ratioFloorMm2, closeTo(297.0, 1e-9));
-      // And above mu_min the floor is the clause's, not the flexural steel:
-      // a heavy beam does not get a larger "minimum".
+      expect(none.ratioFloorMm2, 0);
+      expect(none.mm2, closeTo(375.0, 1e-9));
+      expect(none.governing, 'percentage of A_c');
+      // Above mu_min the floor is the clause's, not the flexural steel: a heavy
+      // beam does not get a larger "minimum".
       final heavy = floorFor(asFlex: 900);
       expect(heavy.ratioFloorMm2, closeTo(415.9268, 0.001));
     });

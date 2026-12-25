@@ -314,7 +314,11 @@ class _PanelledScreenState extends State<PanelledScreen> {
             label: tr('Steel As'),
             value: entry.$2!.asMm2.toStringAsFixed(0),
             unit: 'mm²',
-            note: '${entry.$2!.bars} · ${entry.$2!.layers} layer(s)',
+            source: '4-2-1-2-ح p.4-10',
+            note:
+                '${entry.$2!.bars} · ${entry.$2!.layers} layer(s) · '
+                '${entry.$2!.governedByMinimum ? tr('the minimum governs') : tr('the moment governs')} · '
+                '${entry.$2!.minNote}',
           ),
           SheetValue(
             label: tr('q_u'),
@@ -442,15 +446,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
                   value: beam.asMm2.toStringAsFixed(0),
                   unit: 'mm²',
                   source:
-                      'PRACTICE | AS8, the app\'s beam engine: '
-                      'max(0.225 sqrt(fcu)/fy, 1.1/fy) b d = '
-                      '${beam.asMinCodeMm2.toStringAsFixed(0)} mm2 - no '
-                      'printed clause for a beam\'s minimum steel has been '
-                      'read. Lecture 2 slide 30: 1.1/fy b d = '
-                      '${beam.asMinMm2.toStringAsFixed(0)} mm2.',
+                      'minimum 4-2-1-2-ح p.4-10: '
+                      '${beam.asMinClauseMm2.toStringAsFixed(0)} mm2. '
+                      'Lecture 2 slide 30: 1.1/fy b d = '
+                      '${beam.asMinMm2.toStringAsFixed(0)} mm2, practice.',
                   note:
                       '${beam.bars} · '
-                      '${beam.governedByMinimum ? "the minimum governs" : "the moment governs"}',
+                      '${beam.governedByMinimum ? "the minimum governs" : "the moment governs"} · '
+                      '${beam.minNote}',
                 ),
               ],
             );
