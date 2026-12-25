@@ -472,7 +472,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ),
         ]),
         _card(p, [
-          _title(p, 'M — عزم الانحناء (kNm)'),
+          _title(p, tr('M - bending moment (kNm)')),
           const SizedBox(height: 4),
           SizedBox(
             height: 132,
@@ -489,7 +489,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
             ),
           ),
-          _title(p, 'Q — قوة القص (kN)'),
+          _title(p, tr('Q - shear force (kN)')),
           const SizedBox(height: 4),
           SizedBox(
             height: 132,
@@ -513,7 +513,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
         ]),
         _card(p, [
-          _title(p, 'خطوط التأثير — حِمل وحدة بيمشي على البحر'),
+          _title(p, tr('Influence lines - a unit load travelling the span')),
           const SizedBox(height: 2),
           _slider(
             p,
@@ -525,7 +525,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             unit: 'm',
           ),
         ]),
-        _ilChart(p, colors, 'ردود الأفعال (R)', il!.reactions, model.length),
+        _ilChart(p, colors, tr('Reactions (R)'), il!.reactions, model.length),
         _ilChart(
           p,
           colors,
@@ -762,7 +762,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _card(p, [
           Row(
             children: [
-              _title(p, 'جمالون حر — العقد والأعضاء'),
+              _title(p, tr('Free truss - joints and members')),
               const Spacer(),
               if (!_freeEdited)
                 Container(
@@ -823,7 +823,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             unit: '',
           ),
           const SizedBox(height: 6),
-          _title(p, 'مسار حمل الوحدة (خط التأثير)'),
+          _title(p, tr('Unit load path (the influence line)')),
           Text(
             path.describe(base),
             textDirection: TextDirection.ltr,
@@ -1002,7 +1002,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _reactionEqCard(p, base, solution),
         _memberTableCard(p, colors, base, path),
         _card(p, [
-          _title(p, 'اختر العضو — خط تأثير العضو'),
+          _title(p, tr('Pick a member - its influence line')),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -1944,7 +1944,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     final iMax = env.xAtGlobalMaxM, iMin = env.xAtGlobalMinM;
     return [
       _card(p, [
-        _title(p, 'حالات التحميل والمغلّف'),
+        _title(p, tr('Load cases and the envelope')),
         Text(
           'لكل بحر حمله الدائم والحيّ. عدد الحالات اللي اتحلت: ${env.caseCount}',
           style: TextStyle(color: p.textSecondary, fontSize: 11),
@@ -2077,7 +2077,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           _caseView(p, colors, model, env.cases[_shownCase!]),
         const SizedBox(height: 10),
         Text(
-          'الركائز — أقصى وأقل رد فعل مع الحالة',
+          tr('Supports - largest and smallest reaction, with the case'),
           style: TextStyle(
             color: p.textPrimary,
             fontSize: 11,
@@ -2336,7 +2336,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     }
     if (rows.isEmpty) return const SizedBox.shrink();
     return _card(p, [
-      _title(p, 'ردود الأفعال — الحل المغلق جنب المحرك'),
+      _title(p, tr('Reactions - the closed solution beside the engine')),
       const SizedBox(height: 6),
       ...rows,
     ]);
@@ -2629,7 +2629,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'شد عند الركيزة — الجمالون هيرتفع',
+            tr('Uplift at a support - the truss will lift'),
             style: TextStyle(
               color: p.warning,
               fontSize: 12.5,
@@ -2641,13 +2641,19 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             joints
                 .map(
                   (j) =>
-                      'العقدة ${j + 1}: ${fmt(s.reactions[j]!.$2.abs())} kN شد',
+                      trf('Joint {0}: {1} kN in tension', [
+                        '${j + 1}',
+                        fmt(s.reactions[j]!.$2.abs()),
+                      ]),
                 )
                 .join(' · '),
             style: TextStyle(color: p.textPrimary, fontSize: 11.5),
           ),
           Text(
-            'الركيزة المفصلية والبعجل مش بتمسك شد. لازم تثبيت أو وزن.',
+            tr(
+              'A pinned or roller support does not hold tension. The end needs '
+              'a hold-down or a weight.',
+            ),
             style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.5),
           ),
         ],
@@ -2658,11 +2664,17 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   Widget _upliftCard(Palette p, BeamSolution s) {
     final parts = <String>[
       for (final i in s.upliftSupports)
-        'الركيزة ${String.fromCharCode(65 + i)} = ${fmt(s.reactions[i].abs())} kN شد',
+        trf('Support {0} = {1} kN in tension', [
+          String.fromCharCode(65 + i),
+          fmt(s.reactions[i].abs()),
+        ]),
     ];
     final fixed = <String>[
       for (final i in s.tensionAtFixed)
-        'الركيزة ${String.fromCharCode(65 + i)} مثبتة وبتتحمل شد ${fmt(s.reactions[i].abs())} kN',
+        trf('Support {0} is fixed and takes {1} kN in tension', [
+          String.fromCharCode(65 + i),
+          fmt(s.reactions[i].abs()),
+        ]),
     ];
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -2676,7 +2688,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'شد عند الركيزة — الكمرة هترتفع',
+            tr('Uplift at a support - the beam will lift'),
             style: TextStyle(
               color: p.warning,
               fontSize: 12.5,
@@ -2689,7 +2701,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             style: TextStyle(color: p.textPrimary, fontSize: 11.5, height: 1.5),
           ),
           Text(
-            'المفصلية والبعجل بيشيلوا ضغط بس، مش شد. لازم تثبيت (hold-down) أو وزن يمسك الطرف، أو خلي الركيزة مثبتة.',
+            tr(
+              'Pinned and roller supports carry compression only, not tension. '
+              'The end needs a hold-down or a weight, or make the support fixed.',
+            ),
             style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.5),
           ),
           if (fixed.isNotEmpty) ...[
@@ -2730,7 +2745,8 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'عزم سالب فوق ركيزة داخلية — القمة بتاخد شد',
+            tr('Negative moment over an internal support - the top fibre is in '
+                'tension'),
             style: TextStyle(
               color: p.info,
               fontSize: 12.5,
@@ -2742,13 +2758,21 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             supports
                 .map(
                   (e) =>
-                      'الركيزة ${String.fromCharCode(65 + e.$1)}: ${fmt(e.$2)} kNm',
+                      trf('Support {0}: {1} kNm', [
+                        String.fromCharCode(65 + e.$1),
+                        fmt(e.$2),
+                      ]),
                 )
                 .join(' · '),
             style: TextStyle(color: p.textPrimary, fontSize: 11.5),
           ),
           Text(
-            'الكمرة مستمرة فوق الركيزة، فالعزم سالب والسطح العلوي بيتشد. لازم سليح علوي فوق الركيزة بعرض كافٍ — والرقم ده للتصميم، مش عزم موجب.',
+            tr(
+              'The beam is continuous over the support, so the moment is '
+              'negative and the top surface is in tension. Top steel over the '
+              'support, wide enough, is what carries it - and this number is '
+              'for that design, not a positive moment.',
+            ),
             style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.5),
           ),
         ],
