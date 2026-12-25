@@ -1503,10 +1503,17 @@ enum ModuleGroup {
 /// One module as the drawer needs it: the same id and title the home grid
 /// draws, so the two lists cannot drift apart.
 class ModuleEntry {
-  const ModuleEntry(this.id, this.title, this.group);
+  const ModuleEntry(this.id, this.title, this.group, this.builder);
   final String id;
   final String title;
   final ModuleGroup group;
+
+  /// The screen this module opens, or null when the module is planned and not
+  /// built. The drawer shows the difference instead of hiding it: a row that
+  /// looks tappable and does nothing is the dead button this app must not have.
+  final WidgetBuilder? builder;
+
+  bool get built => builder != null;
 }
 
 /// The drawer's list, built from the catalogue above rather than written out a
@@ -1514,7 +1521,7 @@ class ModuleEntry {
 /// commit, and a module that exists in neither place cannot appear in one.
 final List<ModuleEntry> kModuleCatalogue = [
   for (final m in _HomePremiumState._modules)
-    ModuleEntry(m.id, m.title, _groupOf(m.id)),
+    ModuleEntry(m.id, m.title, _groupOf(m.id), m.builder),
 ];
 
 ModuleGroup _groupOf(String id) => switch (id) {

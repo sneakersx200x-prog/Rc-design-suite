@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
+import '../app_route.dart';
 import 'home_premium.dart' show kModuleCatalogue, ModuleGroup;
 import 'material_tokens.dart';
 import 'tokens.dart';
@@ -68,7 +69,13 @@ class DashboardScreen extends StatefulWidget {
   /// this and says so, rather than borrowing a name it does not have.
   final String projectLabel;
 
-  static const bool enabled = bool.fromEnvironment('DASHBOARD_ONLY');
+  /// The dashboard is the app's home screen. The flag stays as an escape
+  /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
+  /// defaults to on, so the screen the app opens on is this one.
+  static const bool enabled = bool.fromEnvironment(
+    'DASHBOARD_ONLY',
+    defaultValue: true,
+  );
 
   /// Opens the drawer on the first frame, so the module list can be
   /// photographed from a real build. A drawer nobody has seen is a drawer
@@ -212,31 +219,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 for (final m in kModuleCatalogue.where(
                   (e) => e.group == group,
                 )) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 7),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 3,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: p.hairline,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            m.title,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: p.ink,
+                  InkWell(
+                    key: ValueKey('drawer-${m.id}'),
+                    onTap: m.builder == null
+                        ? null
+                        : () {
+                            final open = m.builder!;
+                            Navigator.of(context).pop();
+                            Navigator.of(context).push(appRoute<void>(open));
+                          },
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 3,
+                            height: 14,
+                            decoration: BoxDecoration(
+                              color: m.built ? p.hairline : p.ground,
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              m.title,
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: m.built ? p.ink : p.mutedDeep,
+                              ),
+                            ),
+                          ),
+                          if (!m.built)
+                            Text(
+                              'soon',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 8.5,
+                                color: p.mutedDeep,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
