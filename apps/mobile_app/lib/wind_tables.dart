@@ -208,33 +208,44 @@ List<double> printedXs(List<TableRow> rows) => [for (final r in rows) r.x];
 // ---------------------------------------------------------------------------
 
 enum WindSite {
-  marsaMatrouh('Marsa Matrouh', 42),
-  elDabaa('El Dabaa', 42),
-  elZafarana('El Zafarana', 42),
-  elSalloum('El Salloum', 39),
-  rasSedr('Ras Sedr', 39),
-  ainSokhna('Ain Sokhna', 39),
-  aswan('Aswan', 36),
-  assiut('Assiut', 36),
-  hurghada('Hurghada', 36),
-  abuSweir('Abu Sweir', 36),
-  alexandria('Alexandria', 36),
-  coastalAreas('The coastal areas', 36),
-  cairo('Cairo', 33),
-  dakhla('Dakhla', 33),
-  siwa('Siwa', 33),
-  luxor('Luxor', 33),
-  minya('Minya', 30),
-  fayoum('Fayoum', 30),
-  tanta('Tanta', 30),
-  tahrir('El Tahrir district', 30),
-  damanhour('Damanhour', 30),
-  mansoura('Mansoura', 30);
+  marsaMatrouh('Marsa Matrouh', 42, 'مرسى مطروح'),
+  elDabaa('El Dabaa', 42, 'الضبعة'),
+  elZafarana('El Zafarana', 42, 'الزعفرانة'),
+  elSalloum('El Salloum', 39, 'السلوم'),
+  rasSedr('Ras Sedr', 39, 'رأس سدر'),
+  ainSokhna('Ain Sokhna', 39, 'العين السخنة'),
+  aswan('Aswan', 36, 'أسوان'),
+  assiut('Assiut', 36, 'أسيوط'),
+  hurghada('Hurghada', 36, 'الغردقة'),
+  abuSweir('Abu Sweir', 36, 'أبو صوير'),
+  alexandria('Alexandria', 36, 'الإسكندرية'),
+  coastalAreas('The coastal areas', 36, 'المناطق الساحلية'),
+  cairo('Cairo', 33, 'القاهرة'),
+  dakhla('Dakhla', 33, 'الداخلة'),
+  siwa('Siwa', 33, 'سيوة'),
+  luxor('Luxor', 33, 'الأقصر'),
+  minya('Minya', 30, 'المنيا'),
+  fayoum('Fayoum', 30, 'الفيوم'),
+  tanta('Tanta', 30, 'طنطا'),
+  tahrir('El Tahrir district', 30, 'مديرية التحرير'),
+  damanhour('Damanhour', 30, 'دمنهور'),
+  mansoura('Mansoura', 30, 'المنصورة');
 
-  const WindSite(this.label, this.speedMps);
+  const WindSite(this.label, this.speedMps, this.arabic);
 
+  /// The place as the interface names it in English.
   final String label;
+
   final double speedMps;
+
+  /// The place exactly as table (7-1) p.7-86 prints it. The Arabic is the
+  /// page's own spelling and not a transliteration of the English above it:
+  /// «مديرية التحرير» is what the page prints, and «El Tahrir district» is the
+  /// interface's name for the same row.
+  final String arabic;
+
+  /// The place in the language the interface is painting in.
+  String labelIn(bool arabicUi) => arabicUi ? arabic : label;
 
   TableReading get reading => TableReading(
     low: speedMps,

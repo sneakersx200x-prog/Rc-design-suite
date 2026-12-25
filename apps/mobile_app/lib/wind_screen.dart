@@ -13,12 +13,16 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
 import 'wind_card.dart';
 import 'wind_engine.dart';
+import 'climate_project.dart';
+import 'climate_tables.dart';
+import 'wind_project.dart';
 import 'wind_special.dart';
 import 'wind_tables.dart';
 
@@ -38,6 +42,11 @@ class _WindScreenState extends State<WindScreen> {
   // The ordinary building. Every one of these starts null.
   WindRoute? _route;
   WindSite? _site;
+
+  /// The governorate the place page stored, when table (7-1) prints no row in
+  /// it. Kept so the wind page can say that in words: an empty site field reads
+  /// like a bug, and a named gap reads like a table that was read.
+  String? _governorateWithNoRow;
   WindTerrain? _terrain;
   WindExposure? _exposure;
   WindDirection? _direction;
@@ -84,6 +93,105 @@ class _WindScreenState extends State<WindScreen> {
 
   double? _num(String key) => parseNumber(_edits[key]?.text);
   double? _caseNum(String key) => parseNumber(_caseEdits[key]?.text);
+
+
+  // The project's own input first: the page opens on what he left it with, and
+  // every change below writes the whole page back, so a wind design can leave
+  // the screen it was typed on. A page with nothing stored opens on its
+  // refusals, not on a set of zeroes.
+  @override
+  void initState() {
+    super.initState();
+    final page = decodeWindPage(
+      AppState.instance.project?.modules[kWindModule]?[kWindInputKey] as String?,
+    );
+    if (page == null) {
+      // The place page answers the site when the engineer picks a governorate,
+      // so the wind page opens on it instead of asking for the same fact twice.
+      // Only a governorate that holds exactly one row of table (7-1) is taken:
+      // where the table prints several sites inside it, which one is the site is
+      // his to say and the page leaves it empty.
+      final climate = decodeClimateInput(
+        AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
+            as String?,
+      );
+      final g = governorateOf(climate?.governorate);
+      if (g != null) {
+        _site = soleWindSite(g);
+        if (g.windSites.isEmpty) _governorateWithNoRow = g.arabic;
+      }
+      return;
+    }
+    final i = page.inputs;
+    _route = i.route;
+    _site = i.site;
+    _terrain = i.terrain;
+    _exposure = i.exposure;
+    _direction = i.direction;
+    _kind = i.buildingKind;
+    _bays = i.roofBays;
+    _openings = i.openings;
+    _material = i.material;
+    _latticeTower = i.latticeTower;
+    _separatedStoreys = i.separatedStoreys;
+    void put(String key, double? v) {
+      _edits[key]!.text = v == null ? '' : _plain(v);
+    }
+
+    put('height', i.heightM);
+    put('length', i.lengthM);
+    put('width', i.widthM);
+    put('slope', i.roofSlopeDeg);
+    put('cs', i.csEntered);
+    put('internalZ', i.internalHeightM);
+    for (final v in _WindCase.values) {
+      if (v.name == page.caseName) _case = v;
+    }
+    _fenceSupport = page.fenceSupport;
+    _chimneyShape = page.chimneyShape;
+    _chimneyState = page.chimneyState;
+    _vaultPosition = page.vaultPosition;
+    _domeZone = page.domeZone;
+    _canopyPosition = page.canopyPosition;
+    _towerShape = page.towerShape;
+    _frameShape = page.frameShape;
+    for (final entry in page.caseNumbers.entries) {
+      _caseEdits[entry.key]?.text = _plain(entry.value);
+    }
+  }
+
+  /// A value written the way an engineer writes it, not with the four decimals
+  /// of a printed number.
+  static String _plain(double v) {
+    final s = v.toStringAsFixed(6);
+    return s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+  }
+
+  /// A change the engineer made: redraw, and put the whole page in the project
+  /// so it reopens on it and the report set can print it without the page open.
+  void _set(VoidCallback change) {
+    super.setState(change);
+    final p = AppState.instance.project;
+    if (p == null) return;
+    AppState.instance.touch(kWindModule, kWindInputKey, encodeWindPage(_page()));
+  }
+
+  WindPage _page() => WindPage(
+    inputs: _inputs,
+    caseName: _case == _WindCase.none ? null : _case.name,
+    fenceSupport: _fenceSupport,
+    chimneyShape: _chimneyShape,
+    chimneyState: _chimneyState,
+    vaultPosition: _vaultPosition,
+    domeZone: _domeZone,
+    canopyPosition: _canopyPosition,
+    towerShape: _towerShape,
+    frameShape: _frameShape,
+    caseNumbers: {
+      for (final e in _caseEdits.entries)
+        if (_caseNum(e.key) != null) e.key: _caseNum(e.key)!,
+    },
+  );
 
   @override
   void dispose() {
@@ -276,15 +384,24 @@ class _WindScreenState extends State<WindScreen> {
               ? tr('An ordinary building, 7-3')
               : tr('An unusual or vibrating structure'),
           selected: _route,
-          onPick: (v) => setState(() => _route = v),
+          onPick: (v) => _set(() => _route = v),
         ),
+        if (_governorateWithNoRow != null) ...[
+          NoticeStrip(
+            text: trf(
+              'table (7-1) p.7-86 prints no row for {0}, so the app has no speed for it: set the speed yourself by picking the printed site it is nearest to (clause 7-4-2), and the row will say it was your reading',
+              [_governorateWithNoRow!],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         _TablePick<WindSite>(
           label: 'Site, for the basic wind speed',
           rows: WindSite.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => v.labelIn(isArabic),
           valueOf: (v) => '${v.speedMps.toStringAsFixed(0)} m/s',
           selected: _site,
-          onPick: (v) => setState(() => _site = v),
+          onPick: (v) => _set(() => _site = v),
           sheetTitle: 'The site, from table (7-1)',
           sheetNote: (n) =>
               trf('{0} rows, each with the speed the table gives it', [n]),
@@ -296,7 +413,7 @@ class _WindScreenState extends State<WindScreen> {
           labelOf: (v) => v.label,
           valueOf: (v) => 'C_t ${v.ct.toStringAsFixed(2)}',
           selected: _terrain,
-          onPick: (v) => setState(() => _terrain = v),
+          onPick: (v) => _set(() => _terrain = v),
           sheetTitle: 'The ground topography, from table (7-2)',
           sheetNote: (n) => trf('{0} rows, each with the C_t it carries', [n]),
         ),
@@ -305,7 +422,7 @@ class _WindScreenState extends State<WindScreen> {
           options: WindExposure.values,
           labelOf: (v) => v.label,
           selected: _exposure,
-          onPick: (v) => setState(() => _exposure = v),
+          onPick: (v) => _set(() => _exposure = v),
         ),
         const SizedBox(height: 30),
         const SectionLabel('THE BUILDING', trailing: 'YOURS TO SET'),
@@ -314,33 +431,33 @@ class _WindScreenState extends State<WindScreen> {
           label: tr('Building height'),
           unit: 'm',
           controller: _edits['height']!,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => _set(() {}),
         ),
         _Num(
           label: tr('Plan dimension, long face'),
           unit: 'm',
           controller: _edits['length']!,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => _set(() {}),
         ),
         _Num(
           label: tr('Plan dimension, short face'),
           unit: 'm',
           controller: _edits['width']!,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => _set(() {}),
         ),
         _Pick<WindDirection>(
           label: tr('Wind direction'),
           options: WindDirection.values,
           labelOf: (v) => v.label,
           selected: _direction,
-          onPick: (v) => setState(() => _direction = v),
+          onPick: (v) => _set(() => _direction = v),
         ),
         _Pick<WindBuildingKind>(
           label: tr('Roof shape'),
           options: WindBuildingKind.values,
           labelOf: (v) => v.label,
           selected: _kind,
-          onPick: (v) => setState(() => _kind = v),
+          onPick: (v) => _set(() => _kind = v),
         ),
         if (_kind == WindBuildingKind.pitchedRoof ||
             _kind == WindBuildingKind.singleSlopeUp ||
@@ -350,7 +467,7 @@ class _WindScreenState extends State<WindScreen> {
             label: tr('Roof slope'),
             unit: '°',
             controller: _edits['slope']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
         if (_kind == WindBuildingKind.multiBayRoof)
           _Pick<WindRoofBays>(
@@ -358,43 +475,43 @@ class _WindScreenState extends State<WindScreen> {
             options: WindRoofBays.values,
             labelOf: (v) => v.label,
             selected: _bays,
-            onPick: (v) => setState(() => _bays = v),
+            onPick: (v) => _set(() => _bays = v),
           ),
         _Pick<WindOpenings>(
           label: tr('Where most of the openings are'),
           options: WindOpenings.values,
           labelOf: (v) => v.label,
           selected: _openings,
-          onPick: (v) => setState(() => _openings = v),
+          onPick: (v) => _set(() => _openings = v),
         ),
         _Num(
           label: tr('C_s, the structure coefficient'),
           unit: '-',
           controller: _edits['cs']!,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => _set(() {}),
         ),
         _Num(
           label: tr('The height the internal k is read at'),
           unit: 'm',
           controller: _edits['internalZ']!,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => _set(() {}),
         ),
         _Pick<WindStructureMaterial>(
           label: tr('Structure material, for C_s'),
           options: WindStructureMaterial.values,
           labelOf: (v) => v.label,
           selected: _material,
-          onPick: (v) => setState(() => _material = v),
+          onPick: (v) => _set(() => _material = v),
         ),
         _Flag(
           label: tr('Separated storeys'),
           on: _separatedStoreys,
-          onTap: () => setState(() => _separatedStoreys = !_separatedStoreys),
+          onTap: () => _set(() => _separatedStoreys = !_separatedStoreys),
         ),
         _Flag(
           label: tr('A lattice tower'),
           on: _latticeTower,
-          onTap: () => setState(() => _latticeTower = !_latticeTower),
+          onTap: () => _set(() => _latticeTower = !_latticeTower),
         ),
 
         const SizedBox(height: 30),
@@ -424,7 +541,7 @@ class _WindScreenState extends State<WindScreen> {
             _WindCase.frame => tr('A lattice frame'),
           },
           selected: _case,
-          onPick: (v) => setState(() => _case = v),
+          onPick: (v) => _set(() => _case = v),
         ),
         ..._caseInputs(),
         const SizedBox(height: 30),
@@ -450,13 +567,13 @@ class _WindScreenState extends State<WindScreen> {
             label: tr('Fence length, d'),
             unit: 'm',
             controller: _caseEdits['length']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Fence height, h'),
             unit: 'm',
             controller: _caseEdits['height']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Pick<WindFenceSupport>(
             label: tr('Standing on the ground or lifted'),
@@ -465,7 +582,7 @@ class _WindScreenState extends State<WindScreen> {
                 ? tr('Standing on the ground')
                 : tr('Lifted on columns'),
             selected: _fenceSupport,
-            onPick: (v) => setState(() => _fenceSupport = v),
+            onPick: (v) => _set(() => _fenceSupport = v),
           ),
         ];
       case _WindCase.chimney:
@@ -475,39 +592,39 @@ class _WindScreenState extends State<WindScreen> {
             options: WindChimneyShape.values,
             labelOf: (v) => v.label,
             selected: _chimneyShape,
-            onPick: (v) => setState(() => _chimneyShape = v),
+            onPick: (v) => _set(() => _chimneyShape = v),
           ),
           _Num(
             label: tr('Diameter, d'),
             unit: 'm',
             controller: _caseEdits['diameter']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Height, h'),
             unit: 'm',
             controller: _caseEdits['height']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           if (_chimneyShape == WindChimneyShape.circular)
             _Num(
               label: tr('Depth of the projections, d-prime'),
               unit: 'm',
               controller: _caseEdits['protrusion']!,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _set(() {}),
             ),
           _Pick<WindChimneyState>(
             label: tr('Working, closed, or a minaret'),
             options: WindChimneyState.values,
             labelOf: (v) => v.label,
             selected: _chimneyState,
-            onPick: (v) => setState(() => _chimneyState = v),
+            onPick: (v) => _set(() => _chimneyState = v),
           ),
           _Num(
             label: tr('Angle round the perimeter, phi'),
             unit: '°',
             controller: _caseEdits['phi']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
         ];
       case _WindCase.vault:
@@ -517,13 +634,13 @@ class _WindScreenState extends State<WindScreen> {
             label: tr('Rise'),
             unit: 'm',
             controller: _caseEdits['rise']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Span'),
             unit: 'm',
             controller: _caseEdits['span']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Pick<WindVaultPosition>(
             label: tr('Above a building, or on the ground'),
@@ -532,7 +649,7 @@ class _WindScreenState extends State<WindScreen> {
                 ? tr('Above a building')
                 : tr('Standing on the ground'),
             selected: _vaultPosition,
-            onPick: (v) => setState(() => _vaultPosition = v),
+            onPick: (v) => _set(() => _vaultPosition = v),
           ),
           if (_case == _WindCase.dome)
             _Pick<WindDomeZone>(
@@ -546,7 +663,7 @@ class _WindScreenState extends State<WindScreen> {
                 WindDomeZone.lowerBack => tr('The lower back'),
               },
               selected: _domeZone,
-              onPick: (v) => setState(() => _domeZone = v),
+              onPick: (v) => _set(() => _domeZone = v),
             ),
         ];
       case _WindCase.canopy:
@@ -555,19 +672,19 @@ class _WindScreenState extends State<WindScreen> {
             label: tr('Slope of the surface'),
             unit: '°',
             controller: _caseEdits['slope']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Width'),
             unit: 'm',
             controller: _caseEdits['width']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Depth, d'),
             unit: 'm',
             controller: _caseEdits['depth']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Pick<WindCanopyPosition>(
             label: tr('Above a building, or on the ground'),
@@ -576,7 +693,7 @@ class _WindScreenState extends State<WindScreen> {
                 ? tr('Above a building')
                 : tr('Standing on the ground'),
             selected: _canopyPosition,
-            onPick: (v) => setState(() => _canopyPosition = v),
+            onPick: (v) => _set(() => _canopyPosition = v),
           ),
         ];
       case _WindCase.tower:
@@ -586,31 +703,31 @@ class _WindScreenState extends State<WindScreen> {
             options: WindTowerShape.values,
             labelOf: (v) => v.label,
             selected: _towerShape,
-            onPick: (v) => setState(() => _towerShape = v),
+            onPick: (v) => _set(() => _towerShape = v),
           ),
           _Num(
             label: tr('Solidity ratio, e'),
             unit: '-',
             controller: _caseEdits['e']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Area of the members'),
             unit: 'm²',
             controller: _caseEdits['members']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Area the tower encloses'),
             unit: 'm²',
             controller: _caseEdits['enclosed']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Height'),
             unit: 'm',
             controller: _caseEdits['height']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
         ];
       case _WindCase.frame:
@@ -622,31 +739,31 @@ class _WindScreenState extends State<WindScreen> {
                 ? tr('Flat members')
                 : tr('Circular members'),
             selected: _frameShape,
-            onPick: (v) => setState(() => _frameShape = v),
+            onPick: (v) => _set(() => _frameShape = v),
           ),
           _Num(
             label: tr('Solidity ratio, e'),
             unit: '-',
             controller: _caseEdits['e']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Depth, d'),
             unit: 'm',
             controller: _caseEdits['depth']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Area of the members'),
             unit: 'm²',
             controller: _caseEdits['members']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
           _Num(
             label: tr('Height'),
             unit: 'm',
             controller: _caseEdits['height']!,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => _set(() {}),
           ),
         ];
     }

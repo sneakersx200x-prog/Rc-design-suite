@@ -20,6 +20,7 @@ import '../beams_screen.dart';
 import '../building_screen.dart';
 import '../cad_screen.dart';
 import '../charts_screen.dart';
+import '../climate_screen.dart';
 import '../column_screen.dart';
 import '../combined_footing_screen.dart';
 import '../footing_screen.dart';
@@ -236,6 +237,14 @@ final List<NavEntry> kNavCatalogue = [
     ModuleInk.loads,
     (_) => const LoadsScreen(),
     blurb: 'Area loads, computed',
+  ),
+  NavEntry(
+    'place',
+    'The place',
+    NavGroup.inputs,
+    ModuleInk.place,
+    (_) => const ClimateScreen(),
+    blurb: 'The governorate to V, the zone and the temperature',
   ),
   NavEntry(
     'wind',
