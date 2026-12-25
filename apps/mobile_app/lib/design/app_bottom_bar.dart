@@ -1,7 +1,7 @@
 // The bar at the foot of every screen.
 //
 // The drawer is how a reader moves sideways from where they are; the bar is how
-// they move between the four places the app is made of. Both are on every
+// they move between the main places the app is made of. Both are on every
 // screen, because a reader who has to go back to the home screen to change
 // direction is a reader doing the app's work for it.
 //
@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_route.dart';
 import '../l10n.dart';
 import 'modules_page.dart';
+import 'project_data_screen.dart';
 import '../projects_screen.dart';
 import '../settings_screen.dart';
 import 'tokens.dart';
@@ -27,7 +28,7 @@ class AppBottomBar extends StatelessWidget {
   const AppBottomBar({super.key, this.current});
 
   /// The item that reads as the screen the reader is on. Null on a screen that
-  /// is none of the four, where every item is a way out and none is "here".
+  /// is not a main destination, where every item is a way out and none is "here".
   final String? current;
 
   @override
@@ -42,55 +43,70 @@ class AppBottomBar extends StatelessWidget {
         child: SizedBox(
           height: 60,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              AppBottomBarItem(
-                icon: Icons.home_rounded,
-                label: tr('Home'),
-                active: current == 'home',
-                // The home screen is the first route: returning to it is
-                // popping the stack, not pushing a second copy of the app.
-                onTap: current == 'home'
-                    ? null
-                    : () => Navigator.of(context).popUntil((r) => r.isFirst),
-              ),
-              AppBottomBarItem(
-                key: const ValueKey('bar-modules'),
-                icon: Icons.apps,
-                label: tr('Modules'),
-                active: current == 'modules',
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ModulesPage())),
-              ),
-              AppBottomBarItem(
-                key: const ValueKey('bar-projects'),
-                icon: Icons.folder_outlined,
-                label: tr('Projects'),
-                active: current == 'projects',
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ProjectsScreen())),
-              ),
-              AppBottomBarItem(
-                key: const ValueKey('bar-tools'),
-                icon: Icons.build_outlined,
-                label: tr('Tools'),
-                active: current == 'tools',
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ToolsScreen())),
-              ),
-              AppBottomBarItem(
-                key: const ValueKey('bar-settings'),
-                icon: Icons.settings_outlined,
-                label: tr('Settings'),
-                active: current == 'settings',
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const SettingsScreen())),
-              ),
-            ],
+            children:
+                <AppBottomBarItem>[
+                      AppBottomBarItem(
+                        icon: Icons.home_rounded,
+                        label: tr('Home'),
+                        active: current == 'home',
+                        // The home screen is the first route: returning to it is
+                        // popping the stack, not pushing a second copy of the app.
+                        onTap: current == 'home'
+                            ? null
+                            : () =>
+                                  Navigator.of(context)
+                                      .popUntil((r) => r.isFirst),
+                      ),
+                      AppBottomBarItem(
+                        key: const ValueKey('bar-modules'),
+                        icon: Icons.apps,
+                        label: tr('Modules'),
+                        active: current == 'modules',
+                        onTap: () => Navigator.of(context)
+                            .push(appRoute<void>((_) => const ModulesPage())),
+                      ),
+                      AppBottomBarItem(
+                        key: const ValueKey('bar-projects'),
+                        icon: Icons.folder_outlined,
+                        label: tr('Projects'),
+                        active: current == 'projects',
+                        onTap: () => Navigator.of(
+                          context,
+                        ).push(appRoute<void>((_) => const ProjectsScreen())),
+                      ),
+                      AppBottomBarItem(
+                        key: const ValueKey('bar-project-data'),
+                        icon: Icons.fact_check_outlined,
+                        label: tr('Project data'),
+                        active: current == 'project-data',
+                        onTap: current == 'project-data'
+                            ? null
+                            : () => Navigator.of(context).push(
+                                appRoute<void>(
+                                  (_) => const ProjectDataScreen(),
+                                ),
+                              ),
+                      ),
+                      AppBottomBarItem(
+                        key: const ValueKey('bar-tools'),
+                        icon: Icons.build_outlined,
+                        label: tr('Tools'),
+                        active: current == 'tools',
+                        onTap: () => Navigator.of(context)
+                            .push(appRoute<void>((_) => const ToolsScreen())),
+                      ),
+                      AppBottomBarItem(
+                        key: const ValueKey('bar-settings'),
+                        icon: Icons.settings_outlined,
+                        label: tr('Settings'),
+                        active: current == 'settings',
+                        onTap: () => Navigator.of(
+                          context,
+                        ).push(appRoute<void>((_) => const SettingsScreen())),
+                      ),
+                    ]
+                    .map<Widget>((item) => Expanded(child: item))
+                    .toList(growable: false),
           ),
         ),
       ),
@@ -122,14 +138,21 @@ class AppBottomBarItem extends StatelessWidget {
       children: [
         Icon(icon, size: 19, color: color),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            color: color,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                color: color,
+              ),
+            ),
           ),
         ),
       ],
