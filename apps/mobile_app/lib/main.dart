@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/language_scope.dart';
 import 'diagnostics/crash_log.dart';
 import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
@@ -185,8 +186,11 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
             // them change; the palette is now an inherited value that every
             // screen depends on, so a theme change rebuilds in place and leaves
             // him on the screen he was on.
-            final tree = KeyedSubtree(
-              key: ValueKey<String>(arabic ? 'ar' : 'en'),
+            // The language is published, not keyed: a new key here would throw
+            // the whole navigator away and build every route again, which is the
+            // restart a switch was supposed to stop needing.
+            final tree = LanguageScope(
+              code: arabic ? 'ar' : 'en',
               child: Directionality(
                 textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
                 child: child ?? const SizedBox.shrink(),
@@ -238,10 +242,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // the new theme on the same frame.
           home: DashboardScreen.enabled
               ? _dashboard()
-              : KeyedSubtree(
-                  key: ValueKey('${AppState.instance.language}-${mode}'),
-                  child: const _Entry(),
-                ),
+              : const _Entry(),
         );
       },
     );

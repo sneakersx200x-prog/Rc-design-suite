@@ -32,7 +32,8 @@ that is cut short still holds what it reached.
 | | before | after |
 |---|---|---|
 | launch, first frame of the app root | 863.6 ms | 455.8 ms |
-| language switch, Settings open, beams underneath | 81.1 ms | 33.2 ms |
+| language switch, Settings open, beams underneath | 81.1 ms | 21.6 ms, rebuild lands on the next frame (30.0 ms), screen kept |
+| the same switch, before LanguageScope | 81.1 ms | 33.2 ms (remount: screen thrown away and built again) |
 | dark mode switch | 21.1 ms | 4.8 ms |
 | beams, per open (remount) | 328 ms (first pump) | 42.0 ms |
 | slabs | - | 67.9 ms open, 60.0 ms rebuild |
@@ -64,6 +65,5 @@ that is cut short still holds what it reached.
 - Slabs rebuild 60 ms: it is the panel rows, not the state pass. Instant
   response was judged more important than the 60 ms, so it stays.
 - Frame 131 ms and analysis 135 ms on first open.
-- `LanguageScope`: a language switch still remounts every route
-  (`app_route.dart` keys the page on the language), so a switch rebuilds the
-  screen rather than updating it in place.
+- `LanguageScope` is done: a switch rebuilds the screen where it stands, keeps
+  its state, and no single frame of it passes 40 ms.

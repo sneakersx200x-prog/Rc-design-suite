@@ -7,6 +7,7 @@ import 'package:astruct/app_settings.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/app_theme.dart';
+import 'package:astruct/design/language_scope.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/settings_screen.dart';
@@ -52,8 +53,8 @@ Widget _root(Widget home) {
           final inForce = Theme.of(context).brightness == Brightness.light
               ? sheet.SheetPalette.light
               : sheet.SheetPalette.dark;
-          final tree = KeyedSubtree(
-            key: ValueKey<String>(arabic ? 'ar' : 'en'),
+          final tree = LanguageScope(
+            code: arabic ? 'ar' : 'en',
             child: Directionality(
               textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
               child: child ?? const SizedBox.shrink(),
@@ -61,7 +62,7 @@ Widget _root(Widget home) {
           );
           return sheet.SheetScope(palette: inForce, child: tree);
         },
-        home: home,
+        home: LanguageRebuild(child: home),
       );
     },
   );

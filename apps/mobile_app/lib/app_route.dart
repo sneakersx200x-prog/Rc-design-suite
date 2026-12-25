@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/language_scope.dart';
 
 /// A pushed screen that follows the language.
 ///
@@ -27,14 +28,7 @@ class _FollowsSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
       valueListenable: AppState.instance.revision,
-      builder: (context, _, _) => KeyedSubtree(
-        // The key is the language. A screen's page is usually a const widget,
-        // and an identical widget is never rebuilt: rebuilding this wrapper
-        // alone handed the element the same instance and the screen stayed in
-        // the old words.
-        key: ValueKey(AppState.instance.language),
-        child: page(context),
-      ),
+      builder: (context, _, _) => LanguageRebuild(child: page(context)),
     );
   }
 }
