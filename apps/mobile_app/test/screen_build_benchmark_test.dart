@@ -76,6 +76,16 @@ void main() {
       }
       first.stop();
 
+      // The same screen mounted again, from a cold element but a warm engine:
+      // the difference between the two is what the process paid once, not what
+      // the screen costs.
+      await tester.pumpWidget(const SizedBox.shrink());
+      final remount = Stopwatch()..start();
+      try {
+        await tester.pumpWidget(appFrame(Builder(builder: builder)));
+      } catch (_) {}
+      remount.stop();
+
       // A second frame: what a rebuild costs when a value changes.
       final second = Stopwatch()..start();
       try {
@@ -87,6 +97,7 @@ void main() {
       _say(
         'DONE ${entry.id}'
         '\tfirst_ms=${(first.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
+        '\tremount_ms=${(remount.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
         '\trebuild_ms=${(second.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
         '${note.isEmpty ? '' : '\t$note'}',
       );
