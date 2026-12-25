@@ -18,7 +18,7 @@ import 'package:astruct/continuous_beam.dart';
 
 BeamDesign _design({
   double mu = 450,
-  double hog = 0,
+  double? hog,
   double flangeWidthMm = 0,
   double flangeThicknessMm = 0,
 }) {

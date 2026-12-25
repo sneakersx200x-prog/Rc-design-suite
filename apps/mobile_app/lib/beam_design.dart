@@ -41,9 +41,9 @@ class BeamDesignInputs {
     this.headroomM = 2.1,
     this.columnWidthM = 0.5,
     this.covers = const CoverInputs(),
-    this.shearOverrideKN = 0,
-    this.momentOverrideKNm = 0,
-    this.hoggingOverrideKNm = 0,
+    this.shearOverrideKN,
+    this.momentOverrideKNm,
+    this.hoggingOverrideKNm,
     this.torsionKNm = 0,
     this.torsionType,
     this.torsionWallMm = 0,
@@ -114,15 +114,27 @@ class BeamDesignInputs {
   final CoverInputs covers;
 
   /// The design shear when it comes from a separate shear-load case, as his
-  /// sheet does with the Q-equivalent slab load. 0 means take it from [result].
-  final double shearOverrideKN;
+  /// sheet does with the Q-equivalent slab load. Null means take it from
+  /// [result].
+  ///
+  /// Null, not zero: a zero sentinel cannot say "not set" on a quantity whose
+  /// real values run through zero, and one of these three does. The hogging is
+  /// negative on every member, so `hoggingOverrideKNm > 0` was false for every
+  /// value the envelope could hand it, and the redistributed hogging was
+  /// silently dropped: the card printed the redistributed design moment and
+  /// then sized the top steel on the elastic one, four lines apart. The sign
+  /// carried a meaning it was never given. Null is the absence; a number is the
+  /// number, sign and all.
+  final double? shearOverrideKN;
 
   /// The moment the section is designed for, when the caller has an envelope
-  /// of live-load patterns rather than a single all-spans-loaded solve.
-  final double momentOverrideKNm;
+  /// of live-load patterns rather than a single all-spans-loaded solve. Null
+  /// means take it from [result].
+  final double? momentOverrideKNm;
 
-  /// The hogging the top steel is sized for, from the same envelope.
-  final double hoggingOverrideKNm;
+  /// The hogging the top steel is sized for, from the same envelope. Null means
+  /// take it from [result]; the value itself is negative, as hogging is.
+  final double? hoggingOverrideKNm;
 
   /// The torsion this beam carries, kN.m, and which kind it is. The section is
   /// chosen with it, not designed first and checked after: a section that cannot
@@ -286,17 +298,12 @@ class BeamDesign {
 }
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
-  final mu = inp.momentOverrideKNm > 0
-      ? inp.momentOverrideKNm
-      : result.designMoment;
+  final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
-  final q = inp.shearOverrideKN > 0
-      ? inp.shearOverrideKN
-      : result.designShearAtFace(inp.columnWidthM);
-  final asNeg = inp.hoggingOverrideKNm > 0
-      ? inp.hoggingOverrideKNm.abs()
-      : result.maxHogging.abs();
+  final q =
+      inp.shearOverrideKN ?? result.designShearAtFace(inp.columnWidthM);
+  final asNeg = inp.hoggingOverrideKNm?.abs() ?? result.maxHogging.abs();
   // The top steel is sized for the hogging the card prints, which occurs at
   // the interior supports. The first and last entries of supportMoments are
   // the end supports, and those are pinned, so they carry no hogging at all:
