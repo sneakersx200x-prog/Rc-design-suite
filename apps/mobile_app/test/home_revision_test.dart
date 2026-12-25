@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/climate_project.dart';
-import 'package:astruct/design/home_line_icon.dart';
+import 'package:astruct/design/module_glyphs.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/module_nav.dart';
 import 'package:astruct/l10n.dart';
@@ -93,9 +93,9 @@ void main() {
           boxes.add(t.getRect(card));
           final icon = find.descendant(
             of: card,
-            matching: find.byType(HomeLineIcon),
+            matching: find.byType(ModuleGlyph),
           );
-          colours.add(t.widget<HomeLineIcon>(icon).ink);
+          colours.add(t.widget<ModuleGlyph>(icon).accent!);
         }
         expect(boxes.map((b) => b.width).toSet(), hasLength(1));
         expect(boxes.first.width, greaterThan(100));

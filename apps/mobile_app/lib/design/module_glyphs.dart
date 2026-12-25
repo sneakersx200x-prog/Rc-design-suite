@@ -6,6 +6,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'dashboard_palette.dart';
 import 'tokens.dart';
 
 class ModuleGlyph extends StatelessWidget {
@@ -15,6 +16,7 @@ class ModuleGlyph extends StatelessWidget {
     this.dim = false,
     this.size = 44,
     this.accent,
+    this.weight = 1.1,
   });
 
   final GlyphKind kind;
@@ -25,11 +27,17 @@ class ModuleGlyph extends StatelessWidget {
   /// its accent in the same blue, so a slab and a footing looked alike.
   final Color? accent;
 
+  /// The stroke width every line in the drawing takes, before the size scale.
+  ///
+  /// The card mark is read at a glance beside a name, so it draws heavier than
+  /// the same mark in a drawer row: the card asks for 2, the row keeps 1.1.
+  final double weight;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: _GlyphPainter(kind, dim, context.palette, accent),
+      painter: _GlyphPainter(kind, dim, context.palette, accent, weight),
     );
   }
 }
@@ -66,7 +74,9 @@ enum GlyphKind {
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.kind, this.dim, this.pal, this.accent);
+  _GlyphPainter(this.kind, this.dim, this.pal, this.accent, this.weight);
+
+  final double weight;
 
   /// The element's colour, or null to keep the brand accent.
   final Color? accent;
@@ -81,26 +91,33 @@ class _GlyphPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 44.0;
     canvas.scale(s);
+    // A glyph handed an element colour is drawn entirely in it: body, bars,
+    // ties and arrows are the same element, and a white body with one coloured
+    // member read as an uncoloured icon with a stripe. Without an element
+    // colour the mark stays the palette's ink, white on navy and dark on paper,
+    // because a white glyph on a white card disappeared in the light theme.
+    final accentColour = this.accent ?? MColors.blue500;
+    final hasElement = this.accent != null;
     final ink = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
+      ..strokeWidth = weight
       ..strokeCap = StrokeCap.round
-      // The glyph is ink on the card it sits on, so it comes from the palette:
-      // white on navy, dark on paper. A white glyph on a white card was the
-      // module icons disappearing in the light theme.
-      ..color = pal.ink.withValues(alpha: dim ? 0.30 : 0.78);
+      ..color = hasElement
+          ? accentColour.withValues(alpha: dim ? 0.55 : 1)
+          : pal.ink.withValues(alpha: dim ? 0.30 : 0.78);
     final soft = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..color = pal.ink.withValues(alpha: dim ? 0.16 : 0.34);
-    final accentColour = this.accent ?? MColors.blue500;
+      ..strokeWidth = weight * 0.72
+      ..color = hasElement
+          ? accentColour.withValues(alpha: dim ? 0.34 : 0.62)
+          : pal.ink.withValues(alpha: dim ? 0.16 : 0.34);
     final accent = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
+      ..strokeWidth = weight
       ..strokeCap = StrokeCap.round
-      ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
+      ..color = dim ? accentColour.withValues(alpha: 0.55) : accentColour;
     final accentFill = Paint()
-      ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
+      ..color = dim ? accentColour.withValues(alpha: 0.55) : accentColour;
 
     void tri(Offset c, double w) {
       final path = Path()
@@ -397,3 +414,29 @@ class _GlyphPainter extends CustomPainter {
   bool shouldRepaint(covariant _GlyphPainter oldDelegate) =>
       oldDelegate.kind != kind || oldDelegate.dim != dim;
 }
+
+/// The colour each element draws in on the home cards: the deck's own inks.
+///
+/// One hue per element, taken from the sheet's deep 600 values so the same hex
+/// reads on the dark ground and on the light one - there is no second, lighter
+/// copy for either theme. The three the sheet reserves for a verdict (green,
+/// amber, rose) are never used here: a mark in the colour of "pass" would make
+/// the status dot beside it say nothing. Wall and stair take the two hues the
+/// sheet leaves unnamed, so the eight element cards never repeat a colour.
+/// The variants borrow their parent element's hue: colour reads as a family,
+/// the drawing and the name carry the identity.
+Color deckInkOf(String id) => switch (id) {
+  'slabs' => DeckLight.cyan,
+  'beams' => DeckLight.blue,
+  'columns' => DeckLight.violet,
+  'footings' => DeckLight.teal,
+  'combined-footing' => DeckLight.pink,
+  'pile-cap' => DeckLight.orange,
+  'walls' => DeckLight.indigo,
+  'stairs' => DeckLight.fuchsia,
+  'punching' => DeckLight.violet,
+  'ribbed' => DeckLight.cyan,
+  'panelled' => DeckLight.cyan,
+  'rigid-frame' => DeckLight.blue,
+  _ => DeckLight.blue,
+};

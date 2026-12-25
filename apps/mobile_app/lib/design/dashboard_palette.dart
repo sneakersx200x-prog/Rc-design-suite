@@ -22,6 +22,8 @@ abstract final class DeckDark {
   static const green = Color(0xFF4ADE80);
   static const teal = Color(0xFF2DD4BF);
   static const cyan = Color(0xFF38BDF8);
+  static const indigo = Color(0xFF818CF8);
+  static const fuchsia = Color(0xFFE879F9);
 }
 
 abstract final class DeckLight {
@@ -44,4 +46,9 @@ abstract final class DeckLight {
   static const green = Color(0xFF16A34A);
   static const teal = Color(0xFF0D9488);
   static const cyan = Color(0xFF0284C7);
+  // Two hues the sheet does not name, added for the wall and stair marks so the
+  // eight element cards can each hold a different colour without borrowing one
+  // of the three reserved for the verdict.
+  static const indigo = Color(0xFF6366F1);
+  static const fuchsia = Color(0xFFC026D3);
 }

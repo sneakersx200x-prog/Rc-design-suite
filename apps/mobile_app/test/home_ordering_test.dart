@@ -5,7 +5,7 @@ import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/app_bottom_bar.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/dashboard_palette.dart';
-import 'package:astruct/design/home_line_icon.dart';
+import 'package:astruct/design/module_glyphs.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 
 // The home screen opens on the project, and the way to start another one is
@@ -88,9 +88,9 @@ void main() {
     final tools = find.byKey(const ValueKey('home-group-tools'));
     final glyph = find.descendant(
       of: beams,
-      matching: find.byType(HomeLineIcon),
+      matching: find.byType(ModuleGlyph),
     );
-    expect(t.widget<HomeLineIcon>(glyph).ink, DeckLight.blue);
+    expect(t.widget<ModuleGlyph>(glyph).accent, DeckLight.blue);
     final scroll = find.byType(Scrollable).first;
     await t.scrollUntilVisible(inputs, 200, scrollable: scroll);
     await Scrollable.ensureVisible(t.element(inputs), alignment: 0.0);
