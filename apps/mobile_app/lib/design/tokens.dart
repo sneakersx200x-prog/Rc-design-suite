@@ -351,8 +351,8 @@ class SheetPalette {
     online: Color(0xFF4ADE80),
     rebar: Color(0xFF38BDF8),
     diagramMoment: Color(0xFF5B9CFF),
-    diagramShear: Color(0xFFF472B6),
-    diagramAxial: Color(0xFFFBBF24),
+    diagramShear: Color(0xFFA78BFA),
+    diagramAxial: Color(0xFF2DD4BF),
     brightness: Brightness.dark,
   );
 
@@ -380,8 +380,8 @@ class SheetPalette {
     label: Color(0xFF74747C),
     online: Color(0xFF16A34A),
     diagramMoment: Color(0xFF2563EB),
-    diagramShear: Color(0xFFDB2777),
-    diagramAxial: Color(0xFFD97706),
+    diagramShear: Color(0xFF7C3AED),
+    diagramAxial: Color(0xFF0D9488),
     brightness: Brightness.light,
   );
 }
