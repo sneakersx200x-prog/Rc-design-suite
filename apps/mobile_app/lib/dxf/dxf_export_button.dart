@@ -71,8 +71,20 @@ class _ExportDxfButtonState extends State<ExportDxfButton> {
           ),
         );
       } else {
+        // The drawings' notes are English on purpose - shop drawings in Egypt
+        // are English, and the bar notation is Latin either way - so the app
+        // says so once, where he exports one, instead of leaving him to find
+        // out on paper that goes to a site.
         messenger?.showSnackBar(
-          SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
+          SnackBar(
+            content: Text(
+              '${trf('Saved: {0}', [saved.path])}\n'
+              '${pickText(
+                'الملاحظات على اللوحات بالإنجليزي زي العُرف.',
+                'The notes on the drawings are in English, as the trade expects.',
+              )}',
+            ),
+          ),
         );
       }
     } catch (e) {
