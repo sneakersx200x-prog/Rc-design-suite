@@ -171,7 +171,12 @@ void main() {
     // Nobody has built that editor; two attempts broke the entry, and the second
     // printed the note in English. They stay here until a render test fails on
     // them for a better reason than the list not being empty.
-    'bar schedules': ['البلاطات Slabs', 'Engineering Formula Library'],
+    'bar schedules': ['البلاطات Slabs', 'Engineering Formula Library', 'EN'],
+    // The language pill names the language in its own script, on every sheet,
+    // in every language: "EN" on an Arabic screen is the door to English and
+    // not a word left untranslated.
+    'columns': ['EN'],
+    'beams': ['EN'],
   };
 
   final screens = <String, Widget>{
