@@ -60,11 +60,7 @@ class PlanViewport {
   /// The view that shows [model] whole, with room around it for the dimension
   /// lines that sit outside the plan.
   ///
-  /// The room is not cosmetic: the overall lines sit 26 px outside the outline
-  /// and their text sits beyond that, so a pad smaller than the dimension offset
-  /// puts the number that sets the building out against the edge of the sheet,
-  /// or off it. 36 leaves the lines and their text inside the sheet on a phone.
-  static PlanViewport fit(PlanBox model, Size size, {double pad = 36}) {
+  static PlanViewport fit(PlanBox model, Size size, {double pad = 22}) {
     final w = math.max(model.width, 0.5);
     final h = math.max(model.height, 0.5);
     final sw = math.max(size.width - 2 * pad, 40.0);
