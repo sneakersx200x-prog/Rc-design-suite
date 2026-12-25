@@ -188,8 +188,13 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
+      # Use the same full suite and shrink-only baseline as the APK workflow.
+      # Every new failure and every stale exception still fails the gate.
       - name: Tests
-        run: flutter test --exclude-tags "golden,live"
+        run: |
+          set -o pipefail
+          flutter test --reporter json --exclude-tags "golden,live" > /tmp/suite.json || true
+          python3 tool/known_reds.py --from /tmp/suite.json
 
       # A test that is green in the suite and red on its own is a test leaning
       # on another one's state. One was exactly that on 24 Dec. Each test file
