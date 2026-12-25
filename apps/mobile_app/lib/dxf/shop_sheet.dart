@@ -614,31 +614,27 @@ class ShopSheet {
       return lines;
     }
 
+    // Every line the column will hold, built before anything is drawn: a note
+    // column whose lines run past the bottom of its own panel is text drawn over
+    // the title block, and the only thing that can give is the leading between
+    // the lines - the words themselves stay at the sheet's size.
+    final body = <({String text, double indent, bool arabic, double lead})>[];
     for (var i = 0; i < notes.length; i++) {
       final lines = wrap(notes[i]);
-      doc.text(
-        '${i + 1}. ${lines.first}',
-        x: x,
-        y: y,
-        heightMm: smallMm,
-        layer: DxfLayers.text,
-      );
+      body.add((
+        text: '${i + 1}. ${lines.first}',
+        indent: 0,
+        arabic: false,
+        lead: i == 0 ? 0 : 1.9,
+      ));
       for (final extra in lines.skip(1)) {
-        y -= smallMm * 1.6;
-        doc.text(
-          extra,
-          x: x + smallMm * 1.6,
-          y: y,
-          heightMm: smallMm,
-          layer: DxfLayers.text,
-        );
+        body.add((text: extra, indent: 1.6, arabic: false, lead: 1.6));
       }
       final ar = translations[notes[i]];
       if (ar != null) {
-        // The Arabic line is wrapped to the column as well, and conservatively:
-        // a right-aligned string that is wider than the column runs out of the
-        // notes box, and the DXF stores a text's insert point, not its width,
-        // so no geometric check catches it. Wrapping does.
+        // The Arabic is wrapped to the column as well, and conservatively: a
+        // right-aligned string wider than the column runs out of the notes box,
+        // and the DXF stores a text's insert point, not its width.
         final arChars = (charsPerLine * 0.85).floor();
         final arWords = ar.split(' ');
         final arLines = <String>[];
@@ -654,18 +650,50 @@ class ShopSheet {
         }
         if (aline.isNotEmpty) arLines.add(aline);
         for (var k = 0; k < arLines.length; k++) {
-          y -= smallMm * 1.8;
-          doc.text(
-            k == 0 ? '${i + 1}. ${arLines[k]}' : arLines[k],
-            x: x + notesW - smallMm * 2.4,
-            y: y,
-            heightMm: smallMm,
-            layer: DxfLayers.text,
-            align: DxfAlign.right,
-          );
+          body.add((
+            text: k == 0 ? '${i + 1}. ${arLines[k]}' : arLines[k],
+            indent: -2.4,
+            arabic: true,
+            lead: 1.8,
+          ));
         }
       }
-      y -= smallMm * 1.9;
+    }
+    // The level and the cover are lines of the column too: unwrapped they ran
+    // off the sheet, which is the one thing a note may never do.
+    void addWrapped(String text, double lead) {
+      final parts = wrap(text);
+      for (var k = 0; k < parts.length; k++) {
+        body.add((
+          text: parts[k],
+          indent: k == 0 ? 0 : 1.6,
+          arabic: false,
+          lead: k == 0 ? lead : 1.6,
+        ));
+      }
+    }
+
+    if (levelLine != null) addWrapped('LEVEL: $levelLine', 2.4);
+    if (coverLine != null) addWrapped('COVER: $coverLine', 1.6);
+    var needed = 0.0;
+    for (final b in body) {
+      needed += smallMm * b.lead;
+    }
+    final room = y - y0 - smallMm * 2;
+    // Never below 1.35: a leading tighter than that prints one line on another.
+    final k = needed <= room || needed <= 0
+        ? 1.0
+        : (room / needed).clamp(0.7, 1.0);
+    for (final b in body) {
+      y -= smallMm * b.lead * k;
+      doc.text(
+        b.text,
+        x: b.arabic ? x + notesW + smallMm * b.indent : x + smallMm * b.indent,
+        y: y,
+        heightMm: smallMm,
+        layer: DxfLayers.text,
+        align: b.arabic ? DxfAlign.right : DxfAlign.left,
+      );
     }
     y -= smallMm * 1.4;
     doc.line(
@@ -675,25 +703,6 @@ class ShopSheet {
       y + smallMm * 1.1,
       layer: DxfLayers.concrete,
     );
-    if (levelLine != null) {
-      doc.text(
-        'LEVEL: $levelLine',
-        x: x,
-        y: y - smallMm * 0.6,
-        heightMm: smallMm,
-        layer: DxfLayers.text,
-      );
-      y -= smallMm * 2.0;
-    }
-    if (coverLine != null) {
-      doc.text(
-        'COVER: $coverLine',
-        x: x,
-        y: y - smallMm * 0.6,
-        heightMm: smallMm,
-        layer: DxfLayers.text,
-      );
-    }
   }
 }
 
