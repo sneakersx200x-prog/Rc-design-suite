@@ -219,7 +219,12 @@ class MaterialInputs {
     project.setValue(module, sandFillKey, sandFillThicknessMm);
     project.setValue(module, masonryMortarKey, masonryMortar.label);
     project.setValue(module, plasterMortarKey, plasterMortar.label);
-    project.setValue(module, mixKey, <String, dynamic>{
+    project.setValue(module, mixKey, mixToMap(mix));
+  }
+
+  /// The mix block as the project file stores it. One place builds it, so the
+  /// settings screen and a whole-project save cannot disagree about a key.
+  static Map<String, dynamic> mixToMap(MixInputs mix) => <String, dynamic>{
       'fcuMpa': mix.fcuMpa,
       'slump': mix.slump.label,
       'maxAggregateMm': mix.maxAggregateMm,
@@ -235,8 +240,7 @@ class MaterialInputs {
       'k': mix.k,
       'maxWaterCement': mix.maxWaterCement,
       'admixturePercent': mix.admixturePercent,
-    });
-  }
+    };
 
   /// Takes the project back to his file's values: every key this screen owns is
   /// removed, so [of] answers [fromSheet] again. The project is not otherwise

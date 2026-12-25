@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/design/module_nav.dart';
 
 // Every screen in the app has a way in from the home screen, and this guard is
