@@ -326,24 +326,37 @@ String barsFor(
 class PerimeterBeamDesign {
   const PerimeterBeamDesign({
     required this.selfWeightKNm,
+    required this.extraKNm,
     required this.lineLoadKNm,
     required this.momentEdgeKNm,
     required this.momentInteriorKNm,
     required this.designMomentKNm,
     required this.asMm2,
+    required this.asFromMomentMm2,
+    required this.asMinMm2,
+    required this.governedByMinimum,
     required this.bars,
     required this.basis,
   });
 
   /// 1.4 b t gammaC, the beam's own factored weight, kN/m.
   final double selfWeightKNm;
+  /// Any load the beam carries beyond the slab's share, kN/m.
+  final double extraKNm;
   final double lineLoadKNm;
   /// w L^2 / 11 at the edge of the panel.
   final double momentEdgeKNm;
   /// w L^2 / 9 inside.
   final double momentInteriorKNm;
   final double designMomentKNm;
+  /// The larger of the moment's steel and the minimum below.
   final double asMm2;
+  final double asFromMomentMm2;
+  /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the code's
+  /// own minimum for a beam is a clause of its own and this module has not
+  /// read it into the sheet.
+  final double asMinMm2;
+  final bool governedByMinimum;
   final String bars;
   final String basis;
 }
@@ -369,6 +382,7 @@ PerimeterBeamDesign? perimeterBeamFor({
   required double fcu,
   required double fy,
   double concreteUnitWeightKnm3 = 25,
+  double extraKNm = 0,
 }) {
   if (wAverageKnm2 <= 0 ||
       areaFactorM <= 0 ||
@@ -385,20 +399,30 @@ PerimeterBeamDesign? perimeterBeamFor({
       beamDepthMm /
       1000 *
       concreteUnitWeightKnm3;
-  final w = self + areaFactorM * wAverageKnm2;
+  // The lecture's B4 carries a further 12.0 kN/m beside the slab's share
+  // (slide 31). It is entered, never assumed: a load nobody typed is a load
+  // nobody can check.
+  final w = self + areaFactorM * wAverageKnm2 + extraKNm;
   final mEdge = w * spanM * spanM / 11;
   final mInterior = w * spanM * spanM / 9;
   final mDesign = mInterior > mEdge ? mInterior : mEdge;
   final d = beamDepthMm - coverMm - barMm / 2;
   if (d <= 0) return null;
-  final as = flexureAs(mDesign, d, 0.67 * fcu / 1.5, fy / 1.15, b: beamWidthMm);
+  final asMoment =
+      flexureAs(mDesign, d, 0.67 * fcu / 1.5, fy / 1.15, b: beamWidthMm);
+  final asMin = 1.1 / fy * beamWidthMm * d;
+  final as = asMoment.isFinite && asMoment > asMin ? asMoment : asMin;
   return PerimeterBeamDesign(
     selfWeightKNm: self,
+    extraKNm: extraKNm,
     lineLoadKNm: w,
     momentEdgeKNm: mEdge,
     momentInteriorKNm: mInterior,
     designMomentKNm: mDesign,
     asMm2: as,
+    asFromMomentMm2: asMoment,
+    asMinMm2: asMin,
+    governedByMinimum: !(asMoment.isFinite && asMoment > asMin),
     bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
     basis: 'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
         '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '

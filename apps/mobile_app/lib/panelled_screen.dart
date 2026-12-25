@@ -51,6 +51,11 @@ class _PanelledScreenState extends State<PanelledScreen> {
       'fcu': 'fcu',
       'fy': 'fy',
       'B3/B4 area factor m': 'areaFactorM',
+      'B4 area factor m': 'b4AreaFactorM',
+      'B3/B4 width mm': 'perimeterWidthMm',
+      'B3/B4 depth mm': 'perimeterDepthMm',
+      'B3 span m': 'b3SpanM',
+      'B4 span m': 'b4SpanM',
     }.entries)
       if (_in(entry.value) == null) entry.key,
   ];
@@ -293,13 +298,13 @@ class _PanelledScreenState extends State<PanelledScreen> {
   List<Widget> _perimeterRows() {
     final w = _in('wAverageKnm2');
     final factor = _in('areaFactorM');
-    final width = _in('beamWidthMm');
-    final depth = _in('beamDepthMm');
+    final width = _in('perimeterWidthMm');
+    final depth = _in('perimeterDepthMm');
     final cover = _in('coverMm');
     final fcu = _in('fcu');
     final fy = _in('fy');
-    final short = _in('shortSpanM');
-    final long = _in('longSpanM');
+    final b3 = _in('b3SpanM');
+    final b4 = _in('b4SpanM');
     if (w == null ||
         factor == null ||
         width == null ||
@@ -307,20 +312,23 @@ class _PanelledScreenState extends State<PanelledScreen> {
         cover == null ||
         fcu == null ||
         fy == null ||
-        short == null ||
-        long == null) {
+        b3 == null ||
+        b4 == null) {
       return [_block(tr('Not designed: a field is empty.'))];
     }
+    final factor4 = _in('b4AreaFactorM') ?? factor;
+    final extra4 = _in('b4ExtraKNm') ?? 0.0;
     return [
       for (final entry in [
-        (tr('B3, spanning the short way'), short),
-        (tr('B4, spanning the long way'), long),
+        (tr('B3, spanning the short way'), b3, factor, 0.0),
+        (tr('B4, spanning the long way'), b4, factor4, extra4),
       ])
         Builder(
           builder: (context) {
             final beam = perimeterBeamFor(
               wAverageKnm2: w,
-              areaFactorM: factor,
+              areaFactorM: entry.$3,
+              extraKNm: entry.$4,
               spanM: entry.$2,
               beamWidthMm: width,
               beamDepthMm: depth,
@@ -338,7 +346,8 @@ class _PanelledScreenState extends State<PanelledScreen> {
                   value: '${beam.lineLoadKNm.toStringAsFixed(2)} kN/m',
                   source: beam.basis,
                   note: 'own weight ${beam.selfWeightKNm.toStringAsFixed(2)} '
-                      '+ ${factor.toStringAsFixed(3)} × ${w.toStringAsFixed(2)}',
+                      '+ ${entry.$3.toStringAsFixed(3)} × ${w.toStringAsFixed(2)}'
+                      '${entry.$4 == 0 ? "" : " + ${entry.$4.toStringAsFixed(2)}"}',
                 ),
                 SheetValue(
                   label: tr('M at the edge, wL²/11'),
@@ -356,7 +365,10 @@ class _PanelledScreenState extends State<PanelledScreen> {
                   label: tr('Steel As'),
                   value: beam.asMm2.toStringAsFixed(0),
                   unit: 'mm²',
-                  note: beam.bars,
+                  source: 'PRACTICE | lecture 2 slide 30: '
+                      'As,min = 1.1/fy b d',
+                  note: '${beam.bars} · '
+                      '${beam.governedByMinimum ? "the minimum governs" : "the moment governs"}',
                 ),
               ],
             );
