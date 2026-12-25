@@ -97,13 +97,12 @@ void main() {
           );
           colours.add(t.widget<HomeLineIcon>(icon).ink);
         }
-        expect(
-          boxes.every((box) => box.width == 77 && box.top == boxes.first.top),
-          isTrue,
-        );
+        expect(boxes.map((b) => b.width).toSet(), hasLength(1));
+        expect(boxes.first.width, greaterThan(100));
+        expect(boxes[0].top, boxes[1].top, reason: 'two cards to a row');
         expect(
           boxes.first.left,
-          greaterThan(boxes.last.left),
+          greaterThan(boxes[1].left),
           reason: 'RTL catalogue starts at the right',
         );
         topRects[b] = boxes;
