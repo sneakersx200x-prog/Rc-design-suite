@@ -87,7 +87,10 @@ class SlabBarRow {
 /// The count of a bottom bar is one layer across the panel; a top bar is a strip
 /// at each of the two supports it serves, which is why it carries both a
 /// per-strip count and the number of strips.
-List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
+List<SlabBarRow> slabBarSchedule(TwoWayDesign d) {
+  // The grade the panel was designed on, from the design itself: a schedule
+  // that asks for a grade again is a schedule that can be given another one.
+  final fcu = d.fcu;
   final b = d.bars;
   final shortMm = d.shortSpan * 1000;
   final longMm = d.longSpan * 1000;
@@ -174,9 +177,9 @@ class SlabAnchorage {
   final double topMm;
 }
 
-SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(
-  bottomMm: anchorageLengthMm(barMm: d.bars[0].diameter, fcu: fcu),
-  topMm: anchorageLengthMm(barMm: d.bars[1].diameter, fcu: fcu, top: true),
+SlabAnchorage slabAnchorage(TwoWayDesign d) => SlabAnchorage(
+  bottomMm: anchorageLengthMm(barMm: d.bars[0].diameter, fcu: d.fcu),
+  topMm: anchorageLengthMm(barMm: d.bars[1].diameter, fcu: d.fcu, top: true),
 );
 
 /// The schedule's own total, kg, and what that is over the panel's area.

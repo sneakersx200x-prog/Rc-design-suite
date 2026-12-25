@@ -83,6 +83,7 @@ class TwoWayDesign {
     required this.asPosLong,
     required this.asNegLong,
     required this.asMinPerMetreMm2,
+    required this.fcu,
     required this.muLim,
     required this.qu,
     required this.qcu,
@@ -119,6 +120,12 @@ class TwoWayDesign {
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
+  /// The grade this panel was designed on. The schedule cuts its bars to the
+  /// anchorage of this grade, so the grade travels with the design instead of
+  /// being asked for again at the schedule - where it used to be a parameter
+  /// with a 30 default, and a panel designed on 25 was scheduled on 30: 90 mm
+  /// short on every bottom bar, 180 at 20.
+  final double fcu;
   final double muLim, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -422,6 +429,7 @@ TwoWayDesign? designTwoWaySolid({
   final qcu = 0.16 * math.sqrt(fcu / 1.5);
 
   return TwoWayDesign(
+    fcu: fcu,
     shortSpan: s,
     longSpan: l,
     ratio: ratio,

@@ -234,7 +234,6 @@ String clearSpacingLineText(ClearSpacingCheck c) =>
 ElementSchedule slabElementSchedule(
   TwoWayDesign d, {
   String code = '',
-  double fcu = 30,
   double coverMm = 20,
 
   /// The project's own nominal maximum aggregate, mm. Null - the default - is a
@@ -242,7 +241,8 @@ ElementSchedule slabElementSchedule(
   /// instead of a schedule whose spacing was never checked.
   double? nominalMaxAggMm,
 }) {
-  final rows = slabBarSchedule(d, fcu: fcu);
+  // The grade the panel was designed on, from the design itself.
+  final rows = slabBarSchedule(d);
   final id = code;
   if (nominalMaxAggMm == null) {
     return noAggregateSchedule(
@@ -1615,8 +1615,9 @@ ElementSchedule oneWayPanelSchedule(
   required double shortSpan,
   required double longSpan,
   String code = '',
-  double fcu = 30,
 }) {
+  // The grade the panel was designed on, from the design itself.
+  final fcu = r.fcu;
   final id = code;
   final prefix = id.isEmpty ? '' : '$id-';
   final shortMm = shortSpan * 1000;

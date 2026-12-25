@@ -70,9 +70,6 @@ const int knownCallSiteDefaultCount = 0;
 const Map<String, int> knownParamDefaults = {
   // Bar schedules and the slab schedule build their rows on a grade they were
   // not given. A schedule on 30/400 is a schedule for another building.
-  'lib/bar_schedules.dart  double fcu = 30,': 2,
-  'lib/slab_schedule.dart  List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {': 1,
-  'lib/slab_schedule.dart  SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(': 1,
   // Development length and the shop sheets: the same pair, the same defect.
   'lib/dxf/shop_sheets.dart  double fcu = 30,': 1,
   'lib/dxf/shop_sheets.dart  double fy = 400,': 1,
