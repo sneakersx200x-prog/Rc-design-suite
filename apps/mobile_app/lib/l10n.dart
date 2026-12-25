@@ -334,6 +334,10 @@ const Map<String, String> _ar = {
   // translation is chosen, so the numbers land where the Arabic sentence wants
   // them and each number is isolated so a right-to-left line cannot reorder it.
   'Stair width {0} is under the {1} the building code asks at {2} units on the floor.': 'عرض السلم \u2068{0}\u2069 أقل من \u2068{1}\u2069 اللي بيطلبها كود البناء عند \u2068{2}\u2069 وحدة في الدور.',
+  // The saw-tooth's own section, in the words the screen says it in.
+  'A saw-tooth\'s soffit falls to t2 at every riser and returns to t1 at every nose, so its section is not one thickness: the section, the minimum steel and the weight are computed on t_av = (t1 + t2) / 2, and the drawing prints all three.': 'وش السلم المسنن بينزل لـ t2 عند كل ناهض ويرجع لـ t1 عند كل أنف، فمقطعه مش سماكة واحدة: المقطع وأقل حديد والوزن بيتحسبوا على t_av = (t1 + t2) / 2، والرسم بيطبع التلاتة.',
+  't1 at the nose': 't1 عند الأنف',
+  't2 at the riser': 't2 عند الناهض',
   'No riser and going in the band fits a {0} rise: the closest is {1} riser with a {2} going.': 'مفيش قائمة ونائمة جوّه المدى بيستوعبوا ارتفاع \u2068{0}\u2069: الأقرب \u2068{1}\u2069 قائمة مع \u2068{2}\u2069 نائمة.',
   'A {0} rise needs {1} risers, which is more than three flights of {2} can carry.': 'ارتفاع \u2068{0}\u2069 محتاج \u2068{1}\u2069 قائمة، وده أكتر من تلات قلبات بـ\u2068{2}\u2069.',
   'Clear height over the flight is {0}, under the {1} the building code asks.': 'الارتفاع الصافي فوق القلبة \u2068{0}\u2069، أقل من \u2068{1}\u2069 اللي بيطلبها كود البناء.',
