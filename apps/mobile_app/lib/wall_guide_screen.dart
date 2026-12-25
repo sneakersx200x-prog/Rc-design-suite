@@ -15,6 +15,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'design/eq_view.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
 import 'guide_steps.dart';
 import 'wall_guide.dart';
 import 'walls_engine.dart';
@@ -26,36 +28,58 @@ const _statusAr = {
   WallStepStatus.inApp: 'منفّذ',
 };
 
-const _statusColor = {
-  WallStepStatus.missing: Color(0xFF9B3B2E),
-  WallStepStatus.sheetOnly: Color(0xFF8A6412),
-  WallStepStatus.partial: Color(0xFF7A5A16),
-  WallStepStatus.inApp: Color(0xFF2F6B3C),
-};
-
 const _basisAr = {
   StepBasis.code: 'من الكود',
   StepBasis.assumption: 'افتراض الشيت',
   StepBasis.arithmetic: 'حساب من قيم الكود',
 };
 
-const _basisTint = {
-  StepBasis.code: Color(0xFFDFEBDD),
-  StepBasis.assumption: Color(0xFFF3EDF8),
-  StepBasis.arithmetic: Color(0xFFE4E9F2),
-};
+/// The guide's colours, read from the sheet's own palette.
+///
+/// The page used to be a cream one with its own ink, and the step's status and
+/// basis had their own greens, ambers and purples - a second palette inside the
+/// app, on the one screen a reader opens first. The page, the cards and the ink
+/// now follow the sheet in both themes. What does not change is the *meaning* of
+/// the families: a step the app does is green, one that is missing is red, one
+/// that waits is amber, and the three bases stay green / violet / blue. Those
+/// come from the palette where it has the colour (pass, fail, review) and are
+/// carried as a brightness-aware pair where it does not - inventing a token for
+/// violet would say the sheet has a colour it does not.
+class _GuideInk {
+  const _GuideInk(this.p, this.dark);
 
-const _basisFg = {
-  StepBasis.code: Color(0xFF2F6B3C),
-  StepBasis.assumption: Color(0xFF5B3F7A),
-  StepBasis.arithmetic: Color(0xFF33507A),
-};
+  final SheetPalette p;
+  final bool dark;
 
-const _statusTint = {
-  WallStepStatus.missing: Color(0xFFF0E2E0),
-  WallStepStatus.sheetOnly: Color(0xFFF5EBD4),
-  WallStepStatus.inApp: Color(0xFFDFEBDD),
-};
+  Color get page => p.ground;
+  Color get card => p.card;
+  Color get line => p.hairline;
+  Color get ink => p.ink;
+  Color get muted => p.muted;
+  Color get faint => p.mutedDeep;
+
+  /// The wash behind a chip, in the family's own colour: opaque enough to read
+  /// as a chip on the dark page, light enough to leave the text on top crisp.
+  Color tint(Color fg) => fg.withValues(alpha: dark ? 0.20 : 0.12);
+
+  Color statusFg(WallStepStatus s) => switch (s) {
+    WallStepStatus.missing => p.fail,
+    WallStepStatus.sheetOnly => p.review,
+    WallStepStatus.partial => p.review,
+    WallStepStatus.inApp => p.pass,
+    WallStepStatus.assumption => violet,
+    WallStepStatus.notRead => faint,
+  };
+
+  Color basisFg(StepBasis b) => switch (b) {
+    StepBasis.code => p.pass,
+    StepBasis.assumption => violet,
+    StepBasis.arithmetic => blue,
+  };
+
+  Color get violet => dark ? const Color(0xFFB79BD8) : const Color(0xFF5B3F7A);
+  Color get blue => dark ? const Color(0xFF8FB3E8) : const Color(0xFF33507A);
+}
 
 class WallGuideScreen extends StatelessWidget {
   const WallGuideScreen({super.key, required this.input});
@@ -95,105 +119,92 @@ class WallGuideScreen extends StatelessWidget {
         .where((s) => s.status == WallStepStatus.assumption)
         .toList();
 
+    // The guide is Arabic by nature: the code's clauses are Arabic and the
+    // engineer reads them in Arabic, so the direction is the screen's own and
+    // not the app's.
+    final g = _GuideInk(
+      context.palette,
+      Theme.of(context).brightness == Brightness.dark,
+    );
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF4F1EC),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFFF4F1EC),
-          foregroundColor: const Color(0xFF1D1B19),
-          elevation: 0,
-          title: const Text(
-            'الحوائط',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22),
+      child: SheetScaffold(
+        title: 'الحوائط',
+        subtitle: 'الحوائط / دليل التصميم من الكود',
+        // A guide counts steps; it computes no verdict to put a word on.
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        actions: [
+          Center(
+            child: Text(
+              '${ar('${steps.length}')} خطوة',
+              style: TextStyle(fontSize: 12, color: g.muted),
+            ),
           ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(left: 14),
-              child: Center(
-                child: Text(
-                  '${ar('${steps.length}')} خطوة',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF6B655D),
+        ],
+        children: [
+          Text(
+            'دليل التصميم من الكود — كل خطوة: الخانة، البند، الصفحة، والفحص',
+            style: TextStyle(fontSize: 12.5, color: g.muted, height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          for (final s in steps) _stepCard(g, s, results[s.key]),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 13),
+            decoration: BoxDecoration(
+              color: g.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: g.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  // Two counts, one line each: a separator between them sat
+                  // against the digit and read as a twenty.
+                  '${ar('$computed')} بتحسب\n${ar('${steps.length - computed}')} لسه',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: g.ink,
                   ),
                 ),
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  'من الـ${ar('${steps.length}')}: '
+                  '${ar('${inAppSteps.length}')} منفّذة · '
+                  '${ar('${partialSteps.length}')} جزئية · '
+                  '${ar('${missingSteps.length + sheetSteps.length}')} مش منفّذة '
+                  '(منهم ${ar('$missingComputed')} بقوا بيحسبوا) · '
+                  '${ar('${assumptionSteps.length}')} على افتراض هندسي',
+                  style: TextStyle(fontSize: 12, color: g.muted, height: 1.5),
+                ),
+              ],
             ),
-          ],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(14, 2, 14, 20),
-          children: [
-            const Text(
-              'دليل التصميم من الكود — كل خطوة: الخانة، البند، الصفحة، والفحص',
-              style: TextStyle(
-                fontSize: 12.5,
-                color: Color(0xFF6B655D),
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (final s in steps) _stepCard(s, results[s.key]),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 13),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2DCD2)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    // Two counts, one line each: a separator between them sat
-                    // against the digit and read as a twenty.
-                    '${ar('$computed')} بتحسب\n${ar('${steps.length - computed}')} لسه',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'من الـ${ar('${steps.length}')}: '
-                    '${ar('${inAppSteps.length}')} منفّذة · '
-                    '${ar('${partialSteps.length}')} جزئية · '
-                    '${ar('${missingSteps.length + sheetSteps.length}')} مش منفّذة '
-                    '(منهم ${ar('$missingComputed')} بقوا بيحسبوا) · '
-                    '${ar('${assumptionSteps.length}')} على افتراض هندسي',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF6B655D),
-                      height: 1.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _note(
-              'افتراضات الشيت — مش من الكود: صيغة العزم الثاني (٨)، اختيار k من خانة واحدة (٤)، '
-              'الغطاء ٢٥ مم الثابت (١٣)، ودخول الطريقة المبسطة بلا تحقق (٥).',
-              const Color(0xFFF3EDF8),
-              const Color(0xFF8E6BB0),
-              const Color(0xFF4A3560),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 12),
+          _note(
+            'افتراضات الشيت — مش من الكود: صيغة العزم الثاني (٨)، اختيار k من خانة واحدة (٤)، '
+            'الغطاء ٢٥ مم الثابت (١٣)، ودخول الطريقة المبسطة بلا تحقق (٥).',
+            g.tint(g.violet),
+            g.violet,
+            g.violet,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _stepCard(WallGuideStep s, StepValue? r) {
+  Widget _stepCard(_GuideInk g, WallGuideStep s, StepValue? r) {
     return Container(
       margin: const EdgeInsets.only(bottom: 9),
       padding: const EdgeInsets.fromLTRB(12, 11, 12, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: g.card,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2DCD2)),
+        border: Border.all(color: g.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,13 +216,13 @@ class WallGuideScreen extends StatelessWidget {
                 height: 22,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1D1B19),
+                  color: g.ink,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   s.n,
-                  style: const TextStyle(
-                    color: Color(0xFFF4F1EC),
+                  style: TextStyle(
+                    color: g.page,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -221,41 +232,44 @@ class WallGuideScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   s.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
+                    color: g.ink,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 7),
-          if (s.cell != null) _row('الخانة', s.cell!),
-          for (final c in s.clauses) _row('الكود', '${c.ref} — ص. ${c.page}'),
-          _row('الفحص', isolateRuns(s.check)),
+          if (s.cell != null) _row(g, 'الخانة', s.cell!),
+          for (final c in s.clauses)
+            _row(g, 'الكود', '${c.ref} — ص. ${c.page}'),
+          _row(g, 'الفحص', isolateRuns(s.check)),
           if (s.eq != null)
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 2),
               child: EqCard(
                 s.eq!,
                 size: 13,
-                color: const Color(0xFF1D1B19),
-                background: const Color(0xFFF7F5F1),
-                border: const Color(0xFFE2DCD2),
+                color: g.ink,
+                background: g.page,
+                border: g.line,
                 cite: s.eq!.ref.isEmpty && s.eq!.page.isEmpty
                     ? null
                     : '${s.eq!.ref} — ص. ${s.eq!.page}',
               ),
             ),
           if (r != null && r.computed) ...[
-            _row('النتيجة', r.value),
-            _row('المصدر', null, basis: r.basis),
+            _row(g, 'النتيجة', r.value),
+            _row(g, 'المصدر', null, basis: r.basis),
           ] else
-            _row('النتيجة', r?.reason ?? 'مش محسوب'),
+            _row(g, 'النتيجة', r?.reason ?? 'مش محسوب'),
           // A step the engine computes is carried out, whatever the sheet had:
           // the sheet-only label answers "does his tab have this?", the status
           // answers "does the app do it?".
           _row(
+            g,
             'الحالة',
             null,
             chip: (r != null && r.computed) ? WallStepStatus.inApp : s.status,
@@ -265,15 +279,9 @@ class WallGuideScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 7),
               child: _note(
                 isolateRuns(s.note!),
-                s.assumption
-                    ? const Color(0xFFF3EDF8)
-                    : const Color(0xFFFBEFD9),
-                s.assumption
-                    ? const Color(0xFF8E6BB0)
-                    : const Color(0xFFD9A441),
-                s.assumption
-                    ? const Color(0xFF4A3560)
-                    : const Color(0xFF5C4A22),
+                g.tint(s.assumption ? g.violet : g.p.review),
+                s.assumption ? g.violet : g.p.review,
+                s.assumption ? g.violet : g.p.review,
               ),
             ),
         ],
@@ -282,6 +290,7 @@ class WallGuideScreen extends StatelessWidget {
   }
 
   Widget _row(
+    _GuideInk g,
     String label,
     String? value, {
     WallStepStatus? chip,
@@ -293,16 +302,13 @@ class WallGuideScreen extends StatelessWidget {
       children: [
         SizedBox(
           width: 46,
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 11.5, color: Color(0xFF8A8377)),
-          ),
+          child: Text(label, style: TextStyle(fontSize: 11.5, color: g.faint)),
         ),
         Expanded(
           child: chip == null && basis == null
               ? Text(
                   value ?? '',
-                  style: const TextStyle(fontSize: 12.8, height: 1.55),
+                  style: TextStyle(fontSize: 12.8, height: 1.55, color: g.ink),
                 )
               : Align(
                   alignment: Alignment.centerRight,
@@ -312,9 +318,11 @@ class WallGuideScreen extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: basis != null
-                          ? _basisTint[basis]
-                          : _statusTint[chip],
+                      color: g.tint(
+                        basis != null
+                            ? g.basisFg(basis)
+                            : g.statusFg(chip ?? WallStepStatus.notRead),
+                      ),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -325,8 +333,8 @@ class WallGuideScreen extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: basis != null
-                            ? _basisFg[basis]
-                            : _statusColor[chip],
+                            ? g.basisFg(basis)
+                            : g.statusFg(chip ?? WallStepStatus.notRead),
                       ),
                     ),
                   ),
