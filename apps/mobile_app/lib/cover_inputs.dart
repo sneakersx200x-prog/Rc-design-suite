@@ -572,19 +572,31 @@ class CoverInputs {
     fireProtectivePaint: fireProtectivePaint,
   );
 
+  /// One table reference in an English sentence: the Arabic word in its own
+  /// right-to-left run, the number in its own left-to-right one.
+  ///
+  /// Both together in one run is what scrambled the sentence: the word and the
+  /// digits share a run, the hyphen in '2-21' is a neutral between two numbers
+  /// and the bidi algorithm lays it out as '21-2', and the reader gets
+  /// '21-2 دجـة' - a clause reference that reads as noise, in a note whose
+  /// whole point is that 25 mm is short of 40 mm at 2 hours.
+  static String _tableRef(String number) => '\u2066جدول\u2069 \u2066$number\u2069';
+
   /// The durability line for one element: the class, the range the table
   /// prints, the value the user read off it, and which of the two requirements
   /// governs.
   String durabilityLine(CoverField f) {
     if (!f.durabilitySet) {
-      return '${f.label} durability: not set. \u2068جدول 2-21\u2069 to \u20682-23\u2069 print '
+      return '${f.label} durability: not set. ${_tableRef('2-21')} to '
+          '${_tableRef('2-23')} print '
           '${exposure.label} ${exposure.printedRange}. Until the value is read off the table '
           'no durability verdict is claimed';
     }
     final fire = f.fireApplies ? f.fireMinimumMm : 0.0;
     final governing = f.durabilityGoverns ? 'durability' : 'fire';
     return '${f.label} durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm '
-        '(${exposure.label}, \u2068جدول 2-21\u2069 to \u20682-23\u2069: ${exposure.printedRange}) '
+        '(${exposure.label}, ${_tableRef('2-21')} to ${_tableRef('2-23')}: '
+        '${exposure.printedRange}) '
         'against fire ${fire.toStringAsFixed(0)} mm, so $governing governs at '
         '${f.governingCoverMm.toStringAsFixed(0)} mm';
   }
