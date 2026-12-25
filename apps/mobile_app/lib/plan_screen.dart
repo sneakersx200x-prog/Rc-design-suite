@@ -341,7 +341,12 @@ class PlanScreenState extends State<PlanScreen> {
       title: 'Model',
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
       stateWord: trf('{0} COLUMNS', ['${cols.length}']),
-      stateColor: MColors.selection,
+      // The chip's ink, darkened until it clears the page it is drawn on: the
+      // selection blue is the sheet's own colour and on the light theme it sat
+      // at a fifth of the title's contrast, so "12 COLUMNS" was there and
+      // unreadable. ModuleInk.on is the app's own answer to that, and it leaves
+      // the dark sheet untouched.
+      stateColor: ModuleInk.on(MColors.selection, context.palette),
       tabs: const ['PLAN', 'ELEMENTS', '3D'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
