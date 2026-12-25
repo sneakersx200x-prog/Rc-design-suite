@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/system/tokens.dart';
+import '../l10n.dart';
 
 import 'beam_model.dart';
 import 'truss_model.dart';
@@ -151,7 +152,7 @@ class BeamSketchPainter extends CustomPainter {
     );
     drawLabel(
       canvas,
-      'مقطع',
+      tr('Section cut'),
       Offset(box.left + 46, 4),
       color: colors.accent,
       size: 10.5,
@@ -259,7 +260,7 @@ class BeamSketchPainter extends CustomPainter {
     if (dragging) {
       drawLabel(
         canvas,
-        'اسحب الحمل',
+        tr('Drag the load'),
         Offset(box.left, box.y - 74),
         color: colors.accent,
         size: 10,
@@ -302,7 +303,7 @@ class BeamSketchPainter extends CustomPainter {
     canvas.drawCircle(at, 2.6, Paint()..color = colors.accent);
     drawLabel(
       canvas,
-      'محدد',
+      tr('Selected'),
       Offset(at.dx + 14, at.dy - 6),
       color: colors.accent,
       size: 9,
@@ -1038,7 +1039,7 @@ class TrussPainter extends CustomPainter {
 
     drawLabel(
       canvas,
-      'أزرق = شد (+) · برتقالي = ضغط (−)',
+      tr('blue = tension (+) · orange = compression (−)'),
       Offset(size.width - 6, size.height - 14),
       color: colors.dim,
       size: 9.5,
