@@ -162,7 +162,12 @@ class SectionsPdfReport {
         ],
       );
 
-  static const _widths = <double>[52, 78, 96, 132, 40, 96];
+  // MARK, SECTION, MAIN/BOTTOM, LINKS/STIRRUPS, COVER, As/TOP. The last column
+  // carries the beam's top arrangement - "5 T12 cont + 2 T16 extra, 2 layers" -
+  // and at 96 pt it wrapped to two lines, which made every beam row a different
+  // height and put its second line against the row below. The two columns that
+  // only hold a diameter and a spacing give it the room.
+  static const _widths = <double>[52, 78, 92, 112, 40, 136];
 
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
