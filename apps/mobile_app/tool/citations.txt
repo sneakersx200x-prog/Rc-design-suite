@@ -11,7 +11,6 @@
 #   put [4-73] on 4-3-1-3-2, whose equation is [4-82] on p.4-66 - two clauses
 #   mixed in one note, which is how a code ends up citing an equation from a
 #   clause it never read.
-4-3-1-3-1-2
 # verified - read on printed p.6-87: the strong-column weak-beam order,
 #   sum M_c >= 1.2 sum M_g, is Eq. [6-62] under item (ج) of the columns clause
 #   of the adequate grade, whose page heading prints 6-8-2-3 "columns of frames
@@ -280,8 +279,6 @@
 #   the index settles it, because verified would tell the user a clause
 #   was read and absent would tell him it does not exist - neither is
 #   established by a note in this file.
-3-5-3
-3-5-3-10
 # 202 - both of the above belong to ECP 202 (2007), not to 203, and the app keeps
 #   its own 202 register at apps/mobile_app/docs/number-register-ecp202.md:
 #   ٣/٥/٣ p.20 (PDF 25) q_all = q_ult / F.S., and p.12 (PDF 15) the settlement
@@ -371,7 +368,6 @@
 #   and 6-7-3 stays where it belongs: the page's own heading, in the report
 #   subtitle that names the whole page rather than the gate.
 6-7-2-3
-6-5-2-2-1-2
 6-5-1
 6-5-2-1-1
 # verified - read on printed p.6-46 (PDF 237): Eq [6-37a] is delta = lambda_t^2 * t /
@@ -595,7 +591,6 @@
 4-29 | المدخلات Inputs!I525
 4-3-1-4-2 | QA Test Register!J5478
 4-3-2 | الأعمدة Columns!A478
-4-3-4 | كاب خوازيق Pile Cap!A2
 4-30 | المدخلات Inputs!I187
 4-44 | المدخلات Inputs!I282
 4-46 | المدخلات Inputs!I276
@@ -711,7 +706,6 @@
 4-4-1-3 | the fourth chapter has no 4-4: the deflection ratios are in 4-2; the nearest is 4-2-4-5-4-2
 4-2-5-4-7 | there is no 4-2-5: the nearest are 4-2-4-5-4-1 p.4-57 and 4-2-4-5-4-2 p.4-59
 6-1-3-6-10 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
-6-5-1-1 | 6-5-1 general is a single clause with no sub-clauses, p.6-58
 6-5-2-6-2 | not printed. 6-5-2 has 6-5-2-1 and 6-5-2-2 under it, and the vertical-steel rule is 6-5-2-2-1-2 on printed p.6-61 (read there: the 0.5 % of A_creq floor, the 4 % of Ac ceiling, and Table 6-14). The old note here said «6-5-2 has only 6-5-2-1 under it», which was a claim about the code's structure made without opening the page
 6-8-1-3-1 | 6-8-1 has only 6-8-1-1 under it
 6-2-1-2-2-3 | six levels; the code has four. The nearest are 6-2-1-2-2 p.6-4 and 6-2-1-2-3 p.6-6
@@ -730,6 +724,56 @@
 #   "delta_av = sum(delta)/n - Eq [6-41]" in the same text.
 6-40 | Eq [6-40], M_add = P_u . delta_av, printed p.6-49 beside Eq [6-41]. Figure 6-40 is a different object, cited on p.6-96
 6-41 | Eq [6-41], delta_av = sum(delta)/n, printed p.6-49 with Eq [6-40]
+
+# pending - cited in the guide screens and not read here. The page is the
+#   chapter index's: evidence that the clause exists and where it sits, not a
+#   reading of what it says. A page read moves the number to verified.
+#   beam_guide: 4-2-2-1-4 p.4-21, 4-2-2-1-5 p.4-21, 4-2-2-1-6 p.4-23,
+#   4-2-3-1 p.4-43, 4-2-5 p.4-50, 4-2-5-2 p.4-53, 4-2-5-3-2 p.4-56
+#   footing_guide: 6-7-2-2-2 p.6-70, 6-7-2-3-2 p.6-71, 6-7-2-3-3 p.6-71
+#   column_guide: 6-4-1 p.6-41, 6-10-6 p.6-103
+#   slab_guide: 6-2-5 p.6-16
+#   2-4-4-3-2-3 is the print's own grouping: chapter 2's index reverses it to
+#   2-3-4-4-2 p.2-38, and beam_guide reads the child on p.2-39 with table 2-27
+#   8-6-2-2-2-1 is quoted inside 6-8-3-6 p.6-93; the chapter 8 index is partial
+#   and carries no row for it
+4-2-2-1-4
+4-2-2-1-5
+4-2-2-1-6
+4-2-3-1
+4-2-5
+4-2-5-2
+4-2-5-3-2
+6-2-5
+6-4-1
+6-7-2-2-2
+6-7-2-3-2
+6-7-2-3-3
+6-10-6
+2-4-4-3-2-3
+
+# not a clause - a number the text prints in clause shape that names a page, a
+#   table, an equation or a figure. The checker reports every site that cites
+#   one and does not fail it, because the number is right and the object is not
+#   a clause. A number that is merely wrong belongs in the absent group, with
+#   the clause it should be.
+4-22 | a page, not a clause: p.4-22, in the run p.4-21 -> 4-22 -> 4-23 that beam_guide prints
+4-23 | a page, not a clause: p.4-23, the same run; the clause on it is 4-2-2-1-6
+4-33 | Eq [4-33], the last equation under 4-2-2-1-4, printed p.4-21
+4-40 | Eq [4-40], the minimum shear-reinforcement ratio, printed p.4-23
+4-60 | Eq [4-60], printed p.4-45 under 4-2-3-3, with Eq [4-61]
+4-65 | Eq [4-65], printed p.4-48 with Eq [4-65-a] and Eq [4-65-b]
+6-10 | table 6-10 (6-10-a and 6-10-b), printed p.6-45; clause 6-10 is a different thing, p.6-100
+6-32 | Eq [6-32-a] and Eq [6-32-b], printed p.6-42
+6-36 | Eq [6-36], the additional moment M_add, printed p.6-45
+6-40 | Eq [6-40], M_add = P_u . delta_av, printed p.6-49 beside Eq [6-41]. Figure 6-40 is a different object, cited on p.6-96
+6-41 | Eq [6-41], delta_av = sum(delta)/n, printed p.6-49 with Eq [6-40]
+6-46 | a page, not a clause: p.6-46, where Eq [6-37-a] is printed
+6-49 | a page, not a clause: p.6-49, where Eq [6-40] and Eq [6-41] are printed
+6-67 | a page, not a clause: p.6-67, where table (6-15) is printed
+6-68 | a page, not a clause: p.6-68, the last page of clause 6-6's run from p.6-64
+6-90 | a page, not a clause: p.6-90, where 6-8-3-1 starts
+6-94 | a page, not a clause: p.6-94, the last page of chapter 6
 
 # old edition - a number from an earlier print, with the number it became.
 6-11 | 6-6-2 p.6-70 (cl 6-6-1 refers to it as clause 6-11)
@@ -796,7 +840,6 @@
 4-29 | المدخلات Inputs!I525
 4-3-1-4-2 | QA Test Register!J5478
 4-3-2 | الأعمدة Columns!A478
-4-3-4 | كاب خوازيق Pile Cap!A2
 4-30 | المدخلات Inputs!I187
 4-44 | المدخلات Inputs!I282
 4-46 | المدخلات Inputs!I276
@@ -912,7 +955,6 @@
 4-4-1-3 | the fourth chapter has no 4-4: the deflection ratios are in 4-2; the nearest is 4-2-4-5-4-2
 4-2-5-4-7 | there is no 4-2-5: the nearest are 4-2-4-5-4-1 p.4-57 and 4-2-4-5-4-2 p.4-59
 6-1-3-6-10 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
-6-5-1-1 | 6-5-1 general is a single clause with no sub-clauses, p.6-58
 6-5-2-6-2 | 6-5-2 has only 6-5-2-1 under it
 6-8-1-3-1 | 6-8-1 has only 6-8-1-1 under it
 6-2-1-2-2-3 | six levels; the code has four. The nearest are 6-2-1-2-2 p.6-4 and 6-2-1-2-3 p.6-6
@@ -1053,7 +1095,6 @@
 #   thickness or more, minimum 120 mm; walls are reinforced or plain; ...). The
 #   items are dash-numbered, so 6-5-1-1 and 6-5-1-2 are the app's numbers for
 #   item 1 and item 2 of 6-5-1, not headings the print carries.
-6-5-1-1
 6-5-1-2
 6-5-2-1
 #   6-5-2-2-2 = أدنى وأقصى نسبة تسليح [page read p.6-61] - p.6-61 [ch6]
@@ -1116,9 +1157,6 @@
 #   the print does not carry. The nearest real clauses are 6-2-5-7 p.6-26 and
 #   6-2-5-8 p.6-31.
 # absent - added ٢٤ ديسمبر from the complete index of the section each cites
-3-5-3 | the 2025 chapter-3 index has 3-4 and 3-5-2 and no 3-5-3: the deepest under 3-5 is 3-5-2-4-2
-3-5-3-10 | child of a section that does not exist: the 2025 chapter-3 index carries 3-5-2 and no 3-5-3
-4-1-4-6 | the complete chapter-4 index has no 4-1-4: 4-1 ends at 4-1-3 p.4-11, then 4-2 p.4-17
 # absent - 4-2-7-6 is not a clause and never was: the readings file names it as
 #   the number a reader gets by taking the printed «٤-٢-٧-٦» in visual order. The
 #   clause is 6-7-2-4 p.6-72. It reaches a citation only when prose about that
@@ -1138,9 +1176,6 @@
 #   lists 8-4-1-1, 8-4-1-2 and 8-4-1-3 and nothing more, so 8-4-1-4 does not
 #   exist on any page. Nearest clause is 8-4-1-3 concrete core test, p.8-17.
 # absent from the print, or from an earlier edition
-4-3-1-3-1-2 | not printed: printed p.4-62 carries a five-group heading that the chapter-4 index gives as 4-3-1-1-2 «زيادة مقدار الترخيم مع الزمن», with Eq [4-73].
-4-4-7-6 | the complete chapter-4 index has no 4-4: 4-3 is the last section
-6-1-3-3 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
 6-1-3-6 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
 6-1-3-8 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
 6-12-1 | chapter 6 ends at 6-11 p.6-103: there is no 6-12
@@ -1152,11 +1187,9 @@
 #   number, the same family as 4-2-7-6 and 6-83. Nothing cites a clause 6-59, and
 #   chapter 6's index has no such row, so it leaves the register rather than
 #   sitting in pending as if a page reading could settle it.
-6-5-2-2-1-2 | no row in the chapter-6 index and no page read; demoted from verified.
 # demoted from verified ٢٤ ديسمبر: a number cannot stay verified without a page
 6-8-2-4 | 6-8-2 prints 1 «عام» p.6-81, 2 «محدودة» p.6-82-85 and 3 «كافية» p.6-86-89, then 6-8-3 p.6-90. The strong-column weak-beam rule is 6-8-2-3-2 (ج) p.6-87 with Eq 6-62.
 6-8-4-1 | chapter 6 has no 6-8-4: 6-8-3 is the last of 6-8, and the clause meant is 6-8-3-4
-6-8-4-3 | chapter 6 has no 6-8-4: the clause meant is 6-8-3-3
 6-9-4-2 | 6-9-4 is p.6-96 «التكامل الإنشائي», but 6-9-4-2 has no row and no page read; demoted from verified.
 
 # Page conflicts between the two registers, recorded and not resolved:
@@ -1195,3 +1228,45 @@
 6-7-2-4-1
 6-7-2-4-2
 8-6-2-2-2
+
+# verified - read on printed p.4-5 (PDF 85) in the 2025 copy, 2026-12-25: the
+#   page prints «4-2-1-2-4-ب- القطاعات ذات التسليح التوازني Balanced Section»
+#   and «4-2-1-2-4-ج- أعلى قيم مسموح بها للعزم القصوى M_umax ولنسب الصلب
+#   mu_max», and the text above them sets the rules the app applies: a/d not
+#   below 0.1, the moment arm not above 0.95d in any case, and the minimum
+#   longitudinal steel ratio by 4-2-1-2-4-ج. Item ج carries Eq [4-4] for M_umax
+#   and Eq [4-5] for mu_max. The chapter-4 index has no row for this clause
+#   because it drops the fourth level - its row «4-2-1-2-ج» on p.4-5 is this
+#   clause's item ج - and p.6-94 cross-references the clause by its full number.
+
+# pending - printed, not read here: the print's contents page و lists
+#   4-3-4 «الحالات التي يمكن الاستغناء فيها عن إجراء حسابات حالة حد التشريح في
+#   سطح العنصر المعرض للشد» on p.4-67. The chapter-4 index omits it, which is
+#   the index losing a level, not the print losing a clause.
+
+# verified - the number is printed on p.6-93 (PDF 285) inside 6-8-3-6 item ج:
+#   «يجب أن تتوفر كانات عرضية طبقاً للبند (6-8-2-2-2) أو البند (6-8-2-2-2-1)».
+#   The number is the print's own, read there; the clause's own page was not
+#   read, so what it says beyond that cross-reference is not claimed here.
+#   wall_guide carried it as 8-6-2-2-2-1 - the leading 6 dropped - and the site
+#   now carries 6-8-2-2-2-1.
+
+# absent - read from the print and not there: the contents page or the
+#   clause page itself, never the derived index alone.
+4-1-4-6 | not printed, read on p.4-1 (PDF 80) in the 2025 copy: chapter 4 opens with «1-4 اعتبارات عامة», a short clause of body text that points at 3-4 and 4-2, and 4-2 starts on the same page. The numbered items 1 to 8 that run over pp.4-1 to 4-3 belong to 4-2-1-1 «الفروض الأساسية والاعتبارات العامة», not to 4-1. The chapter-4 index has no 4-1-x because 4-1 has no children at all
+4-4-7-6 | not printed: the print's own contents page و lists chapter 4's sections as 4-1, 4-2 and 4-3, whose last child is 4-3-7 on p.4-73, and then chapter 5 begins. There is no 4-4 in the chapter
+6-1-3-3 | not printed, read on pp.6-1 and 6-2 (PDF 192 and 193) in the 2025 copy: 6-1 «اعتبارات عامة» carries lettered items only, and 6-2 «البلاطات» starts on p.6-2 straight after the last letter. 6-1 has no numbered sub-clauses, so a fourth level under it does not exist
+6-5-1-1 | not printed, read on p.6-58 (PDF 249) in the 2025 copy: 6-5-1 «عام» carries numbered items 1 to 4 - the definition of a wall, its classification, the 2.5 % lateral design and the seismic provision - and no sub-clause heading. A first-level number under it does not exist
+6-8-4-3 | not printed, read on pp.6-93 and 6-94 in the 2025 copy: 6-8-3-6 «العناصر الإنشائية التي لا تعتبر جزءا من النظام المقاوم للزلازل» and 6-8-3-7 «الكمرات الرابطة بين حواط القص المتزاوجة» are the last two clauses of 6-8-3, and p.6-94 opens 6-9 «الغرساة سابقة الصب». Chapter 6 has no 6-8-4
+3-5-3 | not printed: the print's contents pages ج and د list chapter 3's sections as 3-1 «طرق التصميم», 3-2 «أسس تحقيق الأمان» and 3-3 «الأحمال الداخلية», which is the last one on p.3-6. There is no 3-4 and no 3-5 in the chapter
+3-5-3-10 | not printed: a child of 3-5, and chapter 3 has only 3-1, 3-2 and 3-3 - the print's contents pages ج and د show 3-3 «الأحمال الداخلية» on p.3-6 as the chapter's last section
+6-5-2-2-1-2 | not printed, read on p.6-61 (PDF 251) in the 2025 copy: the page prints «1-2-2-5-6 التسليح الرأسي» - app 6-5-2-2-1 - and carries the vertical-steel ratios as numbered bullets under it (0.0015 A_c floor, 0.25 %, the f_cu-dependent values, and Table 6-14). There is no sixth level printed there, so the -2 was attached by shape
+4-2-5-2-4-1 | an old number, not a clause: beam_guide's own move list replaces it with 4-2-5-4-1-b, the lap splice on p.4-57
+
+# verified - read on the page named in the entry above.
+4-2-1-2-4
+4-3-1-3-1-2
+6-8-2-2-2-1
+
+# pending - printed, not read here.
+4-3-4
