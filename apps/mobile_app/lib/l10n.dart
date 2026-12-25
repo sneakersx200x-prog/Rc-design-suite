@@ -561,7 +561,7 @@ const Map<String, String> _ar = {
   'N': 'محوري',
   // Walls
   'No walls in this project yet: these four are the demo set, and they are not his building.': 'لا حوائط في هذا المشروع بعد: الأربعة الظاهرة هي مجموعة تجريبية، وليست مبناه.',
-  'The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.': 'القائمة تفتح على الحائط الذي يحتاج الانتباه أولا. والحائط قد يجتاز سعته بمعادلة \u20686-56\u2069 ويظل راسبا في مسار العزم، والسطر يعرض الاثنين لا خلاصة واحدة.',
+  'The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.': 'القائمة تفتح على الحائط الذي يحتاج الانتباه أولا. والحائط قد يجتاز فحص قدرته بمعادلة \u20686-56\u2069 ويظل راسبا في مسار العزم، والسطر يعرض الاثنين لا خلاصة واحدة.',
   'In-plane shear is not computed. Section 6-5 has one shear clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm2. Nothing on this screen is a shear pass for a reinforced wall.': 'القص في المستوى غير محسوب. البند \u20686-5\u2069 فيه بند قص واحد، \u20686-5-3-6\u2069 (ص \u20686-64\u2069)، وهو لحائط يعامل كخرسانة عادية، ويعفى منه إذا كان القص الأفقي أقل من \u20680.25\u2069 من المحوري أو إجهاد القص العامل أقل من \u20680.40\u2069 نيوتن/مم². ولا شيء في هذه الشاشة يمثل نجاحا في القص لحائط مسلح.',
   'The design alternates between two sizes on {0}: the moments solved on the smaller size ask for the larger, and on the larger they ask for the smaller. Each is held at the larger of its pair, which carries its own demand.': 'التصميم يتراوح بين مقاسين عند {0}: العزوم المحلولة على المقاس الأصغر تطلب الأكبر، وعلى الأكبر تطلب الأصغر. وكل منها مثبت على الأكبر من الزوجين، وهو الذي يحمل طلبه.',
   'the share of W_av the beams spanning the short way take':
@@ -570,8 +570,8 @@ const Map<String, String> _ar = {
       'ألفا + بيتا = 1 بالمعادلة، مش بالكود',
   'q_u': 'q_u',
   'q_umax': 'q_umax',
-  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ⁦٢-٢٨⁩\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول ⁦2-28⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
-  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول 2-28 عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
+  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ⁦٢-٢٨⁩\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم مقدمة مقابل {1} مم يطلبها جدول ⁦2-28⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
+  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم مقدمة مقابل {1} مم يطلبها جدول 2-28 عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
   // The wall's place in the plan
   'WHERE IT STANDS': 'مكانه في المسقط',
   'From one point to the other, in metres on the plan. A wall runs along one grid line, so the two x values match or the two y values do. A wall with no place here is designed as before and not drawn in the 3D.': 'من نقطة إلى النقطة التانية، بالأمتار على المسقط. والحائط يمشي على خط شبكة واحد، فقيمتا x متساويتان أو قيمتا y متساويتان. والحائط اللي مفيش له مكان هنا بيتصمم زي الأول ومش بيترسم في المجسم.',
@@ -766,9 +766,9 @@ const Map<String, String> _ar = {
       'اسحب للدوران، وقرّب بإصبعين، والمستوى يقطع المبنى',
   'whole': 'كامل',
   'All floors': 'كل الطوابق',
-  'no column fails in this model': 'لا يوجد عمود فاشل في هذا المجسم',
+  'no column fails in this model': 'لا يوجد عمود راسب في هذا المجسم',
   '{0} columns fail and carry their number in the model':
-      'الأعمدة الفاشلة {0} وتحمل رقمها في المجسم',
+      'الأعمدة الراسبة {0} وتحمل رقمها في المجسم',
 
   'Loads': 'الأحمال',
   'New project': 'مشروع جديد',
@@ -1370,7 +1370,7 @@ const Map<String, String> _ar = {
   'Bar lengths stop at the support. The anchorage the code asks is checked on every row against 4-2-5-3 item أ on printed 4-54, and a row that falls short says how far the bar must run past the face. The cut length itself is not lengthened here.': 'أطوال الأسياخ تتوقف عند الركيزة. والتثبيت الذي يطلبه الكود متحقق منه في كل سطر أمام البند \u20684-2-5-3\u2069 فقرة أ في الصفحة المطبوعة \u20684-54\u2069، والسطر الذي يقصر يقول كم يجب أن يمتد السيخ بعد الوجه. أما طول القص نفسه فلا يطول هنا.',
   'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\\\'s own flexure and shear formulas.': 'العزوم هي الحل المرن لهذا الخط: معادلة الثلاث عزوم على بحوره، والركائز الطرفية مفصلية. والمقطع يختاره التطبيق من هذه العزوم بمعادلات الشيت نفسه للانحناء والقp.',
   'No file is needed for this list. The load is the panel reduction for the slab plus the ': 'هذه القائمة لا تحتاج ملفا. الحمل هو تخفيض البلاطة للبلاطة زائد ما يضيفه كل خط كمرة من وزنه وحمله.',
-  'Every group is REVIEW for one reason, and it is the cover, not the section: ': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول ⁦2-28⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
+  'Every group is REVIEW for one reason, and it is the cover, not the section: ': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم مقدمة مقابل {1} مم يطلبها جدول ⁦2-28⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
   '{0} groups': 'المجموعات {0}',
   'Frame basis: a 2-D frame in the plane of each grid line, gross EI, fixed base, envelope over ': 'أساس الإطار: إطار ثنائي الأبعاد في مستوى كل خط شبكة، بعزم قصور إجمالي، وقاعدة مثبتة، ومظروف على',
   'Published size  b × h': 'المقاس المنشور  b × h',
