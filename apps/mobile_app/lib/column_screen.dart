@@ -1504,8 +1504,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     trf(
                       '{0} at {1} centres in the middle of the storey and {2} over the confinement length at '
                       'each end, which is the lap zone at the bottom of every storey. The hooks change corner '
-                      'from one tie to the next, so the column is not tied on one face all the way up '
-                      '(أصل تفصيل).',
+                      'from one tie to the next, so the column is not tied on one face all the way '
+                      'up.',
                       [
                         sym('Ø${mm(t.diaMm)}'),
                         sym(mm(t.spacingMidMm)),
@@ -1526,7 +1526,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     trf(
                       'The first tie sits half an end spacing off the face - {0} mm here - so it is not on '
                       'the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no '
-                      'explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited '
+                      'explicit dimension for this, so it is a detailing principle, not a cited '
                       'clause; it changes no quantity, because the zone takes the same number of ties.',
                       [sym(mm(t.spacingEndMm / 2))],
                     ),
@@ -1584,7 +1584,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         Text(
           tr(
             'The net width and depth are the section less two covers, measured on the outside face of '
-            'the tie. That is a detailing convention (أصل تفصيل), not a code clause: measured on the '
+            'the tie. That is a detailing convention, not a code clause: measured on the '
             'bar centreline the cut would be 4Ø shorter. Measured outside, a cut length comes out long '
             'rather than short, which is the safe direction for a tie that has to close.',
           ),

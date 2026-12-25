@@ -860,8 +860,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// without them is not a cap with missing values; it is not a cap.
   Widget _noGradesPanel() {
     final missing = [
-      if (input.fcu == null) 'رتبة الخرسانة f_cu',
-      if (input.fy == null) 'رتبة الحديد f_y',
+      if (input.fcu == null)
+        pickText('رتبة الخرسانة f_cu', 'the concrete grade f_cu'),
+      if (input.fy == null)
+        pickText('رتبة الحديد f_y', 'the steel grade f_y'),
     ];
     return Container(
       padding: const EdgeInsets.all(12),

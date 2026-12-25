@@ -1229,8 +1229,8 @@ ElementSchedule footingsRefusedSchedule(
 }) {
   final missing = [
     if (config.qAllow == null) 'قدرة التحمّل من تقرير الجسات',
-    if (config.fcu == null) 'رتبة الخرسانة f_cu',
-    if (config.fy == null) 'رتبة الحديد f_y',
+    if (config.fcu == null) pickText('رتبة الخرسانة f_cu', 'the concrete grade f_cu'),
+    if (config.fy == null) pickText('رتبة الحديد f_y', 'the steel grade f_y'),
     if (config.serviceRatio == null) 'نسبة الأحمال الميتة إلى الحية',
   ];
   return ElementSchedule(
@@ -1281,8 +1281,8 @@ ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
         [
           sym(
             [
-              if (i.fcu == null) 'رتبة الخرسانة f_cu',
-              if (i.fy == null) 'رتبة الحديد f_y',
+              if (i.fcu == null) pickText('رتبة الخرسانة f_cu', 'the concrete grade f_cu'),
+              if (i.fy == null) pickText('رتبة الحديد f_y', 'the steel grade f_y'),
             ].join(' · '),
           ),
         ],
@@ -1314,8 +1314,8 @@ ElementSchedule noCombinedFootingValuesSchedule(
           sym(
             [
               if (i.qAllKnm2 == null) 'قدرة التحمّل من تقرير الجسات',
-              if (i.fcu == null) 'رتبة الخرسانة f_cu',
-              if (i.fy == null) 'رتبة الحديد f_y',
+              if (i.fcu == null) pickText('رتبة الخرسانة f_cu', 'the concrete grade f_cu'),
+              if (i.fy == null) pickText('رتبة الحديد f_y', 'the steel grade f_y'),
             ].join(' · '),
           ),
         ],

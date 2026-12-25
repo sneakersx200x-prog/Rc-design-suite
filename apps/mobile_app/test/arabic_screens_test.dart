@@ -195,9 +195,9 @@ void main() {
   /// a few engines still carry. They may fall without an edit and only a rise
   /// fails.
   const knownArabicOnEnglish = <String, int>{
-    'columns': 4,
-    'bar schedules': 6,
-    'pile cap': 4,
+    'columns': 0,
+    'bar schedules': 0,
+    'pile cap': 0,
     'stairs': 96,
   };
 
@@ -215,11 +215,24 @@ void main() {
       await tester.pumpAndSettle();
 
       final problems = <String>{};
+      // A run of two or more Arabic letters is prose. A single letter is not:
+      // a clause's own item marker is written هـ, and an English sentence that
+      // cites "item هـ" is carrying a reference, not a sentence in another
+      // language. The tatweel and the diacritics are not letters, so a marker
+      // does not become a word by being written with them.
+      final arabicProse = RegExp(r'[\u0621-\u063A\u0641-\u064A]{2,}');
+      // A name inside guillemets is quoted, not spoken: his workbook's tab
+      // names are «البلاطات Slabs» and «القطاعات Sections», and an English
+      // sentence that names a tab is carrying a quotation, the same way the
+      // slab guide quotes a clause the edition printed oddly. Quoted text is
+      // removed before the check; everything else that is Arabic prose fails.
+      final quoted = RegExp(r'[«\u201c"][^»\u201d"]*[»\u201d"]');
       void read(String where) {
         for (final text in rendered(tester)) {
-          if (!RegExp(r'[\u0600-\u06FF]').hasMatch(outsideIsolation(text))) {
-            continue;
-          }
+          final bare = outsideIsolation(text)
+              .replaceAll(quoted, ' ')
+              .replaceAll('\u0640', '');
+          if (!arabicProse.hasMatch(bare)) continue;
           problems.add('$where: Arabic survives: $text');
         }
       }
