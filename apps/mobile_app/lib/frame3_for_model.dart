@@ -519,14 +519,63 @@ Frame3Envelope frame3Envelope(
         // proportion to how far it is along Z. The arm is therefore the
         // coordinate along the wind, not across it - the other one gives a pair
         // of forces that lean on each other instead of turning the floor.
+        //
+        // It is measured from the centre of rigidity, not from the geometric
+        // centre: a floor turns about the point its stiff elements hold, and a
+        // plan with unequal columns has that point away from the middle. Using
+        // the middle understates the torsion on the stiff side and overstates
+        // it on the flexible one.
         final columns = model.columns;
-        final mean = columns.fold(
-              0.0,
-              (a, col) => a + (c.axis == 'x' ? col.xM : col.yM),
-            ) /
-            columns.length;
+        final heights = model.storeyHeights;
+        final h = heights != null && heights.length >= level
+            ? heights[level - 1]
+            : model.storeyHeightM;
+        // Every element that resists a push in this direction, with the point
+        // it holds: the columns, then the walls that run along the push.
+        final holds = <(double position, double stiffness)>[];
         for (final col in columns) {
-          arms.add((c.axis == 'x' ? col.xM : col.yM) - mean);
+          final sideMm =
+              columnSideMmByCode?[
+                  columnSectionKey(col.id, s, floorsPerGroup)] ??
+              model.columnSideM * 1000;
+          final sideM = sideMm / 1000;
+          // A column's lateral stiffness in one direction, fixed at both ends:
+          // 12 E I / h^3. The modulus cancels in the centre of rigidity, so
+          // only I/h^3 is needed.
+          holds.add((
+            c.axis == 'x' ? col.xM : col.yM,
+            (sideM * sideM * sideM * sideM) / (12.0 * h * h * h),
+          ));
+        }
+        for (final wall in model.walls ?? const <WallNode>[]) {
+          final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
+          // A wall resists only the push in its own plane: one running along X
+          // does nothing for a wind along Y, and counting it would put a stiff
+          // element where the building has none.
+          if (alongX != (c.axis == 'x')) continue;
+          final length = alongX
+              ? (wall.x1 - wall.x0).abs()
+              : (wall.y1 - wall.y0).abs();
+          if (length <= 0 || wall.thicknessM <= 0) continue;
+          final wallH = wall.heightM > 0 ? wall.heightM : h;
+          // In-plane bending of a wall: I = t L^3 / 12, and 12 E I / h^3.
+          holds.add((
+            alongX ? (wall.y0 + wall.y1) / 2 : (wall.x0 + wall.x1) / 2,
+            wall.thicknessM *
+                length *
+                length *
+                length /
+                (wallH * wallH * wallH),
+          ));
+        }
+        final total = holds.fold(0.0, (a, e) => a + e.$2);
+        var centre = 0.0;
+        for (final e in holds) {
+          centre += e.$2 * e.$1;
+        }
+        centre = total > 0 ? centre / total : 0.0;
+        for (final col in columns) {
+          arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
         }
       }
       final sumSq = arms.fold(0.0, (a, r) => a + r * r);

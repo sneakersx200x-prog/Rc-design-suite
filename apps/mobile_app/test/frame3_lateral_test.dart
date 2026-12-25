@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/column_sections.dart';
 import 'package:astruct/frame3_for_model.dart';
 
 import 'app_frame.dart';
@@ -145,6 +146,90 @@ void main() {
       closeTo(at(plain, 'C7', 2).momentXKNm, 1e-6),
     );
   });
+
+  test('unequal columns move the centre of rigidity off the plan centre', () {
+    final m = building();
+    // One end of the plan is stiffer than the other: its column is 600 mm
+    // where the rest are 400. The floor now turns about a point nearer that
+    // end, so the torsion is not shared as it was.
+    final stiff = <String, int>{
+      for (final c in m.columns)
+        for (var storey = 0; storey < m.floors; storey++)
+          columnSectionKey(c.id, storey, 3): c.id == 'C1' ? 600 : 400,
+    };
+    const torsion = LateralCase(
+      name: 'wind, along X, eccentric',
+      axis: 'x',
+      storeyForcesKN: [80, 60],
+      storeyTorsionKNm: [320, 240],
+    );
+    final even = frame3Envelope(m, lateralCases: const [torsion]);
+    final uneven = frame3Envelope(
+      m,
+      columnSideMmByCode: stiff,
+      lateralCases: const [torsion],
+    );
+    // With equal columns the two ends of the plan answer the twist the same
+    // way; with one end stiff, they do not.
+    double endMoment(Frame3Envelope e, String id) =>
+        e.moments.firstWhere((x) => x.columnId == id && x.storey == 2).momentYKNm;
+    expect(
+      (endMoment(even, 'C2') - endMoment(even, 'C8')).abs(),
+      lessThan(1e-6),
+      reason: 'a symmetric plan answers a twist symmetrically',
+    );
+    expect(
+      (endMoment(uneven, 'C2') - endMoment(uneven, 'C8')).abs(),
+      greaterThan(1.0),
+      reason: 'the stiff end holds the floor, so the arms are not equal',
+    );
+  });
+
+
+  test('a wall along the push pulls the centre of rigidity toward it', () {
+    final bare = building();
+    // One wall running along X at the near edge of the plan. It resists a push
+    // along X and nothing along Y, and it is far stiffer than the columns, so
+    // the floor turns about a point much nearer it.
+    final walled = BuildingModel(
+      xSpans: const [5, 5],
+      ySpans: const [6, 6],
+      floors: 2,
+      loads: loadsFor(12.853),
+      walls: const [
+        WallNode(
+          id: 'W1',
+          x0: 0,
+          y0: 0,
+          x1: 10,
+          y1: 0,
+          thicknessM: 0.25,
+          heightM: 3.1,
+        ),
+      ],
+    );
+    const torsion = LateralCase(
+      name: 'wind, along X, eccentric',
+      axis: 'x',
+      storeyForcesKN: [80, 60],
+      storeyTorsionKNm: [320, 240],
+    );
+    double endMoment(Frame3Envelope e, String id) =>
+        e.moments.firstWhere((x) => x.columnId == id && x.storey == 2).momentYKNm;
+    final a = frame3Envelope(bare, lateralCases: const [torsion]);
+    final b = frame3Envelope(walled, lateralCases: const [torsion]);
+    // The wall moves the point the floor turns about, so the same twist lands
+    // differently on the columns at the two edges of the plan.
+    expect(
+      (endMoment(b, 'C2') - endMoment(b, 'C8')).abs(),
+      greaterThan(1.0),
+    );
+    expect(
+      (endMoment(a, 'C2') - endMoment(a, 'C8')).abs(),
+      lessThan(1e-6),
+    );
+  });
+
 
   test('a case taller than the building is refused, not truncated', () {
     expect(
