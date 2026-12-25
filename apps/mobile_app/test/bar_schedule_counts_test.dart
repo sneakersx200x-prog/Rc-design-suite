@@ -173,6 +173,13 @@ void main() {
         shearLoadKNm: 0,
         wallKNm: 0,
         selfWeightKNm: 0,
+        // Nothing is redistributed in this fixture - there is no envelope and
+        // no interior support - so the design moment and the elastic one are
+        // the same number, which is what the design was made with.
+        elasticMomentKNm: design.muKNm,
+        redistributedMomentKNm: design.muKNm,
+        elasticHoggingKNm: -design.hoggingKNm,
+        redistributedHoggingKNm: -design.hoggingKNm,
       ),
       nominalMaxAggMm: 20,
     ).first;
@@ -266,6 +273,12 @@ void main() {
         shearLoadKNm: 0,
         wallKNm: 0,
         selfWeightKNm: 0,
+        // As above: one span, nothing redistributed, so the design moment is
+        // the elastic one.
+        elasticMomentKNm: design.muKNm,
+        redistributedMomentKNm: design.muKNm,
+        elasticHoggingKNm: -design.hoggingKNm,
+        redistributedHoggingKNm: -design.hoggingKNm,
       ),
       nominalMaxAggMm: 20,
     ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
