@@ -142,6 +142,8 @@ class BeamResult {
     this.asNegRight,
     this.muLimTop,
     this.muLimBottom,
+    this.muPos,
+    this.muNeg,
     this.q,
     this.qcu,
     this.qBoundary,
@@ -177,6 +179,13 @@ class BeamResult {
   /// a sagging moment against [muLimTop] accepted a 350 mm web for a moment its
   /// bottom face could not carry.
   final double muLimTop, muLimBottom, q, qcu;
+
+  /// The moments the section was asked to carry, sagging on the bottom face
+  /// and hogging on the top. They are required, not defaulted: [flexureOk] is
+  /// read against them, and a result that does not know its own moment cannot
+  /// answer whether it carries it. Before this the getter asked only whether a
+  /// limit had been computed, so it was true for a section past that limit.
+  final double muPos, muNeg;
   final String qBoundary, asBoundary;
   final double sCalc, sMax, asv, stirrupKg;
 
@@ -256,7 +265,30 @@ class BeamResult {
   /// printing, waiting here for the first caller to show it on a screen.
   bool get shearOk => q <= qUmax;
   bool get sectionOk => q <= qUmax;
-  bool get flexureOk => muLimTop > 0;
+  bool get flexureOk =>
+      muLimBottom + 1e-9 >= muPos && muLimTop + 1e-9 >= muNeg;
+
+  /// The flexure check in words, face by face, so a caller that has to say why
+  /// a section failed does not have to rebuild the comparison itself.
+  String get flexureLine {
+    final sag = muLimBottom + 1e-9 >= muPos;
+    final hog = muLimTop + 1e-9 >= muNeg;
+    if (sag && hog) {
+      return 'PASS | M+ ${muPos.toStringAsFixed(1)} kN.m against Mu,lim '
+          '${muLimBottom.toStringAsFixed(1)} at dB; M- ${muNeg.toStringAsFixed(1)} '
+          'against ${muLimTop.toStringAsFixed(1)} at dT';
+    }
+    final parts = <String>[];
+    if (!sag) {
+      parts.add('M+ ${muPos.toStringAsFixed(1)} kN.m against Mu,lim '
+          '${muLimBottom.toStringAsFixed(1)} at dB');
+    }
+    if (!hog) {
+      parts.add('M- ${muNeg.toStringAsFixed(1)} kN.m against Mu,lim '
+          '${muLimTop.toStringAsFixed(1)} at dT');
+    }
+    return 'FAIL | ${parts.join(', ')}';
+  }
   bool get lateralOk => lateral?.ok ?? false;
   bool get bearingOk => bearing?.ok ?? false;
 
@@ -945,7 +977,25 @@ BeamResult designBeam({
   final int sideBarsPerFace = needsSideBars
       ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
       : 0;
-  final xRect = dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
+  // The depth of the concrete block for the moment asked for. It is capped at
+  // the singly reinforced limit: past it the block cannot develop the moment,
+  // the section needs compression steel, and this engine does not design that.
+  // Uncapped, the quadratic kept returning a bigger As for a bigger moment and
+  // nothing on the result said the formula had left its range, so a direct
+  // caller could size steel off a section that cannot work.
+  final xRectRaw =
+      dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
+  final xLimit = kKlimFor(fy) * dB;
+  final pastLimit = xRectRaw > xLimit + 1e-9;
+  final xRect = pastLimit ? xLimit : xRectRaw;
+  final String? pastLimitReview = pastLimit
+      ? 'the moment is past the singly reinforced limit at this face: x/d '
+            '${(xRectRaw / dB).toStringAsFixed(3)} against the limit '
+            '${kKlimFor(fy).toStringAsFixed(6)} (kKlim), so the concrete block '
+            'cannot develop it. The section needs compression steel, which this '
+            'engine does not design, and the steel below is the limit steel, '
+            'not a design for this moment'
+      : null;
   double asPosFlex;
   if (xRect <= depth) {
     asPosFlex = fcd * bf * xRect / fyd;
@@ -953,7 +1003,8 @@ BeamResult designBeam({
     final web =
         (muPos * 1e6 - fcd * (bf - width) * depth * (dB - depth / 2)) /
         (fcd * width);
-    final x = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
+    final xRaw = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
+    final x = xRaw > xLimit ? xLimit : xRaw;
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
   }
   final asMin = asMinFor(asPosFlex);
@@ -1011,6 +1062,8 @@ BeamResult designBeam({
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
       kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+      muPos,
+      muNegLeft,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -1151,6 +1204,8 @@ BeamResult designBeam({
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+    muPos,
+    muNegLeft,
     q,
     qcu,
     q <= qcu
@@ -1177,7 +1232,8 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
-    torsionReview ??
+    pastLimitReview ??
+        torsionReview ??
         flangeReview ??
         _firstUnmet(flangeConditions, skipThinFlange: flangeThin) ??
         bearingReview,

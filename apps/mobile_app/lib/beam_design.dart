@@ -808,6 +808,8 @@ final _dummy = BeamResult(
   0, // asNegRight
   0, // muLimTop
   0, // muLimBottom
+  0, // muPos
+  0, // muNeg
   0, // q
   0, // qcu
   '', // qBoundary

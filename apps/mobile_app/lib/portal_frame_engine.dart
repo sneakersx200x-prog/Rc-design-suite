@@ -567,6 +567,13 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
     reason =
         'the column demand is outside its interaction diagram: '
         '${(column.utilisation * 100).toStringAsFixed(0)}% of the section';
+  } else if (!beam.flexureOk) {
+    // The chain tested the joint, the column, then the beam's shear and never
+    // its flexure, so a portal beam past Mu,lim came back with no FAIL and no
+    // REVIEW from here. The beam result now carries the moments it was asked
+    // to carry and answers this itself.
+    verdict = 'FAIL';
+    reason = 'the beam section is over its flexure limit: ${beam.flexureLine}';
   } else if (!beam.sectionOk) {
     verdict = 'FAIL';
     reason = 'the beam section is over its maximum shear stress, Eq 4-27';
