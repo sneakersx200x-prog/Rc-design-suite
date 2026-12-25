@@ -152,6 +152,11 @@ String _whole(double v) => v.toStringAsFixed(0);
 
 /// A column sheet: elevation on the left, section on the right, the member's
 /// own labels under the section, and a title strip at the foot.
+/// Which view of the column a document carries. A sheet that gives the
+/// elevation and the section a cell each builds two documents, so each one is
+/// fitted, titled and scaled on its own.
+enum ColumnPart { both, elevation, section }
+
 class ColumnDxf {
   /// A sheet built straight from the design group, which is what a screen
   /// holds. The drawing's labels come from the schedule's own row.
@@ -192,6 +197,8 @@ class ColumnDxf {
     this.titleStrip = true,
     this.labelBlock = true,
     this.textScale = 1.0,
+    this.part = ColumnPart.both,
+    this.barCallouts = true,
   });
 
   final ColumnDrawing drawing;
@@ -223,6 +230,15 @@ class ColumnDxf {
   /// the words print at the sheet's size and not at the drawing's.
   final double textScale;
 
+  /// The view this document draws: both side by side, or one of them alone.
+  final ColumnPart part;
+
+  /// The bar notes that sit at the column's left face. A sheet that prints them
+  /// itself, under the drawing, sets this false: a note inside the drawing is
+  /// fitted with it, and a long note at the drawing's own size shrinks the
+  /// drawing to make room for the words.
+  final bool barCallouts;
+
   /// The length shown at the foot of the elevation and at its head, mm. The
   /// middle is cut out and the break lines say so.
   static const double shownBottomMm = 1700;
@@ -242,12 +258,19 @@ class ColumnDxf {
         heightMmOverride ?? (group.groupHeightM * 1000).roundToDouble();
     final view = _BrokenElevation(height);
 
-    _elevation(doc, x: 0, y: 0, width: b, view: view);
     final sectionX = b + math.max(900, b * 1.6);
-    _section(doc, x: sectionX, y: 0);
-    final labelsEnd = labelBlock ? _labels(doc, x: sectionX, y: 0) : -1200.0;
-    if (titleStrip) {
-      _title(doc, width: sectionX + b + 700, footY: -labelsEnd + 700);
+    switch (part) {
+      case ColumnPart.elevation:
+        _elevation(doc, x: 0, y: 0, width: b, view: view);
+      case ColumnPart.section:
+        _section(doc, x: 0, y: 0);
+      case ColumnPart.both:
+        _elevation(doc, x: 0, y: 0, width: b, view: view);
+        _section(doc, x: sectionX, y: 0);
+        final labelsEnd = labelBlock ? _labels(doc, x: sectionX, y: 0) : -1200.0;
+        if (titleStrip) {
+          _title(doc, width: sectionX + b + 700, footY: -labelsEnd + 700);
+        }
     }
     // Once, at the end, over every word the drawing has: a scale applied
     // halfway leaves the words drawn after it at one size and the rest at
@@ -370,6 +393,7 @@ class ColumnDxf {
         );
       }
 
+      if (barCallouts) {
       note(
         y + endZone / 2,
         'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(endSpacing)}',
@@ -380,6 +404,7 @@ class ColumnDxf {
         'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(midSpacing)}',
         'between (middle)',
       );
+      }
     }
 
     // The height, on the left, measured across the break and printing the real

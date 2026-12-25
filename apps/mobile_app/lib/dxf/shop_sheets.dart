@@ -22,7 +22,13 @@ import '../bar_schedules.dart';
 import 'beam_dxf.dart';
 import 'footing_dxf.dart';
 import 'column_dxf.dart'
-    show ColumnDxf, DxfLayers, bentHookFactor, columnScheduleRow, lapFactor;
+    show
+        ColumnDxf,
+        ColumnPart,
+        DxfLayers,
+        bentHookFactor,
+        columnScheduleRow,
+        lapFactor;
 import '../stair_cover.dart';
 import 'dxf_document.dart';
 import 'shop_sheet.dart';
@@ -1767,112 +1773,144 @@ DxfDocument columnStoreySheet({
   final cellRows = list.isEmpty ? 1 : (list.length / perRow).ceil();
   final cellH = (area.y1 - area.y0 - sheet.textMm * 12) / cellRows;
 
-  for (var i = 0; i < list.length; i++) {
-    final g = list[i];
-    // The drawing at one storey's height: no break, because the storey is what
-    // the sheet is about.
-    DxfDocument column(double textScale) => ColumnDxf(
-      drawing: ColumnDrawing.fromRow(
-        g: g,
-        c: config,
-        scheduleRow: columnScheduleRow(g, config),
-      ),
-      group: g,
-      projectName: projectName,
-      date: date,
-      isDemo: isDemo,
-      heightMmOverride: model.storeyHeightM * 1000,
-      // The sheet has a title block; the drawing does not need a second one,
-      // and it prints the words itself at the sheet's own text size: a label
-      // block inside the drawing is shrunk with the drawing and ends up at a
-      // millimetre.
-      titleStrip: false,
-      labelBlock: false,
-      textScale: textScale,
-    ).build();
+  // The elevation and the section are two drawings: one cell each, its own
+  // title, its own scale, its own fit. Carried as one drawing they were read as
+  // one figure, and the callouts of the one sat on the bars of the other.
+  DxfDocument viewOf(ColumnGroupResult g, ColumnPart part, double textScale) =>
+      ColumnDxf(
+        drawing: ColumnDrawing.fromRow(
+          g: g,
+          c: config,
+          scheduleRow: columnScheduleRow(g, config),
+        ),
+        group: g,
+        projectName: projectName,
+        date: date,
+        isDemo: isDemo,
+        heightMmOverride: model.storeyHeightM * 1000,
+        titleStrip: false,
+        labelBlock: false,
+        textScale: textScale,
+        part: part,
+        barCallouts: false,
+      ).build();
 
+  ({DxfDocument doc, double fit, double printedMm, double w, double h}) settle(
+    ColumnGroupResult g,
+    ColumnPart part,
+    double cellWi,
+    double cellHi,
+  ) {
     double fitOf(DxfDocument d) {
       final ex = d.extent;
-      // 0.98 and 0.96, not 0.92 and 0.90: a drawing made mostly of words is
-      // scale-invariant, so growing its text only shrinks the fit and the
-      // printed size settles where the pad puts it. The pad IS the printed
-      // size, and at 0.92 it settled at 249 units - one short of the floor.
       return math.min(
-        0.98 * cellW / (ex.maxX - ex.minX),
-        0.96 * cellH / (ex.maxY - ex.minY),
+        0.98 * cellWi / (ex.maxX - ex.minX),
+        0.96 * cellHi / (ex.maxY - ex.minY),
       );
     }
 
-    // The drawing is measured at its own text size, then its words are set so
-    // they PRINT at the sheet's 2.5 mm: at an A2 cell the fit is about six, and
-    // the drawing's own 140-unit words would come out at 8 mm and run off the
-    // left of the sheet. Every pass is measured again, because growing the
-    // words grows the drawing and shrinks the fit: one pass left S-05 printing
-    // its dimensions at 234 units, six short of the floor.
     var wordScale = 1.0;
-    var two = column(wordScale);
-    var fit = fitOf(two);
-    var printedMm = two.smallestText * fit;
+    var d = viewOf(g, part, wordScale);
+    var fit = fitOf(d);
+    var printed = d.smallestText * fit;
     for (
       var pass = 0;
-      pass < kWordPasses && printedMm < sheet.smallMm;
+      pass < kWordPasses && printed < sheet.smallMm;
       pass++
     ) {
-      final smallest = two.smallestText;
+      final smallest = d.smallestText;
       if (smallest <= 0 || fit <= 0) break;
-      wordScale = (wordScale * sheet.smallMm * 1.004 / printedMm).clamp(
+      wordScale = (wordScale * sheet.smallMm * 1.004 / printed).clamp(
         0.05,
         12.0,
       );
-      two = column(wordScale);
-      fit = fitOf(two);
-      printedMm = two.smallestText * fit;
+      d = viewOf(g, part, wordScale);
+      fit = fitOf(d);
+      printed = d.smallestText * fit;
     }
-    // A loop that cannot reach the floor says so on the sheet. A drawing that
-    // keeps shrinking to make its words fit ends up unreadable and silent.
-    final wordsReadable = printedMm >= sheet.smallMm;
-    final e = two.extent;
-    final w = e.maxX - e.minX, h = e.maxY - e.minY;
+    final ex = d.extent;
+    return (
+      doc: d,
+      fit: fit,
+      printedMm: printed,
+      w: ex.maxX - ex.minX,
+      h: ex.maxY - ex.minY,
+    );
+  }
+
+  // One warning for the sheet, not one per drawing: the same sentence repeated
+  // in every cell stops being a warning.
+  var warned = false;
+  for (var i = 0; i < list.length; i++) {
+    final g = list[i];
     final col = i % perRow;
     final row = i ~/ perRow;
-    final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
-    final cy = area.y1 - (row + 1) * cellH + (cellH - h * fit) / 2;
-    doc.addDrawing(
-      two,
-      dx: cx - e.minX * fit,
-      dy: cy - e.minY * fit,
-      scale: fit,
-    );
-    if (!wordsReadable) {
-      doc.text(
-        'TEXT NOT LEGIBLE: the smallest word on this drawing prints at '
-        '${printedMm.toStringAsFixed(0)} units, under the 250 the sheet needs',
-        x: cx,
-        y: cy - sheet.textMm * 2,
-        heightMm: sheet.textMm,
-        layer: DxfLayers.warn,
+    final groupX = area.x0 + col * cellW;
+    final groupY = area.y1 - (row + 1) * cellH;
+    final half = cellW / 2;
+
+    for (var k = 0; k < 2; k++) {
+      final part = k == 0 ? ColumnPart.elevation : ColumnPart.section;
+      final name = k == 0 ? 'ELEVATION' : 'SECTION';
+      final s = settle(g, part, half, cellH);
+      final ex = s.doc.extent;
+      final cx = groupX + k * half + (half - s.w * s.fit) / 2;
+      final cy = groupY + sheet.smallMm * 3.2 +
+          (cellH - sheet.smallMm * 3.2 - s.h * s.fit) / 2;
+      doc.addDrawing(
+        s.doc,
+        dx: cx - ex.minX * s.fit,
+        dy: cy - ex.minY * s.fit,
+        scale: s.fit,
       );
+      // The caption of this drawing: what it is, which column it belongs to,
+      // and the scale it is drawn at. Both cells carry the same mark, so the
+      // pair reads as one column.
+      doc.text(
+        '${g.code}  ${g.bMm.toStringAsFixed(0)}x${g.hMm.toStringAsFixed(0)}  '
+        '1:${(100 / s.fit).round()}',
+        x: groupX + k * half,
+        y: groupY + cellH - sheet.smallMm * 1.4,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.title,
+      );
+      doc.line(
+        groupX + k * half,
+        groupY + cellH - sheet.smallMm * 2.2,
+        groupX + k * half + half * 0.94,
+        groupY + cellH - sheet.smallMm * 2.2,
+        layer: DxfLayers.concrete,
+      );
+      if (s.printedMm < sheet.smallMm && !warned) {
+        warned = true;
+        doc.text(
+          'TEXT NOT LEGIBLE on this sheet: the smallest word prints at '
+          '${s.printedMm.toStringAsFixed(0)} units, under the 250 the sheet '
+          'needs',
+          x: groupX,
+          y: groupY + sheet.smallMm * 2.2,
+          heightMm: sheet.smallMm,
+          layer: DxfLayers.warn,
+        );
+      }
     }
+
+    // The bar notes of the elevation, at the sheet's own size and outside the
+    // drawing: inside it they were fitted with it and shrank it.
     doc.text(
-      '${g.bMm.toStringAsFixed(0)} x ${g.hMm.toStringAsFixed(0)}   '
-      'FLOOR $storey   ${g.code} (floors $firstFloor-$lastFloor)   '
-      'SCALE 1:${(100 / fit).round()}',
-      x: cx,
-      y: cy + h * fit + sheet.smallMm * 2.9,
+      'phi ${g.barDiaMm.toStringAsFixed(0)} @ '
+      '${g.stirrupEndMm.toStringAsFixed(0)} top & bottom, '
+      'L_conf = ${g.confineLengthMm.toStringAsFixed(0)}   |   '
+      'phi ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
+      '${g.stirrupMidMm.toStringAsFixed(0)} between (middle)',
+      x: groupX,
+      y: groupY + sheet.smallMm * 1.3,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
-    // The lap zone, named where it is: the band at the head of the column where
-    // the bars from the storey above lap onto these.
-    doc.text(
-      _lapZoneText(fcu, fy, g.barDiaMm, bentHooks: bentHooks),
-      x: cx,
-      y: cy + h * fit + sheet.smallMm * 0.9,
-      heightMm: sheet.smallMm,
-      layer: DxfLayers.text,
-    );
-    // What the drawing's own label block used to say, at the sheet's size: the
-    // section, the bars, the links and the two section checks.
+
+    // The words that belong to the column and not to one view: said once, under
+    // the pair.
     final row2 = columnScheduleRow(g, config);
     final mainText = row2.length > 2 ? row2[2] : '';
     final linkText = row2.length > 3 ? row2[3] : '';
@@ -1881,9 +1919,10 @@ DxfDocument columnStoreySheet({
         ? 0.0
         : minSide / math.max(g.bMm, g.hMm);
     doc.text(
-      'MAIN $mainText   LINKS $linkText',
-      x: cx,
-      y: cy - sheet.smallMm * 1.4,
+      'MAIN $mainText   LINKS $linkText   '
+      '${_lapZoneText(fcu, fy, g.barDiaMm, bentHooks: bentHooks)}',
+      x: groupX,
+      y: groupY + sheet.smallMm * 2.6,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
@@ -1891,8 +1930,8 @@ DxfDocument columnStoreySheet({
       'SECTION least side ${minSide.toStringAsFixed(0)} >= 300 (6-8-2-2-3-a) '
       '${minSide >= 300 ? 'OK' : 'REVIEW'}   ratio '
       '${ratio.toStringAsFixed(2)} >= 0.40 ${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
-      x: cx,
-      y: cy - sheet.smallMm * 2.8,
+      x: groupX,
+      y: groupY + sheet.smallMm * 1.0,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
