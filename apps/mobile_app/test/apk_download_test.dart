@@ -200,6 +200,51 @@ void main() {
     }
   });
 
+  test('a connection that goes silent mid-file gives up instead of hanging', () async {
+    // The half-open socket: headers arrive, one chunk arrives, and then nothing
+    // for ever. Before the stream had a timeout this future never completed, the
+    // sink and the client were never closed, and a retry started a second writer
+    // on the same .part file.
+    final bytes = _payload();
+    final expected = Sha256.of(bytes);
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((socket) {
+      socket.listen((_) {}, onDone: () {});
+      socket.write(
+        'HTTP/1.1 200 OK\r\n'
+        'Content-Type: application/octet-stream\r\n'
+        'Content-Length: ${bytes.length}\r\n\r\n',
+      );
+      socket.add(bytes.sublist(0, 4096));
+      socket.flush();
+      // The socket stays open and silent: no more bytes, no close.
+    });
+    try {
+      final watch = Stopwatch()..start();
+      final result = await downloadApk(
+        'http://127.0.0.1:${server.port}/astruct.apk',
+        expectedSha256: expected,
+        expectedSize: bytes.length,
+        intoPath: tmp.path,
+        bodyStall: const Duration(seconds: 1),
+        onProgress: (_, _) {},
+      );
+      watch.stop();
+      expect(result.ok, isFalse);
+      expect(result.failure, DownloadFailure.noNetwork);
+      expect(
+        watch.elapsed,
+        lessThan(const Duration(seconds: 20)),
+        reason: 'the download has to give up on its own',
+      );
+      // Nothing installable, and no half-written file left behind.
+      expect(File('${tmp.path}/astruct-update.apk').existsSync(), isFalse);
+      expect(File('${tmp.path}/astruct-update.apk.part').existsSync(), isFalse);
+    } finally {
+      await server.close();
+    }
+  });
+
   test('a missing file is reported as missing, not as a corrupt one', () async {
     final server = await _serve(const <int>[], status: 404);
     try {
