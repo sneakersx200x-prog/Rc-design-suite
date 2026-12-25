@@ -181,15 +181,7 @@ class WallPdfReport {
             'Pu over the capacity printed above',
             'ARITHMETIC ONLY',
           ),
-          ReportShell.row(
-            f,
-            lang,
-            'Check',
-            w.capacityCheck,
-            '',
-            '',
-            'ARITHMETIC ONLY',
-          ),
+          ..._checkRow(f, 'Check', w.capacityCheck),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, lang, 'MOMENT ROUTE, 6-4-2 TO 6-4-6', [
@@ -238,14 +230,10 @@ class WallPdfReport {
             'Pb ${_f(w.pb, 1)} kN, Mcb ${_f(w.mcb, 1)} kN·m, P0 ${_f(w.p0, 1)} kN',
             'ARITHMETIC ONLY',
           ),
-          ReportShell.row(
+          ..._checkRow(
             f,
-            lang,
             'Check',
             w.momentCheck.isEmpty ? 'clears' : w.momentCheck,
-            '',
-            '',
-            'ARITHMETIC ONLY',
           ),
         ]),
         pw.SizedBox(height: 6),
@@ -360,6 +348,33 @@ class WallPdfReport {
   /// The checks of 6-8-3-3 and the steel maximum, one row each, with the
   /// engine's own numbers in the row: a check that says FAIL has to show what
   /// it failed on.
+  /// A check row: the state word in the row, and the engine's sentence as a
+  /// block under it when the sentence carries numbers the row cannot hold. The
+  /// value column is 62 pt, so a sentence printed in it wraps to three lines of
+  /// two words and reads as neither a state nor a reason.
+  List<pw.Widget> _checkRow(ReportFonts f, String label, String sentence) {
+    // 'clears' is the engine's word for a check it made and passed, so it is a
+    // state, not a sentence to be reduced: reading it through _state turned it
+    // into REVIEW and a passing route printed as an open question.
+    final state = sentence == 'clears'
+        ? 'clears'
+        : (sentence.startsWith('FAIL')
+              ? 'FAIL'
+              : (sentence.startsWith('OK') ? 'OK' : _state(sentence)));
+    final short = sentence == state || sentence == 'clears' || sentence.isEmpty;
+    return [
+      ReportShell.row(f, lang, label, state, '', '', 'ARITHMETIC ONLY'),
+      if (!short)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(left: 4, top: 1, bottom: 3),
+          child: pw.Text(
+            '$label: $sentence',
+            style: f.t(7, color: ReportShell.ink),
+          ),
+        ),
+    ];
+  }
+
   List<pw.Widget> _steelRows(ReportFonts f) {
     final w = wall;
     final checks = <(String, String)>[
@@ -376,17 +391,31 @@ class WallPdfReport {
     // fit on a page beside the two routes. So each check prints its state, and
     // the check that FAILS prints the whole sentence with its numbers: the one
     // case where the numbers are the reason the man is reading the row.
+    // A failing check prints its state word in the row and its whole sentence
+    // as a block under the table. The sentence carries the numbers the row
+    // cannot hold - 2400 against 7373 mm2, and which clause asks which - and in
+    // a 62 pt value column it wrapped to nine lines of two words each, which is
+    // a number a man cannot read at arm's length on paper.
     return [
-      for (final (label, value) in checks)
+      for (final (label, value) in checks) ...[
         ReportShell.row(
           f,
           lang,
           label,
-          _state(value),
+          value.startsWith('FAIL') ? 'FAIL' : _state(value),
           '',
           '',
           'ARITHMETIC ONLY',
         ),
+        if (value.startsWith('FAIL'))
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(left: 4, top: 1, bottom: 3),
+            child: pw.Text(
+              '$label: $value',
+              style: f.t(7, color: ReportShell.ink),
+            ),
+          ),
+      ],
     ];
   }
 
