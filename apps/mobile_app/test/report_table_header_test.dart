@@ -1,3 +1,8 @@
+// One rule: a sheet that prints column labels on its first page must print
+// them on every page it spans. A sheet with no column labels - a cover, a
+// calculation, a drawing - is not held to it, and the test says which sheets
+// those are rather than inventing a header for them.
+//
 // Does every sheet that runs past one page carry its column names onto the
 // next page?
 //
@@ -113,8 +118,8 @@ void main() {
         expect(
           headers.every((h) => h == headers.first),
           isTrue,
-          reason: '$title spans $count sheets and its column header is not on '
-              'every one of them: $headers',
+          reason: '$title spans $count sheets; a sheet that labels its columns '
+              'on the first page must label them on every page: $headers',
         );
       }
     }

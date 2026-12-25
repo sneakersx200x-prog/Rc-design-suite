@@ -32,14 +32,15 @@ without a footer read is marked as not read rather than computed.
 | 8-4-2-5 | 126 | 151 | +25 | verification pass |
 | 8-4-2-6 | 126 | 151 | +25 | verification pass |
 | 8-4-2-7 | 126 | 151 | +25 | verification pass |
+| 8-4-3 | 126 | 151 | +25 | 25 December: time-history representation, 8-4-3-1 General and 8-4-3-2 artificial records |
 | 8-6-3-2 | 129 | 154 | +25 | verification pass |
 | 8-6-3-3 | 130 | 155 | +25 | verification pass |
 | 8-7-1 | 134 | 159 | +25 | verification pass |
-| 8-7-3 | 137 | 162 | +25 | 24 December, from the image |
+| 8-7-3 | 136 and 137 | 161 and 162 | +25 | 25 December: the method starts on 136 (8-7-3-2 General, Eq 8-16), lambda is on 137 |
 | 8-7-3-2-1 | 136 | 161 | +25 | verification pass |
 | 8-7-3-2-2 | 137 | 162 | +25 | 24 December, from the image |
 | 8-7-3-2-3 | 137 and 138 | 162 and 163 | +25 | 24 December, from the image |
-| 8-7-3-2-4 | 139 | 164 | +25 | verification pass |
+| 8-7-3-2-4 | 138 and 139 | 163 and 164 | +25 | 25 December: starts on 138 (Eq 8-19), item 4 (1.2 for 0.6) on 139 |
 | 8-7-3-3 | 139 | 164 | +25 | verification pass |
 | 8-7-3-5-1 | 143 | 168 | +25 | verification pass |
 | 8-7-3-5-2 | 145 | 170 | +25 | 24 December, from the image |
