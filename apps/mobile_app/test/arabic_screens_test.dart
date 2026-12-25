@@ -31,6 +31,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/beams_screen.dart';
+import 'package:astruct/footing_screen.dart';
+import 'package:astruct/walls_screen.dart';
 import 'package:astruct/column_screen.dart';
 
 import 'app_frame.dart';
@@ -126,6 +128,8 @@ void main() {
     'columns': const ColumnScreen(),
     'beams': const BeamsScreen(),
     'bar schedules': const BarSchedulesScreen(),
+    'footings': const FootingScreen(),
+    'walls': const WallsScreen(),
   };
 
   for (final e in screens.entries) {
