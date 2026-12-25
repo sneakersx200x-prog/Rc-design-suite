@@ -240,6 +240,60 @@ class ReportShell {
     int sheetNumber = 1,
     int sheetCount = 1,
   }) {
+    // A sheet with no drawing is a table, and a table has no fixed length: the
+    // bar schedule is two lines per bar line and the next project has more of
+    // them than this one. A `pw.Page` lays its flow out once, and whatever runs
+    // past the page boundary is painted outside the page - not clipped, simply
+    // nowhere. Nobody sees it: not the reader, not a test. That is how the
+    // seismic sheet lost its limits section while its own subtitle still
+    // promised them.
+    //
+    // `pw.MultiPage` is a `Page` that splits the same widgets over as many
+    // pages as they need, so a sheet with more rows than fit grows a page
+    // instead of losing rows. The page number and the count come from the
+    // document, because a sheet that grew cannot honestly print «1 of 1».
+    if (!showDrawing) {
+      return pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.fromLTRB(
+          sideMargin,
+          topMargin,
+          sideMargin,
+          bottomMargin,
+        ),
+        header: (ctx) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            titleBlock(
+              f,
+              lang: lang,
+              member: member,
+              subtitle: subtitle,
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              isDemo: isDemo,
+              sheetNumber: ctx.pageNumber,
+              sheetCount: ctx.pagesCount,
+            ),
+            pw.SizedBox(height: 5),
+            metaStrip(f, lang, meta),
+          ],
+        ),
+        footer: (ctx) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(
+              _s(lang, _cap(note)),
+              style: _style(f, lang, 6.4, color: muted),
+            ),
+            pw.SizedBox(height: footerReserve),
+            footer(f, lang),
+          ],
+        ),
+        build: (ctx) => flow,
+      );
+    }
     return pw.Page(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(
