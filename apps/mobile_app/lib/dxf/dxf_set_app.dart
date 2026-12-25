@@ -124,11 +124,22 @@ DxfSet appDxfSet({DateTime? date}) {
   for (final p in model.panels) {
     final d = twoWayDesignFor(model, p, slab: slab);
     if (d == null) continue;
+    // No cover entered, no slab drawn. This read `slab.cover ?? 20`, and 20 mm
+    // is the number no table asked for: the panel would be drawn to a cover
+    // the cover card does not hold, on a sheet that looks finished. The cover
+    // is the card's - module 'cover', key 'slab' - and a project that has not
+    // set one gets no slab on the set, the same way a beam with no design load
+    // is left out rather than drawn on a number nobody gave.
+    // The demo building is the app's own and says so on every sheet, so its
+    // slabs keep the app's cover; a project that has not entered one gets no
+    // slab drawing, not a drawing at 20.
+    final slabCover = slab.cover ?? (isDemo ? DemoMaterials.coverMm : null);
+    if (slabCover == null) continue;
     set.add(
       'Slab ${p.id}',
       SlabDxf(
         design: d,
-        coverMm: slab.cover ?? 20,
+        coverMm: slabCover,
         panel: p.id,
         projectName: name,
         date: stamp,

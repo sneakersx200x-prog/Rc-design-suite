@@ -276,6 +276,12 @@ BeamLineDesign? designBeamLineWithLoads(
       // The covers he edits, so the beam's fire line checks the number the
       // cover card shows instead of a default of its own.
       covers: coverInputsFromAppState(),
+      // And the cover the section is measured with, from the same card: the
+      // fire line read the card's beam field while d, the bar cage and the
+      // closed link were built at the engine's own 25 mm, so a project on a
+      // 30 mm cover was designed 5 mm shallow and drawn to a cover the card
+      // does not hold.
+      coverMm: coverInputsFromAppState().beamMm,
       widthMm: model.beamWidthM * 1000,
       flangeWidthMm: flangeWidthMmFor(model, line),
       // The clause's own b_e, so the design can bound the AQ8 width with it.

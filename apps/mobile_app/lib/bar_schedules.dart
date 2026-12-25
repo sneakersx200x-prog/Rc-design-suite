@@ -345,7 +345,15 @@ List<ElementSchedule> beamElementSchedules(
   BuildingModel model,
   BeamLine line,
   BeamLineDesign lineDesign, {
-  double coverMm = 25,
+  /// The cover the section was measured with.
+  ///
+  /// Null - the ordinary case - takes it from the design's own inputs, which
+  /// carry the cover card's beam field. It used to default to 25 here, so a
+  /// project that states 30 had its bars laid out in a web 5 mm wider than the
+  /// one the design measured: the layer count said one line where the section
+  /// holds two, and the closed link was cut for a cover the drawing does not
+  /// show.
+  double? coverMm,
 
   /// The nominal maximum aggregate, mm, that the in-row clear spacing is
   /// checked against: cl. 7-3-3-1 item ب on printed p.7-6 asks for
@@ -365,6 +373,8 @@ List<ElementSchedule> beamElementSchedules(
   TorsionDesign? torsion,
 }) {
   final d = lineDesign.design;
+  // The design's own cover, from the card, when the caller did not name one.
+  final cover = coverMm ?? lineDesign.inputs.coverMm;
   final out = <ElementSchedule>[];
   if (nominalMaxAggMm == null) {
     for (var i = 0; i < line.beams.length; i++) {
@@ -404,10 +414,14 @@ List<ElementSchedule> beamElementSchedules(
       String steel, {
       required bool overSupport,
     }) {
+      // The design's own two grades, not the app's 30/400. A bond length goes
+      // with fy and against sqrt(fcu), so a C40/500 line printed the length a
+      // C30/400 line would need, and the number stood beside a bar the design
+      // had chosen for a concrete it was not built of.
       final ld = developmentLengthMm(
         phiMm: phi,
-        fy: 400,
-        fcu: 30,
+        fy: lineDesign.inputs.fy,
+        fcu: lineDesign.inputs.fcu,
         surface: BarSurface.deformed,
       );
       final need = ld + 0.3 * dEff;
@@ -451,7 +465,7 @@ List<ElementSchedule> beamElementSchedules(
     final bottom = beamBarLayout(
       requiredMm2: d.asPosMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
-      coverMm: coverMm,
+      coverMm: cover,
       // The link the design actually produced, not a constant: the links stand
       // inside the cover, so an 8 mm link leaves 184 mm of clear width in a
       // 250 mm web and a 10 mm link leaves 180 - and that 4 mm decides whether
@@ -489,7 +503,7 @@ List<ElementSchedule> beamElementSchedules(
     final top = beamBarLayout(
       requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
-      coverMm: coverMm,
+      coverMm: cover,
       stirrupMm: d.stirrupBarMm > 0 ? d.stirrupBarMm : hisBeamStirrupMm,
       nominalMaxAggMm: nominalMaxAggMm,
       sheetMm: [beamTopBarMmFromAppState()],
@@ -539,7 +553,7 @@ List<ElementSchedule> beamElementSchedules(
           cutMm: closedLinkCutMm(
             widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
-            coverMm: coverMm,
+            coverMm: cover,
             linkDiaMm: d.stirrupBarMm,
           ),
           count: links,
@@ -580,7 +594,7 @@ List<ElementSchedule> beamElementSchedules(
           cutMm: closedLinkCutMm(
             widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
-            coverMm: coverMm,
+            coverMm: cover,
             linkDiaMm: ts.stirrupBarMm,
           ),
           count: ts.stirrupCount.round(),
@@ -631,7 +645,7 @@ List<ElementSchedule> beamElementSchedules(
             'each end, the same rule the column engine uses for its stirrups, plus the '
             'quarter turn of each hook at the bend diameter the hook table on printed '
             '4-52 gives for the bar: 6 phi under 25 mm, 8 phi at 25 mm and above.',
-            [sym(coverMm.toStringAsFixed(0))],
+            [sym(cover.toStringAsFixed(0))],
           ),
           tr(
             'Every bond length here is above the floor the same chapter sets for a deformed '
