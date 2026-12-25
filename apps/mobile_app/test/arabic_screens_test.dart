@@ -36,6 +36,9 @@ const _symbols = <String>{
   'A', 'S', 'Mx', 'My', 'Md', 'Nd', 'Pu', 'Pd', 'Mu', 'Vu', 'Tu', 'Mc', 'As',
   'Ag', 'Ac', 'Ic', 'Es', 'Ec', 'Ld', 'ld', 'Lt', 'lt', 'bp', 'bj', 'c2', 'sc',
   'cap', 'min', 'max', 'lim', 'deg', 'ECP',
+  // Element marks: a row in a schedule is named HB1 or PC-01, and a mark is an
+  // identifier, not a word. The list is the prefixes the schedules use.
+  'HB', 'WF', 'ST', 'PC', 'CF', 'CUT', 'AXT', 'TK', 'WASTE',
 };
 
 String outsideIsolation(String s) => s
@@ -46,10 +49,12 @@ String outsideIsolation(String s) => s
 
 List<String> latinWords(String s) => RegExp(r'[A-Za-z]{2,}')
     .allMatches(
-      outsideIsolation(s).replaceAll(
-        RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'),
-        ' ',
-      ),
+      outsideIsolation(s)
+          // An identifier written with an underscore (f_y, K_lim) is one symbol.
+          .replaceAll(RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'), ' ')
+          // An element mark carries a number: HB1, PC-01, CUT1-1, WASTE-S.
+          .replaceAll(RegExp(r'\b[A-Z]{1,6}[0-9][A-Za-z0-9-]*'), ' ')
+          .replaceAll(RegExp(r'\b[A-Z]{2,6}(?:-[A-Z0-9]+)+'), ' '),
     )
     .map((m) => m.group(0)!)
     .where((w) => !_symbols.contains(w))
