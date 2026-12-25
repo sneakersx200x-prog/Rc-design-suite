@@ -83,6 +83,19 @@ class SchedulePdfReport {
     withTotal: true,
   );
 
+  /// True when every row prints the same ld line, so the table carries it once.
+  bool get uniformLd {
+    final seen = <String>{};
+    for (final r in schedule.rows) {
+      seen.add(
+        '${r.ldCodeMm}|${r.ldRequiredMm}|${r.ldLeftMm}|'
+        '${r.ldBottomMm}|${r.ldTopMm}',
+      );
+      if (seen.length > 1) return false;
+    }
+    return true;
+  }
+
   pw.Page _sheet(
     ReportFonts f,
     pw.Document doc,
@@ -120,8 +133,17 @@ class SchedulePdfReport {
           for (final r in rows)
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [_row(f, r), _ldLine(f, r)],
+              children: [
+                _row(f, r),
+                // A row whose ld is the same as every other row's does not get
+                // its own copy of the sentence: eighteen identical lines down a
+                // page are noise, and they were also the eighteen lines whose
+                // direction had to be fought. The table carries it once, under
+                // the rows, and only a row that differs keeps its own.
+                if (!uniformLd) _ldLine(f, r),
+              ],
             ),
+          if (uniformLd && rows.isNotEmpty) _ldLine(f, rows.first),
           if (withTotal) ...[
             pw.SizedBox(height: 3),
             pw.Container(height: 0.5, color: ReportShell.rule),
@@ -136,7 +158,15 @@ class SchedulePdfReport {
             border: pw.Border.all(color: ReportShell.rule, width: 0.6),
             borderRadius: pw.BorderRadius.circular(2),
           ),
-          child: pw.Text(schedule.note, style: f.t(7.4)),
+          // Never an empty Text: an empty string makes the pdf library's bidi
+          // normaliser throw inside layout, the throw is swallowed, and the
+          // whole block silently disappears from a page that looks finished.
+          child: pw.Text(
+            ReportShell.say(lang, schedule.note).isEmpty
+                ? ' '
+                : ReportShell.say(lang, schedule.note),
+            style: f.t(7.4),
+          ),
         ),
       ],
       // All table, nothing to draw.
@@ -190,25 +220,33 @@ class SchedulePdfReport {
   /// The anchorage line under a row: the code's ld, what the clause asks at a
   /// simple support, what the row's own geometry gives, and his ladder beside
   /// it as his own sheet's test.
-  pw.Widget _ldLine(ReportFonts f, ScheduleRow r) => pw.Padding(
-    padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
-    child: pw.Text(
-      ReportShell.sayf(
-        lang,
-        'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has '
-        '1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm',
-        [
-          r.ldCodeMm.toStringAsFixed(0),
-          r.ldRequiredMm.toStringAsFixed(0),
-          r.ldLeftMm.toStringAsFixed(0),
-          ReportShell.say(lang, r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below'),
-          r.ldBottomMm.toStringAsFixed(0),
-          r.ldTopMm.toStringAsFixed(0),
-        ],
+  /// The ld line, printed once under the table when every row shares it.
+  ///
+  /// A formula, not a sentence. Set as a sentence with formulas inside it, bidi
+  /// had no good answer and the Arabic sheet printed its parentheses mirrored
+  /// and its numbers out of order; `textDirection: rtl` did not help, because
+  /// the problem is not the paragraph's direction but that the line mixes a
+  /// sentence with equations. Symbols and numbers only, all Latin, in a box that
+  /// is left to right: a line with no Arabic in it cannot be reversed, and a
+  /// reader takes the comparison faster than he reads it. What the line means is
+  /// said once in the note, in the sheet's language.
+  pw.Widget _ldLine(ReportFonts f, ScheduleRow r) {
+    final verdict = r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below';
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
+      child: pw.Directionality(
+        textDirection: pw.TextDirection.ltr,
+        child: pw.Text(
+          ReportShell.say(lang, 'ld (cl 4-2-5-1) = ${r.ldCodeMm.toStringAsFixed(0)} mm  ·  '
+          '0.30d + la = ${r.ldRequiredMm.toStringAsFixed(0)} mm  ·  '
+          '(Mu/Qu) = 1.00  ·  la = ${r.ldLeftMm.toStringAsFixed(0)} mm  ·  '
+          'his ladder ${r.ldBottomMm.toStringAsFixed(0)} / '
+          '${r.ldTopMm.toStringAsFixed(0)} mm  ·  $verdict'),
+          style: f.t(6.4),
+        ),
       ),
-      style: f.t(6.4),
-    ),
-  );
+    );
+  }
 
   /// The slab marks on their own sheet: twenty-four marks and seven beam lines
   /// do not fit on one page without losing the note that says what the sheet

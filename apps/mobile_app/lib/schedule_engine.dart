@@ -127,20 +127,15 @@ class BarSchedule {
 }
 
 const String scheduleNote =
-    'The anchorage is the code\'s now, from his own engine block at Inputs 1719 '
-    'to 1730: cl 4-2-5-1, Eq 4-66 and 4-67, the minimum on printed 4-51 and the '
-    'Table 4-9 multiples he transcribed. The factors are stated on the row, not '
-    'assumed: a straight bar, the plain beta case and no concrete below the bar, '
-    'which are the conservative choices. cl 4-2-5-3-1 on printed 4-56 gives the '
-    'comparison at a simple support: alpha (Mu/Qu) + la against ld + 0.30 d, and '
-    'the row prints both sides. What the row cannot check is said on it: whether '
-    'a third of the positive steel runs into the support, and the 150 mm from the '
-    'support axis to the bar end. His ladder from Bars L39 to L41 is printed '
-    'beside it as his own sheet\'s test. Lap lengths are not built: cl 4-2-5-4-1 '
-    'on printed 4-57 is not transcribed. Weights use his d squared over 162.2, '
-    'and the row total counts the main bars only. This schedule carries the beam '
-    'lines: the slab marks are on each slab sheet, and the column and wall bars '
-    'are on their own sheets.';
+    'ld under each row is the code length against what the bar has: cl 4-2-5-1 '
+    'with the factors stated on the row, and the comparison of cl 4-2-5-3-1 at '
+    'a simple support, (Mu/Qu) + la against ld + 0.30 d. The row cannot check '
+    'two things and says so: whether a third of the positive steel runs into the '
+    'support, and the 150 mm from the support axis to the bar end. Lap lengths '
+    'are not built, so no length here includes one. Weights use d squared over '
+    '162.2 and count the main bars only. This sheet carries the beam lines; the '
+    'slab marks are on each slab sheet, and the column and wall bars are on '
+    'their own sheets.';
 
 /// How many layers a group of bars needs in a web, counting every group in the
 /// zone together: the clear width is the section less the two covers and the two

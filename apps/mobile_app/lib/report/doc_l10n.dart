@@ -1,4 +1,5 @@
 import '../l10n.dart';
+import '../schedule_engine.dart';
 
 /// The language of the document, which is not the language of the interface.
 ///
@@ -226,6 +227,21 @@ const Map<String, String> docAr = {
       'كل عنصر بتصممه المجموعة، بالحديد اللي اتحط له',
   'COLUMNS, ONE ROW PER GROUP': 'الأعمدة، صف لكل مجموعة',
   'BEAMS, ONE ROW PER LINE': 'الكمرات، صف لكل خط',
+  'Lines': 'السطور',
+  'overview': 'نظرة عامة',
+  'the ld line, one for the table': 'طول التماسك: البند 4-2-5-1',
+  scheduleNote:
+      'سطر ld تحت كل صف هو طول التماسك من الكود مقابل اللي السيخ عنده: '
+      'البند 4-2-5-1 بمعاملاته المكتوبة على السطر، ومقارنة البند 4-2-5-3-1 '
+      'عند ركيزة بسيطة، (Mu/Qu) + la مقابل ld + 0.30 d. '
+      'والسطر ما يقدرش يفحص حاجتين وبيقولها: إن تلت الحديد الموجب داخل في '
+      'الركيزة، والـ150 mm من محور الركيزة لنهاية السيخ. '
+      'وأطوال التراكب مش مبنية، فمفيش طول هنا شامل وصلة. '
+      'والأوزان بمعامل d تربيع على 162.2 وبتعد الحديد الرئيسي بس. '
+      'الورقة دي فيها خطوط الكمرات؛ وعلامات البلاطات في ورقة كل بلاطة، '
+      'وحديد الأعمدة والحيطان في ورقاتهم.',
+  'Beams': 'الكمرات',
+  'Tonnes': 'الأطنان',
   'Every row is the design object that produced the sheet for that member, so a mark here and a mark there are the same mark. The column cover is the family cover the design used; where a family chooses no bar the row says so on the next sheet rather than leaving a blank.': 'كل صف هو نفس كائن التصميم اللي طلعت منه ورقة العنصر، فالعلامة هنا والعلامة هناك هي نفس العلامة. وغطاء العمود هو غطاء العائلة اللي التصميم استخدمه؛ ولما عائلة متختارش سيخ، الصف بيقول كده في الورقة اللي بعدها بدل ما يسيب خانة فاضية.',
   'footings, and the families that choose no bar':
       'القواعد، والعائلات اللي متختارش سيخ',
