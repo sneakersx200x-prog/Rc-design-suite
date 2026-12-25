@@ -15,6 +15,7 @@ import 'design/start_screen.dart';
 import 'app_route.dart';
 import 'update/update_gate.dart';
 import 'app_identity.dart';
+import 'l10n.dart';
 
 /// The one navigator. The launch check asks the network from outside any build
 /// method, and the dialog it may raise has to land on whatever screen is up.
@@ -196,7 +197,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                           fontSize: 9,
                           color: Color(0xFF00FF66),
                           fontFamily: 'monospace',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: ['NotoSansArabic'],
                         ),
                       ),
                     ),
@@ -249,6 +250,10 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
 /// screen failed, the work already saved is still saved, and there is a way back
 /// to the home screen. It is not a place to read a stack trace - that belongs in
 /// the log, not in his hand.
+///
+/// It speaks the language he chose. It used to be Arabic and right-to-left
+/// whatever the app was set to, which is one more place the language was decided
+/// for him instead of by him.
 class _BuildFailure extends StatelessWidget {
   const _BuildFailure({required this.details});
 
@@ -256,8 +261,9 @@ class _BuildFailure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ar = isArabic;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
       child: ColoredBox(
         color: const Color(0xFF0B1220),
         child: Center(
@@ -266,25 +272,30 @@ class _BuildFailure extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'الشاشة دي مقدرتش تترسم',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
+                Text(
+                  ar
+                      ? 'الشاشة دي مقدرتش تترسم'
+                      : 'This screen could not be drawn',
+                  textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+                  style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFE6EDF5),
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.',
-                  textDirection: TextDirection.rtl,
+                Text(
+                  ar
+                      ? 'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.'
+                      : 'Work saved before this is still saved. Go back to the '
+                            'home screen and carry on.',
+                  textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 12.5,
                     height: 1.5,
                     color: Color(0xFF9FB3C8),
@@ -297,12 +308,12 @@ class _BuildFailure extends StatelessWidget {
                     final nav = _navigatorKey.currentState;
                     nav?.popUntil((r) => r.isFirst);
                   },
-                  child: const Text(
-                    'ارجع للرئيسية',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
+                  child: Text(
+                    ar ? 'ارجع للرئيسية' : 'Back to the home screen',
+                    textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+                    style: const TextStyle(
                       fontFamily: 'NotoSansArabic',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF4C8DFF),

@@ -28,6 +28,7 @@ import '../geotech_screen.dart';
 import '../influence/influence_screen.dart';
 import '../inputs_screen.dart';
 import '../layout_screen.dart';
+import '../l10n.dart';
 import '../levels_screen.dart';
 import '../load_chain_screen.dart';
 import '../loads_screen.dart';
@@ -58,8 +59,14 @@ enum NavGroup {
   const NavGroup(this.labelAr, this.labelEn);
   final String labelAr, labelEn;
 
-  String label(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'ar' ? labelAr : labelEn;
+  /// The group's word in the language he chose.
+  ///
+  /// It used to ask `Localizations.localeOf(context)`, which is the framework's
+  /// locale and not his: the app carries its own dictionary and sets no locale,
+  /// so that lookup answered English on every screen whatever language the app
+  /// was painting in. The drawer's three headings were the visible half of it.
+  /// [context] is kept so the call sites read the same.
+  String label(BuildContext context) => isArabic ? labelAr : labelEn;
 }
 
 /// One row of the drawer.

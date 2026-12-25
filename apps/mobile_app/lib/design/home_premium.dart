@@ -53,15 +53,23 @@ import '../charts_screen.dart';
 import '../tools_screen.dart';
 import '../app_identity.dart';
 
-/// The screens that have not moved to the new design yet keep the reading
-/// direction they were built in, so nothing half-migrated ships.
+/// The screens that have not moved to the new design yet follow the language he
+/// chose, like every other screen.
+///
+/// This used to hand them a fixed right-to-left box, on the reasoning that they
+/// were built in that direction. Their words are already bilingual through
+/// `tr()`, so the fixed box printed English inside a mirrored layout: a reader
+/// who chose English got an Arabic-shaped screen with English words in it. The
+/// direction belongs to the language, and the language is his choice.
 class _Legacy extends StatelessWidget {
   const _Legacy(this.child);
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      Directionality(textDirection: TextDirection.rtl, child: child);
+  Widget build(BuildContext context) => Directionality(
+    textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+    child: child,
+  );
 }
 
 /// Every module the app plans to carry, built or not. The denominator of the
