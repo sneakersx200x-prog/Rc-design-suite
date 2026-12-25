@@ -576,7 +576,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl 4-2-1-2-ج, ص.4-10: the percentage floor on the actual concrete
+/// cl 4-2-1-2-4-ج, ص.4-10: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
@@ -607,7 +607,7 @@ double beamConcreteAreaMm2({
   return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
 }
 
-/// The minimum steel of cl 4-2-1-2-ج, all three parts of it, kept separate
+/// The minimum steel of cl 4-2-1-2-4-ج, all three parts of it, kept separate
 /// so that a test can say which part it is checking:
 ///
 ///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
@@ -763,7 +763,7 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
-  /// cl 4-2-1-2-ج: which steel the beam is, because the percentage floor is
+  /// cl 4-2-1-2-4-ج: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
   /// caller not having said, and then the mild figure stands in and the note
   /// says so.
@@ -807,7 +807,7 @@ BeamResult designBeam({
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
 
-  // cl 4-2-1-2-ج, all three parts of it. asMinFor is the floor for a given
+  // cl 4-2-1-2-4-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
   BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(

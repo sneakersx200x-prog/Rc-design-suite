@@ -175,14 +175,20 @@
 #   column strip's.
 6-8-2-2
 6-8-2-2-1
-# CORRECTED 2026-12-24, the same day: this entry used to register 4-2-1-2-4 from
-#   printed p.4-2. That number is not printed. The items on p.4-2 belong to
-#   4-2-1-1, whose heading is on p.4-1 and whose numbered items run ١ to ١١
-#   across pp.4-1 to 4-4; 4-2-1-2 does not start until p.4-4 and has lettered
-#   sub-clauses only. The item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses
-#   must satisfy the cracking limit state, pointing at cl 2-4-3 - and it says
-#   nothing about minimum steel, which is why the torsion note that cited it for
-#   minimum steel had the number removed rather than replaced with a guess.
+# CORRECTED 2026-12-24, and amended 2026-12-25: this entry used to register
+#   4-2-1-2-4 from printed p.4-2. The page was wrong. The items on p.4-2 belong
+#   to 4-2-1-1, whose heading is on p.4-1 and whose numbered items run ١ to ١١
+#   across pp.4-1 to 4-4; 4-2-1-2 does not start until p.4-4. The item ٤ on
+#   p.4-2 is 4-2-1-1-4 - design steel stresses must satisfy the cracking limit
+#   state, pointing at cl 2-4-3 - and it says nothing about minimum steel, which
+#   is why the torsion note that cited it for minimum steel had the number
+#   removed rather than replaced with a guess.
+#   The first correction went one step too far and said the number is not
+#   printed at all. The entry further down, read on p.4-5 on 2026-12-25, has the
+#   headings printing five groups with the letter last, and the register carries
+#   4-2-1-2-4 verified on that reading. That sentence was dropped rather than
+#   left standing against the register's own entry. The app cites the heading's
+#   form; the body of the print shortens the same clause to 4-2-1-2-ج on p.4-5.
 4-2-1-1-4
 # verified - read on printed p.4-64 (PDF 144, footer «صفحة رقم: ٤-٦٤») at 600
 #   dpi, 2026-12-24: 4-3-1-3 is «نسبة البحر الخالص إلى العمق الكلي ما لم يتم حساب
