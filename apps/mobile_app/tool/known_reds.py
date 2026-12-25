@@ -142,7 +142,9 @@ def main():
         print('  The list only shrinks. Delete the line.')
     if unknown or stale:
         return 1
-    print('known reds: %d red(s), every one named and owned' % len(failed))
+    n_listed = sum(len(v) for v in known.values())
+    print('known reds: %d red(s) in the suite, %d line(s) in tool/known_reds.tsv, '
+          'every one named and owned' % (len(failed), n_listed))
     return 0
 
 
