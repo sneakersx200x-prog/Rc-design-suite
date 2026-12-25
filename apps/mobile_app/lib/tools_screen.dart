@@ -143,6 +143,19 @@ List<_Group> _toolGroups() => [
           ),
         ],
       ),
+      // The frame is a tool of its own and gets its own door: it was a tab
+      // inside the influence lines, so a reader looking for a frame in the
+      // tools found beams and trusses and said there was no frame.
+      ToolEntry(
+        id: 'frame',
+        title: 'Frame',
+        subtitle: 'Joints and members, loads on both, N, Q, M and a member line',
+        glyph: GlyphKind.analysis,
+        icon: Icons.grid_on,
+        accent: 'other',
+        source: SourceRef.method(tr('direct stiffness')),
+        open: (_) => const InfluenceScreen(initialTab: 2),
+      ),
     ],
   ),
   _Group(
@@ -499,10 +512,14 @@ class _ToolsFooter extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              tr(
-                'Two tools: the analysis and the influence lines. Every other '
-                'screen in the app keeps the way in it already had from the '
-                'home page.',
+              // The count is read off the list, not typed: it said "Two
+              // tools" after the frame got its own door.
+              trf(
+                '{0} tools. Every other screen in the app keeps the way in it '
+                'already had from the home page.',
+                [
+                  '${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}',
+                ],
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',

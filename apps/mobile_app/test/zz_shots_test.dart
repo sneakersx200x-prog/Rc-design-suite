@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/force_line_screen.dart';
+import 'package:astruct/tools_screen.dart';
 import 'package:astruct/influence/influence_screen.dart';
 
 import 'app_frame.dart';
@@ -89,5 +90,11 @@ void main() {
     await t.pumpWidget(appFrame(const ForceLineScreen()));
     await t.pump(const Duration(seconds: 2));
     await shoot(t, 'zz_force_header', height: 2400);
+  });
+
+  testWidgets('the tools section with the frame door', (t) async {
+    await t.pumpWidget(appFrame(const ToolsScreen()));
+    await t.pump(const Duration(seconds: 1));
+    await shoot(t, 'zz_tools_frame_door', height: 2000);
   });
 }

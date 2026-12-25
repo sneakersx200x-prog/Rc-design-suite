@@ -47,6 +47,11 @@ class InfluenceScreen extends StatefulWidget {
   /// test; the user changes all of it on screen.
   final double? initialPosition;
   final double? initialSpan;
+
+  /// The tab the screen opens on: 0 beams, 1 trusses, 2 frame, 3 building
+  /// frame, 4 hall frame. The Tools section has a door straight to the frame,
+  /// because a reader who wants a frame should not have to guess that it is a
+  /// tab inside the influence lines.
   final int initialTab;
   final int initialPattern;
 
@@ -61,7 +66,7 @@ class InfluenceScreen extends StatefulWidget {
 }
 
 class _InfluenceScreenState extends State<InfluenceScreen> {
-  int _tab = 0; // 0 beam, 1 truss
+  late int _tab = widget.initialTab; // 0 beam, 1 truss, 2 frame
   int _pattern = 0; // 0 simple, 1 cantilever, 2..4 continuous, 5 fixed-fixed
   LoadKind _kind = LoadKind.point;
   double _span = 6.0;
