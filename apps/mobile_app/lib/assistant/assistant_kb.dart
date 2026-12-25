@@ -12,6 +12,7 @@
 // his beam.
 
 import '../beam_guide.dart';
+import '../guide_numbers.dart' show GuideNumber;
 import '../column_guide.dart';
 import '../footing_guide.dart';
 import '../slab_guide.dart';
@@ -41,6 +42,7 @@ class KbEntry {
     this.note,
     required this.clauses,
     required this.status,
+    this.numbers = const [],
   });
 
   /// The element, in the guide's own key: beams, columns, footings, pile caps,
@@ -67,6 +69,11 @@ class KbEntry {
   final String? note;
 
   final List<KbClause> clauses;
+
+  /// The numbers this step prints, each with the guide's own label for it.
+  /// This is where a symbol earns its Arabic: `q_u` is not explained by a
+  /// dictionary the assistant wrote, it is labelled by the step that uses it.
+  final List<GuideNumber> numbers;
 
   /// The guide's own status word (`inApp`, `partial`, `assumption`, …). Kept as
   /// a string so the assistant never grows its own vocabulary for it.
@@ -110,45 +117,103 @@ Iterable<_Step> _stepsOf(String module) sync* {
   switch (module) {
     case 'beams':
       for (final s in beamGuideSteps) {
-        yield _Step(s.id, s.n, s.title, s.check, s.cell, s.note, [
-          for (final c in s.clauses) _Ref(c.ref, c.page),
-        ], s.status.name);
+        yield _Step(
+          s.id,
+          s.n,
+          s.title,
+          s.check,
+          s.cell,
+          s.note,
+          [for (final c in s.clauses) _Ref(c.ref, c.page)],
+          s.status.name,
+          s.numbers,
+        );
       }
     case 'columns':
       for (final s in columnGuideSteps) {
-        yield _Step(s.id, s.n, s.title, s.check, s.cell, s.note, [
-          for (final c in s.clauses) _Ref(c.ref, c.page),
-        ], s.status.name);
+        yield _Step(
+          s.id,
+          s.n,
+          s.title,
+          s.check,
+          s.cell,
+          s.note,
+          [for (final c in s.clauses) _Ref(c.ref, c.page)],
+          s.status.name,
+          s.numbers,
+        );
       }
     case 'footings':
       for (final s in footingGuideSteps) {
-        yield _Step(s.id, s.n, s.title, s.check, s.cell, s.note, [
-          for (final c in s.clauses) _Ref(c.ref, c.page),
-        ], s.status.name);
+        yield _Step(
+          s.id,
+          s.n,
+          s.title,
+          s.check,
+          s.cell,
+          s.note,
+          [for (final c in s.clauses) _Ref(c.ref, c.page)],
+          s.status.name,
+          s.numbers,
+        );
       }
     case 'pile caps':
       for (final s in capGuideSteps) {
-        yield _Step(s.id, s.n, s.title, s.check, s.cell, s.note, [
-          for (final c in s.clauses) _Ref(c.ref, c.page),
-        ], s.status.name);
+        yield _Step(
+          s.id,
+          s.n,
+          s.title,
+          s.check,
+          s.cell,
+          s.note,
+          [for (final c in s.clauses) _Ref(c.ref, c.page)],
+          s.status.name,
+          s.numbers,
+        );
       }
     case 'slabs':
       for (final s in slabGuideSteps) {
-        yield _Step(s.id, s.n, s.title, s.check, s.cell, s.note, [
-          for (final c in s.clauses) _Ref(c.ref, c.page),
-        ], s.status.name);
+        yield _Step(
+          s.id,
+          s.n,
+          s.title,
+          s.check,
+          s.cell,
+          s.note,
+          [for (final c in s.clauses) _Ref(c.ref, c.page)],
+          s.status.name,
+          s.numbers,
+        );
       }
     case 'stairs':
       for (final s in stairGuideSteps) {
-        yield _Step(s.id, s.n, s.title, s.check, s.cell, s.note, [
-          for (final c in s.clauses) _Ref(c.ref, c.page),
-        ], s.status.name);
+        yield _Step(
+          s.id,
+          s.n,
+          s.title,
+          s.check,
+          s.cell,
+          s.note,
+          [for (final c in s.clauses) _Ref(c.ref, c.page)],
+          s.status.name,
+          // The stair guide carries no numbers list; a step with none shows no
+          // legend rather than an empty heading.
+          const [],
+        );
       }
     case 'walls':
       for (final s in wallGuideSteps) {
-        yield _Step(s.id, s.n, s.title, s.check, s.cell, s.note, [
-          for (final c in s.clauses) _Ref(c.ref, c.page),
-        ], s.status.name);
+        yield _Step(
+          s.id,
+          s.n,
+          s.title,
+          s.check,
+          s.cell,
+          s.note,
+          [for (final c in s.clauses) _Ref(c.ref, c.page)],
+          s.status.name,
+          s.numbers,
+        );
       }
   }
 }
@@ -163,11 +228,13 @@ class _Step {
     this.note,
     this.clauses,
     this.status,
+    this.numbers,
   );
   final String id, n, title, check;
   final String? cell, note;
   final List<_Ref> clauses;
   final String status;
+  final List<GuideNumber> numbers;
 }
 
 class _Ref {

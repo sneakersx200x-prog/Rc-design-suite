@@ -2991,8 +2991,7 @@ const Map<String, String> _ar = {
   'No column is designed yet: this project has no spans or no storeys. Set the plan and the floors, and every grid point brings its column here.': 'مفيش عمود متصمم لسه: المشروع ده ملوش بحور ولا أدوار. حدد المسقط والأدوار، وكل نقطة في الشبكة هتجيب عمودها هنا.',
   'Concrete structures design': 'تصميم المنشآت الخرسانية',
   'Start a design': 'ابدأ تصميم',
-  'Runs offline · the arithmetic is inside the app':
-      'بيشتغل أوفلاين · الحسابات جوه البرنامج',
+  'The arithmetic is inside the app': 'الحسابات جوه البرنامج',
   'Founding depth m': 'عمق التأسيس m',
   'Df': 'Df',
   'the founding depth from the drawings': 'عمق التأسيس من الرسومات',

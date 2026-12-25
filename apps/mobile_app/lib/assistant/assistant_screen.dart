@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../design/sheet_scaffold.dart';
+import '../guide_numbers.dart' show GuideNumber;
 import '../guide_steps.dart' show guideText, plain;
 import 'assistant_kb.dart';
 import 'assistant_search.dart';
@@ -104,10 +105,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final answer = _answer;
     return SheetScaffold(
       title: t('Assistant', 'المساعد الهندسي'),
-      subtitle: t(
-        'ASSISTANT / THE GUIDES, OFFLINE',
-        'المساعد / الجايدات، بدون نت',
-      ),
+      // No "offline" in the interface: he reads the word as a limitation, and
+      // the assistant answers from the guides whether or not there is a network.
+      subtitle: t('ASSISTANT / THE GUIDES', 'المساعد / الجايدات'),
       // Nothing here is graded, so the bar carries no verdict.
       tabs: const [],
       tabIndex: 0,
@@ -319,13 +319,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 // the app already solved in one place.
                 child: guideText(
                   plain(e.title),
-                  style(12, scheme.onSurface, weight: FontWeight.w700),
+                  style(13, scheme.onSurface, weight: FontWeight.w700),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 5),
-          guideText(plain(e.check), style(11, scheme.onSurface)),
+          guideText(plain(e.check), style(12.5, scheme.onSurface)),
           if (e.cell != null)
             Padding(
               padding: const EdgeInsets.only(top: 3),
@@ -334,10 +334,22 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 style(9.5, muted),
               ),
             ),
+          // The note is the guide's own paragraph and it is not edited here.
+          // It is set as its sentences, one under the other, because a wall of
+          // 10 px Arabic is where a word like «مالهاش» gets read as two.
           if (e.note != null)
             Padding(
-              padding: const EdgeInsets.only(top: 5),
-              child: guideText(plain(e.note!), style(10.5, muted)),
+              padding: const EdgeInsets.only(top: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final line in _sentences(plain(e.note!)))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: guideText(line, style(12, muted)),
+                    ),
+                ],
+              ),
             ),
           if (clause != null)
             Padding(
@@ -361,6 +373,28 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 style(10, muted),
               ),
             ),
+          if (e.numbers.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 7),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t('THE SYMBOLS IN THIS STEP', 'الرموز في الخطوة دي'),
+                    style: style(9, muted, weight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 3),
+                  for (final n in _labelled(e.numbers))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: guideText(
+                        '${n.value} — ${n.label}',
+                        style(11, scheme.onSurface),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           if (e.id.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 3),
@@ -370,4 +404,29 @@ class _AssistantScreenState extends State<AssistantScreen> {
       ),
     );
   }
+}
+
+/// The guide's note as its sentences. Nothing is reworded and nothing is
+/// dropped: the same characters, broken where the writer broke them, because a
+/// long line of small Arabic is where a word gets read as two.
+List<String> _sentences(String text) => text
+    .split(RegExp(r'\n+'))
+    .expand((p) => p.split(RegExp(r'(?<=[.؟!])\s+')))
+    .map((s) => s.trim())
+    .where((s) => s.isNotEmpty)
+    .toList(growable: false);
+
+/// The numbers a step prints, each with the guide's label for it, one row per
+/// symbol. A symbol the guides never labelled is left out rather than explained
+/// by a guess: a wrong meaning beside a symbol is worse than no meaning.
+List<GuideNumber> _labelled(List<GuideNumber> numbers) {
+  final seen = <String>{};
+  final out = <GuideNumber>[];
+  for (final n in numbers) {
+    if (n.label.trim().isEmpty) continue;
+    if (n.value.trim().isEmpty) continue;
+    if (!seen.add(n.value.trim())) continue;
+    out.add(n);
+  }
+  return out;
 }
