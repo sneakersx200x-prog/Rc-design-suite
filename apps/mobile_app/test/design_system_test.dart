@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/design/tokens.dart' show SheetPalette;
 
 // The design system's own contract. The palette values are the brief's, so a
 // change to one of them is a change to the identity and has to be deliberate.
@@ -30,10 +31,10 @@ void main() {
     expect(p.surface, const Color(0xFF141413));
     expect(p.surfaceAlt, const Color(0xFF0D0D0C));
     expect(p.textPrimary, const Color(0xFFFFFFFF));
-    expect(p.textSecondary, const Color(0xFF9C9C9C));
+    expect(p.textSecondary, const Color(0xFFA6BFD8));
     expect(p.brand, const Color(0xFFF2F2EE));
     expect(p.accent, const Color(0xFFF2F2EE));
-    expect(p.border, const Color(0xFF2A2A26));
+    expect(p.border, const Color(0xFF274158));
   });
 
   test(
@@ -65,6 +66,18 @@ void main() {
       }
     },
   );
+
+  test('secondary ink remains blue and readable on each sheet', () {
+    for (final p in [SheetPalette.light, SheetPalette.dark, SheetPalette.cad]) {
+      for (final ink in [p.muted, p.mutedDeep, p.label]) {
+        expect(ink.b - ink.r, greaterThan(0.1));
+        final a = ink.computeLuminance(), b = p.card.computeLuminance();
+        final ratio = a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05);
+        expect(ratio, greaterThanOrEqualTo(4.5));
+      }
+      expect(p.hairline.b - p.hairline.r, greaterThan(0.1));
+    }
+  });
 
   test('every numeric style carries tabular figures', () {
     for (final p in [Palette.light, Palette.dark]) {
