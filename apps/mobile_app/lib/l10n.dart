@@ -1505,6 +1505,9 @@ const Map<String, String> _ar = {
   'TAP A BAY FOR THE STAIR': 'اضغط باكية للسلم',
   'LOCAL': 'محلي',
   '{0} COLUMNS': 'الأعمدة {0}',
+  'WHAT EACH COLUMN CARRIES': 'حمل كل عمود',
+  '{0} floors × {1} kN, so {2} kN at the base':
+      'عدد الأدوار {0} × {1} كيلونيوتن، والحمل عند القاعدة {2} كيلونيوتن',
   '{0} FOOTINGS': 'القواعد {0}',
   '{0} CHECKS': 'الفحوص {0}',
   '{0} storeys': '{0} أدوار',

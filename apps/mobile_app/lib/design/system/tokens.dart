@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../tokens.dart';
+import '../dashboard_palette.dart';
 
 // Astruct's design system: the single source of colour, type, spacing, radius
 // and elevation for every screen.
@@ -10,9 +10,8 @@ import '../tokens.dart';
 // only ever used where a check itself says pass. The engineering screens keep
 // their own drawing colours, because a section drawing is not a card.
 //
-// The existing MColors file stays as it is while the screens are moved over one
-// at a time. Nothing here changes a number on a card: this layer decides how a
-// value is drawn, never what it is.
+// Both theme adapters read the same neutral colours. Nothing here changes a
+// number on a card: this layer decides how a value is drawn, never what it is.
 
 @immutable
 class Palette {
@@ -50,38 +49,34 @@ class Palette {
   final Brightness brightness;
 
   static const light = Palette(
-    background: Color(0xFFF4F6F9),
-    surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFEDF1F5),
-    textPrimary: Color(0xFF172436),
-    textSecondary: Color(0xFF66758A),
-    brand: Color(0xFF2457A6),
-    accent: Color(0xFF19A7A0),
-    border: Color(0xFFE2E8F0),
-    success: Color(0xFF2E7D5B),
-    warning: Color(0xFFB26A00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF2457A6),
+    background: DeckLight.background,
+    surface: DeckLight.surface,
+    surfaceAlt: DeckLight.surfaceAlt,
+    textPrimary: DeckLight.text,
+    textSecondary: DeckLight.muted,
+    brand: DeckLight.text,
+    accent: DeckLight.text,
+    border: DeckLight.border,
+    success: DeckLight.green,
+    warning: DeckLight.amber,
+    error: DeckLight.rose,
+    info: DeckLight.blue,
     brightness: Brightness.light,
   );
 
-  /// The dark palette is the black sheet, and it names its values through
-  /// [MColors] rather than repeating them: the same screen read two palettes
-  /// and came out navy in one and black in the other. This one is the alias -
-  /// black ground, one step up for surfaces, and the accent for what is chosen.
   static const dark = Palette(
-    background: MColors.black,
-    surface: MColors.surfaceDeepAlt,
-    surfaceAlt: MColors.surfaceDeep,
-    textPrimary: Color(0xFFFFFFFF),
-    textSecondary: MColors.mutedSheet,
-    brand: MColors.selection,
-    accent: MColors.selection,
-    border: MColors.borderDeep,
-    success: Color(0xFF4CAF87),
-    warning: Color(0xFFE0A44A),
-    error: Color(0xFFE5645B),
-    info: MColors.selection,
+    background: DeckDark.background,
+    surface: DeckDark.surface,
+    surfaceAlt: DeckDark.surfaceAlt,
+    textPrimary: DeckDark.text,
+    textSecondary: DeckDark.muted,
+    brand: DeckDark.text,
+    accent: DeckDark.text,
+    border: DeckDark.border,
+    success: DeckLight.green,
+    warning: DeckLight.amber,
+    error: DeckLight.rose,
+    info: DeckLight.blue,
     brightness: Brightness.dark,
   );
 
@@ -229,9 +224,9 @@ ThemeData buildAstructTheme(Brightness brightness) {
   final scheme = ColorScheme(
     brightness: brightness,
     primary: p.brand,
-    onPrimary: brightness == Brightness.dark ? p.background : Colors.white,
+    onPrimary: p.onBrand,
     secondary: p.accent,
-    onSecondary: brightness == Brightness.dark ? p.background : Colors.white,
+    onSecondary: p.onBrand,
     error: p.error,
     onError: Colors.white,
     surface: p.surface,

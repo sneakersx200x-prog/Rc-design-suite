@@ -78,8 +78,10 @@ class HomeProjectPlan extends StatelessWidget {
     var doc = PlanDoc.empty;
     final state = AppState.instance;
     final model = state.model;
-    final hasGrid =
-        project.has('model', 'xSpans') && project.has('model', 'ySpans');
+    final hasGrid = ['xSpans', 'ySpans'].every((axis) {
+      final spans = project.numbers('model', axis, const []);
+      return spans.isNotEmpty && spans.every((s) => s.isFinite && s > 0);
+    });
     if (hasGrid) {
       final xs = model.xLines, ys = model.yLines;
       for (final y in ys) {

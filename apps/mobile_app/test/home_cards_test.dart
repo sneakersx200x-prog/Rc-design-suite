@@ -12,12 +12,7 @@ import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 
-// The home cards, held to what a card is for: a title you can read. Three and
-// four to a row broke words in half ("Com bine d foo ting"), and a card whose
-// title cannot be read is not a card.
-//
-// The numbers are the test: two cards to a row, each half the page less the gap,
-// and no title taller than two lines.
+// The user's four-card grid remains measurable at 360 logical pixels.
 
 const List<String> _ids = [
   'tools',
@@ -33,6 +28,7 @@ const List<String> _ids = [
   'aggregate',
   'building',
   'combined-footing',
+  'ribbed',
 ];
 
 Future<void> _fonts() async {
@@ -87,56 +83,32 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('two cards to a row, each half the page less the gap', (
-    tester,
-  ) async {
+  testWidgets('four cards to a row at 360 logical pixels', (tester) async {
     await open(tester);
-    // The page's own padding is 22 a side and the gap between cards is 12.
-    final content =
-        tester.view.physicalSize.width / tester.view.devicePixelRatio - 44;
-    final half = (content - 12) / 2;
-    expect(half, closeTo(152, 1e-9));
-
+    const columns = 4;
+    const margin = 14.0;
+    const gap = 8.0;
+    const content = 360 - 2 * margin;
+    const width = (content - 3 * gap) / columns;
+    expect(width, 77.0);
+    final rows = <double, List<Rect>>{};
     for (final id in _ids) {
       final card = find.byKey(ValueKey('home-page-$id'));
-      expect(card, findsOneWidget, reason: 'the $id card is on the page');
-      expect(
-        tester.getSize(card).width,
-        closeTo(half, 0.5),
-        reason: '$id is half the page less the gap',
-      );
-    }
-
-    // Two to a row: the cards pair up on the same top edge, and the pair covers
-    // the page between them.
-    final boxes = [
-      for (final id in _ids)
-        tester.getRect(find.byKey(ValueKey('home-page-$id'))),
-    ];
-    final rows = <double, List<Rect>>{};
-    for (final b in boxes) {
-      rows.putIfAbsent(b.top, () => []).add(b);
+      expect(card, findsOneWidget, reason: id);
+      final box = tester.getRect(card);
+      expect(box.width, closeTo(width, 0.5), reason: id);
+      rows.putIfAbsent(box.top, () => []).add(box);
     }
     for (final row in rows.values) {
-      // Two to a row, and the last row holds one when the count is odd: an
-      // eleventh card is a card, not a reason to stop measuring the grid.
-      expect(
-        row.length,
-        lessThanOrEqualTo(2),
-        reason: 'a row of ${row.length} cards',
-      );
+      expect(row.length, lessThanOrEqualTo(columns));
       row.sort((a, b) => a.left.compareTo(b.left));
-      expect(row.first.left, closeTo(22, 0.5));
-      if (row.length == 2) {
-        expect(row[1].left - row[0].right, closeTo(12, 0.5));
-        expect(row.last.right, closeTo(content + 22, 0.5));
+      expect(row.first.left, closeTo(margin, 0.5));
+      for (var i = 1; i < row.length; i++) {
+        expect(row[i].left - row[i - 1].right, closeTo(gap, 0.5));
       }
     }
-    expect(
-      rows,
-      hasLength((_ids.length / 2).ceil()),
-      reason: '${_ids.length} cards, two to a row',
-    );
+    expect(rows.values.first, hasLength(columns));
+    expect(rows, hasLength((_ids.length / columns).ceil()));
   });
 
   testWidgets('no card title is taller than two lines', (tester) async {

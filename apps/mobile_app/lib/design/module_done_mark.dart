@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
+import 'dashboard_palette.dart';
 import 'module_state.dart';
 import 'tokens.dart';
 
@@ -13,18 +14,9 @@ class ModuleDoneMark extends StatelessWidget {
   final ModuleState state;
   final double size;
 
-  /// Red for a module nobody has started.
-  static Color redFor(BuildContext context) =>
-      context.palette.ground.computeLuminance() < 0.2
-      ? const Color(0xFFF07167)
-      : const Color(0xFFB3261E);
-
-  /// The green a mark needs: readable on both stocks. Measured on the light
-  /// page #F6F6F4 and the dark one #09090B.
-  static Color greenFor(BuildContext context) =>
-      context.palette.ground.computeLuminance() < 0.2
-      ? const Color(0xFF57D68D)
-      : const Color(0xFF1B7F45);
+  /// The mark keeps the same deck ink on paper and dark ground.
+  static Color redFor(BuildContext context) => DeckLight.rose;
+  static Color greenFor(BuildContext context) => DeckLight.green;
 
   @override
   Widget build(BuildContext context) {

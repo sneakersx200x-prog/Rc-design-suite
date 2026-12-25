@@ -21,10 +21,9 @@ import 'module_done_mark.dart';
 import 'module_drawer.dart';
 import 'module_state.dart';
 import 'home_project_plan.dart';
-import 'modules_page.dart' show glyphOf;
 import '../climate_project.dart';
 import '../climate_tables.dart';
-import 'module_glyphs.dart';
+import 'home_line_icon.dart';
 import '../loads_screen.dart';
 import '../seismic_screen.dart';
 import '../wind_screen.dart';
@@ -82,11 +81,9 @@ class _HomePremiumState extends State<HomePremium> {
         e.id,
         e.title,
         e.blurb,
-        glyphOf(e.id),
         e.built ? _Engine.ownEngine : _Engine.none,
         e.builder,
         e.state,
-        e.ink,
       ),
   ];
 
@@ -100,9 +97,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-tools'),
       title: tr('Tools'),
       subtitle: tr('Analysis, loads, checks, charts'),
-      icon: Icons.calculate_outlined,
-      glyph: GlyphKind.tools,
-      accent: MColors.blue500,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const ToolsScreen())),
@@ -111,7 +105,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-loads'),
       title: tr('Loads'),
       subtitle: tr('Areal loads, computed'),
-      icon: Icons.calculate_outlined,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const LoadsScreen())),
@@ -123,7 +116,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-wind'),
       title: tr('Wind'),
       subtitle: tr('V to q to the pressure'),
-      icon: Icons.air,
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const WindScreen())),
     ),
@@ -133,7 +125,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-seismic'),
       title: tr('Seismic'),
       subtitle: tr('Zone to the base shear'),
-      icon: Icons.vibration,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const SeismicScreen())),
@@ -142,9 +133,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-slabs'),
       title: tr('Slabs'),
       subtitle: tr('Panel by panel'),
-      icon: Icons.dashboard_customize_outlined,
-      glyph: GlyphKind.slab,
-      accent: MColors.element('slab', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const SlabScreen())),
     ),
@@ -152,9 +140,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-bars'),
       title: tr('Bars'),
       subtitle: tr('A schedule per element'),
-      icon: Icons.table_rows_outlined,
-      glyph: GlyphKind.schedule,
-      accent: MColors.element('schedule', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const BarSchedulesScreen())),
@@ -163,7 +148,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-inputs'),
       title: tr('Inputs'),
       subtitle: tr('Cover and fire'),
-      icon: Icons.tune_outlined,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const InputsScreen())),
@@ -172,9 +156,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-model'),
       title: tr('Model'),
       subtitle: tr('Grid, columns, floors'),
-      icon: Icons.grid_on_outlined,
-      glyph: GlyphKind.column,
-      accent: MColors.element('column', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const PlanScreen())),
     ),
@@ -182,8 +163,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-charts'),
       title: tr('Charts'),
       subtitle: tr('Interaction, live'),
-      icon: Icons.show_chart,
-      glyph: GlyphKind.analysis,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const ChartsScreen())),
@@ -192,7 +171,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-geotech'),
       title: tr('Geotech'),
       subtitle: tr('Boreholes, piles'),
-      icon: Icons.terrain_outlined,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const GeotechScreen())),
@@ -201,7 +179,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-aggregate'),
       title: tr('Aggregate'),
       subtitle: tr('Size, type, clear spacing'),
-      icon: Icons.grain_outlined,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const AggregateScreen())),
@@ -210,7 +187,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-building'),
       title: tr('Building'),
       subtitle: tr('Elevation, floors, loads'),
-      icon: Icons.apartment_outlined,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const BuildingScreen())),
@@ -219,9 +195,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-combined-footing'),
       title: tr('Combined footing'),
       subtitle: tr('Two columns, one base'),
-      icon: Icons.crop_landscape_outlined,
-      glyph: GlyphKind.footing,
-      accent: MColors.element('combined', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const CombinedFootingScreen())),
@@ -232,9 +205,6 @@ class _HomePremiumState extends State<HomePremium> {
       key: const ValueKey('home-page-ribbed'),
       title: tr('Hollow block'),
       subtitle: tr('Ribbed slab, 6-2-2'),
-      icon: Icons.grid_on_outlined,
-      glyph: GlyphKind.slab,
-      accent: MColors.element('slab', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const RibbedScreen())),
@@ -709,19 +679,27 @@ class _ProjectCard extends StatelessWidget {
                   ),
                   if (modified != null) ...[
                     const SizedBox(height: 3),
-                    Text(
-                      trf('Last edited {0}', [
-                        '${modified.year}-'
-                            '${modified.month.toString().padLeft(2, '0')}-'
-                            '${modified.day.toString().padLeft(2, '0')}',
-                      ]),
-                      style: TextStyle(fontSize: 10, color: p.muted),
+                    Wrap(
+                      spacing: 3,
+                      children: [
+                        Text(
+                          trf('Last edited {0}', ['']).trim(),
+                          style: TextStyle(fontSize: 10, color: p.muted),
+                        ),
+                        Text(
+                          '${modified.year}-'
+                          '${modified.month.toString().padLeft(2, '0')}-'
+                          '${modified.day.toString().padLeft(2, '0')}',
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(fontSize: 10, color: p.muted),
+                        ),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 7),
                   Row(
                     children: [
-                      Icon(Icons.view_in_ar_outlined, size: 15, color: p.brand),
+                      HomeLineIcon(DeckIconKind.cube, ink: p.ink, size: 17),
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
@@ -754,7 +732,7 @@ class _ProjectCard extends StatelessWidget {
     );
     return Material(
       color: p.card,
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -805,35 +783,53 @@ class _HomeButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool filled;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 44,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(
-          color: filled ? p.brand : null,
-          borderRadius: BorderRadius.circular(12),
-          border: filled ? null : Border.all(color: p.hairline),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: filled ? p.ground : p.ink,
-          ),
+    final style = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      ),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      textStyle: const WidgetStatePropertyAll(
+        TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
         ),
       ),
+      elevation: const WidgetStatePropertyAll(0),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (state) => state.contains(WidgetState.disabled)
+            ? p.fill
+            : (filled ? p.ink : p.card),
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (state) => state.contains(WidgetState.disabled)
+            ? p.muted
+            : (filled ? p.ground : p.ink),
+      ),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (state) =>
+            state.contains(WidgetState.pressed) ||
+                state.contains(WidgetState.focused)
+            ? (filled ? p.ground : p.ink).withValues(alpha: 0.13)
+            : Colors.transparent,
+      ),
+      side: WidgetStatePropertyAll(
+        BorderSide(color: filled ? Colors.transparent : p.hairline),
+      ),
     );
+    return filled
+        ? FilledButton(onPressed: onTap, style: style, child: Text(label))
+        : OutlinedButton(onPressed: onTap, style: style, child: Text(label));
   }
 }
 
@@ -937,11 +933,9 @@ class _Module {
     this.id,
     this.title,
     this.subtitle,
-    this.glyph,
     this.engine,
     this.builder,
     this.state,
-    this.ink,
   );
 
   /// A name the code and the tests hold, separate from the title he reads.
@@ -952,13 +946,11 @@ class _Module {
   /// whether he can open it.
   final String id;
   final String title, subtitle;
-  final GlyphKind glyph;
   final _Engine engine;
   final WidgetBuilder? builder;
 
   /// The module's own state, from the catalogue.
   final ModuleState state;
-  final Color ink;
 
   bool get built => engine != _Engine.none;
   String get status => switch (engine) {
@@ -966,29 +958,6 @@ class _Module {
     _Engine.ownEngine => 'OWN ENGINE',
     _Engine.none => 'NOT AVAILABLE',
   };
-}
-
-/// Use the original catalogue hue, raising saturation on this page only.
-/// Truly neutral tokens have no hue to keep, so they use the app's blue ink.
-Color homeCatalogueInk(Color ink, SheetPalette palette) {
-  final original = HSLColor.fromColor(ink);
-  var hsl = original.saturation < 0.025
-      ? HSLColor.fromColor(palette.brand).withLightness(original.lightness)
-      : original;
-  hsl = hsl.withSaturation((hsl.saturation + 0.20).clamp(0.40, 1.0));
-  final ground = palette.card.computeLuminance();
-  var colour = hsl.toColor();
-  while (true) {
-    final body = colour.computeLuminance();
-    final contrast = body > ground
-        ? (body + 0.05) / (ground + 0.05)
-        : (ground + 0.05) / (body + 0.05);
-    if (contrast >= 4.5) return colour;
-    hsl = hsl.withLightness(
-      (hsl.lightness + (ground < 0.2 ? 0.02 : -0.02)).clamp(0.0, 1.0),
-    );
-    colour = hsl.toColor();
-  }
 }
 
 class _HomeGrid extends StatelessWidget {
@@ -1039,7 +1008,7 @@ class _HomeTileFace extends StatelessWidget {
       message: detail,
       child: Material(
         color: dim ? p.card.withValues(alpha: 0.65) : p.card,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -1090,29 +1059,30 @@ class _Tile extends StatelessWidget {
   final _Module module;
 
   @override
-  Widget build(BuildContext context) => _HomeTileFace(
-    title: tr(module.title),
-    detail: '${tr(module.subtitle)} · ${tr(module.status)}',
-    art: ModuleGlyph(
-      module.glyph,
+  Widget build(BuildContext context) {
+    final (icon, ink) = HomeLineIcon.forModule(module.id);
+    return _HomeTileFace(
+      title: tr(module.title),
+      detail: '${tr(module.subtitle)} · ${tr(module.status)}',
+      art: HomeLineIcon(
+        icon,
+        size: 40,
+        ink: module.built ? ink : ink.withValues(alpha: 0.60),
+      ),
+      mark: ModuleDoneMark(
+        key: ValueKey<String>('home-done-${module.id}'),
+        state: module.state,
+        size: 8,
+      ),
       dim: !module.built,
-      size: 44,
-      accent: homeCatalogueInk(module.ink, context.palette),
-      colourDrawing: true,
-    ),
-    mark: ModuleDoneMark(
-      key: ValueKey<String>('home-done-${module.id}'),
-      state: module.state,
-      size: 8,
-    ),
-    dim: !module.built,
-    onTap: module.built
-        ? () {
-            AppState.instance.startProjectIfNone(tr('Untitled project'));
-            Navigator.of(context).push(appRoute(module.builder!));
-          }
-        : null,
-  );
+      onTap: !module.built
+          ? null
+          : () {
+              AppState.instance.startProjectIfNone(tr('Untitled project'));
+              Navigator.of(context).push(appRoute(module.builder!));
+            },
+    );
+  }
 }
 
 /// What the two words on the tiles actually mean, in one place, so nobody has
@@ -1206,51 +1176,23 @@ class _NoticeStrip extends StatelessWidget {
 /// that compute rather than read, so they sit above his module grid.
 class _DesignPage extends StatelessWidget {
   const _DesignPage({
-    super.key,
+    required super.key,
     required this.title,
     required this.subtitle,
-    required this.icon,
     required this.onTap,
-    this.accent,
-    this.glyph,
   });
 
-  /// The element's colour, when this page is about an element. A tool page has
-  /// none and draws in the palette's own ink.
-  final Color? accent;
-
-  /// The drawing of the thing this page designs, when it designs an element.
-  /// The module grid above has drawn its marks since the splash; the page grid
-  /// beside it drew a Material icon, which is the vocabulary of a settings
-  /// menu. A tool page keeps its icon: a drawing of a load is not a load.
-  final GlyphKind? glyph;
   final String title, subtitle;
-  final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final id = (key as ValueKey<String>).value;
-    final original = switch (id) {
-      'home-page-loads' => ModuleInk.loads,
-      'home-page-wind' => ModuleInk.wind,
-      'home-page-seismic' => ModuleInk.seismic,
-      'home-page-inputs' => ModuleInk.inputs,
-      'home-page-charts' => ModuleInk.charts,
-      'home-page-geotech' => ModuleInk.geotech,
-      'home-page-aggregate' => ModuleInk.aggregate,
-      'home-page-building' => ModuleInk.building,
-      'home-page-combined-footing' => ModuleInk.combinedFooting,
-      'home-page-ribbed' => ModuleInk.ribbed,
-      _ => accent ?? ModuleInk.tools,
-    };
-    final ink = homeCatalogueInk(original, context.palette);
+    final id = (key as ValueKey<String>).value.substring('home-page-'.length);
+    final (kind, ink) = HomeLineIcon.forModule(id);
     return _HomeTileFace(
       title: title,
       detail: subtitle,
-      art: glyph == null
-          ? Icon(icon, size: 28, color: ink)
-          : ModuleGlyph(glyph!, size: 44, accent: ink, colourDrawing: true),
+      art: HomeLineIcon(kind, ink: ink, size: 36),
       onTap: onTap,
     );
   }
