@@ -158,8 +158,13 @@ class SchedulePdfReport {
             border: pw.Border.all(color: ReportShell.rule, width: 0.6),
             borderRadius: pw.BorderRadius.circular(2),
           ),
+          // Never an empty Text: an empty string makes the pdf library's bidi
+          // normaliser throw inside layout, the throw is swallowed, and the
+          // whole block silently disappears from a page that looks finished.
           child: pw.Text(
-            ReportShell.say(lang, schedule.note),
+            ReportShell.say(lang, schedule.note).isEmpty
+                ? ' '
+                : ReportShell.say(lang, schedule.note),
             style: f.t(7.4),
           ),
         ),
