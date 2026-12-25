@@ -13,6 +13,10 @@ import 'package:astruct/analysis/line_shapes.dart';
 import 'package:astruct/analysis/line_solver.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/force_line_screen.dart';
+import 'package:astruct/free_line_screen.dart';
+import 'package:astruct/tools_screen.dart';
+
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
@@ -60,7 +64,82 @@ Future<void> _pump(
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  testWidgets('a support can be changed, and a line with no load path says so',
+      (tester) async {
+    await _pump(tester, const ForceLineScreen());
+
+    /// Tap the support chip for [node] until it reads [word].
+    Future<void> setSupport(int node, String word) async {
+      for (var i = 0; i < 5; i++) {
+        final chip = find.byKey(ValueKey('support-node-$node'));
+        if (tester.widget<GestureDetector>(chip).child is Container) {
+          // read the label under the chip
+          final label = tester.widget<Text>(
+            find.descendant(of: chip, matching: find.byType(Text)),
+          );
+          if (label.data!.toLowerCase().contains(word.toLowerCase())) return;
+        }
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+      }
+    }
+
+    // A simple beam: pin and roller, PL/4 = 150 at midspan under 100 kN.
+    expect(find.textContaining('150.0'), findsWidgets);
+
+    // Both ends fixed: the same span, a different structure, PL/8 = 100.
+    await setSupport(0, 'Fixed');
+    await setSupport(1, 'Fixed');
+    expect(
+      find.textContaining('150.0 / 0.0'),
+      findsNothing,
+      reason: 'a fixed-fixed span does not carry PL/4 at midspan',
+    );
+
+    // And the check block does not claim a verdict: the formula it carries is
+    // written for a pin and a roller, and this is another structure. A
+    // disagreement here would be the formula's, reported as the engine's.
+    expect(find.textContaining('No closed form for this support arrangement'), findsWidgets);
+    expect(find.textContaining('DISAGREES'), findsNothing);
+    expect(find.textContaining('AGREES'), findsNothing);
+
+    // Both ends free: nothing resists the beam. The screen says so and prints
+    // no numbers at all.
+    await setSupport(0, 'Free');
+    await setSupport(1, 'Free');
+    expect(find.textContaining('Unstable'), findsWidgets);
+    expect(find.byKey(const ValueKey('panel-bmd')), findsNothing);
+    expect(find.byKey(const ValueKey('envelope-table')), findsNothing);
+  });
+
+  testWidgets('the screen opens from the Tools page', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      appFrame(const ToolsScreen(), brightness: Brightness.dark),
+    );
+    await tester.pumpAndSettle();
+    final link = find.byKey(const ValueKey('tools-link-internal-forces'));
+    expect(link, findsOneWidget, reason: 'no internal forces link on Tools');
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(ForceLineScreen), findsOneWidget);
+
+    // And the drawn line has its own door beside it.
+    final back = tester.state<NavigatorState>(find.byType(Navigator));
+    back.pop();
+    await tester.pumpAndSettle();
+    final draw = find.byKey(const ValueKey('tools-link-draw-a-line'));
+    expect(draw, findsOneWidget, reason: 'no draw-a-line link on Tools');
+    await tester.ensureVisible(draw);
+    await tester.pumpAndSettle();
+    await tester.tap(draw);
+    await tester.pumpAndSettle();
+    expect(find.byType(FreeLineScreen), findsOneWidget);
+  });
 
   testWidgets('the screen draws the reference case and states its numbers', (
     tester,
@@ -87,8 +166,10 @@ void main() {
     final after = tester.widget<Text>(find.textContaining('kN ·').first).data!;
     expect(after, isNot(before), reason: 'the load did not move with the drag');
 
-    // The moment under the moved load is no longer PL/4 = 150.
-    expect(find.textContaining('150.0'), findsNothing);
+    // The case under the load is no longer PL/4 = 150 at midspan. The
+    // envelope still reaches 150, because a moving load passes through
+    // midspan whatever the finger does - that is what an envelope is.
+    expect(find.textContaining('150.0 / 0.0'), findsNothing);
   });
 
   testWidgets('a continuous three-span beam, drawn after a real solve', (
@@ -133,3 +214,7 @@ void main() {
     expect(line.maxAtM, closeTo(3, 1e-9));
   });
 }
+
+// The screen has to be reachable from where a reader looks for it: the Tools
+// page, under the influence-line entry, where the internal forces link sits.
+// A screen that only exists in a test is not a screen the engineer can open.

@@ -278,6 +278,7 @@ class LineDiagramPainter extends CustomPainter {
     this.markerAtM,
     this.markerValue,
     this.labelEveryPoint = true,
+    this.band,
     this.stroke = DiagramStroke.solid,
     required this.palette,
   });
@@ -299,6 +300,11 @@ class LineDiagramPainter extends CustomPainter {
   /// line has a sample every few centimetres, and labelling all of them would
   /// bury the drawing, so it labels its extremes and its sign changes only.
   final bool labelEveryPoint;
+
+  /// The envelope for this quantity: (position, largest, smallest) over every
+  /// load case. Drawn as a band behind the single case's line, so the reader
+  /// sees the design range and the case in one picture.
+  final List<(double, double, double)>? band;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -356,6 +362,24 @@ class LineDiagramPainter extends CustomPainter {
       ..lineTo(xOf(points.first.atM), mid)
       ..close();
     canvas.drawPath(area, Paint()..color = fill.withValues(alpha: 0.16));
+
+    final b = band;
+    if (b != null && b.length > 1) {
+      final hi = Path()..moveTo(xOf(b.first.$1), yOf(b.first.$2));
+      for (final e in b.skip(1)) {
+        hi.lineTo(xOf(e.$1), yOf(e.$2));
+      }
+      for (final e in b.reversed) {
+        hi.lineTo(xOf(e.$1), yOf(e.$3));
+      }
+      hi.close();
+      canvas.drawPath(hi, Paint()..color = fill.withValues(alpha: 0.10));
+      final edge = Paint()
+        ..color = fill.withValues(alpha: 0.45)
+        ..strokeWidth = 1
+        ..style = PaintingStyle.stroke;
+      canvas.drawPath(hi, edge);
+    }
     final linePaint = Paint()
       ..color = fill
       ..strokeWidth = 2
