@@ -971,13 +971,22 @@ class AppState {
   /// seeds the first launch after the move, and from the first tap it is his
   /// setting that decides - opening another project cannot change it.
   void adoptStoredLanguage() {
-    // The setting and nothing else. The project used to be a fallback, and a
-    // fallback is a second source of truth: a project written before the move
-    // could put the language back on him every time it was opened, which is
-    // the complaint - the words changed on their own. Opening a project does
-    // not choose the language any more; only he does.
-    final stored = AppSettings.instance['language'];
-    _languageOverride = stored == 'ar' ? 'ar' : 'en';
+    // The setting decides. A project written before the language was a setting
+    // seeds it exactly once - on a phone that has never been told a language -
+    // and that seed is written into the setting at once, so from then on there
+    // is one source of truth and opening another project cannot move it.
+    final setting = AppSettings.instance['language'];
+    if (setting != null) {
+      _languageOverride = setting == 'ar' ? 'ar' : 'en';
+      return;
+    }
+    final fromProject = project?.value<String>('app', 'language');
+    if (fromProject != null && (fromProject == 'ar' || fromProject == 'en')) {
+      AppSettings.instance.set('language', fromProject);
+      _languageOverride = fromProject;
+      return;
+    }
+    _languageOverride = 'en';
   }
 
   /// The language the sheets print in, which is not [language].
