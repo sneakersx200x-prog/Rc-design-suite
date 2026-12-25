@@ -173,6 +173,19 @@ class SheetScaffold extends StatelessWidget {
                       ],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
+                    if (stateWord != null && stateColor != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          20,
+                          10,
+                          20,
+                          0,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: StateChip(word: stateWord!, color: stateColor!),
+                        ),
+                      ),
                     if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
                     Expanded(
                       child: Builder(
@@ -340,17 +353,13 @@ class SheetTopBar extends StatelessWidget {
               // The actions take the room their icons need and not the room a
               // thumb target wants: this bar is one row of a sheet, and every
               // pixel an empty margin takes is a pixel the screen's name loses.
-              if (actions != null)
+              if (actions != null && actions!.isNotEmpty)
                 // The actions scale down rather than run off the bar: the
                 // sheet's three controls plus a screen's own two put four icons
                 // and a chip on a 360 dp row, and the row overflowed. A bar that
                 // keeps every door and shrinks it a few percent is better than
                 // a bar that loses one.
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: IconButtonTheme(
+                IconButtonTheme(
                       data: IconButtonThemeData(
                         style: IconButton.styleFrom(
                           minimumSize: const Size(34, 34),
@@ -368,17 +377,36 @@ class SheetTopBar extends StatelessWidget {
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: actions!,
+                        children: [
+                          actions!.first,
+                          if (actions!.length > 1)
+                            PopupMenuButton<int>(
+                              tooltip: tr('More'),
+                              padding: EdgeInsets.zero,
+                              icon: Icon(
+                                Icons.more_vert,
+                                size: 18,
+                                color: context.palette.ink,
+                              ),
+                              itemBuilder: (context) => [
+                                PopupMenuItem<int>(
+                                  enabled: false,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: actions!.sublist(1),
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
                       ),
-                    ),
-                  ),
                 ),
               // The chip keeps its own slot in the bar, and the name keeps
               // its whole word: the name is bounded and the chip takes the
               // width it needs, so neither paints over the other.
-              Expanded(
+              Flexible(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     // The name is the first thing read on a screen and it is
                     // never cut. A screen that adds a fourth action has to take
@@ -387,13 +415,14 @@ class SheetTopBar extends StatelessWidget {
                     // percent it needs instead of turning 'Footings' into 'Footi…'.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: Text(
                         name,
                         maxLines: 1,
                         style: MTypeSheet.of(context).screen.copyWith(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 26,
                         ),
                       ),
                     ),
@@ -411,7 +440,7 @@ class SheetTopBar extends StatelessWidget {
                         Expanded(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
+                            alignment: AlignmentDirectional.centerEnd,
                             child: Text(
                               eyebrow,
                               maxLines: 1,
@@ -424,22 +453,18 @@ class SheetTopBar extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (stateWord != null && stateColor != null) ...[
-                      const SizedBox(height: 5),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: _chip(context),
-                      ),
-                    ],
                   ],
                 ),
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new,
-                  size: 16,
-                  color: context.palette.muted,
+                icon: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Icon(
+                    Icons.chevron_left,
+                    size: 18,
+                    color: context.palette.muted,
+                  ),
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
@@ -458,21 +483,6 @@ class SheetTopBar extends StatelessWidget {
   /// same line: on a phone the title lost its last letters under the chip -
   /// "Beams" read as "Beam" with the red box on top of the s - and at a large
   /// text size the bar ran off its edge. A status is read after the name, not
-  /// instead of it, so it gets its own line.
-  Widget _chip(BuildContext context) {
-    if (stateWord == null || stateColor == null) return const SizedBox.shrink();
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: onMenu == null
-            ? _maxStateChipWidth
-            : _maxStateChipWidth - _menuWidth,
-      ),
-      child: Tooltip(
-        message: stateHint == null ? '' : tr(stateHint!),
-        child: StateChip(word: stateWord!, color: stateColor!),
-      ),
-    );
-  }
 }
 
 /// The mark that goes with a state word: a tick, a question, a note, a cross.
