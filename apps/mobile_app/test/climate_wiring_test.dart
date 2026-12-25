@@ -3,9 +3,9 @@
 //
 // The governorate is stored once, by the place page. This test proves the
 // reader: the seismic page opens on the place table (8-2-b) names for it. The
-// wind page takes the site the same way (soleWindSite in its initState), and its
-// render is recorded by zz_climate_place_shot_test.dart instead of asserted
-// here, because this harness's viewport overflows the wind sheet's rows.
+// wind page takes the site the same way (soleWindSite in its initState) and is
+// asserted in place_screen_test.dart, where the sheet is opened at the size it
+// is drawn at.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
