@@ -31,6 +31,7 @@ import '../loads_guide.dart';
 import '../portal_frame_guide.dart';
 import '../wall_guide.dart';
 import '../waffle_guide.dart';
+import '../panelled_guide.dart';
 import '../ribbed_guide.dart';
 import 'usage_guide.dart';
 import 'usage_guide_screen.dart';
@@ -167,6 +168,12 @@ final Map<String, ModuleGuide> kModuleGuides = {
         intro: waffleGuideIntro,
       ),
     ],
+  ),
+  'panelled': const ModuleGuide.steps(
+    title: 'Panelled guide',
+    subtitle: 'PANELLED BEAMS / 6-2-4, EVERY STEP AND ITS PAGE',
+    steps: panelledGuideStepData,
+    intro: panelledGuideIntro,
   ),
   'loads': ModuleGuide.usage(
     title: 'Loads',

@@ -285,6 +285,28 @@
         "screen.ownership: test/screens_from_home_test.dart::walk:AboutScreen; test/ownership_test.dart::the About surface shows all four lines, Arabic right to left",
         "check.about-lines: test/ownership_test.dart::the About surface shows all four lines, Arabic right to left"
       ]
+    },
+    "panelled": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "screen.panelled_screen: test/panelled_screen_test.dart::the sheet renders and carries its sources; test/panelled_screen_test.dart::an input the design cannot read is said, not filled in",
+        "engine.panelled_beams: test/panelled_beams_test.dart::B1: the lecture numbers, line load to bars; test/panelled_beams_test.dart::the shares are Grashoff at g = 1.143, as the lecture prints"
+      ]
+    },
+    "frame": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "page.frame: test/influence_beam_test.dart::Mmax = PL/4 at midspan; test/influence_beam_test.dart::reactions follow P(L-a)/L and Pa/L at two load positions"
+      ]
+    },
+    "autocad": {
+      "state": "built",
+      "reason": "",
+      "evidence": [
+        "page.autocad: test/cad_screen_test.dart::the page lists the sheets of the open project; test/dxf_app_set_test.dart::the app set carries the elements the engines design"
+      ]
     }
   }
 }

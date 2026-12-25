@@ -73,6 +73,7 @@ void main() {
     'slabs': 'guide_slabs',
     'walls': 'guide_walls',
     'ribbed': 'guide_hollow_block',
+    'panelled': 'guide_panelled',
   }.entries) {
     testWidgets('${entry.key} guide', (t) async {
       t.view.physicalSize = const Size(360, 900);

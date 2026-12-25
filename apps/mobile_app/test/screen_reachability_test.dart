@@ -38,6 +38,7 @@ const Map<String, String> kCatalogueScreens = {
   'combined-footing': 'CombinedFootingScreen',
   'stairs': 'StairsScreen',
   'ribbed': 'RibbedScreen',
+  'panelled': 'PanelledScreen',
   'rigid-frame': 'PortalFrameScreen',
   'inputs': 'InputsScreen',
   'loads': 'LoadsScreen',
@@ -94,8 +95,6 @@ const Map<String, List<String>> kOpenedFrom = {
   'FreeLineScreen': ['tools'],
   // من شاشة الحوائط: دليل الحوائط
   'WallGuideScreen': ['walls'],
-  // كارت الـframes في الرئيسية: البلاطات المعصّبة
-  'PanelledScreen': ['DashboardScreen'],
 };
 
 /// The ends of the app that no tap reaches: the launch, the home screen itself,
