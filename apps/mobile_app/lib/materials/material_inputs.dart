@@ -123,14 +123,20 @@ class MaterialInputs {
     return MaterialInputs(
       openingsPercent: project.number(module, openingsKey, s.openingsPercent),
       externalBrick:
-          BrickType.fromName(project.value<String>(module, externalBrickKey) ??
-              '') ??
+          BrickType.fromName(
+            project.value<String>(module, externalBrickKey) ?? '',
+          ) ??
           s.externalBrick,
       internalBrick:
-          BrickType.fromName(project.value<String>(module, internalBrickKey) ??
-              '') ??
+          BrickType.fromName(
+            project.value<String>(module, internalBrickKey) ?? '',
+          ) ??
           s.internalBrick,
-      brickWastePercent: project.number(module, brickWasteKey, s.brickWastePercent),
+      brickWastePercent: project.number(
+        module,
+        brickWasteKey,
+        s.brickWastePercent,
+      ),
       externalThicknessMm: project.number(
         module,
         externalThicknessKey,
@@ -186,8 +192,7 @@ class MaterialInputs {
 
     return MixInputs(
       fcuMpa: d('fcuMpa', fallback.fcuMpa),
-      slump:
-          SlumpClass.fromLabel('${stored['slump'] ?? ''}') ?? fallback.slump,
+      slump: SlumpClass.fromLabel('${stored['slump'] ?? ''}') ?? fallback.slump,
       maxAggregateMm: d('maxAggregateMm', fallback.maxAggregateMm),
       stdDeviationMpa: d('stdDeviationMpa', fallback.stdDeviationMpa),
       sandPercent: d('sandPercent', fallback.sandPercent),
@@ -225,22 +230,22 @@ class MaterialInputs {
   /// The mix block as the project file stores it. One place builds it, so the
   /// settings screen and a whole-project save cannot disagree about a key.
   static Map<String, dynamic> mixToMap(MixInputs mix) => <String, dynamic>{
-      'fcuMpa': mix.fcuMpa,
-      'slump': mix.slump.label,
-      'maxAggregateMm': mix.maxAggregateMm,
-      'stdDeviationMpa': mix.stdDeviationMpa,
-      'sandPercent': mix.sandPercent,
-      'minCementKgM3': mix.minCementKgM3,
-      'sgCement': mix.sgCement,
-      'sgSand': mix.sgSand,
-      'sgGravel': mix.sgGravel,
-      'sandBulkKgM3': mix.sandBulkKgM3,
-      'gravelBulkKgM3': mix.gravelBulkKgM3,
-      'airPercent': mix.airPercent,
-      'k': mix.k,
-      'maxWaterCement': mix.maxWaterCement,
-      'admixturePercent': mix.admixturePercent,
-    };
+    'fcuMpa': mix.fcuMpa,
+    'slump': mix.slump.label,
+    'maxAggregateMm': mix.maxAggregateMm,
+    'stdDeviationMpa': mix.stdDeviationMpa,
+    'sandPercent': mix.sandPercent,
+    'minCementKgM3': mix.minCementKgM3,
+    'sgCement': mix.sgCement,
+    'sgSand': mix.sgSand,
+    'sgGravel': mix.sgGravel,
+    'sandBulkKgM3': mix.sandBulkKgM3,
+    'gravelBulkKgM3': mix.gravelBulkKgM3,
+    'airPercent': mix.airPercent,
+    'k': mix.k,
+    'maxWaterCement': mix.maxWaterCement,
+    'admixturePercent': mix.admixturePercent,
+  };
 
   /// Takes the project back to his file's values: every key this screen owns is
   /// removed, so [of] answers [fromSheet] again. The project is not otherwise

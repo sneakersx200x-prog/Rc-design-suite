@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/tokens.dart';
 import 'package:astruct/design/dashboard_screen.dart';
-import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/main.dart';
 import 'package:astruct/project_store.dart';
 
@@ -81,15 +80,5 @@ void main() {
   });
 }
 
-
 /// The material cards' numbers for this fixture: the building his workbook
 /// holds, so a recorded screen shows the sheet's figures rather than dashes.
-ProjectMaterials _sheetMaterials() => projectMaterialsFor(
-  project: null,
-  rcConcreteM3: 289.5,
-  pileCapM3: 62.7,
-  perimeterM: 54,
-  planAreaM2: 180,
-  floors: 5,
-  beamSoffitAreaM2: 432.2,
-);

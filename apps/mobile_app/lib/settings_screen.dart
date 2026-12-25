@@ -855,7 +855,9 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
 
   void _saveBrick({required bool external, required BrickType b}) {
     setState(() {
-      _v = external ? _v.copyWith(externalBrick: b) : _v.copyWith(internalBrick: b);
+      _v = external
+          ? _v.copyWith(externalBrick: b)
+          : _v.copyWith(internalBrick: b);
     });
     if (AppState.instance.project == null) return;
     AppState.instance.touch(
@@ -870,7 +872,9 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
 
   void _saveMortar({required bool masonry, required MortarMix m}) {
     setState(() {
-      _v = masonry ? _v.copyWith(masonryMortar: m) : _v.copyWith(plasterMortar: m);
+      _v = masonry
+          ? _v.copyWith(masonryMortar: m)
+          : _v.copyWith(plasterMortar: m);
     });
     if (AppState.instance.project == null) return;
     AppState.instance.touch(
@@ -933,20 +937,28 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Expanded(child: Text(t(f.en, f.ar), style: label.copyWith(color: p.textPrimary))),
+          Expanded(
+            child: Text(
+              t(f.en, f.ar),
+              style: label.copyWith(color: p.textPrimary),
+            ),
+          ),
           SizedBox(
             width: 86,
             child: TextField(
               key: ValueKey('settings-material-${f.key}'),
               controller: _c[f.key],
               textAlign: TextAlign.center,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               style: label.copyWith(color: p.textPrimary),
               decoration: InputDecoration(
                 isDense: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 6,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(9),
                 ),
@@ -968,7 +980,9 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Expanded(child: Text(text, style: label.copyWith(color: p.textPrimary))),
+          Expanded(
+            child: Text(text, style: label.copyWith(color: p.textPrimary)),
+          ),
           GestureDetector(
             onTap: () {
               final i = options.indexOf(value);
@@ -1014,7 +1028,8 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
           text: t('External wall brick', 'طوب الحوائط الخارجية'),
           options: brickNames,
           value: _v.externalBrick.name,
-          shown: (n) => _brickName(BrickType.fromName(n) ?? _v.externalBrick, ar),
+          shown: (n) =>
+              _brickName(BrickType.fromName(n) ?? _v.externalBrick, ar),
           onPick: (n) {
             final b = BrickType.fromName(n);
             if (b != null) _saveBrick(external: true, b: b);
@@ -1024,7 +1039,8 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
           text: t('Internal wall brick', 'طوب الحوائط الداخلية'),
           options: brickNames,
           value: _v.internalBrick.name,
-          shown: (n) => _brickName(BrickType.fromName(n) ?? _v.internalBrick, ar),
+          shown: (n) =>
+              _brickName(BrickType.fromName(n) ?? _v.internalBrick, ar),
           onPick: (n) {
             final b = BrickType.fromName(n);
             if (b != null) _saveBrick(external: false, b: b);
@@ -1075,8 +1091,10 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
               key: const ValueKey('settings-materials-restore'),
               onTap: _restore,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(9),
                   border: Border.all(color: p.border),

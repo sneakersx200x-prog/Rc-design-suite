@@ -66,7 +66,10 @@ void main() {
     await t.pump();
     expect(restore, findsOneWidget);
     expect(find.text('Restore sheet values'), findsOneWidget);
-    expect(find.text('These are the values your workbook holds.'), findsOneWidget);
+    expect(
+      find.text('These are the values your workbook holds.'),
+      findsOneWidget,
+    );
 
     // Scrolling built the notifications notice, which asks Android and gives
     // up after three seconds; wait it out so no timer outlives the test.

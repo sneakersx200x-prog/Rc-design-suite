@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/design/module_nav.dart';
 
 // Every screen in the app has a way in from the home screen, and this guard is
@@ -183,15 +182,5 @@ void main() {
   });
 }
 
-
 /// The material cards' numbers for this fixture: the building his workbook
 /// holds, so a recorded screen shows the sheet's figures rather than dashes.
-ProjectMaterials _sheetMaterials() => projectMaterialsFor(
-  project: null,
-  rcConcreteM3: 289.5,
-  pileCapM3: 62.7,
-  perimeterM: 54,
-  planAreaM2: 180,
-  floors: 5,
-  beamSoffitAreaM2: 432.2,
-);

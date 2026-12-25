@@ -353,8 +353,7 @@ ProjectMaterials _dashMaterials() {
   final w = m.xSpans.fold<double>(0, (a, s) => a + s);
   final d = m.ySpans.fold<double>(0, (a, s) => a + s);
   final beamLength = (m.ySpans.length + 1) * w + (m.xSpans.length + 1) * d;
-  final soffit =
-      2 * (m.beamDepthM - m.slabThicknessM) * beamLength * m.floors;
+  final soffit = 2 * (m.beamDepthM - m.slabThicknessM) * beamLength * m.floors;
   return projectMaterialsFor(
     project: AppState.instance.store.active,
     rcConcreteM3: _dashConcrete(),
@@ -365,6 +364,7 @@ ProjectMaterials _dashMaterials() {
     beamSoffitAreaM2: soffit,
   );
 }
+
 double _dashSteel() => _dashDesign().fold(0.0, (a, r) => a + r.kgTotal);
 double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
 int _dashFootings() => _dashDesign().length;
