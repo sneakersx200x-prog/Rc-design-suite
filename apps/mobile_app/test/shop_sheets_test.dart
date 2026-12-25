@@ -377,8 +377,11 @@ void main() {
     // file, not in the index.
     final numbers = sheets.map((s) => s.number).toList();
     // The set is the twelve sheets and nothing else: the two details sheets sit
-    // beside the plan they detail, and one sheet per floor follows the column
-    // plan.
+    // beside the plan they detail, and one column sheet per DESIGN GROUP follows
+    // the column plan - not one per floor. The engine designs the columns in
+    // groups (three floors by default), so floors 1-3 are one drawing; a sheet
+    // per floor printed that drawing three times, which is the repetition he
+    // asked us to stop.
     expect(numbers, [
       'S-00',
       'S-01',
@@ -388,9 +391,6 @@ void main() {
       'S-04',
       'S-05',
       'S-05a',
-      'S-05b',
-      'S-05c',
-      'S-05d',
       'S-06',
       'S-07',
       'S-08',

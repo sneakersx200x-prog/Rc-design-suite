@@ -652,7 +652,9 @@ DxfDocument barBendingScheduleSheet({
     coverLine: coverNote,
     notes: [
       'Every row is a row of a sheet: the SHEET column says which sheet lists it.',
-      'CUT is the cut length. Bar legs (A/B/C) are not yet broken out.',
+      'CUT (TOTAL) is the whole bar: the legs A/B/C and the hook lengths are not '
+          'broken out yet, so it is not a cutting length. Do not cut from this '
+          'column until they are.',
       'The weight is the engine\'s own, at 0.00617 x phi squared kg per metre.',
     ],
   );
@@ -671,7 +673,20 @@ DxfDocument barBendingScheduleSheet({
   final blockW = (area.x1 - area.x0) / blocks;
   final perBlock = (entries.length / blocks).ceil();
   final cols = [0.00, 0.26, 0.37, 0.45, 0.52, 0.60, 0.76, 0.88];
-  final heads = ['MARK', 'SHEET', 'BAR', 'SHAPE', 'No', 'SPACING', 'CUT', 'kg'];
+  // CUT (TOTAL), not CUT: the number is the whole bar, and the legs that add up
+  // to it are not broken out yet. A column headed CUT reads as a cutting length
+  // - the length a man sets the shear to - and this is not one until the legs
+  // are there. The heading says so, so nobody measures from it.
+  final heads = [
+    'MARK',
+    'SHEET',
+    'BAR',
+    'SHAPE',
+    'No',
+    'SPACING',
+    'CUT (TOTAL)',
+    'kg',
+  ];
 
   void header(double x, double y) {
     for (var i = 0; i < heads.length; i++) {
@@ -929,14 +944,18 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         isDemo: isDemo,
       ),
     ),
-    // One sheet per floor: a column is built floor by floor, and the bars are
-    // the ones the group that floor falls in was designed with.
-    for (var floor = 1; floor <= model.floors; floor++)
+    // One sheet per design group, not per floor. The engine designs the columns
+    // in groups of floors (three by default) and every floor in a group carries
+    // the same section and the same bars: a sheet per floor printed the same
+    // drawing three times, which is the repetition the man asked us to stop
+    // doing. The sheet names the floors it covers, so nothing is hidden.
+    for (var group = 1; group <= _columnGroups(model, columns.config); group++)
       (
-        number: floor == 1
+        number: group == 1
             ? 'S-05'
-            : 'S-05${String.fromCharCode(96 + floor - 1)}',
-        title: 'COLUMNS - FLOOR $floor',
+            : 'S-05${String.fromCharCode(96 + group - 1)}',
+        title:
+            'COLUMNS - ${_floorRangeFor(model, group, columns.config)}',
         sheet: columnStoreySheet(
           model: model,
           columns: columns,
@@ -948,9 +967,14 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
             coverMm: columnCoverMm,
           ),
           projectName: projectName,
-          levelNote: levelFor('FFL floor $floor', levels?.storeyLevelM(floor)),
+          levelNote: levelFor(
+            'FFL floor ${(group - 1) * _floorsPerGroup(columns.config) + 1}',
+            levels?.storeyLevelM(
+              (group - 1) * _floorsPerGroup(columns.config) + 1,
+            ),
+          ),
           coverNote: coverFor('column'),
-          storey: floor,
+          storey: (group - 1) * _floorsPerGroup(columns.config) + 1,
           storeyNote: 'floor to floor ${model.storeyHeightM} m',
           revision: revision,
           date: date,
@@ -1556,6 +1580,24 @@ DxfDocument footingDetailsSheet({
   return doc;
 }
 
+
+/// How many floors the column engine designs as one group.
+int _floorsPerGroup(ColumnsConfig config) =>
+    config.floorsPerGroup <= 0 ? 1 : config.floorsPerGroup;
+
+/// How many column sheets the set needs: one per design group, not one per
+/// floor.
+int _columnGroups(BuildingModel model, ColumnsConfig config) =>
+    (model.floors / _floorsPerGroup(config)).ceil();
+
+/// The floors one group's sheet covers, as its title says them.
+String _floorRangeFor(BuildingModel model, int group, ColumnsConfig config) {
+  final per = _floorsPerGroup(config);
+  final first = (group - 1) * per + 1;
+  final last = math.min(model.floors, group * per);
+  return first == last ? 'FLOOR $first' : 'FLOORS $first-$last';
+}
+
 /// S-05 for one storey. A column is built storey by storey: the section and the
 /// steel change with the storey, the bars lap above each floor, and the men on
 /// site work one floor at a time. So the sheet is one storey - its elevation at
@@ -1629,7 +1671,7 @@ DxfDocument columnStoreySheet({
     projectName: projectName,
     number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
     title:
-        'COLUMNS - FLOOR $storey '
+        'COLUMNS - ${firstFloor == lastFloor ? 'FLOOR $firstFloor' : 'FLOORS $firstFloor-$lastFloor'} '
         '(levels ${lowLevel.toStringAsFixed(2)} to '
         '${highLevel.toStringAsFixed(2)})',
     scale: 100,
@@ -1647,9 +1689,12 @@ DxfDocument columnStoreySheet({
     coverLine: coverNote,
     notes: [
       'These bars are designed as group $band, which covers floors '
-          '$firstFloor to $lastFloor: this floor is not a design of its own,',
-      'and the floors in the group share the same bars.',
-      'This sheet is floor $storey only ($storeyNote).',
+          '$firstFloor to $lastFloor.',
+      firstFloor == lastFloor
+          ? 'This sheet is floor $firstFloor only ($storeyNote).'
+          : 'One sheet for floors $firstFloor to $lastFloor: the section and '
+                'the bars are the same in all of them, so they are drawn once '
+                '($storeyNote).',
       'Bars lap above the floor level in the lap zone at the head of the column.',
       _lapNote(
         fcu,
@@ -1750,7 +1795,8 @@ DxfDocument columnStoreySheet({
     }
     doc.text(
       '${g.bMm.toStringAsFixed(0)} x ${g.hMm.toStringAsFixed(0)}   '
-      'FLOOR $storey   ${g.code} (floors $firstFloor-$lastFloor)   '
+      '${firstFloor == lastFloor ? 'FLOOR $firstFloor' : 'FLOORS $firstFloor-$lastFloor'}'
+      '   ${g.code}   '
       'SCALE 1:${(100 / fit).round()}',
       x: cx,
       y: cy + h * fit + sheet.smallMm * 2.9,
