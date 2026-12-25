@@ -67,10 +67,7 @@ void main() {
   }
 
   /// The app's own door: the home page, the tile the menu gives the screen.
-  Future<void> openFromMenu(
-    WidgetTester tester, {
-    double height = 2600,
-  }) async {
+  Future<void> openFromMenu(WidgetTester tester, {double height = 2600}) async {
     tester.view.physicalSize = Size(1080, height);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -128,18 +125,20 @@ void main() {
     expect('${saved![kClimateInputKey]}', contains('القاهرة'));
   });
 
-  testWidgets('a governorate table (7-1) prints no row for is refused by name',
-      (tester) async {
-    project(governorate: 'المنوفية');
-    await openFromMenu(tester);
+  testWidgets(
+    'a governorate table (7-1) prints no row for is refused by name',
+    (tester) async {
+      project(governorate: 'المنوفية');
+      await openFromMenu(tester);
 
-    // The gap said in words: the table, the page, the clause that covers it,
-    // and no speed. A blank field would read like a bug; this reads like a
-    // table that was read.
-    expect(find.textContaining('مفيش سطر'), findsWidgets);
-    expect(find.textContaining('7-4-2'), findsWidgets);
-    expect(find.textContaining('33 m/s'), findsNothing);
-  });
+      // The gap said in words: the table, the page, the clause that covers it,
+      // and no speed. A blank field would read like a bug; this reads like a
+      // table that was read.
+      expect(find.textContaining('مفيش سطر'), findsWidgets);
+      expect(find.textContaining('7-4-2'), findsWidgets);
+      expect(find.textContaining('33 m/s'), findsNothing);
+    },
+  );
 
   testWidgets('the wind page opens on the site the governorate holds', (
     tester,
