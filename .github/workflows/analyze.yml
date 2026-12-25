@@ -233,7 +233,7 @@ jobs:
             echo "::error::could not fetch origin/train, so no file was compared with it"
             exit 1
           }
-          python3 tool/tree_regression.py
+          bash tool/check_branch_regression.sh
 
       # Whitespace last, on purpose. This step used to run before analyze, and a
       # merge that left one file unformatted turned four runs red at the format

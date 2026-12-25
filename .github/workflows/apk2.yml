@@ -235,7 +235,7 @@ jobs:
             echo "::error::could not fetch origin/train, so no file was compared with it"
             exit 1
           }
-          python3 tool/tree_regression.py
+          bash tool/check_branch_regression.sh
 
       # The Gradle resolve reaches Maven Central and the Flutter plugin
       # repository, and both answer 429 under load: two runs in a row died there
