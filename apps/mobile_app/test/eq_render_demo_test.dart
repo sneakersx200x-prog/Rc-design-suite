@@ -12,12 +12,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_theme.dart';
 import 'package:astruct/beam_guide.dart';
 import 'package:astruct/guide_steps.dart';
 import 'package:astruct/report/report_doc.dart';
 import 'package:astruct/report/report_page.dart';
 import 'package:astruct/wall_guide.dart';
 import 'package:astruct/wall_guide_screen.dart';
+
+import 'app_frame.dart';
 import 'package:astruct/walls_engine.dart';
 
 Future<void> _loadFonts() async {
@@ -76,12 +79,18 @@ void main() {
   setUpAll(_loadFonts);
 
   testWidgets('beams guide, the qcu step: a two-level fraction', (t) async {
-    t.view.physicalSize = const Size(360, 780);
+    t.view.physicalSize = const Size(360, 1600);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
+        // Pinned, not inherited: without the sheet scope these two screens
+        // resolve the default palette, which is how x_eq_two_level came to be
+        // recorded dark while x_eq_three_level was recorded light. The theme
+        // and the scope are what the app actually runs in.
+        theme: appTheme(Brightness.light),
+        builder: appSheetScope,
         home: GuideStepsScreen(
           title: 'Beam guide',
           subtitle: 'ECP 203/2025',
@@ -108,12 +117,14 @@ void main() {
   testWidgets('walls guide, the k step: three levels inside a denominator', (
     t,
   ) async {
-    t.view.physicalSize = const Size(360, 780);
+    t.view.physicalSize = const Size(360, 1600);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.light),
+        builder: appSheetScope,
         home: WallGuideScreen(input: _wallInput),
       ),
     );
