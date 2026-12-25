@@ -92,12 +92,11 @@ class DashboardScreen extends StatefulWidget {
   /// of printing a zero that was never computed.
   final ProjectMaterials materials;
 
-  /// The dashboard is the app's home screen. The flag stays as an escape
-  /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
-  /// defaults to on, so the screen the app opens on is this one.
+  /// The project dashboard remains available for explicit preview builds.
+  /// Ordinary builds open the original start and home navigation.
   static const bool enabled = bool.fromEnvironment(
     'DASHBOARD_ONLY',
-    defaultValue: true,
+    defaultValue: false,
   );
 
   /// Opens the module panel on the first frame, so the panel can be

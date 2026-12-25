@@ -18,6 +18,7 @@ import '../geotech_screen.dart';
 import '../slab_screen.dart';
 import 'app_bottom_bar.dart';
 import 'module_done_mark.dart';
+import 'module_drawer.dart';
 import 'module_state.dart';
 import 'modules_page.dart';
 import 'module_glyphs.dart';
@@ -248,11 +249,11 @@ class _HomePremiumState extends State<HomePremium> {
     // follows them without a restart.
     return ValueListenableBuilder<int>(
       valueListenable: AppState.instance.revision,
-      builder: (context, _, _) => _page(context),
+      builder: (context, _, _) => DrawerOverlay(builder: _page),
     );
   }
 
-  Widget _page(BuildContext context) {
+  Widget _page(BuildContext context, VoidCallback openMenu) {
     return Scaffold(
       backgroundColor: context.palette.ground,
       // Not const: a const child is the same instance on every rebuild, so the
@@ -284,7 +285,7 @@ class _HomePremiumState extends State<HomePremium> {
                 // instead of being cut off mid-title.
                 padding: const EdgeInsets.fromLTRB(22, 14, 22, 96),
                 children: [
-                  _Header(),
+                  _Header(onMenu: openMenu),
                   const SizedBox(height: 14),
                   if (AppState.instance.storageError != null) ...[
                     const SizedBox(height: 14),
@@ -509,6 +510,10 @@ class _StorageBannerState extends State<_StorageBanner> {
 }
 
 class _Header extends StatelessWidget {
+  const _Header({required this.onMenu});
+
+  final VoidCallback onMenu;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -541,13 +546,9 @@ class _Header extends StatelessWidget {
                 letterSpacing: -0.2,
               ),
             ),
-            const Spacer(),
-            // The build, on the header itself: he can read it without hunting
-            // through a menu, and a defect report names the build it came from.
-            // Flexible, because the stamp made this row wider than a 360 dp
-            // phone: it overflowed by 135 px and drew the yellow-and-black stripe
-            // across the top of his home screen.
-            Flexible(
+            // Let the stamp use all the room left between the name and the
+            // buttons, without squeezing the code onto a clipped line.
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -555,7 +556,7 @@ class _Header extends StatelessWidget {
                   Text(
                     tr('ECP 203/2025'),
                     maxLines: 1,
-                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -569,7 +570,7 @@ class _Header extends StatelessWidget {
                   Text(
                     Ownership.versionShort,
                     maxLines: 1,
-                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -595,6 +596,12 @@ class _Header extends StatelessWidget {
                 color: context.palette.muted,
               ),
               tooltip: tr('Settings'),
+            ),
+            IconButton(
+              key: const ValueKey('home-drawer-button'),
+              tooltip: tr('Modules'),
+              onPressed: onMenu,
+              icon: Icon(Icons.menu, size: 18, color: context.palette.ink),
             ),
           ],
         ),

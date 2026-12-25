@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/launch_intro.dart';
+import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/module_nav.dart';
 import 'package:astruct/main.dart';
 
@@ -48,8 +49,7 @@ Future<void> _openApp(WidgetTester tester) async {
       await settleFrames(tester);
     }
   }
-  // The app opens on the dashboard now, so the splash's button is not always
-  // there. When it is, it is pressed; when it is not, the home is already up.
+  // Wait for the original navigation entry to be ready.
   await pumpUntil(tester, find.byType(Scaffold));
 }
 
@@ -63,9 +63,9 @@ void main() {
       await tester.tap(find.textContaining('Start a design'));
       await settleFrames(tester);
     }
-    // The app opens on the dashboard, and the module list is its drawer: the
-    // same tiles are one tap away instead of a scroll down the home grid.
-    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.byType(HomePremium), findsOneWidget);
+    expect(find.text('Dashboard'), findsNothing);
+    expect(find.byKey(const ValueKey('home-add-project')), findsOneWidget);
     await tester.tap(find.byIcon(Icons.menu).first);
     await settleFrames(tester);
     expect(find.textContaining('Slabs'), findsWidgets);
@@ -109,12 +109,13 @@ void main() {
     // opens on the panel list. The entry is below the fold once the tools
     // section is on the home screen, and the home screen scrolls - so the test
     // scrolls to it rather than assuming an 800x600 window shows everything.
-    // The slab entry is a row of the dashboard's drawer now.
+    // The slab entry is also reachable from the shared drawer.
     await tester.tap(find.byIcon(Icons.menu).first);
     await settleFrames(tester);
-    await tester.ensureVisible(find.text('Slabs'));
+    final slabs = find.byKey(const ValueKey('drawer-slabs'));
+    await tester.ensureVisible(slabs);
     await settleFrames(tester);
-    await tester.tap(find.text('Slabs'));
+    await tester.tap(slabs);
     await settleFrames(tester);
     expect(find.textContaining('PANELS'), findsWidgets);
     // The panel table is the screen's last tab.
