@@ -514,7 +514,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   void _fit() {
     if (_canvasSize.isEmpty) return;
-    final b = _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
+    final b = _fitBox();
     setState(() {
       _viewport = PlanViewport.fit(b, _canvasSize);
       _viewIsHis = false;
@@ -544,7 +544,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // a different size, or when it no longer fits on the sheet at all: the 3D
     // taking two fifths of the height cuts a room off at the bottom even when
     // the scale it needs is the same one it had.
-    final b = _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
+    final b = _fitBox();
     final next = PlanViewport.fit(b, s);
     final before = was.isEmpty ? null : PlanViewport.fit(b, was);
     final rescale =
@@ -554,6 +554,29 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _fit();
     });
+  }
+
+  /// The box the fit is measured against.
+  ///
+  /// Six metres square is the floor, whatever the drawing holds. Fit is the
+  /// view of a whole drawing, and a drawing with one column in it is half a
+  /// metre across: fitted honestly, that column fills the sheet at the last
+  /// zoom the view allows, and a man who has just put his first column down
+  /// sees a white slab and no plan. Six metres puts the first element on a
+  /// drawing with room around it. A drawing bigger than that is its own size,
+  /// exactly as before.
+  PlanBox _fitBox() {
+    final b = _doc.bounds;
+    if (b == null) return const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
+    final w = math.max(b.width, 6.0);
+    final h = math.max(b.height, 6.0);
+    final c = b.center;
+    return PlanBox(
+      minX: c.dx - w / 2,
+      minY: c.dy - h / 2,
+      maxX: c.dx + w / 2,
+      maxY: c.dy + h / 2,
+    );
   }
 
   /// Whether [v] shows the whole of [b] on a sheet [s] across.

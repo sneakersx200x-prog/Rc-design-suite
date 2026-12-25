@@ -295,6 +295,17 @@ class _PlanCanvasState extends State<PlanCanvas> {
   }
 }
 
+/// One number on a dimension line, waiting for every line on the sheet to be
+/// drawn before it is put down.
+class _DimText {
+  const _DimText(this.pos, this.angle, this.text, this.color, this.size);
+  final Offset pos;
+  final double angle;
+  final String text;
+  final Color color;
+  final double size;
+}
+
 /// The drawing itself.
 class PlanPainter extends CustomPainter {
   PlanPainter({
@@ -562,6 +573,7 @@ class PlanPainter extends CustomPainter {
           (h != null && (lengthM - h).abs() <= tol);
     }
 
+    final texts = <_DimText>[];
     for (final w in doc.runs) {
       if (sameAsOverall(w.lengthM)) continue;
       final a = viewport.toScreen(w.a);
@@ -586,6 +598,7 @@ class PlanPainter extends CustomPainter {
         color: w.id == selectedId
             ? MColors.selection
             : palette.ink.withValues(alpha: 0.62),
+        later: texts,
       );
     }
 
@@ -604,6 +617,7 @@ class PlanPainter extends CustomPainter {
       color: palette.ink.withValues(alpha: 0.78),
       fontSize: 9.5,
       tick: true,
+      later: texts,
     );
     _dimension(
       canvas,
@@ -614,7 +628,11 @@ class PlanPainter extends CustomPainter {
       color: palette.ink.withValues(alpha: 0.78),
       fontSize: 9.5,
       tick: true,
+      later: texts,
     );
+    for (final t in texts) {
+      _drawDimText(canvas, t);
+    }
   }
 
   void _dimension(
@@ -626,6 +644,7 @@ class PlanPainter extends CustomPainter {
     required Color color,
     double fontSize = 8.5,
     bool tick = false,
+    List<_DimText>? later,
   }) {
     final pa = a + off;
     final pb = b + off;
@@ -661,11 +680,22 @@ class PlanPainter extends CustomPainter {
     final offLen = off.distance;
     final outward = offLen < 1e-6 ? nrm : off / offLen;
     final textPos = mid + outward * (fontSize * 0.85);
+    // A number is never drawn under a line. Every dimension line on the sheet
+    // is drawn first and every number after them, so the overall set-out line
+    // cannot run through a bay's number: a line across the middle of the
+    // digits is a dimension that cannot be read, in print or on the phone.
+    if (later != null) {
+      later.add(_DimText(textPos, angle, text, color, fontSize));
+      return;
+    }
+    _drawDimText(canvas, _DimText(textPos, angle, text, color, fontSize));
+  }
 
+  void _drawDimText(Canvas canvas, _DimText t) {
     canvas.save();
-    canvas.translate(textPos.dx, textPos.dy);
-    canvas.rotate(angle);
-    _text(canvas, text, color, fontSize, mask: palette.ground);
+    canvas.translate(t.pos.dx, t.pos.dy);
+    canvas.rotate(t.angle);
+    _text(canvas, t.text, t.color, t.size, mask: palette.ground);
     canvas.restore();
   }
 

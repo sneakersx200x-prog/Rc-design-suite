@@ -237,15 +237,18 @@ void main() {
   testWidgets('a column on the drawing is read as the model grid', (
     tester,
   ) async {
-    // Drawn by the hand, not typed: four taps put a 6 x 4 grid on the sheet.
+    // Drawn by the hand, not typed: four taps put a 5 x 4 grid on the sheet.
+    // Five metres across, not six: the sheet is fitted with six metres of room
+    // around the first column, and a point at six metres lands under the zoom
+    // buttons in the corner of the sheet.
     await pumpEditor(tester);
     await tester.tap(find.text('COLUMN'));
     await tester.pump();
     for (final p in const [
       Offset(0, 0),
-      Offset(6, 0),
+      Offset(5, 0),
       Offset(0, 4),
-      Offset(6, 4),
+      Offset(5, 4),
     ]) {
       await tapModel(tester, p);
     }
