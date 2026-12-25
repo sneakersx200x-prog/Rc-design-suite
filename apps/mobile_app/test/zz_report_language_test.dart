@@ -29,9 +29,14 @@ void main() {
 
   test('the set is made in both languages', () async {
     ReportFonts.preload(
-      ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()),
+      ByteData.sublistView(
+        File('assets/fonts/Manrope-w400.ttf').readAsBytesSync(),
+      ),
       ByteData.sublistView(
         File('assets/fonts/NotoSansArabic-Regular.ttf').readAsBytesSync(),
+      ),
+      ByteData.sublistView(
+        File('assets/fonts/Manrope-w700.ttf').readAsBytesSync(),
       ),
     );
     final model = BuildingModel();

@@ -37,9 +37,14 @@ void main() {
 
   test('the Arabic set is the English set page for page', () async {
     ReportFonts.preload(
-      ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()),
+      ByteData.sublistView(
+        File('assets/fonts/Manrope-w400.ttf').readAsBytesSync(),
+      ),
       ByteData.sublistView(
         File('assets/fonts/NotoSansArabic-Regular.ttf').readAsBytesSync(),
+      ),
+      ByteData.sublistView(
+        File('assets/fonts/Manrope-w700.ttf').readAsBytesSync(),
       ),
     );
     final model = BuildingModel();
