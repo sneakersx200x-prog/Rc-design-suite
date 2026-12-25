@@ -12,7 +12,6 @@ seismic_frame_geometry_test.dart	a beam wider than the limit is refused, not war
 footing_from_model_test.dart	every footing covers its own service load, named one by one	red on 31281e38 (APK run 51824844817); no owner yet, so it is named in the release notes	shipped v1.18.3-36
 every_page_goes_through_the_gate_test.dart	only the two guarded actions write a file	red on 31281e38 (APK run 51824844817); no owner yet, so it is named in the release notes	shipped v1.18.3-36
 column_brace_checklist_test.dart	the checklist carries the clause wording, not a label	red on 31281e38 (APK run 51824844817); no owner yet, so it is named in the release notes	shipped v1.18.3-36
-screen_reachability_test.dart	every screen class has a way in	red on 31281e38 (APK run 51824844817); no owner yet, so it is named in the release notes	shipped v1.18.3-36
 frame_2d_envelope_test.dart	the two solvers agree on the demo building once both are envelopes	the two solvers on the demo building as envelopes: not yet judged	todo-01MAQ58KG51WYKFC8NS0D2VJV8
 walls_critical_region_cap_test.dart	the height governs on a tall wall	red on 31281e38 (APK run 51824844817); no owner yet, so it is named in the release notes	shipped v1.18.3-36
 place_screen_test.dart	the menu opens the region screen, and Cairo answers from the tables	red on 31281e38 (APK run 51824844817); no owner yet, so it is named in the release notes	shipped v1.18.3-36
