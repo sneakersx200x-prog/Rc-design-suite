@@ -77,6 +77,19 @@ void main() {
     // frame - by keeping the lateral case off a braced building's columns, or
     // by anything else - this expectation fails and the change is a decision
     // somebody made, not a number that drifted.
+    //
+    // The decision itself, made and written here rather than left to be
+    // inferred: a braced building's columns are still designed on the full
+    // lateral case. The frame is analysed on its own and the walls are not in
+    // the model, so taking the moment down because the building is braced would
+    // remove a resistance the analysis never put in - a force taken away with
+    // nothing standing in its place. The conservatism is the only substitute
+    // there is for walls the model does not carry.
+    //
+    // It is a temporary stand-in, not a design position. The moment the walls
+    // enter the model, the share the frame takes becomes a computed
+    // distribution by compatibility instead of an assumption, and this
+    // expectation is replaced by that calculation - not relaxed.
     expect(braced.groups.length, unbraced.groups.length);
     for (var i = 0; i < unbraced.groups.length; i++) {
       final u = unbraced.groups[i];
