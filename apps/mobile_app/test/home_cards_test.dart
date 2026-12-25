@@ -87,7 +87,7 @@ void main() {
     await open(tester);
     const columns = 2;
     const margin = 14.0;
-    const gap = 18.0;
+    const gap = 12.0;
     const content = 360 - 2 * margin;
     final width = (content - (columns - 1) * gap) / columns;
     final boxes = <Rect>[];
