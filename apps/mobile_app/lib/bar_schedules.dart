@@ -331,8 +331,10 @@ ElementSchedule slabElementSchedule(
     ],
     notes: [
       verdict.note,
-      tr('The top marks are two strips, one at each support the bars serve, so '
-          'the count of a top row is the strip count times two.'),
+      tr(
+        'The top marks are two strips, one at each support the bars serve, so '
+        'the count of a top row is the strip count times two.',
+      ),
     ],
   );
 }

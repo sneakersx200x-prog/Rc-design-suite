@@ -50,17 +50,18 @@ class ClearSpacingCheck {
   /// The print site translates the sentence rather than the numbers: the words
   /// are the same on every row, and only the five values move. [numbers] stays
   /// the English sentence for the callers that read it directly.
-  String get numbersTemplate => 'clear {0} mm against {1} mm required '
+  String get numbersTemplate =>
+      'clear {0} mm against {1} mm required '
       '({2}, Ø{3}, aggregate {4} mm)';
 
   /// The five values [numbersTemplate] fills, in its slot order.
   List<String> get numberArgs => <String>[
-        mmText(clearMm),
-        mmText(requirement.requiredMm),
-        requirement.governing,
-        mmText(barMm),
-        mmText(aggregateMm),
-      ];
+    mmText(clearMm),
+    mmText(requirement.requiredMm),
+    requirement.governing,
+    mmText(barMm),
+    mmText(aggregateMm),
+  ];
 
   /// The verdict as a template, so the Arabic page can print it in Arabic:
   /// a verdict left in English is a line the reader has to translate himself.
