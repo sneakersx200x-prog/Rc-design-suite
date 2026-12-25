@@ -36,6 +36,7 @@ page.ribbed	module	Hollow block	lib/ribbed_screen.dart	test/screens_from_home_te
 screen.ownership	screen	AboutScreen	lib/ownership.dart	test/screens_from_home_test.dart::walk:AboutScreen; test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven
 screen.beam_line_screen	screen	BeamLineScreen	lib/beam_line_screen.dart	test/screens_from_home_test.dart::walk:BeamLineScreen; test/beam_line_verdict_test.dart::the strip prints the verdict the check returned, on the screen	proven
 screen.force_line_screen	screen	ForceLineScreen	lib/force_line_screen.dart		gap
+screen.free_line_screen	screen	FreeLineScreen	lib/free_line_screen.dart	test/free_line_screen_test.dart::a drawn span is solved, and says PL/4; test/free_line_screen_test.dart::tapping two nodes draws a member	proven
 screen.frame_actions_screen	screen	FrameActionsScreen	lib/frame_actions_screen.dart	test/screens_from_home_test.dart::walk:FrameActionsScreen; test/project_without_loads_test.dart::a project with nothing entered opens without throwing	proven
 screen.frame_loads_screen	screen	FrameLoadsScreen	lib/frame_loads_screen.dart	test/screens_from_home_test.dart::walk:FrameLoadsScreen; test/frame_loads_test.dart::every beam of the grid gets its own line, each load separate	proven
 screen.guide_steps	screen	GuideStepsScreen	lib/guide_steps.dart	test/screens_from_home_test.dart::walk:GuideStepsScreen; test/bidi_guide_text_test.dart::a pure Arabic line is left alone	proven

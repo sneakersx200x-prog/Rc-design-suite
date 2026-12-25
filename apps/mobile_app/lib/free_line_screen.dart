@@ -21,6 +21,10 @@ import 'l10n.dart';
 /// number anyone decided.
 const double _samePointTolerance = 1e-9;
 
+/// How close a finger has to land to pick a node, in pixels. A touch target,
+/// not a number the engineering decides.
+const double _tapRadiusPx = 22;
+
 class FreeLineScreen extends StatefulWidget {
   const FreeLineScreen({super.key, this.initial});
 
@@ -77,7 +81,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     // A tap near an existing node picks it; a second pick joins the two.
     for (var i = 0; i < _draft.nodes.length; i++) {
       final p = _toScreen(Offset(_draft.nodes[i].x, _draft.nodes[i].y), size);
-      if ((p - local).distance < 22) {
+      if ((p - local).distance < _tapRadiusPx) {
         _edit(() {
           if (_selected == null) {
             _selected = i;
@@ -219,7 +223,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                         Offset(_draft.nodes[i].x, _draft.nodes[i].y),
                         size,
                       );
-                      if ((p - d.localPosition).distance < 22) {
+                      if ((p - d.localPosition).distance < _tapRadiusPx) {
                         _edit(() {
                           _dragNode = i;
                           _selected = i;

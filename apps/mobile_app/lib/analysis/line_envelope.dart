@@ -21,6 +21,10 @@ import 'dart:math' as math;
 import 'line_shapes.dart';
 import 'line_solver.dart';
 
+/// A section this close to a member's end is at the end: a tolerance, not a
+/// number the engineering decides.
+const double _tol = 1e-9;
+
 /// The extremes at one section of one member.
 class EnvelopePoint {
   EnvelopePoint(this.atM, SectionForces f)
@@ -132,7 +136,7 @@ List<List<MemberLoad>> envelopeCases(LineShape shape, ShapeLoad load) {
         final at = total * i / steps;
         for (final m in spans) {
           final l = len(m);
-          if (at <= acc + l + 1e-9) {
+          if (at <= acc + l + _tol) {
             final x = (at - acc).clamp(0.0, l);
             cases.add([
               if (load.kind == LoadKind.point)
@@ -223,7 +227,7 @@ LineEnvelope envelopeOfModel(
       final at = span * i / movingSteps;
       for (var k = 0; k < path.length; k++) {
         final l = lengths[k];
-        if (at <= acc + l + 1e-9) {
+        if (at <= acc + l + _tol) {
           cases.add([
             PointLoad(
               member: path[k],
