@@ -34,7 +34,23 @@ Widget sheetScopeFor(Brightness brightness, Widget? child) => sheet.SheetScope(
   child: child ?? const SizedBox.shrink(),
 );
 
-Widget appFrame(Widget home, {Brightness brightness = Brightness.dark}) {
+Widget appFrame(
+  Widget home, {
+  Brightness brightness = Brightness.dark,
+  String language = 'ar',
+}) {
+  // The app's language, set here because nothing else set it.
+  //
+  // This harness already drew the reader's direction from `isArabic`, but no
+  // test ever made `isArabic` true, so every screen whose body is Arabic by
+  // construction - the sheet screens are - drew an English status chip on top
+  // of it. `INVALID INPUT` in red on an Arabic screen was the visible one.
+  // `ElementStatus.label()` is `tr(en)`, and `tr` returns English when
+  // `isArabic` is false: the string was translated all along
+  // (lib/l10n.dart:1922), and the frame was not.
+  //
+  // A test that is about the English app passes language: 'en' and gets it.
+  AppState.instance.setLanguage(language);
   return MaterialApp(
     title: 'ASTRUCT',
     debugShowCheckedModeBanner: false,
