@@ -100,7 +100,11 @@ class _BeamsScreenState extends State<BeamsScreen> {
       // as a sheet where everything is fine. With no verdict at all - no
       // grades, no loads - the strip says so and names the missing input.
       stateWord:
-          worst?.verdict.en ??
+          // The verdict word is a word on screen, so it follows the reader's
+          // language: the English label printed alone in the Arabic sheet.
+          (worst == null
+              ? null
+              : (isArabic ? worst.verdict.ar : worst.verdict.en)) ??
           (lines.isEmpty ? null : ElementStatus.invalid.label()),
       stateColor: worst == null
           ? (lines.isEmpty ? null : ElementStatus.invalid.colour(context))

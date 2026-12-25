@@ -470,8 +470,8 @@ const Map<String, String> _ar = {
       'ألفا + بيتا = ١ بالمعادلة، مش بالكود',
   'q_u': 'q_u',
   'q_umax': 'q_umax',
-  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ⁦٢-٢٨⁩\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة REVIEW لسبب واحد، وهو الغطا لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول ⁦٢-٢٨⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطا أقل.',
-  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة REVIEW لسبب واحد، وهو الغطا لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول 2-28 عند {2} ساعة. وحساب كل مقطع سليم؛ والغطا أقل.',
+  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ⁦٢-٢٨⁩\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطا لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول ⁦٢-٢٨⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطا أقل.',
+  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطا لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول 2-28 عند {2} ساعة. وحساب كل مقطع سليم؛ والغطا أقل.',
   // The wall's place in the plan
   'WHERE IT STANDS': 'مكانه في المسقط',
   'From one point to the other, in metres on the plan. A wall runs along one grid line, so the two x values match or the two y values do. A wall with no place here is designed as before and not drawn in the 3D.': 'من نقطة إلى النقطة التانية، بالأمتار على المسقط. والحائط يمشي على خط شبكة واحد، فقيمتا x متساويتان أو قيمتا y متساويتان. والحائط اللي مفيش له مكان هنا بيتصمم زي الأول ومش بيترسم في المجسم.',
@@ -1644,6 +1644,7 @@ const Map<String, String> _ar = {
   'Site': 'الموقع',
   'Columns from the plot': 'أعمدة من قطعة الأرض',
   'Site layout': 'توزيع الموقع',
+  'BEAMS / BY LINE': 'الكمرات / خط بخط',
   'COLUMNS': 'الأعمدة',
   'WHY': 'السبب',
   'SUGGESTION': 'اقتراح',
