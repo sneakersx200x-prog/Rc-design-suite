@@ -92,6 +92,10 @@ Future<void> _pump(WidgetTester tester) async {
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The sheet is keyed now: these tests read its Arabic words, so they open it
+  // in Arabic the way the app does when he has picked Arabic.
+  setUp(() => AppState.instance.setLanguage('ar'));
   test('a sample hole says it is a sample, and his own does not', () {
     expect(_sample.isSample, isTrue);
     expect(_his.isSample, isFalse);
