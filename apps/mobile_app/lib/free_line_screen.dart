@@ -433,11 +433,13 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           ),
           const SizedBox(height: 4),
           Text(
+            // Two decimals: the peak is read off the sampled line, so a
+            // one-decimal peak hides the difference between 0.54 and 0.58.
             trf('Peak ordinate {0} m at {1} m along the line', [
-              _fmt(line.maxOrdinate.abs() >= line.minOrdinate.abs()
+              _fmt2(line.maxOrdinate.abs() >= line.minOrdinate.abs()
                   ? line.maxOrdinate
                   : line.minOrdinate),
-              _fmt(line.maxOrdinate.abs() >= line.minOrdinate.abs()
+              _fmt2(line.maxOrdinate.abs() >= line.minOrdinate.abs()
                   ? line.maxAtM
                   : line.minAtM),
             ]),
@@ -449,6 +451,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
   }
 
   String _fmt(double v) => v.toStringAsFixed(1);
+
+  String _fmt2(double v) => v.toStringAsFixed(2);
 
   String _kindLabel(ResponseKind k) => switch (k) {
     ResponseKind.moment => tr('Moment'),
