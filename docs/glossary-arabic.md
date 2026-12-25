@@ -156,6 +156,7 @@ sheet, the stair report and the drawings cannot drift apart.
 | short of the floor | أقل من الأرضية | the stair's rise against the storey |
 | over the storey | أعلى من الدور | |
 | OK / FAIL | سليم / فاشل | the state words the sheets already used |
+| member check state | سليم / مراجعة / راسب | **one word, in the state column.** A member's verdict is one word and it lives in the state column; the value column carries the comparison or the number. «ناجح» is a test result and a pass/fail count, never a member state. |
 | OVER / UNDER | أعلى من الحد / أقل من الحد | a limit the value crosses |
 | IN BAND / OUT | داخل المدى / خارج المدى | the comfort band |
 | LOW | منخفض | |

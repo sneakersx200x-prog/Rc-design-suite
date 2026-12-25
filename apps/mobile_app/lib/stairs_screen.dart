@@ -582,9 +582,18 @@ class _StairsScreenState extends State<StairsScreen> {
       // The check, from the engine's own verdict. The screen used to compare the
       // entered number against the minimum itself, so the engine's check had no
       // reader and the two could disagree about the same waist.
+      // A member's verdict is one word, and it lives in the state column: the
+      // value carries the comparison, the state carries سليم or راسب. «ناجح» is
+      // a test result, not a member state, and two words for one verdict on one
+      // line is how a column of states stops being scannable.
       SheetValue(
         label: 'Thickness check',
-        value: r.thicknessPasses ? tr('PASS') : tr('FAIL'),
+        // Isolated: '150 ≥ 84 mm' inside an Arabic line comes back as
+        // 'mm 84 ≥ 150' without it, and the comparison reads backwards.
+        value: sym(
+          '${r.thicknessMm.round()} ${r.thicknessPasses ? '≥' : '<'} '
+          '${r.minThicknessMm.round()} mm',
+        ),
         unit: '',
         source: r.thicknessVerdict,
         state: r.thicknessPasses ? 'OK' : 'FAIL',

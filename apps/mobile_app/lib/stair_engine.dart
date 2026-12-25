@@ -377,9 +377,11 @@ class StairResult {
   String get thicknessVerdict {
     final t = thicknessMm.toStringAsFixed(0);
     final req = minThicknessMm.toStringAsFixed(0);
+    // The verdict word is not in here: a member's verdict belongs in the state
+    // column, and a row that says it twice says it in two different words.
     final head = thicknessPasses
-        ? trf('{0}  t = {1} ≥ {2} mm', [tr('PASS'), t, req])
-        : trf('{0}  t = {1} < {2} mm required', [tr('FAIL'), t, req]);
+        ? trf('t = {0} ≥ {1} mm', [t, req])
+        : trf('t = {0} < {1} mm required', [t, req]);
     final basis = minThicknessFromSpanMm >= minThicknessAbsoluteMm
         ? tr('the span/depth minimum')
         : tr('the absolute minimum');

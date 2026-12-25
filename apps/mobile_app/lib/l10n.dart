@@ -1658,6 +1658,8 @@ const Map<String, String> _ar = {
   'Comfort 2R + T, low': 'الراحة 2R + T، منخفضة',
   'Going, maximum': 'النائمة، الأقصى',
   'Practice, upper bound on a going': 'ممارسة، حد أعلى للنائمة',
+  't = {0} ≥ {1} mm': 't = {0} ≥ {1} mm',
+  't = {0} < {1} mm required': 't = {0} < {1} mm مطلوب',
   'The flight rises to the right, the direction the plan arrow runs. The main bar is flat in the bottom landing, bent up the slope and flat again in the top landing: the crank.': 'القلبة طالعة على اليمين، في اتجاه سهم المسقط. والسيخ الرئيسي أفقي في البسطة السفلية، وبيتكسر طالع على الميل، ويرجع أفقي في البسطة العلوية: الكسحة.',
   'The bottom bars are S1, the distribution steel above them is S3, and the steel over a support is S2 at the top face, because the moment there is negative.': 'الأسياخ السفلية هي S1، وحديد التوزيع فوقها هو S3، والحديد فوق الارتكاز هو S2 في الوجه العلوي، لأن العزم هناك سالب.',
   'The arrow runs with the rise: flight 1 up, across the half landing, flight 2 up. S1 runs along the flight, S3 across it.': 'السهم ماشي مع الطلوع: القلبة 1 طالعة، وبعدين البسطة الوسطى، والقلبة 2 طالعة. وS1 ماشي على طول القلبة، وS3 على عرضها.',
