@@ -90,7 +90,11 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      appFrame(const ToolsScreen(), brightness: Brightness.dark),
+      appFrame(
+        const ToolsScreen(),
+        brightness: Brightness.dark,
+        language: 'ar',
+      ),
     );
     await tester.pumpAndSettle();
     final link = find.byKey(const ValueKey('tools-link-internal-forces'));

@@ -37,7 +37,7 @@ Widget sheetScopeFor(Brightness brightness, Widget? child) => sheet.SheetScope(
 Widget appFrame(
   Widget home, {
   Brightness brightness = Brightness.dark,
-  String language = 'ar',
+  String language = 'en',
 }) {
   // The app's language, set here because nothing else set it.
   //
@@ -49,7 +49,13 @@ Widget appFrame(
   // `isArabic` is false: the string was translated all along
   // (lib/l10n.dart:1922), and the frame was not.
   //
-  // A test that is about the English app passes language: 'en' and gets it.
+  // A test that is about the English app gets English by default, and a test
+  // about the Arabic app passes language: 'ar' and gets it.
+  //
+  // The default is 'en' for now, and it is temporary: 67 test files still look
+  // for English strings, and flipping the default before they are converted
+  // turned 142 of their finders into zero matches. It goes back to 'ar' when
+  // those finders are converted, which is what the app actually runs.
   AppState.instance.setLanguage(language);
   return MaterialApp(
     title: 'ASTRUCT',
