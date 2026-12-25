@@ -9,24 +9,44 @@ import 'tokens.dart';
 /// A row carries a value and a limit only when something computed them. A row
 /// with neither says so: the deck's own habit, and the honest one, is to print
 /// "not computed" rather than a zero that reads like a result.
+enum BoardState { ok, review, notComputed }
+
 class BoardCheck {
   const BoardCheck({
     required this.label,
     this.note,
     this.value,
-    this.limit,
+    this.maxLimit,
+    this.minLimit,
     this.utilisation,
+    this.state,
   });
 
   final String label;
   final String? note;
   final String? value;
-  final String? limit;
+
+  /// The limit as a word and a number, never as a sign: a "≤" turns over in an
+  /// Arabic row, and a flipped sign is a wrong answer on the screen.
+  final String? maxLimit;
+  final String? minLimit;
 
   /// 0..1.2 — above 1 is over the limit, which the bar shows in review amber.
   final double? utilisation;
 
+  /// The row's own word for itself. A check that has not run is a review, not
+  /// a pass: zero failures from an incomplete check reads as good news.
+  final BoardState? state;
+
   bool get computed => value != null;
+
+  BoardState get resolved {
+    if (state != null) return state!;
+    if (!computed) return BoardState.notComputed;
+    return (utilisation != null && utilisation! > 1.0)
+        ? BoardState.review
+        : BoardState.ok;
+  }
 }
 
 /// The results board: the deck's Design checks card and its Quantity
@@ -156,10 +176,15 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final u = check.utilisation;
-    final over = u != null && u > 1.0;
-    final colour = !check.computed
-        ? p.muted
-        : (over ? p.review : p.pass);
+    final st = check.resolved;
+    final colour = switch (st) {
+      BoardState.ok => p.pass,
+      BoardState.review => p.review,
+      BoardState.notComputed => p.muted,
+    };
+    final limitWord = check.maxLimit != null
+        ? '${tr('up to')} ${check.maxLimit}'
+        : (check.minLimit != null ? '${tr('at least')} ${check.minLimit}' : '—');
     final label = TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -195,7 +220,7 @@ class _Row extends StatelessWidget {
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: Text(
-                    check.value ?? tr('not computed'),
+                    tr(check.value ?? 'not computed'),
                     style: check.computed ? value : small,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -205,13 +230,17 @@ class _Row extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _Badge(
-                text: !check.computed
-                    ? tr('not computed')
-                    : (over ? tr('Review') : tr('OK')),
+                text: switch (st) {
+                  BoardState.ok => tr('OK'),
+                  BoardState.review => tr('Review'),
+                  BoardState.notComputed => tr('not computed'),
+                },
                 colour: colour,
-                icon: !check.computed
-                    ? Icons.remove_rounded
-                    : (over ? Icons.priority_high_rounded : Icons.check_rounded),
+                icon: switch (st) {
+                  BoardState.ok => Icons.check_rounded,
+                  BoardState.review => Icons.priority_high_rounded,
+                  BoardState.notComputed => Icons.remove_rounded,
+                },
               ),
             ],
           ),
@@ -222,8 +251,8 @@ class _Row extends StatelessWidget {
                 flex: 4,
                 child: Text(
                   check.note != null
-                      ? '${tr(check.note!)} · ${check.limit ?? '—'}'
-                      : (check.limit ?? '—'),
+                      ? '${tr(check.note!)} · $limitWord'
+                      : limitWord,
                   style: small,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

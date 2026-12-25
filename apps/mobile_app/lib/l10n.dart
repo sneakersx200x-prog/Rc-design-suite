@@ -3610,6 +3610,10 @@ const Map<String, String> _boardAr = {
   'LIMIT': 'الحد',
   'UTILISATION': 'الاستخدام',
   'STATUS': 'الحالة',
+  'up to': 'أقصى',
+  'at least': 'أدنى',
+  '0 fails': '٠ إخفاق',
+  'open': 'مفتوح',
   'ECP 203 / 2025 · preliminary, not an execution approval':
       'ECP 203 / 2025 · مبدئي، مش اعتماد تنفيذي',
 };
