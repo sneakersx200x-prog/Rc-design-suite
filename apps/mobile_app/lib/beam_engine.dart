@@ -580,7 +580,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl ٤-٢-١-٢-ح, ص.٤-١٠: the percentage floor on the actual concrete
+/// cl ٤-٢-١-٢-ج, ص.٤-١٠: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
@@ -601,18 +601,20 @@ double beamMinSteelPercent(double fcu, {bool? mildSteel}) {
 /// than the web. This is the correction: the engine took b·d, which is the
 /// area the steel acts on, not the area the concrete has.
 ///
-/// OPEN, and deliberately not decided here: whether A_c of a T section is the
-/// whole T or the web alone. The clause calls it «مساحة القطاع الخرسانى الفعلى»
-/// and the note under item 1 says the minimum of a T or L section is computed
-/// on the web width; the notation list that would settle it (the appendix,
-/// pp.384 to 445 of the print) has not been read, so the flange stays in A_c
-/// until it is. The question costs nothing on his building in the meantime: at
-/// the steel his project holds (fy 400, deformed, 0.15 per cent) the percentage
-/// floor sits under the moment on all seven beam lines, so the ratio floor
-/// mu_min·b·d governs and it does not see A_c at all - the web and the flange
-/// give the same floor to the square millimetre. It bites only where a beam is
-/// lightly loaded enough for the percentage floor to govern, which is the
-/// panelled family and not his frame.
+/// SETTLED: A_c is the whole section, and the web width in the note under
+/// item 1 is an instruction about the ratio, not a definition of A_c. The
+/// appendix of the print (PDF 406, read at 600 dpi) defines A_c as the
+/// cross-sectional area of concrete and A_g as the gross area, and defines no
+/// symbol for the web at all; the body of p.4-5, read at 600 dpi, names
+/// «(٤-٢-١-٢-٤-ج) الخاص بالنسبة الدنيا لصلب التسليح» and calls its area «مساحة
+/// القطاع الخرسانى الفعلى». So the percentage floor is taken on the concrete the
+/// section actually has - the T, flange and all - and the ratio floor
+/// mu_min·b·d is taken on the web, which is what Eq [4-9]'s b is. Two sentences,
+/// two areas, and this is the split they ask for.
+///
+/// It is worth nothing on his own building either way: at 0.15 per cent the
+/// percentage floor sits under the moment on all seven of his beam lines, so
+/// the ratio floor governs and never sees A_c.
 double beamConcreteAreaMm2({
   required double widthMm,
   required double depthMm,
@@ -624,7 +626,7 @@ double beamConcreteAreaMm2({
   return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
 }
 
-/// The minimum steel of cl ٤-٢-١-٢-ح, all three parts of it, kept separate
+/// The minimum steel of cl ٤-٢-١-٢-ج, all three parts of it, kept separate
 /// so that a test can say which part it is checking:
 ///
 ///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
@@ -710,7 +712,7 @@ BeamMinSteel beamAsMinMm2({
     acMm2: acMm2,
     governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
     note:
-        'cl ٤-٢-١-٢-ح: ${mm2.toStringAsFixed(0)} mm2, set by '
+        'cl ٤-٢-١-٢-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
         '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
         'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
         '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
@@ -784,7 +786,7 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
-  /// cl ٤-٢-١-٢-ح: which steel the beam is, because the percentage floor is
+  /// cl ٤-٢-١-٢-ج: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
   /// caller not having said, and then the mild figure stands in and the note
   /// says so.
@@ -828,7 +830,7 @@ BeamResult designBeam({
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
 
-  // cl ٤-٢-١-٢-ح, all three parts of it. asMinFor is the floor for a given
+  // cl ٤-٢-١-٢-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
   BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(

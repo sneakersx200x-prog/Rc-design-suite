@@ -268,7 +268,7 @@ BeamLineDesign? designBeamLineWithLoads(
       // carry is a beam for another building.
       fcu: gradeFcu,
       fy: gradeFy,
-      // cl 4-2-1-2-ح: the clause's percentage floor is 0.25 per cent of A_c for
+      // cl 4-2-1-2-ج: the clause's percentage floor is 0.25 per cent of A_c for
       // mild steel and 0.15 to 0.18 per cent for deformed. The grade is the
       // only place the app holds that fact, and fy <= 240 is the boundary
       // development_length.dart already draws for the same two cases. Without

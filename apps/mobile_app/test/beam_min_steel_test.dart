@@ -1,4 +1,4 @@
-// cl ٤-٢-١-٢-ح, ص.٤-١٠. The clause has three parts and the engine had none
+// cl ٤-٢-١-٢-ج, ص.٤-١٠. The clause has three parts and the engine had none
 // of the last two: it took b·d where the clause says A_c, and it applied
 // neither the 0.30 percent of part 2 nor the percentage floor of part 3.
 //
@@ -31,7 +31,7 @@ void main() {
     mildSteel: mildSteel,
   );
 
-  group('cl ٤-٢-١-٢-ح, one part at a time', () {
+  group('cl ٤-٢-١-٢-ج, one part at a time', () {
     test('part 1: mu_min is 0.225 root(f_cu) over f_y, the root over f_cu alone', () {
       // Above mu_min, so the clause's floor is mu_min·b·d itself.
       final r = floorFor(asFlex: 900);

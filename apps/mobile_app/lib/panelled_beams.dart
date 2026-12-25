@@ -145,7 +145,7 @@ class PanelledBeamDesign {
   /// The steel the moment alone asks for, before the minimum is compared.
   final double asFlexMm2;
 
-  /// The minimum of cl ٤-٢-١-٢-ح p.4-10 for this section, mm2.
+  /// The minimum of cl ٤-٢-١-٢-ج p.4-10 for this section, mm2.
   final double asMinMm2;
 
   /// True when the minimum, not the moment, set [asMm2].
@@ -196,7 +196,7 @@ PanelledBeamDesign? panelledBeamFor({
   required double fcu,
   required double fy,
   double stirrupMm = 8,
-  /// Which steel the bars are, for the percentage floor of 4-2-1-2-ح item 1:
+  /// Which steel the bars are, for the percentage floor of 4-2-1-2-ج item 1:
   /// 0.25 per cent of A_c for mild, 0.15 to 0.18 per cent for deformed. Null
   /// is the caller not having said, and the mild figure stands in - the larger
   /// of the two, so a beam designed as mild is heavier, never lighter.
@@ -259,7 +259,7 @@ PanelledBeamDesign? panelledBeamFor({
   var d = beamDepthMm - coverMm - bar / 2;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  // The clause's floor for a given flexural requirement, 4-2-1-2-ح p.4-10. It
+  // The clause's floor for a given flexural requirement, 4-2-1-2-ج p.4-10. It
   // is a function of the steel because part 2 of the clause is stated against
   // the calculated ratio, and of d because the ratio floor is taken on b·d.
   //
@@ -469,11 +469,11 @@ class PerimeterBeamDesign {
   final double asFromMomentMm2;
 
   /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the clause
-  /// that asks for a minimum steel ratio is 4-2-1-2-ح p.4-10, and the number
+  /// that asks for a minimum steel ratio is 4-2-1-2-ج p.4-10, and the number
   /// it gives is [asMinClauseMm2].
   final double asMinMm2;
 
-  /// The clause's minimum, 4-2-1-2-ح p.4-10, mm2.
+  /// The clause's minimum, 4-2-1-2-ج p.4-10, mm2.
   final double asMinClauseMm2;
 
   /// The clause's own sentence for that minimum.
@@ -539,7 +539,7 @@ PerimeterBeamDesign? perimeterBeamFor({
     fy / 1.15,
     b: beamWidthMm,
   );
-  // The clause's minimum, 4-2-1-2-ح p.4-10, from the same function the beam
+  // The clause's minimum, 4-2-1-2-ج p.4-10, from the same function the beam
   // engine uses: one rule for every beam in the app. The width is the web
   // width, which is what the clause's note asks for on a T or L section, and
   // the flange is not held on a perimeter beam, so A_c is the rectangle b·h and
@@ -590,7 +590,7 @@ PerimeterBeamDesign? perimeterBeamFor({
         'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
         '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '
         '6-2-4 p.6-16 prints no coefficient for a perimeter beam. The '
-        'minimum is the clause\'s: 4-2-1-2-ح p.4-10.',
+        'minimum is the clause\'s: 4-2-1-2-ج p.4-10.',
   );
 }
 

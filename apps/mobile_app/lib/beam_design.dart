@@ -60,7 +60,7 @@ class BeamDesignInputs {
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
 
-  /// cl 4-2-1-2-ح: whether this beam's bars are mild steel, because the
+  /// cl 4-2-1-2-ج: whether this beam's bars are mild steel, because the
   /// percentage floor is 0.25 per cent of A_c for mild and 0.15 to 0.18 per
   /// cent for deformed. It is derived from the grade at the one place the grade
   /// is read (beam_loads.dart, fy <= 240 as development_length.dart already

@@ -76,7 +76,7 @@ void main() {
     // held here, to the gram.
     //
     // They moved when the minimum steel stopped taking the mild percentage
-    // regardless of the grade. cl 4-2-1-2-ح gives 0.25 per cent of A_c for mild
+    // regardless of the grade. cl 4-2-1-2-ج gives 0.25 per cent of A_c for mild
     // and 0.15 for deformed at f_cu 30; his project is fy 400, so the floor is
     // 0.15 per cent, and on all seven lines it now sits below the moment's
     // steel - 352 against 509 on X1, 506 against 608 on Y2 - where at 0.25 it
