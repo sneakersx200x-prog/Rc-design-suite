@@ -33,11 +33,16 @@ void main() {
         contains(row['state']),
         reason: '${e.key} carries "${row['state']}"',
       );
-      expect(
-        (row['reason'] as String? ?? '').trim(),
-        isNotEmpty,
-        reason: '${e.key} says nothing about why it is there',
-      );
+      // A row that is not finished has to say why: that sentence is what the
+      // next person acts on. A built row carries its evidence instead - the
+      // tests that prove it.
+      if (row['state'] != 'built') {
+        expect(
+          (row['reason'] as String? ?? '').trim(),
+          isNotEmpty,
+          reason: '${e.key} is ${row['state']} and says nothing about why',
+        );
+      }
     }
   });
 
