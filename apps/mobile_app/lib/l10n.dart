@@ -3387,7 +3387,8 @@ const Map<String, String> _ar = {
   'The detail needs fcu and fy from the project':
       'التفصيلة محتاجة fcu و fy من المشروع',
   'Project data': 'بيانات المشروع',
-  'PROJECT DATA / EVERY NUMBER THE PROJECT HOLDS': 'بيانات المشروع / كل رقم في المشروع',
+  'PROJECT DATA / EVERY NUMBER THE PROJECT HOLDS':
+      'بيانات المشروع / كل رقم في المشروع',
   'the building the modules design': 'المبنى اللي الموديولات بتصممه',
   'Spans in X': 'البحور في اتجاه X',
   'Spans in Y': 'البحور في اتجاه Y',
@@ -3412,6 +3413,8 @@ const Map<String, String> _ar = {
   'Finishes': 'التشطيبات',
   'Slab thickness on the loads page': 'سماكة البلاطة في صفحة الأحمال',
   'The governorate': 'المحافظة',
+  'The governorate to V, the zone and the temperature':
+      'المحافظة تحدد سرعة الرياح ومنطقة الزلازل والحرارة',
   'from the place screen': 'من شاشة المكان',
   'V, q, the pressure': 'V، q، الضغط',
   'zone to the base shear': 'من المنطقة للقص القاعدي',
@@ -3426,7 +3429,8 @@ const Map<String, String> _ar = {
   '{0} MISSING': 'ناقص {0}',
   '{0} of {1} lines have a value': '{0} من {1} سطر لهم قيمة',
   'Every line above is read from the project, not typed here: a value with a door opens the screen that owns it, and an empty line says it is missing rather than printing a zero nobody entered.': 'كل سطر فوق مقروء من المشروع، مش مكتوب هنا: السطر اللي جنبه سهم بيفتح الشاشة اللي بتعدّله، والسطر الفاضي بيقول إنه ناقص بدل ما يطبع صفر محدش كتبه.',
-  'Every number the project holds, each line a door to its screen': 'كل رقم في المشروع، وكل سطر بيودّي للشاشة اللي بتعدّله',
+  'Every number the project holds, each line a door to its screen':
+      'كل رقم في المشروع، وكل سطر بيودّي للشاشة اللي بتعدّله',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

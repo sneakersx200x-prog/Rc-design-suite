@@ -86,6 +86,7 @@ class _ModulesPageState extends State<ModulesPage> {
                       const Spacer(),
                       Text(
                         '$built / ${kNavCatalogue.length}',
+                        textDirection: TextDirection.ltr,
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: const ['NotoSansArabic'],
