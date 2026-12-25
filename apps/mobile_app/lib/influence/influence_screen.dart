@@ -140,6 +140,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   int _axles = 2;
   double _axleSpacing = 2.0;
   double _axleKN = 50;
+
+  /// Where the trolley's first axle stands, in metres from the left end. It is
+  /// moved by the slider, by the number box beside it and by a finger on the
+  /// chart, and all three write this one value.
+  double _trainAt = 0;
   double _trussP = 10.0;
   final List<BeamLoad> _addedLoads = [];
   String _member = 'D1';
@@ -358,6 +363,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       // a bar that repeats its own name spends the one line it has.
       subtitle: tr('Influence lines / beams · trusses · frames'),
       // This page draws what the solver produced; it grades nothing.
+      //
+      // The frame tab carries its own line and its own ARITHMETIC ONLY label
+      // on every row, so the sheet-wide barrier is not repeated there: a
+      // warning that appears twice is read once. Every other tab keeps it.
+      notice: _tab != 2,
       tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
@@ -443,8 +453,27 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
           ],
         ),
+        if (solution.ok)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              _beamKindLine(model),
+              textAlign: TextAlign.start,
+              style: TextStyle(
+                color: p.textSecondary,
+                fontSize: 10.5,
+                height: 1.4,
+              ),
+            ),
+          ),
+        Row(
+          children: [
+            const SizedBox.shrink(),
+          ],
+        ),
         const SizedBox(height: 6),
         _beamPanel(p, colors, model, section),
+        _supportStrip(p),
         if (_selectedSupport != null && _selectedSupport! < _kinds.length)
           _supportChooser(p, _selectedSupport!)
         else
@@ -2573,6 +2602,15 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       spacingM: _axleSpacing,
       axleKN: _axleKN,
     );
+    // The position the reader set, kept inside the distance the trolley can
+    // actually travel, and the response read at that position: the same sum
+    // the sweep makes, taken where the load is now.
+    final reach = math.max(0.0, model.length - sweep.trainLengthM);
+    final at = _trainAt.clamp(0.0, reach);
+    var atValue = 0.0;
+    for (var i = 0; i < (_axles < 1 ? 1 : _axles); i++) {
+      atValue += _axleKN * momentIl.at(at + i * _axleSpacing);
+    }
     return _card(p, [
       _title(
         p,
@@ -2615,6 +2653,23 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         (v) => setState(() => _axleKN = v),
         unit: 'kN',
       ),
+      _slider(
+        p,
+        tr('Trolley position'),
+        at,
+        0,
+        // A trolley longer than the beam cannot move; the row still needs a
+        // width, so it takes the beam's own length and the value stays at 0.
+        reach <= 1e-9 ? model.length : reach,
+        (v) => setState(() => _trainAt = v),
+        unit: 'm',
+      ),
+      Text(
+        trf('Value at this position: {0} kNm', [fmt(atValue)]),
+        textDirection: TextDirection.ltr,
+        style: TextStyle(color: p.textPrimary, fontSize: 11, height: 1.45),
+      ),
+      const SizedBox(height: 4),
       _summary(p, [
         (
           tr('Largest positive moment'),
@@ -2639,14 +2694,30 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       const SizedBox(height: 6),
       SizedBox(
         height: 132,
-        child: CustomPaint(
-          painter: InfluencePainter(
-            lines: [
-              InfluenceLine(tr('Trolley'), sweep.positions, sweep.values),
-            ],
-            span: model.length,
-            colors: colors,
-            background: p.surface,
+        child: LayoutBuilder(
+          builder: (context, box) => GestureDetector(
+            key: const ValueKey('trolley-chart'),
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (d) => setState(() {
+              _trainAt =
+                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+            }),
+            onHorizontalDragUpdate: (d) => setState(() {
+              _trainAt =
+                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+            }),
+            child: CustomPaint(
+              painter: InfluencePainter(
+                lines: [
+                  InfluenceLine(tr('Trolley'), sweep.positions, sweep.values),
+                ],
+                span: model.length,
+                colors: colors,
+                background: p.surface,
+                markerAt: at,
+                markerText: 'x = ${fmt(at)} m',
+              ),
+            ),
           ),
         ),
       ),
@@ -2662,27 +2733,52 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     ]);
   }
 
+  /// The metre a finger is over, from its x on the chart.
+  double _metresAt(double dx, double width, double span, double edge) {
+    final usable = width - 2 * edge;
+    if (usable <= 0) return 0;
+    return ((dx - edge) / usable * span).clamp(0.0, span);
+  }
+
   Widget _ilChart(
     Palette p,
     InfluenceColors colors,
     String title,
     List<InfluenceLine> lines,
-    double span,
-  ) {
+    double span, {
+    double? markerAt,
+    String? markerText,
+    ValueChanged<double>? onSeek,
+  }) {
     if (lines.isEmpty) return const SizedBox.shrink();
+    // The same 26 px the painter keeps clear at each end, so a finger on the
+    // picture lands on the metre it points at.
+    const edge = 26.0;
+    Widget chart = CustomPaint(
+      painter: InfluencePainter(
+        lines: lines,
+        span: span,
+        colors: colors,
+        background: p.surface,
+        markerAt: markerAt,
+        markerText: markerText,
+      ),
+    );
+    if (onSeek != null) {
+      chart = LayoutBuilder(
+        builder: (context, box) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (d) =>
+              onSeek(_metresAt(d.localPosition.dx, box.maxWidth, span, edge)),
+          onHorizontalDragUpdate: (d) =>
+              onSeek(_metresAt(d.localPosition.dx, box.maxWidth, span, edge)),
+          child: chart,
+        ),
+      );
+    }
     return _card(p, [
       _title(p, title),
-      SizedBox(
-        height: 150,
-        child: CustomPaint(
-          painter: InfluencePainter(
-            lines: lines,
-            span: span,
-            colors: colors,
-            background: p.surface,
-          ),
-        ),
-      ),
+      SizedBox(height: 150, child: chart),
       Wrap(
         textDirection: TextDirection.ltr,
         spacing: 12,
@@ -2703,6 +2799,122 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   /// The four kinds a single support can have. A hinge and a roller carry the
   /// same vertical load in a beam (there is no horizontal load to tell them
   /// apart); they part company in a frame, and the fixed end adds a moment.
+  /// What every support is, in words, on the screen all the time.
+  ///
+  /// The drawing marks a fixed end with its own glyph and that was not enough:
+  /// a tap on a support changed the model silently, the numbers moved, and the
+  /// reader read the change as an arithmetic error. The type is written beside
+  /// each support whether or not it is selected, and the way back to the
+  /// symmetric beam is one press.
+  /// What the beam is, in one line: a simple beam or a continuous one, how
+  /// many spans and how long, and how many supports. A continuous beam's
+  /// numbers were being read as a simple beam's, and nothing on the card said
+  /// which one the reader was looking at.
+  String _beamKindLine(BeamModel model) {
+    final supports = model.supports.whereType<SupportKind>().length;
+    final spans = model.spans.length;
+    if (spans <= 1) {
+      return trf('Simple beam - {0} m, {1} supports', [
+        fmt(model.length),
+        '$supports',
+      ]);
+    }
+    return trf('Continuous beam - {0} spans x {1} m, {2} supports', [
+      '$spans',
+      fmt(model.spans.first),
+      '$supports',
+    ]);
+  }
+
+  Widget _supportStrip(Palette p) {
+    final same = _isDefaultKinds;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (var i = 0; i < _kinds.length; i++)
+            GestureDetector(
+              key: ValueKey('support-type-$i'),
+              onTap: () => setState(() => _selectedSupport = i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: _selectedSupport == i ? p.surfaceAlt : p.surface,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  border: Border.all(
+                    color: _selectedSupport == i ? p.brand : p.border,
+                  ),
+                ),
+                child: Text(
+                  '${String.fromCharCode(65 + i)} · ${_supportTypeName(_kinds[i])}',
+                  style: TextStyle(
+                    color: _kinds[i] == SupportKind.fixed
+                        ? p.warning
+                        : p.textPrimary,
+                    fontSize: 10.5,
+                    fontWeight: _kinds[i] == SupportKind.fixed
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          if (!same)
+            GestureDetector(
+              key: const ValueKey('restore-symmetric-beam'),
+              onTap: () => setState(() {
+                _kinds = _kindsFor(_pattern);
+                _selectedSupport = null;
+              }),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  border: Border.all(color: p.brand),
+                ),
+                child: Text(
+                  tr('Restore the symmetric beam'),
+                  style: TextStyle(
+                    color: p.brand,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The type of one support as a word the reader can check.
+  String _supportTypeName(SupportKind? kind) => switch (kind) {
+    SupportKind.pin => tr('pinned'),
+    SupportKind.roller => tr('on rollers'),
+    SupportKind.fixed => tr('fixed'),
+    null => tr('free support'),
+  };
+
+  /// Whether the supports are still the ones the chosen setup gave.
+  bool get _isDefaultKinds {
+    final standard = _kindsFor(_pattern);
+    if (standard.length != _kinds.length) return false;
+    for (var i = 0; i < standard.length; i++) {
+      if (standard[i] != _kinds[i]) return false;
+    }
+    return true;
+  }
+
   Widget _supportChooser(Palette p, int index) {
     final name = String.fromCharCode(65 + index);
     final labels = [
