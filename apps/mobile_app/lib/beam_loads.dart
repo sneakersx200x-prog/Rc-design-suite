@@ -89,7 +89,33 @@ class BeamLineDesign {
     required this.wallKNm,
     required this.selfWeightKNm,
     required this.shearLoadKNm,
+    required this.elasticMomentKNm,
+    required this.redistributedMomentKNm,
+    required this.redistributedHoggingKNm,
+    required this.elasticHoggingKNm,
+    this.redistributionNote,
+    this.redistributionFraction = 0,
+    this.redistributionCappedBySection = false,
   });
+
+  /// The moment the section is designed for, after redistribution.
+  final double redistributedMomentKNm;
+
+  /// The same case before redistribution: the reference the card prints beside
+  /// the design value, so the two can be compared and the drop seen.
+  final double elasticMomentKNm;
+
+  /// The hogging pair, on the same rule.
+  final double redistributedHoggingKNm;
+  final double elasticHoggingKNm;
+
+  /// What was applied, or null when there was nothing to redistribute.
+  final String? redistributionNote;
+  final double redistributionFraction;
+  final bool redistributionCappedBySection;
+
+  /// True when the section's ratio, not the default, set the fraction.
+  bool get redistributionApplied => redistributionNote != null;
 
   final BeamDesign design;
   final ContinuousBeamResult result;
@@ -334,6 +360,13 @@ BeamLineDesign? designBeamLineWithLoads(
     design: d,
     result: r,
     inputs: usedInputs,
+    elasticMomentKNm: envelope.maxAbsMomentKNm,
+    redistributedMomentKNm: envelope.designAbsMomentKNm,
+    elasticHoggingKNm: envelope.maxHoggingKNm,
+    redistributedHoggingKNm: envelope.designHoggingKNm,
+    redistributionNote: envelope.redistributionNote,
+    redistributionFraction: envelope.redistributionFraction,
+    redistributionCappedBySection: envelope.redistributionCappedBySection,
     designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
     frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,

@@ -611,6 +611,30 @@ class BeamLineScreen extends StatelessWidget {
             'Design moment',
             '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
           ),
+          if (lineDesign.redistributionApplied) ...[
+            _line(
+              context.palette,
+              'Redistribution',
+              '${(lineDesign.redistributionFraction * 100).toStringAsFixed(1)} % on the '
+                  'interior supports  ·  the design moment is the redistributed one: '
+                  '${lineDesign.redistributedMomentKNm.toStringAsFixed(1)} kN.m, against '
+                  '${lineDesign.elasticMomentKNm.toStringAsFixed(1)} kN.m before it '
+                  '(${lineDesign.redistributedMomentKNm == lineDesign.elasticMomentKNm ? 'unchanged' : '${((lineDesign.redistributedMomentKNm - lineDesign.elasticMomentKNm) / lineDesign.elasticMomentKNm * 100).toStringAsFixed(1)} %'})',
+            ),
+            _line(
+              context.palette,
+              'Redistribution, hogging',
+              '${lineDesign.redistributedHoggingKNm.toStringAsFixed(1)} kN.m after, '
+                  '${lineDesign.elasticHoggingKNm.toStringAsFixed(1)} kN.m before',
+            ),
+            if (lineDesign.redistributionCappedBySection)
+              _line(
+                context.palette,
+                'Why less than the ten percent',
+                'the section\'s reinforcement ratio allows no more, so the '
+                    'requested fraction was reduced to what it permits',
+              ),
+          ],
           _line(
             context.palette,
             'Steel, sagging',
