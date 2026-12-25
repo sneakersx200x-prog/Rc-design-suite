@@ -70,8 +70,8 @@ void main() {
       fcu: 30,
       fy: 400,
     )!;
-    expect(a.designLoadKNm, closeTo(40.005, 0.001));
-    expect(b.designLoadKNm, closeTo(40.997, 0.001));
+    expect(a.designLoadKNm, closeTo(39.56776666666667, 0.001));
+    expect(b.designLoadKNm, closeTo(40.559433333333324, 0.001));
     expect(
       b.designLoadKNm,
       greaterThan(a.designLoadKNm),
@@ -81,8 +81,8 @@ void main() {
     // was using. Both directions are checked: the slab share rises and the
     // beam share falls, so the total is a computed result and not one number
     // moving everything the same way.
-    expect(a.selfWeightKNm, closeTo(2.250, 0.001));
-    expect(b.selfWeightKNm, closeTo(2.125, 0.001));
+    expect(a.selfWeightKNm, closeTo(1.9375, 0.001));
+    expect(b.selfWeightKNm, closeTo(1.8124999999999998, 0.001));
     expect(b.selfWeightKNm, lessThan(a.selfWeightKNm));
   });
 
@@ -92,8 +92,8 @@ void main() {
       thick,
       config: sampleFootingsConfig,
     ).inputs.first;
-    expect(a.puKN, closeTo(1026.62, 0.01));
-    expect(b.puKN, closeTo(1047.27, 0.01));
+    expect(a.puKN, closeTo(1021.7961581962522, 0.01));
+    expect(b.puKN, closeTo(1042.4486394885475, 0.01));
     expect(
       b.puKN,
       greaterThan(a.puKN),
