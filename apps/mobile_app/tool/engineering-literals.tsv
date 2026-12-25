@@ -601,3 +601,10 @@ wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
+assistant/assistant_screen.dart	12.5	1	unresolved:a font size, not an engineering value
+assistant/assistant_search.dart	0.45	1	unresolved:how far below the best score a hit may fall and still be shown
+assistant/assistant_search.dart	2.0	1	unresolved:the weight the check line carries in the search score
+assistant/online/online_client.dart	200	1	unresolved:the start of the HTTP success range
+assistant/online/online_client.dart	300	1	unresolved:the end of the HTTP success range
+feedback/feedback_capture.dart	220	1	unresolved:how many lines of the screen a report carries
+feedback/feedback_capture.dart	1.0	1	unresolved:the pixel ratio a report's picture is taken at
