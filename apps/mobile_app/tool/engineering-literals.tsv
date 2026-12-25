@@ -84,7 +84,7 @@ building_screen.dart	0.4	1	bare
 building_screen.dart	0.72	1	bare
 building_screen.dart	1.0	1	bare
 building_screen.dart	89.0	1	bare
-cad_screen.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
+cad_screen.dart	0.18	1	unit: relative-luminance cutoff for dark or white text on the CAD export button; display contrast only, not a design value
 charts_screen.dart	0.6	1	code:What the concrete carries alone, and the ceiling Eq 4-27 puts on it.
 charts_screen.dart	0.95	4	bare
 charts_screen.dart	1.0	6	bare
