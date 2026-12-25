@@ -334,6 +334,9 @@ const Map<String, String> _ar = {
   'THE JOINT AND ITS STEEL': 'الوصلة وحديدها',
   'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'مقطع في الوصلة بمقياس واحد: سيخ العمود مكمّل جوه الكمرة، وحديد الكمرة العلوي عابر الوصلة، والكانات اللي البند بيحطها جواها، والغطا اللي كل واحد فيهم متثبت بيه. والأطوال اللي عليها أرقام المحرك.',
   'a face': 'في الوش',
+  'The column bar is anchored straight through the joint: L_d {0} mm against {1} mm offered.':
+      'سيخ العمود متمكّن مستقيم في الوصلة: L_d {0} مم مقابل {1} مم متاحة.',
+  'The column bar is not anchored straight: L_d {0} mm against {1} mm offered, so it is short by {2} mm. What would work: a column {3} mm deep, or a bar no larger than {4} mm, or a hook.': 'سيخ العمود مش متمكّن مستقيم: L_d {0} مم مقابل {1} مم متاحة، يعني ناقص {2} مم. اللي ينفع: عمود بعمق {3} مم، أو سيخ مش أكبر من {4} مم، أو ركنة.',
   'in the joint': 'في الوصلة',
   'Longitudinal bars': 'حديد طولي',
   'Hoops and stirrups': 'كانات وأساور',

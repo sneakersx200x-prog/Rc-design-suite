@@ -624,6 +624,35 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         ),
         const SizedBox(height: 4),
         _steelLegend(p, steel),
+        const SizedBox(height: 8),
+        // The number on the drawing is the anchorage the joint offers, and a
+        // length on a drawing is read as a result unless the screen says what
+        // it is measured against. This line is that: the bar's L_d, the offer,
+        // and - when the offer is short - the three things that would make it
+        // long enough, each one the engine's own number.
+        _note(
+          d.continuity.columnBarAnchored
+              ? trf(
+                  'The column bar is anchored straight through the joint: L_d {0} mm against {1} mm offered.',
+                  [
+                    d.continuity.columnBarLdMm.toStringAsFixed(0),
+                    d.continuity.columnBarAvailableMm.toStringAsFixed(0),
+                  ],
+                )
+              : trf(
+                  'The column bar is not anchored straight: L_d {0} mm against {1} mm offered, so it is short by {2} mm. What would work: a column {3} mm deep, or a bar no larger than {4} mm, or a hook.',
+                  [
+                    d.continuity.columnBarLdMm.toStringAsFixed(0),
+                    d.continuity.columnBarAvailableMm.toStringAsFixed(0),
+                    (d.continuity.columnBarLdMm -
+                            d.continuity.columnBarAvailableMm)
+                        .toStringAsFixed(0),
+                    d.continuity.columnDepthNeededMm.toStringAsFixed(0),
+                    d.continuity.barNeededMm.toStringAsFixed(1),
+                  ],
+                ),
+          d.continuity.columnBarAnchored ? p.pass : p.review,
+        ),
         const SizedBox(height: 10),
         _row(
           tr('Beam hogging, at the face'),
