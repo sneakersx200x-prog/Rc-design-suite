@@ -8,6 +8,7 @@ import 'slab_thickness_path.dart'
 import 'slab_thickness_verdict.dart';
 // The deflection waiver of Table 4-10, so the two paths read one function.
 import 'layout_engine.dart' show deflectionWaiver;
+import 'l10n.dart';
 
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
 //
@@ -200,11 +201,16 @@ class PanelResult {
   String get thicknessVerdict {
     final base = minThickness.verdict(thickness);
     if (waiverApplies) {
-      return '$base  ·  Table 4-10 lets the deflection calculation be skipped at '
-          '${waiverRequiredMm.toStringAsFixed(0)} mm';
+      return trf(
+        '{0}  ·  Table 4-10 lets the deflection calculation be skipped at {1} mm',
+        [base, waiverRequiredMm.toStringAsFixed(0)],
+      );
     }
-    return '$base  ·  the deflection calculation is not waived: Table 4-10 '
-        'would need ${waiverRequiredMm.toStringAsFixed(0)} mm';
+    return trf(
+      '{0}  ·  the deflection calculation is not waived: Table 4-10 would need '
+      '{1} mm',
+      [base, waiverRequiredMm.toStringAsFixed(0)],
+    );
   }
 }
 

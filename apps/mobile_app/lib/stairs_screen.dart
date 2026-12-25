@@ -584,7 +584,7 @@ class _StairsScreenState extends State<StairsScreen> {
       // reader and the two could disagree about the same waist.
       SheetValue(
         label: 'Thickness check',
-        value: r.thicknessPasses ? 'PASS' : 'FAIL',
+        value: r.thicknessPasses ? tr('PASS') : tr('FAIL'),
         unit: '',
         source: r.thicknessVerdict,
         state: r.thicknessPasses ? 'OK' : 'FAIL',
@@ -626,7 +626,7 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Steel per step',
         value: r.asPerStepMm2.toStringAsFixed(0),
-        unit: 'mm2/step',
+        unit: tr('mm2/step'),
         source: trf(
           'S = going ({0} mm), 1.0 m = width; reference p.18-19',
           ['${(r.goingM * 1000).round()}'],
@@ -635,7 +635,7 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Bars per step',
         value: '${r.barsPerStep}',
-        unit: 'bars / step',
+        unit: tr('bars / step'),
         source: 'per step, not the S1 count across the width',
       ),
       SheetValue(
@@ -1050,7 +1050,7 @@ class _StairsScreenState extends State<StairsScreen> {
     return SheetValue(
       label: 'The stair against the storey',
       value: (rise / 1000).toStringAsFixed(2),
-      unit: 'm rise',
+      unit: tr('m rise'),
       state: ok ? 'OK' : 'REVIEW',
       stateColor: ok ? MColors.pass : MColors.review,
       source: ok
@@ -1084,16 +1084,22 @@ class _StairsScreenState extends State<StairsScreen> {
     final f = coverInputsFromAppState().slab;
     final governing = f.governingCoverMm;
     final fireText = f.fireApplies
-        ? 'fire ${f.fireMinimumMm.toStringAsFixed(0)} '
-              '(${f.aggregate.label}, ${f.fireHours.round()} h, ${f.tableName})'
-        : 'fire not transcribed';
+        ? trf('fire {0} ({1}, {2} h, {3})', [
+            f.fireMinimumMm.toStringAsFixed(0),
+            f.aggregate.label,
+            '${f.fireHours.round()}',
+            f.tableName,
+          ])
+        : tr('fire not transcribed');
     // The durability value is the one read off the exposure table for this
     // member. Until it is entered it says so; it is never filled in from the
     // class's printed range, which is a range and not a value.
     final durText = f.durabilitySet
-        ? 'durability ${f.durabilityMinimumMm.toStringAsFixed(0)} '
-              '(${f.exposure?.label ?? 'exposure not chosen'})'
-        : 'durability not entered';
+        ? trf('durability {0} ({1})', [
+            f.durabilityMinimumMm.toStringAsFixed(0),
+            f.exposure?.label ?? tr('exposure not chosen'),
+          ])
+        : tr('durability not entered');
     final which = f.durabilityGoverns ? 'durability' : 'fire';
     return SheetValue(
       label: 'Cover, from the cover module',
@@ -1102,8 +1108,8 @@ class _StairsScreenState extends State<StairsScreen> {
       state: governing > 0 ? 'OK' : 'CHECK',
       stateColor: governing > 0 ? MColors.pass : MColors.fail,
       source: governing > 0
-          ? '$fireText vs $durText. $which governs'
-          : '$fireText vs $durText. No value is claimed',
+          ? trf('{0} vs {1}. {2} governs', [fireText, durText, which])
+          : trf('{0} vs {1}. No value is claimed', [fireText, durText]),
     );
   }
 
@@ -1265,7 +1271,7 @@ class _StairsScreenState extends State<StairsScreen> {
         'Units on the floor',
         space.unitsPerFloor.toDouble(),
         (v) => _setSpace(space.copyWith(unitsPerFloor: v.round())),
-        'no.',
+        tr('no.'),
       ),
       _numField(
         context,

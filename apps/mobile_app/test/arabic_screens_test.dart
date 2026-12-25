@@ -58,6 +58,11 @@ const _symbols = <String>{
   // Element marks: a row in a schedule is named HB1 or PC-01, and a mark is an
   // identifier, not a word. The list is the prefixes the schedules use.
   'HB', 'WF', 'ST', 'PC', 'CF', 'CUT', 'AXT', 'TK', 'WASTE',
+  // The stair's own quantities and the trigonometry inside its guide: Lc is the
+  // clear span, fcd the design stress, and cos/theta a formula, not prose.
+  'Lc', 'fcd', 'cos', 'theta', 'wL', 'ts', 'dropMm', 'mm2', 'bars',
+  // 'Eq 4-66' is how the code names its own equation: a label, not a word.
+  'Eq',
 };
 
 String outsideIsolation(String s) => s
@@ -153,7 +158,7 @@ void main() {
     'columns': 24,
     'footings': 10,
     'pile cap': 3,
-    'stairs': 79,
+    'stairs': 37,
   };
 
   final screens = <String, Widget>{
