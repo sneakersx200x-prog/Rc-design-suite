@@ -87,7 +87,11 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  final GlobalKey<ScaffoldState> _scaffold = GlobalKey<ScaffoldState>();
+  /// The module panel, opened over the screen. Not a Material Drawer: this
+  /// panel is a widget of our own, laid over the content, so the screen does
+  /// not depend on a DrawerController - and it is the shape the direction's
+  /// own sidebar has.
+  bool _panelOpen = false;
 
   @override
   void initState() {
@@ -98,7 +102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       // only being photographed here, so a short wait costs nothing.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Future<void>.delayed(const Duration(milliseconds: 400), () {
-          if (mounted) _scaffold.currentState?.openDrawer();
+          if (mounted) setState(() => _panelOpen = true);
         });
       });
     }
@@ -183,150 +187,162 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (r != 0) return r;
         return b.utilisation.compareTo(a.utilisation);
       });
-    return Scaffold(
-      key: _scaffold,
-      backgroundColor: p.ground,
-      drawer: Drawer(
-        width: 280,
-        backgroundColor: p.ground,
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-            children: [
+    final panel = Container(
+      width: 280,
+      color: p.ground,
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+          children: [
+            Text(
+              'ASTRUCT',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+                color: p.ink,
+              ),
+            ),
+            const SizedBox(height: 22),
+            for (final group in ModuleGroup.values) ...[
               Text(
-                'ASTRUCT',
+                group.label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: 15,
+                  fontSize: 9,
+                  letterSpacing: 1.6,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                  color: p.ink,
+                  color: p.mutedDeep,
                 ),
               ),
-              const SizedBox(height: 22),
-              for (final group in ModuleGroup.values) ...[
-                Text(
-                  group.label,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 9,
-                    letterSpacing: 1.6,
-                    fontWeight: FontWeight.w700,
-                    color: p.mutedDeep,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final m in kModuleCatalogue.where(
-                  (e) => e.group == group,
-                )) ...[
-                  InkWell(
-                    key: ValueKey('drawer-${m.id}'),
-                    onTap: m.builder == null
-                        ? null
-                        : () {
-                            final open = m.builder!;
-                            Navigator.of(context).pop();
-                            Navigator.of(context).push(appRoute<void>(open));
-                          },
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 7),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 3,
-                            height: 14,
-                            decoration: BoxDecoration(
-                              color: m.built ? p.hairline : p.ground,
-                              borderRadius: BorderRadius.circular(2),
+              const SizedBox(height: 8),
+              for (final m in kModuleCatalogue.where(
+                (e) => e.group == group,
+              )) ...[
+                InkWell(
+                  key: ValueKey('drawer-${m.id}'),
+                  onTap: m.builder == null
+                      ? null
+                      : () {
+                          final open = m.builder!;
+                          Navigator.of(context).pop();
+                          Navigator.of(context).push(appRoute<void>(open));
+                        },
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 3,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: m.built ? p.hairline : p.ground,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            m.title,
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: m.built ? p.ink : p.mutedDeep,
                             ),
                           ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: Text(
-                              m.title,
-                              style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: m.built ? p.ink : p.mutedDeep,
-                              ),
-                            ),
+                        ),
+                        Text(
+                          m.engineWord,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 8,
+                            letterSpacing: 0.6,
+                            fontWeight: FontWeight.w700,
+                            color: m.built ? p.mutedDeep : p.hairline,
                           ),
-                          if (!m.built)
-                            Text(
-                              'soon',
-                              style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 8.5,
-                                color: p.mutedDeep,
-                              ),
-                            ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-                const SizedBox(height: 16),
+                ),
               ],
+              const SizedBox(height: 16),
             ],
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              height: 60,
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: p.hairline)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                children: [
-                  Builder(
-                    builder: (ctx) => IconButton(
-                      icon: Icon(Icons.menu, size: 18, color: p.ink),
-                      onPressed: () => Scaffold.of(ctx).openDrawer(),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Dashboard',
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: p.ink,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    projectLabel,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 9,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                      color: p.muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                children: [
-                  _CardGrid(cards: cards),
-                  const SizedBox(height: 12),
-                  _LivePlanPanel(plan: plan),
-                  const SizedBox(height: 12),
-                  _ChecksPanel(rows: sorted),
-                ],
-              ),
-            ),
           ],
         ),
+      ),
+    );
+    return Scaffold(
+      backgroundColor: p.ground,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                Container(
+                  height: 60,
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: p.hairline)),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.menu, size: 18, color: p.ink),
+                        onPressed: () =>
+                            setState(() => _panelOpen = !_panelOpen),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Dashboard',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: p.ink,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        projectLabel,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 9,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: p.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    children: [
+                      _CardGrid(cards: cards),
+                      const SizedBox(height: 12),
+                      _LivePlanPanel(plan: plan),
+                      const SizedBox(height: 12),
+                      _ChecksPanel(rows: sorted),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (_panelOpen) ...[
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => setState(() => _panelOpen = false),
+                child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
+              ),
+            ),
+            Positioned(top: 0, bottom: 0, left: 0, child: panel),
+          ],
+        ],
       ),
     );
   }

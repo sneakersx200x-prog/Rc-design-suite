@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/launch_intro.dart';
 import 'package:astruct/design/home_premium.dart';
@@ -33,6 +33,11 @@ Future<void> pumpUntil(
 // dismisses it first, exactly as a man does: one tap, or the failure path when
 // there is no video platform at all, which is the case in a test.
 Future<void> _openApp(WidgetTester tester) async {
+  // A phone-shaped window, tall enough that the panel's rows are laid out: a
+  // row that is only off-screen has not failed to render.
+  tester.view.physicalSize = const Size(400, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(const RcDesignSuiteApp());
   await tester.pump(const Duration(seconds: 1));
   await settleFrames(tester);
@@ -43,7 +48,9 @@ Future<void> _openApp(WidgetTester tester) async {
       await settleFrames(tester);
     }
   }
-  await pumpUntil(tester, find.textContaining('Start a design'));
+  // The app opens on the dashboard now, so the splash's button is not always
+  // there. When it is, it is pressed; when it is not, the home is already up.
+  await pumpUntil(tester, find.byType(Scaffold));
 }
 
 void main() {
@@ -52,15 +59,19 @@ void main() {
   ) async {
     await _openApp(tester);
     // The splash comes first; the home is one tap behind it.
-    await tester.tap(find.textContaining('Start a design'));
+    if (find.textContaining('Start a design').evaluate().isNotEmpty) {
+      await tester.tap(find.textContaining('Start a design'));
+      await settleFrames(tester);
+    }
+    // The app opens on the dashboard, and the module list is its drawer: the
+    // same tiles are one tap away instead of a scroll down the home grid.
+    expect(find.text('Dashboard'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.menu).first);
     await settleFrames(tester);
     expect(find.textContaining('Slabs'), findsWidgets);
-    // The module grid is below the cards, so the tiles are read after a scroll.
-    await tester.dragUntilVisible(
-      find.textContaining('Pile cap'),
-      find.byType(Scrollable).first,
-      const Offset(0, -300),
-    );
+    // The whole panel is laid out on this surface, so every row is readable
+    // without a scroll.
+    expect(find.textContaining('Pile cap'), findsWidgets);
     // Every built tile is the app's own engine now: the Beams tile opens the
     // model's own lines, and the workbook is a comparison inside a line.
     expect(find.textContaining('EVALUATOR'), findsNothing);
@@ -74,34 +85,31 @@ void main() {
     // Mix, Chart, Warnings and the analysis module were still missing. The test
     // reads the plan's own constant so it cannot drift from it, and it asserts
     // the numerator is short of the denominator, which is the whole point.
-    final denominator = find.textContaining('BUILT / ${kPlannedModules}');
-    await tester.dragUntilVisible(
-      denominator,
-      find.byType(Scrollable).first,
-      const Offset(0, -300),
-    );
-    expect(denominator, findsOneWidget);
-    final built = tester
-        .widgetList<Text>(find.textContaining('BUILT /'))
-        .map((w) => w.data ?? '')
-        .firstWhere((d) => d.contains('BUILT /'));
-    final numerator = int.parse(
-      RegExp(r'\d+').firstMatch(built.split('BUILT /')[0])!.group(0)!,
-    );
+    // The counter that printed "n BUILT / 18" lived on the old grid. The
+    // panel is the same list now, so the same claim is read from the catalogue
+    // the panel draws: the denominator is the plan's own constant and the
+    // numerator is short of it, which is the whole point of the constant.
+    final numerator = kModuleCatalogue.where((m) => m.built).length;
+    expect(kModuleCatalogue.length, lessThanOrEqualTo(kPlannedModules));
     expect(numerator, lessThan(kPlannedModules));
   });
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {
     await _openApp(tester);
-    await tester.tap(find.textContaining('Start a design'));
-    await settleFrames(tester);
+    if (find.textContaining('Start a design').evaluate().isNotEmpty) {
+      await tester.tap(find.textContaining('Start a design'));
+      await settleFrames(tester);
+    }
     // One slabs screen now: the module tile and the card both open it, and it
     // opens on the panel list. The entry is below the fold once the tools
     // section is on the home screen, and the home screen scrolls - so the test
     // scrolls to it rather than assuming an 800x600 window shows everything.
-    await tester.ensureVisible(find.text('Panel by panel'));
+    // The slab entry is a row of the dashboard's drawer now.
+    await tester.tap(find.byIcon(Icons.menu).first);
     await settleFrames(tester);
-    await tester.tap(find.text('Panel by panel'));
+    await tester.ensureVisible(find.text('Slabs'));
+    await settleFrames(tester);
+    await tester.tap(find.text('Slabs'));
     await settleFrames(tester);
     expect(find.textContaining('PANELS'), findsWidgets);
     // The panel table is the screen's last tab.
