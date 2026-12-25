@@ -3392,6 +3392,7 @@ const Map<String, String> _ar = {
   'Project region': 'المنطقة',
   'Open in 3D': 'افتح ثلاثي الأبعاد',
   'Open project': 'افتح المشروع',
+  'Add a hole': 'أضف فتحة',
   'No saved plan': 'لا يوجد مسقط محفوظ',
   'PROJECT DATA / EVERY NUMBER THE PROJECT HOLDS':
       'بيانات المشروع / كل رقم في المشروع',

@@ -105,12 +105,14 @@ class _GlyphPainter extends CustomPainter {
       ..color = hasElement
           ? accentColour.withValues(alpha: dim ? 0.55 : 1)
           : pal.ink.withValues(alpha: dim ? 0.30 : 0.78);
+    // The inner work - bars, ties, hatches, dimension marks - stays the page's
+    // own ink: white on navy, black on paper. A drawing in one colour alone
+    // lost the separation between the body and what is inside it, and the mark
+    // read as a silhouette.
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = weight * 0.72
-      ..color = hasElement
-          ? accentColour.withValues(alpha: dim ? 0.34 : 0.62)
-          : pal.ink.withValues(alpha: dim ? 0.16 : 0.34);
+      ..color = pal.ink.withValues(alpha: dim ? 0.22 : 0.62);
     final accent = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = weight

@@ -801,7 +801,7 @@ class _OpeningsState extends State<_Openings> {
           setState(() {});
         },
         icon: const Icon(Icons.add, size: 15),
-        label: const Text('Add a hole'),
+        label: Text(tr('Add a hole')),
       ),
     ],
   );
