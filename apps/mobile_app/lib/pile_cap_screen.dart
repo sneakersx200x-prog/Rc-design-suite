@@ -104,8 +104,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
         if (input.fcu == null) 'f_cu',
         if (input.fy == null) 'f_y',
       ],
-      title: 'Pile cap',
-      subtitle: 'OWN DESIGN',
+      title: tr('Pile cap'),
+      subtitle: tr('OWN DESIGN'),
       stateWord: _word,
       stateColor: _tone,
       actions: [
@@ -151,8 +151,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
         // The guide is content about this sheet's own steps, not a general
         // action: named where a reader looks for content.
         GuideRow(
-          title: 'Pile cap guide',
-          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          title: tr('Pile cap guide'),
+          subtitle: tr('ECP 203/2025 · every step, its clause and its page'),
           onTap: () => Navigator.of(context).push(
             appRoute<void>(
               (_) => GuideStepsScreen(
@@ -357,7 +357,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // it here rather than reading a number off the result card.
     final capDesign = PileCapDesign.tryFrom(input);
     return [
-      const SectionLabel('PLAN', trailing: 'the cap the engineer entered'),
+      SectionLabel('PLAN', trailing: tr('the cap the engineer entered')),
       const SizedBox(height: 10),
       Container(
         height: 250,
@@ -398,42 +398,42 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      const SectionLabel('PILE LOADS', trailing: 'OWN ENGINE'),
+      SectionLabel('PILE LOADS', trailing: tr('OWN ENGINE')),
       const SizedBox(height: 6),
       SheetValue(
-        label: 'Maximum pile load  Qmax',
+        label: tr('Maximum pile load  Qmax'),
         value: r.pileLoadMaxKn.toStringAsFixed(1),
         unit: 'kN',
       ),
       SheetValue(
-        label: 'Minimum pile load  Qmin',
+        label: tr('Minimum pile load  Qmin'),
         value: r.pileLoadMinKn.toStringAsFixed(1),
         unit: 'kN',
       ),
       SheetValue(
-        label: 'Sum of pile loads',
+        label: tr('Sum of pile loads'),
         value: r.sumQ.toStringAsFixed(1),
         unit: 'kN',
       ),
       SheetValue(
-        label: 'Allowable per pile',
+        label: tr('Allowable per pile'),
         value: input.qAll.toStringAsFixed(1),
         unit: 'kN',
       ),
       const SizedBox(height: 16),
-      const SectionLabel('SIZE', trailing: 'OWN INPUTS'),
+      SectionLabel('SIZE', trailing: tr('OWN INPUTS')),
       const SizedBox(height: 6),
       SheetFixed(
-        label: 'Plan',
+        label: tr('Plan'),
         value: '${sizePair(_fmt(input.b), _fmt(input.l))} mm',
       ),
-      SheetFixed(label: 'Thickness', value: '${_fmt(input.t)} mm'),
+      SheetFixed(label: tr('Thickness'), value: '${_fmt(input.t)} mm'),
       SheetFixed(
-        label: 'Piles',
+        label: tr('Piles'),
         value: '${input.pileCount} × phi ${_fmt(input.pileDia)}',
       ),
       SheetFixed(
-        label: 'Column',
+        label: tr('Column'),
         value: '${sizePair(_fmt(input.colB), _fmt(input.colH))} mm',
       ),
     ];
@@ -441,48 +441,48 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   List<Widget> _steel() {
     return [
-      const SectionLabel('PUNCHING AND SHEAR', trailing: 'OWN ENGINE'),
+      SectionLabel('PUNCHING AND SHEAR', trailing: tr('OWN ENGINE')),
       const SizedBox(height: 6),
       SheetValue(
-        label: 'Punching depth required  d',
+        label: tr('Punching depth required  d'),
         value: r.dPunch.toStringAsFixed(0),
         unit: 'mm',
       ),
       SheetValue(
-        label: 'Punching perimeter  bo, column',
+        label: tr('Punching perimeter  bo, column'),
         value: r.boColumn.toStringAsFixed(0),
         unit: 'mm',
       ),
       SheetValue(
-        label: 'Punching stress, column',
+        label: tr('Punching stress, column'),
         value: r.qUpColumn.toStringAsFixed(2),
         unit: 'N/mm²',
       ),
       SheetValue(
-        label: 'Punching capacity, column',
+        label: tr('Punching capacity, column'),
         value: r.qCupColumn.toStringAsFixed(2),
         unit: 'N/mm²',
       ),
       SheetValue(
-        label: 'Punching stress, pile',
+        label: tr('Punching stress, pile'),
         value: r.qUpPile.toStringAsFixed(2),
         unit: 'N/mm²',
       ),
       SheetValue(
-        label: 'Punching capacity, pile',
+        label: tr('Punching capacity, pile'),
         value: r.qCupPile.toStringAsFixed(2),
         unit: 'N/mm²',
       ),
       const SizedBox(height: 16),
-      const SectionLabel('FLEXURAL STEEL', trailing: 'OWN ENGINE'),
+      SectionLabel('FLEXURAL STEEL', trailing: tr('OWN ENGINE')),
       const SizedBox(height: 6),
       SheetValue(
-        label: 'Moment  Mx',
+        label: tr('Moment  Mx'),
         value: r.mX.toStringAsFixed(0),
         unit: 'kN·m',
       ),
       SheetValue(
-        label: 'Moment  My',
+        label: tr('Moment  My'),
         value: r.mY.toStringAsFixed(0),
         unit: 'kN·m',
       ),
@@ -490,73 +490,73 @@ class _PileCapScreenState extends State<PileCapScreen> {
       // and the provided steel per metre. Both are shown with their own unit and
       // the total is also given per metre, so the comparison is like for like.
       SheetValue(
-        label: 'Steel required, flexure',
+        label: tr('Steel required, flexure'),
         value: r.asFlexure.toStringAsFixed(0),
         unit: 'mm² total',
         note:
             '${(r.asFlexure / (input.l / 1000)).toStringAsFixed(0)} mm²/m over the ${_fmt(input.l)} mm width',
       ),
       SheetValue(
-        label: 'Steel required, crack control',
+        label: tr('Steel required, crack control'),
         value: r.asCrack.toStringAsFixed(0),
         unit: 'mm² total',
         note:
             '${(r.asCrack / (input.l / 1000)).toStringAsFixed(0)} mm²/m over the ${_fmt(input.l)} mm width',
       ),
       SheetValue(
-        label: 'Steel minimum',
+        label: tr('Steel minimum'),
         value: r.asMin.toStringAsFixed(0),
         unit: 'mm²/m',
       ),
       SheetValue(
-        label: 'Steel provided',
+        label: tr('Steel provided'),
         value: r.asProvidedPerM.toStringAsFixed(0),
         unit: 'mm²/m',
       ),
       SheetValue(
-        label: 'Bars',
+        label: tr('Bars'),
         value: '${r.barCount} phi ${_fmt(input.barDia)}',
       ),
       SheetValue(
-        label: 'Spacing',
+        label: tr('Spacing'),
         value: r.barSpacing.toStringAsFixed(0),
         unit: 'mm',
       ),
       SheetValue(
-        label: 'Clear spacing',
+        label: tr('Clear spacing'),
         value: r.clearSpacing.toStringAsFixed(0),
         unit: 'mm',
       ),
       const SizedBox(height: 16),
-      const SectionLabel('CRACK WIDTH', trailing: 'OWN ENGINE'),
+      SectionLabel('CRACK WIDTH', trailing: tr('OWN ENGINE')),
       const SizedBox(height: 6),
       SheetValue(
-        label: 'Crack width  wk',
+        label: tr('Crack width  wk'),
         value: r.wk.toStringAsFixed(3),
         unit: 'mm',
       ),
       SheetValue(
-        label: 'Limit  wmax',
+        label: tr('Limit  wmax'),
         value: r.wMax.toStringAsFixed(3),
         unit: 'mm',
       ),
       SheetValue(
-        label: 'Steel stress  fs',
+        label: tr('Steel stress  fs'),
         value: r.fs.toStringAsFixed(1),
         unit: 'N/mm²',
       ),
       SheetValue(
-        label: 'Crack width  wk',
+        label: tr('Crack width  wk'),
         value: r.wk.toStringAsFixed(3),
         unit: 'mm',
       ),
       SheetValue(
-        label: 'Limit  wmax',
+        label: tr('Limit  wmax'),
         value: r.wMax.toStringAsFixed(3),
         unit: 'mm',
       ),
       SheetValue(
-        label: 'Steel stress  fs',
+        label: tr('Steel stress  fs'),
         value: r.fs.toStringAsFixed(1),
         unit: 'N/mm²',
       ),
