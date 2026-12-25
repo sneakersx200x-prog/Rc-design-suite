@@ -171,13 +171,13 @@ class SlabCondition {
 /// one end continuous, both ends continuous.
 const List<double> kSpanDepthDivisor = [35, 40, 45];
 
-/// The span/depth ratio for a one-way slab, cl. 6-2-1-2-2, p. 6-4: L/30 simply
+/// The span/depth ratio for a one-way slab, cl. 6-2-1-2-1, p. 6-4: L/30 simply
 /// supported, L/35 continuous one end, L/40 continuous both ends. A different
 /// clause and a different symbol from the two-way ratios above: L is the
 /// effective span, and a is the effective short span.
 const List<double> kOneWaySpanDepthDivisor = [30, 35, 40];
 
-/// The absolute minimum of cl. 6-2-1-2-2, p. 6-4: 80 mm for a slab cast in
+/// The absolute minimum of cl. 6-2-1-2-1 item 3, p. 6-4: 80 mm for a slab cast in
 /// place under static loads, 120 mm under dynamic or moving loads.
 const double kMinThicknessStaticMm = 80;
 const double kMinThicknessDynamicMm = 120;
@@ -252,7 +252,7 @@ SlabThickness slabThickness({
   final eq = shortMm * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP);
   final equationValue = eq < 100 ? 100.0 : eq;
 
-  // The span/depth minimum is a floor in any case: 6-2-1-2-2 item 2 and
+  // The span/depth minimum is a floor in any case: 6-2-1-2-1 item 2 and
   // 6-2-1-3-2 both print «بأية حال», and Eq 4-82 is a permission to skip the
   // deflection calculation, not a licence to go under that floor. It used to be
   // applied on the fallback route only, so a panel whose conditions held was
