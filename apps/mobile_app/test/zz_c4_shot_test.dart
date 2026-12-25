@@ -41,7 +41,12 @@ SeismicInput _seismic() => SeismicInput(
   ductility: DuctilityLevel.limited,
   storeys: [
     for (var k = 0; k < 5; k++)
-      const SeismicStorey(heightM: 3, deadKN: 1000, liveKN: 0, elasticDriftM: 0.0018),
+      const SeismicStorey(
+        heightM: 3,
+        deadKN: 1000,
+        liveKN: 0,
+        elasticDriftM: 0.0018,
+      ),
   ],
   planLengthM: 20,
   planWidthM: 20,
@@ -86,7 +91,10 @@ Future<void> _shoot(WidgetTester tester, String name) async {
     scrollable: find.byType(Scrollable).first,
   );
   await tester.pumpAndSettle();
-  await expectLater(find.byType(ColumnScreen), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+    find.byType(ColumnScreen),
+    matchesGoldenFile('goldens/$name.png'),
+  );
 }
 
 void main() {
@@ -107,7 +115,11 @@ void main() {
     enterCover();
     project.setValue('slab', 'fcu', 30.0);
     project.setValue('slab', 'fy', 400.0);
-    project.setValue(kSeismicModule, kSeismicInputKey, encodeSeismicInput(_seismic()));
+    project.setValue(
+      kSeismicModule,
+      kSeismicInputKey,
+      encodeSeismicInput(_seismic()),
+    );
     await _shoot(tester, 'c4_after');
   });
 }

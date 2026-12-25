@@ -580,7 +580,8 @@ class CoverInputs {
   /// and the bidi algorithm lays it out as '21-2', and the reader gets
   /// '21-2 دجـة' - a clause reference that reads as noise, in a note whose
   /// whole point is that 25 mm is short of 40 mm at 2 hours.
-  static String _tableRef(String number) => '\u2066جدول\u2069 \u2066$number\u2069';
+  static String _tableRef(String number) =>
+      '\u2066جدول\u2069 \u2066$number\u2069';
 
   /// The durability line for one element: the class, the range the table
   /// prints, the value the user read off it, and which of the two requirements

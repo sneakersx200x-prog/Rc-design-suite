@@ -106,13 +106,15 @@ void main() {
 
   test('a torsional moment turns the floor, and the far end carries it', () {
     final m = building();
-    final plain = frame3Envelope(fcuMpa: 30, 
+    final plain = frame3Envelope(
+      fcuMpa: 30,
       m,
       lateralCases: const [
         LateralCase(name: 'wind, along X', axis: 'x', storeyForcesKN: [80, 60]),
       ],
     );
-    final twisted = frame3Envelope(fcuMpa: 30, 
+    final twisted = frame3Envelope(
+      fcuMpa: 30,
       m,
       lateralCases: const [
         LateralCase(
@@ -165,15 +167,17 @@ void main() {
       storeyTorsionKNm: [320, 240],
     );
     final even = frame3Envelope(fcuMpa: 30, m, lateralCases: const [torsion]);
-    final uneven = frame3Envelope(fcuMpa: 30, 
+    final uneven = frame3Envelope(
+      fcuMpa: 30,
       m,
       columnSideMmByCode: stiff,
       lateralCases: const [torsion],
     );
     // With equal columns the two ends of the plan answer the twist the same
     // way; with one end stiff, they do not.
-    double endMoment(Frame3Envelope e, String id) =>
-        e.moments.firstWhere((x) => x.columnId == id && x.storey == 2).momentYKNm;
+    double endMoment(Frame3Envelope e, String id) => e.moments
+        .firstWhere((x) => x.columnId == id && x.storey == 2)
+        .momentYKNm;
     expect(
       (endMoment(even, 'C2') - endMoment(even, 'C8')).abs(),
       lessThan(1e-6),
@@ -185,7 +189,6 @@ void main() {
       reason: 'the stiff end holds the floor, so the arms are not equal',
     );
   });
-
 
   test('a wall along the push pulls the centre of rigidity toward it', () {
     final bare = building();
@@ -215,22 +218,16 @@ void main() {
       storeyForcesKN: [80, 60],
       storeyTorsionKNm: [320, 240],
     );
-    double endMoment(Frame3Envelope e, String id) =>
-        e.moments.firstWhere((x) => x.columnId == id && x.storey == 2).momentYKNm;
+    double endMoment(Frame3Envelope e, String id) => e.moments
+        .firstWhere((x) => x.columnId == id && x.storey == 2)
+        .momentYKNm;
     final a = frame3Envelope(fcuMpa: 30, bare, lateralCases: const [torsion]);
     final b = frame3Envelope(fcuMpa: 30, walled, lateralCases: const [torsion]);
     // The wall moves the point the floor turns about, so the same twist lands
     // differently on the columns at the two edges of the plan.
-    expect(
-      (endMoment(b, 'C2') - endMoment(b, 'C8')).abs(),
-      greaterThan(1.0),
-    );
-    expect(
-      (endMoment(a, 'C2') - endMoment(a, 'C8')).abs(),
-      lessThan(1e-6),
-    );
+    expect((endMoment(b, 'C2') - endMoment(b, 'C8')).abs(), greaterThan(1.0));
+    expect((endMoment(a, 'C2') - endMoment(a, 'C8')).abs(), lessThan(1e-6));
   });
-
 
   test('a cracked wall moves the turning point, a little', () {
     // A short wall whose stiffness is the same order as the columns': the one
@@ -258,14 +255,20 @@ void main() {
       storeyForcesKN: [80, 60],
       storeyTorsionKNm: [320, 240],
     );
-    final cracked = frame3Envelope(fcuMpa: 30, m, lateralCases: const [torsion]);
-    final uncracked = frame3Envelope(fcuMpa: 30, 
+    final cracked = frame3Envelope(
+      fcuMpa: 30,
+      m,
+      lateralCases: const [torsion],
+    );
+    final uncracked = frame3Envelope(
+      fcuMpa: 30,
       m,
       lateralCases: const [torsion],
       wallStiffnessFactor: 1.0,
     );
-    double at(Frame3Envelope e, String id) =>
-        e.moments.firstWhere((x) => x.columnId == id && x.storey == 2).momentYKNm;
+    double at(Frame3Envelope e, String id) => e.moments
+        .firstWhere((x) => x.columnId == id && x.storey == 2)
+        .momentYKNm;
     // The factor is honoured: a wall that keeps half its stiffness holds the
     // floor less, so the point moves and the far column takes more.
     expect(at(cracked, 'C8'), greaterThan(at(uncracked, 'C8')));
@@ -276,10 +279,10 @@ void main() {
     expect(at(cracked, 'C8') - at(uncracked, 'C8'), lessThan(1.0));
   });
 
-
   test('a case taller than the building is refused, not truncated', () {
     expect(
-      () => frame3Envelope(fcuMpa: 30, 
+      () => frame3Envelope(
+        fcuMpa: 30,
         building(),
         lateralCases: const [
           LateralCase(

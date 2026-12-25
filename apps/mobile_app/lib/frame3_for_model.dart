@@ -535,7 +535,9 @@ Frame3Envelope frame3Envelope(
       // come back to M and its net force come back to zero.
       // Null, not zero: a storey the case does not list is a storey nobody
       // gave a torque, and a torque of zero is a stated symmetric floor.
-      final torsion = s < c.storeyTorsionKNm.length ? c.storeyTorsionKNm[s] : null;
+      final torsion = s < c.storeyTorsionKNm.length
+          ? c.storeyTorsionKNm[s]
+          : null;
       final arms = <double>[];
       if (torsion != null && torsion != 0) {
         // The lever of a rotation about the vertical: a turn displaces a point
@@ -559,8 +561,11 @@ Frame3Envelope frame3Envelope(
         final holds = <(double position, double stiffness)>[];
         for (final col in columns) {
           final sideMm =
-              columnSideMmByCode?[
-                  columnSectionKey(col.id, s, floorsPerGroup)] ??
+              columnSideMmByCode?[columnSectionKey(
+                col.id,
+                s,
+                floorsPerGroup,
+              )] ??
               model.columnSideM * 1000;
           final sideM = sideMm / 1000;
           // A column's lateral stiffness in one direction, fixed at both ends:
