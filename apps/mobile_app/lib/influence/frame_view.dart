@@ -933,7 +933,10 @@ class _FrameViewState extends State<FrameView> {
             label,
             textDirection: label.contains('kN') ? TextDirection.ltr : null,
             style: TextStyle(
-              color: on ? Colors.white : p.textPrimary,
+              // The palette's own answer, not a hardcoded white: on the
+              // dark sheet the brand is the pale selection blue, and white
+              // on pale blue is a label nobody can read.
+              color: on ? p.onBrand : p.textPrimary,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
