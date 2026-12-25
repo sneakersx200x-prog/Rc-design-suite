@@ -77,7 +77,10 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      RepaintBoundary(key: const ValueKey('page'), child: appFrame(const LayoutScreen())),
+      RepaintBoundary(
+        key: const ValueKey('page'),
+        child: appFrame(const LayoutScreen()),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -86,9 +89,11 @@ void main() {
     );
     // The tab strip is a scrollable too, and it does not move vertically: the
     // page is the one that scrolls down.
-    final page = find.byWidgetPredicate(
-      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-    ).first;
+    final page = find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .first;
 
     Future<void> picture(String name) async {
       await tester.runAsync(() async {

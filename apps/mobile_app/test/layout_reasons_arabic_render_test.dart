@@ -51,9 +51,11 @@ String outsideIsolation(String s) => s
     .replaceAll(RegExp(r'\u2068[^\u2069]*\u2069'), '')
     .replaceAll(RegExp(r'[\u200E\u200F\u2066-\u2069]'), '');
 
-List<String> latinWords(String s) => RegExp(
-  r'[A-Za-z]{2,}',
-).allMatches(outsideIsolation(s)).map((m) => m.group(0)!).toList();
+List<String> latinWords(String s) =>
+    RegExp(r'[A-Za-z]{2,}')
+        .allMatches(outsideIsolation(s))
+        .map((m) => m.group(0)!)
+        .toList();
 
 final _arabicLetter = RegExp(r'[\u0600-\u06FF]');
 
@@ -100,7 +102,6 @@ List<String> between(
   }
   return all.sublist(i + 1, j);
 }
-
 
 /// A single-quoted Dart literal starting at [i], and where it ends.
 (String, int)? _literalAt(String src, int i) {
@@ -179,7 +180,6 @@ List<String> engineTemplates(String src) {
   }
   return out;
 }
-
 
 /// The sentences the l10n_keys run found missing on ecab410, by the line that
 /// asks for them. `column_brace_checklist:58` was not missing: its third part is
@@ -419,7 +419,9 @@ void main() {
     for (final t in tpls) {
       final ar = translations[t];
       if (ar == null) {
-        problems.add('no Arabic entry: ${t.substring(0, t.length.clamp(0, 70))}');
+        problems.add(
+          'no Arabic entry: ${t.substring(0, t.length.clamp(0, 70))}',
+        );
         continue;
       }
       if (!_arabicLetter.hasMatch(ar)) problems.add('no Arabic in: $ar');

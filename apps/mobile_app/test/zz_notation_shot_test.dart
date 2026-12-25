@@ -22,7 +22,6 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/wall_guide_screen.dart';
 import 'package:astruct/walls_engine.dart';
 
-
 Future<void> _loadFonts() async {
   for (final e in {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -39,7 +38,12 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shot(WidgetTester tester, Widget child, String name, {bool dark = true}) async {
+  Future<void> shot(
+    WidgetTester tester,
+    Widget child,
+    String name, {
+    bool dark = true,
+  }) async {
     tester.view.physicalSize = const Size(360, 1500);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -106,9 +110,20 @@ void main() {
       tester,
       WallGuideScreen(
         input: WallInput(
-          t: 200, hw: 3000, lw: 4000, lf: 4000, braced: true,
-          support: Support.multiple, n: 1500, m: 150, rho: 0.5,
-          fcu: 30, fy: 360, qU: 120, exposureClass: 2, fireMin: 60,
+          t: 200,
+          hw: 3000,
+          lw: 4000,
+          lf: 4000,
+          braced: true,
+          support: Support.multiple,
+          n: 1500,
+          m: 150,
+          rho: 0.5,
+          fcu: 30,
+          fy: 360,
+          qU: 120,
+          exposureClass: 2,
+          fireMin: 60,
         ),
       ),
       'wall-guide.png',
@@ -120,6 +135,10 @@ void main() {
 
   testWidgets('the seismic card an engine writes', (tester) async {
     final model = BuildingModel();
-    await shot(tester, BeamLineScreen(line: model.beamLines.first, model: model), 'seismic-card.png');
+    await shot(
+      tester,
+      BeamLineScreen(line: model.beamLines.first, model: model),
+      'seismic-card.png',
+    );
   });
 }
