@@ -1438,6 +1438,12 @@ ColumnsConfig columnsConfigFromAppState({
     // carry this flag draws the ordinary tie spacing on a column the screen
     // detailed as seismic, and the two documents disagree about one column.
     seismic: AppState.instance.columnSeismic,
+    // Nothing computes a seismic case for the space frame yet: the wind and
+    // seismic modules produce storey forces, and the caller that turns them
+    // into LateralCase and runs the envelope is not built. So a seismic
+    // project's column design is refused by name rather than designed on
+    // gravity. When that caller lands, this becomes the frame's own answer.
+    seismicCaseComputed: false,
     // The geometry, from the project's own model. A config that carries its own
     // five storeys at 3.0 m and designs this building's columns is the same
     // defect one level down: the heights decide the slenderness and the axial

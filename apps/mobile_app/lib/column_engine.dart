@@ -150,6 +150,7 @@ class ColumnsConfig {
     // cl 6-8-2-2-3 needs to know whether the column is in a seismic frame, and
     // null is nobody having said - which is not the same as false.
     this.seismic,
+    this.seismicCaseComputed,
     this.minBars = 4,
     this.momentInterior = 1.10,
     this.momentEdge = 1.25,
@@ -169,6 +170,21 @@ class ColumnsConfig {
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
   ];
+
+  /// The sentence a seismic project with no seismic case is refused with, or
+  /// null when the question does not arise.
+  ///
+  /// It is not in [missing] on purpose: the workbook sheet carries a seismic
+  /// flag for its tie spacing and has no frame behind it at all, so demanding a
+  /// case there would refuse a sheet for a building that was never analysed.
+  /// The rule belongs to the design that takes a frame, and [modelColumnDesign]
+  /// applies it there.
+  String? get seismicCaseRefusal {
+    if (seismic != true || seismicCaseComputed == true) return null;
+    return 'المشروع زلزالي وحالة الزلازل مش محسوبة للإطار، فالعمود مش هيتصمم '
+        'على الجاذبية وحدها: عزم الزلازل هو اللي بيتصمم عليه العمود في مبنى '
+        'بيتحرك أفقياً.';
+  }
   final double coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
@@ -275,6 +291,13 @@ class ColumnsConfig {
   /// answer. Null is nobody having said: the ordinary stirrup rules apply and
   /// the card says the seismic spacing was not applied.
   final bool? seismic;
+
+  /// Whether a seismic case has actually been computed for this building's
+  /// frame. Three states, like [seismic]: null is "nobody said", and a seismic
+  /// project with null here is refused rather than designed on gravity - a
+  /// case that was never run and a case that was run and gave zero are not the
+  /// same fact, and only one of them is a design.
+  final bool? seismicCaseComputed;
   final int minBars;
   final double momentInterior;
   final double momentEdge;
@@ -1447,6 +1470,14 @@ ColumnsDesign modelColumnDesign(
   Map<String, int> heldMm = const {},
   Map<String, LineFrameResult>? analysis,
 ]) {
+  // A seismic project with no seismic case has no column design at all. Not a
+  // warning beside a design, and not a design on gravity: the numbers a caller
+  // could read off an empty result do not exist, which is the only form of the
+  // refusal that cannot be skipped.
+  if (config.seismicCaseRefusal != null) {
+    return ColumnsDesign(config, const [], overrides: overrides, heldMm: heldMm);
+  }
+
   // The joint moment comes from the plane frame: one beam line with the columns
   // under it, solved for its own load. What the column receives at a joint is
   // the moment the frame shares with it, not the full hogging of the beam line,
