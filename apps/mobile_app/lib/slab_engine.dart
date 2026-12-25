@@ -187,7 +187,7 @@ class PanelResult {
   bool get thicknessOk => slabThicknessVerdict(
     thicknessMm: thickness,
     requiredMm: minThickness.requiredMm,
-    clause: 'cl. 6-2-1-2-2 and the span/depth rule that set it',
+    clause: 'cl. 6-2-1-2-1 and the span/depth rule that set it',
   ).meets;
 
   /// The thickness verdict, naming the required thickness when it fails.

@@ -2235,8 +2235,6 @@ const Map<String, String> _ar = {
   'within cl 4-3-1-3 (L/t): this thickness carries it':
       'جوه البند 4-3-1-3 (L/t): السمك ده شايلها',
   'cl 6-2-1-3-2 · a/divisor': 'بند 6-2-1-3-2 · a/المقسوم عليه',
-  'never below 80 mm (cl 6-2-1-2-2 (p.6-4))':
-      'مش أقل من 80 مم (بند 6-2-1-2-2 (ص.6-4))',
   'cl 4-3-1-3-2 · Eq 4-82': 'بند 4-3-1-3-2 · معادلة 4-82',
   'at or over 6 m the equation is out of its licence':
       'عند 6 م أو أكتر المعادلة بره نطاق ترخيصها',
