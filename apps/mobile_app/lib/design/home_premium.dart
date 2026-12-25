@@ -20,7 +20,10 @@ import 'app_bottom_bar.dart';
 import 'module_done_mark.dart';
 import 'module_drawer.dart';
 import 'module_state.dart';
-import 'modules_page.dart';
+import 'home_project_plan.dart';
+import 'modules_page.dart' show glyphOf;
+import '../climate_project.dart';
+import '../climate_tables.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
 import '../seismic_screen.dart';
@@ -34,7 +37,7 @@ import 'module_nav.dart';
 
 // Home, drawn on the splash's sheet: the same hairlines, the same blueprint
 // grid, the same dimension and bubble vocabulary. The project card carries a
-// miniature of the elevation, the tiles carry drawn marks, and every module
+// miniature of the saved plan, the tiles carry drawn marks, and every module
 // says plainly whether it is built.
 //
 // Honesty rules that survive the styling: a module that is not built is dimmed
@@ -87,7 +90,7 @@ class _HomePremiumState extends State<HomePremium> {
       ),
   ];
 
-  /// The design pages he can enter now, two to a row. They are not part of his
+  /// The design pages he can enter now, as compact shortcuts. They are not part of his
   /// module grid, so the count on that grid stays his.
   List<Widget> _designPages(BuildContext context) => [
     // The tools section he asked for. It leads the grid because it is the page
@@ -284,7 +287,7 @@ class _HomePremiumState extends State<HomePremium> {
                 // The bottom padding clears the navigation bar and adds a
                 // margin, so the last row of modules is reachable in full
                 // instead of being cut off mid-title.
-                padding: const EdgeInsets.fromLTRB(22, 14, 22, 96),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
                 children: [
                   _Header(onMenu: openMenu),
                   const SizedBox(height: 14),
@@ -293,22 +296,23 @@ class _HomePremiumState extends State<HomePremium> {
                     _StorageBanner(message: AppState.instance.storageError!),
                   ],
                   const SizedBox(height: 22),
-                  _ProjectCard(
-                    projectName: projectName ?? AppState.instance.projectName,
-                    verdict: verdict,
-                    modified: AppState.instance.project?.modified,
-                    onOpen: () =>
-                        Navigator.of(context)
-                            .push(appRoute<void>((_) => const ModulesPage())),
-                    onCreate: () async {
-                      final p = await Navigator.of(context).push<Project>(
-                        appRoute<Project>((_) => const NewProjectScreen()),
-                      );
-                      if (p != null) setState(() {});
-                    },
+                  ValueListenableBuilder<int>(
+                    valueListenable: AppState.instance.valueRevision,
+                    builder: (context, _, _) => _ProjectCard(
+                      project: AppState.instance.project,
+                      projectName: projectName ?? AppState.instance.projectName,
+                      verdict: verdict,
+                      onOpen: () => Navigator.of(context)
+                          .push(appRoute<void>((_) => const BuildingScreen())),
+                      onCreate: () async {
+                        final p = await Navigator.of(context).push<Project>(
+                          appRoute<Project>((_) => const NewProjectScreen()),
+                        );
+                        if (p != null && mounted) setState(() {});
+                      },
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 24),
                   Row(
                     children: [
                       Text(
@@ -366,52 +370,18 @@ class _HomePremiumState extends State<HomePremium> {
                       ),
                       const SizedBox(height: 10),
                     ],
-                    LayoutBuilder(
-                      builder: (context, c) {
-                        const gap = 12.0;
-                        final w = (c.maxWidth - gap) / 2;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            for (final m in _modulesFor(group))
-                              SizedBox(
-                                width: w,
-                                // A tile carries a name a test can hold: the
-                                // audit that asks "can he get to this screen"
-                                // taps the tile, and a tile found by its title
-                                // text is ambiguous where two tiles share a
-                                // title (the Slabs module and the Slabs page).
-                                child: _Tile(
-                                  key: ValueKey<String>('home-module-${m.id}'),
-                                  module: m,
-                                ),
-                              ),
-                          ],
-                        );
-                      },
+                    _HomeGrid(
+                      children: [
+                        for (final m in _modulesFor(group))
+                          _Tile(
+                            key: ValueKey<String>('home-module-${m.id}'),
+                            module: m,
+                          ),
+                      ],
                     ),
                   ],
-                  const SizedBox(height: 26),
-                  // The design pages he can enter now. They are not part of his
-                  // eight-module grid, so the count on that grid stays his.
-                  // Two to a row, the width of half the page less the gap: three
-                  // and four to a row broke words in half ("Com bine d foo ting"),
-                  // and a card whose title cannot be read is not a card.
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final page in _designPages(context))
-                            SizedBox(width: w, child: page),
-                        ],
-                      );
-                    },
-                  ),
+                  const SizedBox(height: 24),
+                  _HomeGrid(children: _designPages(context)),
 
                   const SizedBox(height: 22),
                   _SettingsRow(),
@@ -677,122 +647,149 @@ class _RulePainter extends CustomPainter {
 
 class _ProjectCard extends StatelessWidget {
   const _ProjectCard({
-    this.projectName,
-    this.verdict,
-    this.modified,
-    this.onCreate,
-    this.onOpen,
+    required this.project,
+    required this.projectName,
+    required this.verdict,
+    required this.onCreate,
+    required this.onOpen,
   });
-  final String? projectName;
-  final String? verdict;
-  final DateTime? modified;
-  final Future<void> Function()? onCreate;
-  final VoidCallback? onOpen;
+
+  final Project? project;
+  final String? projectName, verdict;
+  final Future<void> Function() onCreate;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final open = projectName != null;
-    // No box. The spec's one rule for the home screen: the project is the page,
-    // not a card on it - no background, no border, no shadow, no padding. A
-    // raised surface here said "a panel inside a screen", and the screen is
-    // the thing he opens.
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr('CURRENT PROJECT'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  letterSpacing: 1.8,
-                  fontWeight: FontWeight.w700,
-                  color: context.palette.muted,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                open ? projectName! : tr('No project yet'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 26,
-                  height: 1.1,
-                  letterSpacing: -0.5,
-                  fontWeight: FontWeight.w700,
-                  color: context.palette.ink,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Row(
-                children: [
-                  _Chip(
-                    open && verdict != null ? verdict! : tr('NO RESULTS YET'),
-                    accent: open && verdict != null,
-                  ),
-                ],
-              ),
-              if (open && modified != null) ...[
-                const SizedBox(height: 5),
+    final saved = project;
+    final p = context.palette;
+    final climate = decodeClimateInput(
+      saved?.value<String>(kClimateModule, kClimateInputKey),
+    );
+    final governorate = governorateOf(climate?.governorate);
+    final region =
+        governorate?.label(isArabic) ??
+        climate?.governorate ??
+        tr('not chosen');
+    final modified = saved?.modified;
+    final body = Padding(
+      padding: const EdgeInsets.fromLTRB(13, 14, 13, 8),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  trf('Last edited {0}', [
-                    '${modified!.year}-'
-                        '${modified!.month.toString().padLeft(2, '0')}-'
-                        '${modified!.day.toString().padLeft(2, '0')}',
-                  ]),
+                  tr('Project data'),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: context.palette.mutedDeep,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: p.brand,
                   ),
                 ),
-              ],
-              const SizedBox(height: 7),
-              Text(
-                tr('Computed by the app, in the app'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  color: context.palette.muted,
+                const SizedBox(height: 3),
+                Text(
+                  projectName ?? tr('No project yet'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 20,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: p.ink,
+                  ),
                 ),
-              ),
-              // Starting a project is the first thing the page offers, beside
-              // the project it would start: it used to live behind the
-              // projects list in the bar, two taps and a screen away from the
-              // one thing this page is about.
-              if (onCreate != null) ...[
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    if (open && onOpen != null) ...[
-                      _HomeButton(
-                        key: const ValueKey('home-open-project'),
-                        label: tr('Open'),
-                        filled: true,
-                        onTap: onOpen!,
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    _HomeButton(
-                      key: const ValueKey('home-add-project'),
-                      label: tr('Add project'),
-                      filled: !open,
-                      onTap: () => onCreate!(),
+                if (saved != null) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    '${tr('Project region')}: $region',
+                    style: TextStyle(fontSize: 12, color: p.ink),
+                  ),
+                  if (modified != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      trf('Last edited {0}', [
+                        '${modified.year}-'
+                            '${modified.month.toString().padLeft(2, '0')}-'
+                            '${modified.day.toString().padLeft(2, '0')}',
+                      ]),
+                      style: TextStyle(fontSize: 10, color: p.muted),
                     ),
                   ],
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      Icon(Icons.view_in_ar_outlined, size: 15, color: p.brand),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          tr('Open in 3D'),
+                          style: TextStyle(
+                            color: p.brand,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (saved != null) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 5,
+              child: SizedBox(
+                height: 108,
+                child: HomeProjectPlan(project: saved),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    return Material(
+      color: p.card,
+      borderRadius: BorderRadius.circular(17),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (saved == null)
+            body
+          else
+            InkWell(
+              key: const ValueKey('home-open-project'),
+              onTap: onOpen,
+              child: body,
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 0, 13, 12),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 4,
+              children: [
+                _HomeButton(
+                  key: const ValueKey('home-add-project'),
+                  label: tr('Add project'),
+                  filled: saved == null,
+                  onTap: () => onCreate(),
+                ),
+                _Chip(
+                  verdict ?? tr('NO RESULTS YET'),
+                  accent: saved != null && verdict != null,
                 ),
               ],
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -969,12 +966,123 @@ class _Module {
     _Engine.ownEngine => 'OWN ENGINE',
     _Engine.none => 'NOT AVAILABLE',
   };
+}
 
-  Color get statusColor => switch (engine) {
-    _Engine.evaluator => MColors.blue500,
-    _Engine.ownEngine => const Color(0xFFC77700),
-    _Engine.none => const Color(0xFF6F8298),
-  };
+/// Use the original catalogue hue, raising saturation on this page only.
+/// Truly neutral tokens have no hue to keep, so they use the app's blue ink.
+Color homeCatalogueInk(Color ink, SheetPalette palette) {
+  final original = HSLColor.fromColor(ink);
+  var hsl = original.saturation < 0.025
+      ? HSLColor.fromColor(palette.brand).withLightness(original.lightness)
+      : original;
+  hsl = hsl.withSaturation((hsl.saturation + 0.20).clamp(0.40, 1.0));
+  final ground = palette.card.computeLuminance();
+  var colour = hsl.toColor();
+  while (true) {
+    final body = colour.computeLuminance();
+    final contrast = body > ground
+        ? (body + 0.05) / (ground + 0.05)
+        : (ground + 0.05) / (body + 0.05);
+    if (contrast >= 4.5) return colour;
+    hsl = hsl.withLightness(
+      (hsl.lightness + (ground < 0.2 ? 0.02 : -0.02)).clamp(0.0, 1.0),
+    );
+    colour = hsl.toColor();
+  }
+}
+
+class _HomeGrid extends StatelessWidget {
+  const _HomeGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      const gap = 8.0;
+      // 77 logical pixels per card at 360, or two columns when the reader
+      // enlarges the text enough to need room for the same full words.
+      final scale = MediaQuery.textScalerOf(context).scale(11.5) / 11.5;
+      final columns = scale > 1.2 || bounds.maxWidth < 300 ? 2 : 4;
+      final width = (bounds.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final child in children) SizedBox(width: width, child: child),
+        ],
+      );
+    },
+  );
+}
+
+class _HomeTileFace extends StatelessWidget {
+  const _HomeTileFace({
+    required this.title,
+    required this.detail,
+    required this.art,
+    this.mark,
+    this.onTap,
+    this.dim = false,
+  });
+
+  final String title, detail;
+  final Widget art;
+  final Widget? mark;
+  final VoidCallback? onTap;
+  final bool dim;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final scale = MediaQuery.textScalerOf(context).scale(11.5) / 11.5;
+    return Tooltip(
+      message: detail,
+      child: Material(
+        color: dim ? p.card.withValues(alpha: 0.65) : p.card,
+        borderRadius: BorderRadius.circular(13),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 49 + 49 * scale,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 44, child: Center(child: art)),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontFamilyFallback: const ['NotoSansArabic'],
+                              fontSize: 11.5,
+                              height: 1.18,
+                              fontWeight: FontWeight.w700,
+                              color: dim ? p.muted : p.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (mark != null)
+                  PositionedDirectional(top: 7, end: 7, child: mark!),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Tile extends StatelessWidget {
@@ -982,110 +1090,29 @@ class _Tile extends StatelessWidget {
   final _Module module;
 
   @override
-  Widget build(BuildContext context) {
-    final built = module.built;
-    final tileColour = ModuleInk.on(module.ink, context.palette);
-    return GestureDetector(
-      onTap: built
-          ? () {
-              // A module opened with nothing open used to run on a demo model
-              // whose every edit was dropped. It starts a project instead, and
-              // the screen it opens says so.
-              AppState.instance.startProjectIfNone(tr('Untitled project'));
-              Navigator.of(context).push(appRoute(module.builder!));
-            }
-          : null,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          // A tile is a card: the palette's surface and hairline, with the
-          // built ones raised and the unbuilt ones flat, in both themes.
-          color: built
-              ? context.palette.card
-              : context.palette.card.withValues(alpha: 0.55),
-          // No shadow. A card is separated from the page by its hairline and
-          // its own surface, not by a grey band under it: the shadow read as a
-          // second, dirty edge under every tile, and on the light page it was
-          // the darkest thing in the grid.
-          // No border and no shadow: the card is told apart from the page by
-          // its surface alone, a step lighter on navy and a step paler on
-          // paper. An outline here read as a second edge under every tile.
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: tileColour.withValues(alpha: built ? 0.16 : 0.07),
-                    border: Border.all(
-                      color: tileColour.withValues(alpha: built ? 0.45 : 0.18),
-                    ),
-                  ),
-                  child: ModuleGlyph(
-                    module.glyph,
-                    dim: !built,
-                    size: 40,
-                    accent: tileColour,
-                  ),
-                ),
-                const Spacer(),
-                ModuleDoneMark(
-                  key: ValueKey<String>('home-done-${module.id}'),
-                  state: module.state,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              tr(module.title),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 16,
-                height: 1.15,
-                letterSpacing: -0.2,
-                fontWeight: FontWeight.w700,
-                color: built ? context.palette.ink : context.palette.muted,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              tr(module.subtitle),
-              maxLines: 2,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10.5,
-                height: 1.35,
-                color: built
-                    ? const Color(0xFF9FB3C8)
-                    : const Color(0xFF6F8298),
-              ),
-            ),
-            const SizedBox(height: 9),
-            Text(
-              tr(module.status),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 8.5,
-                letterSpacing: 1.3,
-                fontWeight: FontWeight.w700,
-                color: module.statusColor.withValues(alpha: built ? 1 : 0.75),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _HomeTileFace(
+    title: tr(module.title),
+    detail: '${tr(module.subtitle)} · ${tr(module.status)}',
+    art: ModuleGlyph(
+      module.glyph,
+      dim: !module.built,
+      size: 44,
+      accent: homeCatalogueInk(module.ink, context.palette),
+      colourDrawing: true,
+    ),
+    mark: ModuleDoneMark(
+      key: ValueKey<String>('home-done-${module.id}'),
+      state: module.state,
+      size: 8,
+    ),
+    dim: !module.built,
+    onTap: module.built
+        ? () {
+            AppState.instance.startProjectIfNone(tr('Untitled project'));
+            Navigator.of(context).push(appRoute(module.builder!));
+          }
+        : null,
+  );
 }
 
 /// What the two words on the tiles actually mean, in one place, so nobody has
@@ -1203,76 +1230,28 @@ class _DesignPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final id = (key as ValueKey<String>).value;
+    final original = switch (id) {
+      'home-page-loads' => ModuleInk.loads,
+      'home-page-wind' => ModuleInk.wind,
+      'home-page-seismic' => ModuleInk.seismic,
+      'home-page-inputs' => ModuleInk.inputs,
+      'home-page-charts' => ModuleInk.charts,
+      'home-page-geotech' => ModuleInk.geotech,
+      'home-page-aggregate' => ModuleInk.aggregate,
+      'home-page-building' => ModuleInk.building,
+      'home-page-combined-footing' => ModuleInk.combinedFooting,
+      'home-page-ribbed' => ModuleInk.ribbed,
+      _ => accent ?? ModuleInk.tools,
+    };
+    final ink = homeCatalogueInk(original, context.palette);
+    return _HomeTileFace(
+      title: title,
+      detail: subtitle,
+      art: glyph == null
+          ? Icon(icon, size: 28, color: ink)
+          : ModuleGlyph(glyph!, size: 44, accent: ink, colourDrawing: true),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
-        // The card is paper and a hairline; the colour belongs to the element
-        // it names, and to nothing else on the card. A blue wash behind every
-        // tile is colour spent where it says nothing.
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: context.palette.card,
-          border: Border.all(color: context.palette.hairline),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (glyph != null) ...[
-              // The drawing sits in a chip of its own element's colour: at 24 px
-              // the glyph's hairline alone reads as a faint mark, and the chip is
-              // what gives the row a head without changing the card's height.
-              Container(
-                width: 24,
-                height: 24,
-                padding: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  color: (accent ?? MColors.blue500).withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: ModuleGlyph(
-                  glyph!,
-                  size: 19,
-                  accent: accent ?? MColors.blue500,
-                ),
-              ),
-              const SizedBox(height: 6),
-            ] else ...[
-              Icon(icon, size: 20, color: accent ?? MColors.blue500),
-              const SizedBox(height: 10),
-            ],
-            Text(
-              title,
-              // Two lines, cut with three dots. A word broken in the middle is
-              // worse than a word cut short: 'Geot ech' is read twice.
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                // 13.5, not 15: at 15 the longest single word in the row
-                // ('Aggregate') is wider than the slot it is given, and Flutter
-                // breaks a word it cannot fit. A word is the unit; the size is
-                // what moves.
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: context.palette.ink,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 9.5,
-                height: 1.35,
-                color: context.palette.muted,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

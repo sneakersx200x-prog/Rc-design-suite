@@ -15,6 +15,7 @@ class ModuleGlyph extends StatelessWidget {
     this.dim = false,
     this.size = 44,
     this.accent,
+    this.colourDrawing = false,
   });
 
   final GlyphKind kind;
@@ -25,11 +26,14 @@ class ModuleGlyph extends StatelessWidget {
   /// its accent in the same blue, so a slab and a footing looked alike.
   final Color? accent;
 
+  /// On Home the full drawing carries the catalogue colour, not a badge.
+  final bool colourDrawing;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: _GlyphPainter(kind, dim, context.palette, accent),
+      painter: _GlyphPainter(kind, dim, context.palette, accent, colourDrawing),
     );
   }
 }
@@ -66,12 +70,13 @@ enum GlyphKind {
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.kind, this.dim, this.pal, this.accent);
+  _GlyphPainter(this.kind, this.dim, this.pal, this.accent, this.colourDrawing);
 
   /// The element's colour, or null to keep the brand accent.
   final Color? accent;
   final GlyphKind kind;
   final bool dim;
+  final bool colourDrawing;
 
   /// The palette the glyph is drawn in, handed in by the widget that builds
   /// it: a painter has no context to read one from.
@@ -81,6 +86,8 @@ class _GlyphPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 44.0;
     canvas.scale(s);
+    final accentColour = this.accent ?? MColors.blue500;
+    final lineColour = colourDrawing ? accentColour : pal.ink;
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
@@ -88,19 +95,26 @@ class _GlyphPainter extends CustomPainter {
       // The glyph is ink on the card it sits on, so it comes from the palette:
       // white on navy, dark on paper. A white glyph on a white card was the
       // module icons disappearing in the light theme.
-      ..color = pal.ink.withValues(alpha: dim ? 0.30 : 0.78);
+      ..color = lineColour.withValues(
+        alpha: dim ? 0.46 : (colourDrawing ? 0.94 : 0.78),
+      );
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = pal.ink.withValues(alpha: dim ? 0.16 : 0.34);
-    final accentColour = this.accent ?? MColors.blue500;
+      ..color = lineColour.withValues(
+        alpha: dim ? 0.26 : (colourDrawing ? 0.62 : 0.34),
+      );
     final accent = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
-      ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
+      ..color = dim
+          ? lineColour.withValues(alpha: colourDrawing ? 0.55 : 0.24)
+          : accentColour;
     final accentFill = Paint()
-      ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
+      ..color = dim
+          ? lineColour.withValues(alpha: colourDrawing ? 0.55 : 0.24)
+          : accentColour;
 
     void tri(Offset c, double w) {
       final path = Path()
@@ -395,5 +409,9 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GlyphPainter oldDelegate) =>
-      oldDelegate.kind != kind || oldDelegate.dim != dim;
+      oldDelegate.kind != kind ||
+      oldDelegate.dim != dim ||
+      oldDelegate.pal != pal ||
+      oldDelegate.accent != accent ||
+      oldDelegate.colourDrawing != colourDrawing;
 }
