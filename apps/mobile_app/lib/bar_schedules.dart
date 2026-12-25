@@ -345,6 +345,7 @@ List<ElementSchedule> beamElementSchedules(
   BuildingModel model,
   BeamLine line,
   BeamLineDesign lineDesign, {
+
   /// The cover the section was measured with.
   ///
   /// Null - the ordinary case - takes it from the design's own inputs, which

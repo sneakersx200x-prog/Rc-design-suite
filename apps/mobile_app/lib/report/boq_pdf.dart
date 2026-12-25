@@ -86,6 +86,7 @@ class BoqPdfReport {
   final FootingsDesign footings;
   final ColumnsDesign columns;
   final BarSchedule schedule;
+
   /// The cap and the combined footing this bill prices, when the project has
   /// designed them. Null is a project that has not: the bill then prints one
   /// line naming what is missing instead of pricing an engine's sample. These

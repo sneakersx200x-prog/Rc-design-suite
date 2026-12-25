@@ -191,6 +191,9 @@ void boqWithoutCapOrCombined() {
     // And the total is the footings and the columns only: nothing priced for a
     // member the project has not designed.
     final total = concrete.lines.firstWhere((l) => l.isTotal);
-    expect(total.amount, closeTo(boq.footingRc + boq.footingLean + boq.columns.concreteM3, 1e-9));
+    expect(
+      total.amount,
+      closeTo(boq.footingRc + boq.footingLean + boq.columns.concreteM3, 1e-9),
+    );
   });
 }
