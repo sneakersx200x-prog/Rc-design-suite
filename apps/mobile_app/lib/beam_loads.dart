@@ -217,6 +217,9 @@ BeamLineDesign? designBeamLineWithLoads(
     maxSaggingKNm: 0,
     maxShearAtFaceKN: 0,
     patternsSolved: 0,
+    redistributedMaxAbsMomentKNm: 0,
+    redistributedMaxHoggingKNm: 0,
+    redistributedMaxSaggingKNm: 0,
   );
   var self = 0.0;
   for (var pass = 0; pass < 2; pass++) {
