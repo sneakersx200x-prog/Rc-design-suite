@@ -72,8 +72,8 @@ class SheetBodyScaffold extends StatelessWidget {
                     stateColor: stateColor,
                     stateHint: stateHint,
                     actions: [
+                      SheetBarActions(onMenu: openMenu, screenTitle: title),
                       ...?actions,
-                      SheetBarActions(screenTitle: title),
                     ],
                   ),
                   Expanded(child: body),
