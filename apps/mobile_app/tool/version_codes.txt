@@ -1,0 +1,5 @@
+# Every versionCode published as an APK, oldest first.
+# code  version  commit    tag
+32      1.18.3   fa042508  v1.18.3-32
+33      1.18.3   8d141157  v1.18.3-33
+34      1.18.3   0e9599ca  v1.18.3-34

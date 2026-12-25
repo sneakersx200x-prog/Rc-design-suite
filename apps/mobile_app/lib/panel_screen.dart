@@ -6,6 +6,7 @@ import 'slab_engine.dart';
 import 'app_state.dart';
 import 'port_notice.dart';
 import 'number_input.dart';
+import 'design/sheet_scaffold.dart';
 import 'l10n.dart';
 
 // ---------------------------------------------------------------------------
@@ -66,63 +67,56 @@ class _PanelScreenState extends State<PanelScreen> {
     final i = widget.inputs;
     // Every colour on this screen comes from the sheet palette, so it is the
     // same screen in both themes instead of a navy card on a light page.
-    return Scaffold(
-      backgroundColor: context.palette.ground,
-      appBar: AppBar(
-        backgroundColor: context.palette.groundTop,
-        foregroundColor: context.palette.ink,
-        elevation: 0,
-        title: Text(
-          tr('Panel table'),
-          style: TextStyle(fontSize: 16, color: context.palette.ink),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const PortNotice(),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.palette.review.withValues(alpha: 0.10),
-              border: Border.all(color: context.palette.review),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              _wu(i) == null
-                  ? tr(
-                      'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
-                      'wu is not known: the Loads screen has a box empty, so no '
-                      'panel is designed here',
-                    )
-                  : trf(
-                      'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², the project\'s own design load',
-                      [_wu(i)!.toStringAsFixed(3)],
-                    ),
-              style: TextStyle(
-                color: context.palette.review,
-                fontSize: 12,
-                height: 1.5,
-              ),
-            ),
+    return SheetScaffold(
+      title: tr('Panel table'),
+      subtitle: tr('PANEL TABLE / BY PANEL'),
+      // This table is read, not judged: it computes no verdict to put a word on.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        const PortNotice(),
+        const SizedBox(height: 8),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: context.palette.review.withValues(alpha: 0.10),
+            border: Border.all(color: context.palette.review),
+            borderRadius: BorderRadius.circular(6),
           ),
-          const SizedBox(height: 16),
-          for (var k = 0; k < _spans.length; k++) cPanelCard(context, k, i),
-          const SizedBox(height: 20),
-          Text(
-            tr(
-              'The coefficients from the tables: positive 8/10/12, negative 10/12, K_lim = 0.223232 (Loads!C17).',
-            ),
+          child: Text(
+            _wu(i) == null
+                ? tr(
+                    'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
+                    'wu is not known: the Loads screen has a box empty, so no '
+                    'panel is designed here',
+                  )
+                : trf(
+                    'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², the project\'s own design load',
+                    [_wu(i)!.toStringAsFixed(3)],
+                  ),
             style: TextStyle(
-              color: context.palette.muted,
-              fontSize: 11,
-              height: 1.6,
+              color: context.palette.review,
+              fontSize: 12,
+              height: 1.5,
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 16),
+        for (var k = 0; k < _spans.length; k++) cPanelCard(context, k, i),
+        const SizedBox(height: 20),
+        Text(
+          tr(
+            'The coefficients from the tables: positive 8/10/12, negative 10/12, K_lim = 0.223232 (Loads!C17).',
+          ),
+          style: TextStyle(
+            color: context.palette.muted,
+            fontSize: 11,
+            height: 1.6,
+          ),
+        ),
+      ],
     );
   }
 

@@ -4,6 +4,7 @@ library;
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/building_model.dart';
@@ -12,6 +13,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'app_frame.dart';
 
 // The beam page as a widget tree renders it: a picture of what a man sees on
 // the phone, written to /downloads/schedules so it can be looked at beside the
@@ -41,6 +44,15 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+
+    // The page designs against the project's grades: with none entered it
+    // draws its refusal ("This line is not designed ...") and the steel block
+    // the pictures below are for is not on the page at all.
+    final project = AppState.instance.startProjectIfNone('beam page');
+    enterLoads();
+    enterCover();
+    project.setValue('slab', 'fcu', 30.0);
+    project.setValue('slab', 'fy', 400.0);
 
     final model = BuildingModel();
     final line = model.beamLines.first;
@@ -103,7 +115,7 @@ void main() {
     // design block was rewritten, so the scroll searched for a line that could
     // not exist and the test failed on a page that was rendering correctly.
     await tester.scrollUntilVisible(
-      find.textContaining('Largest reaction'),
+      find.textContaining('Steel, sagging'),
       400,
       scrollable: find.byType(Scrollable).first,
     );

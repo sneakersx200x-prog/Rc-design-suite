@@ -17,7 +17,12 @@ export 'text/bidi.dart' show citeNumber, directionOf, isolateRuns, mixesScripts;
 import 'eq/eq_node.dart';
 import 'column_guide.dart';
 import 'footing_guide.dart';
+import 'slab_guide.dart';
 import 'stair_guide.dart';
+import 'wall_guide.dart';
+import 'waffle_guide.dart';
+import 'ribbed_guide.dart';
+import 'panelled_guide.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
@@ -151,6 +156,22 @@ List<GuideStepData> beamGuideStepData() => [
     ),
 ];
 
+GuideStatus _slabStatus(SlabStepStatus s) => _statusOf(s);
+
+List<GuideStepData> slabGuideStepData() => [
+  for (final s in slabGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _slabStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
 List<GuideStepData> stairGuideStepData() => [
   for (final s in stairGuideSteps)
     GuideStepData(
@@ -190,6 +211,74 @@ List<GuideStepData> footingGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
+      eq: s.eq,
+      numbers: s.numbers,
+    ),
+];
+
+GuideStatus _waffleStatus(WaffleStepStatus s) => _statusOf(s);
+
+GuideStatus _ribbedStatus(RibbedStepStatus s) => _statusOf(s);
+
+GuideStatus _panelledStatus(PanelledStepStatus s) => _statusOf(s);
+
+/// The waffle slab's guide. The app designs a ribbed slab on the hollow block
+/// screen and has no waffle screen yet, so the guide is the only place the
+/// waffle's clauses (6-2-3 p.6-15) are read together.
+List<GuideStepData> waffleGuideStepData() => [
+  for (final s in waffleGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _waffleStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
+List<GuideStepData> ribbedGuideStepData() => [
+  for (final s in ribbedGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _ribbedStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
+List<GuideStepData> panelledGuideStepData() => [
+  for (final s in panelledGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _panelledStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
+GuideStatus _wallStatus(WallStepStatus s) => _statusOf(s);
+
+List<GuideStepData> wallGuideStepData() => [
+  for (final s in wallGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _wallStatus(s.status),
       eq: s.eq,
       numbers: s.numbers,
     ),
@@ -282,6 +371,7 @@ class _SectionTitle extends StatelessWidget {
           '$count',
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: color,
@@ -759,6 +849,18 @@ class _FoldableNote extends StatefulWidget {
   State<_FoldableNote> createState() => _FoldableNoteState();
 }
 
+/// The text as far as the fold shows it, cut back to the last whole word.
+String _upToWholeWord(String text, TextPainter painter, double width) {
+  final at = painter
+      .getPositionForOffset(Offset(width, painter.height - 1))
+      .offset
+      .clamp(0, text.length);
+  if (at >= text.length) return text;
+  final space = text.lastIndexOf(' ', at);
+  final cut = space > 0 ? space : at;
+  return '${text.substring(0, cut).trimRight()}…';
+}
+
 class _FoldableNoteState extends State<_FoldableNote> {
   bool _open = false;
 
@@ -778,9 +880,14 @@ class _FoldableNoteState extends State<_FoldableNote> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             guideText(
-              widget.text,
+              _open || !overflows
+                  ? widget.text
+                  // The fold stops at a whole word. Clipping at the glyph cut
+                  // the sentence inside an identifier - "panelled_bea..." - and
+                  // a name with no end reads as a broken string rather than as
+                  // a paragraph with more behind it.
+                  : _upToWholeWord(widget.text, painter, constraints.maxWidth),
               widget.style,
-              maxLines: _open || !overflows ? null : 4,
             ),
             if (overflows)
               GestureDetector(

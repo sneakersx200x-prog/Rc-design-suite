@@ -16,6 +16,8 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
+import 'wall_fixture.dart';
+
 // The drawing as a page: A4 at full size, and the same section on a phone-width
 // page. Written where a person can look at it, and nowhere a runner does not
 // have.

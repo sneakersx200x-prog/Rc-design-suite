@@ -1412,3 +1412,11 @@ So the limited column has no strong-column rule and no 1 % minimum, and its
 s_o is tighter on 500 steel and identical otherwise. A build that gave both
 grades one set of numbers would be wrong on the adequate side's (ج) and (د) and
 wrong on the limited side's 420/500 row.
+
+## ECP 203/2025 chapter 4 pages read while looking for the crack limit
+
+PDF 81 = printed 4-1 (chapter opening, offset +80 confirmed at the chapter first page).
+PDF 110..113 = 4-30..4-33: column and footing reinforcement, figures 6-40/6-41, shear friction 4-2-6-4 with Eq 4-54.
+PDF 118..121 = 4-38..4-41: bond and anchorage 4-2-6, development length, the 1.3 factor.
+PDF 134..137 = 4-54..4-57: development of flexural reinforcement 4-2-6-4 with Eq 4-60, lap splices 4-2-6-5, figures 4-62/4-63.
+Not found yet: the serviceability section and its crack-width limit; chapter 4 runs past 4-57. No crack limit is quoted from memory; the engine prints - until the clause is read.

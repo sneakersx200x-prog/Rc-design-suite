@@ -25,6 +25,8 @@ class WallDrawing extends StatelessWidget {
     required this.heightMm,
     required this.coverMm,
     this.asPerFaceMm2,
+    this.barDiaMm,
+    this.barSpacingMm,
     this.slendernessCheck,
   });
 
@@ -34,6 +36,12 @@ class WallDrawing extends StatelessWidget {
   /// The steel the design puts on one face, mm². Null when the design has not
   /// reached the steel: the drawing then prints a dash and draws no bars.
   final double? asPerFaceMm2;
+
+  /// The bar the engine chose for the face and the spacing it put it at. A
+  /// wall on site is built from a diameter and a spacing; the area is what the
+  /// calculation keeps, not what the fixer reads. Null when the design holds
+  /// none: the call then reads a dash rather than an invented bar.
+  final double? barDiaMm, barSpacingMm;
 
   /// The engine's own sentence on slenderness. The screen prints it; the
   /// drawing carries it so a printed sheet says what the section was checked
@@ -58,6 +66,8 @@ class WallDrawing extends StatelessWidget {
                   heightMm: heightMm,
                   thicknessMm: thicknessMm,
                   asPerFaceMm2: asPerFaceMm2,
+                  barDiaMm: barDiaMm,
+                  barSpacingMm: barSpacingMm,
                 ),
               ),
             ),
@@ -71,6 +81,8 @@ class WallDrawing extends StatelessWidget {
                   thicknessMm: thicknessMm,
                   coverMm: coverMm,
                   asPerFaceMm2: asPerFaceMm2,
+                  barDiaMm: barDiaMm,
+                  barSpacingMm: barSpacingMm,
                 ),
               ),
             ),
@@ -88,10 +100,13 @@ class _WallElevationPainter extends CustomPainter {
     required this.heightMm,
     required this.thicknessMm,
     required this.asPerFaceMm2,
+    required this.barDiaMm,
+    required this.barSpacingMm,
   });
 
   final DrawingInk ink;
   final double? lengthMm, heightMm, thicknessMm, asPerFaceMm2;
+  final double? barDiaMm, barSpacingMm;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -153,9 +168,18 @@ class _WallElevationPainter extends CustomPainter {
 
     // The steel per face, on a leader that lands inside the elevation. It is an
     // area, because an area is what the design holds.
-    final call = asPerFaceMm2 == null || asPerFaceMm2! <= 0
-        ? 'As/face —'
-        : 'As/face ${_n(asPerFaceMm2!)} mm²';
+    // The bar the engine chose, in the form a fixer reads. The area stays
+    // beside it because it is what the calculation checks, but a drawing that
+    // prints only the area leaves the site to pick a diameter and a spacing.
+    final dia = barDiaMm, sp = barSpacingMm;
+    final barCall = dia == null || dia <= 0
+        ? null
+        : 'T${_n(dia)}${sp != null && sp > 0 ? '@${_n(sp)}' : ''} /face';
+    final call =
+        barCall ??
+        (asPerFaceMm2 == null || asPerFaceMm2! <= 0
+            ? 'As/face —'
+            : 'As/face ${_n(asPerFaceMm2!)} mm²');
     final tp = _tp(call, DrawingInk.tCallout)..layout();
     tp.paint(canvas, Offset(2, 6));
     // The leader stops on the wall's own face, not in the air beside it.
@@ -193,14 +217,20 @@ class _WallSectionPainter extends CustomPainter {
     required this.thicknessMm,
     required this.coverMm,
     required this.asPerFaceMm2,
+    required this.barDiaMm,
+    required this.barSpacingMm,
   });
 
   final DrawingInk ink;
   final double? lengthMm, thicknessMm, coverMm, asPerFaceMm2;
+  final double? barDiaMm, barSpacingMm;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 18.0, right = 24.0, top = 26.0, bottom = 40.0;
+    // The t label stands outside the dimension line, rotated: the right-hand
+    // reserve has to hold the line and the label, or the number is cut by the
+    // card's edge.
+    const left = 18.0, right = 38.0, top = 26.0, bottom = 40.0;
     final l = lengthMm, t = thicknessMm;
     if (l == null || t == null || l <= 0 || t <= 0) {
       _text(canvas, ink.text, 't —', Offset(size.width / 2, size.height / 2));

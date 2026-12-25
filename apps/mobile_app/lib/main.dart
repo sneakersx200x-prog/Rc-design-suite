@@ -5,11 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
+import 'bar_schedules_screen.dart' show elementsFromProject;
+import 'design/dashboard_screen.dart';
+import 'design/module_state.dart';
+import 'materials/project_materials.dart';
+import 'plan_editor/plan_doc.dart';
+import 'footing_engine.dart';
+import 'building_model.dart';
 import 'design/home_premium.dart';
 import 'design/start_screen.dart';
 import 'app_route.dart';
 import 'update/update_gate.dart';
 import 'app_identity.dart';
+import 'l10n.dart';
 
 /// The one navigator. The launch check asks the network from outside any build
 /// method, and the dialog it may raise has to land on whatever screen is up.
@@ -17,6 +25,10 @@ final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The module states, before the first card is drawn: a card that read
+  // inProgress because the file had not loaded yet would say the wrong thing
+  // about the work behind it.
+  await loadModuleStates();
   // A screen that fails to build shows a sentence and a way home instead of the
   // grey panel Flutter puts there by default, which reads as a frozen app. He
   // has had the app close in his hand twice; a visible, readable failure is
@@ -191,6 +203,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                           fontSize: 9,
                           color: Color(0xFF00FF66),
                           fontFamily: 'monospace',
+                          fontFamilyFallback: ['NotoSansArabic'],
                         ),
                       ),
                     ),
@@ -212,10 +225,26 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // recorded, and the "dark and white do not work" he reported. A new
           // key gives a new element, so the whole home tree is built again in
           // the new theme on the same frame.
-          home: KeyedSubtree(
-            key: ValueKey('${AppState.instance.language}-${mode}'),
-            child: const _Entry(),
-          ),
+          home: DashboardScreen.enabled
+              ? DashboardScreen(
+                  concreteM3: _dashConcrete(),
+                  steelKg: _dashSteel(),
+                  formworkM2: _dashFormwork(),
+                  footings: _dashFootings(),
+                  checks: _dashChecks(),
+                  plan: _dashPlan(),
+                  projectLabel: _dashLabel(),
+                  floors: _dashModel().floors,
+                  widthM: _dashModel().xSpans.fold<double>(0, (a, s) => a + s),
+                  depthM: _dashModel().ySpans.fold<double>(0, (a, s) => a + s),
+                  steelByElement: _dashSteelByElement(),
+                  concreteByElement: _dashConcreteByElement(),
+                  materials: _dashMaterials(),
+                )
+              : KeyedSubtree(
+                  key: ValueKey('${AppState.instance.language}-${mode}'),
+                  child: const _Entry(),
+                ),
         );
       },
     );
@@ -228,6 +257,10 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
 /// screen failed, the work already saved is still saved, and there is a way back
 /// to the home screen. It is not a place to read a stack trace - that belongs in
 /// the log, not in his hand.
+///
+/// It speaks the language he chose. It used to be Arabic and right-to-left
+/// whatever the app was set to, which is one more place the language was decided
+/// for him instead of by him.
 class _BuildFailure extends StatelessWidget {
   const _BuildFailure({required this.details});
 
@@ -235,8 +268,9 @@ class _BuildFailure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ar = isArabic;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
       child: ColoredBox(
         color: const Color(0xFF0B1220),
         child: Center(
@@ -245,23 +279,30 @@ class _BuildFailure extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'الشاشة دي مقدرتش تترسم',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
+                Text(
+                  ar
+                      ? 'الشاشة دي مقدرتش تترسم'
+                      : 'This screen could not be drawn',
+                  textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+                  style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
+                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFE6EDF5),
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.',
-                  textDirection: TextDirection.rtl,
+                Text(
+                  ar
+                      ? 'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.'
+                      : 'Work saved before this is still saved. Go back to the '
+                            'home screen and carry on.',
+                  textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
+                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 12.5,
                     height: 1.5,
                     color: Color(0xFF9FB3C8),
@@ -274,11 +315,12 @@ class _BuildFailure extends StatelessWidget {
                     final nav = _navigatorKey.currentState;
                     nav?.popUntil((r) => r.isFirst);
                   },
-                  child: const Text(
-                    'ارجع للرئيسية',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
+                  child: Text(
+                    ar ? 'ارجع للرئيسية' : 'Back to the home screen',
+                    textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+                    style: const TextStyle(
                       fontFamily: 'NotoSansArabic',
+                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF4C8DFF),
@@ -293,3 +335,121 @@ class _BuildFailure extends StatelessWidget {
     );
   }
 }
+
+// The dashboard's first slice reads the footings engine, not a mock: the same
+// numbers the app's own screens print. Removed when the dashboard replaces the
+// home screen and takes its project from AppState directly.
+double _dashConcrete() => _dashDesign().fold(0.0, (a, r) => a + r.concreteM3);
+
+/// Cement, sand, gravel and bricks for the building on screen.
+///
+/// The volumes are the sheet's own: D17 is the RC concrete plus the pile cap
+/// with the 3 % waste, and the plaster area includes two sides of every beam
+/// above the slab. The pile cap is zero here because this building has none;
+/// the perimeter, the floor area and the beam length all come from the grid,
+/// not from typed numbers.
+ProjectMaterials _dashMaterials() {
+  final m = _dashModel();
+  final w = m.xSpans.fold<double>(0, (a, s) => a + s);
+  final d = m.ySpans.fold<double>(0, (a, s) => a + s);
+  final beamLength = (m.ySpans.length + 1) * w + (m.xSpans.length + 1) * d;
+  final soffit = 2 * (m.beamDepthM - m.slabThicknessM) * beamLength * m.floors;
+  return projectMaterialsFor(
+    project: AppState.instance.store.active,
+    rcConcreteM3: _dashConcrete(),
+    pileCapM3: 0,
+    perimeterM: 2 * (w + d),
+    planAreaM2: w * d,
+    floors: m.floors,
+    beamSoffitAreaM2: soffit,
+  );
+}
+
+double _dashSteel() => _dashDesign().fold(0.0, (a, r) => a + r.kgTotal);
+double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
+int _dashFootings() => _dashDesign().length;
+
+/// The one building the dashboard describes: the cards, the checks and the
+/// plan all read this, so a number on one panel cannot belong to a different
+/// building from the drawing beside it.
+BuildingModel _dashModel() => BuildingModel();
+
+List<FootingResult> _dashDesign() =>
+    footingsForModel(_dashModel(), config: sampleFootingsConfig).results;
+
+/// The same model drawn as a plan: a column at every grid intersection and a
+/// wall along every grid line, taken from the model's own spans rather than
+/// typed here. `DrawnGrid.of` reads it back as the grid it is.
+/// Steel and concrete per element, from the rows the schedule prints and the
+/// engines that produce them. An element with no schedule does not appear: a
+/// zero would claim it was counted and came to nothing.
+Map<String, double> _dashSteelByElement() {
+  final out = <String, double>{};
+  for (final e in elementsFromProject()) {
+    final kg = e.totalKg * e.elements;
+    if (kg <= 0) continue;
+    out[e.kind] = (out[e.kind] ?? 0) + kg;
+  }
+  return out;
+}
+
+Map<String, double> _dashConcreteByElement() {
+  final out = <String, double>{};
+  for (final r in _dashDesign()) {
+    out['Footing'] = (out['Footing'] ?? 0) + r.concreteM3;
+  }
+  return out;
+}
+
+/// What the top bar calls the building: its own grid, read off the model.
+String _dashLabel() {
+  final m = _dashModel();
+  final w = m.xSpans.fold<double>(0, (a, s) => a + s);
+  final d = m.ySpans.fold<double>(0, (a, s) => a + s);
+  return 'SAMPLE GRID ${w.toStringAsFixed(1)} × ${d.toStringAsFixed(1)} m';
+}
+
+PlanDoc _dashPlan() {
+  final m = _dashModel();
+  final xs = <double>[0];
+  for (final s in m.xSpans) {
+    xs.add(xs.last + s);
+  }
+  final ys = <double>[0];
+  for (final s in m.ySpans) {
+    ys.add(ys.last + s);
+  }
+  var doc = PlanDoc.empty;
+  for (final x in xs) {
+    for (final y in ys) {
+      doc = doc.addColumn(Offset(x, y), sizeM: m.columnSideM);
+    }
+  }
+  for (final y in ys) {
+    doc = doc.addWall(
+      Offset(xs.first, y),
+      Offset(xs.last, y),
+      thicknessM: 0.25,
+    );
+  }
+  for (final x in xs) {
+    doc = doc.addWall(
+      Offset(x, ys.first),
+      Offset(x, ys.last),
+      thicknessM: 0.25,
+    );
+  }
+  return doc;
+}
+
+/// The checks panel's rows: every footing's own utilisation against the
+/// allowable pressure, named by the code the engine gave it.
+List<CheckRow> _dashChecks() => [
+  for (final r in _dashDesign())
+    CheckRow(
+      name: r.code,
+      detail:
+          '${r.puKN.toStringAsFixed(0)} kN on ${(r.sizeBM * r.sizeLM).toStringAsFixed(2)} m²',
+      utilisation: r.utilisation,
+    ),
+];

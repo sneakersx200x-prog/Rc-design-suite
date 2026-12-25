@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/frame3_for_model.dart';
 import 'package:astruct/line_frame.dart';
 
+import 'app_frame.dart';
 import 'loads_fixture.dart';
 
 // The plane frame's column moment, compared with the space frame's, over the
@@ -17,6 +19,18 @@ import 'loads_fixture.dart';
 // is 58.00 - the same structural answer from two solvers. Its bottom storey
 // row alone is 21.19, which is what the screen used to print.
 void main() {
+  // The hand solve is on the app's own sections at the app's own line load, and
+  // neither exists without the project's two grades: the beam refuses to
+  // design, and a line frame on a model with no designed section has no load
+  // to solve - it comes back null, not zero. His grades and his cover.
+  setUp(() {
+    AppState.instance.project = null;
+    final p = AppState.instance.startProjectIfNone('frame2d envelope');
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
+    enterCover();
+  });
+
   test('the plane frame envelope holds the roof joint, and the bottom row does '
       'not', () {
     final model = BuildingModel(

@@ -16,6 +16,7 @@ import '../footing_engine.dart';
 import '../pile_cap_engine.dart';
 import '../schedule_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -86,8 +87,15 @@ class BoqPdfReport {
   final FootingsDesign footings;
   final ColumnsDesign columns;
   final BarSchedule schedule;
-  final PileCapDesign pileCap;
-  final CombinedFootingDesign combined;
+
+  /// The cap and the combined footing this bill prices, when the project has
+  /// designed them. Null is a project that has not: the bill then prints one
+  /// line naming what is missing instead of pricing an engine's sample. These
+  /// two used to be the samples - a 200 kPa cap and a 30/400 footing belonging
+  /// to no project - printed as priced lines under a bill headed with this
+  /// building's name.
+  final PileCapDesign? pileCap;
+  final CombinedFootingDesign? combined;
   final int wallCount;
   final int storeys;
   final double overallHeightM;
@@ -123,14 +131,16 @@ class BoqPdfReport {
       footings.results.fold(0.0, (s, r) => s + r.formworkM2);
 
   /// The cap's own volume, from its three dimensions and the design's section.
-  double get capConcrete => pileCap.concreteM3;
-  double get capSteel => pileCap.steelBottomKg + pileCap.steelTopKg;
+  double get capConcrete => pileCap?.concreteM3 ?? 0;
+  double get capSteel =>
+      pileCap == null ? 0 : pileCap!.steelBottomKg + pileCap!.steelTopKg;
   double get columnSteel => columns.groups.fold(0.0, (s, g) => s + g.steelKg);
 
   /// The combined footing's volume is its self weight over the concrete density
   /// the design used, which is the same number the page prints as a weight.
-  double get combinedConcrete =>
-      combined.selfWeightKn / combined.i.concreteDensity;
+  double get combinedConcrete => combined == null
+      ? 0
+      : combined!.selfWeightKn / combined!.i.concreteDensity;
 
   double get totalConcrete =>
       footingRc +
@@ -148,7 +158,7 @@ class BoqPdfReport {
 
   double get totalSteel =>
       footingSteel + columnSteel + capSteel + beamSteel + slabSteel;
-  double get totalFormwork => footingForm + pileCap.formworkM2;
+  double get totalFormwork => footingForm + (pileCap?.formworkM2 ?? 0);
 
   /// The bill as data: each section holds the lines the page prints, the parts
   /// first and the total last. [test/boq_adds_up_test.dart] adds the parts up
@@ -176,27 +186,51 @@ class BoqPdfReport {
         'the ${columns.groups.length} column groups on the Column pages',
         columns.concreteM3,
       ),
-      BoqLine(
-        'Pile cap',
-        _f(capConcrete, 3),
-        'm³',
-        'the cap on the Pile cap pages: ${_f(pileCap.i.lengthMm, 0)} × '
-            '${_f(pileCap.i.widthMm, 0)} × ${_f(pileCap.i.thicknessMm, 0)} mm',
-        capConcrete,
-      ),
-      BoqLine(
-        'Combined footing',
-        _f(combinedConcrete, 3),
-        'm³',
-        'from its self weight ${_f(combined.selfWeightKn, 1)} kN over '
-            '${_f(combined.i.concreteDensity, 0)} kN/m³, on the Combined footing pages',
-        combinedConcrete,
-      ),
+      if (pileCap == null)
+        const BoqLine(
+          'Pile cap',
+          '—',
+          '',
+          'not designed: the project has set no cap, so no quantity is priced '
+              'for one. A cap from the engine\'s sample would be another '
+              'building\'s concrete under this bill',
+          0,
+          tag: 'NOT DESIGNED',
+        )
+      else
+        BoqLine(
+          'Pile cap',
+          _f(capConcrete, 3),
+          'm³',
+          'the cap on the Pile cap pages: ${_f(pileCap!.i.lengthMm, 0)} × '
+              '${_f(pileCap!.i.widthMm, 0)} × ${_f(pileCap!.i.thicknessMm, 0)} mm',
+          capConcrete,
+        ),
+      if (combined == null)
+        const BoqLine(
+          'Combined footing',
+          '—',
+          '',
+          'not designed: the project has set no combined footing, so no '
+              'quantity is priced for one',
+          0,
+          tag: 'NOT DESIGNED',
+        )
+      else
+        BoqLine(
+          'Combined footing',
+          _f(combinedConcrete, 3),
+          'm³',
+          'from its self weight ${_f(combined!.selfWeightKn, 1)} kN over '
+              '${_f(combined!.i.concreteDensity, 0)} kN/m³, on the Combined footing pages',
+          combinedConcrete,
+        ),
       BoqLine(
         'Concrete, total',
         _f(totalConcrete, 3),
         'm³',
-        'the five lines above, added',
+        'the lines above, added; a line marked — is a member this project has '
+            'not designed and adds nothing',
         totalConcrete,
         isTotal: true,
       ),
@@ -216,14 +250,24 @@ class BoqPdfReport {
         'main steel and stirrups, summed from the Column pages',
         columnSteel,
       ),
-      BoqLine(
-        'Pile cap',
-        _f(capSteel, 1),
-        'kg',
-        'bottom ${_f(pileCap.steelBottomKg, 1)} and top ${_f(pileCap.steelTopKg, 1)}, '
-            'from the Pile cap pages',
-        capSteel,
-      ),
+      if (pileCap == null)
+        const BoqLine(
+          'Pile cap',
+          '—',
+          '',
+          'not designed: no cap, so no steel is priced for one',
+          0,
+          tag: 'NOT DESIGNED',
+        )
+      else
+        BoqLine(
+          'Pile cap',
+          _f(capSteel, 1),
+          'kg',
+          'bottom ${_f(pileCap!.steelBottomKg, 1)} and top ${_f(pileCap!.steelTopKg, 1)}, '
+              'from the Pile cap pages',
+          capSteel,
+        ),
       BoqLine(
         'Beams',
         _f(beamSteel, 1),
@@ -244,8 +288,8 @@ class BoqPdfReport {
         'Steel, total',
         _f(totalSteel / 1000, 3),
         't',
-        'the five lines above, added; laps and beam stirrups are in no page of '
-            'this set',
+        'the lines above, added; laps and beam stirrups are in no page of this '
+            'set, and a line marked — adds nothing',
         totalSteel,
         isTotal: true,
       ),
@@ -274,13 +318,23 @@ class BoqPdfReport {
         'the sides of the ${footings.results.length} footings',
         footingForm,
       ),
-      BoqLine(
-        'Formwork, pile cap',
-        _f(pileCap.formworkM2, 3),
-        'm²',
-        'the four sides of the cap',
-        pileCap.formworkM2,
-      ),
+      if (pileCap == null)
+        const BoqLine(
+          'Formwork, pile cap',
+          '—',
+          '',
+          'not designed: no cap, so no formwork is priced for one',
+          0,
+          tag: 'NOT DESIGNED',
+        )
+      else
+        BoqLine(
+          'Formwork, pile cap',
+          _f(pileCap!.formworkM2, 3),
+          'm²',
+          'the four sides of the cap',
+          pileCap!.formworkM2,
+        ),
       BoqLine(
         'Formwork, total',
         _f(totalFormwork, 3),
@@ -305,7 +359,7 @@ class BoqPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Bill of quantities — $projectName',
+      title: '${docTr(lang, 'Bill of quantities')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,

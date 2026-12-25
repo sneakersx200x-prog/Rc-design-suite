@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/l10n.dart';
 
+import 'full_project_fixture.dart';
+
 // Every literal a screen hands to tr() is a key, or the screen prints English
 // in Arabic.
 //
@@ -117,6 +119,10 @@ String? _literalAt(String src, int i) {
 }
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   test('every literal a screen translates is in the dictionary', () {
     final files =
         Directory('lib')

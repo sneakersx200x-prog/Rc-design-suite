@@ -29,7 +29,6 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
-import 'walls_screen.dart';
 import 'walls_store.dart';
 import 'wall_interaction.dart';
 
@@ -85,7 +84,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
   late final List<WallInput> _walls = projectWalls() ?? const <WallInput>[];
 
   /// The wall constants the walls screen designs with.
-  late final WallConfig _wallConfig = demoWallConfig;
+  late final WallConfig? _wallConfig = wallConfigFromAppState();
   int _wallRow = 0;
   ColumnConvergence get convergence => _convergence ??= _converge();
 
@@ -242,24 +241,23 @@ class _ChartsScreenState extends State<ChartsScreen> {
     // instead.
     if (design.groups.isEmpty) {
       final model = widget.model ?? AppState.instance.model;
-      return Scaffold(
-        backgroundColor: context.palette.ground,
-        appBar: AppBar(
-          backgroundColor: context.palette.ground,
-          elevation: 0,
-          foregroundColor: context.palette.ink,
-          title: Text(tr('Charts')),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
+      return SheetScaffold(
+        title: tr('Charts'),
+        subtitle: tr('CHARTS / INTERACTION'),
+        // Nothing is computed on this branch, so it claims no state: a chip
+        // here would be a word about a number that does not exist.
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          Text(
             'No column is designed: '
             '${model.designLoadMissing ?? "the design has no groups"}. '
             'Enter the loads on the Loads screen and the chart draws the '
             'column it designs.',
             style: TextStyle(color: context.palette.review, height: 1.5),
           ),
-        ),
+        ],
       );
     }
     final g = _group;
@@ -921,6 +919,7 @@ class _MnPanel extends StatelessWidget {
                       '${section.barCount}Φ${section.barDiaMm.round()}',
                       style: TextStyle(
                         fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: p.ink,
@@ -1275,6 +1274,7 @@ class _BeamsPanel extends StatelessWidget {
                     lines[i].name,
                     style: TextStyle(
                       fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -1297,6 +1297,7 @@ class _BeamsPanel extends StatelessWidget {
                 '${tr('at')} d = ${flexure.depthMm.round()} mm',
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
                   color: p.muted,
                 ),
@@ -1454,7 +1455,7 @@ class _WallsPanel extends StatelessWidget {
   });
 
   final List<WallInput> walls;
-  final WallConfig config;
+  final WallConfig? config;
   final int selected;
   final ValueChanged<int> onPick;
 
@@ -1467,6 +1468,18 @@ class _WallsPanel extends StatelessWidget {
           text: tr(
             'No walls in this project yet: the diagram is the wall\'s, so there is nothing to draw.',
           ),
+        ),
+      );
+    }
+    final config = this.config;
+    if (config == null) {
+      // The grades are the project's: without them there is no wall to draw,
+      // and the panel says which input it is waiting for.
+      return _Card(
+        child: _Line(
+          text: trf('No wall is drawn: the project has not entered {0}.', [
+            '${materialsFromAppState().unset.join(' and ')}',
+          ]),
         ),
       );
     }
@@ -1506,6 +1519,7 @@ class _WallsPanel extends StatelessWidget {
                     '${walls[i].id}  ${(walls[i].t ?? 0).round()}×${(walls[i].length ?? 0).round()}',
                     style: TextStyle(
                       fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -1828,6 +1842,7 @@ class InteractionPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 8.5,
           color: palette.muted,
         ),
@@ -1935,6 +1950,7 @@ class BeamFlexurePainter extends CustomPainter {
           text: t,
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2054,6 +2070,7 @@ class BeamShearPainter extends CustomPainter {
           text: t,
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2183,6 +2200,7 @@ class BiaxialPainter extends CustomPainter {
             text: '${c.label} kN',
             style: TextStyle(
               fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8.5,
               fontWeight: FontWeight.w700,
               color: palette.brand,
@@ -2220,6 +2238,7 @@ class BiaxialPainter extends CustomPainter {
           text: t,
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2620,6 +2639,7 @@ class _SteelBar extends StatelessWidget {
               '${tr('steel')} ${steel.pct.toStringAsFixed(2)}%',
               style: TextStyle(
                 fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: color,
@@ -2630,6 +2650,7 @@ class _SteelBar extends StatelessWidget {
               '${tr('ceiling')} ${steel.maxPct.toStringAsFixed(0)}%',
               style: TextStyle(
                 fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 color: p.muted,
               ),
@@ -2665,6 +2686,7 @@ class _Chip extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 10,
             letterSpacing: 1.1,
             fontWeight: FontWeight.w800,
@@ -2702,6 +2724,7 @@ class _Step extends StatelessWidget {
           t,
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: on == null ? p.muted : p.ink,
@@ -2756,6 +2779,7 @@ class _ReadOut extends StatelessWidget {
             value,
             style: TextStyle(
               fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: p.inkSoft,
@@ -2850,7 +2874,12 @@ class _EditFieldState extends State<_EditField> {
               _commit();
               FocusScope.of(context).unfocus();
             },
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 13, color: p.ink),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 13,
+              color: p.ink,
+            ),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(

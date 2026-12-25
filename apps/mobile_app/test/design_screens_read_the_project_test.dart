@@ -10,6 +10,8 @@ import 'app_frame.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/project_store.dart';
 
+import 'full_project_fixture.dart';
+
 // The design screens run on the project's model, not on a default one.
 //
 // The column screen opened on `BuildingModel()`: a model of five 5 m bays and
@@ -20,6 +22,10 @@ import 'package:astruct/project_store.dart';
 // come out different.
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   late Directory tmp;
 
   setUp(() async {

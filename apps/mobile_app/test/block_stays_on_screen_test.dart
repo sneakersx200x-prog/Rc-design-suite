@@ -46,6 +46,16 @@ Future<void> check(WidgetTester t, int floors) async {
     ),
   );
   await t.pumpAndSettle();
+  // The plan screen is long enough that the Floors row is not built until it
+  // is scrolled to, and a list does not build what is off its screen. The field
+  // is typed into here, the way a man scrolls to it first.
+  await t.scrollUntilVisible(
+    find.text('Floors'),
+    240,
+    scrollable: find.byType(Scrollable).first,
+    maxScrolls: 40,
+  );
+  await t.pumpAndSettle();
   await t.enterText(_floorsField(t), '$floors');
   await t.pumpAndSettle();
   await t.tap(find.text('3D'));

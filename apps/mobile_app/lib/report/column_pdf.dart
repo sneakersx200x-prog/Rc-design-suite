@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../column_engine.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
+import '../slab_two_way.dart';
 import '../app_identity.dart';
 
 /// One column group as a sheet: the numbers it was designed from, the section
@@ -93,7 +97,7 @@ class ColumnPdfReport {
     final f = await ReportFonts.load();
     final g = group;
     final doc = pw.Document(
-      title: 'Column ${g.code} — $projectName',
+      title: '${docTr(lang, 'Column')} ${g.code} — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
       subject: '$kAppName design report',
       creator: kAppName,
@@ -333,7 +337,10 @@ class ColumnPdfReport {
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
       note:
-          'The section to scale, the main bars as placed and the stirrup around them. '
+          'To scale: the bars as placed, the link hooked at 135 degrees, the '
+          'corner bars ringed. HIS SHEET = his own cell, reproduced · '
+          'ARITHMETIC ONLY = arithmetic checked, clause not · REVIEW = a value '
+          'not established, nothing assumed. '
           'The bars are drawn where the layout puts them, not to their own scale.',
     );
   }
@@ -364,28 +371,45 @@ class ColumnPdfReport {
   pw.Widget _verdict(ReportFonts f) {
     final g = group;
     final String word;
-    final String text;
+    // A key and the values that go in it, never a finished sentence: the sheet
+    // fills it in its own language, and a translated finished sentence breaks
+    // the moment the engine changes a word.
+    final ReviewLine text;
     if (!g.publishedCarriesDemand) {
       word = 'REVIEW';
-      text =
-          'The published size does not carry its own demand: at '
-          '${g.bMm.round()} x ${g.hMm.round()} mm the demand asks for '
-          '${g.requiredBAtSizeMm.round()} x ${g.requiredHAtSizeMm.round()} mm, and the capacity at the '
-          'published size is ${g.pCapKN.toStringAsFixed(1)} kN against a demand of '
-          '${g.pdKN.toStringAsFixed(1)} kN at that same size. The numbers below belong to the size '
-          'shown, and the size itself is a decision, not a result.';
+      text = ReviewLine(
+        'The published size does not carry its own demand: at {0} x {1} mm the '
+        'demand asks for {2} x {3} mm, and the capacity at the published size '
+        'is {4} kN against a demand of {5} kN at that same size. The numbers '
+        'below belong to the size shown, and the size itself is a decision, '
+        'not a result.',
+        [
+          '${g.bMm.round()}',
+          '${g.hMm.round()}',
+          '${g.requiredBAtSizeMm.round()}',
+          '${g.requiredHAtSizeMm.round()}',
+          g.pCapKN.toStringAsFixed(1),
+          g.pdKN.toStringAsFixed(1),
+        ],
+      );
     } else if (g.sizeFromRowAbove) {
       word = 'REVIEW';
-      text =
-          'The section was raised to the size of the group above: this group sized smaller on its '
-          'own load and was lifted to match. The numbers below belong to the size shown.';
+      text = const ReviewLine(
+        'The section was raised to the size of the group above: this group '
+        'sized smaller on its own load and was lifted to match. The numbers '
+        'below belong to the size shown.',
+        [],
+      );
     } else {
       word = 'ARITHMETIC ONLY';
-      text =
-          'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached cell for this row, '
-          'pinned row by row by the column engine test. The quantities tagged ARITHMETIC ONLY are the '
-          'engine\'s own route and were checked as arithmetic; the clause behind them was not checked. '
-          'Nothing on this sheet is claimed as verified against a code clause.';
+      text = const ReviewLine(
+        'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached '
+        'cell for this row, pinned row by row by the column engine test. The '
+        'quantities tagged ARITHMETIC ONLY are the engine\'s own route and were '
+        'checked as arithmetic; the clause behind them was not checked. Nothing '
+        'on this sheet is claimed as verified against a code clause.',
+        [],
+      );
     }
     return pw.Container(
       width: double.infinity,
@@ -400,7 +424,7 @@ class ColumnPdfReport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'VERDICT',
+                ReportShell.say(lang, 'VERDICT'),
                 style: f.t(
                   7,
                   weight: pw.FontWeight.bold,
@@ -408,17 +432,13 @@ class ColumnPdfReport {
                 ),
               ),
               pw.SizedBox(width: 8),
-              pw.Text(word, style: f.t(10.5)),
+              pw.Text(ReportShell.say(lang, word), style: f.t(10.5)),
             ],
           ),
           pw.SizedBox(height: 3),
-          pw.Text(text, style: f.t(7.6)),
-          pw.SizedBox(height: 3),
           pw.Text(
-            'HIS SHEET means the workbook\'s own cell, reproduced. ARITHMETIC ONLY means the '
-            'arithmetic was checked and the clause behind it was not. REVIEW means a value could '
-            'not be established and nothing was assumed to fill it.',
-            style: f.t(6.6, color: ReportShell.muted),
+            ReportShell.sayf(lang, text.key, text.values),
+            style: f.t(7.6),
           ),
         ],
       ),
@@ -429,7 +449,7 @@ class ColumnPdfReport {
   void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
     final g = group;
     final b = g.bMm, h = g.hMm;
-    const pad = 34.0;
+    const pad = 16.0;
     final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
     final w = b * scale, d = h * scale;
     final ox = (size.x - w) / 2, oy = (size.y - d) / 2;
@@ -449,6 +469,20 @@ class ColumnPdfReport {
       ..setColor(DrawingPalette.links)
       ..setLineWidth(DrawingPalette.strokeLinks)
       ..drawRect(ox + sInset, oy + sInset, w - 2 * sInset, d - 2 * sInset)
+      ..strokePath();
+
+    // The stirrup's hook, at 135 degrees: a closed rectangle reads as an open
+    // link, and the hook is the detail a bar bender works to.
+    final hookLen = math.max(6.0, 9 * g.stirrupDiaMm * scale);
+    final hx = ox + w - sInset;
+    final hy = oy + d - sInset;
+    canvas
+      ..setColor(DrawingPalette.links)
+      ..setLineWidth(DrawingPalette.strokeLinks)
+      ..moveTo(hx, hy)
+      ..lineTo(hx - hookLen, hy)
+      ..moveTo(hx - hookLen, hy)
+      ..lineTo(hx - hookLen + hookLen * 0.7071, hy - hookLen * 0.7071)
       ..strokePath();
 
     // Main bars: the ones along each face, inset a cover plus half a bar.
@@ -475,8 +509,32 @@ class ColumnPdfReport {
       }
     }
     canvas.fillPath();
+    // The four corner bars carry a second ring: the same bar in the corner and
+    // in the face are the same bar to the schedule and not the same bar to the
+    // man fixing them.
+    canvas
+      ..setColor(DrawingPalette.mainSteel)
+      ..setLineWidth(0.7);
+    for (final x in [ox + barInset, ox + w - barInset]) {
+      for (final y in [oy + barInset, oy + d - barInset]) {
+        canvas.drawEllipse(x, y, r * 2.2, r * 2.2);
+      }
+    }
+    canvas.strokePath();
 
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
+    // The ratio the section is printed at. "To scale" in a caption is not a
+    // scale: a reader who wants to measure the drawing needs to know what one
+    // millimetre of paper is.
+    canvas
+      ..setColor(ReportShell.muted)
+      ..drawString(
+        font,
+        6.6,
+        '1:${(1 / (scale * 0.3528)).round()}',
+        ox + 2,
+        oy - 10,
+      );
     canvas
       ..setColor(ink)
       ..setLineWidth(0.5)

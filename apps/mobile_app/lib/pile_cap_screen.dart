@@ -6,8 +6,10 @@ import 'app_route.dart';
 import 'guide_steps.dart';
 
 import 'bar_schedules.dart';
+import 'design/bar_layer.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/pile_cap_drawing.dart';
+import 'design/pile_cap_section_drawing.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
@@ -91,7 +93,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // One design, built once: the exports and the schedule read the same
     // object, and the null the builder returns is handled here rather than
     // unwrapped at the point of use.
-    final capDesign = PileCapDesign.tryFrom(input);
+    final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
@@ -351,6 +353,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   List<Widget> _cap() {
+    // The plan draws the steel the design computed, so it asks the design for
+    // it here rather than reading a number off the result card.
+    final capDesign = PileCapDesign.tryFrom(input);
     return [
       const SectionLabel('PLAN', trailing: 'the cap the engineer entered'),
       const SizedBox(height: 10),
@@ -358,7 +363,39 @@ class _PileCapScreenState extends State<PileCapScreen> {
         height: 250,
         decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
-        child: PileCapPlanDrawing(input: input),
+        child: PileCapPlanDrawing(
+          input: input,
+          bottomX: BarLayer(
+            count: capDesign?.barsX,
+            diaMm: capDesign == null ? null : input.bottomBarMm,
+          ),
+          bottomY: BarLayer(
+            count: capDesign?.barsY,
+            diaMm: capDesign == null ? null : input.bottomBarMm,
+          ),
+          spacingXMm: capDesign?.spacingX,
+          spacingYMm: capDesign?.spacingY,
+        ),
+      ),
+      const SizedBox(height: 10),
+      // The other half of the drawing: a plan says where the piles are and how
+      // the steel runs, and says nothing about the depth the block is poured to,
+      // where the bottom bars sit in it, or how far the piles enter it.
+      Container(
+        height: 210,
+        decoration: sheetCard(context.palette),
+        padding: const EdgeInsets.all(6),
+        child: PileCapSectionDrawing(
+          input: input,
+          // The cut runs along the length, so the steel it passes through is the
+          // Y-direction layer: the X-direction bars run across the width and
+          // would read as dots in a cut the other way.
+          bottomBar: BarLayer(
+            count: capDesign?.barsY,
+            diaMm: capDesign == null ? null : input.bottomBarMm,
+          ),
+          spacingMm: capDesign?.spacingY,
+        ),
       ),
       const SizedBox(height: 16),
       const SectionLabel('PILE LOADS', trailing: 'OWN ENGINE'),
@@ -737,6 +774,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
             tr('COLUMN POSITION'),
             style: TextStyle(
               fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               letterSpacing: 0.8,
               fontWeight: FontWeight.w700,
@@ -799,6 +837,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           title,
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             letterSpacing: 0.8,
             fontWeight: FontWeight.w700,

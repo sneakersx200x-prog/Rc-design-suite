@@ -18,7 +18,6 @@ import '../pile_cap_project.dart';
 import '../stairs_project.dart';
 import '../wall_engine.dart';
 import '../walls_store.dart';
-import '../walls_screen.dart';
 import '../bar_schedules.dart';
 import 'beam_dxf.dart';
 import 'combined_footing_dxf.dart';
@@ -67,10 +66,18 @@ DxfSet appDxfSet({DateTime? date}) {
     // No design load in the project: the line is not drawn, because a section
     // drawn on a number nobody gave is a drawing of another building.
     if (design == null) continue;
-    // The call the drawing writes is the call the bar schedule prints.
-    final calls = drawnBeamCalls(
-      beamElementSchedules(model, line, design).first,
+    // The call the drawing writes is the call the bar schedule prints. A
+    // schedule with no counted row - no aggregate in the project, so the row
+    // names the input - has no marks, and the line is not drawn rather than
+    // drawn with a call nobody produced.
+    final schedules = beamElementSchedules(
+      model,
+      line,
+      design,
+      nominalMaxAggMm: projectAggregateMm(),
     );
+    if (schedules.isEmpty || schedules.first.countedRows == 0) continue;
+    final calls = drawnBeamCalls(schedules.first);
     set.add(
       'Beam ${line.name}',
       BeamDxf(
@@ -104,7 +111,7 @@ DxfSet appDxfSet({DateTime? date}) {
 
   final walls = designWalls(
     projectWalls() ?? const <WallInput>[],
-    demoWallConfig,
+    wallConfigFromAppState(),
   );
   for (final w in walls) {
     set.add(
@@ -117,11 +124,22 @@ DxfSet appDxfSet({DateTime? date}) {
   for (final p in model.panels) {
     final d = twoWayDesignFor(model, p, slab: slab);
     if (d == null) continue;
+    // No cover entered, no slab drawn. This read `slab.cover ?? 20`, and 20 mm
+    // is the number no table asked for: the panel would be drawn to a cover
+    // the cover card does not hold, on a sheet that looks finished. The cover
+    // is the card's - module 'cover', key 'slab' - and a project that has not
+    // set one gets no slab on the set, the same way a beam with no design load
+    // is left out rather than drawn on a number nobody gave.
+    // The demo building is the app's own and says so on every sheet, so its
+    // slabs keep the app's cover; a project that has not entered one gets no
+    // slab drawing, not a drawing at 20.
+    final slabCover = slab.cover ?? (isDemo ? DemoMaterials.coverMm : null);
+    if (slabCover == null) continue;
     set.add(
       'Slab ${p.id}',
       SlabDxf(
         design: d,
-        coverMm: slab.cover ?? 20,
+        coverMm: slabCover,
         panel: p.id,
         projectName: name,
         date: stamp,
@@ -132,7 +150,7 @@ DxfSet appDxfSet({DateTime? date}) {
 
   // The three the engineer designs on their own screens. Each is drawn only
   // when he has set it: the untouched starter is not his building.
-  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.input);
+  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
   // A cap with no grades has no plan to draw, and drawing one anyway would put
   // a pad on a shop drawing for a cap nobody designed.
   if (pileCapIsSet() && capDesign != null) {
@@ -194,7 +212,14 @@ DxfSet appDxfSet({DateTime? date}) {
 /// exist today, assembled in their order, with the cover built from that same
 /// list. [stairSheet] is the stair module's own A3 sheet: when it is passed it
 /// becomes S-09, and until then the set says nothing about a stair.
-DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
+/// The sheets of the set, in the order the set reads them, from the open
+/// project. The page lists these and exports one of them; [appShopSet] stacks
+/// the same list into one file. One builder, so a sheet that is listed is a
+/// sheet that is in the file.
+List<({String number, String title, DxfDocument sheet})> appShopSheets({
+  DxfDocument? stairSheet,
+  DateTime? date,
+}) {
   final model = AppState.instance.model;
   final name = AppState.instance.projectName ?? 'Default model (demo)';
   final isDemo = AppState.instance.project == null;
@@ -231,7 +256,7 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
             )
           : null);
 
-  final sheets = builtShopSheets(
+  return builtShopSheets(
     model: model,
     columns: convergeColumns(
       model,
@@ -247,12 +272,22 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
     levels: AppState.instance.levels,
     stairSheet: stair,
     slabSettings: slabSettingsFromAppState(),
-    walls: designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig),
+    walls: designWalls(
+      projectWalls() ?? const <WallInput>[],
+      wallConfigFromAppState(),
+    ),
     date: stamp,
     isDemo: isDemo,
   );
-  return shopSet(sheets, projectName: name);
 }
+
+/// The whole set as one drawing: the sheets stacked in their order, each in its
+/// own frame. The cover is built from the list that was built, so the index and
+/// the sheets cannot disagree.
+DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) => shopSet(
+  appShopSheets(stairSheet: stairSheet, date: date),
+  projectName: AppState.instance.projectName ?? 'Default model (demo)',
+);
 
 /// The sheet a set carries for a combined footing that is set and cannot be
 /// designed: the same rule the screen follows, on paper.

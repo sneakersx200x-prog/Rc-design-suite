@@ -25,6 +25,7 @@ class LineShape {
     required this.sectionMember,
     required this.sectionM,
     required this.isTruss,
+    this.supportsChanged = false,
   });
 
   final LineShapeKind kind;
@@ -37,8 +38,41 @@ class LineShape {
   final double sectionM;
   final bool isTruss;
 
+  /// Whether the reader has moved a support away from the arrangement the
+  /// shape ships with. A closed-form answer is written for one arrangement, and
+  /// comparing the engine to it under a different one reports a disagreement
+  /// that is the formula's, not the engine's.
+  final bool supportsChanged;
+
   double get totalLengthM =>
       path.fold(0.0, (a, m) => a + model.memberLength(m));
+
+  /// The same line with different supports.
+  ///
+  /// A ready shape brings its own supports, and a support is a decision the
+  /// engineer makes: the same beam fixed, pinned or on a roller is three
+  /// different structures, and one of them has no load path at all. Everything
+  /// else about the shape stays as it was, so the only thing that moves when a
+  /// support changes is the structure.
+  LineShape withSupports(List<SupportKind> supports) => LineShape(
+    kind: kind,
+    model: LineModel(
+      nodes: [
+        for (var i = 0; i < model.nodes.length; i++)
+          LineNode(
+            x: model.nodes[i].x,
+            y: model.nodes[i].y,
+            support: i < supports.length ? supports[i] : model.nodes[i].support,
+          ),
+      ],
+      members: model.members,
+    ),
+    path: path,
+    sectionMember: sectionMember,
+    sectionM: sectionM,
+    isTruss: isTruss,
+    supportsChanged: true,
+  );
 }
 
 const _e = 210e6; // kN/m2, steel; the elastic forces do not depend on it

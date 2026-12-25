@@ -16,6 +16,7 @@ import '../footing_engine.dart';
 import '../schedule_engine.dart';
 import '../wall_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -161,7 +162,7 @@ class SectionsPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Sections and bars — $projectName',
+      title: '${docTr(lang, 'Sections and bars')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,
@@ -242,10 +243,14 @@ class SectionsPdfReport {
       ReportShell.heading(f, lang, 'SLABS'),
       pw.SizedBox(height: 2),
       pw.Text(
-        'The slab marks are on the bar schedule: $slabMarkCount bars across the '
-        'panels, each with its mark, its shape, its number and its cut length. '
-        'They are not repeated here, because the schedule is the sheet the fixer '
-        'works from and a second copy is a second thing to keep in step.',
+        ReportShell.sayf(
+          lang,
+          'The slab marks are on the bar schedule: {0} bars across the panels, '
+          'each with its mark, its shape, its number and its cut length. '
+          'They are not repeated here, because the schedule is the sheet the '
+          'fixer works from and a second copy is a second thing to keep in step.',
+          ['$slabMarkCount'],
+        ),
         style: f.t(7.4),
       ),
       pw.SizedBox(height: 8),

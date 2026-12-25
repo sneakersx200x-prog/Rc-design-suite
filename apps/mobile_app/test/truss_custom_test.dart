@@ -6,8 +6,14 @@ import 'package:astruct/influence/truss_model.dart';
 import 'dart:math' as math;
 
 import 'package:astruct/influence/truss_solver.dart';
+import 'package:astruct/app_state.dart';
 
 void main() {
+  // The messages these tests read are Arabic text: pin the language so the
+  // engine's pickText/tr path is read in the language the assertions name,
+  // instead of whichever language the test machine happens to run.
+  setUp(() => AppState.instance.setLanguage('ar'));
+
   test('قراءة العقد والأعضاء، والأخطاء بترجع سبب بالنص', () {
     final ok = parseTrussInput(
       jointsText: '0,0\n4,0\n8,0\n0,3\n4,3\n8,3',

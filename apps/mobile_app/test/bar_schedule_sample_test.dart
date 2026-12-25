@@ -35,7 +35,12 @@ void main() {
   });
   setUp(() {
     PileCapProject.shared.update(
-      const PileCapInput(fcu: 30, fy: 400, thicknessMm: 1400),
+      const PileCapInput(
+        fcu: 30,
+        fy: 400,
+        thicknessMm: 1400,
+        maxAggregateMm: 20,
+      ),
     );
     CombinedFootingProject.shared.update(
       const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400, p1Kn: 1600),

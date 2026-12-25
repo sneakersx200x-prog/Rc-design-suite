@@ -75,6 +75,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // The page reads project, modules, tools: the page grid sits under the
+    // module cards now, and a lazy list does not build a card far below the
+    // fold. The walk scrolls it into the viewport before measuring it - a card
+    // that is only off-screen has not failed to render.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('home-page-tools')),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
   }
 
   testWidgets('two cards to a row, each half the page less the gap', (

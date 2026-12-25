@@ -5,10 +5,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
-import 'iso_frame.dart';
+import 'app_bottom_bar.dart';
 import 'element_status.dart';
+import 'module_drawer.dart';
+import 'module_nav.dart';
+import 'modules_page.dart';
 import 'tokens.dart';
 
 class SheetScaffold extends StatelessWidget {
@@ -29,6 +33,7 @@ class SheetScaffold extends StatelessWidget {
     this.footer,
     this.unsetInputs = const [],
     this.beforeUnset,
+    this.nothingOfThisKind = false,
   });
 
   /// The standing warning belongs on a screen that shows an engineering
@@ -45,6 +50,11 @@ class SheetScaffold extends StatelessWidget {
   /// state chip reads INVALID INPUT whatever the screen computed, because
   /// nothing under a missing input was computed from the engineer's numbers.
   final List<String> unsetInputs;
+
+  /// True when the project holds nothing of what this screen shows. That is a
+  /// different sentence from a missing input: there is no element to design,
+  /// so no input is missing for it either.
+  final bool nothingOfThisKind;
 
   /// A widget drawn above the unset panel: the sheet's answer, when it has one.
   /// The panel names what is missing; this says what is already known, so the
@@ -107,100 +117,165 @@ class SheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.palette.ground,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              context.palette.groundTop,
-              context.palette.ground,
-              context.palette.groundBottom,
+    return DrawerOverlay(
+      builder: (context, openMenu) => Scaffold(
+        backgroundColor: context.palette.ground,
+        // The bar is on every screen: the drawer moves sideways, the bar moves
+        // between the four places the app is made of, and neither is the other's
+        // substitute.
+        bottomNavigationBar: const AppBottomBar(),
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                context.palette.groundTop,
+                context.palette.ground,
+                context.palette.groundBottom,
+              ],
+            ),
+          ),
+          child: Stack(
+            children: [
+              SafeArea(
+                child: Column(
+                  children: [
+                    SheetTopBar(
+                      onMenu: openMenu,
+                      title: title,
+                      subtitle: subtitle,
+                      stateWord: nothingOfThisKind
+                          ? ElementStatus.empty.label()
+                          : (unsetInputs.isEmpty
+                                ? stateWord
+                                : ElementStatus.invalid.label()),
+                      stateColor: nothingOfThisKind
+                          ? ElementStatus.empty.colour(context)
+                          : (unsetInputs.isEmpty
+                                ? stateColor
+                                : context.palette.fail),
+                      stateHint: nothingOfThisKind
+                          ? tr('The project holds nothing of this kind yet.')
+                          : (unsetInputs.isEmpty
+                                ? stateHint
+                                : trf(
+                                    'Not computed: the project has not set {0}.',
+                                    [unsetInputs.join(', ')],
+                                  )),
+                      actions: actions,
+                    ),
+                    SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
+                    if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
+                    Expanded(
+                      child: Builder(
+                        builder: (context) {
+                          final list = ListView(
+                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                            children: [
+                              if (beforeUnset != null) ...[
+                                beforeUnset!,
+                                const SizedBox(height: 12),
+                              ],
+                              if (unsetInputs.isNotEmpty) ...[
+                                // With a strip above it the count is already on the
+                                // screen, in the strip's own words and with the next
+                                // step beside it. Two voices counting the same gap is
+                                // one voice too many.
+                                _UnsetInputs(
+                                  unset: unsetInputs,
+                                  counted: beforeUnset == null,
+                                ),
+                                const SizedBox(height: 14),
+                              ],
+                              ...children,
+                              if (notice) ...[
+                                const SizedBox(height: 18),
+                                NoticeStrip(text: footer),
+                              ],
+                            ],
+                          );
+                          if (!fadeTop) return list;
+                          // The mask is an alpha ramp, not a colour: dstIn keeps
+                          // the child where the shader is opaque. The page's own
+                          // ground is behind it, so the first row dissolves into
+                          // the sheet instead of being cut by it.
+                          return ShaderMask(
+                            shaderCallback: (rect) => const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0x00000000), Color(0xFF000000)],
+                              stops: [0.0, 0.03],
+                            ).createShader(rect),
+                            blendMode: BlendMode.dstIn,
+                            child: list,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: SheetGrid(color: context.palette.grid),
-              ),
-            ),
-            SafeArea(
-              child: Column(
-                children: [
-                  SheetTopBar(
-                    title: title,
-                    subtitle: subtitle,
-                    stateWord: unsetInputs.isEmpty
-                        ? stateWord
-                        : ElementStatus.invalid.label(),
-                    stateColor: unsetInputs.isEmpty
-                        ? stateColor
-                        : context.palette.fail,
-                    stateHint: unsetInputs.isEmpty
-                        ? stateHint
-                        : trf('Not computed: the project has not set {0}.', [
-                            unsetInputs.join(', '),
-                          ]),
-                    actions: actions,
-                  ),
-                  SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
-                  if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final list = ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                          children: [
-                            if (beforeUnset != null) ...[
-                              beforeUnset!,
-                              const SizedBox(height: 12),
-                            ],
-                            if (unsetInputs.isNotEmpty) ...[
-                              // With a strip above it the count is already on the
-                              // screen, in the strip's own words and with the next
-                              // step beside it. Two voices counting the same gap is
-                              // one voice too many.
-                              _UnsetInputs(
-                                unset: unsetInputs,
-                                counted: beforeUnset == null,
-                              ),
-                              const SizedBox(height: 14),
-                            ],
-                            ...children,
-                            if (notice) ...[
-                              const SizedBox(height: 18),
-                              NoticeStrip(text: footer),
-                            ],
-                          ],
-                        );
-                        if (!fadeTop) return list;
-                        // The mask is an alpha ramp, not a colour: dstIn keeps
-                        // the child where the shader is opaque. The page's own
-                        // ground is behind it, so the first row dissolves into
-                        // the sheet instead of being cut by it.
-                        return ShaderMask(
-                          shaderCallback: (rect) => const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x00000000), Color(0xFF000000)],
-                            stops: [0.0, 0.03],
-                          ).createShader(rect),
-                          blendMode: BlendMode.dstIn,
-                          child: list,
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
+    );
+  }
+}
+
+/// The sheet's chrome, with the drawer over it.
+///
+/// The drawer is on every screen the way the direction asks: one panel, opened
+/// from the bar, closed by a tap beside it. It is laid over the sheet rather
+/// than built into it, so a screen keeps its fields and its scroll while the
+/// reader moves, and nothing of it is in the tree while it is closed - an
+/// invisible layer over a sheet is a tap that never reaches the field under it.
+class _SheetChrome extends StatefulWidget {
+  const _SheetChrome({required this.builder});
+
+  /// The sheet, given the callback that opens the panel.
+  final Widget Function(BuildContext, VoidCallback) builder;
+
+  @override
+  State<_SheetChrome> createState() => _SheetChromeState();
+}
+
+class _SheetChromeState extends State<_SheetChrome> {
+  bool _open = false;
+
+  void _pick(NavEntry entry) {
+    setState(() => _open = false);
+    Navigator.of(context).push(appRoute<void>(entry.builder!));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        widget.builder(context, () => setState(() => _open = true)),
+        if (_open) ...[
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => setState(() => _open = false),
+              child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            child: ModuleDrawerPanel(
+              onPick: _pick,
+              onOpenModules: () {
+                setState(() => _open = false);
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const ModulesPage()));
+              },
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -222,12 +297,20 @@ class SheetTopBar extends StatelessWidget {
     required this.stateColor,
     this.stateHint,
     this.actions,
+    this.onMenu,
   });
   final String title, subtitle;
   final String? stateWord;
   final Color? stateColor;
   final String? stateHint;
   final List<Widget>? actions;
+
+  /// Opens the drawer. Null on a bar that has no drawer to open.
+  final VoidCallback? onMenu;
+
+  /// The width the drawer's button takes out of the bar, and so out of the
+  /// state chip beside it - never out of the name.
+  static const double _menuWidth = 34;
 
   @override
   Widget build(BuildContext context) {
@@ -237,92 +320,153 @@ class SheetTopBar extends StatelessWidget {
     final name = tr(title);
     final eyebrow = tr(subtitle);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              size: 16,
-              color: context.palette.muted,
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // The name is the first thing read on a screen and it is
-                // never cut. A screen that adds a fourth action has to take
-                // that room from somewhere, and it does not take it from the
-                // title: the title keeps its whole word and shrinks by the few
-                // percent it needs instead of turning 'Footings' into 'Footi…'.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    style: MTypeSheet.of(context).screen.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+          Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 16,
+                  color: context.palette.muted,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The name is the first thing read on a screen and it is
+                    // never cut. A screen that adds a fourth action has to take
+                    // that room from somewhere, and it does not take it from the
+                    // title: the title keeps its whole word and shrinks by the few
+                    // percent it needs instead of turning 'Footings' into 'Footi…'.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        style: MTypeSheet.of(context).screen.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    // One line, and it stays one line: the eyebrow names the sheet
+                    // and the tab, and a wrapped eyebrow pushes the tabs down on
+                    // one screen and not on the next.
+                    // The chip shares this line with the eyebrow: the name
+                    // keeps its whole line and the bar keeps its height,
+                    // because a line of its own pushed every sheet's content
+                    // down by thirty points and a screen that fitted stopped
+                    // fitting.
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              eyebrow,
+                              maxLines: 1,
+                              style: MTypeSheet.of(context).eyebrow.copyWith(
+                                fontFamily: 'Manrope',
+                                fontFamilyFallback: const ['NotoSansArabic'],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              // The actions take the room their icons need and not the room a
+              // thumb target wants: this bar is one row of a sheet, and every
+              // pixel an empty margin takes is a pixel the screen's name loses.
+              if (actions != null)
+                IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(34, 34),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      iconSize: 18,
+                      // An action reads as an action. At the default onSurface
+                      // variant these two sat at a third of the title's contrast
+                      // and read as disabled buttons rather than exports.
+                      foregroundColor: context.palette.ink.withValues(
+                        alpha: 0.82,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                // One line, and it stays one line: the eyebrow names the sheet
-                // and the tab, and a wrapped eyebrow pushes the tabs down on
-                // one screen and not on the next.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    eyebrow,
-                    maxLines: 1,
-                    style: MTypeSheet.of(context).eyebrow.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: actions!,
                   ),
                 ),
+              // The drawer's button sits beside the chip, not beside the name:
+              // the room it needs is taken from the chip's ceiling, which is
+              // the only part of this bar that has any to spare. The name is
+              // the first thing read on the sheet and it keeps its whole word.
+              if (onMenu != null)
+                IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(_menuWidth, 34),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      iconSize: 18,
+                      foregroundColor: context.palette.ink.withValues(
+                        alpha: 0.82,
+                      ),
+                    ),
+                  ),
+                  child: IconButton(
+                    key: const ValueKey('sheet-drawer-button'),
+                    onPressed: onMenu,
+                    icon: const Icon(Icons.menu),
+                  ),
+                ),
+              // The chip keeps its own slot in the bar, and the name keeps
+              // its whole word: the name is bounded and the chip takes the
+              // width it needs, so neither paints over the other.
+              if (stateWord != null && stateColor != null) ...[
+                const SizedBox(width: 6),
+                _chip(context),
               ],
-            ),
+            ],
           ),
-          // The actions take the room their icons need and not the room a
-          // thumb target wants: this bar is one row of a sheet, and every
-          // pixel an empty margin takes is a pixel the screen's name loses.
-          if (actions != null)
-            IconButtonTheme(
-              data: IconButtonThemeData(
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(34, 34),
-                  padding: EdgeInsets.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  iconSize: 18,
-                  // An action reads as an action. At the default onSurface
-                  // variant these two sat at a third of the title's contrast
-                  // and read as disabled buttons rather than exports.
-                  foregroundColor: context.palette.ink.withValues(alpha: 0.82),
-                ),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
-            ),
-          // The chip has a ceiling, so the bar cannot run off its edge and the
-          // title cannot be squeezed to nothing: at 3.0 text the row used to
-          // overflow by 20 px with the title at 0 width, which is not a
-          // degraded bar but a bar with no name on it.
-          if (stateWord != null && stateColor != null)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
-              child: Tooltip(
-                message: stateHint == null ? '' : tr(stateHint!),
-                child: StateChip(word: stateWord!, color: stateColor!),
-              ),
-            ),
         ],
+      ),
+    );
+  }
+
+  /// The chip under the name, never over it.
+  ///
+  /// In the row it shared with the title the chip took its width from the
+  /// same line: on a phone the title lost its last letters under the chip -
+  /// "Beams" read as "Beam" with the red box on top of the s - and at a large
+  /// text size the bar ran off its edge. A status is read after the name, not
+  /// instead of it, so it gets its own line.
+  Widget _chip(BuildContext context) {
+    if (stateWord == null || stateColor == null) return const SizedBox.shrink();
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: onMenu == null
+            ? _maxStateChipWidth
+            : _maxStateChipWidth - _menuWidth,
+      ),
+      child: Tooltip(
+        message: stateHint == null ? '' : tr(stateHint!),
+        child: StateChip(word: stateWord!, color: stateColor!),
       ),
     );
   }
@@ -335,40 +479,59 @@ class StateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The same pill the dashboard's own chips are drawn from: a dot in the
+    // state's colour, a 12-radius box and the word beside it. A module screen
+    // and the dashboard are the same app, and two shapes for one status made
+    // the screens look like two products.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      height: 24,
+      padding: const EdgeInsetsDirectional.only(start: 7, end: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-        color: color.withValues(alpha: 0.10),
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
       ),
       // Scale the word down rather than let it run past the bar: at the text
       // sizes a phone offers this box is wide enough for the word as drawn,
       // so the scale is 1.0 and nothing moves.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerRight,
-        // A word made of Latin letters and digits inside a right-to-left
-        // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
-        // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip is
-        // a code, not prose, so it is laid out left to right whatever the
-        // screen's direction is.
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            statusText(word),
-            maxLines: 1,
-            softWrap: false,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 9.5,
-              letterSpacing: 1.3,
-              fontWeight: FontWeight.w800,
-              color: color,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              // A word made of Latin letters and digits inside a right-to-left
+              // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
+              // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip
+              // is a code, not prose, so it is laid out left to right whatever the
+              // screen's direction is.
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  statusText(word),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    letterSpacing: 0,
+                    fontWeight: FontWeight.w600,
+                    height: 1.1,
+                    color: color,
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -804,8 +967,10 @@ class SheetValue extends StatelessWidget {
                       unit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: MTypeSheet.of(context).unit
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).unit.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                      ),
                     ),
                   ),
                 ),
@@ -833,8 +998,10 @@ class SheetValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [?source, ?note].join('   '),
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                      ),
                     ),
                   ),
                 ],
@@ -904,24 +1071,49 @@ class SheetFixed extends StatelessWidget {
   }
 }
 
+/// How loud a notice is.
+///
+/// A notice that says what a screen is doing is information, and reads as a
+/// quiet strip. A notice that says the numbers must not be built from is a
+/// barrier, and it has to look like one: the same soft strip carried
+/// "NOT VERIFIED - DO NOT USE FOR FINAL DESIGN" for a while, and a page of grey
+/// small print is not what stops a number being used. [severe] is the styling
+/// the panel screen already used for its barrier, kept identical here so the
+/// app says one thing one way.
+enum NoticeTone { notice, severe }
+
 class NoticeStrip extends StatelessWidget {
-  const NoticeStrip({super.key, this.text});
+  const NoticeStrip({super.key, this.text, this.tone});
 
   /// The line, when a screen wants its own. Null is the app's notice.
   final String? text;
 
+  /// Null lets the text decide: the app's own notice is the barrier, any other
+  /// line a screen passes in is information.
+  final NoticeTone? tone;
+
   @override
   Widget build(BuildContext context) {
+    final severe = tone == NoticeTone.severe || (tone == null && text == null);
+    final p = context.palette;
     return Container(
-      padding: const EdgeInsets.all(13),
+      padding: EdgeInsets.all(severe ? 12 : 13),
       decoration: BoxDecoration(
-        color: context.palette.fill.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.fill.withValues(alpha: 0.09)),
+        color: severe
+            ? p.review.withValues(alpha: 0.10)
+            : p.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(severe ? 6 : 14),
+        border: Border.all(
+          color: severe ? p.review : p.fill.withValues(alpha: 0.09),
+        ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+          Icon(
+            severe ? Icons.warning_amber_rounded : Icons.info_outline,
+            size: severe ? 18 : 15,
+            color: severe ? p.review : const Color(0xFFC77700),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -929,10 +1121,11 @@ class NoticeStrip extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10,
-                letterSpacing: 0.8,
-                height: 1.4,
-                color: context.palette.inkSoft,
+                fontSize: severe ? 12 : 10,
+                height: severe ? 1.5 : 1.4,
+                letterSpacing: severe ? 0 : 0.8,
+                fontWeight: severe ? FontWeight.w700 : null,
+                color: severe ? p.review : p.inkSoft,
               ),
             ),
           ),

@@ -54,7 +54,14 @@ void main() {
         heavyFooting(),
       ]);
       expect(design.results, isEmpty);
-      expect(design.refusal, contains('3-16'));
+      // What the refusal has to say is that the pressure is the soil report's
+      // and that no indicative table stands in for it. It used to name table
+      // 3-16 here, and the sentence stopped naming it when the 250 kPa default
+      // it came from was taken out of the app: naming a table beside a refusal
+      // invites reading a number out of it. The guard is the two claims, not
+      // the table's number.
+      expect(design.refusal, contains('soil report'));
+      expect(design.refusal, contains('no indicative table'));
     });
 
     test(

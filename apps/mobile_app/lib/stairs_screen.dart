@@ -493,6 +493,7 @@ class _StairsScreenState extends State<StairsScreen> {
             '${rule.value.toStringAsFixed(0)} ${rule.unit}',
             style: TextStyle(
               fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -911,6 +912,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 m.mark,
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: context.palette.ink,
@@ -1006,6 +1008,7 @@ class _StairsScreenState extends State<StairsScreen> {
         v,
         style: TextStyle(
           fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: context.palette.ink,
@@ -1265,13 +1268,43 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
         ),
       ],
-      _numField(
-        context,
-        'Waist thickness',
-        base.thicknessMm,
-        (v) => _setBase(base.copyWith(thicknessMm: v)),
-        'mm',
-      ),
+      if (!base.isSawTooth)
+        _numField(
+          context,
+          'Waist thickness',
+          base.thicknessMm,
+          (v) => _setBase(base.copyWith(thicknessMm: v)),
+          'mm',
+        ),
+      // A saw-tooth's section is not one thickness: the soffit falls to t2 at
+      // every riser and returns to t1 at every nose, and the section is
+      // designed on their average. Two fields, and a zero is "not entered",
+      // which refuses the stair by name instead of designing on a zero.
+      if (base.isSawTooth) ...[
+        _numField(
+          context,
+          't1 at the nose',
+          base.toothNoseMm ?? 0,
+          (v) => _setBase(base.copyWith(toothNoseMm: v)),
+          'mm',
+        ),
+        _numField(
+          context,
+          't2 at the riser',
+          base.toothRiserMm ?? 0,
+          (v) => _setBase(base.copyWith(toothRiserMm: v)),
+          'mm',
+        ),
+        _note(
+          context,
+          tr(
+            'A saw-tooth\'s soffit falls to t2 at every riser and returns to '
+            't1 at every nose, so its section is not one thickness: the '
+            'section, the minimum steel and the weight are computed on '
+            't_av = (t1 + t2) / 2, and the drawing prints all three.',
+          ),
+        ),
+      ],
       _numField(
         context,
         'Bearing at each end',
@@ -1486,6 +1519,7 @@ class _StairsScreenState extends State<StairsScreen> {
                   '${(widthMm / 1000).toStringAsFixed(2)} m',
                   style: TextStyle(
                     fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: context.palette.ink,

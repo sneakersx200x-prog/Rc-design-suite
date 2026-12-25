@@ -1,3 +1,36 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'sheet_scaffold.dart';
+import '../app_route.dart';
+import '../app_state.dart';
+import '../l10n.dart';
+import '../new_project_screen.dart';
+import '../ownership.dart';
+import '../project_store.dart';
+import '../bar_schedules_screen.dart';
+import '../inputs_screen.dart';
+import '../settings_screen.dart';
+import '../aggregate_screen.dart';
+import '../building_screen.dart';
+import '../combined_footing_screen.dart';
+import '../ribbed_screen.dart';
+import '../geotech_screen.dart';
+import '../slab_screen.dart';
+import 'app_bottom_bar.dart';
+import 'module_done_mark.dart';
+import 'module_state.dart';
+import 'modules_page.dart';
+import 'module_glyphs.dart';
+import '../loads_screen.dart';
+import '../seismic_screen.dart';
+import '../wind_screen.dart';
+import '../plan_screen.dart';
+import 'tokens.dart';
+import '../charts_screen.dart';
+import '../tools_screen.dart';
+import '../app_identity.dart';
+import 'module_nav.dart';
+
 // Home, drawn on the splash's sheet: the same hairlines, the same blueprint
 // grid, the same dimension and bubble vocabulary. The project card carries a
 // miniature of the elevation, the tiles carry drawn marks, and every module
@@ -7,68 +40,8 @@
 // and says NOT AVAILABLE, and the only verdict words on the screen are the
 // sheet's own.
 
-import 'package:material_ui/material_ui.dart';
-
-import '../influence/influence_screen.dart';
-import '../levels_screen.dart';
-import '../load_chain_screen.dart';
-
-import '../app_route.dart';
-import '../app_state.dart';
-import '../l10n.dart';
-import '../beams_screen.dart';
-import '../new_project_screen.dart';
-import '../ownership.dart';
-import '../project_store.dart';
-import '../projects_screen.dart';
-import '../bar_schedules_screen.dart';
-import '../inputs_screen.dart';
-import '../settings_screen.dart';
-import '../column_screen.dart';
-import '../schedule_screen.dart';
-import '../stairs_screen.dart';
-import '../walls_screen.dart';
-import '../footing_screen.dart';
-import '../aggregate_screen.dart';
-import '../building_screen.dart';
-import '../combined_footing_screen.dart';
-import '../ribbed_screen.dart';
-import '../geotech_screen.dart';
-import '../pile_cap_screen.dart';
-import '../slab_screen.dart';
-import '../punching_screen.dart';
-import '../portal_frame_screen.dart';
-import 'iso_frame.dart';
-import 'module_glyphs.dart';
-import '../loads_screen.dart';
-import '../seismic_screen.dart';
-import '../wind_screen.dart';
-import '../plan_screen.dart';
-import 'tokens.dart';
-import '../reports_screen.dart';
-import '../analysis_screen.dart';
-import '../charts_screen.dart';
-import '../tools_screen.dart';
-import '../app_identity.dart';
-
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
-class _Legacy extends StatelessWidget {
-  const _Legacy(this.child);
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      Directionality(textDirection: TextDirection.rtl, child: child);
-}
-
-/// Every module the app plans to carry, built or not. The denominator of the
-/// built count comes from here and from nowhere else: counted from the tiles on
-/// screen it grew with every module added, so "11 / 11" read as finished while
-/// Mix, Chart, Warnings and the analysis module were still missing. It is top
-/// level so the test can hold the counter to it instead of to a copy of 18.
-const int kPlannedModules = 18;
-
 class HomePremium extends StatefulWidget {
   const HomePremium({super.key, this.projectName, this.verdict});
 
@@ -92,132 +65,24 @@ class _HomePremiumState extends State<HomePremium> {
   // engines beside it are rebuilt in the app and checked against the sheet's
   // cached results, which is a different claim.
 
-  static final List<_Module> _modules = [
-    // The tile opens the app's own beam lines, so the tile says what it is. The
-    // workbook comparison lives inside a line's screen when a file is open.
-    _Module(
-      'beams',
-      'Beams',
-      'Flexure, shear, stirrups',
-      GlyphKind.beam,
-      _Engine.ownEngine,
-      (_) => const BeamsScreen(),
-    ),
-    _Module(
-      'slabs',
-      'Slabs',
-      'Solid, flat, panel tables',
-      GlyphKind.slab,
-      _Engine.ownEngine,
-      (_) => const SlabScreen(),
-    ),
-    _Module(
-      'punching',
-      'Punching',
-      'Critical perimeter, both methods',
-      GlyphKind.punch,
-      _Engine.ownEngine,
-      (_) => const PunchingScreen(),
-    ),
-    _Module(
-      'columns',
-      'Columns',
-      'Axial and biaxial',
-      GlyphKind.column,
-      _Engine.ownEngine,
-      (_) => const _Legacy(ColumnScreen()),
-    ),
-    _Module(
-      'rigid-frame',
-      'Rigid frame',
-      'One bay, monolithic joint',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const PortalFrameScreen(),
-    ),
-    _Module(
-      'walls',
-      'Walls',
-      'Shear walls, both routes',
-      GlyphKind.wall,
-      _Engine.ownEngine,
-      (_) => const WallsScreen(),
-    ),
-    _Module(
-      'footings',
-      'Footings',
-      'Isolated footings',
-      GlyphKind.footing,
-      _Engine.ownEngine,
-      (_) => const _Legacy(FootingScreen()),
-    ),
-    _Module(
-      'pile-cap',
-      'Pile cap',
-      'Caps and anchorage',
-      GlyphKind.pileCap,
-      _Engine.ownEngine,
-      (_) => const _Legacy(PileCapScreen()),
-    ),
-    _Module(
-      'stairs',
-      'Stairs',
-      'One flight, one-way slab',
-      GlyphKind.slab,
-      _Engine.ownEngine,
-      (_) => const StairsScreen(),
-    ),
-    _Module(
-      'levels',
-      'Levels',
-      'Benchmark and the survey',
-      GlyphKind.slab,
-      _Engine.ownEngine,
-      (_) => const LevelsScreen(),
-    ),
-    _Module(
-      'load-chain',
-      'Load chain',
-      'Slab to beam to column to soil',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const LoadChainScreen(),
-    ),
-    _Module(
-      'schedules',
-      'Schedules',
-      'Bars, counts, weights',
-      GlyphKind.schedule,
-      _Engine.ownEngine,
-      (_) => const ScheduleScreen(),
-    ),
-    _Module(
-      'analysis',
-      'Analysis',
-      'The frame, line by line',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const AnalysisScreen(),
-    ),
-    // The internal actions and influence lines: N, Q, M at a section of a beam,
-    // a truss or the project's own frame, and the unit-load line that goes with
-    // them. It reads the open project, so it sits beside Analysis.
-    _Module(
-      'influence',
-      'Influence',
-      'N, Q, M and influence lines',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const InfluenceScreen(),
-    ),
-    _Module(
-      'reports',
-      'Reports',
-      'The set, as one PDF',
-      GlyphKind.reports,
-      _Engine.ownEngine,
-      (_) => const ReportsScreen(),
-    ),
+  /// The home screen's grid, read from the one catalogue the drawer and the
+  /// modules page read: same names, same order, same count.
+  ///
+  /// It used to be a second hand-written list, and it drifted: the grid had 28
+  /// tiles while the drawer had 34, and the count above it read 15 of a plan of
+  /// 18 that nothing kept. A number on the home screen that does not count the
+  /// thing under it is worse than no number.
+  List<_Module> get _modules => [
+    for (final e in kNavCatalogue)
+      _Module(
+        e.id,
+        e.title,
+        e.blurb,
+        glyphOf(e.id),
+        e.built ? _Engine.ownEngine : _Engine.none,
+        e.builder,
+        e.state,
+      ),
   ];
 
   /// The design pages he can enter now, two to a row. They are not part of his
@@ -393,7 +258,7 @@ class _HomePremiumState extends State<HomePremium> {
       // Not const: a const child is the same instance on every rebuild, so the
       // element is never rebuilt and the bar kept the language it was first
       // built in - English labels under Arabic tiles.
-      bottomNavigationBar: _Bar(),
+      bottomNavigationBar: const AppBottomBar(current: 'home'),
       body: Container(
         // The gradient is the app's face. It is the palette's own three
         // grounds, so on paper it is a pale blue page shading into white and on
@@ -411,7 +276,6 @@ class _HomePremiumState extends State<HomePremium> {
         ),
         child: Stack(
           children: [
-            const Positioned.fill(child: CustomPaint(painter: SheetGrid())),
             SafeArea(
               bottom: false,
               child: ListView(
@@ -422,7 +286,6 @@ class _HomePremiumState extends State<HomePremium> {
                 children: [
                   _Header(),
                   const SizedBox(height: 14),
-                  const _PreviewBanner(),
                   if (AppState.instance.storageError != null) ...[
                     const SizedBox(height: 14),
                     _StorageBanner(message: AppState.instance.storageError!),
@@ -431,6 +294,10 @@ class _HomePremiumState extends State<HomePremium> {
                   _ProjectCard(
                     projectName: projectName ?? AppState.instance.projectName,
                     verdict: verdict,
+                    modified: AppState.instance.project?.modified,
+                    onOpen: () =>
+                        Navigator.of(context)
+                            .push(appRoute<void>((_) => const ModulesPage())),
                     onCreate: () async {
                       final p = await Navigator.of(context).push<Project>(
                         appRoute<Project>((_) => const NewProjectScreen()),
@@ -438,29 +305,7 @@ class _HomePremiumState extends State<HomePremium> {
                       if (p != null) setState(() {});
                     },
                   ),
-                  const SizedBox(height: 12),
-                  _SettingsRow(),
                   const SizedBox(height: 20),
-                  // The design pages he can enter now. They are not part of his
-                  // eight-module grid, so the count on that grid stays his.
-                  // Two to a row, the width of half the page less the gap: three
-                  // and four to a row broke words in half ("Com bine d foo ting"),
-                  // and a card whose title cannot be read is not a card.
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final page in _designPages(context))
-                            SizedBox(width: w, child: page),
-                        ],
-                      );
-                    },
-                  ),
-
                   const SizedBox(height: 26),
                   Row(
                     children: [
@@ -483,9 +328,14 @@ class _HomePremiumState extends State<HomePremium> {
                         // that gains a screen moves it without anyone
                         // remembering to. The denominator is the plan, fixed in
                         // one place, so it does not grow with the numerator.
-                        trf('{0} BUILT / {1}', [
-                          '${_modules.where((m) => m.built).length}',
-                          '$kPlannedModules',
+                        // The count says what the marks under it say. It used
+                        // to read "15 BUILT / 18" against a plan nothing kept,
+                        // and then "34 / 34" beside thirty-four hollow rings:
+                        // a number that contradicts the mark beside it teaches
+                        // the reader to believe neither.
+                        trf('{0} modules · {1} verified', [
+                          '${kNavCatalogue.length}',
+                          '${kNavCatalogue.where((e) => e.state == ModuleState.built).length}',
                         ]),
                         style: TextStyle(
                           fontFamily: 'Manrope',
@@ -524,7 +374,30 @@ class _HomePremiumState extends State<HomePremium> {
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 26),
+                  // The design pages he can enter now. They are not part of his
+                  // eight-module grid, so the count on that grid stays his.
+                  // Two to a row, the width of half the page less the gap: three
+                  // and four to a row broke words in half ("Com bine d foo ting"),
+                  // and a card whose title cannot be read is not a card.
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      const gap = 12.0;
+                      final w = (c.maxWidth - gap) / 2;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final page in _designPages(context))
+                            SizedBox(width: w, child: page),
+                        ],
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 22),
+                  _SettingsRow(),
+                  const SizedBox(height: 14),
                   const _Legend(),
                   const SizedBox(height: 12),
                   const _NoticeStrip(),
@@ -567,64 +440,6 @@ class _StorageBanner extends StatefulWidget {
 /// a release is the one thing this build must not be: the numbers on these
 /// screens are still being checked against his sheet, and a person who takes one
 /// of them to site has to see on the page itself that he must not.
-class _PreviewBanner extends StatelessWidget {
-  const _PreviewBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = context.palette.review;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        border: Border.all(color: accent.withValues(alpha: 0.55)),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 5),
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'نسخة تجريبية، مش للاستخدام في التنفيذ',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    height: 1.45,
-                    color: accent,
-                  ),
-                ),
-                Text(
-                  'PREVIEW BUILD · NOT FOR CONSTRUCTION USE',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                    height: 1.45,
-                    color: accent,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _StorageBannerState extends State<_StorageBanner> {
   bool _open = false;
 
@@ -837,124 +652,165 @@ class _RulePainter extends CustomPainter {
 }
 
 class _ProjectCard extends StatelessWidget {
-  const _ProjectCard({this.projectName, this.verdict, this.onCreate});
+  const _ProjectCard({
+    this.projectName,
+    this.verdict,
+    this.modified,
+    this.onCreate,
+    this.onOpen,
+  });
   final String? projectName;
   final String? verdict;
+  final DateTime? modified;
   final Future<void> Function()? onCreate;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
     final open = projectName != null;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        // The project card is the one raised surface on the page: the palette's
-        // card, its hairline, and a shadow that is a shadow on paper too rather
-        // than a black slab under a white sheet.
-        color: context.palette.card,
-        border: Border.all(color: context.palette.hairline),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr('CURRENT PROJECT'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    letterSpacing: 1.8,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.muted,
-                  ),
+    // No box. The spec's one rule for the home screen: the project is the page,
+    // not a card on it - no background, no border, no shadow, no padding. A
+    // raised surface here said "a panel inside a screen", and the screen is
+    // the thing he opens.
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('CURRENT PROJECT'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  letterSpacing: 1.8,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.muted,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  open ? projectName! : tr('No project yet'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 26,
-                    height: 1.1,
-                    letterSpacing: -0.5,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.ink,
-                  ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                open ? projectName! : tr('No project yet'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 26,
+                  height: 1.1,
+                  letterSpacing: -0.5,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.ink,
                 ),
+              ),
+              const SizedBox(height: 5),
+              Row(
+                children: [
+                  _Chip(
+                    open && verdict != null ? verdict! : tr('NO RESULTS YET'),
+                    accent: open && verdict != null,
+                  ),
+                ],
+              ),
+              if (open && modified != null) ...[
                 const SizedBox(height: 5),
+                Text(
+                  trf('Last edited {0}', [
+                    '${modified!.year}-'
+                        '${modified!.month.toString().padLeft(2, '0')}-'
+                        '${modified!.day.toString().padLeft(2, '0')}',
+                  ]),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: context.palette.mutedDeep,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 7),
+              Text(
+                tr('Computed by the app, in the app'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  color: context.palette.muted,
+                ),
+              ),
+              // Starting a project is the first thing the page offers, beside
+              // the project it would start: it used to live behind the
+              // projects list in the bar, two taps and a screen away from the
+              // one thing this page is about.
+              if (onCreate != null) ...[
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    _Chip(
-                      open && verdict != null ? verdict! : tr('NO RESULTS YET'),
-                      accent: open && verdict != null,
+                    if (open && onOpen != null) ...[
+                      _HomeButton(
+                        key: const ValueKey('home-open-project'),
+                        label: tr('Open'),
+                        filled: true,
+                        onTap: onOpen!,
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    _HomeButton(
+                      key: const ValueKey('home-add-project'),
+                      label: tr('Add project'),
+                      filled: !open,
+                      onTap: () => onCreate!(),
                     ),
                   ],
                 ),
-                const SizedBox(height: 7),
-                Text(
-                  tr('Computed by the app, in the app'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: context.palette.muted,
-                  ),
-                ),
-                if (!open && onCreate != null) ...[
-                  const SizedBox(height: 10),
-                  // No project, no numbers, and nothing to open: this is the way in.
-                  GestureDetector(
-                    onTap: () => onCreate!(),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: MColors.blue500.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(
-                          color: MColors.blue500.withValues(alpha: 0.55),
-                        ),
-                      ),
-                      child: Text(
-                        tr('Create a project'),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: context.palette.ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
-          SizedBox(
-            width: 92,
-            height: 96,
-            child: Opacity(
-              opacity: open ? 0.95 : 0.55,
-              child: const IsoFrame(showDimensions: false, compact: true),
-            ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One button on the home screen: filled for the thing to do first, outlined
+/// for the one beside it. Two ways in, one shape.
+class _HomeButton extends StatelessWidget {
+  const _HomeButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: filled ? p.brand : null,
+          borderRadius: BorderRadius.circular(12),
+          border: filled ? null : Border.all(color: p.hairline),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: filled ? p.ground : p.ink,
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1024,25 +880,31 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = accent ? const Color(0xFFC77700) : const Color(0xFF7E93AA);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-        color: color.withValues(alpha: 0.08),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9,
-          letterSpacing: 0.9,
-          fontWeight: FontWeight.w700,
-          color: color,
+    final color = accent ? const Color(0xFFC77700) : context.palette.mutedDeep;
+    // The spec: no frame and no background on the home screen's status line.
+    // A coloured dot and the word in the status colour says the same thing
+    // without drawing a box around it.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-      ),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 9,
+            letterSpacing: 0.9,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1056,8 +918,9 @@ class _Module {
     this.subtitle,
     this.glyph,
     this.engine,
-    this.builder,
-  );
+    this.builder, [
+    this.state = ModuleState.inProgress,
+  ]);
 
   /// A name the code and the tests hold, separate from the title he reads.
   ///
@@ -1070,6 +933,9 @@ class _Module {
   final GlyphKind glyph;
   final _Engine engine;
   final WidgetBuilder? builder;
+
+  /// The module's own state, from the catalogue.
+  final ModuleState state;
 
   bool get built => engine != _Engine.none;
   String get status => switch (engine) {
@@ -1128,16 +994,13 @@ class _Tile extends StatelessWidget {
           color: built
               ? context.palette.card
               : context.palette.card.withValues(alpha: 0.55),
-          border: Border.all(color: context.palette.hairline),
-          boxShadow: built
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.32),
-                    blurRadius: 22,
-                    offset: const Offset(0, 12),
-                  ),
-                ]
-              : null,
+          // No shadow. A card is separated from the page by its hairline and
+          // its own surface, not by a grey band under it: the shadow read as a
+          // second, dirty edge under every tile, and on the light page it was
+          // the darkest thing in the grid.
+          // No border and no shadow: the card is told apart from the page by
+          // its surface alone, a step lighter on navy and a step paler on
+          // paper. An outline here read as a second edge under every tile.
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1163,15 +1026,10 @@ class _Tile extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                if (built)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: module.statusColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                ModuleDoneMark(
+                  key: ValueKey<String>('home-done-${module.id}'),
+                  state: module.state,
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -1296,136 +1154,15 @@ class _Legend extends StatelessWidget {
   );
 }
 
+/// The barrier on the home screen. It is the shared notice strip in its
+/// severe tone, not a second hand-built copy of it: two copies of the line that
+/// stops a number being used are two chances for one of them to soften.
 class _NoticeStrip extends StatelessWidget {
   const _NoticeStrip();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: context.palette.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.hairline),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10,
-                letterSpacing: 0.8,
-                height: 1.4,
-                color: Color(0xFFC7D4E4),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.palette.groundTop,
-        border: Border(top: BorderSide(color: context.palette.hairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _BarItem(
-                icon: Icons.home_rounded,
-                label: tr('Home'),
-                active: true,
-              ),
-              _BarItem(
-                icon: Icons.folder_outlined,
-                label: tr('Projects'),
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ProjectsScreen())),
-              ),
-              // The tools section: every aid that helps work a number out.
-              // The item was inert until the section existed; a bar item with
-              // no screen behind it is a label, and this one has a screen now.
-              _BarItem(
-                icon: Icons.build_outlined,
-                label: tr('Tools'),
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ToolsScreen())),
-              ),
-              _BarItem(
-                icon: Icons.settings_outlined,
-                label: tr('Settings'),
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const SettingsScreen())),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BarItem extends StatelessWidget {
-  const _BarItem({
-    required this.icon,
-    required this.label,
-    this.active = false,
-    this.onTap,
-  });
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? MColors.blue500 : const Color(0xFF7C8FA6);
-    // A bar item with no screen behind it is a label, not a button: it is
-    // inert and it does not swallow a tap that would otherwise do nothing.
-    final body = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 19, color: color),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 9.5,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            color: color,
-          ),
-        ),
-      ],
-    );
-    if (onTap == null) return body;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: body,
-    );
-  }
+  Widget build(BuildContext context) =>
+      const NoticeStrip(tone: NoticeTone.severe);
 }
 
 /// A page the app can already open. Two of them exist and they are the ones

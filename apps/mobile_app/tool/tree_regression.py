@@ -45,7 +45,92 @@ def git_bytes(*args):
     return subprocess.run(('git',) + args, cwd=REPO, capture_output=True)
 
 
+def _sh(cwd, *args, env=None):
+    e = dict(os.environ)
+    if env:
+        e.update(env)
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, env=e)
+
+
+def _repo(root, name, when):
+    """A throwaway repository with this script at the path it expects."""
+    path = os.path.join(root, name)
+    os.makedirs(os.path.join(path, 'apps', 'mobile_app', 'tool'), exist_ok=True)
+    here = os.path.abspath(__file__)
+    with open(here, encoding='utf-8') as fh:
+        body = fh.read()
+    with open(os.path.join(path, 'apps', 'mobile_app', 'tool',
+                           'tree_regression.py'), 'w', encoding='utf-8') as fh:
+        fh.write(body)
+    with open(os.path.join(path, 'apps', 'mobile_app', 'tool', 'ledger.tsv'),
+              'w', encoding='utf-8') as fh:
+        fh.write('a\t1\n')
+    _sh(path, 'git', 'init', '-q', '-b', 'train')
+    _commit(path, when, 'train: the ledger starts')
+    return path
+
+
+def _commit(path, when, message):
+    stamp = '%d +0000' % when
+    _sh(path, 'git', 'add', '-A')
+    _sh(path, 'git', '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q',
+        '-m', message, env={'GIT_AUTHOR_DATE': stamp, 'GIT_COMMITTER_DATE': stamp})
+
+
+def _run(path):
+    return _sh(os.path.join(path, 'apps', 'mobile_app'), 'python3',
+               'tool/tree_regression.py', '--ref', 'train').returncode
+
+
+def selftest():
+    """The two cases this check exists for, and the one it must not fire on.
+
+    A branch that drops a row from a tool/ file AFTER train changed it has a
+    newer copy, and the capability gate requires exactly that edit: it must
+    pass. A branch that edits the file without building on train's change has
+    an older copy: it must fail. A check that cannot fail is not a check, and a
+    check that always fails is noise.
+    """
+    import tempfile
+    ok = True
+    with tempfile.TemporaryDirectory() as root:
+        # Case 1: the branch deletes a row after train added it.
+        a = _repo(root, 'newer', 1_700_000_000)
+        with open(os.path.join(a, 'apps/mobile_app/tool/ledger.tsv'), 'w') as fh:
+            fh.write('a\t1\nb\t2\n')
+        _commit(a, 1_700_000_100, 'train: a second row')
+        _sh(a, 'git', 'checkout', '-q', '-b', 'work')
+        with open(os.path.join(a, 'apps/mobile_app/tool/ledger.tsv'), 'w') as fh:
+            fh.write('a\t1\n')
+        _commit(a, 1_700_000_200, 'work: the row goes with its number')
+        if _run(a) != 0:
+            print('selftest FAILED: a branch newer than train was called older')
+            ok = False
+
+        # Case 2: the branch carries the file from before train changed it.
+        b = _repo(root, 'older', 1_700_000_000)
+        _sh(b, 'git', 'checkout', '-q', '-b', 'work')
+        with open(os.path.join(b, 'apps/mobile_app/tool/ledger.tsv'), 'w') as fh:
+            fh.write('a\t1\nc\t3\n')
+        _commit(b, 1_700_000_150, 'work: a row of its own')
+        _sh(b, 'git', 'checkout', '-q', 'train')
+        with open(os.path.join(b, 'apps/mobile_app/tool/ledger.tsv'), 'w') as fh:
+            fh.write('a\t1\nb\t2\n')
+        _commit(b, 1_700_000_300, 'train: a row the branch never saw')
+        _sh(b, 'git', 'checkout', '-q', 'work')
+        if _run(b) == 0:
+            print('selftest FAILED: a branch older than train passed')
+            ok = False
+
+    if ok:
+        print('selftest: ok, a newer copy passes and an older copy fails')
+        return 0
+    return 1
+
+
 def main(argv):
+    if '--selftest' in argv:
+        return selftest()
     ref = 'origin/train'
     if '--ref' in argv:
         ref = argv[argv.index('--ref') + 1]
@@ -103,16 +188,28 @@ def main(argv):
                             % (path, lost, ref, mine.count(b'\n'), old.count(b'\n')))
             continue
 
-        # Whose version is this? The commit that last touched train's copy must
-        # be in our history; when it is not, our copy predates it.
-        last = git('log', '-1', '--format=%H', ref, '--', path)
-        if last.returncode == 0 and last.stdout.strip():
-            commit = last.stdout.strip()
-            if git('merge-base', '--is-ancestor', commit, 'HEAD').returncode != 0:
-                subject = git('log', '-1', '--format=%h %s', commit).stdout.strip()
-                failures.append('%s: %s has this file from %s, which is not in '
-                                'this branch. The copy here is older than train.'
-                                % (path, ref, subject))
+        # Whose version is this? Compare WHEN each side last changed the file,
+        # not whether train's commit is an ancestor: a branch that edits the
+        # file after train - dropping rows for numbers that no longer exist,
+        # which the capability gate requires - has a NEWER copy, and calling
+        # that a regression stops the only fix the gate accepts. A branch that
+        # edits a file without building on train's change has an older copy,
+        # and that is the case this check was written for.
+        def changed_at(rev):
+            out = git('log', '-1', '--format=%ct', rev, '--', path)
+            if out.returncode != 0 or not out.stdout.strip():
+                return None
+            return int(out.stdout.strip())
+
+        theirs_at = changed_at(ref)
+        ours_at = changed_at('HEAD')
+        if theirs_at is not None and (ours_at is None or ours_at < theirs_at):
+            last = git('log', '-1', '--format=%H', ref, '--', path).stdout.strip()
+            subject = git('log', '-1', '--format=%h %s', last).stdout.strip()
+            failures.append('%s: %s last changed this file at %s, this branch at '
+                            '%s. The copy here is older than train.'
+                            % (path, ref, theirs_at,
+                               ours_at if ours_at is not None else 'never'))
 
     if failures:
         print('tree regression: FAILED (%d of %d files)' % (len(failures), checked))

@@ -17,13 +17,13 @@ import 'design/building_3d.dart';
 import 'design/column_sections.dart';
 import 'design/tokens.dart';
 import 'design/system/tokens.dart';
+import 'design/sheet_body_scaffold.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 import 'report/report_action.dart';
 import 'report/set_from_model.dart';
 import 'schedule_engine.dart';
 import 'wall_engine.dart';
-import 'walls_screen.dart';
 import 'punching_screen.dart';
 import 'walls_store.dart';
 import 'beam_loads.dart';
@@ -40,22 +40,11 @@ class BuildingScreen extends StatelessWidget {
   final BuildingModel? model;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: context.palette.asPalette.surface,
-      foregroundColor: context.palette.asPalette.textPrimary,
-      elevation: 0,
-      title: Text(
-        tr('The building in 3D'),
-        style: const TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      actions: [_SetReportButton(model: model)],
-    ),
+  Widget build(BuildContext context) => SheetBodyScaffold(
+    title: tr('The building in 3D'),
+    subtitle: tr('BUILDING / THE MODEL IN THREE DIMENSIONS'),
+    // The model is drawn, not graded: the bar carries no verdict.
+    actions: [_SetReportButton(model: model)],
     // The model is read from the project on every call, so a wall drawn on the
     // plan sheet is in it the moment its row is written. This screen did not
     // listen for that: it built once and showed the building as it stood when
@@ -134,8 +123,11 @@ class _SetReportButtonState extends State<_SetReportButton> {
           isDemo: project == null,
           // The project's own walls, designed by the same engine the walls
           // screen uses, so the sheet in the set prints what the screen shows.
-          walls: designWalls(projectWalls() ?? const [], demoWallConfig),
-          wallConfig: demoWallConfig,
+          walls: designWalls(
+            projectWalls() ?? const [],
+            wallConfigFromAppState(),
+          ),
+          wallConfig: wallConfigFromAppState(),
           covers: coverInputsFromAppState(),
           // What the screens say now against what the designs were built with.
           // A page that printed the screen's value as if it had been used is
@@ -1052,7 +1044,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: on ? Colors.white : p.textSecondary,
+            color: on ? p.onBrand : p.textSecondary,
           ),
         ),
       ),

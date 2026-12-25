@@ -58,12 +58,26 @@ class DrawingInk {
   // cover face under the link, and the dimension and the hatch lightest. A
   // section that drew its hatch as heavy as its face was a grey block with no
   // readable outline.
-  static const double wFace = 2.0;
-  static const double wBar = 1.2;
-  static const double wLink = 1.5;
-  static const double wCover = 0.9;
-  static const double wDim = 0.75;
-  static const double wHatch = 0.75;
+  // The pen weights, and the only place they are decided. The hierarchy is by
+  // weight, not by colour, and the ratio is the shop sheets': 1.00 : 0.70 : 0.375
+  // on screen against 1.00 : 0.71 : 0.37 at plot scale (0.35 / 0.25 / 0.13 mm).
+  // A drawing that reads only in colour is a colour scheme.
+  //
+  // There used to be a second table (line_weights.dart) with its own numbers,
+  // and the two disagreed: a bar was as thick as an outline in one and thinner
+  // than a link in the other. Two places deciding one weight is how a set of
+  // drawings stops reading as one hand.
+  static const double wFace = 2.0; // outline, and a section cut
+  static const double wBar = 1.4; // reinforcement, 0.70 of the outline
+  static const double wLink = 1.2; // a link, one class under the main bar
+  // The cover face is its own class, between the link and the dimension: the
+  // comment above orders it above the dimension and the hatch, and at 0.75 it
+  // was the dimension's own weight, so the line that separates the concrete's
+  // skin from its steel could not be told from a dimension line on a
+  // monochrome page. 0.9 keeps it under the link (1.2) and over the dim (0.75).
+  static const double wCover = 0.9; // cover face, 0.45 of the outline
+  static const double wDim = 0.75; // dimensions, leaders
+  static const double wHatch = 0.75; // hatching
 
   /// The 45 degree hatch pitch, in logical pixels. One number for every
   /// section: concrete is the same material on a slab and on a footing, and a

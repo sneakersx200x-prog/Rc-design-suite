@@ -294,11 +294,11 @@ class WallPdfReport {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            word,
+            ReportShell.say(lang, word),
             style: f.t(9, weight: pw.FontWeight.bold, color: colour),
           ),
           pw.SizedBox(height: 2),
-          pw.Text(text, style: f.t(7.6)),
+          pw.Text(ReportShell.say(lang, text), style: f.t(7.6)),
         ],
       ),
     );

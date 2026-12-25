@@ -42,6 +42,17 @@ const List<double> _spanDenominator = [8, 10, 12];
 /// CHOOSE(n*3+o+1, 1, 2, 5, 3, 4, 7, 6, 8, 9).
 const List<int> _caseByContinuity = [1, 2, 5, 3, 4, 7, 6, 8, 9];
 
+/// One line the sheet says about its own route: a key and the values that go in
+/// it, never a finished sentence. A finished sentence cannot be translated - the
+/// numbers inside it have to move with the words around them - and translating
+/// one on the sheet breaks the moment the engine changes a word.
+class ReviewLine {
+  const ReviewLine(this.key, this.values);
+
+  final String key;
+  final List<String> values;
+}
+
 class TwoWayDesign {
   const TwoWayDesign({
     required this.shortSpan,
@@ -126,7 +137,13 @@ class TwoWayDesign {
   /// the panel uses.
   final double dLongMm;
   final int caseNumber;
-  final List<String> reviews;
+
+  /// What the sheet says about its own route, as a key and the numbers that go
+  /// in it. It was one finished English sentence with six values pasted into
+  /// it, and a sheet that translates a finished sentence breaks the moment the
+  /// engine changes a word: the Arabic page printed it in English and laid out
+  /// right to left, which put its words in the wrong order.
+  final List<ReviewLine> reviews;
 
   /// The verdict comes from slabThicknessVerdict, not from a comparison written
   /// here: the screen, the PDF and the report all read this one answer.
@@ -443,14 +460,24 @@ TwoWayDesign? designTwoWaySolid({
     dLongMm: dLong,
     caseNumber: caseNumber,
     reviews: [
-      'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors '
-          'Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the '
-          'live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives '
-          '${mPosShortCode.toStringAsFixed(2)} and ${mPosLongCode.toStringAsFixed(2)} sagging; the table '
-          'gives ${mPosShortTable.toStringAsFixed(2)} and ${mPosLongTable.toStringAsFixed(2)}. The design '
-          'takes the larger, so the sagging steel is ${asPosShort.toStringAsFixed(0)} and '
-          '${asPosLong.toStringAsFixed(0)} mm²/m, and the hogging steel comes from the table route alone, '
-          'because the code route gives no support moment of its own.',
+      ReviewLine(
+        'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 '
+        '(pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and '
+        'beta pairs match the table. The clause limits the live load to '
+        '5 kN/m2 and this model is at 2. The code route, Eq 4-82 and '
+        'Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The '
+        'design takes the larger, so the sagging steel is {4} and {5} mm²/m, '
+        'and the hogging steel comes from the table route alone, because the '
+        'code route gives no support moment of its own.',
+        [
+          mPosShortCode.toStringAsFixed(2),
+          mPosLongCode.toStringAsFixed(2),
+          mPosShortTable.toStringAsFixed(2),
+          mPosLongTable.toStringAsFixed(2),
+          asPosShort.toStringAsFixed(0),
+          asPosLong.toStringAsFixed(0),
+        ],
+      ),
     ],
   );
 }

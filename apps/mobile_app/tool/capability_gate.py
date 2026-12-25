@@ -364,8 +364,17 @@ def check():
             failures.append('tool/capability-gaps.tsv lists %r, which is in no '
                             'row' % gap_id)
 
+    # A screen is covered by a door - a module or screen row that names it -
+    # and not by a check or an engine row that happens to sit in the same file.
+    # The About page proved this the hard way: a check row on
+    # lib/ownership.dart kept the gate green when the About door was dropped,
+    # so the selftest that drops a screen stopped failing. A row that proves a
+    # behaviour is not the way in.
     in_rows = {row['where'].strip()[len('lib/'):] for row in rows
-               if row['where'].strip().startswith('lib/')}
+               if row['where'].strip().startswith('lib/')
+               and row['kind'] in ('module', 'screen')}
+    in_files = {row['where'].strip()[len('lib/'):] for row in rows
+                if row['where'].strip().startswith('lib/')}
     for name, files in sorted(screens.items()):
         if len(files) > 1:
             failures.append('the screen %s is declared in %s: one screen, two '
@@ -375,7 +384,7 @@ def check():
             failures.append('lib/%s declares %s, and no row in the register '
                             'covers it' % (files[0], name))
     for rel in engines:
-        if rel not in in_rows:
+        if rel not in in_files:
             failures.append('lib/%s is an engine and no row covers it' % rel)
 
     for entry in entries:
@@ -611,8 +620,26 @@ def selftest():
     row['proof'] += 'is one script, and in the face for that script'
     cases.append(('a proof behind a tag the run leaves out', rows, 'tagged'))
 
-    rows = [r for r in copied() if r['id'] != 'screen.ownership']
-    cases.append(('a screen dropped from the register', rows, 'covers it'))
+    # The screen to drop is found, not named, so the case stays hard as the
+    # register grows. It prefers a screen whose file carries one door and
+    # another row of a different kind - the shape that fooled the gate on
+    # 25 Dec, when a check row on lib/ownership.dart kept the About screen
+    # covered after its door was dropped.
+    doors = {}
+    for r in base_rows:
+        if r['where'].startswith('lib/') and r['kind'] in ('module', 'screen'):
+            doors.setdefault(r['where'], []).append(r)
+    others = {r['where'] for r in base_rows
+              if r['where'].startswith('lib/') and r['kind'] not in ('module', 'screen')}
+    single = sorted(w for w, rs in doors.items() if len(rs) == 1)
+    tricky = [w for w in single if w in others]
+    target = tricky or single
+    if target:
+        where = target[0]
+        drop_id = doors[where][0]['id']
+        rows = [r for r in copied() if r['id'] != drop_id]
+        cases.append(('a screen dropped from the register (%s)' % drop_id, rows,
+                      'covers it'))
 
     rows = [r for r in copied() if r['id'] != 'page.charts']
     cases.append(('a catalog door dropped from the register', rows, 'in no row'))

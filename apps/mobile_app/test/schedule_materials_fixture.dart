@@ -10,6 +10,11 @@ void projectWithMaterials({double fcu = 30, double fy = 400}) {
   final p = Project(name: 'materials');
   p.setValue('slab', 'fcu', fcu);
   p.setValue('slab', 'fy', fy);
+  // The aggregate the bars are checked against, cl. 7-3-3-1 item ب. It has no
+  // default in the schedule any more: a project without it prints a row naming
+  // the missing input instead of a set of bars, so a test that walks the
+  // elements hands the project the size the schedule is to be checked at.
+  p.setValue('cover', 'aggregateSize', 20);
   // The loads too: the schedule prints no steel for a project with no design
   // load, which is a refusal the loads screen's own test holds. These are the
   // seven his workbook holds, so the figures the suite already has do not move.

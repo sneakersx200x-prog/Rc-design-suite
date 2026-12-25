@@ -42,6 +42,14 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
+      // The screen designs on a project: with none it draws its empty state
+      // and there is no row to open, which is what "Bad state: No element"
+      // was on the G1 tap.
+      final project = AppState.instance.startProjectIfNone('card themes');
+      enterLoads();
+      enterCover();
+      project.setValue('slab', 'fcu', 30.0);
+      project.setValue('slab', 'fy', 400.0);
       await tester.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,

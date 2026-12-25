@@ -52,8 +52,10 @@ lib/dxf/stair_dxf.dart 203 3
 lib/equation_rows.dart 203 11
 lib/family_verdict.dart 203 8
 lib/flange_width.dart 203 14
-lib/footing_engine.dart 203 20
-lib/footing_screen.dart 203 8
+lib/footing_engine.dart 202 ^3-5-3
+lib/footing_engine.dart 203 ^
+lib/footing_screen.dart 202 ^3-5-3
+lib/footing_screen.dart 203 ^
 lib/footings_project.dart 203 2
 lib/influence/hall_frame_view.dart 203 7
 lib/influence/joint_detail_painter.dart 203 2
@@ -63,7 +65,8 @@ lib/layout_engine.dart 203 48
 lib/layout_screen.dart 203 14
 lib/ld_code.dart 203 11
 lib/panel_screen.dart 203 2
-lib/pending_clauses.dart 203 4
+lib/pending_clauses.dart 202 ^3-5-3
+lib/pending_clauses.dart 203 ^
 lib/pi_extension.dart 203 1
 lib/pile_cap_engine.dart 203 14
 lib/pile_cap_screen.dart 203 1
@@ -125,3 +128,14 @@ lib/dxf/shop_sheets.dart 203
 # exists, and correct the moment it does.
 lib/read_clauses.dart 203 ^
 lib/seismic_detailing.dart 203 ^6-
+lib/beam_guide.dart 203 15
+lib/column_guide.dart 203 10
+lib/footing_guide.dart 203 3
+lib/slab_guide.dart 203 5
+lib/wall_guide.dart 203 2
+lib/panelled_guide.dart 203 ^[2346]-
+lib/waffle_guide.dart 203 ^[2346]-
+
+# Before adding a number one level below a printed clause, read
+# docs/citation-shape.md: chapter 6 prints rules as numbered items under a
+# clause, and <clause>-<item> is not a printed number.

@@ -25,6 +25,12 @@ import pathlib
 import re
 import sys
 
+# The books a citation can belong to. 202 is ECP 202 (2007), soil mechanics and
+# foundations: the footing files cite its 3-5-3 for bearing and settlement, and a
+# register that knows only 203 and 201 reads a 202 clause as a 203 one and calls
+# it missing.
+BOOKS = frozenset(("201", "202", "203"))
+
 # Numbers that do not exist in ECP 203-2025, with the right one beside them.
 FORBIDDEN = {
     "4-2-4-2-3": "the punching clause is 4-2-2-3 (pp. 4-25 to 4-29)",
@@ -37,7 +43,11 @@ FORBIDDEN = {
     "6-8-2-3-6": "not printed; 6-8-2-3 has three sub-clauses under it, the last "
     "on p.6-89. The joint clause it was cited for is 6-9-5, p.6-97 - cite that "
     "for what it is, and do not attach a sub-clause to it by shape",
-    "6-40": "a figure number, not a clause: Figure 6-40 is on p. 6-49",
+    # 6-40 is not here. It is an equation number (Eq [6-40], M_add = P_u*delta_av,
+    # printed p.6-49 with Eq [6-41]) and also a figure number on p.6-96, so a
+    # citation of it is a reference to an equation, not a claim about a clause.
+    # It sits in the register's references group, which the checker reports and
+    # does not fail. A number that is merely wrong stays here.
     "7-3-7-1": "a transposition of 7-3-3-1, the minimum clear spacing between "
     "bars, printed p.7-6. Re-point to 7-3-3-1",
     "6-7-1-3": "not printed: 6-7-1 «اعتبارات عامة» (p.6-69) has no numbered "
@@ -72,6 +82,11 @@ def read_allow(path):
     verified, pending, workbook = set(), set(), {}
     printed = set()
     absent = set()
+    # A number that names an equation, a figure or a table is not a clause and
+    # never becomes a citation. It is kept here with its reason, so the checker
+    # says what it is instead of either failing it or dropping it: a reference
+    # that vanishes silently is the same defect as a citation that passes.
+    refs = {}
     # A clause whose code is written beside it. The register used to give one
     # code per file, and seismic_engine.dart cites chapter 8 of ECP 201 and the
     # 203 clauses in the same file: one file, two books, and a per-file key can
@@ -79,7 +94,7 @@ def read_allow(path):
     # line in citation-codes.txt is the default for a clause that states none.
     allow_code = {}
     if not path.exists():
-        return verified, pending, workbook, printed, absent, allow_code
+        return verified, pending, workbook, printed, absent, refs, allow_code
     where = None
     for raw in path.read_text().splitlines():
         # A group header is a comment that starts in the first column. A wrapped
@@ -103,6 +118,9 @@ def read_allow(path):
                 where = printed
             elif head.startswith("absent") or head.startswith("old edition"):
                 where = absent
+            elif (head.startswith("equation") or head.startswith("reference")
+                  or head.startswith("not a clause")):
+                where = refs
             continue
         if where is workbook:
             # A workbook number without its cell is a classification with no
@@ -111,16 +129,19 @@ def read_allow(path):
             workbook[number.strip()] = cell.strip()
         elif where is printed:
             printed.add(line.partition("|")[0].strip())
+        elif where is refs:
+            number, _, note = line.partition("|")
+            refs[number.strip()] = note.strip()
         elif where is absent:
             absent.add(line.partition("|")[0].strip())
         elif where is not None:
             parts = line.split()
-            if len(parts) == 2 and parts[0] in ("201", "203"):
+            if len(parts) == 2 and parts[0] in BOOKS:
                 where.add(parts[1])
                 allow_code[parts[1]] = parts[0]
             else:
                 where.add(line)
-    return verified, pending, workbook, printed, absent, allow_code
+    return verified, pending, workbook, printed, absent, refs, allow_code
 
 
 # A number that looks like a clause but is not one: "p.6-80" and "printed 6-67"
@@ -226,7 +247,7 @@ def selftest():
         (root / "lib").mkdir()
         (root / "lib" / "x.dart").write_text(code)
         (root / "citations.txt").write_text(allow)
-        verified, pending, workbook, printed, absent, allow_code = read_allow(root / "citations.txt")
+        verified, pending, workbook, printed, absent, refs, allow_code = read_allow(root / "citations.txt")
         seen, unknown = set(), set()
         for f in sorted((root / "lib").rglob("*.dart")):
             for number, _ in citations_in(f.read_text()):
@@ -260,7 +281,7 @@ def selftest():
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
             (root / "citations.txt").write_text(allow2)
-            (verified2, pending2, _wb2, _pr2, _ab2,
+            (verified2, pending2, _wb2, _pr2, _ab2, _rf2,
              codes2) = read_allow(root / "citations.txt")
         if codes2.get("7-1-4") != "201" or "7-1-4" not in verified2:
             print("selftest: a clause's own code was not read off the list")
@@ -313,6 +334,33 @@ def selftest():
         ("cl 6-70", [("6-70", 1)]),
         ("clause 6-70 is the pile cap", [("6-70", 1)]),
     ]
+    # An equation or a figure is not a clause, and the register says which is
+    # which. "cl 6-40" is still extracted - the caller needs the number in order
+    # to say it is a reference - and a bare pair with no cue at all is not a
+    # citation. A number nobody registered stays unknown: the checker reports it
+    # rather than guessing what it is.
+    ref_cases = [
+        ("cl 6-40 is the additional moment", [("6-40", 1)]),
+        ("Eq [6-40] and Eq [6-41]", []),
+        ("6-40 \u06486-41", []),
+    ]
+    for text, want in ref_cases:
+        got = list(citations_in(text))
+        if got != want:
+            print(f"selftest: reference rule wrong for {text!r}: want {want}, got {got}")
+            return 1
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "citations.txt"
+        p.write_text(
+            "# equation or figure - not a clause\n"
+            "6-40 | Eq [6-40] M_add = P_u*delta_av, printed p.6-49\n"
+            "# verified\n"
+            "6-3-1-7\n"
+        )
+        v, _pe, _wb, _pr, _ab, rf, _ac = read_allow(p)
+        if "6-40" not in rf or "6-3-1-7" not in v or "6-40" in v:
+            print("selftest: the references group was read as clauses, or not at all")
+            return 1
     for text, want in page_cases:
         got = list(citations_in(text))
         if got != want:
@@ -372,7 +420,7 @@ def read_codes(path):
         if not line or line.startswith("#"):
             continue
         parts = line.split()
-        if len(parts) >= 2 and set(parts[1].split("+")) <= {"201", "203"}:
+        if len(parts) >= 2 and set(parts[1].split("+")) <= BOOKS:
             pattern = "^"
             if len(parts) >= 3 and parts[2].startswith("^"):
                 pattern = parts[2]
@@ -475,30 +523,61 @@ def compare_baseline(unknown, base, allow, codes=None):
 
 
 def write_baseline(path, unknown, codes=None):
+    """Add to the baseline and update it. Never rebuild it.
+
+    This used to write the file from the citations it could see, so a run on a
+    branch that cites three numbers wrote three lines and dropped every entry it
+    did not happen to see: 43 entries became 6 on a real file, and 22 of them were
+    other people's debt. So: new citations are added, changed counts are updated,
+    an entry nothing cites any more is KEPT and reported on stdout, because
+    deleting a line is a decision about someone else's debt and not a side effect
+    of running a command.
+    """
+    old_counts, header = {}, []
+    if path.exists():
+        for raw in path.read_text().splitlines():
+            s = raw.strip()
+            if not s:
+                continue
+            if s.startswith("#"):
+                header.append(raw)
+                continue
+            parts = s.split()
+            if len(parts) == 3 and parts[2].isdigit():
+                old_counts[(parts[0], parts[1])] = int(parts[2])
     counts = {}
     for f, _, number in unknown:
         key = (code_key(codes, f, number), number)
         counts[key] = counts.get(key, 0) + 1
-    lines = [
+    merged = dict(old_counts)
+    merged.update(counts)
+    added = sorted(set(counts) - set(old_counts))
+    changed = sorted(k for k in counts if k in old_counts and old_counts[k] != counts[k])
+    vanished = sorted(k for k in old_counts if k not in counts)
+    # The file's own header wins: it carries the notes the last editor wrote there,
+    # and a default header is only for a file that has none yet.
+    lines = header if header else [
         "# The citations that are in the code and have not been read in the print yet.",
         "#",
         "# One line per clause number and the number of places that cite it. This is a",
         "# debt, written down so it can be paid, not a list of numbers we are happy with.",
         "# Every entry here is a citation nobody has checked against a page.",
         "#",
-        "# Rules, because a baseline that can grow is a baseline that hides:",
-        "#   * this file only shrinks. A commit that raises it must say which new",
-        "#     citation and why, and that is a review question, not a merge;",
-        "#   * an entry leaves this file when the clause is read and registered in",
-        "#     tool/citations.txt - not when the line is deleted from the code;",
-        "#   * citecheck fails when a citation that is not on this list appears, when a",
-        "#     clause here is cited more times than it says, and when an entry vanishes",
-        "#     without being registered.",
-        "#",
-        "# Regenerate with: python3 tool/citecheck.py --write-baseline",
+        "# Regenerate with: python3 tool/citecheck.py --write-baseline, which adds and",
+        "# updates and never deletes: an entry it no longer sees is kept and printed.",
     ]
-    lines += [f"{code} {n} {counts[(code, n)]}" for code, n in sorted(counts)]
+    lines += [f"{code} {n} {merged[(code, n)]}" for code, n in sorted(merged)]
     path.write_text("\n".join(lines) + "\n")
+    print(f"baseline: {len(old_counts)} entries in, {len(added)} added, "
+          f"{len(changed)} count(s) updated, {len(merged)} written")
+    for code, n in added:
+        print(f"  ADDED    {code} {n} {counts[(code, n)]}")
+    for code, n in changed:
+        print(f"  UPDATED  {code} {n} {old_counts[(code, n)]} -> {counts[(code, n)]}")
+    for code, n in vanished:
+        print(f"  KEPT     {code} {n} {old_counts[(code, n)]} - no longer an unknown "
+              f"citation (read, registered, or gone from the code); kept, and this "
+              f"line is the report")
 
 
 def main():
@@ -515,13 +594,20 @@ def main():
         "and printed page (when the clause map knows it), tab separated",
     )
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument(
+        "--codes-todo",
+        action="store_true",
+        help="print, for every file that cites and has no entry in the codes "
+        "file, the numbers it cites and the book each number is known under "
+        "elsewhere: the table to fill, not a guess to copy",
+    )
     args = ap.parse_args()
     if args.selftest:
         return selftest()
 
-    (verified, pending, workbook, printed, absent,
+    (verified, pending, workbook, printed, absent, refs,
      allow_code) = read_allow(pathlib.Path(args.allow))
-    allow = verified | pending | set(workbook) | printed | absent
+    allow = verified | pending | set(workbook) | printed | absent | set(refs)
     codes = read_codes(pathlib.Path(args.codes))
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
@@ -529,6 +615,7 @@ def main():
     nocode = []
     wrongcode = []
     nomatch = []
+    refhit = {}
     seen = set()
 
     def code_of(f):
@@ -545,6 +632,11 @@ def main():
     for f in files:
         text = f.read_text(encoding="utf-8")
         for number, line in citations_in(text):
+            if number in refs:
+                # An equation or a figure, on the register's own word. Counted
+                # and printed below; never a citation, never a silent drop.
+                refhit.setdefault(number, []).append(f"{f.as_posix()}:{line}")
+                continue
             seen.add(number)
             listed_book, listed = book_for(codes, f.as_posix(), number)
             declared = allow_code.get(number) or listed_book
@@ -597,6 +689,31 @@ def main():
         pathlib.Path(args.list).write_text("\n".join(rows) + "\n")
         print(f"list written: {len(rows) - 1} citation(s) to {args.list}")
 
+    if args.codes_todo:
+        # Which book each number is known under, from the files that already
+        # declare one. A file with no entry gets its numbers and their books;
+        # a number no file declares stays "?" and is a reading, not a default.
+        known = {}
+        for f in files:
+            entries = codes.get(f.as_posix(), ())
+            if not entries:
+                continue
+            for number, _line in citations_in(f.read_text(encoding="utf-8")):
+                for code, _pat in entries:
+                    known.setdefault(number, set()).add(code)
+        per_file = {}
+        for f, line, number in nocode:
+            per_file.setdefault(f.as_posix(), set()).add(number)
+        print(f"codes-todo: {len(per_file)} file(s) cite and are not in {args.codes}")
+        for path in sorted(per_file):
+            cells = []
+            for number in sorted(per_file[path]):
+                books = known.get(number) or (
+                    {allow_code[number]} if number in allow_code else set()
+                )
+                cells.append(f"{number}={','.join(sorted(books)) if books else '?'}")
+            print(f"  {path}\t{len(per_file[path])} number(s)\t" + " ".join(cells))
+
     print(
         f"citecheck: {len(files)} files, {len(seen)} distinct clause numbers "
         f"({len(verified & seen)} read in the code, "
@@ -622,6 +739,11 @@ def main():
             f"  NO CODE {f}:{line}  {number} - no code declares this number; "
             f"add the file to {args.codes} after reading which book it is"
         )
+    for number in sorted(refhit):
+        sites = refhit[number]
+        note = refs[number] or "an equation or a figure, not a clause"
+        where = sites[0] if len(sites) == 1 else f"{sites[0]} (+{len(sites) - 1} more)"
+        print(f"  REF     {where}  {number} - {note}")
     for f, line, number in wrongcode:
         print(
             f"  WRONG BOOK {f}:{line}  {number} - this file cites ECP 201, and "

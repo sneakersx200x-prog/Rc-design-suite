@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_frame.dart';
+
 import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/combined_footing_screen.dart';
 import 'package:astruct/footings_project.dart';
@@ -42,12 +44,10 @@ void main() {
     t.view.physicalSize = const Size(360, 1400);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(
-      const MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: CombinedFootingScreen(),
-      ),
-    );
+    // The app's own frame, not a bare MaterialApp: a bare one publishes no
+    // palette scope, so every sheet screen paints the default dark palette
+    // whatever theme it was handed (app_frame.dart records the trap).
+    await t.pumpWidget(appFrame(const CombinedFootingScreen()));
     await t.pumpAndSettle();
     if (tab != 'DESIGN') {
       await t.tap(find.text(tab));

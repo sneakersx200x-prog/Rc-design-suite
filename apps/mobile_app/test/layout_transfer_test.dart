@@ -113,6 +113,7 @@ void main() {
 
   testWidgets(
     'an empty model takes the 20 columns, their spans and their levels',
+    tags: 'golden', // the pixel comparison: 0.15% on a clean train here
     (tester) async {
       _project();
       await _suggestAndTake(tester);
@@ -168,6 +169,7 @@ void main() {
 
   testWidgets(
     'an L-shaped plot transfers as its own columns, and the model draws it',
+    tags: 'golden', // the pixel comparison: 0.17% on a clean train here
     (tester) async {
       _project();
       tester.view.physicalSize = const Size(1080, 3400);
@@ -275,44 +277,48 @@ void main() {
     },
   );
 
-  testWidgets('a triangular plot transfers too', (tester) async {
-    _project();
-    tester.view.physicalSize = const Size(1080, 3400);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
-    await tester.pump();
-    await _tapWhenVisible(tester, find.text('Suggest a grid from the plot'));
-    await tester.tap(find.text('Triangle'));
-    await tester.pumpAndSettle();
-    await _tapWhenVisible(
-      tester,
-      find.text('Take this grid into the model as its own columns'),
-    );
-    final b = AppState.instance.text('layout', 'appliedBoundary', '');
-    expect(b.split(';').length, 3);
-    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
-    await tester.pumpAndSettle();
-    final vertical = find
-        .descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    await tester.scrollUntilVisible(
-      find.text('THE PLOT'),
-      -300,
-      scrollable: vertical,
-      maxScrolls: 40,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('THE PLOT'), findsOneWidget);
-    expect(find.byType(PolygonPlan), findsOneWidget);
-    await expectLater(
-      find.byType(PlanScreen),
-      matchesGoldenFile('goldens/model_after_transfer_triangle.png'),
-    );
-  });
+  testWidgets(
+    'a triangular plot transfers too',
+    tags: 'golden', // the pixel comparison: 0.02% on a clean train here
+    (tester) async {
+      _project();
+      tester.view.physicalSize = const Size(1080, 3400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+      await tester.pump();
+      await _tapWhenVisible(tester, find.text('Suggest a grid from the plot'));
+      await tester.tap(find.text('Triangle'));
+      await tester.pumpAndSettle();
+      await _tapWhenVisible(
+        tester,
+        find.text('Take this grid into the model as its own columns'),
+      );
+      final b = AppState.instance.text('layout', 'appliedBoundary', '');
+      expect(b.split(';').length, 3);
+      await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+      await tester.pumpAndSettle();
+      final vertical = find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('THE PLOT'),
+        -300,
+        scrollable: vertical,
+        maxScrolls: 40,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('THE PLOT'), findsOneWidget);
+      expect(find.byType(PolygonPlan), findsOneWidget);
+      await expectLater(
+        find.byType(PlanScreen),
+        matchesGoldenFile('goldens/model_after_transfer_triangle.png'),
+      );
+    },
+  );
 
   testWidgets('a column standing in an opening is not a column', (
     tester,

@@ -2,12 +2,19 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 
 // One unreadable file in the folder must not hide the projects that are fine.
 // A list that throws leaves the screen on its spinner, which is indistinguishable
 // from "all my projects are gone".
 void main() {
+  // The store holds a debounce timer: a test that ends with one
+  // pending fails on its own timer, not on what it tested.
+  tearDown(() {
+    AppState.instance.store.dispose();
+  });
+
   test('a corrupt file does not hide the good projects', () async {
     final tmp = await Directory.systemTemp.createTemp('astruct-bad');
     addTearDown(() async {

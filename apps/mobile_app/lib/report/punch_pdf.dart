@@ -356,7 +356,14 @@ class PunchPdfReport {
     final text = failed
         ? 'The exact stress is above the capacity printed above, on the numbers on this sheet.'
         : review
-        ? 'The sheet refuses to pass this row: ${english == 'interior only' ? 'the block is gated on an interior column' : 'M is not held, so there is nothing to compare'}.'
+        ? ReportShell.sayf(lang, 'The sheet refuses to pass this row: {0}.', [
+            ReportShell.say(
+              lang,
+              english == 'interior only'
+                  ? 'the block is gated on an interior column'
+                  : 'M is not held, so there is nothing to compare',
+            ),
+          ])
         : 'The exact stress clears qcup. The model still disclaims itself: C_CD is defined in neither print, '
               'and the Eq 6-25 pairing is a REVIEW on his own page.';
     return pw.Container(
@@ -369,13 +376,18 @@ class PunchPdfReport {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            word,
+            ReportShell.say(lang, word),
             style: f.t(9, weight: pw.FontWeight.bold, color: colour),
           ),
           pw.SizedBox(height: 2),
-          pw.Text('His M294 sentence, English half: $english', style: f.t(7.6)),
+          pw.Text(
+            ReportShell.sayf(lang, 'His M294 sentence, English half: {0}', [
+              english,
+            ]),
+            style: f.t(7.6),
+          ),
           pw.SizedBox(height: 2),
-          pw.Text(text, style: f.t(7.6)),
+          pw.Text(ReportShell.say(lang, text), style: f.t(7.6)),
         ],
       ),
     );

@@ -12,7 +12,6 @@ import '../beam_loads.dart';
 import '../building_model.dart';
 import '../column_engine.dart';
 import '../cover_inputs.dart';
-import 'dxf_document.dart' show DxfDocument;
 import '../footing_engine.dart';
 import '../levels.dart';
 import '../slab_two_way.dart';
@@ -59,6 +58,7 @@ DxfDocument coverSheet({
     number: 'S-00',
     title: 'COVER AND SHEET INDEX',
     scale: 100,
+    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -131,6 +131,7 @@ DxfDocument generalNotesSheet({
     number: 'S-01',
     title: 'GENERAL NOTES',
     scale: 100,
+    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -494,7 +495,12 @@ DxfDocument beamFramePlanSheet({
     // The bars are the schedule's, not a second rule's: the same chooser that
     // prices this line is what the plan and the schedule both print.
     final call = drawnBeamCalls(
-      beamElementSchedules(model, line, design).first,
+      beamElementSchedules(
+        model,
+        line,
+        design,
+        nominalMaxAggMm: projectAggregateMm(),
+      ).first,
     );
     final spanMm = line.totalSpanM * 1000;
     rows.add(
@@ -633,6 +639,9 @@ DxfDocument barBendingScheduleSheet({
     scale: 100,
     // A table, not a drawing.
     notToScale: true,
+    // And its own table is the schedule: a second, empty one beside it says
+    // the sheet has no steel in it.
+    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -643,7 +652,9 @@ DxfDocument barBendingScheduleSheet({
     coverLine: coverNote,
     notes: [
       'Every row is a row of a sheet: the SHEET column says which sheet lists it.',
-      'CUT is the cut length. Bar legs (A/B/C) are not yet broken out.',
+      'CUT (TOTAL) is the whole bar: the legs A/B/C and the hook lengths are not '
+          'broken out yet, so it is not a cutting length. Do not cut from this '
+          'column until they are.',
       'The weight is the engine\'s own, at 0.00617 x phi squared kg per metre.',
     ],
   );
@@ -662,7 +673,20 @@ DxfDocument barBendingScheduleSheet({
   final blockW = (area.x1 - area.x0) / blocks;
   final perBlock = (entries.length / blocks).ceil();
   final cols = [0.00, 0.26, 0.37, 0.45, 0.52, 0.60, 0.76, 0.88];
-  final heads = ['MARK', 'SHEET', 'BAR', 'SHAPE', 'No', 'SPACING', 'CUT', 'kg'];
+  // CUT (TOTAL), not CUT: the number is the whole bar, and the legs that add up
+  // to it are not broken out yet. A column headed CUT reads as a cutting length
+  // - the length a man sets the shear to - and this is not one until the legs
+  // are there. The heading says so, so nobody measures from it.
+  final heads = [
+    'MARK',
+    'SHEET',
+    'BAR',
+    'SHAPE',
+    'No',
+    'SPACING',
+    'CUT (TOTAL)',
+    'kg',
+  ];
 
   void header(double x, double y) {
     for (var i = 0; i < heads.length; i++) {
@@ -920,14 +944,17 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         isDemo: isDemo,
       ),
     ),
-    // One sheet per floor: a column is built floor by floor, and the bars are
-    // the ones the group that floor falls in was designed with.
-    for (var floor = 1; floor <= model.floors; floor++)
+    // One sheet per design group, not per floor. The engine designs the columns
+    // in groups of floors (three by default) and every floor in a group carries
+    // the same section and the same bars: a sheet per floor printed the same
+    // drawing three times, which is the repetition the man asked us to stop
+    // doing. The sheet names the floors it covers, so nothing is hidden.
+    for (var group = 1; group <= _columnGroups(model, columns.config); group++)
       (
-        number: floor == 1
+        number: group == 1
             ? 'S-05'
-            : 'S-05${String.fromCharCode(96 + floor - 1)}',
-        title: 'COLUMNS - FLOOR $floor',
+            : 'S-05${String.fromCharCode(96 + group - 1)}',
+        title: 'COLUMNS - ${_floorRangeFor(model, group, columns.config)}',
         sheet: columnStoreySheet(
           model: model,
           columns: columns,
@@ -939,9 +966,14 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
             coverMm: columnCoverMm,
           ),
           projectName: projectName,
-          levelNote: levelFor('FFL floor $floor', levels?.storeyLevelM(floor)),
+          levelNote: levelFor(
+            'FFL floor ${(group - 1) * _floorsPerGroup(columns.config) + 1}',
+            levels?.storeyLevelM(
+              (group - 1) * _floorsPerGroup(columns.config) + 1,
+            ),
+          ),
           coverNote: coverFor('column'),
-          storey: floor,
+          storey: (group - 1) * _floorsPerGroup(columns.config) + 1,
           storeyNote: 'floor to floor ${model.storeyHeightM} m',
           revision: revision,
           date: date,
@@ -1124,6 +1156,20 @@ DxfDocument columnDetailsSheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
+  // Nothing on this page means no cell to draw in, and the arithmetic that
+  // sizes a cell divides by the number of drawings per row: an empty list made
+  // that zero, the division a NaN, and the whole sheet threw before it drew.
+  // A sheet with nothing to detail says so on the page it already has.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no column to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1138,30 +1184,17 @@ DxfDocument columnDetailsSheet({
       date: date,
       isDemo: isDemo,
     ).build();
-    // The drawing's own words, measured and re-sized so the smallest of them
-    // prints at the sheet's 2.5 mm: the drawing is made at 1:1 and scaled onto
-    // the sheet, so its text would otherwise print at whatever the fit gives.
-    // Scale, re-measure, scale again: the words are part of the drawing's
-    // extent, so growing them grows the drawing and shrinks the fit it lands
-    // at. One pass left the smallest note at 246 units on S-03 - the fit had
-    // moved under it - so the loop runs until the printed size is the sheet's.
-    for (var pass = 0; pass < 4; pass++) {
-      final ex = drawing.extent;
-      final f = math.min(
-        0.92 * cellW / (ex.maxX - ex.minX),
-        0.90 * cellH / (ex.maxY - ex.minY),
-      );
-      final s = drawing.smallestText;
-      if (f <= 0 || s <= 0) break;
-      // A hair over the floor: 2.5 mm exactly rounds to a number that is
-      // still under it once the file is written and read back.
-      final k = sheet.smallMm * 1.004 / (s * f);
-      if ((k - 1).abs() < 0.004) break;
-      drawing.scaleText(k);
-    }
+    // The drawing's own words set to one size, then the whole drawing sized so
+    // that size prints at the sheet's own: see [fitDrawingOnSheet].
+    final fit = fitDrawingOnSheet(
+      drawing,
+      cellW: cellW,
+      cellH: cellH,
+      textMm: sheet.smallMm,
+      pad: 0.90,
+    );
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
@@ -1204,7 +1237,14 @@ DxfDocument beamDetailsSheet({
     final d = designBeamLineWithLoads(model, line);
     if (d == null) continue;
     designs.add((name: line.name, design: d.design, inputs: d.inputs));
-    final call = drawnBeamCalls(beamElementSchedules(model, line, d).first);
+    final call = drawnBeamCalls(
+      beamElementSchedules(
+        model,
+        line,
+        d,
+        nominalMaxAggMm: projectAggregateMm(),
+      ).first,
+    );
     final spanMm = line.totalSpanM * 1000;
     rows.add(
       BarRow(
@@ -1279,6 +1319,18 @@ DxfDocument beamDetailsSheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
+  // An empty page divides a height by nothing: the cell comes out infinite and
+  // the sheet throws while it draws. It says what it has none of instead.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no beam to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   // One beam to the width of the sheet: two across left each of them 1.51 mm of
   // text. The page carries two rows instead.
   final perRow = 1;
@@ -1296,7 +1348,12 @@ DxfDocument beamDetailsSheet({
     final lineDesign = designBeamLineWithLoads(model, line);
     if (lineDesign == null) continue;
     final beamCalls = drawnBeamCalls(
-      beamElementSchedules(model, line, lineDesign).first,
+      beamElementSchedules(
+        model,
+        line,
+        lineDesign,
+        nominalMaxAggMm: projectAggregateMm(),
+      ).first,
     );
     var drawing = BeamDxf(
       line: line,
@@ -1470,6 +1527,20 @@ DxfDocument footingDetailsSheet({
   );
 
   final area = sheet.drawnArea;
+  // Nothing on this page means no cell to draw in, and the arithmetic that
+  // sizes a cell divides by the number of drawings per row: an empty list made
+  // that zero, the division a NaN, and the whole sheet threw before it drew.
+  // A sheet with nothing to detail says so on the page it already has.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no column to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1489,29 +1560,19 @@ DxfDocument footingDetailsSheet({
       titleStrip: false,
       labelBlock: false,
     ).build();
-    // The same treatment as every other sheet: the smallest word the footing
-    // drawing carries is measured, and the drawing is re-sized so that word
-    // prints at the sheet's 2.5 mm.
+    // The same treatment as every other sheet: every word at one size, and the
+    // drawing sized so that size prints at the sheet's own.
     // 0.86 of the cell, not 0.92: the plan's width dimension is written to the
-    // left of the plan, and at 0.92 its own box reached past the sheet's margin
-    // once the text was grown to 2.5 mm.
-    for (var pass = 0; pass < 4; pass++) {
-      final ex = drawing.extent;
-      final f = math.min(
-        0.86 * cellW / (ex.maxX - ex.minX),
-        0.86 * cellH / (ex.maxY - ex.minY),
-      );
-      final s = drawing.smallestText;
-      if (f <= 0 || s <= 0) break;
-      // A hair over the floor: 2.5 mm exactly rounds to a number that is
-      // still under it once the file is written and read back.
-      final k = sheet.smallMm * 1.004 / (s * f);
-      if ((k - 1).abs() < 0.004) break;
-      drawing.scaleText(k);
-    }
+    // left of the plan, and at 0.92 its own box reached past the sheet's margin.
+    final fit = fitDrawingOnSheet(
+      drawing,
+      cellW: cellW,
+      cellH: cellH,
+      textMm: sheet.smallMm,
+      pad: 0.86,
+    );
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.86 * cellW / w, 0.86 * cellH / h);
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
@@ -1556,6 +1617,23 @@ DxfDocument footingDetailsSheet({
     }
   }
   return doc;
+}
+
+/// How many floors the column engine designs as one group.
+int _floorsPerGroup(ColumnsConfig config) =>
+    config.floorsPerGroup <= 0 ? 1 : config.floorsPerGroup;
+
+/// How many column sheets the set needs: one per design group, not one per
+/// floor.
+int _columnGroups(BuildingModel model, ColumnsConfig config) =>
+    (model.floors / _floorsPerGroup(config)).ceil();
+
+/// The floors one group's sheet covers, as its title says them.
+String _floorRangeFor(BuildingModel model, int group, ColumnsConfig config) {
+  final per = _floorsPerGroup(config);
+  final first = (group - 1) * per + 1;
+  final last = math.min(model.floors, group * per);
+  return first == last ? 'FLOOR $first' : 'FLOORS $first-$last';
 }
 
 /// S-05 for one storey. A column is built storey by storey: the section and the
@@ -1631,7 +1709,7 @@ DxfDocument columnStoreySheet({
     projectName: projectName,
     number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
     title:
-        'COLUMNS - FLOOR $storey '
+        'COLUMNS - ${firstFloor == lastFloor ? 'FLOOR $firstFloor' : 'FLOORS $firstFloor-$lastFloor'} '
         '(levels ${lowLevel.toStringAsFixed(2)} to '
         '${highLevel.toStringAsFixed(2)})',
     scale: 100,
@@ -1649,9 +1727,12 @@ DxfDocument columnStoreySheet({
     coverLine: coverNote,
     notes: [
       'These bars are designed as group $band, which covers floors '
-          '$firstFloor to $lastFloor: this floor is not a design of its own,',
-      'and the floors in the group share the same bars.',
-      'This sheet is floor $storey only ($storeyNote).',
+          '$firstFloor to $lastFloor.',
+      firstFloor == lastFloor
+          ? 'This sheet is floor $firstFloor only ($storeyNote).'
+          : 'One sheet for floors $firstFloor to $lastFloor: the section and '
+                'the bars are the same in all of them, so they are drawn once '
+                '($storeyNote).',
       'Bars lap above the floor level in the lap zone at the head of the column.',
       _lapNote(
         fcu,
@@ -1680,6 +1761,20 @@ DxfDocument columnStoreySheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
+  // Nothing on this page means no cell to draw in, and the arithmetic that
+  // sizes a cell divides by the number of drawings per row: an empty list made
+  // that zero, the division a NaN, and the whole sheet threw before it drew.
+  // A sheet with nothing to detail says so on the page it already has.
+  if (list.isEmpty) {
+    doc.text(
+      'NOTHING ON THIS SHEET: no column to detail here.',
+      x: area.x0,
+      y: area.y1 - sheet.textMm * 2,
+      heightMm: sheet.textMm,
+      layer: DxfLayers.warn,
+    );
+    return doc;
+  }
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1709,45 +1804,24 @@ DxfDocument columnStoreySheet({
       textScale: textScale,
     ).build();
 
-    double fitOf(DxfDocument d) {
-      final ex = d.extent;
-      // 0.98 and 0.96, not 0.92 and 0.90: a drawing made mostly of words is
-      // scale-invariant, so growing its text only shrinks the fit and the
-      // printed size settles where the pad puts it. The pad IS the printed
-      // size, and at 0.92 it settled at 249 units - one short of the floor.
-      return math.min(
-        0.98 * cellW / (ex.maxX - ex.minX),
-        0.96 * cellH / (ex.maxY - ex.minY),
-      );
-    }
-
-    // The drawing is measured at its own text size, then its words are set so
-    // they PRINT at the sheet's 2.5 mm: at an A2 cell the fit is about six, and
-    // the drawing's own 140-unit words would come out at 8 mm and run off the
-    // left of the sheet. Every pass is measured again, because growing the
-    // words grows the drawing and shrinks the fit: one pass left S-05 printing
-    // its dimensions at 234 units, six short of the floor.
-    var wordScale = 1.0;
-    var two = column(wordScale);
-    var fit = fitOf(two);
-    var printedMm = two.smallestText * fit;
-    for (
-      var pass = 0;
-      pass < kWordPasses && printedMm < sheet.smallMm;
-      pass++
-    ) {
-      final smallest = two.smallestText;
-      if (smallest <= 0 || fit <= 0) break;
-      wordScale = (wordScale * sheet.smallMm * 1.004 / printedMm).clamp(
-        0.05,
-        12.0,
-      );
-      two = column(wordScale);
-      fit = fitOf(two);
-      printedMm = two.smallestText * fit;
-    }
-    // A loop that cannot reach the floor says so on the sheet. A drawing that
-    // keeps shrinking to make its words fit ends up unreadable and silent.
+    // Every word at one size, then the drawing sized so that size prints at
+    // the sheet's own. The drawing's notes are written at 140 units and its
+    // dimension numbers at 50; fitted on the smallest of them, the notes came
+    // out at 7 mm on a sheet whose text is 2.5 mm - the loudest thing on the
+    // plate was its smallest content.
+    final two = column(1.0);
+    final fit = fitDrawingOnSheet(
+      two,
+      cellW: cellW,
+      cellH: cellH,
+      textMm: sheet.smallMm,
+      // 0.88, not 0.96: the caption above the drawing is written outside its
+      // own box, and at 0.96 the first floor's heading ran over the top frame.
+      pad: 0.88,
+    );
+    final printedMm = two.smallestText * fit;
+    // A drawing that cannot reach the floor says so on the sheet. A drawing
+    // that keeps shrinking to make its words fit ends up unreadable and silent.
     final wordsReadable = printedMm >= sheet.smallMm;
     final e = two.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
@@ -1773,7 +1847,8 @@ DxfDocument columnStoreySheet({
     }
     doc.text(
       '${g.bMm.toStringAsFixed(0)} x ${g.hMm.toStringAsFixed(0)}   '
-      'FLOOR $storey   ${g.code} (floors $firstFloor-$lastFloor)   '
+      '${firstFloor == lastFloor ? 'FLOOR $firstFloor' : 'FLOORS $firstFloor-$lastFloor'}'
+      '   ${g.code}   '
       'SCALE 1:${(100 / fit).round()}',
       x: cx,
       y: cy + h * fit + sheet.smallMm * 2.9,

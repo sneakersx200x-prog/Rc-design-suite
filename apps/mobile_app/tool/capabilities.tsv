@@ -19,6 +19,7 @@ module.schedules	module	Schedules	lib/schedule_screen.dart	test/screens_from_hom
 module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_test.dart::walk:AnalysisScreen; test/tools_screen_test.dart::the analysis card carries the straining actions inside it	proven
 module.influence	module	Influence	lib/influence/influence_screen.dart	test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x	proven
 module.reports	module	Reports	lib/reports_screen.dart	test/screens_from_home_test.dart::walk:ReportsScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
+module.autocad	module	AutoCAD drawings	lib/cad_screen.dart	test/cad_screen_test.dart::the page lists the sheets of the open project	proven
 page.tools	module	Tools	lib/tools_screen.dart	test/tools_screen_test.dart::the section is reachable from the home page	proven
 page.loads	module	Loads	lib/loads_screen.dart	test/screens_from_home_test.dart::walk:LoadsScreen; test/loads_screen_saved_values_test.dart::the Loads screen opens on the project\'s loads	proven
 page.wind	module	Wind	lib/wind_screen.dart	test/screens_from_home_test.dart::walk:WindScreen; test/wind_result_first_test.dart::the page opens on its numbers, above the list of what is missing	proven
@@ -36,6 +37,7 @@ page.ribbed	module	Hollow block	lib/ribbed_screen.dart	test/screens_from_home_te
 screen.ownership	screen	AboutScreen	lib/ownership.dart	test/screens_from_home_test.dart::walk:AboutScreen; test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven
 screen.beam_line_screen	screen	BeamLineScreen	lib/beam_line_screen.dart	test/screens_from_home_test.dart::walk:BeamLineScreen; test/beam_line_verdict_test.dart::the strip prints the verdict the check returned, on the screen	proven
 screen.force_line_screen	screen	ForceLineScreen	lib/force_line_screen.dart		gap
+screen.free_line_screen	screen	FreeLineScreen	lib/free_line_screen.dart	test/free_line_screen_test.dart::a drawn span is solved, and says PL/4; test/free_line_screen_test.dart::tapping two nodes draws a member	proven
 screen.frame_actions_screen	screen	FrameActionsScreen	lib/frame_actions_screen.dart	test/screens_from_home_test.dart::walk:FrameActionsScreen; test/project_without_loads_test.dart::a project with nothing entered opens without throwing	proven
 screen.frame_loads_screen	screen	FrameLoadsScreen	lib/frame_loads_screen.dart	test/screens_from_home_test.dart::walk:FrameLoadsScreen; test/frame_loads_test.dart::every beam of the grid gets its own line, each load separate	proven
 screen.guide_steps	screen	GuideStepsScreen	lib/guide_steps.dart	test/screens_from_home_test.dart::walk:GuideStepsScreen; test/bidi_guide_text_test.dart::a pure Arabic line is left alone	proven
@@ -77,9 +79,19 @@ check.stair-landing-bearing	check	the landing bars are anchored in the support t
 check.ld-by-grade	check	Ld is read at the project grade, not at a stand-in 30 MPa	lib/ld_rule.dart	test/ld_rule_test.dart::the fcu bands are the nested IF in his cell; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all	proven
 check.demand-band	check	the badge on a section says the same words as the column beside it	lib/charts_screen.dart	test/demand_band_test.dart::1.02 says OUTSIDE, MARGINALLY, not the same word as 1.4	proven
 check.beam-steel-percent	check	the steel percentage is of the section the beam has	lib/beam_interaction.dart	test/beam_interaction_test.dart::the curve and the engine are one relation, solved both ways	gap
-check.planned-modules	check	the built count on the home page is of a plan that is computed	lib/design/home_premium.dart	test/widget_test.dart::home screen opens and marks the built modules ready	gap
+check.planned-modules	check	the built count on the home page is of the catalogue it draws	lib/design/module_nav.dart	test/widget_test.dart::home screen opens and marks the built modules ready	proven
 check.walks-cover-screens	check	the walk table covers every screen the audit claims	test/screens_from_home_test.dart	test/screens_from_home_test.dart::the walks cover every screen the audit claims	proven
 check.screens-open-empty	check	every designing screen opens on a project that holds nothing	test/engine_screens_no_crash_test.dart	test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
 tool.tests-alone	tool	a changed test file passes on its own	tool/tests_alone.sh	tool/tests_alone.sh	proven
 screen.start_screen	screen	StartScreen	lib/design/start_screen.dart	test/start_screen_test.dart::the button works from the first frame, mid opening; test/start_screen_test.dart::with animations off there is no turn	proven
 page.plan_editor	module	Plan editor	lib/plan_editor/plan_editor_screen.dart	test/plan_editor_writes_store_test.dart::the drawing is there when the screen is opened again; test/plan_editor_members_test.dart::a beam drawn on the screen is a member row, not a wall	proven
+page.panelled	module	Panelled beams	lib/panelled_screen.dart	test/panelled_screen_test.dart::the sheet renders and carries its sources	proven
+screen.dashboard	screen	Dashboard	lib/design/dashboard_screen.dart	test/dashboard_screen_test.dart::the dashboard reads one building, and the module list opens	proven
+tool.test-state	tool	a test file resets the shared state it touches	tool/test_state.py	tool/test_state.py	proven
+engine.analysis-model	engine	the frame the analysis screen reads	lib/analysis_for_model.dart	test/analysis_test.dart::every line has a frame, and every frame balances	proven
+engine.levels	engine	benchmark, backsight, height	lib/levels.dart	test/levels_test.dart::instrument height is the benchmark plus the backsight	proven
+check.cover-inputs	check	cover and fire, as the inputs screen sets them	lib/cover_inputs.dart	test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable	proven
+engine.frame-diagrams	engine	the envelope over the live-load patterns	lib/frame_diagrams.dart	test/frame_diagram_sign_test.dart::the envelope maximum is the largest value on any member	proven
+check.frame-loads	check	every beam of the grid carries its own line of load	lib/frame_loads_screen.dart	test/frame_loads_test.dart::every beam of the grid gets its own line, each load separate	proven
+check.project-actions	check	a project is created, renamed and deleted on the list	lib/projects_screen.dart	test/projects_actions_flow_test.dart::RENAME: the new name is on the row and in the store	proven
+check.about-lines	check	the About page shows the four lines, in Arabic	lib/ownership.dart	test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven

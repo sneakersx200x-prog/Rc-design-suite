@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:engineering_core/engineering_core.dart'
+    show BrickType, MixInputs, MortarMix;
+
 import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
+import 'materials/material_inputs.dart';
 import 'app_state.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'app_route.dart';
@@ -29,173 +34,196 @@ class SettingsScreen extends StatelessWidget {
     final p = Palette.of(Theme.of(context).brightness);
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        foregroundColor: p.textPrimary,
-        elevation: 0,
-        title: Text(
-          t('Settings', 'الإعدادات'),
-          style: const TextStyle(
+    return SheetScaffold(
+      title: t('Settings', 'الإعدادات'),
+      subtitle: t('SETTINGS / LANGUAGE AND THEME', 'الإعدادات / اللغة والمظهر'),
+      // Nothing on this screen is computed, so the bar carries no verdict.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        Text(
+          t('LANGUAGE AND THEME', 'اللغة والمظهر'),
+          style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 16,
+            fontSize: 10,
+            letterSpacing: 2.0,
             fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
-        children: [
-          Text(
-            t('LANGUAGE AND THEME', 'اللغة والمظهر'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
+        const SizedBox(height: 8),
+        _ChoiceRow<String>(
+          label: t('Language', 'اللغة'),
+          value: AppState.instance.language,
+          options: const ['en', 'ar'],
+          text: (v) => v == 'ar' ? 'العربية' : 'English',
+          onChanged: (v) {
+            // No flush: a setting of the app is not an edit to his building,
+            // and writing the whole project on the frame the words or the
+            // colours change is the delay this screen was reported for.
+            AppState.instance.setLanguage(v);
+          },
+        ),
+        const SizedBox(height: 8),
+        // The report's language is his choice and not the interface's: an
+        // Arabic app that can only print Arabic sheets is the same defect the
+        // other way round. It is stored in the app's settings file, so the
+        // choice outlives the session.
+        _ChoiceRow<String>(
+          label: t('Report language', 'لغة التقرير'),
+          value: AppState.instance.documentLanguage,
+          options: const ['ar', 'en'],
+          text: (v) => v == 'ar' ? 'العربية' : 'English',
+          onChanged: (v) {
+            // No flush: a setting of the app is not an edit to his building,
+            // and writing the whole project on the frame the words or the
+            // colours change is the delay this screen was reported for.
+            AppState.instance.setDocumentLanguage(v);
+          },
+        ),
+        const SizedBox(height: 8),
+        _ChoiceRow<String>(
+          label: t('Theme', 'المظهر'),
+          value: AppState.instance.themeMode,
+          options: const ['dark', 'light', 'system'],
+          text: (v) => switch (v) {
+            'light' => t('Light', 'فاتح'),
+            'system' => t('System', 'حسب النظام'),
+            _ => t('Dark', 'غامق'),
+          },
+          onChanged: (v) {
+            // No flush: a setting of the app is not an edit to his building,
+            // and writing the whole project on the frame the words or the
+            // colours change is the delay this screen was reported for.
+            AppState.instance.setThemeMode(v);
+          },
+        ),
+        const SizedBox(height: 24),
+        Text(
+          t('AGGREGATE', 'الركام'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
-          const SizedBox(height: 8),
-          _ChoiceRow<String>(
-            label: t('Language', 'اللغة'),
-            value: AppState.instance.language,
-            options: const ['en', 'ar'],
-            text: (v) => v == 'ar' ? 'العربية' : 'English',
-            onChanged: (v) {
-              AppState.instance.setLanguage(v);
-              AppState.instance.flush();
-            },
+        ),
+        const SizedBox(height: 8),
+        const AggregateSettings(),
+        const SizedBox(height: 24),
+        Text(
+          t('MATERIALS', 'المواد'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
-          const SizedBox(height: 8),
-          _ChoiceRow<String>(
-            label: t('Theme', 'المظهر'),
-            value: AppState.instance.themeMode,
-            options: const ['dark', 'light', 'system'],
-            text: (v) => switch (v) {
-              'light' => t('Light', 'فاتح'),
-              'system' => t('System', 'حسب النظام'),
-              _ => t('Dark', 'غامق'),
-            },
-            onChanged: (v) {
-              AppState.instance.setThemeMode(v);
-              AppState.instance.flush();
-            },
+        ),
+        const SizedBox(height: 8),
+        const MaterialsSettings(),
+        const SizedBox(height: 24),
+        Text(
+          t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
-          const SizedBox(height: 24),
-          Text(
-            t('AGGREGATE', 'الركام'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          tr(
+            'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can be seen. Nothing on any design screen reads from it.',
           ),
-          const SizedBox(height: 8),
-          const AggregateSettings(),
-          const SizedBox(height: 24),
-          Text(
-            t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 11.5,
+            height: 1.45,
+            color: p.textSecondary,
           ),
-          const SizedBox(height: 6),
-          Text(
-            tr(
-              'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can be seen. Nothing on any design screen reads from it.',
-            ),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              height: 1.45,
-              color: p.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 14),
-          const SizedBox(height: 26),
-          GestureDetector(
-            onTap: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const ReportsScreen())),
-            behavior: HitTestBehavior.opaque,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    t('Reports you have made', 'التقارير اللي عملتها'),
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 12.5,
-                      color: p.textPrimary,
-                    ),
+        ),
+        const SizedBox(height: 14),
+        const SizedBox(height: 26),
+        GestureDetector(
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const ReportsScreen())),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('Reports you have made', 'التقارير اللي عملتها'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
                   ),
                 ),
-                Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
-              ],
-            ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
           ),
-          const SizedBox(height: 14),
-          Text(
-            t('ABOUT', 'عن التطبيق'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          t('ABOUT', 'عن التطبيق'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
-          // Android will not show the update notification once the permission
-          // has been refused, and it cannot be asked for twice. The line says
-          // where the signal went instead of leaving him to wonder why it never
-          // came.
-          _NotificationNotice(t: t),
-          // What the last check found, and when. A notice that never arrives
-          // with nothing written anywhere is the one failure he cannot even
-          // describe, so the app keeps one line and shows it here.
-          _LastCheckLine(t: t, read: readLastCheck ?? CheckLog.read),
-          const SizedBox(height: 8),
-          GestureDetector(
-            onTap: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const AboutScreen())),
-            behavior: HitTestBehavior.opaque,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    t('Ownership and authorship', 'حقوق الملكية والتطوير'),
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 12.5,
-                      color: p.textPrimary,
-                    ),
+        ),
+        // Android will not show the update notification once the permission
+        // has been refused, and it cannot be asked for twice. The line says
+        // where the signal went instead of leaving him to wonder why it never
+        // came.
+        _NotificationNotice(t: t),
+        // What the last check found, and when. A notice that never arrives
+        // with nothing written anywhere is the one failure he cannot even
+        // describe, so the app keeps one line and shows it here.
+        _LastCheckLine(t: t, read: readLastCheck ?? CheckLog.read),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const AboutScreen())),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('Ownership and authorship', 'حقوق الملكية والتطوير'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
                   ),
                 ),
-                Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
-              ],
-            ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
           ),
-          const SizedBox(height: 14),
-          const OwnershipNotice(compact: true),
-        ],
-      ),
+        ),
+        const SizedBox(height: 14),
+        const OwnershipNotice(compact: true),
+      ],
     );
   }
 }
@@ -450,14 +478,12 @@ class _AggregateSettingsState extends State<AggregateSettings> {
     if (v == null || v <= 0) return;
     AppState.instance.touch('aggregate', 'nominalMaxMm', v);
     AppState.instance.touch('aggregate', 'sizeConfirmed', 'true');
-    AppState.instance.flush();
     setState(() => _sizeConfirmed = true);
   }
 
   void _saveKind(String kind) {
     AppState.instance.touch('aggregate', 'kind', kind);
     AppState.instance.touch('aggregate', 'kindConfirmed', 'true');
-    AppState.instance.flush();
     setState(() => _kind = kind);
   }
 
@@ -562,6 +588,528 @@ class _AggregateSettingsState extends State<AggregateSettings> {
             'النوع بيفرّق في اشتراط واحد: جدول حريق البلاطات (٢-٢٥، ص.٢-٣٩).',
           ),
           style: label.copyWith(fontSize: 11, color: p.textSecondary),
+        ),
+      ],
+    );
+  }
+}
+
+/// One editable number on the materials block: where it lives in the project,
+/// what to call it, and how to read and write it on [MaterialInputs].
+typedef _NumField = ({
+  String key,
+  String en,
+  String ar,
+  bool mix,
+  double Function(MaterialInputs) read,
+  MaterialInputs Function(MaterialInputs, double) write,
+});
+
+/// The numbers the four material cards are computed from.
+///
+/// Every one of them is a cell of `b501t1d4c_gk-fix.xlsx`: the openings
+/// percentage, the two brick types, the waste and the mix block are his file's
+/// own values, so a project that has never been edited shows his numbers and
+/// nothing is asked before the cards have something to print. The moment one is
+/// changed it is written into the project under the `materials` module; the
+/// button at the end puts the project back on the sheet by removing what was
+/// written. Both directions reach the cards on the project page, because the
+/// cards read the project and this screen writes to it.
+class MaterialsSettings extends StatefulWidget {
+  const MaterialsSettings({super.key});
+
+  @override
+  State<MaterialsSettings> createState() => _MaterialsSettingsState();
+}
+
+class _MaterialsSettingsState extends State<MaterialsSettings> {
+  late MaterialInputs _v;
+  final Map<String, TextEditingController> _c = {};
+
+  static const List<_NumField> _walls = [
+    (
+      key: MaterialInputs.openingsKey,
+      en: 'Openings in walls (%)',
+      ar: 'فتحات الحوائط (%)',
+      mix: false,
+      read: _readOpenings,
+      write: _writeOpenings,
+    ),
+    (
+      key: MaterialInputs.externalThicknessKey,
+      en: 'External wall thickness (mm)',
+      ar: 'سُمك الحوائط الخارجية (مم)',
+      mix: false,
+      read: _readExtThickness,
+      write: _writeExtThickness,
+    ),
+    (
+      key: MaterialInputs.internalThicknessKey,
+      en: 'Internal wall thickness (mm)',
+      ar: 'سُمك الحوائط الداخلية (مم)',
+      mix: false,
+      read: _readIntThickness,
+      write: _writeIntThickness,
+    ),
+    (
+      key: MaterialInputs.wallHeightKey,
+      en: 'Wall height (m)',
+      ar: 'ارتفاع الحائط (م)',
+      mix: false,
+      read: _readWallHeight,
+      write: _writeWallHeight,
+    ),
+    (
+      key: MaterialInputs.internalLengthKey,
+      en: 'Internal wall length (m per m²)',
+      ar: 'طول الحوائط الداخلية (م لكل م²)',
+      mix: false,
+      read: _readIntLength,
+      write: _writeIntLength,
+    ),
+    (
+      key: MaterialInputs.plasterKey,
+      en: 'Plaster thickness (mm)',
+      ar: 'سُمك المحارة (مم)',
+      mix: false,
+      read: _readPlaster,
+      write: _writePlaster,
+    ),
+    (
+      key: MaterialInputs.floorMortarKey,
+      en: 'Floor mortar (mm)',
+      ar: 'مونة الأرضيات (مم)',
+      mix: false,
+      read: _readFloorMortar,
+      write: _writeFloorMortar,
+    ),
+    (
+      key: MaterialInputs.sandFillKey,
+      en: 'Sand fill under floors (mm)',
+      ar: 'ردم رملي تحت الأرضيات (مم)',
+      mix: false,
+      read: _readSandFill,
+      write: _writeSandFill,
+    ),
+  ];
+
+  static const List<_NumField> _bricks = [
+    (
+      key: MaterialInputs.brickWasteKey,
+      en: 'Brick waste (%)',
+      ar: 'هالك الطوب (%)',
+      mix: false,
+      read: _readWaste,
+      write: _writeWaste,
+    ),
+  ];
+
+  static const List<_NumField> _mixFields = [
+    (
+      key: 'mix.fcuMpa',
+      en: 'Concrete fcu (MPa)',
+      ar: 'مقاومة الخرسانة fcu (ميجا باسكال)',
+      mix: true,
+      read: _readFcu,
+      write: _writeFcu,
+    ),
+    (
+      key: 'mix.maxAggregateMm',
+      en: 'Largest aggregate (mm)',
+      ar: 'أكبر مقاس ركام (مم)',
+      mix: true,
+      read: _readMaxAgg,
+      write: _writeMaxAgg,
+    ),
+    (
+      key: 'mix.sandPercent',
+      en: 'Sand share of aggregate (%)',
+      ar: 'نسبة الرمل من الركام (%)',
+      mix: true,
+      read: _readSandPercent,
+      write: _writeSandPercent,
+    ),
+    (
+      key: 'mix.minCementKgM3',
+      en: 'Least cement (kg/m³)',
+      ar: 'أقل أسمنت (كجم/م³)',
+      mix: true,
+      read: _readMinCement,
+      write: _writeMinCement,
+    ),
+  ];
+
+  static List<_NumField> get _numbers => [..._walls, ..._bricks, ..._mixFields];
+
+  // Read and write, one pair per field, so the table above stays readable.
+  static double _readOpenings(MaterialInputs v) => v.openingsPercent;
+  static MaterialInputs _writeOpenings(MaterialInputs v, double x) =>
+      v.copyWith(openingsPercent: x);
+  static double _readExtThickness(MaterialInputs v) => v.externalThicknessMm;
+  static MaterialInputs _writeExtThickness(MaterialInputs v, double x) =>
+      v.copyWith(externalThicknessMm: x);
+  static double _readIntThickness(MaterialInputs v) => v.internalThicknessMm;
+  static MaterialInputs _writeIntThickness(MaterialInputs v, double x) =>
+      v.copyWith(internalThicknessMm: x);
+  static double _readWallHeight(MaterialInputs v) => v.wallHeightM;
+  static MaterialInputs _writeWallHeight(MaterialInputs v, double x) =>
+      v.copyWith(wallHeightM: x);
+  static double _readIntLength(MaterialInputs v) => v.internalWallLengthPerM2;
+  static MaterialInputs _writeIntLength(MaterialInputs v, double x) =>
+      v.copyWith(internalWallLengthPerM2: x);
+  static double _readPlaster(MaterialInputs v) => v.plasterThicknessMm;
+  static MaterialInputs _writePlaster(MaterialInputs v, double x) =>
+      v.copyWith(plasterThicknessMm: x);
+  static double _readFloorMortar(MaterialInputs v) => v.floorMortarThicknessMm;
+  static MaterialInputs _writeFloorMortar(MaterialInputs v, double x) =>
+      v.copyWith(floorMortarThicknessMm: x);
+  static double _readSandFill(MaterialInputs v) => v.sandFillThicknessMm;
+  static MaterialInputs _writeSandFill(MaterialInputs v, double x) =>
+      v.copyWith(sandFillThicknessMm: x);
+  static double _readWaste(MaterialInputs v) => v.brickWastePercent;
+  static MaterialInputs _writeWaste(MaterialInputs v, double x) =>
+      v.copyWith(brickWastePercent: x);
+  static double _readFcu(MaterialInputs v) => v.mix.fcuMpa;
+  static MaterialInputs _writeFcu(MaterialInputs v, double x) =>
+      v.copyWith(mix: _mixWith(v.mix, fcuMpa: x));
+  static double _readMaxAgg(MaterialInputs v) => v.mix.maxAggregateMm;
+  static MaterialInputs _writeMaxAgg(MaterialInputs v, double x) =>
+      v.copyWith(mix: _mixWith(v.mix, maxAggregateMm: x));
+  static double _readSandPercent(MaterialInputs v) => v.mix.sandPercent;
+  static MaterialInputs _writeSandPercent(MaterialInputs v, double x) =>
+      v.copyWith(mix: _mixWith(v.mix, sandPercent: x));
+  static double _readMinCement(MaterialInputs v) => v.mix.minCementKgM3;
+  static MaterialInputs _writeMinCement(MaterialInputs v, double x) =>
+      v.copyWith(mix: _mixWith(v.mix, minCementKgM3: x));
+
+  /// [MixInputs] has no copyWith of its own; the block is small enough that the
+  /// fields this screen does not edit are simply carried through.
+  static MixInputs _mixWith(
+    MixInputs m, {
+    double? fcuMpa,
+    double? maxAggregateMm,
+    double? sandPercent,
+    double? minCementKgM3,
+  }) => MixInputs(
+    fcuMpa: fcuMpa ?? m.fcuMpa,
+    slump: m.slump,
+    maxAggregateMm: maxAggregateMm ?? m.maxAggregateMm,
+    stdDeviationMpa: m.stdDeviationMpa,
+    sandPercent: sandPercent ?? m.sandPercent,
+    minCementKgM3: minCementKgM3 ?? m.minCementKgM3,
+    sgCement: m.sgCement,
+    sgSand: m.sgSand,
+    sgGravel: m.sgGravel,
+    sandBulkKgM3: m.sandBulkKgM3,
+    gravelBulkKgM3: m.gravelBulkKgM3,
+    airPercent: m.airPercent,
+    k: m.k,
+    maxWaterCement: m.maxWaterCement,
+    admixturePercent: m.admixturePercent,
+  );
+
+  static String _fmt(double v) {
+    if (v == v.roundToDouble()) return v.toStringAsFixed(0);
+    final s = v.toStringAsFixed(3);
+    return s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _v = MaterialInputs.of(AppState.instance.project);
+    for (final f in _numbers) {
+      _c[f.key] = TextEditingController(text: _fmt(f.read(_v)));
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// The project page is built above this route and repaints on the app's
+  /// revision, so a change here reaches the cards only after it is bumped.
+  void _bump() => AppState.instance.revision.value++;
+
+  void _saveNumber(_NumField f, String raw) {
+    final x = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (x == null || x.isNaN || x < 0 || x.isInfinite) return;
+    final next = f.write(_v, x);
+    setState(() => _v = next);
+    if (AppState.instance.project == null) return;
+    if (f.mix) {
+      AppState.instance.touch(
+        MaterialInputs.module,
+        MaterialInputs.mixKey,
+        MaterialInputs.mixToMap(next.mix),
+      );
+    } else {
+      AppState.instance.touch(MaterialInputs.module, f.key, f.read(next));
+    }
+    _bump();
+  }
+
+  void _saveBrick({required bool external, required BrickType b}) {
+    setState(() {
+      _v = external
+          ? _v.copyWith(externalBrick: b)
+          : _v.copyWith(internalBrick: b);
+    });
+    if (AppState.instance.project == null) return;
+    AppState.instance.touch(
+      MaterialInputs.module,
+      external
+          ? MaterialInputs.externalBrickKey
+          : MaterialInputs.internalBrickKey,
+      b.name,
+    );
+    _bump();
+  }
+
+  void _saveMortar({required bool masonry, required MortarMix m}) {
+    setState(() {
+      _v = masonry
+          ? _v.copyWith(masonryMortar: m)
+          : _v.copyWith(plasterMortar: m);
+    });
+    if (AppState.instance.project == null) return;
+    AppState.instance.touch(
+      MaterialInputs.module,
+      masonry
+          ? MaterialInputs.masonryMortarKey
+          : MaterialInputs.plasterMortarKey,
+      m.label,
+    );
+    _bump();
+  }
+
+  /// Back to his file: the keys this screen owns are removed from the project,
+  /// so the cards read the sheet again rather than a copy of it.
+  void _restore() {
+    final p = AppState.instance.project;
+    if (p != null) {
+      MaterialInputs.restoreSheetValues(p);
+      AppState.instance.store.saveSoon(p);
+      _bump();
+    }
+    setState(() {
+      _v = MaterialInputs.of(p);
+      for (final f in _numbers) {
+        _c[f.key]!.text = _fmt(f.read(_v));
+      }
+    });
+  }
+
+  String _brickName(BrickType b, bool ar) {
+    final parts = b.name.split('|');
+    return (ar && parts.length > 1 ? parts[1] : parts[0]).trim();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final ar = AppState.instance.language == 'ar';
+    String t(String en, String arText) => ar ? arText : en;
+    const label = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: ['NotoSansArabic'],
+      fontSize: 12.5,
+    );
+    Widget caption(String text) => Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          letterSpacing: 1.6,
+          fontWeight: FontWeight.w700,
+          color: p.textSecondary,
+        ),
+      ),
+    );
+    Widget numberRow(_NumField f) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              t(f.en, f.ar),
+              style: label.copyWith(color: p.textPrimary),
+            ),
+          ),
+          SizedBox(
+            width: 86,
+            child: TextField(
+              key: ValueKey('settings-material-${f.key}'),
+              controller: _c[f.key],
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: label.copyWith(color: p.textPrimary),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 6,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+              onSubmitted: (v) => _saveNumber(f, v),
+              onChanged: (v) => _saveNumber(f, v),
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget choiceRow({
+      required String text,
+      required List<String> options,
+      required String value,
+      required String Function(String) shown,
+      required void Function(String) onPick,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(text, style: label.copyWith(color: p.textPrimary)),
+          ),
+          GestureDetector(
+            onTap: () {
+              final i = options.indexOf(value);
+              onPick(options[(i + 1) % options.length]);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: p.border),
+                color: p.surfaceAlt,
+              ),
+              child: Text(
+                shown(value),
+                style: label.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final brickNames = BrickType.all.map((b) => b.name).toList();
+    final mortarLabels = MortarMix.all.map((m) => m.label).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tr(
+            'The four material cards are computed from these. They start on the values your workbook holds, so nothing has to be entered before they print; change one and this project keeps your number.',
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 11.5,
+            height: 1.45,
+            color: p.textSecondary,
+          ),
+        ),
+        caption(t('WALLS AND FLOORS', 'الحوائط والأرضيات')),
+        for (final f in _walls) numberRow(f),
+        caption(t('BRICKS', 'الطوب')),
+        choiceRow(
+          text: t('External wall brick', 'طوب الحوائط الخارجية'),
+          options: brickNames,
+          value: _v.externalBrick.name,
+          shown: (n) =>
+              _brickName(BrickType.fromName(n) ?? _v.externalBrick, ar),
+          onPick: (n) {
+            final b = BrickType.fromName(n);
+            if (b != null) _saveBrick(external: true, b: b);
+          },
+        ),
+        choiceRow(
+          text: t('Internal wall brick', 'طوب الحوائط الداخلية'),
+          options: brickNames,
+          value: _v.internalBrick.name,
+          shown: (n) =>
+              _brickName(BrickType.fromName(n) ?? _v.internalBrick, ar),
+          onPick: (n) {
+            final b = BrickType.fromName(n);
+            if (b != null) _saveBrick(external: false, b: b);
+          },
+        ),
+        for (final f in _bricks) numberRow(f),
+        caption(t('MORTAR', 'المونة')),
+        choiceRow(
+          text: t('Masonry mortar', 'مونة المباني'),
+          options: mortarLabels,
+          value: _v.masonryMortar.label,
+          shown: (l) => l,
+          onPick: (l) {
+            final m = MortarMix.fromLabel(l);
+            if (m != null) _saveMortar(masonry: true, m: m);
+          },
+        ),
+        choiceRow(
+          text: t('Plaster mortar', 'مونة المحارة'),
+          options: mortarLabels,
+          value: _v.plasterMortar.label,
+          shown: (l) => l,
+          onPick: (l) {
+            final m = MortarMix.fromLabel(l);
+            if (m != null) _saveMortar(masonry: false, m: m);
+          },
+        ),
+        caption(t('CONCRETE MIX', 'خلطة الخرسانة')),
+        for (final f in _mixFields) numberRow(f),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _v.isSheetValues
+                    ? t(
+                        'These are the values your workbook holds.',
+                        'دي قيم ملف الإكسل بتاعك.',
+                      )
+                    : t(
+                        'Changed in this project. The sheet\'s values are still one tap away.',
+                        'متغيّرة في المشروع ده. قيم الشيت لسه على بُعد ضغطة.',
+                      ),
+                style: label.copyWith(fontSize: 11, color: p.textSecondary),
+              ),
+            ),
+            GestureDetector(
+              key: const ValueKey('settings-materials-restore'),
+              onTap: _restore,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: p.border),
+                  color: p.surfaceAlt,
+                ),
+                child: Text(
+                  t('Restore sheet values', 'رجّع قيم الشيت'),
+                  style: label.copyWith(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

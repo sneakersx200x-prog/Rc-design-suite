@@ -69,12 +69,24 @@ step analyze "$FLUTTER" analyze --no-fatal-infos
 # being committed. Excluded here and in both workflows, run on demand with
 # `flutter test --tags live`.
 step tests "$FLUTTER" test --exclude-tags "golden,live"
+# The design system's own specimen, and the one golden file that runs here.
+# Its subject is fixed - the component set in both themes - so it changes only
+# when the design system changes, which is exactly when someone should look at
+# it. The screen goldens are not in this gate: they photograph screens that move
+# every day, and a suite that has to be re-cut for every change is a suite
+# nobody reads.
+step design-system-golden "$FLUTTER" test --tags golden test/design_system_golden_test.dart
 # A test that is green in the suite and red on its own is a test leaning on
 # another one's state, and the suite's green says nothing about it. One test did
 # exactly that on 24 Dec. Each changed file is run in its own process, which is
 # where the leak was and costs a minute; `bash tool/tests_alone.sh --all` is the
 # full sweep and belongs in a nightly run, not in front of every push.
 step tests-alone bash tool/tests_alone.sh
+# A test file that uses one of the four objects that outlive a widget - the
+# footing project, the pile-cap project, the store's timer, the opening's played
+# flag - has to reset it. A file that leaves one set is a test that passes in
+# the suite and fails alone.
+step test-state python3 tool/test_state.py
 step row-sources python3 tool/row_sources.py --check lib/walls_screen.dart
 # The register of everything the app carries, and the proof of each. This is the
 # guard for «مش عايز حاجة من اللي عملناها تضيع»: a capability that loses its test,

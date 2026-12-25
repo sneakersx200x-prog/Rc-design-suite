@@ -83,6 +83,8 @@ class StairInput {
     this.dropMm,
     this.type = StairType.waistSlab,
     this.thicknessMode = StairThicknessMode.auto,
+    this.toothNoseMm,
+    this.toothRiserMm,
   });
 
   final double goingMm, riserMm;
@@ -135,6 +137,8 @@ class StairInput {
   List<String> get missing => [
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
+    if (isSawTooth && !toothEntered)
+      'the saw-tooth thickness at the nose t1 and at the riser t2',
   ];
 
   /// Whether a beam sits at the landing level under the landing edge. The
@@ -147,6 +151,35 @@ class StairInput {
 
   /// Auto or manual waist thickness.
   final StairThicknessMode thicknessMode;
+
+  /// A saw-tooth's own section: the thickness measured perpendicular to the
+  /// slope at the nose (t1) and at the riser (t2).
+  ///
+  /// A saw-tooth is not a waist slab with another weight rule: its soffit falls
+  /// to t2 at every riser and returns to t1 at every nose, so the section is
+  /// not one thickness at all. The reference designs it on the average of the
+  /// two, t_av = (t1 + t2) / 2, and that average is what the section, the
+  /// minimum steel and the weight are computed on.
+  ///
+  /// Both are null until the engineer enters them. A saw-tooth with a zero or a
+  /// missing t1 is refused by name, not designed on a number this module picked.
+  final double? toothNoseMm, toothRiserMm;
+
+  bool get isSawTooth => type == StairType.sawTooth;
+
+  /// The thickness the section is designed on: the entered waist for a waist
+  /// slab, the average of t1 and t2 for a saw-tooth. One number, read by the
+  /// engine, the detailer, the drawings and the sheet, so the section that is
+  /// drawn is the section that was designed.
+  double get designThicknessMm {
+    if (!isSawTooth) return thicknessMm;
+    final t1 = toothNoseMm ?? 0;
+    final t2 = toothRiserMm ?? 0;
+    return (t1 + t2) / 2;
+  }
+
+  /// Whether the saw-tooth's two thicknesses are both entered and positive.
+  bool get toothEntered => (toothNoseMm ?? 0) > 0 && (toothRiserMm ?? 0) > 0;
 
   StairInput copyWith({
     double? goingMm,
@@ -173,6 +206,8 @@ class StairInput {
     bool clearDrop = false,
     StairType? type,
     StairThicknessMode? thicknessMode,
+    double? toothNoseMm,
+    double? toothRiserMm,
   }) => StairInput(
     goingMm: goingMm ?? this.goingMm,
     riserMm: riserMm ?? this.riserMm,
@@ -198,6 +233,8 @@ class StairInput {
     dropMm: clearDrop ? null : (dropMm ?? this.dropMm),
     type: type ?? this.type,
     thicknessMode: thicknessMode ?? this.thicknessMode,
+    toothNoseMm: toothNoseMm ?? this.toothNoseMm,
+    toothRiserMm: toothRiserMm ?? this.toothRiserMm,
   );
 
   Map<String, dynamic> toJson() => {
@@ -223,6 +260,8 @@ class StairInput {
     'dropMm': dropMm,
     'type': type.name,
     'thicknessMode': thicknessMode.name,
+    'toothNoseMm': toothNoseMm,
+    'toothRiserMm': toothRiserMm,
   };
 
   static StairInput fromJson(Map<String, dynamic> j) => StairInput(
@@ -274,6 +313,11 @@ class StairInput {
       (e) => e.name == j['thicknessMode'],
       orElse: () => StairThicknessMode.auto,
     ),
+    // No fallback: a saw-tooth saved before these existed comes back without
+    // them and is refused by name until the engineer enters its two
+    // thicknesses, rather than designed on a zero.
+    toothNoseMm: (j['toothNoseMm'] as num?)?.toDouble(),
+    toothRiserMm: (j['toothRiserMm'] as num?)?.toDouble(),
   );
 }
 
@@ -301,6 +345,8 @@ class StairResult {
     required this.minThicknessAbsoluteMm,
     required this.minThicknessMm,
     required this.thicknessMm,
+    required this.designThicknessMm,
+    required this.selfWeightPerStepKnm,
     required this.selfWeightKnm2,
     required this.deadKnm2,
     required this.factoredKnm2,
@@ -346,6 +392,17 @@ class StairResult {
 
   /// The waist thickness that was entered, which the check compares against.
   final double thicknessMm;
+
+  /// The thickness the section was designed on. It is [thicknessMm] for a waist
+  /// slab and t_av = (t1 + t2) / 2 for a saw-tooth, whose section is not one
+  /// thickness. Every number that depends on the depth is computed from this
+  /// one, so the depth the drawing shows is the depth the design used.
+  final double designThicknessMm;
+
+  /// The saw-tooth's own self weight for one step, per metre of flight width:
+  /// the average thickness times the slope length of the step times the density.
+  /// Zero for a waist slab, whose weight is per square metre of slope instead.
+  final double selfWeightPerStepKnm;
   final double selfWeightKnm2, deadKnm2, factoredKnm2;
   final bool coefficientRouteAllowed;
   final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
@@ -366,7 +423,7 @@ class StairResult {
   /// A stair whose minimum was not computed does not pass either: an unanswered
   /// check is not a satisfied one.
   bool get thicknessPasses =>
-      minThicknessMm > 0 && thicknessMm >= minThicknessMm;
+      minThicknessMm > 0 && designThicknessMm >= minThicknessMm;
 
   /// The verdict line, in the shape the slab engine prints: PASS or FAIL, the
   /// waist against the one it needs, then which of the two minima governs. The
@@ -374,7 +431,7 @@ class StairResult {
   /// where the restraint is known; this line does not repeat a citation the
   /// engine cannot check.
   String get thicknessVerdict {
-    final t = thicknessMm.toStringAsFixed(0);
+    final t = designThicknessMm.toStringAsFixed(0);
     final req = minThicknessMm.toStringAsFixed(0);
     final head = thicknessPasses
         ? 'PASS  t = $t ≥ $req mm'
@@ -394,7 +451,12 @@ class StairEngine {
     final factor = 1 / math.cos(theta);
 
     final clearSpan = i.goingsPerFlight * i.goingMm / 1000;
-    final b1 = clearSpan + i.thicknessMm / 1000;
+    // The thickness the section is designed on: the waist for a waist slab, the
+    // average of t1 and t2 for a saw-tooth. One local, used by every line below
+    // that depends on the depth, so no line can read a different thickness than
+    // the one the drawing prints.
+    final t = i.designThicknessMm;
+    final b1 = clearSpan + t / 1000;
     final b2 = 1.05 * clearSpan;
     final cap = clearSpan + i.bearingMm / 1000;
     // A cantilever is held at one end: there is no second bearing to add and
@@ -435,10 +497,8 @@ class StairEngine {
       i.goingMm * i.goingMm + i.riserMm * i.riserMm,
     );
     final selfWeight = switch (i.type) {
-      StairType.waistSlab =>
-        24 * (i.thicknessMm / 1000 * factor + i.riserMm / 2000),
-      StairType.sawTooth =>
-        24 * (i.thicknessMm / 1000) * stepLengthMm / i.goingMm,
+      StairType.waistSlab => 24 * (t / 1000 * factor + i.riserMm / 2000),
+      StairType.sawTooth => 24 * (t / 1000) * stepLengthMm / i.goingMm,
     };
     final dead = selfWeight + i.finishesKnm2;
     final wu = 1.4 * dead + 1.6 * i.liveKnm2;
@@ -454,7 +514,7 @@ class StairEngine {
         ? wu * span * span / 2
         : wu * span * span / 8;
     final mDesign = m * math.cos(theta);
-    final d = i.thicknessMm - i.coverMm - i.barMm / 2;
+    final d = t - i.coverMm - i.barMm / 2;
     final fcd = i.fcu! / 1.5;
     final fyd = i.fy! / 1.15;
     final asCalc =
@@ -471,17 +531,12 @@ class StairEngine {
         : (i.fcu! <= 30
               ? 0.0015
               : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
-    final asMinPerMetreMm2 = math.max(
-      0.6 / i.fy! * 1000 * i.thicknessMm,
-      pct * 1000 * i.thicknessMm,
-    );
+    final asMinPerMetreMm2 = math.max(0.6 / i.fy! * 1000 * t, pct * 1000 * t);
     final as = math.max(asCalc, asMinPerMetreMm2);
 
     final spacingCalc = 1000 * (math.pi * i.barMm * i.barMm / 4) / as;
     final spacing = math.min(200.0, (spacingCalc / 25).ceil() * 25.0);
-    final topMesh = i.thicknessMm > 160
-        ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4)
-        : 0.0;
+    final topMesh = t > 160 ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4) : 0.0;
     final dist = math.max(0.2 * as, 4 * math.pi * i.barMm * i.barMm / 4);
 
     // The reference designs a step strip one metre wide and one going (S) long
@@ -511,6 +566,10 @@ class StairEngine {
       minThicknessAbsoluteMm: tAbs,
       minThicknessMm: tMin,
       thicknessMm: i.thicknessMm,
+      designThicknessMm: t,
+      selfWeightPerStepKnm: i.isSawTooth
+          ? 24 * (t / 1000) * stepLengthMm / 1000
+          : 0,
       selfWeightKnm2: selfWeight,
       deadKnm2: dead,
       factoredKnm2: wu,

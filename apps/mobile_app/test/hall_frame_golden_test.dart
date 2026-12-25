@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/influence/influence_screen.dart';
+import 'package:astruct/l10n.dart';
 
 Future<void> _loadFonts() async {
   const files = {
@@ -65,11 +66,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap(const InfluenceScreen(initialTab: 4)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ضعيفة (طفلة)').first);
+    await tester.tap(find.text(tr('weak (clay)')).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('٣ مفاصل').first);
+    await tester.tap(find.text(tr('three-hinged')).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('مايل').first);
+    await tester.tap(find.text(tr('sloping')).first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(InfluenceScreen),
@@ -83,7 +84,9 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap(const InfluenceScreen(initialTab: 4)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('جاسئ مستقل (مونوليث)').first);
+    await tester.tap(
+      find.text(tr('independent rigid frame (monolithic)')).first,
+    );
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(InfluenceScreen),

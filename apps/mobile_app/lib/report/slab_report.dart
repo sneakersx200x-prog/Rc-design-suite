@@ -164,10 +164,21 @@ ReportDoc slabReportDoc({
       // A review sentence that already ends in a full stop, joined under one
       // more, read "its own.." on the page.
       if (d.reviews.isNotEmpty)
-        'Stated, not assumed: ${d.reviews.map((r) => r.endsWith('.') ? r.substring(0, r.length - 1) : r).join('; ')}.',
+        'Stated, not assumed: ${d.reviews.map(_filled).join('; ')}.',
     ].join(' '),
     drawingNote:
         'The panel in section at the thickness and cover it was designed to. '
         'The bars are drawn at the diameter chosen, at the spacing the design states.',
   );
+}
+
+/// A review line with its values in it, in the engine's own English. The doc is
+/// the text report, which has no language of its own yet; the sheet is the
+/// surface that translates, and it reads the same key.
+String _filled(ReviewLine r) {
+  var s = r.key;
+  for (var i = 0; i < r.values.length; i++) {
+    s = s.replaceAll('{$i}', r.values[i]);
+  }
+  return s;
 }

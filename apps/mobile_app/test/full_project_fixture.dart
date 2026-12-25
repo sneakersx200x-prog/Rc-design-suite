@@ -14,7 +14,13 @@
 // (startProjectIfNone), so a sheet built on this fixture is the sheet the app
 // opens on, not a test building.
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/project_store.dart';
+
+import 'app_frame.dart';
+import 'schedule_materials_fixture.dart';
 
 Project fullFixtureProject({
   double fcu = 30,
@@ -24,14 +30,6 @@ Project fullFixtureProject({
 }) {
   final p = Project(name: 'full fixture');
   // The geometry, as the New project form writes it.
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 5);
-  p.setValue('model', 'storeyHeightM', 3.1);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.50);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
   // The two grades: the beam and the column are not designed without them.
   p.setValue('slab', 'fcu', fcu);
   p.setValue('slab', 'fy', fy);
@@ -69,3 +67,57 @@ void installFullFixtureProject([Project? project]) {
 
 /// Take it away again, so a later test does not design on it by accident.
 void clearFullFixtureProject() => AppState.instance.project = null;
+
+/// A project that carries every input the screens design from.
+///
+/// Built with [projectWithMaterials]'s two grades so they have one source, then given the
+/// geometry, the cover, the survey and the loads the same helpers the app's own
+/// form writes.
+Project fullProject({String name = 'full'}) {
+  // One definition of the project, the shared one: the grades, the geometry,
+  // the cover and the loads are `fullFixtureProject`'s, and this function only
+  // exists so the install below can name it.
+  final p = fullFixtureProject();
+  if (name != 'full') return p;
+  // The building: the geometry the New project form opens on. Without spans and
+  // storeys there are no beam lines, no columns and no load chain, and a screen
+  // that draws a building draws an empty one.
+  // The panel's bar and thickness, the two the slab screen reads for itself.
+  p.setValue('slab', 'barDia', 12.0);
+  p.setValue('slab', 'thickness', 140.0);
+  return p;
+}
+
+/// Put that project in place, with everything that hangs off it.
+///
+/// The order matters twice. The survey, the cover and the loads are written
+/// through `AppState.touch`, which writes to the project that is open, so the
+/// project goes in first. The footings are seeded from the model's own columns
+/// before the project's soil is written into the shared object, because seeding
+/// replaces that object and would take the soil with it.
+void installFullProject({String name = 'full'}) {
+  AppState.instance.project = fullProject(name: name);
+  enterSurvey();
+  enterCover();
+  enterLoads();
+  AppState.instance.seedFootingsFromModel();
+  enterFootingInputs();
+  AppState.instance.touch('footings', 'haunchSingle', 250.0);
+  AppState.instance.touch('footings', 'haunchCombined', 300.0);
+  // The pile cap keeps its own object and reads nothing from AppState, so a
+  // project that holds both grades still leaves the cap refusing.
+  PileCapProject.shared = PileCapProject(
+    input: const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+  );
+}
+
+/// Take it all away again, so the next test does not design on it by accident.
+///
+/// Three of these are singletons that outlive a test: the project, the footings
+/// and the cap. A test that installed one and left it made the next test's shot
+/// differ from the same shot run alone.
+void clearFullProject() {
+  AppState.instance.project = null;
+  FootingsProject.resetShared();
+  PileCapProject.resetShared();
+}

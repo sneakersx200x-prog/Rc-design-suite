@@ -25,6 +25,15 @@ import 'dart:math' as math;
 /// Who gave the allowable bearing pressure. The number is only as good as its
 /// source, and the source is printed beside it: a value read off a borehole
 /// report, a value the engineer typed, or an assumption the app is standing on.
+/// The one place a pair of sentences is chosen for the language on screen.
+///
+/// A twin that has not been written yet falls back to the Arabic. An empty row
+/// reads as "there is nothing to say", which is a different and worse claim
+/// than "this one is not translated yet", and it is the failure mode this
+/// helper exists to make impossible.
+String inLang({required bool arabic, required String ar, String? en}) =>
+    arabic ? ar : (en ?? ar);
+
 enum QAllSource { report, user, assumed }
 
 extension QAllSourceText on QAllSource {
@@ -32,6 +41,12 @@ extension QAllSourceText on QAllSource {
     QAllSource.report => 'من تقرير الجسات',
     QAllSource.user => 'مُدخلة بإيد المهندس',
     QAllSource.assumed => 'افتراض — مش من تقرير',
+  };
+
+  String get labelEn => switch (this) {
+    QAllSource.report => 'from the soil report',
+    QAllSource.user => 'entered by the engineer',
+    QAllSource.assumed => 'an assumption, not from the report',
   };
 }
 
@@ -175,8 +190,15 @@ class BearingAtFounding {
     required this.layerToM,
     required this.fromLayers,
     required this.note,
+    this.noteEn,
     this.qAllSource = QAllSource.user,
   });
+
+  /// The same note in the language the sheet is being read in.
+  final String? noteEn;
+
+  String noteIn({required bool arabic}) =>
+      inLang(arabic: arabic, ar: note, en: noteEn);
 
   final double qAllKpa;
 
@@ -233,6 +255,10 @@ BearingAtFounding bearingAtFounding(
           'الحاكم: ${bestKind?.labelAr ?? ''} في الجسة $bestHole من '
           '${bestFrom.toStringAsFixed(1)} لـ ${bestTo.toStringAsFixed(1)} م، '
           'q_all = ${best.toStringAsFixed(0)} kPa (${bestSource.labelAr})',
+      noteEn:
+          'Governing: ${bestKind?.labelEn ?? ''} in borehole $bestHole from '
+          '${bestFrom.toStringAsFixed(1)} to ${bestTo.toStringAsFixed(1)} m, '
+          'q_all = ${best.toStringAsFixed(0)} kPa (${bestSource.labelEn})',
     );
   }
 
@@ -249,6 +275,12 @@ BearingAtFounding bearingAtFounding(
         ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} kPa '
               'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
         : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
+    noteEn: flatQAllKpa > 0
+        ? 'No layer carries its own q_all, so the design uses the one number '
+              'entered, ${flatQAllKpa.toStringAsFixed(0)} kPa - and that does not '
+              'see a weak layer underneath'
+        : 'No layer carries its own q_all and no single number is entered, so '
+              'there is no design pressure',
   );
 }
 
@@ -261,9 +293,15 @@ BearingAtFounding bearingAtFounding(
 /// flat pressure because the text would not parse has to say which of the three
 /// it is in.
 class BoreholesRead {
-  const BoreholesRead({required this.holes, this.error = ''});
+  const BoreholesRead({required this.holes, this.error = '', this.errorEn});
 
   final List<Borehole> holes;
+
+  /// The same failure in the language the screen is being read in.
+  final String? errorEn;
+
+  String errorIn({required bool arabic}) =>
+      inLang(arabic: arabic, ar: error, en: errorEn);
 
   /// Empty where the read succeeded. Otherwise the failure, in the reader's own
   /// words, so the screen can show it rather than a bare empty list.
@@ -308,7 +346,11 @@ BoreholesRead readBoreholes(String raw) {
       }
       final layerError = _layerOrderError(hm['id'] as String? ?? 'BH', layers);
       if (layerError != null) {
-        return BoreholesRead(holes: const [], error: layerError);
+        return BoreholesRead(
+          holes: const [],
+          error: layerError.ar,
+          errorEn: layerError.en,
+        );
       }
       out.add(
         Borehole(
@@ -334,27 +376,52 @@ BoreholesRead readBoreholes(String raw) {
 /// بيفرّق بينهم. اللي مش مسموح إن رقمين يتساوا أو الطبقة تبدأ من غير ما اللي
 /// فوقها تخلص. لو ده حصل، الأرقام بتتشال من الفحص بالكامل بدل ما المحرك
 /// ياخد طبقة غلط ويطلع تصميم شكله صح.
-String? _layerOrderError(String holeId, List<SoilLayer> layers) {
+({String ar, String en})? _layerOrderError(
+  String holeId,
+  List<SoilLayer> layers,
+) {
   if (layers.isEmpty) return null;
   final sorted = [...layers]..sort((a, b) => a.fromM.compareTo(b.fromM));
   if (sorted.first.fromM != 0) {
-    return 'الجسة $holeId: الطبقة الأولى بتبدأ من '
-        '${sorted.first.fromM.toStringAsFixed(2)} م مش من منسوب 0. '
-        'اكتب الطبقات من سطح الأرض لتحت، من غير فجوة في الأول.';
+    return (
+      ar:
+          'الجسة $holeId: الطبقة الأولى بتبدأ من '
+          '${sorted.first.fromM.toStringAsFixed(2)} م مش من منسوب 0. '
+          'اكتب الطبقات من سطح الأرض لتحت، من غير فجوة في الأول.',
+      en:
+          'Borehole $holeId: the first layer starts at '
+          '${sorted.first.fromM.toStringAsFixed(2)} m, not at level 0. Write the '
+          'layers from the ground surface down, with no gap at the top.',
+    );
   }
   for (var i = 1; i < sorted.length; i++) {
     final prev = sorted[i - 1];
     final cur = sorted[i];
     if (cur.fromM < prev.toM) {
-      return 'الجسة $holeId: الطبقة ${i + 1} بتبدأ من '
-          '${cur.fromM.toStringAsFixed(2)} م واللي قبلها بتخلص عند '
-          '${prev.toM.toStringAsFixed(2)} م، يعني في تراكب. '
-          'عدّل الحدين لحد ما يتقابلوا.';
+      return (
+        ar:
+            'الجسة $holeId: الطبقة ${i + 1} بتبدأ من '
+            '${cur.fromM.toStringAsFixed(2)} م واللي قبلها بتخلص عند '
+            '${prev.toM.toStringAsFixed(2)} م، يعني في تراكب. '
+            'عدّل الحدين لحد ما يتقابلوا.',
+        en:
+            'Borehole $holeId: layer ${i + 1} starts at '
+            '${cur.fromM.toStringAsFixed(2)} m and the one above ends at '
+            '${prev.toM.toStringAsFixed(2)} m, so they overlap. Change the two '
+            'bounds until they meet.',
+      );
     }
     if (cur.fromM > prev.toM) {
-      return 'الجسة $holeId: في فجوة من '
-          '${prev.toM.toStringAsFixed(2)} لـ ${cur.fromM.toStringAsFixed(2)} م. '
-          'كل طبقة لازم تبدأ من عند نهاية اللي فوقها.';
+      return (
+        ar:
+            'الجسة $holeId: في فجوة من '
+            '${prev.toM.toStringAsFixed(2)} لـ ${cur.fromM.toStringAsFixed(2)} م. '
+            'كل طبقة لازم تبدأ من عند نهاية اللي فوقها.',
+        en:
+            'Borehole $holeId: there is a gap from '
+            '${prev.toM.toStringAsFixed(2)} to ${cur.fromM.toStringAsFixed(2)} m. '
+            'Every layer has to start where the one above ends.',
+      );
     }
   }
   return null;
@@ -367,10 +434,17 @@ String? _layerOrderError(String holeId, List<SoilLayer> layers) {
 /// governs. But a design that reads one hole never shows him the disagreement,
 /// so the sheet says it plainly, with no tolerance number invented for it: the
 /// kind each hole has at the other's boundary depth, named.
-List<String> layerDisagreementNotes(List<Borehole> holes) {
+List<String> layerDisagreementNotes(List<Borehole> holes) =>
+    layerDisagreementNotesIn(holes, arabic: true);
+
+List<String> layerDisagreementNotesIn(
+  List<Borehole> holes, {
+  required bool arabic,
+}) {
   if (holes.length < 2) return const [];
   final seen = <String>{};
   final notes = <String>[];
+  final notesEn = <String>[];
   for (final a in holes) {
     for (final layer in a.layers) {
       final d = layer.toM;
@@ -388,10 +462,15 @@ List<String> layerDisagreementNotes(List<Borehole> holes) {
           'والجسة ${b.id} عند نفس المنسوب: ${there.kind.labelAr} — '
           'الجستان مش متفقين، راجع أنهي واحدة تحكم قبل ما تعتمد.',
         );
+        notesEn.add(
+          'Borehole ${a.id} at ${d.toStringAsFixed(2)} m: ${layer.kind.labelEn}, '
+          'and borehole ${b.id} at the same level: ${there.kind.labelEn} - the '
+          'two holes disagree, check which one governs before it is used.',
+        );
       }
     }
   }
-  return notes;
+  return arabic ? notes : notesEn;
 }
 
 /// A sanity note on a bearing pressure the engineer typed, not a design check.
@@ -406,7 +485,9 @@ List<String> layerDisagreementNotes(List<Borehole> holes) {
 /// The sheet does not compute bearing capacity (code 202 is not in hand), so
 /// this only says the two numbers on the sheet disagree - the engineer decides
 /// which one is wrong.
-({String figures, String explanation})? qAllSanityNote(SoilLayer layer) {
+({String figures, String explanation, String explanationEn})? qAllSanityNote(
+  SoilLayer layer,
+) {
   if (layer.qAllKpa <= 0 || layer.cuKpa <= 0) return null;
   final ratio = layer.qAllKpa / layer.cuKpa;
   if (ratio <= 10) return null;
@@ -417,6 +498,9 @@ List<String> layerDisagreementNotes(List<Borehole> holes) {
     explanation:
         'قدرة الانهيار للتربة المتماسكة في حدود 5–6 أضعاف cu، '
         'فالرقم ده مش معقول. راجع الرقم أو الوحدة.',
+    explanationEn:
+        'The bearing capacity of cohesive soil is typically 5-6 times cu, so this '
+        'number is not plausible. Check the number or the unit.',
   );
 }
 
@@ -447,10 +531,23 @@ extension FoundationKindText on FoundationKind {
 /// from: a borehole report input, an engineering rule, or a clause - and there
 /// is no clause for any of this in 203.
 class FoundationReason {
-  const FoundationReason(this.text, this.source);
+  const FoundationReason(this.text, this.source, {this.textEn, this.sourceEn});
 
   final String text;
   final String source;
+
+  /// The same reason in the language the sheet is being read in. Null where
+  /// the English has not been written yet, and then the Arabic is shown
+  /// rather than an empty row - a missing translation must not read as a
+  /// missing reason.
+  final String? textEn;
+  final String? sourceEn;
+
+  String textIn({required bool arabic}) =>
+      inLang(arabic: arabic, ar: text, en: textEn);
+
+  String sourceIn({required bool arabic}) =>
+      inLang(arabic: arabic, ar: source, en: sourceEn);
 }
 
 class FoundationInputs {
@@ -524,9 +621,25 @@ class FoundationRecommendation {
   /// like it came from a report.
   bool get onAssumption => bearingLayer == null;
 
-  String get assumptionLine =>
-      'مفيش جسات مُدخلة — التوصية والتصميم على افتراض، مش على تقرير جسات. '
-      'أي رقم تربة هنا مش من موقع.';
+  String get assumptionLine => assumptionLineIn(arabic: true);
+
+  /// The same sentence in the language the sheet is being read in.
+  String get assumptionLineEn => assumptionLineIn(arabic: false);
+
+  /// A recommendation only exists where there are boreholes, so the sentence
+  /// this returns is the one about a level that reads no layer - not the one
+  /// about having no boreholes at all. It used to say "no boreholes are
+  /// entered" while the screen listed the boreholes beside it, which is a
+  /// sentence about a different situation than the one on the page.
+  String assumptionLineIn({required bool arabic}) => arabic
+      ? 'فيه جسات على المشروع، بس منسوب التأسيس واقع تحت آخر طبقة مسجّلة، '
+            'فمفيش طبقة استناد مقروءة عند المنسوب ده. التوصية مبنية على افتراض، '
+            'ومش صالحة للاعتماد قبل ما تتحقق طبقة الاستناد من تقرير الجسات.'
+      : 'Boreholes are on the project, but the founding level lies below the '
+            'last recorded layer, so the level falls in no recorded layer. '
+            'The recommendation stands on an assumption and is not valid for '
+            'approval until the bearing layer is verified against the soil '
+            'report.';
 
   /// The three facts that make this recommendation honest, once each.
   ///
@@ -583,15 +696,65 @@ bool soilIsSample(List<Borehole> holes) => holes.any((b) => b.isSample);
 /// it right, because the screen it appears on is the first one he opens.
 const String kSampleSoilRefusalAr =
     'التربة اللي على الشاشة عيّنة، مش موقعك — مفيش تصميم عليها. '
-    'الطبقات لسه عيّنة لحد ما تعدّل بيانات طبقة (النوع، من/إلى، SPT، cu أو φ، q_all) '
+    // Every Latin token inside the Arabic sentence carries its own isolate,
+    // or the closing bracket of the list lands on the wrong side of the
+    // line: an unisolated run is laid out left to right, and the bracket
+    // after it goes with the run instead of with the sentence.
+    'الطبقات لسه عيّنة لحد ما تعدّل بيانات طبقة '
+    '(النوع، من/إلى، \u2066SPT\u2069، \u2066cu\u2069 أو \u2066φ\u2069، \u2066q_all\u2069) '
     'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلّوا التربة بتاعتك، '
     'لأنهم مش بيقولوا حاجة عن مقاومتها.';
+
+/// The sample sentence in the language the screen is being read in.
+const String kSampleSoilRefusalEn =
+    'The soil on this screen is a sample, not your site, so nothing is '
+    'designed on it. The layers stay a sample until you change a layer\'s '
+    'data (kind, from/to, SPT, cu or φ, q_all) or add your own borehole. The '
+    'ground level and the water level alone do not make the soil yours: they '
+    'say nothing about its strength.';
 
 /// The one sentence an empty sheet earns, for the same reason as the sample's:
 /// a type on no ground is a type on somebody else's ground.
 const String kNoSoilRefusalAr =
     'مفيش جسات على المشروع — مفيش توصية ومفيش تصميم. ضيف جسة واكتب طبقاتها من '
     'تقرير الجسات، وساعتها بس يبدأ التصميم.';
+
+const String kNoSoilRefusalEn =
+    'No boreholes are entered on the project: no recommendation and no design. '
+    'Add one and '
+    'write its layers from the soil report, and only then does the design '
+    'start.';
+
+/// The sentence a sheet earns when the level reads no layer at all: below the
+/// last recorded layer, or inside a gap between two. It is not a refusal about
+/// the soil and not a recommendation on an assumption - it is the app saying
+/// it will not answer from missing data.
+String noLayerAtFoundingRefusal({
+  required bool arabic,
+  required double foundingDepthM,
+  required double layersEndM,
+  bool inGap = false,
+}) => inGap
+    ? (arabic
+          ? 'مفيش طبقة مسجّلة عند منسوب التأسيس '
+                '${foundingDepthM.toStringAsFixed(2)} م — المنسوب واقع في فجوة بين '
+                'الطبقات المسجّلة. التوصية التلقائية مش هتطلع على غياب بيانات: '
+                'كمّل الفجوة أو صحّح المنسوب.'
+          : 'No layer is recorded at the founding level of '
+                '${foundingDepthM.toStringAsFixed(2)} m - the level falls in a gap '
+                'between the recorded layers. The automatic recommendation is '
+                'withheld rather than drawn from missing data: fill the gap, or '
+                'correct the level.')
+    : (arabic
+          ? 'مفيش طبقة مسجّلة عند منسوب التأسيس '
+                '${foundingDepthM.toStringAsFixed(2)} م — الطبقات بتنتهي عند '
+                '${layersEndM.toStringAsFixed(2)} م. التوصية التلقائية مش هتطلع على '
+                'غياب بيانات: مدّد الطبقات لمنسوب التأسيس أو صحّح المنسوب.'
+          : 'No layer is recorded at the founding level of '
+                '${foundingDepthM.toStringAsFixed(2)} m - the layers end at '
+                '${layersEndM.toStringAsFixed(2)} m. The automatic recommendation '
+                'is withheld rather than drawn from missing data: extend the '
+                'layers to the founding level, or correct the level.');
 
 /// The sentence a sheet earns when the soil is his but the level is not: the
 /// bearing layer is *read off the founding level*, so without one there is no
@@ -600,6 +763,12 @@ const String kNoFoundingRefusalAr =
     'منسوب التأسيس مش مدخل — التوصية متوقفة عليه، لأن طبقة الاستناد هي اللي عند '
     'المنسوب ده. اكتب عمق التأسيس من رسومات المشروع أو من قرار المهندس، وساعتها '
     'بس تطلع التوصية.';
+
+const String kNoFoundingRefusalEn =
+    'The founding level is not entered, and the recommendation waits on it: '
+    'the bearing layer is the one at that level. Write the founding depth from '
+    'the project\'s drawings or from the engineer\'s decision, and only then '
+    'does the recommendation appear.';
 
 /// The rules, in order, first match wins. Each rule states its own basis so the
 /// screen can print it beside the result.
@@ -629,11 +798,20 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     if (l != null) bearingLayers.add(l);
   }
   final bearing = bearingLayers.isEmpty ? null : bearingLayers.first;
+  // No layer at the founding depth is no soil at the founding depth, and the
+  // absence of a record is not a record of good ground. A level below the last
+  // layer, or a gap between two, used to fall through to "there is no weak
+  // layer under the founding level" and come back as an isolated footing: a
+  // sufficiency verdict on ground nobody described, printed beside a capacity.
+  // The automatic recommendation is withheld instead. The screen and the sheet
+  // name the missing layer; nothing designs on the gap.
+  if (bearing == null) return null;
 
   // Any weak soil inside the influence depth below the founding level: soft
   // clay, loose sand, or fill.
   var weakBelow = false;
   var weakText = '';
+  var weakTextEn = '';
   for (final b in i.boreholes) {
     for (final l in b.layers) {
       if (l.fromM >= i.foundingDepthM + i.influenceDepthM) continue;
@@ -651,13 +829,22 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
                   '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
             : 'ردم في الجسة ${b.id} عند ${l.fromM.toStringAsFixed(1)}–'
                   '${l.toM.toStringAsFixed(1)} م';
+        weakTextEn = softClay
+            ? 'soft clay cu ${l.cuKpa.toStringAsFixed(0)} kPa in borehole '
+                  '${b.id} at ${l.fromM.toStringAsFixed(1)}-${l.toM.toStringAsFixed(1)} m'
+            : looseSand
+            ? 'loose soil SPT ${l.sptN} in borehole ${b.id} at '
+                  '${l.fromM.toStringAsFixed(1)}-${l.toM.toStringAsFixed(1)} m'
+            : 'fill in borehole ${b.id} at ${l.fromM.toStringAsFixed(1)}-'
+                  '${l.toM.toStringAsFixed(1)} m';
         break;
       }
     }
     if (weakBelow) break;
   }
 
-  final rockAtFounding = bearing?.kind == SoilKind.rock;
+  // [bearing] is not null past the guard above.
+  final rockAtFounding = bearing.kind == SoilKind.rock;
 
   final requiredArea = i.allowableBearingKpa > 0 && i.totalServiceLoadKN > 0
       ? i.totalServiceLoadKN / i.allowableBearingKpa
@@ -674,6 +861,11 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
         'الصخر عند منسوب التأسيس ${i.foundingDepthM.toStringAsFixed(1)} م — قدرة تحمل عالية '
             'وهبوط صغير، فالقواعد المنفصلة كافية',
         'مدخل من تقرير الجسات',
+        textEn:
+            'Rock at the founding level, ${i.foundingDepthM.toStringAsFixed(1)} m - '
+            'high bearing capacity and small settlement, so isolated footings '
+            'are adequate',
+        sourceEn: 'Input from the soil report',
       ),
     );
   } else if (i.allowableBearingKpa > 0 && i.allowableBearingKpa < 100) {
@@ -683,6 +875,11 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
         'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} kPa أقل من ١٠٠ kPa — '
             'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
         'أصل هندسي: حد ١٠٠ kPa للتحول للخوازيق',
+        textEn:
+            'Allowable bearing pressure ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
+            'is below 100 kPa - the surface layer cannot carry the structure, and '
+            'piles take the load down to a deeper layer',
+        sourceEn: 'Engineering basis: the 100 kPa line for going to piles',
       ),
     );
   } else if (weakBelow) {
@@ -691,6 +888,10 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
       FoundationReason(
         'طبقة ضعيفة تحت منسوب التأسيس: $weakText — الهبوط هو اللي بيحكم مش الإجهاد',
         'مدخل من تقرير الجسات',
+        textEn:
+            'A weak layer under the founding level: $weakTextEn - settlement '
+            'governs, not stress',
+        sourceEn: 'Input from the soil report',
       ),
     );
   } else if (areaFraction > 0.5) {
@@ -701,6 +902,12 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
             '${(areaFraction * 100).toStringAsFixed(0)}٪ من مسقط المنشأ — القواعد هتتلامس، واللبشة '
             'توزّع الحمل على المساحة كلها',
         'أصل هندسي: حد ٥٠٪ من المسقط',
+        textEn:
+            'The required area, ${requiredArea.toStringAsFixed(0)} m2, is '
+            '${(areaFraction * 100).toStringAsFixed(0)}% of the footprint - the '
+            'footings would touch, and the raft spreads the load over the whole '
+            'area',
+        sourceEn: 'Engineering basis: the 50% of footprint line',
       ),
     );
   } else if (i.columnSpacingM > 0 && requiredArea > 0 && i.columnCount > 0) {
@@ -715,6 +922,12 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
               '${i.columnSpacingM.toStringAsFixed(2)} م — القاعدتين هيقربوا من بعض أقل من ٠٫٥ م، '
               'فتتصبوا مشتركة',
           'أصل هندسي: حد ٠٫٥ م بين قاعدتين',
+          textEn:
+              'The footing side, ${perFootingSide.toStringAsFixed(2)} m, against a '
+              'bay of ${i.columnSpacingM.toStringAsFixed(2)} m - the two footings '
+              'would come within 0.5 m of each other, so they are poured '
+              'together',
+          sourceEn: 'Engineering basis: the 0.5 m between two footings',
         ),
       );
     } else {
@@ -725,6 +938,13 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
               '${requiredArea.toStringAsFixed(0)} م² (${(areaFraction * 100).toStringAsFixed(0)}٪ من '
               'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
           'أصل هندسي: حد ٥٠٪ من المسقط',
+          textEn:
+              'Allowable bearing pressure ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
+              'and a '
+              'required area of ${requiredArea.toStringAsFixed(0)} m2 '
+              '(${(areaFraction * 100).toStringAsFixed(0)}% of the footprint) - '
+              'isolated footings carry it and no two of them touch',
+          sourceEn: 'Engineering basis: the 50% of footprint line',
         ),
       );
     }
@@ -738,6 +958,14 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
             : 'قدرة التحمل مش مُدخلة، فالتوصية مبنية على نوع التربة بس — دخّل القدرة من تقرير '
                   'الجسات وارجع للنتيجة',
         'أصل هندسي',
+        textEn: i.allowableBearingKpa > 0
+            ? 'Bearing ${i.allowableBearingKpa.toStringAsFixed(0)} kPa is enough '
+                  'for isolated footings, and there is no weak layer under the '
+                  'founding level'
+            : 'The bearing capacity is not entered, so the recommendation rests '
+                  'on the soil kind alone - enter the capacity from the soil '
+                  'report and come back to the result',
+        sourceEn: 'Engineering basis',
       ),
     );
   }
@@ -751,6 +979,11 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
             '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجّح ${kind.labelAr} '
             'في التكلفة',
         'مدخل من تقرير الجسات',
+        textEn:
+            'Groundwater at ${gwt.toStringAsFixed(1)} m, at or above the founding '
+            'level of ${i.foundingDepthM.toStringAsFixed(1)} m - the excavation '
+            'will need dewatering, which makes ${kind.labelEn} the cheaper choice',
+        sourceEn: 'Input from the soil report',
       ),
     );
   }
@@ -760,8 +993,10 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     if (other == kind) continue;
     rejected.add(
       FoundationReason(
-        _whyNot(other, kind, i, areaFraction, weakBelow, gwt),
+        _whyNot(other, kind, i, areaFraction, weakBelow, gwt).$1,
         'أصل هندسي',
+        textEn: _whyNot(other, kind, i, areaFraction, weakBelow, gwt).$2,
+        sourceEn: 'Engineering basis',
       ),
     );
   }
@@ -777,7 +1012,9 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
   );
 }
 
-String _whyNot(
+/// Why a foundation type was left out: the Arabic and the English of one
+/// sentence, returned together so neither can drift from the other.
+(String, String) _whyNot(
   FoundationKind other,
   FoundationKind chosen,
   FoundationInputs i,
@@ -787,26 +1024,64 @@ String _whyNot(
 ) => switch (other) {
   FoundationKind.isolated =>
     areaFraction > 0.5
-        ? 'منفصلة: المساحة المطلوبة بتاخد ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
-              'فالقواعد هتتلامس'
+        ? (
+            'منفصلة: المساحة المطلوبة بتاخد ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
+                'فالقواعد هتتلامس',
+            'Isolated: the required area takes '
+                '${(areaFraction * 100).toStringAsFixed(0)}% of the footprint, so '
+                'the footings would touch',
+          )
         : weakBelow
-        ? 'منفصلة: الطبقة الضعيفة تحت منسوب التأسيس بتخلي الهبوط هو اللي يحكم'
-        : 'منفصلة: مقبولة كبديل لو التربة عند التأسيس أقوى من اللي في التقرير',
+        ? (
+            'منفصلة: الطبقة الضعيفة تحت منسوب التأسيس بتخلي الهبوط هو اللي يحكم',
+            'Isolated: the weak layer under the founding level makes settlement '
+                'the governing check',
+          )
+        : (
+            'منفصلة: مقبولة كبديل لو التربة عند التأسيس أقوى من اللي في التقرير',
+            'Isolated: acceptable instead, if the soil at the founding level is '
+                'stronger than the report says',
+          ),
   FoundationKind.combined =>
     i.columnSpacingM > 0
-        ? 'مشتركة: بتحل تلامس قاعدتين، ومفيش تلامس محسوب على بحر '
-              '${i.columnSpacingM.toStringAsFixed(2)} م'
-        : 'مشتركة: محتاجة بحر الأعمدة المُدخل عشان تتحسب',
+        ? (
+            'مشتركة: بتحل تلامس قاعدتين، ومفيش تلامس محسوب على بحر '
+                '${i.columnSpacingM.toStringAsFixed(2)} م',
+            'Combined: it settles two footings touching, and no contact is '
+                'computed over a bay of ${i.columnSpacingM.toStringAsFixed(2)} m',
+          )
+        : (
+            'مشتركة: محتاجة بحر الأعمدة المُدخل عشان تتحسب',
+            'Combined: it needs the column bay entered before it can be computed',
+          ),
   FoundationKind.raft =>
     areaFraction > 0
-        ? 'لبشة: المساحة المطلوبة ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
-              'أقل من حد اللبشة (٥٠٪)'
-        : 'لبشة: محتاجة الحمل الكلي ومسقط المنشأ عشان تتحسب',
+        ? (
+            'لبشة: المساحة المطلوبة ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
+                'أقل من حد اللبشة (٥٠٪)',
+            'Raft: the required area is '
+                '${(areaFraction * 100).toStringAsFixed(0)}% of the footprint, '
+                'under the raft line (50%)',
+          )
+        : (
+            'لبشة: محتاجة الحمل الكلي ومسقط المنشأ عشان تتحسب',
+            'Raft: it needs the total load and the footprint before it can be '
+                'computed',
+          ),
   FoundationKind.piles =>
     gwt > 0 && i.allowableBearingKpa >= 100
-        ? 'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
-              'والمياه عند ${gwt.toStringAsFixed(1)} م — مش محتاجة خوازيق، وهي أغلى'
-        : 'خوازيق: أغلى حل، ومفيش سبب في المدخلات يفرضها',
+        ? (
+            'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
+                'والمياه عند ${gwt.toStringAsFixed(1)} م — مش محتاجة خوازيق، وهي أغلى',
+            'Piles: the capacity at the founding level is '
+                '${i.allowableBearingKpa.toStringAsFixed(0)} kPa with water at '
+                '${gwt.toStringAsFixed(1)} m - no piles needed, and they cost more',
+          )
+        : (
+            'خوازيق: أغلى حل، ومفيش سبب في المدخلات يفرضها',
+            'Piles: the most expensive answer, and nothing in the inputs asks '
+                'for it',
+          ),
 };
 
 // ---------------------------------------------------------------------------
@@ -828,6 +1103,7 @@ class PileTypeInfo {
   const PileTypeInfo({
     required this.type,
     required this.labelAr,
+    required this.labelEn,
     required this.shaftMinMm,
     required this.shaftMaxMm,
     required this.alpha,
@@ -836,10 +1112,24 @@ class PileTypeInfo {
     required this.casing,
     required this.construction,
     required this.useAr,
+    this.constructionEn,
+    this.useEn,
   });
 
   final PileType type;
   final String labelAr;
+  final String labelEn;
+
+  /// The construction sentence and the use sentence, in both languages. The
+  /// English is a twin, not a translation of the Arabic done at draw time.
+  final String? constructionEn;
+  final String? useEn;
+
+  String constructionIn({required bool arabic}) =>
+      inLang(arabic: arabic, ar: construction, en: constructionEn);
+
+  String useIn({required bool arabic}) =>
+      inLang(arabic: arabic, ar: useAr, en: useEn);
 
   /// The shaft range this type is built in, mm. Practical range, not a code
   /// limit.
@@ -878,14 +1168,25 @@ const String kPileBasis =
     'ولا مسافات ولا حد أدنى لتسليح الخازوق. اللي فيه بس قص وثقب الهامة، ورد فعل الخازوق في '
     'القص، وزيادة الكانات ٥Ø بحد أدنى ٢ م زلزالياً';
 
+const String kPileBasisEn =
+    'Code 203 has no pile clause: no types, no capacity, no spacing and no '
+    'minimum pile reinforcement. What it does carry is shear and the punching of '
+    'the cap, the pile reaction in shear, and the 5Ø stirrup increase with a 2 m '
+    'minimum under seismic.';
+
 /// Said where the tip lands outside every layer. The screen turns it into a
 /// full sentence and the report prints it on its own, so it is named once.
 const String kNoBearingLayerAr = 'مفيش طبقة عند القاعدة';
+const String kNoBearingLayerEn = 'no layer at the pile tip';
+
+String kNoBearingLayerIn({required bool arabic}) =>
+    inLang(arabic: arabic, ar: kNoBearingLayerAr, en: kNoBearingLayerEn);
 
 const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.boredCastInSitu: PileTypeInfo(
     type: PileType.boredCastInSitu,
     labelAr: 'مصبوبة في المكان',
+    labelEn: 'bored cast in situ',
     shaftMinMm: 400,
     shaftMaxMm: 1500,
     alpha: 0.45,
@@ -894,12 +1195,19 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     casing: false,
     construction:
         'حفر بالبريمة أو البكت ثم صب الخرسانة في الحفرة، وقد تُبطَّن مؤقتاً',
+    constructionEn:
+        'Drilled or augered, then concreted in the hole, with temporary casing '
+        'where the ground needs it',
     useAr:
         'الأكثر شيوعاً في مصر؛ مناسبة للتربة الطينية والرملية وللأقطار الكبيرة',
+    useEn:
+        'The commonest pile in Egypt; suits clay, sand and the larger '
+        'diameters',
   ),
   PileType.drivenPrecast: PileTypeInfo(
     type: PileType.drivenPrecast,
     labelAr: 'مدقوقة سابقة الصب',
+    labelEn: 'driven precast',
     shaftMinMm: 250,
     shaftMaxMm: 600,
     alpha: 0.70,
@@ -907,11 +1215,18 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     bulb: false,
     casing: false,
     construction: 'خازوق خرساني سابق الصب يُدق بمطرقة، والتربة بتتضغط حواليه',
+    constructionEn:
+        'A precast concrete pile driven by hammer; the ground is compacted '
+        'around it',
     useAr: 'تربة رملية أو متوسطة مفككة؛ بتزود الاحتكاك الجانبي بسبب الضغط',
+    useEn:
+        'Loose to medium sand; driving raises the skin friction by compacting '
+        'the ground',
   ),
   PileType.underReamed: PileTypeInfo(
     type: PileType.underReamed,
     labelAr: 'مصبوبة بقاعدة موسّعة',
+    labelEn: 'under-reamed',
     shaftMinMm: 300,
     shaftMaxMm: 600,
     alpha: 0.50,
@@ -919,11 +1234,17 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     bulb: true,
     casing: false,
     construction: 'حفر ثم توسيع القاعدة تحت الساق، وقد تتعدد القواعد على الطول',
+    constructionEn:
+        'Drilled, then the base is reamed out under the shaft; a shaft can carry '
+        'more than one bulb',
     useAr: 'تربة طينية متماسكة؛ القاعدة الموسّعة بترفع الارتكاز بدون قطر كبير',
+    useEn:
+        'Stiff clay; the bulb raises the end bearing without a large diameter',
   ),
   PileType.franki: PileTypeInfo(
     type: PileType.franki,
     labelAr: 'فرانكي',
+    labelEn: 'franki',
     shaftMinMm: 400,
     shaftMaxMm: 800,
     alpha: 0.60,
@@ -931,11 +1252,16 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     bulb: true,
     casing: true,
     construction: 'أنبوب مدقوق بقاعدة حصى مدكوكة، ثم صب مع سحب الأنبوب',
+    constructionEn:
+        'A driven tube with a compacted gravel plug, concreted as the tube is '
+        'withdrawn',
     useAr: 'قاعدة موسّعة بترفع الارتكاز في التربة الطينية المتماسكة',
+    useEn: 'A widened base raises the end bearing in stiff clay',
   ),
   PileType.microPile: PileTypeInfo(
     type: PileType.microPile,
     labelAr: 'ميكرو',
+    labelEn: 'micro pile',
     shaftMinMm: 100,
     shaftMaxMm: 300,
     alpha: 0.55,
@@ -943,11 +1269,18 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     bulb: false,
     casing: true,
     construction: 'قطر صغير بغلاف أو حديد تسليح كامل الطول وحقن أسمنتي',
+    constructionEn:
+        'A small diameter with casing or full-length reinforcement, and a cement '
+        'grout',
     useAr: 'مساحات ضيقة، تدعيم أساسات قائمة، وأحمال مركزة صغيرة',
+    useEn:
+        'Tight spaces, underpinning existing foundations, and small concentrated '
+        'loads',
   ),
   PileType.cfa: PileTypeInfo(
     type: PileType.cfa,
     labelAr: 'بريمة مستمرة',
+    labelEn: 'continuous flight auger',
     shaftMinMm: 400,
     shaftMaxMm: 1000,
     alpha: 0.50,
@@ -955,7 +1288,11 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     bulb: false,
     casing: false,
     construction: 'بريمة مستمرة تصب الخرسانة أثناء السحب، بدون تبطين مؤقت',
+    constructionEn:
+        'A continuous auger concretes as it is withdrawn, with no temporary '
+        'casing',
     useAr: 'سرعة تنفيذ وبدون اهتزاز؛ مناسبة للتربة الرملية والطينية اللينة',
+    useEn: 'Fast and vibration-free; suits sand and soft clay',
   ),
 };
 
@@ -1029,8 +1366,23 @@ class PileCapacityResult {
     required this.safetyFactor,
     required this.layers,
     required this.notes,
+    this.notesEn = const [],
     this.review = false,
   });
+
+  /// The same notes in the language the sheet is being read in. The two lists
+  /// are built in the same branches, so their lengths match by construction;
+  /// the guard test holds that.
+  final List<String> notesEn;
+
+  List<String> notesIn({required bool arabic}) => arabic
+      ? notes
+      : [
+          for (var i = 0; i < notes.length; i++)
+            inLang(arabic: false, ar: notes[i], en: _at(notesEn, i)),
+        ];
+
+  static String? _at(List<String> l, int i) => i < l.length ? l[i] : null;
 
   final PileTypeInfo info;
   final double diameterMm, lengthM;
@@ -1062,6 +1414,7 @@ class PileGroupDesign {
     required this.tipDepthM,
     required this.tipLevelM,
     required this.bearingLayerAr,
+    required this.bearingLayerEn,
     required this.maxLengthM,
     required this.maxAllowableKN,
     required this.feasible,
@@ -1084,6 +1437,9 @@ class PileGroupDesign {
 
   /// The layer the tip sits in, named, so a tip resting in fill is visible.
   final String bearingLayerAr;
+
+  /// The same layer's name as the printed sheet says it.
+  final String bearingLayerEn;
 
   final double maxLengthM;
   final double maxAllowableKN;
@@ -1149,6 +1505,7 @@ PileGroupDesign pileGroup({
   final tipDepth = foundingDepthM + length;
   final tipLevel = groundLevelM - tipDepth;
   final bearingLayerAr = designLayer?.kind.labelAr ?? kNoBearingLayerAr;
+  final bearingLayerEnName = designLayer?.kind.labelEn ?? kNoBearingLayerEn;
 
   String n(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
@@ -1230,6 +1587,7 @@ PileGroupDesign pileGroup({
     tipDepthM: tipDepth,
     tipLevelM: tipLevel,
     bearingLayerAr: bearingLayerAr,
+    bearingLayerEn: bearingLayerEnName,
     maxLengthM: maxLengthM,
     maxAllowableKN: at(maxLengthM).allowableKN,
     feasible: count > 0,
@@ -1253,6 +1611,14 @@ PileCapacityResult pileCapacity(PileInputs i) {
     'معاملات النوع افتراضية قابلة للتعديل، وتُستبدل بقيم تقرير الجسات لو '
         'أعطاها: α ${alpha.toStringAsFixed(2)} و K ${k.toStringAsFixed(2)}',
   ];
+  final notesEn = <String>[
+    kPileBasisEn,
+    'Skin friction and end bearing rest on an engineering basis: code 203 has '
+        'no pile clauses, and code 202 is not available',
+    'The type factors are defaults and can be changed; the soil report\'s '
+        'values replace them where it gives them: α '
+        '${alpha.toStringAsFixed(2)} and K ${k.toStringAsFixed(2)}',
+  ];
 
   final shares = <PileLayerShare>[];
   var sigmaV = 0.0;
@@ -1270,6 +1636,14 @@ PileCapacityResult pileCapacity(PileInputs i) {
           '${l.toM.toStringAsFixed(1)} م').join('، ')}: مفيش γ (وزن الحجم)، '
       'والإجهاد الرأسي فيها اتحسب صفر، فالاحتكاك والارتكاز ناقصين — إدخل γ '
       'من تقرير الجسات قبل ما تعتمد الرقم',
+    );
+    notesEn.add(
+      'Layer ${noGamma.map((l) => '${l.fromM.toStringAsFixed(1)}-'
+          '${l.toM.toStringAsFixed(1)} m').join(', ')}: no γ (unit weight), so '
+      'the vertical stress in it is taken as zero and both the skin friction and '
+      'the end bearing are underestimated - enter γ from the soil report before '
+      'the '
+      'number is used',
     );
   }
 
@@ -1302,6 +1676,11 @@ PileCapacityResult pileCapacity(PileInputs i) {
             '${to.toStringAsFixed(1)} م مش داخلة في الاحتكاك (صفر) — عادةً، '
             'ولو عايزها تتحسب إدخل φ',
           );
+          notesEn.add(
+            'The fill layer from ${from.toStringAsFixed(1)} to '
+            '${to.toStringAsFixed(1)} m is left out of the skin friction (zero) - '
+            'that is the ordinary reading, and entering φ counts it',
+          );
         } else {
           review = true;
           notes.add(
@@ -1309,6 +1688,13 @@ PileCapacityResult pileCapacity(PileInputs i) {
             '${to.toStringAsFixed(1)} م: ${l.sptN > 0 ? 'فيها SPT = ${l.sptN} بس مفيش φ' : 'مفيش φ ولا SPT'}. '
             'الاحتكاك فيها اتحسب صفر، والسعة أقل من الحقيقة — إدخل φ من التقرير '
             '(أو العلاقة اللي التقرير استخدمها) قبل ما تعتمد الرقم',
+          );
+          notesEn.add(
+            'Layer ${l.kind.labelEn} from ${from.toStringAsFixed(1)} to '
+            '${to.toStringAsFixed(1)} m: ${l.sptN > 0 ? 'SPT = ${l.sptN} but no φ' : 'no φ and no SPT'}. '
+            'The skin friction in it is taken as zero and the capacity is '
+            'underestimated - enter φ from the report (or the relation the report '
+            'used) before the number is used',
           );
         }
       }
@@ -1343,6 +1729,10 @@ PileCapacityResult pileCapacity(PileInputs i) {
         'الارتكاز على الصخر مش محسوب هنا: قدرة الصخر مدخل من تقرير الجسات، ومفيش رقم '
         'افتراضي يتكتب مكانه',
       );
+      notesEn.add(
+        'End bearing on rock is not computed here: the rock capacity is an input '
+        'from the soil report, and no default value is substituted',
+      );
     } else {
       baseUnit = i.nq * sigmaTip;
     }
@@ -1354,11 +1744,21 @@ PileCapacityResult pileCapacity(PileInputs i) {
         'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
         '(فحص ممارسة، مفيش بند)',
       );
+      notesEn.add(
+        'Unit end bearing ${baseUnit.toStringAsFixed(0)} kPa is over the '
+        '${kPileBaseReviewKpa.toStringAsFixed(0)} kPa review line. No cap is '
+        'applied and the value stands; check it against the soil report (a '
+        'practice check, no clause)',
+      );
     }
     if (i.qbCapKpa > 0 && baseUnit > i.qbCapKpa) {
       baseUnit = i.qbCapKpa;
       notes.add(
         'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} kPa',
+      );
+      notesEn.add(
+        'The end bearing pressure is capped at '
+        '${i.qbCapKpa.toStringAsFixed(0)} kPa',
       );
     }
   }
@@ -1372,11 +1772,20 @@ PileCapacityResult pileCapacity(PileInputs i) {
       'القطر ${i.diameterMm.toStringAsFixed(0)} مم خارج المدى العملي للنوع '
       '(${info.shaftMinMm.toStringAsFixed(0)}–${info.shaftMaxMm.toStringAsFixed(0)} مم)',
     );
+    notesEn.add(
+      'The diameter ${i.diameterMm.toStringAsFixed(0)} mm is outside the '
+      'practical range for the type '
+      '(${info.shaftMinMm.toStringAsFixed(0)}-${info.shaftMaxMm.toStringAsFixed(0)} mm)',
+    );
   }
   if (info.bulb) {
     notes.add(
       'النوع بقاعدة موسّعة: القدرة هنا محسوبة على قطر الساق، والقاعدة محتاجة حساب '
       'ارتكاز مستقل بعرضها',
+    );
+    notesEn.add(
+      'The type carries a widened base: the capacity here is computed on the '
+      'shaft diameter, and the base needs its own end bearing check at its width',
     );
   }
 
@@ -1395,6 +1804,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
     safetyFactor: i.safetyFactor,
     layers: shares,
     notes: notes,
+    notesEn: notesEn,
   );
 }
 

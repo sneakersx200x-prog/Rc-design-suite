@@ -15,7 +15,12 @@ import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/wall_engine.dart';
-import 'package:astruct/walls_screen.dart';
+
+import 'pile_cap_fixture.dart';
+
+import 'schedule_materials_fixture.dart';
+
+import 'wall_fixture.dart';
 
 TwoWayDesign _panel() => designTwoWaySolid(
   shortSpan: 5.0,
@@ -51,8 +56,12 @@ void expectRowIsHonest(BarScheduleRow r) {
 }
 
 void main() {
+  // The project's grades and loads: a schedule with no grades prints no steel,
+  // which is the refusal working, so a test that wants rows supplies them.
+  setUp(projectWithMaterials);
+
   test('the slab panel keeps its four marks, prefixed by the element', () {
-    final s = slabElementSchedule(_panel(), code: 'S1');
+    final s = slabElementSchedule(_panel(), code: 'S1', nominalMaxAggMm: 20);
     expect(s.rows.map((r) => r.mark).toList(), [
       'S1-B1',
       'S1-B2',
@@ -73,7 +82,7 @@ void main() {
     final model = BuildingModel();
     final line = model.beamLines.first;
     final design = designBeamLineWithLoads(model, line, fcu: 30, fy: 420)!;
-    final set = beamElementSchedules(model, line, design);
+    final set = beamElementSchedules(model, line, design, nominalMaxAggMm: 20);
 
     expect(set.length, line.beams.length);
     final first = set.first;
@@ -105,7 +114,7 @@ void main() {
       BuildingModel(),
       config: const ColumnsConfig(fcu: 30, fy: 400),
     ).design.groups.first;
-    final s = columnElementSchedule(g);
+    final s = columnElementSchedule(g, fcu: 30, fy: 400, nominalMaxAggMm: 20);
     final main = s.rows[0];
     final links = s.rows[1];
     expect(main.count, g.barCount);
@@ -116,7 +125,10 @@ void main() {
     // where the reader cannot see which of the two it is.
     expect(main.cutMm, closeTo(g.groupHeightM * 1000, 1e-9));
     final splice = s.rows.firstWhere((r) => r.mark.endsWith('-LP'));
-    expect(splice.cutMm, closeTo(2 * columnSpliceMm(g.barDiaMm), 1e-9));
+    expect(
+      splice.cutMm,
+      closeTo(2 * columnSpliceMm(g.barDiaMm, fcu: 30, fy: 400)!, 1e-9),
+    );
     expect(splice.count, g.barCount);
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));
@@ -128,7 +140,7 @@ void main() {
   test('a footing is counted from its own two directions and its dowels', () {
     final design = sampleFootings();
     final f = design.results.first;
-    final s = footingElementSchedule(design.config, f);
+    final s = footingElementSchedule(design.config, f, nominalMaxAggMm: 20);
     expect(s.rows[0].count, f.barsB);
     expect(s.rows[1].count, f.barsL);
     expect(s.rows[2].count, f.dowelCount);
@@ -141,7 +153,7 @@ void main() {
   test(
     'the pile cap counts its bottom bars and says the top mesh has no count',
     () {
-      final input = PileCapInput.sampleCap();
+      final input = samplePileCapInput();
       final r = designPileCap(input)!;
       final s = pileCapElementSchedule(input, r);
       expect(s.rows[0].count, r.barCount);
@@ -231,7 +243,7 @@ void main() {
   test('every element that has a design has a schedule with numbers in it', () {
     final model = BuildingModel();
     final set = <ElementSchedule>[
-      slabElementSchedule(_panel(), code: 'S1'),
+      slabElementSchedule(_panel(), code: 'S1', nominalMaxAggMm: 20),
       ...beamElementSchedules(
         model,
         model.beamLines.first,
@@ -241,20 +253,23 @@ void main() {
           fcu: 30,
           fy: 420,
         )!,
+        nominalMaxAggMm: 20,
       ),
       columnElementSchedule(
         convergeColumns(
           model,
           config: const ColumnsConfig(fcu: 30, fy: 400),
         ).design.groups.first,
+        nominalMaxAggMm: 20,
       ),
       footingElementSchedule(
         sampleFootings().config,
         sampleFootings().results.first,
+        nominalMaxAggMm: 20,
       ),
       pileCapElementSchedule(
-        PileCapInput.sampleCap(),
-        designPileCap(PileCapInput.sampleCap())!,
+        samplePileCapInput(),
+        designPileCap(samplePileCapInput())!,
       ),
     ];
     for (final s in set) {

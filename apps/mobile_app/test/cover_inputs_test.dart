@@ -25,9 +25,9 @@ void main() {
     );
     expect(CoverInputs.firePeriodHours, 2);
     // The citations are the 2025 print's own numbers, not 2-26 and 2-28.
-    expect(c.beam.tableName, contains('٢-٢٦'));
-    expect(c.column.tableName, contains('٢-٢٨'));
-    expect(c.slab.tableName, contains('٢-٢٥'));
+    expect(c.beam.tableName, contains('2-26'));
+    expect(c.column.tableName, contains('2-28'));
+    expect(c.slab.tableName, contains('2-25'));
     expect(c.beam.table, contains('2-4-4-3-2-2'));
   });
 
@@ -114,7 +114,7 @@ void main() {
     const c = CoverInputs();
     expect(c.verdictLine(c.beam), contains('25 mm'));
     expect(c.verdictLine(c.beam), contains('30 mm'));
-    expect(c.verdictLine(c.beam), contains('٢-٢٦'));
+    expect(c.verdictLine(c.beam), contains('2-26'));
     expect(c.verdictLine(c.footing), contains('no fire requirement applies'));
   });
 

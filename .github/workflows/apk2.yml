@@ -212,6 +212,9 @@ jobs:
       # The same three guards the analyze workflow runs, here because this is
       # the workflow that produces the APK: a build must not go out over a
       # capability that lost its proof, or over a checker a merge put back.
+      - name: every test file resets the shared state it touches
+        run: python3 tool/test_state.py
+
       - name: the capability register
         run: python3 tool/capability_gate.py
 
@@ -243,10 +246,14 @@ jobs:
 
       - name: Build release APK
         run: |
+          # The commit goes into lib/app_commit.dart as a constant: the
+          # --dart-define that used to carry it never reached the binary, and a
+          # file the generator writes has one path in.
+          python3 tool/gen_app_commit.py
+          python3 tool/gen_app_commit.py --check
           attempt=1
           max=4
-          until flutter build apk --release --target-platform android-arm64 \
-            --dart-define=BUILD_COMMIT=$(git rev-parse --short HEAD); do
+          until flutter build apk --release --target-platform android-arm64; do
             if [ "$attempt" -ge "$max" ]; then
               echo "::error::the APK build failed $attempt times; the last failure is above"
               exit 1
@@ -265,12 +272,12 @@ jobs:
       - name: Locate the APK
         run: |
           find build/app/outputs -name '*.apk' -type f -printf '%p %s bytes\n'
-          ls -la build/app/outputs/flutter-apk/app-release.apk
+          ls -la build/app/outputs/flutter-apk/app-release*.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: rc-design-suite-apk
-          path: apps/mobile_app/build/app/outputs/flutter-apk/app-release.apk
+          path: apps/mobile_app/build/app/outputs/flutter-apk/app-release*.apk
           if-no-files-found: error
 
   # The app's own socket against the live release endpoint. Not a check of the

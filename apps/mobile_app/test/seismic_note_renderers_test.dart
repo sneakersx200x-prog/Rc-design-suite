@@ -10,6 +10,8 @@ import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/seismic_note_text.dart';
 
+import 'pile_cap_fixture.dart';
+
 import 'fixtures/his_project.dart';
 
 // The seismic caveat is one sentence in one file, and every surface that can
@@ -34,7 +36,7 @@ void main() {
   final combined = CombinedFootingDesign.tryFrom(
     const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
   )!;
-  final pileCap = PileCapDesign.tryFrom(PileCapInput.sampleCap())!;
+  final pileCap = PileCapDesign.tryFrom(samplePileCapInput())!;
 
   final drawings = <String, String>{
     'footing DXF': FootingDxf(

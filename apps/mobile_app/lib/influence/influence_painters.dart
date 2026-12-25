@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/system/tokens.dart';
+import '../l10n.dart';
 
 import 'beam_model.dart';
 import 'truss_model.dart';
@@ -151,7 +152,7 @@ class BeamSketchPainter extends CustomPainter {
     );
     drawLabel(
       canvas,
-      'مقطع',
+      tr('Section cut'),
       Offset(box.left + 46, 4),
       color: colors.accent,
       size: 10.5,
@@ -259,7 +260,7 @@ class BeamSketchPainter extends CustomPainter {
     if (dragging) {
       drawLabel(
         canvas,
-        'اسحب الحمل',
+        tr('Drag the load'),
         Offset(box.left, box.y - 74),
         color: colors.accent,
         size: 10,
@@ -302,7 +303,7 @@ class BeamSketchPainter extends CustomPainter {
     canvas.drawCircle(at, 2.6, Paint()..color = colors.accent);
     drawLabel(
       canvas,
-      'محدد',
+      tr('Selected'),
       Offset(at.dx + 14, at.dy - 6),
       color: colors.accent,
       size: 9,
@@ -652,11 +653,20 @@ class InfluencePainter extends CustomPainter {
     required this.span,
     required this.colors,
     required this.background,
+    this.markerAt,
+    this.markerText,
   });
 
   final List<InfluenceLine> lines;
   final double span;
   final InfluenceColors colors;
+
+  /// Where the travelling load stands now, in metres from the left end, and
+  /// what to write over it. A position set by a slider, by a number box or by
+  /// a finger reads the same on the picture, so the three controls cannot
+  /// disagree about where the load is.
+  final double? markerAt;
+  final String? markerText;
 
   /// The panel colour, so a label box hides the line behind it.
   final Color background;
@@ -701,11 +711,40 @@ class InfluencePainter extends CustomPainter {
       );
     }
 
-    const palette = [
-      Color(0xFF6D9FEA),
-      Color(0xFF40C5B5),
-      Color(0xFFE0A44A),
-      Color(0xFFB98BE0),
+    final marker = markerAt;
+    if (marker != null && lines.isNotEmpty) {
+      final x = xPix(marker.clamp(0.0, span));
+      final v = lines.first.at(marker);
+      final ink = colors.palette.warning;
+      canvas.drawLine(
+        Offset(x, top),
+        Offset(x, bottom),
+        Paint()
+          ..color = ink.withValues(alpha: 0.65)
+          ..strokeWidth = 1.2,
+      );
+      canvas.drawCircle(Offset(x, yPix(v)), 4, Paint()..color = ink);
+      if (markerText != null) {
+        drawLabel(
+          canvas,
+          markerText!,
+          Offset(x, top - 10),
+          color: ink,
+          size: 9,
+          align: TextAlign.center,
+          bounds: size,
+        );
+      }
+    }
+
+    // The four series colours are the app's element colours, not hex written
+    // here: a hand-picked blue and teal stayed on the sheet after the palette
+    // moved, and two blues that came from two places drift apart.
+    final palette = [
+      colors.palette.accent,
+      colors.palette.success,
+      colors.palette.warning,
+      colors.palette.info,
     ];
     for (var i = 0; i < lines.length; i++) {
       final l = lines[i];
@@ -770,12 +809,30 @@ class InfluencePainter extends CustomPainter {
 
 /// The colours the painters use, read once from the app palette.
 class InfluenceColors {
-  InfluenceColors(this.line, this.dim, this.accent, this.load);
+  InfluenceColors(
+    this.line,
+    this.dim,
+    this.accent,
+    this.load, {
+    Palette? palette,
+  }) : palette = palette ?? Palette.of(Brightness.dark);
+
   final Color line, dim, accent, load;
+
+  /// The theme the four series colours come from. A painter that writes its own
+  /// hex picks a blue the palette has never seen, and the two blues then drift
+  /// apart the next time the palette moves.
+  final Palette palette;
 
   factory InfluenceColors.of(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return InfluenceColors(p.textPrimary, p.textSecondary, p.accent, p.warning);
+    return InfluenceColors(
+      p.textPrimary,
+      p.textSecondary,
+      p.accent,
+      p.warning,
+      palette: p,
+    );
   }
 }
 
@@ -874,7 +931,7 @@ class TrussPainter extends CustomPainter {
       final tension = f >= 0;
       final color = m.label == selected
           ? colors.accent
-          : (tension ? const Color(0xFF6D9FEA) : const Color(0xFFE0A44A));
+          : (tension ? colors.palette.accent : colors.palette.warning);
       final thick = 2.0 + 2.0 * (f.abs() / peak);
       final a = px(model.joints[m.i]), b = px(model.joints[m.j]);
       canvas.drawLine(
@@ -1017,7 +1074,7 @@ class TrussPainter extends CustomPainter {
 
     drawLabel(
       canvas,
-      'أزرق = شد (+) · برتقالي = ضغط (−)',
+      tr('blue = tension (+) · orange = compression (−)'),
       Offset(size.width - 6, size.height - 14),
       color: colors.dim,
       size: 9.5,

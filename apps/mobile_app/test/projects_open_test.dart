@@ -11,12 +11,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/design/app_bottom_bar.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/projects_screen.dart';
 
 import 'app_frame.dart';
 import 'support/memory_store.dart';
+
+/// The Projects item on the bar, and only that one: the home screen prints the
+/// word as a heading too.
+final _barProjects = find.descendant(
+  of: find.byType(AppBottomBar),
+  matching: find.text('Projects'),
+);
 
 void main() {
   late MemoryStore store;
@@ -28,6 +36,7 @@ void main() {
   });
 
   tearDown(() {
+    AppState.instance.store.dispose();
     AppState.instance.project = null;
   });
 
@@ -44,8 +53,10 @@ void main() {
       await t.pumpWidget(appFrame(const HomePremium()));
       await t.pumpAndSettle();
 
-      // The app's own way in: the Projects item on the bar.
-      await t.tap(find.text('Projects'));
+      // The app's own way in: the Projects item on the bar. The home screen
+      // carries a Projects heading of its own now, so the bar is named rather
+      // than the word.
+      await t.tap(_barProjects);
       await t.pumpAndSettle();
       expect(find.byType(ProjectsScreen), findsOneWidget);
 
@@ -99,7 +110,7 @@ void main() {
 
     await t.pumpWidget(appFrame(const HomePremium()));
     await t.pumpAndSettle();
-    await t.tap(find.text('Projects'));
+    await t.tap(_barProjects);
     await t.pumpAndSettle();
     await t.tap(find.text('برج المعادي'));
     await t.pumpAndSettle();

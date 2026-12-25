@@ -1,0 +1,615 @@
+/// Panelled beams (الكمرات المتقاطعة): a grid of beams in two directions, no
+/// beam carrying another, and the slab load shared between the two directions.
+///
+/// What the code prints, and what it does not:
+///   * 6-2-4 p.6-16 is the clause for this system and it is **qualitative**: it
+///     asks for a rectangular, triangular or skew grid, a bay ratio between
+///     1.0 and 1.5 (1.5 the better), an analysis of the interior forces by
+///     yield-line theory with equilibrium and compatibility, and compliance
+///     with 6-3-1-6 for the beams. It prints **no load-distribution
+///     coefficients**.
+///   * The distribution used here is therefore the lecture's (slide 7), the
+///     Grashoff shares alpha = g^4/(1+g^4) and beta = 1/(1+g^4) with g the span
+///     ratio. It is marked PRACTICE, never a clause, and the screen says so.
+///   * The beam section is the code's: the effective flange width of 6-3-1-8
+///     Eqs [6-27a] and [6-27b] pp.6-38 and 6-39.
+///   * Shear is the code's: q_u = Q/(b d) Eq [4-24] p.4-17, the ceiling
+///     q_umax = 0.70 sqrt(fcu/gammaC) Eq [4-27] p.4-18, and the concrete's own
+///     q_cu = 0.16 sqrt(fcu/gammaC) Eq [4-29] p.4-19, and
+///     q_cu(cracked) = 0.12 sqrt(fcu/gammaC) Eq [4-30] p.4-20, which is the
+///     value the stirrups are designed against: q_su = q_u - q_cu(cracked),
+///     Eq [4-33] p.4-20, and A_st/(b s) = q_su/(fy/gammaS), Eq [4-34] p.4-21.
+///     The lecture's 0.24 sqrt(fcu/gammaC) is twice the printed cracked value
+///     and is not carried.
+///   * Load factors are 3-2-1-1 p.3-2: Eq (3-1) 1.40 dead + 1.60 live, and
+///     Eq (3-2) 1.50 (dead + live) only while the live load is 75 % of the
+///     dead or less.
+///
+/// Not in the code, and so not here: a maximum panel area (the lecture's
+/// 400 m2), ts = short span/35, the beam depth L/16, and the 5 phi 8/m minimum
+/// stirrups. Those are reported as practice by the caller when it shows them.
+library;
+
+import 'dart:math' as math;
+
+import 'slab_engine.dart' show flexureAs;
+
+/// The Grashoff shares of the panel load between the two directions.
+class PanelledShares {
+  const PanelledShares({
+    required this.spanRatio,
+    required this.alpha,
+    required this.beta,
+    required this.basis,
+  });
+
+  /// Long span over short span.
+  final double spanRatio;
+
+  /// The share the beams spanning the short direction take.
+  final double alpha;
+
+  /// The share the beams spanning the long direction take.
+  final double beta;
+
+  /// Where the numbers come from, in words for the sheet.
+  final String basis;
+}
+
+/// The shares of the panel load, by the lecture's Grashoff formulas.
+///
+/// Null when a span is not positive: a share computed from a missing span is a
+/// number nobody can trace.
+PanelledShares? panelledShares({
+  required double longSpanM,
+  required double shortSpanM,
+}) {
+  if (longSpanM <= 0 || shortSpanM <= 0) return null;
+  final ratio = longSpanM / shortSpanM;
+  final g4 = math.pow(ratio, 4).toDouble();
+  final alpha = g4 / (1 + g4);
+  final beta = 1 / (1 + g4);
+  return PanelledShares(
+    spanRatio: ratio,
+    alpha: alpha,
+    beta: beta,
+    basis:
+        'PRACTICE | lecture 2 slide 7: alpha = g^4/(1+g^4), beta = '
+        '1/(1+g^4), g = span ratio. 6-2-4 p.6-16 prints no distribution '
+        'coefficients and sends the panel to a yield-line analysis '
+        '(6-2-1-4 p.6-10).',
+  );
+}
+
+/// One beam of the grid, designed on the share it takes.
+class PanelledBeamDesign {
+  const PanelledBeamDesign({
+    required this.share,
+    required this.spacingM,
+    required this.spanM,
+    required this.lineLoadKNm,
+    required this.momentKNm,
+    required this.angleDeg,
+    required this.reduction,
+    required this.designMomentKNm,
+    required this.flangeWidthMm,
+    required this.effectiveDepthMm,
+    required this.barMm,
+    required this.asMm2,
+    required this.bars,
+    required this.layers,
+    required this.shearKN,
+    required this.qU,
+    required this.qCu,
+    required this.qCuCracked,
+    required this.qSu,
+    required this.stirrupSpacingMm,
+    required this.qUmax,
+    required this.refusal,
+  });
+
+  final double share;
+  final double spacingM;
+  final double spanM;
+
+  /// w = wAverage * share * spacing, kN/m.
+  final double lineLoadKNm;
+
+  /// w L^2 / 8 before the deflection-shape reduction.
+  final double momentKNm;
+
+  /// theta = (spacing / (span/2)) * 90, capped at 90 degrees.
+  final double angleDeg;
+
+  /// sin theta.
+  final double reduction;
+
+  final double designMomentKNm;
+
+  /// The effective flange width of 6-3-1-8 Eq [6-27a] p.6-38, in mm.
+  final double flangeWidthMm;
+  final double effectiveDepthMm;
+
+  /// The diameter the bars are, which the depth above was computed for.
+  final double barMm;
+  final double asMm2;
+
+  /// The bars that carry [asMm2], in words for the sheet.
+  final String bars;
+
+  /// How many layers those bars need inside the width.
+  final int layers;
+
+  final double shearKN;
+  final double qU;
+  final double qCu;
+  final double qCuCracked;
+
+  /// q_su of Eq [4-33] p.4-20, the stress the stirrups carry.
+  final double qSu;
+
+  /// The spacing Eq [4-34] p.4-21 asks for, or infinity when the concrete alone
+  /// carries the shear. The minimum stirrups of the code still apply.
+  final double stirrupSpacingMm;
+  final double qUmax;
+
+  /// Why the beam is not designed, or null.
+  final String? refusal;
+
+  bool get refused => refusal != null;
+}
+
+/// Design one beam of the grid.
+///
+/// Returns null when a dimension or a material is missing.
+PanelledBeamDesign? panelledBeamFor({
+  required double wAverageKnm2,
+  required double share,
+  required double spacingM,
+  required double spanM,
+  required double otherSpacingM,
+  required double slabThicknessMm,
+  required double beamWidthMm,
+  required double beamDepthMm,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+  double stirrupMm = 8,
+}) {
+  // A value that is not a finite number is not a dimension: NaN passes every
+  // "<= 0" test below, so it is rejected here rather than carried into the
+  // arithmetic.
+  if (!wAverageKnm2.isFinite ||
+      !share.isFinite ||
+      !spacingM.isFinite ||
+      !spanM.isFinite ||
+      !otherSpacingM.isFinite ||
+      !beamWidthMm.isFinite ||
+      !beamDepthMm.isFinite ||
+      !coverMm.isFinite ||
+      !barMm.isFinite ||
+      !fcu.isFinite ||
+      !fy.isFinite) {
+    return null;
+  }
+  if (wAverageKnm2 <= 0 ||
+      share <= 0 ||
+      share > 1 ||
+      spacingM <= 0 ||
+      spanM <= 0 ||
+      otherSpacingM <= 0 ||
+      beamWidthMm <= 0 ||
+      beamDepthMm <= 0 ||
+      fcu <= 0 ||
+      fy <= 0) {
+    return null;
+  }
+  final lineLoad = wAverageKnm2 * share * spacingM;
+  final moment = lineLoad * spanM * spanM / 8;
+  final thetaRaw = otherSpacingM / (spanM / 2) * 90;
+  final theta = thetaRaw > 90 ? 90.0 : thetaRaw;
+  final reduction = math.sin(theta * math.pi / 180);
+  final designMoment = moment * reduction;
+
+  // 6-3-1-8 Eq [6-27a] p.6-38: the least of 16 ts + b, the centre-to-centre
+  // spacing, and b + L/5.
+  final fromSlab = 16 * slabThicknessMm + beamWidthMm;
+  final fromSpacing = spacingM * 1000;
+  final fromSpan = beamWidthMm + spanM * 1000 / 5;
+  var flange = fromSlab;
+  if (fromSpacing < flange) flange = fromSpacing;
+  if (fromSpan < flange) flange = fromSpan;
+
+  // The effective depth is measured to the centroid of the tension steel, not
+  // to the bar's surface: the first pass assumes one layer, the bars decide how
+  // many layers there are, and the second pass moves the centroid down when
+  // there are two. A beam whose bars need two layers and whose d still assumes
+  // one is designed on a depth it does not have.
+  //
+  // The bar's own diameter moves d as well, so it is chosen from the steel and
+  // fed back: a beam designed on phi 22 and built with phi 25 is designed on a
+  // depth 1.5 mm too deep. The loop settles in two passes; three is the guard.
+  var bar = barMm;
+  var d = beamDepthMm - coverMm - bar / 2;
+  final fcd = 0.67 * fcu / 1.5;
+  final fyd = fy / 1.15;
+  var as = flexureAs(designMoment, d, fcd, fyd, b: flange);
+  var layers = barLayersFor(
+    as,
+    widthMm: beamWidthMm,
+    coverMm: coverMm,
+    barMm: bar,
+  );
+  for (var pass = 0; pass < 3; pass++) {
+    // No diameter means the steel is not a number a bar can be chosen from.
+    // The bar the caller asked for is kept, and the refusals below say why
+    // there is no design; a size is never made up in its place.
+    final chosen =
+        barDiameterFor(as, widthMm: beamWidthMm, coverMm: coverMm) ?? bar;
+    final nextD =
+        beamDepthMm -
+        coverMm -
+        (layers > 1 ? chosen + clearBetweenLayersMm / 2 : chosen / 2);
+    final nextAs = flexureAs(designMoment, nextD, fcd, fyd, b: flange);
+    final nextLayers = barLayersFor(
+      nextAs,
+      widthMm: beamWidthMm,
+      coverMm: coverMm,
+      barMm: chosen,
+    );
+    final settled = chosen == bar && nextLayers == layers;
+    bar = chosen;
+    d = nextD;
+    as = nextAs;
+    layers = nextLayers;
+    if (settled) break;
+  }
+
+  final shear = lineLoad * spanM / 2;
+  final qU = shear * 1000 / (beamWidthMm * d);
+  final qCu = 0.16 * math.sqrt(fcu / 1.5);
+  final qCuCracked = 0.12 * math.sqrt(fcu / 1.5);
+  final qUmax = 0.70 * math.sqrt(fcu / 1.5);
+  // Eq [4-33] p.4-20: what the stirrups have to carry.
+  final qSu = qU > qCuCracked ? qU - qCuCracked : 0.0;
+  // Eq [4-34] p.4-21: s = A_st (fy/gammaS) / (b q_su) for a two-leg stirrup.
+  final stirrupArea = 2 * math.pi * stirrupMm * stirrupMm / 4;
+  final stirrupSpacing = qSu <= 0
+      ? double.infinity
+      : stirrupArea * (fy / 1.15) / (beamWidthMm * qSu);
+
+  String? refusal;
+  if (d <= 0) {
+    refusal = 'The cover and the bar leave no effective depth.';
+  } else if (qU > qUmax) {
+    // The ceiling is a limit on the section itself, so it is asked before the
+    // steel is: a section over it is not made safe by more bars.
+    refusal =
+        'q_u = ${qU.toStringAsFixed(2)} N/mm2 is above the ceiling '
+        'q_umax = ${qUmax.toStringAsFixed(2)} N/mm2 of Eq [4-27] p.4-18: the '
+        'section has to be larger.';
+  } else if (as.isInfinite || as.isNaN) {
+    refusal =
+        'The section cannot carry the moment at this depth: the concrete '
+        'is exhausted before the steel yields.';
+  }
+
+  return PanelledBeamDesign(
+    share: share,
+    spacingM: spacingM,
+    spanM: spanM,
+    lineLoadKNm: lineLoad,
+    momentKNm: moment,
+    angleDeg: theta,
+    reduction: reduction,
+    designMomentKNm: designMoment,
+    flangeWidthMm: flange,
+    effectiveDepthMm: d,
+    barMm: bar,
+    asMm2: as,
+    bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
+    layers: layers,
+    shearKN: shear,
+    qU: qU,
+    qCu: qCu,
+    qCuCracked: qCuCracked,
+    qSu: qSu,
+    stirrupSpacingMm: stirrupSpacing,
+    qUmax: qUmax,
+    refusal: refusal,
+  );
+}
+
+/// The clear distance between two layers of beam bars, in mm.
+const double clearBetweenLayersMm = 25;
+
+/// How many layers the bars of [asMm2] need inside the width, one or two.
+int barLayersFor(
+  double asMm2, {
+  required double widthMm,
+  required double coverMm,
+  double linkMm = 8,
+  double barMm = 22,
+}) {
+  if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0 || widthMm <= 0) return 1;
+  final area = math.pi * barMm * barMm / 4;
+  final count = (asMm2 / area).ceil();
+  final usable = widthMm - 2 * coverMm - 2 * linkMm + 25;
+  final perLayer = (usable / (barMm + 25)).floor();
+  if (perLayer < 1) return 2;
+  return (count / perLayer).ceil() > 1 ? 2 : 1;
+}
+
+/// The fewest bars of one diameter that carry [asMm2], in words for the sheet.
+///
+/// The bars are laid out in one or two layers inside the width the caller
+/// gives: a count that does not fit the width is not a layout, and the beam of
+/// the lecture's worked example needs two layers at 250 mm. With no width the
+/// layout is not checked, and the words say so rather than implying a fit.
+String barsFor(
+  double asMm2, {
+  double widthMm = 0,
+  double coverMm = 0,
+  double linkMm = 8,
+}) {
+  if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0) return 'not designed';
+  const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
+  const clearBetween = 25.0;
+  for (final dia in diameters) {
+    final area = math.pi * dia * dia / 4;
+    final count = (asMm2 / area).ceil();
+    if (widthMm <= 0) {
+      if (count <= 8) return '$count phi ${dia.toStringAsFixed(0)}';
+      continue;
+    }
+    final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
+    final perLayer = (usable / (dia + clearBetween)).floor();
+    if (perLayer < 1) continue;
+    final layers = (count / perLayer).ceil();
+    if (layers > 2) continue;
+    return layers == 1
+        ? '$count phi ${dia.toStringAsFixed(0)}'
+        : '$count phi ${dia.toStringAsFixed(0)} in $layers layers';
+  }
+  return 'does not fit two layers up to phi 25';
+}
+
+/// A perimeter beam of the grid, B3 or B4.
+class PerimeterBeamDesign {
+  const PerimeterBeamDesign({
+    required this.selfWeightKNm,
+    required this.extraKNm,
+    required this.lineLoadKNm,
+    required this.momentEdgeKNm,
+    required this.momentInteriorKNm,
+    required this.designMomentKNm,
+    required this.asMm2,
+    required this.asFromMomentMm2,
+    required this.asMinMm2,
+    required this.asMinCodeMm2,
+    required this.governedByMinimum,
+    required this.bars,
+    required this.basis,
+  });
+
+  /// 1.4 b t gammaC, the beam's own factored weight, kN/m.
+  final double selfWeightKNm;
+
+  /// Any load the beam carries beyond the slab's share, kN/m.
+  final double extraKNm;
+  final double lineLoadKNm;
+
+  /// w L^2 / 11 at the edge of the panel.
+  final double momentEdgeKNm;
+
+  /// w L^2 / 9 inside.
+  final double momentInteriorKNm;
+  final double designMomentKNm;
+
+  /// The larger of the moment's steel and the minimum below.
+  final double asMm2;
+  final double asFromMomentMm2;
+
+  /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the clause
+  /// that asks for a minimum steel ratio is 4-2-1-2-4(c) p.4-5, and the ratio
+  /// printed there is lower than this one.
+  final double asMinMm2;
+
+  /// AS8's max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, PRACTICE: no printed clause
+  /// for a beam's minimum steel has been read.
+  final double asMinCodeMm2;
+  final bool governedByMinimum;
+  final String bars;
+  final String basis;
+}
+
+/// A perimeter beam of the grid, from the lecture's two coefficients.
+///
+/// The coefficients are the lecture's (slides 20 and 21) and the code prints
+/// no such thing for a perimeter beam: 6-2-4 p.6-16 describes the grid and
+/// stops. They are marked PRACTICE and the screen carries the basis.
+///
+/// [areaFactorM] is the panel area per metre of beam the lecture uses to carry
+/// the slab load onto the perimeter beam. It is an input: the lecture's own
+/// 2.625 m on its worked example is not derivable from a printed rule, and a
+/// guessed factor is a guessed load.
+PerimeterBeamDesign? perimeterBeamFor({
+  required double wAverageKnm2,
+  required double areaFactorM,
+  required double spanM,
+  required double beamWidthMm,
+  required double beamDepthMm,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+  double concreteUnitWeightKnm3 = 25,
+  double extraKNm = 0,
+}) {
+  if (wAverageKnm2 <= 0 ||
+      areaFactorM <= 0 ||
+      spanM <= 0 ||
+      beamWidthMm <= 0 ||
+      beamDepthMm <= 0 ||
+      fcu <= 0 ||
+      fy <= 0) {
+    return null;
+  }
+  final self =
+      1.4 * beamWidthMm / 1000 * beamDepthMm / 1000 * concreteUnitWeightKnm3;
+  // The lecture's B4 carries a further 12.0 kN/m beside the slab's share
+  // (slide 31). It is entered, never assumed: a load nobody typed is a load
+  // nobody can check.
+  final w = self + areaFactorM * wAverageKnm2 + extraKNm;
+  final mEdge = w * spanM * spanM / 11;
+  final mInterior = w * spanM * spanM / 9;
+  final mDesign = mInterior > mEdge ? mInterior : mEdge;
+  final d = beamDepthMm - coverMm - barMm / 2;
+  if (d <= 0) return null;
+  final asMoment = flexureAs(
+    mDesign,
+    d,
+    0.67 * fcu / 1.5,
+    fy / 1.15,
+    b: beamWidthMm,
+  );
+  // No printed clause has been read for a beam's minimum steel yet, so the
+  // rule used is the app's own AS8 (beam_engine.dart): max(0.225 sqrt(fcu)/fy,
+  // 1.1/fy) b d. It is marked PRACTICE on the sheet, not attributed to a
+  // clause, and the lecture's 1.1/fy b d (slide 30) sits beside it.
+  final asMinCode =
+      math.max(0.225 * math.sqrt(fcu) / fy, 1.1 / fy) * beamWidthMm * d;
+  final asMinLecture = 1.1 / fy * beamWidthMm * d;
+  var as = asMoment.isFinite ? asMoment : 0.0;
+  var minGoverns = false;
+  if (asMinCode > as) {
+    as = asMinCode;
+    minGoverns = true;
+  }
+  if (asMinLecture > as) {
+    as = asMinLecture;
+    minGoverns = true;
+  }
+  return PerimeterBeamDesign(
+    selfWeightKNm: self,
+    extraKNm: extraKNm,
+    lineLoadKNm: w,
+    momentEdgeKNm: mEdge,
+    momentInteriorKNm: mInterior,
+    designMomentKNm: mDesign,
+    asMm2: as,
+    asFromMomentMm2: asMoment,
+    asMinMm2: asMinLecture,
+    asMinCodeMm2: asMinCode,
+    governedByMinimum: minGoverns,
+    bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
+    basis:
+        'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
+        '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '
+        '6-2-4 p.6-16 prints no coefficient for a perimeter beam.',
+  );
+}
+
+/// The hanger steel where a beam crosses another, in mm2.
+///
+/// The lecture's 0.1 to 0.2 of the crossing beam's steel (slide 19). The code
+/// prints no such fraction for this system: 6-2-4 p.6-16 stops at the grid.
+/// Marked PRACTICE, and the screen carries that word.
+({double low, double high, String basis}) hangerSteelFor(double asMm2) => (
+  low: 0.1 * asMm2,
+  high: 0.2 * asMm2,
+  basis:
+      'PRACTICE | lecture 2 slide 19: hangers = (0.1 to 0.2) As of the '
+      'crossing beam. Not printed in 6-2-4 p.6-16.',
+);
+
+/// The diameter the bars of [asMm2] would be, from the same list [barsFor]
+/// prints, so the depth is computed for the bar the sheet names.
+///
+/// Null when the steel, the width or the cover is not a number a bar can be
+/// chosen from. A diameter invented here would be a size on the sheet that no
+/// steel asked for, so there is no fallback: the caller reports the input.
+double? barDiameterFor(
+  double asMm2, {
+  required double widthMm,
+  required double coverMm,
+  double linkMm = 8,
+}) {
+  if (asMm2.isNaN ||
+      asMm2.isInfinite ||
+      asMm2 <= 0 ||
+      widthMm.isNaN ||
+      widthMm.isInfinite ||
+      widthMm <= 0 ||
+      coverMm.isNaN ||
+      coverMm.isInfinite) {
+    return null;
+  }
+  const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
+  const clearBetween = 25.0;
+  for (final dia in diameters) {
+    final area = math.pi * dia * dia / 4;
+    final count = (asMm2 / area).ceil();
+    final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
+    final perLayer = (usable / (dia + clearBetween)).floor();
+    if (perLayer < 1) continue;
+    if ((count / perLayer).ceil() <= 2) return dia;
+  }
+  return diameters.last;
+}
+
+/// The shares by Dr Shaker El-Beheiry's table (p.178, lecture 2 slide 45).
+///
+/// The reference order the engineer set is the code first, then Dr Shaker,
+/// then Dr Yasser: 6-2-4 p.6-16 prints no coefficients, so the table is the
+/// next reference in that order and it is the default. The three printed rows
+/// are r = 1.05, 1.20 and 1.37; between them the value is interpolated
+/// linearly and the basis says so. Outside 1.05 to 1.37 there is no value:
+/// extrapolating past the printed rows is a guess, so the call returns a
+/// refusal that names the range.
+///
+/// alpha and beta here are **not shares**: each multiplies W_av for the beams
+/// of its direction, so they do not add to one (0.45 + 0.25 at r = 1.20).
+({PanelledShares? shares, String? refusal}) panelledSharesTable({
+  required double longSpanM,
+  required double shortSpanM,
+}) {
+  if (longSpanM <= 0 || shortSpanM <= 0) {
+    return (shares: null, refusal: 'a span is missing');
+  }
+  final r = longSpanM / shortSpanM;
+  const rows = [(1.05, 0.35, 0.35), (1.20, 0.45, 0.25), (1.37, 0.54, 0.19)];
+  if (r < rows.first.$1 || r > rows.last.$1) {
+    return (
+      shares: null,
+      refusal:
+          'r = ${r.toStringAsFixed(2)} is outside the table\'s range '
+          '(1.05 to 1.37): enter a ratio the table prints',
+    );
+  }
+  for (var i = 0; i < rows.length - 1; i++) {
+    final lo = rows[i];
+    final hi = rows[i + 1];
+    if (r >= lo.$1 && r <= hi.$1) {
+      final t = (r - lo.$1) / (hi.$1 - lo.$1);
+      final alpha = lo.$2 + t * (hi.$2 - lo.$2);
+      final beta = lo.$3 + t * (hi.$3 - lo.$3);
+      final exact = r == lo.$1 || r == hi.$1;
+      return (
+        shares: PanelledShares(
+          spanRatio: r,
+          alpha: alpha,
+          beta: beta,
+          basis:
+              'PRACTICE | Dr Shaker El-Beheiry p.178 (lecture 2 slide 45): '
+              'alpha and beta multiply W_av, they are not shares and do not '
+              'add to one. '
+              '${exact ? "The printed row r = ${r.toStringAsFixed(2)}." : "Interpolated linearly between r = ${lo.$1.toStringAsFixed(2)} and r = ${hi.$1.toStringAsFixed(2)}."}',
+        ),
+        refusal: null,
+      );
+    }
+  }
+  return (shares: null, refusal: 'r is outside the table');
+}

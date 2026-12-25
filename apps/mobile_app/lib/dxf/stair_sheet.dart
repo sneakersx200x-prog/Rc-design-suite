@@ -210,7 +210,7 @@ void _views(
   // band of white. These cover 75.4%, and the cells whose scale is off the
   // preferred series say so beside the scale.
   const sideScale = 34.0, planScale = 35.0, sectionScale = 15.0;
-  const elevScale = 17.0;
+  const elevPreferred = 17.0;
   final g = gap * mm;
   final sideCellW = cellW(sheets.side, sideScale);
   final planCellW = cellW(sheets.plan, planScale);
@@ -224,8 +224,23 @@ void _views(
     cellH(sheets.section, sectionScale),
   );
   final row1H = drawingsH - g - row2H;
-  final colA = math.max(sideCellW, planCellW + g + sectCellW);
+  // The 1:5 detail of one step: the only cell on this sheet at a scale that
+  // makes a 20 mm cover readable. It goes beside the cross section in the foot
+  // row, and the row's column takes the extra width.
+  const detailScale = 5.0;
+  final detailCellW = cellW(sheets.detail, detailScale);
+  final colA = math.max(sideCellW, planCellW + g + sectCellW + g + detailCellW);
   final colB = totalW - colA - g;
+  // The elevation fills the column the row above leaves, and its scale is the
+  // smallest one that fits that column: the cell is the drawing's own width at
+  // its scale, and at 1:17 it was 14029 units wide in a column of 8208 - so the
+  // sheet printed the elevation 58 mm past the paper's right edge, off an A3,
+  // on a sheet that goes to a contractor. The scale steps up until the cell is
+  // inside the column, and the cell prints the scale it was drawn at.
+  var elevScale = elevPreferred;
+  while (cellW(sheets.elevation, elevScale) > colB && elevScale < 200) {
+    elevScale += 1;
+  }
 
   final row1Y = footTop + row2H + g;
   final row2Y = footTop;
@@ -241,6 +256,14 @@ void _views(
           y: row1Y,
           w: colA,
           h: row1H,
+        ),
+        (
+          view: sheets.detail,
+          scale: detailScale,
+          x: area.x0 + planCellW + g + sectCellW + g,
+          y: row2Y,
+          w: detailCellW,
+          h: row2H,
         ),
         (
           view: sheets.elevation,
@@ -460,6 +483,10 @@ String _comfortText(StairSpaceResult space) {
     take(a.from);
     take(a.to);
   }
+  for (final c in view.circles) {
+    take(SheetPoint(c.centre.x - c.diaMm / 2, c.centre.y - c.diaMm / 2));
+    take(SheetPoint(c.centre.x + c.diaMm / 2, c.centre.y + c.diaMm / 2));
+  }
   if (!minX.isFinite) return (w: 1, h: 1);
   return (w: math.max(maxX - minX, 1), h: math.max(maxY - minY, 1));
 }
@@ -520,6 +547,10 @@ void _viewGeometry(
     take(a.from);
     take(a.to);
   }
+  for (final c in view.circles) {
+    take(SheetPoint(c.centre.x - c.diaMm / 2, c.centre.y - c.diaMm / 2));
+    take(SheetPoint(c.centre.x + c.diaMm / 2, c.centre.y + c.diaMm / 2));
+  }
   if (!minX.isFinite) {
     minX = 0;
     maxX = 1;
@@ -566,6 +597,16 @@ void _viewGeometry(
       lineType: s.dashed ? 'DASHED' : null,
     );
     lines.add((x1: at(s.a).x, y1: at(s.a).y, x2: at(s.b).x, y2: at(s.b).y));
+  }
+  // A bar cut across its axis is a CIRCLE entity at its own diameter, so the
+  // file a shop opens has the bar and not a dash where the bar is.
+  for (final c in view.circles) {
+    doc.circle(
+      at(c.centre).x,
+      at(c.centre).y,
+      math.max(0.05, c.diaMm / 2 * fit),
+      layer: _layer(c.layer),
+    );
   }
 
   // The dimensions: the measured line, offset to the side the view asked for,
@@ -1191,10 +1232,20 @@ void _flightSection(
   final pad = sheet.smallMm * 2.2;
   // The title line owns the top of the cell; the drawing gets what is under it.
   final bandH = h - sheet.smallMm * 7;
-  final room = math.min((w - 2 * pad) / geoW, (bandH - pad) / geoH);
+  // The two dimensions sit outside the geometry, in sheet millimetres: the
+  // riser 6 mm to its left and the going 4 mm under it. Reserving that in the
+  // extent is what keeps them inside the cell - and inside the paper, because
+  // this cell sits over the sheet's foot band, so a dimension hung below the
+  // drawing landed on the BAR MARKS heading.
+  final dimAllowW = sheet.smallMm * 8.0;
+  final dimAllowH = sheet.smallMm * 6.0;
+  final room = math.min(
+    (w - 2 * pad - dimAllowW) / geoW,
+    (bandH - pad - dimAllowH) / geoH,
+  );
   final fit = fixedScale == null ? room : math.min(fixedScale, room);
-  final ox = x + pad + ((w - 2 * pad) - geoW * fit) / 2;
-  final oy = y + pad + ((bandH - pad) - geoH * fit) / 2;
+  final ox = x + pad + dimAllowW + ((w - 2 * pad - dimAllowW) - geoW * fit) / 2;
+  final oy = y + pad + dimAllowH + ((bandH - pad - dimAllowH) - geoH * fit) / 2;
 
   DxfPoint at(double xm, double ym) => DxfPoint(ox + xm * fit, oy + ym * fit);
   void line(

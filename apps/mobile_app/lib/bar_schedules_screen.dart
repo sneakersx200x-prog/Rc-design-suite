@@ -9,6 +9,7 @@
 // simply absent reads as an oversight; one that says why reads as the truth.
 import 'package:material_ui/material_ui.dart';
 
+import 'design/sheet_body_scaffold.dart';
 import 'app_state.dart';
 import 'bar_schedule.dart';
 import 'bar_schedules.dart';
@@ -29,7 +30,6 @@ import 'slab_engine.dart';
 import 'slab_panel_continuity.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
-import 'walls_screen.dart';
 import 'walls_store.dart';
 import 'torsion_input.dart';
 
@@ -156,23 +156,11 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   @override
   Widget build(BuildContext context) {
     final set = _set;
-    return Scaffold(
-      backgroundColor: context.palette.ground,
-      appBar: AppBar(
-        backgroundColor: context.palette.ground,
-        elevation: 0,
-        toolbarHeight: 60,
-        foregroundColor: context.palette.ink,
-        title: Text(
-          tr('Bar schedules'),
-          style: const TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    return SheetBodyScaffold(
+      title: tr('Bar schedules'),
+      subtitle: tr('SCHEDULES / BARS'),
+      // The table counts bars; it grades nothing, and while it counts there is
+      // no number to put a word on.
       body: set == null
           ? Center(
               child: Text(
@@ -580,9 +568,17 @@ List<ElementSchedule> scheduleElementsForTest() =>
 /// fixture. A project with no cap and no combined footing set has no sample
 /// half at all, so the test that reads these must give it one - the name says
 /// where the emptiness would come from.
-@visibleForTesting
-List<ElementSchedule> buildingElementsFromProject() =>
+/// Every element schedule the open project carries.
+///
+/// The dashboard's quantities read this: one list, built by the page's own
+/// code, so a quantity on the dashboard and the row on the schedule cannot
+/// disagree. It is public because it is a screen's data, not a test fixture.
+List<ElementSchedule> elementsFromProject() =>
     _buildScheduleSet(null, null).building;
+
+/// The same list, kept for the tests that hold the two halves apart.
+@visibleForTesting
+List<ElementSchedule> buildingElementsFromProject() => elementsFromProject();
 
 @visibleForTesting
 List<ElementSchedule> sampleElementsFromProject() =>
@@ -789,7 +785,14 @@ _ScheduleSet _buildScheduleSet(
     // A panel the engine will not design has no schedule row: a row of numbers
     // for a panel with no thickness or no effective depth is worse than no row.
     if (design == null) continue;
-    slabs.add(slabElementSchedule(design, code: p.id));
+    slabs.add(
+      slabElementSchedule(
+        design,
+        code: p.id,
+        coverMm: covers.covers.slabMm,
+        nominalMaxAggMm: projectAggregateMm(),
+      ),
+    );
   }
 
   final beams = <ElementSchedule>[];
@@ -814,6 +817,7 @@ _ScheduleSet _buildScheduleSet(
         line,
         lineDesign,
         torsion: torsionForLine(lineDesign: lineDesign, line: line, input: tIn),
+        nominalMaxAggMm: projectAggregateMm(),
       ),
     );
   }
@@ -823,7 +827,15 @@ _ScheduleSet _buildScheduleSet(
     model,
     config: ColumnsConfig(fcu: fcu, fy: fy),
   ).design.groups) {
-    columns.add(columnElementSchedule(g));
+    columns.add(
+      columnElementSchedule(
+        g,
+        fcu: materialsFromAppState().fcu,
+        fy: materialsFromAppState().fy,
+        coverMm: covers.covers.columnMm,
+        nominalMaxAggMm: projectAggregateMm(),
+      ),
+    );
   }
 
   // The footings are the model's own: one per active column location, from
@@ -851,7 +863,13 @@ _ScheduleSet _buildScheduleSet(
     footings.add(noFootingsInModelSchedule());
   } else {
     for (final f in footingDesign.results) {
-      footings.add(footingElementSchedule(footingDesign.config, f));
+      footings.add(
+        footingElementSchedule(
+          footingDesign.config,
+          f,
+          nominalMaxAggMm: projectAggregateMm(),
+        ),
+      );
     }
   }
 
@@ -879,7 +897,7 @@ _ScheduleSet _buildScheduleSet(
     if (wallInputs == null)
       noWallsInProjectSchedule()
     else
-      for (final w in designWalls(wallInputs, demoWallConfig))
+      for (final w in designWalls(wallInputs, wallConfigFromAppState()))
         wallElementSchedule(w),
   ];
 

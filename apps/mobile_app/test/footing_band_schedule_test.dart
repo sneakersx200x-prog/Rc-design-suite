@@ -32,7 +32,11 @@ void main() {
       lessThan(0.999),
       reason: 'the case must be non-square for this test to mean anything',
     );
-    final schedule = footingElementSchedule(_configOf(_nonSquare()), f);
+    final schedule = footingElementSchedule(
+      _configOf(_nonSquare()),
+      f,
+      nominalMaxAggMm: 20,
+    );
     final b = schedule.rows.firstWhere((r) => r.mark.endsWith('-Bm'));
     expect(b.role, contains('central band'));
     expect(b.rule, contains('6-59'));
@@ -176,7 +180,11 @@ void main() {
     final square = sampleFootings().results;
     expect(square, isNotEmpty);
     for (final f in square) {
-      final s = footingElementSchedule(_configOf(sampleFootings()), f);
+      final s = footingElementSchedule(
+        _configOf(sampleFootings()),
+        f,
+        nominalMaxAggMm: 20,
+      );
       expect(
         s.rows.where((r) => r.mark.endsWith('m')),
         isEmpty,
@@ -191,7 +199,11 @@ void main() {
     // value`; it now returns the same refusal the engine gives, naming what is
     // missing. A guard nobody tests is the same defect wearing a coat.
     final f = bandFootings().results.first;
-    final s = footingElementSchedule(const FootingsConfig(qAllow: 200), f);
+    final s = footingElementSchedule(
+      const FootingsConfig(qAllow: 200),
+      f,
+      nominalMaxAggMm: 20,
+    );
     expect(s.rows, isNotEmpty);
     expect(s.rows.single.cannotCount, contains('f_cu'));
     expect(s.rows.single.cannotCount, contains('f_y'));

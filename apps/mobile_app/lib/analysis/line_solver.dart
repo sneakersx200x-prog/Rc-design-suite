@@ -113,6 +113,24 @@ class UniformLoad extends MemberLoad {
   final double kNPerM;
 }
 
+/// A load that varies linearly along the member, kN/m, positive downward: the
+/// triangular load a slab or a soil pressure puts on a beam. [kNPerMStart] and
+/// [kNPerMEnd] are the intensities at [fromM] and [toM].
+class TriangularLoad extends MemberLoad {
+  const TriangularLoad({
+    required super.member,
+    required this.fromM,
+    required this.toM,
+    required this.kNPerMStart,
+    required this.kNPerMEnd,
+  });
+  @override
+  final double fromM;
+  @override
+  final double toM;
+  final double kNPerMStart, kNPerMEnd;
+}
+
 /// A concentrated moment at [atM] from the member's i end, kN.m, positive
 /// counter-clockwise.
 class PointMoment extends MemberLoad {
@@ -247,6 +265,22 @@ class LineSolution {
             final w = load.kNPerM, c = b - a;
             loadY -= w * c;
             loadM += w * c * (x - (a + b) / 2);
+          }
+        case TriangularLoad():
+          final a = math.max(0.0, load.fromM), b = math.min(x, load.toM);
+          if (b > a) {
+            final q0 = load.kNPerMStart, q1 = load.kNPerMEnd;
+            final width = load.toM - load.fromM;
+            final qa =
+                q0 + (q1 - q0) * (width == 0 ? 0 : (a - load.fromM) / width);
+            final qb =
+                q0 + (q1 - q0) * (width == 0 ? 0 : (b - load.fromM) / width);
+            final c = b - a;
+            final total = (qa + qb) / 2 * c;
+            // The centroid of a trapezoid, measured from its own left end.
+            final centroid = c * (qa + 2 * qb) / (3 * (qa + qb));
+            loadY -= total;
+            loadM += total * (x - (a + centroid));
           }
         case PointMoment():
           if (load.atM <= x) loadM -= load.kNm;
@@ -422,6 +456,52 @@ LineSolution solveLineModel(LineModel model) {
           v[2] -= w * iN2(a0, a1);
           v[4] -= w * iN3(a0, a1);
           v[5] -= w * iN4(a0, a1);
+        case TriangularLoad():
+          // A linearly varying load is exact in the element's own shape
+          // functions: the integrals of N2 and N4 against a linear intensity
+          // are the standard trapezoid result. Over the whole element they are
+          // the textbook ones; over part of it, the same integrals between the
+          // load's own ends.
+          final a = load.fromM.clamp(0.0, l);
+          final b = load.toM.clamp(0.0, l);
+          if (b > a) {
+            final q0 = load.kNPerMStart, q1 = load.kNPerMEnd;
+            // Integrate q(x) N_i(x) over [a, b] by Gauss-Legendre, two points
+            // per half: exact for a cubic integrand, which q(x) N(x) is.
+            double integ(double Function(double) f) {
+              final mid = (a + b) / 2, half = (b - a) / 2;
+              const g = 0.5773502691896257;
+              return half * (f(mid - half * g) + f(mid + half * g));
+            }
+
+            double q(double x) =>
+                q0 + (q1 - q0) * (b - a == 0 ? 0 : (x - a) / (b - a));
+            // Hermite shape functions for a two-node beam element.
+            double n2(double x) {
+              final u = x / l;
+              return 1 - 3 * u * u + 2 * u * u * u;
+            }
+
+            double n3(double x) {
+              final u = x / l;
+              return l * (u - 2 * u * u + u * u * u);
+            }
+
+            double n5(double x) {
+              final u = x / l;
+              return 3 * u * u - 2 * u * u * u;
+            }
+
+            double n6(double x) {
+              final u = x / l;
+              return l * (-u * u + u * u * u);
+            }
+
+            v[1] -= integ((x) => q(x) * n2(x));
+            v[2] -= integ((x) => q(x) * n3(x));
+            v[4] -= integ((x) => q(x) * n5(x));
+            v[5] -= integ((x) => q(x) * n6(x));
+          }
         case PointMoment():
           final a = load.atM.clamp(0.0, l), u = a / l;
           // dN/dx
@@ -429,10 +509,15 @@ LineSolution solveLineModel(LineModel model) {
           final d2 = 1 - 4 * u + 3 * u * u;
           final d3 = (6 * u - 6 * u * u) / l;
           final d4 = -2 * u + 3 * u * u;
-          v[1] += load.kNm * d1;
-          v[2] += load.kNm * d2;
-          v[4] += load.kNm * d3;
-          v[5] += load.kNm * d4;
+          // A moment is positive counter-clockwise, which is the convention the
+          // section forces are read with below: the load vector takes it with
+          // the opposite sign, and the two then agree. They did not, and a
+          // +130 kN.m moment produced reactions that balanced -130 and a
+          // diagram that ended at 260 instead of at the support's zero.
+          v[1] -= load.kNm * d1;
+          v[2] -= load.kNm * d2;
+          v[4] -= load.kNm * d3;
+          v[5] -= load.kNm * d4;
       }
     }
     return v;
@@ -610,11 +695,43 @@ LineSolution solveLineModel(LineModel model) {
     final aPts = <DiagramPoint>[],
         qPts = <DiagramPoint>[],
         mPts = <DiagramPoint>[];
-    for (final x2 in sorted) {
-      final s0 = partial.at(m, x2);
-      aPts.add(DiagramPoint(x2, s0.axialKN));
-      qPts.add(DiagramPoint(x2, s0.shearKN));
-      mPts.add(DiagramPoint(x2, s0.momentKNm));
+    // A diagram is not continuous at a point load or a point moment: the shear
+    // steps by the load, and the moment steps by the applied moment. One
+    // sample per breakpoint reads a single side of that step, and the polyline
+    // then draws a slope where the structure has a jump - a 130 kN.m moment
+    // read as an 82.9 rise across its own position, which is neither the jump
+    // nor the value on either side of it.
+    //
+    // So both limits are taken at every breakpoint, and both are written at the
+    // breakpoint's own position: the jump becomes a vertical line and the two
+    // values are the section's values immediately before and after it.
+    final eps = l * 1e-9;
+    for (var i = 0; i < sorted.length; i++) {
+      final x2 = sorted[i];
+      final probes = <double>[
+        if (i > 0 && i + 1 < sorted.length) x2 - eps,
+        if (i > 0 && i + 1 < sorted.length) x2 + eps,
+        if (i == 0 || i + 1 == sorted.length) x2,
+      ];
+      final values = <SectionForces>[];
+      var last = double.nan;
+      for (final probe in probes) {
+        if (probe == last) continue;
+        last = probe;
+        values.add(partial.at(m, probe));
+      }
+      // Two limits that are the same value are one point, not two: a diagram
+      // that is continuous here must not print its label twice.
+      final jumped =
+          values.length == 2 &&
+          ((values[0].shearKN - values[1].shearKN).abs() > 1e-9 ||
+              (values[0].momentKNm - values[1].momentKNm).abs() > 1e-9 ||
+              (values[0].axialKN - values[1].axialKN).abs() > 1e-9);
+      for (final s0 in jumped ? values : [values.last]) {
+        aPts.add(DiagramPoint(x2, s0.axialKN));
+        qPts.add(DiagramPoint(x2, s0.shearKN));
+        mPts.add(DiagramPoint(x2, s0.momentKNm));
+      }
     }
     // Zero-shear points inside a segment: where the moment is extreme.
     for (var s2 = 0; s2 + 1 < sorted.length; s2++) {
@@ -632,12 +749,20 @@ LineSolution solveLineModel(LineModel model) {
       qPts.add(DiagramPoint(xz, sz.shearKN));
       mPts.add(DiagramPoint(xz, sz.momentKNm));
     }
-    axial.add(MemberDiagram(points: aPts, extremes: const []));
+    axial.add(
+      MemberDiagram(points: _dedupe(_sorted(aPts)), extremes: const []),
+    );
     shear.add(
-      MemberDiagram(points: _sorted(qPts), extremes: _extremeIndexes(qPts)),
+      MemberDiagram(
+        points: _dedupe(_sorted(qPts)),
+        extremes: _extremeIndexes(qPts),
+      ),
     );
     moment.add(
-      MemberDiagram(points: _sorted(mPts), extremes: _extremeIndexes(mPts)),
+      MemberDiagram(
+        points: _dedupe(_sorted(mPts)),
+        extremes: _extremeIndexes(mPts),
+      ),
     );
   }
 
@@ -652,8 +777,31 @@ LineSolution solveLineModel(LineModel model) {
   );
 }
 
-List<DiagramPoint> _sorted(List<DiagramPoint> p) =>
-    p.toList()..sort((a, b) => a.atM.compareTo(b.atM));
+/// The points in position order, and where two share a position - the two
+/// limits of a jump - the one added first stays first. `List.sort` is not
+/// stable, and a swapped pair draws the jump backwards.
+List<DiagramPoint> _sorted(List<DiagramPoint> p) {
+  final order = List<int>.generate(p.length, (i) => i);
+  order.sort((a, b) {
+    final c = p[a].atM.compareTo(p[b].atM);
+    return c != 0 ? c : a.compareTo(b);
+  });
+  return [for (final i in order) p[i]];
+}
+
+/// The same position and the same value twice is one point: the zero-crossing
+/// search and the breakpoint can both land on it, and a diagram that draws the
+/// number twice reads as two different values.
+List<DiagramPoint> _dedupe(List<DiagramPoint> p) {
+  final out = <DiagramPoint>[];
+  for (final q in p) {
+    final seen = out.any(
+      (o) => (o.atM - q.atM).abs() < 1e-9 && (o.value - q.value).abs() < 1e-9,
+    );
+    if (!seen) out.add(q);
+  }
+  return out;
+}
 
 List<int> _extremeIndexes(List<DiagramPoint> p) {
   if (p.isEmpty) return const [];
@@ -777,6 +925,24 @@ InfluenceLine influenceAtSection(
 }) {
   final route = path ?? [member];
   final stops = _routeStops(model, route, samples, also: (member, atM));
+  // The section's own two faces. A unit load placed a hair either side of the
+  // section leaves the force constant all the way up to the section, so the
+  // ordinate read there is the exact face value - no sample spacing in it. It
+  // is what the peak is read from: a peak taken from the nearest sample is a
+  // peak short by up to one step.
+  final l = model.memberLength(member);
+  final eps = l * 1e-7;
+  final sectionChainage = _chainageOf(model, route, member, atM);
+  // Both faces are plotted at the section's own chainage - the offset is in the
+  // solve, not on the drawing - so the drawn jump sits exactly where the number
+  // says it does. The two are a hair apart only to keep their order.
+  if (atM - eps > 0) {
+    stops.add((member, sectionChainage - 1e-12, atM - eps));
+  }
+  if (atM + eps < l) {
+    stops.add((member, sectionChainage + 1e-12, atM + eps));
+  }
+  stops.sort((a, b) => a.$2.compareTo(b.$2));
   final values = <double>[];
   for (final stop in stops) {
     // An influence line is a property of the bare structure: the moving unit
@@ -816,6 +982,16 @@ InfluenceLine influenceOfReaction(
   return _line(route.first, 0, stops.map((e) => e.$2).toList(), values);
 }
 
+/// Where [atM] on [member] sits along [route].
+double _chainageOf(LineModel model, List<int> route, int member, double atM) {
+  var acc = 0.0;
+  for (final r in route) {
+    if (r == member) return acc + atM;
+    acc += model.memberLength(r);
+  }
+  return acc + atM;
+}
+
 /// (member, chainage along the path, offset on the member) for every sample.
 List<(int, double, double)> _routeStops(
   LineModel model,
@@ -839,6 +1015,14 @@ List<(int, double, double)> _routeStops(
   }
 
   final chainages = <double>{0.0, total};
+  // Every member end: the influence line is piecewise linear and only bends at
+  // a node or at the section, so the ends are the only places a peak can hide
+  // between samples.
+  var running = 0.0;
+  for (var i = 0; i + 1 < route.length; i++) {
+    running += lengths[i];
+    chainages.add(running);
+  }
   if (also != null) {
     final (m, at) = also;
     var acc = 0.0;
@@ -847,7 +1031,7 @@ List<(int, double, double)> _routeStops(
       acc += model.memberLength(r);
     }
   }
-  for (var i = 0; i <= samples; i++) {
+  for (var i = 0; i <= samples && samples > 0; i++) {
     chainages.add(total * i / samples);
   }
   for (final c in chainages.toList()..sort()) {

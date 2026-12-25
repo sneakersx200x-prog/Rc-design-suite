@@ -57,8 +57,12 @@ class ColumnDrawingPdfReport {
       ],
       flow: [
         pw.Text(
-          'Bars, links, section and cover are the section schedule\'s own row '
-          'for ${d.mark}. The bar mark on this drawing is the mark on that row.',
+          ReportShell.sayf(
+            lang,
+            "Bars, links, section and cover are the section schedule's own row "
+            'for {0}. The bar mark on this drawing is the mark on that row.',
+            [d.mark],
+          ),
           style: f.t(7.6, color: ReportShell.muted),
         ),
       ],
@@ -76,8 +80,9 @@ class ColumnDrawingPdfReport {
       ),
       note:
           'Dimension lines print the section in millimetres. The link is the '
-          'dashed line; the bars are the filled circles, each at the cover, the '
-          'link and half a bar from the face.',
+          'dashed line, hooked at 135 degrees; the bars are the filled circles, '
+          'each at the cover, the link and half a bar from the face, and the '
+          'four ringed circles are the corner bars.',
       documentTitle: 'Column drawing ${d.mark}',
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
@@ -165,18 +170,59 @@ class ColumnDrawingPdfReport {
       h - 2 * linkInset,
     );
 
-    // The bars.
+    // The link's hook, at 135 degrees. A link drawn as a closed rectangle reads
+    // as an open link, and the hook is the detail a bar bender works to: the
+    // leg runs along the face and then bends back into the core at 135, which is
+    // what a column link carries in a seismic frame.
+    final hookLen = math.max(7.0, 8 * d.linkDiaMm * scale);
+    final hx = left + w - linkInset;
+    final hy = top - linkInset;
+    canvas
+      ..setStrokeColor(DrawingPalette.links)
+      ..setLineWidth(DrawingPalette.strokeLinks)
+      ..moveTo(hx, hy)
+      ..lineTo(hx - hookLen, hy)
+      ..moveTo(hx - hookLen, hy)
+      ..lineTo(hx - hookLen + hookLen * 0.7071, hy - hookLen * 0.7071)
+      ..strokePath();
+
+    // The bars, each at its own diameter. The four corner bars carry a second
+    // ring: a 16 mm bar in the corner and a 16 mm bar in the face are the same
+    // bar to the schedule and not the same bar to the man fixing them, so the
+    // drawing says which is which without inventing a second mark.
     final r = d.barDiaMm / 2 * scale;
+    final xs = d.bars.map((b) => b.xMm).toList();
+    final ys = d.bars.map((b) => b.yMm).toList();
+    final minX = xs.reduce(math.min), maxX = xs.reduce(math.max);
+    final minY = ys.reduce(math.min), maxY = ys.reduce(math.max);
     for (final bar in d.bars) {
       final p = at(bar.xMm, bar.yMm);
+      final corner =
+          (bar.xMm == minX || bar.xMm == maxX) &&
+          (bar.yMm == minY || bar.yMm == maxY);
       canvas
         ..setFillColor(DrawingPalette.mainSteel)
         ..drawEllipse(p.x, p.y, r, r)
         ..fillPath();
+      if (corner) {
+        canvas
+          ..setStrokeColor(DrawingPalette.mainSteel)
+          ..setLineWidth(0.7)
+          ..drawEllipse(p.x, p.y, r * 2.2, r * 2.2)
+          ..strokePath();
+      }
     }
 
     final fs = 8.6 * labelScale;
     final small = 6.6 * labelScale;
+
+    // The ratio the section is printed at, beside it: "to scale" in a caption is
+    // not a scale, and a reader who wants to measure the drawing has to know
+    // what one millimetre of paper is.
+    final ratio = (1 / (scale * 0.3528)).round();
+    canvas
+      ..setFillColor(ReportShell.muted)
+      ..drawString(font, small, '1:$ratio', left, bottom - 34);
 
     // Extension lines: the dimension lines are tied to the section's own
     // corners, so a reader can see what each dimension measures.

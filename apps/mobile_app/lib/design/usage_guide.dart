@@ -24,13 +24,27 @@
 // becoming an English screen that quietly instructs in Arabic.
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import 'usage_guide_screen.dart';
 
 /// One step: a number, a name, and the line that says what to do.
 class UsageStep {
   const UsageStep(this.n, this.title, this.line);
   final String n, title, line;
+
+  /// The step in the screen's language. The number is a digit like any other,
+  /// so it moves with the language too: an Arabic-Indic numeral in an English
+  /// list is the same defect as an Arabic sentence in an English line.
+  UsageStep localized() =>
+      UsageStep(isArabic ? n : _latinDigits(n), tr(title), tr(line));
 }
+
+/// The same numeral in Latin digits, so a step number follows the language of
+/// the list it sits in.
+String _latinDigits(String s) => s.replaceAllMapped(
+  RegExp('[\u0660-\u0669]'),
+  (m) => '${m.group(0)!.codeUnitAt(0) - 0x0660}',
+);
 
 /// A screen's usage guide.
 class UsageGuide {
@@ -51,6 +65,17 @@ class UsageGuide {
 
   /// What the screen does not do, said before it is found out.
   final List<String> notes;
+
+  /// The guide in the screen's language. This is the one place the language is
+  /// chosen for a guide: the guides are const data, so they cannot call tr()
+  /// while they are built, and every surface that draws one draws this.
+  UsageGuide localized() => UsageGuide(
+    title: tr(title),
+    subtitle: tr(subtitle),
+    flow: tr(flow),
+    steps: [for (final s in steps) s.localized()],
+    notes: [for (final n in notes) tr(n)],
+  );
 }
 
 /// The row that opens the guide, written where a reader looks for content:
@@ -70,11 +95,12 @@ class UsageGuideButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final g = guide.localized();
     return IconButton(
-      tooltip: label ?? guide.title,
+      tooltip: label ?? g.title,
       icon: const Icon(Icons.menu_book_outlined, size: 20),
       onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => UsageGuideScreen(guide: guide)),
+        MaterialPageRoute<void>(builder: (_) => UsageGuideScreen(guide: g)),
       ),
     );
   }
@@ -91,6 +117,7 @@ class UsageGuideRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final g = guide.localized();
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurface.withValues(alpha: 0.62);
     return Material(
@@ -98,9 +125,7 @@ class UsageGuideRow extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => UsageGuideScreen(guide: guide),
-          ),
+          MaterialPageRoute<void>(builder: (_) => UsageGuideScreen(guide: g)),
         ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -114,7 +139,7 @@ class UsageGuideRow extends StatelessWidget {
               Icon(Icons.menu_book_outlined, size: 15, color: scheme.primary),
               const SizedBox(width: 8),
               Text(
-                label ?? guide.title,
+                label ?? g.title,
                 maxLines: 1,
                 style: TextStyle(
                   fontFamily: 'Manrope',
@@ -127,7 +152,7 @@ class UsageGuideRow extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  guide.flow,
+                  g.flow,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

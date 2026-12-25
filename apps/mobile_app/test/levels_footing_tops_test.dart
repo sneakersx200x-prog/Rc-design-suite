@@ -44,6 +44,7 @@ Future<void> scrollToFootingBlock(WidgetTester tester) async {
 
 void main() {
   setUp(() {
+    FootingsProject.resetShared();
     AppState.instance.startProjectIfNone('footing tops test');
     // The survey is entered: the levels are his datum now, and a project with
     // no benchmark has no levels to print.
@@ -94,6 +95,13 @@ void main() {
   testWidgets(
     'while every footing is the same thickness, one level serves them',
     (tester) async {
+      // The state this test needs is built here: one column size, so every
+      // footing comes out the same thickness. A test that borrowed that state
+      // from the test before it would pass or fail on the run order.
+      for (final c in FootingsProject.shared.columns) {
+        c.columnBMm = 500;
+        c.columnHMm = 500;
+      }
       final levels = AppState.instance.levels;
       final rows = AppState.instance.footingsForTable();
       expect(rows, isNotEmpty);

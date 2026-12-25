@@ -1,10 +1,12 @@
 // The allowable bearing pressure has no default.
 //
-// cl. 3-5-3-10, table (3-16), p.12 is the table of indicative bearing
-// pressures: a preliminary design table, refused by the number register, and
-// the origin of the 250 kPa every footing in this app used to be designed on.
-// So the config starts null, the engine designs nothing without it, and the
-// screen refuses with the reason rather than printing a number nobody entered.
+// No number is assumed: the allowable bearing pressure is read from the soil
+// report, and an indicative table is not a substitute for it. (The citation
+// here used to name cl. 3-5-3-10, table (3-16): the 2025 chapter-3 index has
+// 3-4 and 3-5-2 and no 3-5-3, so the number was wrong.) The 250 kPa every
+// footing in this app used to be designed on came from such a table. So the
+// config starts null, the engine designs nothing without it, and the screen
+// refuses with the reason rather than printing a number nobody entered.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
@@ -21,7 +23,7 @@ void main() {
   test('no allowable means no design, and a stated reason', () {
     final design = sampleFootings(const FootingsConfig());
     expect(design.results, isEmpty);
-    expect(design.refusal, contains('3-16'));
+    expect(design.refusal, contains('soil report'));
   });
 
   test('an entered allowable designs, and zero is not the same as absent', () {

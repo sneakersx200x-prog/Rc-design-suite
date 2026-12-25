@@ -4,6 +4,7 @@ import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_model.dart';
 
 import 'design_beam_weight.dart';
+import 'full_project_fixture.dart';
 
 // The tree, level by level, with every stage's total and the gap between the
 // first and the last.
@@ -17,6 +18,10 @@ import 'design_beam_weight.dart';
 // design_beam_weight.dart). On 24 Dec that depth moved from 500 mm to 700, and
 // a literal here would have gone stale by 281.25 kN over the five floors.
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   BuildingModel model() => BuildingModel(
     xSpans: const [5, 5, 5],
     ySpans: const [6, 6],

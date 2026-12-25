@@ -32,6 +32,18 @@ class Palette {
     required this.brightness,
   });
 
+  /// The colour that reads on [brand].
+  ///
+  /// brand is not one colour across the palettes: it is the ice white of the
+  /// dark sheet, the blue of the light one, the orange of the older palette.
+  /// A control that filled itself with brand and wrote in white was therefore
+  /// white on white in the dark sheet - the selected chip in the aggregate
+  /// table and in the frame views were invisible, not merely faint. One
+  /// question, asked of the colour itself, answers it for every palette.
+  Color get onBrand => brand.computeLuminance() > 0.5
+      ? const Color(0xFF0A0A09)
+      : const Color(0xFFFFFFFF);
+
   final Color background, surface, surfaceAlt, textPrimary, textSecondary;
   final Color brand, accent, border;
   final Color success, warning, error, info;
@@ -233,6 +245,7 @@ ThemeData buildAstructTheme(Brightness brightness) {
     canvasColor: p.surface,
     dividerColor: p.border,
     fontFamily: Type.ui,
+    fontFamilyFallback: const ['NotoSansArabic'],
     textTheme: TextTheme(
       displaySmall: Type.display(p),
       titleMedium: Type.title(p),

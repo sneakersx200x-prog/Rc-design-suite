@@ -527,8 +527,10 @@ class _Field extends StatelessWidget {
                 children: [
                   Text(
                     tr(spec.label),
-                    style: MTypeSheet.of(context).item
-                        .copyWith(fontFamily: 'Manrope'),
+                    style: MTypeSheet.of(context).item.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
@@ -592,8 +594,10 @@ class _Field extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 6),
                 child: Text(
                   spec.unit,
-                  style: MTypeSheet.of(context).unit
-                      .copyWith(fontFamily: 'Manrope'),
+                  style: MTypeSheet.of(context).unit.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
                 ),
               ),
             ),
@@ -632,8 +636,10 @@ class _Outcome extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: MTypeSheet.of(context).item
-                        .copyWith(fontFamily: 'Manrope'),
+                    style: MTypeSheet.of(context).item.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -651,8 +657,10 @@ class _Outcome extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 6),
                     child: Text(
                       tr('kN/m²'),
-                      style: MTypeSheet.of(context).unit
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).unit.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                      ),
                     ),
                   ),
                 ),
@@ -777,7 +785,10 @@ class _WallField extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: MTypeSheet.of(context).item.copyWith(fontFamily: 'Manrope'),
+            style: MTypeSheet.of(context).item.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+            ),
           ),
         ),
         SizedBox(
@@ -787,7 +798,10 @@ class _WallField extends StatelessWidget {
             onChanged: onChanged,
             textAlign: TextAlign.right,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: MTypeSheet.of(context).value.copyWith(fontFamily: 'Manrope'),
+            style: MTypeSheet.of(context).value.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+            ),
             decoration: const InputDecoration(
               isDense: true,
               border: InputBorder.none,
@@ -799,7 +813,10 @@ class _WallField extends StatelessWidget {
           child: Text(
             unit,
             textAlign: TextAlign.end,
-            style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
+            style: MTypeSheet.of(context).unit.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+            ),
           ),
         ),
       ],

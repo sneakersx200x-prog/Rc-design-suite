@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/geotech_engine.dart';
+import 'package:astruct/app_settings.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/geotech_screen.dart';
 
@@ -92,6 +93,14 @@ Future<void> _pump(WidgetTester tester) async {
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The sheet is keyed now: these tests read its Arabic words, so they open it
+  // in Arabic the way the app does when he has picked Arabic. The stored
+  // setting is what a project load adopts, so both sides are set.
+  setUp(() {
+    AppSettings.instance.set('language', 'ar');
+    AppState.instance.setLanguage('ar');
+  });
   test('a sample hole says it is a sample, and his own does not', () {
     expect(_sample.isSample, isTrue);
     expect(_his.isSample, isFalse);

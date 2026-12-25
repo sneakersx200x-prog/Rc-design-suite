@@ -206,8 +206,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
             ),
             Text(
               ' mm',
-              style: MTypeSheet.of(context).unit
-                  .copyWith(fontFamily: 'Manrope'),
+              style: MTypeSheet.of(context).unit.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -218,8 +220,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       )
                     : tr('load {0} kN/m2, from the Loads screen')
                           .replaceAll('{0}', sym(_wu!.toStringAsFixed(2))),
-                style: MTypeSheet.of(context).meta
-                    .copyWith(fontFamily: 'Manrope'),
+                style: MTypeSheet.of(context).meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                ),
               ),
             ),
           ],
@@ -626,7 +630,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       continuity: c.shortSide,
     );
     if (!r.applicable) return ElementStatus.partial;
-    // The thickness verdict is the engine's own: cl. 6-2-1-2-2, L/30, L/35 or
+    // The thickness verdict is the engine's own: cl. 6-2-1-2-1, L/30, L/35 or
     // L/40 by support condition and never under 80 mm.
     if (!r.thicknessOk) return ElementStatus.review;
     return r.shearOk ? ElementStatus.working : ElementStatus.review;
@@ -1099,7 +1103,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       // of them: the row says tap for its checks, and a picture
                       // between two halves of the results breaks that reading.
                       const SizedBox(height: 10),
-                      SlabDrawing(design: tw),
+                      SlabDrawing(design: tw, coverMm: _values.cover),
                       const SizedBox(height: 8),
                       SlabPanel3D(design: tw, thicknessMm: thickness),
                       const SizedBox(height: 6),
@@ -1181,8 +1185,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
     'Thickness': SourceRef.entered('thickness'),
     // Read on printed p.6-4: item 1 lets the deflection calculation be skipped
     // against Table 4-10, item 2 is the floor in any case (L/30, L/35, L/40 on
-    // a one-way slab), item 3 the 80 and 120 mm. The app cited 6-2-1-2-2, which
-    // is the bending-moments clause on the same page.
+    // a one-way slab), item 3 the 80 and 120 mm. The app cited 6-2-1-2-2 here instead of 6-2-1-2-1.
     'Thickness required / adopted': SourceRef.code(
       '6-2-1-2-1 item 2',
       page: '6-4',

@@ -41,24 +41,23 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     // they are entered there is no edge to show: the screen names the missing
     // input instead of throwing on an empty list.
     if (chain.elements.isEmpty) {
-      return Scaffold(
-        backgroundColor: context.palette.ground,
-        appBar: AppBar(
-          backgroundColor: context.palette.ground,
-          elevation: 0,
-          foregroundColor: context.palette.ink,
-          title: Text(tr('Load chain')),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
+      return SheetScaffold(
+        title: tr('Load chain'),
+        subtitle: 'Slab to beam to column to soil',
+        // Nothing is computed on this branch, so it claims no state: a chip
+        // here would be a word about a number that does not exist.
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          Text(
             'The chain is not drawn: '
             '${AppState.instance.model.designLoadMissing ?? "the model has no elements"}. '
             'Enter the loads on the Loads screen and the chain builds itself '
             'from them.',
             style: TextStyle(color: context.palette.review, height: 1.5),
           ),
-        ),
+        ],
       );
     }
     final diff = chain.differenceKN;
@@ -771,6 +770,7 @@ class _OpeningsState extends State<_Openings> {
                 '${_list[i].areaM2.toStringAsFixed(2)} m2',
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
                   color: context.palette.inkSoft,
                 ),

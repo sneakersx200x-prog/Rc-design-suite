@@ -246,6 +246,10 @@ class StairDetail {
     required this.landingMm,
     required this.notes,
     required this.waistMm,
+    required this.designThicknessMm,
+    this.type = StairType.waistSlab,
+    this.toothNoseMm,
+    this.toothRiserMm,
     required this.coverMm,
     required this.barDiaMm,
     required this.clearanceMm,
@@ -298,6 +302,19 @@ class StairDetail {
   /// detailed with: the drawings read these rather than guessing them back out
   /// of an effective depth.
   final double waistMm, coverMm, barDiaMm;
+
+  /// What kind of section the flight is: a waist slab, or a saw-tooth whose
+  /// soffit falls to t2 at every riser. The drawings read it: a saw-tooth's
+  /// soffit is stepped, and a section drawn as one straight plate is a section
+  /// for a different stair.
+  final StairType type;
+
+  /// The saw-tooth's two thicknesses, and the average the section was designed
+  /// on. Null for a waist slab.
+  final double? toothNoseMm, toothRiserMm;
+
+  /// The thickness the section was designed on: the waist, or t_av.
+  final double designThicknessMm;
 
   /// The least clear height between a flight and the flight stacked over it,
   /// from the soffit above to the nosing line below. The building code asks
@@ -353,6 +370,7 @@ class StairDetail {
     landingMm: 0,
     notes: const [],
     waistMm: 0,
+    designThicknessMm: 0,
     coverMm: 0,
     barDiaMm: 0,
     clearanceMm: 0,
@@ -489,7 +507,7 @@ class StairDetailer {
     final supportMm = base.cantileverSupportMm;
     final available = supportMm ?? 0.0;
 
-    final asMain = _areaFor(base.barMm, d.spacingMm);
+    var asMain = _areaFor(base.barMm, d.spacingMm);
     final mainCount = (width / d.spacingMm).ceil() + 1;
     final marks = <StairBarMark>[];
     marks.add(
@@ -513,9 +531,9 @@ class StairDetailer {
             '${freeEndDrop.round()}',
       ),
     );
-    final asDist = d.distribution;
-    final distDia = 8.0;
-    final spacingDist = _spacingFor(distDia, asDist, capMm: 200);
+    var asDist = d.distribution;
+    var distDia = 8.0;
+    var spacingDist = _spacingFor(distDia, asDist, capMm: 200);
     marks.add(
       StairBarMark(
         mark: 'C2',
@@ -656,6 +674,7 @@ class StairDetailer {
       totalMassKg: marks.fold<double>(0, (a, m) => a + m.massKg),
       landingMm: 0,
       waistMm: worst.thicknessMm,
+      designThicknessMm: base.designThicknessMm,
       coverMm: base.coverMm,
       barDiaMm: base.barMm,
       clearanceMm: stackedClearance(flights, base, space),
@@ -686,6 +705,13 @@ class StairDetailer {
     final flights = _designFlights(spaceInput, base, space);
     final worst = flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b);
     final d = worst.design;
+    // A saw-tooth is not a waist slab with another weight rule: its soffit falls
+    // to t2 at every riser, so its section is t_av and its main steel is counted
+    // per step. Everything the two have in common - the geometry limits, the
+    // landing, the beam at the landing level, the anchorage, the drop - is
+    // computed once below and read by both.
+    final saw = base.isSawTooth;
+    final designT = base.designThicknessMm;
 
     // L_d for the main bar in tension, from the app's one development-length
     // module: deformed bar, straight end, no 300 mm of concrete under it. The
@@ -712,7 +738,7 @@ class StairDetailer {
       bendRadiusMm: bendRadius,
       bendProjectionMm: bendProjection,
       depthNeededMm: depthNeeded,
-      depthAvailableMm: base.thicknessMm,
+      depthAvailableMm: designT,
     );
 
     // The landing the bars run into: at least four goings by art. 100, and the
@@ -778,8 +804,8 @@ class StairDetailer {
     // The area the bar and the spacing actually give, not the area the design
     // asked for: a schedule that prints the required number as the provided one
     // is how a flight gets drawn with less steel than it was designed with.
-    final asMain = _areaFor(base.barMm, d.spacingMm);
-    final spacingMain = d.spacingMm;
+    var asMain = _areaFor(base.barMm, d.spacingMm);
+    var spacingMain = d.spacingMm;
     final flightWidth = base.flightWidthM * 1000;
     // Bars at no more than the design spacing across the whole width: a
     // floor() here leaves the last gap wider than the spacing the design asked
@@ -863,8 +889,8 @@ class StairDetailer {
     // keeps the drawing in step with the sheet he checks it against. It is
     // printed as engineering judgement, and it is at the top face because that
     // is where the moment is.
-    final asTop = math.max(asMain / 3, d.asMinPerMetreMm2);
-    final spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
+    var asTop = math.max(asMain / 3, d.asMinPerMetreMm2);
+    var spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
     final topCount = (flightWidth / spacingTop).ceil() + 1;
     // L/4 into the flight and L/4 into the landing, from the support face.
     final topLength = space.flightRunMm / 4 + landing / 4 + 2 * bendProjection;
@@ -887,9 +913,9 @@ class StairDetailer {
     );
 
     // ---- S3: distribution bars --------------------------------------------
-    final asDist = d.distribution;
-    final distDia = 8.0;
-    final spacingDist = _spacingFor(distDia, asDist, capMm: 200);
+    var asDist = d.distribution;
+    var distDia = 8.0;
+    var spacingDist = _spacingFor(distDia, asDist, capMm: 200);
     final distCount = (space.flightRunMm / spacingDist).ceil() + 1;
     marks.add(
       StairBarMark(
@@ -940,6 +966,35 @@ class StairDetailer {
       ),
     );
 
+    // A saw-tooth's steel, in the five marks the reference details it with
+    // (pp.184, 187). It replaces the waist slab's set rather than being added
+    // to it: two bars per step are not the waist slab's spacing, and a schedule
+    // that carries both sets is a schedule a bender cuts twice.
+    var sawChecks = <StairCheck>[];
+    if (saw) {
+      final steel = _sawToothSteel(
+        base: base,
+        space: space,
+        design: d,
+        ldMm: ld,
+        bendProjectionMm: bendProjection,
+        landingMm: landing,
+        landingDesign: landingDesign,
+        flightCount: flightCount,
+      );
+      marks
+        ..clear()
+        ..addAll(steel.marks);
+      asMain = steel.asMain;
+      spacingMain = steel.spacingMain;
+      asTop = steel.asTop;
+      spacingTop = steel.spacingTop;
+      asDist = steel.asDist;
+      distDia = steel.distDia;
+      spacingDist = steel.spacingDist;
+      sawChecks = steel.checks;
+    }
+
     // ---- The checks --------------------------------------------------------
     // ---- S5: the landing's own top steel over the flight edge --------------
     // The landing spans across the stair, so its edge where the flight frames
@@ -954,7 +1009,7 @@ class StairDetailer {
     final landingTopBars = (landing / spacingLandingTop).ceil() + 1;
     marks.add(
       StairBarMark(
-        mark: 'S5',
+        mark: saw ? 'T6' : 'S5',
         role: 'landing top over the flight edge',
         diameterMm: base.barMm,
         spacingMm: spacingLandingTop,
@@ -969,6 +1024,10 @@ class StairDetailer {
       ),
     );
 
+    // A saw-tooth has no nosing bar: its nosing is the concrete tooth itself,
+    // and the reference adds no secondary longitudinal steel to it (p.184). The
+    // landing's top steel over the flight edge is still needed, so it is
+    // carried in the saw-tooth's own schedule as T6.
     // ---- N1: the nosing bar, practice and nothing else ---------------------
     // A waist-slab stair's riser is concrete carried on the waist; no clause
     // asks for steel in it. What practice does is a small bar at each nosing to
@@ -978,20 +1037,21 @@ class StairDetailer {
     final nosingDia = 8.0;
     final nosingLength =
         space.treadMm + space.riserMm - 2 * base.coverMm + 2 * 50;
-    marks.add(
-      StairBarMark(
-        mark: 'N1',
-        role: 'nosing bar, one per step, practice — no clause',
-        diameterMm: nosingDia,
-        spacingMm: space.treadMm,
-        count: space.goingsPerFlightList.fold<int>(0, (a, b) => a + b),
-        cutLengthMm: nosingLength,
-        shape: 'nosing',
-        position: 'nosing',
-        areaPerMetre: 0,
-        source: 'practice — no clause: a bar at the nosing to hold the arris',
-      ),
-    );
+    if (!saw)
+      marks.add(
+        StairBarMark(
+          mark: 'N1',
+          role: 'nosing bar, one per step, practice — no clause',
+          diameterMm: nosingDia,
+          spacingMm: space.treadMm,
+          count: space.goingsPerFlightList.fold<int>(0, (a, b) => a + b),
+          cutLengthMm: nosingLength,
+          shape: 'nosing',
+          position: 'nosing',
+          areaPerMetre: 0,
+          source: 'practice — no clause: a bar at the nosing to hold the arris',
+        ),
+      );
 
     // The geometry limits, one check per rule, each printing the rule's own
     // source. Grouped into one line, three limits from two different places
@@ -1076,44 +1136,48 @@ class StairDetailer {
       'not more than',
     );
 
-    checks.add(
-      StairCheck(
-        name: 'Main steel provided against required',
-        passes: asMain + 1e-6 >= d.asRequired,
-        detail:
-            '${asMain.toStringAsFixed(0)} mm2/m provided, '
-            '${d.asRequired.toStringAsFixed(0)} mm2/m required',
-        source: '6-2-1-1-1 to 6-2-1-3',
-      ),
-    );
-    checks.add(
-      StairCheck(
-        name: 'Main bar spacing',
-        passes: spacingMain <= 200 + 1e-6,
-        detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
-        source: '6-2-1-3 item 4',
-      ),
-    );
-    checks.add(
-      StairCheck(
-        name: 'Hogging steel provided against required',
-        passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
-        detail:
-            '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
-            'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
-        source: '6-2-1-3 item 5, placed at the top face',
-      ),
-    );
-    checks.add(
-      StairCheck(
-        name: 'Distribution steel',
-        passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
-        detail:
-            '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
-            'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
-        source: '6-2-1-3 item 7',
-      ),
-    );
+    checks.addAll(sawChecks);
+    if (!saw) {
+      checks.add(
+        StairCheck(
+          name: 'Main steel provided against required',
+          passes: asMain + 1e-6 >= d.asRequired,
+          detail:
+              '${asMain.toStringAsFixed(0)} mm2/m provided, '
+              '${d.asRequired.toStringAsFixed(0)} mm2/m required',
+          source: '6-2-1-1-1 to 6-2-1-3',
+        ),
+      );
+      checks.add(
+        StairCheck(
+          name: 'Main bar spacing',
+          passes: spacingMain <= 200 + 1e-6,
+          detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
+          source: '6-2-1-3 item 4',
+        ),
+      );
+      checks.add(
+        StairCheck(
+          name: 'Hogging steel provided against required',
+          passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
+          detail:
+              '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
+              'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
+          source: '6-2-1-3 item 5, placed at the top face',
+        ),
+      );
+      checks.add(
+        StairCheck(
+          name: 'Distribution steel',
+          passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
+          detail:
+              '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
+              'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
+          source: '6-2-1-3 item 7',
+        ),
+      );
+    }
+
     checks.add(
       StairCheck(
         name: 'Clear height between stacked flights',
@@ -1283,7 +1347,8 @@ class StairDetailer {
         passes: crank.fits,
         detail:
             '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
-            'bend, ${base.thicknessMm.toStringAsFixed(0)} mm waist',
+            'bend, ${designT.toStringAsFixed(0)} mm '
+            '${saw ? 'section' : 'waist'}',
         source:
             'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
             '4 phi at a 240 grade, 8 phi from 25 mm',
@@ -1372,7 +1437,11 @@ class StairDetailer {
       availableMm: availableIntoSupport ?? 0,
       totalMassKg: total,
       landingMm: landing,
-      waistMm: flights.where((f) => f.isWorst).first.thicknessMm,
+      waistMm: designT,
+      designThicknessMm: base.designThicknessMm,
+      type: base.type,
+      toothNoseMm: base.toothNoseMm,
+      toothRiserMm: base.toothRiserMm,
       coverMm: base.coverMm,
       barDiaMm: base.barMm,
       clearanceMm: clearance,
@@ -1448,6 +1517,248 @@ class StairDetailer {
     return least;
   }
 
+  /// The steel a saw-tooth flight is built with, in its own five marks.
+  ///
+  /// The saw-tooth is not a waist slab with another weight rule. Its soffit
+  /// falls to t2 at every riser, so its section is t_av = (t1 + t2) / 2, its
+  /// main steel is counted per step rather than per metre, and every riser gets
+  /// a pair of hangers holding the tooth. ECP 203-2025 has no stair clause at
+  /// all: the areas come from the slab clauses the app designs the flight with,
+  /// the counts and the 5 phi 8/m distribution come from the reference (pp.184,
+  /// 187), and each row below says which of the two it is.
+  static ({
+    List<StairBarMark> marks,
+    double asMain,
+    double spacingMain,
+    double asTop,
+    double spacingTop,
+    double asDist,
+    double distDia,
+    double spacingDist,
+    List<StairCheck> checks,
+  })
+  _sawToothSteel({
+    required StairInput base,
+    required StairSpaceResult space,
+    required StairResult design,
+    required double ldMm,
+    required double bendProjectionMm,
+    required double landingMm,
+    required StairResult landingDesign,
+    required int flightCount,
+  }) {
+    final marks = <StairBarMark>[];
+    final checks = <StairCheck>[];
+    final designT = base.designThicknessMm;
+    final goingM = space.treadMm / 1000;
+    final barArea = math.pi * base.barMm * base.barMm / 4;
+    final flightWidth = base.flightWidthM * 1000;
+    final theta = math.atan2(space.riserMm, space.treadMm);
+    final inclined = space.flightRunMm / math.cos(theta);
+    final leg = math.min(ldMm, landingMm);
+
+    // ---- T1: the main bars, two per step ---------------------------------
+    // The reference counts two bars for every step, spread over the going, so
+    // the spacing is half a going. The area that gives is compared against the
+    // per-step area the engine computed for the same moment - one strip of one
+    // going wide - so the count and the design judge the same strip.
+    final asMain = 2 * barArea / goingM;
+    final spacingMain = space.treadMm / 2;
+    final mainCount = (flightWidth / spacingMain).ceil() + 1;
+    final t1Length = leg + inclined + leg + 2 * bendProjectionMm;
+    marks.add(
+      StairBarMark(
+        mark: 'T1',
+        role: 'main bars, two per step, along the slope, into both landings',
+        diameterMm: base.barMm,
+        spacingMm: spacingMain,
+        count: mainCount * flightCount,
+        cutLengthMm: t1Length,
+        shape: 'two cranks',
+        position: 'bottom',
+        areaPerMetre: asMain,
+        source:
+            'two bars per step, reference p.184; the area is the per-step '
+            'moment of 6-2-1-1-1 to 6-2-1-3; L_d Eq 4-66 (4-50)',
+        lengthBreakdown:
+            '${leg.round()} + ${inclined.round()} + ${leg.round()} + '
+            '2 x ${bendProjectionMm.toStringAsFixed(1)} = '
+            '${t1Length.toStringAsFixed(1)}',
+      ),
+    );
+
+    // ---- T2: top steel over each support ---------------------------------
+    final asTop = math.max(asMain / 3, design.asMinPerMetreMm2);
+    final spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
+    final topCount = (flightWidth / spacingTop).ceil() + 1;
+    final topLength =
+        space.flightRunMm / 4 + landingMm / 4 + 2 * bendProjectionMm;
+    marks.add(
+      StairBarMark(
+        mark: 'T2',
+        role: 'top over the support, both ends',
+        diameterMm: base.barMm,
+        spacingMm: spacingTop,
+        count: topCount * 2 * flightCount,
+        cutLengthMm: topLength,
+        shape: 'straight',
+        position: 'top',
+        areaPerMetre: _areaFor(base.barMm, spacingTop),
+        source:
+            'As/3 at the top face: engineering judgement for partial restraint, '
+            'not a clause; L/4 each side, practice',
+      ),
+    );
+
+    // ---- T3: distribution, across the flight ------------------------------
+    // 5 phi 8 a metre is the reference's rule and it is a practice number: the
+    // code's minimum for the section is 0.0015 b t_av, which passes it once t_av
+    // is over 168 mm. Both are printed and the greater is used.
+    final fivePhiEight = 5 * math.pi * 8 * 8 / 4;
+    final codeMin = 0.0015 * 1000 * designT;
+    final asDist = math.max(fivePhiEight, codeMin);
+    const distDia = 8.0;
+    final spacingDist = _spacingFor(distDia, asDist, capMm: 200);
+    final distCount = (space.flightRunMm / spacingDist).ceil() + 1;
+    marks.add(
+      StairBarMark(
+        mark: 'T3',
+        role: 'distribution, across the flight',
+        diameterMm: distDia,
+        spacingMm: spacingDist,
+        count: distCount * flightCount,
+        cutLengthMm: flightWidth,
+        shape: 'distribution',
+        position: 'bottom',
+        areaPerMetre: _areaFor(distDia, spacingDist),
+        source:
+            '5 phi 8 per metre, reference p.184 (practice); the greater of it '
+            'and 0.0015 b t, 6-2-1-2-3',
+      ),
+    );
+
+    // ---- T4: the hangers, two at every riser ------------------------------
+    // The tooth hangs from the bar over it: without a hanger the riser face is
+    // held by nothing but the concrete's own bond.
+    const hangerDia = 10.0;
+    final hangerArea = 2 * math.pi * hangerDia * hangerDia / 4;
+    final hangerLength = designT - 2 * base.coverMm;
+    marks.add(
+      StairBarMark(
+        mark: 'T4',
+        role: 'hanger at each riser, two per step',
+        diameterMm: hangerDia,
+        spacingMm: space.treadMm,
+        count: 2 * space.risersTotal,
+        cutLengthMm: hangerLength,
+        shape: 'hanger',
+        position: 'bottom',
+        areaPerMetre: hangerArea / goingM,
+        source: '2 phi 10 per step, reference p.187 (practice)',
+      ),
+    );
+
+    // ---- T5: the landing's own bars ---------------------------------------
+    final spacingLanding = _spacingFor(
+      base.barMm,
+      landingDesign.asProvided,
+      capMm: 200,
+    );
+    final landingBars = (landingMm / spacingLanding).ceil() + 1;
+    marks.add(
+      StairBarMark(
+        mark: 'T5',
+        role: 'landing bottom, both ways',
+        diameterMm: base.barMm,
+        spacingMm: spacingLanding,
+        count: landingBars * 2 * flightCount,
+        cutLengthMm: landingMm + 2 * base.bearingMm,
+        shape: 'straight',
+        position: 'bottom',
+        areaPerMetre: _areaFor(base.barMm, spacingLanding),
+        source: 'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+      ),
+    );
+
+    // ---- the checks that only a saw-tooth has -----------------------------
+    checks.add(
+      StairCheck(
+        name: 'Main steel per step',
+        passes: 2 * barArea + 1e-6 >= design.asPerStepMm2,
+        detail:
+            '2 x ${base.barMm.round()} = ${(2 * barArea).toStringAsFixed(0)} '
+            'mm2 for one step, ${design.asPerStepMm2.toStringAsFixed(0)} mm2 '
+            'required for a step '
+            '${space.treadMm.round()} mm wide',
+        source:
+            'two bars per step, reference p.184; the per-step moment is the '
+            'engine\'s, 6-2-1-1-1 to 6-2-1-3',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Distribution steel, saw-tooth',
+        passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
+        detail:
+            '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
+            'provided against the greater of '
+            '${fivePhiEight.toStringAsFixed(0)} mm2/m (5 phi 8/m, reference '
+            'p.184) and ${codeMin.toStringAsFixed(0)} mm2/m (0.0015 b t_av at '
+            't_av ${designT.toStringAsFixed(0)} mm)',
+        source: '0.0015 b t, 6-2-1-2-3; 5 phi 8/m is the reference\'s practice',
+        tag: StairTag.codeVerified,
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Hangers at the risers',
+        passes: hangerArea + 1e-6 >= 0.10 * design.asPerStepMm2,
+        detail:
+            '2 phi ${hangerDia.round()} = ${hangerArea.toStringAsFixed(0)} '
+            'mm2 against ${(0.10 * design.asPerStepMm2).toStringAsFixed(0)} mm2 '
+            '(a tenth of the step\'s main steel)',
+        source: '2 phi 10 per step, reference p.187 (practice)',
+      ),
+    );
+    final hangerBend = bendDiameterFor(phiMm: hangerDia, fy: base.fy!);
+    final hangerDepth = base.coverMm + hangerDia + hangerBend;
+    checks.add(
+      StairCheck(
+        name: 'Hanger bend fits inside the tooth',
+        passes: hangerDepth + 1e-6 <= designT,
+        detail:
+            '${hangerDepth.toStringAsFixed(0)} mm needed with cover, bar and a '
+            '${hangerBend.toStringAsFixed(0)} mm bend, t_av '
+            '${designT.toStringAsFixed(0)} mm',
+        source: 'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'The tooth is thickest at the riser',
+        passes: (base.toothRiserMm ?? 0) + 1e-6 >= (base.toothNoseMm ?? 0),
+        detail:
+            't1 ${(base.toothNoseMm ?? 0).toStringAsFixed(0)} mm at the nose, '
+            't2 ${(base.toothRiserMm ?? 0).toStringAsFixed(0)} mm at the riser; '
+            'the soffit falls to the riser and returns to the nose, so t2 is '
+            'the deeper of the two',
+        source: 'the geometry of a saw-tooth soffit',
+      ),
+    );
+
+    return (
+      marks: marks,
+      asMain: asMain,
+      spacingMain: spacingMain,
+      asTop: asTop,
+      spacingTop: spacingTop,
+      asDist: asDist,
+      distDia: distDia,
+      spacingDist: spacingDist,
+      checks: checks,
+    );
+  }
+
   static List<StairFlight> _designFlights(
     StairSpaceInput spaceInput,
     StairInput base,
@@ -1462,7 +1773,7 @@ class StairDetailer {
     if (base.restraint == StairRestraint.cantilever) {
       final risers = math.max(2, space.totalRisers);
       final span = (risers - 1) * space.treadMm;
-      var thickness = base.thicknessMm;
+      var thickness = base.designThicknessMm;
       StairResult designFor(double t) => StairEngine.run(
         base.copyWith(
           goingMm: space.treadMm,
@@ -1474,7 +1785,8 @@ class StairDetailer {
       );
       var design = designFor(thickness);
       final entered = thickness;
-      if (base.thicknessMode == StairThicknessMode.auto &&
+      if (base.type != StairType.sawTooth &&
+          base.thicknessMode == StairThicknessMode.auto &&
           design.minThicknessMm > thickness) {
         thickness = design.minThicknessMm.ceilToDouble();
         design = designFor(thickness);
@@ -1519,7 +1831,7 @@ class StairDetailer {
           space.layout == StairLayout.straight || space.risersPerFlight.isEmpty
           ? space.totalRisers
           : space.risersPerFlight[k];
-      var thickness = base.thicknessMm;
+      var thickness = base.designThicknessMm;
       StairResult designFor(double t) => StairEngine.run(
         base.copyWith(
           goingMm: space.treadMm,
@@ -1535,7 +1847,8 @@ class StairDetailer {
       // re-run is enough, because the minimum comes from the span, not from t.
       // Manual: nothing is replaced, and a waist under the minimum comes back
       // failing from the engine with the number it needs.
-      if (base.thicknessMode == StairThicknessMode.auto &&
+      if (base.type != StairType.sawTooth &&
+          base.thicknessMode == StairThicknessMode.auto &&
           design.minThicknessMm > thickness) {
         thickness = design.minThicknessMm.ceilToDouble();
         design = designFor(thickness);

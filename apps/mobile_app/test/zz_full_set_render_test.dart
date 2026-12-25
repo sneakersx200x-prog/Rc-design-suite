@@ -10,6 +10,8 @@ import 'package:astruct/walls_screen.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
+import 'wall_fixture.dart';
+
 // The whole set as the app builds it, written where a person can open it: every
 // member, the wall sheets, the bar schedule and the punching page, so the cover
 // and the page numbers can be read against the set they index.

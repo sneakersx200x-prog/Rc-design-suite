@@ -24,7 +24,6 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'report_shell.dart';
 import '../pile_cap_engine.dart';
-import '../combined_footing_engine.dart';
 import 'footing_pdf.dart';
 import 'geotech_pdf.dart';
 import 'column_pdf.dart';
@@ -107,7 +106,7 @@ SetPdfReport setForModel(
   final stairDetail = StairsProject.shared.detail;
   // The cap's design, built once. The three branches below ask the same
   // question of the same object, and none of them unwraps a null.
-  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.input);
+  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
 
   return SetPdfReport(
     lang: lang,
@@ -151,18 +150,10 @@ SetPdfReport setForModel(
               model,
               config: footingsConfigFromAppState(),
             ).config,
-            wall:
-                wallConfig ??
-                const WallConfig(
-                  fcu: 30,
-                  fy: 400,
-                  fcd: 15,
-                  dc: 16,
-                  dcs: 8,
-                  ka: 0.8,
-                  cbd: 0.85,
-                  cover: 25,
-                ),
+            // The walls' grades are the project's. The report used to carry its
+            // own 30/400 here, so the inputs page printed a wall that was
+            // designed on a building nobody had entered.
+            wall: wallConfig ?? wallConfigFromAppState(),
             covers: covers,
             slab: slab,
             loads: model.loads,
@@ -186,18 +177,10 @@ SetPdfReport setForModel(
               model,
               config: footingsConfigFromAppState(),
             ).config,
-            wall:
-                wallConfig ??
-                const WallConfig(
-                  fcu: 30,
-                  fy: 400,
-                  fcd: 15,
-                  dc: 16,
-                  dcs: 8,
-                  ka: 0.8,
-                  cbd: 0.85,
-                  cover: 25,
-                ),
+            // The walls' grades are the project's. The report used to carry its
+            // own 30/400 here, so the inputs page printed a wall that was
+            // designed on a building nobody had entered.
+            wall: wallConfig ?? wallConfigFromAppState(),
             covers: covers,
             slab: slab,
             loads: model.loads,
@@ -625,16 +608,18 @@ SetPdfReport setForModel(
             ).design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
-            // The sample cap, with the reference grades it was drawn at: the
-            // BOQ's cap line is the engine's sample, not this project's cap.
-            pileCap: PileCapDesign.tryFrom(
-              const PileCapInput(fcu: 30, fy: 400),
-            )!,
-            // The sample footing, with the reference soil and grades it was
-            // drawn at: the BOQ's line is the engine's sample.
-            combined: CombinedFootingDesign.tryFrom(
-              const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
-            )!,
+            // The project's own cap and combined footing, or null. These were
+            // the engines' samples - a 200 kPa cap and a 30/400 footing that
+            // belonged to no project - printed as priced concrete and steel
+            // lines under a bill headed with this building's name. A bill with
+            // a sample in it is a bill for a building nobody has: the page now
+            // prints one line naming what is missing, and prices nothing for it.
+            pileCap: pileCapIsSet()
+                ? PileCapDesign.tryFrom(PileCapProject.shared.designInput)
+                : null,
+            combined: combinedFootingIsSet()
+                ? CombinedFootingProject.shared.design()
+                : null,
             wallCount: walls.length,
             storeys: model.floors,
             overallHeightM: model.heightM,
@@ -740,8 +725,18 @@ DrawnCalls? _drawnCallsForLine(
   BeamLine line,
   BeamLineDesign design,
 ) {
-  final rows = beamElementSchedules(model, line, design);
-  return rows.isEmpty ? null : drawnBeamCalls(rows.first);
+  final rows = beamElementSchedules(
+    model,
+    line,
+    design,
+    nominalMaxAggMm: projectAggregateMm(),
+  );
+  if (rows.isEmpty) return null;
+  // A schedule whose rows carry no bars has no marks to draw: the project holds
+  // no aggregate size, so the row names the input instead of printing a call,
+  // and the sheet is left out for the same reason as a line never designed.
+  if (rows.first.countedRows == 0) return null;
+  return drawnBeamCalls(rows.first);
 }
 
 /// The seismic sheet, or its absence. The input comes from the project, so the

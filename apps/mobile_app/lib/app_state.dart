@@ -21,6 +21,7 @@ import 'cover_inputs.dart';
 import 'stairs_project.dart';
 import 'app_settings.dart';
 import 'beams_store.dart';
+import 'wall_engine.dart';
 import 'plan_columns.dart';
 import 'columns_store.dart';
 import 'project_store.dart';
@@ -66,6 +67,12 @@ class AppState {
   String? lastActionError;
 
   Future<void> ensureLoaded() async {
+    // The app's own settings are read before anything else: the language and
+    // the theme are decided from them, and the first frame already has to know
+    // both. They were never read at startup, so the file was dead in the app -
+    // every write went nowhere and every choice came back as the project's
+    // value, which is the language changing on him.
+    await AppSettings.instance.load();
     try {
       await _load();
       storageError = null;
@@ -939,21 +946,47 @@ class AppState {
   }
 
   void setLanguage(String code) {
+    final value = code == 'ar' ? 'ar' : 'en';
     // The session field first, so the frame after the tap paints in the
     // language he picked whether or not a project is open to write it into.
-    _languageOverride = code;
-    touch('app', 'language', code);
+    _languageOverride = value;
+    // The language is a setting of the app, not a number of his building, and
+    // it is written where the theme is written: the small settings file. It
+    // used to go through touch(), which encoded the whole project and queued a
+    // write of it for every tap - the same defect the theme had, and the reason
+    // a language switch was slow. Nothing of his building changes when the
+    // words do.
+    AppSettings.instance.set('language', value);
+    // One bump, not two: touch() bumped the revision as well, so the whole
+    // tree was rebuilt twice for one tap.
     _bump();
   }
 
   /// The language the app opens on, read once when a project is loaded or
   /// opened. It used to be read on every build, which made it depend on when
   /// it was read rather than on what he chose.
+  ///
+  /// The app's own setting comes first and the project is only the older
+  /// carrier of it: a project saved before the language was a setting still
+  /// seeds the first launch after the move, and from the first tap it is his
+  /// setting that decides - opening another project cannot change it.
   void adoptStoredLanguage() {
-    final stored =
-        AppSettings.instance['language'] ??
-        project?.value<String>('app', 'language');
-    _languageOverride = stored == 'ar' ? 'ar' : 'en';
+    // The setting decides. A project written before the language was a setting
+    // seeds it exactly once - on a phone that has never been told a language -
+    // and that seed is written into the setting at once, so from then on there
+    // is one source of truth and opening another project cannot move it.
+    final setting = AppSettings.instance['language'];
+    if (setting != null) {
+      _languageOverride = setting == 'ar' ? 'ar' : 'en';
+      return;
+    }
+    final fromProject = project?.value<String>('app', 'language');
+    if (fromProject != null && (fromProject == 'ar' || fromProject == 'en')) {
+      AppSettings.instance.set('language', fromProject);
+      _languageOverride = fromProject;
+      return;
+    }
+    _languageOverride = 'en';
   }
 
   /// The language the sheets print in, which is not [language].
@@ -1425,6 +1458,33 @@ ColumnsConfig columnsConfigFromAppState({
     braceNoLargeOpenings: braceNoLargeOpenings,
     braceNoSuddenStiffness: braceNoSuddenStiffness,
     braceUniformLoads: braceUniformLoads,
+  );
+}
+
+/// The walls' config, from the project's own numbers, or null when the project
+/// has no grades to design them on.
+///
+/// The walls used to take `demoWallConfig` - 30/400 written into the screen -
+/// from the walls screen, the building view, the charts, the DXF set and the
+/// report. Five callers, one set of grades that belonged to none of them: a wall
+/// designed on the app's 30/400 is a wall for another building, and the drawing
+/// it produced looked finished. Null is the answer when the grades are absent,
+/// and every caller names the missing input instead of designing.
+WallConfig? wallConfigFromAppState() {
+  final m = materialsFromAppState();
+  if (m.fcu == null || m.fy == null) return null;
+  final covers = coverInputsFromAppState();
+  return WallConfig(
+    fcu: m.fcu!,
+    fy: m.fy!,
+    // 0.67 fcu / 1.5 and fy / 1.15, the sheet's own two relations (Loads!C5,
+    // Loads!C6): the design stress is not a constant of the engine.
+    fcd: 0.67 * m.fcu! / 1.5,
+    dc: 16,
+    dcs: 8,
+    ka: 0.8,
+    cbd: 0.85,
+    cover: covers.columnMm,
   );
 }
 

@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/frame3_for_model.dart';
 import 'package:astruct/line_frame.dart';
 
+import 'app_frame.dart';
 import 'loads_fixture.dart';
 
 // The space frame's column moment, against a hand solve of the same frame.
@@ -26,6 +28,21 @@ import 'loads_fixture.dart';
 // tracks the hand solve only until a storey sits above the joint. These tests
 // are on the space frame, and they are the ones that would have caught it.
 void main() {
+  // The sections and the line load in the hand solve are the app's own: a
+  // 250 x 550 beam and a 0.5 x 0.5 column, at the load the app puts on the
+  // line. Neither happens without the project's two grades - a beam with no
+  // f_cu and f_y refuses to design, and a frame built on a model with no
+  // designed section gets no line load and comes back with a zero at every
+  // joint, which reads like a solve and is not one. His grades and his cover,
+  // so the frame being solved is the frame the hand solve describes.
+  setUp(() {
+    AppState.instance.project = null;
+    final p = AppState.instance.startProjectIfNone('frame3 column moments');
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
+    enterCover();
+  });
+
   sectionMapTests();
   interiorJointTests();
   envelopeTests();

@@ -13,6 +13,8 @@ import 'package:astruct/walls_screen.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
+import 'wall_fixture.dart';
+
 // The drawing against the row it belongs to. A fixer trusts the picture, so the
 // picture has to be the schedule: same mark, same section, same bars, same
 // cover, same links, and every bar inside the links. When the two disagree the

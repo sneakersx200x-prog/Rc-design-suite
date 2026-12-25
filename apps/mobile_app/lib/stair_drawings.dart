@@ -94,6 +94,16 @@ class SheetSeg {
   String get lineType => dashed ? 'DASHED' : 'CONTINUOUS';
 }
 
+/// A circle on a sheet: a bar cut across its axis, drawn at its own diameter.
+/// The model had only lines, so a bar in section was a short dash - a mark with
+/// no diameter and nothing for a cover dimension to be measured to.
+class SheetCircle {
+  const SheetCircle(this.centre, this.diaMm, {this.layer = SheetLayer.rebar});
+  final SheetPoint centre;
+  final double diaMm;
+  final SheetLayer layer;
+}
+
 enum SheetAlign { left, centre, right }
 
 /// A label. [at] is the anchor, [align] says which side of it the text sits on.
@@ -105,8 +115,14 @@ class SheetText {
     this.align = SheetAlign.left,
     this.bold = false,
     this.layer = SheetLayer.text,
+    this.isNote = false,
   });
   final SheetLayer layer;
+
+  /// A sentence about the drawing, not a mark on it. The sheet prints these in
+  /// a notes block, numbered, off the geometry: at print scale a note that
+  /// keeps its model anchor lands on the slope it describes.
+  final bool isNote;
   final SheetPoint at;
   final String text;
   final double heightMm;
@@ -150,6 +166,7 @@ class SheetDim {
 /// One drawing: everything to draw, and the box it occupies.
 class StairView {
   const StairView({
+    this.circles = const [],
     required this.title,
     required this.segs,
     required this.texts,
@@ -163,6 +180,10 @@ class StairView {
 
   final String title;
   final List<SheetSeg> segs;
+
+  /// Bars cut across their axis: a circle at the bar's own diameter, which is
+  /// what a cover dimension is measured to.
+  final List<SheetCircle> circles;
   final List<SheetText> texts;
   final List<SheetArrow> arrows;
   final List<SheetDim> dims;
@@ -186,11 +207,18 @@ class StairSheets {
     required this.side,
     required this.elevation,
     required this.section,
+    required this.detail,
   });
 
   final StairView plan, side, elevation, section;
 
-  List<StairView> get all => [plan, side, elevation, section];
+  /// One step at 1:10, with the waist, the cover and the bars drawn large
+  /// enough to read. The section itself stays at 1:1 in the model, because the
+  /// DXF is measured from: an exaggerated vertical scale in the model would let
+  /// anyone scaling off the drawing read a depth the stair does not have.
+  final StairView detail;
+
+  List<StairView> get all => [plan, side, elevation, section, detail];
 
   /// True when every view that shows the direction of travel shows the same
   /// one. This is the check he asked for: a plan that says left and an
@@ -223,6 +251,7 @@ class StairDrawing {
       side: sideView(detail),
       elevation: elevationView(detail),
       section: sectionView(detail),
+      detail: detailView(detail),
     );
   }
 
@@ -720,6 +749,9 @@ class StairDrawing {
     if (detail.restraint == StairRestraint.cantilever) {
       return _cantileverSideView(detail);
     }
+    if (detail.type == StairType.sawTooth) {
+      return _sawToothSideView(detail);
+    }
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -844,6 +876,7 @@ class StairDrawing {
         SheetPoint(runEnd * 0.10, riseEnd * 0.88),
         'L_d ${past.round()} HORIZONTAL IN THE LANDING',
         heightMm: 36,
+        isNote: true,
       ),
     );
     // S1A: the landing's own bottom bar, running the other way through the same
@@ -893,6 +926,7 @@ class StairDrawing {
           'S2 ${s2Mark.cutLengthMm.round()} · L/4 = '
           '${(space.flightRunMm / 4).round()} EACH SIDE OF THE SUPPORT',
           heightMm: 38,
+          isNote: true,
         ),
       );
     }
@@ -923,6 +957,7 @@ class StairDrawing {
           SheetPoint(-proj + 30, bottomBarY + 130),
           'CRANK LINE · ALL ${s1Mark.count} S1 BARS',
           heightMm: 38,
+          isNote: true,
         ),
       );
     }
@@ -932,6 +967,7 @@ class StairDrawing {
         SheetPoint(-landing + 60, soffitAt(runEnd) - 560),
         'S1 TWO CRANKS · S1A STRAIGHT',
         heightMm: 45,
+        isNote: true,
       ),
     );
     texts.add(
@@ -998,6 +1034,7 @@ class StairDrawing {
         'WAIST ${waist.round()}  ·  COVER ${cover.round()}  ·  '
         'CRANK BELOW, TURNS HORIZONTAL AT THE TOP',
         heightMm: 50,
+        isNote: true,
       ),
     );
 
@@ -1063,18 +1100,23 @@ class StairDrawing {
           y += riser;
           segs.add(SheetSeg(SheetPoint(x0, y), SheetPoint(x1, y)));
         }
+        // The flight's name goes beside the flight, not across it: centred
+        // in the column it printed over the treads, and a name a reader
+        // cannot read is a name that is not there.
         texts.add(
           SheetText(
-            SheetPoint((x0 + x1) / 2, (flightBase + y) / 2),
-            'FLIGHT ${f + 1} · ${space.risersPerFlight[f]}',
+            SheetPoint(left ? -40 : depth + 40, (flightBase + y) / 2),
+            'FLIGHT ${f + 1} · ${space.risersPerFlight[f]} risers',
             heightMm: 45,
-            align: SheetAlign.centre,
+            align: left ? SheetAlign.right : SheetAlign.left,
           ),
         );
         arrows.add(
           SheetArrow(
             SheetPoint((x0 + x1) / 2, flightBase + riser * 0.4),
-            SheetPoint((x0 + x1) / 2, y - riser * 0.8),
+            // Short of the level line: the label sits at the arrow's head,
+            // and at the line it printed on top of +4.90 and +3.38.
+            SheetPoint((x0 + x1) / 2, y - riser * 2.2),
             label: 'UP',
           ),
         );
@@ -1212,6 +1254,204 @@ class StairDrawing {
   // ---------------------------------------------------------------------------
   // SECTION — across the flight: the waist, the cover, the bars.
   // ---------------------------------------------------------------------------
+
+  /// The side view of a saw-tooth: the same steps, and a soffit that is not a
+  /// line. It falls to t2 at every riser and returns to t1 at every nose, so the
+  /// section between the two faces is a tooth and the design's depth is their
+  /// average, t_av = (t1 + t2) / 2.
+  ///
+  /// This view exists because the waist slab's view drew a straight plate under
+  /// the steps: with saw-tooth marks in the schedule and a straight soffit on
+  /// the sheet, the drawing would be of a different stair than the bars.
+  static StairView _sawToothSideView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final dims = <SheetDim>[];
+    final arrows = <SheetArrow>[];
+
+    final tread = space.treadMm;
+    final riser = space.riserMm;
+    final goings = math.max(1, space.totalRisers - 1);
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final landing = detail.landingMm;
+    final theta = math.atan2(riser, tread);
+    final tanT = math.tan(theta);
+    final cosT = math.cos(theta);
+    final t1 = detail.toothNoseMm ?? detail.designThicknessMm;
+    final t2 = detail.toothRiserMm ?? detail.designThicknessMm;
+    final tAv = detail.designThicknessMm;
+
+    // The steps, drawn as they are built: a going, then a riser.
+    var x = 0.0, y = 0.0;
+    for (var k = 0; k < goings; k++) {
+      segs.add(SheetSeg(SheetPoint(x, y), SheetPoint(x + tread, y)));
+      segs.add(
+        SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)),
+      );
+      x += tread;
+      y += riser;
+    }
+    final runEnd = x;
+    final riseEnd = y;
+
+    double innerAt(double xx) => tanT * xx - riser;
+    // The soffit at the start of a going (t1 from the nose) and at its end (t2
+    // at the riser), both measured perpendicular to the slope.
+    final soffitStart = innerAt(0) - t1 / cosT;
+    final soffitEnd = innerAt(runEnd) - t2 / cosT;
+
+    // The teeth: one segment per going, and the return to the nose at the riser.
+    for (var k = 0; k < goings; k++) {
+      final x0 = k * tread, x1 = (k + 1) * tread;
+      final y0 = innerAt(x0) - t1 / cosT;
+      final y1 = innerAt(x1) - t2 / cosT;
+      segs.add(SheetSeg(SheetPoint(x0, y0), SheetPoint(x1, y1)));
+      if (k < goings - 1) {
+        segs.add(
+          SheetSeg(SheetPoint(x1, y1), SheetPoint(x1, innerAt(x1) - t1 / cosT)),
+        );
+      }
+    }
+    // The landings, at the two ends of the teeth.
+    segs.add(
+      SheetSeg(SheetPoint(-landing, soffitStart), SheetPoint(0, soffitStart)),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, soffitEnd),
+        SheetPoint(runEnd + landing, soffitEnd),
+      ),
+    );
+    segs.add(SheetSeg(SheetPoint(-landing, 0), SheetPoint(0, 0)));
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, riseEnd),
+        SheetPoint(runEnd + landing, riseEnd),
+      ),
+    );
+    segs.add(
+      SheetSeg(SheetPoint(-landing, 0), SheetPoint(-landing, soffitStart)),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd + landing, riseEnd),
+        SheetPoint(runEnd + landing, soffitEnd),
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, innerAt(0)),
+        SheetPoint(runEnd, innerAt(runEnd)),
+        dashed: true,
+        layer: SheetLayer.hidden,
+      ),
+    );
+
+    // T1: one straight bar along the slope, cover above the AVERAGE soffit. It
+    // is not bent over the teeth: a bar following every tooth would need a bend
+    // at each riser, and the cover at those bends is the one thing this section
+    // cannot give.
+    final barLine = cover + phi / 2;
+    double barAt(double xx) => innerAt(xx) - (tAv - barLine) / cosT;
+    final leg = math.min(detail.ldMm, landing);
+    final proj = barLine * math.tan(theta / 2);
+    segs.add(
+      SheetSeg(
+        SheetPoint(-leg, barAt(0)),
+        SheetPoint(-proj, barAt(0)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(-proj, barAt(0)),
+        SheetPoint(runEnd - proj, barAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd - proj, barAt(runEnd)),
+        SheetPoint(runEnd - proj + leg, barAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+
+    // T4: two hangers at every riser, from the tooth up to the bar over it.
+    for (var k = 0; k < goings; k++) {
+      final xr = (k + 1) * tread;
+      if (xr > runEnd - 1) break;
+      final yb = innerAt(xr) - t2 / cosT + cover;
+      final yt = barAt(xr);
+      segs.add(
+        SheetSeg(
+          SheetPoint(xr, yb),
+          SheetPoint(xr, yt),
+          layer: SheetLayer.rebar,
+        ),
+      );
+    }
+
+    // T2: the top steel over the two supports, L/4 each side.
+    final topLen = space.flightRunMm / 4;
+    for (final xa in [0.0, runEnd]) {
+      final dir = xa == 0 ? 1.0 : -1.0;
+      segs.add(
+        SheetSeg(
+          SheetPoint(xa, innerAt(xa) - cover - phi / 2),
+          SheetPoint(xa + dir * topLen, innerAt(xa) - cover - phi / 2),
+          strong: true,
+          layer: SheetLayer.rebar,
+        ),
+      );
+    }
+
+    dims.add(
+      SheetDim(
+        SheetPoint(0, riseEnd + 120),
+        SheetPoint(runEnd, riseEnd + 120),
+        'RUN ${(runEnd / 1000).toStringAsFixed(2)} m',
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(tread * 0.2, soffitStart - 190),
+        't1 ${t1.round()} AT THE NOSE  ·  t2 ${t2.round()} AT THE RISER  ·  '
+        't_av ${tAv.round()} DESIGNED',
+        heightMm: 40,
+        isNote: true,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(tread * 0.2, soffitStart - 300),
+        'THE SOFFIT FALLS TO t2 AT EVERY RISER AND RETURNS TO t1 AT EVERY NOSE',
+        heightMm: 34,
+        isNote: true,
+      ),
+    );
+
+    return StairView(
+      title: 'SIDE VIEW',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: runEnd + 2 * landing,
+      heightMm: riseEnd + 700,
+      direction: 1,
+      note:
+          'A saw-tooth: the soffit is stepped, so the section is designed on '
+          't_av = (t1 + t2) / 2. T1 runs straight along the slope cover above '
+          'that average; T4 hangs each tooth from the bar over it.',
+    );
+  }
+
   static StairView sectionView(StairDetail detail) {
     final space = detail.space;
     final segs = <SheetSeg>[];
@@ -1246,24 +1486,23 @@ class StairDrawing {
     // different stair.
     final cantilever = detail.restraint == StairRestraint.cantilever;
     final barY = cantilever ? waist - cover - phi / 2 : cover + phi / 2;
+    final circles = <SheetCircle>[];
     for (var x = spacing / 2; x < w; x += spacing) {
-      segs.add(
-        SheetSeg(
-          SheetPoint(x - phi / 2, barY),
-          SheetPoint(x + phi / 2, barY),
-          strong: true,
-          layer: SheetLayer.rebar,
-        ),
-      );
+      // A bar cut across its axis is a circle at its own diameter, not a dash:
+      // the diameter is the number the cover is measured to, and a dash has
+      // none.
+      circles.add(SheetCircle(SheetPoint(x, barY), phi));
     }
-    // The waist inside the section, not on a dimension line outside it: the
-    // line's text landed on the box edge on the left and fell outside the view
-    // on the right. Inside, it is clear of the dashed diagonal.
-    texts.add(
-      SheetText(
-        SheetPoint(30, waist * 0.35),
-        't = ${waist.round()}',
-        heightMm: 45,
+    // The waist as a dimension, the way every other drawing dimensions a
+    // thickness: a line from the soffit to the top face with the number on it.
+    // It used to be a text inside the section, which is a note, not a dimension,
+    // and the sheet that goes to site is the one that has to carry it drawn.
+    dims.add(
+      SheetDim(
+        SheetPoint(w + 380, 0),
+        SheetPoint(w + 380, waist),
+        't ${waist.round()}',
+        offset: 0,
       ),
     );
     texts.add(
@@ -1293,12 +1532,16 @@ class StairDrawing {
       ),
     );
 
+    // Beside the section, on its right: the painter maps only the geometry's own
+    // box, so a dimension drawn to the left of the geometry lands outside the
+    // canvas and is clipped. A thickness dimension beside the cut is what a
+    // sheet does anyway.
     dims.add(
       SheetDim(
-        const SheetPoint(0, 0),
-        SheetPoint(0, cover),
+        SheetPoint(w + 120, 0),
+        SheetPoint(w + 120, cover),
         'c ${cover.round()}',
-        offset: -80,
+        offset: 0,
       ),
     );
     dims.add(
@@ -1343,16 +1586,113 @@ class StairDrawing {
     return StairView(
       title: 'SECTION',
       segs: segs,
+      circles: circles,
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: w + 300,
+      widthMm: w + 700,
       heightMm: waist + rise + 420,
       direction: 0,
       note:
           'The bottom bars are S1, the distribution steel above them is S3, and '
           'the steel over a support is S2 at the top face, because the moment '
           'there is negative.',
+    );
+  }
+
+  /// One step of the section at 1:10: the same waist, the same cover and the
+  /// same bar, drawn large. The geometry is read from the detail that built the
+  /// section, so the two cannot disagree; the magnification is applied once,
+  /// here, and the label says what it is.
+  static StairView detailView(StairDetail detail) {
+    const k = 1.0; // true size in the model; the sheet prints it at 1:5
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final rise = space.riserMm;
+    final waist = detail.waistMm;
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final spacing = detail.marks.isEmpty ? 0.0 : detail.marks.first.spacingMm;
+    final cantilever = detail.restraint == StairRestraint.cantilever;
+
+    // One step and the waist under it, magnified. A cantilever's main bar is at
+    // the top face, as in the section.
+    final w = tread * k;
+    final th = waist * k;
+    segs.addAll(_rect(0, 0, w, th));
+    segs.addAll(_rect(0, th, tread * k, rise * k));
+
+    final barY = cantilever
+        ? th - (cover + phi / 2) * k
+        : (cover + phi / 2) * k;
+    final circles = <SheetCircle>[];
+    for (var x = 0.0; x < w; x += math.max(phi, spacing) * k) {
+      circles.add(SheetCircle(SheetPoint(x, barY), phi * k));
+    }
+    final distY = cantilever
+        ? th - (cover + phi + 12) * k
+        : (cover + phi + 12) * k;
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, distY),
+        SheetPoint(w, distY),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+
+    // The two numbers the section could not print legibly, drawn at the size
+    // the magnification gives them.
+    dims.add(
+      SheetDim(
+        SheetPoint(w + 70, 0),
+        SheetPoint(w + 70, th),
+        't ${waist.round()}',
+        offset: 0,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(w + 190, 0),
+        SheetPoint(w + 190, cover * k),
+        'c ${cover.round()}',
+        offset: 0,
+      ),
+    );
+    texts.add(
+      SheetText(
+        const SheetPoint(0, -70),
+        'DETAIL A  1:5  ·  ONE STEP, WAIST AND COVER',
+        heightMm: 22,
+        bold: true,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, th + rise * k + 40),
+        'S1 phi${phi.round()} @ ${spacing.round()}  ·  S3 ACROSS',
+        heightMm: 18,
+      ),
+    );
+
+    return StairView(
+      title: 'DETAIL A 1:5',
+      segs: segs,
+      circles: circles,
+      texts: texts,
+      arrows: const [],
+      dims: dims,
+      widthMm: w + 260,
+      heightMm: th + rise * k + 160,
+      direction: 0,
+      note:
+          'One step at 1:5. The section stays at 1:1 because the DXF is '
+          'measured from it; this detail exists so the waist and the cover can '
+          'be read without a scale that would make the model lie.',
     );
   }
 
@@ -1471,12 +1811,22 @@ class StairDrawing {
         ? 0
         : (s1.count / math.max(detail.flights.length, 1)).round();
     if (s1 != null) {
+      // The call in the form a bar bender reads: the mark, the count, the
+      // diameter and the spacing, with the area under it. Centred, it started
+      // left of the view's own edge and the card cut the count and the diameter
+      // off, leaving a bare '@ 150' on the drawing.
       texts.add(
         SheetText(
-          SheetPoint(w * 0.5, -wv - 70),
-          'S1 $bars phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
+          SheetPoint(w * 0.02, -wv - 70),
+          'S1 $bars phi${phi.round()} @ ${spacing.round()}',
           heightMm: 60,
-          align: SheetAlign.centre,
+        ),
+      );
+      texts.add(
+        SheetText(
+          SheetPoint(w * 0.02, -wv - 140),
+          'As ${area.round()} mm2/m',
+          heightMm: 50,
         ),
       );
     }
@@ -1488,7 +1838,7 @@ class StairDrawing {
       arrows: const [],
       dims: dims,
       widthMm: w,
-      heightMm: h + wv + rise + 200,
+      heightMm: h + wv + rise + 280,
       direction: 0,
       note:
           'Flight ${flight.index}: $bars bars of phi ${phi.round()} at '

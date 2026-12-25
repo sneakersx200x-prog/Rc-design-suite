@@ -93,7 +93,9 @@ void main() {
       if (d == null) continue;
       panels++;
       for (final note in d.reviews) {
-        final text = note.toUpperCase();
+        // A review is a key and its values now, not a finished sentence: the
+        // words to read are the key's.
+        final text = note.key.toUpperCase();
         for (final bad in _disclaimers) {
           expect(
             text.contains(bad),

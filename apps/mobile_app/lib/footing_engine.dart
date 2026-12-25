@@ -57,11 +57,11 @@ enum FootingType {
 
 class FootingsConfig {
   const FootingsConfig({
-    // No default. cl. 3-5-3-10, table (3-16), p.12: the table of indicative
-    // bearing pressures is refused by the number register - it is a preliminary
-    // design table and it is the origin of the 250 kPa every footing here used
-    // to be designed on. Null until the project enters the value from its soil
-    // report; the screen refuses without it.
+    // No default, and no number assumed: the allowable bearing pressure is
+    // read from the soil report, and an indicative table is not a substitute
+    // for it. The 250 kPa every footing here used to be designed on came from
+    // such a table. Null until the project enters the value; the screen
+    // refuses without it.
     this.qAllow,
     this.soilDensity = 18,
     // No default. The founding depth sets the overburden the net pressure is
@@ -499,8 +499,15 @@ class FootingResult {
       _bandSpacing(bandSteelBMm2, sizeBM * 1000, spacingB);
   double get bandSpacingLMm =>
       _bandSpacing(bandSteelLMm2, sizeLM * 1000, spacingL);
-  int get bandBarsB => _bandCount(bandSteelBMm2, sizeBM * 1000, spacingB);
-  int get bandBarsL => _bandCount(bandSteelLMm2, sizeLM * 1000, spacingL);
+  // The band's bars are counted over the band's own width, not the whole
+  // footing: counting the full width at the band's tighter spacing asked for
+  // 18 bars out of the 17 the direction has, and the edge rows fell to zero.
+  // The band redistributes the direction's steel; it cannot add to it, so the
+  // count is also capped at the direction's own.
+  int get bandBarsB =>
+      math.min(barsB, _bandCount(bandSteelBMm2, bandWidthBMm * 1000, spacingB));
+  int get bandBarsL =>
+      math.min(barsL, _bandCount(bandSteelLMm2, bandWidthLMm * 1000, spacingL));
 
   /// The band's width as cl 6-7-2-2-5 defines it: the short side, or the
   /// column's dimension along the long side plus the footing's thickness,
@@ -721,9 +728,8 @@ class FootingsDesign {
     if (missing.isEmpty) return null;
     final reasons = [
       if (config.qAllow == null)
-        'the allowable bearing pressure is not entered: table (3-16) of '
-            'cl. 3-5-3-10 is refused by the number register, so there is no '
-            'default to fall back on',
+        'the allowable bearing pressure is not entered: it is read from the '
+            'soil report, and no indicative table is filled in for it',
       if (config.foundingDepth == null)
         'the founding depth is not entered: it is the overburden the net '
             'pressure is taken with, and the excavation the quantities are '

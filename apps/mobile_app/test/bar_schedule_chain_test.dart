@@ -52,7 +52,7 @@ void main() {
     ).design.groups;
     expect(groups, isNotEmpty);
     for (final g in groups.take(6)) {
-      final s = columnElementSchedule(g);
+      final s = columnElementSchedule(g, fcu: 30, fy: 400, nominalMaxAggMm: 20);
       final main = s.rows.firstWhere((r) => r.mark.endsWith('-M'));
       expect(main.count, g.barCount, reason: '${g.code} main count');
       expect(main.diameterMm, g.barDiaMm, reason: '${g.code} main diameter');
@@ -64,7 +64,7 @@ void main() {
     }
   });
 
-  test('a footing row carries the engine\'s own counts', () {
+  test('the footing rows add up to the engine\'s own counts', () {
     // The sample's config: a footing is designed on the soil pressure, the two
     // grades and the dead/live split, and none of the three is a default.
     final design = footingsForModel(
@@ -73,12 +73,31 @@ void main() {
     );
     expect(design.results, isNotEmpty);
     for (final f in design.results.take(4)) {
-      final s = footingElementSchedule(design.config, f);
-      final b = s.rows.firstWhere((r) => r.mark.endsWith('-B'));
-      final l = s.rows.firstWhere((r) => r.mark.endsWith('-L'));
-      expect(b.count, f.barsB, reason: '${f.code} B count');
-      expect(l.count, f.barsL, reason: '${f.code} L count');
-      expect(b.diameterMm, f.footingBarMm);
+      final s = footingElementSchedule(design.config, f, nominalMaxAggMm: 20);
+      // The rows that carry the B direction: the edges and the band. Their sum
+      // is the engine's own count, and a band that covers the whole width
+      // leaves no edge row at all - a row printed with 0 reads as a missing
+      // bar. The band asked for 18 out of 17 before this was fixed.
+      final bRows = s.rows.where(
+        (r) => r.mark == '${f.code}-B' || r.mark == '${f.code}-Bm',
+      );
+      final lRows = s.rows.where(
+        (r) => r.mark == '${f.code}-L' || r.mark == '${f.code}-Lm',
+      );
+      expect(
+        bRows.fold<int>(0, (a, r) => a + r.count),
+        f.barsB,
+        reason: '${f.code} B direction',
+      );
+      expect(
+        lRows.fold<int>(0, (a, r) => a + r.count),
+        f.barsL,
+        reason: '${f.code} L direction',
+      );
+      for (final r in s.rows) {
+        expect(r.count, greaterThan(0), reason: '${f.code} ${r.mark}');
+      }
+      expect(bRows.first.diameterMm, f.footingBarMm);
     }
   });
 

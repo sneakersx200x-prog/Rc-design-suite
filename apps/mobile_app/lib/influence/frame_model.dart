@@ -8,6 +8,8 @@ library;
 
 import 'dart:math' as math;
 
+import '../l10n.dart';
+
 /// What a support holds.
 enum FrameSupport {
   /// u and v held, rotation free.
@@ -129,23 +131,54 @@ class FrameModel {
     final expr =
         '3m + r - 3j = ${3 * members.length} + $r - ${3 * nodes.length} = $d';
     if (d < 0) {
-      return 'غير مستقر: \u2066$expr\u2069 — ناقص \u2066${-d}\u2069 قيد. ضيف ركيزة أو عضو قبل أي حساب.';
+      return pickText(
+        'غير مستقر: \u2066$expr\u2069 — ناقص \u2066${-d}\u2069 قيد. ضيف ركيزة أو عضو قبل أي حساب.',
+        'Unstable: \u2066$expr\u2069 - short by \u2066${-d}\u2069 restraint(s). '
+            'Add a support or a member before any calculation.',
+      );
     }
-    if (d == 0) return 'محدد استاتيكياً: \u2066$expr\u2069.';
-    return 'غير محدد استاتيكياً بدرجة \u2066$d\u2069: \u2066$expr\u2069.';
+    if (d == 0) {
+      return pickText(
+        'محدد استاتيكياً: \u2066$expr\u2069.',
+        'Statically determinate: \u2066$expr\u2069.',
+      );
+    }
+    return pickText(
+      'غير محدد استاتيكياً بدرجة \u2066$d\u2069: \u2066$expr\u2069.',
+      'Statically indeterminate to degree \u2066$d\u2069: \u2066$expr\u2069.',
+    );
   }
 
   /// Why this frame cannot be solved, in the words the screen shows.
   String? get problem {
-    if (nodes.length < 2) return 'محتاج عقدتين على الأقل.';
-    if (members.isEmpty) return 'مفيش أعضاء.';
-    if (supports.isEmpty) return 'مفيش ركيزة: الشكل مش ثابت.';
+    if (nodes.length < 2) {
+      return pickText('محتاج عقدتين على الأقل.', 'Needs at least two nodes.');
+    }
+    if (members.isEmpty) {
+      return pickText('مفيش أعضاء.', 'No members.');
+    }
+    if (supports.isEmpty) {
+      return pickText(
+        'مفيش ركيزة: الشكل مش ثابت.',
+        'No support: the shape is not stable.',
+      );
+    }
     for (final m in members) {
       if (m.i < 0 || m.i >= nodes.length || m.j < 0 || m.j >= nodes.length) {
-        return 'عضو بيوصل لعقدة مش موجودة.';
+        return pickText(
+          'عضو بيوصل لعقدة مش موجودة.',
+          'A member points at a node that does not exist.',
+        );
       }
-      if (m.i == m.j) return 'عضو بيوصل العقدة بنفسها.';
-      if (memberLength(m) < 1e-9) return 'عضو طوله صفر.';
+      if (m.i == m.j) {
+        return pickText(
+          'عضو بيوصل العقدة بنفسها.',
+          'A member joins a node to itself.',
+        );
+      }
+      if (memberLength(m) < 1e-9) {
+        return pickText('عضو طوله صفر.', 'A member has zero length.');
+      }
     }
     final used = <int>{};
     for (final m in members) {
@@ -153,7 +186,12 @@ class FrameModel {
       used.add(m.j);
     }
     for (var i = 0; i < nodes.length; i++) {
-      if (!used.contains(i)) return 'العقدة ${i + 1} مش موصولة بأي عضو.';
+      if (!used.contains(i)) {
+        return pickText(
+          'العقدة ${i + 1} مش موصولة بأي عضو.',
+          'Node ${i + 1} is not joined to any member.',
+        );
+      }
     }
     var restraints = 0;
     for (final kind in supports.values) {
@@ -162,8 +200,12 @@ class FrameModel {
           : (kind == FrameSupport.pin ? 2 : 1);
     }
     if (restraints < 3) {
-      return 'الركائز مش كفاية: فيه $restraints قيد بس، والشكل محتاج ٣ على الأقل '
-          '(مثبتة، أو مفصلة + تدحرجية).';
+      return pickText(
+        'الركائز مش كفاية: فيه $restraints قيد بس، والشكل محتاج ٣ على الأقل '
+            '(مثبتة، أو مفصلة + تدحرجية).',
+        'Not enough supports: $restraints restraint(s) only, and the shape '
+            'needs at least three (fixed, or pin + roller).',
+      );
     }
     return null;
   }

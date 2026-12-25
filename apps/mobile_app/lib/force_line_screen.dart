@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'analysis/closed_form.dart';
 import 'analysis/line_shapes.dart';
+import 'analysis/line_envelope.dart';
 import 'analysis/line_solver.dart';
 import 'design/force_line_painters.dart';
 import 'design/sheet_scaffold.dart';
@@ -16,9 +17,18 @@ import 'l10n.dart';
 // The load is dragged on the drawing and every panel follows in the same frame:
 // the solve is one call in build(), and nothing waits for a button.
 class ForceLineScreen extends StatefulWidget {
-  const ForceLineScreen({super.key, this.initialKind = LineShapeKind.simple});
+  const ForceLineScreen({
+    super.key,
+    this.initialKind = LineShapeKind.simple,
+    this.initialLoad,
+  });
 
   final LineShapeKind initialKind;
+
+  /// The load the screen opens on. A test that needs a point moment, or a
+  /// reader arriving from a link that names one, does not have to tap through
+  /// the chips to get there.
+  final ShapeLoad? initialLoad;
 
   @override
   State<ForceLineScreen> createState() => _ForceLineScreenState();
@@ -29,12 +39,32 @@ enum _InfluenceOf { reactionA, reactionB, shear, moment, axial }
 class _ForceLineScreenState extends State<ForceLineScreen> {
   late LineShapeKind _kind = widget.initialKind;
   final double _spanM = 6;
-  late ShapeLoad _load = const ShapeLoad(kind: LoadKind.point, kN: 100, atM: 3);
+  late ShapeLoad _load =
+      widget.initialLoad ??
+      const ShapeLoad(kind: LoadKind.point, kN: 100, atM: 3);
   _InfluenceOf _influenceOf = _InfluenceOf.moment;
   double? _sectionM;
   int _tab = 0;
 
-  LineShape get _shape => buildShape(_kind, spanM: _spanM);
+  /// A drag runs a solve per pointer move, and the influence line costs about
+  /// forty times a solve: at sixty samples the screen dropped to a few frames a
+  /// second under the finger, which reads as a frozen screen. While the finger
+  /// is down the line is sampled coarsely - the shape is the same, the ordinate
+  /// is the same, only the resolution between breakpoints is lower - and the
+  /// full line is computed again when the finger lifts.
+  bool _dragging = false;
+  int get _influenceSamples => _dragging ? 12 : 60;
+
+  /// The supports the reader has set, or null while the shape's own stand.
+  List<SupportKind>? _supports;
+
+  LineShape get _baseShape => buildShape(_kind, spanM: _spanM);
+
+  LineShape get _shape {
+    final base = _baseShape;
+    final s = _supports;
+    return s == null ? base : base.withSupports(s);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +104,8 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         _structure(shape, load, solved, refusal),
         const SizedBox(height: 12),
         _loadControls(shape),
+        const SizedBox(height: 10),
+        _supportPicker(shape),
         if (refusal != null) ...[
           const SizedBox(height: 14),
           _refusalCard(refusal),
@@ -192,6 +224,9 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
             return GestureDetector(
               key: const ValueKey('force-line-drag'),
               behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (_) => setState(() => _dragging = true),
+              onHorizontalDragEnd: (_) => setState(() => _dragging = false),
+              onHorizontalDragCancel: () => setState(() => _dragging = false),
               onHorizontalDragUpdate: (d) {
                 if (shape.isTruss) return;
                 final len = shape.model.memberLength(shape.path.first);
@@ -359,16 +394,53 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     LineSolution solved,
     ShapeLoad load,
   ) {
+    // The envelope of every case, drawn behind the case on the screen. A line
+    // is designed on the range, not on the one position the reader happens to
+    // be looking at.
+    LineEnvelope? env;
+    try {
+      env = envelopeOf(shape, load);
+    } on UnstableStructure {
+      env = null;
+    }
+    List<(double, double, double)>? bandOf(
+      double Function(EnvelopePoint) hi,
+      double Function(EnvelopePoint) lo,
+    ) {
+      final e = env;
+      if (e == null) return null;
+      final out = <(double, double, double)>[];
+      var acc = 0.0;
+      for (final m in shape.path) {
+        final me = e.of(m);
+        if (me != null) {
+          for (final p in me.points) {
+            out.add((acc + p.atM, hi(p), lo(p)));
+          }
+        }
+        acc += shape.model.memberLength(m);
+      }
+      return out;
+    }
+
     final n = _alongPath(shape, solved, (s, m) => s.axial[m]);
     final q = _alongPath(shape, solved, (s, m) => s.shear[m]);
     final mm = _alongPath(shape, solved, (s, m) => s.moment[m]);
     return [
+      _legend(),
+      const SizedBox(height: 12),
       _panel(
         key: 'nfd',
         title: tr('Axial force N'),
         unit: 'kN',
         points: n,
-        color: context.palette.muted,
+        color: context.palette.diagramAxial,
+        stroke: DiagramStroke.dotted,
+        band: bandOf((p) => p.maxN, (p) => p.minN),
+        whenZero: tr(
+          'N is zero everywhere: this line carries no axial load, so there is '
+          'no axial diagram to draw.',
+        ),
       ),
       const SizedBox(height: 16),
       _panel(
@@ -376,7 +448,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: tr('Shear Q'),
         unit: 'kN',
         points: q,
-        color: context.palette.brand,
+        color: context.palette.diagramShear,
+        stroke: DiagramStroke.dashed,
+        band: bandOf((p) => p.maxQ, (p) => p.minQ),
+        whenZero: tr(
+          'Q is zero everywhere: this line carries no transverse load, so there '
+          'is no shear diagram to draw.',
+        ),
       ),
       const SizedBox(height: 16),
       _panel(
@@ -384,8 +462,14 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: tr('Bending moment M'),
         unit: 'kN·m',
         points: mm,
-        color: context.palette.pass,
+        color: context.palette.diagramMoment,
+        band: bandOf((p) => p.maxM, (p) => p.minM),
+        whenZero: tr(
+          'M is zero everywhere: this line carries no load, so there is no '
+          'bending diagram to draw.',
+        ),
       ),
+      if (env != null) ...[const SizedBox(height: 16), _envelopeTable(env)],
       const SizedBox(height: 14),
       Text(
         tr(
@@ -400,6 +484,43 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     ];
   }
 
+  /// Which curve is which, in the colours and strokes the three panels use.
+  Widget _legend() {
+    final p = context.palette;
+    final t = MTypeSheet.of(context);
+    Widget entry(String label, Color colour, DiagramStroke stroke) => Padding(
+      padding: const EdgeInsets.only(right: 14),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 22,
+            height: 8,
+            child: CustomPaint(
+              painter: _LegendStroke(colour: colour, stroke: stroke),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: t.unit.copyWith(
+              color: p.inkSoft,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Row(
+      key: const ValueKey('diagram-legend'),
+      children: [
+        entry('M', p.diagramMoment, DiagramStroke.solid),
+        entry('Q', p.diagramShear, DiagramStroke.dashed),
+        entry('N', p.diagramAxial, DiagramStroke.dotted),
+      ],
+    );
+  }
+
   /// The diagram of one action along the whole path, its chainage counted from
   /// the first member's i end.
   List<DiagramPoint> _alongPath(
@@ -412,11 +533,109 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     for (final m in shape.path) {
       final d = of(solved, m);
       for (final p in d.points) {
+        // The end of one member and the start of the next are the same point
+        // of the line: the diagram printed its number twice there, which reads
+        // as two values where the structure has one.
+        if (out.isNotEmpty &&
+            (out.last.atM - (acc + p.atM)).abs() < 1e-9 &&
+            (out.last.value - p.value).abs() < 1e-9) {
+          continue;
+        }
         out.add(DiagramPoint(acc + p.atM, p.value));
       }
       acc += shape.model.memberLength(m);
     }
     return out;
+  }
+
+  /// The envelope's extremes as numbers, one row per member, under the
+  /// drawings: the band shows the range, this says what the range is.
+  Widget _envelopeTable(LineEnvelope env) {
+    final t = MTypeSheet.of(context);
+    final p = context.palette;
+    String f(double v) => v.toStringAsFixed(1);
+    return Container(
+      key: const ValueKey('envelope-table'),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: p.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.hairline),
+      ),
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            trf('Envelope over {0} load cases', ['${env.caseCount}']),
+            style: t.item.copyWith(fontWeight: FontWeight.w700, fontSize: 12),
+          ),
+          const SizedBox(height: 6),
+          for (final m in env.members)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                'M${m.member + 1}   '
+                'M ${f(m.minM)} … ${f(m.maxM)} kN·m   '
+                'Q ${f(m.minQ)} … ${f(m.maxQ)} kN   '
+                'N ${f(m.minN)} … ${f(m.maxN)} kN',
+                style: t.unit.copyWith(
+                  height: 1.5,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// One row of support chips per node: the engineer's decision, not the
+  /// shape's. A support changed here changes the structure, and a structure
+  /// with no load path is refused by the engine rather than drawn.
+  Widget _supportPicker(LineShape shape) {
+    final t = MTypeSheet.of(context);
+    String word(SupportKind k) => switch (k) {
+      SupportKind.fixed => tr('Fixed'),
+      SupportKind.pin => tr('Pin'),
+      SupportKind.roller => tr('Roller'),
+      SupportKind.free => tr('Free'),
+    };
+    return Wrap(
+      key: const ValueKey('support-picker'),
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (var n = 0; n < shape.model.nodes.length; n++)
+          GestureDetector(
+            key: ValueKey('support-node-$n'),
+            onTap: () => setState(() {
+              final current = [
+                for (final node in _shape.model.nodes) node.support,
+              ];
+              current[n] = switch (current[n]) {
+                SupportKind.pin => SupportKind.roller,
+                SupportKind.roller => SupportKind.fixed,
+                SupportKind.fixed => SupportKind.free,
+                SupportKind.free => SupportKind.pin,
+              };
+              _supports = current;
+            }),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: context.palette.fill.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: context.palette.hairline),
+              ),
+              child: Text(
+                '${n + 1} · ${word(shape.model.nodes[n].support)}',
+                style: t.meta.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   Widget _panel({
@@ -426,6 +645,9 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     required List<DiagramPoint> points,
     required Color color,
     bool labelEveryPoint = true,
+    DiagramStroke stroke = DiagramStroke.solid,
+    String? whenZero,
+    List<(double, double, double)>? band,
   }) {
     var maxV = 0.0, minV = 0.0;
     for (final p in points) {
@@ -446,7 +668,8 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
               ),
             ),
             Text(
-              '${maxV.toStringAsFixed(1)} / ${minV.toStringAsFixed(1)} $unit',
+              '${tr('max')} ${maxV.toStringAsFixed(1)} / '
+              '${tr('min')} ${minV.toStringAsFixed(1)} $unit',
               style: MTypeSheet.of(context).meta
                   .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
@@ -455,28 +678,47 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         const SizedBox(height: 2),
         const _Badge(),
         const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: context.palette.fill.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: context.palette.hairline),
-          ),
-          padding: const EdgeInsets.all(6),
-          child: SizedBox(
-            height: 170,
+        // A diagram that is zero everywhere is not a diagram: five zeroes on a
+        // flat line read as a drawing that failed, and the reader cannot tell
+        // an answer from a defect. The screen says the answer in words instead.
+        if (whenZero != null && maxV.abs() < 1e-9 && minV.abs() < 1e-9)
+          Container(
             width: double.infinity,
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: LineDiagramPainter(
-                points: points,
-                unit: unit,
-                fill: color,
-                labelEveryPoint: labelEveryPoint,
-                palette: context.palette,
+            decoration: BoxDecoration(
+              color: context.palette.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+            child: Text(
+              whenZero,
+              style: MTypeSheet.of(context).unit.copyWith(height: 1.5),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: context.palette.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: SizedBox(
+              height: 170,
+              width: double.infinity,
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: LineDiagramPainter(
+                  points: points,
+                  unit: unit,
+                  fill: color,
+                  labelEveryPoint: labelEveryPoint,
+                  stroke: stroke,
+                  palette: context.palette,
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -516,7 +758,9 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         const SizedBox(height: 6),
         Text(
           tr(
-            'No closed form on this screen covers this shape with this load, so nothing is claimed here. The engine is held by its own reference tests: the simple beam, the cantilever, the fixed-ended beam, two and three equal spans, and the reference triangle of an influence line.',
+            shape.supportsChanged
+                ? 'No closed form for this support arrangement, so the engine is not cross-checked here. The formula on this screen is written for the supports the shape ships with.'
+                : 'No closed form on this screen covers this shape with this load, so nothing is claimed here. The engine is held by its own reference tests: the simple beam, the cantilever, the fixed-ended beam, two and three equal spans, and the reference triangle of an influence line.',
           ),
           style: t.unit.copyWith(height: 1.45),
         ),
@@ -635,11 +879,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           model,
           supportNodes.first,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.reactionB => influenceOfReaction(
           model,
           supportNodes.last,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.shear => influenceAtSection(
           model,
@@ -647,6 +893,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.shear,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.moment => influenceAtSection(
           model,
@@ -654,6 +901,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.moment,
           path: shape.path,
+          samples: _influenceSamples,
         ),
         _InfluenceOf.axial => influenceAtSection(
           model,
@@ -661,6 +909,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
           sectionM,
           ResponseKind.axial,
           path: shape.path,
+          samples: _influenceSamples,
         ),
       };
     } on UnstableStructure catch (e) {
@@ -743,7 +992,22 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         title: trf('Influence line · {0}', [_influenceName(_influenceOf)]),
         unit: unit,
         points: points,
-        color: context.palette.review,
+        // The line carries the colour of the action it belongs to, so the same
+        // curve is the same colour here and in the diagrams beside it.
+        color: switch (_influenceOf) {
+          _InfluenceOf.moment => context.palette.diagramMoment,
+          _InfluenceOf.shear => context.palette.diagramShear,
+          _InfluenceOf.axial => context.palette.diagramAxial,
+          _InfluenceOf.reactionA ||
+          _InfluenceOf.reactionB => context.palette.brand,
+        },
+        stroke: switch (_influenceOf) {
+          _InfluenceOf.moment => DiagramStroke.solid,
+          _InfluenceOf.shear => DiagramStroke.dashed,
+          _InfluenceOf.axial => DiagramStroke.dotted,
+          _InfluenceOf.reactionA ||
+          _InfluenceOf.reactionB => DiagramStroke.solid,
+        },
         labelEveryPoint: false,
       ),
       const SizedBox(height: 12),
@@ -858,4 +1122,40 @@ class _Badge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A short sample of one curve's stroke, for the legend.
+class _LegendStroke extends CustomPainter {
+  const _LegendStroke({required this.colour, required this.stroke});
+  final Color colour;
+  final DiagramStroke stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = colour
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final y = size.height / 2;
+    switch (stroke) {
+      case DiagramStroke.solid:
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      case DiagramStroke.dashed:
+        for (var x = 0.0; x < size.width; x += 9) {
+          canvas.drawLine(
+            Offset(x, y),
+            Offset(math.min(x + 5, size.width), y),
+            paint,
+          );
+        }
+      case DiagramStroke.dotted:
+        for (var x = 1.0; x < size.width; x += 5) {
+          canvas.drawCircle(Offset(x, y), 1.2, Paint()..color = colour);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LegendStroke old) =>
+      old.colour != colour || old.stroke != stroke;
 }

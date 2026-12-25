@@ -12,6 +12,12 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/projects_screen.dart';
 
 void main() {
+  // The store holds a debounce timer: a test that ends with one
+  // pending fails on its own timer, not on what it tested.
+  tearDown(() {
+    AppState.instance.store.dispose();
+  });
+
   testWidgets('the rename box opens with the old name selected', (t) async {
     final dir = Directory.systemTemp.createTempSync('rename-field');
     final store = ProjectStore(root: dir);

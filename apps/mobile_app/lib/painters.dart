@@ -2,7 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'design/bar_layer.dart';
 import 'design/tokens.dart';
+
+// The layer model is the drawings' too: one class for a layer of steel, so a
+// painter and a drawing cannot disagree about what a call means.
+export 'design/bar_layer.dart';
 
 // ---- element schematics ---------------------------------------------------
 // Line work only, no assets and no icon fonts. Colours separate the components
@@ -30,6 +35,7 @@ abstract class _Base extends CustomPainter {
           fontSize: size,
           height: 1,
           fontFamily: 'Roboto',
+          fontFamilyFallback: const ['NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -70,209 +76,7 @@ abstract class _Base extends CustomPainter {
 
 /// Slab: section through the thickness, with the bar layer, the cover face and
 /// real dimensions from the inputs.
-class SlabSectionPainter extends _Base {
-  const SlabSectionPainter({
-    this.thicknessMm,
-    this.coverMm,
-    this.barDiameterMm,
-    this.spacingMm,
-    this.showDimensions = false,
-    this.bottomMain,
-    this.bottomOther,
-    this.topMain,
-    this.topOther,
-    this.bottomSpacingMm,
-    this.topSpacingMm,
-  });
-  final double? thicknessMm;
-  final double? coverMm;
-
-  /// The bottom layer cut by the section: the bars running the other way, drawn
-  /// as circles. Kept as the plain diameter and spacing for the one-way slab the
-  /// older screens draw; a two-way slab passes [bottomMain] instead, which
-  /// carries the count and the diameter together.
-  final double? barDiameterMm;
-  final double? spacingMm;
-
-  /// A slab spanning two ways is steeled two ways, and a section through it
-  /// shows both: the bars running across the cut as circles, and the bars
-  /// running along it as a line at their own level. One direction on the drawing
-  /// was a one-way slab drawn for a two-way floor.
-  final BarLayer? bottomMain, bottomOther, topMain, topOther;
-
-  /// The spacing of each direction, in mm. Null when the design holds none.
-  final double? bottomSpacingMm, topSpacingMm;
-
-  /// The layer the section cuts in the bottom direction: the explicit one when
-  /// the screen passes it, otherwise the plain diameter and spacing.
-  BarLayer? get _bottomMain =>
-      bottomMain ??
-      (barDiameterMm == null ? null : BarLayer(count: 1, diaMm: barDiameterMm));
-
-  /// The spacing that belongs to the bottom direction the section cuts.
-  double? get _bottomSpacing =>
-      bottomMain != null ? bottomSpacingMm : (spacingMm ?? bottomSpacingMm);
-
-  /// Dimensions are drawn only on the element screen, where the inputs exist.
-  /// On a 44 px tile they would be unreadable, so they are omitted entirely.
-  final bool showDimensions;
-
-  @override
-  void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(
-      s.width * .20,
-      s.height * .30,
-      s.width * .86,
-      s.height * .62,
-    );
-    // concrete mass
-    c.drawRect(r, fillOf(MColors.concrete));
-    c.drawRect(r, strokeOf(MColors.concreteEdge));
-    for (var x = r.left + 4; x < r.right; x += 9) {
-      c.drawLine(
-        Offset(x, r.bottom),
-        Offset(x + 5, r.bottom - 6),
-        strokeOf(MColors.concreteEdge, 0.6),
-      );
-    }
-    // cover face
-    final coverY = r.bottom - (coverMm == null ? 0 : 4);
-    c.drawLine(
-      Offset(r.left, coverY),
-      Offset(r.right, coverY),
-      strokeOf(MColors.coverFace, 1.6),
-    );
-    // The bottom layer the section cuts, and the layer running along it.
-    final barY = coverY - 3;
-    final topY = r.top + (r.top == coverY ? 3 : 3);
-    final main = _bottomMain;
-    final spacing = _bottomSpacing;
-    final dotR = main?.diaMm == null ? 2.2 : (main!.diaMm! / 8).clamp(2.0, 4.0);
-    if (main?.known == true && spacing != null && spacing > 0) {
-      final step = (r.width / (r.width / (spacing / 4))).clamp(6.0, 24.0);
-      for (var x = r.left + 6; x < r.right - 2; x += step) {
-        c.drawCircle(Offset(x, barY), dotR, fillOf(MColors.rebar));
-      }
-    } else {
-      for (var i = 1; i <= 6; i++) {
-        c.drawCircle(
-          Offset(r.left + r.width * i / 7, barY),
-          dotR,
-          fillOf(MColors.rebar),
-        );
-      }
-    }
-    // The other direction of a two-way slab: a line at its own level, because
-    // the section runs along those bars instead of cutting them.
-    void along(BarLayer? layer, double y) {
-      if (layer == null || layer.diaMm == null || layer.diaMm! <= 0) return;
-      c.drawLine(
-        Offset(r.left + 4, y),
-        Offset(r.right - 4, y),
-        strokeOf(MColors.rebar, (layer.diaMm! / 10).clamp(0.8, 1.6)),
-      );
-    }
-
-    along(bottomOther, barY - 4);
-    if (topMain != null || topOther != null) {
-      final topDia = topMain?.diaMm ?? topOther?.diaMm;
-      final topSpacing = topSpacingMm;
-      if (topDia != null && topDia > 0) {
-        if (topSpacing != null && topSpacing > 0) {
-          final step = (r.width / (r.width / (topSpacing / 4))).clamp(
-            6.0,
-            24.0,
-          );
-          for (var x = r.left + 6; x < r.right - 2; x += step) {
-            c.drawCircle(
-              Offset(x, topY + 3),
-              (topDia / 8).clamp(2.0, 4.0),
-              fillOf(MColors.rebar),
-            );
-          }
-        }
-      }
-      along(topOther, topY);
-    }
-    if (!showDimensions) return;
-    // dimensions
-    dimLine(
-      c,
-      Offset(r.left - 10, r.top),
-      Offset(r.left - 10, r.bottom),
-      thicknessMm == null ? 't ?' : 't ${_n(thicknessMm!)}',
-      horizontal: false,
-    );
-    dimLine(
-      c,
-      Offset(r.right - 30, r.bottom + 14),
-      Offset(r.right, r.bottom + 14),
-      coverMm == null ? 'cover ?' : _n(coverMm!),
-    );
-    dimText(
-      c,
-      barDiameterMm == null ? 'db ?' : 'db ${_n(barDiameterMm!)}',
-      Offset(r.left + 4, r.top - 12),
-    );
-    dimText(
-      c,
-      spacing == null ? 's —' : 's ${_n(spacing)}',
-      Offset(r.right - 44, r.bottom + 22),
-    );
-  }
-
-  static String _n(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
-
-  @override
-  bool shouldRepaint(covariant SlabSectionPainter oldDelegate) =>
-      oldDelegate.thicknessMm != thicknessMm ||
-      oldDelegate.coverMm != coverMm ||
-      oldDelegate.barDiameterMm != barDiameterMm ||
-      oldDelegate.spacingMm != spacingMm ||
-      oldDelegate.showDimensions != showDimensions ||
-      oldDelegate.bottomMain?.diaMm != bottomMain?.diaMm ||
-      oldDelegate.bottomOther?.diaMm != bottomOther?.diaMm ||
-      oldDelegate.topMain?.diaMm != topMain?.diaMm ||
-      oldDelegate.topOther?.diaMm != topOther?.diaMm ||
-      oldDelegate.bottomSpacingMm != bottomSpacingMm ||
-      oldDelegate.topSpacingMm != topSpacingMm;
-}
-
-/// One layer of steel in a section: how many bars the engine placed, how thick,
-/// the call that names them, and the dots that draw them.
-///
-/// The call and the dots are read from the same object. A section cannot print
-/// seven bars and draw four: it draws `count` dots and its call says `count`, or
-/// it draws nothing and the call is a dash. That rule is checked in
-/// `test/painter_callouts_test.dart`.
-class BarLayer {
-  const BarLayer({this.count, this.diaMm});
-
-  final int? count;
-  final double? diaMm;
-
-  bool get known => count != null && count! > 0 && diaMm != null && diaMm! > 0;
-
-  /// 3T16, or a dash when the design has not given this layer.
-  String get call => known ? '${count}T${_mm(diaMm!)}' : '—';
-
-  /// The dots this layer is drawn with, inside the link.
-  List<Offset> dotsIn(Rect inner, {required bool atTop}) {
-    if (!known) return const [];
-    final n = count!;
-    final y = atTop ? inner.top + 5 : inner.bottom - 5;
-    final left = inner.left + 5, right = inner.right - 5;
-    if (n == 1) return [Offset((left + right) / 2, y)];
-    return [
-      for (var i = 0; i < n; i++)
-        Offset(left + (right - left) * i / (n - 1), y),
-    ];
-  }
-}
-
-String _mm(double v) =>
-    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+String _mm(double v) => mmText(v);
 
 /// Where a beam section's lines and dots fall, worked out away from the canvas
 /// so a test can count them without reading pixels.

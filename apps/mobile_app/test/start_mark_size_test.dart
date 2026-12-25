@@ -62,6 +62,12 @@ Future<({int width, int height, double cx, double cy})> _capture(
 }
 
 void main() {
+  // The opening marks itself played for the whole run; a test that
+  // leaves it set hands the next one a screen already introduced.
+  setUp(() {
+    StartIntro.playedThisRun = false;
+  });
+
   testWidgets('the drawing\'s ink is the mark\'s ink, measured on the pixels', (
     tester,
   ) async {

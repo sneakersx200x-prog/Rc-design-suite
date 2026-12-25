@@ -16,28 +16,20 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
+import 'schedule_materials_fixture.dart';
+
+import 'wall_fixture.dart';
+
 import 'fixtures/his_project.dart';
 
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
 // The set: the same drawings the element modules make, on one sheet, each in its
 // own cell with its own name, and nothing cropped.
 void main() {
-  // The project's grades, set once. The app has no fallback for f_cu and f_y:
-  // it was removed on purpose, because a design on grades nobody entered is a
-  // design for another building. A test that wants a designed element has to
-  // give the project its grades.
-  setUp(() {
-    AppState.instance.project = Project(
-      name: 'grades',
-      modules: <String, Map<String, dynamic>>{
-        'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
-      },
-    );
-  });
-  tearDown(() => AppState.instance.project = null);
+  // The project's grades and loads: a schedule with no grades prints no steel,
+  // which is the refusal working, so a test that wants rows supplies them.
+  setUp(projectWithMaterials);
 
   test('the set carries every drawing, in its own cell', () {
     final model = hisProject().model;
@@ -79,7 +71,9 @@ void main() {
         line: line,
         design: beam.design,
         inputs: beam.inputs,
-        calls: drawnBeamCalls(beamElementSchedules(model, line, beam).first),
+        calls: drawnBeamCalls(
+          beamElementSchedules(model, line, beam, nominalMaxAggMm: 20).first,
+        ),
         projectName: 'Test project',
         date: DateTime(2026, 12, 23),
       ).build(),

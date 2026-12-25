@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_settings.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_version.dart';
 import 'package:astruct/project_store.dart';
@@ -15,10 +16,14 @@ import 'package:astruct/update/release_check.dart';
 // look".
 
 Future<void> _settings(WidgetTester t, LastCheck? last) async {
+  // The language is the app's setting, not the project's: a project no longer
+  // carries one, so the fixture sets the setting the screen actually reads.
+  AppSettings.instance.set('language', 'ar');
+  AppState.instance.adoptStoredLanguage();
   AppState.instance.project = Project(
     name: 'probe',
     modules: {
-      'app': {'theme': 'dark', 'language': 'ar'},
+      'app': {'theme': 'dark'},
     },
   );
   AppState.instance.revision.value++;
@@ -29,6 +34,16 @@ Future<void> _settings(WidgetTester t, LastCheck? last) async {
   await t.pump(const Duration(milliseconds: 100));
   // The notifications probe on the same screen asks Android and gives up after
   // three seconds; the test waits it out rather than leaving a timer behind.
+  await t.pump(const Duration(seconds: 4));
+  // The line under About sits 2130 points down a 600-point page, and a list
+  // does not build what is off its screen: the phrase was not there because
+  // the row was not built, not because the screen said nothing. The test
+  // scrolls to the end of the settings the way a man does.
+  await t.drag(find.byType(Scrollable).first, const Offset(0, -2400));
+  await t.pumpAndSettle();
+  // Scrolling builds the notifications notice, and that asks Android and gives
+  // up after three seconds: the clock runs again so it does not outlive the
+  // test.
   await t.pump(const Duration(seconds: 4));
 }
 

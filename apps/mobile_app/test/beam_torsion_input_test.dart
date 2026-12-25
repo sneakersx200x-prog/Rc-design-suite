@@ -186,6 +186,7 @@ void main() {
       m,
       line,
       d,
+      nominalMaxAggMm: 20,
     ).expand((e) => e.rows).map((r) => r.mark).toList();
     expect(
       without.where((x) => x.endsWith('-S2') || x.endsWith('-T2')),
@@ -219,6 +220,7 @@ void main() {
       line,
       d,
       torsion: t,
+      nominalMaxAggMm: 20,
     ).expand((e) => e.rows).map((r) => r.mark).toList();
     expect(
       withT.where((x) => x.endsWith('-S2')).length,

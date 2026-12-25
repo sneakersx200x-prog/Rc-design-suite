@@ -13,6 +13,7 @@ import 'app_state.dart';
 import 'bar_schedule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
+import 'clear_spacing.dart';
 import 'column_engine.dart';
 import 'cover_inputs.dart';
 import 'development_length.dart';
@@ -35,29 +36,25 @@ import 'torsion_engine.dart';
 const double columnLapMm = 1040;
 
 /// The splice the code asks of a column bar in tension: 1.3 L_d, item ج on
-/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك"). L_d for
-/// the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the splice is
-/// 1011 mm, and the engine's own 1040 mm lap clears it.
-final double columnTensionSpliceMm =
-    1.3 *
-    developmentLengthMm(
-      phiMm: hisColumnBarMm,
-      fy: 400,
-      fcu: 30,
-      surface: BarSurface.deformed,
-    );
-
-/// The same splice at any diameter. L_d moves with the bar, so the splice does:
-/// a column's bars are not all φ16, and a fixed 1040 mm would be the sheet's
-/// defect carried over rather than the code's answer.
-double columnSpliceMm(double barMm) =>
-    1.3 *
-    developmentLengthMm(
-      phiMm: barMm,
-      fy: 400,
-      fcu: 30,
-      surface: BarSurface.deformed,
-    );
+/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك").
+///
+/// L_d moves with the bar and with both grades, so all three are arguments: a
+/// splice computed on the app's own 30/400 is a splice for another building, and
+/// the schedule used to print exactly that. No grades, no splice.
+double? columnSpliceMm(
+  double barMm, {
+  required double? fcu,
+  required double? fy,
+}) {
+  if (fcu == null || fy == null) return null;
+  return 1.3 *
+      developmentLengthMm(
+        phiMm: barMm,
+        fy: fy,
+        fcu: fcu,
+        surface: BarSurface.deformed,
+      );
+}
 
 /// The bend diameter the hook table gives, printed 4-52: 4 phi for steel 240,
 /// 6 phi for high-grade steel from 6 to 25 mm, 8 phi at 25 mm and above. All the
@@ -91,6 +88,134 @@ double closedLinkCutMm({
     2 * hookBendMm(linkDiaMm);
 
 // ---------------------------------------------------------------------------
+// Clause 7-3-3-1 item ب for every element
+// ---------------------------------------------------------------------------
+
+/// The nominal maximum aggregate the project holds, mm, or null when it holds
+/// none.
+///
+/// The check this feeds asks whether the bars of a finished design leave a gap
+/// wide enough for the stone that goes into this concrete, so the stone is the
+/// project's own. The cover screen's 20 mm is a placeholder for a field nobody
+/// has filled, and a spacing checked against it is a spacing about another
+/// building: no default here.
+double? projectAggregateMm() {
+  final p = AppState.instance.project;
+  // No project open is the demo building, and the app's own values are what
+  // every other screen designs it from - the same 20 mm the cover screen shows.
+  if (p == null) return coverInputsFromAppState().aggregateSizeMm;
+  final mm = p.value<num>('cover', 'aggregateSize')?.toDouble();
+  if (mm == null || mm <= 0) return null;
+  return mm;
+}
+
+/// The schedule an element gets when the project holds no aggregate size: the
+/// row names the input rather than printing a set of bars whose spacing was
+/// never checked.
+ElementSchedule noAggregateSchedule(
+  String code,
+  String kind,
+  String basis,
+) => ElementSchedule(
+  code: code,
+  kind: tr(kind),
+  basis: basis,
+  gap: GapKind.noProjectInput,
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: '$code-0',
+      role: 'all bars',
+      gap: GapKind.noProjectInput,
+      cannotCount:
+          'Not entered: the nominal maximum aggregate size (Inputs → Cover → '
+          'aggregate size). cl. 7-3-3-1 item ب asks for a clear gap of at least '
+          'one and a half times the aggregate, and the aggregate is this '
+          'project\'s own, so no bar is printed until it is entered. A row '
+          'checked against a 20 mm default would be a row about another '
+          'building.',
+    ),
+  ],
+);
+
+/// The clause line an element prints when its own steel pours, and the row it
+/// gets when it does not.
+///
+/// [moves] are the layouts a designer can reach - a larger bar at the same
+/// area, then two layers - each with the effective depth it leaves. The row is
+/// FAIL either way, because the steel as detailed cannot be poured; what
+/// changes is whether the row can name a way out and what it costs in d.
+/// One bar row of an element, its clause check, and - for a mesh - the steel it
+/// carries per metre, which is the area a move has to hold.
+class ClearSpacingRow {
+  const ClearSpacingRow({
+    required this.what,
+    required this.check,
+    this.asPerMetreMm2 = 0,
+  });
+  final String what;
+  final ClearSpacingCheck check;
+  final double asPerMetreMm2;
+}
+
+({String note, BarScheduleRow? failRow}) clearSpacingVerdict({
+  required String code,
+  required String element,
+  required List<ClearSpacingRow> rows,
+  required List<ClearSpacingMove> moves,
+  required String dependent,
+}) {
+  if (rows.isEmpty) {
+    return (
+      note: trf(
+        '{0}: no bar in this schedule is at centres, so cl. 7-3-3-1 '
+        'item ب has no row to check.',
+        [sym(element)],
+      ),
+      failRow: null,
+    );
+  }
+  var worst = rows.first;
+  for (final r in rows) {
+    if (r.check.clearMm - r.check.requirement.requiredMm <
+        worst.check.clearMm - worst.check.requirement.requiredMm) {
+      worst = r;
+    }
+  }
+  if (worst.check.pass) {
+    return (
+      note: trf('{0}: {1} - {2}.', [
+        sym(element),
+        sym(worst.what),
+        sym(worst.check.line),
+      ]),
+      failRow: null,
+    );
+  }
+  final way = moves.isEmpty
+      ? 'No larger bar and no second layer makes it pour at this section: the '
+            'element itself has to change.'
+      : 'The moves: ${moves.map((m) => m.line).join('; ')}. Each of them '
+            'changes d, so $dependent has to be read again at the new one: '
+            'this row does not take the move for him.';
+  return (
+    note: trf('{0}: {1} - {2}.', [
+      sym(element),
+      sym(worst.what),
+      sym(worst.check.line),
+    ]),
+    failRow: BarScheduleRow.uncounted(
+      mark: '$code-SP',
+      role: 'clear spacing, cl. 7-3-3-1 ب',
+      cannotCount: trf('{0} {1}. {2}', [
+        sym(worst.what),
+        sym(worst.check.line),
+        sym(way),
+      ]),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Slab panel
 // ---------------------------------------------------------------------------
 
@@ -101,12 +226,78 @@ ElementSchedule slabElementSchedule(
   TwoWayDesign d, {
   String code = '',
   double fcu = 30,
+  double coverMm = 20,
+
+  /// The project's own nominal maximum aggregate, mm. Null - the default - is a
+  /// project that holds none, and the panel then gets a row that names it
+  /// instead of a schedule whose spacing was never checked.
+  double? nominalMaxAggMm,
 }) {
   final rows = slabBarSchedule(d, fcu: fcu);
   final id = code;
+  if (nominalMaxAggMm == null) {
+    return noAggregateSchedule(
+      id.isEmpty ? 'S' : id,
+      'Slab',
+      trf('per panel, {0} × {1} m', [
+        sym(d.shortSpan.toStringAsFixed(2)),
+        sym(d.longSpan.toStringAsFixed(2)),
+      ]),
+    );
+  }
+  final spacingRows = <ClearSpacingRow>[];
+  for (final r in rows) {
+    if (r.bar.spacingMm <= 0) continue;
+    spacingRows.add(
+      ClearSpacingRow(
+        what:
+            '${r.mark}, ${r.role}, Ø${r.bar.diameter.toStringAsFixed(0)} at '
+            '${r.bar.spacingMm.toStringAsFixed(0)} mm',
+        asPerMetreMm2: r.bar.providedMm2 > 0
+            ? r.bar.providedMm2
+            : 1000 * barAreaMm2(r.bar.diameter) / r.bar.spacingMm,
+        check: ClearSpacingCheck(
+          clearMm: meshClearMm(
+            spacingMm: r.bar.spacingMm,
+            diaMm: r.bar.diameter,
+          ),
+          barMm: r.bar.diameter,
+          aggregateMm: nominalMaxAggMm,
+        ),
+      ),
+    );
+  }
+  // The mesh's own steel per metre at the governing pitch, so a move can be
+  // counted at the same area: the bar the panel has, in fewer of them.
+  final tightest = spacingRows.isEmpty
+      ? null
+      : spacingRows.reduce(
+          (a, b) =>
+              a.check.clearMm - a.check.requirement.requiredMm <
+                  b.check.clearMm - b.check.requirement.requiredMm
+              ? a
+              : b,
+        );
+  final moves = tightest == null
+      ? const <ClearSpacingMove>[]
+      : meshMoves(
+          asPerMetreMm2: tightest.asPerMetreMm2,
+          thicknessMm: d.thickness,
+          coverMm: coverMm,
+          aggregateMm: nominalMaxAggMm,
+          ladder: const [10, 12, 16, 20, 25, 32],
+          fromBarMm: tightest.check.barMm,
+        );
+  final verdict = clearSpacingVerdict(
+    code: id.isEmpty ? 'S' : id,
+    element: 'the panel',
+    rows: spacingRows,
+    moves: moves,
+    dependent: 'the panel\'s flexure and its d',
+  );
   return ElementSchedule(
     code: id.isEmpty ? 'S' : id,
-    kind: 'Slab',
+    kind: tr('Slab'),
     basis: trf('per panel, {0} × {1} m, {2} mm thick', [
       sym(d.shortSpan.toStringAsFixed(2)),
       sym(d.longSpan.toStringAsFixed(2)),
@@ -128,8 +319,10 @@ ElementSchedule slabElementSchedule(
           count: r.number,
           rule: '${r.rule} (${r.ruleSource})',
         ),
+      if (verdict.failRow case final fail?) fail,
     ],
-    notes: const [
+    notes: [
+      verdict.note,
       'The top marks are two strips, one at each support the bars serve, so the '
           'count of a top row is the strip count times two.',
     ],
@@ -152,14 +345,27 @@ List<ElementSchedule> beamElementSchedules(
   BuildingModel model,
   BeamLine line,
   BeamLineDesign lineDesign, {
-  double coverMm = 25,
+
+  /// The cover the section was measured with.
+  ///
+  /// Null - the ordinary case - takes it from the design's own inputs, which
+  /// carry the cover card's beam field. It used to default to 25 here, so a
+  /// project that states 30 had its bars laid out in a web 5 mm wider than the
+  /// one the design measured: the layer count said one line where the section
+  /// holds two, and the closed link was cut for a cover the drawing does not
+  /// show.
+  double? coverMm,
 
   /// The nominal maximum aggregate, mm, that the in-row clear spacing is
   /// checked against: cl. 7-3-3-1 item ب on printed p.7-6 asks for
-  /// max(phi, 1.5 D) clear between single bars. 20 mm is the aggregate screen's
-  /// stated default and the most conservative common size; a caller that holds
-  /// the user's own input passes it here.
-  double nominalMaxAggMm = 20,
+  /// max(phi, 1.5 D) clear between single bars.
+  ///
+  /// Null is a project that holds no aggregate size, and the line then gets a
+  /// row that names the missing input instead of a schedule. This parameter
+  /// used to default to 20 mm, which is the aggregate screen's placeholder and
+  /// not this project's stone, so every beam in the app was checked against a
+  /// number nobody had entered.
+  double? nominalMaxAggMm,
 
   /// The line's torsion design, when it carries any. Without it the schedule is
   /// the bending and shear steel only - which is what every beam in the app used
@@ -168,7 +374,24 @@ List<ElementSchedule> beamElementSchedules(
   TorsionDesign? torsion,
 }) {
   final d = lineDesign.design;
+  // The design's own cover, from the card, when the caller did not name one.
+  final cover = coverMm ?? lineDesign.inputs.coverMm;
   final out = <ElementSchedule>[];
+  if (nominalMaxAggMm == null) {
+    for (var i = 0; i < line.beams.length; i++) {
+      out.add(
+        noAggregateSchedule(
+          '${line.name}-${i + 1}',
+          'Beam',
+          trf('per span, {0} m, on line {1}', [
+            sym(line.beams[i].spanM.toStringAsFixed(2)),
+            sym(line.name),
+          ]),
+        ),
+      );
+    }
+    return out;
+  }
   for (var i = 0; i < line.beams.length; i++) {
     final span = line.beams[i].spanM;
     final spanMm = span * 1000;
@@ -192,10 +415,14 @@ List<ElementSchedule> beamElementSchedules(
       String steel, {
       required bool overSupport,
     }) {
+      // The design's own two grades, not the app's 30/400. A bond length goes
+      // with fy and against sqrt(fcu), so a C40/500 line printed the length a
+      // C30/400 line would need, and the number stood beside a bar the design
+      // had chosen for a concrete it was not built of.
       final ld = developmentLengthMm(
         phiMm: phi,
-        fy: 400,
-        fcu: 30,
+        fy: lineDesign.inputs.fy,
+        fcu: lineDesign.inputs.fcu,
         surface: BarSurface.deformed,
       );
       final need = ld + 0.3 * dEff;
@@ -239,7 +466,7 @@ List<ElementSchedule> beamElementSchedules(
     final bottom = beamBarLayout(
       requiredMm2: d.asPosMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
-      coverMm: coverMm,
+      coverMm: cover,
       // The link the design actually produced, not a constant: the links stand
       // inside the cover, so an 8 mm link leaves 184 mm of clear width in a
       // 250 mm web and a 10 mm link leaves 180 - and that 4 mm decides whether
@@ -277,7 +504,7 @@ List<ElementSchedule> beamElementSchedules(
     final top = beamBarLayout(
       requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
-      coverMm: coverMm,
+      coverMm: cover,
       stirrupMm: d.stirrupBarMm > 0 ? d.stirrupBarMm : hisBeamStirrupMm,
       nominalMaxAggMm: nominalMaxAggMm,
       sheetMm: [beamTopBarMmFromAppState()],
@@ -327,7 +554,7 @@ List<ElementSchedule> beamElementSchedules(
           cutMm: closedLinkCutMm(
             widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
-            coverMm: coverMm,
+            coverMm: cover,
             linkDiaMm: d.stirrupBarMm,
           ),
           count: links,
@@ -368,7 +595,7 @@ List<ElementSchedule> beamElementSchedules(
           cutMm: closedLinkCutMm(
             widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
-            coverMm: coverMm,
+            coverMm: cover,
             linkDiaMm: ts.stirrupBarMm,
           ),
           count: ts.stirrupCount.round(),
@@ -407,7 +634,7 @@ List<ElementSchedule> beamElementSchedules(
     out.add(
       ElementSchedule(
         code: code,
-        kind: 'Beam',
+        kind: tr('Beam'),
         basis: trf('per span, {0} m, on line {1}', [
           sym(span.toStringAsFixed(2)),
           line.name,
@@ -419,7 +646,7 @@ List<ElementSchedule> beamElementSchedules(
             'each end, the same rule the column engine uses for its stirrups, plus the '
             'quarter turn of each hook at the bend diameter the hook table on printed '
             '4-52 gives for the bar: 6 phi under 25 mm, 8 phi at 25 mm and above.',
-            [sym(coverMm.toStringAsFixed(0))],
+            [sym(cover.toStringAsFixed(0))],
           ),
           tr(
             'Every bond length here is above the floor the same chapter sets for a deformed '
@@ -445,9 +672,92 @@ int crosstiesPerPosition(ColumnGroupResult g) =>
     (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);
 
 /// One column group: its main bars and its links, per column of the group.
-ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
+ElementSchedule columnElementSchedule(
+  ColumnGroupResult g, {
+  double? fcu,
+  double? fy,
+  double coverMm = 25,
+  double? nominalMaxAggMm,
+}) {
+  final base = _columnSchedule(g, fcu: fcu, fy: fy);
+  final code = g.code;
+  if (nominalMaxAggMm == null) {
+    return noAggregateSchedule(code, 'Column', base.basis);
+  }
+  // The bars round a face: the group's own count on each face, inside the cover
+  // and the link it already carries.
+  final rows = <ClearSpacingRow>[
+    for (final face in [
+      (label: 'along b', widthMm: g.bMm, bars: g.barsPerFaceB),
+      (label: 'along h', widthMm: g.hMm, bars: g.barsPerFaceH),
+    ])
+      if (face.bars >= 2)
+        ClearSpacingRow(
+          what:
+              '${face.label}, ${face.bars} Ø${g.barDiaMm.toStringAsFixed(0)} on a '
+              '${face.widthMm.toStringAsFixed(0)} mm face',
+          check: ClearSpacingCheck(
+            clearMm: rowClearMm(
+              widthMm: face.widthMm,
+              coverMm: coverMm,
+              linkMm: g.stirrupDiaMm,
+              diaMm: g.barDiaMm,
+              bars: face.bars,
+            ),
+            barMm: g.barDiaMm,
+            aggregateMm: nominalMaxAggMm,
+          ),
+        ),
+  ];
+  // A column's moves are a bar call, not a mesh: a larger diameter carries the
+  // same area in fewer bars round the face, and a second layer halves the count
+  // on the face and puts the outer steel one bar plus the clause's gap deeper.
+  // A column's moves are a bar call, not a mesh: a larger diameter carries the
+  // same area in fewer bars round the face, and a second layer halves the count
+  // on the face and puts the outer steel one bar plus the clause's gap deeper.
+  final moves = <ClearSpacingMove>[];
+  for (final faceMm in [g.bMm, g.hMm]) {
+    for (final m in faceMoves(
+      asTotalMm2: g.asProvidedMm2,
+      faceMm: faceMm,
+      sectionMm: g.hMm,
+      coverMm: coverMm,
+      linkMm: g.stirrupDiaMm,
+      aggregateMm: nominalMaxAggMm,
+      ladder: const [16, 20, 25, 32],
+      fromBarMm: g.barDiaMm,
+    )) {
+      if (moves.any((e) => e.barMm == m.barMm && e.layers == m.layers)) {
+        continue;
+      }
+      moves.add(m);
+    }
+  }
+  final verdict = clearSpacingVerdict(
+    code: code,
+    element: 'the column',
+    rows: rows,
+    moves: moves,
+    dependent: 'the column\'s capacity and its slenderness',
+  );
+  return ElementSchedule(
+    code: base.code,
+    kind: base.kind,
+    basis: base.basis,
+    gap: base.gap,
+    elements: base.elements,
+    rows: [...base.rows, if (verdict.failRow case final fail?) fail],
+    notes: [verdict.note, ...base.notes],
+  );
+}
+
+ElementSchedule _columnSchedule(
+  ColumnGroupResult g, {
+  double? fcu,
+  double? fy,
+}) => ElementSchedule(
   code: g.code,
-  kind: 'Column',
+  kind: tr('Column'),
   basis: trf('per column, {0} × {1} mm, {2} m of height', [
     sym(g.bMm.toStringAsFixed(0)),
     sym(g.hMm.toStringAsFixed(0)),
@@ -494,26 +804,29 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
     // item ج on printed 4-58. The sheet carries one 1040 mm for every diameter,
     // which is the code's answer at φ16 and wrong at every other size, so the
     // row computes it per group instead of copying the cell.
-    BarScheduleRow(
-      mark: '${g.code}-LP',
-      role: 'column splice',
-      diameterMm: g.barDiaMm,
-      cutMm: 2 * columnSpliceMm(g.barDiaMm),
-      count: g.barCount,
-      shape: ScheduleShape.straight,
-      rule: trf(
-        'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
-        'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
-        '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
-        'one 1040 mm for every diameter, which is this same rule at φ16 only',
-        [
-          sym(g.barDiaMm.toStringAsFixed(0)),
-          sym((columnSpliceMm(g.barDiaMm) / 1.3).toStringAsFixed(0)),
-          sym(columnSpliceMm(g.barDiaMm).toStringAsFixed(0)),
-          sym((2 * columnSpliceMm(g.barDiaMm)).toStringAsFixed(0)),
-        ],
+    // No grades, no splice: the row is left out rather than printed at a grade
+    // the project never entered.
+    if (columnSpliceMm(g.barDiaMm, fcu: fcu, fy: fy) case final splice?)
+      BarScheduleRow(
+        mark: '${g.code}-LP',
+        role: 'column splice',
+        diameterMm: g.barDiaMm,
+        cutMm: 2 * splice,
+        count: g.barCount,
+        shape: ScheduleShape.straight,
+        rule: trf(
+          'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
+          'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
+          '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
+          'one 1040 mm for every diameter, which is this same rule at φ16 only',
+          [
+            sym(g.barDiaMm.toStringAsFixed(0)),
+            sym((splice / 1.3).toStringAsFixed(0)),
+            sym(splice.toStringAsFixed(0)),
+            sym((2 * splice).toStringAsFixed(0)),
+          ],
+        ),
       ),
-    ),
     // A closed link turns a quarter at each hook, and the engine's stirrup
     // length has no bend in it. The bend is real steel, so it is carried as its
     // own row rather than folded into a cut length the engine owns: the
@@ -580,7 +893,105 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 
 /// The spacing the band's own steel needs, mm: the bar area over the steel per
 /// metre the band carries.
-ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
+ElementSchedule footingElementSchedule(
+  FootingsConfig c,
+  FootingResult f, {
+  double? nominalMaxAggMm,
+}) {
+  if (nominalMaxAggMm == null) {
+    return noAggregateSchedule(
+      f.code,
+      'Footing',
+      trf('per footing, {0} × {1} m', [
+        sym(f.sizeBM.toStringAsFixed(2)),
+        sym(f.sizeLM.toStringAsFixed(2)),
+      ]),
+    );
+  }
+  final base = _footingSchedule(c, f);
+  // Every direction the footing pours, at the pitch it is actually laid at: the
+  // band is tighter than the edges, so it is the band that governs.
+  final rows = <ClearSpacingRow>[
+    for (final dir in [
+      (
+        label: 'B direction',
+        spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
+        asPerMetreMm2: f.asB / math.max(f.sizeBM, 1e-9),
+      ),
+      (
+        label: 'L direction',
+        spacingMm: f.hasBandL ? f.bandEdgeSpacingLMm : f.spacingL,
+        asPerMetreMm2: f.asL / math.max(f.sizeLM, 1e-9),
+      ),
+      if (f.hasBandB)
+        (
+          label: 'central band, B direction',
+          spacingMm: f.bandSpacingBMm,
+          asPerMetreMm2: f.bandSteelBMm2 / math.max(f.bandWidthBMm, 1e-9),
+        ),
+      if (f.hasBandL)
+        (
+          label: 'central band, L direction',
+          spacingMm: f.bandSpacingLMm,
+          asPerMetreMm2: f.bandSteelLMm2 / math.max(f.bandWidthLMm, 1e-9),
+        ),
+    ])
+      if (dir.spacingMm > 0)
+        ClearSpacingRow(
+          what:
+              '${dir.label}, Ø${f.footingBarMm.toStringAsFixed(0)} at '
+              '${dir.spacingMm.toStringAsFixed(0)} mm',
+          asPerMetreMm2: dir.asPerMetreMm2,
+          check: ClearSpacingCheck(
+            clearMm: meshClearMm(
+              spacingMm: dir.spacingMm,
+              diaMm: f.footingBarMm,
+            ),
+            barMm: f.footingBarMm,
+            aggregateMm: nominalMaxAggMm,
+          ),
+        ),
+  ];
+  final tightest = rows.isEmpty
+      ? null
+      : rows.reduce(
+          (a, b) =>
+              a.check.clearMm - a.check.requirement.requiredMm <
+                  b.check.clearMm - b.check.requirement.requiredMm
+              ? a
+              : b,
+        );
+  final moves = tightest == null
+      ? const <ClearSpacingMove>[]
+      : meshMoves(
+          asPerMetreMm2: tightest.asPerMetreMm2,
+          thicknessMm: f.thicknessMm,
+          coverMm: c.coverMm,
+          aggregateMm: nominalMaxAggMm,
+          ladder: const [10, 12, 16, 20, 25, 32],
+          fromBarMm: f.footingBarMm,
+        );
+  final verdict = clearSpacingVerdict(
+    code: f.code,
+    element: 'the footing',
+    rows: rows,
+    moves: moves,
+    dependent:
+        'the footing\'s punching, one-way shear and flexure, all three of '
+        'which read d',
+  );
+  return ElementSchedule(
+    code: base.code,
+    kind: base.kind,
+    basis: base.basis,
+    gap: base.gap,
+    elements: base.elements,
+    rows: [...base.rows, if (verdict.failRow case final fail?) fail],
+    notes: [verdict.note, ...base.notes],
+  );
+}
+
+ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
   // The two grades are what the dowel's development length is read from, and a
   // config without them has no design - the engine refuses it by name. This
   // function used to assume the caller had checked and crash on `c.fy!` when it
@@ -632,7 +1043,7 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   }
   return ElementSchedule(
     code: f.code,
-    kind: 'Footing',
+    kind: tr('Footing'),
     basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
       sym(f.sizeBM.toStringAsFixed(2)),
       sym(f.sizeLM.toStringAsFixed(2)),
@@ -644,23 +1055,27 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
       // from the edges into the strip, so the edges are what is left, at a
       // wider pitch than the uniform mesh. The row prints what is built, not
       // the average the whole direction works out to.
-      BarScheduleRow(
-        mark: '${f.code}-B',
-        role: f.hasBandB
-            ? 'bottom, B direction, outside the band'
-            : 'bottom, B direction',
-        diameterMm: f.footingBarMm,
-        spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
-        cutMm: f.barLengthB * 1000,
-        count: f.hasBandB ? f.bandEdgeBarsB : f.barsB,
-        shape: ScheduleShape.hookedBoth,
-        rule: f.hasBandB
-            ? 'the bars the band did not take, in the two edge zones: the count is '
-                  'the direction\'s total less the band\'s, so the strip and the edges '
-                  'add up to the uniform mesh rather than to more than it'
-            : 'the engine\'s own bar count and length: the footing width, less the cover, '
-                  'plus 12 d at each end',
-      ),
+      // A zero-count edge row is not printed: when the band covers the whole
+      // width the edges have nothing left, and the band row below carries the
+      // direction's own 17 bars. A row that prints 0 reads as a missing bar.
+      if (!f.hasBandB || f.bandEdgeBarsB > 0)
+        BarScheduleRow(
+          mark: '${f.code}-B',
+          role: f.hasBandB
+              ? 'bottom, B direction, outside the band'
+              : 'bottom, B direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
+          cutMm: f.barLengthB * 1000,
+          count: f.hasBandB ? f.bandEdgeBarsB : f.barsB,
+          shape: ScheduleShape.hookedBoth,
+          rule: f.hasBandB
+              ? 'the bars the band did not take, in the two edge zones: the count is '
+                    'the direction\'s total less the band\'s, so the strip and the edges '
+                    'add up to the uniform mesh rather than to more than it'
+              : 'the engine\'s own bar count and length: the footing width, less the cover, '
+                    'plus 12 d at each end',
+        ),
       BarScheduleRow(
         mark: '${f.code}-L',
         role: f.hasBandL
@@ -786,7 +1201,7 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
 /// of numbers that belongs to no building.
 ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
   code: 'F—0',
-  kind: 'Footing',
+  kind: tr('Footing'),
   basis: tr('per footing'),
   rows: [
     BarScheduleRow.uncounted(
@@ -820,7 +1235,7 @@ ElementSchedule footingsRefusedSchedule(
   ];
   return ElementSchedule(
     code: 'F—0',
-    kind: 'Footing',
+    kind: tr('Footing'),
     gap: GapKind.noProjectInput,
     basis: tr('per footing'),
     rows: [
@@ -851,7 +1266,7 @@ ElementSchedule footingsRefusedSchedule(
 /// other concrete. The row names the missing input instead.
 ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
   code: 'PC—0',
-  kind: 'Pile cap',
+  kind: tr('Pile cap'),
   gap: GapKind.noProjectInput,
   basis: tr('per cap'),
   rows: [
@@ -883,7 +1298,7 @@ ElementSchedule noCombinedFootingValuesSchedule(
   CombinedFootingInput i,
 ) => ElementSchedule(
   code: 'CF—0',
-  kind: 'Combined footing',
+  kind: tr('Combined footing'),
   gap: GapKind.noProjectInput,
   basis: tr('per footing'),
   rows: [
@@ -913,7 +1328,7 @@ ElementSchedule noCombinedFootingValuesSchedule(
 /// starter cap as if the engineer had designed it.
 ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(
   code: 'PC—0',
-  kind: 'Pile cap',
+  kind: tr('Pile cap'),
   basis: tr('per cap'),
   rows: [
     BarScheduleRow.uncounted(
@@ -928,7 +1343,7 @@ ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(
 /// The same for a project with no combined footing of its own.
 ElementSchedule noCombinedFootingInProjectSchedule() => ElementSchedule(
   code: 'CF—0',
-  kind: 'Combined footing',
+  kind: tr('Combined footing'),
   basis: tr('per footing'),
   rows: [
     BarScheduleRow.uncounted(
@@ -945,7 +1360,7 @@ ElementSchedule noCombinedFootingInProjectSchedule() => ElementSchedule(
 /// walls screen has something to open on; they are not a project's walls.
 ElementSchedule noWallsInProjectSchedule() => ElementSchedule(
   code: 'W—0',
-  kind: 'Wall',
+  kind: tr('Wall'),
   basis: tr('per wall'),
   rows: [
     BarScheduleRow.uncounted(
@@ -968,7 +1383,7 @@ ElementSchedule pileCapElementSchedule(
   PileCapResult r,
 ) => ElementSchedule(
   code: 'PC1',
-  kind: 'Pile cap',
+  kind: tr('Pile cap'),
   gap: GapKind.sampleInput,
   basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
     sym((i.b / 1000).toStringAsFixed(2)),
@@ -982,7 +1397,7 @@ ElementSchedule pileCapElementSchedule(
       role: 'bottom, across the cap',
       diameterMm: i.barDia,
       spacingMm: r.barSpacing,
-      cutMm: i.b - 2 * i.coverMm,
+      cutMm: i.l - 2 * i.coverMm,
       count: r.barCount,
       shape: ScheduleShape.straight,
       rule:
@@ -1143,7 +1558,7 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
 /// the allowance and what it would be, and the elements stay as they are.
 ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
   code: 'WASTE',
-  kind: 'Waste allowance',
+  kind: tr('Waste allowance'),
   basis: tr('the waste allowance, as a row of its own'),
   rows: [
     BarScheduleRow.uncounted(
@@ -1245,7 +1660,7 @@ ElementSchedule oneWayPanelSchedule(
 
   return ElementSchedule(
     code: id.isEmpty ? 'S' : id,
-    kind: 'Slab',
+    kind: tr('Slab'),
     basis: trf('per panel, {0} × {1} m', [
       sym(shortSpan.toStringAsFixed(2)),
       sym(longSpan.toStringAsFixed(2)),
@@ -1277,7 +1692,7 @@ ElementSchedule combinedFootingElementSchedule(
   final cut = d.lengthMm - 2 * i.coverMm;
   return ElementSchedule(
     code: 'CF1',
-    kind: 'Combined footing',
+    kind: tr('Combined footing'),
     gap: fromCells == null ? GapKind.sampleInput : null,
     basis: trf('per footing, {0} × {1} × {2} m', [
       sym((i.widthMm / 1000).toStringAsFixed(2)),
@@ -1358,7 +1773,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
   final id = i.id.isEmpty ? 'W' : i.id;
   return ElementSchedule(
     code: id,
-    kind: 'Wall',
+    kind: tr('Wall'),
     basis: trf('per wall, {0} mm thick, {1} m long, {2} m high', [
       sym((i.t ?? 0).toStringAsFixed(0)),
       sym(((i.length ?? 0) / 1000).toStringAsFixed(2)),
@@ -1481,7 +1896,7 @@ ElementSchedule notDesignedElementSchedule(
   GapKind gap = GapKind.notBuiltYet,
 }) => ElementSchedule(
   code: code,
-  kind: kind,
+  kind: tr(kind),
   gap: gap,
   basis: tr('per element'),
   rows: [
@@ -1542,7 +1957,7 @@ ElementSchedule stairScheduleForBuilding({
   if (!solved.fits) {
     return ElementSchedule(
       code: 'ST1',
-      kind: 'Stair',
+      kind: tr('Stair'),
       gap: GapKind.notBuiltYet,
       basis: trf('per stair, {0} m floor to floor', [
         sym((floorHeightMm / 1000).toStringAsFixed(2)),
@@ -1618,7 +2033,7 @@ ElementSchedule stairElementSchedule(
   final failing = d.checks.where((c) => !c.passes).toList();
   return ElementSchedule(
     code: code,
-    kind: 'Stair',
+    kind: tr('Stair'),
     basis: trf(
       'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going',
       [
@@ -1683,7 +2098,7 @@ ElementSchedule stairElementSchedule(
 /// module needs before a schedule of its bars can exist at all.
 ElementSchedule stairGapSchedule() => ElementSchedule(
   code: 'ST1',
-  kind: 'Stair',
+  kind: tr('Stair'),
   gap: GapKind.notBuiltYet,
   basis: tr('per element'),
   rows: [

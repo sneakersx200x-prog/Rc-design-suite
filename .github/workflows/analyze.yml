@@ -174,6 +174,17 @@ jobs:
           cd android
           ./gradlew :app:compileReleaseKotlin --no-daemon --console=plain
 
+      # The five guide files are generated from guide/*.json by tools/gen_guides.py,
+      # and a JSON fixed without a regeneration leaves the screen on the old text
+      # while everything still compiles. This gate regenerates each guide and
+      # compares it with the committed file, byte for byte when the Dart SDK is on
+      # PATH. The checker lives in tools/ and the release build runs the same one.
+      - name: the guides are what their source produces
+        # The checker resolves guide/ and lib/ from the repo root; this job's
+        # steps run in apps/mobile_app.
+        working-directory: ${{ github.workspace }}
+        run: python3 tools/check_guides_in_sync.py
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
@@ -186,6 +197,13 @@ jobs:
       # is `bash tool/tests_alone.sh --all` and belongs in a nightly run.
       - name: a changed test file passes on its own
         run: bash tool/tests_alone.sh
+
+      # A test file that uses one of the objects that outlive a widget has to
+      # reset it, or the next file inherits what it left set. This is the rule
+      # behind the suite-green-file-red failures, checked without running
+      # anything.
+      - name: every test file resets the shared state it touches
+        run: python3 tool/test_state.py
 
       # The register of everything the app carries, and the proof of each one.
       # This is «مش عايز حاجة من اللي عملناها تضيع» as a gate: a capability that

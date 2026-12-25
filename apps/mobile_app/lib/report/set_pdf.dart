@@ -158,7 +158,14 @@ class SetPdfReport {
                     children: [
                       pw.SizedBox(
                         width: 240,
-                        child: pw.Text(members[i].title, style: f.t(9)),
+                        // The contents table is the first thing a man reads on
+                        // an Arabic set, and it printed sixteen English member
+                        // names. The name is a key like every other word on the
+                        // page.
+                        child: pw.Text(
+                          ReportShell.say(lang, members[i].title),
+                          style: f.t(9),
+                        ),
                       ),
                       pw.SizedBox(
                         width: 46,
@@ -170,8 +177,13 @@ class SetPdfReport {
                           members[i].absent || members[i].count == 0
                               ? '—'
                               : members[i].count == 1
-                              ? 'p ${firstPage[i]}'
-                              : 'p ${firstPage[i]} to ${firstPage[i] + members[i].count - 1}',
+                              ? ReportShell.sayf(lang, 'p {0}', [
+                                  '${firstPage[i]}',
+                                ])
+                              : ReportShell.sayf(lang, 'p {0} to {1}', [
+                                  '${firstPage[i]}',
+                                  '${firstPage[i] + members[i].count - 1}',
+                                ]),
                           style: f.t(8, color: ReportShell.muted),
                         ),
                       ),
@@ -179,15 +191,21 @@ class SetPdfReport {
                         width: 58,
                         child: pw.Text(
                           members[i].absent
-                              ? 'not in set'
-                              : '${members[i].count} ${members[i].count == 1 ? 'sheet' : 'sheets'}',
+                              ? ReportShell.say(lang, 'not in set')
+                              : ReportShell.sayf(
+                                  lang,
+                                  members[i].count == 1
+                                      ? '{0} sheet'
+                                      : '{0} sheets',
+                                  ['${members[i].count}'],
+                                ),
                           style: f.t(8, color: ReportShell.muted),
                         ),
                       ),
                       if (members[i].absent)
                         pw.Expanded(
                           child: pw.Text(
-                            members[i].absentReason!,
+                            ReportShell.say(lang, members[i].absentReason!),
                             style: f.t(7.2, color: ReportShell.muted),
                           ),
                         )
@@ -196,7 +214,7 @@ class SetPdfReport {
                         // margin is a count nobody can read: it wraps.
                         pw.Expanded(
                           child: pw.Text(
-                            '${FamilyVerdict.of(members[i].verdicts).word}  ${FamilyVerdict.of(members[i].verdicts).counts}',
+                            _familyLine(lang, members[i].verdicts),
                             style: f.t(7.2, color: ReportShell.muted),
                           ),
                         ),
@@ -204,38 +222,53 @@ class SetPdfReport {
                   ),
                 ),
               pw.SizedBox(height: 10),
-              pw.Text('$total sheets including this cover.', style: f.t(8)),
+              pw.Text(
+                ReportShell.sayf(lang, '{0} sheets including this cover.', [
+                  '$total',
+                ]),
+                style: f.t(8),
+              ),
               pw.SizedBox(height: 18),
               ReportShell.heading(f, lang, 'HOW TO READ A SHEET'),
               pw.SizedBox(height: 6),
               pw.Text(
-                'Every quantity on every sheet carries a tag. HIS SHEET means the workbook\'s own '
-                'cell or line, reproduced. CODE-VERIFIED means the check was made against the clause '
-                'named beside it. ARITHMETIC ONLY means the arithmetic was checked and the clause '
-                'behind it was not. REVIEW means a value could not be established and nothing was '
-                'assumed to fill it.',
+                ReportShell.say(
+                  lang,
+                  'Every quantity on every sheet carries a tag. HIS SHEET means the workbook\'s own '
+                  'cell or line, reproduced. CODE-VERIFIED means the check was made against the clause '
+                  'named beside it. ARITHMETIC ONLY means the arithmetic was checked and the clause '
+                  'behind it was not. REVIEW means a value could not be established and nothing was '
+                  'assumed to fill it.',
+                ),
                 style: f.t(7.8),
               ),
               pw.SizedBox(height: 8),
               pw.Text(
-                'Each sheet also checks itself: a cover, a bar diameter or a section that appears in '
-                'two places has to agree in both, and the arithmetic printed beside a number has to '
-                'reproduce that number.',
+                ReportShell.say(
+                  lang,
+                  'Each sheet also checks itself: a cover, a bar diameter or a '
+                  'section that appears in two places has to agree in both, '
+                  'and the arithmetic printed beside a number has to '
+                  'reproduce that number.',
+                ),
                 style: f.t(7.8),
               ),
               pw.SizedBox(height: 18),
               ReportShell.heading(f, lang, 'WHAT THIS SET IS NOT'),
               pw.SizedBox(height: 6),
               pw.Text(
-                'It is not a checked drawing set. What is in it is listed above and nothing else: the '
-                'members this set carries, the bar schedule built from their own designs, the punching '
-                'check when the project holds one, and the foundation sheet. The foundation sheet prints '
-                'the twelve footings of his workbook through the app engine, which reproduces his own '
-                'summary block; it is not a footing designed from this model yet, and it says so on the '
-                'page. The set carries no frame analysis, and the bar schedule carries no lap lengths. '
-                'The anchorage verdict on the bar schedule is pending the clause that says what a simple '
-                'support needs, so it is printed as pending and not as a verdict. Every number is the '
-                'app\'s own computation, written so a man can read it and check it by hand.',
+                ReportShell.say(
+                  lang,
+                  'It is not a checked drawing set. What is in it is listed above and nothing else: the '
+                  'members this set carries, the bar schedule built from their own designs, the punching '
+                  'check when the project holds one, and the foundation sheet. The foundation sheet prints '
+                  'the twelve footings of his workbook through the app engine, which reproduces his own '
+                  'summary block; it is not a footing designed from this model yet, and it says so on the '
+                  'page. The set carries no frame analysis, and the bar schedule carries no lap lengths. '
+                  'The anchorage verdict on the bar schedule is pending the clause that says what a simple '
+                  'support needs, so it is printed as pending and not as a verdict. Every number is the '
+                  'app\'s own computation, written so a man can read it and check it by hand.',
+                ),
                 style: f.t(7.8),
               ),
               pw.Spacer(),
@@ -252,4 +285,19 @@ class SetPdfReport {
       ],
     ),
   );
+
+  /// The cover's family line, in the sheet's language. The verdict word and the
+  /// counts were the screen's own `tr` text, which is the interface's language:
+  /// on an Arabic sheet the line came out English with the counts beside it.
+  String _familyLine(String lang, List<String> verdicts) {
+    final fv = FamilyVerdict.of(verdicts);
+    final parts = [
+      '${ReportShell.say(lang, 'FAIL')} ${fv.fail}',
+      '${ReportShell.say(lang, 'REVIEW')} ${fv.review}',
+      '${ReportShell.say(lang, 'OPEN')} ${fv.open}',
+      '${ReportShell.say(lang, 'CLEAN')} ${fv.clean}',
+      if (fv.empty > 0) '${ReportShell.say(lang, 'EMPTY')} ${fv.empty}',
+    ];
+    return '${ReportShell.say(lang, fv.word)}  ${parts.join(' · ')}';
+  }
 }

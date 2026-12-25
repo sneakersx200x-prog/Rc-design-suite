@@ -40,7 +40,6 @@ class SlabPdfReport {
 
   static const _ink = ReportShell.ink;
   static const _muted = ReportShell.muted;
-  static const _rule = ReportShell.rule;
 
   static const _footerReserve = ReportShell.footerReserve;
 
@@ -320,9 +319,13 @@ class SlabPdfReport {
                 ),
               ),
               pw.Text(
-                'Both bar directions at the bar diameter above, drawn schematically; this design '
-                'does not state a spacing, so none is printed. Hatched sides are the two continuous '
-                '(supported) edges; the other two are free.',
+                ReportShell.say(
+                  lang,
+                  'Both bar directions at the bar diameter above, drawn '
+                  'schematically; this design does not state a spacing, so '
+                  'none is printed. Hatched sides are the two continuous '
+                  '(supported) edges; the other two are free.',
+                ),
                 style: f.t(6.8, color: _muted),
               ),
               // Room kept for the pinned footer so the flow never runs under it.
@@ -368,6 +371,13 @@ class SlabPdfReport {
   pw.Widget _section(ReportFonts f, String heading, List<pw.Widget> rows) =>
       ReportShell.section(f, lang, heading, rows);
 
+  /// A row of this sheet, set by the shell.
+  ///
+  /// This used to be its own copy of the shell's row, written before the sheet
+  /// had a language: it laid the boxes out left to right and printed the English
+  /// it was handed, so the slab sheet was the one page whose rows stayed English
+  /// on an Arabic document while its headings were Arabic. One row builder for
+  /// every sheet is the only way the two cannot drift again.
   pw.Widget _row(
     ReportFonts f,
     String label,
@@ -375,45 +385,7 @@ class SlabPdfReport {
     String unit,
     String source,
     String tag,
-  ) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 1.6),
-    child: pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.SizedBox(width: 176, child: pw.Text(label, style: f.t(8))),
-        pw.SizedBox(
-          width: 62,
-          child: pw.Text(
-            value,
-            textAlign: pw.TextAlign.right,
-            style: f.t(8, weight: pw.FontWeight.bold),
-          ),
-        ),
-        pw.SizedBox(
-          width: 34,
-          child: pw.Text(unit, style: f.t(7.2, color: _muted)),
-        ),
-        pw.Expanded(
-          child: pw.Text(source, style: f.t(7.2, color: _muted)),
-        ),
-        if (tag.isNotEmpty)
-          pw.Container(
-            padding: const pw.EdgeInsets.symmetric(
-              horizontal: 3,
-              vertical: 0.6,
-            ),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: _rule, width: 0.5),
-              borderRadius: pw.BorderRadius.circular(1.5),
-            ),
-            child: pw.Text(
-              tag,
-              style: f.t(6.2, weight: pw.FontWeight.bold, color: _muted),
-            ),
-          ),
-      ],
-    ),
-  );
+  ) => ReportShell.row(f, lang, label, value, unit, source, tag);
 
   /// The panel in plan, drawn with the page's own lines.
   void _plan(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
@@ -524,25 +496,44 @@ class SlabPdfReport {
           pw.Row(
             children: [
               pw.Text(
-                'VERDICT',
+                ReportShell.say(lang, 'VERDICT'),
                 style: f.t(7.4, weight: pw.FontWeight.bold, color: _muted),
               ),
               pw.SizedBox(width: 8),
-              pw.Text(word.label, style: f.t(10.5, weight: pw.FontWeight.bold)),
+              pw.Text(
+                ReportShell.say(lang, word.label),
+                style: f.t(10.5, weight: pw.FontWeight.bold),
+              ),
             ],
           ),
           pw.SizedBox(height: 3),
           pw.Text(
-            'Thickness ${design.thicknessOk ? 'meets' : 'does not meet'} the required '
-            '${design.thicknessRequired.toStringAsFixed(1)} mm; flexure ${design.flexureOk ? 'passes' : 'fails'}, '
-            'shear ${design.shearOk ? 'passes' : 'fails'}, deflection '
-            '${design.deflectionOk ? 'passes' : 'fails'} on the span/depth rule that set the thickness.'
-            '${design.reviews.isEmpty ? '' : ' ${design.reviews.join('; ').replaceAll(RegExp(r'\.$'), '')}.'}'
-            '${_openReviews()}',
+            ReportShell.sayf(
+              lang,
+              'Thickness {0} the required {1} mm; flexure {2}, shear {3}, '
+              'deflection {4} on the span/depth rule that set the thickness.{5}{6}',
+              [
+                ReportShell.say(
+                  lang,
+                  design.thicknessOk ? 'meets' : 'does not meet',
+                ),
+                design.thicknessRequired.toStringAsFixed(1),
+                ReportShell.say(lang, design.flexureOk ? 'passes' : 'fails'),
+                ReportShell.say(lang, design.shearOk ? 'passes' : 'fails'),
+                ReportShell.say(lang, design.deflectionOk ? 'passes' : 'fails'),
+                design.reviews.isEmpty
+                    ? ''
+                    : ' ${design.reviews.map((r) => ReportShell.sayf(lang, r.key, r.values)).join('; ')}',
+                _openReviews(),
+              ],
+            ),
             style: f.t(6.6),
           ),
           pw.SizedBox(height: 2),
-          pw.Text(ReportShell.tagLegend, style: f.t(6.6, color: _muted)),
+          pw.Text(
+            ReportShell.say(lang, ReportShell.tagLegend),
+            style: f.t(6.6, color: _muted),
+          ),
         ],
       ),
     );
@@ -567,7 +558,10 @@ class SlabPdfReport {
           '${_plain(r.label)}: ${_plain(r.note)}',
     ];
     if (parts.isEmpty) return '';
-    return ' Open: ${parts.join('; ')}.';
+    // The prefix and the one sentence the sheet writes itself are keys; the
+    // rest of the parts are the engine's own row notes, which the sheet cannot
+    // translate without the engine handing them as keys too.
+    return ' ${ReportShell.say(lang, 'Open')}: ${parts.join('; ')}.';
   }
 
   /// The bilingual label with its Arabic half dropped, for a Latin sentence.

@@ -22,6 +22,7 @@ import '../stair_drawings.dart';
 import '../stair_space.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import '../app_identity.dart';
 
@@ -64,6 +65,11 @@ class StairSheetRefused implements Exception {
   @override
   String toString() => message;
 }
+
+/// How many bars the last sheet drew as circles. A test reads it: the model
+/// says how many bars a view carries, and a writer that draws fewer leaves a
+/// sheet with steel missing and nothing to say so.
+int stairPdfCirclesDrawn = 0;
 
 class StairPdfReport {
   StairPdfReport({
@@ -122,10 +128,11 @@ class StairPdfReport {
   }
 
   Future<List<int>> build() async {
+    stairPdfCirclesDrawn = 0;
     _refuseIfRefused();
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Stair — $projectName',
+      title: '${docTr(lang, 'Stair')} — $projectName',
       subject: 'Stair: plan, side view, elevation, sections and schedule',
       creator: kAppName,
     );
@@ -208,19 +215,50 @@ class StairPdfReport {
     // The sections are wide and flat: a cell twice their height is a cell half
     // full. They take the height their drawing needs and the plan and the
     // elevation take the rest.
-    final bottomH = math.min(bandH * 0.46, 210.0);
+    // The detail of one step is the one cell on this sheet whose scale is
+    // fixed: 1:5 is what makes a 20 mm cover four millimetres of paper, and a
+    // cell that fits itself into whatever height is left prints the same step
+    // at 1:10 and its own caption is then wrong. So the band is measured from
+    // the detail's geometry at 1:5, and the plan above gives up the height.
+    final sheets0 = StairDrawing.sheets(detail);
+    const detailRatio = 5;
+    const cellTitleH = 20.0, cellPad = 12.0, cellTextRoom = 16.0;
+    const ptPerMm = 2.834645669;
+    final dgeo = _geo(sheets0.detail);
+    final detailNeedH =
+        dgeo.h / detailRatio * ptPerMm +
+        cellTitleH +
+        2 * cellPad +
+        cellTextRoom;
+    final detailNeedW = dgeo.w / detailRatio * ptPerMm + 2 * cellPad + 20;
+    final bottomH = math.min(bandH * 0.62, math.max(210.0, detailNeedH));
     final topH = bandH - bottomH;
+    // The detail takes the width its own geometry needs at 1:5, up to a share
+    // that still leaves every flight its section.
+    final detailCellW = math.min(w * 0.44, detailNeedW);
+    final sectW = w - detailCellW;
     lastDrawingArea = <double>[kSheetMargin, bandTop + kSheetMargin, w, bandH];
-    final planW = w * 0.40;
-    final sideW = w * 0.25;
+    // The side view carries the notes, so it gets the width to print them on
+    // one line each; the elevation gives up what it does not need.
+    final planW = w * 0.38;
+    final sideW = w * 0.32;
 
-    final sheets = StairDrawing.sheets(detail);
+    final sheets = sheets0;
     // _view takes the cell's top edge in the page's own coordinates, so a band
     // measured from the top is turned round once, here.
     final topEdge = y(bandTop);
     final midEdge = y(bandTop + topH);
     _view(canvas, font, sheets.plan, 0, topEdge, planW, topH);
-    _view(canvas, font, sheets.side, planW, topEdge, sideW, topH);
+    _view(
+      canvas,
+      font,
+      sheets.side,
+      planW,
+      topEdge,
+      sideW,
+      topH,
+      notesBelow: true,
+    );
     _view(
       canvas,
       font,
@@ -245,11 +283,11 @@ class StairPdfReport {
     final cellWidths = [
       for (final v in sectionViews)
         (sectionAreaH * (v.widthMm / math.max(v.heightMm, 1)) + 2 * sectionPad)
-            .clamp(160.0, w / flights.length),
+            .clamp(160.0, sectW / flights.length),
     ];
     final usedW = cellWidths.fold<double>(0, (a, b) => a + b);
     final gap = flights.length > 1
-        ? math.max(4.0, (w - usedW) / (flights.length + 1))
+        ? math.max(4.0, (sectW - usedW) / (flights.length + 1))
         : 0.0;
     var cursorX = gap;
     for (var i = 0; i < flights.length; i++) {
@@ -274,6 +312,22 @@ class StairPdfReport {
       );
       cursorX += cw + gap;
     }
+
+    // DETAIL A, at 1:5 and labelled 1:5: the step at the half landing with the
+    // waist, the cover and the bars cut across their axis as circles. The same
+    // view the DXF sheet carries, at the same ratio, from the same model.
+    _view(
+      canvas,
+      font,
+      sheets.detail,
+      w - detailCellW,
+      midEdge,
+      detailCellW,
+      bottomH,
+      ratio: detailRatio,
+      title: 'DETAIL A',
+      footMarks: false,
+    );
 
     _schedule(canvas, font, y(tableTop));
 
@@ -317,6 +371,52 @@ class StairPdfReport {
   // One view in one cell. [yTop] is the cell's top edge, in the page's own
   // coordinates.
   // ---------------------------------------------------------------------------
+  /// A view's geometry in model millimetres: the box its cell has to hold.
+  /// The extent lives here, once, so the cell a sheet reserves for a view and
+  /// the cell the view then draws itself into cannot disagree.
+  ({double minX, double minY, double w, double h}) _geo(StairView view) {
+    var minX = double.infinity, maxX = -double.infinity;
+    var minY = double.infinity, maxY = -double.infinity;
+    void take(SheetPoint p) {
+      minX = math.min(minX, p.x);
+      maxX = math.max(maxX, p.x);
+      minY = math.min(minY, p.y);
+      maxY = math.max(maxY, p.y);
+    }
+
+    for (final s in view.segs) {
+      take(s.a);
+      take(s.b);
+    }
+    for (final d in view.dims) {
+      take(d.a);
+      take(d.b);
+    }
+    for (final a in view.arrows) {
+      take(a.from);
+      take(a.to);
+    }
+    for (final c in view.circles) {
+      take(SheetPoint(c.centre.x - c.diaMm / 2, c.centre.y - c.diaMm / 2));
+      take(SheetPoint(c.centre.x + c.diaMm / 2, c.centre.y + c.diaMm / 2));
+    }
+    for (final t in view.texts) {
+      if (t.text.trim() != view.title.trim()) take(t.at);
+    }
+    if (!minX.isFinite) {
+      minX = 0;
+      maxX = 1;
+      minY = 0;
+      maxY = 1;
+    }
+    return (
+      minX: minX,
+      minY: minY,
+      w: math.max(maxX - minX, 1),
+      h: math.max(maxY - minY, 1),
+    );
+  }
+
   void _view(
     PdfGraphics canvas,
     PdfFont font,
@@ -326,6 +426,10 @@ class StairPdfReport {
     double cellW,
     double cellH, {
     List<String> lines = const [],
+    int? ratio,
+    String? title,
+    bool footMarks = true,
+    bool notesBelow = false,
   }) {
     final yBottom = yTop - cellH;
     // The cell a reader sees includes the strip that carries its name and its
@@ -372,57 +476,38 @@ class StairPdfReport {
     // of the geometry still lands inside the cell. Text does not set the scale,
     // so it has to be given room instead.
     const titleH = 20.0, pad = 12.0, textRoom = 16.0;
+    // The view's own notes, when the cell prints them: a sentence belongs in a
+    // block under the cell's name, not on the slope it describes, and the block
+    // takes its height out of the drawing before the drawing is scaled.
+    final notes = notesBelow
+        ? view.texts.where((t) => t.isNote).toList()
+        : const <SheetText>[];
+    final noteBlockH = notes.isEmpty ? 0.0 : notes.length * 11.0 + 4;
     final areaLeft = x0 + pad;
     final areaBottom = yBottom + pad + 6;
     final areaW = cellW - 2 * pad;
-    final areaH = cellH - titleH - 2 * pad - textRoom;
+    final areaH = cellH - titleH - 2 * pad - textRoom - noteBlockH;
 
-    var minX = double.infinity, maxX = -double.infinity;
-    var minY = double.infinity, maxY = -double.infinity;
-    void take(SheetPoint p) {
-      minX = math.min(minX, p.x);
-      maxX = math.max(maxX, p.x);
-      minY = math.min(minY, p.y);
-      maxY = math.max(maxY, p.y);
-    }
-
-    for (final s in view.segs) {
-      take(s.a);
-      take(s.b);
-    }
-    for (final d in view.dims) {
-      take(d.a);
-      take(d.b);
-    }
-    for (final a in view.arrows) {
-      take(a.from);
-      take(a.to);
-    }
+    final geo = _geo(view);
+    final minX = geo.minX, minY = geo.minY;
+    final geoW = geo.w, geoH = geo.h;
     // A label's anchor is part of the extent, its length is not: a view whose
     // own heading sat below the geometry was drawn and then clipped away, and a
     // drawing that silently loses its labels is worse than one drawn smaller.
     // The cell prints the view's name, so the copy inside the geometry is
     // dropped here rather than drawn twice.
     final labels = view.texts
-        .where((t) => t.text.trim() != view.title.trim())
+        .where((t) => t.text.trim() != view.title.trim() && !notes.contains(t))
         .toList();
-    for (final t in labels) {
-      take(t.at);
-    }
-    if (!minX.isFinite) {
-      minX = 0;
-      maxX = 1;
-      minY = 0;
-      maxY = 1;
-    }
-    final geoW = math.max(maxX - minX, 1);
-    final geoH = math.max(maxY - minY, 1);
     // The printed ratio has to be the ratio the drawing is actually at: a view
     // drawn at 1:36 and labelled 1:50 is a view someone measures off and gets
     // a third wrong. The scale is snapped to the label, not the label to the
     // scale, and the bar is drawn at the same snapped scale.
     final fit = math.min(areaW / geoW, areaH / geoH) * 0.97;
-    final nice = _niceScale(1 / (fit * 0.3528));
+    // A cell that must print at a stated ratio says so: the detail is the one
+    // view whose scale the sheet does not choose, because a 20 mm cover is
+    // unreadable at whatever a spare cell happens to fit.
+    final nice = ratio ?? _niceScale(1 / (fit * 0.3528));
     final scale = 1 / (nice * 0.3528);
 
     final drawnW = geoW * scale, drawnH = geoH * scale;
@@ -465,6 +550,20 @@ class StairPdfReport {
           ..lineTo(b.x, b.y)
           ..strokePath();
       }
+    }
+
+    // Bars cut across their axis, as circles at their own diameter: the same
+    // shape the screen draws and the DXF writes, so the three cannot differ.
+    for (final c in view.circles) {
+      final centre = at(c.centre);
+      final r = math.max(0.2, c.diaMm / 2 * scale);
+      if (!inside(centre)) continue;
+      canvas
+        ..setStrokeColor(DrawingPalette.mainSteel)
+        ..setLineWidth(DrawingPalette.strokeMain)
+        ..drawEllipse(centre.x, centre.y, r, r)
+        ..strokePath();
+      stairPdfCirclesDrawn++;
     }
 
     for (final d in view.dims) {
@@ -530,6 +629,13 @@ class StairPdfReport {
       }
     }
 
+    // Labels sit at their own anchors in model millimetres, and a cell prints
+    // at 1:35: two labels 50 mm apart in the model land four points apart on
+    // paper, one on top of the other, and a reader sees one smeared line. The
+    // model is right to space them for the drawing; the sheet places them down
+    // the page and pushes a label clear of the one above it, so no two lines of
+    // text are printed in the same place.
+    final placed = <(double, double, double, double, SheetText)>[];
     for (final t in labels) {
       final p = at(t.at);
       if (!inside(p)) continue;
@@ -542,14 +648,44 @@ class StairPdfReport {
       };
       x = math.min(x, x0 + cellW - tw - 3);
       x = math.max(x, x0 + 3);
+      placed.add((x, p.y, fs, tw, t));
+    }
+    placed.sort((a, b) => b.$2.compareTo(a.$2));
+    final taken = <(double, double, double, double)>[];
+    for (final pl in placed) {
+      var y = pl.$2;
+      for (var guard = 0; guard < 40; guard++) {
+        final hit = taken.any(
+          (r) =>
+              pl.$1 < r.$2 &&
+              pl.$1 + pl.$4 > r.$1 &&
+              y - pl.$3 < r.$4 &&
+              y + pl.$3 * 0.3 > r.$3,
+        );
+        if (!hit) break;
+        y -= pl.$3 + 1.2;
+      }
+      y = math.max(y, yBottom + 4);
+      taken.add((pl.$1, pl.$1 + pl.$4, y - pl.$3, y + pl.$3 * 0.3));
       canvas
-        ..setFillColor(t.bold ? ReportShell.ink : ReportShell.muted)
-        ..drawString(font, fs, t.text, x, p.y);
+        ..setFillColor(pl.$5.bold ? ReportShell.ink : ReportShell.muted)
+        ..drawString(font, pl.$3, pl.$5.text, pl.$1, y);
     }
 
     canvas
       ..setFillColor(ReportShell.ink)
-      ..drawString(font, 9.5, view.title, x0 + 6, yTop - 13);
+      ..drawString(font, 9.5, title ?? view.title, x0 + 6, yTop - 13);
+    for (var i = 0; i < notes.length; i++) {
+      var fs = minPt;
+      final room0 = cellW - 24;
+      final line = '${i + 1}. ${notes[i].text}';
+      while (fs > 4.6 && line.length * fs * 0.52 > room0) {
+        fs -= 0.2;
+      }
+      canvas
+        ..setFillColor(ReportShell.muted)
+        ..drawString(font, fs, line, x0 + 8, yTop - 26 - i * 11);
+    }
     // The notes are shrunk to the cell, never written past it: a note that runs
     // into the next cell is ink outside its own frame, which is what the pixel
     // check exists to catch.
@@ -568,9 +704,14 @@ class StairPdfReport {
     }
     // The ratio and the bar go at the foot of the cell: at the head they sat
     // on the view's own first line of notes.
-    canvas
-      ..setFillColor(ReportShell.muted)
-      ..drawString(font, minPt, '1:$nice', x0 + cellW - 40, yBottom + 14);
+    // A view that prints its own ratio inside its geometry (the detail does,
+    // in its caption) is not given a second one here: the same number twice,
+    // and the copy at the foot sat on top of the caption.
+    if (footMarks) {
+      canvas
+        ..setFillColor(ReportShell.muted)
+        ..drawString(font, minPt, '1:$nice', x0 + cellW - 40, yBottom + 14);
+    }
 
     // A ratio is not enough once the sheet is photographed or reduced: the bar
     // is the length itself, in metres, at this view's own scale.
@@ -579,7 +720,7 @@ class StairPdfReport {
     final barRight = x0 + cellW - 10;
     final barLeft = barRight - barPt;
     final barY = yBottom + 18;
-    if (barLeft > x0 + 60) {
+    if (footMarks && barLeft > x0 + 60) {
       canvas
         ..setStrokeColor(ReportShell.muted)
         ..setLineWidth(0.6)

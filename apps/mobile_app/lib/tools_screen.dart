@@ -22,15 +22,16 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'free_line_screen.dart';
 import 'force_line_screen.dart';
 
-import 'analysis_screen.dart';
 import 'app_route.dart';
-import 'design/iso_frame.dart';
+import 'design/app_bottom_bar.dart';
 import 'design/module_glyphs.dart';
+import 'design/module_nav.dart';
+import 'design/modules_page.dart';
 import 'design/tokens.dart';
 import 'frame_actions_screen.dart';
-import 'influence/influence_screen.dart';
 import 'l10n.dart';
 import 'source_ref.dart';
 
@@ -124,52 +125,67 @@ List<_Group> _toolGroups() => [
   _Group(
     'Structural analysis',
     'The frame, solved and drawn, before anything is designed on it.',
-    [
-      ToolEntry(
-        id: 'analysis',
-        title: 'Analysis',
-        subtitle: 'The frame, line by line',
-        glyph: GlyphKind.analysis,
-        icon: Icons.account_tree_outlined,
-        accent: 'other',
-        source: SourceRef.method(tr('stiffness solution')),
-        open: (_) => const AnalysisScreen(),
-        links: [
-          ToolLink(
-            id: 'straining-actions',
-            label: 'Straining actions',
-            icon: Icons.multiline_chart,
-            open: (_) => const FrameActionsScreen(),
-          ),
-        ],
-      ),
-    ],
+    [_entryFrom('analysis'), _entryFrom('frame')],
   ),
   _Group(
     'Influence lines',
     'One load moving over a span, and the line it draws.',
-    [
-      ToolEntry(
-        id: 'influence',
-        title: 'Influence lines',
-        subtitle: 'N, Q, M at a section, and the unit-load line',
-        glyph: GlyphKind.influence,
-        icon: Icons.timeline,
-        accent: 'other',
-        source: SourceRef.method(tr('unit-load theorem')),
-        open: (_) => const InfluenceScreen(),
-        links: [
-          ToolLink(
-            id: 'internal-forces',
-            label: 'Internal forces',
-            icon: Icons.multiline_chart,
-            open: (_) => const ForceLineScreen(),
-          ),
-        ],
-      ),
-    ],
+    [_entryFrom('influence')],
   ),
 ];
+
+/// A tool card, read from the one catalogue the drawer and the modules page
+/// read: the id, the name and the line under it come from there, and this page
+/// adds only what a tool needs - its drawing, its icon and where its numbers
+/// come from.
+///
+/// The two rows used to be written out here a second time, so a module renamed
+/// on the drawer kept its old name on this page.
+ToolEntry _entryFrom(String id) {
+  final m = kNavCatalogue.firstWhere((e) => e.id == id);
+  return ToolEntry(
+    id: m.id,
+    title: m.title,
+    subtitle: m.blurb,
+    glyph: glyphOf(m.id),
+    icon: id == 'analysis' ? Icons.account_tree_outlined : Icons.timeline,
+    accent: 'other',
+    source: SourceRef.method(
+      tr(id == 'analysis' ? 'stiffness solution' : 'unit-load theorem'),
+    ),
+    open: m.builder!,
+    links: [for (final link in _linksOf(id)) link],
+  );
+}
+
+/// The screens on a tool's subject that are not tools of their own. They keep
+/// their door inside the card that owns them: he counts cards, and a second box
+/// on the same subject reads as a second tool.
+List<ToolLink> _linksOf(String id) => switch (id) {
+  'analysis' => [
+    ToolLink(
+      id: 'straining-actions',
+      label: 'Straining actions',
+      icon: Icons.multiline_chart,
+      open: (_) => const FrameActionsScreen(),
+    ),
+  ],
+  'influence' => [
+    ToolLink(
+      id: 'internal-forces',
+      label: 'Internal forces',
+      icon: Icons.multiline_chart,
+      open: (_) => const ForceLineScreen(),
+    ),
+    ToolLink(
+      id: 'draw-a-line',
+      label: 'Draw a line',
+      icon: Icons.draw,
+      open: (_) => const FreeLineScreen(),
+    ),
+  ],
+  _ => const [],
+};
 
 /// The section, reachable from the home page's bar and from its page grid.
 class ToolsScreen extends StatelessWidget {
@@ -180,6 +196,7 @@ class ToolsScreen extends StatelessWidget {
     final p = context.palette;
     return Scaffold(
       backgroundColor: p.ground,
+      bottomNavigationBar: const AppBottomBar(current: 'tools'),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -190,9 +207,6 @@ class ToolsScreen extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: CustomPaint(painter: SheetGrid(color: p.grid)),
-            ),
             SafeArea(
               bottom: false,
               // A column, not a lazy list: the section is a list of doors and a
@@ -348,10 +362,11 @@ class _ToolCard extends StatelessWidget {
         onTap: () => Navigator.of(context).push(appRoute<void>(entry.open)),
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 7, 4, 7),
+          // A card of the same family as a module card: its surface, no
+          // border and no shadow.
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: p.card,
-            border: Border.all(color: p.hairline),
           ),
           child: Row(
             children: [
@@ -496,10 +511,12 @@ class _ToolsFooter extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              tr(
-                'Two tools: the analysis and the influence lines. Every other '
-                'screen in the app keeps the way in it already had from the '
-                'home page.',
+              // The count is read off the list, not typed: it said "Two
+              // tools" after the frame got its own door.
+              trf(
+                '{0} tools. Every other screen in the app keeps the way in it '
+                'already had from the home page.',
+                ['${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}'],
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',

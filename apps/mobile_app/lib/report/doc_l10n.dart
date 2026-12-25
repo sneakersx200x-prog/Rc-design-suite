@@ -182,6 +182,34 @@ const Map<String, String> docAr = {
       'الكود المصري {}{} · دور واحد، كل عنصر متصمم',
   'WHAT IS IN THIS SET': 'اللي في المجموعة دي',
   'not in set': 'مش في المجموعة',
+  // The cover's contents table: the member names, the page range and the sheet
+  // count. A reader of an Arabic set decides what to open from this table.
+  'Inputs and loads': 'المدخلات والأحمال',
+  'Slab panels': 'البلاطات',
+  'Column groups': 'مجموعات الأعمدة',
+  'Stair': 'السلم',
+  'p {}': 'ص {}',
+  'p {} to {}': 'ص {} إلى {}',
+  '{} sheet': '{} ورقة',
+  '{} sheets': '{} ورقة',
+  // The lines that stand in a member's place when the set carries none of it.
+  'no combined footing in this project': 'مفيش قاعدة مشتركة في المشروع ده',
+  'no pile cap in this project': 'مفيش قاعدة خازوق في المشروع ده',
+  'no stair in this project': 'مفيش سلم في المشروع ده',
+  'the stair does not fit the room it has, so there is no flight to draw':
+      'السلم مش داخل في الحيز اللي عنده، فمفيش قلبة تترسم',
+  'The seismic page has not been filled in this project: no zone, no soil class, no storeys. Chapter 8 needs them before a base shear exists.': 'صفحة الزلازل مش متعبّية في المشروع ده: مفيش منطقة ولا نوع تربة ولا أدوار. الباب 8 محتاجهم قبل ما يبقى فيه قوة قاعدة.',
+  // The verdict word on the sheet, and the sentence under it. The word is the
+  // one the legend at the foot of the page explains, so a sheet that prints
+  // REVIEW under a legend that says «مراجعة» explains a word it does not print.
+  'DEFINITION': 'تعريف',
+  'CLEARS': 'سليم',
+  'A route is over its capacity, or the wall is under the seismic minimum of 6-8-3-3, and the numbers are printed above.': 'مسار واحد فوق قدرته، أو الحيطة أقل من الحد الزلزالي في 6-8-3-3، والأرقام مطبوعة فوق.',
+  'The exact stress clears qcup. The model still disclaims itself: C_CD is defined in neither print, and the Eq 6-25 pairing is a REVIEW on his own page.': 'الإجهاد بالظبط بيعدّي qcup. والموديل لسه بيبرّئ نفسه: C_CD مش معرّفة في ولا واحد من الطبعتين، وتزويج معادلة 6-25 مراجعة على ورقته هو.',
+  'The sheet refuses to pass this row: {}.': 'الورقة بترفض تعدّي الصف ده: {}.',
+  'the block is gated on an interior column': 'البلوك مشروط بعمود داخلي',
+  'M is not held, so there is nothing to compare':
+      'M مش متحقق، فمفيش حاجة تتحط في المقارنة',
   '{} sheets including this cover.': '{} ورقة بما فيها الغلاف ده.',
   'HOW TO READ A SHEET': 'إزاي تقرا الورقة',
   'WHAT THIS SET IS NOT': 'اللي المجموعة دي مش هي',
@@ -1116,6 +1144,7 @@ const Map<String, String> docAr = {
   'ARITHMETIC': 'حساب',
   'Backfill': 'ردم',
   'Beam': 'كمرة',
+  'Footings': 'القواعد',
   'Bracing': 'تدعيم',
   'CONCRETE': 'خرسانة',
   'Capacity': 'المقاومة',
@@ -1155,6 +1184,9 @@ const Map<String, String> docAr = {
   'lines': 'سطور',
   'lim': 'حد',
 
+  'Sheet': 'ورقة',
+  'of': 'من',
+
   // --- tags ------------------------------------------------------------
   'HIS SHEET': 'ورقته',
   'REFUSED': 'مرفوض',
@@ -1167,6 +1199,39 @@ const Map<String, String> docAr = {
   'CODE-VERIFIED': 'متحقَّق من الكود',
   'ARITHMETIC ONLY': 'حساب فقط',
   'REVIEW': 'مراجعة',
+  'VERDICT': 'الحكم',
+  'EMPTY': 'فاضي',
+  'corner': 'ركنية',
+  'edge': 'طرفية',
+  'interior': 'داخلية',
+  'The published size does not carry its own demand: at {0} x {1} mm the demand asks for {2} x {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.': 'المقاس المنشور مش شايل الطلب بتاعه: على {0} × {1} مم الطلب بيطلب {2} × {3} مم، والقدرة على المقاس المنشور {4} ك.نيوتن مقابل طلب {5} ك.نيوتن على نفس المقاس. الأرقام اللي تحت بتاعة المقاس الظاهر، والمقاس نفسه قرار مش نتيجة.',
+  'Open': 'مفتوح',
+  'Checks marked CODE-VERIFIED were made against the clause named beside them. ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. REVIEW means a value could not be established and nothing was assumed to fill it.': 'الفحوصات المكتوب عليها «متحقَّق من الكود» اتعملت على البند المكتوب جنبها. «حساب فقط» معناها إن الحساب اتراجع والبند اللي وراه لأ. «مراجعة» معناها إن قيمة مش اتأسست ومفيش حاجة افترضت تملاها.',
+
+  'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقَّق من الكود: معاملات البلاطة من جدول 6-1 في الكود المصري 203/2025، بند 6-3-1-2 (ص 6-8)، والمقسومات من معادلات 6-7أ/ب/ج، والصيغ المقفولة من معادلة 6-8؛ وأزواج ألفا وبيتا بتاعته مطابقة للجدول. البند بيحدد الحمل الحيّ بـ5 ك.نيوتن/م² والموديل ده على 2. مسار الكود، معادلة 4-82 ومعادلة 6-8، بيدّي {0} و{1} عزم موجب؛ والجدول بيدّي {2} و{3}. التصميم بياخد الأكبر، فحديد العزم الموجب {4} و{5} مم²/م، وحديد العزم السالب جاي من مسار الجدول لوحده، لأن مسار الكود مش بيدّي عزم عند الركيزة من عنده.',
+
+  'Dimension lines print the section in millimetres. The link is the dashed line, hooked at {} degrees; the bars are the filled circles, each at the cover, the link and half a bar from the face, and the four ringed circles are the corner bars.': 'خطوط الأبعاد بترسم القطاع بالمليمتر. الكانة هي الخط المتقطع، وليّتها على {} درجة؛ والأسياخ هي الدواير المليانة، كل واحد على الغطا والكانة ونص سيخ من السطح، والدواير الأربعة المحلوقة هي أسياخ الأركان.',
+  'To scale: the bars as placed, the link hooked at {} degrees, the corner bars ringed. HIS SHEET = his own cell, reproduced · ARITHMETIC ONLY = arithmetic checked, clause not · REVIEW = a value not established, nothing assumed. The bars are drawn where the layout puts them, not to their own scale.': 'بمقياس الرسم: الأسياخ زي ما اتحطت، والكانة ليّتها على {} درجة، وأسياخ الأركان محلوقة. «ورقته» = خليته منقولة زي ما هي · «حساب فقط» = الحساب اتراجع والبند لأ · «مراجعة» = قيمة مش اتأسست ومفيش حاجة افترضت. الأسياخ مرسومة في مكانها اللي التوزيع بيحطه، مش بمقياسها.',
+
+  'not designed: the project has not entered f_cu and f_y':
+      'مش متصمَّم: المشروع مفيهوش f_cu و f_y',
+  'Thickness {0} the required {1} mm; flexure {2}, shear {3}, deflection {4} on the span/depth rule that set the thickness.{5}{6}': 'السماكة {0} المطلوب {1} مم؛ الانحناء {2}، القص {3}، الترخيم {4} على قاعدة البحر/العمق اللي حددت السماكة.{5}{6}',
+  'meets': 'مستوفية',
+  'does not meet': 'مش مستوفية',
+  'passes': 'ناجح',
+  'fails': 'فاشل',
+  'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld (بند 4-2-5-1) {0} مم · محتاج ld + 0.30d = {1} مم · عنده 1.00(Mu/Qu) + la = {2} مم · {3} · سلمه {4} / {5} مم',
+  'met': 'مستوفي',
+  'below': 'أقل',
+  'His M294 sentence, English half: {0}':
+      'جملة M294 بتاعته، الجزء الإنجليزي: {0}',
+  'Every law on this sheet is a printed clause of ECP 203/2025, cited to its page. Nothing here is an office rule.': 'كل قانون على الورقة دي بند مطبوع من الكود المصري 203/2025، ومكتوب معاه صفحته. مفيش هنا قاعدة مكتب.',
+  'NOT VERIFIED - NOT A CODE CLAUSE': 'مش متحقَّق - مش بند كود',
+  '{0}: {1}. The number is computed on a rule of this office, not on a printed clause, and it is not to be cited as one.': '{0}: {1}. الرقم محسوب على قاعدة من قواعد المكتب، مش على بند مطبوع، ومينفعش يتستشهد بيه كبند.',
+  '{0} sheets including this cover.': '{0} ورقة بالغلاف ده.',
+  'The slab marks are on the bar schedule: {0} bars across the panels, each with its mark, its shape, its number and its cut length. They are not repeated here, because the schedule is the sheet the fixer works from and a second copy is a second thing to keep in step.': 'علامات البلاطات في جدول التسليح: {0} سيخ على البلاطات، كل واحد بعلامته وشكله وعدده وطول قطعه. مش مكررة هنا، لأن الجدول هو الورقة اللي الحداد بيشتغل منها، والنسخة التانية حاجة تانية لازم تتظبط معاه.',
+  "Bars, links, section and cover are the section schedule's own row for {0}. The bar mark on this drawing is the mark on that row.": 'الأسياخ والكانات والقطاع والغطا كلهم من صف جدول القطاعات بتاع {0}. علامة السيخ على الرسمة دي هي نفس العلامة على الصف ده.',
+
   'INVALID INPUT': 'مدخل غير صحيح',
   'NOT COMPUTED': 'لم يُحسب',
   'COMPUTED': 'محسوب',

@@ -378,35 +378,3 @@ class IsoFramePainter extends CustomPainter {
   bool shouldRepaint(covariant IsoFramePainter oldDelegate) =>
       oldDelegate.showDimensions != showDimensions;
 }
-
-/// The blueprint grid the sheet sits on: 24 px squares at 3 percent.
-class SheetGrid extends CustomPainter {
-  const SheetGrid({
-    this.step = 24,
-    this.alpha = 0.03,
-    this.color = const Color(0x08FFFFFF),
-  });
-  final double step;
-  final double alpha;
-
-  /// The grid line colour, from the sheet palette, so the blueprint inverts with
-  /// the theme instead of staying white on a light ground.
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final grid = Paint()
-      ..color = color
-      ..strokeWidth = 1;
-    for (var x = 0.0; x <= size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (var y = 0.0; y <= size.height; y += step) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant SheetGrid old) =>
-      old.step != step || old.alpha != alpha || old.color != color;
-}

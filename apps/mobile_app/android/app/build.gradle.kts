@@ -37,21 +37,27 @@ android {
         }
     }
 
+    // The release key is not in this repository and not in this file: the
+    // repository is public, and a key anyone can download is a key anyone can
+    // sign a fake update with. The build here produces the unsigned file; the
+    // key signs it afterwards, where the key is kept. A build given a keystore
+    // in its environment signs with it, so the same file can be produced on a
+    // machine that holds the key.
+    val keystorePath: String? = System.getenv("KEYSTORE_PATH")
     signingConfigs {
-        // A development key committed with the project, so every build has the
-        // same signing identity and an update installs over the previous one.
-        // It is not a store key: a release for distribution needs its own.
-        create("rc") {
-            storeFile = file("rc-release.jks")
-            storePassword = "rcdesignsuite"
-            keyAlias = "rc"
-            keyPassword = "rcdesignsuite"
+        if (!keystorePath.isNullOrBlank()) {
+            create("rc") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("rc")
+            signingConfig = if (keystorePath.isNullOrBlank()) null else signingConfigs.getByName("rc")
         }
     }
 

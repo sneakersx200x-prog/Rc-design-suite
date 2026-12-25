@@ -184,8 +184,23 @@ class SheetPalette {
     required this.open,
     required this.label,
     required this.online,
+    required this.diagramMoment,
+    required this.diagramShear,
+    required this.diagramAxial,
     required this.brightness,
   });
+
+  /// The colour that reads on [brand].
+  ///
+  /// brand is not one colour across the palettes: it is the ice white of the
+  /// dark sheet, the blue of the light one, the orange of the older palette.
+  /// A control that filled itself with brand and wrote in white was therefore
+  /// white on white in the dark sheet - the selected chip in the aggregate
+  /// table and in the frame views were invisible, not merely faint. One
+  /// question, asked of the colour itself, answers it for every palette.
+  Color get onBrand => brand.computeLuminance() > 0.5
+      ? const Color(0xFF0A0A09)
+      : const Color(0xFFFFFFFF);
 
   final Color ground, groundTop, groundBottom, grid;
   final Color ink, inkSoft, muted, mutedDeep;
@@ -227,6 +242,18 @@ class SheetPalette {
   /// the first screen, and it is a state, not decoration.
   final Color online;
 
+  /// The three diagram colours: bending moment, shear and axial force. They are
+  /// one set for every drawing in the app - the frame, the influence line, the
+  /// continuous beam and the internal-forces screen - so a reader learns the
+  /// code once.
+  ///
+  /// Chosen to stay apart from the status colours on purpose: a green moment
+  /// diagram reads as a passing check, and a red one as a failing one. None of
+  /// the three is green, red or amber, and each carries a different stroke as
+  /// well as a different hue, because colour alone is not enough for every
+  /// reader: the moment is a solid line, the shear dashed, the axial dotted.
+  final Color diagramMoment, diagramShear, diagramAxial;
+
   /// Which theme this palette is. A block drawn inside a sheet needs it to
   /// hand the design-system [Palette] the brightness it is actually painted
   /// in, rather than asking the Material theme, which can be a different one.
@@ -255,6 +282,9 @@ class SheetPalette {
     open: Color(0xFF8C93A8),
     label: Color(0xFF9C9C98),
     online: Color(0xFF4CD97B),
+    diagramMoment: Color(0xFF7CB0FF),
+    diagramShear: Color(0xFFD96FAD),
+    diagramAxial: Color(0xFFEFCB55),
     brightness: Brightness.dark,
   );
 
@@ -305,26 +335,36 @@ class SheetPalette {
   static const Color rebarInk = Color(0xFF9FE0F0);
   static const Color rebarOnPaperInk = Color(0xFF2C8CA6);
 
+  /// The dark sheet, in the palette of his own design (branch
+  /// design/his-dashboard, lib/theme/tokens.dart, read from the file and not
+  /// from a picture): zinc neutrals and the ten-colour spectrum for data.
+  ///
+  /// The values are his hexes, unchanged. The names are the ones this app
+  /// already reads, because twenty files read them and a rename is a second
+  /// change inside a colour change.
   static const dark = SheetPalette(
-    ground: Color(0xFF000000),
-    groundTop: Color(0xFF000000),
-    groundBottom: Color(0xFF000000),
-    grid: Color(0x0DFFFFFF),
-    ink: Color(0xFFFFFFFF),
-    inkSoft: Color(0xFF9C9C9C),
-    muted: Color(0xFF9C9C9C),
-    mutedDeep: Color(0xFF6E6E6E),
-    hairline: Color(0xFF2A2A26),
-    card: Color(0xFF141413),
-    fill: Color(0xFF0D0D0C),
-    brand: MColors.selection,
-    review: MColors.review,
-    fail: MColors.fail,
-    pass: MColors.pass,
-    open: Color(0xFF8C93A8),
-    label: Color(0xFF9C9C98),
-    online: Color(0xFF43B072),
-    rebar: rebarInk,
+    ground: Color(0xFF09090B),
+    groundTop: Color(0xFF111113),
+    groundBottom: Color(0xFF09090B),
+    grid: Color(0xFF26262B),
+    ink: Color(0xFFFAFAFA),
+    inkSoft: Color(0xFFA1A1AA),
+    muted: Color(0xFFA1A1AA),
+    mutedDeep: Color(0xFF80808A),
+    hairline: Color(0xFF26262B),
+    card: Color(0xFF111113),
+    fill: Color(0xFF17171A),
+    brand: Color(0xFF5B9CFF),
+    review: Color(0xFFFBBF24),
+    fail: Color(0xFFFB7185),
+    pass: Color(0xFF4ADE80),
+    open: Color(0xFF80808A),
+    label: Color(0xFF80808A),
+    online: Color(0xFF4ADE80),
+    rebar: Color(0xFF38BDF8),
+    diagramMoment: Color(0xFF5B9CFF),
+    diagramShear: Color(0xFFA78BFA),
+    diagramAxial: Color(0xFF2DD4BF),
     brightness: Brightness.dark,
   );
 
@@ -332,25 +372,28 @@ class SheetPalette {
   /// inverted, so it reads as the same sheet in daylight. Values stay the
   /// heaviest thing on the screen: ink on paper, never a grey.
   static const light = SheetPalette(
-    ground: Color(0xFFF2F6FC),
-    groundTop: Color(0xFFF9FBFF),
-    groundBottom: Color(0xFFE7EEF8),
-    grid: Color(0x140C1A2A),
-    ink: Color(0xFF0B1929),
-    inkSoft: Color(0xFF23384F),
-    muted: Color(0xFF52667D),
-    mutedDeep: Color(0xFF73849A),
-    hairline: Color(0x1F0C1A2A),
+    ground: Color(0xFFF6F6F4),
+    groundTop: Color(0xFFFAFAF9),
+    groundBottom: Color(0xFFF6F6F4),
+    grid: Color(0xFFE4E4E0),
+    ink: Color(0xFF0A0A0B),
+    inkSoft: Color(0xFF5C5C63),
+    muted: Color(0xFF5C5C63),
+    mutedDeep: Color(0xFF74747C),
+    hairline: Color(0xFFE4E4E0),
     card: Color(0xFFFFFFFF),
-    fill: Color(0xFF0C1A2A),
-    brand: Color(0xFF1E6FF3),
-    rebar: rebarOnPaperInk,
-    review: Color(0xFF8A5200),
-    fail: Color(0xFFA62B1D),
-    pass: Color(0xFF0F6B41),
-    open: Color(0xFF5C6675),
-    label: Color(0xFF5F5F5C),
-    online: Color(0xFF2E8A56),
+    fill: Color(0xFFFAFAF9),
+    brand: Color(0xFF2563EB),
+    rebar: Color(0xFF0284C7),
+    review: Color(0xFFD97706),
+    fail: Color(0xFFE11D48),
+    pass: Color(0xFF16A34A),
+    open: Color(0xFF74747C),
+    label: Color(0xFF74747C),
+    online: Color(0xFF16A34A),
+    diagramMoment: Color(0xFF2563EB),
+    diagramShear: Color(0xFF7C3AED),
+    diagramAxial: Color(0xFF0D9488),
     brightness: Brightness.light,
   );
 }
@@ -548,4 +591,91 @@ class MTypeSheet {
     height: 1.2,
     letterSpacing: 1.4,
   );
+}
+
+/// One named ink per module.
+///
+/// The drawer, the tab, the card and the drawing all read a module's colour
+/// from here, so a module cannot be blue in the drawer and green on its card.
+/// The hexes are the sheet's own: the moment blue, the shear pink, the axial
+/// amber, the rebar cyan, and the status three where a family needs a second
+/// member. Nothing here is a new colour invented for navigation.
+///
+/// The ink is a way in, never the message. Every row that carries one also
+/// carries its name, and a module that is not built loses the ink and keeps the
+/// word - colour alone would leave a reader with no word at all.
+abstract final class ModuleInk {
+  /// The ink a module draws in, in this theme.
+  ///
+  /// The hexes below are the sheet's own, and the sheet is a dark page: on paper
+  /// the same hue is a tint, and a tint that reads on black disappears on white.
+  /// Measured, every one of them sat between 1.35:1 and 3.4:1 against the light
+  /// page - below the 3:1 a mark needs to be a mark.
+  ///
+  /// So the light theme darkens the same hue until it clears 4.5:1 against the
+  /// page, keeping hue and saturation: the module is still its own colour, only
+  /// its lightness moves. The dark palette is handed back untouched, because on
+  /// black these are already 5.6:1 to 14.4:1.
+  static Color on(Color ink, SheetPalette p) {
+    if (p.ground.computeLuminance() < 0.2) return ink;
+    var hsl = HSLColor.fromColor(ink);
+    var out = ink;
+    while (hsl.lightness > 0.05) {
+      final ratio = _contrast(out, p.ground);
+      if (ratio >= 4.5) return out;
+      hsl = hsl.withLightness(hsl.lightness - 0.02);
+      out = hsl.toColor();
+    }
+    return out;
+  }
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  // The elements, in the order the drawer lists them.
+  static const beams = Color(0xFF7CB0FF); // diagramMoment
+  static const slabs = Color(0xFF9FE0F0); // rebar
+  static const punching = Color(0xFFD96FAD); // diagramShear
+  static const columns = Color(0xFFEFCB55); // diagramAxial
+  static const walls = Color(0xFFB79BD8); // the walls guide's violet
+  static const footings = Color(0xFF8C93A8); // open
+  static const pileCap = Color(0xFF8FB3E8);
+  static const combinedFooting = Color(0xFF6E86A8);
+  static const stairs = Color(0xFF9AD1B0);
+  static const ribbed = Color(0xFFB9C6A0);
+  static const panelled = Color(0xFFCBB08A);
+  static const rigidFrame = Color(0xFF7F9FB8);
+
+  // The inputs.
+  static const inputs = Color(0xFF9C9C98); // label
+  static const loads = Color(0xFFE0A65C);
+  static const wind = Color(0xFF8FC7C9);
+  static const seismic = Color(0xFFD98F7A);
+  static const building = Color(0xFF8A93A0);
+  static const plan = Color(0xFFA0B4C4);
+  static const layout = Color(0xFFB4A48C);
+  static const levels = Color(0xFFA8B0A0);
+  static const loadChain = Color(0xFF8F9E86);
+
+  // The tools.
+  static const dashboard = Color(0xFF9C9C9C); // muted
+  static const analysis = Color(0xFF7CB0FF);
+  static const frameLoads = Color(0xFFC9A0C4);
+  static const straining = Color(0xFFD96FAD);
+  static const influence = Color(0xFF8FB3E8);
+  static const charts = Color(0xFF6FA8C8);
+  static const geotech = Color(0xFFB08F6A);
+  static const aggregate = Color(0xFFA8A090);
+  static const schedules = Color(0xFF9AA3AC); // linkInk
+  static const barSchedules = Color(0xFF8C93A8);
+  static const reports = Color(0xFF7FA08F);
+  // The AutoCAD page: the set's own ink, the green of a plotted sheet.
+  static const autocad = Color(0xFF79A79B);
+  static const tools = Color(0xFF8C93A8);
+  static const projects = Color(0xFF9C9C98);
+  static const settings = Color(0xFF9C9C98);
+  static const about = Color(0xFF9C9C98);
 }

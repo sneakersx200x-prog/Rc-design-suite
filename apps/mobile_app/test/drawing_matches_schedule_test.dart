@@ -34,7 +34,7 @@ void main() {
     expect(rows.map((r) => r.mark), ['B1', 'B2', 'B3', 'B4']);
     // The drawing takes bottomShort: rows[0].bar ... topLong: rows[3].bar. The
     // schedule's own element prints the same four marks with the same bars.
-    final element = slabElementSchedule(d, code: 'S1');
+    final element = slabElementSchedule(d, code: 'S1', nominalMaxAggMm: 20);
     for (var i = 0; i < rows.length; i++) {
       final scheduled = element.rows.firstWhere(
         (r) => r.mark == 'S1-${rows[i].mark}',

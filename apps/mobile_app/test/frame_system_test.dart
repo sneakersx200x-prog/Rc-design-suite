@@ -1,8 +1,14 @@
 // الإطار كمنظومة: كل رقم في المحاضرة يقابله رقم من المحرك، وصفحته معاه.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/influence/frame_system.dart';
+import 'package:astruct/app_state.dart';
 
 void main() {
+  // The messages these tests read are Arabic text: pin the language so the
+  // engine's pickText/tr path is read in the language the assertions name,
+  // instead of whichever language the test machine happens to run.
+  setUp(() => AppState.instance.setLanguage('ar'));
+
   test('البحور والأعماق زي المحاضرة بالحرف', () {
     expect(spanRangeM(HallFrameType.threeHinged).min, 12);
     expect(spanRangeM(HallFrameType.threeHinged).max, 15);

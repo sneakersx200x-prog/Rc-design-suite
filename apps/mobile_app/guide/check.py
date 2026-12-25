@@ -85,7 +85,8 @@ def clause_pages():
 
 
 FILES = ['walls-guide.json', 'beams-guide.json', 'columns-guide.json',
-         'slabs-guide.json', 'footings-guide.json', 'punching-guide.json', 'combined-guide.json', 'ribbed-guide.json', 'waffle-guide.json']
+         'slabs-guide.json', 'footings-guide.json', 'punching-guide.json', 'combined-guide.json', 'ribbed-guide.json', 'waffle-guide.json',
+         'panelled-guide.json']
 
 
 def card_strings(node):
@@ -112,7 +113,8 @@ NOT_IN_CODE = ('مفيش في المحرك', 'مفيش في الكود', 'مش �
               'مابيشتغلش', 'مفيش في المحرك خطوة', 'مفيش خطوة في المحرك')
 
 PREFIX = {'walls': 'WALL', 'beams': 'BEAM', 'columns': 'COL', 'footings': 'FOOT',
-          'caps': 'CAP', 'slabs': 'SLAB', 'punching': 'PUNCH', 'combined': 'COMB', 'ribbed': 'RIB', 'waffle': 'WAF'}
+          'caps': 'CAP', 'slabs': 'SLAB', 'punching': 'PUNCH', 'combined': 'COMB', 'ribbed': 'RIB', 'waffle': 'WAF',
+          'panelled': 'PAN'}
 
 
 STATUSES = {'inApp', 'missing', 'assumption', 'partial', 'sheetOnly', 'notRead'}
@@ -274,10 +276,21 @@ def main():
                 # a green pill may not sit on a note that says the check is missing
                 if card.get('status') == 'inApp':
                     note = card.get('note') or ''
+                    # A note that states the implementation is not a note that
+                    # says the check is missing, however it words the shortfall
+                    # it reports ("ويقول الناقص" is the app telling the engineer
+                    # how much steel is short, not a gap in the app).
+                    stated = ('منفّذ في المحرك' in note or 'منفّذ في التطبيق' in note
+                              or 'منفّذ في الشاشة' in note)
                     for phrase in ('ناقص', 'لا يفحص', 'مابيفحص', 'ما بيفحص', 'مش متغطي', 'مش بيغطي',
                                   'مابيطبقش', 'مش متطبق', 'مش مطبق', 'مش بينفذ', 'مابينفذش',
                                   'مفيش في المحرك', 'مش موجود في المحرك'):
-                        if phrase in note:
+                        if stated:
+                            break
+                        # a word that carries the stem is not the verdict:
+                        # "لما يكونوا ناقصين" is about missing inputs.
+                        m = re.search(re.escape(phrase) + r'(?![\u0621-\u064A])', note)
+                        if m:
                             bad += 1
                             print('%s %s card %d: status منفّذ but the note says %s'
                                   % (f, el.get('element'), i, phrase))

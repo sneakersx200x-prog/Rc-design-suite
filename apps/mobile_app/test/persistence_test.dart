@@ -22,6 +22,7 @@ void main() {
   });
 
   tearDown(() async {
+    AppState.instance.store.dispose();
     AppState.instance.project = null;
     if (await dir.exists()) await dir.delete(recursive: true);
   });
@@ -95,7 +96,9 @@ void main() {
     expect(c8.axialUtil, isNot(closeTo(plain.axialUtil, 1e-9)));
   });
 
-  test('the language is the project\'s own and the theme is the app\'s', () async {
+  test('the language he picks is the one the next launch opens on', () async {
+    // The complaint this covers: the words changed on their own. The language
+    // is the app's setting now, and a launch reads it back from there.
     final p = await store.createWithGeometry(
       name: 'settings',
       xSpans: [5],
@@ -105,16 +108,37 @@ void main() {
     );
     AppState.instance.project = p;
     AppState.instance.setLanguage('ar');
-    AppState.instance.setThemeMode('light');
     await AppState.instance.flush();
 
-    final again = (await ProjectStore(
-      root: dir,
-    ).list()).firstWhere((x) => x.name == 'settings');
-    expect(again.value<String>('app', 'language'), 'ar');
-    // The theme is the app's, not the project's: it lives in the settings file
-    // so switching it on one project does not restyle another, and a project
-    // carried to another phone does not bring its colour with it.
-    expect(again.value<String>('app', 'theme'), isNull);
+    AppState.instance.project = null;
+    AppState.instance.adoptStoredLanguage();
+    expect(AppState.instance.language, 'ar');
+  });
+
+  test('opening another project does not change the language', () async {
+    // A project used to carry the language, so opening one put it back to
+    // whatever that file said. It carries no language now, and opening a
+    // project asks the setting, which is still his answer.
+    final a = await store.createWithGeometry(
+      name: 'first',
+      xSpans: [5],
+      ySpans: [5],
+      floors: 2,
+      storeyHeightM: 3.0,
+    );
+    AppState.instance.project = a;
+    AppState.instance.setLanguage('ar');
+    await AppState.instance.flush();
+
+    final b = await store.createWithGeometry(
+      name: 'second',
+      xSpans: [6],
+      ySpans: [4],
+      floors: 3,
+      storeyHeightM: 3.0,
+    );
+    AppState.instance.project = b;
+    AppState.instance.adoptStoredLanguage();
+    expect(AppState.instance.language, 'ar');
   });
 }

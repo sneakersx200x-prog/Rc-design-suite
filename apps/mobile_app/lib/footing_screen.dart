@@ -1024,6 +1024,7 @@ class _FootingScreenState extends State<FootingScreen> {
                   't ${r.thicknessMm.toStringAsFixed(0)} mm',
                   style: TextStyle(
                     fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10,
                     color: context.palette.inkSoft,
                   ),
@@ -1370,7 +1371,13 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       const SizedBox(height: 18),
       // The same six columns the slab, the beam, the column and the cap print.
-      ScheduleBlock(schedule: footingElementSchedule(design.config, f)),
+      ScheduleBlock(
+        schedule: footingElementSchedule(
+          design.config,
+          f,
+          nominalMaxAggMm: projectAggregateMm(),
+        ),
+      ),
     ];
   }
 }
@@ -1425,6 +1432,7 @@ class _Reseeded extends StatelessWidget {
                       c.code,
                       style: TextStyle(
                         fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: context.palette.ink,
@@ -1436,6 +1444,7 @@ class _Reseeded extends StatelessWidget {
                       '${_size(c.oldB, c.oldL)} m  \u2192  ${_size(c.newB, c.newL)} m',
                       style: TextStyle(
                         fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11,
                         color: c.newB != c.oldB || c.newL != c.oldL
                             ? MColors.blue500
@@ -1447,6 +1456,7 @@ class _Reseeded extends StatelessWidget {
                     't ${c.oldT.toStringAsFixed(0)} \u2192 ${c.newT.toStringAsFixed(0)}',
                     style: TextStyle(
                       fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 10,
                       color: c.newT != c.oldT
                           ? MColors.blue500

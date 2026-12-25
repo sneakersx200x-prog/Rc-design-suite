@@ -24,6 +24,7 @@ import '../footing_engine.dart';
 import '../load_model.dart';
 import '../wall_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -56,7 +57,11 @@ class InputsPdfReport {
   final ColumnsConfig columns;
   final BeamDesignInputs beam;
   final FootingsConfig footings;
-  final WallConfig wall;
+
+  /// The walls' config, or null when the project has not entered the grades it
+  /// is built from. Null prints the refusal on the row: a bar size on a page
+  /// that names no building is a number the reader will use.
+  final WallConfig? wall;
   final CoverInputs covers;
 
   /// The slab inputs as the project holds them. A null is printed as "not set":
@@ -83,7 +88,7 @@ class InputsPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Inputs and loads — $projectName',
+      title: '${docTr(lang, 'Inputs and loads')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,
@@ -323,10 +328,12 @@ class InputsPdfReport {
             f,
             lang,
             'Walls',
-            '${_f(wall.dc, 0)} / ${_f(wall.dcs, 0)}',
+            wall == null ? '—' : '${_f(wall!.dc, 0)} / ${_f(wall!.dcs, 0)}',
             'mm',
-            'main / stirrup, the ones the wall sheets were designed with',
-            'ARITHMETIC',
+            wall == null
+                ? 'not designed: the project has not entered f_cu and f_y'
+                : 'main / stirrup, the ones the wall sheets were designed with',
+            wall == null ? 'REFUSED' : 'ARITHMETIC',
           ),
           ReportShell.row(
             f,

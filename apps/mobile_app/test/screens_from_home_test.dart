@@ -61,6 +61,8 @@ import 'package:astruct/wall_guide_screen.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/wind_screen.dart';
 
+import 'full_project_fixture.dart';
+
 import 'app_frame.dart';
 import 'support/memory_store.dart';
 
@@ -110,8 +112,8 @@ class _Walk {
   final List<_Step> steps;
 
   /// Whether a project is open before the walk starts. One walk needs it shut:
-  /// the card's "Create a project" control is what a man with no project sees,
-  /// and it is hidden once one is open.
+  /// the card's "Add project" control is the one filled button a man with no
+  /// project sees, and it is outlined once one is open.
   final bool project;
   String get name => 'reachable: $screen from $route';
 }
@@ -216,11 +218,16 @@ Future<void> _press(WidgetTester t, _Step step) async {
 }
 
 void main() {
+  // The design and the screens read the project: with no grades, cover, loads
+  // or building they refuse, and a refusal is not what these tests check.
+  setUp(installFullProject);
+  tearDown(clearFullProject);
   setUp(() {
     AppState.instance.store = MemoryStore();
     AppState.instance.project = null;
   });
   tearDown(() {
+    AppState.instance.store.dispose();
     AppState.instance.project = null;
   });
 
@@ -317,7 +324,7 @@ void main() {
       const _Step.text('Reports you have made', settle: false),
     ]),
     _Walk(NewProjectScreen, 'the project card', [
-      const _Step.text('Create a project'),
+      const _Step.key('home-add-project'),
     ], project: false),
 
     // ---- inside the element sheets ------------------------------------

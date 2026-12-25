@@ -88,33 +88,35 @@ class SchedulePdfReport {
 
   pw.Widget _header(ReportFonts f) => pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 2),
-    child: pw.Row(
-      children: [
-        _cell(f, 'Mark', 34, bold: true),
-        _cell(f, 'Member', 130, bold: true),
-        _cell(f, 'Section', 62, bold: true),
-        _cell(f, 'Bottom', 54, bold: true),
-        _cell(f, 'Top', 54, bold: true),
-        _cell(f, 'Stirrups end / max', 90, bold: true),
-        _cell(f, 'kg', 40, bold: true, right: true),
+    child: ReportShell.cells(
+      f,
+      lang,
+      [
+        ('Mark', 34),
+        ('Member', 130),
+        ('Section', 62),
+        ('Bottom', 54),
+        ('Top', 54),
+        ('Stirrups end / max', 90),
+        ('kg', 40),
       ],
+      bold: true,
+      vertical: 0,
     ),
   );
 
-  pw.Widget _row(ReportFonts f, ScheduleRow r) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 1.4),
-    child: pw.Row(
-      children: [
-        _cell(f, r.mark, 34),
-        _cell(f, r.member, 130),
-        _cell(f, r.section, 62),
-        _cell(f, r.bottomBars, 54),
-        _cell(f, r.topBars, 54),
-        _cell(f, r.stirrups, 90),
-        _cell(f, r.steelKg.toStringAsFixed(0), 40, right: true),
-      ],
-    ),
-  );
+  /// The row itself: mark, member, section, bars, stirrups, steel. The cells
+  /// come from the shell so the row reads right to left on an Arabic sheet and
+  /// its headings and marks are translated with the rest of the sheet.
+  pw.Widget _row(ReportFonts f, ScheduleRow r) => ReportShell.cells(f, lang, [
+    (r.mark, 34),
+    (r.member, 130),
+    (r.section, 62),
+    (r.bottomBars, 54),
+    (r.topBars, 54),
+    (r.stirrups, 90),
+    (r.steelKg.toStringAsFixed(0), 40),
+  ]);
 
   /// The anchorage line under a row: the code's ld, what the clause asks at a
   /// simple support, what the row's own geometry gives, and his ladder beside
@@ -122,11 +124,19 @@ class SchedulePdfReport {
   pw.Widget _ldLine(ReportFonts f, ScheduleRow r) => pw.Padding(
     padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
     child: pw.Text(
-      'ld (cl 4-2-5-1) ${r.ldCodeMm.toStringAsFixed(0)} mm'
-      ' · needs ld + 0.30d = ${r.ldRequiredMm.toStringAsFixed(0)} mm'
-      ' · has 1.00(Mu/Qu) + la = ${r.ldLeftMm.toStringAsFixed(0)} mm'
-      ' · ${r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below'}'
-      ' · his ladder ${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)} mm',
+      ReportShell.sayf(
+        lang,
+        'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has '
+        '1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm',
+        [
+          r.ldCodeMm.toStringAsFixed(0),
+          r.ldRequiredMm.toStringAsFixed(0),
+          r.ldLeftMm.toStringAsFixed(0),
+          ReportShell.say(lang, r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below'),
+          r.ldBottomMm.toStringAsFixed(0),
+          r.ldTopMm.toStringAsFixed(0),
+        ],
+      ),
       style: f.t(6.4),
     ),
   );
@@ -178,36 +188,47 @@ class SchedulePdfReport {
     );
   }
 
-  pw.Widget _slabHeader(ReportFonts f) => pw.Row(
-    children: [
-      _cell(f, 'Sheet', 40, bold: true),
-      _cell(f, 'Mark', 28, bold: true),
-      _cell(f, 'Description', 104, bold: true),
-      _cell(f, 'Bar', 44, bold: true),
-      _cell(f, 'Shape', 56, bold: true),
-      _cell(f, 'No.', 26, bold: true, right: true),
-      _cell(f, 'Cut m', 34, bold: true, right: true),
-      _cell(f, 'Total m', 38, bold: true, right: true),
-      _cell(f, 'kg', 34, bold: true, right: true),
+  pw.Widget _slabHeader(ReportFonts f) => ReportShell.cells(
+    f,
+    lang,
+    [
+      ('Sheet', 40),
+      ('Mark', 28),
+      ('Description', 104),
+      ('Bar', 44),
+      ('Shape', 56),
+      ('No.', 26),
+      ('Cut m', 34),
+      ('Total m', 38),
+      ('kg', 34),
     ],
+    bold: true,
+    vertical: 0,
   );
 
-  pw.Widget _slabRow(ReportFonts f, SlabMark m) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 1.2),
-    child: pw.Row(
-      children: [
-        _cell(f, m.panel, 40),
-        _cell(f, m.row.mark, 28),
-        _cell(f, m.row.role, 104),
-        _cell(f, m.row.bar.call, 44),
-        _cell(f, _shape(m.row.shape), 56),
-        _cell(f, '${m.row.number}', 26, right: true),
-        _cell(f, (m.row.cutMm / 1000).toStringAsFixed(2), 34, right: true),
-        _cell(f, m.row.totalM.toStringAsFixed(1), 38, right: true),
-        _cell(f, m.row.weightKg.toStringAsFixed(0), 34, right: true),
-      ],
-    ),
-  );
+  pw.Widget _slabRow(ReportFonts f, SlabMark m) => ReportShell.cells(f, lang, [
+    (m.panel, 40),
+    (m.row.mark, 28),
+    (m.row.role, 104),
+    (m.row.bar.call, 44),
+    (_shape(m.row.shape), 56),
+    ('${m.row.number}', 26),
+    ((m.row.cutMm / 1000).toStringAsFixed(2), 34),
+    (m.row.totalM.toStringAsFixed(1), 38),
+    (m.row.weightKg.toStringAsFixed(0), 34),
+  ], vertical: 1.2);
+
+  /// One cell of a row the shell does not lay out, set the way the shell sets
+  /// its own: translated, and in the sheet's direction.
+  pw.Widget _cell(
+    ReportFonts f,
+    String text,
+    double width, {
+    bool bold = false,
+    // Kept so the call sites that asked for a right-aligned number still read
+    // the same; the shell aligns every cell by the sheet's direction.
+    bool right = false,
+  }) => ReportShell.cell(f, lang, text, width, bold: bold);
 
   pw.Widget _slabTotal(ReportFonts f) => pw.Row(
     children: [
@@ -251,20 +272,5 @@ class SchedulePdfReport {
         right: true,
       ),
     ],
-  );
-
-  pw.Widget _cell(
-    ReportFonts f,
-    String text,
-    double width, {
-    bool bold = false,
-    bool right = false,
-  }) => pw.SizedBox(
-    width: width,
-    child: pw.Text(
-      text,
-      textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
-      style: f.t(7.4, weight: bold ? pw.FontWeight.bold : pw.FontWeight.normal),
-    ),
   );
 }

@@ -83,6 +83,136 @@ PARTLY = {
              'وص.٦-٨٩ (٦-٨-٢-٣-٣).',
 }
 
+# Read on the page, ٢٥ ديسمبر ٢٠٢٦, in the 445-page ECP 203/2025 copy the user
+# sent. One line per number: the printed page, and what the page says the clause
+# is. The printed groups are mirrored in chapter 6 - «٢-١-٢-٥-٦» is 6-5-2-1-2 -
+# so each entry names the printed form it was read from.
+READ = {
+    '6-2-1-5-2': 'ص.٦-١٣ (PDF 204). المطبوع «٢-٥-١-٢-٦» = «البلاطات المستطيلة '
+                 'ذات الاتجاهين»: توزيع الحمل المركز على العرض الفعال، وEq '
+                 '[6-13a]/[6-13b] و[6-14] و[6-15] للعرض الأقصى في الاتجاهين.',
+    '6-2-2': 'ص.٦-١٤ (PDF 205). المطبوع «٢-٢-٦» = «البلاطات ذات الأعصاب '
+             'والقوالب المفرغة Hollow Block Slabs»: شروط الأعصاب (ب ≤ ١٠٠ مم، '
+             'ص ≥ ٥٠ مم، خلوص ≥ ٧٠٠ مم) و«١-٢-٢-٦ عام» و«٢-٢-٢-٦ البلاطات ذات '
+             'الأعصاب في الاتجاه الواحد».',
+    '6-2-5-6': 'ص.٦-٢٦ (PDF 217). المطبوع «٦-٥-٢-٦» = «الأحمال التصميمية المؤثرة '
+               'على كمرة الحافة»: الحمل الكلي على كمرة الحافة + رد فعل الباكية، '
+               'وحساب مقاومة الحافة بالمعادلة (٦٤-٤) مع إعادة توزيع العزم (١٠-٦).',
+    '6-2-5-7-3': 'ص.٦-٣١ (PDF 222). المطبوع «٣-٧-٥-٢-٦» = حساب إجهادات القص '
+                 'الإجمالية للبلاطة المسطحة والأعمدة بالطريقة المبسطة: Eq [6-25] '
+                 'q = Q·β/(b₀·d)، وβ = ١٫١٥ داخلية و١٫٣٠ طرفية و١٫٥٠ ركنية.',
+    '6-3-1-2': 'ص.٦-٣٤ (PDF 225). المطبوع «٢-١-٣-٦» = «البحر الفعال» للكمرات: '
+               'البحور البسيطة (المسافة بين الركائز أو البحر الخالص + العمق أو '
+               '١٫٠٥ البحر الخالص، الأقل)، والمستمرة، والكوابيل.',
+    '6-4-5-2': 'ص.٦-٤٥ (PDF 236). المطبوع «٢-٥-٤-٦» = «الأعمدة النحيفة في المباني '
+               'المقيدة جانبيًا»، أولًا: العزوم الإضافية الناتجة عن الانبعاج '
+               'M_add = P·δ، Eq [6-36].',
+    '6-4-6': 'ص.٦-٥٠ (PDF 241). المطبوع «٦-٤-٦» = «الأعمدة المعرضة لعزوم انحناء '
+             'مزدوجة حول محوري القطاع Biaxially Loaded Columns»: «١-٦-٤-٦ عام»، '
+             'والطرق البديلة «٢-٦-٤-٦» مع Eq [6-42] و[6-43] بمعامل β من جدول '
+             '(٦-١٢-٦) أو شكل (٦-٢٥-٦).',
+    '6-4-7': 'ص.٦-٥٥ (PDF 246). المطبوع «٧-٤-٦» = «تفاصيل وملاحظات»: الحد الأدنى '
+             'للتسليح الطولي ٠٫٨٪ (أو ٠٫٦٪ بمعامل النحافة λ)، وEq [6-48] '
+             '0.25+0.015λ₁ وللقطاعات المستطيلة Eq [6-49] 0.25+0.052λ_b؛ '
+             'والأقصى ٤٪ وسطية و٥٪ طرفية و٦٪ ركنية و٨٪ عند الوصلات.',
+    '6-5-2-1-2': 'ص.٦-٦٠ (PDF 251). المطبوع «٢-١-٢-٥-٦» = «الطريقة المبسطة '
+                 'لتصميم الحوائط المسلحة ذات قطاع مستطيل مصمت» وشروطها أ، ب، ج، '
+                 'ومعادلتها Eq [6-56] على ص.٦-٦١.',
+    '7-4-2': 'ECP 201 (٢٠١٢)، ص.٨٦. المطبوع «٢-٤-٧» = «تؤخذ قيم V من جدول '
+             '(7-1) وذلك تبعاً لموقع المبنى»، والجدول يعطي السرعات الأساسية '
+             '٣٠/٣٣/٣٦/٣٩/٤٢ م/ث حسب الموقع. وبنده الأم 7-4 «ضغط الرياح الأساسي '
+             'q» ص.٨٥ مع Eq (7-4) q = 0.5×10⁻³ ρV² C_t C_s.',
+    '7-6-5': 'ECP 201 (٢٠١٢)، ص.٩٦. المطبوع «٥-٦-٧» = «الأسوار ولوحات '
+             'الإعلانات»: القوة الكلية من المعادلة (7-3) بمعامل C_f من شكل '
+             '(7-7) — ١٫٢ و١٫١ للأسوار المرتكزة على الأرض، و٢٫٠ و١٫٣ و١٫١٥ '
+             'للمرتفعة عن الأرض.',
+    '4-2-1': 'ص.٤-١ (PDF 81). المطبوع «١-٢-٤» = «حالة حد المقاومة القصوى لعزوم '
+             'انحناء أو قوى لامركزية Ultimate Strength Limit State: Flexure or '
+             'Eccentric Force»، وتحتها «١-١-٢-٤ الفروض الأساسية والاعتبارات '
+             'العامة».',
+    '4-3-2': 'ص.٤-٦٦ (PDF 146). المطبوع «٢-٣-٤» = «حالات حدود التشخير Limit '
+             'States of Cracking»، وتحتها «١-٢-٣-٤ العوامل التي تؤثر على عرض '
+             'الشروخ» و«٢-٢-٣-٤ استيفاء حالة حد التشخير».',
+    '6-7-4': 'ص.٦-٧٥ (PDF 266). المطبوع «٤-٧-٦» = «البلاطات الخرسانية المرتكزة '
+             'على التربة Concrete slabs on grade»: «١-٤-٧-٦ عام» وتصنيف البلاطات '
+             'أ إلى د، و«٢-٤-٧-٦ بدون تسليح» و«٣-٤-٧-٦ تسليح للانكماش والحرارة».',
+    '6-7-4-4': 'ص.٦-٧٦ (PDF 267). المطبوع «٤-٤-٧-٦» = «البلاطات الخرسانية '
+               'المسلحة»: التصميم بطريقة المقاومة القصوى مع أدنى نسبة تسليح، '
+               'وEq [6-61b] μ = 0.3 f_ctr / f_y.',
+    '6-7-5': 'ص.٦-٧٧ (PDF 268). المطبوع «٥-٧-٦» = «الأساسات المعرضة لأحمال '
+             'الزلازل»: «١-٥-٧-٦ القواعد وأساسات اللبشة وهامات الخوازيق» و'
+             '«٢-٥-٧-٦ الميدات والبلاطات المرتكزة على التربة» و«٣-٥-٧-٦ الخوازيق».',
+    '6-5-2-2': 'ص.٦-٦١ (PDF 252). المطبوع «٢-٢-٥-٦» = «أدنى وأقصى نسبة تسليح» '
+               'للحوائط، وتحتها «١-٢-٢-٥-٦ التسليح الرأسي» بنسب ٠٫٠٨٪/٠٫٤٥٪ '
+               'و٠٫١٥٪/٠٫١٨٪ حسب f_cu وحد أدنى ٠٫٤٠٪.',
+}
+
+# Read by hand, on the page. The number is not printed, but the equation or the
+# table the file applies is printed on a page, and it matches the code word for
+# word. Stronger than a subject candidate and weaker than a reading: the number
+# still has to be read, the content is already settled. ٢٤ ديسمبر page reads.
+MAPPED_BY_EQUATION = {
+    '6-8-4-3': 'الرقم مش مطبوع، والبند اللي وراه مقروء: 6-8-3-5 «مقاومة القص '
+               'لحوائط القص» ص.٦-٩٢ (PDF 285)، وعليها Eq [6-65] q_umax = '
+               '(0.9α_c √(f_cu/γ_c) + μ_st f_y/γ_s) ≤ 0.55 √(f_cu/γ_c) — وهي '
+               'نفس المعادلة اللي walls_engine.dart:286 بيطبّقها.',
+    '6-2-7-3': 'الرقم مش مطبوع، والبند اللي وراه مقروء: 6-7-2-3 ص.٦-٧٤، وعليها '
+               'Eq [6-60a] K_r = E_c I_b / (E_soil b³) وEq [6-60b] β = '
+               '(K b / 4 E_c I_b)^(1/4) — ودي المعادلات اللي ملفات القواعد '
+               'المشتركة بتطبّقها. ودليل مساند: فهرس الباب السادس بيوقف أبناء '
+               '6-2 عند 6-2-5-10 ص.٦-٣٢، يعني 6-2 ملهوش 6-2-7.',
+}
+
+# Read by hand. The link to the real clause is by SUBJECT only: no page prints
+# the number and no equation pins it. A candidate is a number to read, not a
+# number that is settled.
+CANDIDATE = {
+    '6-8-4-1': 'الرقم مش مطبوع. الربط بالموضوع: مقاومة انحناء حائط قص = 6-8-3-4 '
+               'ص.٦-٩٢، والصفحة مقروءة. محتاج قراءة رقم، مش قراءة موضوع.',
+    '6-2-7-3-2': 'ابن لرقم مش مطبوع. نفس الصفحة ونفس الاستدلال بتاع 6-2-7-3: '
+                 'البند هو 6-7-2-3 ص.٦-٧٤، والـ-2 تحته هو الشرط التاني من '
+                 'شرطيه. مرشّح بالموضوع، مش قراءة رقم.',
+}
+
+# Read by hand, on the page. The number is not in the print at all, and the page
+# that proves it was read: 4-1 «اعتبارات عامة» عنوان مفرد على ص.٤-١ و4-2 بيبدأ
+# على نفس الصفحة، فمفيش أبناء مرقّمين تحت 4-1.
+ABSENT_READ = {
+    '6-1-3-3': 'الرقم مش مطبوع: ص.٦-١ (PDF 192) بتفتح «١-٦ اعتبارات عامة» = 6-1 '
+               'ببنود حرفية أ، ب، ج… وص.٦-٢ (PDF 193) بتكمّل البنود ك، ل، م، ن '
+               'وبعدها مباشرة «٢-٦ البلاطات» = 6-2. يعني 6-1 ملوش بنود مرقّمة '
+               'خالص، وفهرس الباب السادس الكامل مالوش صف 6-1-x. فـ6-1-3-3 '
+               'استشهاد لبند مش مطبوع.',
+    '4-3-4': 'الرقم مش مطبوع، ودليل الفهرس الكامل: `docs/clause-index-ch4.tsv` '
+              'حالته complete (٩٢ صف)، وأبناء 4-3 فيه هما 4-3-1 (ص.٤-٦٠) و4-3-2 '
+              '(ص.٤-٦٦) وبس — مفيش -3 ولا -4. ودليل صفحة مساند: ص.٤-٦٦ بتفتح '
+              'بـ4-3-1-3-2 وبعدها 4-3-2 مباشرة. (حكم بالفهرس مش بقراءة صفحة '
+              'مستقلة للرقم.)',
+    '6-7-1-1': 'الرقم مش مطبوع: ص.٦-٦٩ (PDF 260) بتطبع «١-٧-٦ اعتبارات عامة» = '
+               '6-7-1 وتحتها بنود مرقّمة ١ إلى ٥ مش بنود فرعية، وبعدها مباشرة '
+               '«٢-٧-٦ القواعد والهامات المنفصلة» = 6-7-2. فـ6-7-1 ملوش -1، '
+               'والاستشهاد به يعني البند 6-7-1 نفسه.',
+    '6-2-1-3-1': 'الرقم مش مطبوع، ودليل الصفحتين: ص.٦-٦ (PDF 197) بتطبع '
+                 '«٣-١-٢-٦ التسليح» = 6-2-1-3 وتحتها بنود مرقّمة ١، ٢… مش بند '
+                 '«عام»؛ وص.٦-٧ (PDF 198) بتبدأ مباشرة بـ«٢-٣-١-٢-٦ البلاطات '
+                 'المصممة المستطيلة ذات الاتجاهين» = 6-2-1-3-2. يعني 6-2-1-3 '
+                 'ملوش -1 مطبوع، والفهرس اللي قال «عام ص.٦-٧» غلط.',
+    '4-1-4-6': 'الرقم مش موجود، ودليل الصفحة: ص.٤-١ (PDF 81) بتطبع 4-1 '
+               '«اعتبارات عامة» وبعدها 4-2 «حالة حد المقاومة القصوى» و4-2-1 '
+               '«حالة حد المقاومة القصوى لعزوم انحناء» على نفس الصفحة — '
+               '4-1 ملوش أبناء مرقّمين.',
+}
+
+# Read by hand. Nothing settles these yet: no page read, no index row, and no
+# equation to map them to. They stay here so they are counted, not forgotten.
+UNVERIFIED = {
+    '4-4-7-6': 'لسه مش متحقق: آخر صفحة في الباب الرابع ما اتقرتش. ص.٤-٦٧ نصها '
+               'فاضي وبتقرا كأنها آخر الباب، وص.٤-٦٨ لسه فيها جدول (٤-١١) بتاع '
+               'الباب الرابع — فالباب مكمّل، ومحله الحقيقي لسه ما اتقريش.',
+    '6-12-1': 'مش بند: «Table 6-12-1» اسم جدول في column_interaction.dart:671، '
+              'والفهرس بيوقف عند 6-11-3 ص.٦-١٠٤ — الباب السادس ملوش 6-12.',
+}
+
 # Read by hand, on the page. A clause number that does not exist anywhere in
 # the code: 6-8-2 has -1 general, -2 limited, -3 adequate, and 6-8-3 follows on
 # p.6-90. There is no fourth. The value is the number that should be cited.
@@ -178,6 +308,9 @@ def scan(repo):
                     t = m.group(1)
                     if t.split('-')[0] in OTHER_CODE_CHAPTERS.get(f, set()):
                         continue
+                    if any(t == p or t.startswith(p + '-')
+                           for p in ECP202_FILES.get(f, ())):
+                        continue
                     hits.setdefault(t, []).append(
                         '%s:%d' % (os.path.relpath(path, repo), n))
     return hits
@@ -199,6 +332,55 @@ def neighbour(t, v):
     return False
 
 
+REGISTER = os.path.join('apps', 'mobile_app', 'tool', 'citations.txt')
+# The groups the register sorts a number into, and what each one claims.
+REGISTER_GROUPS = ('verified', 'absent', 'pending', 'unverified', 'candidate',
+                   'mapped-by-equation', 'ecp202')
+# A file whose own citation declares the 202 book for a number: ECP 202 is the
+# soil code, not 203. A 203 register cannot settle a 202 number, and counting it
+# as a 203 gap reads a real clause as a missing one.
+ECP202_FILES = {
+    'footing_engine.dart': ('3-5-3',),
+    'footing_screen.dart': ('3-5-3',),
+    'pending_clauses.dart': ('3-5-3',),
+}
+
+
+def register(repo):
+    """The register's own verdict on each number, group by group.
+
+    This is the difference between a list of everything unread and a list of
+    what nobody is waiting to read. The register is the app's record: a number
+    is verified when its clause was read on a page, absent when the print does
+    not carry it and the entry says why, and pending when it is cited and
+    nobody has read it yet. All of those are accounted for. Only a number that
+    sits in no group at all is unaccounted, and that is the pile this tool
+    exists to empty: 127 on the tree before the register was read, 0 after.
+    """
+    groups = {g: set() for g in REGISTER_GROUPS}
+    reasons = {}
+    cur = None
+    path = os.path.join(repo, REGISTER)
+    if not os.path.exists(path):
+        return groups, reasons
+    for raw in open(path, encoding='utf-8'):
+        s = raw.strip()
+        if not s:
+            continue
+        if s.startswith('#'):
+            body = s.lstrip('#').strip()
+            low = body.lower()
+            for g in REGISTER_GROUPS:
+                if low == g or low.startswith(g + ' ') or low.startswith(g + ' -'):
+                    cur = g
+                    reasons.setdefault(g, body)
+                    break
+            continue
+        if TOKEN.fullmatch(s) and cur:
+            groups[cur].add(s)
+    return groups, reasons
+
+
 def main():
     repo = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else '.'
     tsv = None
@@ -208,6 +390,7 @@ def main():
     if '--report' in sys.argv:
         report = sys.argv[sys.argv.index('--report') + 1]
     v, m = verified(repo), mapped(repo)
+    reg, reasons = register(repo)
     hits = scan(repo)
     rows = []
     for t, where in hits.items():
@@ -220,8 +403,30 @@ def main():
             pile = 'partly'
         elif t in MISSING:
             pile = 'missing'
-        elif t in v:
+        elif t in READ:
             pile = 'read'
+        elif t in MAPPED_BY_EQUATION:
+            pile = 'mapped-by-equation'
+        elif t in CANDIDATE:
+            pile = 'candidate'
+        elif t in ABSENT_READ:
+            pile = 'absent'
+        elif t in UNVERIFIED:
+            pile = 'unverified'
+        elif t in v or t in reg['verified']:
+            pile = 'read'
+        elif t in reg['absent']:
+            pile = 'absent'
+        elif t in reg['pending']:
+            pile = 'pending'
+        elif t in reg['unverified']:
+            pile = 'unverified'
+        elif t in reg['candidate']:
+            pile = 'candidate'
+        elif t in reg['mapped-by-equation']:
+            pile = 'mapped-by-equation'
+        elif t in reg['ecp202']:
+            pile = 'ecp202'
         elif t in m:
             pile = 'mapped'
         else:
@@ -230,26 +435,38 @@ def main():
             # the right page and the next clause along.
             pile = 'neighbour' if neighbour(t, v) else 'unaccounted'
         rows.append((pile, len(where), t, where[0]))
-    order = {'missing': 0, 'partly': 1, 'neighbour': 2, 'unaccounted': 3, 'mapped': 4,
-             'read': 5, 'eq-or-table': 6}
+    order = {'missing': 0, 'partly': 1, 'neighbour': 2, 'unaccounted': 3,
+             'absent': 4, 'unverified': 5, 'candidate': 6, 'mapped-by-equation': 7,
+             'pending': 8, 'ecp202': 9, 'mapped': 10, 'read': 11, 'eq-or-table': 12}
     rows.sort(key=lambda r: (order[r[0]], -r[1], r[2]))
     counts = {k: sum(1 for r in rows if r[0] == k) for k in order}
     print('distinct clause-shaped tokens in lib/: %d' % len(rows))
-    for k in ('missing', 'partly', 'neighbour', 'unaccounted', 'mapped',
-              'read', 'eq-or-table'):
+    for k in ('missing', 'partly', 'neighbour', 'unaccounted', 'absent',
+              'unverified', 'candidate', 'mapped-by-equation', 'pending',
+              'ecp202', 'mapped', 'read', 'eq-or-table'):
         print('  %-12s %3d' % (k, counts[k]))
     print()
     print('neighbour and unaccounted, with 3+ groups, are the clause pile.')
     print('eq-or-table is listed last and is not this check\'s business.')
     print()
     for pile, n, t, first in rows:
-        if pile in ('read', 'eq-or-table'):
+        if pile == 'eq-or-table':
+            continue
+        if pile == 'read' and t not in READ:
             continue
         print('%-11s %4d uses  %-14s %s' % (pile, n, t, first))
         if pile == 'partly':
             print('            %s' % PARTLY[t])
         if pile == 'missing':
             print('            %s' % MISSING[t])
+        hand = (READ.get(t) or MAPPED_BY_EQUATION.get(t) or CANDIDATE.get(t)
+                or ABSENT_READ.get(t) or UNVERIFIED.get(t))
+        if hand:
+            print('            %s' % hand)
+        elif pile in ('absent', 'pending'):
+            why = reasons.get(pile, '')
+            if why:
+                print('            %s' % why)
     if tsv:
         with open(tsv, 'w', encoding='utf-8') as fh:
             fh.write('pile\tuses\tclause\tfirst site\n')

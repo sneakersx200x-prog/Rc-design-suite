@@ -138,6 +138,8 @@ cover_inputs.dart	250	1	code:The beam width bands of جدول ٢-٢٦, no interp
 cover_inputs.dart	40	1	bare
 design/bar_schedule_table.dart	0.05	1	bare
 design/home_premium.dart	0.6	1	bare
+design/pile_cap_section_drawing.dart	1.5	1	unresolved: a clear-spacing multiple of the largest aggregate in the pile cap section; no clause for it has been read here, so it is counted and printed, not claimed
+design/pile_cap_section_drawing.dart	25.0	1	unresolved: the floor under that clear-spacing limit, 25 mm; a construction tolerance rather than a code figure, and no clause for it has been read here
 design/start_screen.dart	0.0	1	bare
 design/start_screen.dart	0.008	1	spec:00_intro_motion.md sx = max(cos theta, 0.008), the letter edge on is a line and not a zero-width nothing
 design/start_screen.dart	1.0	3	bare
@@ -179,7 +181,6 @@ dxf/footing_dxf.dart	40	1	code:'${_whole(footing.bandWidthLMm)} (${(footing.band
 dxf/shop_sheet.dart	0.55	3	code:row('ECP 203-2025   $kAppName');
 dxf/shop_sheet.dart	0.62	1	code:row('ECP 203-2025   $kAppName');
 dxf/shop_sheets.dart	0.0	2	bare
-dxf/shop_sheets.dart	0.004	2	bare
 dxf/shop_sheets.dart	200	1	bare
 dxf/shop_sheets.dart	5	1	bare
 dxf/shop_sheets.dart	75	1	bare
@@ -209,6 +210,7 @@ footing_screen.dart	0.55	1	bare
 footing_screen.dart	1.0	4	code:cl. 3-5-3 prints settlement and bearing capacity as co-conditions, and
 force_line_screen.dart	0.0	1	bare
 force_line_screen.dart	0.10	1	bare
+force_line_screen.dart	9	1	unit: the exponent of the 1e-9 tolerance on a zero shear: a value smaller than that is the same zero the drawing says, and it must not print as a number
 frame3_for_model.dart	2.4	2	unresolved:G is taken as E/2.4 (Poisson 0.2) for the space frame's torsion; no clause for a shear modulus is in the project's codes, so the ratio is an assumption and is named as one
 frame3d.dart	0.0	4	bare
 frame3d.dart	0.99	1	bare
@@ -255,8 +257,6 @@ influence/frame_view.dart	0.05	1	bare
 influence/frame_view.dart	18	1	bare
 influence/frame_view.dart	9	5	bare
 influence/hall_frame_view.dart	16	1	bare
-influence/hall_frame_view.dart	30	1	bare
-influence/hall_frame_view.dart	400	1	bare
 influence/influence_line.dart	0.0	1	bare
 influence/influence_line.dart	26	1	bare
 influence/influence_line.dart	65	1	bare
@@ -325,6 +325,7 @@ levels.dart	9	1	bare
 line_frame.dart	0.6	1	bare
 line_frame.dart	1000.0	1	code:const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
 line_frame.dart	9	1	bare
+analysis/line_solver.dart	9	5	unit: the exponent of the 1e-9 tolerance that merges two ordinates at the same station: two readings closer than that are one point, not two, and the line must not carry a duplicate
 load_chain.dart	2.0	1	bare
 loads_screen.dart	9	3	bare
 model_walls.dart	9	2	bare
@@ -333,7 +334,6 @@ pile_cap_engine.dart	0.0003	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fc
 pile_cap_engine.dart	0.0015	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
 pile_cap_engine.dart	0.0018	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
 pile_cap_engine.dart	0.2	1	code:The cap's own minimum thickness: cl. 6-7-1 item 5, p. 6-69, puts it at
-pile_cap_engine.dart	1.5	3	code:The cl 7-3-3-1 clear-spacing floor: the greater of the bar and 1.5 times
 pile_cap_engine.dart	10	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
 pile_cap_engine.dart	30	2	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
 pile_cap_engine.dart	350	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
@@ -565,3 +565,30 @@ wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
+design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
+clear_spacing.dart	9	1	unit	the 9 in 1e-9: a float tolerance on a comparison, not a length
+report/column_drawing_pdf.dart	0.3528	1	unit	points to millimetres: 25.4 / 72 = 0.3528 mm in a point
+report/stair_pdf.dart	5	1	unresolved:the stair detail is drawn at 1:5 - a presentation scale the sheet was set to so a 20 mm cover is 4 mm of paper, not a code value
+report/stair_pdf.dart	20	1	unresolved:20 pt of clearance so a detail label does not touch the cell edge - layout, not code
+report/stair_pdf.dart	0.3528	1	unit	points to millimetres: 25.4 / 72 = 0.3528 mm in a point
+report/stair_pdf.dart	0.3	1	unresolved:a third of a row is the overlap test for a label against the row below - layout, not code
+panelled_beams.dart	90	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
+panelled_beams.dart	90.0	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
+panelled_beams.dart	0.0	1	unresolved:'qU > qCuCracked ? qU - qCuCracked : 0.0' - no shear left over is zero
+panelled_screen.dart	0.0	1	unresolved:'d.qU > lectureQ ? d.qU - lectureQ : 0.0' - no shear left over is zero
+panelled_screen.dart	1.0	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
+panelled_screen.dart	1.5	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
+design/module_done_mark.dart	0.2	2	unresolved:the ground is dark below this relative luminance, so the mark takes the ink measured on the dark stock (#09090B) rather than the light one (#F6F6F4)
+stair_engine.dart	0.0	1	unresolved:top mesh steel is max(0.2 A_s, 5 pi 8^2/4) when the waist is deeper than 160 mm, and zero at or below it
+stair_engine.dart	0.2	1	unresolved:top mesh steel is at least 0.2 A_s when the waist is deeper than 160 mm
+stair_engine.dart	5	1	unresolved:top mesh steel is at least the area of 5 bars of 8 mm (5 pi 8^2/4) when the waist is deeper than 160 mm
+stair_detailing.dart	0.10	1	unresolved:a hanger bar area of 0.10 A_s per step is what the detailing requires beside the main steel
+cad_screen.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
+dxf/dxf_document.dart	9	2	unit:a float comparison tolerance, 1e-9
+dxf/dxf_document.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
+dxf/dxf_document.dart	400	1	unit:the break between A4's 297 mm and A3's 420 mm - a paper, not a length
+dxf/shop_sheet.dart	1.3	1	unit:a line of clearance between a table rule and the total under it, in text heights
+dxf/shop_sheet.dart	2.4	1	unit:two and a half text heights - where the strip ends and the rule has no line of its own
+dxf/shop_sheet.dart	0.99	1	unit:the floor of the band a placed drawing's words may print in, as a fraction of the sheet's text
+dxf/shop_sheet.dart	1.35	1	unit:the ceiling of that band - a third over the sheet's text, past which a caption is a defect
+dxf/shop_sheet.dart	0.004	1	unit:a scale that has stopped moving, 0.4 per cent
