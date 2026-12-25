@@ -7,7 +7,6 @@ import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
 import 'app_bottom_bar.dart';
 import 'module_drawer.dart';
-import 'modules_page.dart';
 import '../materials/quantity_board.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
@@ -248,10 +247,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final open = entry.builder!;
         setState(() => _panelOpen = false);
         Navigator.of(context).push(appRoute<void>(open));
-      },
-      onOpenModules: () {
-        setState(() => _panelOpen = false);
-        Navigator.of(context).push(appRoute<void>((_) => const ModulesPage()));
       },
     );
     return Scaffold(
