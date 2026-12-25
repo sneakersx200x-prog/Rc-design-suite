@@ -6,8 +6,8 @@ import 'dart:math' as math;
 //   [4-84] p.4-67  s_rm  = 50 + 0.25 k1 k2 (phi / rho_r)
 //   [4-85] p.4-67  eps_sm = (1/Es)(1 - beta1 beta2 (M_cr/M)^2) * sigma_s
 //   [4-71-a] p.4-61 M_cr = f_ctr I_g / y_t, f_ctr = 0.6 sqrt(fcu) for fy <= 500
-//   Table 4-11 p.4-68: four exposure classes
-//   Table 4-12 p.4-69: w_max = 0.30 / 0.20 / 0.15 / 0.10 mm for classes 1..4
+//   Table 4-11 p.4-68: four exposure sections
+//   Table 4-12 p.4-69: w_max = 0.30 / 0.20 / 0.15 / 0.10 mm for sections 1..4
 //
 // Two things the scan does not settle, and this file does not invent either:
 //   1. On p.4-67 the lower part of the page is blank in the scan. sigma_s is
@@ -19,27 +19,49 @@ import 'dart:math' as math;
 //      table. No stress cap is applied on that sentence; the result carries it
 //      as an open note.
 //
-// Nothing here picks a default: the exposure class is an argument, and a
+// Nothing here picks a default: the exposure section is an argument, and a
 // caller that has not set one cannot get a number.
 
-/// Exposure classes of Table 4-11, p.4-68.
-enum ExposureClass {
-  /// Protected tension faces: internal members, permanently submerged in
-  /// harmless water, final roofs well insulated. w_max 0.30 mm.
+/// The four sections of Table 4-11, p.4-68, with the w_max of Table 4-12,
+/// p.4-69.
+///
+/// This is not the app's ExposureClass, and the two cannot be one type. The
+/// cover class of Tables 2-1 to 2-3 (lib/cover_inputs.dart) sorts a member by
+/// what attacks it -- carbonation, chlorides, sea water, sulphates -- because
+/// that is how those tables print their cover ranges. Table 4-11 sorts a member
+/// by how exposed its tension face is, in four sections of increasing severity,
+/// and prints no cross-reference to the cover families: its fourth section
+/// names sea water and sewers, which is a condition, not one of the cover
+/// families. Reading a cover class across to a section here would be a guess
+/// dressed as a conversion, so the crack check takes the section on its own and
+/// refuses when nobody has set one.
+///
+/// The section texts below are the table's own conditions, in English:
+enum ExposureSection {
+  /// Section 1, w_max 0.30 mm: protected tension faces -- all protected
+  /// internal members of ordinary structures; members permanently submerged in
+  /// water with no harmful material, or permanently dry; final roofs well
+  /// insulated against damp and rain.
   first(1, 0.30),
 
-  /// Unprotected: outdoor structures, roofs without good insulation, members
-  /// near the shore, open halls and garages. w_max 0.20 mm.
+  /// Section 2, w_max 0.20 mm: unprotected tension faces -- all structures in
+  /// the open air such as bridges and roofs that are not well insulated;
+  /// members of the first section next to shores; members exposed to damp that
+  /// cannot be kept away, such as open halls and garages.
   second(2, 0.20),
 
-  /// Harmful agents: high humidity, repeated wetting, water tanks, mild
-  /// chemical vapours. w_max 0.15 mm.
+  /// Section 3, w_max 0.15 mm: tension faces exposed to harmful factors -- high
+  /// relative humidity; repeated wetting and drying; water tanks; structures
+  /// exposed to vapours and gases and to chemicals that are not severely
+  /// aggressive.
   third(3, 0.15),
 
-  /// Certain and harmful: chemicals, sewers, sea water. w_max 0.10 mm.
+  /// Section 4, w_max 0.10 mm: tension faces exposed to factors whose effect is
+  /// certain and damaging through rust of the steel, including the last item of
+  /// section 3; other tanks, sewers, and structures exposed to sea water.
   fourth(4, 0.10);
 
-  const ExposureClass(this.number, this.wMaxMm);
+  const ExposureSection(this.number, this.wMaxMm);
   final int number;
 
   /// w_max from Table 4-12, p.4-69.
@@ -50,7 +72,7 @@ enum ExposureClass {
 /// default exposure and no assumed steel stress.
 class CrackWidthInput {
   const CrackWidthInput({
-    required this.exposure,
+    required this.section,
     required this.fcu,
     required this.fy,
     required this.bMm,
@@ -67,7 +89,7 @@ class CrackWidthInput {
     this.sustainedLoad = false,
     this.axialTension = false,
   });
-  final ExposureClass exposure;
+  final ExposureSection section;
   final double fcu, fy;
   final double bMm, hMm, coverMm;
   final double barDiaMm;
@@ -160,7 +182,7 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
 
   return CrackWidthResult(
     wkMm: wk,
-    wMaxMm: i.exposure.wMaxMm,
+    wMaxMm: i.section.wMaxMm,
     sRmMm: sRm,
     epsSm: epsSm,
     rhoR: rhoR,
@@ -205,7 +227,7 @@ double concreteModulusOrThrow({required double? ecMpa}) {
 /// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61), and the steel stress on a
 /// cracked section with n = Es/Ec.
 CrackWidthResult crackCheckForRectangularSection({
-  required ExposureClass exposure,
+  required ExposureSection section,
   required double bMm,
   required double hMm,
   required double coverMm,
@@ -236,7 +258,7 @@ CrackWidthResult crackCheckForRectangularSection({
   final sigmaS = as <= 0 || z <= 0 ? 0.0 : serviceMomentKnm * 1e6 / (as * z);
 
   return crackWidth(CrackWidthInput(
-    exposure: exposure,
+    section: section,
     fcu: fcu,
     fy: fy,
     bMm: bMm,

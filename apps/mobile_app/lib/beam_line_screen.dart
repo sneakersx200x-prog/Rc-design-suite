@@ -1428,7 +1428,7 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
         'The sagging steel is zero, so there is no section to check';
   }
   final r = crackCheckForRectangularSection(
-    exposure: inp.exposure!,
+    section: inp.section!,
     bMm: d.widthMm,
     hMm: d.depthMm,
     coverMm: inp.coverMm,

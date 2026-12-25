@@ -53,14 +53,17 @@ class BeamDesignInputs {
     this.seismicBeam,
     this.ductility,
     this.mildSteel,
-    this.exposure,
+    this.section,
     this.concreteModulusMpa,
     this.elementLabel = '',
   });
 
-  /// The exposure class of this element (Table 4-11, cl. 4-3-3). Null is "not
-  /// set", and the crack check refuses rather than taking the mildest class.
-  final ExposureClass? exposure;
+  /// The exposure section of this element (Table 4-11, cl. 4-3-3). Null is
+  /// "not set", and the crack check refuses rather than taking the mildest
+  /// section. It is not the cover class of cover_inputs.dart: the cover tables
+  /// sort a member by what attacks it, this table sorts it by how exposed the
+  /// tension face is, and no page read joins the two.
+  final ExposureSection? section;
 
   /// Ec in N/mm2. The app has no source for it yet, so it is null and the crack
   /// check refuses by name instead of using 4400 sqrt(fcu).
@@ -858,17 +861,17 @@ String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
 }
 
 /// Why the crack check did not run, or an empty string when the pieces it needs
-/// are set. It never assumes: an unset exposure class is a refusal, not the
-/// mildest class, and Ec has no source in the app yet so it is not defaulted.
+/// are set. It never assumes: an unset exposure section is a refusal, not the
+/// mildest one, and Ec has no source in the app yet so it is not defaulted.
 /// The refusal names the element and the field, so it says which beam to set.
 String _crackRefusal(BeamDesignInputs inp) {
   final who = inp.elementLabel.isEmpty
       ? 'this element'
       : 'beam line ${inp.elementLabel}';
-  if (inp.exposure == null) {
-    return 'REVIEW | $who: crack width not checked. Exposure class is not set '
-        '(BeamDesignInputs.exposure, Table 4-11 of cl. 4-3-3). Set it for $who; '
-        'the mildest class is not assumed';
+  if (inp.section == null) {
+    return 'REVIEW | $who: crack width not checked. Exposure section is not set '
+        '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-3). Set it for $who; '
+        'the mildest section is not assumed';
   }
   if (inp.concreteModulusMpa == null) {
     return 'REVIEW | $who: crack width not checked. Ec is not set '
@@ -877,7 +880,3 @@ String _crackRefusal(BeamDesignInputs inp) {
   }
   return '';
 }
-
-/// Why the crack check did not run, or an empty string when the pieces it needs
-/// are set. It never assumes: an unset exposure class is a refusal, not the
-/// mildest class, and Ec has no source in the app yet so it is not defaulted.

@@ -4,7 +4,7 @@ import 'package:astruct/crack_width.dart';
 // Crack width, ECP 203-2025 cl. 4-3-3.
 //   [4-83] w_k = beta s_rm eps_sm;  [4-84] s_rm = 50 + 0.25 k1 k2 (phi/rho_r);
 //   [4-85] eps_sm = (1/Es)(1 - beta1 beta2 (M_cr/M)^2) sigma_s
-//   Table 4-12: 0.30 / 0.20 / 0.15 / 0.10 mm for exposure classes 1..4.
+//   Table 4-12: 0.30 / 0.20 / 0.15 / 0.10 mm for exposure sections 1..4.
 //
 // Hand-worked case: b 250, h 600, cover 25, 4 T16, fcu 30, fy 400,
 //   I_g = 250*600^3/12 = 4.5e9 mm^4, y_t = 300 mm, f_ctr = 0.6*sqrt(30) = 3.286,
@@ -14,9 +14,9 @@ import 'package:astruct/crack_width.dart';
 //   bracket = 1 - 0.8*1.0*(49.29/150)^2 = 0.9136, eps = 0.9136*200/200000,
 //   w_k = 1.70*91.0*0.0009136 = 0.141 mm.
 
-CrackWidthInput _input({ExposureClass exposure = ExposureClass.first}) =>
+CrackWidthInput _input({ExposureSection section = ExposureSection.first}) =>
     CrackWidthInput(
-      exposure: exposure,
+      section: section,
       fcu: 30,
       fy: 400,
       bMm: 250,
@@ -33,10 +33,10 @@ CrackWidthInput _input({ExposureClass exposure = ExposureClass.first}) =>
 
 void main() {
   test('the limits are Table 4-12', () {
-    expect(ExposureClass.first.wMaxMm, 0.30);
-    expect(ExposureClass.second.wMaxMm, 0.20);
-    expect(ExposureClass.third.wMaxMm, 0.15);
-    expect(ExposureClass.fourth.wMaxMm, 0.10);
+    expect(ExposureSection.first.wMaxMm, 0.30);
+    expect(ExposureSection.second.wMaxMm, 0.20);
+    expect(ExposureSection.third.wMaxMm, 0.15);
+    expect(ExposureSection.fourth.wMaxMm, 0.10);
   });
 
   test('the hand-worked case: 0.141 mm against 0.30', () {
@@ -47,8 +47,8 @@ void main() {
     expect(r.passes, isTrue);
   });
 
-  test('the same section fails the fourth exposure class', () {
-    final r = crackWidth(_input(exposure: ExposureClass.fourth));
+  test('the same section fails the fourth exposure section', () {
+    final r = crackWidth(_input(section: ExposureSection.fourth));
     expect(r.wMaxMm, 0.10);
     expect(r.passes, isFalse);
   });
@@ -56,7 +56,7 @@ void main() {
   test('sustained load halves beta2 and lowers the width', () {
     final shortTerm = crackWidth(_input());
     final sustained = crackWidth(CrackWidthInput(
-      exposure: ExposureClass.first,
+      section: ExposureSection.first,
       fcu: 30,
       fy: 400,
       bMm: 250,
@@ -77,7 +77,7 @@ void main() {
   test('a wider bar at the same area gives a wider crack', () {
     final thin = crackWidth(_input());
     final thick = crackWidth(CrackWidthInput(
-      exposure: ExposureClass.first,
+      section: ExposureSection.first,
       fcu: 30,
       fy: 400,
       bMm: 250,
