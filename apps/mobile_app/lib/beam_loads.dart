@@ -315,8 +315,11 @@ BeamLineDesign? designBeamLineWithLoads(
       torsionKNm: torsionKnm,
       torsionType: torsionType,
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
-      momentOverrideKNm: envelope.maxAbsMomentKNm,
-      hoggingOverrideKNm: envelope.maxHoggingKNm,
+      // The design moment is the redistributed one: the envelope carries both
+      // sets, and the reinforcement is sized on the redistributed set, with the
+      // elastic value kept on the envelope for the card to print beside it.
+      momentOverrideKNm: envelope.designAbsMomentKNm,
+      hoggingOverrideKNm: envelope.designHoggingKNm,
     );
     d = designBeamLine(r, usedInputs);
     if (d.depthMm <= 0) break;
