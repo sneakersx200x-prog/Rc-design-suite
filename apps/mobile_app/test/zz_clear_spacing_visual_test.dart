@@ -1,7 +1,10 @@
 // A look at the schedules the clause now changes: one that passes and one that
 // fails, drawn by the app's own table. Run with --update-goldens to write the
 // two pictures; the point is to read them, not to pin them.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/design/bar_schedule_table.dart';
@@ -10,6 +13,34 @@ import 'package:astruct/slab_two_way.dart';
 import 'schedule_materials_fixture.dart';
 
 void main() {
+  // The repo's static faces, the ones the app ships - a golden compared against
+  // a face the build does not carry guards the wrong thing. The 22 px between
+  // the variable and the static face in the failure table below is glyph
+  // rendering, not drift: the rows, weights, total and verdict text are the
+  // same. Anyone who sees 22 px here is reading this line, not a regression.
+  setUpAll(() async {
+    for (final e in {
+      'Manrope': [
+        'assets/fonts/Manrope-w200.ttf',
+        'assets/fonts/Manrope-w300.ttf',
+        'assets/fonts/Manrope-w400.ttf',
+        'assets/fonts/Manrope-w500.ttf',
+        'assets/fonts/Manrope-w600.ttf',
+        'assets/fonts/Manrope-w700.ttf',
+        'assets/fonts/Manrope-w800.ttf',
+      ].join('|'),
+      'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    }.entries) {
+      final loader = FontLoader(e.key);
+      for (final path in e.value.split('|')) {
+        final f = File(path);
+        if (!f.existsSync()) continue;
+        loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+      }
+      await loader.load();
+    }
+  });
+
   setUp(projectWithMaterials);
 
   TwoWayDesign panel() => designTwoWaySolid(
