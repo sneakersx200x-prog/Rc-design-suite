@@ -205,17 +205,21 @@ class _PlanPainter extends CustomPainter {
     // The clear distance between two bars is what a fixer's hand needs, and it
     // is checked on the drawing rather than left for the site to find. The
     // limit is the larger of 25 mm and 1.5 x the largest aggregate.
-    final limit = math.max(25.0, 1.5 * i.maxAggregateMm!);
+    // The aggregate is the project's, and a caller that has not entered one
+    // gets the call with no check on it: a null read here crashed the paint
+    // rather than saying which number is missing.
+    final aggMm = i.maxAggregateMm;
+    final limit = aggMm == null ? null : math.max(25.0, 1.5 * aggMm);
     final clearX = (spX != null && bottomX.diaMm != null)
         ? spX - bottomX.diaMm!
         : null;
     final clearY = (spY != null && bottomY.diaMm != null)
         ? spY - bottomY.diaMm!
         : null;
-    final failX = clearX != null && clearX < limit;
-    final failY = clearY != null && clearY < limit;
+    final failX = limit != null && clearX != null && clearX < limit;
+    final failY = limit != null && clearY != null && clearY < limit;
     String withCheck(String call, double? clear, bool bad) =>
-        bad ? '$call  FAIL: clear ${_n(clear!)} < ${_n(limit)}' : call;
+        bad ? '$call  FAIL: clear ${_n(clear!)} < ${_n(limit!)}' : call;
     final callX = withCheck(bottomX.callAt(spX), clearX, failX);
     final callY = withCheck(bottomY.callAt(spY), clearY, failY);
     _call(

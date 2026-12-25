@@ -7,20 +7,17 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
 import 'package:astruct/design/bar_layer.dart';
 import 'package:astruct/design/pile_cap_drawing.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/design/tokens.dart' show SheetPalette;
 import 'package:astruct/pile_cap_engine.dart';
 
-/// The project's nominal maximum aggregate, mm: the aggregate module's own
-/// input, not a number this test chose.
-final double _projectAggregateMm = () {
-  final p = AppState.instance.startProjectIfNone('pile cap shot');
-  p.setValue('aggregate', 'nominalMaxMm', 20.0);
-  return p.value('aggregate', 'nominalMaxMm') as double;
-}();
+/// The nominal maximum aggregate, mm - the project's own input, read on the
+/// aggregate sheet as "nominalMaxMm" (aggregate_engine.dart:412). 20 mm is the
+/// value that sheet carries in its own fixture and the one the cap's clear
+/// distance is checked against here; the engine refuses to design without it.
+const double _nominalMaxAggregateMm = 20.0;
 
 void main() {
   testWidgets('the pile cap, from the engine numbers', (tester) async {
@@ -36,7 +33,7 @@ void main() {
       // is the project's own input, entered here the way the aggregate sheet
       // enters it (aggregate_engine's nominalMaxMm); the engine refuses
       // without it rather than assume one.
-      maxAggregateMm: _projectAggregateMm,
+      maxAggregateMm: _nominalMaxAggregateMm,
       lengthMm: 6000,
       widthMm: 2400,
       thicknessMm: 1400,

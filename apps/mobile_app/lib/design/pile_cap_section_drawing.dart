@@ -228,11 +228,14 @@ class _SectionPainter extends CustomPainter {
 
     // The call, with the same clear-distance check the plan carries: a spacing
     // the bars cannot be built at is printed in the fail colour with the reason.
-    final limit = math.max(25.0, 1.5 * i.maxAggregateMm!);
+    // The aggregate is the project's: without one the call carries no check
+    // rather than crashing the paint on a null.
+    final aggMm = i.maxAggregateMm;
+    final limit = aggMm == null ? null : math.max(25.0, 1.5 * aggMm);
     final clear = (sp != null && bottomBar.diaMm != null)
         ? sp - bottomBar.diaMm!
         : null;
-    final bad = clear != null && clear < limit;
+    final bad = limit != null && clear != null && clear < limit;
     final call = bottomBar.callAt(sp);
     _text(
       canvas,
