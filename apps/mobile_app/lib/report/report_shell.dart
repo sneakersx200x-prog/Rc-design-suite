@@ -106,15 +106,12 @@ class ReportShell {
         ? shapeArabic(docTrSentence(lang, clean))
         : clean;
     // A sentence with no Arabic letter in it is a Latin sentence, and on an
-    // Arabic sheet it sits inside a right-to-left page: the sheet printed its
-    // English verdict backwards, "sagging the design the gives", because the
-    // paragraph took the page's direction. A leading left-to-right mark gives
-    // the run its own direction, and it is zero width, so nothing moves.
-    if (DocLang.isArabic(lang) &&
-        !RegExp(r'[\u0600-\u06FF]').hasMatch(out) &&
-        RegExp(r'[A-Za-z]').hasMatch(out)) {
-      out = '\u200E$out';
-    }
+    // Arabic sheet it sat inside a right-to-left page and printed backwards -
+    // "sagging the design the gives". It was given a leading left-to-right mark
+    // (U+200E) to hold its direction, and that mark is not zero width on the
+    // paper: it drew a stray glyph before every Latin run, which is what a
+    // 220 dpi render of the meta strip showed. The direction now comes from the
+    // box the run is set in (see metaStrip), not from a character.
     assert(() {
       paper.add(out);
       return true;
@@ -425,19 +422,52 @@ class ReportShell {
     width: double.infinity,
     color: band,
     padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 7),
-    child: pw.Wrap(
+    // Left to right even on an Arabic sheet, with the entries in reverse order
+    // so the strip still reads from the right. The pdf library embeds every run
+    // of text inside a right-to-left paragraph with U+202A/U+202B/U+200E/
+    // U+202C, and neither bundled face has a glyph for those, so each value
+    // carried a stray mark on the paper. Laid out left to right there is no
+    // right-to-left paragraph to embed.
+    child: pw.Directionality(
+      textDirection: pw.TextDirection.ltr,
+      child: pw.Wrap(
       spacing: 16,
       children: [
         for (final e in entries)
-          // The label and the value are translated apart: a meta entry is
-          // a pair the writer built ('Factored areal', '12.853 kN/m²'), and
-          // the dictionary carries the two, not the pair joined.
-          _t(
-            lang,
-            _cap('${_s(lang, e.$1)}: ${_s(lang, e.$2)}'),
-            _style(f, lang, 7.6),
+          // The label and the value are translated apart: a meta entry is a
+          // pair the writer built ('Factored areal', '12.853 kN/m²'), and the
+          // dictionary carries the two, not the pair joined.
+          //
+          // And they are two boxes, not one string. A line that mixes an
+          // Arabic label with a Latin value is embedded by the pdf library
+          // with U+202A/U+202B/U+200E/U+202C around the Latin run, and neither
+          // bundled face has a glyph for those, so the page carried a small
+          // stray mark before every value - visible at 220 dpi on every sheet.
+          // Two boxes cannot be mixed, so nothing is embedded. If someone sees
+          // a stray mark on a sheet again, the marks to look for are those
+          // four, not the isolates in lib/l10n.dart.
+          pw.Row(
+            mainAxisSize: pw.MainAxisSize.min,
+            children: [
+              _t(
+                lang,
+                '${_s(lang, _cap(e.$1))}:',
+                _style(f, lang, 7.6),
+              ),
+              pw.SizedBox(width: 4),
+              // Its own direction, whichever language the sheet is set in: a
+              // Latin value left inside the strip's right-to-left context is
+              // still a mixed line, and the library embeds it.
+              pw.Directionality(
+                textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(e.$2)
+                    ? pw.TextDirection.rtl
+                    : pw.TextDirection.ltr,
+                child: pw.Text(_s(lang, e.$2), style: _style(f, lang, 7.6)),
+              ),
+            ],
           ),
       ],
+      ),
     ),
   );
 
