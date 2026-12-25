@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/guide_steps.dart';
 
 import 'app_frame.dart';
@@ -39,6 +41,24 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The language is pinned here, not left to the default: these guides are
+  // recorded in the language the engineer reads them in, and a golden that
+  // rides on a default fails the day the default changes for a reason that has
+  // nothing to do with the screen. The guide text itself is Arabic content, so
+  // an Arabic recording draws the chrome in Arabic too, which is the app he
+  // uses.
+  setUp(() {
+    AppState.instance.project = null;
+    AppState.instance.setLanguage('ar');
+  });
+
+  // The recording language is a fact the suite states, not something a reader
+  // infers from a picture. If a later change leaves the app on English, this
+  // fails first and names the reason instead of leaving four golden diffs.
+  test('the guide goldens are recorded in Arabic', () {
+    expect(isArabic, isTrue);
+  });
 
   Future<void> pump(WidgetTester tester, Widget child) async {
     tester.view.physicalSize = const Size(1080, 3200);
