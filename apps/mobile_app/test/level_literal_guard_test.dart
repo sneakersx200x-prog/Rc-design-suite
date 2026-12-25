@@ -26,7 +26,13 @@ void main() {
         .listSync(recursive: true)
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'))) {
-      final src = f.readAsStringSync();
+      // Comments describe levels; they do not print them.
+      final src = f
+          .readAsStringSync()
+          .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+          .split('\n')
+          .map((l) => l.trimLeft().startsWith('//') ? '' : l)
+          .join('\n');
       for (final m in literal.allMatches(src)) {
         final text = m.group(2)!.trim();
         if (text == 'level not entered') continue;
@@ -34,6 +40,31 @@ void main() {
         offenders.add('${f.path}:$lineNo "$text"');
       }
     }
+    // The wider rule: a printed level is not only what is passed as
+    // levelNote. A painter can print one through any variable - a note, a row,
+    // a label - so any string literal under lib/ that reads as a level does
+    // too: the word LEVEL followed by a number, or a signed metre value with
+    // two or three decimals ('+12.000 m', '-1.500 m'). Sizes are unsigned
+    // whole millimetres ('25 mm'), and a storey height is interpolated from
+    // the model, never typed.
+    final levelShaped = RegExp(
+      r'''(['"])([^'"\n]*(?:LEVEL:?\s*[-+]?\d|(?:^|[\s(])[-+]\d+\.\d{2,3}\s*m\b|(?:^|[\s(])\d+\.\d{3}\s*m\b)[^'"\n]*)\1''',
+    );
+    for (final f in Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .where((f) => !f.path.endsWith('levels.dart'))) {
+      final src = f.readAsStringSync();
+      for (final m in levelShaped.allMatches(src)) {
+        final text = m.group(2)!.trim();
+        if (text == 'level not entered') continue;
+        if (text.contains('\$')) continue; // built from the survey
+        final lineNo = src.substring(0, m.start).split('\n').length;
+        offenders.add('${f.path}:$lineNo "$text"');
+      }
+    }
+
     expect(
       offenders,
       isEmpty,
