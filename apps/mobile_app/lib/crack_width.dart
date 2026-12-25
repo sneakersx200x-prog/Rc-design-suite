@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // Crack width, ECP 203-2025 cl. 4-3-3 (p.4-66 to p.4-70).
 //
 //   [4-83] p.4-67  w_k   = beta * s_rm * eps_sm
@@ -178,4 +180,77 @@ String crackLine(CrackWidthResult r) {
   final scan = r.assumedFromScan ? ' [reading of p.4-67 assumed from the scan]' : '';
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
       '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-3, eq [4-83], Table 4-12 p.4-69)$scan';
+}
+
+/// The modulus of the concrete, N/mm2, for the cracked-section steel stress.
+///
+/// Required, and it throws rather than defaulting: the app has no single
+/// source for Ec yet, and a default of 4400 sqrt(fcu) would be a number nobody
+/// chose. The call site is unresolved on purpose, so the missing piece is a
+/// failure someone has to fix rather than a silent assumption.
+double concreteModulusOrThrow({required double? ecMpa}) {
+  if (ecMpa == null || ecMpa <= 0) {
+    throw StateError('Ec (N/mm2) is required for the cracked-section steel '
+        'stress of cl. 4-3-3; the app has no source for it yet, so it is not '
+        'defaulted here');
+  }
+  return ecMpa;
+}
+
+/// The crack check of a rectangular beam or slab, from its service moment.
+///
+/// The section properties are computed here from the geometry the caller
+/// already has, so the check runs on the same section the ultimate design
+/// chose: I_g = b h^3 / 12, y_t = h / 2, M_cr = f_ctr I_g / y_t with
+/// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61), and the steel stress on a
+/// cracked section with n = Es/Ec.
+CrackWidthResult crackCheckForRectangularSection({
+  required ExposureClass exposure,
+  required double bMm,
+  required double hMm,
+  required double coverMm,
+  required double barDiaMm,
+  required int barCount,
+  required double fcu,
+  required double fy,
+  required double serviceMomentKnm,
+  required double ecMpa,
+  double esMpa = 200000,
+  bool sustainedLoad = false,
+  bool plainBars = false,
+  bool axialTension = false,
+}) {
+  final ec = concreteModulusOrThrow(ecMpa: ecMpa);
+  final as = barCount * 3.141592653589793 * barDiaMm * barDiaMm / 4;
+  final ig = bMm * hMm * hMm * hMm / 12;
+  final yt = hMm / 2;
+  final fctr = fy > 500 ? 0.37 * math.sqrt(fcu) : 0.6 * math.sqrt(fcu);
+  final mcr = fctr * ig / yt / 1e6;
+
+  // Cracked section: neutral axis depth ratio k from n and the steel ratio.
+  final d = hMm - coverMm - barDiaMm / 2;
+  final n = esMpa / ec;
+  final rho = as / (bMm * d);
+  final k = math.sqrt(2 * rho * n + (rho * n) * (rho * n)) - rho * n;
+  final z = d * (1 - k / 3);
+  final sigmaS = as <= 0 || z <= 0 ? 0.0 : serviceMomentKnm * 1e6 / (as * z);
+
+  return crackWidth(CrackWidthInput(
+    exposure: exposure,
+    fcu: fcu,
+    fy: fy,
+    bMm: bMm,
+    hMm: hMm,
+    coverMm: coverMm,
+    barDiaMm: barDiaMm,
+    barCount: barCount,
+    serviceMomentKnm: serviceMomentKnm,
+    igMm4: ig,
+    ytMm: yt,
+    crackingMomentKnm: mcr,
+    steelStressMpa: sigmaS,
+    plainBars: plainBars,
+    sustainedLoad: sustainedLoad,
+    axialTension: axialTension,
+  ));
 }

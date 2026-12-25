@@ -203,7 +203,17 @@ class BeamDesign {
     this.bearingOk = false,
     this.review,
     this.seismicStirrups,
+    this.serviceMomentKNm = 0,
+    this.serviceHoggingKNm = 0,
+    this.crackLine = '',
   });
+
+  /// The unfactored moments beside the factored ones, from the same solve:
+  /// the section is designed on [muKNm] and the service checks run on these.
+  final double serviceMomentKNm, serviceHoggingKNm;
+
+  /// The crack check of cl. 4-3-3, or the reason it did not run.
+  final String crackLine;
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
@@ -310,7 +320,12 @@ class BeamDesign {
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
-BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
+BeamDesign designBeamLine(
+  ContinuousBeamResult result,
+  BeamDesignInputs inp, {
+  double serviceMomentKNm = 0,
+  double serviceHoggingKNm = 0,
+}) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
@@ -707,6 +722,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 
   return BeamDesign(
     review: chosen.review,
+    serviceMomentKNm: serviceMomentKNm,
+    serviceHoggingKNm: serviceHoggingKNm,
+    crackLine: _crackRefusal(inp),
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
     // The area, not the moment. This line once passed the moment through as
@@ -822,3 +840,23 @@ String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
   return '${hours.toStringAsFixed(0)} h: REVIEW, not a pass. Only the two-hour row is transcribed, so no '
       'cover can be checked against the ${hours.toStringAsFixed(0)} hour row';
 }
+
+/// Why the crack check did not run, or an empty string when the pieces it needs
+/// are set. It never assumes: an unset exposure class is a refusal, not the
+/// mildest class, and Ec has no source in the app yet so it is not defaulted.
+String _crackRefusal(BeamDesignInputs inp) {
+  if (inp.exposure == null) {
+    return 'REVIEW | crack width not checked: the exposure class of this '
+        'element is not set (Table 4-11, cl. 4-3-3). Set it; the mildest class '
+        'is not assumed';
+  }
+  if (inp.concreteModulusMpa == null) {
+    return 'REVIEW | crack width not checked: Ec (N/mm2) has no source in the '
+        'app yet, and it is not defaulted';
+  }
+  return '';
+}
+
+/// Why the crack check did not run, or an empty string when the pieces it needs
+/// are set. It never assumes: an unset exposure class is a refusal, not the
+/// mildest class, and Ec has no source in the app yet so it is not defaulted.
