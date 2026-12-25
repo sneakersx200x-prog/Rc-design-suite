@@ -16,6 +16,9 @@ class UsageGuideScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The one place a guide picks its language: every line below comes from the
+    // localized copy, so a screen set to English never opens an Arabic guide.
+    final guide = this.guide.localized();
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurface.withValues(alpha: 0.62);
     const arabic = ['NotoSansArabic'];

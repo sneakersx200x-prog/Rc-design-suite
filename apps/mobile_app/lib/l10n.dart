@@ -2834,6 +2834,88 @@ const Map<String, String> _ar = {
   'degree of indeterminacy': 'درجة عدم التحديد',
   'a written closed solution (P/sinθ and P) + equilibrium at every joint':
       'حل مغلق مكتوب (P/sinθ وP) + اتزان كل عقدة',
+  'Beams tab guide': 'دليل تبويب الكمرات',
+  'N · Q · M and the influence lines': 'N · Q · M وخطوط التأثير',
+  '1) Pick the support type 2) Pick the load type and place it 3) Tap "Add" 4) Pick the load from the list and move it with the slider, or drag it on the drawing.': '١) اختار نوع الركيزة ٢) اختار نوع الحمل وحطّه ٣) دوس «أضف» ٤) اختار الحمل من اللستة وحرّكه بالسلايدر أو اسحبه على الرسمة.',
+  'Simply supported, cantilever, two spans, three or four spans, or fixed both ends. This is what sets the beam shape and the number of reactions.': 'بسيطة، كابولي، بحرين، ٣ أو ٤ بحور، أو مثبتة الطرفين. ده اللي بيحدد شكل الكمرة وعدد ردود الأفعال.',
+  'Point, distributed, or moment. The shape follows the type: distributed asks for a length, moment asks for its value.': 'مركّز، موزّع، أو عزم. الشكل بيتغيّر مع النوع: الموزّع بيسأل عن طول، والعزم عن قيمته.',
+  'The drawing is the control panel': 'الرسمة هي لوحة التحكم',
+  'Tap any support to change its type on its own. Tap an added load to select it. Drag the selected load along the beam and it moves, and the numbers follow the drag.': 'دوس على أي ركيزة تغيّر نوعها لوحدها. دوس على حمل مضااف تحدده. اسحب الحمل المحدد على الكمرة يتحرك مكانه، والأرقام بتتغير مع السحب.',
+  'The slider and the box': 'السلايدر والخانة',
+  'Every value has a slider and a box beside it: the slider moves it as you drag, and the box writes the number exactly. Both are the same value.': 'كل قيمة ليها شريط وخانة جنبه: الشريط بيحركها وهو بيتحرك، والخانة بتكتب الرقم بالظبط. الاتنين نفس القيمة.',
+  'It turns the load on the sliders into a fixed load on the beam, and selects it at once. After that the sliders edit the selected load instead of making a new one.': 'بيحوّل الحمل اللي على السلايدرات لحمل ثابت على الكمرة، وبيحدده فورًا. السلايدرات بعد كده بتعدّل الحمل المحدد، مش بتعمل حمل جديد.',
+  'The load list': 'لستة الأحمال',
+  'Every added load sits under the drawing: tap it to select it (it takes a colour on the drawing), and "delete" removes it. The slider edits only the selected one.': 'كل حمل مضااف تحت الرسمة: دوس عليه يحدده (بيتلون على الرسمة)، و«حذف» بيشيله. السلايدر بيعدّل اللي محدد بس.',
+  'The reading section': 'مقطع القراءة',
+  'The slider sets where the shear and the moment are read, and the dashed line on the drawing is the same place.': 'السلايدر بيحدد مكان قراءة القص والعزم، والخط المتقطع على الرسمة هو نفسه.',
+  'The diagrams and the influence lines': 'المخططات وخطوط التأثير',
+  'M and Q under the drawing, and the influence lines under them: a unit load travelling the span, each drawing at its own scale.': 'M و Q تحت الرسمة، وتحتها خطوط التأثير: حِمل وحدة بيمشي على البحر، وكل رسمة بمقياسها.',
+  'The load cases': 'حالات التحميل',
+  'Every span carries its dead and live load, and the envelope gathers the cases and gives the largest and the smallest value.': 'لكل بحر حمله الدائم والحيّ، والمغلّف بيجمع الحالات ويطلع أقصى وأقل قيمة.',
+  'The beam carries vertical load only, so N = 0 at every section.':
+      'الكمرة محمّلة عمودي بس، فـ N = 0 في كل مقطع.',
+  'Pin and roller give the same numbers in a beam with vertical loads; the difference shows in the frame.': 'المفصلية والبعجل بيدّوا نفس الأرقام في كمرة بأحمال رأسية؛ الفرق بيظهر في الإطار.',
+  'Trusses tab guide': 'دليل تبويب الجمالونات',
+  'Joints and members · tension and compression · influence lines':
+      'عقد وأعضاء · قوى شد وضغط · خطوط تأثير',
+  '1) Pick the shape or build a free truss 2) Add the joints 3) Connect the members 4) Set the pin and the roller - and the numbers come out on their own.': '١) اختار الشكل أو ابني جمالون حر ٢) ضيف العقد ٣) وصّل الأعضاء ٤) حدد المفصل والرولر — والأرقام تطلع لوحدها.',
+  'Warren, Pratt, Howe or free. The ready shapes change by the number of panels and by their length and height on the sliders.': 'وارن أو برات أو هو أو «حر». الأشكال الجاهزة بتتغيّر بعدد البنلات وطولها وارتفاعها بالسلايدرات.',
+  'Joints': 'العقد',
+  'Every joint has an x box and a y box. There is no line where you write coordinates: you can type the two numbers, or tap the drawing to add a joint where you tapped.': 'كل عقدة ليها خانة x وخانة y. مفيش سطر بتكتب فيه إحداثيات: تقدر تكتب الرقمين، أو تدوس على الرسمة تضيف عقدة في المكان اللي دوست عليه.',
+  'Members': 'الأعضاء',
+  'Every member runs from joint to joint, from two lists. "Delete" removes the member, and joints left unconnected stay visible.': 'كل عضو من عقدة لعقدة، من قايمتين. «امسح» بيشيل العضو، والعقد اللي مش متوصّلة بتفضل ظاهرة.',
+  'Supports': 'الإسناد',
+  'The pin and the roller are set by joint. If both sit on the same joint or on the same vertical, the screen says why and gives no numbers.': 'المفصل والرولر بيتحددوا بالعقدة. لو الاتنين على نفس العقدة أو على نفس الرأسي، الشاشة بتقول السبب ومابتطلعش أرقام.',
+  'The unit load path': 'مسار حمل الوحدة',
+  'The influence line is read on a path: the bottom chord by default, or from joint to joint with the two sliders.': 'خط التأثير بيتقرأ على مسار: الوتر السفلي افتراضيًا، أو من عقدة لعقدة بالسلايدرين.',
+  'The forces': 'القوى',
+  'Every member in its colour: tension or compression, with the number on the member itself. The member table under them gives the largest tension and the largest compression.': 'كل عضو بلونه: شد أو ضغط، والرقم على العضو نفسه. وجدول الأعضاء تحتهم بأقصى شد وأقصى ضغط.',
+  'A free truss has to be statically determinate (m + r = 2j) before numbers come out.':
+      'الجمالون الحر لازم يكون محدد استاتيكيًا (m + r = 2j) قبل ما تطلع أرقام.',
+  'A joint added from the drawing takes the place you tapped, so it moves as you draw.':
+      'العقد اللي بتتضاف من الرسمة بتاخد مكان الدوسة نفسه، فتتحرك زي ما ترسم.',
+  'Frame tab guide': 'دليل تبويب الإطار',
+  'Joints, members and sections': 'عقد وأعضاء ومقاطع',
+  '1) Tap a joint or a member on the drawing 2) Change the support, the load or the size from the card that appears 3) Drag the joint itself if you want to change the shape.': '١) دوس على عقدة أو عضو في الرسمة ٢) غيّر الإسناد أو الحمل أو المقاس من الكارت اللي بيظهر ٣) اسحب العقدة نفسها لو عايز تغيّر الشكل.',
+  'The joint': 'العقدة',
+  'Tap a joint: you set its support (fixed, pin, roller, none) and its vertical load.':
+      'دوس على عقدة: تختار إسنادها (مثبتة، مفصلية، بعجل، بدون) وحملها الرأسي.',
+  'The member': 'العضو',
+  'Tap a member: its width and depth on the sliders, its length and angle by typing. Splitting the member from the drawing adds a joint on the member itself.': 'دوس على عضو: عرضه وعمقه بالسلايدرات، وطوله وزاويته بالكتابة. تقسيم العضو من الرسمة بيضيف عقدة على العضو نفسه.',
+  '"Example frame" brings back the default shape, and "delete member" and "delete joint" remove the one you selected.': '«مثال إطار» بيرجّع الشكل الافتراضي، و«امسح العضو» و«امسح العقدة» بيشيلوا اللي انت محدد.',
+  'The slab thickness and the sections: every value has a slider and a box, and both are the same number.':
+      'سماكة البلاطة والمقاطع: كل قيمة ليها شريط وخانة، والاتنين نفس الرقم.',
+  'Building frame tab guide': 'دليل تبويب فريم المبنى',
+  'A frame line from the project data': 'خط إطار من بيانات المشروع',
+  '1) Pick the X or Y axis 2) Pick the frame line 3) Pick the column base - and the rest is read from the project.': '١) اختار المحور X أو Y ٢) اختار خط الإطار ٣) اختار قاعدة الأعمدة — والباقي بيتقرا من المشروع.',
+  'The axis and the line': 'المحور والخط',
+  'Every frame line comes from the project data: the spans and the levels from the project screen, not typed here.': 'كل خط إطار من بيانات المشروع: البحور والمناسيب من شاشة المشروع، مش مكتوبة هنا.',
+  'The column base': 'قاعدة الأعمدة',
+  'Fixed or pinned. This sets the base moments and how the moments are shared onto the beams.':
+      'مثبت أو مفصلي. ده اللي بيحدد عزوم القاعدة وتوزيع العزوم على الكمرات.',
+  'The sections': 'المقاطع',
+  'The column and beam sections come from the design engine itself, so the frame solves with the section the sheet designs with.': 'مقاطع الأعمدة والكمرات من محرك التصميم نفسه، فالفريم بيحل بالمقطع اللي الشيت بيصمم بيه.',
+  'The numbers': 'الأرقام',
+  'The total load, Σ base reactions, the difference and the largest moment - with the rest of the equilibrium.':
+      'الحمل الكلي، Σ ردود القواعد، الفرق، وأقصى عزم — مع باقي الاتزان.',
+  'The screen needs an open project with its dimensions; without one it says "missing inputs".':
+      'الشاشة بتحتاج مشروع مفتوح بأبعاده؛ من غيره بتقول «مدخلات ناقصة».',
+  'Hall frame tab guide': 'دليل تبويب إطار القاعة',
+  'One span · the connection type from the soil':
+      'بحر واحد · نوع الوصلة من التربة',
+  '1) Pick the soil 2) Pick the system, the type and the slope 3) Move the span and the height - and the depth and the connection are computed.': '١) اختار التربة ٢) اختار النظام والنوع والميل ٣) حرّك البحر والارتفاع — والعمق والوصلة بيتحسبوا.',
+  'Weak or stiff: it suggests the connection type and the system, and the decision shows in the line under it.':
+      'ضعيفة أو صلبة: بترشّح نوع الوصلة والنظام، والقرار بيظهر في سطر تحتها.',
+  'The system': 'النظام',
+  'An ordinary frame or an independent rigid frame (monolithic). Monolithic forces a fixed base.':
+      'إطار عادي أو جاسئ مستقل (مونوليث). المونوليث بيفرض قاعدة مثبتة.',
+  'The type and the slope': 'النوع والميل',
+  'The number of hinges, and whether the span is level or sloping. The ratio applies to the sloping span L′.': 'عدد المفاصل، والبحر أفقي أو مايل. البحر المايل L′ هو اللي النسبة بتتطبق عليه.',
+  'The dimensions': 'الأبعاد',
+  'The apex height, the span, the column height, the secondary-beam bay: all of them on the slider and the box.': 'ارتفاع القمة، البحر، ارتفاع العمود، بحرة الكمرات الثانوية: كلها بالسلايدر والخانة.',
+  'The depth and the connection': 'العمق والوصلة',
+  'The beam depth and the column depth come from the ratio, and you can pin them or change them.':
+      'عمق الكمرة وعمق العمود بيتحسبوا من النسبة، وتقدر تثبّتهم أو تغيّرهم.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

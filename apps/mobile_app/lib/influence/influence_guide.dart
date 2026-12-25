@@ -1,227 +1,256 @@
-// كيف تُستخدم شاشة أفعال القوى الداخلية، تبويبًا تبويبًا.
+// How the internal-force screen is used, tab by tab.
 //
 // One screen, five tabs, five different flows: a beam, a truss, a free frame,
 // the building's own line frame, and a hall frame. A single guide that covered
 // all five would be the paragraph he does not read, so each tab has its own
 // flow line and its own steps, and the row above the tab shows the one he is
 // on.
+//
+// The sentences here are English keys; their Arabic twins are in the dictionary
+// and `UsageGuide.localized` is the one place the language is chosen, because a
+// const guide cannot call tr() while it is being built.
 import '../design/usage_guide.dart';
 
 const UsageGuide beamGuide = UsageGuide(
-  title: 'دليل تبويب الكمرات',
-  subtitle: 'N · Q · M وخطوط التأثير',
+  title: 'Beams tab guide',
+  subtitle: 'N · Q · M and the influence lines',
   flow:
-      '١) اختار نوع الركيزة ٢) اختار نوع الحمل وحطّه ٣) دوس «أضف» ٤) اختار '
-      'الحمل من اللستة وحرّكه بالسلايدر أو اسحبه على الرسمة.',
+      '1) Pick the support type 2) Pick the load type and place it 3) Tap "Add" '
+      '4) Pick the load from the list and move it with the slider, or drag it '
+      'on the drawing.',
   steps: [
     UsageStep(
-      '١',
-      'نوع الركيزة',
-      'بسيطة، كابولي، بحرين، ٣ أو ٤ بحور، أو مثبتة الطرفين. ده اللي بيحدد شكل '
-          'الكمرة وعدد ردود الأفعال.',
+      '1',
+      'Support type',
+      'Simply supported, cantilever, two spans, three or four spans, or fixed '
+          'both ends. This is what sets the beam shape and the number of '
+          'reactions.',
     ),
     UsageStep(
-      '٢',
-      'نوع الحمل',
-      'مركّز، موزّع، أو عزم. الشكل بيتغيّر مع النوع: الموزّع بيسأل عن طول، '
-          'والعزم عن قيمته.',
+      '2',
+      'Load type',
+      'Point, distributed, or moment. The shape follows the type: distributed '
+          'asks for a length, moment asks for its value.',
     ),
     UsageStep(
-      '٣',
-      'الرسمة هي لوحة التحكم',
-      'دوس على أي ركيزة تغيّر نوعها لوحدها. دوس على حمل مضااف تحدده. اسحب '
-          'الحمل المحدد على الكمرة يتحرك مكانه، والأرقام بتتغير مع السحب.',
+      '3',
+      'The drawing is the control panel',
+      'Tap any support to change its type on its own. Tap an added load to '
+          'select it. Drag the selected load along the beam and it moves, and '
+          'the numbers follow the drag.',
     ),
     UsageStep(
-      '٤',
-      'السلايدر والخانة',
-      'كل قيمة ليها شريط وخانة جنبه: الشريط بيحركها وهو بيتحرك، والخانة بتكتب '
-          'الرقم بالظبط. الاتنين نفس القيمة.',
+      '4',
+      'The slider and the box',
+      'Every value has a slider and a box beside it: the slider moves it as you '
+          'drag, and the box writes the number exactly. Both are the same '
+          'value.',
     ),
     UsageStep(
-      '٥',
-      'أضف الحمل ده للكمرة',
-      'بيحوّل الحمل اللي على السلايدرات لحمل ثابت على الكمرة، وبيحدده فورًا. '
-          'السلايدرات بعد كده بتعدّل الحمل المحدد، مش بتعمل حمل جديد.',
+      '5',
+      'Add this load to the beam',
+      'It turns the load on the sliders into a fixed load on the beam, and '
+          'selects it at once. After that the sliders edit the selected load '
+          'instead of making a new one.',
     ),
     UsageStep(
-      '٦',
-      'لستة الأحمال',
-      'كل حمل مضااف تحت الرسمة: دوس عليه يحدده (بيتلون على الرسمة)، و«حذف» '
-          'بيشيله. السلايدر بيعدّل اللي محدد بس.',
+      '6',
+      'The load list',
+      'Every added load sits under the drawing: tap it to select it (it takes a '
+          'colour on the drawing), and "delete" removes it. The slider edits '
+          'only the selected one.',
     ),
     UsageStep(
-      '٧',
-      'مقطع القراءة',
-      'السلايدر بيحدد مكان قراءة القص والعزم، والخط المتقطع على الرسمة هو نفسه.',
+      '7',
+      'The reading section',
+      'The slider sets where the shear and the moment are read, and the dashed '
+          'line on the drawing is the same place.',
     ),
     UsageStep(
-      '٨',
-      'المخططات وخطوط التأثير',
-      'M و Q تحت الرسمة، وتحتها خطوط التأثير: حِمل وحدة بيمشي على البحر، وكل '
-          'رسمة بمقياسها.',
+      '8',
+      'The diagrams and the influence lines',
+      'M and Q under the drawing, and the influence lines under them: a unit '
+          'load travelling the span, each drawing at its own scale.',
     ),
     UsageStep(
-      '٩',
-      'حالات التحميل',
-      'لكل بحر حمله الدائم والحيّ، والمغلّف بيجمع الحالات ويطلع أقصى وأقل قيمة.',
+      '9',
+      'The load cases',
+      'Every span carries its dead and live load, and the envelope gathers the '
+          'cases and gives the largest and the smallest value.',
     ),
   ],
   notes: [
-    'الكمرة محمّلة عمودي بس، فـ N = 0 في كل مقطع.',
-    'المفصلية والبعجل بيدّوا نفس الأرقام في كمرة بأحمال رأسية؛ الفرق بيظهر في '
-        'الإطار.',
+    'The beam carries vertical load only, so N = 0 at every section.',
+    'Pin and roller give the same numbers in a beam with vertical loads; the '
+        'difference shows in the frame.',
   ],
 );
 
 const UsageGuide trussGuide = UsageGuide(
-  title: 'دليل تبويب الجمالونات',
-  subtitle: 'عقد وأعضاء · قوى شد وضغط · خطوط تأثير',
+  title: 'Trusses tab guide',
+  subtitle: 'Joints and members · tension and compression · influence lines',
   flow:
-      '١) اختار الشكل أو ابني جمالون حر ٢) ضيف العقد ٣) وصّل الأعضاء ٤) حدد '
-      'المفصل والرولر — والأرقام تطلع لوحدها.',
+      '1) Pick the shape or build a free truss 2) Add the joints 3) Connect the '
+      'members 4) Set the pin and the roller - and the numbers come out on '
+      'their own.',
   steps: [
     UsageStep(
-      '١',
-      'الشكل',
-      'وارن أو برات أو هو أو «حر». الأشكال الجاهزة بتتغيّر بعدد البنلات وطولها '
-          'وارتفاعها بالسلايدرات.',
+      '1',
+      'Shape',
+      'Warren, Pratt, Howe or free. The ready shapes change by the number of '
+          'panels and by their length and height on the sliders.',
     ),
     UsageStep(
-      '٢',
-      'العقد',
-      'كل عقدة ليها خانة x وخانة y. مفيش سطر بتكتب فيه إحداثيات: تقدر تكتب '
-          'الرقمين، أو تدوس على الرسمة تضيف عقدة في المكان اللي دوست عليه.',
+      '2',
+      'Joints',
+      'Every joint has an x box and a y box. There is no line where you write '
+          'coordinates: you can type the two numbers, or tap the drawing to add '
+          'a joint where you tapped.',
     ),
     UsageStep(
-      '٣',
-      'الأعضاء',
-      'كل عضو من عقدة لعقدة، من قايمتين. «امسح» بيشيل العضو، والعقد اللي مش '
-          'متوصّلة بتفضل ظاهرة.',
+      '3',
+      'Members',
+      'Every member runs from joint to joint, from two lists. "Delete" removes '
+          'the member, and joints left unconnected stay visible.',
     ),
     UsageStep(
-      '٤',
-      'الإسناد',
-      'المفصل والرولر بيتحددوا بالعقدة. لو الاتنين على نفس العقدة أو على نفس '
-          'الرأسي، الشاشة بتقول السبب ومابتطلعش أرقام.',
+      '4',
+      'Supports',
+      'The pin and the roller are set by joint. If both sit on the same joint '
+          'or on the same vertical, the screen says why and gives no numbers.',
     ),
     UsageStep(
-      '٥',
-      'مسار حمل الوحدة',
-      'خط التأثير بيتقرأ على مسار: الوتر السفلي افتراضيًا، أو من عقدة لعقدة '
-          'بالسلايدرين.',
+      '5',
+      'The unit load path',
+      'The influence line is read on a path: the bottom chord by default, or '
+          'from joint to joint with the two sliders.',
     ),
     UsageStep(
-      '٦',
-      'القوى',
-      'كل عضو بلونه: شد أو ضغط، والرقم على العضو نفسه. وجدول الأعضاء تحتهم '
-          'بأقصى شد وأقصى ضغط.',
+      '6',
+      'The forces',
+      'Every member in its colour: tension or compression, with the number on '
+          'the member itself. The member table under them gives the largest '
+          'tension and the largest compression.',
     ),
   ],
   notes: [
-    'الجمالون الحر لازم يكون محدد استاتيكيًا (m + r = 2j) قبل ما تطلع أرقام.',
-    'العقد اللي بتتضاف من الرسمة بتاخد مكان الدوسة نفسه، فتتحرك زي ما ترسم.',
+    'A free truss has to be statically determinate (m + r = 2j) before numbers '
+        'come out.',
+    'A joint added from the drawing takes the place you tapped, so it moves as '
+        'you draw.',
   ],
 );
 
 const UsageGuide frameGuide = UsageGuide(
-  title: 'دليل تبويب الإطار',
-  subtitle: 'عقد وأعضاء ومقاطع',
+  title: 'Frame tab guide',
+  subtitle: 'Joints, members and sections',
   flow:
-      '١) دوس على عقدة أو عضو في الرسمة ٢) غيّر الإسناد أو الحمل أو المقاس من '
-      'الكارت اللي بيظهر ٣) اسحب العقدة نفسها لو عايز تغيّر الشكل.',
+      '1) Tap a joint or a member on the drawing 2) Change the support, the '
+      'load or the size from the card that appears 3) Drag the joint itself if '
+      'you want to change the shape.',
   steps: [
     UsageStep(
-      '١',
-      'العقدة',
-      'دوس على عقدة: تختار إسنادها (مثبتة، مفصلية، بعجل، بدون) وحملها الرأسي.',
+      '1',
+      'The joint',
+      'Tap a joint: you set its support (fixed, pin, roller, none) and its '
+          'vertical load.',
     ),
     UsageStep(
-      '٢',
-      'العضو',
-      'دوس على عضو: عرضه وعمقه بالسلايدرات، وطوله وزاويته بالكتابة. تقسيم '
-          'العضو من الرسمة بيضيف عقدة على العضو نفسه.',
+      '2',
+      'The member',
+      'Tap a member: its width and depth on the sliders, its length and angle '
+          'by typing. Splitting the member from the drawing adds a joint on the '
+          'member itself.',
     ),
     UsageStep(
-      '٣',
-      'الشكل',
-      '«مثال إطار» بيرجّع الشكل الافتراضي، و«امسح العضو» و«امسح العقدة» '
-          'بيشيلوا اللي انت محدد.',
+      '3',
+      'Shape',
+      '"Example frame" brings back the default shape, and "delete member" and '
+          '"delete joint" remove the one you selected.',
     ),
     UsageStep(
-      '٤',
-      'السلايدر والخانة',
-      'سماكة البلاطة والمقاطع: كل قيمة ليها شريط وخانة، والاتنين نفس الرقم.',
+      '4',
+      'The slider and the box',
+      'The slab thickness and the sections: every value has a slider and a box, '
+          'and both are the same number.',
     ),
   ],
 );
 
 const UsageGuide buildingFrameGuide = UsageGuide(
-  title: 'دليل تبويب فريم المبنى',
-  subtitle: 'خط إطار من بيانات المشروع',
+  title: 'Building frame tab guide',
+  subtitle: 'A frame line from the project data',
   flow:
-      '١) اختار المحور X أو Y ٢) اختار خط الإطار ٣) اختار قاعدة الأعمدة — '
-      'والباقي بيتقرا من المشروع.',
+      '1) Pick the X or Y axis 2) Pick the frame line 3) Pick the column base - '
+      'and the rest is read from the project.',
   steps: [
     UsageStep(
-      '١',
-      'المحور والخط',
-      'كل خط إطار من بيانات المشروع: البحور والمناسيب من شاشة المشروع، مش '
-          'مكتوبة هنا.',
+      '1',
+      'The axis and the line',
+      'Every frame line comes from the project data: the spans and the levels '
+          'from the project screen, not typed here.',
     ),
     UsageStep(
-      '٢',
-      'قاعدة الأعمدة',
-      'مثبت أو مفصلي. ده اللي بيحدد عزوم القاعدة وتوزيع العزوم على الكمرات.',
+      '2',
+      'The column base',
+      'Fixed or pinned. This sets the base moments and how the moments are '
+          'shared onto the beams.',
     ),
     UsageStep(
-      '٣',
-      'المقاطع',
-      'مقاطع الأعمدة والكمرات من محرك التصميم نفسه، فالفريم بيحل بالمقطع اللي '
-          'الشيت بيصمم بيه.',
+      '3',
+      'The sections',
+      'The column and beam sections come from the design engine itself, so the '
+          'frame solves with the section the sheet designs with.',
     ),
     UsageStep(
-      '٤',
-      'الأرقام',
-      'الحمل الكلي، Σ ردود القواعد، الفرق، وأقصى عزم — مع باقي الاتزان.',
+      '4',
+      'The numbers',
+      'The total load, Σ base reactions, the difference and the largest moment - '
+          'with the rest of the equilibrium.',
     ),
   ],
-  notes: ['الشاشة بتحتاج مشروع مفتوح بأبعاده؛ من غيره بتقول «مدخلات ناقصة».'],
+  notes: [
+    'The screen needs an open project with its dimensions; without one it says '
+        '"missing inputs".',
+  ],
 );
 
 const UsageGuide hallFrameGuide = UsageGuide(
-  title: 'دليل تبويب إطار القاعة',
-  subtitle: 'بحر واحد · نوع الوصلة من التربة',
+  title: 'Hall frame tab guide',
+  subtitle: 'One span · the connection type from the soil',
   flow:
-      '١) اختار التربة ٢) اختار النظام والنوع والميل ٣) حرّك البحر والارتفاع — '
-      'والعمق والوصلة بيتحسبوا.',
+      '1) Pick the soil 2) Pick the system, the type and the slope 3) Move the '
+      'span and the height - and the depth and the connection are computed.',
   steps: [
     UsageStep(
-      '١',
-      'التربة',
-      'ضعيفة أو صلبة: بترشّح نوع الوصلة والنظام، والقرار بيظهر في سطر تحتها.',
+      '1',
+      'The soil',
+      'Weak or stiff: it suggests the connection type and the system, and the '
+          'decision shows in the line under it.',
     ),
     UsageStep(
-      '٢',
-      'النظام',
-      'إطار عادي أو جاسئ مستقل (مونوليث). المونوليث بيفرض قاعدة مثبتة.',
+      '2',
+      'The system',
+      'An ordinary frame or an independent rigid frame (monolithic). Monolithic '
+          'forces a fixed base.',
     ),
     UsageStep(
-      '٣',
-      'النوع والميل',
-      'عدد المفاصل، والبحر أفقي أو مايل. البحر المايل L′ هو اللي النسبة بتتطبق '
-          'عليه.',
+      '3',
+      'The type and the slope',
+      'The number of hinges, and whether the span is level or sloping. The '
+          'ratio applies to the sloping span L′.',
     ),
     UsageStep(
-      '٤',
-      'الأبعاد',
-      'ارتفاع القمة، البحر، ارتفاع العمود، بحرة الكمرات الثانوية: كلها '
-          'بالسلايدر والخانة.',
+      '4',
+      'The dimensions',
+      'The apex height, the span, the column height, the secondary-beam bay: '
+          'all of them on the slider and the box.',
     ),
     UsageStep(
-      '٥',
-      'العمق والوصلة',
-      'عمق الكمرة وعمق العمود بيتحسبوا من النسبة، وتقدر تثبّتهم أو تغيّرهم.',
+      '5',
+      'The depth and the connection',
+      'The beam depth and the column depth come from the ratio, and you can pin '
+          'them or change them.',
     ),
   ],
 );
