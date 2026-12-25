@@ -188,13 +188,21 @@ class _PanelledScreenState extends State<PanelledScreen> {
       // a reader who expects a coefficient from the code has to know it is not
       // there before he reads the numbers below.
       _block(
-        '6-2-4 p.6-16 asks for a rectangular, triangular or skew grid with a '
-        'bay ratio between 1.0 and 1.5, an analysis by yield-line theory with '
-        'equilibrium and compatibility, and the beams of 6-3-1-6. It prints '
-        'no distribution coefficients, so the coefficients below come from '
-        'the next reference: '
-        '${_method == 'grashoff' ? 'Grashoff\'s formulas (the option chosen)' : 'Dr Shaker El-Beheiry\'s table, p.178 (the default)'}'
-        ', marked PRACTICE on the row.',
+        isArabic
+            ? '٦-٢-٤ ص.٦-١٦ بيطلب شبكة كمرات مستطيلة أو مثلثة أو مائلة بنسبة '
+                  'بحر بين ١٫٠ و١٫٥، وتحليل بخطوط الخضوع مع اتزان وتوافق، '
+                  'وكمرات ٦-٣-١-٦. البند مابيطبعش معاملات توزيع، فالمعاملات '
+                  'اللي تحت جاية من المرجع اللي بعده: '
+                  '${_method == 'grashoff' ? 'معادلات جراشوف (الخيار المختار)' : 'جدول د. شاكر البهيري ص.١٧٨ (الافتراضي)'}'
+                  '، وموسومة PRACTICE على السطر.'
+            : '6-2-4 p.6-16 asks for a rectangular, triangular or skew grid '
+                  'with a bay ratio between 1.0 and 1.5, an analysis by '
+                  'yield-line theory with equilibrium and compatibility, and '
+                  'the beams of 6-3-1-6. It prints no distribution '
+                  'coefficients, so the coefficients below come from the next '
+                  'reference: '
+                  '${_method == 'grashoff' ? 'Grashoff\'s formulas (the option chosen)' : 'Dr Shaker El-Beheiry\'s table, p.178 (the default)'}'
+                  ', marked PRACTICE on the row.',
       ),
       if (table.refusal != null) ...[
         const SizedBox(height: 8),
@@ -460,11 +468,17 @@ class _PanelledScreenState extends State<PanelledScreen> {
       ),
       const SizedBox(height: 6),
       _block(
-        'The code prints no distribution coefficients (6-2-4 p.6-16), so the '
-        'first reference after it is Dr Shaker El-Beheiry\'s table (p.178) and '
-        'it is the default. Grashoff is the other option. The two do not give '
-        'the same numbers, and the table\'s alpha and beta are not shares: '
-        'they multiply W_av, so they do not add to one.',
+        isArabic
+            ? 'الكود مابيطبعش معاملات توزيع (٦-٢-٤ ص.٦-١٦)، فالمرجع اللي بعده '
+                  'في الترتيب هو جدول د. شاكر البهيري (ص.١٧٨) وهو الافتراضي. '
+                  'جراشوف هو الخيار التاني. الاتنين مابيدّوش نفس الأرقام، '
+                  'وألفا وبيتا في الجدول مش أنصبة: بيضربوا W_av، فمجموعهم مش ١.'
+            : 'The code prints no distribution coefficients (6-2-4 p.6-16), so '
+                  'the first reference after it is Dr Shaker El-Beheiry\'s '
+                  'table (p.178) and it is the default. Grashoff is the other '
+                  'option. The two do not give the same numbers, and the '
+                  'table\'s alpha and beta are not shares: they multiply W_av, '
+                  'so they do not add to one.',
       ),
       const SizedBox(height: 12),
       SectionLabel(tr('THE BEAM'), trailing: '6-3-1-6'),
@@ -487,13 +501,39 @@ class _PanelledScreenState extends State<PanelledScreen> {
       Wrap(
         spacing: 10,
         runSpacing: 10,
-        children: [_num('Area factor m', 'areaFactorM')],
+        children: [
+          _num('Area factor m', 'areaFactorM'),
+          _num('B4 area factor m', 'b4AreaFactorM'),
+          _num('B4 extra kN/m', 'b4ExtraKNm'),
+          _num('Width mm', 'perimeterWidthMm'),
+          _num('Depth mm', 'perimeterDepthMm'),
+          _num('B3 span m', 'b3SpanM'),
+          _num('B4 span m', 'b4SpanM'),
+        ],
       ),
       const SizedBox(height: 6),
       _block(
-        'The area factor is the panel area one metre of perimeter beam carries, '
-        'in m. The lecture\'s worked example uses 2.625 m; no printed rule gives '
-        'it, so it is entered here rather than assumed.',
+        isArabic
+            ? 'معامل المساحة هو مساحة البلاطة اللي بيشيلها متر واحد من كمرة '
+                  'المحيط، بالمتر. مثال المحاضرة بياخد ٢٫٦٢٥ م؛ مفيش قاعدة '
+                  'مطبوعة بتدي الرقم ده، فبيتدخل هنا بدل ما يتفترض.'
+            : 'The area factor is the panel area one metre of perimeter beam '
+                  'carries, in m. The lecture\'s worked example uses 2.625 m; '
+                  'no printed rule gives it, so it is entered here rather than '
+                  'assumed.',
+      ),
+      const SizedBox(height: 6),
+      _block(
+        isArabic
+            ? 'كمرة المحيط بتمتد بين كمرات الشبكة، فبحرها بيجي من تخطيط '
+                  'الكمرات مش من البلاطة: مثال المحاضرة بياخد ٥٫٢٥ م لـB3 '
+                  'و٦٫٠ م لـB4 على بلاطة ١٠٫٥ × ١٢٫٠. بيتدخل هنا بدل ما '
+                  'يتشتق من البلاطة.'
+            : 'The perimeter beam spans between the grid beams, so its span is '
+                  'the beam layout\'s, not the bay\'s: the lecture\'s worked '
+                  'example uses 5.25 m for B3 and 6.0 m for B4 on a 10.5 x '
+                  '12.0 bay. It is entered here rather than derived from the '
+                  'bay.',
       ),
     ];
   }

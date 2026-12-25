@@ -570,7 +570,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
               Text(
                 '${list.length} caveat${list.length == 1 ? '' : 's'}',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 0.6,
                   color: context.palette.muted,

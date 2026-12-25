@@ -301,7 +301,7 @@ class _Content extends StatelessWidget {
                   'ASTRUCT',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
+                    fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 34,
                     height: 1,
                     letterSpacing: 1.2,

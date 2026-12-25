@@ -620,7 +620,7 @@ class _PreviewBanner extends StatelessWidget {
                 Text(
                   'PREVIEW BUILD · NOT FOR CONSTRUCTION USE',
                   style: TextStyle(
-                    fontFamily: 'Manrope',
+                    fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.1,

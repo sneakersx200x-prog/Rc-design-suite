@@ -394,7 +394,7 @@ class PlanScreenState extends State<PlanScreen> {
       if (panels.length > 6)
         Text(
           'and ${panels.length - 6} more panels',
-          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
         ),
       const SizedBox(height: 20),
       SectionLabel(
@@ -734,7 +734,7 @@ class PlanScreenState extends State<PlanScreen> {
                     const SizedBox(height: 3),
                     Text(
                       '${tr('Two taps draw a wall.')} ${tr('One tap places a column.')}',
-                      style: t.meta.copyWith(fontFamily: 'Manrope'),
+                      style: t.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
                     ),
                   ],
                 ),
@@ -753,7 +753,7 @@ class PlanScreenState extends State<PlanScreen> {
         Text(
           '${_drawn.walls.length} ${tr('walls')} · ${_drawn.columns.length} ${tr('columns')}'
           '${b == null ? '' : '  ·  ${b.width.toStringAsFixed(2)} × ${b.height.toStringAsFixed(2)} m'}',
-          style: t.meta.copyWith(fontFamily: 'Manrope', height: 1.4),
+          style: t.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], height: 1.4),
         ),
         if (_gridNotice != null) ...[
           const SizedBox(height: 6),
@@ -772,7 +772,7 @@ class PlanScreenState extends State<PlanScreen> {
                   child: Text(
                     _gridNotice!,
                     style: t.meta.copyWith(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                       height: 1.35,
                       color: _accent,
                     ),
@@ -842,7 +842,7 @@ class PlanScreenState extends State<PlanScreen> {
                   Text(
                     '${g.present} / ${g.expected}',
                     style: t.meta.copyWith(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                       color: MColors.selection,
                     ),
                   ),
@@ -859,7 +859,7 @@ class PlanScreenState extends State<PlanScreen> {
           Text(
             _gridRefusal ?? tr('The drawn columns are not a complete grid'),
             style: t.meta.copyWith(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               height: 1.4,
               color: MColors.review,
             ),
@@ -999,7 +999,7 @@ class PlanScreenState extends State<PlanScreen> {
                 'Tap an intersection to take a column off, tap it again to put it back.',
               ),
               style: MTypeSheet.of(context).meta
-                  .copyWith(fontFamily: 'Manrope'),
+                  .copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
             ),
           ),
         ],
@@ -1108,7 +1108,7 @@ class PlanScreenState extends State<PlanScreen> {
           const SizedBox(width: 6),
           Text(
             tr('m'),
-            style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
+            style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
           ),
         ],
       ),
@@ -1146,7 +1146,7 @@ class PlanScreenState extends State<PlanScreen> {
         '${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
         '${m.floors} floors ${m.storeysDiffer ? "at ${m.heightsM.map((h) => h.toStringAsFixed(1)).join(" / ")}" : "at ${m.storeyHeightM.toStringAsFixed(1)}"} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
         'design load ${m.designLoadKnm2 == null ? "not entered" : "${m.designLoadKnm2!.toStringAsFixed(3)} kN/m²"}',
-        style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+        style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
       ),
       const SizedBox(height: 20),
       SectionLabel('WHAT EACH COLUMN CARRIES', trailing: 'OWN ENGINE'),
@@ -1161,7 +1161,7 @@ class PlanScreenState extends State<PlanScreen> {
       const SizedBox(height: 8),
       Text(
         tributarySentence(m, cols),
-        style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+        style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
       ),
       // The plan drawn by hand, after the grid it is derived from: the walls
       // the project holds are on it, and a line he draws and calls a wall is
@@ -1240,7 +1240,7 @@ class _ElementRow extends StatelessWidget {
                   child: Text(
                     unit,
                     style: MTypeSheet.of(context).unit
-                        .copyWith(fontFamily: 'Manrope'),
+                        .copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
                   ),
                 ),
               ),
@@ -1249,7 +1249,7 @@ class _ElementRow extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             detail,
-            style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+            style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
           ),
         ],
       ),
@@ -1418,7 +1418,7 @@ class _ColumnRow extends StatelessWidget {
                   child: Text(
                     tr('kN'),
                     style: MTypeSheet.of(context).unit
-                        .copyWith(fontFamily: 'Manrope'),
+                        .copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
                   ),
                 ),
               ),

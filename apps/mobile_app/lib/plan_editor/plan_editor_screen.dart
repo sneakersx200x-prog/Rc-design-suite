@@ -1084,7 +1084,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 Text(
                   'mm',
                   style: MTypeSheet.of(context).unit
-                      .copyWith(fontFamily: 'Manrope'),
+                      .copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -1254,7 +1254,7 @@ class _Readout extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8,
             letterSpacing: 1,
             fontWeight: FontWeight.w700,

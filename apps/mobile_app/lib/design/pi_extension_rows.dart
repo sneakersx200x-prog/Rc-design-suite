@@ -58,7 +58,7 @@ class PiExtensionRows extends StatelessWidget {
           Text(
             'ANCHORAGE PAST P.I.  \u00B7  cl. $kPiClauseRef, p $kPiClausePage',
             style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
               letterSpacing: 0.6,
               fontWeight: FontWeight.w700,
@@ -121,7 +121,7 @@ class PiExtensionRows extends StatelessWidget {
           child: Text(
             cell,
             style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: ink,
@@ -133,7 +133,7 @@ class PiExtensionRows extends StatelessWidget {
             '${row.availableMm.toStringAsFixed(0)} mm '
             '${ok ? '\u2265' : '<'} ${required.toStringAsFixed(0)} mm',
             style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12.5,
               fontFeatures: const [FontFeature.tabularFigures()],
               color: ink,
@@ -149,7 +149,7 @@ class PiExtensionRows extends StatelessWidget {
           child: Text(
             ok ? 'OK' : 'FAIL',
             style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.4,

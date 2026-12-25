@@ -918,7 +918,7 @@ class _MnPanel extends StatelessWidget {
                     Text(
                       '${section.barCount}Φ${section.barDiaMm.round()}',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: p.ink,
@@ -1272,7 +1272,7 @@ class _BeamsPanel extends StatelessWidget {
                   child: Text(
                     lines[i].name,
                     style: TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -1294,7 +1294,7 @@ class _BeamsPanel extends StatelessWidget {
               child: Text(
                 '${tr('at')} d = ${flexure.depthMm.round()} mm',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
                   color: p.muted,
                 ),
@@ -1515,7 +1515,7 @@ class _WallsPanel extends StatelessWidget {
                   child: Text(
                     '${walls[i].id}  ${(walls[i].t ?? 0).round()}×${(walls[i].length ?? 0).round()}',
                     style: TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -1837,7 +1837,7 @@ class InteractionPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 8.5,
           color: palette.muted,
         ),
@@ -1944,7 +1944,7 @@ class BeamFlexurePainter extends CustomPainter {
         text: TextSpan(
           text: t,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2063,7 +2063,7 @@ class BeamShearPainter extends CustomPainter {
         text: TextSpan(
           text: t,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2192,7 +2192,7 @@ class BiaxialPainter extends CustomPainter {
           text: TextSpan(
             text: '${c.label} kN',
             style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8.5,
               fontWeight: FontWeight.w700,
               color: palette.brand,
@@ -2229,7 +2229,7 @@ class BiaxialPainter extends CustomPainter {
         text: TextSpan(
           text: t,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2629,7 +2629,7 @@ class _SteelBar extends StatelessWidget {
             Text(
               '${tr('steel')} ${steel.pct.toStringAsFixed(2)}%',
               style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: color,
@@ -2639,7 +2639,7 @@ class _SteelBar extends StatelessWidget {
             Text(
               '${tr('ceiling')} ${steel.maxPct.toStringAsFixed(0)}%',
               style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 color: p.muted,
               ),
@@ -2674,7 +2674,7 @@ class _Chip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 10,
             letterSpacing: 1.1,
             fontWeight: FontWeight.w800,
@@ -2711,7 +2711,7 @@ class _Step extends StatelessWidget {
         child: Text(
           t,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: on == null ? p.muted : p.ink,
@@ -2765,7 +2765,7 @@ class _ReadOut extends StatelessWidget {
           child: Text(
             value,
             style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: p.inkSoft,
@@ -2860,7 +2860,7 @@ class _EditFieldState extends State<_EditField> {
               _commit();
               FocusScope.of(context).unfocus();
             },
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 13, color: p.ink),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], fontSize: 13, color: p.ink),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(

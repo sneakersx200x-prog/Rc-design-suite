@@ -769,7 +769,7 @@ class _OpeningsState extends State<_Openings> {
               Text(
                 '${_list[i].areaM2.toStringAsFixed(2)} m2',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
                   color: context.palette.inkSoft,
                 ),

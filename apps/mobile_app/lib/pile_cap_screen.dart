@@ -773,7 +773,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           Text(
             tr('COLUMN POSITION'),
             style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               letterSpacing: 0.8,
               fontWeight: FontWeight.w700,
@@ -835,7 +835,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         Text(
           title,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             letterSpacing: 0.8,
             fontWeight: FontWeight.w700,

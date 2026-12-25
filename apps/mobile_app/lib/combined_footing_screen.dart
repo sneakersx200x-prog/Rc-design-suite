@@ -869,7 +869,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         Text(
           title,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             letterSpacing: 0.8,
             fontWeight: FontWeight.w700,

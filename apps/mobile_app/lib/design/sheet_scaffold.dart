@@ -865,7 +865,7 @@ class SheetValue extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: MTypeSheet.of(context).unit
-                          .copyWith(fontFamily: 'Manrope'),
+                          .copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
                     ),
                   ),
                 ),
