@@ -46,14 +46,17 @@ beam_engine.dart	0.16	2	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamm
 beam_engine.dart	0.18	1	code:cl. 6-2-1-3-2, printed p.6-6: 0.18 per cent of the effective section at f_cu 40 and above
 beam_engine.dart	0.4	1	bare
 beam_engine.dart	1.0	1	code:'(cl 4-2-4-1, p.4-49)';
+beam_engine.dart	20	1	code:cl. 6-3-1-7, printed p.6-38: MIN(20 b, 80 b^2/d) for a cantilever held against side sway at its support — half the span limit on both terms
+beam_engine.dart	200	1	code:cl. 6-3-1-7, printed p.6-38: the 200 in MIN(40 b, 200 b^2/d) for a simply supported or continuous beam
 beam_engine.dart	200.0	2	code:cl. 6-8-2-3-1 item و, printed p.6-86: the rest of the span takes the lesser of h/2 and 200 mm
 beam_engine.dart	25	2	code:cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is the
 beam_engine.dart	30	1	code:cl. 6-2-1-3-2, printed p.6-6: the minimum steel percentages divide on the concrete grade at 30 and 40 MPa
-beam_engine.dart	40	1	code:cl. 6-2-1-3-2, printed p.6-6: the second grade step, at 40 MPa
+beam_engine.dart	40	1	code:cl. 6-2-1-3-2, printed p.6-6: the second grade step, at 40 MPa | also cl. 6-3-1-7, printed p.6-38: the 40 in MIN(40 b, 200 b^2/d), the lateral slenderness limit of a simply supported or continuous beam
 beam_engine.dart	420	2	bare
 beam_engine.dart	50	1	bare
 beam_engine.dart	500	2	code:cl. 6-8-2-3-1 item هـ, printed p.6-86: the link spacing factor is 8 d_b at f_y 420 and 6 d_b at f_y 500
 beam_engine.dart	600	1	code:cl 6-3-1-9 (5) and (6): side bars on a deep beam, at 300 mm or closer,
+beam_engine.dart	80	1	code:cl. 6-3-1-7, printed p.6-38: the 80 in MIN(20 b, 80 b^2/d) for that cantilever
 beam_engine.dart	9	1	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
 beam_engine.dart	9999.0	1	bare
 beam_interaction.dart	9	2	bare

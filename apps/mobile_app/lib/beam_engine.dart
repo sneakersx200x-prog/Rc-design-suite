@@ -57,14 +57,22 @@ LateralSlenderness lateralSlendernessCheck({
 }) {
   final b = webWidthMm;
   final d = effectiveDepthMm > 0 ? effectiveDepthMm : 0.0;
-  final first = cantilever ? 20 * b : 40 * b;
+  // cl. 6-3-1-7, printed p.6-38: MIN(40 b, 200 b^2/d) for a simply supported or
+  // continuous beam and MIN(20 b, 80 b^2/d) for a cantilever held against side
+  // sway at its support - half the span's limit on both terms, and only for
+  // that cantilever. The names carry `limit` so the ledger can see the numbers.
+  final limitFirst = cantilever ? 20 * b : 40 * b;
   // b^2/d is unbounded as d goes to zero, so a missing depth leaves the width
   // term as the limit rather than dividing by it.
-  final second = d > 0
-      ? (cantilever ? 80 * b * b / d : 200 * b * b / d)
+  const limitBarsSpan = 200;
+  const limitBarsCantilever = 80;
+  final limitSecond = d > 0
+      ? (cantilever
+            ? limitBarsCantilever * b * b / d
+            : limitBarsSpan * b * b / d)
       : double.infinity;
-  final limit = minOf2(first, second);
-  final term = limit == first
+  final limit = minOf2(limitFirst, limitSecond);
+  final term = limit == limitFirst
       ? (cantilever ? '20 b_c' : '40 b_c')
       : (cantilever ? '80 b_c^2/d' : '200 b_c^2/d');
   return LateralSlenderness(

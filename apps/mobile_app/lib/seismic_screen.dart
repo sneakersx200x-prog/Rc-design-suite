@@ -2182,18 +2182,13 @@ class _VerticalRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final avg = SeismicActions.verticalAgRatio(values.type) * values.agG;
+    final ratio = SeismicActions.verticalAgRatio(values.type);
+    final avg = ratio * values.agG;
     final gate = SeismicActions.verticalGate(
       avgOverG: avg,
       baseIsolated: input.baseIsolated,
     );
     final etaV = StructuralMaterial.reinforcedConcrete.etaV;
-    final sve = SeismicActions.verticalElastic(
-      t: values.periodS,
-      avg: avg,
-      gammaI: values.gammaI,
-      etaV: etaV,
-    );
     final vv = SeismicActions.verticalBaseShearKN(
       t: values.periodS,
       avg: avg,
@@ -2201,28 +2196,47 @@ class _VerticalRow extends StatelessWidget {
       etaV: etaV,
       weightKN: values.weightKN,
     );
-    final ag = sym('a_vg');
-    final ref = sym('8-7-3-5-2');
-    final page = sym('p.145');
-    final verdict = gate.applies == true
-        ? 'مطبقة'
-        : gate.applies == false
-        ? 'مش مطبقة'
-        : 'لسه مش محسومة';
-    final number = vv == null
-        ? 'ومفيش معادلة بعد ٤ ث فالقيمة مش محسوبة'
-        : 'V_v = ${vv.toStringAsFixed(1)} ك.ن على '
-              'T₁ = ${values.periodS.toStringAsFixed(3)} ث';
-    // «مطبقة» is not a verdict against the building: the clause asks for the
-    // component and the page supplies it, so the row is neither red nor green.
-    // Red is for a check that does not pass, and amber for one still open.
     final applied = gate.applies == true;
-    final text =
-        'المركبة الرأسية: $verdict — $ag = ${avg.toStringAsFixed(3)}g '
-        '(${SeismicActions.verticalAgRatio(values.type).toStringAsFixed(2)} × '
-        'a_g). ${gate.reason} ${applied ? number : 'ولو اتطبقت: $number'}، '
-        'وبتدخل التوليفات بمعامل 1.00 E(Fz) مرة و0.30 E(Fz) مرتين. '
-        'البند $ref $page.';
+
+    // One language per line. An Arabic sentence with several Latin tokens in it
+    // is reordered by bidi and reads as something nobody wrote - a_vg jumping
+    // to the end of the line, 1.00 landing after the 0.30s. So the sentence is
+    // Arabic only and every equation sits on its own line, left to right.
+    final sentence = switch (gate.caseName) {
+      VerticalCase.acceleration =>
+        'المركبة الرأسية: مطبقة. البند (١) بيطلبها لكل المنشآت لأن العجلة '
+            'الرأسية أكبر من الحد.',
+      VerticalCase.baseIsolated =>
+        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للمنشآت المعزولة زلزالياً.',
+      VerticalCase.prestressed =>
+        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكمرات سابقة الإجهاد.',
+      VerticalCase.beamCarryingColumn =>
+        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكمرات الحاملة للأعمدة.',
+      VerticalCase.longSpan =>
+        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للعناصر ذات البحور الطويلة.',
+      VerticalCase.cantilever =>
+        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكوابيل الطويلة، والرقم '
+            'المطبوع للحد محتاج مراجعة.',
+      null => gate.applies == null
+          ? 'المركبة الرأسية: لسه مش محسومة. الحالات اللي الصفحة دي مابتقراهاش '
+                'مش مدخلة، والحالة اللي مش مدخلة مش «لأ».'
+          : 'المركبة الرأسية: مش مطبقة. مفيش حالة من الستة اتحققت.',
+    };
+
+    final equations = <String>[
+      'a_vg = ${avg.toStringAsFixed(3)}g = ${ratio.toStringAsFixed(2)} × a_g',
+      if (gate.caseName == VerticalCase.acceleration) 'a_vg > 0.25g',
+      if (vv != null)
+        'V_v = ${vv.toStringAsFixed(1)} kN  ·  T₁ = '
+            '${values.periodS.toStringAsFixed(3)} s',
+      'E(Fx) = E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} kN',
+    ];
+    const combinations = [
+      ('أ', '1.00 E(Fx) + 0.30 E(Fy) + 0.30 E(Fz)'),
+      ('ب', '0.30 E(Fx) + 1.00 E(Fy) + 0.30 E(Fz)'),
+      ('ج', '0.30 E(Fx) + 0.30 E(Fy) + 1.00 E(Fz)'),
+    ];
+
     final tone = applied
         ? p.ink
         : (gate.applies == null ? p.review : p.muted);
@@ -2233,37 +2247,35 @@ class _VerticalRow extends StatelessWidget {
       height: 1.5,
       color: tone,
     );
-    // Item 2's three combinations, each on its own row with its own
-    // coefficients. They are not summed into one number: the combination acts
-    // on the element forces out of the analysis, and a page that adds two base
-    // shears and calls it a design base shear would be printing a number the
-    // clause does not define.
-    final magnitudes = vv == null
-        ? 'E(Fx) = E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} ك.ن'
-        : 'E(Fx) = E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} ك.ن · '
-              'E(Fz) = ${vv.toStringAsFixed(1)} ك.ن';
-    // The letter is Arabic and the expression is left to right, so the two are
-    // kept apart: inside one isolate the letter runs first and the leading
-    // coefficient lands at the wrong end of the line.
-    const combinations = [
-      ('أ', '1.00 E(Fx) + 0.30 E(Fy) + 0.30 E(Fz)'),
-      ('ب', '0.30 E(Fx) + 1.00 E(Fy) + 0.30 E(Fz)'),
-      ('ج', '0.30 E(Fx) + 0.30 E(Fy) + 1.00 E(Fz)'),
-    ];
+    final mono = style.copyWith(fontSize: 10, height: 1.45);
+
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(text, style: style),
+          Text(sentence, style: style),
+          for (final e in equations)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, right: 8),
+              child: Text(sym(e), style: mono),
+            ),
+          const SizedBox(height: 3),
+          Text(
+            'التوليفات الثلاثة، البند (٢):',
+            style: style,
+          ),
           for (final c in combinations)
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 8),
-              child: Text('${c.$1} · ${sym(c.$2)}', style: style),
+              child: Text('${c.$1} · ${sym(c.$2)}', style: mono),
             ),
           Padding(
-            padding: const EdgeInsets.only(top: 3, right: 8),
-            child: Text(sym(magnitudes), style: style),
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'البند ${sym('8-7-3-5-2')} ص.${sym('145')}.',
+              style: style,
+            ),
           ),
         ],
       ),
