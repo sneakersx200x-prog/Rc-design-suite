@@ -157,9 +157,6 @@ void main() {
   /// is the next pass.
   const knownEnglish = <String, List<String>>{
     'bar schedules': [
-      'Not entered: the nominal maximum aggregate size',
-      'the project carries no design load',
-      'Stair، لكل سلم',
       'البلاطات Slabs',
       'Engineering Formula Library',
     ],
