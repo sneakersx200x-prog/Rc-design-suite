@@ -6,6 +6,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
+import '../assistant/assistant_screen.dart';
 import '../app_state.dart';
 import '../assistant/assistant_action.dart';
 import '../feedback/feedback_action.dart';
@@ -837,15 +838,42 @@ class SheetField extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: context.palette.inkSoft,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: context.palette.inkSoft,
+                          ),
+                        ),
+                      ),
+                      // "What is this?" beside every field, because the
+                      // question arrives while he is looking at the field. It
+                      // opens the assistant on the field's own name, which is
+                      // the word the guide uses for it.
+                      const SizedBox(width: 4),
+                      InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          appRoute<void>(
+                            (_) => AssistantScreen(initialQuestion: label),
+                          ),
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: Icon(
+                            Icons.help_outline,
+                            size: 12,
+                            color: context.palette.mutedDeep,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   if (source != null) ...[
                     const SizedBox(height: 2),

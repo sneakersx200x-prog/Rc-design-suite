@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/assistant/online/online_config.dart';
 import 'package:astruct/assistant/online/online_store.dart';
+import 'package:astruct/inputs_screen.dart';
 import 'package:astruct/settings_screen.dart';
 import 'package:astruct/assistant/assistant_screen.dart';
 import 'package:astruct/feedback/feedback_entry.dart';
@@ -249,5 +250,16 @@ void main() {
     await tester.pumpWidget(_framed(const SettingsScreen()));
     await tester.pumpAndSettle();
     await _shot(tester, 'settings-online');
+  });
+
+  testWidgets('a field with its own what-is-this beside it', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    AppState.instance.project = null;
+    AppState.instance.startProjectIfNone('shot');
+    await tester.pumpWidget(_framed(const InputsScreen()));
+    await tester.pumpAndSettle();
+    await _shot(tester, 'inputs-field-help');
   });
 }
