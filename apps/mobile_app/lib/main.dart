@@ -202,7 +202,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                           fontSize: 9,
                           color: Color(0xFF00FF66),
                           fontFamily: 'monospace',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: ['NotoSansArabic'],
                         ),
                       ),
                     ),
@@ -284,7 +284,7 @@ class _BuildFailure extends StatelessWidget {
                   textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
                   style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFE6EDF5),
@@ -300,7 +300,7 @@ class _BuildFailure extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 12.5,
                     height: 1.5,
                     color: Color(0xFF9FB3C8),
@@ -318,7 +318,7 @@ class _BuildFailure extends StatelessWidget {
                     textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
                     style: const TextStyle(
                       fontFamily: 'NotoSansArabic',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF4C8DFF),
