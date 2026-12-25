@@ -7,7 +7,8 @@ import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
 import 'app_bottom_bar.dart';
 import 'module_drawer.dart';
-import '../materials/project_materials.dart';
+import 'modules_page.dart';
+import '../materials/quantity_board.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
 
@@ -62,7 +63,7 @@ class DashboardScreen extends StatefulWidget {
     required this.depthM,
     required this.steelByElement,
     required this.concreteByElement,
-    required this.materials,
+    required this.board,
   });
 
   final double concreteM3;
@@ -89,13 +90,16 @@ class DashboardScreen extends StatefulWidget {
   /// Cement, sand, gravel and bricks, from the project's own inputs and the
   /// sheet's own arithmetic. When an input is missing the card names it instead
   /// of printing a zero that was never computed.
-  final ProjectMaterials materials;
+  /// The six quantities, engine-sourced, with the rate beside each and the
+  /// cement split by use. Null only before the board has been built.
+  final QuantityBoard? board;
 
-  /// The project dashboard remains available for explicit preview builds.
-  /// Ordinary builds open the original start and home navigation.
+  /// The dashboard is the app's home screen. The flag stays as an escape
+  /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
+  /// defaults to on, so the screen the app opens on is this one.
   static const bool enabled = bool.fromEnvironment(
     'DASHBOARD_ONLY',
-    defaultValue: false,
+    defaultValue: true,
   );
 
   /// Opens the module panel on the first frame, so the panel can be
@@ -142,7 +146,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final depthM = widget.depthM;
     final steelByElement = widget.steelByElement;
     final concreteByElement = widget.concreteByElement;
-    final materials = widget.materials;
+    final board = widget.board;
+    QuantityTile? tile(String key) => board?.tile(key);
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
       // The six cards his page carries, in its order. Four of them have no
@@ -153,7 +158,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         name: 'RC concrete',
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
-        value: concreteM3,
+        value: board?.concreteM3 ?? concreteM3,
         parts: [for (final e in concreteByElement.values) e],
         secondary: footings > 0
             ? '${(concreteM3 / footings).toStringAsFixed(2)} m³ per footing'
@@ -165,7 +170,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         name: 'Reinforcing steel',
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
-        value: steelKg,
+        value: board?.steelKg ?? steelKg,
         parts: [for (final e in steelByElement.values) e],
         secondary: concreteM3 > 0
             ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
@@ -173,44 +178,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
         unit: 'kg',
         note: note,
       ),
+      // The four below are the takeoff's, not a number typed here: the cement
+      // in bags with its tonnes and the mix's own kg per cubic metre, the sand
+      // with its volume per cubic metre of concrete, the gravel with the
+      // sand-to-gravel ratio the mix gives, and the bricks with the wall the
+      // count came from. A tile whose input is missing names that input.
       _materialCard(
         context,
         name: 'Cement',
         colour: MaterialTokens.cement,
         icon: Icons.inventory_2_outlined,
-        value: materials.takeoff?.cementTotalT,
-        unit: 't',
-        secondary: materials.takeoff == null
-            ? null
-            : '${materials.takeoff!.cementBags.toStringAsFixed(0)} bags of 50 kg',
-        reason: materials.missingReason,
+        value: tile('cement')?.value,
+        unit: 'bag',
+        secondary: tile('cement')?.rate,
+        reason: tile('cement')?.missing,
       ),
       _materialCard(
         context,
         name: 'Sand',
         colour: MaterialTokens.aggregate,
         icon: Icons.grain_outlined,
-        value: materials.takeoff?.sandTotalM3,
+        value: tile('sand')?.value,
         unit: 'm³',
-        reason: materials.missingReason,
+        secondary: tile('sand')?.rate,
+        reason: tile('sand')?.missing,
       ),
       _materialCard(
         context,
         name: 'Gravel / dolomite',
         colour: MaterialTokens.aggregate,
         icon: Icons.landscape_outlined,
-        value: materials.takeoff?.gravelM3,
+        value: tile('gravel')?.value,
         unit: 'm³',
-        reason: materials.missingReason,
+        secondary: tile('gravel')?.rate,
+        reason: tile('gravel')?.missing,
       ),
       _materialCard(
         context,
         name: 'Bricks',
         colour: MaterialTokens.formwork,
         icon: Icons.grid_view_outlined,
-        value: materials.takeoff?.bricksTotal,
+        value: tile('brick')?.value,
         unit: 'pcs',
-        reason: materials.missingReason,
+        secondary: tile('brick')?.rate,
+        reason: tile('brick')?.missing,
       ),
     ];
     final sorted = [...checks]
@@ -224,6 +235,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final open = entry.builder!;
         setState(() => _panelOpen = false);
         Navigator.of(context).push(appRoute<void>(open));
+      },
+      onOpenModules: () {
+        setState(() => _panelOpen = false);
+        Navigator.of(context).push(appRoute<void>((_) => const ModulesPage()));
       },
     );
     return Scaffold(
@@ -292,6 +307,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         steel: steelByElement,
                         concrete: concreteByElement,
                       ),
+                      if (board != null && board.cementByUse.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _CementByUseCard(byUse: board.cementByUse),
+                      ],
                       const SizedBox(height: 12),
                       _ChecksPanel(rows: sorted),
                     ],
@@ -307,11 +326,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
               ),
             ),
-            PositionedDirectional(top: 0, bottom: 0, start: 0, child: panel),
+            Positioned(top: 0, bottom: 0, left: 0, child: panel),
           ],
         ],
       ),
-      bottomNavigationBar: const AppBottomBar(current: 'home'),
+      // Not const: a const bar is canonicalised, so a rebuild from a language
+      // change compares the identical instance and skips the subtree, and the
+      // words on the bar stay in the language they were built in. The other
+      // three sites were fixed in 4324458f; this one was missed.
+      bottomNavigationBar: AppBottomBar(current: 'home'),
     );
   }
 }
@@ -1060,6 +1083,117 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
 
 /// The ring: one arc per element, in the material's colour, on the hairline
 /// track. Nothing is drawn for a quantity of zero.
+/// Where the cement goes: the takeoff's own four lines - structural concrete,
+/// masonry, plaster and floors - in tonnes, with each line's share of the
+/// total. Nothing here is a percentage somebody chose: the share is the line
+/// over the sum of the lines.
+class _CementByUseCard extends StatelessWidget {
+  const _CementByUseCard({required this.byUse});
+
+  /// Tonnes of cement, keyed by where it goes.
+  final Map<String, double> byUse;
+
+  static String _label(String key) => switch (key) {
+    'structural concrete' => 'Structural concrete',
+    'masonry' => 'Masonry',
+    'plaster' => 'Plaster',
+    'floors' => 'Floors',
+    _ => key,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final total = byUse.values.fold<double>(0, (a, b) => a + b);
+    final rows = byUse.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'CEMENT BY USE',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: p.muted,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${total.toStringAsFixed(1)} t',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: p.ink,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final row in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _label(row.key),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                        color: p.muted,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${row.value.toStringAsFixed(1)} t',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 48,
+                    child: Text(
+                      total > 0
+                          ? '${(100 * row.value / total).toStringAsFixed(0)} %'
+                          : '—',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                        color: p.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DonutPainter extends CustomPainter {
   _DonutPainter({
     required this.values,

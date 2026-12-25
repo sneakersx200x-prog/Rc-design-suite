@@ -15,6 +15,7 @@ import 'package:astruct/design/dashboard_screen.dart';
 import 'package:astruct/design/tokens.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/materials/project_materials.dart';
+import 'package:astruct/materials/quantity_board.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 
 void main() {
@@ -57,14 +58,19 @@ void main() {
             depthM: 12,
             steelByElement: const {'Footing': 1875.7},
             concreteByElement: const {'Footing': 41.3},
-            materials: projectMaterialsFor(
-              project: null,
-              rcConcreteM3: 289.5,
-              pileCapM3: 62.7,
-              perimeterM: 54,
-              planAreaM2: 180,
-              floors: 5,
-              beamSoffitAreaM2: 432.2,
+            board: QuantityBoard.of(
+              materials: projectMaterialsFor(
+                project: null,
+                rcConcreteM3: 289.5,
+                pileCapM3: 62.7,
+                perimeterM: 54,
+                planAreaM2: 180,
+                floors: 5,
+                beamSoffitAreaM2: 432.2,
+              ),
+              concreteM3: 362.8,
+              steelKg: 1875.7,
+              builtAreaM2: 180 * 5,
             ),
           ),
         ),

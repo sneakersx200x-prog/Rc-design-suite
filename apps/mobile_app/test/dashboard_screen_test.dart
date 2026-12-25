@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/dashboard_screen.dart';
 import 'package:astruct/materials/project_materials.dart';
+import 'package:astruct/materials/quantity_board.dart';
 import 'package:astruct/design/tokens.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
@@ -54,7 +55,7 @@ void main() {
             depthM: 6,
             steelByElement: const {'Footing': 1875.7},
             concreteByElement: const {'Footing': 41.3},
-            materials: _sheetMaterials(),
+            board: _sheetBoard(),
           ),
         ),
       ),
@@ -85,6 +86,18 @@ void main() {
 
 /// The material cards' numbers for this fixture: the building his workbook
 /// holds, so a recorded screen shows the sheet's figures rather than dashes.
+/// The board the dashboard reads: the sheet's own building, so a tile that
+/// goes blank here goes blank for a reason a reader can look up.
+QuantityBoard _sheetBoard() {
+  final materials = _sheetMaterials();
+  return QuantityBoard.of(
+    materials: materials,
+    concreteM3: materials.concreteVolumeM3 ?? 0,
+    steelKg: 1875.7,
+    builtAreaM2: 180 * 5,
+  );
+}
+
 ProjectMaterials _sheetMaterials() => projectMaterialsFor(
   project: null,
   rcConcreteM3: 289.5,

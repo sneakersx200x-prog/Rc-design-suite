@@ -99,24 +99,6 @@ class QuantityBoard {
     final area = builtAreaM2 > 0 ? builtAreaM2 : 0.0;
     final why = materials.missingReason;
 
-    // The mortar inside the brickwork, over the wall volume: the sheet's own
-    // two lines, so the board can print what share of the wall is mortar and
-    // what share is brick. Null when the walls are not there to divide by.
-    double? mortarShare;
-    if (walls != null) {
-      final wallVolume = walls.externalVolumeM3 + walls.internalVolumeM3;
-      if (wallVolume > 0) {
-        final mortar = mortarVolumeM3(
-          externalWallVolumeM3: walls.externalVolumeM3,
-          internalWallVolumeM3: walls.internalVolumeM3,
-          externalBrick: materials.inputs.externalBrick,
-          internalBrick: materials.inputs.internalBrick,
-          brickWastePercent: materials.inputs.brickWastePercent,
-        );
-        mortarShare = mortar / wallVolume;
-      }
-    }
-
     String? missingFor(String what) =>
         takeoff != null ? null : (why ?? 'the takeoff has not run');
 
@@ -182,18 +164,11 @@ class QuantityBoard {
         unit: 'pcs',
         rate: takeoff == null || takeoff.bricksTotal <= 0
             ? null
-            : [
-                '${(100 * takeoff.bricksExternal / takeoff.bricksTotal).toStringAsFixed(0)} % external walls',
-                if (mortarShare != null)
-                  '${(100 * mortarShare).toStringAsFixed(0)} % mortar joints',
-              ].join(' · '),
+            : '${(100 * takeoff.bricksExternal / takeoff.bricksTotal).toStringAsFixed(0)} % external',
         missing: missingFor('brick'),
         extra: [
           if (takeoff != null) ('external', takeoff.bricksExternal),
           if (takeoff != null) ('internal', takeoff.bricksInternal),
-          // The masonry itself, in cubic metres: the walls the bricks fill.
-          if (walls != null) ('external walls', walls.externalVolumeM3),
-          if (walls != null) ('internal walls', walls.internalVolumeM3),
         ],
       ),
     ];

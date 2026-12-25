@@ -15,10 +15,16 @@ import 'building_concrete.dart';
 import 'material_cost.dart';
 import 'material_quantities.dart';
 import 'project_materials.dart';
+import 'quantity_board.dart';
 
 /// What the project's card shows: the quantities, or the reason there are none.
 class ProjectCost {
-  const ProjectCost({this.quantities, this.missingReason, this.note});
+  const ProjectCost({
+    this.quantities,
+    this.missingReason,
+    this.note,
+    this.board,
+  });
 
   final MaterialQuantities? quantities;
 
@@ -29,6 +35,10 @@ class ProjectCost {
   /// the project has no soil report to size them from. A quantity that leaves
   /// something out says what it left out.
   final String? note;
+
+  /// The results board's six tiles and the cement split by use, from the same
+  /// run as the quantities above. The dashboard reads this.
+  final QuantityBoard? board;
 
   bool get computed => quantities != null;
 
@@ -71,16 +81,32 @@ ProjectCost projectCost() {
     beamSoffitAreaM2: beamSoffitAreaM2(model),
   );
 
-  final takeoff = materials.takeoff;
-  final concrete = materials.concreteVolumeM3;
-  if (takeoff == null || concrete == null) {
-    return ProjectCost(missingReason: materials.missingReason);
-  }
-
   // The steel the schedules cut, summed the way the schedule page sums it.
   var steelKg = 0.0;
   for (final element in elementsFromProject()) {
     steelKg += element.totalKg;
+  }
+
+  final takeoff = materials.takeoff;
+  final concrete = materials.concreteVolumeM3 ?? 0;
+
+  // The board is built even when the takeoff could not run: the concrete and
+  // the steel are the building's own and are worth showing, and the four tiles
+  // that need the mix say which input is missing instead of the whole board
+  // going blank because one input is.
+  final board = QuantityBoard.of(
+    materials: materials,
+    concreteM3: concrete,
+    steelKg: steelKg,
+    builtAreaM2: model.planAreaM2 * model.floors,
+  );
+
+  if (takeoff == null || materials.concreteVolumeM3 == null) {
+    return ProjectCost(
+      missingReason: materials.missingReason,
+      note: footingNote,
+      board: board,
+    );
   }
 
   return ProjectCost(
@@ -90,6 +116,7 @@ ProjectCost projectCost() {
       concreteM3: concrete,
       steelKg: steelKg,
     ),
+    board: board,
   );
 }
 

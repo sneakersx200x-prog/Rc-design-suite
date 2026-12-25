@@ -9,7 +9,9 @@ import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
+import 'materials/project_cost.dart';
 import 'materials/project_materials.dart';
+import 'materials/quantity_board.dart';
 import 'design/dashboard_screen.dart';
 import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
@@ -264,28 +266,30 @@ final ThemeData _darkTheme = appTheme(Brightness.dark);
 /// it again. On the frame the app opens that was eleven computations of the same
 /// building - 863 ms before the first pixel - and a rebuild paid it again.
 /// One model, one design, eleven reads.
-/// Cement, sand, gravel and bricks for the building on screen.
+/// The six quantities the dashboard's material cards show.
 ///
-/// The volumes are the sheet's own: D17 is the RC concrete plus the pile cap
-/// with the 3 % waste, and the plaster area includes two sides of every beam
-/// above the slab. The pile cap is zero here because this building has none;
-/// the perimeter, the floor area and the beam length all come from the grid,
-/// not from typed numbers.
-ProjectMaterials _dashMaterials(BuildingModel m, List<FootingResult> design) {
-  final w = m.xSpans.fold<double>(0, (a, s) => a + s);
-  final d = m.ySpans.fold<double>(0, (a, s) => a + s);
-  final beamLength = (m.ySpans.length + 1) * w + (m.xSpans.length + 1) * d;
-  final soffit = 2 * (m.beamDepthM - m.slabThicknessM) * beamLength * m.floors;
-  return projectMaterialsFor(
+/// One source with the cost card: [projectCost] is the same chain the card and
+/// the report read, so a cubic metre of concrete on the board and a cubic metre
+/// on the report are the same cubic metre. Before this, the dashboard's
+/// concrete was the footings' alone - and a project with no soil report sized
+/// no footings, so the cement, sand, gravel and brick tiles all read "not
+/// computed" on a building whose slabs and walls were perfectly well known.
+QuantityBoard _dashBoard() => projectCost().board ?? _emptyBoard();
+
+QuantityBoard _emptyBoard() => QuantityBoard.of(
+  materials: projectMaterialsFor(
     project: AppState.instance.store.active,
-    rcConcreteM3: design.fold(0.0, (a, r) => a + r.concreteM3),
+    rcConcreteM3: 0,
     pileCapM3: 0,
-    perimeterM: 2 * (w + d),
-    planAreaM2: w * d,
-    floors: m.floors,
-    beamSoffitAreaM2: soffit,
-  );
-}
+    perimeterM: 0,
+    planAreaM2: 0,
+    floors: 0,
+    beamSoffitAreaM2: 0,
+  ),
+  concreteM3: 0,
+  steelKg: 0,
+  builtAreaM2: 0,
+);
 
 Widget _dashboard() {
   final key =
@@ -322,7 +326,7 @@ Widget _dashboard() {
     depthM: model.ySpans.fold<double>(0, (a, s) => a + s),
     steelByElement: steelByElement,
     concreteByElement: concreteByElement,
-    materials: _dashMaterials(model, design),
+    board: _dashBoard(),
   );
   _dashKey = key;
   _dashCached = widget;
