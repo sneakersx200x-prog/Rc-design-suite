@@ -861,6 +861,8 @@ const Map<String, String> _ar = {
   'Bending moment': 'عزم الانحناء',
   'Axial force': 'القوة المحورية',
   'max': 'أقصى',
+  'min': 'أدنى',
+  'EXPORT THE WHOLE SET  ({0} SHEETS)': 'تصدير الطقم كله  ({0} لوحة)',
   '{0} spans · {1} storeys · envelope over {2} runs':
       '{0} بحور · {1} أدوار · مغلّف على {2} حالة',
   'The envelope is taken across the frame runs: the dead load on every span, then every live pattern on top of it, solved separately each time, because a pattern changes the joint equilibrium itself and not only one member. A diagram drawn from a single pattern would put no moment in the interior columns.': 'المغلّف مأخوذ على حالات الإطار: الحمل الميت على كل بحر، ثم كل حالة تحميل حي فوقه، ويُحل الإطار منفصلاً في كل مرة، لأن حالة التحميل تغيّر اتزان العقدة نفسها وليس كمرة واحدة. والرسم من حالة واحدة لا يضع عزماً في الأعمدة الداخلية.',
