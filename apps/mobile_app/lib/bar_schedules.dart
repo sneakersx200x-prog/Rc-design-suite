@@ -63,7 +63,8 @@ double? columnSpliceMm(
 ///
 /// The rule itself lives in development_length.dart, because the stair module
 /// needs it too and drew 4 phi on its own for a while. One function, one answer.
-double bendDiameterMm(double phiMm) => bendDiameterFor(phiMm: phiMm);
+double bendDiameterMm(double phiMm) =>
+    bendDiameterFor(phiMm: phiMm, fy: kStirrupFyMpa);
 
 /// The developed length of one quarter-turn bend along the bar's centreline, at
 /// the bend diameter of the table on printed 4-52: a quarter of a turn of radius

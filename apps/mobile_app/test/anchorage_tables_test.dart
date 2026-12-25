@@ -6,6 +6,7 @@
 // so a later change that quietly drops one of them fails here.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/development_length.dart';
 
 void main() {
@@ -107,5 +108,32 @@ void main() {
     expect(bendDiameterFor(phiMm: 16, fy: 400), 96);
     expect(bendDiameterFor(phiMm: 25, fy: 400), 200);
     expect(bendDiameterFor(phiMm: 12, fy: 240), 48);
+  });
+
+  test('a closed link is cut on the grade the link is made of', () {
+    // The beam engine designs shear on fys 240, and the schedule used to cut
+    // the link on bendDiameterFor's main-bar 400 - 6 phi instead of the table's
+    // 4 phi, 31.4 mm long on a phi 10 link, and a link cut long does not close
+    // inside the cover. The number below is the whole cut, not a comparison:
+    //
+    //   250 x 600 beam, 25 cover: 2 x ((250-50) + (600-50)) = 1500 mm
+    //   10 d hook at each end:    2 x max(10 x 10, 75)          =  200 mm
+    //   a quarter turn each end:  2 x pi/2 x (40/2 + 10/2)      =   78.54 mm
+    //                                                    total  = 1778.54 mm
+    //
+    // At the 400 the default used to give, D is 60 and the total is 1810.0:
+    // the test would pass on neither number if the two were confused, which is
+    // why it is written as the cut and not as "less than before".
+    expect(kStirrupFyMpa, 240);
+    expect(bendDiameterFor(phiMm: 10, fy: kStirrupFyMpa), 40);
+    expect(
+      closedLinkCutMm(
+        widthMm: 250,
+        depthMm: 600,
+        coverMm: 25,
+        linkDiaMm: 10,
+      ),
+      closeTo(1778.54, 0.01),
+    );
   });
 }

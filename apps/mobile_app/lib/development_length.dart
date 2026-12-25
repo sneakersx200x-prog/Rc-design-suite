@@ -116,8 +116,24 @@ double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
 /// while the bar schedules used 6 phi: two answers for one bend, and the stair's
 /// was tighter than the page allows on the bars it actually uses. At phi 12 the
 /// crank needs cover + phi + 6 phi = 109 mm, not the 80 that 4 phi gave.
-double bendDiameterFor({required double phiMm, double fy = 400}) =>
+double bendDiameterFor({required double phiMm, required double fy}) =>
     fy <= 240 ? 4 * phiMm : (phiMm >= 25 ? 8 * phiMm : 6 * phiMm);
+
+/// The grade the app's links are made of, 240 N/mm2.
+///
+/// This is the app's value and not a clause value, in the same sense as
+/// `kWallCrackedStiffness`: the project's stirrup grade is not an input
+/// anywhere in this app yet - the beam engine takes it as a parameter that
+/// every caller leaves at 240 - so the link's bend diameter had no grade to
+/// read and fell back to the main-bar 400. One beam was designed for shear on
+/// 240 and had its links cut for 400, which is 6 phi instead of the table's
+/// 4 phi: 25 to 38 mm long on every link, and a link cut long does not close
+/// inside the cover.
+///
+/// Named here so the two halves of the beam agree today, and so the day the
+/// stirrup grade becomes project data this constant is the one place that
+/// changes.
+const double kStirrupFyMpa = 240;
 
 /// Table (4-9)'s multiple of φ for a deformed bar in tension at f_y 400, for a
 /// given f_cu. READ at printed 4-53 on the 2025 print (PDF page 133): the column
