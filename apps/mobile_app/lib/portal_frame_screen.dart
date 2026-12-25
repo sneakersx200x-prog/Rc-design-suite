@@ -41,6 +41,7 @@ import 'portal_frame_drawing.dart';
 import 'portal_frame_engine.dart';
 import 'portal_frame_guide.dart';
 import 'portal_frame_influence.dart';
+import 'portal_frame_steel.dart';
 import 'seismic_engine.dart' show DuctilityLevel;
 
 class PortalFrameScreen extends StatefulWidget {
@@ -534,6 +535,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     }
 
     final d = designPortalFrame(_input);
+    final steel = PortalJointSteel.of(d);
     final influence = portalInfluenceLines(_input);
     final lines = influence.all;
     final picked = lines[_line.clamp(0, lines.length - 1)];
@@ -578,6 +580,50 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             child: const SizedBox.expand(),
           ),
         ),
+        const SizedBox(height: 12),
+        // The elevation above says what the frame is made of. This says what
+        // holds it together: a vertical section through the joint with the
+        // column's bars running on into the beam, the beam's top bars crossing
+        // it, the hoops inside it, and the cover every one of them is held at.
+        // Both drawings are on the same card because the question - does the
+        // anchorage fit inside the joint - is a question about the two of them
+        // at once.
+        SectionLabel('THE JOINT AND ITS STEEL', trailing: 'OWN ENGINE'),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            tr(
+              'A section through the joint at one scale: the column\'s bars '
+              'running on into the beam, the beam\'s top bars crossing it, the '
+              'hoops the clause puts inside it, and the cover every one of them '
+              'is held at. The lengths on it are the engine\'s.',
+            ),
+            style: _style(10, p.muted),
+          ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 380,
+          child: CustomPaint(
+            painter: PortalJointSteelPainter(
+              steel: steel,
+              colors: PortalSteelColors(
+                // The palette's own rule: a bar is the rebar colour, a link and
+                // a dimension line are grey, so a reader counts bars by colour.
+                bars: p.rebar,
+                ties: p.mutedDeep,
+                concrete: p.ink,
+                line: p.mutedDeep,
+                text: p.muted,
+                accent: p.brand,
+                background: p.card,
+              ),
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _steelLegend(p, steel),
         const SizedBox(height: 10),
         _row(
           tr('Beam hogging, at the face'),
@@ -885,6 +931,45 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             ),
             child: const SizedBox.expand(),
           ),
+        ),
+      ],
+    );
+  }
+
+  /// What each colour on the steel section means.
+  ///
+  /// A legend under the drawing, never on it: a label written across a line is
+  /// a number the reader has to reconstruct, and the last one that was written
+  /// on a line had the line through it.
+  Widget _steelLegend(SheetPalette p, PortalJointSteel steel) {
+    Widget item(Color colour, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 11, height: 3, color: colour),
+        const SizedBox(width: 4),
+        Flexible(child: Text(text, style: _style(9.5, p.muted))),
+      ],
+    );
+    final bars =
+        '${tr('Longitudinal bars')}: '
+        '${tr('beam')} ${steel.beamTopBars}Ø${steel.topBarMm.round()} '
+        '${tr('top')} · ${steel.beamBottomBars}Ø${steel.bottomBarMm.round()} '
+        '${tr('bottom')} · ${tr('column')} ${steel.columnFaceBars}Ø'
+        '${steel.columnBarMm.round()} ${tr('a face')}';
+    final ties =
+        '${tr('Hoops and stirrups')}: '
+        'Ø${steel.hoopDiaMm.round()}@${steel.hoopSpacingMm.round()} '
+        '${tr('in the joint')}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        item(p.rebar, bars),
+        const SizedBox(height: 3),
+        item(p.mutedDeep, ties),
+        const SizedBox(height: 3),
+        item(
+          p.muted,
+          '${tr('Dimensions and cover')}: c = ${steel.coverMm.round()} mm',
         ),
       ],
     );

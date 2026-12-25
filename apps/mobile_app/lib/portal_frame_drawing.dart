@@ -251,6 +251,12 @@ class PortalFramePainter extends CustomPainter {
     );
 
     // The member sizes, where a reader looks for them.
+    //
+    // The column's size used to be written at the column's own left edge, which
+    // is a line: the edge struck the number out, and the height dimension on
+    // the same side crossed it again. A size written on a line is a number the
+    // reader has to reconstruct. It sits inside the empty bay now, on a leader
+    // that ends on the column's inner face, so nothing is drawn over it.
     _label(
       canvas,
       '${i.beamWidthMm.toStringAsFixed(0)}×${i.beamDepthMm.toStringAsFixed(0)}',
@@ -258,10 +264,20 @@ class PortalFramePainter extends CustomPainter {
       colors.faint,
       8.5,
     );
+    final columnLabelX = x(colHalf) + 7;
+    final columnLabelY = y(height / 2);
+    final leader = Paint()
+      ..color = colors.faint.withValues(alpha: 0.7)
+      ..strokeWidth = 0.9;
+    canvas.drawLine(
+      Offset(x(colHalf) + 1, columnLabelY),
+      Offset(columnLabelX - 2, columnLabelY),
+      leader,
+    );
     _label(
       canvas,
       '${i.columnWidthMm.toStringAsFixed(0)}×${i.columnDepthMm.toStringAsFixed(0)}',
-      Offset(x(-colHalf) - 2, y(height / 2)),
+      Offset(columnLabelX, columnLabelY - 5),
       colors.faint,
       8.5,
     );
