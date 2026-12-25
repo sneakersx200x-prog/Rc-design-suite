@@ -137,7 +137,7 @@ class QuantityBoard {
         value: concrete,
         unit: 'm3',
         rate: concrete != null && area > 0
-            ? '${(concrete / area).toStringAsFixed(3)} m3 per m2 built'
+            ? '${(concrete / area).toStringAsFixed(3)} m3/m2'
             : null,
         missing: concrete == null ? 'no concrete in the model yet' : null,
       ),
@@ -149,8 +149,8 @@ class QuantityBoard {
             ? null
             : [
                 if (concrete != null && concrete > 0)
-                  '${(steel / concrete).toStringAsFixed(1)} kg per m3',
-                if (area > 0) '${(steel / area).toStringAsFixed(1)} kg per m2',
+                  '${(steel / concrete).toStringAsFixed(1)} kg/m3',
+                if (area > 0) '${(steel / area).toStringAsFixed(1)} kg/m2',
               ].join(' · '),
         missing: steel == null ? 'no bar schedule yet' : null,
       ),
@@ -162,8 +162,7 @@ class QuantityBoard {
             ? null
             : [
                 '${(takeoff.cementTotalT).toStringAsFixed(1)} t',
-                if (mix != null)
-                  '${mix.cementKgM3.toStringAsFixed(1)} kg per m3 of concrete',
+                if (mix != null) '${mix.cementKgM3.toStringAsFixed(0)} kg/m3',
               ].join(' · '),
         missing: missingFor('cement'),
         extra: [if (takeoff != null) ('kg', takeoff.cementTotalT * 1000)],
@@ -174,16 +173,16 @@ class QuantityBoard {
         unit: 'm3',
         rate: takeoff == null || concrete == null || concrete <= 0
             ? null
-            : '${(takeoff.sandTotalM3 / concrete).toStringAsFixed(3)} m3 per m3 of concrete',
+            : '${(takeoff.sandTotalM3 / concrete).toStringAsFixed(2)} m3/m3',
         missing: missingFor('sand'),
       ),
       QuantityTile(
         key: 'gravel',
         value: takeoff?.gravelM3,
         unit: 'm3',
-        rate: takeoff == null || takeoff.sandTotalM3 <= 0
+        rate: takeoff == null || takeoff.sandConcreteM3 <= 0
             ? null
-            : 'sand : gravel = 1 : '
+            : 'sand : gravel 1 : '
                   '${(takeoff.gravelM3 / takeoff.sandConcreteM3).toStringAsFixed(2)}',
         missing: missingFor('gravel'),
       ),
@@ -194,9 +193,9 @@ class QuantityBoard {
         rate: takeoff == null || takeoff.bricksTotal <= 0
             ? null
             : [
-                '${(100 * takeoff.bricksExternal / takeoff.bricksTotal).toStringAsFixed(0)} % external walls',
+                '${(100 * takeoff.bricksExternal / takeoff.bricksTotal).toStringAsFixed(0)}% ext',
                 if (mortarShare != null)
-                  '${(100 * mortarShare).toStringAsFixed(0)} % mortar joints',
+                  '${(100 * mortarShare).toStringAsFixed(0)}% mortar',
               ].join(' · '),
         missing: missingFor('brick'),
         extra: [

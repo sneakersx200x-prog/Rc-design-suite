@@ -10,7 +10,6 @@ import '../app_state.dart';
 import '../bar_schedules_screen.dart' show elementsFromProject;
 import '../footing_engine.dart';
 import '../l10n.dart';
-import '../pile_cap_engine.dart';
 import 'building_concrete.dart';
 import 'material_cost.dart';
 import 'material_quantities.dart';
@@ -72,9 +71,13 @@ ProjectCost projectCost() {
   final materials = projectMaterialsFor(
     project: state.project,
     rcConcreteM3: rcConcrete,
-    // The cap is concrete the building takes, and the sheet's D17 carries it.
-    // A project without one adds nothing.
-    pileCapM3: PileCapProject.shared.design()?.concreteM3 ?? 0,
+    // The pile cap is not in this sum. It is a separate element the engineer
+    // places and designs on its own screen, and the cap module's own result is
+    // a calculation, not a volume the building takes by default; adding a
+    // number read off the wrong object is worse than saying the cap is not
+    // counted. The sheet's D17 adds it because the sheet's cap belongs to the
+    // sheet's building.
+    pileCapM3: 0,
     perimeterM: 2 * (model.widthM + model.depthM),
     planAreaM2: model.planAreaM2,
     floors: model.floors,
@@ -133,7 +136,7 @@ MaterialPrices projectPrices() {
 void setProjectPrice(CostItem item, double? price) {
   final p = AppState.instance.project;
   if (p == null) return;
-  AppState.instance.store.setValue(
+  p.setValue(
     MaterialPrices.module,
     item.key,
     price == null || price <= 0 ? null : price,

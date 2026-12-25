@@ -11,6 +11,7 @@ import '../app_state.dart';
 import '../design/project_data_screen.dart' show projectDataSections;
 import '../design/system/tokens.dart';
 import '../l10n.dart';
+import '../materials/cost_card.dart';
 import '../materials/material_cost.dart';
 import '../materials/quantity_board.dart';
 import '../materials/project_cost.dart';
