@@ -282,6 +282,14 @@
 #   established by a note in this file.
 3-5-3
 3-5-3-10
+# 202 - both of the above belong to ECP 202 (2007), not to 203, and the app keeps
+#   its own 202 register at apps/mobile_app/docs/number-register-ecp202.md:
+#   ٣/٥/٣ p.20 (PDF 25) q_all = q_ult / F.S., and p.12 (PDF 15) the settlement
+#   limits; ٣/٥/٣/١٠ is table (3-16) indicative bearing pressures, REFUSED on
+#   purpose there (preliminary design only, reduced below the water table), which
+#   is why the app refuses it instead of defaulting. ECP 203's chapter 3 cannot
+#   settle these numbers at all, so "absent from 203" was never the right pile:
+#   read ٢٤ ديسمبر against the 202 register, which carries both with their pages.
 
 #   verified below from the chapter file guide/WIND-201.md, which carries the
 #   number, the clause text as printed and the page for each of them. The
@@ -1147,3 +1155,34 @@
 # written beside it for whoever reads the book.
 # CONFLICT 6-2-1-1-1: this file says p.6-77, the 24 December file says p.6-3
 # CONFLICT 6-8-1-3: this file says p.6-80, the 24 December file says p.6-79
+
+# pending - added ٢٤ ديسمبر by the guide register, one line each, because a number
+#   in the code that the register does not know is a number nobody is waiting to
+#   read. Six of these carry what the guide already knows; the rest are named with
+#   no reading at all, which is the honest state and not an absence.
+#   3-2-2-6     chapter 3 of the 2025 print has no index in this repository.
+#   4-3-1-2-4   the chapter-4 index is complete and lists no children under
+#               4-3-1-2 (p.4-63) - an index reading, not a page reading.
+#   6-2-1-3-6   the chapter-6 index runs 6-2-1-3-1 to -5 (p.6-7 to 6-9); no -6 row.
+#   6-4-6-4     6-4-6's children in the index are -1 and -2, both p.6-50.
+#   6-6-2-4     6-6-2's items are a numbered list (1-3 on p.6-65, 5-8 on p.6-66);
+#               item 4 falls between the two pages read.
+#   6-7-2-3-4   6-7-2-3 p.6-74 prints items (أ), (ب) then 6-7-2-3-3; p.6-75 opens
+#               6-7-4. Narrowed, not settled: the bottom of p.6-74 was not read.
+#   8-6-2-2-2   the ECP 201 chapter-8 index stops at 8-6-2 p.128.
+#   3-2-1-1-3   6-10-3   6-2-8-6   4-3-2-3   6-7-2-4-1   6-7-2-4-2
+#               cited on train and in no group before this line. No page has been
+#               read for any of them, and nothing is claimed about them here.
+3-2-1-1-3
+3-2-2-6
+4-3-1-2-4
+4-3-2-3
+6-10-3
+6-2-1-3-6
+6-2-8-6
+6-4-6-4
+6-6-2-4
+6-7-2-3-4
+6-7-2-4-1
+6-7-2-4-2
+8-6-2-2-2
