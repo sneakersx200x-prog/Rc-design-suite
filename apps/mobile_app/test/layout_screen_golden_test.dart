@@ -27,10 +27,8 @@ Future<void> _loadFonts() async {
     loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
     await loader.load();
   }
-  for (final dir in ['/tmp/flutter', '/tmp/tc/flutter']) {
-    final iconFile = File(
-      '$dir/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-    );
+  for (final dir in ['test/fixtures/fonts']) {
+    final iconFile = File('$dir/MaterialIcons-Regular.otf');
     if (!iconFile.existsSync()) continue;
     final loader = FontLoader('MaterialIcons');
     loader.addFont(
