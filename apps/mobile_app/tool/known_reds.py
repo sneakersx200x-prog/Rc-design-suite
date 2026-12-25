@@ -124,10 +124,26 @@ def main():
         print('known reds: the suite ran and nothing failed')
         return 0
 
-    unknown = [(f, t) for (f, t) in failed
-               if t not in known.get(f, {})]
+    # A test is identified by its name, not by the file the reporter attributes
+    # it to: a test declared through a helper is reported with the helper's url,
+    # and two of these came back as package:flutter_test/src/widget_tester.dart.
+    # The file column stays in the list because it is what a reader needs, and it
+    # is still checked when a name is used in more than one file.
+    by_name = {}
+    for f, tests in known.items():
+        for t in tests:
+            by_name.setdefault(t, []).append(f)
+
+    def is_known(f, t):
+        files = by_name.get(t)
+        if not files:
+            return False
+        return len(files) == 1 or f in files
+
+    unknown = [(f, t) for (f, t) in failed if not is_known(f, t)]
+    red_names = {t for (_f, t) in failed}
     stale = [(f, t) for f, tests in known.items() for t in tests
-             if (f, t) not in failed]
+             if t not in red_names]
 
     if unknown:
         print('known reds: FAILED, %d red(s) not on the list:' % len(unknown))
