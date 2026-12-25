@@ -1,4 +1,3 @@
-import 'guide_numbers.dart';
 import 'eq/eq_node.dart';
 
 // GENERATED from panelled-guide.json - do not hand-edit.

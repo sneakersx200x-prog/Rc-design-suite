@@ -1301,3 +1301,12 @@
 4-4-1 | not printed, and not because of a chapter: the print numbers a child as <item>-<parent> (p.6-75 prints 4-7-6's children as 1-4-7-6 to 3-4-7-6, and p.6-76 carries 4-4-7-6), so 4-4-1 reads as item 4 of 4-1. 4-1 «اعتبارات عامة» is one short clause of body text with no numbered items, read on p.4-1 (PDF 80). The content the layout sheet cited it for - table (4-10), the L/t ratios and the fy correction - is 4-3-1-3 on p.4-65 and Eq 4-82 of 4-3-1-3-2 on p.4-66
 4-4-1-2 | not printed: by the print's <item>-<parent> order it reads as item 4 of 4-1-2, and 4-1 has no numbered children at all - read on p.4-1 (PDF 80). The two-way route the sheet wanted is Eq 4-82 of 4-3-1-3-2, p.4-66
 4-4-1-3 | not printed: by the print's <item>-<parent> order it reads as item 4 of 4-1-3, and 4-1 has no numbered children - read on p.4-1 (PDF 80). The deflection ratios the sheet wanted are in 4-3-1-3, p.4-65
+
+# verified - read on printed p.6-102 (PDF 292) in the 2025 copy, 2026-12-25: the
+#   page prints «1-10-6 اعتبارات التمثيل» - app 6-10-1 - under 6-10 «تمثيل
+#   المنشآت الخرسانية باستخدام الحاسب الآلي», and its first child 6-10-1-1
+#   «اعتبارات تتعلق بالتمثيل الهندسي وتمثيل المادة» carries the numbered items
+#   on modelling the geometry and the material, on finite elements, and on the
+#   load path to the foundation. It says nothing about a slab strip moment, so
+#   the mention in slab_guide is a page pointer and not a rule the clause holds.
+6-10-1

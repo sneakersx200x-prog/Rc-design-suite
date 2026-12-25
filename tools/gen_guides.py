@@ -745,7 +745,7 @@ def main():
         d = json.load(open(a.waffle, encoding='utf8'))
         hdr = header_with_enum(
             'waffle', 'WaffleStepStatus', statuses_used(d['steps']))
-        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('waffleGuideIntro', d.get('intro', []))
         parts += emit_steps(
             d['steps'], 'WaffleGuideStep', 'WaffleStepStatus', 'waffleGuideSteps')
@@ -758,7 +758,7 @@ def main():
         d = json.load(open(a.ribbed, encoding='utf8'))
         hdr = header_with_enum(
             'ribbed', 'RibbedStepStatus', statuses_used(d['steps']))
-        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('ribbedGuideIntro', d.get('intro', []))
         parts += emit_steps(
             d['steps'], 'RibbedGuideStep', 'RibbedStepStatus', 'ribbedGuideSteps')
@@ -771,7 +771,7 @@ def main():
         d = json.load(open(a.panelled, encoding='utf8'))
         hdr = header_with_enum(
             'panelled', 'PanelledStepStatus', statuses_used(d['steps']))
-        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('panelledGuideIntro', d.get('intro', []))
         parts += emit_steps(
             d['steps'], 'PanelledGuideStep', 'PanelledStepStatus', 'panelledGuideSteps')
