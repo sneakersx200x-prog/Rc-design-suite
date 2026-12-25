@@ -11,10 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/app_state.dart';
-import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/frame_actions_screen.dart';
-import 'package:astruct/influence/influence_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/tools_screen.dart';
 
@@ -223,7 +220,11 @@ void main() {
     for (final entry in _shelf()) {
       final line = find.byKey(ValueKey('tools-source-${entry.id}'));
       if (collectors.contains(entry.id)) {
-        expect(line, findsNothing, reason: '${entry.id} states a source it has not got');
+        expect(
+          line,
+          findsNothing,
+          reason: '${entry.id} states a source it has not got',
+        );
         continue;
       }
       expect(line, findsOneWidget, reason: '${entry.id} states no source');

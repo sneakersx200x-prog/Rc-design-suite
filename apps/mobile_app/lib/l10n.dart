@@ -2747,8 +2747,8 @@ const Map<String, String> _ar = {
   'AutoCAD': 'أوتوكاد',
   'Crossing beams, both ways': 'كمرات متقاطعة في الاتجاهين',
   'Calculation tools': 'أدوات الحساب',
-  'Every screen that works a number out, in the catalogue\'s order.'
-      : 'كل شاشة بتطلع رقم، بترتيب الكتالوج.',
+  'Every screen that works a number out, in the catalogue\'s order.':
+      'كل شاشة بتطلع رقم، بترتيب الكتالوج.',
   'Ribbed slab, 6-2-2': 'بلاطة أعصاب، 6-2-2',
   'Panelled beams': 'كمرات متقاطعة',
   'Grid, 6-2-4': 'شبكة، 6-2-4',
