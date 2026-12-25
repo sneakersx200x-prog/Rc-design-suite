@@ -34,7 +34,7 @@ void main() {
     final p = AppState.instance.startProjectIfNone('برج النيل');
     p.setValue('slab', 'fcu', 30.0);
     p.setValue('loads', 'live', 2.5);
-    await loadModuleStates();
+    debugLoadModuleStates(File('assets/module_state.json').readAsStringSync());
     AppState.instance.setLanguage(lang);
     final ar = lang == 'ar';
     t.view.physicalSize = const Size(360, 900);

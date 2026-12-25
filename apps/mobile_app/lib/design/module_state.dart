@@ -10,6 +10,7 @@
 // to stop believing the mark.
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 
 /// How far a module has got.
@@ -46,6 +47,24 @@ Future<void> loadModuleStates() async {
     }
   } catch (_) {
     // No asset, no parsed file: every module stays inProgress.
+  }
+}
+
+/// Reads the same file from a string, for a test that has the file but no
+/// asset bundle. The app never calls this: it loads the asset at launch.
+@visibleForTesting
+void debugLoadModuleStates(String raw) {
+  final body = jsonDecode(raw) as Map<String, dynamic>;
+  final modules = body['modules'] as Map<String, dynamic>? ?? const {};
+  for (final e in modules.entries) {
+    final row = e.value as Map<String, dynamic>;
+    final word = row['state'] as String? ?? 'inProgress';
+    _states[e.key] = switch (word) {
+      'built' => ModuleState.built,
+      'notStarted' => ModuleState.notStarted,
+      _ => ModuleState.inProgress,
+    };
+    _reasons[e.key] = row['reason'] as String? ?? '';
   }
 }
 

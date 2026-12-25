@@ -18,6 +18,8 @@ import '../new_project_screen.dart';
 import '../project_store.dart';
 import '../l10n.dart';
 import 'module_drawer.dart';
+import '../guide_steps.dart';
+import 'guide_registry.dart';
 import 'module_done_mark.dart';
 import 'module_glyphs.dart';
 import 'module_nav.dart';
@@ -306,6 +308,37 @@ class _NoProject extends StatelessWidget {
   }
 }
 
+/// The book on a card whose module has a design guide: every step, its clause
+/// and its page, opened from the module rather than from inside the screen.
+class _GuideButton extends StatelessWidget {
+  const _GuideButton({required this.entry});
+
+  final NavEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final guide = guideForModule(entry.id)!;
+    return GestureDetector(
+      key: ValueKey('module-guide-${entry.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).push(
+        appRoute<void>(
+          (_) => GuideStepsScreen(
+            title: guide.title,
+            subtitle: guide.subtitle,
+            steps: guide.steps(),
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: Icon(Icons.menu_book_outlined, size: 14, color: p.mutedDeep),
+      ),
+    );
+  }
+}
+
 /// A group's name, and how many modules it holds.
 class _GroupHeader extends StatelessWidget {
   const _GroupHeader({required this.group, required this.count});
@@ -416,10 +449,10 @@ class _ModuleCard extends StatelessWidget {
         onTap: built ? () => onOpen(entry) : null,
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: p.hairline),
-          ),
+          // The module card carries its surface and nothing else: no border,
+          // no shadow. The project header above it keeps its own hairline,
+          // because that one is a panel rather than one of thirty-four cards.
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -450,6 +483,10 @@ class _ModuleCard extends StatelessWidget {
                     key: ValueKey('module-done-${entry.id}'),
                     state: entry.state,
                   ),
+                  if (guideForModule(entry.id) != null) ...[
+                    const SizedBox(width: 2),
+                    _GuideButton(entry: entry),
+                  ],
                   if (!built) ...[
                     const SizedBox(width: 6),
                     Text(
