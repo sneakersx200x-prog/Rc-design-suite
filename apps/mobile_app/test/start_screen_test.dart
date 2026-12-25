@@ -186,21 +186,21 @@ void main() {
       expect(find.textContaining('v1.'), findsNothing);
     });
 
-    testWidgets('the offline line sits under the button, over his credit', (
+    testWidgets('the arithmetic line sits under the button, over his credit', (
       tester,
     ) async {
       StartIntro.playedThisRun = true;
       await tester.pumpWidget(_screen(playIntro: false));
       await tester.pump();
-      final offline = find.text('بيشتغل أوفلاين · الحسابات جوه البرنامج');
-      expect(offline, findsOneWidget);
+      final arithmetic = find.text('الحسابات جوه البرنامج');
+      expect(arithmetic, findsOneWidget);
       final credit = find.textContaining('Abdulrahman Mamdouh');
       expect(credit, findsOneWidget);
       // Above his credit, and below the button.
-      final offlineY = tester.getCenter(offline).dy;
-      expect(offlineY, lessThan(tester.getCenter(credit).dy));
+      final arithmeticY = tester.getCenter(arithmetic).dy;
+      expect(arithmeticY, lessThan(tester.getCenter(credit).dy));
       expect(
-        offlineY,
+        arithmeticY,
         greaterThan(tester.getCenter(find.text('ابدأ تصميم')).dy),
       );
     });

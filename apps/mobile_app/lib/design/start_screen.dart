@@ -453,7 +453,7 @@ class _OfflineLine extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            tr('Runs offline · the arithmetic is inside the app'),
+            tr('The arithmetic is inside the app'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
