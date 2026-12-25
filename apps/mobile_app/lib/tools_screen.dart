@@ -31,7 +31,6 @@ import 'design/module_glyphs.dart';
 import 'design/module_nav.dart';
 import 'design/modules_page.dart';
 import 'design/tokens.dart';
-import 'frame_actions_screen.dart';
 import 'l10n.dart';
 import 'source_ref.dart';
 
@@ -106,33 +105,35 @@ class _Group {
   final List<ToolEntry> entries;
 }
 
-/// The section. Two things, and nothing else: the structural analysis and the
-/// influence-line calculation. He named those two by hand and said the rest of
-/// the app stays where it is, so the other twelve screens that were listed here
-/// are out of the section and keep the routes they already had.
+/// The shelf is the catalogue's tools group, read from the catalogue.
 ///
-/// The analysis heading carries two rows, and the second one is a different
-/// screen, not a tab of the first: `FrameActionsScreen` has its own route (it
-/// is opened from the frame loads), its own input (which grid line), and its
-/// own computation (the envelope over the live patterns, in frame_diagrams).
-/// `AnalysisScreen` prints one row per grid line from analysisForModel and
-/// draws no diagram. Two screens, two doors, one subject.
+/// It used to name two subjects by hand - the structural analysis and the
+/// influence-line calculation - and leave the other twelve screens of the same
+/// group where they were. The reader who is mid-calculation does not know which
+/// group a screen was filed under: he knows he needs the aggregate, or a bar
+/// schedule, or the sheet set, and he looks for it on the page whose whole job
+/// is to be one place. So the page draws every calculation tool the catalogue
+/// carries, in the catalogue's order, and adds only what a card needs that the
+/// catalogue does not hold - its drawing, its icon, and where its numbers come
+/// from.
 ///
-/// Built per build rather than held in a top-level final: a source reference is
-/// the app's own words and follows the page's language, and a list built once
-/// would keep the language it happened to be built in.
+/// The page itself, the projects, the settings and the about are not tools and
+/// stay off it: they are the bar and the drawer's own doors, and a card that
+/// opens the page the reader is standing on is a circle, not a door.
+const _notTools = {'tools', 'projects', 'settings', 'about'};
+
 List<_Group> _toolGroups() => [
   _Group(
-    'Structural analysis',
-    'The frame, solved and drawn, before anything is designed on it.',
-    [_entryFrom('analysis'), _entryFrom('frame')],
-  ),
-  _Group(
-    'Influence lines',
-    'One load moving over a span, and the line it draws.',
-    [_entryFrom('influence')],
+    'Calculation tools',
+    'Every screen that works a number out, in the catalogue\'s order.',
+    [
+      for (final entry in kNavCatalogue)
+        if (entry.group == NavGroup.tools && !_notTools.contains(entry.id))
+          _entryFrom(entry.id),
+    ],
   ),
 ];
+
 
 /// A tool card, read from the one catalogue the drawer and the modules page
 /// read: the id, the name and the line under it come from there, and this page
@@ -148,7 +149,21 @@ ToolEntry _entryFrom(String id) {
     title: m.title,
     subtitle: m.blurb,
     glyph: glyphOf(m.id),
-    icon: id == 'analysis' ? Icons.account_tree_outlined : Icons.timeline,
+    icon: switch (id) {
+      'analysis' => Icons.account_tree_outlined,
+      'frame' => Icons.timeline,
+      'frame-loads' => Icons.straighten,
+      'straining-actions' => Icons.multiline_chart,
+      'influence' => Icons.show_chart,
+      'charts' => Icons.bar_chart,
+      'geotech' => Icons.terrain,
+      'aggregate' => Icons.grain,
+      'schedules' => Icons.table_chart,
+      'bar-schedules' => Icons.view_list,
+      'autocad' => Icons.architecture,
+      'reports' => Icons.description_outlined,
+      _ => Icons.calculate_outlined,
+    },
     accent: 'other',
     source: SourceRef.method(
       tr(id == 'analysis' ? 'stiffness solution' : 'unit-load theorem'),
@@ -162,14 +177,8 @@ ToolEntry _entryFrom(String id) {
 /// their door inside the card that owns them: he counts cards, and a second box
 /// on the same subject reads as a second tool.
 List<ToolLink> _linksOf(String id) => switch (id) {
-  'analysis' => [
-    ToolLink(
-      id: 'straining-actions',
-      label: 'Straining actions',
-      icon: Icons.multiline_chart,
-      open: (_) => const FrameActionsScreen(),
-    ),
-  ],
+  // Straining actions has a card of its own on this shelf now, so the analysis
+  // card does not offer it a second time.
   'influence' => [
     ToolLink(
       id: 'internal-forces',
