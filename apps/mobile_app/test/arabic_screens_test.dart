@@ -153,7 +153,7 @@ void main() {
     'columns': 24,
     'footings': 10,
     'pile cap': 3,
-    'stairs': 100,
+    'stairs': 79,
   };
 
   final screens = <String, Widget>{
@@ -176,7 +176,11 @@ void main() {
       await tester.pumpAndSettle();
 
       final known = knownEnglish[e.key] ?? const <String>[];
-      final problems = <String>[];
+      // A set, not a list: one sentence printed twenty times is one thing to
+      // translate, and a list that counted it twenty times made the budget move
+      // two lines for eight translations and read as if the work had not
+      // landed. The count is distinct lines, per tab.
+      final problems = <String>{};
       final seenKnown = <String>{};
 
       void read(String where) {

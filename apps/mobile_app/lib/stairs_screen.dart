@@ -751,7 +751,10 @@ class _StairsScreenState extends State<StairsScreen> {
                         Padding(
                           padding: const EdgeInsets.only(left: 6),
                           child: Text(
-                            c.tag.label,
+                            // The tag is a const on the enum, so it reaches the
+                            // screen without ever passing the dictionary: the
+                            // print site is where it becomes a key.
+                            tr(c.tag.label),
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w800,
@@ -888,7 +891,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Text(
-                'GOVERNS',
+                tr('GOVERNS'),
                 style: TextStyle(
                   fontSize: 8,
                   fontWeight: FontWeight.w800,
