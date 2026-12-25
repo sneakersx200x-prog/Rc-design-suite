@@ -48,7 +48,9 @@ double? lapLengthM({
   var lap = ldCompressionM;
   if (fy > 420) {
     final t = ldTensionM * (stagger ? 1.3 : 1.0);
-    final alt = (24 * phiMm > 0.13 * fy * phiMm ? 24 * phiMm : 0.13 * fy * phiMm) / 1000;
+    final alt =
+        (24 * phiMm > 0.13 * fy * phiMm ? 24 * phiMm : 0.13 * fy * phiMm) /
+        1000;
     lap = t > alt ? t : alt;
     if (lap < ldCompressionM) lap = ldCompressionM;
   }
@@ -56,8 +58,12 @@ double? lapLengthM({
 }
 
 /// The same bar with its anchorage added once its diameter is known.
-BarChoice withAnchorage(BarChoice b,
-    {required double ldM, required double dMm, double lapTotalM = 0}) {
+BarChoice withAnchorage(
+  BarChoice b, {
+  required double ldM,
+  required double dMm,
+  double lapTotalM = 0,
+}) {
   final extra = 2 * stoppedBarExtensionM(ldM: ldM, dMm: dMm) + lapTotalM;
   return BarChoice(
     mark: b.mark,
@@ -68,7 +74,8 @@ BarChoice withAnchorage(BarChoice b,
     lengthM: b.lengthM + extra,
     weightKg: b.count * (b.lengthM + extra) * barKgPerM(b.diameterMm),
     position: b.position,
-    lengthBasis: 'anchorage Ld ${(ldM * 1000).round()} mm + 0.30 d each end'
+    lengthBasis:
+        'anchorage Ld ${(ldM * 1000).round()} mm + 0.30 d each end'
         '${lapTotalM > 0 ? ', lap ${(lapTotalM * 1000).round()} mm' : ', no lap'}',
   );
 }

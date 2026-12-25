@@ -351,32 +351,38 @@ class BeamLineScreen extends StatelessWidget {
     return [
       // His diameters only, the same two the schedule uses (Inputs C40, C41),
       // so the screen and the sheet cannot show different bars.
-      _anchored(chooseBars(
-        requiredMm2: d.asPosMm2,
-        lengthM: span,
-        position: 'bottom',
-        mark: '${line.name}-B1',
-        allowedMm: hisBeamBottomMm,
-        maxBars: 12,
-      )),
-      _anchored(chooseBars(
-        requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
-        lengthM: span,
-        position: 'top over the support',
-        mark: '${line.name}-T1',
-        allowedMm: hisBeamTopMm,
-        maxBars: 12,
-      )),
+      _anchored(
+        chooseBars(
+          requiredMm2: d.asPosMm2,
+          lengthM: span,
+          position: 'bottom',
+          mark: '${line.name}-B1',
+          allowedMm: hisBeamBottomMm,
+          maxBars: 12,
+        ),
+      ),
+      _anchored(
+        chooseBars(
+          requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
+          lengthM: span,
+          position: 'top over the support',
+          mark: '${line.name}-T1',
+          allowedMm: hisBeamTopMm,
+          maxBars: 12,
+        ),
+      ),
       // The longitudinal torsion steel is its own mark: it is added to the
       // bending steel, not merged into it, and his workbook computes no such
       // item at all.
       if (torsionDesign?.steel != null)
-        _anchored(chooseBars(
-          requiredMm2: torsionDesign!.steel!.aslMm2,
-          lengthM: span,
-          position: 'torsion, around the perimeter',
-          mark: '${line.name}-T2',
-        )),
+        _anchored(
+          chooseBars(
+            requiredMm2: torsionDesign!.steel!.aslMm2,
+            lengthM: span,
+            position: 'torsion, around the perimeter',
+            mark: '${line.name}-T2',
+          ),
+        ),
     ];
   }
 

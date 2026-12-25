@@ -34,10 +34,18 @@ void main() {
   });
 
   test('Ld grows with the bar and with the grade', () {
-    final small = developmentLengthMm(fcuMPa: 25, fyMPa: 400, barDiaMm: 12).ldMm!;
+    final small = developmentLengthMm(
+      fcuMPa: 25,
+      fyMPa: 400,
+      barDiaMm: 12,
+    ).ldMm!;
     final big = developmentLengthMm(fcuMPa: 25, fyMPa: 400, barDiaMm: 20).ldMm!;
     expect(big, greaterThan(small));
-    final strong = developmentLengthMm(fcuMPa: 25, fyMPa: 500, barDiaMm: 16).ldMm!;
+    final strong = developmentLengthMm(
+      fcuMPa: 25,
+      fyMPa: 500,
+      barDiaMm: 16,
+    ).ldMm!;
     expect(strong, greaterThan(852.0));
   });
 
@@ -45,71 +53,88 @@ void main() {
     expect(stoppedBarExtensionM(ldM: 0.800, dMm: 559), closeTo(0.9677, 0.001));
   });
 
-  test('tension lap is Ld, and 1.3 Ld when the section is lightly reinforced', () {
-    expect(
+  test(
+    'tension lap is Ld, and 1.3 Ld when the section is lightly reinforced',
+    () {
+      expect(
         lapLengthM(
-            tension: true,
-            memberInAxialTension: false,
-            ldTensionM: 0.800,
-            ldCompressionM: 0.48,
-            phiMm: 16,
-            fy: 400,
-            asRequired: 500,
-            asProvided: 1200),
-        closeTo(0.800, 1e-6));
-    expect(
+          tension: true,
+          memberInAxialTension: false,
+          ldTensionM: 0.800,
+          ldCompressionM: 0.48,
+          phiMm: 16,
+          fy: 400,
+          asRequired: 500,
+          asProvided: 1200,
+        ),
+        closeTo(0.800, 1e-6),
+      );
+      expect(
         lapLengthM(
-            tension: true,
-            memberInAxialTension: false,
-            ldTensionM: 0.800,
-            ldCompressionM: 0.48,
-            phiMm: 16,
-            fy: 400,
-            asRequired: 500,
-            asProvided: 800),
-        closeTo(1.040, 0.001));
-  });
+          tension: true,
+          memberInAxialTension: false,
+          ldTensionM: 0.800,
+          ldCompressionM: 0.48,
+          phiMm: 16,
+          fy: 400,
+          asRequired: 500,
+          asProvided: 800,
+        ),
+        closeTo(1.040, 0.001),
+      );
+    },
+  );
 
   test('compression lap, and above 420 the larger of the two', () {
     expect(
-        lapLengthM(
-            tension: false,
-            memberInAxialTension: false,
-            ldTensionM: 1.0,
-            ldCompressionM: 0.58,
-            phiMm: 16,
-            fy: 400,
-            asRequired: 500,
-            asProvided: 1200),
-        closeTo(0.58, 1e-6));
+      lapLengthM(
+        tension: false,
+        memberInAxialTension: false,
+        ldTensionM: 1.0,
+        ldCompressionM: 0.58,
+        phiMm: 16,
+        fy: 400,
+        asRequired: 500,
+        asProvided: 1200,
+      ),
+      closeTo(0.58, 1e-6),
+    );
     expect(
-        lapLengthM(
-            tension: false,
-            memberInAxialTension: false,
-            ldTensionM: 1.0,
-            ldCompressionM: 0.58,
-            phiMm: 16,
-            fy: 500,
-            asRequired: 500,
-            asProvided: 1200),
-        closeTo(1.040, 0.001)); // max(24 phi, 0.13 fy phi) = 1040 mm
+      lapLengthM(
+        tension: false,
+        memberInAxialTension: false,
+        ldTensionM: 1.0,
+        ldCompressionM: 0.58,
+        phiMm: 16,
+        fy: 500,
+        asRequired: 500,
+        asProvided: 1200,
+      ),
+      closeTo(1.040, 0.001),
+    ); // max(24 phi, 0.13 fy phi) = 1040 mm
   });
 
   test('no lap is offered in a member in axial tension (p.4-58 item e)', () {
     expect(
-        lapLengthM(
-            tension: true,
-            memberInAxialTension: true,
-            ldTensionM: 0.8,
-            ldCompressionM: 0.48,
-            phiMm: 16,
-            fy: 400),
-        isNull);
+      lapLengthM(
+        tension: true,
+        memberInAxialTension: true,
+        ldTensionM: 0.8,
+        ldCompressionM: 0.48,
+        phiMm: 16,
+        fy: 400,
+      ),
+      isNull,
+    );
   });
 
   test('a bar carries its anchorage into its length, weight and basis', () {
     final b = chooseBars(
-        requiredMm2: 586, lengthM: 5.0, position: 'bottom', mark: 'B1');
+      requiredMm2: 586,
+      lengthM: 5.0,
+      position: 'bottom',
+      mark: 'B1',
+    );
     final a = withAnchorage(b, ldM: 0.800, dMm: 409);
     expect(a.lengthM, closeTo(5.0 + 2 * (0.800 + 0.30 * 409 / 1000), 0.001));
     expect(a.weightKg, greaterThan(b.weightKg));
