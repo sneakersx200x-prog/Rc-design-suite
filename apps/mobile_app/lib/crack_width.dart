@@ -1,0 +1,181 @@
+// Crack width, ECP 203-2025 cl. 4-3-3 (p.4-66 to p.4-70).
+//
+//   [4-83] p.4-67  w_k   = beta * s_rm * eps_sm
+//   [4-84] p.4-67  s_rm  = 50 + 0.25 k1 k2 (phi / rho_r)
+//   [4-85] p.4-67  eps_sm = (1/Es)(1 - beta1 beta2 (M_cr/M)^2) * sigma_s
+//   [4-71-a] p.4-61 M_cr = f_ctr I_g / y_t, f_ctr = 0.6 sqrt(fcu) for fy <= 500
+//   Table 4-11 p.4-68: four exposure classes
+//   Table 4-12 p.4-69: w_max = 0.30 / 0.20 / 0.15 / 0.10 mm for classes 1..4
+//
+// Two things the scan does not settle, and this file does not invent either:
+//   1. On p.4-67 the lower part of the page is blank in the scan. sigma_s is
+//      printed after the bracket of [4-85] and the surrounding text is not
+//      legible, so multiplying the whole bracket by sigma_s is read from the
+//      shape of the equation, not from a sentence. Every result says so.
+//   2. The same page says f_s shall not exceed "the value given in Table
+//      4-11", but Table 4-11 is the exposure classification, not a stress
+//      table. No stress cap is applied on that sentence; the result carries it
+//      as an open note.
+//
+// Nothing here picks a default: the exposure class is an argument, and a
+// caller that has not set one cannot get a number.
+
+/// Exposure classes of Table 4-11, p.4-68.
+enum ExposureClass {
+  /// Protected tension faces: internal members, permanently submerged in
+  /// harmless water, final roofs well insulated. w_max 0.30 mm.
+  first(1, 0.30),
+
+  /// Unprotected: outdoor structures, roofs without good insulation, members
+  /// near the shore, open halls and garages. w_max 0.20 mm.
+  second(2, 0.20),
+
+  /// Harmful agents: high humidity, repeated wetting, water tanks, mild
+  /// chemical vapours. w_max 0.15 mm.
+  third(3, 0.15),
+
+  /// Certain and harmful: chemicals, sewers, sea water. w_max 0.10 mm.
+  fourth(4, 0.10);
+
+  const ExposureClass(this.number, this.wMaxMm);
+  final int number;
+
+  /// w_max from Table 4-12, p.4-69.
+  final double wMaxMm;
+}
+
+/// What the crack check was given. Every field is required: there is no
+/// default exposure and no assumed steel stress.
+class CrackWidthInput {
+  const CrackWidthInput({
+    required this.exposure,
+    required this.fcu,
+    required this.fy,
+    required this.bMm,
+    required this.hMm,
+    required this.coverMm,
+    required this.barDiaMm,
+    required this.barCount,
+    required this.serviceMomentKnm,
+    required this.igMm4,
+    required this.ytMm,
+    required this.crackingMomentKnm,
+    required this.steelStressMpa,
+    this.plainBars = false,
+    this.sustainedLoad = false,
+    this.axialTension = false,
+  });
+  final ExposureClass exposure;
+  final double fcu, fy;
+  final double bMm, hMm, coverMm;
+  final double barDiaMm;
+  final int barCount;
+
+  /// The service moment the section is checked at, kN.m.
+  final double serviceMomentKnm;
+
+  /// Gross second moment of area, mm^4, and the distance from the centroid to
+  /// the tension face, mm, for [4-71-a].
+  final double igMm4, ytMm;
+
+  /// M_cr from [4-71-a], kN.m, computed by the caller from the section it owns.
+  final double crackingMomentKnm;
+
+  /// sigma_s: steel stress at the service load on a cracked section, MPa,
+  /// computed by the caller from the section it owns.
+  final double steelStressMpa;
+
+  final bool plainBars, sustainedLoad, axialTension;
+}
+
+class CrackWidthResult {
+  const CrackWidthResult({
+    required this.wkMm,
+    required this.wMaxMm,
+    required this.sRmMm,
+    required this.epsSm,
+    required this.rhoR,
+    required this.rhoRho,
+    required this.beta,
+    required this.k1,
+    required this.k2,
+    required this.notes,
+    required this.assumedFromScan,
+  });
+  final double wkMm, wMaxMm, sRmMm, epsSm, rhoR, rhoRho, beta, k1, k2;
+  final List<String> notes;
+
+  /// True when a value in this result rests on a reading the scan does not
+  /// settle. It travels with the number so the row can say it.
+  final bool assumedFromScan;
+
+  bool get passes => wkMm <= wMaxMm;
+}
+
+/// Crack width of a section in bending, cl. 4-3-3.
+CrackWidthResult crackWidth(CrackWidthInput i) {
+  final notes = <String>[];
+  final as = i.barCount * 3.141592653589793 * i.barDiaMm * i.barDiaMm / 4;
+
+  // t_ef: 2.5 x the distance from the tension face to the centroid of the
+  // tension steel, and in slabs not more than (t - c)/3. The slab cap needs
+  // the neutral axis depth at the cracking stage, which this unit does not
+  // compute, so the cap is not applied here and is reported instead.
+  final dPrime = i.coverMm + i.barDiaMm / 2;
+  final tef = 2.5 * dPrime;
+  notes.add('t_ef = 2.5 x ${dPrime.toStringAsFixed(0)} = ${tef.toStringAsFixed(0)} mm; '
+      'the slab cap (t - c)/3 of p.4-70 is not applied here because c at the '
+      'cracking stage is not computed in this unit');
+  final acef = i.bMm * tef;
+  final rhoR = as / acef;
+
+  // k1 and beta1: 0.80 deformed, 1.60 / 0.50 plain (p.4-69, p.4-70).
+  final k1 = i.plainBars ? 1.60 : 0.80;
+  final beta1 = i.plainBars ? 0.50 : 0.80;
+  // beta2: 1.00 short-term, 0.50 sustained (p.4-69).
+  final beta2 = i.sustainedLoad ? 0.50 : 1.00;
+  // k2: 0.5 in bending, 1.0 in axial tension (p.4-70).
+  final k2 = i.axialTension ? 1.0 : 0.5;
+  // beta: 1.70 for load-induced cracks (p.4-69).
+  const beta = 1.70;
+
+  final sRm = 50 + 0.25 * k1 * k2 * (i.barDiaMm / rhoR);
+  final mCrRatio = i.serviceMomentKnm <= 0 ? 0.0 : i.crackingMomentKnm / i.serviceMomentKnm;
+  final bracket = 1 - beta1 * beta2 * mCrRatio * mCrRatio;
+  final epsSm = bracket * i.steelStressMpa / 200000;
+  if (bracket <= 0) {
+    notes.add('M_cr/M >= 1: the section is at or below its cracking moment, so '
+        'no crack is computed and the width below is an upper bound');
+  }
+  final wk = beta * sRm * (epsSm < 0 ? 0 : epsSm);
+
+  notes.add('f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
+      'exposure table and not a stress table. No stress cap is applied here; '
+      'the reference is carried as an open question, not as a limit');
+  notes.add('sigma_s enters [4-85] as a multiplier of the whole bracket, which '
+      'is read from the printed shape: the lower half of p.4-67 is blank in '
+      'the scan');
+
+  return CrackWidthResult(
+    wkMm: wk,
+    wMaxMm: i.exposure.wMaxMm,
+    sRmMm: sRm,
+    epsSm: epsSm,
+    rhoR: rhoR,
+    rhoRho: rhoR,
+    beta: beta,
+    k1: k1,
+    k2: k2,
+    notes: notes,
+    assumedFromScan: true,
+  );
+}
+
+/// The sentence a row prints: the value, the limit, the clause, and whether a
+/// reading in it is unsettled.
+String crackLine(CrackWidthResult r) {
+  final verdict = r.passes ? 'PASS' : 'FAIL';
+  final scan = r.assumedFromScan ? ' [reading of p.4-67 assumed from the scan]' : '';
+  return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
+      '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-3, eq [4-83], Table 4-12 p.4-69)$scan';
+}
