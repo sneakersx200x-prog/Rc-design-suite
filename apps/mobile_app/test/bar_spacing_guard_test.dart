@@ -5,6 +5,8 @@
 // lengths and spacings the engine produces, including the ones that do not
 // divide.
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/report/wall_pdf.dart';
 
@@ -82,6 +84,28 @@ void main() {
       for (final l in [2000.0, 2500.0, 3000.0, 3100.0, 4200.0]) {
         check(length: l, cover: 25, spacing: s);
       }
+    }
+  });
+
+  test('a plan that declares itself schematic prints no @ call', () {
+    // The rule is for a sheet that prints a spacing: the call is a ceiling and
+    // the drawing has to stay under it. A plan drawn schematically prints no
+    // spacing, so it must not carry an @ either - and if a later change gives
+    // it a real spacing, this fails and the rule above takes over.
+    final pdf = File('/tmp/report-parity/set_en.pdf');
+    if (!pdf.existsSync()) return; // the set was not built in this run
+    final run = Process.runSync('pdftotext', ['-layout', pdf.path, '-']);
+    if (run.exitCode != 0) return; // no pdftotext on this machine
+    final pages = (run.stdout as String).split('\f');
+    for (final (i, page) in pages.indexed) {
+      if (!page.contains('schematically')) continue;
+      expect(
+        RegExp(r'@\s*\d').hasMatch(page),
+        isFalse,
+        reason:
+            'sheet ${i + 1} calls itself schematic and prints a spacing: '
+            'either the drawing is at that spacing, or the call comes off',
+      );
     }
   });
 }
