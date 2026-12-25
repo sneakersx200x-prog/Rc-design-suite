@@ -2034,6 +2034,8 @@ const Map<String, String> _ar = {
       'مفيش حاجة تحت بتتحسب لحد ما تبقى أرقام أكبر من صفر.',
   'INVALID INPUT': 'مدخلات ناقصة',
   'INPUT BLOCKED': 'مدخلات ناقصة',
+  // The other two states of the same pill: without these an Arabic app
+  // printed PARTIAL and NO ELEMENTS in Latin beside an Arabic title.
   'PARTIAL': 'جزئي',
   'NO ELEMENTS': 'مفيش عناصر',
   'CURRENT': 'الحالي',
