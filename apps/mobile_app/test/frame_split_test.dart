@@ -5,8 +5,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/influence/frame_model.dart';
 import 'package:astruct/influence/frame_solver.dart';
+import 'package:astruct/app_state.dart';
 
 void main() {
+  // The messages this test reads are Arabic text: pin the language so the
+  // engine's own pickText path is read in the language the assertion names.
+  setUp(() => AppState.instance.setLanguage('ar'));
+
   final beam = FrameModel(
     nodes: const [FrameNode(0, 0), FrameNode(6, 0)],
     members: const [
