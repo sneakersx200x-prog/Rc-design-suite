@@ -429,8 +429,10 @@ class _WallsScreenState extends State<WallsScreen> {
     return SheetScaffold(
       title: tr('Walls'),
       subtitle: 'WALLS / ECP 203-2025',
-      stateWord: tr('NO RESULT'),
-      stateColor: context.palette.review,
+      // The word is the app's own vocabulary, not one typed here: a required
+      // input is missing, so nothing under it was designed.
+      stateWord: ElementStatus.invalid.label(),
+      stateColor: ElementStatus.invalid.colour(context),
       tabs: const ['WALLS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
