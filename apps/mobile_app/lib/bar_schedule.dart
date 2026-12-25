@@ -321,6 +321,8 @@ class BarScheduleRow {
     this.rule = '',
     this.cannotCount = '',
     this.gap,
+    this.laps = 0,
+    this.anchorages = 0,
   });
 
   /// A row that states, in words, why it has no number.
@@ -330,6 +332,8 @@ class BarScheduleRow {
     required this.cannotCount,
     this.rule = '',
     this.gap,
+    this.laps = 0,
+    this.anchorages = 0,
   }) : diameterMm = 0,
        shape = ScheduleShape.straight,
        cutMm = 0,
@@ -367,6 +371,20 @@ class BarScheduleRow {
 
   /// Which kind of gap the row is, when it is one. Null on a counted row.
   final GapKind? gap;
+
+  /// How many laps each bar of this row carries, and how many of its ends are
+  /// anchored in a support. Two facts the bill needs and the design does not:
+  /// the cut length is what the bar is made to, and these are what the site
+  /// adds on top - a column's main bar is spliced at every floor, a beam's
+  /// bottom bar is anchored at both ends.
+  ///
+  /// They are counts on the row rather than a rule in the quantity code because
+  /// only the builder knows: a slab's mesh is lapped at the panel edge and a
+  /// footing's bars are anchored at the face, and no reading of the role text
+  /// can tell those apart. Zero is the default and means the builder has not
+  /// stated it, which the bill reports as not computed rather than as no laps.
+  final int laps;
+  final int anchorages;
 
   bool get counted => cannotCount.isEmpty && count > 0 && diameterMm > 0;
 

@@ -325,6 +325,12 @@ ElementSchedule slabElementSchedule(
           },
           cutMm: r.cutMm,
           count: r.number,
+          // A panel's mesh is lapped where it meets the next panel. The bottom
+          // bars run the span and cross an edge at each end, so two laps; a top
+          // strip serves one support, so one. This is the lap the sheet's bill
+          // carries and the schedule's cut length does not: the cut is span plus
+          // the two 0.75 Ld embedments, which are anchorage, not lap.
+          laps: r.role.startsWith('bottom') ? 2 : 1,
           rule: '${r.rule} (${r.ruleSource})',
         ),
       if (verdict.failRow case final fail?) fail,
@@ -1071,6 +1077,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (!f.hasBandB || f.bandEdgeBarsB > 0)
         BarScheduleRow(
           mark: '${f.code}-B',
+          anchorages: 2,
           role: f.hasBandB
               ? 'bottom, B direction, outside the band'
               : 'bottom, B direction',
@@ -1088,6 +1095,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
         ),
       BarScheduleRow(
         mark: '${f.code}-L',
+        anchorages: 2,
         role: f.hasBandL
             ? 'bottom, L direction, outside the band'
             : 'bottom, L direction',
@@ -1108,6 +1116,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (f.hasBandB)
         BarScheduleRow(
           mark: '${f.code}-Bm',
+          anchorages: 2,
           role: 'central band, B direction',
           diameterMm: f.footingBarMm,
           spacingMm: f.bandSpacingBMm,
@@ -1135,6 +1144,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (f.hasBandL)
         BarScheduleRow(
           mark: '${f.code}-Lm',
+          anchorages: 2,
           role: 'central band, L direction',
           diameterMm: f.footingBarMm,
           spacingMm: f.bandSpacingLMm,
@@ -1540,6 +1550,8 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
                 count: r.count * n,
                 rule: r.rule,
                 gap: r.gap,
+                laps: r.laps,
+                anchorages: r.anchorages,
               ),
     ],
     notes: [
@@ -1645,6 +1657,8 @@ ElementSchedule oneWayPanelSchedule(
     rows.add(
       BarScheduleRow(
         mark: '${prefix}T1',
+        laps: 1,
+        anchorages: 2,
         role: 'top, over the supports',
         diameterMm: top.diameter,
         spacingMm: top.spacingMm,
@@ -1660,6 +1674,8 @@ ElementSchedule oneWayPanelSchedule(
     rows.add(
       BarScheduleRow.uncounted(
         mark: '${prefix}T1',
+        laps: 1,
+        anchorages: 2,
         role: 'top, over the supports',
         cannotCount:
             'the one-way engine gives no hogging steel for this panel, so there is no top '
@@ -1713,6 +1729,7 @@ ElementSchedule combinedFootingElementSchedule(
       d.barsLongitudinal > 0 && d.barSpacingMm > 0
           ? BarScheduleRow(
               mark: 'CF1-B',
+              anchorages: 2,
               role: 'bottom, along the length',
               diameterMm: i.bottomBarMm,
               spacingMm: d.barSpacingMm,
@@ -1725,6 +1742,7 @@ ElementSchedule combinedFootingElementSchedule(
             )
           : BarScheduleRow.uncounted(
               mark: 'CF1-B',
+              anchorages: 2,
               role: 'bottom, along the length',
               cannotCount:
                   'the engine produced no bottom bar count for this footing, so there is '
@@ -1733,6 +1751,7 @@ ElementSchedule combinedFootingElementSchedule(
       d.barsTop > 0 && d.barSpacingTopMm > 0
           ? BarScheduleRow(
               mark: 'CF1-T',
+              anchorages: 2,
               role: 'top, along the length',
               diameterMm: i.topBarMm,
               spacingMm: d.barSpacingTopMm,
@@ -1745,6 +1764,7 @@ ElementSchedule combinedFootingElementSchedule(
             )
           : BarScheduleRow.uncounted(
               mark: 'CF1-T',
+              anchorages: 2,
               role: 'top, along the length',
               cannotCount:
                   'the engine produced no top bar count for this footing, so there is no '
@@ -1797,6 +1817,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
       if (perFace == null || perFace <= 0)
         BarScheduleRow.uncounted(
           mark: '$id-V',
+          laps: 1,
           role: 'vertical, each face',
           gap: GapKind.noBarCall,
           cannotCount: tr(
@@ -1816,6 +1837,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
           return [
             BarScheduleRow(
               mark: '$id-V',
+              laps: 1,
               role: 'vertical, each face',
               diameterMm: pick.diaMm,
               spacingMm: pick.spacingMm,
