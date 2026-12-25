@@ -101,4 +101,43 @@ void main() {
     // And the support it carried stays with it.
     expect(moved.nodes[1].support, SupportKind.roller);
   });
+
+  test('a drawing survives being written to the project and read back', () {
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.fixed)
+        .addNode(6, 0, support: SupportKind.roller)
+        .connect(0, 1)
+        .addLoad(
+          const UniformLoad(member: 0, fromM: 0, toM: 6, kNPerM: 10),
+        )
+        .addLoad(
+          const TriangularLoad(
+            member: 0,
+            fromM: 0,
+            toM: 3,
+            kNPerMStart: 0,
+            kNPerMEnd: 6,
+          ),
+        );
+    final back = LineDraft.fromJson(draft.toJson());
+    expect(back.nodes.length, 2);
+    expect(back.nodes[0].support, SupportKind.fixed);
+    expect(back.nodes[1].support, SupportKind.roller);
+    expect(back.members.length, 1);
+    expect(back.loads.length, 2);
+    expect(back.loads[0], isA<UniformLoad>());
+    expect((back.loads[0] as UniformLoad).kNPerM, closeTo(10, 1e-9));
+    expect(back.loads[1], isA<TriangularLoad>());
+    expect((back.loads[1] as TriangularLoad).kNPerMEnd, closeTo(6, 1e-9));
+    // And the same model comes out of it.
+    expect(
+      back.model.memberLength(0),
+      closeTo(draft.model.memberLength(0), 1e-9),
+    );
+  });
+
+  test('a stored value that is not a drawing reads as an empty one', () {
+    expect(LineDraft.fromJson(null).isEmpty, isTrue);
+    expect(LineDraft.fromJson({'nodes': 'nope'}).isEmpty, isTrue);
+  });
 }

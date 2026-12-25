@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'analysis/free_shape.dart';
+import 'app_state.dart';
 import 'analysis/line_shapes.dart';
 import 'analysis/line_envelope.dart';
 import 'analysis/line_solver.dart';
@@ -27,7 +28,17 @@ class FreeLineScreen extends StatefulWidget {
 }
 
 class _FreeLineScreenState extends State<FreeLineScreen> {
-  late LineDraft _draft = widget.initial ?? const LineDraft();
+  late LineDraft _draft =
+      widget.initial ?? LineDraft.fromJson(AppState.instance.project?.value('line', 'draft'));
+
+  /// The drawing belongs to the project: a line drawn once is drawn again
+  /// tomorrow, and a drawing that is lost when the screen closes is a drawing
+  /// nobody draws twice.
+  void _save() {
+    final p = AppState.instance.project;
+    if (p == null) return;
+    AppState.instance.touch('line', 'draft', _draft.toJson());
+  }
   int? _selected;
   int? _loadMember;
   double _loadAtM = 3;
@@ -61,7 +72,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
         size,
       );
       if ((p - local).distance < 22) {
-        setState(() {
+        _edit(() {
+      
           if (_selected == null) {
             _selected = i;
           } else if (_selected == i) {
@@ -75,16 +87,24 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
         return;
       }
     }
-    setState(() {
+    _edit(() {
+      
       _draft = _draft.addNode(w.dx, w.dy);
       _selected = _draft.nodes.length - 1;
     });
   }
 
+  /// Every edit goes through here, so nothing is drawn that is not stored.
+  void _edit(void Function() change) {
+    setState(change);
+    _save();
+  }
+
   void _cycleSupport() {
     final i = _selected;
     if (i == null) return;
-    setState(() {
+    _edit(() {
+      
       final now = _draft.nodes[i].support;
       _draft = _draft.withSupport(
         i,
@@ -103,7 +123,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     if (m == null || m >= _draft.members.length) return;
     final l = _draft.model.memberLength(m);
     final at = _loadAtM.clamp(0.0, l);
-    setState(() {
+    _edit(() {
+      
       _draft = _draft.clearLoads().addLoad(switch (_loadKind) {
         LoadKind.point => PointLoad(member: m, atM: at, kN: _loadKN),
         LoadKind.uniform => UniformLoad(
@@ -183,7 +204,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                         size,
                       );
                       if ((p - d.localPosition).distance < 22) {
-                        setState(() {
+                        _edit(() {
+      
                           _dragNode = i;
                           _selected = i;
                         });
@@ -195,7 +217,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                     final i = _dragNode;
                     if (i == null) return;
                     final w = _toWorld(d.localPosition, size);
-                    setState(() {
+                    _edit(() {
+      
                       _draft = _draft.moveNode(
                         i,
                         w.dx.clamp(0.0, _worldM),
@@ -235,7 +258,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                 _addLoad();
               }),
             _button('free-load', tr('Put the load on the last member'), () {
-              setState(() {
+              _edit(() {
+      
                 _loadMember = _draft.members.isEmpty
                     ? null
                     : _draft.members.length - 1;
@@ -255,7 +279,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                   setState(() => _confirmDelete = true);
                   return;
                 }
-                setState(() {
+                _edit(() {
+      
                   if (_draft.members.isNotEmpty) {
                     _draft = _draft.removeMember(_draft.members.length - 1);
                     _loadMember = _draft.members.isEmpty
@@ -267,7 +292,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
               },
             ),
             _button('free-clear', tr('Clear'), () {
-              setState(() {
+              _edit(() {
+      
                 _draft = const LineDraft();
                 _selected = null;
                 _loadMember = null;

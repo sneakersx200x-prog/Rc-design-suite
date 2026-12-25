@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/analysis/free_shape.dart';
 import 'package:astruct/analysis/line_solver.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/free_line_screen.dart';
+import 'package:astruct/project_store.dart';
 
 Future<void> _loadFonts() async {
   for (final f in [
@@ -124,5 +126,34 @@ void main() {
     await tester.tap(del);
     await tester.pumpAndSettle();
     expect(find.textContaining('no members are drawn yet'), findsOneWidget);
+  });
+
+  testWidgets('a drawing is stored in the project and opens again', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    AppState.instance.project = Project(name: 'line test');
+
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.pin)
+        .addNode(6, 0, support: SupportKind.roller)
+        .connect(0, 1);
+    await tester.pumpWidget(MaterialApp(home: FreeLineScreen(initial: draft)));
+    await tester.pumpAndSettle();
+    // An edit is what writes it: the load goes on the member.
+    await tester.tap(find.byKey(const ValueKey('free-load')));
+    await tester.pumpAndSettle();
+    expect(AppState.instance.project!.value('line', 'draft'), isNotNull);
+
+    // A fresh screen, opened with nothing handed to it, reads the same drawing
+    // back out of the project.
+    await tester.pumpWidget(const MaterialApp(home: FreeLineScreen()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 nodes'), findsOneWidget);
+    expect(find.textContaining('no nodes are drawn yet'), findsNothing);
+    AppState.instance.project = null;
+    // The store schedules its save: a pending timer outlives the widget tree
+    // and the test binding refuses to finish with one.
+    AppState.instance.store.dispose();
   });
 }

@@ -96,6 +96,115 @@ class LineDraft {
     loads: loads,
   );
 
+
+  /// The drawing as the project stores it: plain maps and lists, so it survives
+  /// a save and reads back without a codec of its own.
+  Map<String, Object?> toJson() => {
+    'nodes': [
+      for (final n in nodes) {'x': n.x, 'y': n.y, 'support': n.support.name},
+    ],
+    'members': [
+      for (final m in members) {'i': m.i, 'j': m.j},
+    ],
+    'loads': [
+      for (final l in loads)
+        switch (l) {
+          PointLoad() => {
+            'kind': 'point',
+            'member': l.member,
+            'at': l.atM,
+            'kN': l.kN,
+          },
+          UniformLoad() => {
+            'kind': 'uniform',
+            'member': l.member,
+            'from': l.fromM,
+            'to': l.toM,
+            'kNPerM': l.kNPerM,
+          },
+          TriangularLoad() => {
+            'kind': 'triangle',
+            'member': l.member,
+            'from': l.fromM,
+            'to': l.toM,
+            'q0': l.kNPerMStart,
+            'q1': l.kNPerMEnd,
+          },
+          PointMoment() => {
+            'kind': 'moment',
+            'member': l.member,
+            'at': l.atM,
+            'kNm': l.kNm,
+          },
+        },
+    ],
+    'path': path,
+  };
+
+  /// A drawing read back from the project, or an empty draft when the stored
+  /// value is not a drawing this build understands.
+  static LineDraft fromJson(Object? json) {
+    if (json is! Map) return const LineDraft();
+    double d(Object? v) => v is num ? v.toDouble() : 0;
+    List<dynamic> listOf(Object? v) => v is List ? v : const [];
+    final nodes = <LineNode>[
+      for (final n in listOf(json['nodes']))
+        if (n is Map)
+          LineNode(
+            x: d(n['x']),
+            y: d(n['y']),
+            support: SupportKind.values.firstWhere(
+              (k) => k.name == n['support'],
+              orElse: () => SupportKind.free,
+            ),
+          ),
+    ];
+    final members = <LineMember>[
+      for (final m in listOf(json['members']))
+        if (m is Map) LineMember(i: (m['i'] as num).toInt(), j: (m['j'] as num).toInt()),
+    ];
+    final loads = <MemberLoad>[];
+    for (final l in listOf(json['loads'])) {
+      if (l is! Map) continue;
+      final load = switch (l['kind']) {
+        'point' => PointLoad(
+          member: (l['member'] as num).toInt(),
+          atM: d(l['at']),
+          kN: d(l['kN']),
+        ),
+        'uniform' => UniformLoad(
+          member: (l['member'] as num).toInt(),
+          fromM: d(l['from']),
+          toM: d(l['to']),
+          kNPerM: d(l['kNPerM']),
+        ),
+        'triangle' => TriangularLoad(
+          member: (l['member'] as num).toInt(),
+          fromM: d(l['from']),
+          toM: d(l['to']),
+          kNPerMStart: d(l['q0']),
+          kNPerMEnd: d(l['q1']),
+        ),
+        'moment' => PointMoment(
+          member: (l['member'] as num).toInt(),
+          atM: d(l['at']),
+          kNm: d(l['kNm']),
+        ),
+        _ => null,
+      };
+      if (load != null) loads.add(load);
+    }
+    return LineDraft(
+      nodes: nodes,
+      members: members,
+      loads: loads,
+      path: [
+        for (final i in listOf(json['path']))
+          if (i is num) i.toInt(),
+      ],
+    );
+  }
+
   /// Why this drawing cannot be solved yet, or null when it can.
   ///
   /// Said before the solve, because the answer to "no members" is not the
