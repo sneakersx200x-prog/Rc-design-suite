@@ -13,7 +13,10 @@ Rule: a behaviour note is history unless it carries a date. A note about what
 the CODE says (a clause, a page, a printed number) needs no date -- the code on
 paper does not change.
 
-Exit 1 when a behaviour note has no date/commit marker.
+Exit 1 when a behaviour note has no date/commit marker, or when the count is
+above the baseline recorded on the command line. The baseline may only go down:
+the same shape as a translation budget. Dating the notes is a review, one
+chapter at a time; the guard's job is to stop the 123rd appearing.
 """
 import re
 import sys
@@ -49,6 +52,12 @@ def notes(path: Path):
         i = k
 
 def main() -> int:
+    baseline = None
+    for i, arg in enumerate(sys.argv):
+        if arg == "--baseline" and i + 1 < len(sys.argv):
+            baseline = int(sys.argv[i + 1])
+        elif arg.startswith("--baseline="):
+            baseline = int(arg.split("=", 1)[1])
     root = Path(__file__).resolve().parent.parent / "apps" / "mobile_app" / "lib"
     bad = []
     for path in sorted(root.glob("*_guide.dart")):
@@ -58,7 +67,17 @@ def main() -> int:
     for name, line, head in bad:
         print(f"{name}:{line}: behaviour note with no date -- {head}...")
     print(f"\n{len(bad)} behaviour note(s) with no date.")
-    return 1 if bad else 0
+    if baseline is None:
+        return 1 if bad else 0
+    if len(bad) > baseline:
+        print(f"baseline is {baseline}: {len(bad) - baseline} new note(s) describe "
+              f"behaviour with no date. Date the note or make it a fact about the "
+              f"printed code, not about the app.")
+        return 1
+    if len(bad) < baseline:
+        print(f"below the baseline of {baseline}: lower it to {len(bad)} in "
+              f".github/workflows/analyze.yml so the gain is kept.")
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -185,6 +185,15 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: python3 tools/check_guides_in_sync.py
 
+      # A note that describes what the app does is history unless it carries the
+      # date it was true: read as current state it tells the reader the app is
+      # wrong when it is not, which is how beam_guide.dart:367 said the footings
+      # were anchored on 2x12phi after the engine had moved to L_d. The baseline
+      # may only go down - each note is dated when its chapter's work touches it.
+      - name: a behaviour note carries the date it was true
+        working-directory: ${{ github.workspace }}
+        run: python3 tools/check_note_dates.py --baseline 122
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
