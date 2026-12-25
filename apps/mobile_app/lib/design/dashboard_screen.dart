@@ -8,6 +8,7 @@ import '../app_route.dart';
 import 'app_bottom_bar.dart';
 import 'module_drawer.dart';
 import 'modules_page.dart';
+import '../materials/project_materials.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
 
@@ -62,6 +63,7 @@ class DashboardScreen extends StatefulWidget {
     required this.depthM,
     required this.steelByElement,
     required this.concreteByElement,
+    required this.materials,
   });
 
   final double concreteM3;
@@ -84,6 +86,11 @@ class DashboardScreen extends StatefulWidget {
   /// has been scheduled yet: the donut then says so instead of drawing a ring.
   final Map<String, double> steelByElement;
   final Map<String, double> concreteByElement;
+
+  /// Cement, sand, gravel and bricks, from the project's own inputs and the
+  /// sheet's own arithmetic. When an input is missing the card names it instead
+  /// of printing a zero that was never computed.
+  final ProjectMaterials materials;
 
   /// The dashboard is the app's home screen. The flag stays as an escape
   /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
@@ -137,6 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final depthM = widget.depthM;
     final steelByElement = widget.steelByElement;
     final concreteByElement = widget.concreteByElement;
+    final materials = widget.materials;
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
       // The six cards his page carries, in its order. Four of them have no
@@ -167,45 +175,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
         unit: 'kg',
         note: note,
       ),
-      MaterialCard(
+      _materialCard(
+        context,
         name: 'Cement',
-        colour: MaterialTokens.steel,
+        colour: MaterialTokens.cement,
         icon: Icons.inventory_2_outlined,
-        value: null,
-        parts: const [],
-        secondary: null,
-        unit: 'bags',
-        note: 'not computed',
+        value: materials.takeoff?.cementTotalT,
+        unit: 't',
+        secondary: materials.takeoff == null
+            ? null
+            : '${materials.takeoff!.cementBags.toStringAsFixed(0)} bags of 50 kg',
+        reason: materials.missingReason,
       ),
-      MaterialCard(
+      _materialCard(
+        context,
         name: 'Sand',
-        colour: MaterialTokens.concrete,
-        icon: Icons.grain,
-        value: null,
-        parts: const [],
-        secondary: null,
+        colour: MaterialTokens.aggregate,
+        icon: Icons.grain_outlined,
+        value: materials.takeoff?.sandTotalM3,
         unit: 'm³',
-        note: 'not computed',
+        reason: materials.missingReason,
       ),
-      MaterialCard(
+      _materialCard(
+        context,
         name: 'Gravel / dolomite',
-        colour: MaterialTokens.concrete,
+        colour: MaterialTokens.aggregate,
         icon: Icons.landscape_outlined,
-        value: null,
-        parts: const [],
-        secondary: null,
+        value: materials.takeoff?.gravelM3,
         unit: 'm³',
-        note: 'not computed',
+        reason: materials.missingReason,
       ),
-      MaterialCard(
+      _materialCard(
+        context,
         name: 'Bricks',
         colour: MaterialTokens.formwork,
         icon: Icons.grid_view_outlined,
-        value: null,
-        parts: const [],
-        secondary: null,
+        value: materials.takeoff?.bricksTotal,
         unit: 'pcs',
-        note: 'not computed',
+        reason: materials.missingReason,
       ),
     ];
     final sorted = [...checks]
@@ -1109,3 +1116,29 @@ class _DonutPainter extends CustomPainter {
   bool shouldRepaint(_DonutPainter old) =>
       old.values != values || old.colour != colour || old.track != track;
 }
+
+/// One material card, with the state the page must show instead of a zero.
+///
+/// A number nobody computed prints the design's dash and the input that is
+/// missing, named: "not computed" on its own tells him nothing he can act on.
+/// The colour and the unit come from the design's tokens and from the engine,
+/// so cement is the cement colour and carries tonnes with the bag count under
+/// it, not a bag count alone.
+Widget _materialCard(
+  BuildContext context, {
+  required String name,
+  required Color colour,
+  required IconData icon,
+  required double? value,
+  required String unit,
+  String? secondary,
+  String? reason,
+}) => MaterialCard(
+  name: name,
+  colour: colour,
+  icon: icon,
+  value: value,
+  unit: unit,
+  secondary: secondary,
+  note: value == null ? (reason ?? 'needs an input') : null,
+);

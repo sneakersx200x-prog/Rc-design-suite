@@ -8,6 +8,7 @@ import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
 import 'design/dashboard_screen.dart';
 import 'design/module_state.dart';
+import 'materials/project_materials.dart';
 import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
 import 'building_model.dart';
@@ -238,6 +239,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                   depthM: _dashModel().ySpans.fold<double>(0, (a, s) => a + s),
                   steelByElement: _dashSteelByElement(),
                   concreteByElement: _dashConcreteByElement(),
+                  materials: _dashMaterials(),
                 )
               : KeyedSubtree(
                   key: ValueKey('${AppState.instance.language}-${mode}'),
@@ -338,6 +340,31 @@ class _BuildFailure extends StatelessWidget {
 // numbers the app's own screens print. Removed when the dashboard replaces the
 // home screen and takes its project from AppState directly.
 double _dashConcrete() => _dashDesign().fold(0.0, (a, r) => a + r.concreteM3);
+
+/// Cement, sand, gravel and bricks for the building on screen.
+///
+/// The volumes are the sheet's own: D17 is the RC concrete plus the pile cap
+/// with the 3 % waste, and the plaster area includes two sides of every beam
+/// above the slab. The pile cap is zero here because this building has none;
+/// the perimeter, the floor area and the beam length all come from the grid,
+/// not from typed numbers.
+ProjectMaterials _dashMaterials() {
+  final m = _dashModel();
+  final w = m.xSpans.fold<double>(0, (a, s) => a + s);
+  final d = m.ySpans.fold<double>(0, (a, s) => a + s);
+  final beamLength = (m.ySpans.length + 1) * w + (m.xSpans.length + 1) * d;
+  final soffit =
+      2 * (m.beamDepthM - m.slabThicknessM) * beamLength * m.floors;
+  return projectMaterialsFor(
+    project: AppState.instance.store.active,
+    rcConcreteM3: _dashConcrete(),
+    pileCapM3: 0,
+    perimeterM: 2 * (w + d),
+    planAreaM2: w * d,
+    floors: m.floors,
+    beamSoffitAreaM2: soffit,
+  );
+}
 double _dashSteel() => _dashDesign().fold(0.0, (a, r) => a + r.kgTotal);
 double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
 int _dashFootings() => _dashDesign().length;

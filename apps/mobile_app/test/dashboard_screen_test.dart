@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/dashboard_screen.dart';
+import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/design/tokens.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
@@ -53,6 +54,7 @@ void main() {
             depthM: 6,
             steelByElement: const {'Footing': 1875.7},
             concreteByElement: const {'Footing': 41.3},
+            materials: _sheetMaterials(),
           ),
         ),
       ),
@@ -80,3 +82,16 @@ void main() {
     expect(find.text('Reports'), findsWidgets);
   });
 }
+
+
+/// The material cards' numbers for this fixture: the building his workbook
+/// holds, so a recorded screen shows the sheet's figures rather than dashes.
+ProjectMaterials _sheetMaterials() => projectMaterialsFor(
+  project: null,
+  rcConcreteM3: 289.5,
+  pileCapM3: 62.7,
+  perimeterM: 54,
+  planAreaM2: 180,
+  floors: 5,
+  beamSoffitAreaM2: 432.2,
+);
