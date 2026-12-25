@@ -203,7 +203,14 @@ class ShopSheet {
   double get h => paper.heightMm * scale;
 
   /// The sheet as it prints: one unit is one millimetre of the drawing.
+  ///
+  /// 2.5 mm is a DXF text height, which is the height of its capitals: the
+  /// glyphs print 2.5 mm tall, not the em box. The dimension numbers get 3.0 mm
+  /// on top of that, because they are read at arm's length.
   double get textMm => 2.5 * scale;
+
+  /// The dimension numbers, 3.0 mm of capital height.
+  double get dimTextMm => 3.0 * scale;
 
   /// The sheet's small text, 1.8 mm on the printed A3. The schedule's columns
   /// are now pitched as fractions of the block, so raising this no longer
@@ -212,12 +219,12 @@ class ShopSheet {
   /// actually has (drawingAreaFor) rather than the empty one.
   double get smallMm => 2.5 * scale;
 
-  double get margin => 7.0 * scale;
-  double get marginLeft => 28.0 * scale;
+  double get margin => 5.0 * scale;
+  double get marginLeft => 20.0 * scale;
 
   /// The notes column down the right-hand edge: a defined zone, not a strip at
   /// the foot. The notes are numbered downward from its top.
-  double get notesW => 88.0 * scale;
+  double get notesW => 76.0 * scale;
   double get titleW => 180.0 * scale;
   double get titleH => 40.0 * scale;
 
@@ -253,11 +260,15 @@ class ShopSheet {
   double tableStripH(int barCount) {
     final blocks = blocksFor(barCount);
     final perBlock = (barCount / blocks).ceil();
-    final rowH = smallMm * (notToScale ? 1.25 : 1.6);
+    // 1.85 and 2.1: a row must hold a 2.5 mm capital with air above and below
+    // it, not merely the em box the old renderer drew.
+    final rowH = smallMm * (notToScale ? 1.85 : 2.1);
     // The panel is its content: the header block above the first row, one row
     // per mark, the rule and the subtotal under them. Anything positioned by a
     // multiple of the text size breaks the next time a row height changes.
-    final needed = smallMm * 5.4 + perBlock * rowH;
+    // +1 row: the total sits under the last mark, and a strip measured without
+    // it leaves the total line below the sheet's bottom margin.
+    final needed = smallMm * 5.4 + (perBlock + 1) * rowH;
     final cap = h * (notToScale ? 0.78 : 0.30);
     return needed > cap ? cap : needed;
   }
@@ -410,7 +421,9 @@ class ShopSheet {
     // stretched across an A3 puts a hand's width between SPACING and LENGTH,
     // and a table read across a gap is a table read twice.
     final blockW = width / blocks;
-    final rowH = smallMm * (notToScale ? 1.25 : 1.6);
+    // 1.85 and 2.1: a row must hold a 2.5 mm capital with air above and below
+    // it, not merely the em box the old renderer drew.
+    final rowH = smallMm * (notToScale ? 1.85 : 2.1);
 
     // The rows read across the sheet in blocks: the first block is the first
     // group of marks, the next beside it, each with its own heading and its own
@@ -764,17 +777,20 @@ void drawTitleBlock(
     final cx = x + width * from;
     final cw = width * (to - from);
     final top = y + height - bandH * (band - 1);
+    // The label sits under the band's top line and the value on the band's
+    // floor. A DXF height is a capital height, so a 2.5 mm word needs about
+    // 3.3 mm of line: at the old offsets the value hung into the band below.
     doc.text(
       label,
       x: cx + t * 0.6,
-      y: top - t * 0.85,
+      y: top - t * 0.35,
       heightMm: t,
       layer: DxfLayers.title,
     );
     doc.text(
       value,
       x: cx + t * 0.6,
-      y: top - bandH + t * 0.8,
+      y: top - bandH + t * 0.45,
       heightMm: size ?? t,
       layer: DxfLayers.title,
     );

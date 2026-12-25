@@ -388,7 +388,7 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       axis: DxfDimAxis.x,
       lineAtMm: py(-2600),
       layer: DxfLayers.dims,
-      textHeightMm: sheet.smallMm,
+      textHeightMm: sheet.dimTextMm,
       arrowMm: sheet.smallMm * 0.35,
       // The printed number is the building's own millimetres, read from the
       // model before any scaling: a dimension that measures the drawing
@@ -403,7 +403,7 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       axis: DxfDimAxis.y,
       lineAtMm: px(-3600),
       layer: DxfLayers.dims,
-      textHeightMm: sheet.smallMm,
+      textHeightMm: sheet.dimTextMm,
       arrowMm: sheet.smallMm * 0.35,
       textOverride: (model.ySpans[j] * 1000).round().toString(),
     );
@@ -1919,19 +1919,26 @@ DxfDocument columnStoreySheet({
         ? 0.0
         : minSide / math.max(g.bMm, g.hMm);
     doc.text(
-      'MAIN $mainText   LINKS $linkText   '
-      '${_lapZoneText(fcu, fy, g.barDiaMm, bentHooks: bentHooks)}',
+      'MAIN $mainText   LINKS $linkText',
       x: groupX,
-      y: groupY + sheet.smallMm * 2.6,
+      y: groupY + sheet.smallMm * 4.4,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
     doc.text(
-      'SECTION least side ${minSide.toStringAsFixed(0)} >= 300 (6-8-2-2-3-a) '
-      '${minSide >= 300 ? 'OK' : 'REVIEW'}   ratio '
-      '${ratio.toStringAsFixed(2)} >= 0.40 ${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
+      _lapZoneText(fcu, fy, g.barDiaMm, bentHooks: bentHooks),
       x: groupX,
       y: groupY + sheet.smallMm * 1.0,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+    // The section checks, under the section they are about, and short: a line
+    // that runs past its cell is read in the next cell.
+    doc.text(
+      '${minSide.toStringAsFixed(0)} >= 300 ${minSide >= 300 ? 'OK' : 'REVIEW'}'
+      '   ${ratio.toStringAsFixed(2)} >= 0.40 ${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
+      x: groupX + half,
+      y: groupY + sheet.smallMm * 4.4,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
