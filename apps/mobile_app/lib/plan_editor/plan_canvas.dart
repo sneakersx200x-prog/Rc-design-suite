@@ -309,6 +309,7 @@ class PlanPainter extends CustomPainter {
     this.snap,
     this.selectedId,
     this.showGrid = true,
+    this.thumbnail = false,
     this.hidden = const <PlanLayer>{},
   });
 
@@ -325,6 +326,9 @@ class PlanPainter extends CustomPainter {
   final String? selectedId;
   final bool showGrid;
 
+  /// A read-only preview draws the same geometry without editor chrome.
+  final bool thumbnail;
+
   /// The layers switched off. An element on a hidden layer is not drawn, and
   /// nothing on it can be tapped: a layer that hides a wall but still answers
   /// for it is a layer that loses things.
@@ -337,11 +341,12 @@ class PlanPainter extends CustomPainter {
     // line on it is drawn to be read against black.
     canvas.drawRect(Offset.zero & size, Paint()..color = palette.ground);
     if (showGrid) _grid(canvas, size);
-    _axes(canvas, size);
+    if (!thumbnail) _axes(canvas, size);
     _beams(canvas);
     _walls(canvas);
     _columns(canvas);
     _openings(canvas);
+    if (thumbnail) return;
     _dimensions(canvas, size);
     _pending(canvas);
     _scaleBar(canvas, size);
@@ -1034,6 +1039,8 @@ class PlanPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant PlanPainter old) =>
       old.doc != doc ||
+      old.thumbnail != thumbnail ||
+      old.palette != palette ||
       old.viewport.pxPerM != viewport.pxPerM ||
       old.viewport.origin != viewport.origin ||
       old.cursor != cursor ||

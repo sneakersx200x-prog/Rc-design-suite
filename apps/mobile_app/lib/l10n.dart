@@ -3386,6 +3386,9 @@ const Map<String, String> _ar = {
   'The detail needs fcu and fy from the project':
       'التفصيلة محتاجة fcu و fy من المشروع',
   'Project data': 'بيانات المشروع',
+  'Project region': 'المنطقة',
+  'Open in 3D': 'افتح ثلاثي الأبعاد',
+  'No saved plan': 'لا يوجد مسقط محفوظ',
   'PROJECT DATA / EVERY NUMBER THE PROJECT HOLDS':
       'بيانات المشروع / كل رقم في المشروع',
   'the building the modules design': 'المبنى اللي الموديولات بتصممه',
