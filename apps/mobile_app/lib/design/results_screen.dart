@@ -14,6 +14,7 @@ import '../footing_engine.dart';
 import '../l10n.dart';
 import '../materials/cost_card.dart';
 import '../bar_schedule.dart' show ElementSchedule;
+import '../materials/material_inputs.dart';
 import '../materials/project_cost.dart';
 import '../materials/steel_schedule.dart';
 import '../report/export_button.dart';
@@ -175,17 +176,41 @@ class ResultsData {
     // page never shows two different totals for the same volume.
     final concM3 = board?.concreteM3 ?? 0;
 
+    // The deck's design-checks card, with the rows we can stand behind: a
+    // value, and a limit that comes from the code or from the project's own
+    // inputs. A check we cannot make is not a row - a row that only says it
+    // cannot be computed is noise on a results page.
     final checks = <BoardCheck>[];
-    for (final r in design) {
-      final u = r.utilisation;
-      final finite = u.isFinite;
+    final covers = coverInputsFromAppState();
+    final slabMm = m.slabThicknessM * 1000;
+    final slabLimit = covers.slabMinimumThicknessMm;
+    if (slabLimit > 0) {
       checks.add(
         BoardCheck(
-          label: r.code,
-          note: '${r.puKN.toStringAsFixed(0)} kN',
-          value: finite ? u.toStringAsFixed(2) : null,
-          maxLimit: finite ? '1.00' : null,
-          utilisation: finite ? u : null,
+          label: tr('Slab thickness'),
+          note: trf(
+            'fire period {0} h',
+            [covers.fireHours.toStringAsFixed(0)],
+          ),
+          value: '${slabMm.round()} mm',
+          minLimit: '${slabLimit.round()} mm',
+          // A minimum limit: the ratio is the limit over the value, so a
+          // value above its floor reads as passing.
+          utilisation: slabMm > 0 ? slabLimit / slabMm : null,
+        ),
+      );
+    }
+    final cementKgM3 = board?.mix?.cementKgM3;
+    final minCement =
+        MaterialInputs.of(AppState.instance.project).mix.minCementKgM3;
+    if (cementKgM3 != null && minCement > 0) {
+      checks.add(
+        BoardCheck(
+          label: tr('Cement in mix'),
+          note: tr('the project\'s own minimum'),
+          value: '${cementKgM3.round()} kg/m³',
+          minLimit: '${minCement.round()} kg/m³',
+          utilisation: cementKgM3 > 0 ? minCement / cementKgM3 : null,
         ),
       );
     }
