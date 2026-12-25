@@ -45,7 +45,6 @@ class FeedbackStore {
       _files ??= _given ?? await openFeedbackFiles();
 
   static const String _suffix = '.json';
-  static const String _shotSuffix = '.b64';
 
   /// Every report, newest first. A file that does not parse is skipped rather
   /// than thrown: one bad report must not hide the other twenty.
@@ -72,8 +71,10 @@ class FeedbackStore {
   Future<void> add(FeedbackEntry entry, {String? shotBase64}) async {
     final files = await _open();
     await files.write('${entry.id}$_suffix', jsonEncode(entry.toJson()));
-    if (shotBase64 != null) {
-      await files.write('${entry.id}$_shotSuffix', shotBase64);
+    // Written under the name the entry records, not a name made up here: the
+    // report says which file is its picture, and the two must not disagree.
+    if (shotBase64 != null && entry.shot != null) {
+      await files.write(entry.shot!, shotBase64);
     }
   }
 

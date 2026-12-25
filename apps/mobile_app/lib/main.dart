@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,8 @@ import 'building_model.dart';
 import 'design/home_premium.dart';
 import 'design/start_screen.dart';
 import 'app_route.dart';
+import 'feedback/app_log.dart';
+import 'feedback/feedback_capture.dart';
 import 'update/update_gate.dart';
 import 'app_identity.dart';
 
@@ -46,6 +49,17 @@ Future<void> main() async {
   // The project has to be on hand before the first screen builds, so a typed
   // value is never briefly replaced by a default on launch.
   await AppState.instance.ensureLoaded();
+  // The last errors, kept for the defect report: a phone in his hand cannot
+  // send a console log, so the app keeps one. Both hooks log and then hand the
+  // error on exactly as before - nothing here swallows a failure.
+  FlutterError.onError = (details) {
+    AppLog.add('flutter: ${details.exceptionAsString()}');
+    FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    AppLog.add('platform: $error');
+    return false;
+  };
   runApp(const RcDesignSuiteApp());
 }
 
@@ -198,10 +212,16 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
               ),
             );
             final scoped = palette.SheetScope(palette: inForce, child: tree);
-            if (!diag) return scoped;
+            // The boundary a defect report photographs: one, at the top, so
+            // every screen is capturable without any screen knowing about it.
+            final bounded = RepaintBoundary(
+              key: kAppBoundaryKey,
+              child: scoped,
+            );
+            if (!diag) return bounded;
             return Stack(
               children: [
-                scoped,
+                bounded,
                 Positioned(
                   top: 2,
                   left: 2,

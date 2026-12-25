@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
 import '../app_state.dart';
+import '../assistant/assistant_action.dart';
+import '../feedback/feedback_action.dart';
 import '../l10n.dart';
 import 'app_bottom_bar.dart';
 import 'element_status.dart';
@@ -163,7 +165,16 @@ class SheetScaffold extends StatelessWidget {
                                     'Not computed: the project has not set {0}.',
                                     [unsetInputs.join(', ')],
                                   )),
-                      actions: actions,
+                      // The two doors every sheet carries: the assistant,
+                      // which answers from the guides, and the flag, which
+                      // makes a report of the screen it is standing on. In the
+                      // chrome rather than on thirty screens, so a screen that
+                      // forgets them cannot exist.
+                      actions: [
+                        ...?actions,
+                        const AssistantAction(),
+                        FeedbackAction(screen: title, subtitle: subtitle),
+                      ],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
                     if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
