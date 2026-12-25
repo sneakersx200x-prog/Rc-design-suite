@@ -252,4 +252,111 @@ void main() {
     final doc = docOf(tester);
     expect(doc.columns, hasLength(4));
   });
+
+  /// A 12 x 8 m room, drawn as a wall is drawn: one line at a time.
+  PlanDoc room() => PlanDoc.empty
+      .addWall(const Offset(0, 0), const Offset(12, 0), thicknessM: 0.25)
+      .addWall(const Offset(12, 0), const Offset(12, 8), thicknessM: 0.25)
+      .addWall(const Offset(12, 8), const Offset(0, 8), thicknessM: 0.25)
+      .addWall(const Offset(0, 8), const Offset(0, 0), thicknessM: 0.25);
+
+  /// A corridor: taller than it is wide, so the sheet's height is what the fit
+  /// is up against. A room 12 wide is held by the width, and the shorter sheet
+  /// the 3D leaves does not change a fit the width already decided.
+  PlanDoc corridor() => PlanDoc.empty
+      .addWall(const Offset(0, 0), const Offset(8, 0), thicknessM: 0.25)
+      .addWall(const Offset(8, 0), const Offset(8, 20), thicknessM: 0.25)
+      .addWall(const Offset(8, 20), const Offset(0, 20), thicknessM: 0.25)
+      .addWall(const Offset(0, 20), const Offset(0, 0), thicknessM: 0.25);
+
+  const corridorCorners = [
+    Offset(0, 0),
+    Offset(8, 0),
+    Offset(8, 20),
+    Offset(0, 20),
+  ];
+
+  testWidgets('the 3D beside the sheet fits the drawing to the sheet it has', (
+    tester,
+  ) async {
+    // The 3D takes two fifths of the screen, so the sheet under it is shorter.
+    // A plan fitted to the full height is off the bottom of the shorter one:
+    // the drawing is fitted again, and whole, on the sheet it is now on.
+    await pumpEditor(tester, initial: corridor());
+    final sheetBefore = tester.getRect(find.byType(PlanCanvas));
+    final before = viewportOf(tester);
+
+    await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    // The fit is the frame after the layout: one more pump lands it.
+    await tester.pump();
+
+    final sheet = tester.getRect(find.byType(PlanCanvas));
+    final after = viewportOf(tester);
+    expect(sheet.height, lessThan(sheetBefore.height));
+    expect(after.pxPerM, lessThan(before.pxPerM));
+    for (final m in corridorCorners) {
+      final s = sheet.topLeft + after.toScreen(m);
+      expect(
+        sheet.contains(s),
+        isTrue,
+        reason: 'the corner $m is off the sheet',
+      );
+    }
+  });
+
+  testWidgets('a view he set is his: a resize does not take it back', (
+    tester,
+  ) async {
+    await pumpEditor(tester, initial: room());
+    final sheet = tester.getRect(find.byType(PlanCanvas));
+
+    // A finger drag pans the sheet, the way a hand does it.
+    final drag = await tester.startGesture(sheet.center);
+    await drag.moveBy(const Offset(0, -60));
+    await tester.pump();
+    await drag.up();
+    await tester.pump();
+    final moved = viewportOf(tester);
+    expect(
+      moved.origin,
+      isNot(equals(PlanViewport.fit(room().bounds!, sheet.size).origin)),
+    );
+
+    await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.pump();
+
+    expect(viewportOf(tester).pxPerM, closeTo(moved.pxPerM, 1e-9));
+    expect(viewportOf(tester).origin, moved.origin);
+  });
+
+  testWidgets(
+    'Fit hands the view back to the screen, and the next resize fits',
+    (tester) async {
+      await pumpEditor(tester, initial: corridor());
+      final sheet = tester.getRect(find.byType(PlanCanvas));
+      final drag = await tester.startGesture(sheet.center);
+      await drag.moveBy(const Offset(30, -40));
+      await tester.pump();
+      await drag.up();
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.fullscreen));
+      await tester.pump();
+      final fitted = viewportOf(tester);
+      final middle = sheet.topLeft + fitted.toScreen(const Offset(4, 10));
+      expect(middle.dx, closeTo(sheet.center.dx, 1));
+      expect(middle.dy, closeTo(sheet.center.dy, 1));
+
+      // Fit said the screen may choose again, so the 3D opening fits once more.
+      await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pump();
+      expect(viewportOf(tester).pxPerM, lessThan(fitted.pxPerM));
+    },
+  );
 }

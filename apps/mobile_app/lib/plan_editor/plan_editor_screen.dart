@@ -70,7 +70,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   String? _note;
   final Set<PlanLayer> _hidden = <PlanLayer>{};
   final Set<PlanLayer> _locked = <PlanLayer>{};
-  bool _fitted = false;
+
+  /// Whether his hand has set the view.
+  ///
+  /// The screen fits the drawing to the sheet while the view is still the
+  /// screen's to choose, and it keeps doing that when the sheet changes size:
+  /// the 3D going on beside it takes half the height, and a plan fitted to the
+  /// full height is off the bottom of the half. But once he has panned, pinched
+  /// or zoomed, the view is his. A layout change then leaves it alone - taking
+  /// his zoom away the moment the sheet is resized is the screen undoing his
+  /// hand. Fit puts it back in the screen's hands, which is what Fit means.
+  bool _viewIsHis = false;
 
   /// Whether the 3D of the drawing is on the sheet beside it.
   ///
@@ -494,6 +504,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   void _zoom(double factor) {
     if (_canvasSize.isEmpty) return;
     setState(() {
+      _viewIsHis = true;
       _viewport = _viewport.withScale(
         _viewport.pxPerM * factor,
         _canvasSize.center(Offset.zero),
@@ -504,19 +515,43 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   void _fit() {
     if (_canvasSize.isEmpty) return;
     final b = _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
-    setState(() => _viewport = PlanViewport.fit(b, _canvasSize));
-    _fitted = true;
+    setState(() {
+      _viewport = PlanViewport.fit(b, _canvasSize);
+      _viewIsHis = false;
+    });
+  }
+
+  /// His fingers moved the view: a pinch, a two-finger pan or the wheel.
+  void _onViewport(PlanViewport v) {
+    if (v.pxPerM == _viewport.pxPerM && v.origin == _viewport.origin) return;
+    setState(() {
+      _viewport = v;
+      _viewIsHis = true;
+    });
   }
 
   void _onSize(Size s) {
     if (s == _canvasSize) return;
+    final was = _canvasSize;
     _canvasSize = s;
-    if (!_fitted && s.width > 0) {
-      _fitted = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _fit();
-      });
-    }
+    // A view he set is his: a resize is not a reason to throw it away.
+    if (s.width <= 0 || _viewIsHis) return;
+    // The sheet changed size under a view the screen still owns, so the
+    // drawing is fitted again on the sheet it is now on - but only when the
+    // sheet really changed. The note bar under the drawing comes and goes by a
+    // dozen pixels, and a plan that jumps every time a note appears is a plan
+    // that cannot be drawn on: a change too small to change the fit is not a
+    // change.
+    final b = _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
+    final next = PlanViewport.fit(b, s);
+    final before = was.isEmpty ? null : PlanViewport.fit(b, was);
+    final moved =
+        before == null ||
+        ((next.pxPerM - before.pxPerM).abs() / before.pxPerM) > 0.05;
+    if (!moved) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fit();
+    });
   }
 
   @override
@@ -1043,7 +1078,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 selectedId: _selectedId,
                 wallThicknessM: _wallThicknessM,
                 columnSizeM: _columnSizeM,
-                onViewport: (v) => setState(() => _viewport = v),
+                onViewport: _onViewport,
                 onCursor: _onCursor,
                 onPlace: _onPlace,
                 onSize: _onSize,
