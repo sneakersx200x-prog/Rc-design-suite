@@ -2992,6 +2992,7 @@ const Map<String, String> _ar = {
   'Concrete structures design': 'تصميم المنشآت الخرسانية',
   'Start a design': 'ابدأ تصميم',
   'The arithmetic is inside the app': 'الحسابات جوه البرنامج',
+  'Ask the assistant': 'اسأل المساعد',
   'Founding depth m': 'عمق التأسيس m',
   'Df': 'Df',
   'the founding depth from the drawings': 'عمق التأسيس من الرسومات',
