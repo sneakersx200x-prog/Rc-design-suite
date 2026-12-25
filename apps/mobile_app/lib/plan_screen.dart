@@ -340,7 +340,7 @@ class PlanScreenState extends State<PlanScreen> {
       title: 'Model',
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
       stateWord: trf('{0} COLUMNS', ['${cols.length}']),
-      stateColor: MColors.selection,
+      stateColor: context.palette.muted,
       tabs: const ['PLAN', 'ELEMENTS', '3D'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -902,7 +902,7 @@ class PlanScreenState extends State<PlanScreen> {
       // here and not on a screen of its own, because the grid it hands back is
       // this model's grid and this is the model.
       Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: TextButton(
           onPressed: _suggestGrid,
           child: Text(
@@ -1260,7 +1260,7 @@ class _ElementRow extends StatelessWidget {
               SizedBox(
                 width: 44,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 6),
+                  padding: const EdgeInsetsDirectional.only(start: 6),
                   child: Text(
                     unit,
                     style: MTypeSheet.of(context).unit.copyWith(
@@ -1414,6 +1414,8 @@ class _ColumnRow extends StatelessWidget {
                 width: 44,
                 child: Text(
                   c.id,
+                  key: ValueKey('plan-column-id-${c.id}'),
+                  textDirection: TextDirection.ltr,
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -1424,7 +1426,7 @@ class _ColumnRow extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  '${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
+                  '${tr(c.kind)}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
                   style: MTypeSheet.of(context).item.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -1434,6 +1436,8 @@ class _ColumnRow extends StatelessWidget {
               ),
               Text(
                 base.toStringAsFixed(1),
+                key: ValueKey('plan-column-base-${c.id}'),
+                textDirection: TextDirection.ltr,
                 style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -1443,7 +1447,7 @@ class _ColumnRow extends StatelessWidget {
               SizedBox(
                 width: 40,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 6),
+                  padding: const EdgeInsetsDirectional.only(start: 6),
                   child: Text(
                     tr('kN'),
                     style: MTypeSheet.of(context).unit.copyWith(
@@ -1457,7 +1461,11 @@ class _ColumnRow extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
+            trf('{0} floors × {1} kN, so {2} kN at the base', [
+              '$floors',
+              perFloor.toStringAsFixed(1),
+              base.toStringAsFixed(1),
+            ]),
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],

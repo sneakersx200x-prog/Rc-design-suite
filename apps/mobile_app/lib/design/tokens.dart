@@ -11,6 +11,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'dashboard_palette.dart';
 import 'system/tokens.dart';
 
 class MColors {
@@ -314,7 +315,7 @@ class SheetPalette {
     success: pass,
     warning: review,
     error: fail,
-    info: brand,
+    info: diagramMoment,
     brightness: brightness,
   );
 
@@ -335,62 +336,57 @@ class SheetPalette {
   static const Color rebarInk = Color(0xFF9FE0F0);
   static const Color rebarOnPaperInk = Color(0xFF2C8CA6);
 
-  /// The dark sheet, in the palette of his own design (branch
-  /// design/his-dashboard): the original grounds and spectrum are unchanged.
-  /// Secondary ink and rules use cool blue instead of neutral grey, while
-  /// drawings keep their own layer colours.
+  /// Content chrome uses the neutral colour sheet. The CAD canvas keeps its
+  /// drawing palette; data, statuses and drawings retain distinct ink.
   static const dark = SheetPalette(
-    ground: Color(0xFF09090B),
-    groundTop: Color(0xFF111113),
-    groundBottom: Color(0xFF09090B),
-    grid: Color(0xFF26262B),
-    ink: Color(0xFFFAFAFA),
-    inkSoft: Color(0xFFA9C0D7),
-    muted: Color(0xFFA9C0D7),
-    mutedDeep: Color(0xFF87A6C2),
-    hairline: Color(0xFF2B445A),
-    card: Color(0xFF111113),
-    fill: Color(0xFF17171A),
-    brand: Color(0xFF5B9CFF),
-    review: Color(0xFFFBBF24),
-    fail: Color(0xFFFB7185),
-    pass: Color(0xFF4ADE80),
-    open: Color(0xFF87A6C2),
-    label: Color(0xFF87A6C2),
-    online: Color(0xFF4ADE80),
-    rebar: Color(0xFF38BDF8),
-    diagramMoment: Color(0xFF5B9CFF),
-    diagramShear: Color(0xFFA78BFA),
-    diagramAxial: Color(0xFF2DD4BF),
+    ground: DeckDark.background,
+    groundTop: DeckDark.surface,
+    groundBottom: DeckDark.background,
+    grid: DeckDark.border,
+    ink: DeckDark.text,
+    inkSoft: DeckDark.muted,
+    muted: DeckDark.muted,
+    mutedDeep: DeckDark.faint,
+    hairline: DeckDark.border,
+    card: DeckDark.surface,
+    fill: DeckDark.surfaceAlt,
+    brand: DeckDark.text,
+    review: DeckLight.amber,
+    fail: DeckLight.rose,
+    pass: DeckLight.green,
+    open: DeckDark.muted,
+    label: DeckDark.muted,
+    online: DeckLight.green,
+    rebar: DeckLight.cyan,
+    diagramMoment: DeckLight.blue,
+    diagramShear: DeckLight.violet,
+    diagramAxial: DeckLight.teal,
     brightness: Brightness.dark,
   );
 
-  /// The light blueprint: the same drawing on paper, the grid and the ink
-  /// inverted, so it reads as the same sheet in daylight. Values stay the
-  /// heaviest thing on the screen: ink on paper, never a grey.
   static const light = SheetPalette(
-    ground: Color(0xFFF6F6F4),
-    groundTop: Color(0xFFFAFAF9),
-    groundBottom: Color(0xFFF6F6F4),
-    grid: Color(0xFFE4E4E0),
-    ink: Color(0xFF0A0A0B),
-    inkSoft: Color(0xFF3F546C),
-    muted: Color(0xFF3F546C),
-    mutedDeep: Color(0xFF4E6882),
-    hairline: Color(0xFFCADCEA),
-    card: Color(0xFFFFFFFF),
-    fill: Color(0xFFFAFAF9),
-    brand: Color(0xFF2563EB),
-    rebar: Color(0xFF0284C7),
-    review: Color(0xFFD97706),
-    fail: Color(0xFFE11D48),
-    pass: Color(0xFF16A34A),
-    open: Color(0xFF4E6882),
-    label: Color(0xFF4E6882),
-    online: Color(0xFF16A34A),
-    diagramMoment: Color(0xFF2563EB),
-    diagramShear: Color(0xFF7C3AED),
-    diagramAxial: Color(0xFF0D9488),
+    ground: DeckLight.background,
+    groundTop: DeckLight.surface,
+    groundBottom: DeckLight.background,
+    grid: DeckLight.border,
+    ink: DeckLight.text,
+    inkSoft: DeckLight.muted,
+    muted: DeckLight.muted,
+    mutedDeep: DeckLight.muted,
+    hairline: DeckLight.border,
+    card: DeckLight.surface,
+    fill: DeckLight.surfaceAlt,
+    brand: DeckLight.text,
+    review: DeckLight.amber,
+    fail: DeckLight.rose,
+    pass: DeckLight.green,
+    open: DeckLight.muted,
+    label: DeckLight.muted,
+    online: DeckLight.green,
+    rebar: DeckLight.cyan,
+    diagramMoment: DeckLight.blue,
+    diagramShear: DeckLight.violet,
+    diagramAxial: DeckLight.teal,
     brightness: Brightness.light,
   );
 }

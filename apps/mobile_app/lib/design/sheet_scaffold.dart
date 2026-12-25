@@ -263,10 +263,10 @@ class _SheetChromeState extends State<_SheetChrome> {
               child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: 0,
             bottom: 0,
-            left: 0,
+            start: 0,
             child: ModuleDrawerPanel(
               onPick: _pick,
               onOpenModules: () {
@@ -322,7 +322,7 @@ class SheetTopBar extends StatelessWidget {
     final name = tr(title);
     final eyebrow = tr(subtitle);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -350,7 +350,7 @@ class SheetTopBar extends StatelessWidget {
                     // percent it needs instead of turning 'Footings' into 'Footi…'.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         name,
                         maxLines: 1,
@@ -374,7 +374,7 @@ class SheetTopBar extends StatelessWidget {
                         Expanded(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: Text(
                               eyebrow,
                               maxLines: 1,
@@ -481,6 +481,10 @@ class StateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final displayed = statusText(word);
+    final chipDirection = RegExp(r'[\u0600-\u06FF]').hasMatch(displayed)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
     // The same pill the dashboard's own chips are drawn from: a dot in the
     // state's colour, a 12-radius box and the word beside it. A module screen
     // and the dashboard are the same app, and two shapes for one status made
@@ -508,16 +512,16 @@ class StateChip extends StatelessWidget {
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               // A word made of Latin letters and digits inside a right-to-left
               // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
               // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip
               // is a code, not prose, so it is laid out left to right whatever the
               // screen's direction is.
               child: Directionality(
-                textDirection: TextDirection.ltr,
+                textDirection: chipDirection,
                 child: Text(
-                  statusText(word),
+                  displayed,
                   maxLines: 1,
                   softWrap: false,
                   style: TextStyle(

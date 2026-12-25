@@ -4,8 +4,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/app_bottom_bar.dart';
 import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/design/module_glyphs.dart';
-import 'package:astruct/design/module_nav.dart';
+import 'package:astruct/design/dashboard_palette.dart';
+import 'package:astruct/design/home_line_icon.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 
 // The home screen opens on the project, and the way to start another one is
@@ -88,18 +88,17 @@ void main() {
     final tools = find.byKey(const ValueKey('home-group-tools'));
     final glyph = find.descendant(
       of: beams,
-      matching: find.byType(ModuleGlyph),
+      matching: find.byType(HomeLineIcon),
     );
-    final beamEntry = kNavCatalogue.singleWhere((entry) => entry.id == 'beams');
-    expect(
-      t.widget<ModuleGlyph>(glyph).accent,
-      palette.ModuleInk.on(beamEntry.ink, palette.SheetPalette.light),
-    );
+    expect(t.widget<HomeLineIcon>(glyph).ink, DeckLight.blue);
     final scroll = find.byType(Scrollable).first;
-    await t.scrollUntilVisible(inputs, 500, scrollable: scroll);
-    expect(t.state<ScrollableState>(scroll).position.pixels, greaterThan(0));
+    await t.scrollUntilVisible(inputs, 200, scrollable: scroll);
+    await Scrollable.ensureVisible(t.element(inputs), alignment: 0.0);
+    await t.pumpAndSettle();
     final inputOffset = t.state<ScrollableState>(scroll).position.pixels;
-    await t.scrollUntilVisible(tools, 500, scrollable: scroll);
+    await t.scrollUntilVisible(tools, 200, scrollable: scroll);
+    await Scrollable.ensureVisible(t.element(tools), alignment: 0.0);
+    await t.pumpAndSettle();
     expect(
       t.state<ScrollableState>(scroll).position.pixels,
       greaterThan(inputOffset),

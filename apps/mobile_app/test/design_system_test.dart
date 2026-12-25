@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/design/dashboard_palette.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/design/tokens.dart' show SheetPalette;
 
@@ -7,34 +8,45 @@ import 'package:astruct/design/tokens.dart' show SheetPalette;
 // change to one of them is a change to the identity and has to be deliberate.
 
 void main() {
-  test('the light palette is the brief\'s, value for value', () {
-    const p = Palette.light;
-    expect(p.background, const Color(0xFFF4F6F9));
-    expect(p.surface, const Color(0xFFFFFFFF));
-    expect(p.surfaceAlt, const Color(0xFFEDF1F5));
-    expect(p.textPrimary, const Color(0xFF172436));
-    expect(p.textSecondary, const Color(0xFF66758A));
-    expect(p.brand, const Color(0xFF2457A6));
-    expect(p.accent, const Color(0xFF19A7A0));
-    expect(p.border, const Color(0xFFE2E8F0));
-  });
-
-  test('the dark palette is the sheet\'s, value for value', () {
-    // The dark theme is the drawing sheet, and it was changed deliberately
-    // when the plan sheet went black: the ground is absolute black, the
-    // surfaces are one and two steps of depth above it, and the accent is the
-    // sheet's own ink rather than the navy and teal of the old brief. A
-    // palette value is the identity, so this test carries the new ones and a
-    // later change has to come here and say what it did.
-    const p = Palette.dark;
-    expect(p.background, const Color(0xFF000000));
-    expect(p.surface, const Color(0xFF141413));
-    expect(p.surfaceAlt, const Color(0xFF0D0D0C));
-    expect(p.textPrimary, const Color(0xFFFFFFFF));
-    expect(p.textSecondary, const Color(0xFFA6BFD8));
-    expect(p.brand, const Color(0xFFF2F2EE));
-    expect(p.accent, const Color(0xFFF2F2EE));
-    expect(p.border, const Color(0xFF274158));
+  test('both adapters use the exact neutral deck palette', () {
+    for (final (system, sheet, ground, card, text, muted, rule) in [
+      (
+        Palette.light,
+        SheetPalette.light,
+        0xFFF6F6F4,
+        0xFFFFFFFF,
+        0xFF0A0A0B,
+        0xFF5C5C63,
+        0xFFE4E4E0,
+      ),
+      (
+        Palette.dark,
+        SheetPalette.dark,
+        0xFF09090B,
+        0xFF111113,
+        0xFFFAFAFA,
+        0xFFA1A1AA,
+        0xFF26262B,
+      ),
+    ]) {
+      expect(system.background, Color(ground));
+      expect(system.surface, Color(card));
+      expect(system.textPrimary, Color(text));
+      expect(system.textSecondary, Color(muted));
+      expect(system.border, Color(rule));
+      expect(system.brand, Color(text));
+      expect(sheet.ground, system.background);
+      expect(sheet.card, system.surface);
+      expect(sheet.ink, system.textPrimary);
+      expect(sheet.muted, system.textSecondary);
+      expect(sheet.hairline, system.border);
+    }
+    expect(Palette.light.info, DeckLight.blue);
+    expect(Palette.dark.info, DeckLight.blue);
+    expect(Palette.dark.warning, Palette.light.warning);
+    expect(Palette.dark.success, Palette.light.success);
+    expect(Palette.dark.error, Palette.light.error);
+    expect(SheetPalette.dark.diagramAxial, SheetPalette.light.diagramAxial);
   });
 
   test(
@@ -67,16 +79,15 @@ void main() {
     },
   );
 
-  test('secondary ink remains blue and readable on each sheet', () {
+  test('sheet secondary text stays readable and CAD remains black', () {
     for (final p in [SheetPalette.light, SheetPalette.dark, SheetPalette.cad]) {
       for (final ink in [p.muted, p.mutedDeep, p.label]) {
-        expect(ink.b - ink.r, greaterThan(0.1));
         final a = ink.computeLuminance(), b = p.card.computeLuminance();
         final ratio = a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05);
         expect(ratio, greaterThanOrEqualTo(4.5));
       }
-      expect(p.hairline.b - p.hairline.r, greaterThan(0.1));
     }
+    expect(SheetPalette.cad.ground, const Color(0xFF000000));
   });
 
   test('every numeric style carries tabular figures', () {

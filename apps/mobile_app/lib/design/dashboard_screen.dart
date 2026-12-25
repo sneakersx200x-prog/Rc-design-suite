@@ -312,7 +312,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
               ),
             ),
-            Positioned(top: 0, bottom: 0, left: 0, child: panel),
+            PositionedDirectional(top: 0, bottom: 0, start: 0, child: panel),
           ],
         ],
       ),

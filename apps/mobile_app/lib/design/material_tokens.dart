@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'dashboard_palette.dart';
 import 'tokens.dart';
 
 /// One colour per material, and nothing else in colour.
@@ -18,23 +19,23 @@ class MaterialTokens {
 
   /// Concrete: the largest quantity on the sheet and the coolest colour, so the
   /// eye lands on the structure first.
-  static const concrete = Color(0xFF7CB0FF);
+  static const concrete = DeckDark.muted;
 
   /// Steel: the one material that gets a warm, high-chroma colour, because a
   /// bar count is the number a reader checks.
-  static const steel = Color(0xFFE0A458);
+  static const steel = DeckLight.blue;
 
   /// Formwork: the timber tone, muted so it does not compete with steel.
-  static const formwork = Color(0xFF9C8B72);
+  static const formwork = DeckLight.orange;
 
   /// Excavation: earth, dark and low chroma.
-  static const excavation = Color(0xFF8A6E52);
+  static const excavation = DeckLight.amber;
 
   /// Aggregate: the only neutral of the six, because it is bulk.
-  static const aggregate = Color(0xFF8C93A8);
+  static const aggregate = DeckLight.teal;
 
   /// Cement: pale, the colour of the bag.
-  static const cement = Color(0xFFB9B7A6);
+  static const cement = DeckLight.violet;
 
   /// The six in the order the screen prints them.
   static const all = <(String, Color)>[

@@ -143,10 +143,10 @@ class _ModulesPageState extends State<ModulesPage> {
                 child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               top: 0,
               bottom: 0,
-              left: 0,
+              start: 0,
               child: ModuleDrawerPanel(
                 onPick: _open,
                 // The page is where the drawer's own header row leads, so on
