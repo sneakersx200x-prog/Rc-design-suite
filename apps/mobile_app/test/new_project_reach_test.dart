@@ -43,6 +43,12 @@ Future<void> _open(WidgetTester t, {required double scale}) async {
 }
 
 void main() {
+  // The store holds a debounce timer: a test that ends with one
+  // pending fails on its own timer, not on what it tested.
+  tearDown(() {
+    AppState.instance.store.dispose();
+  });
+
   for (final scale in [1.0, 1.5]) {
     testWidgets('the create button can be pressed at scale $scale', (t) async {
       await _open(t, scale: scale);

@@ -38,6 +38,12 @@ import 'wall_fixture.dart';
 // below, each named with its reason. A fourth one has to be added here on
 // purpose.
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   // The project's grades: a set with no grades prints a refusal where the
   // numbers would be, which is the answer working, so the test supplies them.
   setUp(projectWithMaterials);

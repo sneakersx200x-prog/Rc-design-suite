@@ -14,6 +14,12 @@ import 'package:astruct/footings_project.dart';
 // the value had never been asked for. They are fields now, and this pins that
 // the project carries them into the config the engine reads.
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   test('the sheet values are the starting point, not a hidden constant', () {
     final p = FootingsProject();
     expect(p.config.workingSpaceM, 0.30);

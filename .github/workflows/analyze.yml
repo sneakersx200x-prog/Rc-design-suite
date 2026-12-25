@@ -187,6 +187,13 @@ jobs:
       - name: a changed test file passes on its own
         run: bash tool/tests_alone.sh
 
+      # A test file that uses one of the objects that outlive a widget has to
+      # reset it, or the next file inherits what it left set. This is the rule
+      # behind the suite-green-file-red failures, checked without running
+      # anything.
+      - name: every test file resets the shared state it touches
+        run: python3 tool/test_state.py
+
       # The register of everything the app carries, and the proof of each one.
       # This is «مش عايز حاجة من اللي عملناها تضيع» as a gate: a capability that
       # loses its test, a screen that loses its way in, a catalog entry with no

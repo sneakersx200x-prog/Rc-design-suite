@@ -24,6 +24,12 @@ const _failed = 'FAIL: bearing utilisation 1.184 over 1.0';
 const _verified = 'PASS on bearing pressure, verified against cl 6-2-1';
 
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   // The design and the screens read the project: with no grades, cover, loads
   // or building they refuse, and a refusal is not what these tests check.
   setUp(installFullProject);

@@ -21,6 +21,7 @@ void main() {
   });
 
   tearDown(() async {
+    AppState.instance.store.dispose();
     AppState.instance.project = null;
     if (await dir.exists()) await dir.delete(recursive: true);
   });

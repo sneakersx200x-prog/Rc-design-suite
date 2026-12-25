@@ -43,6 +43,12 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  // The store holds a debounce timer: a test that ends with one
+  // pending fails on its own timer, not on what it tested.
+  tearDown(() {
+    AppState.instance.store.dispose();
+  });
+
   setUpAll(_loadFonts);
   tearDown(() => AppState.instance.project = null);
 

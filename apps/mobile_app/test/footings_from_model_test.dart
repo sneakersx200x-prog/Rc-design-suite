@@ -13,6 +13,12 @@ import 'full_project_fixture.dart';
 // and was called interior, on a grid where C1 is a corner column that the load
 // chain says carries 481.99. The test below is the number main asked for.
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   // The design and the screens read the project: with no grades, cover, loads
   // or building they refuse, and a refusal is not what these tests check.
   setUp(installFullProject);

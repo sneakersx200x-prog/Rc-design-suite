@@ -27,6 +27,12 @@ import 'wall_fixture.dart';
 // Arabic. Units, clause numbers and symbols are not words and are allowed in
 // both: 'kN·m' and '4-2-5-1' are the same on either side of the language.
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() {

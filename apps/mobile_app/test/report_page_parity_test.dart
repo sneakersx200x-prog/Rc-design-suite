@@ -27,6 +27,12 @@ import 'wall_fixture.dart';
 /// The pages are read back as text and the sheet number is taken from the title
 /// block, so the check is on the paper and not on the count the builder reports.
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the Arabic set is the English set page for page', () async {

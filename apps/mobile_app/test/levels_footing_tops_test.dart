@@ -44,6 +44,7 @@ Future<void> scrollToFootingBlock(WidgetTester tester) async {
 
 void main() {
   setUp(() {
+    FootingsProject.resetShared();
     AppState.instance.startProjectIfNone('footing tops test');
     // The survey is entered: the levels are his datum now, and a project with
     // no benchmark has no levels to print.

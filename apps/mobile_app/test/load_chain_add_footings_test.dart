@@ -13,6 +13,12 @@ import 'app_frame.dart';
 // that the number written into the footings is the chain's number and not a
 // second one, and that the chain closes afterwards.
 void main() {
+  // One shared footing project: a value left behind is a footing
+  // the next test did not enter.
+  setUp(() {
+    FootingsProject.resetShared();
+  });
+
   testWidgets('every column without a footing gets one, on the chain load', (
     tester,
   ) async {
