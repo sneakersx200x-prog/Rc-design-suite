@@ -5,9 +5,9 @@ import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
 import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
-import 'home_premium.dart' show kModuleCatalogue, ModuleGroup;
+import 'module_drawer.dart';
+import 'module_nav.dart';
 import 'material_tokens.dart';
-import 'tokens.dart' show MColors;
 import 'tokens.dart';
 
 /// One line of the checks panel: the check's own name, the number that decides
@@ -213,92 +213,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (r != 0) return r;
         return b.utilisation.compareTo(a.utilisation);
       });
-    final panel = Container(
-      width: 280,
-      color: p.ground,
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-          children: [
-            Text(
-              'ASTRUCT',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: p.ink,
-              ),
-            ),
-            const SizedBox(height: 22),
-            for (final group in ModuleGroup.values) ...[
-              Text(
-                group.label,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontSize: 9,
-                  letterSpacing: 1.6,
-                  fontWeight: FontWeight.w700,
-                  color: p.mutedDeep,
-                ),
-              ),
-              const SizedBox(height: 8),
-              for (final m in kModuleCatalogue.where(
-                (e) => e.group == group,
-              )) ...[
-                InkWell(
-                  key: ValueKey('drawer-${m.id}'),
-                  onTap: m.builder == null
-                      ? null
-                      : () {
-                          final open = m.builder!;
-                          Navigator.of(context).pop();
-                          Navigator.of(context).push(appRoute<void>(open));
-                        },
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 7),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 3,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: m.built ? p.hairline : p.ground,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            m.title,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: m.built ? p.ink : p.mutedDeep,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          m.engineWord,
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontSize: 8,
-                            letterSpacing: 0.6,
-                            fontWeight: FontWeight.w700,
-                            color: m.built ? p.mutedDeep : p.hairline,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-            ],
-          ],
-        ),
-      ),
+    final panel = ModuleDrawerPanel(
+      onPick: (entry) {
+        final open = entry.builder!;
+        setState(() => _panelOpen = false);
+        Navigator.of(context).push(appRoute<void>(open));
+      },
     );
     return Scaffold(
       backgroundColor: p.ground,
@@ -529,7 +449,7 @@ class _BottomNav extends StatelessWidget {
   final VoidCallback onModules;
 
   void _open(BuildContext context, String moduleId) {
-    for (final m in kModuleCatalogue) {
+    for (final m in kNavCatalogue) {
       if (m.id == moduleId && m.builder != null) {
         Navigator.of(context).push(appRoute<void>(m.builder!));
         return;
