@@ -35,7 +35,11 @@ void main() {
           // APK it downloaded. Neither is a sheet that leaves the app.
           f.path.endsWith('app_settings.dart') ||
           f.path.endsWith('update/apk_download_io.dart') ||
-          f.path.endsWith('update/check_log.dart');
+          f.path.endsWith('update/check_log.dart') ||
+          // The fault log: what the app caught and where, kept on the phone
+          // for him to read. It is not a page and not a drawing, and it has to
+          // write with no project open - a fault does not wait for one.
+          f.path.endsWith('diagnostics/crash_log.dart');
       if (!allowed) writers.add(f.path);
     }
     expect(
