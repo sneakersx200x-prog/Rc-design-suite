@@ -1310,10 +1310,7 @@ class StairDrawing {
       segs.add(SheetSeg(SheetPoint(x0, y0), SheetPoint(x1, y1)));
       if (k < goings - 1) {
         segs.add(
-          SheetSeg(
-            SheetPoint(x1, y1),
-            SheetPoint(x1, innerAt(x1) - t1 / cosT),
-          ),
+          SheetSeg(SheetPoint(x1, y1), SheetPoint(x1, innerAt(x1) - t1 / cosT)),
         );
       }
     }

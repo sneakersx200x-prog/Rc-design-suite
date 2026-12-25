@@ -179,8 +179,7 @@ class StairInput {
   }
 
   /// Whether the saw-tooth's two thicknesses are both entered and positive.
-  bool get toothEntered =>
-      (toothNoseMm ?? 0) > 0 && (toothRiserMm ?? 0) > 0;
+  bool get toothEntered => (toothNoseMm ?? 0) > 0 && (toothRiserMm ?? 0) > 0;
 
   StairInput copyWith({
     double? goingMm,
@@ -498,10 +497,8 @@ class StairEngine {
       i.goingMm * i.goingMm + i.riserMm * i.riserMm,
     );
     final selfWeight = switch (i.type) {
-      StairType.waistSlab =>
-        24 * (t / 1000 * factor + i.riserMm / 2000),
-      StairType.sawTooth =>
-        24 * (t / 1000) * stepLengthMm / i.goingMm,
+      StairType.waistSlab => 24 * (t / 1000 * factor + i.riserMm / 2000),
+      StairType.sawTooth => 24 * (t / 1000) * stepLengthMm / i.goingMm,
     };
     final dead = selfWeight + i.finishesKnm2;
     final wu = 1.4 * dead + 1.6 * i.liveKnm2;
@@ -534,17 +531,12 @@ class StairEngine {
         : (i.fcu! <= 30
               ? 0.0015
               : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
-    final asMinPerMetreMm2 = math.max(
-      0.6 / i.fy! * 1000 * t,
-      pct * 1000 * t,
-    );
+    final asMinPerMetreMm2 = math.max(0.6 / i.fy! * 1000 * t, pct * 1000 * t);
     final as = math.max(asCalc, asMinPerMetreMm2);
 
     final spacingCalc = 1000 * (math.pi * i.barMm * i.barMm / 4) / as;
     final spacing = math.min(200.0, (spacingCalc / 25).ceil() * 25.0);
-    final topMesh = t > 160
-        ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4)
-        : 0.0;
+    final topMesh = t > 160 ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4) : 0.0;
     final dist = math.max(0.2 * as, 4 * math.pi * i.barMm * i.barMm / 4);
 
     // The reference designs a step strip one metre wide and one going (S) long
