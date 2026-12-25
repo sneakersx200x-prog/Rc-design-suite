@@ -1039,12 +1039,12 @@ class _PlanPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = accent;
-    final blueFill = Paint()..color = accent;
     final gridPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
       ..color = faint.withValues(alpha: 0.5);
 
+    final blueFill = Paint()..color = accent;
     void text(
       String t,
       Offset at,
@@ -2330,7 +2330,6 @@ class _ElevationPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = accent;
-    final blueFill = Paint()..color = accent;
     final inkFill = Paint()..color = ink.withValues(alpha: 0.82);
     final groundPaint = Paint()
       ..strokeWidth = 0.9
