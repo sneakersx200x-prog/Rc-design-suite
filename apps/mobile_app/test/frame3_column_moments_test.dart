@@ -237,6 +237,7 @@ void envelopeTests() {
       };
       final env = frame3Envelope(
         model,
+        fcuMpa: 30,
         columnSideMmByCode: map,
         floorsPerGroup: 3,
       );

@@ -1061,6 +1061,11 @@ const Map<String, String> _ar = {
   'Below the {0} mm floor for bond and durability.':
       'أقل من الحد الأدنى {0} مم للتماسك والديمومة.',
   '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed': 'ديمومة {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تُقرأ القيمة من الجدول لا يُطالب بحكم ديمومة',
+  // The column engine's refusal for a seismic project with no seismic case.
+  // The key is the engine's constant kSeismicCaseRefusal, character for
+  // character: a key that drifts is a sentence that prints in English on an
+  // Arabic screen and nobody notices until a user does.
+  'The project is seismic and the seismic case has not been computed for the frame, so the column is not designed on gravity alone: the seismic moment is what a column in a swaying building is designed for.': 'المشروع زلزالي وحالة الزلازل مش محسوبة للإطار، فالعمود مش هيتصمم على الجاذبية وحدها: عزم الزلازل هو اللي بيتصمم عليه العمود في مبنى بيتحرك أفقياً.',
   '{0} durability {1} mm ({2}, {3} to {4}: {5}) against fire {6} mm, so {7} governs at {8} mm': 'ديمومة {0} {1} مم ({2}، {3} إلى {4}: {5}) مقابل الحريق {6} مم، فيحكم {7} عند {8} مم',
   'fire period {0} h': 'مدة الحريق {0} ساعة',
   'width at least {0} mm': 'عرض لا يقل عن {0} مم',

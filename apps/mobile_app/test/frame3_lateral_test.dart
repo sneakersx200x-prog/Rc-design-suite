@@ -40,7 +40,7 @@ void main() {
       );
 
   test('with no lateral case the envelope names every family missing', () {
-    final e = frame3Envelope(building());
+    final e = frame3Envelope(fcuMpa: 30, building());
     expect(
       e.casesMissing.keys,
       containsAll(['wind, along X', 'wind, along Y', 'seismic']),
@@ -52,13 +52,13 @@ void main() {
 
   test('a wind case enters the envelope and governs the column it pushes', () {
     final m = building();
-    final gravity = frame3Envelope(m);
+    final gravity = frame3Envelope(fcuMpa: 30, m);
     final wind = const LateralCase(
       name: 'wind, along X',
       axis: 'x',
       storeyForcesKN: [80, 60],
     );
-    final withWind = frame3Envelope(m, lateralCases: [wind]);
+    final withWind = frame3Envelope(fcuMpa: 30, m, lateralCases: [wind]);
 
     final first = m.columns.first.id;
     final g = at(gravity, first, 2);
@@ -79,13 +79,13 @@ void main() {
 
   test('a case that pushes along Y governs the other direction', () {
     final m = building();
-    final gravity = frame3Envelope(m);
+    final gravity = frame3Envelope(fcuMpa: 30, m);
     final windY = const LateralCase(
       name: 'wind, along Y',
       axis: 'y',
       storeyForcesKN: [80, 60],
     );
-    final e = frame3Envelope(m, lateralCases: [windY]);
+    final e = frame3Envelope(fcuMpa: 30, m, lateralCases: [windY]);
     final first = m.columns.first.id;
     expect(at(e, first, 2).momentYKNm, greaterThan(at(gravity, first, 2).momentYKNm));
     expect(at(e, first, 2).governingCaseY, 'wind, along Y');
@@ -98,20 +98,20 @@ void main() {
       axis: 'x',
       storeyForcesKN: [120, 90],
     );
-    final e = frame3Envelope(m, lateralCases: [seismic]);
+    final e = frame3Envelope(fcuMpa: 30, m, lateralCases: [seismic]);
     expect(e.casesMissing.containsKey('seismic'), isFalse);
     expect(e.casesMissing.containsKey('wind, along Y'), isTrue);
   });
 
   test('a torsional moment turns the floor, and the far end carries it', () {
     final m = building();
-    final plain = frame3Envelope(
+    final plain = frame3Envelope(fcuMpa: 30, 
       m,
       lateralCases: const [
         LateralCase(name: 'wind, along X', axis: 'x', storeyForcesKN: [80, 60]),
       ],
     );
-    final twisted = frame3Envelope(
+    final twisted = frame3Envelope(fcuMpa: 30, 
       m,
       lateralCases: const [
         LateralCase(
@@ -163,8 +163,8 @@ void main() {
       storeyForcesKN: [80, 60],
       storeyTorsionKNm: [320, 240],
     );
-    final even = frame3Envelope(m, lateralCases: const [torsion]);
-    final uneven = frame3Envelope(
+    final even = frame3Envelope(fcuMpa: 30, m, lateralCases: const [torsion]);
+    final uneven = frame3Envelope(fcuMpa: 30, 
       m,
       columnSideMmByCode: stiff,
       lateralCases: const [torsion],
@@ -216,8 +216,8 @@ void main() {
     );
     double endMoment(Frame3Envelope e, String id) =>
         e.moments.firstWhere((x) => x.columnId == id && x.storey == 2).momentYKNm;
-    final a = frame3Envelope(bare, lateralCases: const [torsion]);
-    final b = frame3Envelope(walled, lateralCases: const [torsion]);
+    final a = frame3Envelope(fcuMpa: 30, bare, lateralCases: const [torsion]);
+    final b = frame3Envelope(fcuMpa: 30, walled, lateralCases: const [torsion]);
     // The wall moves the point the floor turns about, so the same twist lands
     // differently on the columns at the two edges of the plan.
     expect(
@@ -257,8 +257,8 @@ void main() {
       storeyForcesKN: [80, 60],
       storeyTorsionKNm: [320, 240],
     );
-    final cracked = frame3Envelope(m, lateralCases: const [torsion]);
-    final uncracked = frame3Envelope(
+    final cracked = frame3Envelope(fcuMpa: 30, m, lateralCases: const [torsion]);
+    final uncracked = frame3Envelope(fcuMpa: 30, 
       m,
       lateralCases: const [torsion],
       wallStiffnessFactor: 1.0,
@@ -278,7 +278,7 @@ void main() {
 
   test('a case taller than the building is refused, not truncated', () {
     expect(
-      () => frame3Envelope(
+      () => frame3Envelope(fcuMpa: 30, 
         building(),
         lateralCases: const [
           LateralCase(name: 'wind, along X', axis: 'x', storeyForcesKN: [10, 10, 10]),

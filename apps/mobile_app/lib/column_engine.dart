@@ -104,6 +104,16 @@ class BraceCondition {
   final bool confirmed;
 }
 
+/// The sentence a seismic project with no seismic case is refused with.
+///
+/// The key the screen translates. It lives here as a constant so the engine and
+/// the dictionary cannot drift: `lib/l10n.dart` carries this exact string as
+/// its key, and a test fails if the two stop matching.
+const String kSeismicCaseRefusal =
+    'The project is seismic and the seismic case has not been computed for the '
+    'frame, so the column is not designed on gravity alone: the seismic moment '
+    'is what a column in a swaying building is designed for.';
+
 class ColumnsConfig {
   const ColumnsConfig({
     // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
@@ -182,9 +192,10 @@ class ColumnsConfig {
   /// applies it there.
   String? get seismicCaseRefusal {
     if (seismic != true || seismicCaseComputed == true) return null;
-    return 'المشروع زلزالي وحالة الزلازل مش محسوبة للإطار، فالعمود مش هيتصمم '
-        'على الجاذبية وحدها: عزم الزلازل هو اللي بيتصمم عليه العمود في مبنى '
-        'بيتحرك أفقياً.';
+    // English in the engine, Arabic in the dictionary: a sentence an engine
+    // hands to a screen has to exist in the screen's language, and an engine
+    // that carries the Arabic itself is one the English UI cannot read.
+    return kSeismicCaseRefusal;
   }
   final double coverMm;
   final double barDiaMm;
@@ -1523,10 +1534,14 @@ ColumnsDesign modelColumnDesign(
   // Empty here means the design keeps the plane frame's moment, which is what
   // every screen gets today.
   final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
-  if (lateralCases.isNotEmpty) {
+  final fcuForFrame = config.fcu;
+  // No grade, no frame: the design below refuses by name on the missing grade,
+  // and a frame solved on the engine's own 30 would be a frame of another
+  // building whose moments look exactly like this one's.
+  if (lateralCases.isNotEmpty && fcuForFrame != null) {
     final e = frame3Envelope(
       model,
-      fcuMpa: config.fcu ?? 30,
+      fcuMpa: fcuForFrame,
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: config.floorsPerGroup,
       fcuForBeams: config.fcu,

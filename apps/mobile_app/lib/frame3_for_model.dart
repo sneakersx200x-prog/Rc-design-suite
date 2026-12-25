@@ -456,7 +456,11 @@ const double kWallCrackedStiffness = 0.5;
 /// than silently omitted.
 Frame3Envelope frame3Envelope(
   BuildingModel model, {
-  double fcuMpa = 30,
+  // Required, not defaulted: a concrete grade is the project's, and a frame
+  // solved on the engine's own 30 is a frame of another building whose numbers
+  // look exactly like real ones. A caller that has no grade does not have a
+  // frame, and it refuses by name before it gets here.
+  required double fcuMpa,
   double gRatio = 2.4,
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
