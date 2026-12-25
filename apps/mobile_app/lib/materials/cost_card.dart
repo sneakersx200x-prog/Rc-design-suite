@@ -184,9 +184,9 @@ class _CostHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Space.xs),
       child: Row(
         children: [
-          Expanded(flex: 4, child: Text(tr('Item'), style: Type.label(p))),
+          Expanded(flex: 3, child: Text(tr('Item'), style: Type.label(p))),
           Expanded(
-            flex: 3,
+            flex: 4,
             child: Text(
               tr('Quantity'),
               textAlign: TextAlign.end,
@@ -231,7 +231,7 @@ class _CostLineTile extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            flex: 4,
+            flex: 3,
             child: Text(
               costItemName(line.item),
               maxLines: 1,
@@ -240,11 +240,15 @@ class _CostLineTile extends StatelessWidget {
             ),
           ),
           Expanded(
-            flex: 3,
+            flex: 4,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text(costNumber(line.quantity, places: 2), style: _cell(p)),
+                Text(
+                  costNumber(line.quantity, places: 2),
+                  maxLines: 1,
+                  style: _cell(p),
+                ),
                 const SizedBox(width: Space.xs),
                 Text(costUnitName(line.item), style: Type.unit(p)),
               ],
@@ -277,7 +281,9 @@ class _CostLineTile extends StatelessWidget {
 class _TotalRow extends StatelessWidget {
   const _TotalRow({required this.total});
 
-  final double total;
+  /// Null when nothing is priced: there is nothing to add up, and a printed
+  /// zero would read as a building that costs nothing.
+  final double? total;
 
   @override
   Widget build(BuildContext context) {
@@ -292,10 +298,16 @@ class _TotalRow extends StatelessWidget {
               style: Type.body(p).copyWith(fontWeight: FontWeight.w700),
             ),
           ),
-          Text(
-            costNumber(total, places: 0),
-            style: Type.value(p).copyWith(fontWeight: FontWeight.w700),
-          ),
+          if (total == null)
+            Text(
+              tr('Nothing to total yet'),
+              style: Type.caption(p).copyWith(fontWeight: FontWeight.w600),
+            )
+          else
+            Text(
+              costNumber(total!, places: 0),
+              style: Type.value(p).copyWith(fontWeight: FontWeight.w700),
+            ),
         ],
       ),
     );

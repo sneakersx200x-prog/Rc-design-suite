@@ -17,6 +17,7 @@ import 'package:astruct/materials/building_concrete.dart';
 import 'package:astruct/materials/material_cost.dart';
 import 'package:astruct/materials/material_quantities.dart';
 import 'package:astruct/materials/project_materials.dart';
+import 'package:astruct/materials/quantity_board.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const prices = MaterialPrices({
@@ -79,7 +80,7 @@ void main() {
 
     final fiveCost = MaterialCost.of(five, prices);
     final sixCost = MaterialCost.of(six, prices);
-    expect(sixCost.total, greaterThan(fiveCost.total));
+    expect(sixCost.total!, greaterThan(fiveCost.total!));
     expect(fiveCost.complete, isTrue);
   });
 
@@ -90,14 +91,14 @@ void main() {
     expect(thick.concreteM3, greaterThan(thin.concreteM3));
     final thinCost = MaterialCost.of(thin, prices);
     final thickCost = MaterialCost.of(thick, prices);
-    expect(thickCost.total, isNot(closeTo(thinCost.total, 1)));
+    expect(thickCost.total!, isNot(closeTo(thinCost.total!, 1)));
   });
 
   test('the total is the sum of the priced lines, and no other', () {
     final q = quantitiesFor(base);
     final cost = MaterialCost.of(q, prices);
     final sum = cost.lines.fold<double>(0, (s, l) => s + (l.amount ?? 0));
-    expect(cost.total, closeTo(sum, 1e-6));
+    expect(cost.total!, closeTo(sum, 1e-6));
 
     // One price removed: the line is named, and the total drops by exactly
     // that line's amount instead of silently counting it at zero.
@@ -108,7 +109,38 @@ void main() {
     final partial = MaterialCost.of(q, withoutSteel);
     expect(partial.unpriced, contains(CostItem.steel));
     expect(partial.complete, isFalse);
-    expect(partial.total, closeTo(cost.total - q.steelTon * 48000, 1e-6));
+    expect(partial.total!, closeTo(cost.total! - q.steelTon * 48000, 1e-6));
+  });
+
+  test('with nothing priced the total is absent, not zero', () {
+    final cost = MaterialCost.of(
+      quantitiesFor(base),
+      const MaterialPrices.empty(),
+    );
+    expect(cost.total, isNull);
+    expect(cost.unpriced.length, CostItem.values.length);
+  });
+
+  test('the card reads the board, so one page cannot carry two quantities', () {
+    final board = QuantityBoard.of(
+      materials: projectMaterialsFor(
+        project: null,
+        rcConcreteM3: 120,
+        pileCapM3: 0,
+        perimeterM: 54,
+        planAreaM2: 180,
+        floors: 5,
+        beamSoffitAreaM2: 60,
+      ),
+      concreteM3: 120,
+      steelKg: 9000,
+      builtAreaM2: 900,
+    );
+    final fromBoard = MaterialQuantities.fromBoard(board);
+    expect(fromBoard.concreteM3, board.tile('concrete')!.value);
+    expect(fromBoard.cementBags, board.tile('cement')!.value);
+    expect(fromBoard.dolomiteM3, board.tile('gravel')!.value);
+    expect(fromBoard.bricks, board.tile('brick')!.value);
   });
 
   test('a price is stored with the project, and a zero is not a price', () {

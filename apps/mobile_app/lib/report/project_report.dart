@@ -173,8 +173,11 @@ class ProjectReport {
     _ => v.toStringAsFixed(2),
   };
 
-  String _price(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+  String _price(double? v) => v == null
+      ? _s('nothing to total yet', 'لا شيء لإجماله بعد')
+      : v == v.roundToDouble()
+      ? v.toStringAsFixed(0)
+      : v.toStringAsFixed(2);
 
   String _itemName(CostItem item) => switch (item) {
     CostItem.concrete => _s('Concrete', 'خرسانة'),

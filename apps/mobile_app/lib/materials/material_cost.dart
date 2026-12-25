@@ -7,6 +7,8 @@
 // that quietly counts an unpriced line at zero is a total that is wrong in the
 // direction that costs him money.
 
+import 'quantity_board.dart';
+
 /// The six things the card prices, in the order the sheet's bill lists them.
 enum CostItem { concrete, steel, cement, sand, dolomite, brick }
 
@@ -62,6 +64,25 @@ class MaterialQuantities {
   };
 
   bool get any => concreteM3 > 0 || steelTon > 0 || bricks > 0;
+
+  /// The same six numbers, read off the results board's own tiles.
+  ///
+  /// This is the constructor the card uses. The card and the tiles are two
+  /// views of one page, and a page cannot carry two answers for one quantity:
+  /// reading the tiles makes them equal by construction instead of by both
+  /// paths happening to run the same arithmetic. A tile with no figure is zero
+  /// here, which the card prints as "not computed" rather than as a zero.
+  factory MaterialQuantities.fromBoard(QuantityBoard board) {
+    double? v(String key) => board.tile(key)?.value;
+    return MaterialQuantities(
+      concreteM3: v('concrete') ?? 0,
+      steelTon: v('steel') ?? 0,
+      cementBags: v('cement') ?? 0,
+      sandM3: v('sand') ?? 0,
+      dolomiteM3: v('gravel') ?? 0,
+      bricks: v('brick') ?? 0,
+    );
+  }
 }
 
 /// The prices the man entered. Null is "he has not said", which is not zero.
@@ -140,7 +161,11 @@ class MaterialCost {
   /// The lines a bill can actually add up: a quantity with a price behind it.
   List<CostLine> get pricedLines => lines.where((l) => l.priced).toList();
 
-  double get total => pricedLines.fold(0.0, (sum, line) => sum + line.amount!);
+  /// Null when no line carries a price: there is nothing to add up, and a
+  /// printed zero would read as a building that costs nothing.
+  double? get total => pricedLines.isEmpty
+      ? null
+      : pricedLines.fold<double>(0.0, (sum, line) => sum + (line.amount ?? 0));
 
   /// The lines still waiting for a price, in the reader's words. A total that
   /// leaves a line out has to say which line it left out.

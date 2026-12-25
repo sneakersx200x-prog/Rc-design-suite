@@ -41,8 +41,17 @@ class ProjectCost {
 
   bool get computed => quantities != null;
 
-  MaterialCost? withPrices(MaterialPrices prices) =>
-      quantities == null ? null : MaterialCost.of(quantities!, prices);
+  /// The card's lines. The quantities come from [board] - the same tiles the
+  /// results screen prints - so the card and the tiles cannot disagree. The
+  /// takeoff's own figures are only the fallback for a build that has a board
+  /// without tiles.
+  MaterialCost? withPrices(MaterialPrices prices) {
+    final b = board;
+    if (b != null) {
+      return MaterialCost.of(MaterialQuantities.fromBoard(b), prices);
+    }
+    return quantities == null ? null : MaterialCost.of(quantities!, prices);
+  }
 }
 
 /// The project's six quantities, from its own design.

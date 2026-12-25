@@ -116,7 +116,9 @@ class _CostPricesScreenState extends State<CostPricesScreen> {
                       Text(
                         material == null
                             ? '—'
-                            : costNumber(material.total, places: 0),
+                            : material.total == null
+                            ? tr('Nothing to total yet')
+                            : costNumber(material.total!, places: 0),
                         style: Type.value(p)
                             .copyWith(fontWeight: FontWeight.w700),
                       ),

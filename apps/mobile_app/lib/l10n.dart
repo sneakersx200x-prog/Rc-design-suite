@@ -3540,6 +3540,8 @@ const Map<String, String> _ar = {
       'بيانات المشروع / كل رقم في المشروع',
   'RESULTS BOARD / THE DECK DESIGN CHECKS':
       'لوحة النتائج / فحوص التصميم من الديك',
+  'Not computed yet: {0}': 'لسه مش محسوب: {0}',
+  'The footings are not designed yet, so the concrete under the ground is not in these figures.': 'الأساسات لسه ما اتصممتش، فالخرسانة اللي تحت الأرض مش داخلة في الأرقام دي.',
   'the building the modules design': 'المبنى اللي الموديولات بتصممه',
   'Spans in X': 'البحور في اتجاه X',
   'Spans in Y': 'البحور في اتجاه Y',
@@ -3582,6 +3584,40 @@ const Map<String, String> _ar = {
   'Every line above is read from the project, not typed here: a value with a door opens the screen that owns it, and an empty line says it is missing rather than printing a zero nobody entered.': 'كل سطر فوق مقروء من المشروع، مش مكتوب هنا: السطر اللي جنبه سهم بيفتح الشاشة اللي بتعدّله، والسطر الفاضي بيقول إنه ناقص بدل ما يطبع صفر محدش كتبه.',
   'Every number the project holds, each line a door to its screen':
       'كل رقم في المشروع، وكل سطر بيودّي للشاشة اللي بتعدّله',
+  'Cement': 'أسمنت',
+  'Sand': 'رمل',
+  'Dolomite': 'دولوميت',
+  'Brick': 'طوب',
+  'm3': 'م³',
+  'ton': 'طن',
+  'bag': 'شيكارة',
+  'Material cost': 'تكلفة المواد',
+  '{0} of 6 priced': '{0} من 6 مسعّرة',
+  'No quantities yet': 'لا توجد كميات بعد',
+  'Not computed: {0}': 'غير محسوبة: {0}',
+  'Not in the total, no price yet: {0}': 'خارج الإجمالي، بدون سعر: {0}',
+  'Enter the prices': 'أدخل الأسعار',
+  'not priced': 'بدون سعر',
+  'Material prices': 'أسعار المواد',
+  'COST / PRICES': 'التكلفة / الأسعار',
+  'Done': 'تم',
+  'per {0}': 'لكل {0}',
+  'Project report': 'تقرير المشروع',
+  'Default model (demo)': 'الموديل الافتراضي (تجريبي)',
+  'Making the report…': 'بيتعمل التقرير…',
+  'Export the report': 'صدّر التقرير',
+  'Item': 'البند',
+  'Price': 'السعر',
+  'Amount': 'الإجمالي',
+  'Nothing to total yet': 'لسه مفيش حاجة تتجمع',
+  'Quantity estimate - not a construction take-off':
+      'تقدير كميات - ليس حصر تنفيذي',
+  "The quantities are the design's. The prices are yours, and they are saved with this project.":
+      'الكميات من التصميم، والأسعار من عندك، وتُحفظ مع هذا المشروع.',
+  'The footings are not designed yet ({0}), so the concrete under the ground is not in these figures.':
+      'الأساسات لسه ما اتصممتش ({0})، فالخرسانة اللي تحت الأرض مش داخلة في الأرقام دي.',
+  "Bricks {0} - {1} % external walls{2}. The mortar share is the takeoff's own: mortar volume over wall volume, not a chosen percentage.":
+      'الطوب {0} — {1}% حوائط خارجية{2}. نسبة المونة من حساب الكميات نفسه: حجم المونة على حجم الحوائط، مش نسبة مختارة.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
