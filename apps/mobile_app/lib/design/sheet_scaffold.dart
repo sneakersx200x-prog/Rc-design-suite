@@ -118,102 +118,102 @@ class SheetScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SheetChrome(
       builder: (context, openMenu) => Scaffold(
-      backgroundColor: context.palette.ground,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              context.palette.groundTop,
-              context.palette.ground,
-              context.palette.groundBottom,
+        backgroundColor: context.palette.ground,
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                context.palette.groundTop,
+                context.palette.ground,
+                context.palette.groundBottom,
+              ],
+            ),
+          ),
+          child: Stack(
+            children: [
+              SafeArea(
+                child: Column(
+                  children: [
+                    SheetTopBar(
+                      onMenu: openMenu,
+                      title: title,
+                      subtitle: subtitle,
+                      stateWord: nothingOfThisKind
+                          ? ElementStatus.empty.label()
+                          : (unsetInputs.isEmpty
+                                ? stateWord
+                                : ElementStatus.invalid.label()),
+                      stateColor: nothingOfThisKind
+                          ? ElementStatus.empty.colour(context)
+                          : (unsetInputs.isEmpty
+                                ? stateColor
+                                : context.palette.fail),
+                      stateHint: nothingOfThisKind
+                          ? tr('The project holds nothing of this kind yet.')
+                          : (unsetInputs.isEmpty
+                                ? stateHint
+                                : trf(
+                                    'Not computed: the project has not set {0}.',
+                                    [unsetInputs.join(', ')],
+                                  )),
+                      actions: actions,
+                    ),
+                    SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
+                    if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
+                    Expanded(
+                      child: Builder(
+                        builder: (context) {
+                          final list = ListView(
+                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                            children: [
+                              if (beforeUnset != null) ...[
+                                beforeUnset!,
+                                const SizedBox(height: 12),
+                              ],
+                              if (unsetInputs.isNotEmpty) ...[
+                                // With a strip above it the count is already on the
+                                // screen, in the strip's own words and with the next
+                                // step beside it. Two voices counting the same gap is
+                                // one voice too many.
+                                _UnsetInputs(
+                                  unset: unsetInputs,
+                                  counted: beforeUnset == null,
+                                ),
+                                const SizedBox(height: 14),
+                              ],
+                              ...children,
+                              if (notice) ...[
+                                const SizedBox(height: 18),
+                                NoticeStrip(text: footer),
+                              ],
+                            ],
+                          );
+                          if (!fadeTop) return list;
+                          // The mask is an alpha ramp, not a colour: dstIn keeps
+                          // the child where the shader is opaque. The page's own
+                          // ground is behind it, so the first row dissolves into
+                          // the sheet instead of being cut by it.
+                          return ShaderMask(
+                            shaderCallback: (rect) => const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0x00000000), Color(0xFF000000)],
+                              stops: [0.0, 0.03],
+                            ).createShader(rect),
+                            blendMode: BlendMode.dstIn,
+                            child: list,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-        child: Stack(
-          children: [
-            SafeArea(
-              child: Column(
-                children: [
-                  SheetTopBar(
-                    onMenu: openMenu,
-                    title: title,
-                    subtitle: subtitle,
-                    stateWord: nothingOfThisKind
-                        ? ElementStatus.empty.label()
-                        : (unsetInputs.isEmpty
-                              ? stateWord
-                              : ElementStatus.invalid.label()),
-                    stateColor: nothingOfThisKind
-                        ? ElementStatus.empty.colour(context)
-                        : (unsetInputs.isEmpty
-                              ? stateColor
-                              : context.palette.fail),
-                    stateHint: nothingOfThisKind
-                        ? tr('The project holds nothing of this kind yet.')
-                        : (unsetInputs.isEmpty
-                              ? stateHint
-                              : trf(
-                                  'Not computed: the project has not set {0}.',
-                                  [unsetInputs.join(', ')],
-                                )),
-                    actions: actions,
-                  ),
-                  SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
-                  if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final list = ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                          children: [
-                            if (beforeUnset != null) ...[
-                              beforeUnset!,
-                              const SizedBox(height: 12),
-                            ],
-                            if (unsetInputs.isNotEmpty) ...[
-                              // With a strip above it the count is already on the
-                              // screen, in the strip's own words and with the next
-                              // step beside it. Two voices counting the same gap is
-                              // one voice too many.
-                              _UnsetInputs(
-                                unset: unsetInputs,
-                                counted: beforeUnset == null,
-                              ),
-                              const SizedBox(height: 14),
-                            ],
-                            ...children,
-                            if (notice) ...[
-                              const SizedBox(height: 18),
-                              NoticeStrip(text: footer),
-                            ],
-                          ],
-                        );
-                        if (!fadeTop) return list;
-                        // The mask is an alpha ramp, not a colour: dstIn keeps
-                        // the child where the shader is opaque. The page's own
-                        // ground is behind it, so the first row dissolves into
-                        // the sheet instead of being cut by it.
-                        return ShaderMask(
-                          shaderCallback: (rect) => const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x00000000), Color(0xFF000000)],
-                            stops: [0.0, 0.03],
-                          ).createShader(rect),
-                          blendMode: BlendMode.dstIn,
-                          child: list,
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
       ),
     );
   }
@@ -264,9 +264,8 @@ class _SheetChromeState extends State<_SheetChrome> {
               onPick: _pick,
               onOpenModules: () {
                 setState(() => _open = false);
-                Navigator.of(context).push(
-                  appRoute<void>((_) => const ModulesPage()),
-                );
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const ModulesPage()));
               },
             ),
           ),

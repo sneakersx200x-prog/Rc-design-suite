@@ -194,7 +194,9 @@ class _CardGrid extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _ModuleCard(entry: left, onOpen: onOpen)),
+              Expanded(
+                child: _ModuleCard(entry: left, onOpen: onOpen),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: right == null
@@ -257,9 +259,7 @@ class _ModuleCard extends StatelessWidget {
                       color: built ? ink.withValues(alpha: 0.12) : p.ground,
                       borderRadius: BorderRadius.circular(9),
                       border: Border.all(
-                        color: built
-                            ? ink.withValues(alpha: 0.28)
-                            : p.hairline,
+                        color: built ? ink.withValues(alpha: 0.28) : p.hairline,
                       ),
                     ),
                     child: Center(

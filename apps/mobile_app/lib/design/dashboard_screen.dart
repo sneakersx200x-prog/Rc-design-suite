@@ -313,9 +313,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       bottomNavigationBar: _BottomNav(
         onModules: () {
           setState(() => _panelOpen = false);
-          Navigator.of(context).push(
-            appRoute<void>((_) => const ModulesPage()),
-          );
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const ModulesPage()));
         },
       ),
     );
