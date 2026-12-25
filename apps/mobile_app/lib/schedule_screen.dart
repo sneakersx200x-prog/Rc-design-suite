@@ -57,6 +57,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       // The word is read off the rows, not written by the page: a row whose
       // available anchorage is under what the clause needs is a failing row,
       // and a sheet carrying one cannot say OPEN.
+      // No row at all is the project holding no line yet, not a broken input.
+      nothingOfThisKind: _schedule.rows.isEmpty,
       stateWord: scheduleStatus(_schedule.rows).label(),
       stateColor: scheduleStatus(_schedule.rows).colour(context),
       tabs: const ['SCHEDULE', 'TOTALS'],

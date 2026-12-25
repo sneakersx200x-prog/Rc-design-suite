@@ -29,6 +29,7 @@ class SheetScaffold extends StatelessWidget {
     this.footer,
     this.unsetInputs = const [],
     this.beforeUnset,
+    this.nothingOfThisKind = false,
   });
 
   /// The standing warning belongs on a screen that shows an engineering
@@ -45,6 +46,11 @@ class SheetScaffold extends StatelessWidget {
   /// state chip reads INVALID INPUT whatever the screen computed, because
   /// nothing under a missing input was computed from the engineer's numbers.
   final List<String> unsetInputs;
+
+  /// True when the project holds nothing of what this screen shows. That is a
+  /// different sentence from a missing input: there is no element to design,
+  /// so no input is missing for it either.
+  final bool nothingOfThisKind;
 
   /// A widget drawn above the unset panel: the sheet's answer, when it has one.
   /// The panel names what is missing; this says what is already known, so the
@@ -134,17 +140,24 @@ class SheetScaffold extends StatelessWidget {
                   SheetTopBar(
                     title: title,
                     subtitle: subtitle,
-                    stateWord: unsetInputs.isEmpty
-                        ? stateWord
-                        : ElementStatus.invalid.label(),
-                    stateColor: unsetInputs.isEmpty
-                        ? stateColor
-                        : context.palette.fail,
-                    stateHint: unsetInputs.isEmpty
-                        ? stateHint
-                        : trf('Not computed: the project has not set {0}.', [
-                            unsetInputs.join(', '),
-                          ]),
+                    stateWord: nothingOfThisKind
+                        ? ElementStatus.empty.label()
+                        : (unsetInputs.isEmpty
+                              ? stateWord
+                              : ElementStatus.invalid.label()),
+                    stateColor: nothingOfThisKind
+                        ? ElementStatus.empty.colour(context)
+                        : (unsetInputs.isEmpty
+                              ? stateColor
+                              : context.palette.fail),
+                    stateHint: nothingOfThisKind
+                        ? tr('The project holds nothing of this kind yet.')
+                        : (unsetInputs.isEmpty
+                              ? stateHint
+                              : trf(
+                                  'Not computed: the project has not set {0}.',
+                                  [unsetInputs.join(', ')],
+                                )),
                     actions: actions,
                   ),
                   SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
@@ -238,91 +251,114 @@ class SheetTopBar extends StatelessWidget {
     final eyebrow = tr(subtitle);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              size: 16,
-              color: context.palette.muted,
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // The name is the first thing read on a screen and it is
-                // never cut. A screen that adds a fourth action has to take
-                // that room from somewhere, and it does not take it from the
-                // title: the title keeps its whole word and shrinks by the few
-                // percent it needs instead of turning 'Footings' into 'Footi…'.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    style: MTypeSheet.of(context).screen.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                    ),
-                  ),
+          Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 16,
+                  color: context.palette.muted,
                 ),
-                const SizedBox(height: 3),
-                // One line, and it stays one line: the eyebrow names the sheet
-                // and the tab, and a wrapped eyebrow pushes the tabs down on
-                // one screen and not on the next.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    eyebrow,
-                    maxLines: 1,
-                    style: MTypeSheet.of(context).eyebrow.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The name is the first thing read on a screen and it is
+                    // never cut. A screen that adds a fourth action has to take
+                    // that room from somewhere, and it does not take it from the
+                    // title: the title keeps its whole word and shrinks by the few
+                    // percent it needs instead of turning 'Footings' into 'Footi…'.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        style: MTypeSheet.of(context).screen.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // The actions take the room their icons need and not the room a
-          // thumb target wants: this bar is one row of a sheet, and every
-          // pixel an empty margin takes is a pixel the screen's name loses.
-          if (actions != null)
-            IconButtonTheme(
-              data: IconButtonThemeData(
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(34, 34),
-                  padding: EdgeInsets.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  iconSize: 18,
-                  // An action reads as an action. At the default onSurface
-                  // variant these two sat at a third of the title's contrast
-                  // and read as disabled buttons rather than exports.
-                  foregroundColor: context.palette.ink.withValues(alpha: 0.82),
+                    const SizedBox(height: 3),
+                    // One line, and it stays one line: the eyebrow names the sheet
+                    // and the tab, and a wrapped eyebrow pushes the tabs down on
+                    // one screen and not on the next.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        eyebrow,
+                        maxLines: 1,
+                        style: MTypeSheet.of(context).eyebrow.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
-            ),
-          // The chip has a ceiling, so the bar cannot run off its edge and the
-          // title cannot be squeezed to nothing: at 3.0 text the row used to
-          // overflow by 20 px with the title at 0 width, which is not a
-          // degraded bar but a bar with no name on it.
-          if (stateWord != null && stateColor != null)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
-              child: Tooltip(
-                message: stateHint == null ? '' : tr(stateHint!),
-                child: StateChip(word: stateWord!, color: stateColor!),
-              ),
-            ),
+              // The actions take the room their icons need and not the room a
+              // thumb target wants: this bar is one row of a sheet, and every
+              // pixel an empty margin takes is a pixel the screen's name loses.
+              if (actions != null)
+                IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(34, 34),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      iconSize: 18,
+                      // An action reads as an action. At the default onSurface
+                      // variant these two sat at a third of the title's contrast
+                      // and read as disabled buttons rather than exports.
+                      foregroundColor: context.palette.ink.withValues(
+                        alpha: 0.82,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: actions!,
+                  ),
+                ),
+            ],
+          ),
+          _chip(context),
         ],
+      ),
+    );
+  }
+
+  /// The chip under the name, never over it.
+  ///
+  /// In the row it shared with the title the chip took its width from the
+  /// same line: on a phone the title lost its last letters under the chip -
+  /// "Beams" read as "Beam" with the red box on top of the s - and at a large
+  /// text size the bar ran off its edge. A status is read after the name, not
+  /// instead of it, so it gets its own line.
+  Widget _chip(BuildContext context) {
+    if (stateWord == null || stateColor == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
+          child: Tooltip(
+            message: stateHint == null ? '' : tr(stateHint!),
+            child: StateChip(word: stateWord!, color: stateColor!),
+          ),
+        ),
       ),
     );
   }

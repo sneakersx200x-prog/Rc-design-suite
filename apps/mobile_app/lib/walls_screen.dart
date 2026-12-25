@@ -219,6 +219,8 @@ class _WallsScreenState extends State<WallsScreen> {
     final family = FamilyVerdict.of(_rows.map(_statusOf));
     return SheetScaffold(
       title: tr('Walls'),
+      // A project with no wall drawn has no wall to design.
+      nothingOfThisKind: _walls.isEmpty,
       subtitle: 'WALLS / ECP 203-2025',
       stateWord: ElementStatus.fromFamily(family).label(),
       stateColor: ElementStatus.fromFamily(family).colour(context),

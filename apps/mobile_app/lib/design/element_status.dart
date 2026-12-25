@@ -35,7 +35,11 @@ enum ElementStatus {
   fail('FAIL', 'راسب'),
 
   /// A required input is missing or refused, so nothing under it was computed.
-  invalid('INVALID INPUT', 'مدخلات ناقصة');
+  invalid('INVALID INPUT', 'مدخلات ناقصة'),
+
+  /// The project holds nothing of this kind yet. Not a fault and not a missing
+  /// input: there is no element to design, so there is nothing to say about it.
+  empty('NO ELEMENTS', 'مفيش عناصر');
 
   const ElementStatus(this.en, this.ar);
 
@@ -61,6 +65,8 @@ enum ElementStatus {
       case ElementStatus.fail:
       case ElementStatus.invalid:
         return p.fail;
+      case ElementStatus.empty:
+        return p.muted;
     }
   }
 
