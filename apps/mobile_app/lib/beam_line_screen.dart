@@ -47,42 +47,53 @@ class BeamVerdictStrip extends StatelessWidget {
       BeamVerdict.inputBlocked => ElementStatus.invalid,
     };
     final c = status.colour(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: c.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: c.withValues(alpha: 0.45)),
-          ),
-          child: Text(
-            verdict.verdict.en,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w700,
-              color: c,
-            ),
-          ),
+    final chip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c.withValues(alpha: 0.45)),
+      ),
+      child: Text(
+        verdict.verdict.en,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          letterSpacing: 1.2,
+          fontWeight: FontWeight.w700,
+          color: c,
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            verdict.reason,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              height: 1.35,
-              color: context.palette.muted,
-            ),
-          ),
-        ),
-      ],
+      ),
+    );
+    final reason = Text(
+      verdict.reason,
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 11,
+        height: 1.35,
+        color: context.palette.muted,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The word and its reason share a line while the reason has a line's
+        // worth of room beside the word. On a narrow phone it does not: the
+        // chip keeps its whole word, the reason keeps the rest, and the rest is
+        // nothing - so the reason goes under the word instead of into a column
+        // two letters wide.
+        if (constraints.maxWidth >= 220) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [chip, const SizedBox(width: 10), Expanded(child: reason)],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [chip, const SizedBox(height: 6), reason],
+        );
+      },
     );
   }
 }
@@ -404,16 +415,14 @@ class BeamLineScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
         children: [
           const _SeismicControl(),
-          Row(
-            children: [
-              Expanded(
-                child: _ReportButton(
-                  line: line,
-                  lineDesign: lineDesign,
-                  model: model,
-                ),
-              ),
-              ExportDxfButton(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final report = _ReportButton(
+                line: line,
+                lineDesign: lineDesign,
+                model: model,
+              );
+              final dxf = ExportDxfButton(
                 member: 'Beam ${line.name}',
                 project: AppState.instance.projectName,
                 build: (name, isDemo) async => dxfBytes(
@@ -435,8 +444,26 @@ class BeamLineScreen extends StatelessWidget {
                     isDemo: isDemo,
                   ).build(),
                 ),
-              ),
-            ],
+              );
+              // The two exports share a line while there is room for the
+              // words beside the icon. On a phone narrow enough that there is
+              // not, the report takes the whole width and the icon goes under
+              // it: a label a couple of characters wide stands one word per
+              // line in a circle, and that is not a button anybody can read.
+              if (constraints.maxWidth >= 260) {
+                return Row(children: [Expanded(child: report), dxf]);
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  report,
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: dxf,
+                  ),
+                ],
+              );
+            },
           ),
           Text(
             line.axis,
@@ -991,37 +1018,65 @@ class BeamLineScreen extends StatelessWidget {
     null => const Color(0xFF8CA0B8),
   };
 
-  Widget _line(SheetPalette p, String k, String v) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2.5),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 108,
-          child: Text(
-            k,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              color: p.muted,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            v,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              color: p.ink,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget _line(SheetPalette p, String k, String v) =>
+      _SheetLine(palette: p, label: k, value: v);
+}
+
+/// One line of the design block: the name of the quantity, then its value.
+///
+/// The name keeps a column of its own while the value keeps most of the row,
+/// which is how the block reads on the phone it was drawn for. A reader who
+/// turns the text up, or a phone narrower than that one, leaves the value a
+/// couple of words wide and breaks the name mid-word - "Lateral sl / endernes /
+/// s" - so there the value goes under the name it belongs to. Same words, same
+/// numbers, one column instead of two.
+class _SheetLine extends StatelessWidget {
+  const _SheetLine({
+    required this.palette,
+    required this.label,
+    required this.value,
+  });
+
+  final SheetPalette palette;
+  final String label;
+  final String value;
+
+  /// The width the name keeps while the row is two columns.
+  static const double _labelColumn = 108;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 11.5,
+    );
+    final name = Text(label, style: style.copyWith(color: palette.muted));
+    final reading = Text(value, style: style.copyWith(color: palette.ink));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.5),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked =
+              MediaQuery.textScalerOf(context).scale(11.5) > 16 ||
+              constraints.maxWidth < 240;
+          if (stacked) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [name, const SizedBox(height: 2), reading],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: _labelColumn, child: name),
+              Expanded(child: reading),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// The engine's refusal, in the shape the footing screen uses for its own: a
@@ -1089,37 +1144,48 @@ class _SeismicControlState extends State<_SeismicControl> {
             ),
           ),
           const SizedBox(height: 4),
-          SegmentedButton<String>(
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              // Unselected only: the selected segment keeps the theme's own
-              // on-secondary ink, which is the one pair that reads on the
-              // filled pill.
-              foregroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? null
-                    : context.palette.inkSoft,
+          // Three answers, and each one keeps its whole word. The control is
+          // drawn at its own width and only scaled down when the phone, or the
+          // reader's text size, is narrower than the words in it: a segment
+          // that clips "seismic" to "seismi" is a question nobody can answer.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: SegmentedButton<String>(
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                // Unselected only: the selected segment keeps the theme's own
+                // on-secondary ink, which is the one pair that reads on the
+                // filled pill.
+                foregroundColor: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.selected)
+                      ? null
+                      : context.palette.inkSoft,
+                ),
+                iconColor: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.selected)
+                      ? null
+                      : context.palette.inkSoft,
+                ),
+                side: WidgetStatePropertyAll(
+                  BorderSide(color: context.palette.hairline),
+                ),
               ),
-              iconColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? null
-                    : context.palette.inkSoft,
-              ),
-              side: WidgetStatePropertyAll(
-                BorderSide(color: context.palette.hairline),
-              ),
+              segments: [
+                ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
+                ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
+                ButtonSegment(value: 'not stated', label: Text(tr('not stated'))),
+              ],
+              selected: {state},
+              showSelectedIcon: false,
+              onSelectionChanged: (v) {
+                AppState.instance.setBeamSeismic(v.first);
+                setState(() {});
+              },
             ),
-            segments: [
-              ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
-              ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
-              ButtonSegment(value: 'not stated', label: Text(tr('not stated'))),
-            ],
-            selected: {state},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) {
-              AppState.instance.setBeamSeismic(v.first);
-              setState(() {});
-            },
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -1209,12 +1275,23 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
   Widget build(BuildContext context) {
     final p = AppState.instance.project;
     final v = readBeamTorsion(p, widget.lineName);
+    // The field keeps its own label at the reader's text size: at 96 px a
+    // scaled-up "T, kN.m" prints as "T, ...", which is a field nobody can name.
+    // The field and its type share a line while they fit and take one each when
+    // they do not.
+    final fieldWidth = (96 * MediaQuery.textScalerOf(context).scale(1.0)).clamp(
+      96.0,
+      168.0,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           SizedBox(
-            width: 96,
+            width: fieldWidth,
             child: TextField(
               controller: _c,
               keyboardType: const TextInputType.numberWithOptions(
@@ -1232,7 +1309,6 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
               },
             ),
           ),
-          const SizedBox(width: 12),
           DropdownButton<TorsionType>(
             value: v?.type,
             hint: const Text('type'),
