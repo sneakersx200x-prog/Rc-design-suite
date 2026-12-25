@@ -272,7 +272,12 @@ void envelopeTests() {
       // And the envelope names the cases it could not compute rather than
       // pretending they are zero.
       expect(env.complete, isFalse);
-      expect(env.casesMissing.keys, contains('wind, both directions'));
+      // One key per direction now: a wind case is applied one way at a time,
+      // and a family that is missing in one direction is not missing in the
+      // other. The old single key said "both directions" when neither had been
+      // applied, which could not tell a half-applied pair from an empty one.
+      expect(env.casesMissing.keys, contains('wind, along X'));
+      expect(env.casesMissing.keys, contains('wind, along Y'));
       expect(env.casesMissing.keys, contains('seismic'));
       expect(env.casesSolved.first, 'gravity, all spans loaded');
     },
