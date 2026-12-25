@@ -92,7 +92,7 @@ class _DrawerRow extends StatelessWidget {
               width: 3,
               height: 14,
               decoration: BoxDecoration(
-                color: built ? entry.ink : p.hairline,
+                color: built ? ModuleInk.on(entry.ink, p) : p.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

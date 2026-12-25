@@ -605,6 +605,36 @@ class MTypeSheet {
 /// carries its name, and a module that is not built loses the ink and keeps the
 /// word - colour alone would leave a reader with no word at all.
 abstract final class ModuleInk {
+  /// The ink a module draws in, in this theme.
+  ///
+  /// The hexes below are the sheet's own, and the sheet is a dark page: on paper
+  /// the same hue is a tint, and a tint that reads on black disappears on white.
+  /// Measured, every one of them sat between 1.35:1 and 3.4:1 against the light
+  /// page - below the 3:1 a mark needs to be a mark.
+  ///
+  /// So the light theme darkens the same hue until it clears 4.5:1 against the
+  /// page, keeping hue and saturation: the module is still its own colour, only
+  /// its lightness moves. The dark palette is handed back untouched, because on
+  /// black these are already 5.6:1 to 14.4:1.
+  static Color on(Color ink, SheetPalette p) {
+    if (p.ground.computeLuminance() < 0.2) return ink;
+    var hsl = HSLColor.fromColor(ink);
+    var out = ink;
+    while (hsl.lightness > 0.05) {
+      final ratio = _contrast(out, p.ground);
+      if (ratio >= 4.5) return out;
+      hsl = hsl.withLightness(hsl.lightness - 0.02);
+      out = hsl.toColor();
+    }
+    return out;
+  }
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
   // The elements, in the order the drawer lists them.
   static const beams = Color(0xFF7CB0FF); // diagramMoment
   static const slabs = Color(0xFF9FE0F0); // rebar
