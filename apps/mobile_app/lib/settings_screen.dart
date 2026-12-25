@@ -4,6 +4,7 @@ import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
 import 'app_state.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'app_route.dart';
@@ -29,188 +30,176 @@ class SettingsScreen extends StatelessWidget {
     final p = Palette.of(Theme.of(context).brightness);
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        foregroundColor: p.textPrimary,
-        elevation: 0,
-        title: Text(
-          t('Settings', 'الإعدادات'),
-          style: const TextStyle(
+    return SheetScaffold(
+      title: t('Settings', 'الإعدادات'),
+      subtitle: t('SETTINGS / LANGUAGE AND THEME', 'الإعدادات / اللغة والمظهر'),
+      // Nothing on this screen is computed, so the bar carries no verdict.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        Text(
+          t('LANGUAGE AND THEME', 'اللغة والمظهر'),
+          style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 16,
+            fontSize: 10,
+            letterSpacing: 2.0,
             fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
-        children: [
-          Text(
-            t('LANGUAGE AND THEME', 'اللغة والمظهر'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
+        const SizedBox(height: 8),
+        _ChoiceRow<String>(
+          label: t('Language', 'اللغة'),
+          value: AppState.instance.language,
+          options: const ['en', 'ar'],
+          text: (v) => v == 'ar' ? 'العربية' : 'English',
+          onChanged: (v) {
+            AppState.instance.setLanguage(v);
+            AppState.instance.flush();
+          },
+        ),
+        const SizedBox(height: 8),
+        // The report's language is his choice and not the interface's: an
+        // Arabic app that can only print Arabic sheets is the same defect the
+        // other way round. It is stored in the app's settings file, so the
+        // choice outlives the session.
+        _ChoiceRow<String>(
+          label: t('Report language', 'لغة التقرير'),
+          value: AppState.instance.documentLanguage,
+          options: const ['ar', 'en'],
+          text: (v) => v == 'ar' ? 'العربية' : 'English',
+          onChanged: (v) {
+            AppState.instance.setDocumentLanguage(v);
+            AppState.instance.flush();
+          },
+        ),
+        const SizedBox(height: 8),
+        _ChoiceRow<String>(
+          label: t('Theme', 'المظهر'),
+          value: AppState.instance.themeMode,
+          options: const ['dark', 'light', 'system'],
+          text: (v) => switch (v) {
+            'light' => t('Light', 'فاتح'),
+            'system' => t('System', 'حسب النظام'),
+            _ => t('Dark', 'غامق'),
+          },
+          onChanged: (v) {
+            AppState.instance.setThemeMode(v);
+            AppState.instance.flush();
+          },
+        ),
+        const SizedBox(height: 24),
+        Text(
+          t('AGGREGATE', 'الركام'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
-          const SizedBox(height: 8),
-          _ChoiceRow<String>(
-            label: t('Language', 'اللغة'),
-            value: AppState.instance.language,
-            options: const ['en', 'ar'],
-            text: (v) => v == 'ar' ? 'العربية' : 'English',
-            onChanged: (v) {
-              AppState.instance.setLanguage(v);
-              AppState.instance.flush();
-            },
+        ),
+        const SizedBox(height: 8),
+        const AggregateSettings(),
+        const SizedBox(height: 24),
+        Text(
+          t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
-          const SizedBox(height: 8),
-          // The report's language is his choice and not the interface's: an
-          // Arabic app that can only print Arabic sheets is the same defect the
-          // other way round. It is stored in the app's settings file, so the
-          // choice outlives the session.
-          _ChoiceRow<String>(
-            label: t('Report language', 'لغة التقرير'),
-            value: AppState.instance.documentLanguage,
-            options: const ['ar', 'en'],
-            text: (v) => v == 'ar' ? 'العربية' : 'English',
-            onChanged: (v) {
-              AppState.instance.setDocumentLanguage(v);
-              AppState.instance.flush();
-            },
+        ),
+        const SizedBox(height: 6),
+        Text(
+          tr(
+            'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can be seen. Nothing on any design screen reads from it.',
           ),
-          const SizedBox(height: 8),
-          _ChoiceRow<String>(
-            label: t('Theme', 'المظهر'),
-            value: AppState.instance.themeMode,
-            options: const ['dark', 'light', 'system'],
-            text: (v) => switch (v) {
-              'light' => t('Light', 'فاتح'),
-              'system' => t('System', 'حسب النظام'),
-              _ => t('Dark', 'غامق'),
-            },
-            onChanged: (v) {
-              AppState.instance.setThemeMode(v);
-              AppState.instance.flush();
-            },
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 11.5,
+            height: 1.45,
+            color: p.textSecondary,
           ),
-          const SizedBox(height: 24),
-          Text(
-            t('AGGREGATE', 'الركام'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const AggregateSettings(),
-          const SizedBox(height: 24),
-          Text(
-            t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            tr(
-              'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can be seen. Nothing on any design screen reads from it.',
-            ),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              height: 1.45,
-              color: p.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 14),
-          const SizedBox(height: 26),
-          GestureDetector(
-            onTap: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const ReportsScreen())),
-            behavior: HitTestBehavior.opaque,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    t('Reports you have made', 'التقارير اللي عملتها'),
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 12.5,
-                      color: p.textPrimary,
-                    ),
+        ),
+        const SizedBox(height: 14),
+        const SizedBox(height: 26),
+        GestureDetector(
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const ReportsScreen())),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('Reports you have made', 'التقارير اللي عملتها'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
                   ),
                 ),
-                Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
-              ],
-            ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
           ),
-          const SizedBox(height: 14),
-          Text(
-            t('ABOUT', 'عن التطبيق'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
-              color: p.textSecondary,
-            ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          t('ABOUT', 'عن التطبيق'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: p.textSecondary,
           ),
-          // Android will not show the update notification once the permission
-          // has been refused, and it cannot be asked for twice. The line says
-          // where the signal went instead of leaving him to wonder why it never
-          // came.
-          _NotificationNotice(t: t),
-          // What the last check found, and when. A notice that never arrives
-          // with nothing written anywhere is the one failure he cannot even
-          // describe, so the app keeps one line and shows it here.
-          _LastCheckLine(t: t, read: readLastCheck ?? CheckLog.read),
-          const SizedBox(height: 8),
-          GestureDetector(
-            onTap: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const AboutScreen())),
-            behavior: HitTestBehavior.opaque,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    t('Ownership and authorship', 'حقوق الملكية والتطوير'),
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 12.5,
-                      color: p.textPrimary,
-                    ),
+        ),
+        // Android will not show the update notification once the permission
+        // has been refused, and it cannot be asked for twice. The line says
+        // where the signal went instead of leaving him to wonder why it never
+        // came.
+        _NotificationNotice(t: t),
+        // What the last check found, and when. A notice that never arrives
+        // with nothing written anywhere is the one failure he cannot even
+        // describe, so the app keeps one line and shows it here.
+        _LastCheckLine(t: t, read: readLastCheck ?? CheckLog.read),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const AboutScreen())),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('Ownership and authorship', 'حقوق الملكية والتطوير'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
                   ),
                 ),
-                Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
-              ],
-            ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
           ),
-          const SizedBox(height: 14),
-          const OwnershipNotice(compact: true),
-        ],
-      ),
+        ),
+        const SizedBox(height: 14),
+        const OwnershipNotice(compact: true),
+      ],
     );
   }
 }
