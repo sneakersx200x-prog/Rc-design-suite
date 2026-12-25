@@ -332,4 +332,87 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
     expect(controller.text, 'مشروع 12');
   });
+
+  testWidgets('a slow download that keeps moving is never called stuck', (
+    tester,
+  ) async {
+    // 31 MB on a slow connection takes minutes. The timer is a stall detector,
+    // so bytes arriving every thirty seconds keep it alive; before this test it
+    // was a ninety-second deadline and the notice said "no progress" while the
+    // bar was still filling.
+    final gate = Completer<DownloadResult>();
+    void Function(int received, int total)? progress;
+    var sent = 1;
+    await tester.pumpWidget(
+      _host(
+        download:
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) {
+              progress = onProgress;
+              onProgress(1024 * 1024, 31 * 1024 * 1024);
+              return gate.future;
+            },
+        install: (path) async => InstallOutcome.started,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install'));
+    await tester.pump();
+    for (var i = 0; i < 8; i++) {
+      // Four minutes of a connection that delivers a megabyte every 30 s.
+      await tester.pump(const Duration(seconds: 30));
+      sent++;
+      progress!(sent * 1024 * 1024, 31 * 1024 * 1024);
+      await tester.pump();
+      expect(
+        find.textContaining('Downloading…'),
+        findsOneWidget,
+        reason: 'the download is still moving at ${sent} MB',
+      );
+    }
+    gate.complete(const DownloadResult.done('/tmp/astruct-update.apk'));
+    await tester.pumpAndSettle();
+    expect(find.text('Install'), findsOneWidget);
+  });
+
+  testWidgets('a download that stops moving is ended, and its late completion '
+      'cannot install', (tester) async {
+    // The other half of the same rule: nothing arrives for ninety seconds, so
+    // the attempt is over. The downloader cannot be stopped, so when it
+    // finishes anyway it must not open the install screen over the failure the
+    // person is reading.
+    final gate = Completer<DownloadResult>();
+    var installed = false;
+    await tester.pumpWidget(
+      _host(
+        download:
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) {
+              onProgress(1024, 31 * 1024 * 1024);
+              return gate.future;
+            },
+        install: (path) async {
+          installed = true;
+          return InstallOutcome.started;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 91));
+    expect(find.text('Retry'), findsOneWidget);
+    gate.complete(const DownloadResult.done('/tmp/astruct-update.apk'));
+    await tester.pumpAndSettle();
+    expect(installed, isFalse, reason: 'a disowned download must not install');
+    expect(find.text('Retry'), findsOneWidget);
+  });
 }
