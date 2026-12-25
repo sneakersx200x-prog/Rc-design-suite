@@ -71,9 +71,9 @@ DxfDocument coverSheet({
   );
   final doc = sheet.build(
     notes: [
-      'This set is generated from the project the app designs: every number on',
-      'every sheet comes from the engine that designed it, and every bar call',
-      'prints the area it provides beside the area it was made for.',
+      'This set is generated from the project the app designs: every number on '
+          'every sheet comes from the engine that designed it, and every bar call '
+          'prints the area it provides beside the area it was made for.',
     ],
     levelLine: levelNote,
     coverLine: coverNote,
@@ -146,18 +146,18 @@ DxfDocument generalNotesSheet({
     coverLine: coverNote,
     notes: [
       'Concrete: $concreteNote. Design to ECP 203-2025 unless a sheet says otherwise.',
-      'Cover to the outermost bar as stated on each sheet; where a sheet is silent,',
-      'the durability cover of the exposure class governs.',
-      'Bar marks are unique across the set; a mark that appears on two sheets is the',
-      'same bar and is counted once in the bar bending schedule.',
+      'Cover to the outermost bar as stated on each sheet; where a sheet is '
+          'silent, the durability cover of the exposure class governs.',
+      'Bar marks are unique across the set; a mark that appears on two sheets is '
+          'the same bar and is counted once in the bar bending schedule.',
       'Laps and anchorage follow ECP 203-2025; no lap is shown on these sheets.',
       'Every dimension is in millimetres unless the sheet says metres.',
-      'Every bar call is written as diameter @ spacing c/c, with the area it provides',
-      'and the area it was designed for printed beside it.',
-      'A sheet that cannot state a number the design needs says so on the sheet;',
-      'nothing is filled in from a default the project did not set.',
-      'Where a design clause does not exist - stairs in the 2025 print - the sheet',
-      'names the clauses the design was carried out under instead.',
+      'Every bar call is written as diameter @ spacing c/c, with the area it '
+          'provides and the area it was designed for printed beside it.',
+      'A sheet that cannot state a number the design needs says so on the sheet; '
+          'nothing is filled in from a default the project did not set.',
+      'Where a design clause does not exist - stairs in the 2025 print - the '
+          'sheet names the clauses the design was carried out under instead.',
     ],
   );
   return doc;
@@ -489,8 +489,8 @@ DxfDocument columnPlanSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'Column marks are the grid intersection they stand on; the schedule lists',
-      'every column group and the bars it carries.',
+      'Column marks are the grid intersection they stand on; the schedule lists '
+          'every column group and the bars it carries.',
       'A column is drawn at its designed size b x h on the grid lines shown.',
     ],
   );
@@ -601,8 +601,8 @@ DxfDocument beamFramePlanSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'Beam marks are the grid line each beam sits on: X for the lines running',
-      'along the X axis, Y for the lines running the other way.',
+      'Beam marks are the grid line each beam sits on: X for the lines running '
+          'along the X axis, Y for the lines running the other way.',
       'Every beam line is designed continuously over its supports, as one member.',
     ],
   );
@@ -1193,10 +1193,10 @@ DxfDocument columnDetailsSheet({
     coverLine: coverNote,
     notes: [
       'One detail per section size; the schedule lists every group that uses it.',
-      'The elevation is broken: the two shown lengths are the top and the foot,',
-      'and the total height is written on the dimension.',
-      'Links are at the tight spacing over Lc at both ends and at the wide',
-      'spacing between, as the schedule states.',
+      'The elevation is broken: the two shown lengths are the top and the foot, '
+          'and the total height is written on the dimension.',
+      'Links are at the tight spacing over Lc at both ends and at the wide '
+          'spacing between, as the schedule states.',
     ],
   );
 
@@ -1342,10 +1342,10 @@ DxfDocument beamDetailsSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'One elevation and section per beam size; the schedule lists every beam',
-      'line that uses it, with its bottom, top and link steel.',
-      'Bottom bars are the designed count over the whole span; top bars are the',
-      'designed count over the supports.',
+      'One elevation and section per beam size; the schedule lists every beam '
+          'line that uses it, with its bottom, top and link steel.',
+      'Bottom bars are the designed count over the whole span; top bars are the '
+          'designed count over the supports.',
     ],
   );
 
@@ -1750,8 +1750,8 @@ DxfDocument columnStoreySheet({
     coverLine: coverNote,
     notes: [
       'These bars are designed as group $band, which covers floors '
-          '$firstFloor to $lastFloor: this floor is not a design of its own,',
-      'and the floors in the group share the same bars.',
+          '$firstFloor to $lastFloor: this floor is not a design of its own, and '
+          'the floors in the group share the same bars.',
       'This sheet is floor $storey only ($storeyNote).',
       'Bars lap above the floor level in the lap zone at the head of the column.',
       _lapNote(
@@ -1760,15 +1760,17 @@ DxfDocument columnStoreySheet({
         groups.isEmpty ? 16 : groups.first.barDiaMm,
         bentHooks: bentHooks,
       ),
-      'The links are at the tight spacing over Lc at both ends of the storey and',
-      'at the wide spacing between. l_conf is the confine zone: the greater of',
-      'the column\'s b, its h, a sixth of the clear height and 450 mm, computed',
-      'for each group. The 450 mm floor is the app\'s default - the code gives no',
-      'numeric length for it (Fig 6-35 leaves it as l) - and it moves with the',
-      'engine when a clause is found. What the code does govern inside that zone',
-      'is the tie spacing: s0 is held at or below 150 mm there.',
-      'l_conf is not L_c, the clear span of a beam in Eq 6-x, and it is not the',
-      'lap: the lap is Ld, above.',
+      'The links are at the tight spacing over Lc at both ends of the storey and '
+          'at the wide spacing between.',
+      'l_conf is the confine zone: the greater of the column\'s b, its h, a '
+          'sixth of the clear height and 450 mm, computed for each group.',
+      'The 450 mm floor is the app\'s default - the code gives no numeric length '
+          'for it (Fig 6-35 leaves it as l) - and it moves with the engine when a '
+          'clause is found.',
+      'What the code does govern inside that zone is the tie spacing: s0 is held '
+          'at or below 150 mm there.',
+      'l_conf is not L_c, the clear span of a beam in Eq 6-x, and it is not the '
+          'lap length: the lap is Ld, above.',
     ],
   );
 
@@ -2202,11 +2204,11 @@ DxfDocument wallsSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'No bar call is printed for a wall: the engine states the steel each face',
-      'needs as an area per metre and chooses no diameter and no spacing, so a',
-      'call on this sheet would be a bar the design never made.',
-      'The areas are on each wall below; where the area is a number, the call',
-      'chosen from it is printed on the wall and carried in the schedule.',
+      'No bar call is printed for a wall: the engine states the steel each face '
+          'needs as an area per metre and chooses no diameter and no spacing, so a '
+          'call on this sheet would be a bar the design never made.',
+      'The areas are on each wall below; where the area is a number, the call '
+          'chosen from it is printed on the wall and carried in the schedule.',
       'The slenderness check is the engine\'s own, printed with the wall.',
     ],
   );
