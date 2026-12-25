@@ -164,4 +164,47 @@ void main() {
     expect(find.text('No design load yet'), findsOneWidget);
     expect(find.textContaining('Floor finishes'), findsWidgets);
   });
+
+  // The proof that the Arabic keyboard works is not that the parser returns a
+  // number: it is that a man typing ٣٫٧٥ into the load field ends up with the
+  // app designing on 3.75. This goes through the field he touches.
+  testWidgets('a load typed on an Arabic keyboard is the load the app uses', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await AppState.instance.ensureLoaded();
+      await AppState.instance.createProject(
+        name: 'أحمال ٤',
+        xSpans: const [5],
+        ySpans: const [6],
+        floors: 5,
+        storeyHeightM: 3.1,
+      );
+      AppState.instance.setLoad('live', 3.5);
+      await AppState.instance.flush();
+    });
+
+    await openLoads(tester);
+    // ٣٫٧٥ is three and three quarters, typed with Arabic-Indic digits and the
+    // Arabic decimal separator, which is what that keyboard produces.
+    await tester.enterText(fieldWithText('3.5'), '٣٫٧٥');
+    await tester.pump();
+    expect(
+      AppState.instance.number('loads', 'live', 0),
+      3.75,
+      reason: 'the field he types in has to read the digits he types',
+    );
+
+    // And a whole number, and one with no decimal separator at all. The field
+    // still shows what he typed, not a reformatted number, so this is the
+    // Arabic text that is on screen.
+    await tester.enterText(fieldWithText('٣٫٧٥'), '١٢٣');
+    await tester.pump();
+    expect(AppState.instance.number('loads', 'live', 0), 123);
+
+    // The screen debounces the write to disk on the fake clock, so it is fired
+    // by pumping and not by awaiting anything: a flush future the fake clock
+    // owns never completes, which is what "did not complete" was.
+    await tester.pump(const Duration(seconds: 2));
+  });
 }
