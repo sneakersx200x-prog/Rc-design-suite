@@ -826,6 +826,9 @@ const Map<String, String> _ar = {
 
   // Settings
   'LANGUAGE AND THEME': 'اللغة والمظهر',
+  'What needs attention': 'اللي محتاج انتباه',
+  'Nothing needs attention.': 'مفيش حاجة محتاجة انتباه.',
+  '{0} things need attention.': '{0} حاجة محتاجة انتباه.',
   'Language': 'اللغة',
   'Theme': 'المظهر',
   'Dark': 'غامق',

@@ -31,6 +31,7 @@ import 'design/module_drawer.dart';
 import 'design/module_glyphs.dart';
 import 'design/module_nav.dart';
 import 'design/modules_page.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'frame_actions_screen.dart';
 import 'l10n.dart';
@@ -290,6 +291,9 @@ class _ToolsHeader extends StatelessWidget {
               onPressed: onMenu,
               icon: Icon(Icons.menu, size: 18, color: p.ink),
             ),
+            // This screen builds its own bar, so it carries the sheet's three
+            // controls itself; the other sheets get them from their scaffold.
+            const SheetBarActions(),
           ],
         ),
         const SizedBox(height: 4),

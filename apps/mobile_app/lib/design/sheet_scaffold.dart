@@ -165,7 +165,7 @@ class SheetScaffold extends StatelessWidget {
                                     'Not computed: the project has not set {0}.',
                                     [unsetInputs.join(', ')],
                                   )),
-                      actions: actions,
+                      actions: [...?actions, const SheetBarActions()],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
                     if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
@@ -1448,6 +1448,133 @@ class _UnsetInputsState extends State<_UnsetInputs> {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// The three controls every sheet carries, in one place.
+///
+/// They used to exist only on the dashboard, where they were added beside that
+/// screen's own actions. Putting them in the sheet header instead means a
+/// screen cannot be written without them, and the language, the theme and the
+/// bell behave the same wherever the reader is.
+class SheetBarActions extends StatelessWidget {
+  const SheetBarActions({super.key, this.attention = 0});
+
+  /// How many things want the reader's attention. Zero draws no count, which
+  /// is what a screen with no checks to read passes.
+  final int attention;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _BarButton(
+          key: const ValueKey('bar-language'),
+          label: isArabic ? 'EN' : 'ع',
+          hint: tr('Language'),
+          onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
+        ),
+        _BarButton(
+          key: const ValueKey('bar-theme'),
+          icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          hint: tr('Theme'),
+          onTap: () => AppState.instance.setThemeMode(dark ? 'light' : 'dark'),
+        ),
+        _BarButton(
+          key: const ValueKey('bar-bell'),
+          icon: Icons.notifications_none,
+          hint: tr('What needs attention'),
+          badge: attention,
+          onTap: () => showModalBottomSheet<void>(
+            context: context,
+            backgroundColor: p.card,
+            builder: (_) => SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                child: Text(
+                  attention == 0
+                      ? tr('Nothing needs attention.')
+                      : trf('{0} things need attention.', ['$attention']),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 13,
+                    height: 1.4,
+                    color: p.ink,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    required super.key,
+    this.label,
+    this.icon,
+    this.badge = 0,
+    required this.hint,
+    required this.onTap,
+  });
+
+  final String? label;
+  final IconData? icon;
+  final int badge;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Tooltip(
+      message: hint,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (label != null)
+                Text(
+                  label!,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                    color: p.muted,
+                  ),
+                ),
+              if (icon != null) Icon(icon, size: 18, color: p.muted),
+              if (badge > 0)
+                Padding(
+                  padding: const EdgeInsets.only(left: 2),
+                  child: Text(
+                    '$badge',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: p.fail,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
