@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:engineering_core/engineering_core.dart'
@@ -445,12 +447,27 @@ class _ChoiceRowState<T> extends State<_ChoiceRow<T>> {
   /// The value the reader just asked for, until the switch lands.
   T? _pending;
 
+  /// Holds the answer the tap paints, so a golden can record it.
+  ///
+  /// In a running app this state lasts one frame: the switch lands on the next
+  /// one. A photograph of it would race that frame, so a held build paints the
+  /// answer and stops before the switch, and the golden sees exactly what the
+  /// thumb sees.
+  ///
+  /// Compiled in only with `--dart-define=PENDING_CHOICE=true`, and never in a
+  /// release build: a switch that never finishes is not something a phone should
+  /// be able to run.
+  static const bool holdPending =
+      !kReleaseMode && bool.fromEnvironment('PENDING_CHOICE');
+
   void _tap() {
     if (_pending != null) return;
     final i = widget.options.indexOf(widget.value);
     final next = widget.options[(i + 1) % widget.options.length];
     // This frame: the chip answers, in the value it is moving to.
     setState(() => _pending = next);
+    // A held build stops here: the answer is the whole of what it shows.
+    if (holdPending) return;
     // The next frame: the switch, which is the expensive part.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
