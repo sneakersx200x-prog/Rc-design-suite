@@ -23,6 +23,7 @@ import 'guide_registry.dart';
 import 'module_done_mark.dart';
 import 'module_glyphs.dart';
 import 'module_nav.dart';
+import 'module_state.dart';
 import 'tokens.dart';
 
 class ModulesPage extends StatefulWidget {
@@ -46,7 +47,9 @@ class _ModulesPageState extends State<ModulesPage> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final built = kNavCatalogue.where((e) => e.built).length;
+    final built = kNavCatalogue
+        .where((e) => e.state == ModuleState.built)
+        .length;
     return Scaffold(
       backgroundColor: p.ground,
       bottomNavigationBar: AppBottomBar(current: 'modules'),
