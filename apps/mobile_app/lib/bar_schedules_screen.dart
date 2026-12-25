@@ -579,9 +579,17 @@ List<ElementSchedule> scheduleElementsForTest() =>
 /// fixture. A project with no cap and no combined footing set has no sample
 /// half at all, so the test that reads these must give it one - the name says
 /// where the emptiness would come from.
-@visibleForTesting
-List<ElementSchedule> buildingElementsFromProject() =>
+/// Every element schedule the open project carries.
+///
+/// The dashboard's quantities read this: one list, built by the page's own
+/// code, so a quantity on the dashboard and the row on the schedule cannot
+/// disagree. It is public because it is a screen's data, not a test fixture.
+List<ElementSchedule> elementsFromProject() =>
     _buildScheduleSet(null, null).building;
+
+/// The same list, kept for the tests that hold the two halves apart.
+@visibleForTesting
+List<ElementSchedule> buildingElementsFromProject() => elementsFromProject();
 
 @visibleForTesting
 List<ElementSchedule> sampleElementsFromProject() =>
