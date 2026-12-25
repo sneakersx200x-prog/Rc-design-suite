@@ -1151,6 +1151,22 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                 ),
               ],
             ),
+          // What the total covers. The numbers come from the elements the app
+          // has designed, and on a project whose footings are the only designed
+          // element that is not the whole building: a total that does not say
+          // what it totals is a number the reader will use for the wrong thing.
+          if (total > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              'computed elements only: '
+              '${rows.map((r) => r.key).join(' · ')}',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 9.5,
+                color: p.mutedDeep,
+              ),
+            ),
+          ],
         ],
       ),
     );
