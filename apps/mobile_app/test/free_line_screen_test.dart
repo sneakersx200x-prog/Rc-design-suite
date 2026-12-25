@@ -39,14 +39,14 @@ void main() {
         .addNode(6, 0, support: SupportKind.roller)
         .connect(0, 1)
         .addLoad(const PointLoad(member: 0, atM: 3, kN: 100));
-    await tester.pumpWidget(
-      MaterialApp(
-        home: FreeLineScreen(initial: draft),
-      ),
-    );
+    await tester.pumpWidget(MaterialApp(home: FreeLineScreen(initial: draft)));
     await tester.pumpAndSettle();
     expect(find.textContaining('2 nodes'), findsOneWidget);
-    expect(find.textContaining('150.0'), findsWidgets, reason: 'PL/4 at midspan');
+    expect(
+      find.textContaining('150.0'),
+      findsWidgets,
+      reason: 'PL/4 at midspan',
+    );
   });
 
   testWidgets('tapping two nodes draws a member', (tester) async {
@@ -63,10 +63,8 @@ void main() {
     final canvas = find.byKey(const ValueKey('free-line-canvas'));
     final box = tester.getRect(canvas);
     // The nodes sit at world (0,0) and (6,0): the bottom-left and the middle.
-    Offset screen(double xM) => Offset(
-      box.left + xM * (box.width / 12),
-      box.bottom - 1,
-    );
+    Offset screen(double xM) =>
+        Offset(box.left + xM * (box.width / 12), box.bottom - 1);
     await tester.tapAt(screen(0));
     await tester.pumpAndSettle();
     await tester.tapAt(screen(6));
@@ -84,8 +82,9 @@ void main() {
     expect(find.textContaining('no nodes are drawn yet'), findsOneWidget);
   });
 
-  testWidgets('a drawn span under 10 kN/m gives wL^2/8 at midspan',
-      (tester) async {
+  testWidgets('a drawn span under 10 kN/m gives wL^2/8 at midspan', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -128,7 +127,9 @@ void main() {
     expect(find.textContaining('no members are drawn yet'), findsOneWidget);
   });
 
-  testWidgets('a drawing is stored in the project and opens again', (tester) async {
+  testWidgets('a drawing is stored in the project and opens again', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -157,7 +158,9 @@ void main() {
     AppState.instance.store.dispose();
   });
 
-  testWidgets('the influence line on a drawn span peaks at L/4', (tester) async {
+  testWidgets('the influence line on a drawn span peaks at L/4', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 4200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -173,7 +176,9 @@ void main() {
     expect(find.textContaining('Peak ordinate 1.50'), findsOneWidget);
   });
 
-  testWidgets('the influence kind and the section can be changed', (tester) async {
+  testWidgets('the influence kind and the section can be changed', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 4200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -193,14 +198,20 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('free-influence-shear')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Shear at 3.0 m on member 1'), findsOneWidget);
-    expect(find.textContaining('0.50 m at 3.00 m along the line'), findsOneWidget);
+    expect(
+      find.textContaining('0.50 m at 3.00 m along the line'),
+      findsOneWidget,
+    );
 
     // One step back puts the section at 2.5 m: the shear line is -2.5/6 on the
     // left and (6-2.5)/6 = 0.583 on the right, sampled at 2.6 -> 0.567.
     await tester.tap(find.byKey(const ValueKey('free-section-back')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Shear at 2.5 m on member 1'), findsOneWidget);
-    expect(find.textContaining('Peak ordinate 0.58 m at 2.50 m'), findsOneWidget);
+    expect(
+      find.textContaining('Peak ordinate 0.58 m at 2.50 m'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('free-section-fwd')));
     await tester.pumpAndSettle();
 

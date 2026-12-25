@@ -225,7 +225,11 @@ LineEnvelope envelopeOfModel(
         final l = lengths[k];
         if (at <= acc + l + 1e-9) {
           cases.add([
-            PointLoad(member: path[k], atM: (at - acc).clamp(0.0, l), kN: total),
+            PointLoad(
+              member: path[k],
+              atM: (at - acc).clamp(0.0, l),
+              kN: total,
+            ),
           ]);
           break;
         }
@@ -282,7 +286,6 @@ LineEnvelope envelopeOfModel(
 double _resultant(MemberLoad l, LineModel model) => switch (l) {
   PointLoad() => l.kN,
   UniformLoad() => l.kNPerM * (l.toM - l.fromM),
-  TriangularLoad() =>
-    (l.kNPerMStart + l.kNPerMEnd) / 2 * (l.toM - l.fromM),
+  TriangularLoad() => (l.kNPerMStart + l.kNPerMEnd) / 2 * (l.toM - l.fromM),
   PointMoment() => 0,
 };

@@ -57,11 +57,13 @@ void main() {
     expect(draft.toShape(), isNull);
   });
 
-  test('an empty drawing says what is missing instead of failing in the solver',
-      () {
-    expect(const LineDraft().refusal, contains('no nodes'));
-    expect(const LineDraft().addNode(0, 0).refusal, contains('no members'));
-  });
+  test(
+    'an empty drawing says what is missing instead of failing in the solver',
+    () {
+      expect(const LineDraft().refusal, contains('no nodes'));
+      expect(const LineDraft().addNode(0, 0).refusal, contains('no members'));
+    },
+  );
 
   test('a drawn frame with a free joint is refused by the engine, by name', () {
     // Two members meeting at a joint with nothing holding it: the stiffness
@@ -107,9 +109,7 @@ void main() {
         .addNode(0, 0, support: SupportKind.fixed)
         .addNode(6, 0, support: SupportKind.roller)
         .connect(0, 1)
-        .addLoad(
-          const UniformLoad(member: 0, fromM: 0, toM: 6, kNPerM: 10),
-        )
+        .addLoad(const UniformLoad(member: 0, fromM: 0, toM: 6, kNPerM: 10))
         .addLoad(
           const TriangularLoad(
             member: 0,

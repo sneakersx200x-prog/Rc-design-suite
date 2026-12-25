@@ -271,8 +271,10 @@ class LineSolution {
           if (b > a) {
             final q0 = load.kNPerMStart, q1 = load.kNPerMEnd;
             final width = load.toM - load.fromM;
-            final qa = q0 + (q1 - q0) * (width == 0 ? 0 : (a - load.fromM) / width);
-            final qb = q0 + (q1 - q0) * (width == 0 ? 0 : (b - load.fromM) / width);
+            final qa =
+                q0 + (q1 - q0) * (width == 0 ? 0 : (a - load.fromM) / width);
+            final qb =
+                q0 + (q1 - q0) * (width == 0 ? 0 : (b - load.fromM) / width);
             final c = b - a;
             final total = (qa + qb) / 2 * c;
             // The centroid of a trapezoid, measured from its own left end.
@@ -979,7 +981,6 @@ InfluenceLine influenceOfReaction(
   }
   return _line(route.first, 0, stops.map((e) => e.$2).toList(), values);
 }
-
 
 /// Where [atM] on [member] sits along [route].
 double _chainageOf(LineModel model, List<int> route, int member, double atM) {

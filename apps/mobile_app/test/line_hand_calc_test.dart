@@ -8,8 +8,6 @@
 // across the jump the moment makes. A test that only asked "is there a diagram"
 // would have passed. This one asks what the diagram is.
 
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/analysis/line_solver.dart';
@@ -108,18 +106,16 @@ void main() {
     //   1 m from the cut) = 36 - 4.5 = 31.5
     const l = 6.0, w = 12.0;
     final model = _span(l).withLoads(const [
-      TriangularLoad(
-        member: 0,
-        fromM: 0,
-        toM: l,
-        kNPerMStart: 0,
-        kNPerMEnd: w,
-      ),
+      TriangularLoad(member: 0, fromM: 0, toM: l, kNPerMStart: 0, kNPerMEnd: w),
     ]);
     final s = solveLineModel(model);
     final total = w * l / 2;
     expect(s.reactions[0][1], closeTo(total / 3, 1e-6), reason: 'R_A = W/3');
-    expect(s.reactions[1][1], closeTo(2 * total / 3, 1e-6), reason: 'R_B = 2W/3');
+    expect(
+      s.reactions[1][1],
+      closeTo(2 * total / 3, 1e-6),
+      reason: 'R_B = 2W/3',
+    );
     // The moment at midspan, worked from the left:
     //   M = R_A x 3 - (mean intensity over 0..3 = 3) x 3 x 1 = 36 - 9 = 27
     expect(s.at(0, 3).momentKNm, closeTo(27, 1e-6));
@@ -133,9 +129,9 @@ void main() {
   test('a uniform load on a simply supported span is wL^2/8 at midspan', () {
     const l = 6.0, w = 10.0;
     final s = solveLineModel(
-      _span(l).withLoads(const [
-        UniformLoad(member: 0, fromM: 0, toM: l, kNPerM: w),
-      ]),
+      _span(
+        l,
+      ).withLoads(const [UniformLoad(member: 0, fromM: 0, toM: l, kNPerM: w)]),
     );
     expect(s.at(0, l / 2).momentKNm, closeTo(w * l * l / 8, 1e-9));
     expect(s.reactions[0][1], closeTo(w * l / 2, 1e-9));

@@ -4,8 +4,6 @@ library;
 // The internal-forces screen, rendered headlessly at a phone's size so the
 // drawing and the numbers can be looked at without a device.
 
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,33 +15,6 @@ import 'package:astruct/free_line_screen.dart';
 import 'package:astruct/tools_screen.dart';
 
 import 'app_frame.dart';
-
-Future<void> _loadFonts() async {
-  const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
-  const arabic = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf';
-  final loader = FontLoader('Roboto');
-  for (final path in [latin, arabic]) {
-    final file = File(path);
-    if (!file.existsSync()) throw StateError('font not found: $path');
-    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-  }
-  await loader.load();
-
-  for (final name in ['Manrope', 'NotoSansArabic']) {
-    final file = File('assets/fonts/$name.ttf');
-    if (!file.existsSync()) continue;
-    final l = FontLoader(name);
-    l.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-    await l.load();
-  }
-
-  final icons = File('test/fixtures/fonts/MaterialIcons-Regular.otf');
-  if (icons.existsSync()) {
-    final l = FontLoader('MaterialIcons');
-    l.addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
-    await l.load();
-  }
-}
 
 Future<void> _pump(
   WidgetTester tester,
@@ -64,53 +35,58 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('a support can be changed, and a line with no load path says so',
-      (tester) async {
-    await _pump(tester, const ForceLineScreen());
+  testWidgets(
+    'a support can be changed, and a line with no load path says so',
+    (tester) async {
+      await _pump(tester, const ForceLineScreen());
 
-    /// Tap the support chip for [node] until it reads [word].
-    Future<void> setSupport(int node, String word) async {
-      for (var i = 0; i < 5; i++) {
-        final chip = find.byKey(ValueKey('support-node-$node'));
-        if (tester.widget<GestureDetector>(chip).child is Container) {
-          // read the label under the chip
-          final label = tester.widget<Text>(
-            find.descendant(of: chip, matching: find.byType(Text)),
-          );
-          if (label.data!.toLowerCase().contains(word.toLowerCase())) return;
+      /// Tap the support chip for [node] until it reads [word].
+      Future<void> setSupport(int node, String word) async {
+        for (var i = 0; i < 5; i++) {
+          final chip = find.byKey(ValueKey('support-node-$node'));
+          if (tester.widget<GestureDetector>(chip).child is Container) {
+            // read the label under the chip
+            final label = tester.widget<Text>(
+              find.descendant(of: chip, matching: find.byType(Text)),
+            );
+            if (label.data!.toLowerCase().contains(word.toLowerCase())) return;
+          }
+          await tester.tap(chip);
+          await tester.pumpAndSettle();
         }
-        await tester.tap(chip);
-        await tester.pumpAndSettle();
       }
-    }
 
-    // A simple beam: pin and roller, PL/4 = 150 at midspan under 100 kN.
-    expect(find.textContaining('150.0'), findsWidgets);
+      // A simple beam: pin and roller, PL/4 = 150 at midspan under 100 kN.
+      expect(find.textContaining('150.0'), findsWidgets);
 
-    // Both ends fixed: the same span, a different structure, PL/8 = 100.
-    await setSupport(0, 'Fixed');
-    await setSupport(1, 'Fixed');
-    expect(
-      find.textContaining('150.0 / 0.0'),
-      findsNothing,
-      reason: 'a fixed-fixed span does not carry PL/4 at midspan',
-    );
+      // Both ends fixed: the same span, a different structure, PL/8 = 100.
+      await setSupport(0, 'Fixed');
+      await setSupport(1, 'Fixed');
+      expect(
+        find.textContaining('150.0 / 0.0'),
+        findsNothing,
+        reason: 'a fixed-fixed span does not carry PL/4 at midspan',
+      );
 
-    // And the check block does not claim a verdict: the formula it carries is
-    // written for a pin and a roller, and this is another structure. A
-    // disagreement here would be the formula's, reported as the engine's.
-    expect(find.textContaining('No closed form for this support arrangement'), findsWidgets);
-    expect(find.textContaining('DISAGREES'), findsNothing);
-    expect(find.textContaining('AGREES'), findsNothing);
+      // And the check block does not claim a verdict: the formula it carries is
+      // written for a pin and a roller, and this is another structure. A
+      // disagreement here would be the formula's, reported as the engine's.
+      expect(
+        find.textContaining('No closed form for this support arrangement'),
+        findsWidgets,
+      );
+      expect(find.textContaining('DISAGREES'), findsNothing);
+      expect(find.textContaining('AGREES'), findsNothing);
 
-    // Both ends free: nothing resists the beam. The screen says so and prints
-    // no numbers at all.
-    await setSupport(0, 'Free');
-    await setSupport(1, 'Free');
-    expect(find.textContaining('Unstable'), findsWidgets);
-    expect(find.byKey(const ValueKey('panel-bmd')), findsNothing);
-    expect(find.byKey(const ValueKey('envelope-table')), findsNothing);
-  });
+      // Both ends free: nothing resists the beam. The screen says so and prints
+      // no numbers at all.
+      await setSupport(0, 'Free');
+      await setSupport(1, 'Free');
+      expect(find.textContaining('Unstable'), findsWidgets);
+      expect(find.byKey(const ValueKey('panel-bmd')), findsNothing);
+      expect(find.byKey(const ValueKey('envelope-table')), findsNothing);
+    },
+  );
 
   testWidgets('the screen opens from the Tools page', (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);

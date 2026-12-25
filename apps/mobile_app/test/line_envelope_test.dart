@@ -69,7 +69,9 @@ void main() {
           ),
       ]),
     );
-    final atSupport = both.at(shape.path.first, shape.model.memberLength(shape.path.first)).momentKNm;
+    final atSupport = both
+        .at(shape.path.first, shape.model.memberLength(shape.path.first))
+        .momentKNm;
     expect(atSupport, closeTo(-45, 0.5));
     // The envelope cannot be smaller than the case it contains.
     final envM = env.of(shape.path.first)!.minM;

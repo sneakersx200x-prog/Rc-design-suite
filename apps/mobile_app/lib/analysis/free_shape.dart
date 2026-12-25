@@ -32,7 +32,11 @@ class LineDraft {
 
   bool get isEmpty => nodes.isEmpty;
 
-  LineDraft addNode(double x, double y, {SupportKind support = SupportKind.free}) {
+  LineDraft addNode(
+    double x,
+    double y, {
+    SupportKind support = SupportKind.free,
+  }) {
     final n = [...nodes, LineNode(x: x, y: y, support: support)];
     return _copy(nodes: n);
   }
@@ -90,12 +94,8 @@ class LineDraft {
     sectionM: sectionM,
   );
 
-  LineModel get model => LineModel(
-    nodes: nodes,
-    members: members,
-    loads: loads,
-  );
-
+  LineModel get model =>
+      LineModel(nodes: nodes, members: members, loads: loads);
 
   /// The drawing as the project stores it: plain maps and lists, so it survives
   /// a save and reads back without a codec of its own.
@@ -161,7 +161,8 @@ class LineDraft {
     ];
     final members = <LineMember>[
       for (final m in listOf(json['members']))
-        if (m is Map) LineMember(i: (m['i'] as num).toInt(), j: (m['j'] as num).toInt()),
+        if (m is Map)
+          LineMember(i: (m['i'] as num).toInt(), j: (m['j'] as num).toInt()),
     ];
     final loads = <MemberLoad>[];
     for (final l in listOf(json['loads'])) {
@@ -212,7 +213,9 @@ class LineDraft {
   String? get refusal {
     if (nodes.isEmpty) return 'no nodes are drawn yet';
     if (members.isEmpty) return 'no members are drawn yet';
-    final used = <int>{for (final m in members) ...[m.i, m.j]};
+    final used = <int>{
+      for (final m in members) ...[m.i, m.j],
+    };
     final loose = [
       for (var i = 0; i < nodes.length; i++)
         if (!used.contains(i)) i + 1,

@@ -2590,13 +2590,17 @@ const Map<String, String> _ar = {
       'مفيش حيطة مرسومة: المشروع مادخلش {0}.',
   'No closed form for this support arrangement, so the engine is not cross-checked here. The formula on this screen is written for the supports the shape ships with.': 'مفيش صيغة مقفولة لترتيب الركائز ده، فالمحرك مش متقاطَع عليه هنا. الصيغة اللي على الشاشة مكتوبة لركائز الشكل زي ما هو جاي.',
   'Envelope over {0} load cases': 'المغلّف على {0} حالة تحميل',
-  '{0} nodes, {1} members, {2} load cases in the envelope': '{0} عقدة، {1} عضو، {2} حالة تحميل في المغلّف',
+  '{0} nodes, {1} members, {2} load cases in the envelope':
+      '{0} عقدة، {1} عضو، {2} حالة تحميل في المغلّف',
   'Delete the last member': 'امسح آخر عضو',
   'Confirm delete': 'أكّد المسح',
-  'Influence line: {0} at {1} m on member {2}': 'خط التأثير: {0} عند {1} م على العضو {2}',
+  'Influence line: {0} at {1} m on member {2}':
+      'خط التأثير: {0} عند {1} م على العضو {2}',
   'Axial': 'محوري',
-  'The curve is drawn between the nodes and the section; the peak is read at the section.': 'المنحنى مرسوم بين العقد والمقطع؛ والقمة بتتقري عند المقطع نفسه.',
-  'Peak ordinate {0} m at {1} m along the line': 'أقصى ترتيبة {0} م عند {1} م على الخط',
+  'The curve is drawn between the nodes and the section; the peak is read at the section.':
+      'المنحنى مرسوم بين العقد والمقطع؛ والقمة بتتقري عند المقطع نفسه.',
+  'Peak ordinate {0} m at {1} m along the line':
+      'أقصى ترتيبة {0} م عند {1} م على الخط',
   'DRAWN LINE': 'خط مرسوم',
   'Draw a line': 'ارسم خط',
   'Tap an empty space to place a node. Tap one node, then another, to join them with a member. Tap a node and press Support to change what holds it.': 'دوس في مكان فاضي تحط عقدة. دوس على عقدة وبعدين على تانية تربطهم بعضو. ودوس على عقدة واضغط «الركيزة» تغيّر اللي شايلها.',

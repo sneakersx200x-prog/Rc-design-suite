@@ -62,9 +62,7 @@ class LineShape {
           LineNode(
             x: model.nodes[i].x,
             y: model.nodes[i].y,
-            support: i < supports.length
-                ? supports[i]
-                : model.nodes[i].support,
+            support: i < supports.length ? supports[i] : model.nodes[i].support,
           ),
       ],
       members: model.members,

@@ -17,6 +17,10 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 
+/// Two points of a diagram this close are one point: a tolerance, not a
+/// number anyone decided.
+const double _samePointTolerance = 1e-9;
+
 class FreeLineScreen extends StatefulWidget {
   const FreeLineScreen({super.key, this.initial});
 
@@ -29,7 +33,8 @@ class FreeLineScreen extends StatefulWidget {
 
 class _FreeLineScreenState extends State<FreeLineScreen> {
   late LineDraft _draft =
-      widget.initial ?? LineDraft.fromJson(AppState.instance.project?.value('line', 'draft'));
+      widget.initial ??
+      LineDraft.fromJson(AppState.instance.project?.value('line', 'draft'));
 
   /// The drawing belongs to the project: a line drawn once is drawn again
   /// tomorrow, and a drawing that is lost when the screen closes is a drawing
@@ -39,6 +44,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     if (p == null) return;
     AppState.instance.touch('line', 'draft', _draft.toJson());
   }
+
   int? _selected;
   int? _loadMember;
   double _loadAtM = 3;
@@ -70,13 +76,9 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     final w = _toWorld(local, size);
     // A tap near an existing node picks it; a second pick joins the two.
     for (var i = 0; i < _draft.nodes.length; i++) {
-      final p = _toScreen(
-        Offset(_draft.nodes[i].x, _draft.nodes[i].y),
-        size,
-      );
+      final p = _toScreen(Offset(_draft.nodes[i].x, _draft.nodes[i].y), size);
       if ((p - local).distance < 22) {
         _edit(() {
-      
           if (_selected == null) {
             _selected = i;
           } else if (_selected == i) {
@@ -91,7 +93,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
       }
     }
     _edit(() {
-      
       _draft = _draft.addNode(w.dx, w.dy);
       _selected = _draft.nodes.length - 1;
     });
@@ -107,17 +108,13 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     final i = _selected;
     if (i == null) return;
     _edit(() {
-      
       final now = _draft.nodes[i].support;
-      _draft = _draft.withSupport(
-        i,
-        switch (now) {
-          SupportKind.free => SupportKind.pin,
-          SupportKind.pin => SupportKind.roller,
-          SupportKind.roller => SupportKind.fixed,
-          SupportKind.fixed => SupportKind.free,
-        },
-      );
+      _draft = _draft.withSupport(i, switch (now) {
+        SupportKind.free => SupportKind.pin,
+        SupportKind.pin => SupportKind.roller,
+        SupportKind.roller => SupportKind.fixed,
+        SupportKind.fixed => SupportKind.free,
+      });
     });
   }
 
@@ -127,7 +124,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     final l = _draft.model.memberLength(m);
     final at = _loadAtM.clamp(0.0, l);
     _edit(() {
-      
       _draft = _draft.clearLoads().addLoad(switch (_loadKind) {
         LoadKind.point => PointLoad(member: m, atM: at, kN: _loadKN),
         LoadKind.uniform => UniformLoad(
@@ -163,8 +159,10 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           solved = solveLineModel(shape.model);
           env = envelopeOfModel(shape.model, shape.path, shape.model.loads);
           final m = _influenceMember.clamp(0, shape.model.members.length - 1);
-          final at = (_sectionAtM ?? shape.model.memberLength(m) / 2)
-              .clamp(0.0, shape.model.memberLength(m));
+          final at = (_sectionAtM ?? shape.model.memberLength(m) / 2).clamp(
+            0.0,
+            shape.model.memberLength(m),
+          );
           influence = influenceAtSection(
             shape.model,
             m,
@@ -223,7 +221,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                       );
                       if ((p - d.localPosition).distance < 22) {
                         _edit(() {
-      
                           _dragNode = i;
                           _selected = i;
                         });
@@ -236,7 +233,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                     if (i == null) return;
                     final w = _toWorld(d.localPosition, size);
                     _edit(() {
-      
                       _draft = _draft.moveNode(
                         i,
                         w.dx.clamp(0.0, _worldM),
@@ -277,7 +273,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
               }),
             _button('free-load', tr('Put the load on the last member'), () {
               _edit(() {
-      
                 _loadMember = _draft.members.isEmpty
                     ? null
                     : _draft.members.length - 1;
@@ -298,7 +293,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
                   return;
                 }
                 _edit(() {
-      
                   if (_draft.members.isNotEmpty) {
                     _draft = _draft.removeMember(_draft.members.length - 1);
                     _loadMember = _draft.members.isEmpty
@@ -311,7 +305,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
             ),
             _button('free-clear', tr('Clear'), () {
               _edit(() {
-      
                 _draft = const LineDraft();
                 _selected = null;
                 _loadMember = null;
@@ -334,14 +327,32 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
             p.muted,
           ),
           const SizedBox(height: 12),
-          _diagram(tr('Bending moment M'), 'kN·m', solved.moment,
-              p.diagramMoment, env, (e) => (e.maxM, e.minM)),
+          _diagram(
+            tr('Bending moment M'),
+            'kN·m',
+            solved.moment,
+            p.diagramMoment,
+            env,
+            (e) => (e.maxM, e.minM),
+          ),
           const SizedBox(height: 12),
-          _diagram(tr('Shear Q'), 'kN', solved.shear, p.diagramShear, env,
-              (e) => (e.maxQ, e.minQ)),
+          _diagram(
+            tr('Shear Q'),
+            'kN',
+            solved.shear,
+            p.diagramShear,
+            env,
+            (e) => (e.maxQ, e.minQ),
+          ),
           const SizedBox(height: 12),
-          _diagram(tr('Axial force N'), 'kN', solved.axial, p.diagramAxial, env,
-              (e) => (e.maxN, e.minN)),
+          _diagram(
+            tr('Axial force N'),
+            'kN',
+            solved.axial,
+            p.diagramAxial,
+            env,
+            (e) => (e.maxN, e.minN),
+          ),
           if (influence != null) ...[
             const SizedBox(height: 14),
             _influencePanel(influence),
@@ -439,17 +450,23 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
             // Two decimals: the peak is read off the sampled line, so a
             // one-decimal peak hides the difference between 0.54 and 0.58.
             trf('Peak ordinate {0} m at {1} m along the line', [
-              _fmt2(line.maxOrdinate.abs() >= line.minOrdinate.abs()
-                  ? line.maxOrdinate
-                  : line.minOrdinate),
-              _fmt2(line.maxOrdinate.abs() >= line.minOrdinate.abs()
-                  ? line.maxAtM
-                  : line.minAtM),
+              _fmt2(
+                line.maxOrdinate.abs() >= line.minOrdinate.abs()
+                    ? line.maxOrdinate
+                    : line.minOrdinate,
+              ),
+              _fmt2(
+                line.maxOrdinate.abs() >= line.minOrdinate.abs()
+                    ? line.maxAtM
+                    : line.minAtM,
+              ),
             ]),
             style: MTypeSheet.of(context).unit,
           ),
           Text(
-            tr('The curve is drawn between the nodes and the section; the peak is read at the section.'),
+            tr(
+              'The curve is drawn between the nodes and the section; the peak is read at the section.',
+            ),
             style: MTypeSheet.of(context).unit,
           ),
         ],
@@ -467,15 +484,6 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     ResponseKind.axial => tr('Axial'),
   };
 
-  /// How far a point is from a segment, in pixels: a tap on a member picks it.
-  double _distanceToSegment(Offset p, Offset a, Offset b) {
-    final ab = b - a;
-    final len2 = ab.dx * ab.dx + ab.dy * ab.dy;
-    if (len2 == 0) return (p - a).distance;
-    final t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2).clamp(0.0, 1.0);
-    return (p - (a + ab * t)).distance;
-  }
-
   String _kindWord(LoadKind k) => switch (k) {
     LoadKind.point => tr('Point'),
     LoadKind.uniform => tr('Uniform'),
@@ -483,19 +491,20 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     LoadKind.moment => tr('Moment'),
   };
 
-  Widget _button(String key, String label, VoidCallback onTap) => GestureDetector(
-    key: ValueKey(key),
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: context.palette.fill.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: context.palette.hairline),
-      ),
-      child: Text(label, style: MTypeSheet.of(context).meta),
-    ),
-  );
+  Widget _button(String key, String label, VoidCallback onTap) =>
+      GestureDetector(
+        key: ValueKey(key),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: context.palette.fill.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: context.palette.hairline),
+          ),
+          child: Text(label, style: MTypeSheet.of(context).meta),
+        ),
+      );
 
   Widget _card(String text, Color color) => Container(
     width: double.infinity,
@@ -525,8 +534,8 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
         // line: the drawing printed its number twice there.
         final at = acc + pt.atM;
         if (points.isNotEmpty &&
-            (points.last.atM - at).abs() < 1e-9 &&
-            (points.last.value - pt.value).abs() < 1e-9) {
+            (points.last.atM - at).abs() < _samePointTolerance &&
+            (points.last.value - pt.value).abs() < _samePointTolerance) {
           continue;
         }
         points.add(DiagramPoint(at, pt.value));
@@ -644,7 +653,11 @@ class _DraftPainter extends CustomPainter {
             ..close();
           canvas.drawPath(path, Paint()..color = palette.inkSoft);
         case SupportKind.roller:
-          canvas.drawCircle(c + const Offset(0, 10), 4, Paint()..color = palette.inkSoft);
+          canvas.drawCircle(
+            c + const Offset(0, 10),
+            4,
+            Paint()..color = palette.inkSoft,
+          );
         case SupportKind.free:
           break;
       }
@@ -654,9 +667,7 @@ class _DraftPainter extends CustomPainter {
       if (l is! PointLoad) continue;
       final m = draft.members[l.member];
       final a = draft.nodes[m.i], b = draft.nodes[m.j];
-      final len = math.sqrt(
-        math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2),
-      );
+      final len = math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
       final f = len == 0 ? 0.0 : l.atM / len;
       final at = Offset(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
       final c = toScreen(at);
