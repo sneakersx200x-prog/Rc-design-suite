@@ -749,6 +749,9 @@ class StairDrawing {
     if (detail.restraint == StairRestraint.cantilever) {
       return _cantileverSideView(detail);
     }
+    if (detail.type == StairType.sawTooth) {
+      return _sawToothSideView(detail);
+    }
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -1251,6 +1254,207 @@ class StairDrawing {
   // ---------------------------------------------------------------------------
   // SECTION — across the flight: the waist, the cover, the bars.
   // ---------------------------------------------------------------------------
+
+  /// The side view of a saw-tooth: the same steps, and a soffit that is not a
+  /// line. It falls to t2 at every riser and returns to t1 at every nose, so the
+  /// section between the two faces is a tooth and the design's depth is their
+  /// average, t_av = (t1 + t2) / 2.
+  ///
+  /// This view exists because the waist slab's view drew a straight plate under
+  /// the steps: with saw-tooth marks in the schedule and a straight soffit on
+  /// the sheet, the drawing would be of a different stair than the bars.
+  static StairView _sawToothSideView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final dims = <SheetDim>[];
+    final arrows = <SheetArrow>[];
+
+    final tread = space.treadMm;
+    final riser = space.riserMm;
+    final goings = math.max(1, space.totalRisers - 1);
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final landing = detail.landingMm;
+    final theta = math.atan2(riser, tread);
+    final tanT = math.tan(theta);
+    final cosT = math.cos(theta);
+    final t1 = detail.toothNoseMm ?? detail.designThicknessMm;
+    final t2 = detail.toothRiserMm ?? detail.designThicknessMm;
+    final tAv = detail.designThicknessMm;
+
+    // The steps, drawn as they are built: a going, then a riser.
+    var x = 0.0, y = 0.0;
+    for (var k = 0; k < goings; k++) {
+      segs.add(SheetSeg(SheetPoint(x, y), SheetPoint(x + tread, y)));
+      segs.add(
+        SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)),
+      );
+      x += tread;
+      y += riser;
+    }
+    final runEnd = x;
+    final riseEnd = y;
+
+    double innerAt(double xx) => tanT * xx - riser;
+    // The soffit at the start of a going (t1 from the nose) and at its end (t2
+    // at the riser), both measured perpendicular to the slope.
+    final soffitStart = innerAt(0) - t1 / cosT;
+    final soffitEnd = innerAt(runEnd) - t2 / cosT;
+
+    // The teeth: one segment per going, and the return to the nose at the riser.
+    for (var k = 0; k < goings; k++) {
+      final x0 = k * tread, x1 = (k + 1) * tread;
+      final y0 = innerAt(x0) - t1 / cosT;
+      final y1 = innerAt(x1) - t2 / cosT;
+      segs.add(SheetSeg(SheetPoint(x0, y0), SheetPoint(x1, y1)));
+      if (k < goings - 1) {
+        segs.add(
+          SheetSeg(
+            SheetPoint(x1, y1),
+            SheetPoint(x1, innerAt(x1) - t1 / cosT),
+          ),
+        );
+      }
+    }
+    // The landings, at the two ends of the teeth.
+    segs.add(
+      SheetSeg(SheetPoint(-landing, soffitStart), SheetPoint(0, soffitStart)),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, soffitEnd),
+        SheetPoint(runEnd + landing, soffitEnd),
+      ),
+    );
+    segs.add(SheetSeg(SheetPoint(-landing, 0), SheetPoint(0, 0)));
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, riseEnd),
+        SheetPoint(runEnd + landing, riseEnd),
+      ),
+    );
+    segs.add(
+      SheetSeg(SheetPoint(-landing, 0), SheetPoint(-landing, soffitStart)),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd + landing, riseEnd),
+        SheetPoint(runEnd + landing, soffitEnd),
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, innerAt(0)),
+        SheetPoint(runEnd, innerAt(runEnd)),
+        dashed: true,
+        layer: SheetLayer.hidden,
+      ),
+    );
+
+    // T1: one straight bar along the slope, cover above the AVERAGE soffit. It
+    // is not bent over the teeth: a bar following every tooth would need a bend
+    // at each riser, and the cover at those bends is the one thing this section
+    // cannot give.
+    final barLine = cover + phi / 2;
+    double barAt(double xx) => innerAt(xx) - (tAv - barLine) / cosT;
+    final leg = math.min(detail.ldMm, landing);
+    final proj = barLine * math.tan(theta / 2);
+    segs.add(
+      SheetSeg(
+        SheetPoint(-leg, barAt(0)),
+        SheetPoint(-proj, barAt(0)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(-proj, barAt(0)),
+        SheetPoint(runEnd - proj, barAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd - proj, barAt(runEnd)),
+        SheetPoint(runEnd - proj + leg, barAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+
+    // T4: two hangers at every riser, from the tooth up to the bar over it.
+    for (var k = 0; k < goings; k++) {
+      final xr = (k + 1) * tread;
+      if (xr > runEnd - 1) break;
+      final yb = innerAt(xr) - t2 / cosT + cover;
+      final yt = barAt(xr);
+      segs.add(
+        SheetSeg(
+          SheetPoint(xr, yb),
+          SheetPoint(xr, yt),
+          layer: SheetLayer.rebar,
+        ),
+      );
+    }
+
+    // T2: the top steel over the two supports, L/4 each side.
+    final topLen = space.flightRunMm / 4;
+    for (final xa in [0.0, runEnd]) {
+      final dir = xa == 0 ? 1.0 : -1.0;
+      segs.add(
+        SheetSeg(
+          SheetPoint(xa, innerAt(xa) - cover - phi / 2),
+          SheetPoint(xa + dir * topLen, innerAt(xa) - cover - phi / 2),
+          strong: true,
+          layer: SheetLayer.rebar,
+        ),
+      );
+    }
+
+    dims.add(
+      SheetDim(
+        SheetPoint(0, riseEnd + 120),
+        SheetPoint(runEnd, riseEnd + 120),
+        'RUN ${(runEnd / 1000).toStringAsFixed(2)} m',
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(tread * 0.2, soffitStart - 190),
+        't1 ${t1.round()} AT THE NOSE  ·  t2 ${t2.round()} AT THE RISER  ·  '
+        't_av ${tAv.round()} DESIGNED',
+        heightMm: 40,
+        isNote: true,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(tread * 0.2, soffitStart - 300),
+        'THE SOFFIT FALLS TO t2 AT EVERY RISER AND RETURNS TO t1 AT EVERY NOSE',
+        heightMm: 34,
+        isNote: true,
+      ),
+    );
+
+    return StairView(
+      title: 'SIDE VIEW',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: runEnd + 2 * landing,
+      heightMm: riseEnd + 700,
+      direction: 1,
+      note:
+          'A saw-tooth: the soffit is stepped, so the section is designed on '
+          't_av = (t1 + t2) / 2. T1 runs straight along the slope cover above '
+          'that average; T4 hangs each tooth from the bar over it.',
+    );
+  }
+
   static StairView sectionView(StairDetail detail) {
     final space = detail.space;
     final segs = <SheetSeg>[];
