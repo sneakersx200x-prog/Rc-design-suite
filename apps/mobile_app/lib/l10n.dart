@@ -3599,7 +3599,23 @@ bool get isArabic => AppState.instance.language == 'ar';
 /// hook that makes the drift catchable.
 const Map<String, String> translations = _ar;
 
-String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
+const Map<String, String> _boardAr = {
+  'Design checks': 'فحوصات التصميم',
+  'Review': 'مراجعة',
+  'failures': 'إخفاق',
+  'OK': 'سليم',
+  'not computed': 'مش محسوب',
+  'CHECK': 'الفحص',
+  'VALUE': 'القيمة',
+  'LIMIT': 'الحد',
+  'UTILISATION': 'الاستخدام',
+  'STATUS': 'الحالة',
+  'ECP 203 / 2025 · preliminary, not an execution approval':
+      'ECP 203 / 2025 · مبدئي، مش اعتماد تنفيذي',
+};
+
+String tr(String en) =>
+    isArabic ? ltrRefs(_ar[en] ?? _boardAr[en] ?? en) : en;
 
 /// The one place a two-language pair is chosen for a sentence the dictionary
 /// cannot hold: one the engine builds with its own numbers inside it.
