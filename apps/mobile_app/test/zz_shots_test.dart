@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/force_line_screen.dart';
 import 'package:astruct/influence/influence_screen.dart';
 
 import 'app_frame.dart';
@@ -16,7 +17,7 @@ Future<void> shoot(WidgetTester t, String name,
   addTearDown(t.view.reset);
   await t.pump(const Duration(seconds: 1));
   await expectLater(
-    find.byType(InfluenceScreen),
+    find.byType(Scaffold).first,
     matchesGoldenFile('goldens/$name.png'),
   );
   await t.pump(const Duration(seconds: 2));
@@ -82,5 +83,11 @@ void main() {
     await t.tap(find.text('frame').first);
     await t.pump(const Duration(seconds: 2));
     await shoot(t, 'zz_frame_en', height: 2600);
+  });
+
+  testWidgets('the force screen header', (t) async {
+    await t.pumpWidget(appFrame(const ForceLineScreen()));
+    await t.pump(const Duration(seconds: 2));
+    await shoot(t, 'zz_force_header', height: 2400);
   });
 }

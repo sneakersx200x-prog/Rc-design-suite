@@ -668,7 +668,8 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
               ),
             ),
             Text(
-              '${maxV.toStringAsFixed(1)} / ${minV.toStringAsFixed(1)} $unit',
+              '${tr('max')} ${maxV.toStringAsFixed(1)} / '
+              '${tr('min')} ${minV.toStringAsFixed(1)} $unit',
               style: MTypeSheet.of(context).meta
                   .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),

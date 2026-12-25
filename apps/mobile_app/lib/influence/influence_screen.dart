@@ -363,6 +363,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       // a bar that repeats its own name spends the one line it has.
       subtitle: tr('Influence lines / beams · trusses · frames'),
       // This page draws what the solver produced; it grades nothing.
+      //
+      // The frame tab carries its own line and its own ARITHMETIC ONLY label
+      // on every row, so the sheet-wide barrier is not repeated there: a
+      // warning that appears twice is read once. Every other tab keeps it.
+      notice: _tab != 2,
       tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
@@ -446,6 +451,24 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   '${model.supports.whereType<SupportKind>().length}',
                 ]),
               ),
+          ],
+        ),
+        if (solution.ok)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              _beamKindLine(model),
+              textAlign: TextAlign.start,
+              style: TextStyle(
+                color: p.textSecondary,
+                fontSize: 10.5,
+                height: 1.4,
+              ),
+            ),
+          ),
+        Row(
+          children: [
+            const SizedBox.shrink(),
           ],
         ),
         const SizedBox(height: 6),
@@ -2781,6 +2804,26 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   /// reader read the change as an arithmetic error. The type is written beside
   /// each support whether or not it is selected, and the way back to the
   /// symmetric beam is one press.
+  /// What the beam is, in one line: a simple beam or a continuous one, how
+  /// many spans and how long, and how many supports. A continuous beam's
+  /// numbers were being read as a simple beam's, and nothing on the card said
+  /// which one the reader was looking at.
+  String _beamKindLine(BeamModel model) {
+    final supports = model.supports.whereType<SupportKind>().length;
+    final spans = model.spans.length;
+    if (spans <= 1) {
+      return trf('Simple beam - {0} m, {1} supports', [
+        fmt(model.length),
+        '$supports',
+      ]);
+    }
+    return trf('Continuous beam - {0} spans x {1} m, {2} supports', [
+      '$spans',
+      fmt(model.spans.first),
+      '$supports',
+    ]);
+  }
+
   Widget _supportStrip(Palette p) {
     final same = _isDefaultKinds;
     return Padding(
