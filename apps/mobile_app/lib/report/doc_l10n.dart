@@ -490,6 +490,7 @@ const Map<String, String> docAr = {
       'نفس الصفحات، النظافة تحت كل قاعدة',
   'the {} column groups on the Column pages':
       'الـ{} مجموعة أعمدة في صفحات الأعمدة',
+  'Footings': 'القواعد',
   'Pile cap': 'قاعدة الخازوق',
   'the cap on the Pile cap pages: {} × {} × {} mm':
       'القاعدة اللي في صفحات قاعدة الخازوق: {} × {} × {} مم',
@@ -1148,7 +1149,6 @@ const Map<String, String> docAr = {
   'ARITHMETIC': 'حساب',
   'Backfill': 'ردم',
   'Beam': 'كمرة',
-  'Footings': 'القواعد',
   'Bracing': 'تدعيم',
   'CONCRETE': 'خرسانة',
   'Capacity': 'المقاومة',

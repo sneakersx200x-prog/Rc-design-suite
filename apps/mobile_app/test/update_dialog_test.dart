@@ -18,6 +18,7 @@ const ReleaseInfo _release = ReleaseInfo(
   version: '1.13.0',
   downloadUrl: 'https://example.test/ASTRUCT-v1.13.0.apk',
   sha256: 'e363c13fe3a3723a6e6927f45d0a35955c343cdaedf2ac665b76b7e27ddf314b',
+  pageUrl: 'https://example.test/releases/1.13.0',
 );
 
 /// The same release as it would be published without a usable digest.
@@ -30,6 +31,7 @@ Widget _host({
   ApkDownloader? download,
   ApkInstaller? install,
   Future<bool> Function()? openSettings,
+  PageOpener? openPage,
   ReleaseInfo release = _release,
 }) => MaterialApp(
   home: Builder(
@@ -43,6 +45,7 @@ Widget _host({
             download: download,
             install: install,
             openSettings: openSettings,
+            openPage: openPage,
           ),
         );
       });
@@ -58,7 +61,12 @@ void main() {
       _host(
         release: _unhashed,
         download:
-            (url, {required onProgress, String expectedSha256 = ''}) async {
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) async {
               downloaded = true;
               return const DownloadResult.done('/tmp/x.apk');
             },
@@ -71,12 +79,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Download update'), findsNothing);
+    expect(find.text('Install'), findsNothing);
     expect(find.text('Close'), findsOneWidget);
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(downloaded, isFalse);
-    expect(find.text('Update required'), findsNothing);
+    expect(find.text('Update available'), findsNothing);
   });
 
   testWidgets('before the file is on the phone there is no way past it', (
@@ -84,29 +92,46 @@ void main() {
   ) async {
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
-    expect(find.text('Update required'), findsOneWidget);
-    expect(find.text('Download update'), findsOneWidget);
+    expect(find.text('Update available'), findsOneWidget);
+    expect(find.text('Install'), findsOneWidget);
     expect(find.text('Later'), findsNothing);
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    expect(find.text('Update required'), findsOneWidget);
+    expect(find.text('Update available'), findsOneWidget);
   });
 
-  testWidgets('the download shows how far it has got', (tester) async {
+  testWidgets('the download starts on the tap, in the same frame', (
+    tester,
+  ) async {
     final gate = Completer<DownloadResult>();
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress, String expectedSha256 = ''}) {
-          onProgress(4 * 1024 * 1024, 12 * 1024 * 1024);
-          return gate.future;
-        },
+        download:
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) {
+              onProgress(4 * 1024 * 1024, 12 * 1024 * 1024);
+              return gate.future;
+            },
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    // Nothing is downloading before the tap: no warm-up, no check in between.
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    await tester.tap(find.text('Install'));
+    // One frame, not a settle: the bar is on the screen in the frame after the
+    // tap, and the button says the same number the bar does.
     await tester.pump();
-    expect(find.text('Downloading…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    // The percentage is fenced for the bidi layout, so it is found by its
+    // number rather than by the whole string: on the bar's own line and on the
+    // button, which is where he reads it while the bar is the only thing moving.
+    expect(find.textContaining('Downloading…'), findsOneWidget);
+    expect(find.textContaining('33%'), findsNWidgets(2));
     expect(find.textContaining('of'), findsOneWidget);
     expect(find.text('Later'), findsNothing);
     gate.complete(const DownloadResult.failed(DownloadFailure.noNetwork));
@@ -119,7 +144,12 @@ void main() {
     await tester.pumpWidget(
       _host(
         download:
-            (url, {required onProgress, String expectedSha256 = ''}) async {
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) async {
               onProgress(2400, 2400);
               return const DownloadResult.done('/tmp/astruct-update.apk');
             },
@@ -130,7 +160,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     expect(handed, '/tmp/astruct-update.apk');
     expect(find.text('Install'), findsOneWidget);
@@ -146,13 +176,15 @@ void main() {
           url, {
           required onProgress,
           String expectedSha256 = '',
+          int expectedSize = 0,
         }) async => const DownloadResult.failed(DownloadFailure.disk),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
-    expect(find.text('The download did not finish.'), findsOneWidget);
+    // No paragraph: the state is one short line and the button that acts on it.
+    expect(find.text('The download did not finish.'), findsNothing);
     expect(find.text('No room on the phone for it.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
@@ -167,6 +199,7 @@ void main() {
           url, {
           required onProgress,
           String expectedSha256 = '',
+          int expectedSize = 0,
         }) async => const DownloadResult.done('/tmp/astruct-update.apk'),
         install: (path) async => InstallOutcome.needsPermission,
         openSettings: () async {
@@ -176,12 +209,127 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Download update'));
+    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
-    expect(find.text('Open settings'), findsOneWidget);
-    await tester.tap(find.text('Open settings'));
+    expect(find.text('Open settings to allow install'), findsOneWidget);
+    await tester.tap(find.text('Open settings to allow install'));
     await tester.pumpAndSettle();
     expect(opened, isTrue);
     expect(find.text('Install'), findsOneWidget);
+  });
+
+  testWidgets('a file that is not the published size is refused with words', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        download:
+            (
+              url, {
+              required onProgress,
+              String expectedSha256 = '',
+              int expectedSize = 0,
+            }) async => const DownloadResult.failed(
+              DownloadFailure.size,
+              'got 31480000 of 31485219 bytes',
+            ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+    // Nothing but the title, the button that acts on it and the two builds: no
+    // sentence, no digest, no byte count. The button says what to do next.
+    expect(find.textContaining('31485219'), findsNothing);
+    expect(find.textContaining('incomplete'), findsNothing);
+    expect(find.text('Update available'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Later'), findsOneWidget);
+  });
+
+  testWidgets('a refused install offers the release page, and opens it', (
+    tester,
+  ) async {
+    String? opened;
+    await tester.pumpWidget(
+      _host(
+        download: (
+          url, {
+          required onProgress,
+          String expectedSha256 = '',
+          int expectedSize = 0,
+        }) async => const DownloadResult.done('/tmp/astruct-update.apk'),
+        install: (path) async => InstallOutcome.needsPermission,
+        openSettings: () async => true,
+        openPage: (url) async {
+          opened = url;
+          return true;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open settings to allow install'), findsOneWidget);
+    // The way out that needs no permission: the same APK on the page.
+    expect(find.text('Download from the page'), findsOneWidget);
+    await tester.tap(find.text('Download from the page'));
+    await tester.pumpAndSettle();
+    expect(opened, 'https://example.test/releases/1.13.0');
+  });
+
+  testWidgets('the notice opens over the screen he is on and leaves it as it '
+      'was', (tester) async {
+    // The project is open and half typed into when the notice arrives. What he
+    // asked for is that the notice is a layer, not a detour: the screen, the
+    // route and what is in the field are all still there when it closes.
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                TextField(controller: controller),
+                TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => UpdateDialog(
+                      release: _release,
+                      download:
+                          (
+                            url, {
+                            required onProgress,
+                            String expectedSha256 = '',
+                            int expectedSize = 0,
+                          }) async => const DownloadResult.done(
+                            '/tmp/astruct-update.apk',
+                          ),
+                      install: (path) async => InstallOutcome.started,
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'مشروع 12');
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update available'), findsOneWidget);
+    // Downloaded, so this one can be put away.
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update available'), findsNothing);
+    // The screen is the same route, and the field still says what he typed.
+    expect(find.byType(TextField), findsOneWidget);
+    expect(controller.text, 'مشروع 12');
   });
 }

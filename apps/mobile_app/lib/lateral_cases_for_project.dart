@@ -24,7 +24,8 @@ import 'seismic_engine.dart';
   if (input == null) {
     return (
       cases: const [],
-      missing: 'the seismic page has no input saved for this project, so the '
+      missing:
+          'the seismic page has no input saved for this project, so the '
           'seismic case has not been computed',
     );
   }

@@ -32,6 +32,12 @@ enum DownloadFailure {
   /// match. It is deleted and never offered.
   corrupt,
 
+  /// The file arrived and its length is not the length the release published
+  /// beside it. A download that stopped early, or a server that answered with
+  /// something else, is caught here as well as in the hash: the file is deleted
+  /// and never offered.
+  size,
+
   /// The release published no usable hash, so there was nothing to check the
   /// file against. Nothing is downloaded and nothing is installed: a file that
   /// cannot be verified is never offered to the installer.

@@ -54,7 +54,17 @@ class SchedulePdfReport {
       flow: [
         ReportShell.section(f, lang, 'BARS BY MEMBER', [
           _header(f),
-          for (final r in schedule.rows) ...[_row(f, r), _ldLine(f, r)],
+          // One member is one block: its row and its ld line break pages
+          // together or not at all. Left as two items the sheet split between
+          // them, and a continuation page opened on an ld line with no mark
+          // above it - a bar's numbers separated from the bar's name.
+          for (final r in schedule.rows)
+            pw.Inseparable(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [_row(f, r), _ldLine(f, r)],
+              ),
+            ),
           pw.SizedBox(height: 3),
           pw.Container(height: 0.5, color: ReportShell.rule),
           pw.SizedBox(height: 3),
@@ -73,6 +83,9 @@ class SchedulePdfReport {
       // All table, nothing to draw.
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
+      // The column names again on every page the table continues onto: the
+      // same widgets the flow opens with, so the two cannot drift apart.
+      tableHeader: [_header(f)],
       note:
           'The schedule is built from the designs this set carries, so a bar '
           'here is the bar the member was designed with and not a second opinion. '
@@ -180,6 +193,9 @@ class SchedulePdfReport {
       ],
       drawing: (height) => pw.SizedBox(height: height),
       showDrawing: false,
+      // The column names again on every page the table continues onto. Same
+      // widgets the flow opens with, so the two cannot drift apart.
+      tableHeader: [_header(f)],
       note:
           'Each mark is the mark its own slab sheet prints, with the same cut length and the same '
           'weight, so the two cannot disagree. The cut lengths carry the anchorage his own rules give '

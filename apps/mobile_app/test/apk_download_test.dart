@@ -73,7 +73,8 @@ void main() {
     },
   );
 
-  test('one changed byte is refused, deleted, and nothing installable is left', () async {
+  test('one changed byte is refused, kept as evidence, and nothing '
+      'installable is left', () async {
     final bytes = _payload();
     final expected = Sha256.of(bytes);
     // The server sends a file whose last byte is different: the classic case of
@@ -91,10 +92,16 @@ void main() {
       expect(result.ok, isFalse);
       expect(result.failure, DownloadFailure.corrupt);
       expect(result.detail, startsWith('sha256 '));
-      // The whole point: no installable file survives, and no partial either.
+      // The whole point: no installable file survives. The bytes are kept under
+      // a name nothing installs and nothing offers, because he asked to be told
+      // what happened rather than to have it swept before he could look.
       expect(File('${tmp.path}/astruct-update.apk').existsSync(), isFalse);
       expect(File('${tmp.path}/astruct-update.apk.part').existsSync(), isFalse);
-      expect(tmp.listSync(), isEmpty);
+      expect(
+        File('${tmp.path}/astruct-update.apk.bad').existsSync(),
+        isTrue,
+        reason: 'the refused file is kept as evidence',
+      );
     } finally {
       await server.close(force: true);
     }
@@ -150,6 +157,48 @@ void main() {
       }
     },
   );
+
+  test('a connection that dies in the middle is a failure, not a file', () async {
+    // What a dropped connection looks like: the headers promise the whole file
+    // and the socket closes halfway through it. This is the case he asked
+    // about, so it is a test and not a sentence in a document.
+    final bytes = _payload();
+    final expected = Sha256.of(bytes);
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((socket) {
+      socket.listen((_) {}, onDone: () {});
+      socket.write(
+        'HTTP/1.1 200 OK\r\n'
+        'Content-Type: application/octet-stream\r\n'
+        'Content-Length: ${bytes.length}\r\n\r\n',
+      );
+      socket.add(bytes.sublist(0, bytes.length ~/ 2));
+      socket.flush().then((_) => socket.close());
+    });
+    try {
+      final result = await downloadApk(
+        'http://127.0.0.1:${server.port}/astruct.apk',
+        expectedSha256: expected,
+        expectedSize: bytes.length,
+        intoPath: tmp.path,
+        onProgress: (_, _) {},
+      );
+      expect(result.ok, isFalse);
+      expect(
+        result.failure,
+        anyOf(
+          DownloadFailure.server,
+          DownloadFailure.size,
+          DownloadFailure.noNetwork,
+        ),
+      );
+      // Nothing that can be installed, whatever the reason.
+      expect(File('${tmp.path}/astruct-update.apk').existsSync(), isFalse);
+      expect(File('${tmp.path}/astruct-update.apk.part').existsSync(), isFalse);
+    } finally {
+      await server.close();
+    }
+  });
 
   test('a missing file is reported as missing, not as a corrupt one', () async {
     final server = await _serve(const <int>[], status: 404);

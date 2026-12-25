@@ -911,12 +911,11 @@ class AppState {
   ).cases;
 
   /// The sentence the seismic case is missing with, or null when it is there.
-  String? get lateralCaseMissing =>
-      seismicLateralCases(
-        decodeSeismicInput(
-          project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
-        ),
-      ).missing;
+  String? get lateralCaseMissing => seismicLateralCases(
+    decodeSeismicInput(
+      project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+    ),
+  ).missing;
 
   DuctilityLevel? get frameDuctility => decodeSeismicInput(
     project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,

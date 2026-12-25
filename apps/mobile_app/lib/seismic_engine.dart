@@ -1258,32 +1258,49 @@ extension SeismicRun on SeismicActions {
       ag = i.agG;
       final table = entry.agG;
       if (entry.multiZone) {
+        // English in the engine, the Arabic beside it in the dictionary
+        // (lib/l10n.dart), because an engine file carries no Arabic sentence:
+        // the screen translates the sentence and the numbers ride on their own
+        // line, left to right, so a bidi run cannot reorder them.
         notes.add(
-          'الجدول (8-2-ب) p.119 بيطبع «${_zoneCell(entry.zone)}» لـ${entry.governorate}: '
-          'المحافظة فيها أكتر من منطقة، والاختيار للموقع المحدد. الحساب هنا على '
-          'a_g = ${_g(ag!)} اللي اتكتبت من الخريطة (شكل 8-1 p.118).',
+          'Table (8-2-b) p.119 prints more than one zone for this governorate, '
+          'and the choice inside it is the site\'s. The calculation here is on '
+          'the a_g typed from the map (figure 8-1 p.118).',
+        );
+        notes.add(
+          'a_g = ${_g(ag!)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
+          '· \u2066${entry.governorate}\u2069',
         );
       } else if (table != null && (table - ag!).abs() > 0.000001) {
         notes.add(
-          'a_g المكتوبة ${_g(ag)} هي اللي بتحكم، والجدول (8-2-أ) p.116 بيطبع '
-          '${_g(table)} لـ${entry.governorate}. الاتنين معروضين لأن الفرق قرار '
-          'المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
+          'The a_g typed in governs, and table (8-2-a) p.116 prints a different '
+          'value for this governorate. Both are shown because the difference is '
+          'the engineer\'s decision: the typed number is the site reading, the '
+          'table is the governorate value.',
+        );
+        notes.add(
+          'a_g typed = ${_g(ag)} g · table (8-2-a) p.116 = ${_g(table)} g · '
+          '\u2066${entry.governorate}\u2069',
         );
       } else {
         notes.add(
-          'a_g المكتوبة ${_g(ag!)} مطابقة لجدول (8-2-أ) p.116 لـ${entry.governorate}.',
+          'The a_g typed matches table (8-2-a) p.116 for this governorate.',
         );
+        notes.add('a_g = ${_g(ag!)} g · \u2066${entry.governorate}\u2069');
       }
     } else {
       ag = entry.agG;
       if (entry.multiZone && ag != null) {
         notes.add(
-          'الجدول (8-2-ب) p.119 بيطبع «${_zoneCell(entry.zone)}» لـ${entry.governorate}: '
-          'المحافظة فيها أكتر من منطقة، والاختيار للموقع المحدد. '
-          'المحرك بياخد الحاكم — الأعلى — من المنطقتين: a_g = ${_g(ag)}، وده '
-          'اللي بيطلبه البند 8-4-1-4 p.117 (التصميم على القيمة القصوى للعجلة '
-          'الأرضية التصميمية). ولو الموقع في المنطقة الأقل، اكتب a_g من '
-          'الخريطة وهي اللي تحكم.',
+          'Table (8-2-b) p.119 prints more than one zone for this governorate, '
+          'and the engine takes the governing (higher) of the named zones, '
+          'which is what clause 8-4-1-4 p.117 asks: design on the maximum '
+          'design ground acceleration. If the site is in the lower zone, type '
+          'its a_g from the map and it governs.',
+        );
+        notes.add(
+          'a_g = ${_g(ag)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
+          '· \u2066${entry.governorate}\u2069',
         );
       }
     }
@@ -1401,7 +1418,7 @@ extension SeismicRun on SeismicActions {
       gates.add(
         SeismicGate(
           clause: '8-4-2-5',
-          page: 'p.125',
+          page: 'p.126',
           printed: 'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
           message:
               'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
@@ -1812,10 +1829,10 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'sd',
-        'S_d(T₁) = ${_g(sd.sd)} — المعادلة (${sd.branch}) p.125'
+        'S_d(T₁) = ${_g(sd.sd)} — المعادلة (${sd.branch}) p.126'
             '${sd.floorApplied ? " · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها ${_g(sd.beforeFloor)})" : ""}',
         clause: '8-4-2-5',
-        page: 'p.125',
+        page: 'p.126',
       ),
     );
     steps.add(
@@ -1963,16 +1980,33 @@ extension SeismicElements on SeismicActions {
     );
   }
 
-  /// 8-1-2 p.108: wind and earthquake are never combined; the larger governs.
+  /// ECP 203 §3-2-1-1 (ب) item 4, p. 3-3, Eq [3-4] U = 0.8 (1.40 D.L. +
+  /// 1.6 L.L. + 1.6 W.L.) against Eq [3-5] U = 1.12 D.L. + α L.L. + S, closing
+  /// «ولا يجوز الجمع بين حالتي أحمال الرياح والزلازل»: wind and earthquake are
+  /// never added, and the larger of the two governs.
+  ///
+  /// That is the second half of the clause only. The same clause keeps U from
+  /// falling below Eq (3-1), 1.40 D.L. + 1.60 L.L., and [combination] carries
+  /// that floor: a design that satisfies this rule can still sit under the
+  /// minimum, and then the floor governs.
+  ///
+  /// α is the use's own and is asked, never defaulted: 0.25 residential, 0.50
+  /// public and commercial, 1.00 silos, tanks and structures under
+  /// long-duration live load. A residential α on a commercial building is a
+  /// quiet underestimate of the seismic term.
   static double governingLateral({
     required double seismicKN,
     required double windKN,
   }) => math.max(seismicKN, windKN);
 
-  /// 8-7-3-5-1 p.143 against figure 8-4 p.144: the clause makes SRSS primary
-  /// and 100% + 0.30 the alternative, the figure names 100% + 0.30 the general
-  /// case. Both are carried and the larger governs, so the choice between two
-  /// prints cannot quietly lower a force.
+  /// ECP 201 8-7-3-5-1 p.143 against figure 8-4 p.144. A different subject from
+  /// the wind-versus-seismic rule above, and the two are easy to confuse: this
+  /// one combines the two horizontal components with each other (E_T =
+  /// √(E²Fx + E²Fy), or E_Fx + 0.30 E_Fy), it does not choose between wind and
+  /// earthquake. The clause makes SRSS primary and 100% + 0.30 the
+  /// alternative, the figure names 100% + 0.30 the general case. Both are
+  /// carried and the larger governs, so the choice between two prints cannot
+  /// quietly lower a force.
   static ({double combined, double srss, double thirtyPercent, String governs})
   combineDirections({required double xKN, required double yKN}) {
     final srss = math.sqrt(xKN * xKN + yKN * yKN);
