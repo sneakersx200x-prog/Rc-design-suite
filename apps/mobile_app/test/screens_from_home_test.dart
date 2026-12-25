@@ -112,8 +112,8 @@ class _Walk {
   final List<_Step> steps;
 
   /// Whether a project is open before the walk starts. One walk needs it shut:
-  /// the card's "Create a project" control is what a man with no project sees,
-  /// and it is hidden once one is open.
+  /// the card's "Add project" control is the one filled button a man with no
+  /// project sees, and it is outlined once one is open.
   final bool project;
   String get name => 'reachable: $screen from $route';
 }
@@ -324,7 +324,7 @@ void main() {
       const _Step.text('Reports you have made', settle: false),
     ]),
     _Walk(NewProjectScreen, 'the project card', [
-      const _Step.text('Create a project'),
+      const _Step.key('home-add-project'),
     ], project: false),
 
     // ---- inside the element sheets ------------------------------------

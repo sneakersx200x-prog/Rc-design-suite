@@ -71,6 +71,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/
+    # The state of every module: one row per module, read by the app and held
+    # by its test. It is data, not a constant, because it changes as each
+    # engine is checked.
+    - assets/module_state.json
     # The same two faces the app draws with, readable as bytes: the PDF writer
     # loads them through the asset bundle, because a file path that exists in a
     # test run does not exist inside an APK.

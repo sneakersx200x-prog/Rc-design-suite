@@ -1,0 +1,141 @@
+{
+  "note": "The state of every module, read by the app and by its tests. One row per module: built (engine, screen and a test that compares a reference number), inProgress (some of it exists), notStarted (nothing yet). A module with no row reads inProgress: unproven is not complete.",
+  "modules": {
+    "beams": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "slabs": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "punching": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "columns": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "walls": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "footings": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "pile-cap": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "combined-footing": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "stairs": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "ribbed": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "rigid-frame": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "inputs": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "loads": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "wind": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "seismic": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "building": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "plan": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "layout": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "levels": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "load-chain": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "analysis": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "frame-loads": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "straining-actions": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "influence": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "charts": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "geotech": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "aggregate": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "schedules": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "bar-schedules": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "reports": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "tools": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "projects": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "settings": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    },
+    "about": {
+      "state": "inProgress",
+      "reason": "engine not verified yet"
+    }
+  }
+}

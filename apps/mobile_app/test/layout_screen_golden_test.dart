@@ -257,6 +257,11 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // The bar at the foot of the sheet takes 60 points off the body, and the
+    // row scrolls into the last of them: it is in the list and its centre is
+    // not under the thumb. Bring it fully in before tapping it.
+    await tester.ensureVisible(find.text('Take this column off'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Take this column off'));
     await tester.pumpAndSettle();
     expect(

@@ -7,6 +7,7 @@ import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
 import 'design/dashboard_screen.dart';
+import 'design/module_state.dart';
 import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
 import 'building_model.dart';
@@ -22,6 +23,10 @@ final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The module states, before the first card is drawn: a card that read
+  // inProgress because the file had not loaded yet would say the wrong thing
+  // about the work behind it.
+  await loadModuleStates();
   // A screen that fails to build shows a sentence and a way home instead of the
   // grey panel Flutter puts there by default, which reads as a frozen app. He
   // has had the app close in his hand twice; a visible, readable failure is
