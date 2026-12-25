@@ -19,6 +19,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 /// The soil classes a report names. No parameter ranges hang off a class: the
 /// report's own numbers are the inputs, and nothing here guesses a φ or a cu
 /// from a name.
@@ -38,9 +40,9 @@ enum QAllSource { report, user, assumed }
 
 extension QAllSourceText on QAllSource {
   String get labelAr => switch (this) {
-    QAllSource.report => 'من تقرير الجسات',
-    QAllSource.user => 'مُدخلة بإيد المهندس',
-    QAllSource.assumed => 'افتراض — مش من تقرير',
+    QAllSource.report => tr('from the soil report'),
+    QAllSource.user => tr('entered by the engineer'),
+    QAllSource.assumed => tr('an assumption, not from the report'),
   };
 
   String get labelEn => switch (this) {
@@ -54,13 +56,13 @@ enum SoilKind { gravel, sand, siltySand, clay, siltyClay, rock, fill }
 
 extension SoilKindText on SoilKind {
   String get labelAr => switch (this) {
-    SoilKind.gravel => 'زلط',
-    SoilKind.sand => 'رمل',
-    SoilKind.siltySand => 'رمل غريني',
-    SoilKind.clay => 'طفلة',
-    SoilKind.siltyClay => 'طفلة غرينية',
-    SoilKind.rock => 'صخر',
-    SoilKind.fill => 'ردم',
+    SoilKind.gravel => tr('gravel'),
+    SoilKind.sand => tr('sand'),
+    SoilKind.siltySand => tr('silty sand'),
+    SoilKind.clay => tr('clay'),
+    SoilKind.siltyClay => tr('silty clay'),
+    SoilKind.rock => tr('rock'),
+    SoilKind.fill => tr('fill'),
   };
 
   /// The name the printed sheet uses, which is English only.
@@ -520,10 +522,10 @@ extension FoundationKindText on FoundationKind {
   };
 
   String get labelAr => switch (this) {
-    FoundationKind.isolated => 'قواعد منفصلة',
-    FoundationKind.combined => 'قواعد مشتركة',
-    FoundationKind.raft => 'لبشة',
-    FoundationKind.piles => 'خوازيق',
+    FoundationKind.isolated => tr('separate footings'),
+    FoundationKind.combined => tr('combined footing'),
+    FoundationKind.raft => tr('raft'),
+    FoundationKind.piles => tr('piles'),
   };
 }
 

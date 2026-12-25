@@ -37,6 +37,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/footing_screen.dart';
+import 'package:astruct/geotech_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/stairs_screen.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
@@ -176,8 +177,84 @@ void main() {
     'footings': const FootingScreen(),
     'walls': const WallsScreen(),
     'pile cap': const PileCapScreen(),
+    'geotech': const GeotechScreen(),
     'stairs': const StairsScreen(),
   };
+
+  /// The mirror of the test below, and the reason it exists: a screen whose
+  /// Arabic was typed into the engine instead of the dictionary prints Arabic
+  /// when the app is set to English. The Arabic test cannot see that - it is
+  /// green precisely because the screen is Arabic - so this one reads the same
+  /// screens in English and fails on an Arabic run.
+  ///
+  /// The number is a ceiling like the one below: it may fall without an edit
+  /// and only a rise fails.
+  /// Measured today, and every one of them is a screen whose Arabic was typed
+  /// into its engine or its data rather than into the dictionary. The stairs'
+  /// ninety-seven are mostly the guide's own Arabic prose; the rest are labels
+  /// a few engines still carry. They may fall without an edit and only a rise
+  /// fails.
+  const knownArabicOnEnglish = <String, int>{
+    'columns': 4,
+    'bar schedules': 6,
+    'pile cap': 4,
+    'stairs': 97,
+  };
+
+  for (final e in screens.entries) {
+    testWidgets('the ${e.key} screen prints English', (tester) async {
+      final project = fullFixtureProject();
+      project.setValue('app', 'language', 'en');
+      AppState.instance.project = project;
+
+      tester.view.physicalSize = const Size(1080, 20000);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(appFrame(e.value));
+      await tester.pumpAndSettle();
+
+      final problems = <String>{};
+      void read(String where) {
+        for (final text in rendered(tester)) {
+          if (!RegExp(r'[\u0600-\u06FF]').hasMatch(outsideIsolation(text))) {
+            continue;
+          }
+          problems.add('$where: Arabic survives: $text');
+        }
+      }
+
+      final bars = find.byType(SheetTabs);
+      final barCount = bars.evaluate().length;
+      if (barCount == 0) {
+        read('the screen');
+      } else {
+        for (var bar = 0; bar < barCount; bar++) {
+          final barFinder = bars.at(bar);
+          final tabs = tester.widget<SheetTabs>(barFinder).tabs;
+          for (var i = 0; i < tabs.length; i++) {
+            final chip = find
+                .descendant(of: barFinder, matching: find.byType(InkWell))
+                .at(i);
+            await tester.ensureVisible(chip);
+            await tester.tap(chip);
+            await tester.pumpAndSettle();
+            read('the ${tabs[i]} tab');
+          }
+        }
+      }
+
+      final budget = knownArabicOnEnglish[e.key] ?? 0;
+      if (problems.length > budget) {
+        expect(
+          problems,
+          isEmpty,
+          reason: '${problems.length} Arabic lines on an English screen, and '
+              'the budget is $budget:\n${problems.join("\n")}',
+        );
+      }
+    });
+  }
 
   for (final e in screens.entries) {
     testWidgets('the ${e.key} screen prints Arabic', (tester) async {
