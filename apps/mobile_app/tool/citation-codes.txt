@@ -135,3 +135,7 @@ lib/slab_guide.dart 203 5
 lib/wall_guide.dart 203 2
 lib/panelled_guide.dart 203 ^[2346]-
 lib/waffle_guide.dart 203 ^[2346]-
+
+# Before adding a number one level below a printed clause, read
+# docs/citation-shape.md: chapter 6 prints rules as numbered items under a
+# clause, and <clause>-<item> is not a printed number.
