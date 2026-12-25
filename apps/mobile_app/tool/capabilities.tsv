@@ -98,3 +98,5 @@ engine.frame-diagrams	engine	the envelope over the live-load patterns	lib/frame_
 check.frame-loads	check	every beam of the grid carries its own line of load	lib/frame_loads_screen.dart	test/frame_loads_test.dart::every beam of the grid gets its own line, each load separate	proven
 check.project-actions	check	a project is created, renamed and deleted on the list	lib/projects_screen.dart	test/projects_actions_flow_test.dart::RENAME: the new name is on the row and in the store	proven
 check.about-lines	check	the About page shows the four lines, in Arabic	lib/ownership.dart	test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven
+page.assistant	screen	the assistant answers a question about the sheet it was opened from	lib/assistant/assistant_screen.dart	test/assistant_screen_test.dart::the assistant opens on the sheet it was asked from	proven
+page.feedback	screen	the report page opens on what this phone has reported	lib/feedback/feedback_screen.dart	test/feedback_screen_test.dart::the report page opens	proven

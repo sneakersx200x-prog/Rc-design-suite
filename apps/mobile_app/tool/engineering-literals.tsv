@@ -600,3 +600,10 @@ wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
+assistant/assistant_screen.dart	12.5	1	unresolved: presentation only - the guide line font size in points; no engineering source exists
+assistant/assistant_search.dart	0.45	1	unresolved: presentation only - a search relevance cut, not a design value
+assistant/assistant_search.dart	2.0	1	unresolved: presentation only - a field weight in the ranking, not a design value
+assistant/online/online_client.dart	200	1	unresolved: presentation only - the lower HTTP success bound, a protocol constant
+assistant/online/online_client.dart	300	1	unresolved: presentation only - the upper HTTP success bound, a protocol constant
+feedback/feedback_capture.dart	220	1	unresolved: presentation only - how many screen lines a report keeps
+feedback/feedback_capture.dart	1.0	1	unresolved: presentation only - the screenshot pixel ratio
