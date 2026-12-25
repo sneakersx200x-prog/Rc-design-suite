@@ -58,6 +58,7 @@ DxfDocument coverSheet({
     number: 'S-00',
     title: 'COVER AND SHEET INDEX',
     scale: 100,
+    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -130,6 +131,7 @@ DxfDocument generalNotesSheet({
     number: 'S-01',
     title: 'GENERAL NOTES',
     scale: 100,
+    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -637,6 +639,9 @@ DxfDocument barBendingScheduleSheet({
     scale: 100,
     // A table, not a drawing.
     notToScale: true,
+    // And its own table is the schedule: a second, empty one beside it says
+    // the sheet has no steel in it.
+    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,

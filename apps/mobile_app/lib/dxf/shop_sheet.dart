@@ -158,6 +158,7 @@ class ShopSheet {
     required this.scale,
     this.paper = SheetPaper.a3,
     this.notToScale = false,
+    this.scheduleSlot = true,
     this.revision = 'A',
     this.date,
     this.isDemo = true,
@@ -187,6 +188,15 @@ class ShopSheet {
   /// `SCALE 1:100` over an empty drawing area is a promise the sheet does not
   /// keep.
   final bool notToScale;
+
+  /// Whether the sheet keeps a strip for a bar schedule.
+  ///
+  /// Every element sheet does, and an empty one says where its numbers come
+  /// from. A cover, a notes page and the bar bending schedule do not: the
+  /// placeholder then prints "BAR SCHEDULE / per project inputs" under a sheet
+  /// that has no schedule, and on the bending schedule itself it prints a
+  /// second, empty one beside the real table.
+  final bool scheduleSlot;
 
   double get w => paper.widthMm * scale;
   double get h => paper.heightMm * scale;
@@ -317,6 +327,7 @@ class ShopSheet {
   void _schedule(DxfDocument doc, List<BarRow> bars) {
     // No rows, no table: a schedule header over nothing and a total of 0 kg is
     // a sheet telling a man there is no steel in the stair.
+    if (bars.isEmpty && !scheduleSlot) return;
     if (bars.isEmpty) {
       // A schedule with nothing in it reads as a sheet with no steel in it. The
       // cell says where the numbers come from instead.
