@@ -95,7 +95,12 @@ class ReportShell {
   static String sayf(String lang, String text, List<String> args) =>
       _s(lang, docTrf(lang, text, args));
 
-  static String _s(String lang, String text) {
+  /// [holdDirection] is false where the caller sets the run's direction itself,
+  /// in its own box: the meta strip does, so its values are printed without the
+  /// mark. Everywhere else the mark stays, because a Latin run inside a
+  /// right-to-left page still needs it and its absence reordered the words
+  /// around it (an Arabic «أقل» came out «ل.قأ» in a mixed line).
+  static String _s(String lang, String text, {bool holdDirection = true}) {
     // The bidi isolate marks the screens use to keep a number or a name in its
     // own run are zero width on a screen and have no glyph in either bundled
     // face, so the writer asked for one and drew a box. The paper gets its
@@ -105,13 +110,19 @@ class ReportShell {
     var out = DocLang.isArabic(lang)
         ? shapeArabic(docTrSentence(lang, clean))
         : clean;
+    if (holdDirection &&
+        DocLang.isArabic(lang) &&
+        !RegExp(r'[\u0600-\u06FF]').hasMatch(out) &&
+        RegExp(r'[A-Za-z]').hasMatch(out)) {
+      out = '\u200E$out';
+    }
     // A sentence with no Arabic letter in it is a Latin sentence, and on an
-    // Arabic sheet it sat inside a right-to-left page and printed backwards -
-    // "sagging the design the gives". It was given a leading left-to-right mark
-    // (U+200E) to hold its direction, and that mark is not zero width on the
-    // paper: it drew a stray glyph before every Latin run, which is what a
-    // 220 dpi render of the meta strip showed. The direction now comes from the
-    // box the run is set in (see metaStrip), not from a character.
+    // Arabic sheet it sits inside a right-to-left page: without a mark the sheet
+    // printed its English verdict backwards, "sagging the design the gives", and
+    // the words around a mixed line reordered. The mark that fixes it, U+200E,
+    // is not zero width on the paper - it drew a stray glyph before every Latin
+    // run - so a caller that gives the run its own box (the meta strip) asks for
+    // the text without it.
     assert(() {
       paper.add(out);
       return true;
@@ -451,7 +462,7 @@ class ReportShell {
             children: [
               _t(
                 lang,
-                '${_s(lang, _cap(e.$1))}:',
+                '${_s(lang, _cap(e.$1), holdDirection: false)}:',
                 _style(f, lang, 7.6),
               ),
               pw.SizedBox(width: 4),
@@ -462,7 +473,10 @@ class ReportShell {
                 textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(e.$2)
                     ? pw.TextDirection.rtl
                     : pw.TextDirection.ltr,
-                child: pw.Text(_s(lang, e.$2), style: _style(f, lang, 7.6)),
+                child: pw.Text(
+                  _s(lang, e.$2, holdDirection: false),
+                  style: _style(f, lang, 7.6),
+                ),
               ),
             ],
           ),
