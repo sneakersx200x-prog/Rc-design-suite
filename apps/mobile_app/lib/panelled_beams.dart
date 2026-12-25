@@ -95,6 +95,7 @@ class PanelledBeamDesign {
     required this.effectiveDepthMm,
     required this.asMm2,
     required this.bars,
+    required this.layers,
     required this.shearKN,
     required this.qU,
     required this.qCu,
@@ -130,6 +131,9 @@ class PanelledBeamDesign {
 
   /// The bars that carry [asMm2], in words for the sheet.
   final String bars;
+
+  /// How many layers those bars need inside the width.
+  final int layers;
 
   final double shearKN;
   final double qU;
@@ -196,10 +200,21 @@ PanelledBeamDesign? panelledBeamFor({
   if (fromSpacing < flange) flange = fromSpacing;
   if (fromSpan < flange) flange = fromSpan;
 
-  final d = beamDepthMm - coverMm - barMm / 2;
+  // The effective depth is measured to the centroid of the tension steel, not
+  // to the bar's surface: the first pass assumes one layer, the bars decide how
+  // many layers there are, and the second pass moves the centroid down when
+  // there are two. A beam whose bars need two layers and whose d still assumes
+  // one is designed on a depth it does not have.
+  var d = beamDepthMm - coverMm - barMm / 2;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  final as = flexureAs(designMoment, d, fcd, fyd, b: flange);
+  var as = flexureAs(designMoment, d, fcd, fyd, b: flange);
+  var layers = barLayersFor(as, widthMm: beamWidthMm, coverMm: coverMm, barMm: barMm);
+  if (layers > 1) {
+    d = beamDepthMm - coverMm - barMm - clearBetweenLayersMm / 2;
+    as = flexureAs(designMoment, d, fcd, fyd, b: flange);
+    layers = barLayersFor(as, widthMm: beamWidthMm, coverMm: coverMm, barMm: barMm);
+  }
 
   final shear = lineLoad * spanM / 2;
   final qU = shear * 1000 / (beamWidthMm * d);
@@ -217,13 +232,15 @@ PanelledBeamDesign? panelledBeamFor({
   String? refusal;
   if (d <= 0) {
     refusal = 'The cover and the bar leave no effective depth.';
-  } else if (as.isInfinite || as.isNaN) {
-    refusal = 'The section cannot carry the moment at this depth: the concrete '
-        'is exhausted before the steel yields.';
   } else if (qU > qUmax) {
+    // The ceiling is a limit on the section itself, so it is asked before the
+    // steel is: a section over it is not made safe by more bars.
     refusal = 'q_u = ${qU.toStringAsFixed(2)} N/mm2 is above the ceiling '
         'q_umax = ${qUmax.toStringAsFixed(2)} N/mm2 of Eq [4-27] p.4-18: the '
         'section has to be larger.';
+  } else if (as.isInfinite || as.isNaN) {
+    refusal = 'The section cannot carry the moment at this depth: the concrete '
+        'is exhausted before the steel yields.';
   }
 
   return PanelledBeamDesign(
@@ -239,6 +256,7 @@ PanelledBeamDesign? panelledBeamFor({
     effectiveDepthMm: d,
     asMm2: as,
     bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
+    layers: layers,
     shearKN: shear,
     qU: qU,
     qCu: qCu,
@@ -248,6 +266,26 @@ PanelledBeamDesign? panelledBeamFor({
     qUmax: qUmax,
     refusal: refusal,
   );
+}
+
+/// The clear distance between two layers of beam bars, in mm.
+const double clearBetweenLayersMm = 25;
+
+/// How many layers the bars of [asMm2] need inside the width, one or two.
+int barLayersFor(
+  double asMm2, {
+  required double widthMm,
+  required double coverMm,
+  double linkMm = 8,
+  double barMm = 22,
+}) {
+  if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0 || widthMm <= 0) return 1;
+  final area = math.pi * barMm * barMm / 4;
+  final count = (asMm2 / area).ceil();
+  final usable = widthMm - 2 * coverMm - 2 * linkMm + 25;
+  final perLayer = (usable / (barMm + 25)).floor();
+  if (perLayer < 1) return 2;
+  return (count / perLayer).ceil() > 1 ? 2 : 1;
 }
 
 /// The fewest bars of one diameter that carry [asMm2], in words for the sheet.

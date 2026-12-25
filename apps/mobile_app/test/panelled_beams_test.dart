@@ -53,8 +53,13 @@ void main() {
     expect(d.reduction, closeTo(0.866, 0.001));
     expect(d.designMomentKNm, closeTo(417.0, 1.0));
     expect(d.flangeWidthMm, closeTo(1850, 1));
-    expect(d.effectiveDepthMm, closeTo(639, 1));
-    expect(d.asMm2, closeTo(2157, 30));
+    // Two layers of phi 22 move the steel's centroid down: d is measured to
+    // the centroid, not to the bar's surface, and the lecture's 650 assumes the
+    // surface. The engine starts at 639 for one layer and settles at 616 for
+    // the two layers the bars actually need.
+    expect(d.effectiveDepthMm, closeTo(616, 2));
+    expect(d.layers, 2);
+    expect(d.asMm2, closeTo(2228, 40));
     expect(d.bars, '6 phi 22 in 2 layers');
     expect(d.refused, isFalse);
   });
@@ -62,11 +67,13 @@ void main() {
   test('B1: the shear is the code cracked value, not the lecture 0.24', () {
     final d = b1(shares);
     expect(d.shearKN, closeTo(183.6, 1.0));
-    expect(d.qU, closeTo(1.15, 0.02));
+    expect(d.qU, closeTo(1.19, 0.02));
     expect(d.qCuCracked, closeTo(0.49, 0.01));
     expect(d.qCu, closeTo(0.65, 0.01));
-    expect(d.qSu, closeTo(0.66, 0.02));
-    expect(d.stirrupSpacingMm, closeTo(191, 5));
+    expect(d.qSu, closeTo(0.70, 0.02));
+    // 191 mm if d were the lecture's 650; the printed q_cu and the two layers
+    // bring it to 179.
+    expect(d.stirrupSpacingMm, closeTo(179, 4));
     expect(d.qUmax, closeTo(2.86, 0.02));
   });
 
@@ -78,7 +85,8 @@ void main() {
     // engine computes. The printed 201.1 is recorded as an inconsistency in the
     // worked example, not copied.
     expect(d.designMomentKNm, closeTo(280.0, 2.0));
-    expect(d.bars, '4 phi 22 in 2 layers');
+    expect(d.layers, 2);
+    expect(d.bars, '4 phi 25 in 2 layers');
   });
 
   test('a section over the shear ceiling refuses with the page', () {
