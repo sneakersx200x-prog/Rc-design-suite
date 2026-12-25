@@ -3412,6 +3412,8 @@ const Map<String, String> _ar = {
   'Finishes': 'التشطيبات',
   'Slab thickness on the loads page': 'سماكة البلاطة في صفحة الأحمال',
   'The governorate': 'المحافظة',
+  'The governorate to V, the zone and the temperature':
+      'المحافظة تحدد سرعة الرياح ومنطقة الزلازل والحرارة',
   'from the place screen': 'من شاشة المكان',
   'V, q, the pressure': 'V، q، الضغط',
   'zone to the base shear': 'من المنطقة للقص القاعدي',

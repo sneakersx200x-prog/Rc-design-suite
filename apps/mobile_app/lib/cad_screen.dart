@@ -123,6 +123,9 @@ class _CadScreenState extends State<CadScreen> {
 
   Widget _page(BuildContext context, Future<List<ShopSheetEntry>> sheetsAt) {
     final p = context.palette.asPalette;
+    final onExport = p.brand.computeLuminance() > 0.18
+        ? const Color(0xFF09090B)
+        : const Color(0xFFFFFFFF);
     final accent = ModuleInk.on(ModuleInk.autocad, context.palette);
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
@@ -204,7 +207,7 @@ class _CadScreenState extends State<CadScreen> {
                           onPressed: _busy ? null : () => _saveSet(sheets),
                           style: FilledButton.styleFrom(
                             backgroundColor: p.brand,
-                            foregroundColor: p.onBrand,
+                            foregroundColor: onExport,
                           ),
                           icon: _exporting == 'set'
                               ? _spinner()
@@ -216,7 +219,7 @@ class _CadScreenState extends State<CadScreen> {
                                     '${sheets.length}',
                                   ]),
                             style: Type.body(p).copyWith(
-                              color: _busy ? p.textSecondary : p.onBrand,
+                              color: _busy ? p.textSecondary : onExport,
                             ),
                           ),
                         ),
