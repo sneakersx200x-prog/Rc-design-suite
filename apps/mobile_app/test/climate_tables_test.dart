@@ -19,11 +19,7 @@ void main() {
   test('table (7-1) p.86 prints five speeds and twenty-two places', () {
     // The page, read row by row: 42, 39, 36, 33, 30.
     final printed = {
-      42.0: [
-        WindSite.marsaMatrouh,
-        WindSite.elDabaa,
-        WindSite.elZafarana,
-      ],
+      42.0: [WindSite.marsaMatrouh, WindSite.elDabaa, WindSite.elZafarana],
       39.0: [WindSite.elSalloum, WindSite.rasSedr, WindSite.ainSokhna],
       36.0: [
         WindSite.aswan,
@@ -33,12 +29,7 @@ void main() {
         WindSite.alexandria,
         WindSite.coastalAreas,
       ],
-      33.0: [
-        WindSite.cairo,
-        WindSite.dakhla,
-        WindSite.siwa,
-        WindSite.luxor,
-      ],
+      33.0: [WindSite.cairo, WindSite.dakhla, WindSite.siwa, WindSite.luxor],
       30.0: [
         WindSite.minya,
         WindSite.fayoum,
@@ -59,7 +50,8 @@ void main() {
     expect(
       WindSite.values.length,
       22,
-      reason: 'the printed table changed; re-read page 86 before updating this '
+      reason:
+          'the printed table changed; re-read page 86 before updating this '
           'test - it prints five speeds and twenty-two places',
     );
     for (final site in WindSite.values) {
@@ -71,7 +63,8 @@ void main() {
       expect(
         site.speedMps,
         counted[site],
-        reason: '${site.name} reads ${site.speedMps} and the page prints '
+        reason:
+            '${site.name} reads ${site.speedMps} and the page prints '
             '${counted[site]}',
       );
     }
@@ -113,7 +106,8 @@ void main() {
         expect(
           g.windSites,
           isNotEmpty,
-          reason: '${g.arabic} holds no row and is not on the absent list - the '
+          reason:
+              '${g.arabic} holds no row and is not on the absent list - the '
               'printed table changed; re-read page 86 before updating this test',
         );
       }
@@ -126,7 +120,8 @@ void main() {
       expect(
         claimed.contains(row.governorate),
         isTrue,
-        reason: 'table (8-2-b) prints ${row.governorate} and the list has no '
+        reason:
+            'table (8-2-b) prints ${row.governorate} and the list has no '
             'governorate of that name',
       );
     }

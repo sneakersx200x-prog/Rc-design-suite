@@ -172,5 +172,4 @@ const double kDesignTemperatureSteelK = 30;
 const double kDesignTemperatureColumnFacesK = 5;
 
 /// Where the three numbers were read.
-const String kTemperatureSource =
-    'ECP 201-2012, clause 5-10, printed p.53';
+const String kTemperatureSource = 'ECP 201-2012, clause 5-10, printed p.53';

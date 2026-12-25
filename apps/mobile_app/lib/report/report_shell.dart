@@ -428,42 +428,38 @@ class ReportShell {
     child: pw.Directionality(
       textDirection: pw.TextDirection.ltr,
       child: pw.Wrap(
-      spacing: 16,
-      children: [
-        for (final e in entries)
-          // The label and the value are translated apart: a meta entry is a
-          // pair the writer built ('Factored areal', '12.853 kN/m²'), and the
-          // dictionary carries the two, not the pair joined.
-          //
-          // And they are two boxes, not one string. A line that mixes an
-          // Arabic label with a Latin value is embedded by the pdf library
-          // with U+202A/U+202B/U+200E/U+202C around the Latin run, and neither
-          // bundled face has a glyph for those, so the page carried a small
-          // stray mark before every value - visible at 220 dpi on every sheet.
-          // Two boxes cannot be mixed, so nothing is embedded. If someone sees
-          // a stray mark on a sheet again, the marks to look for are those
-          // four, not the isolates in lib/l10n.dart.
-          pw.Row(
-            mainAxisSize: pw.MainAxisSize.min,
-            children: [
-              _t(
-                lang,
-                '${_s(lang, _cap(e.$1))}:',
-                _style(f, lang, 7.6),
-              ),
-              pw.SizedBox(width: 4),
-              // Its own direction, whichever language the sheet is set in: a
-              // Latin value left inside the strip's right-to-left context is
-              // still a mixed line, and the library embeds it.
-              pw.Directionality(
-                textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(e.$2)
-                    ? pw.TextDirection.rtl
-                    : pw.TextDirection.ltr,
-                child: pw.Text(_s(lang, e.$2), style: _style(f, lang, 7.6)),
-              ),
-            ],
-          ),
-      ],
+        spacing: 16,
+        children: [
+          for (final e in entries)
+            // The label and the value are translated apart: a meta entry is a
+            // pair the writer built ('Factored areal', '12.853 kN/m²'), and the
+            // dictionary carries the two, not the pair joined.
+            //
+            // And they are two boxes, not one string. A line that mixes an
+            // Arabic label with a Latin value is embedded by the pdf library
+            // with U+202A/U+202B/U+200E/U+202C around the Latin run, and neither
+            // bundled face has a glyph for those, so the page carried a small
+            // stray mark before every value - visible at 220 dpi on every sheet.
+            // Two boxes cannot be mixed, so nothing is embedded. If someone sees
+            // a stray mark on a sheet again, the marks to look for are those
+            // four, not the isolates in lib/l10n.dart.
+            pw.Row(
+              mainAxisSize: pw.MainAxisSize.min,
+              children: [
+                _t(lang, '${_s(lang, _cap(e.$1))}:', _style(f, lang, 7.6)),
+                pw.SizedBox(width: 4),
+                // Its own direction, whichever language the sheet is set in: a
+                // Latin value left inside the strip's right-to-left context is
+                // still a mixed line, and the library embeds it.
+                pw.Directionality(
+                  textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(e.$2)
+                      ? pw.TextDirection.rtl
+                      : pw.TextDirection.ltr,
+                  child: pw.Text(_s(lang, e.$2), style: _style(f, lang, 7.6)),
+                ),
+              ],
+            ),
+        ],
       ),
     ),
   );

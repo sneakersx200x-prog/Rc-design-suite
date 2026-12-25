@@ -32,7 +32,8 @@ const Map<String, String> _ar = {
   'Governorate': 'المحافظة',
   'NOT ENTERED YET': 'لسه مدخلتش',
   'Pick a governorate and the tables answer': 'اختار محافظة والجداول تجاوب',
-  'Pick the printed site the site is nearest to': 'اختار الموقع المطبوع اللي المكان أقرب له',
+  'Pick the printed site the site is nearest to':
+      'اختار الموقع المطبوع اللي المكان أقرب له',
   'READ FROM THE TABLES': 'مقروء من الجداول',
   'THE PLACE': 'المنطقة',
   'Tables (7-2) and (7-3) key the topography and the exposure by the ground around the site, not by the governorate: one governorate holds a city centre and open desert both. So they are chosen here, beside the place, and the screen does not read them from its name.': 'جدول (7-2) وجدول (7-3) بيحددوا الطبوغرافيا والتعرض باللي حوالين الموقع، مش باسم المحافظة: المحافظة الواحدة فيها وسط مدينة وصحرا مفتوحة. عشان كده بيتختاروا هنا جنب المنطقة، والشاشة مابتقراهمش من اسمها.',
@@ -61,10 +62,12 @@ const Map<String, String> _ar = {
   'table (7-1) prints {0} m/s for {1}. The number you typed stands in its place on every page that reads this project, and this line is on the report so the difference is not silent.': 'جدول (7-1) بيطبع {0} م/ث لـ{1}. الرقم اللي كتبته بيقف مكانه في كل شاشة بتقرا المشروع، والسطر ده في التقرير عشان الفرق مايبقاش ساكت.',
   'table (7-3) stops at {0} m': 'جدول (7-3) بيقف عند {0} م',
   'table (8-2-a) prints {0} g for zone {1}. The number you typed stands in its place on every page that reads this project.': 'جدول (8-2-أ) بيطبع {0} g للمنطقة {1}. الرقم اللي كتبته بيقف مكانه في كل شاشة بتقرا المشروع.',
-  'table (8-2-b) p.119 prints the governorates': 'جدول (8-2-ب) ص.119 بيطبع المحافظات',
+  'table (8-2-b) p.119 prints the governorates':
+      'جدول (8-2-ب) ص.119 بيطبع المحافظات',
   'table (8-2-b) prints {0} rows for this governorate, so the zone depends on the site inside it': 'جدول (8-2-ب) بيطبع {0} سطور للمحافظة دي، فالمنطقة بتتوقف على الموقع جواها',
   'the table prints {0} for this row and leaves the choice inside the governorate to the site; the governing one - the higher - is taken, which is what clause 8-4-1-4 asks for': 'الجدول بيطبع {0} للسطر ده وبيسيب الاختيار جوه المحافظة للموقع؛ وبيتاخد الحاكم — الأعلى — وده اللي بند 8-4-1-4 بيطلبه',
-  'this governorate holds {0} printed rows, so the table does not say which one is the site': 'المحافظة دي فيها {0} سطر مطبوع، فالجدول مابيقولش أنهي واحد الموقع',
+  'this governorate holds {0} printed rows, so the table does not say which one is the site':
+      'المحافظة دي فيها {0} سطر مطبوع، فالجدول مابيقولش أنهي واحد الموقع',
   'It does not compute a wind pressure. The wind page reads the site from this record and does the chapter-7 arithmetic on its own page.': 'مابيحسبش ضغط رياح. شاشة الرياح بتقرا الموقع من السجل ده وتعمل حساب الباب السابع في صفحتها.',
   'It does not design for the earthquake. The seismic page reads the place from this record and designs; the zone and a_g here are the table rows it starts from.': 'مابيصممش للزلزال. شاشة الزلازل بتقرا المنطقة من السجل ده وتصمم؛ والمنطقة وa_g هنا هما سطور الجدول اللي بتبدأ منها.',
   'It does not interpolate a governorate the tables do not print, and it does not read the seismic map (figure 8-1) that covers them.': 'مابيعملش استيفاء لمحافظة الجداول ماطبعتهاش، ومابيقراش خريطة الزلازل (شكل 8-1) اللي بتغطيها.',

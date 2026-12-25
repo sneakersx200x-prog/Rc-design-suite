@@ -237,11 +237,14 @@ class SchedulePdfReport {
       child: pw.Directionality(
         textDirection: pw.TextDirection.ltr,
         child: pw.Text(
-          ReportShell.say(lang, 'ld (cl 4-2-5-1) = ${r.ldCodeMm.toStringAsFixed(0)} mm  ·  '
-          '0.30d + la = ${r.ldRequiredMm.toStringAsFixed(0)} mm  ·  '
-          '(Mu/Qu) = 1.00  ·  la = ${r.ldLeftMm.toStringAsFixed(0)} mm  ·  '
-          'his ladder ${r.ldBottomMm.toStringAsFixed(0)} / '
-          '${r.ldTopMm.toStringAsFixed(0)} mm  ·  $verdict'),
+          ReportShell.say(
+            lang,
+            'ld (cl 4-2-5-1) = ${r.ldCodeMm.toStringAsFixed(0)} mm  ·  '
+            '0.30d + la = ${r.ldRequiredMm.toStringAsFixed(0)} mm  ·  '
+            '(Mu/Qu) = 1.00  ·  la = ${r.ldLeftMm.toStringAsFixed(0)} mm  ·  '
+            'his ladder ${r.ldBottomMm.toStringAsFixed(0)} / '
+            '${r.ldTopMm.toStringAsFixed(0)} mm  ·  $verdict',
+          ),
           style: f.t(6.4),
         ),
       ),

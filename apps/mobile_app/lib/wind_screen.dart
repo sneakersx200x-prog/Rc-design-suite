@@ -94,7 +94,6 @@ class _WindScreenState extends State<WindScreen> {
   double? _num(String key) => parseNumber(_edits[key]?.text);
   double? _caseNum(String key) => parseNumber(_caseEdits[key]?.text);
 
-
   // The project's own input first: the page opens on what he left it with, and
   // every change below writes the whole page back, so a wind design can leave
   // the screen it was typed on. A page with nothing stored opens on its
@@ -103,7 +102,8 @@ class _WindScreenState extends State<WindScreen> {
   void initState() {
     super.initState();
     final page = decodeWindPage(
-      AppState.instance.project?.modules[kWindModule]?[kWindInputKey] as String?,
+      AppState.instance.project?.modules[kWindModule]?[kWindInputKey]
+          as String?,
     );
     if (page == null) {
       // The place page answers the site when the engineer picks a governorate,
@@ -173,7 +173,11 @@ class _WindScreenState extends State<WindScreen> {
     super.setState(change);
     final p = AppState.instance.project;
     if (p == null) return;
-    AppState.instance.touch(kWindModule, kWindInputKey, encodeWindPage(_page()));
+    AppState.instance.touch(
+      kWindModule,
+      kWindInputKey,
+      encodeWindPage(_page()),
+    );
   }
 
   WindPage _page() => WindPage(

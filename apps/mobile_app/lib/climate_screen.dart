@@ -241,7 +241,8 @@ class _ClimateScreenState extends State<ClimateScreen> {
               label: tr('The basic wind speed'),
               value: '—',
               source: trf(
-                'this governorate holds {0} printed rows, so the table does not say which one is the site', ['${g.windSites.length}'],
+                'this governorate holds {0} printed rows, so the table does not say which one is the site',
+                ['${g.windSites.length}'],
               ),
             )
           else
@@ -270,7 +271,8 @@ class _ClimateScreenState extends State<ClimateScreen> {
               value: '${_plain(vManual)} m/s',
               source: tr('manual, not from the code'),
               note: trf(
-                'table (7-1) prints {0} m/s for {1}. The number you typed stands in its place on every page that reads this project, and this line is on the report so the difference is not silent.', [site.speedMps.toStringAsFixed(0), site.label],
+                'table (7-1) prints {0} m/s for {1}. The number you typed stands in its place on every page that reads this project, and this line is on the report so the difference is not silent.',
+                [site.speedMps.toStringAsFixed(0), site.label],
               ),
               caveat: true,
             ),
@@ -362,7 +364,8 @@ class _ClimateScreenState extends State<ClimateScreen> {
               label: tr('The seismic zone'),
               value: '—',
               source: trf(
-                'table (8-2-b) prints {0} rows for this governorate, so the zone depends on the site inside it', ['${g.seismicRows.length}'],
+                'table (8-2-b) prints {0} rows for this governorate, so the zone depends on the site inside it',
+                ['${g.seismicRows.length}'],
               ),
             )
           else ...[
@@ -373,7 +376,8 @@ class _ClimateScreenState extends State<ClimateScreen> {
                   'table (8-2-b) p.119 · ${row.governorate}${row.city == null ? '' : ' · ${row.city}'}',
               note: row.multiZone
                   ? trf(
-                      'the table prints {0} for this row and leaves the choice inside the governorate to the site; the governing one - the higher - is taken, which is what clause 8-4-1-4 asks for', [row.zone],
+                      'the table prints {0} for this row and leaves the choice inside the governorate to the site; the governing one - the higher - is taken, which is what clause 8-4-1-4 asks for',
+                      [row.zone],
                     )
                   : '',
             ),
@@ -400,10 +404,8 @@ class _ClimateScreenState extends State<ClimateScreen> {
               value: '${_plain(agManual)} g',
               source: tr('manual, not from the code'),
               note: trf(
-                'table (8-2-a) prints {0} g for zone {1}. The number you typed stands in its place on every page that reads this project.', [
-                  row!.agG!.toStringAsFixed(3),
-                  row.zones.join(' / '),
-                ],
+                'table (8-2-a) prints {0} g for zone {1}. The number you typed stands in its place on every page that reads this project.',
+                [row!.agG!.toStringAsFixed(3), row.zones.join(' / ')],
               ),
               caveat: true,
             ),
@@ -414,11 +416,11 @@ class _ClimateScreenState extends State<ClimateScreen> {
         const SizedBox(height: 6),
         _Line(
           label: tr('The design temperature range, concrete'),
-          value:
-              '±${kDesignTemperatureConcreteK.toStringAsFixed(0)} K',
+          value: '±${kDesignTemperatureConcreteK.toStringAsFixed(0)} K',
           source: kTemperatureSource,
           note: trf(
-            'The page prints one range for the whole country and carries no map and no governorate, so this number is the same in every place: the governorate does not move it. Steel and composite structures take ±{0} K on the same item, and a concrete column ±{1} K between opposite faces.', [
+            'The page prints one range for the whole country and carries no map and no governorate, so this number is the same in every place: the governorate does not move it. Steel and composite structures take ±{0} K on the same item, and a concrete column ±{1} K between opposite faces.',
+            [
               kDesignTemperatureSteelK.toStringAsFixed(0),
               kDesignTemperatureColumnFacesK.toStringAsFixed(0),
             ],
@@ -436,13 +438,17 @@ class _ClimateScreenState extends State<ClimateScreen> {
             value: '${_plain(_num(_temperature))} K',
             source: tr('manual, not from the code'),
             note: trf(
-              'clause 5-10 p.53 prints ±{0} K for concrete. The number you typed stands in its place on every page that reads this project.', [kDesignTemperatureConcreteK.toStringAsFixed(0)],
+              'clause 5-10 p.53 prints ±{0} K for concrete. The number you typed stands in its place on every page that reads this project.',
+              [kDesignTemperatureConcreteK.toStringAsFixed(0)],
             ),
             caveat: true,
           ),
 
         const SizedBox(height: 30),
-        const SectionLabel('WHAT THIS PAGE DOES NOT DO', trailing: 'EVERY TIME'),
+        const SectionLabel(
+          'WHAT THIS PAGE DOES NOT DO',
+          trailing: 'EVERY TIME',
+        ),
         const SizedBox(height: 8),
         for (final line in [
           tr(
@@ -499,7 +505,10 @@ class _Line extends StatelessWidget {
             children: [
               Expanded(child: Text(label, style: s(type.item))),
               const SizedBox(width: 10),
-              Text('\u2066$value\u2069', style: s(type.value).copyWith(color: tone)),
+              Text(
+                '\u2066$value\u2069',
+                style: s(type.value).copyWith(color: tone),
+              ),
             ],
           ),
           if (source.isNotEmpty)
@@ -631,10 +640,7 @@ class _Field extends StatelessWidget {
                   ),
                 ),
                 if (onClear != null)
-                  TextButton(
-                    onPressed: onClear,
-                    child: Text(tr('Clear')),
-                  ),
+                  TextButton(onPressed: onClear, child: Text(tr('Clear'))),
               ],
             ),
             const SizedBox(height: 2),
@@ -877,9 +883,8 @@ class _GovernorateSheetState extends State<_GovernorateSheet> {
                 itemCount: list.length,
                 itemBuilder: (_, i) {
                   final g = list[i];
-                  final zones = <String>{
-                    for (final r in g.seismicRows) r.zone,
-                  }.join(' / ');
+                  final zones = <String>{for (final r in g.seismicRows) r.zone}
+                      .join(' / ');
                   return ListTile(
                     dense: true,
                     title: Text(
