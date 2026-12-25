@@ -1097,15 +1097,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         Row(
           children: [
             Expanded(
-              // The row's own sentence is Arabic, and an English screen that
-              // carries it reorders every Arabic clause number in it. So the
-              // English screen names the clause and the page and says nothing
-              // it cannot say in English: a missing sentence reads as missing,
-              // never as a sentence turned inside out.
+              // The row's sentence used to be Arabic only, so the English
+              // screen printed the clause and the page and no sentence at all.
+              // The sentence has an English twin in the engine now, and the
+              // row says the same thing in either language; the letter is the
+              // clause's own, so it is transliterated for the English row.
               child: Text(
                 isArabic
-                    ? '(${c.item}) ${c.text}'
-                    : '(${_latinItem(c.item)}) cl ${c.clause} · ${c.page}',
+                    ? '(${c.item}) ${c.textIn(arabic: true)}'
+                    : '(${_latinItem(c.item)}) ${c.textIn(arabic: false)}',
                 style: _style(10, context.palette.muted),
               ),
             ),
@@ -1126,7 +1126,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             ),
           ],
         ),
-        if (isArabic) Text(c.note, style: _style(9, context.palette.inkSoft)),
+        // The note is the sentence that says why, and it has its English twin
+        // beside it: the English row used to carry no note at all, which reads
+        // as a row with nothing behind it.
+        if (c.noteIn(arabic: isArabic).isNotEmpty)
+          Text(
+            c.noteIn(arabic: isArabic),
+            style: _style(9, context.palette.inkSoft),
+          ),
       ],
     ),
   );
