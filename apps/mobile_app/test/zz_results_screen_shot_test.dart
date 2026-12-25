@@ -14,6 +14,8 @@ import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/results_board.dart';
 import 'package:astruct/design/results_screen.dart';
 
+import 'results_project_fixture.dart';
+
 Future<void> _loadFonts() async {
   final manrope = [
     'assets/fonts/Manrope-w400.ttf',
@@ -47,6 +49,7 @@ void main() {
     String name,
     Brightness b, {
     required bool arabic,
+    String? tab,
   }) async {
     AppState.instance.setLanguage(arabic ? 'ar' : 'en');
     t.view.physicalSize = const Size(360, 2600);
@@ -84,6 +87,10 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
+    if (tab != null) {
+      await t.tap(find.text(tab).last);
+      await t.pumpAndSettle();
+    }
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/$name.png'),
@@ -92,26 +99,34 @@ void main() {
   }
 
   testWidgets('results, dark arabic', (t) async {
-    AppState.instance.project = null;
-    AppState.instance.startProjectIfNone('Villa 04');
+    villaWithInputs();
     await shoot(t, 'results_dark_ar', Brightness.dark, arabic: true);
   });
 
   testWidgets('results, light arabic', (t) async {
-    AppState.instance.project = null;
-    AppState.instance.startProjectIfNone('Villa 04');
+    villaWithInputs();
     await shoot(t, 'results_light_ar', Brightness.light, arabic: true);
   });
 
   testWidgets('results, light english', (t) async {
-    AppState.instance.project = null;
-    AppState.instance.startProjectIfNone('Villa 04');
+    villaWithInputs();
     await shoot(t, 'results_light_en', Brightness.light, arabic: false);
   });
 
+  testWidgets('results, light english, steel by bar diameter', (t) async {
+    villaWithInputs();
+    await shoot(t, 'results_light_en_steel', Brightness.light,
+        arabic: false, tab: 'Steel');
+  });
+
+  testWidgets('results, light english, cement by use', (t) async {
+    villaWithInputs();
+    await shoot(t, 'results_light_en_cement', Brightness.light,
+        arabic: false, tab: 'Cement');
+  });
+
   testWidgets('results, dark arabic, one check in review', (t) async {
-    AppState.instance.project = null;
-    AppState.instance.startProjectIfNone('Villa 04');
+    villaWithInputs();
     await shoot(t, 'results_dark_ar_review', Brightness.dark, arabic: true);
   });
 }

@@ -13,7 +13,7 @@ import '../building_model.dart';
 import '../family_verdict.dart';
 import '../footing_engine.dart';
 import '../l10n.dart';
-import '../bar_schedules_screen.dart' show elementsFromProject;
+import '../materials/steel_schedule.dart';
 import '../materials/building_concrete.dart';
 import '../materials/project_materials.dart';
 import '../materials/quantity_board.dart';
@@ -59,6 +59,9 @@ class ResultsData {
     required this.checks,
     required this.plan,
     required this.rings,
+    this.padWidthM,
+    this.padThicknessM,
+    this.costLines = const [],
     this.factsConcreteRate,
     this.factsSteelRate,
   });
@@ -68,6 +71,14 @@ class ResultsData {
   final List<BoardCheck> checks;
   final BuildingModel plan;
   final List<RingData> rings;
+
+  /// The pad the section stands on, from the footings design: the largest one,
+  /// because the section shows one footing under one column.
+  final double? padWidthM, padThicknessM;
+
+  /// One line per material, for the cost row: what it is and how much of it
+  /// there is. The price is not here, because the app has no price source yet.
+  final List<CostLine> costLines;
 
   /// The two ratios the range panel draws: concrete per square metre built and
   /// steel per cubic metre of concrete. Null when the engine cannot make them.
@@ -115,11 +126,30 @@ class ResultsData {
       floors: m.floors,
       beamSoffitAreaM2: beamSoffitAreaM2(m),
     );
-    // The bar schedules' own total: the steel the project actually details.
-    final steelScheduleKg = elementsFromProject().fold<double>(
-      0,
-      (a, e) => a + e.totalKg * e.elements,
-    );
+    // The bar schedules' own set, from the engine's walk: the steel the project
+    // actually details, and the bars it details it with. The page refuses a set
+    // it would not print, so a refused set counts nothing here either.
+    final scheduleInputs = SteelScheduleInputs.fromAppState(model: m);
+    final scheduleSet =
+        scheduleInputs.materials.complete && scheduleInputs.loads != null
+        ? buildScheduleSet(scheduleInputs)
+        : null;
+    final steelScheduleKg = scheduleSet == null || scheduleSet.refused
+        ? 0.0
+        : scheduleSet.totalKg;
+
+    // Steel by bar diameter, kg: the same rows the schedule prints, summed by
+    // the bar they call. This is the schedule's own split, not a new one.
+    final steelByDiameter = <double, double>{};
+    if (scheduleSet != null && !scheduleSet.refused) {
+      for (final e in scheduleSet.building) {
+        for (final r in e.rows) {
+          if (!r.counted || r.diameterMm <= 0) continue;
+          steelByDiameter[r.diameterMm] =
+              (steelByDiameter[r.diameterMm] ?? 0) + r.weightKg;
+        }
+      }
+    }
     // One concrete figure for the whole page: the board's own total, which is
     // what the tile shows. The ring's centre and the ratio use it too, so the
     // page never shows two different totals for the same volume.
@@ -162,7 +192,11 @@ class ResultsData {
             label: isArabic ? look[t.key]!.$4 : look[t.key]!.$3,
             value: t.value == null ? null : _grouped(t.value!, t.key),
             unit: isArabic ? _unitAr(t.unit) : _unitEn(t.unit),
-            rate: isArabic ? _rateAr(t.key, t.value, area * m.floors) : t.rate,
+            rate: t.key == 'steel'
+                ? _steelRate(steelScheduleKg, concM3, area * m.floors)
+                : (isArabic
+                      ? _rateAr(t.key, t.value, area * m.floors)
+                      : t.rate),
             share: t.value == null ? null : 0.6,
             colour: look[t.key]!.$1,
             icon: look[t.key]!.$2,
@@ -199,15 +233,20 @@ class ResultsData {
         centre: (steelScheduleKg / 1000).toStringAsFixed(2),
         unit: 't',
         slices: [
-          RingSlice(
-            labelEn: 'All bars',
-            labelAr: 'كل الأسياخ',
-            value: steelScheduleKg / 1000,
-            colour: DeckDark.pink,
-          ),
+          for (final d in (steelByDiameter.keys.toList()..sort()))
+            RingSlice(
+              labelEn: 'Ø${d.toStringAsFixed(0)} mm',
+              labelAr: 'Ø${d.toStringAsFixed(0)} مم',
+              value: steelByDiameter[d]! / 1000,
+              colour: _diaColour(d),
+            ),
         ],
-        missingEn: 'By bar diameter: no engine source yet',
-        missingAr: 'التقسيم بالأقطار: مفيش مصدر في المحرك',
+        missingEn: steelByDiameter.isEmpty
+            ? 'The bar schedule has no counted bar to split by diameter.'
+            : '',
+        missingAr: steelByDiameter.isEmpty
+            ? 'جدول التسليح مفيهوش سيخ محسوب يتقسم بالأقطار.'
+            : '',
       ),
       RingData(
         titleEn: 'Cement',
@@ -238,6 +277,23 @@ class ResultsData {
       checks: checks,
       plan: m,
       rings: rings,
+      padWidthM: design.isEmpty
+          ? null
+          : design.map((r) => r.sizeBM).reduce((a, b) => a > b ? a : b),
+      padThicknessM: design.isEmpty
+          ? null
+          : design.map((r) => r.thicknessMm / 1000).reduce((a, b) => a > b ? a : b),
+      costLines: [
+        for (final t in board.tiles)
+          if (look[t.key] != null)
+            CostLine(
+              labelEn: look[t.key]!.$3,
+              labelAr: look[t.key]!.$4,
+              quantity: t.value == null
+                  ? null
+                  : '${_grouped(t.value!, t.key)} ${_unitEn(t.unit)}',
+            ),
+      ],
       factsConcreteRate:
           area * m.floors > 0 ? concM3 / (area * m.floors) : null,
       factsSteelRate:
@@ -299,6 +355,7 @@ class ResultsScreen extends StatefulWidget {
 class _ResultsScreenState extends State<ResultsScreen> {
   /// Which dataset the ring shows: 0 concrete, 1 steel, 2 cement.
   int _ring = 0;
+  bool _bars = true;
 
   /// The plan's layers, each on its own switch.
   bool _grid = true;
@@ -402,52 +459,82 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 ink: ink,
                 muted: muted,
                 faint: faint,
-                child: Column(
+                // The drawing and its key side by side, the way the deck sets
+                // every card on this page: a drawing never stands alone.
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      height: 190,
-                      width: double.infinity,
-                      child: CustomPaint(
-                        painter: _PlanPainter(
-                          xSpans: data.plan.xSpans,
-                          ySpans: data.plan.ySpans,
-                          floors: data.plan.floors,
-                          grid: _grid,
-                          slabs: _slabs,
-                          beams: _beams,
-                          columns: _columns,
-                          dims: _dims,
-                          ink: ink,
-                          muted: muted,
-                          faint: faint,
-                          accent: dark ? DeckDark.blue : DeckLight.blue,
+                    Expanded(
+                      child: SizedBox(
+                        height: 208,
+                        child: CustomPaint(
+                          painter: _PlanPainter(
+                            xSpans: data.plan.xSpans,
+                            ySpans: data.plan.ySpans,
+                            floors: data.plan.floors,
+                            grid: _grid,
+                            slabs: _slabs,
+                            beams: _beams,
+                            columns: _columns,
+                            dims: _dims,
+                            ink: ink,
+                            muted: muted,
+                            faint: faint,
+                            accent: dark ? DeckDark.blue : DeckLight.blue,
+                            surfaceTone:
+                                (dark ? DeckDark.surfaceAlt : DeckLight.surfaceAlt),
+                            columnSideM: data.plan.columnSideM,
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    // The plan's own figures, beside its drawing: the bays, the
-                    // columns a floor, the slab and the largest column. Every
-                    // one of them is read off the model, not typed here.
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: border),
-                      ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 112,
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(
+                            isArabic ? 'الطبقات' : 'LAYERS',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontFamilyFallback: const ['NotoSansArabic'],
+                              fontSize: 7.5,
+                              letterSpacing: 0.6,
+                              fontWeight: FontWeight.w700,
+                              color: faint,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          _Layer(label: (isArabic ? 'شبكة' : 'Grid'), on: _grid, onTap: () => setState(() => _grid = !_grid), border: border, ink: ink, faint: faint),
+                          _Layer(label: (isArabic ? 'بلاطات' : 'Slabs'), on: _slabs, onTap: () => setState(() => _slabs = !_slabs), border: border, ink: ink, faint: faint),
+                          _Layer(
+                            label: (isArabic ? 'كمرات وأعمدة' : 'Beams + Columns'),
+                            on: _beams && _columns,
+                            onTap: () => setState(() {
+                              final on = !(_beams && _columns);
+                              _beams = on;
+                              _columns = on;
+                            }),
+                            border: border,
+                            ink: ink,
+                            faint: faint,
+                          ),
+                          _Layer(label: (isArabic ? 'أبعاد' : 'Dimensions'), on: _dims, onTap: () => setState(() => _dims = !_dims), border: border, ink: ink, faint: faint),
+                          const SizedBox(height: 8),
+                          Container(height: 1, color: border),
+                          const SizedBox(height: 6),
                           _FigureRow(
                             label: isArabic ? 'بحور X' : 'Bays X',
                             value: '${data.plan.xSpans.length} × '
-                                '${data.plan.xSpans.isEmpty ? '—' : data.plan.xSpans.first.toStringAsFixed(2)} m',
+                                '${data.plan.xSpans.isEmpty ? '—' : data.plan.xSpans.first.toStringAsFixed(2)}',
                             muted: muted,
                             ink: ink,
                           ),
                           _FigureRow(
                             label: isArabic ? 'بحور Y' : 'Bays Y',
                             value: '${data.plan.ySpans.length} × '
-                                '${data.plan.ySpans.isEmpty ? '—' : data.plan.ySpans.first.toStringAsFixed(2)} m',
+                                '${data.plan.ySpans.isEmpty ? '—' : data.plan.ySpans.first.toStringAsFixed(2)}',
                             muted: muted,
                             ink: ink,
                           ),
@@ -476,18 +563,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        _Layer(label: (isArabic ? 'شبكة' : 'Grid'), on: _grid, onTap: () => setState(() => _grid = !_grid), border: border, ink: ink, faint: faint),
-                        _Layer(label: (isArabic ? 'بلاطات' : 'Slabs'), on: _slabs, onTap: () => setState(() => _slabs = !_slabs), border: border, ink: ink, faint: faint),
-                        _Layer(label: (isArabic ? 'كمرات' : 'Beams'), on: _beams, onTap: () => setState(() => _beams = !_beams), border: border, ink: ink, faint: faint),
-                        _Layer(label: (isArabic ? 'أعمدة' : 'Columns'), on: _columns, onTap: () => setState(() => _columns = !_columns), border: border, ink: ink, faint: faint),
-                        _Layer(label: (isArabic ? 'أبعاد' : 'Dimensions'), on: _dims, onTap: () => setState(() => _dims = !_dims), border: border, ink: ink, faint: faint),
-                      ],
-                    ),
                   ],
                 ),
               ),
@@ -495,6 +570,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
               _RingPanel(
                 rings: data.rings,
                 index: _ring,
+                bars: _bars,
+                onView: (b) => setState(() => _bars = b),
                 onPick: (i) => setState(() => _ring = i),
                 surface: surface,
                 border: border,
@@ -506,6 +583,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
               _ElevationPanel(
                 floors: data.plan.floors,
                 storeyM: data.plan.storeyHeightM,
+                slabM: data.plan.slabThicknessM,
+                padWidthM: data.padWidthM,
+                padThicknessM: data.padThicknessM,
                 surface: surface,
                 border: border,
                 ink: ink,
@@ -516,6 +596,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               _RangesPanel(
                 concreteRate: data.factsConcreteRate,
                 steelRate: data.factsSteelRate,
+                costLines: data.costLines,
                 surface: surface,
                 border: border,
                 ink: ink,
@@ -920,165 +1001,209 @@ class _PlanPainter extends CustomPainter {
     required this.muted,
     required this.faint,
     required this.accent,
+    required this.surfaceTone,
+    required this.columnSideM,
   });
 
   final List<double> xSpans, ySpans;
   final int floors;
   final bool grid, slabs, beams, columns, dims;
   final Color ink, muted, faint, accent;
+  final Color surfaceTone;
+
+  /// The column side, m: the square drawn on the plan is the column's own size
+  /// at the drawing's scale, not a marker of a fixed size.
+  final double columnSideM;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = xSpans.fold<double>(0, (a, s) => a + s);
     final h = ySpans.fold<double>(0, (a, s) => a + s);
     if (w <= 0 || h <= 0) return;
-    final padX = dims ? 34.0 : 12.0;
-    final padY = dims ? 26.0 : 12.0;
-    final s = math.min((size.width - padX * 2) / w, (size.height - padY * 2) / h);
-    final ox = (size.width - w * s) / 2;
-    final oy = (size.height - h * s) / 2;
+
+    // The drawing sits inside its own margin: letters down the left, two
+    // dimension lines under it and one beside it.
+    final padL = dims ? 26.0 : (grid ? 14.0 : 6.0);
+    final padB = dims ? 32.0 : (grid ? 14.0 : 6.0);
+    final padT = grid ? 14.0 : 8.0;
+    final padR = dims ? 34.0 : (grid ? 10.0 : 6.0);
+    final s = math.min(
+      (size.width - padL - padR) / w,
+      (size.height - padT - padB) / h,
+    );
+    final ox = padL + ((size.width - padL - padR) - w * s) / 2;
+    final oy = padT + ((size.height - padT - padB) - h * s) / 2;
     Offset p(double x, double y) => Offset(ox + x * s, oy + y * s);
 
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = faint.withValues(alpha: 0.55);
-    final strong = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..color = ink.withValues(alpha: 0.85);
     final blue = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = accent;
+    final blueFill = Paint()..color = accent;
+    final gridPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = faint.withValues(alpha: 0.5);
 
-    // The grid: one line per grid line, in both directions.
-    if (grid) {
-      var y = 0.0;
-      for (var i = 0; i <= ySpans.length; i++) {
-        canvas.drawLine(p(0, y), p(w, y), line);
-        if (i < ySpans.length) y += ySpans[i];
-      }
-      var x = 0.0;
-      for (var i = 0; i <= xSpans.length; i++) {
-        canvas.drawLine(p(x, 0), p(x, h), line);
-        if (i < xSpans.length) x += xSpans[i];
-      }
+    void text(
+      String t,
+      Offset at,
+      double px,
+      Color c, {
+      bool centre = true,
+      FontWeight fw = FontWeight.w500,
+    }) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: t,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: px,
+            fontWeight: fw,
+            color: c,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, centre ? at - Offset(tp.width / 2, tp.height / 2) : at);
     }
 
-    // The beams, drawn the way a plan draws a beam: two lines either side of
-    // the grid line, at the beam's own width, so the member reads as a member
-    // and not as a ruled line.
-    if (beams) {
-      final half = math.max(1.6, 0.25 * s / 2);
-      var y = 0.0;
-      for (var i = 0; i <= ySpans.length; i++) {
-        canvas.drawLine(p(0, y - half / s), p(w, y - half / s), strong);
-        canvas.drawLine(p(0, y + half / s), p(w, y + half / s), strong);
-        if (i < ySpans.length) y += ySpans[i];
-      }
-      var x = 0.0;
-      for (var i = 0; i <= xSpans.length; i++) {
-        canvas.drawLine(p(x - half / s, 0), p(x - half / s, h), strong);
-        canvas.drawLine(p(x + half / s, 0), p(x + half / s, h), strong);
-        if (i < xSpans.length) x += xSpans[i];
-      }
-    }
-
-    // The slabs, one panel per bay with its own label.
+    // The panels, filled in the card's own tone, one per bay, each labelled in
+    // the middle of itself: the deck's plan is a floor of panels, not a grid of
+    // lines with a slab written beside it.
+    var panel = 0;
     if (slabs) {
       var y = 0.0;
-      var n = 0;
       for (final dy in ySpans) {
         var x = 0.0;
         for (final dx in xSpans) {
-          n++;
-          final r = Rect.fromPoints(p(x, y), p(x + dx, y + dy)).deflate(3);
-          canvas.drawRect(
-            r,
-            Paint()
-              ..style = PaintingStyle.fill
-              ..color = accent.withValues(alpha: 0.06),
-          );
-          final tp = TextPainter(
-            text: TextSpan(
-              text: 'S$n',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 9,
-                color: muted,
-              ),
-            ),
-            textDirection: TextDirection.ltr,
-          )..layout();
-          tp.paint(canvas, r.center - Offset(tp.width / 2, tp.height / 2));
+          panel++;
+          final r = Rect.fromPoints(p(x, y), p(x + dx, y + dy)).deflate(1.5);
+          canvas.drawRect(r, Paint()..color = surfaceTone);
+          text('S$panel', r.center, 8.5, ink.withValues(alpha: 0.75),
+              fw: FontWeight.w600);
           x += dx;
         }
         y += dy;
       }
     }
 
-    // The columns, one at every intersection.
-    if (columns) {
+    // The grid, one faint line per grid line in both directions.
+    if (grid) {
       var y = 0.0;
+      for (var i = 0; i <= ySpans.length; i++) {
+        canvas.drawLine(p(0, y), p(w, y), gridPaint);
+        if (i < ySpans.length) y += ySpans[i];
+      }
+      var x = 0.0;
+      for (var i = 0; i <= xSpans.length; i++) {
+        canvas.drawLine(p(x, 0), p(x, h), gridPaint);
+        if (i < xSpans.length) x += xSpans[i];
+      }
+    }
+
+    // The beams: two thin blue lines either side of the grid line, at the
+    // beam's own width, so a member reads as a member and not as a ruled line.
+    if (beams) {
+      final halfPx = math.max(1.4, 0.25 * s / 2);
+      var y = 0.0;
+      for (var i = 0; i <= ySpans.length; i++) {
+        canvas.drawLine(p(0, y) - Offset(0, halfPx), p(w, y) - Offset(0, halfPx), blue);
+        canvas.drawLine(p(0, y) + Offset(0, halfPx), p(w, y) + Offset(0, halfPx), blue);
+        if (i < ySpans.length) y += ySpans[i];
+      }
+      var x = 0.0;
+      for (var i = 0; i <= xSpans.length; i++) {
+        canvas.drawLine(p(x, 0) - Offset(halfPx, 0), p(x, h) - Offset(halfPx, 0), blue);
+        canvas.drawLine(p(x, 0) + Offset(halfPx, 0), p(x, h) + Offset(halfPx, 0), blue);
+        if (i < xSpans.length) x += xSpans[i];
+      }
+    }
+
+    // The columns: a filled square at every intersection, at the column's own
+    // size on this scale, with its mark so a column can be named.
+    if (columns) {
+      final side = math.max(4.0, columnSideM * s);
+      var y = 0.0;
+      var n = 0;
       for (var i = 0; i <= ySpans.length; i++) {
         var x = 0.0;
         for (var j = 0; j <= xSpans.length; j++) {
           final c = p(x, y);
           canvas.drawRect(
-            Rect.fromCenter(center: c, width: 5, height: 5),
-            Paint()..color = ink,
+            Rect.fromCenter(center: c, width: side, height: side),
+            blueFill,
           );
+          n++;
+          text('C$n', c + Offset(side / 2 + 1, -side / 2 - 5), 6.5, muted,
+              centre: false);
           if (j < xSpans.length) x += xSpans[j];
         }
         if (i < ySpans.length) y += ySpans[i];
       }
     }
 
-    // The dimensions, in the drawing's own blue, the way the deck draws them.
+    // The grid letters and numbers: A, B, C along the top edge of the drawing
+    // and 1, 2, 3 down its left, so a bay can be named the way a drawing names
+    // one.
+    if (grid) {
+      var x = 0.0;
+      for (var j = 0; j <= xSpans.length; j++) {
+        final letter = String.fromCharCode(65 + j);
+        text(letter, Offset(p(x, 0).dx, oy - 5), 7.5, muted);
+        if (j < xSpans.length) x += xSpans[j];
+      }
+      var y = 0.0;
+      for (var i = 0; i <= ySpans.length; i++) {
+        text('${i + 1}', Offset(ox - 6, p(0, y).dy), 7.5, muted);
+        if (i < ySpans.length) y += ySpans[i];
+      }
+    }
+
+    // The dimensions, in the drawing's own blue: each bay's figure on its own
+    // line with its ticks, and the total on the outer line, both axes.
     if (dims) {
-      // The bay dimensions under the plan and down its side, each with its
-      // ticks and its own figure, the way a drawing carries them.
       final tick = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
         ..color = accent;
-      void label(String text, Offset at, {bool centre = true}) {
-        final tp = TextPainter(
-          text: TextSpan(
-            text: text,
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 7.5, color: accent),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, centre ? at - Offset(tp.width / 2, 0) : at);
-      }
 
-      final underY = p(0, h).dy + 16;
-      canvas.drawLine(Offset(p(0, h).dx, underY), Offset(p(w, h).dx, underY), blue);
+      final bayY = p(0, h).dy + 13;
+      final totY = bayY + 14;
+      canvas.drawLine(Offset(p(0, h).dx, bayY), Offset(p(w, h).dx, bayY), blue);
       var x = 0.0;
       for (final dx in xSpans) {
         final a = p(x, h).dx;
-        canvas.drawLine(Offset(a, underY - 4), Offset(a, underY + 4), tick);
-        label(dx.toStringAsFixed(2), Offset(a + dx * s / 2, underY + 3));
+        canvas.drawLine(Offset(a, bayY - 3), Offset(a, bayY + 3), tick);
+        text(dx.toStringAsFixed(2), Offset(a + dx * s / 2, bayY - 5), 7, accent);
         x += dx;
       }
-      final endX = p(w, h).dx;
-      canvas.drawLine(Offset(endX, underY - 4), Offset(endX, underY + 4), tick);
-      label(w.toStringAsFixed(2), Offset(endX, underY + 3));
+      canvas.drawLine(Offset(p(w, h).dx, bayY - 3), Offset(p(w, h).dx, bayY + 3), tick);
+      // The outer line: the same span, measured end to end.
+      canvas.drawLine(Offset(p(0, h).dx, totY), Offset(p(w, h).dx, totY), blue);
+      canvas.drawLine(Offset(p(0, h).dx, totY - 3), Offset(p(0, h).dx, totY + 3), tick);
+      canvas.drawLine(Offset(p(w, h).dx, totY - 3), Offset(p(w, h).dx, totY + 3), tick);
+      text(w.toStringAsFixed(2), Offset(p(w, h).dx / 2 + p(0, h).dx / 2, totY - 5), 7.5,
+          accent, fw: FontWeight.w700);
 
-      final sideX = p(w, 0).dx + 14;
-      canvas.drawLine(Offset(sideX, p(w, 0).dy), Offset(sideX, p(w, h).dy), blue);
+      final bayX = p(w, 0).dx + 10;
+      final totX = bayX + 11;
+      canvas.drawLine(Offset(bayX, p(w, 0).dy), Offset(bayX, p(w, h).dy), blue);
       var y = 0.0;
       for (final dy in ySpans) {
         final b = p(w, y).dy;
-        canvas.drawLine(Offset(sideX - 4, b), Offset(sideX + 4, b), tick);
-        label(dy.toStringAsFixed(2), Offset(sideX + 6, b + dy * s / 2 - 4), centre: false);
+        canvas.drawLine(Offset(bayX - 3, b), Offset(bayX + 3, b), tick);
+        text(dy.toStringAsFixed(2), Offset(bayX + 4, b + dy * s / 2), 7, accent,
+            centre: false);
         y += dy;
       }
-      final endY = p(w, h).dy;
-      canvas.drawLine(Offset(sideX - 4, endY), Offset(sideX + 4, endY), tick);
-      label(h.toStringAsFixed(2), Offset(sideX + 6, endY + 2), centre: false);
+      canvas.drawLine(Offset(bayX - 3, p(w, h).dy), Offset(bayX + 3, p(w, h).dy), tick);
+      canvas.drawLine(Offset(totX, p(w, 0).dy), Offset(totX, p(w, h).dy), blue);
+      canvas.drawLine(Offset(totX - 3, p(w, 0).dy), Offset(totX + 3, p(w, 0).dy), tick);
+      canvas.drawLine(Offset(totX - 3, p(w, h).dy), Offset(totX + 3, p(w, h).dy), tick);
+      text(h.toStringAsFixed(2), Offset(totX + 3, (p(w, 0).dy + p(w, h).dy) / 2), 6.8,
+          accent, centre: false, fw: FontWeight.w700);
     }
   }
 
@@ -1090,7 +1215,9 @@ class _PlanPainter extends CustomPainter {
       old.columns != columns ||
       old.dims != dims ||
       old.xSpans != xSpans ||
-      old.ySpans != ySpans;
+      old.ySpans != ySpans ||
+      old.columnSideM != columnSideM ||
+      old.accent != accent;
 }
 
 /// The two ratios on the deck's own bands.
@@ -1102,6 +1229,7 @@ class _RangesPanel extends StatelessWidget {
   const _RangesPanel({
     required this.concreteRate,
     required this.steelRate,
+    required this.costLines,
     required this.surface,
     required this.border,
     required this.ink,
@@ -1111,6 +1239,7 @@ class _RangesPanel extends StatelessWidget {
   });
 
   final double? concreteRate, steelRate;
+  final List<CostLine> costLines;
   final Color surface, border, ink, muted, faint;
   final bool dark;
 
@@ -1154,10 +1283,123 @@ class _RangesPanel extends StatelessWidget {
             muted: muted,
             faint: faint,
           ),
+          if (costLines.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(height: 1, color: border),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    isArabic ? 'تكلفة المواد' : 'Material cost',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                ),
+                // The action the deck puts on this row. There is no cost screen
+                // in this build yet, so it is drawn and not wired: a button that
+                // opens nothing is better than a button that opens a blank page,
+                // and the row's own words say where the price comes from.
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: faint.withValues(alpha: 0.5)),
+                  ),
+                  child: Text(
+                    isArabic ? 'أدخل أسعار الوحدة' : 'Enter unit prices',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 8.5,
+                      color: faint,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            for (final line in costLines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        isArabic ? line.labelAr : line.labelEn,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 9,
+                          color: muted,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      line.quantity ?? '—',
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 9,
+                        color: ink,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 56,
+                      child: Text(
+                        isArabic ? 'مفيش سعر' : 'no price',
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 8.5,
+                          color: faint,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 2),
+            Text(
+              isArabic
+                  ? 'مفيش سعر وحدة في المشروع، فالصف بيفضل فاضي بدل ما يحسب صفر'
+                  : 'The project has no unit price, so the row stays blank instead of counting zero',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 8,
+                height: 1.35,
+                color: faint,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// One material in the cost row: its name and its quantity, with no price.
+class CostLine {
+  const CostLine({
+    required this.labelEn,
+    required this.labelAr,
+    required this.quantity,
+  });
+
+  final String labelEn, labelAr;
+
+  /// The quantity with its unit, or null when the board has no figure.
+  final String? quantity;
 }
 
 class _RangeRow extends StatelessWidget {
@@ -1286,6 +1528,31 @@ class _BandPainter extends CustomPainter {
   bool shouldRepaint(_BandPainter old) => old.value != value;
 }
 
+/// The steel tile's two rates, which the deck prints side by side: kg per cubic
+/// metre of concrete and kg per square metre built. Both come from the same two
+/// engine numbers the tiles above show, so a reader can divide them back out.
+String? _steelRate(double steelKg, double concreteM3, double builtAreaM2) {
+  if (steelKg <= 0) return null;
+  final parts = <String>[
+    if (concreteM3 > 0)
+      '${(steelKg / concreteM3).toStringAsFixed(1)} ${isArabic ? 'كجم/م³' : 'kg/m3'}',
+    if (builtAreaM2 > 0)
+      '${(steelKg / builtAreaM2).toStringAsFixed(1)} ${isArabic ? 'كجم/م²' : 'kg/m2'}',
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+/// A colour per bar diameter, from the deck's own palette, so the same bar
+/// keeps its colour between the chart and the legend.
+Color _diaColour(double mm) => switch (mm.round()) {
+  <= 10 => DeckDark.teal,
+  12 => DeckDark.blue,
+  14 => DeckDark.violet,
+  16 => DeckDark.amber,
+  18 => DeckDark.rose,
+  _ => DeckDark.pink,
+};
+
 /// The tile's small line under the figure, in Arabic, built from the same
 /// engine numbers the English line uses.
 String? _rateAr(String key, double? value, double builtArea) {
@@ -1372,7 +1639,7 @@ class _Layer extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: 24,
-        padding: const EdgeInsetsDirectional.only(start: 6, end: 9),
+        padding: const EdgeInsetsDirectional.only(start: 5, end: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: on ? ink.withValues(alpha: 0.55) : border),
@@ -1385,15 +1652,19 @@ class _Layer extends StatelessWidget {
               size: 12,
               color: on ? ink : faint,
             ),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9,
-                fontWeight: on ? FontWeight.w600 : FontWeight.w400,
-                color: on ? ink : faint,
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 8.5,
+                  fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+                  color: on ? ink : faint,
+                ),
               ),
             ),
           ],
@@ -1409,6 +1680,8 @@ class _RingPanel extends StatelessWidget {
   const _RingPanel({
     required this.rings,
     required this.index,
+    required this.bars,
+    required this.onView,
     required this.onPick,
     required this.surface,
     required this.border,
@@ -1419,6 +1692,8 @@ class _RingPanel extends StatelessWidget {
 
   final List<RingData> rings;
   final int index;
+  final bool bars;
+  final ValueChanged<bool> onView;
   final ValueChanged<int> onPick;
   final Color surface, border, ink, muted, faint;
 
@@ -1430,7 +1705,11 @@ class _RingPanel extends StatelessWidget {
       surface: surface,
       border: border,
       title: (isArabic ? 'تفصيل الكميات' : 'Quantities breakdown'),
-      subtitle: ring.title,
+      subtitle: switch (index) {
+        0 => isArabic ? 'حسب العنصر الإنشائي' : 'By structural element',
+        1 => isArabic ? 'حسب قطر السيخ' : 'By bar diameter',
+        _ => isArabic ? 'حسب الاستخدام' : 'By use',
+      },
       ink: ink,
       muted: muted,
       faint: faint,
@@ -1478,7 +1757,104 @@ class _RingPanel extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _ViewChip(
+                label: isArabic ? 'أعمدة' : 'Bars',
+                on: bars,
+                onTap: () => onView(true),
+                border: border,
+                ink: ink,
+                faint: faint,
+              ),
+              const SizedBox(width: 6),
+              _ViewChip(
+                label: isArabic ? 'حلقة' : 'Ring',
+                on: !bars,
+                onTap: () => onView(false),
+                border: border,
+                ink: ink,
+                faint: faint,
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
+          if (bars)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        ring.centre,
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                          color: ink,
+                        ),
+                      ),
+                      Text(
+                        ring.unit,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 9,
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: ring.slices.length * 22.0 + 8,
+                        child: CustomPaint(
+                          painter: _BarsPainter(
+                            ring: ring,
+                            ink: ink,
+                            muted: muted,
+                            faint: faint,
+                            arabic: isArabic,
+                            emptyWord:
+                                isArabic ? 'مش محسوب' : 'not computed',
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 124,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final s in ring.slices.where((s) => s.value > 0))
+                            _KeyRow(
+                              slice: s,
+                              unit: ring.unit,
+                              total: ring.slices.fold<double>(
+                                0,
+                                (a, x) => a + x.value,
+                              ),
+                              ink: ink,
+                              muted: muted,
+                              faint: faint,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            )
+          else
           Row(
             children: [
               SizedBox(
@@ -1587,6 +1963,203 @@ class _RingPanel extends StatelessWidget {
   }
 }
 
+/// One of the two views of the same figures: the bars, or the ring.
+class _ViewChip extends StatelessWidget {
+  const _ViewChip({
+    required this.label,
+    required this.on,
+    required this.onTap,
+    required this.border,
+    required this.ink,
+    required this.faint,
+  });
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  final Color border, ink, faint;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: on ? ink.withValues(alpha: 0.55) : border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+            color: on ? ink : faint,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of the key: the colour a bar carries, what it is, its figure and
+/// its share of the whole, on one line.
+class _KeyRow extends StatelessWidget {
+  const _KeyRow({
+    required this.slice,
+    required this.unit,
+    required this.total,
+    required this.ink,
+    required this.muted,
+    required this.faint,
+  });
+
+  final RingSlice slice;
+  final String unit;
+  final double total;
+  final Color ink, muted, faint;
+
+  @override
+  Widget build(BuildContext context) {
+    final share = total > 0 ? (slice.value / total * 100).round() : 0;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Row(
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: slice.colour,
+              borderRadius: BorderRadius.circular(1.5),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Expanded(
+            child: Text(
+              slice.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 8.5,
+                color: muted,
+              ),
+            ),
+          ),
+          Text(
+            '${_grouped(slice.value, 'x')} · $share%',
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 8.5,
+              fontWeight: FontWeight.w700,
+              color: ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The quantities as a two-dimensional chart: one bar per element, on a shared
+/// axis, each with its own figure and its share of the whole.
+///
+/// Drawn rather than laid out, so the bars share one scale: a column of
+/// containers is a list of widths, not a chart, and two elements that differ by
+/// a factor of ten look alike in it.
+class _BarsPainter extends CustomPainter {
+  _BarsPainter({
+    required this.ring,
+    required this.ink,
+    required this.muted,
+    required this.faint,
+    required this.arabic,
+    required this.emptyWord,
+  });
+
+  final RingData ring;
+  final Color ink, muted, faint;
+  final bool arabic;
+  final String emptyWord;
+
+  TextPainter _text(String t, Color c, double size, {FontWeight w = FontWeight.w500}) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: t,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: size,
+          fontWeight: w,
+          color: c,
+        ),
+      ),
+      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+    )..layout();
+    return tp;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final slices = ring.slices.where((s) => s.value > 0).toList();
+    if (slices.isEmpty) {
+      final t = _text(emptyWord, faint, 10);
+      t.paint(canvas, Offset(arabic ? size.width - t.width : 0, 4));
+      return;
+    }
+    final maxV = slices.map((s) => s.value).reduce((a, b) => a > b ? a : b);
+    const rowH = 22.0;
+    const barH = 12.0;
+    final track = Paint()..color = faint.withValues(alpha: 0.16);
+
+    for (var i = 0; i < slices.length; i++) {
+      final s = slices[i];
+      final y = i * rowH;
+      final barTop = y + 4;
+      final w = size.width;
+      // The quarter marks, so a bar's length can be read against the axis.
+      for (final q in [0.25, 0.5, 0.75]) {
+        canvas.drawLine(
+          Offset(w * q, barTop - 2),
+          Offset(w * q, barTop + barH + 2),
+          Paint()
+            ..strokeWidth = 0.6
+            ..color = faint.withValues(alpha: 0.20),
+        );
+      }
+      final r = RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, barTop, w, barH),
+        const Radius.circular(2),
+      );
+      canvas.drawRRect(r, track);
+      final fillW = maxV > 0 ? w * (s.value / maxV) : 0.0;
+      final fill = RRect.fromRectAndRadius(
+        Rect.fromLTWH(arabic ? w - fillW : 0, barTop, fillW, barH),
+        const Radius.circular(2),
+      );
+      canvas.drawRRect(fill, Paint()..color = s.colour);
+      // The axis the bars sit on.
+      canvas.drawLine(
+        Offset(0, barTop + barH + 6),
+        Offset(w, barTop + barH + 6),
+        Paint()
+          ..strokeWidth = 0.8
+          ..color = faint.withValues(alpha: 0.5),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarsPainter old) =>
+      old.ring != ring || old.arabic != arabic;
+}
+
 class _RingPainter extends CustomPainter {
   _RingPainter({
     required this.ring,
@@ -1670,6 +2243,9 @@ class _ElevationPanel extends StatelessWidget {
   const _ElevationPanel({
     required this.floors,
     required this.storeyM,
+    required this.slabM,
+    required this.padWidthM,
+    required this.padThicknessM,
     required this.surface,
     required this.border,
     required this.ink,
@@ -1678,35 +2254,40 @@ class _ElevationPanel extends StatelessWidget {
   });
 
   final int floors;
-  final double storeyM;
+  final double storeyM, slabM;
+  final double? padWidthM, padThicknessM;
   final Color surface, border, ink, muted, faint;
 
   @override
   Widget build(BuildContext context) {
     final n = floors < 1 ? 1 : floors;
     final total = n * storeyM;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return _Panel(
       surface: surface,
       border: border,
       title: (isArabic ? 'المناسيب' : 'Elevation'),
-      subtitle: '$n × ${storeyM.toStringAsFixed(2)} m · '
+      subtitle: '$n ${isArabic ? 'أدوار' : 'storeys'} × '
+          '${storeyM.toStringAsFixed(2)} m · '
           '${total.toStringAsFixed(2)} m ${isArabic ? 'إجمالي' : 'total'}',
       ink: ink,
       muted: muted,
       faint: faint,
       child: SizedBox(
-        height: 130,
+        height: 196,
         width: double.infinity,
         child: CustomPaint(
           painter: _ElevationPainter(
             floors: n,
             storeyM: storeyM,
+            slabM: slabM,
+            padWidthM: padWidthM,
+            padThicknessM: padThicknessM,
             line: muted,
             faint: faint,
             ink: ink,
-            accent: Theme.of(context).brightness == Brightness.dark
-                ? DeckDark.blue
-                : DeckLight.blue,
+            accent: dark ? DeckDark.blue : DeckLight.blue,
+            surfaceTone: dark ? DeckDark.surfaceAlt : DeckLight.surfaceAlt,
           ),
         ),
       ),
@@ -1718,87 +2299,152 @@ class _ElevationPainter extends CustomPainter {
   _ElevationPainter({
     required this.floors,
     required this.storeyM,
+    required this.slabM,
+    required this.padWidthM,
+    required this.padThicknessM,
     required this.line,
     required this.faint,
     required this.ink,
     required this.accent,
+    required this.surfaceTone,
   });
 
   final int floors;
-  final double storeyM;
-  final Color line, faint, ink, accent;
+  final double storeyM, slabM;
+  final double? padWidthM, padThicknessM;
+  final Color line, faint, ink, accent, surfaceTone;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final h = size.height - 30;
-    final w = size.width * 0.46;
-    final left = size.width * 0.16;
-    final ground = size.height - 16;
-    final storeyPx = h / floors;
+    final ground = size.height - 26;
+    final top = 18.0;
+    final bodyH = ground - top;
+    final storeyPx = bodyH / floors;
+    // The section's scale: the frame is 12 m wide on the model, and the drawing
+    // takes what the card gives it.
+    final frameW = size.width * 0.40;
+    final left = size.width * 0.24;
+    final right = left + frameW;
 
-    final thin = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..color = line.withValues(alpha: 0.65);
-    final heavy = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..color = ink.withValues(alpha: 0.9);
     final blue = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = accent;
+    final blueFill = Paint()..color = accent;
+    final inkFill = Paint()..color = ink.withValues(alpha: 0.82);
+    final groundPaint = Paint()
+      ..strokeWidth = 0.9
+      ..color = faint.withValues(alpha: 0.75);
 
-    // The section: two columns of the frame, the slab band at every floor,
-    // and the footings under them.
-    for (var i = 0; i <= floors; i++) {
-      final y = ground - storeyPx * i;
-      // The slab, drawn as a band rather than a line.
-      canvas.drawLine(Offset(left, y), Offset(left + w, y), heavy);
-      canvas.drawLine(Offset(left, y - 3), Offset(left + w, y - 3), thin);
-      if (i < floors) {
-        // The columns of the storey, at the section's two ends.
-        canvas.drawLine(Offset(left + 6, y), Offset(left + 6, y - storeyPx), heavy);
-        canvas.drawLine(
-          Offset(left + w - 6, y),
-          Offset(left + w - 6, y - storeyPx),
-          heavy,
-        );
-      }
-      // The level's figure, on the drawing's own side.
+    void text(
+      String t,
+      Offset at,
+      double px,
+      Color c, {
+      bool centre = false,
+      FontWeight fw = FontWeight.w500,
+    }) {
       final tp = TextPainter(
         text: TextSpan(
-          text: (i * storeyM).toStringAsFixed(2),
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 7.5, color: faint),
+          text: t,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: px,
+            fontWeight: fw,
+            color: c,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset(left + w + 8, y - tp.height / 2));
+      tp.paint(canvas, centre ? at - Offset(tp.width / 2, tp.height / 2) : at);
     }
 
-    // The footings, as the pads they are.
-    for (final dx in [left + 6.0, left + w - 6.0]) {
+    // The storeys: a slab band at every floor and two columns of the frame
+    // between them, each storey's height written beside it on its own line.
+    final slabPx = math.max(3.0, slabM / storeyM * storeyPx);
+    for (var i = 0; i < floors; i++) {
+      final yBottom = ground - storeyPx * i;
+      final yTop = yBottom - storeyPx;
+      // The columns of the storey.
+      canvas.drawLine(Offset(left + 4, yBottom), Offset(left + 4, yTop), blue);
+      canvas.drawLine(Offset(right - 4, yBottom), Offset(right - 4, yTop), blue);
+      // The slab at the top of the storey, drawn as the band its thickness is.
       canvas.drawRect(
-        Rect.fromCenter(center: Offset(dx, ground + 5), width: 18, height: 9),
-        heavy,
+        Rect.fromLTWH(left, yTop, frameW, slabPx),
+        Paint()..color = accent.withValues(alpha: 0.30),
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(left, yTop, frameW, slabPx),
+        blue,
+      );
+      // The storey's own height, on a dimension line at the section's left.
+      final dimX = left - 16;
+      canvas.drawLine(Offset(dimX, yTop), Offset(dimX, yBottom), blue);
+      canvas.drawLine(Offset(dimX - 3, yTop), Offset(dimX + 3, yTop), blue);
+      canvas.drawLine(Offset(dimX - 3, yBottom), Offset(dimX + 3, yBottom), blue);
+      text(
+        storeyM.toStringAsFixed(2),
+        Offset(dimX - 19, (yTop + yBottom) / 2 - 3),
+        6.5,
+        accent,
       );
     }
-    canvas.drawLine(Offset(left - 12, ground), Offset(left + w + 12, ground), thin);
 
-    // The floor limit: the deck marks where the building stops.
-    final top = ground - storeyPx * floors;
-    canvas.drawLine(Offset(left - 10, top), Offset(left + w + 10, top), blue);
-    final limit = TextPainter(
-      text: TextSpan(
-        text: 'FL ${(floors * storeyM).toStringAsFixed(2)}',
-        style: TextStyle(fontFamily: 'Manrope', fontSize: 7.5, color: accent),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    limit.paint(canvas, Offset(left - 12, top - 11));
+    // The ground the section stands on.
+    canvas.drawLine(
+      Offset(left - 22, ground),
+      Offset(right + 30, ground),
+      groundPaint,
+    );
+
+    // The footing: a filled pad under each column, at its own size, with the
+    // size written under it. The model's pad, not a symbol for one.
+    final padW = padWidthM == null
+        ? frameW * 0.26
+        : (padWidthM! / 12.0 * frameW).clamp(frameW * 0.18, frameW * 0.55);
+    final padH = padThicknessM == null
+        ? 9.0
+        : (padThicknessM! / storeyM * storeyPx).clamp(7.0, storeyPx * 0.5);
+    for (final cx in [left + 4.0, right - 4.0]) {
+      final r = Rect.fromCenter(
+        center: Offset(cx, ground + padH / 2),
+        width: padW,
+        height: padH,
+      );
+      canvas.drawRect(r, inkFill);
+      canvas.drawRect(r, blue);
+    }
+    if (padWidthM != null) {
+      text(
+        '${padWidthM!.toStringAsFixed(2)} × ${padThicknessM!.toStringAsFixed(2)} m',
+        Offset(left + frameW / 2, ground + padH + 3),
+        6.5,
+        faint,
+        centre: true,
+      );
+    }
+
+    // The level of every floor, on the drawing's right, and the floor limit at
+    // the top of the building.
+    for (var i = 0; i <= floors; i++) {
+      final y = ground - storeyPx * i;
+      text('${(i * storeyM).toStringAsFixed(2)}', Offset(right + 10, y + 1), 7, faint);
+    }
+    canvas.drawLine(Offset(left - 22, top), Offset(right + 30, top), blue);
+    text(
+      'FL ${(floors * storeyM).toStringAsFixed(2)}',
+      Offset(left - 22, top - 10),
+      7.5,
+      accent,
+      fw: FontWeight.w700,
+    );
   }
 
   @override
   bool shouldRepaint(_ElevationPainter old) =>
-      old.floors != floors || old.storeyM != storeyM;
+      old.floors != floors ||
+      old.storeyM != storeyM ||
+      old.slabM != slabM ||
+      old.padWidthM != padWidthM;
 }
