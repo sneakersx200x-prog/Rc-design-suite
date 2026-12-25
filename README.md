@@ -38,6 +38,13 @@ Each one looked like a result. A refusal by name is the answer: the engine
 throws or returns `null`, the screen prints the sentence in the reader's
 language, and nothing is designed on a number that does not exist.
 
+The open question this leaves, written down so it is asked of the next reader
+rather than rediscovered: how many callers take a total load or a reaction and
+never check that the analysis it came from had a load in it? Today the answer is
+one and none - `ModelFrame3.totalLoadKN` is printed on the analysis screen, and
+`Frame3Result.reactions` is read nowhere in `lib` - and the space frame now
+refuses before either can be zero. The next caller is the one this note is for.
+
 ## The repository is public on purpose
 
 The app checks `https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest`
