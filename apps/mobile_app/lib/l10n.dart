@@ -1721,13 +1721,19 @@ const Map<String, String> _ar = {
   'Stair': 'سلم',
   'NO LOADS': 'مفيش أحمال',
   'the project carries no design load, so no steel is printed for that element until the loads are entered': 'المشروع مفيهوش حمل تصميم، فمفيش حديد مطبوع للعنصر ده لحد ما الأحمال تتكتب',
-  'an input the element is designed from is not entered in the project, and the row names which one': 'فيه مدخل العنصر متصمم عليه مش مكتوب في المشروع، والسطر بيسمي المدخل',
+  'an input the element is designed from is not entered in the project, and the row names which one':
+      'فيه مدخل العنصر متصمم عليه مش مكتوب في المشروع، والسطر بيسمي المدخل',
   'Not entered: the nominal maximum aggregate size (Inputs → Cover → aggregate size). cl. 7-3-3-1 item ب asks for a clear gap of at least one and a half times the aggregate, and the aggregate is this project\'s own, so no bar is printed until it is entered. A row checked against a 20 mm default would be a row about another building.': 'مش مدخل: أكبر مقاس اسمي للركام (المدخلات → الغطاء → مقاس الركام). وبند 7-3-3-1 فقرة ب بيطلب مسافة صافية لا تقل عن مرة ونصف الركام، والركام بتاع المشروع ده نفسه، فمفيش سيخ مطبوع لحد ما يتكتب. والسطر اللي بيتفحص على افتراضي 20 مم يبقى سطر عن مبنى تاني.',
-  'the shear design produced no link spacing, so there is no link count': 'تصميم القص مطلعش تباعد كانات، فمفيش عدد كانات',
-  'the model has no column locations for footings yet, so there is nothing to schedule': 'الموديل لسه مفيهوش مواضع أعمدة للقواعد، فمفيش حاجة تتفرد',
-  'the one-way engine gives no hogging steel for this panel, so there is no top bar call to schedule': 'محرك الاتجاه الواحد مابيديش حديد سالب للبلاطة دي، فمفيش سيخ علوي يتفرد',
-  'the engine produced no bottom bar count for this footing, so there is no layout to schedule': 'المحرك مطلعش عدد أسياخ سفلي للقاعدة دي، فمفيش توزيع يتفرد',
-  'the engine produced no top bar count for this footing, so there is no layout to schedule': 'المحرك مطلعش عدد أسياخ علوي للقاعدة دي، فمفيش توزيع يتفرد',
+  'the shear design produced no link spacing, so there is no link count':
+      'تصميم القص مطلعش تباعد كانات، فمفيش عدد كانات',
+  'the model has no column locations for footings yet, so there is nothing to schedule':
+      'الموديل لسه مفيهوش مواضع أعمدة للقواعد، فمفيش حاجة تتفرد',
+  'the one-way engine gives no hogging steel for this panel, so there is no top bar call to schedule':
+      'محرك الاتجاه الواحد مابيديش حديد سالب للبلاطة دي، فمفيش سيخ علوي يتفرد',
+  'the engine produced no bottom bar count for this footing, so there is no layout to schedule':
+      'المحرك مطلعش عدد أسياخ سفلي للقاعدة دي، فمفيش توزيع يتفرد',
+  'the engine produced no top bar count for this footing, so there is no layout to schedule':
+      'المحرك مطلعش عدد أسياخ علوي للقاعدة دي، فمفيش توزيع يتفرد',
   'waffle slab': 'بلاطة وافل',
   'bar cut-off check': 'فحص قطع الأسياخ',
   'lap in axial tension': 'التراكب في الشد المحوري',
@@ -2571,6 +2577,8 @@ const Map<String, String> _ar = {
       'الأعمدة: ⁨{0}⁩ من الشبكة، و⁨{1}⁩ متحطين على المسقط',
   'Design guide: every step, with its clause and page':
       'دليل التصميم: كل خطوة بندها وصفحتها',
+  'Design guides': 'أدلة التصميم',
+  '{0} steps': '{0} خطوة',
   'Footing guide': 'دليل القاعدة',
   'Re-design every footing on the chain\'s load':
       'أعد تصميم كل قاعدة على حمل السلسلة',

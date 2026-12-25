@@ -171,10 +171,7 @@ void main() {
     // Nobody has built that editor; two attempts broke the entry, and the second
     // printed the note in English. They stay here until a render test fails on
     // them for a better reason than the list not being empty.
-    'bar schedules': [
-      'البلاطات Slabs',
-      'Engineering Formula Library',
-    ],
+    'bar schedules': ['البلاطات Slabs', 'Engineering Formula Library'],
   };
 
   final screens = <String, Widget>{
@@ -209,8 +206,10 @@ void main() {
       // the list has to shrink with it.
       for (final k in known) {
         if (!seenKnown.contains(k)) {
-          problems.add('the recorded English line no longer prints, so it is '
-              'translated and its entry is stale: $k');
+          problems.add(
+            'the recorded English line no longer prints, so it is '
+            'translated and its entry is stale: $k',
+          );
         }
       }
       expect(
