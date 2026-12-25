@@ -364,7 +364,7 @@ class SheetPalette {
     // the degree that reads on the ground it is drawn on.
     diagramMoment: DeckDark.blue,
     diagramShear: DeckDark.pink,
-    diagramAxial: DeckDark.amber,
+    diagramAxial: DeckDark.teal,
     brightness: Brightness.dark,
   );
 

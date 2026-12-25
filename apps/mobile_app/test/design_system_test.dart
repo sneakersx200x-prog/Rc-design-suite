@@ -46,7 +46,11 @@ void main() {
     expect(Palette.dark.warning, Palette.light.warning);
     expect(Palette.dark.success, Palette.light.success);
     expect(Palette.dark.error, Palette.light.error);
-    expect(SheetPalette.dark.diagramAxial, SheetPalette.light.diagramAxial);
+    // The axial curve keeps one hue in both themes, at the degree each
+    // ground needs: the deep 600 teal is ink for paper, and it goes under
+    // the 0.25 luminance floor on the black ground.
+    expect(SheetPalette.light.diagramAxial, DeckLight.teal);
+    expect(SheetPalette.dark.diagramAxial, DeckDark.teal);
   });
 
   test(
