@@ -48,6 +48,9 @@ void main() {
             checks: checks,
             plan: doc,
             projectLabel: 'SAMPLE GRID',
+            floors: 5,
+            widthM: 5,
+            depthM: 6,
           ),
         ),
       ),
@@ -72,6 +75,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('DESIGN'), findsOneWidget);
     expect(find.text('Beams'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
+    expect(find.text('Reports'), findsWidgets);
   });
 }

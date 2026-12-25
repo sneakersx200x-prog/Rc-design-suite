@@ -6,6 +6,7 @@ import '../plan_editor/plan_geometry.dart';
 import '../app_route.dart';
 import 'home_premium.dart' show kModuleCatalogue, ModuleGroup;
 import 'material_tokens.dart';
+import 'tokens.dart' show MColors;
 import 'tokens.dart';
 
 /// One line of the checks panel: the check's own name, the number that decides
@@ -54,6 +55,9 @@ class DashboardScreen extends StatefulWidget {
     required this.checks,
     required this.plan,
     required this.projectLabel,
+    required this.floors,
+    required this.widthM,
+    required this.depthM,
   });
 
   final double concreteM3;
@@ -68,6 +72,11 @@ class DashboardScreen extends StatefulWidget {
   /// What the top bar calls the open project. A build with no project shows
   /// this and says so, rather than borrowing a name it does not have.
   final String projectLabel;
+
+  /// What the header line says about the building, read from the model.
+  final int floors;
+  final double widthM;
+  final double depthM;
 
   /// The dashboard is the app's home screen. The flag stays as an escape
   /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
@@ -118,6 +127,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final checks = widget.checks;
     final plan = widget.plan;
     final projectLabel = widget.projectLabel;
+    final floors = widget.floors;
+    final widthM = widget.widthM;
+    final depthM = widget.depthM;
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
       MaterialCard(
@@ -155,30 +167,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : null,
         unit: 'm²',
         note: note,
-      ),
-      MaterialCard(
-        name: 'Excavation',
-        colour: MaterialTokens.excavation,
-        icon: Icons.terrain_outlined,
-        value: null,
-        unit: 'm³',
-        note: 'not computed',
-      ),
-      MaterialCard(
-        name: 'Aggregate',
-        colour: MaterialTokens.aggregate,
-        icon: Icons.grain_outlined,
-        value: null,
-        unit: 'm³',
-        note: 'not computed',
-      ),
-      MaterialCard(
-        name: 'Cement',
-        colour: MaterialTokens.cement,
-        icon: Icons.inventory_2_outlined,
-        value: null,
-        unit: 'kg',
-        note: 'not computed',
       ),
     ];
     final sorted = [...checks]
@@ -322,6 +310,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
+                      _Header(
+                        label: projectLabel,
+                        floors: floors,
+                        widthM: widthM,
+                        depthM: depthM,
+                        checks: checks,
+                      ),
+                      const SizedBox(height: 12),
                       _CardGrid(cards: cards),
                       const SizedBox(height: 12),
                       _LivePlanPanel(plan: plan),
@@ -343,6 +339,183 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Positioned(top: 0, bottom: 0, left: 0, child: panel),
           ],
         ],
+      ),
+      bottomNavigationBar: _BottomNav(
+        onModules: () => setState(() => _panelOpen = true),
+      ),
+    );
+  }
+}
+
+/// The header the direction puts under the top bar: what the building is, then
+/// the three counts as chips. The counts come from the checks themselves, so a
+/// chip cannot disagree with the list below it.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.label,
+    required this.floors,
+    required this.widthM,
+    required this.depthM,
+    required this.checks,
+  });
+
+  final String label;
+  final int floors;
+  final double widthM;
+  final double depthM;
+  final List<CheckRow> checks;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final pass = checks.where((c) => c.status == 'PASS').length;
+    final fail = checks.where((c) => c.status == 'FAIL').length;
+    final review = checks.length - pass - fail;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+            color: p.ink,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          '$floors floors · ${widthM.toStringAsFixed(1)} × '
+          '${depthM.toStringAsFixed(1)} m · ECP 203/2025',
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 11.5,
+            color: p.muted,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Chip(word: 'PASS', count: pass, colour: MColors.pass),
+            _Chip(word: 'REVIEW', count: review, colour: MColors.review),
+            _Chip(word: 'FAIL', count: fail, colour: MColors.fail),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One status chip: a dot in the state's colour, the count, and the word.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.word, required this.count, required this.colour});
+
+  final String word;
+  final int count;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 24,
+      padding: const EdgeInsetsDirectional.only(start: 7, end: 10),
+      decoration: BoxDecoration(
+        color: colour.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colour.withValues(alpha: 0.30)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: colour, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            '$count $word',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+              color: colour,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The five tabs the direction carries, 62 tall. Every tab opens a screen the
+/// app already has; the module panel stays one tap away behind its own button.
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({required this.onModules});
+
+  final VoidCallback onModules;
+
+  void _open(BuildContext context, String moduleId) {
+    for (final m in kModuleCatalogue) {
+      if (m.id == moduleId && m.builder != null) {
+        Navigator.of(context).push(appRoute<void>(m.builder!));
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final items = <(IconData, String, VoidCallback?)>[
+      (Icons.dashboard_outlined, 'Dashboard', null),
+      (Icons.assignment_outlined, 'Inputs', () => _open(context, 'load-chain')),
+      (Icons.straighten, 'Design', () => _open(context, 'beams')),
+      (Icons.grid_on, 'Quantities', () => _open(context, 'schedules')),
+      (Icons.description_outlined, 'Reports', () => _open(context, 'reports')),
+    ];
+    return Container(
+      height: 62,
+      decoration: BoxDecoration(
+        color: p.card,
+        border: Border(top: BorderSide(color: p.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            for (final (icon, word, tap) in items)
+              Expanded(
+                child: InkWell(
+                  onTap: tap ?? onModules,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 17,
+                        color: tap == null ? p.ink : p.muted,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        word,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                          color: tap == null ? p.ink : p.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

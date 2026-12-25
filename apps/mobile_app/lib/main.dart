@@ -225,6 +225,9 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                   checks: _dashChecks(),
                   plan: _dashPlan(),
                   projectLabel: _dashLabel(),
+                  floors: _dashModel().floors,
+                  widthM: _dashModel().xSpans.fold<double>(0, (a, s) => a + s),
+                  depthM: _dashModel().ySpans.fold<double>(0, (a, s) => a + s),
                 )
               : KeyedSubtree(
                   key: ValueKey('${AppState.instance.language}-${mode}'),
