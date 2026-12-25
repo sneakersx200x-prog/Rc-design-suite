@@ -3648,6 +3648,8 @@ const Map<String, String> _statusAr = {
   'Item': 'البند',
   'Price': 'السعر',
   'Amount': 'الإجمالي',
+  'Quantity estimate - not a construction take-off':
+      'تقدير كميات - ليس حصر تنفيذي',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';

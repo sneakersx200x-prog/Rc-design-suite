@@ -465,6 +465,21 @@ class ProjectReport {
             _heading(section.title),
             for (final row in section.rows) _pair(row),
           ],
+          // The quantities are a design's own volumes and the sheet's mix, not
+          // a measured take-off of a drawn building: the page says which it is
+          // before a reader prices a tender from it.
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(top: 3),
+            child: _text(
+              _s(
+                'Quantity estimate - not a construction take-off',
+                'تقدير كميات - ليس حصر تنفيذي',
+              ),
+              7.2,
+              color: muted,
+              align: _nameAlign,
+            ),
+          ),
           if (data.quantitiesNote != null)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 3),

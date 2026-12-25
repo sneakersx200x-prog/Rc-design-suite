@@ -128,6 +128,11 @@ class MaterialCostCard extends StatelessWidget {
                         style: Type.caption(p),
                       ),
                     ],
+                    const SizedBox(height: Space.sm),
+                    Text(
+                      tr('Quantity estimate - not a construction take-off'),
+                      style: Type.caption(p),
+                    ),
                     if (cost.note != null) ...[
                       const SizedBox(height: Space.sm),
                       Text(cost.note!, style: Type.caption(p)),
