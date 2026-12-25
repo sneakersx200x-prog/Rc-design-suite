@@ -25,26 +25,7 @@ import 'package:astruct/design/project_data_screen.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/project_store.dart';
 
-Future<void> _loadFonts() async {
-  for (final entry in {
-    'Manrope': 'assets/fonts/Manrope.ttf',
-    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-  }.entries) {
-    final file = File(entry.value);
-    if (!file.existsSync()) continue;
-    final loader = FontLoader(entry.key);
-    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-    await loader.load();
-  }
-  final iconFile = File('test/fixtures/fonts/MaterialIcons-Regular.otf');
-  if (iconFile.existsSync()) {
-    final loader = FontLoader('MaterialIcons');
-    loader.addFont(
-      Future.value(ByteData.sublistView(iconFile.readAsBytesSync())),
-    );
-    await loader.load();
-  }
-}
+import 'app_fonts.dart';
 
 /// A project with some of the numbers entered and some left empty on purpose.
 Project _project() => Project(
@@ -78,7 +59,7 @@ Project _project() => Project(
 );
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadAppFonts);
 
   setUp(() {
     AppState.instance.project = _project();
