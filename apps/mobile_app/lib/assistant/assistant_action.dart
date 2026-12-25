@@ -24,7 +24,7 @@ class AssistantAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: tr('Ask the assistant'),
-      icon: const Icon(Icons.help_outline, size: 13),
+      icon: const Icon(Icons.help_outline, size: 16),
       onPressed: () => Navigator.of(context).push(
         appRoute<void>(
           (_) => AssistantScreen(

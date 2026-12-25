@@ -98,6 +98,10 @@ const Map<String, List<String>> kOpenedFrom = {
   'FreeLineScreen': ['tools'],
   // من شاشة الحوائط: دليل الحوائط
   'WallGuideScreen': ['walls'],
+  // من علامة السؤال في شريط أي شاشة
+  'AssistantScreen': ['tools'],
+  // من الجرس في شريط أي شاشة
+  'FeedbackScreen': ['tools'],
 };
 
 /// The ends of the app that no tap reaches: the launch, the home screen itself,
