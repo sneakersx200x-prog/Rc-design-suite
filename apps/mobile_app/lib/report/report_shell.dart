@@ -516,8 +516,13 @@ class ReportShell {
     String value,
     String unit,
     String source,
-    String tag,
-  ) {
+    String tag, {
+    // The value column is 62 pt on every sheet. A sheet whose values are
+    // sentences - the wall's check states carry a clause and two numbers - asks
+    // for more, because a sentence in 62 pt wraps to three lines of two words
+    // and reads as neither a state nor a reason.
+    double valueWidth = 62,
+  }) {
     final arabic = DocLang.isArabic(lang);
     final boxes = <pw.Widget>[
       pw.SizedBox(
@@ -534,7 +539,7 @@ class ReportShell {
         ),
       ),
       pw.SizedBox(
-        width: 62,
+        width: valueWidth,
         child: _t(
           lang,
           _s(lang, _cap(value)),

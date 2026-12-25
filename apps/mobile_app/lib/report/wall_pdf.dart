@@ -363,7 +363,16 @@ class WallPdfReport {
               : (sentence.startsWith('OK') ? 'OK' : _state(sentence)));
     final short = sentence == state || sentence == 'clears' || sentence.isEmpty;
     return [
-      ReportShell.row(f, lang, label, state, '', '', 'ARITHMETIC ONLY'),
+      ReportShell.row(
+        f,
+        lang,
+        label,
+        state,
+        '',
+        '',
+        'ARITHMETIC ONLY',
+        valueWidth: 92,
+      ),
       if (!short)
         pw.Padding(
           padding: const pw.EdgeInsets.only(left: 4, top: 1, bottom: 3),
@@ -406,6 +415,7 @@ class WallPdfReport {
           '',
           '',
           'ARITHMETIC ONLY',
+          valueWidth: 92,
         ),
         if (value.startsWith('FAIL'))
           pw.Padding(
