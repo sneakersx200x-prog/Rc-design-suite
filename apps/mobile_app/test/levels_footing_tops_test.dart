@@ -44,7 +44,10 @@ Future<void> scrollToFootingBlock(WidgetTester tester) async {
 
 void main() {
   setUp(() {
-    FootingsProject.resetShared();
+    // No FootingsProject.resetShared() here: the project this file opens is the
+    // one its numbers come from, and resetting the shared footings after the
+    // project is opened leaves two thicknesses where the third test asks for
+    // one. The reset that matters is the project's own, below.
     AppState.instance.startProjectIfNone('footing tops test');
     // The survey is entered: the levels are his datum now, and a project with
     // no benchmark has no levels to print.
