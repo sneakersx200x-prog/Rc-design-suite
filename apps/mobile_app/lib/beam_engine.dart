@@ -600,6 +600,19 @@ double beamMinSteelPercent(double fcu, {bool? mildSteel}) {
 /// rectangle b x h plus the slab overhang when the flange is held and wider
 /// than the web. This is the correction: the engine took b·d, which is the
 /// area the steel acts on, not the area the concrete has.
+///
+/// OPEN, and deliberately not decided here: whether A_c of a T section is the
+/// whole T or the web alone. The clause calls it «مساحة القطاع الخرسانى الفعلى»
+/// and the note under item 1 says the minimum of a T or L section is computed
+/// on the web width; the notation list that would settle it (the appendix,
+/// pp.384 to 445 of the print) has not been read, so the flange stays in A_c
+/// until it is. The question costs nothing on his building in the meantime: at
+/// the steel his project holds (fy 400, deformed, 0.15 per cent) the percentage
+/// floor sits under the moment on all seven beam lines, so the ratio floor
+/// mu_min·b·d governs and it does not see A_c at all - the web and the flange
+/// give the same floor to the square millimetre. It bites only where a beam is
+/// lightly loaded enough for the percentage floor to govern, which is the
+/// panelled family and not his frame.
 double beamConcreteAreaMm2({
   required double widthMm,
   required double depthMm,
