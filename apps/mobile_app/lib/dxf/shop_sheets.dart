@@ -199,6 +199,8 @@ DxfDocument foundationPlanSheet({
     number: 'S-02',
     title: 'FOUNDATION PLAN',
     scale: 100,
+    paper: SheetPaper.a2,
+    drawingScale: planDrawingScale(model, SheetPaper.a2),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -246,7 +248,7 @@ DxfDocument foundationPlanSheet({
     );
   }
 
-  final scaleText = (100 / g.fit).round();
+  final scaleText = (sheet.scale / g.fit).round();
   doc.text(
     'FOUNDATION PLAN   1:$scaleText',
     x: g.ox,
@@ -280,6 +282,20 @@ class PlanGrid {
   double py(double yMm) => oy + yMm * fit;
 }
 
+/// The largest standard scale at which [model]'s grid fits [paper]'s drawing
+/// zone. One place decides a plan's scale: the sheet header and the geometry
+/// both read this, so a plan is never drawn at one scale and labelled at another.
+int planDrawingScale(BuildingModel model, SheetPaper paper) {
+  final usableW = paper.widthMm - 28.0 - 7.0 - 88.0 - 14.0;
+  final usableH = paper.heightMm - 7.0 - 7.0 - 40.0 - 20.0;
+  final xMm = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
+  final yMm = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
+  for (final s in const [25, 50, 100, 200]) {
+    if (xMm / s <= usableW && yMm / s <= usableH) return s;
+  }
+  return 200;
+}
+
 /// Draws [model]'s grid inside [sheet]'s drawing area and returns the transform.
 PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   final area = sheet.drawnArea;
@@ -287,7 +303,11 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   final totalY = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
   final availW = (area.x1 - area.x0) - sheet.textMm * 6;
   final availH = (area.y1 - area.y0) - sheet.textMm * 14;
-  final fit = math.min(1.0, math.min(availW / totalX, availH / totalY));
+  final rawFit = math.min(availW / totalX, availH / totalY);
+  // The drawn scale is the sheet's declared drawing scale, so the geometry and
+  // the SCALE cell are one number. rawFit is only a guard: a sheet that cannot
+  // hold its plan at that scale is drawn as large as it fits.
+  final fit = math.min(rawFit, sheet.fitUnits);
   final ox = area.x0 + sheet.textMm * 3 + (availW - totalX * fit) / 2;
   final oy = area.y0 + sheet.textMm * 14 + (availH - totalY * fit) / 2;
 
@@ -426,6 +446,8 @@ DxfDocument columnPlanSheet({
     number: 'S-04',
     title: 'COLUMN PLAN',
     scale: 100,
+    paper: SheetPaper.a2,
+    drawingScale: planDrawingScale(model, SheetPaper.a2),
     revision: revision,
     date: date,
     isDemo: isDemo,

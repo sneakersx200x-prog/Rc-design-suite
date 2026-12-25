@@ -157,12 +157,13 @@ class ShopSheet {
     required this.number,
     required this.title,
     required this.scale,
+    int? drawingScale,
     this.paper = SheetPaper.a3,
     this.notToScale = false,
     this.revision = 'A',
     this.date,
     this.isDemo = true,
-  });
+  }) : drawingScale = drawingScale ?? scale;
 
   final String projectName;
 
@@ -173,6 +174,15 @@ class ShopSheet {
 
   /// 1:100 is [scale] = 100.
   final int scale;
+
+  /// The scale the drawing on this sheet is actually drawn at, printed in the
+  /// title block: 50 means 1:50. [scale] is units per printed millimetre and
+  /// says nothing about the drawing; a sheet whose plan fits at 1:50 must not
+  /// print 1:100 because its units happen to be hundredths of a millimetre.
+  final int drawingScale;
+
+  /// Units per drawing millimetre that a 1:[drawingScale] drawing needs.
+  double get fitUnits => scale / drawingScale;
   final String revision;
   final DateTime? date;
   final bool isDemo;
@@ -328,6 +338,7 @@ class ShopSheet {
     number: number,
     title: title,
     scale: scale,
+    drawingScale: drawingScale,
     paper: paper,
     notToScale: notToScale,
     revision: revision,
@@ -506,18 +517,18 @@ class ShopSheet {
         y -= rowH;
         doc.line(
           bx,
-          y + rowH * 0.25,
+          y + rowH * 0.06,
           bx + blockW * 0.995,
-          y + rowH * 0.25,
+          y + rowH * 0.06,
           layer: DxfLayers.dims,
         );
       }
       y -= rowH * 0.4;
       doc.line(
         bx,
-        y + rowH * 0.55,
+        y + rowH * 0.40,
         bx + blockW * 0.995,
-        y + rowH * 0.55,
+        y + rowH * 0.40,
         layer: DxfLayers.concrete,
       );
       doc.text(
@@ -611,15 +622,35 @@ class ShopSheet {
       }
       final ar = translations[notes[i]];
       if (ar != null) {
-        doc.text(
-          '${i + 1}. $ar',
-          x: x + notesW - smallMm * 2.4,
-          y: y - smallMm * 1.25,
-          heightMm: smallMm,
-          layer: DxfLayers.text,
-          align: DxfAlign.right,
-        );
-        y -= smallMm * 1.6;
+        // The Arabic line is wrapped to the column as well, and conservatively:
+        // a right-aligned string that is wider than the column runs out of the
+        // notes box, and the DXF stores a text's insert point, not its width,
+        // so no geometric check catches it. Wrapping does.
+        final arChars = (charsPerLine * 0.85).floor();
+        final arWords = ar.split(' ');
+        final arLines = <String>[];
+        var aline = '';
+        for (final wd in arWords) {
+          final next = aline.isEmpty ? wd : '$aline $wd';
+          if (next.length > arChars) {
+            if (aline.isNotEmpty) arLines.add(aline);
+            aline = wd;
+          } else {
+            aline = next;
+          }
+        }
+        if (aline.isNotEmpty) arLines.add(aline);
+        for (var k = 0; k < arLines.length; k++) {
+          y -= smallMm * 1.55;
+          doc.text(
+            k == 0 ? '${i + 1}. ${arLines[k]}' : arLines[k],
+            x: x + notesW - smallMm * 2.4,
+            y: y,
+            heightMm: smallMm,
+            layer: DxfLayers.text,
+            align: DxfAlign.right,
+          );
+        }
       }
       y -= smallMm * 1.9;
     }
@@ -668,6 +699,7 @@ void drawTitleBlock(
   required double height,
   required String projectName,
   required String number,
+  int? drawingScale,
   required String title,
   required int scale,
   SheetPaper paper = SheetPaper.a3,
@@ -757,7 +789,8 @@ void drawTitleBlock(
   cell(3, 0, 0.34, 'الراسم / DRAWN', kAppName);
   cell(3, 0.34, 0.67, 'المراجع / CHECKED', '—');
   cell(3, 0.67, right, 'التاريخ / DATE', stamp);
-  cell(4, 0, 0.34, 'مقياس الرسم / SCALE', notToScale ? 'N.T.S.' : '1:$scale');
+  cell(4, 0, 0.34, 'مقياس الرسم / SCALE',
+      notToScale ? 'N.T.S.' : '1:${drawingScale ?? scale}');
   cell(4, 0.34, 0.67, 'رقم اللوحة / SHEET No.', number);
   cell(4, 0.67, right, 'الإصدار / REV', revision);
   cell(5, 0, 0.5, 'الكود / CODE', 'ECP 203-2025');
