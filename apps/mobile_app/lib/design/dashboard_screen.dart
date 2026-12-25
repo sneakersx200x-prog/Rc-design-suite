@@ -64,6 +64,7 @@ class DashboardScreen extends StatefulWidget {
     required this.steelByElement,
     required this.concreteByElement,
     required this.board,
+    this.checksNote,
   });
 
   final double concreteM3;
@@ -93,6 +94,11 @@ class DashboardScreen extends StatefulWidget {
   /// The six quantities, engine-sourced, with the rate beside each and the
   /// cement split by use. Null only before the board has been built.
   final QuantityBoard? board;
+
+  /// Why the check list is empty, in the engine's own words, when the design
+  /// refused. "0 checks, 0 failing" over a project whose footings were never
+  /// designed reads as a clean building, which is the opposite of the truth.
+  final String? checksNote;
 
   /// The dashboard is the app's home screen. The flag stays as an escape
   /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
@@ -160,9 +166,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         icon: Icons.view_in_ar_outlined,
         value: board?.concreteM3 ?? concreteM3,
         parts: [for (final e in concreteByElement.values) e],
-        secondary: footings > 0
-            ? '${(concreteM3 / footings).toStringAsFixed(2)} m³ per footing'
-            : null,
+        // The board's own rate: cubic metres per square metre built. It falls
+        // back to per-footing only when the board has no built area to divide
+        // by, which is a project with no floors yet.
+        secondary:
+            tile('concrete')?.rate ??
+            (footings > 0
+                ? '${(concreteM3 / footings).toStringAsFixed(2)} m³ per footing'
+                : null),
         unit: 'm³',
         note: note,
       ),
@@ -172,9 +183,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         icon: Icons.blur_on_outlined,
         value: board?.steelKg ?? steelKg,
         parts: [for (final e in steelByElement.values) e],
-        secondary: concreteM3 > 0
-            ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
-            : null,
+        secondary:
+            tile('steel')?.rate ??
+            (concreteM3 > 0
+                ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
+                : null),
         unit: 'kg',
         note: note,
       ),
@@ -312,7 +325,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         _CementByUseCard(byUse: board.cementByUse),
                       ],
                       const SizedBox(height: 12),
-                      _ChecksPanel(rows: sorted),
+                      _ChecksPanel(rows: sorted, note: widget.checksNote),
                     ],
                   ),
                 ),
@@ -711,9 +724,12 @@ class _LivePlanPanel extends StatelessWidget {
 /// The checks, worst first: what fails is at the top, because the person
 /// opening this screen is looking for the problem, not for the passes.
 class _ChecksPanel extends StatelessWidget {
-  const _ChecksPanel({required this.rows});
+  const _ChecksPanel({required this.rows, this.note});
 
   final List<CheckRow> rows;
+
+  /// The engine's reason there is nothing to check, when it refused.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -728,6 +744,20 @@ class _ChecksPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (note != null && rows.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                note!,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  height: 1.4,
+                  color: p.mutedDeep,
+                ),
+              ),
+            ),
           Row(
             children: [
               Text(

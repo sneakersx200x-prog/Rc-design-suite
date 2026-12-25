@@ -299,7 +299,17 @@ Widget _dashboard() {
   if (cached != null) return cached;
 
   final model = _dashModel();
-  final design = footingsForModel(model, config: sampleFootingsConfig).results;
+  // One project, one set of numbers: the checks run on the project's own soil
+  // and grades, the same configuration the board and the cost card use. They
+  // used to run on `sampleFootingsConfig`, so a project with no soil report
+  // showed a footing set designed on a 250 kPa sample beside a board that had
+  // no footings in it at all. A demo that needs a sample says it is a demo;
+  // these two never disagree.
+  final design = footingsForModel(
+    model,
+    config: footingsConfigFromAppState(),
+    lateralCases: AppState.instance.lateralCasesForFrame,
+  ).results;
   double sum(double Function(FootingResult) of) =>
       design.fold(0.0, (a, r) => a + of(r));
   final steelByElement = <String, double>{};
@@ -418,7 +428,15 @@ class _BuildFailure extends StatelessWidget {
 /// The one building the dashboard describes: the cards, the checks and the
 /// plan all read this, so a number on one panel cannot belong to a different
 /// building from the drawing beside it.
-BuildingModel _dashModel() => BuildingModel();
+/// The building on the dashboard: the project's own model, not a sample.
+///
+/// It used to be `BuildingModel()` - a 15 × 12 m five-storey building that
+/// belongs to nobody - so the plan, the checks and the label on the home screen
+/// described a different building from the one the tiles above them counted.
+/// A project with nothing stored still gets that model, because `model` builds
+/// it from the project's defaults; what it no longer gets is a number that
+/// disagrees with its own.
+BuildingModel _dashModel() => AppState.instance.model;
 
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than
@@ -428,7 +446,9 @@ String _dashLabel() {
   final m = _dashModel();
   final w = m.xSpans.fold<double>(0, (a, s) => a + s);
   final d = m.ySpans.fold<double>(0, (a, s) => a + s);
-  return 'SAMPLE GRID ${w.toStringAsFixed(1)} × ${d.toStringAsFixed(1)} m';
+  final name = AppState.instance.project?.name;
+  final grid = '${w.toStringAsFixed(1)} × ${d.toStringAsFixed(1)} m';
+  return name == null ? 'SAMPLE GRID $grid' : '$name · $grid';
 }
 
 PlanDoc _dashPlan() {
