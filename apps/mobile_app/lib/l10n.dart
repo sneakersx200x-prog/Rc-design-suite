@@ -19,6 +19,7 @@ const String kWaiverFyCorrectionNote =
 const Map<String, String> _ar = {
   'Joint {0}: {1} kN in tension': 'العقدة {0}: {1} kN شد',
   'Support {0}: {1} kNm': 'الركيزة {0}: {1} kNm',
+  'Restore the symmetric beam': 'رجّع الكمرة المتماثلة',
   'Support {0} = {1} kN in tension': 'الركيزة {0} = {1} kN شد',
   'Support {0} is fixed and takes {1} kN in tension':
       'الركيزة {0} مثبتة وبتتحمل شد {1} kN',

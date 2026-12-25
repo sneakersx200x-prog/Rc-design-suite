@@ -445,6 +445,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ),
         const SizedBox(height: 6),
         _beamPanel(p, colors, model, section),
+        _supportStrip(p),
         if (_selectedSupport != null && _selectedSupport! < _kinds.length)
           _supportChooser(p, _selectedSupport!)
         else
@@ -2703,6 +2704,102 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   /// The four kinds a single support can have. A hinge and a roller carry the
   /// same vertical load in a beam (there is no horizontal load to tell them
   /// apart); they part company in a frame, and the fixed end adds a moment.
+  /// What every support is, in words, on the screen all the time.
+  ///
+  /// The drawing marks a fixed end with its own glyph and that was not enough:
+  /// a tap on a support changed the model silently, the numbers moved, and the
+  /// reader read the change as an arithmetic error. The type is written beside
+  /// each support whether or not it is selected, and the way back to the
+  /// symmetric beam is one press.
+  Widget _supportStrip(Palette p) {
+    final same = _isDefaultKinds;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (var i = 0; i < _kinds.length; i++)
+            GestureDetector(
+              key: ValueKey('support-type-$i'),
+              onTap: () => setState(() => _selectedSupport = i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: _selectedSupport == i ? p.surfaceAlt : p.surface,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  border: Border.all(
+                    color: _selectedSupport == i ? p.brand : p.border,
+                  ),
+                ),
+                child: Text(
+                  '${String.fromCharCode(65 + i)} · ${_supportTypeName(_kinds[i])}',
+                  style: TextStyle(
+                    color: _kinds[i] == SupportKind.fixed
+                        ? p.warning
+                        : p.textPrimary,
+                    fontSize: 10.5,
+                    fontWeight: _kinds[i] == SupportKind.fixed
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          if (!same)
+            GestureDetector(
+              key: const ValueKey('restore-symmetric-beam'),
+              onTap: () => setState(() {
+                _kinds = _kindsFor(_pattern);
+                _selectedSupport = null;
+              }),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  border: Border.all(color: p.brand),
+                ),
+                child: Text(
+                  tr('Restore the symmetric beam'),
+                  style: TextStyle(
+                    color: p.brand,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The type of one support as a word the reader can check.
+  String _supportTypeName(SupportKind? kind) => switch (kind) {
+    SupportKind.pin => tr('pinned'),
+    SupportKind.roller => tr('on rollers'),
+    SupportKind.fixed => tr('fixed'),
+    null => tr('free support'),
+  };
+
+  /// Whether the supports are still the ones the chosen setup gave.
+  bool get _isDefaultKinds {
+    final standard = _kindsFor(_pattern);
+    if (standard.length != _kinds.length) return false;
+    for (var i = 0; i < standard.length; i++) {
+      if (standard[i] != _kinds[i]) return false;
+    }
+    return true;
+  }
+
   Widget _supportChooser(Palette p, int index) {
     final name = String.fromCharCode(65 + index);
     final labels = [
