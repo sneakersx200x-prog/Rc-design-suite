@@ -276,7 +276,7 @@ class ShopSheet {
     // multiple of the text size breaks the next time a row height changes.
     // +1 row: the total sits under the last mark, and a strip measured without
     // it leaves the total line below the sheet's bottom margin.
-    final needed = smallMm * 9.2 + (perBlock + 1) * rowH;
+    final needed = smallMm * 10.6 + (perBlock + 1) * rowH;
     final cap = h * (notToScale ? 0.78 : 0.30);
     return needed > cap ? cap : needed;
   }
@@ -459,7 +459,10 @@ class ShopSheet {
           doc.text(
             ar,
             x: bx + blockW * at,
-            y: y + smallMm * 2.15,
+            // High enough that the header's rule passes under the Arabic
+            // descenders: at 2.15 the rule cut through the word and the sheet
+            // read "الباعد" for "التباعد".
+            y: y + smallMm * 3.3,
             heightMm: smallMm,
             layer: DxfLayers.text,
             align: right ? DxfAlign.right : DxfAlign.left,
@@ -478,12 +481,15 @@ class ShopSheet {
       head('WEIGHT', 0.99, right: true);
       doc.line(
         bx,
-        y - smallMm * 0.7,
+        y - smallMm * 0.9,
         bx + blockW * 0.995,
-        y - smallMm * 0.7,
+        y - smallMm * 0.9,
         layer: DxfLayers.concrete,
       );
-      y -= rowH * 0.9;
+      // A whole row below the header, not nine tenths of one: at 0.9 the first
+      // row's capitals came up through the header's rule and the row read as
+      // part of the heading.
+      y -= rowH * 1.75;
 
       var subtotal = 0.0;
       for (var i = from; i < to; i++) {
