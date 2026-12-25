@@ -1,6 +1,3 @@
-@Tags(['golden'])
-library;
-
 // The project-data sheet: every number the project holds, on one page, each
 // line a door to the screen that owns it.
 //
@@ -81,8 +78,15 @@ void main() {
   setUpAll(_loadFonts);
 
   setUp(() {
-    AppState.instance.project = _project();
-    AppState.instance.setLanguage('ar');
+    final state = AppState.instance;
+    final previousProject = state.project;
+    final previousLanguage = state.language;
+    addTearDown(() {
+      state.project = previousProject;
+      state.setLanguage(previousLanguage);
+    });
+    state.project = _project();
+    state.setLanguage('ar');
   });
 
   Future<void> pump(WidgetTester tester, {double height = 2400}) async {
@@ -101,7 +105,7 @@ void main() {
       find.byType(ProjectDataScreen),
       matchesGoldenFile('goldens/project_data_360.png'),
     );
-  });
+  }, tags: 'golden');
 
   // The same sheet on paper. He switches the theme and the language on the
   // same screen (Dec 22), so a card that reads on the black sheet and vanishes
@@ -128,7 +132,7 @@ void main() {
       find.byType(ProjectDataScreen),
       matchesGoldenFile('goldens/project_data_light_360.png'),
     );
-  });
+  }, tags: 'golden');
 
   testWidgets('an empty field is missing, not zero', (tester) async {
     await pump(tester);
