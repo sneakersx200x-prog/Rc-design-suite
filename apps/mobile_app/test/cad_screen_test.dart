@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/cad_screen.dart';
+import 'package:astruct/dxf/dxf_document.dart';
+import 'package:astruct/dxf/shop_set.dart';
 import 'package:astruct/project_store.dart';
 
 import 'schedule_materials_fixture.dart';
@@ -25,6 +27,7 @@ void main() {
     AppState.instance.store.dispose();
     AppState.instance.store = ProjectStore(root: tmp);
     AppState.instance.project = null;
+    AppState.instance.setLanguage('en');
   });
 
   tearDown(() async {
@@ -53,5 +56,56 @@ void main() {
     expect(find.textContaining('BAR BENDING SCHEDULE'), findsWidgets);
     // One button for the whole set, and it says how many sheets it writes.
     expect(find.textContaining('EXPORT THE WHOLE SET'), findsOneWidget);
+  });
+
+  testWidgets('paper and scale come from the same document the row exports', (
+    tester,
+  ) async {
+    final doc = DxfDocument(
+      paperWidthMm: 594,
+      paperHeightMm: 420,
+      plotScale: 75,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CadScreen(
+          buildSheets: () => <ShopSheetEntry>[
+            (number: 'S-91', title: 'Test sheet', sheet: doc),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('A2 · 1:75'), findsOneWidget);
+    expect(find.byKey(const ValueKey('cad-sheet-S-91')), findsOneWidget);
+    expect(find.textContaining('Sample drawings'), findsOneWidget);
+  });
+
+  testWidgets('a failed sheet build can be retried without losing the page', (
+    tester,
+  ) async {
+    var tries = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CadScreen(
+          buildSheets: () {
+            if (++tries == 1) throw StateError('test failure');
+            return const <ShopSheetEntry>[];
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('The drawing list could not be prepared.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('No drawings for this project yet'),
+      findsOneWidget,
+    );
+    expect(tries, 2);
   });
 }
