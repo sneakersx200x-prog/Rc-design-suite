@@ -4,6 +4,7 @@ import 'app_version.dart';
 
 import 'design/tokens.dart';
 
+import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'app_identity.dart';
 
@@ -163,46 +164,34 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        foregroundColor: p.textPrimary,
-        elevation: 0,
-        title: const Text(
-          'About',
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+    return SheetScaffold(
+      title: 'About',
+      subtitle: 'ABOUT / OWNERSHIP AND LICENCE',
+      // The page states who owns the work; it computes nothing to grade.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        Text(kAppName, style: Type.title(p)),
+        const SizedBox(height: 2),
+        Text('RC Design Suite · ECP 203 / 2025', style: Type.caption(p)),
+        const SizedBox(height: Space.lg),
+        Container(
+          padding: const EdgeInsets.all(Space.md),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: p.border),
           ),
+          child: OwnershipNotice(),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(Space.lg),
-        children: [
-          Text(kAppName, style: Type.title(p)),
-          const SizedBox(height: 2),
-          Text('RC Design Suite · ECP 203 / 2025', style: Type.caption(p)),
-          const SizedBox(height: Space.lg),
-          Container(
-            padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(
-              color: p.surface,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: p.border),
-            ),
-            child: OwnershipNotice(),
-          ),
-          const SizedBox(height: Space.lg),
-          Text(
-            'The design engines in this app are built from the Egyptian code 2025 and checked against '
-            'his own workbook. Every screen whose numbers are not the workbook\'s own evaluator says so.',
-            style: Type.caption(p),
-          ),
-        ],
-      ),
+        const SizedBox(height: Space.lg),
+        Text(
+          'The design engines in this app are built from the Egyptian code 2025 and checked against '
+          'his own workbook. Every screen whose numbers are not the workbook\'s own evaluator says so.',
+          style: Type.caption(p),
+        ),
+      ],
     );
   }
 }
