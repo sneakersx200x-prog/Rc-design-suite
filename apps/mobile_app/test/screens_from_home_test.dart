@@ -330,10 +330,14 @@ void main() {
     // ---- inside the element sheets ------------------------------------
     _Walk(FrameLoadsScreen, 'the Beams action', [
       const _Step.key('home-module-beams'),
+      // The sheet's own actions fold into the bar's one menu; the walk opens it
+      // the way a person does before it reaches for a door inside.
+      const _Step.tooltip('More'),
       const _Step.tooltip('Frame loads'),
     ]),
     _Walk(FrameActionsScreen, 'the frame loads sheet', [
       const _Step.key('home-module-beams'),
+      const _Step.tooltip('More'),
       const _Step.tooltip('Frame loads'),
       const _Step.text('Actions'),
     ]),
