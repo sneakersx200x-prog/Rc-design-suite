@@ -173,31 +173,25 @@ class _DeckIconPainter extends CustomPainter {
 
     switch (kind) {
       case DeckIconKind.beamSection:
-        // A beam in elevation, longer than it is deep: the span runs across the
-        // card, the stirrups stand inside it, three bars run through the top and
-        // three through the bottom, and the span is dimensioned under it.
-        canvas.drawRRect(
-          RRect.fromLTRBR(2.0, 6.0, 22.0, 15.0, const Radius.circular(0.6)),
-          pen,
-        );
-        for (var x = 4.6; x < 21.4; x += 2.6) {
-          line(x, 7.1, x, 13.9, detail);
+        // A beam in elevation, longer than it is deep: the beam, the stirrups
+        // inside it, three bars through the top and three through the bottom, a
+        // bearing block at each end, and the span dimensioned underneath.
+        canvas.drawRect(const Rect.fromLTRB(2.0, 5.0, 22.0, 13.0), pen);
+        for (var x = 4.4; x < 21.6; x += 2.4) {
+          line(x, 6.0, x, 12.0, detail);
         }
-        line(3.2, 7.9, 20.8, 7.9, pen);
-        line(3.2, 13.1, 20.8, 13.1, pen);
-        line(1.0, 18.0, 23.0, 18.0, detail);
-        line(1.0, 16.6, 1.0, 19.4, detail);
-        line(23.0, 16.6, 23.0, 19.4, detail);
-        path(const [
-          Offset(2.0, 15.0),
-          Offset(0.6, 20.0),
-          Offset(3.4, 20.0),
-        ], close: true);
-        path(const [
-          Offset(22.0, 15.0),
-          Offset(20.6, 20.0),
-          Offset(23.4, 20.0),
-        ], close: true);
+        line(3.2, 6.7, 20.8, 6.7, pen);
+        line(3.2, 11.3, 20.8, 11.3, pen);
+        for (final x in [2.0, 22.0]) {
+          canvas.drawRect(
+            Rect.fromCenter(center: Offset(x, 13.9), width: 2.6, height: 1.8),
+            solid,
+          );
+        }
+        line(1.0, 17.6, 23.0, 17.6, detail);
+        line(1.0, 16.2, 1.0, 19.0, detail);
+        line(23.0, 16.2, 23.0, 19.0, detail);
+        line(12.0, 16.9, 12.0, 18.3, detail);
       case DeckIconKind.beam:
         box(2, 7, 22, 16);
         for (final x in [6.0, 10.0, 14.0, 18.0]) {
@@ -212,25 +206,30 @@ class _DeckIconPainter extends CustomPainter {
           Offset(20, 20),
         ], close: true);
       case DeckIconKind.slab:
-        path(const [
-          Offset(7, 5),
-          Offset(22, 5),
-          Offset(17, 16),
-          Offset(2, 16),
-        ], close: true);
-        path(const [
-          Offset(2, 16),
-          Offset(2, 19),
-          Offset(17, 19),
-          Offset(22, 8),
-          Offset(22, 5),
-        ]);
-        line(17, 16, 17, 19);
-        for (final x in [11.0, 16.0]) {
-          line(x, 5, x - 5, 16, detail);
+        // A slab panel in plan, the way the deck draws it: the panel, the bars
+        // both ways inside it, a column at each corner, and the span
+        // dimensioned along the bottom with a tick at each end.
+        canvas.drawRect(const Rect.fromLTRB(2.0, 4.0, 22.0, 15.0), pen);
+        for (var x = 4.6; x < 21.4; x += 2.6) {
+          line(x, 5.2, x, 13.8, detail);
         }
-        line(5.3, 9, 20.2, 9, detail);
-        line(3.9, 12, 18.8, 12, detail);
+        for (var y = 6.0; y < 13.4; y += 2.2) {
+          line(3.2, y, 20.8, y, detail);
+        }
+        for (final c in [
+          const Offset(2.0, 4.0),
+          const Offset(22.0, 4.0),
+          const Offset(2.0, 15.0),
+          const Offset(22.0, 15.0),
+        ]) {
+          canvas.drawRect(
+            Rect.fromCenter(center: c, width: 2.4, height: 2.4),
+            solid,
+          );
+        }
+        line(1.0, 18.4, 23.0, 18.4, detail);
+        line(1.0, 17.0, 1.0, 19.8, detail);
+        line(23.0, 17.0, 23.0, 19.8, detail);
       case DeckIconKind.punch:
         box(2, 6, 22, 18);
         ring(12, 12, 4.2);
