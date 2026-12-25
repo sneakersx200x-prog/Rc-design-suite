@@ -15,6 +15,11 @@
 // added here once it passes, so this file is a record of what is done and not a
 // wish list.
 //
+// The second way a string reaches the screen without passing tr(): a
+// `static const` printed straight into a Text. Neither the key test nor the
+// engine-string test can see it, and the fix is the print site - the const
+// becomes a key there - not another dictionary entry.
+//
 // Why the key test cannot replace this one, in one line: l10n_keys_test scans
 // the literals written at tr() call sites, and a label an engine builds -
 // 'NOT BUILT YET', a reason template, an element kind - reaches tr() as a
