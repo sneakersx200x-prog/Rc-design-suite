@@ -178,7 +178,6 @@ dxf/footing_dxf.dart	40	1	code:'${_whole(footing.bandWidthLMm)} (${(footing.band
 dxf/shop_sheet.dart	0.55	3	code:row('ECP 203-2025   $kAppName');
 dxf/shop_sheet.dart	0.62	1	code:row('ECP 203-2025   $kAppName');
 dxf/shop_sheets.dart	0.0	2	bare
-dxf/shop_sheets.dart	0.004	2	bare
 dxf/shop_sheets.dart	200	1	bare
 dxf/shop_sheets.dart	5	1	bare
 dxf/shop_sheets.dart	75	1	bare
@@ -580,3 +579,12 @@ stair_engine.dart	0.0	1	unresolved:top mesh steel is max(0.2 A_s, 5 pi 8^2/4) wh
 stair_engine.dart	0.2	1	unresolved:top mesh steel is at least 0.2 A_s when the waist is deeper than 160 mm
 stair_engine.dart	5	1	unresolved:top mesh steel is at least the area of 5 bars of 8 mm (5 pi 8^2/4) when the waist is deeper than 160 mm
 stair_detailing.dart	0.10	1	unresolved:a hanger bar area of 0.10 A_s per step is what the detailing requires beside the main steel
+cad_screen.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
+dxf/dxf_document.dart	9	2	unit:a float comparison tolerance, 1e-9
+dxf/dxf_document.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
+dxf/dxf_document.dart	400	1	unit:the break between A4's 297 mm and A3's 420 mm - a paper, not a length
+dxf/shop_sheet.dart	1.3	1	unit:a line of clearance between a table rule and the total under it, in text heights
+dxf/shop_sheet.dart	2.4	1	unit:two and a half text heights - where the strip ends and the rule has no line of its own
+dxf/shop_sheet.dart	0.99	1	unit:the floor of the band a placed drawing's words may print in, as a fraction of the sheet's text
+dxf/shop_sheet.dart	1.35	1	unit:the ceiling of that band - a third over the sheet's text, past which a caption is a defect
+dxf/shop_sheet.dart	0.004	1	unit:a scale that has stopped moving, 0.4 per cent
