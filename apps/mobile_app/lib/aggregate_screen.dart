@@ -178,391 +178,438 @@ class _AggregateScreenState extends State<AggregateScreen> {
   Widget build(BuildContext context) {
     final p = SheetPalette.of(context);
     final r = _result;
-    return Scaffold(
-      backgroundColor: p.ground,
-      appBar: AppBar(
-        backgroundColor: p.groundTop,
-        foregroundColor: p.ink,
-        elevation: 0,
-        title: Text(
-          'الركام',
-          style: MTypeSheet.of(context).screen.copyWith(color: p.ink),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          MSpace.lg,
-          MSpace.md,
-          MSpace.lg,
-          MSpace.xxl,
-        ),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _StateChip(status: _statusOf(r), sizeMm: r.nominalMaxMm),
-              const SizedBox(width: MSpace.sm),
-              Expanded(
-                child: Text(
-                  _stateLine(r),
-                  style: MTypeSheet.of(context).item.copyWith(color: p.muted),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: MSpace.lg),
-          const SectionLabel('المقاس الاعتباري الأكبر (D)'),
-          _NumField(
-            key: const ValueKey('size'),
-            label: 'المقاس الاعتباري (مم)',
-            value: _size,
-            source: _sizeConfirmed
-                ? 'مدخل منك. بند 7-3-3-1 بيدخل بالمقاس الاعتباري مش بالأقصى'
-                : 'مش مدخل — فحص المسافة في بند 7-3-3-1 متوقف عليه، ومفيش مقاس افتراضي',
-            onChanged: (v) {
-              setState(() {
-                _size = v;
-                _sizeConfirmed = true;
-              });
-              _save('nominalMaxMm', v);
-              _save('sizeConfirmed', 'true');
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: MSpace.sm),
-            child: Text(
-              'المقاس الأقصى = المقاس الاعتباري + مقاس المنخل اللي بعده. المسافة الصافية في بند '
-              '7-3-3-1 بتتحسب بالاعتباري، وحد ٣٨ مم مطبوع على «المقاس الحبيبي الأكبر». البرنامج '
-              'بياخد الرقم اللي بتدخله اعتباريًا: لو حطيت الأقصى، المسافة بتطلع أكبر من اللازم '
-              '(في اتجاه الأمان) مش أصغر.',
-              style: MTypeSheet.of(context).meta
-                  .copyWith(color: p.muted, height: 1.5),
-            ),
-          ),
-          const SizedBox(height: MSpace.md),
-          const SectionLabel('النوع العملي — اللي بتشتريه'),
-          Wrap(
-            spacing: MSpace.sm,
-            runSpacing: MSpace.sm,
-            children: [
-              for (final m in MarketAggregate.values)
-                _Chip(
-                  text: m.labelAr,
-                  selected: m == _market,
-                  onTap: () {
-                    setState(() {
-                      _market = m;
-                      _kind = m.suggested;
-                      _kindConfirmed = false;
-                    });
-                    _save('market', m.name);
-                    _save('kind', _kind.name);
-                    _save('kindConfirmed', 'false');
-                  },
-                ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: MSpace.sm),
-            child: Text(
-              '${_market.labelAr}: ${_market.noteAr}. '
-              'الاسم العملي هو اللي بتطلبه من المحجر، ومش بيغذّي أي جدول حريق — اللي '
-              'بيغذّي الحريق هو نوع الكود اللي تحت لما تأكده.',
-              style: MTypeSheet.of(context).meta
-                  .copyWith(color: p.muted, height: 1.5),
-            ),
-          ),
-          const SizedBox(height: MSpace.lg),
-          const SectionLabel('نوع الكود — اللي بيغذّي جداول الحريق'),
-          if (!_kindConfirmed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: MSpace.sm),
+    return SheetScaffold(
+      // Arabic screen: the bar takes the words as they are, and tr() leaves an
+      // Arabic key alone.
+      title: 'الركام',
+      subtitle: 'الركام / حدود الخلطة',
+      // The chip in the body reads this screen's own verdict; the bar carries
+      // the same word rather than a second opinion about it.
+      stateWord: _statusOf(r).label(),
+      stateColor: _statusOf(r).colour(context),
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _StateChip(status: _statusOf(r), sizeMm: r.nominalMaxMm),
+            const SizedBox(width: MSpace.sm),
+            Expanded(
               child: Text(
-                'الاقتراح الحالي: ${_kind.labelAr}. اضغط على النوع اللي تأكده من تقرير المحجر.',
-                style: MTypeSheet.of(context).meta
-                    .copyWith(color: p.review, height: 1.5),
+                _stateLine(r),
+                style: MTypeSheet.of(context).item.copyWith(color: p.muted),
               ),
             ),
-          for (final k in AggregateType.values) ...[
-            _KindCard(
-              kind: k,
-              selected: k == _kind,
-              isDefault: k == _kind && !_kindConfirmed,
-              sizeMm: _size,
-              fire: fireEffectOf(k, _member),
-              onTap: () {
-                setState(() {
-                  _kind = k;
-                  _kindConfirmed = true;
-                });
-                _save('kind', k.name);
-                _save('kindConfirmed', 'true');
-              },
-            ),
-            const SizedBox(height: MSpace.sm),
           ],
+        ),
+        const SizedBox(height: MSpace.lg),
+        const SectionLabel('المقاس الاعتباري الأكبر (D)'),
+        _NumField(
+          key: const ValueKey('size'),
+          label: 'المقاس الاعتباري (مم)',
+          value: _size,
+          source: _sizeConfirmed
+              ? 'مدخل منك. بند 7-3-3-1 بيدخل بالمقاس الاعتباري مش بالأقصى'
+              : 'مش مدخل — فحص المسافة في بند 7-3-3-1 متوقف عليه، ومفيش مقاس افتراضي',
+          onChanged: (v) {
+            setState(() {
+              _size = v;
+              _sizeConfirmed = true;
+            });
+            _save('nominalMaxMm', v);
+            _save('sizeConfirmed', 'true');
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: MSpace.sm),
+          child: Text(
+            'المقاس الأقصى = المقاس الاعتباري + مقاس المنخل اللي بعده. المسافة الصافية في بند '
+            '7-3-3-1 بتتحسب بالاعتباري، وحد ٣٨ مم مطبوع على «المقاس الحبيبي الأكبر». البرنامج '
+            'بياخد الرقم اللي بتدخله اعتباريًا: لو حطيت الأقصى، المسافة بتطلع أكبر من اللازم '
+            '(في اتجاه الأمان) مش أصغر.',
+            style: MTypeSheet.of(context).meta
+                .copyWith(color: p.muted, height: 1.5),
+          ),
+        ),
+        const SizedBox(height: MSpace.md),
+        const SectionLabel('النوع العملي — اللي بتشتريه'),
+        Wrap(
+          spacing: MSpace.sm,
+          runSpacing: MSpace.sm,
+          children: [
+            for (final m in MarketAggregate.values)
+              _Chip(
+                text: m.labelAr,
+                selected: m == _market,
+                onTap: () {
+                  setState(() {
+                    _market = m;
+                    _kind = m.suggested;
+                    _kindConfirmed = false;
+                  });
+                  _save('market', m.name);
+                  _save('kind', _kind.name);
+                  _save('kindConfirmed', 'false');
+                },
+              ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: MSpace.sm),
+          child: Text(
+            '${_market.labelAr}: ${_market.noteAr}. '
+            'الاسم العملي هو اللي بتطلبه من المحجر، ومش بيغذّي أي جدول حريق — اللي '
+            'بيغذّي الحريق هو نوع الكود اللي تحت لما تأكده.',
+            style: MTypeSheet.of(context).meta
+                .copyWith(color: p.muted, height: 1.5),
+          ),
+        ),
+        const SizedBox(height: MSpace.lg),
+        const SectionLabel('نوع الكود — اللي بيغذّي جداول الحريق'),
+        if (!_kindConfirmed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: MSpace.sm),
+            child: Text(
+              'الاقتراح الحالي: ${_kind.labelAr}. اضغط على النوع اللي تأكده من تقرير المحجر.',
+              style: MTypeSheet.of(context).meta
+                  .copyWith(color: p.review, height: 1.5),
+            ),
+          ),
+        for (final k in AggregateType.values) ...[
+          _KindCard(
+            kind: k,
+            selected: k == _kind,
+            isDefault: k == _kind && !_kindConfirmed,
+            sizeMm: _size,
+            fire: fireEffectOf(k, _member),
+            onTap: () {
+              setState(() {
+                _kind = k;
+                _kindConfirmed = true;
+              });
+              _save('kind', k.name);
+              _save('kindConfirmed', 'true');
+            },
+          ),
           const SizedBox(height: MSpace.sm),
-          const SectionLabel('العنصر'),
-          Wrap(
-            spacing: MSpace.sm,
-            runSpacing: MSpace.sm,
-            children: [
-              for (final m in AggregateMember.values)
-                _Chip(
-                  text: m.labelAr,
-                  selected: m == _member,
-                  onTap: () {
-                    setState(() => _member = m);
-                    _save('member', m.name);
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: MSpace.lg),
-          const SectionLabel('الحدود اللي بتتحسب'),
+        ],
+        const SizedBox(height: MSpace.sm),
+        const SectionLabel('العنصر'),
+        Wrap(
+          spacing: MSpace.sm,
+          runSpacing: MSpace.sm,
+          children: [
+            for (final m in AggregateMember.values)
+              _Chip(
+                text: m.labelAr,
+                selected: m == _member,
+                onTap: () {
+                  setState(() => _member = m);
+                  _save('member', m.name);
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: MSpace.lg),
+        const SectionLabel('الحدود اللي بتتحسب'),
+        _NumField(
+          key: const ValueKey('formwork'),
+          label: 'أصغر بُعد في الشدة (مم)',
+          value: _formwork,
+          source: 'خُمسه هو الحد المطبوع',
+          onChanged: (v) {
+            setState(() => _formwork = v);
+            _save('formwork', v);
+          },
+        ),
+        if (_member == AggregateMember.slab)
           _NumField(
-            key: const ValueKey('formwork'),
-            label: 'أصغر بُعد في الشدة (مم)',
-            value: _formwork,
-            source: 'خُمسه هو الحد المطبوع',
+            key: const ValueKey('slabThickness'),
+            label: 'سمك البلاطة (مم)',
+            value: _slabT,
+            source: 'ثُلثه هو الحد المطبوع',
             onChanged: (v) {
-              setState(() => _formwork = v);
-              _save('formwork', v);
+              setState(() => _slabT = v);
+              _save('slabThickness', v);
             },
           ),
-          if (_member == AggregateMember.slab)
-            _NumField(
-              key: const ValueKey('slabThickness'),
-              label: 'سمك البلاطة (مم)',
-              value: _slabT,
-              source: 'ثُلثه هو الحد المطبوع',
-              onChanged: (v) {
-                setState(() => _slabT = v);
-                _save('slabThickness', v);
-              },
-            ),
-          _NumField(
-            key: const ValueKey('clearSpacing'),
-            label: 'المسافة الصافية بين الأسياخ (مم)',
-            value: _clear,
-            source: 'من تصميم التسليح — ثلاث أرباعها هو الحد المطبوع',
-            onChanged: (v) {
-              setState(() => _clear = v);
-              _save('clearSpacing', v);
+        _NumField(
+          key: const ValueKey('clearSpacing'),
+          label: 'المسافة الصافية بين الأسياخ (مم)',
+          value: _clear,
+          source: 'من تصميم التسليح — ثلاث أرباعها هو الحد المطبوع',
+          onChanged: (v) {
+            setState(() => _clear = v);
+            _save('clearSpacing', v);
+          },
+        ),
+        _NumField(
+          key: const ValueKey('largestBar'),
+          label: 'أكبر قطر سيخ (مم)',
+          value: _bar,
+          source:
+              'بند 7-3-3-1: المسافة لا تقل عن مرة ونصف المقاس ولا عن قطر السيخ',
+          onChanged: (v) {
+            setState(() => _bar = v);
+            _save('largestBar', v);
+          },
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _prestressed,
+          title: Text(
+            'خرسانة سابقة الإجهاد',
+            style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+          ),
+          subtitle: Text(
+            'الحد الأقصى ينزل من ٣٨ لـ ٢٥ مم',
+            style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+          ),
+          onChanged: (v) {
+            setState(() => _prestressed = v);
+            _save('prestressed', '$v');
+          },
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _bundle,
+          title: Text(
+            'أسياخ في حزمة',
+            style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+          ),
+          subtitle: Text(
+            'حد الحزمة (a في شكل ٧-٢-ب) مش مقروء — الحكم يبقى مراجعة',
+            style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+          ),
+          onChanged: (v) {
+            setState(() => _bundle = v);
+            _save('bundle', '$v');
+          },
+        ),
+        const SizedBox(height: MSpace.lg),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            key: const ValueKey('open-iso-picker'),
+            icon: const Icon(Icons.view_in_ar_outlined, size: 18),
+            label: const Text('شوف الحبيبة جنب مكعب ٢٠ مم'),
+            onPressed: () async {
+              final chosen = await showAggregateIsoSheet(context);
+              if (chosen == null || !mounted) return;
+              setState(() {
+                _size = chosen;
+                _sizeConfirmed = true;
+                _market = _marketFrom(
+                  AppState.instance.text('aggregate', 'market', 'crushedStone'),
+                );
+              });
             },
           ),
-          _NumField(
-            key: const ValueKey('largestBar'),
-            label: 'أكبر قطر سيخ (مم)',
-            value: _bar,
-            source: 'بند 7-3-3-1: المسافة لا تقل عن مرة ونصف المقاس ولا عن قطر السيخ',
-            onChanged: (v) {
-              setState(() => _bar = v);
-              _save('largestBar', v);
-            },
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _prestressed,
-            title: Text(
-              'خرسانة سابقة الإجهاد',
-              style: MTypeSheet.of(context).item.copyWith(color: p.ink),
-            ),
-            subtitle: Text(
-              'الحد الأقصى ينزل من ٣٨ لـ ٢٥ مم',
-              style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
-            ),
-            onChanged: (v) {
-              setState(() => _prestressed = v);
-              _save('prestressed', '$v');
-            },
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _bundle,
-            title: Text(
-              'أسياخ في حزمة',
-              style: MTypeSheet.of(context).item.copyWith(color: p.ink),
-            ),
-            subtitle: Text(
-              'حد الحزمة (a في شكل ٧-٢-ب) مش مقروء — الحكم يبقى مراجعة',
-              style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
-            ),
-            onChanged: (v) {
-              setState(() => _bundle = v);
-              _save('bundle', '$v');
-            },
-          ),
-          const SizedBox(height: MSpace.lg),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              key: const ValueKey('open-iso-picker'),
-              icon: const Icon(Icons.view_in_ar_outlined, size: 18),
-              label: const Text('شوف الحبيبة جنب مكعب ٢٠ مم'),
-              onPressed: () async {
-                final chosen = await showAggregateIsoSheet(context);
-                if (chosen == null || !mounted) return;
-                setState(() {
-                  _size = chosen;
-                  _sizeConfirmed = true;
-                  _market = _marketFrom(
-                    AppState.instance.text(
-                      'aggregate',
-                      'market',
-                      'crushedStone',
-                    ),
+        ),
+        const SizedBox(height: MSpace.lg),
+        const SectionLabel('ظروف التعرض — جدول ٢-٢١'),
+        Text(
+          'الغطاء البيئي من ${ExposureCondition.table} (${ExposureCondition.page}): '
+          'الشرط اللي العنصر شايفه هو اللي بيطلّعه.',
+          style: MTypeSheet.of(context).meta
+              .copyWith(color: p.muted, height: 1.5),
+        ),
+        const SizedBox(height: MSpace.sm),
+        Wrap(
+          spacing: MSpace.sm,
+          runSpacing: MSpace.sm,
+          children: [
+            for (final c in ExposureCondition.all)
+              _Chip(
+                key: ValueKey('exposure-${c.id}'),
+                text:
+                    '${c.labelAr} · ${c.coverMm.toStringAsFixed(0)} مم'
+                    '${c == kDefaultExposureCondition && !_conditionTouched ? ' · افتراضي' : ''}',
+                selected: c.id == _condition.id,
+                onTap: () {
+                  setState(() {
+                    _condition = c;
+                    _conditionTouched = true;
+                  });
+                  AppState.instance.touch(
+                    'aggregate',
+                    'exposureCondition',
+                    c.id,
                   );
-                });
-              },
-            ),
-          ),
-          const SizedBox(height: MSpace.lg),
-          const SectionLabel('ظروف التعرض — جدول ٢-٢١'),
-          Text(
-            'الغطاء البيئي من ${ExposureCondition.table} (${ExposureCondition.page}): '
-            'الشرط اللي العنصر شايفه هو اللي بيطلّعه.',
-            style: MTypeSheet.of(context).meta
-                .copyWith(color: p.muted, height: 1.5),
-          ),
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: MSpace.xs),
+        Text(
+          _condition.descriptionAr,
+          style: MTypeSheet.of(context).meta
+              .copyWith(color: p.inkSoft, height: 1.5),
+        ),
+        const SizedBox(height: MSpace.lg),
+        const SectionLabel('الحد الأدنى للتماسك — جدول ٤-١٣'),
+        Text(
+          'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول ٤-١١ والغطاء من '
+          'جدول ٤-١٣ (ص.٤-٧٢) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu. '
+          'الغطاء = الأكبر بين الحريق والبيئي والتماسك وأكبر قطر سيخ.',
+          style: MTypeSheet.of(context).meta
+              .copyWith(color: p.muted, height: 1.5),
+        ),
+        const SizedBox(height: MSpace.sm),
+        Wrap(
+          spacing: MSpace.sm,
+          children: [
+            for (var e = 1; e <= 4; e++)
+              _Chip(
+                text: 'قسم ${'٠١٢٣٤'[e]}',
+                selected: e == _exposure,
+                onTap: () {
+                  setState(() => _exposure = e);
+                  AppState.instance.touch('model', 'exposureClass', e);
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: MSpace.sm),
+        _NumField(
+          key: const ValueKey('fcu'),
+          label: 'fcu (N/mm²)',
+          value: _fcu,
+          source: 'مدخل المشروع — بيفرّق في الغطاء عند ٢٥',
+          onChanged: (v) {
+            setState(() => _fcu = v);
+            AppState.instance.touch('slab', 'fcu', v);
+          },
+        ),
+        Builder(
+          builder: (context) {
+            final cover = codeCover(
+              exposure: _exposure,
+              fcu: _fcu,
+              largestBarMm: _bar,
+            );
+            // Fire, corrosion and the bar: the code takes the greatest of them,
+            // never their sum, and the aggregate does not enter the cover at all.
+            final covers = const CoverInputs();
+            final fireMm = switch (_member) {
+              AggregateMember.slab => covers.slab.fireMinimumMm,
+              AggregateMember.beam => covers.beam.fireMinimumMm,
+              AggregateMember.column => covers.column.fireMinimumMm,
+              _ => 0.0,
+            };
+            final governing = coverGoverns(
+              fireMm: fireMm,
+              durabilityMm: _condition.coverMm,
+              absoluteMinMm: cover.tableMm,
+              largestBarMm: _bar,
+            );
+            return Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.03),
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'الغطاء المطلوب',
+                          style: MTypeSheet.of(context).item
+                              .copyWith(color: p.ink),
+                        ),
+                      ),
+                      Text(
+                        '${governing.requiredMm.toStringAsFixed(0)} مم',
+                        style: MTypeSheet.of(context).value
+                            .copyWith(color: p.brand),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    governing.line,
+                    style: MTypeSheet.of(context).item
+                        .copyWith(color: p.inkSoft, height: 1.4),
+                  ),
+                  Text(
+                    cover.note,
+                    style: MTypeSheet.of(context).meta
+                        .copyWith(color: p.muted, height: 1.4),
+                  ),
+                  if (r.fire.state == CheckState.review)
+                    Text(
+                      'الحريق لسه مراجعة (${r.fire.table}) — '
+                      '${governing.requiredMm.toStringAsFixed(0)} مم ده حد أدنى، '
+                      'وممكن يطلع أعلى لما الجدول يتقرأ',
+                      style: MTypeSheet.of(context).meta.copyWith(
+                        color: _stateColor(CheckState.review, p),
+                        height: 1.4,
+                      ),
+                    ),
+                  Text(
+                    '${CoverRequirement.clause} — ${CoverRequirement.page}',
+                    style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: MSpace.lg),
+        const SectionLabel('النتيجة، حد حد'),
+        for (final c in r.checks) ...[
+          _CheckRow(check: c, color: _stateColor(c.state, p), p: p),
           const SizedBox(height: MSpace.sm),
-          Wrap(
-            spacing: MSpace.sm,
-            runSpacing: MSpace.sm,
-            children: [
-              for (final c in ExposureCondition.all)
-                _Chip(
-                  key: ValueKey('exposure-${c.id}'),
-                  text:
-                      '${c.labelAr} · ${c.coverMm.toStringAsFixed(0)} مم'
-                      '${c == kDefaultExposureCondition && !_conditionTouched ? ' · افتراضي' : ''}',
-                  selected: c.id == _condition.id,
-                  onTap: () {
-                    setState(() {
-                      _condition = c;
-                      _conditionTouched = true;
-                    });
-                    AppState.instance.touch(
-                      'aggregate',
-                      'exposureCondition',
-                      c.id,
-                    );
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: MSpace.xs),
-          Text(
-            _condition.descriptionAr,
-            style: MTypeSheet.of(context).meta
-                .copyWith(color: p.inkSoft, height: 1.5),
-          ),
-          const SizedBox(height: MSpace.lg),
-          const SectionLabel('الحد الأدنى للتماسك — جدول ٤-١٣'),
-          Text(
-            'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول ٤-١١ والغطاء من '
-            'جدول ٤-١٣ (ص.٤-٧٢) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu. '
-            'الغطاء = الأكبر بين الحريق والبيئي والتماسك وأكبر قطر سيخ.',
-            style: MTypeSheet.of(context).meta
-                .copyWith(color: p.muted, height: 1.5),
-          ),
+        ],
+        const SizedBox(height: MSpace.sm),
+        _FireCard(fire: r.fire, p: p),
+        if (_member == AggregateMember.column) ...[
           const SizedBox(height: MSpace.sm),
-          Wrap(
-            spacing: MSpace.sm,
-            children: [
-              for (var e = 1; e <= 4; e++)
-                _Chip(
-                  text: 'قسم ${'٠١٢٣٤'[e]}',
-                  selected: e == _exposure,
-                  onTap: () {
-                    setState(() => _exposure = e);
-                    AppState.instance.touch('model', 'exposureClass', e);
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: MSpace.sm),
-          _NumField(
-            key: const ValueKey('fcu'),
-            label: 'fcu (N/mm²)',
-            value: _fcu,
-            source: 'مدخل المشروع — بيفرّق في الغطاء عند ٢٥',
-            onChanged: (v) {
-              setState(() => _fcu = v);
-              AppState.instance.touch('slab', 'fcu', v);
-            },
-          ),
           Builder(
             builder: (context) {
-              final cover = codeCover(
-                exposure: _exposure,
-                fcu: _fcu,
-                largestBarMm: _bar,
-              );
-              // Fire, corrosion and the bar: the code takes the greatest of them,
-              // never their sum, and the aggregate does not enter the cover at all.
-              final covers = const CoverInputs();
-              final fireMm = switch (_member) {
-                AggregateMember.slab => covers.slab.fireMinimumMm,
-                AggregateMember.beam => covers.beam.fireMinimumMm,
-                AggregateMember.column => covers.column.fireMinimumMm,
-                _ => 0.0,
-              };
-              final governing = coverGoverns(
-                fireMm: fireMm,
-                durabilityMm: _condition.coverMm,
-                absoluteMinMm: cover.tableMm,
-                largestBarMm: _bar,
+              final dim = columnDimensionCheck(
+                leastMm: _formwork,
+                kind: _kind,
+                fireHours: _fireHours,
               );
               return Container(
                 padding: const EdgeInsets.all(MSpace.md),
                 decoration: BoxDecoration(
                   color: p.fill.withValues(alpha: 0.03),
                   borderRadius: BorderRadius.circular(MRadius.sm),
-                  border: Border.all(color: p.hairline),
+                  border: Border.all(
+                    color: dim.leastMm <= 0
+                        ? p.hairline
+                        : dim.pass
+                        ? p.pass
+                        : p.fail,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'الغطاء المطلوب',
-                            style: MTypeSheet.of(context).item
-                                .copyWith(color: p.ink),
-                          ),
-                        ),
-                        Text(
-                          '${governing.requiredMm.toStringAsFixed(0)} مم',
-                          style: MTypeSheet.of(context).value
-                              .copyWith(color: p.brand),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
                     Text(
-                      governing.line,
-                      style: MTypeSheet.of(context).item
+                      'أقل بُعد للعمود',
+                      style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dim.leastMm <= 0
+                          ? 'أدخل أصغر بُعد للعمود في خانة الشدة فوق، والحد بيتحسب'
+                          : dim.line,
+                      style: MTypeSheet.of(context).meta
                           .copyWith(color: p.inkSoft, height: 1.4),
                     ),
                     Text(
-                      cover.note,
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(color: p.muted, height: 1.4),
-                    ),
-                    if (r.fire.state == CheckState.review)
-                      Text(
-                        'الحريق لسه مراجعة (${r.fire.table}) — '
-                        '${governing.requiredMm.toStringAsFixed(0)} مم ده حد أدنى، '
-                        'وممكن يطلع أعلى لما الجدول يتقرأ',
-                        style: MTypeSheet.of(context).meta.copyWith(
-                          color: _stateColor(CheckState.review, p),
-                          height: 1.4,
-                        ),
-                      ),
-                    Text(
-                      '${CoverRequirement.clause} — ${CoverRequirement.page}',
+                      '${ColumnDimensionCheck.table} عند '
+                      '${'٠١٢٣٤٥٦٧٨٩'[_fireHours.round().clamp(0, 9)]} ساعة — '
+                      '${ColumnDimensionCheck.page}',
                       style: MTypeSheet.of(context).meta
                           .copyWith(color: p.muted),
                     ),
@@ -571,84 +618,25 @@ class _AggregateScreenState extends State<AggregateScreen> {
               );
             },
           ),
-          const SizedBox(height: MSpace.lg),
-          const SectionLabel('النتيجة، حد حد'),
-          for (final c in r.checks) ...[
-            _CheckRow(check: c, color: _stateColor(c.state, p), p: p),
-            const SizedBox(height: MSpace.sm),
-          ],
-          const SizedBox(height: MSpace.sm),
-          _FireCard(fire: r.fire, p: p),
-          if (_member == AggregateMember.column) ...[
-            const SizedBox(height: MSpace.sm),
-            Builder(
-              builder: (context) {
-                final dim = columnDimensionCheck(
-                  leastMm: _formwork,
-                  kind: _kind,
-                  fireHours: _fireHours,
-                );
-                return Container(
-                  padding: const EdgeInsets.all(MSpace.md),
-                  decoration: BoxDecoration(
-                    color: p.fill.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(MRadius.sm),
-                    border: Border.all(
-                      color: dim.leastMm <= 0
-                          ? p.hairline
-                          : dim.pass
-                          ? p.pass
-                          : p.fail,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'أقل بُعد للعمود',
-                        style: MTypeSheet.of(context).item
-                            .copyWith(color: p.ink),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        dim.leastMm <= 0
-                            ? 'أدخل أصغر بُعد للعمود في خانة الشدة فوق، والحد بيتحسب'
-                            : dim.line,
-                        style: MTypeSheet.of(context).meta
-                            .copyWith(color: p.inkSoft, height: 1.4),
-                      ),
-                      Text(
-                        '${ColumnDimensionCheck.table} عند '
-                        '${'٠١٢٣٤٥٦٧٨٩'[_fireHours.round().clamp(0, 9)]} ساعة — '
-                        '${ColumnDimensionCheck.page}',
-                        style: MTypeSheet.of(context).meta
-                            .copyWith(color: p.muted),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
-          const SizedBox(height: MSpace.lg),
-          Container(
-            padding: const EdgeInsets.all(MSpace.md),
-            decoration: BoxDecoration(
-              color: p.fill.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(MRadius.md),
-              border: Border.all(color: p.hairline),
-            ),
-            child: Text(
-              'الكود المصري ٢٠٣ مفيش فيه قايمة مقاسات اسمية للركام: بند الركام بيحوّل التدرج '
-              'للمواصفة م.ق.م ١١٠٩، والجداول ٢-١ لـ ٢-٤-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
-              'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: ٣٨ مم مسلحة، ٢٥ مم سابقة الإجهاد، '
-              '١/٥ الشدة، ١/٣ سمك البلاطة، ٣/٤ المسافة الصافية.',
-              style: MTypeSheet.of(context).item
-                  .copyWith(color: p.inkSoft, height: 1.6),
-            ),
-          ),
         ],
-      ),
+        const SizedBox(height: MSpace.lg),
+        Container(
+          padding: const EdgeInsets.all(MSpace.md),
+          decoration: BoxDecoration(
+            color: p.fill.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(MRadius.md),
+            border: Border.all(color: p.hairline),
+          ),
+          child: Text(
+            'الكود المصري ٢٠٣ مفيش فيه قايمة مقاسات اسمية للركام: بند الركام بيحوّل التدرج '
+            'للمواصفة م.ق.م ١١٠٩، والجداول ٢-١ لـ ٢-٤-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
+            'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: ٣٨ مم مسلحة، ٢٥ مم سابقة الإجهاد، '
+            '١/٥ الشدة، ١/٣ سمك البلاطة، ٣/٤ المسافة الصافية.',
+            style: MTypeSheet.of(context).item
+                .copyWith(color: p.inkSoft, height: 1.6),
+          ),
+        ),
+      ],
     );
   }
 }
