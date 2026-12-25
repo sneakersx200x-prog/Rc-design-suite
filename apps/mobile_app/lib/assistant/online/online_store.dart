@@ -39,6 +39,7 @@ class OnlineStore {
 
   static const String _settings = 'online.json';
   static const String _key = 'key.txt';
+  static const String _consent = 'consent.txt';
 
   /// The configuration, with the key when there is one.
   Future<OnlineConfig> load() async {
@@ -59,6 +60,23 @@ class OnlineStore {
       await files.write(_key, config.key.trim());
     } else {
       await files.remove(_key);
+    }
+  }
+
+  /// Whether the reader has agreed that questions are paid for and what is
+  /// sent. Kept apart from the key: removing the key does not re-ask, and
+  /// agreeing once does not make a key appear.
+  Future<bool> hasConsent() async {
+    final files = await _open();
+    return (await files.read(_consent))?.trim() == 'yes';
+  }
+
+  Future<void> setConsent(bool agreed) async {
+    final files = await _open();
+    if (agreed) {
+      await files.write(_consent, 'yes');
+    } else {
+      await files.remove(_consent);
     }
   }
 

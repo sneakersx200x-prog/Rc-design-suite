@@ -5,6 +5,7 @@ import 'package:engineering_core/engineering_core.dart'
 
 import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
 import 'assistant/assistant_screen.dart';
+import 'assistant/online/online_section.dart';
 import 'feedback/feedback_action.dart';
 import 'materials/material_inputs.dart';
 import 'app_state.dart';
@@ -177,6 +178,10 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         const SizedBox(height: 26),
+        // The optional model, with its three fields and the two sentences
+        // about who pays and where the key is kept.
+        const OnlineAssistantSection(),
+        const SizedBox(height: 22),
         // The assistant and the reports, from the one screen that is a list of
         // doors. Both are also in every sheet's top bar; this is where a reader
         // looks for them when he is not on a sheet.

@@ -63,15 +63,53 @@ alphanumeric run - from every log line, every line of the screen, and the
 engineer's own note before the report is written. Ordinary engineering text is
 left alone: a report nobody can read is a report nobody fixes anything from.
 
-## What is not built yet
+## The online model is an optional door, and it is shut by default
 
-- **The online assistant.** The design is settled - OpenAI-compatible base URL,
-  model and key in Settings, empty by default; a cost notice and consent before
-  the first question; a preview of exactly what would leave the phone; the
-  offline assistant answering whenever the network is missing, mid-question
-  included. It is not implemented, and the app makes no network call for it.
-- **A keystore for the key.** `flutter_secure_storage` is the right home for it
-  and it is a native plugin: it changes the Android build, and this branch was
-  written where no Android build could be run. Until a build proves it, the key
-  stays in the app's private folder rather than shipping a plugin that might
-  break the APK for everyone.
+`lib/assistant/online/` adds a model that can discuss the answer in free words.
+It is configured with three empty fields in Settings - base URL, model, key -
+and it works with any OpenAI-compatible endpoint, so no provider is baked in.
+
+The order is fixed, and it is the order he set:
+
+1. **The offline assistant is the assistant.** With no key the door says which
+   field is missing, and the answer above it is still the guides' answer.
+2. **Consent once.** Before the first question the app says that every question
+   is counted against the key and that nothing about his project is sent unless
+   it is in the question or in the guide steps. Agreeing is stored; the question
+   is not sent otherwise.
+3. **The preview.** Every question shows the exact payload - the question and
+   the three highest-ranked guide steps, with their clauses - before anything
+   leaves the phone.
+4. **The prompt confines the model** to those steps, forbids inventing a clause,
+   a table, an equation, a page or a number, and tells it to say "مش متأكد" when
+   the steps do not cover the question.
+5. **The reply is checked.** Any clause reference in it that the guides do not
+   carry is listed separately as the model's, not the app's.
+6. **A failure is not a dead end.** No network, an HTTP error or a body in the
+   wrong shape leaves the guide answer standing, says which failure it was, and
+   keeps the question in the box.
+
+`askOnline` is the only code that touches the network, it is called only from
+that button, and the app makes no request at launch or in the background.
+
+## The key: where it is, and where it is not
+
+The key lives in its own file under the app's private folder (`online/key.txt`),
+never in the settings JSON, never in a log, never in a report, and `redact()`
+takes anything that looks like one out of a report before it is written.
+
+It is **not** in a hardware keystore. `flutter_secure_storage` is the right home
+for it and it is a native plugin: it changes the Android build, and this branch
+was written where no Android build could be run to prove one. A plugin that
+breaks the APK for every engineer is a worse trade than a key in the app's
+private folder. The upgrade is one plugin and one build check, and until that
+check exists this file says so rather than promising otherwise.
+
+## What is still not built
+
+- The keystore above.
+- The assistant does not read the project's numbers: it answers about a step,
+  not about his beam. A question that needs his values is answered from the
+  guides' description of the step.
+- The online answer is not cached: asking the same question twice is paid for
+  twice.

@@ -16,15 +16,22 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../design/sheet_dialog.dart';
 import '../design/sheet_scaffold.dart';
 import '../guide_numbers.dart' show GuideNumber;
 import '../guide_steps.dart' show guideText, plain;
 import 'assistant_kb.dart';
 import 'assistant_search.dart';
+import 'online/online_client.dart';
+import 'online/online_config.dart';
+import 'online/online_store.dart';
 import 'symbol_legend.dart';
 
 class AssistantScreen extends StatefulWidget {
-  const AssistantScreen({super.key, this.initialQuestion});
+  const AssistantScreen({super.key, this.initialQuestion, this.onlineStore});
+
+  /// A test's own online settings; the app reads the phone's folder.
+  final OnlineStore? onlineStore;
 
   /// A question to run on open, so "إيه ده؟" beside a field lands on the answer
   /// instead of on an empty search box.
@@ -47,9 +54,23 @@ class _AssistantScreenState extends State<AssistantScreen> {
   /// newest question is allowed to draw.
   int _asked = 0;
 
+  /// The optional door. Null until the settings file has been read; not ready
+  /// when no key, no address or no model has been set, and then the line under
+  /// the answer says which one is missing instead of a button that does
+  /// nothing.
+  late final OnlineStore _online = widget.onlineStore ?? OnlineStore();
+  OnlineConfig? _config;
+  bool _consent = false;
+  bool _onlineBusy = false;
+  OnlineReply? _onlineReply;
+  String? _onlineError;
+
   @override
   void initState() {
     super.initState();
+    // The online settings, after the first frame: this screen opens on the
+    // offline answer, and a file read here would hold its first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadOnline());
     final q = widget.initialQuestion;
     if (q != null && q.trim().isNotEmpty) {
       _text.text = q;
@@ -73,6 +94,114 @@ class _AssistantScreenState extends State<AssistantScreen> {
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 300), () => _run(value));
+  }
+
+  Future<void> _loadOnline() async {
+    try {
+      final config = await _online.load();
+      final consent = await _online.hasConsent();
+      if (!mounted) return;
+      setState(() {
+        _config = config;
+        _consent = consent;
+      });
+    } catch (_) {
+      // A settings file that cannot be read leaves the door shut, which is the
+      // same state as no key: the offline assistant is unaffected.
+      if (!mounted) return;
+      setState(() => _config = const OnlineConfig());
+    }
+  }
+
+  /// The question, the consent, the preview, then the model.
+  ///
+  /// Nothing is sent before the reader has seen the exact payload. A failure
+  /// leaves the offline answer on the screen and says why: the question is not
+  /// lost, and the app never says "failed" where it can answer from the guides.
+  Future<void> _askOnline(String question) async {
+    final config = _config;
+    if (config == null || !config.ready) return;
+    final ar = AppState.instance.language == 'ar';
+    String t(String en, String arText) => ar ? arText : en;
+    final answer = _answer;
+    final payload = OnlinePayload(
+      question: question,
+      // Three steps, not eight: the preview has to be readable on a phone, and
+      // every step sent is paid for. The first three are the ones the search
+      // ranked highest, which is the same order the screen shows.
+      grounding: [
+        for (final hit in (answer?.hits ?? const <KbHit>[]).take(3))
+          '${hit.entry.moduleAr} ${hit.entry.n} — ${hit.entry.title}: '
+              '${hit.entry.check}'
+              '${hit.entry.firstClause == null ? '' : ' (بند ${hit.entry.firstClause!.ref} ص ${hit.entry.firstClause!.page})'}',
+      ],
+    );
+
+    if (!_consent) {
+      final agreed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => SheetDialog(
+          title: t('Paid questions', 'أسئلة مدفوعة'),
+          body: t(
+            'Every question is sent to the provider you configured, and it is '
+                'counted against the key you entered. Nothing about your '
+                'project is sent unless it is in the question or in the guide '
+                'steps below, and you will see both before anything leaves the '
+                'phone.\n\nAgree once and the app will not ask again.',
+            'كل سؤال بيتبعت للمزوّد اللي ظبّطته، وبيتحسب على المفتاح اللي كتبته. '
+                'مفيش أي حاجة عن مشروعك بتتبعت إلا لو هي في السؤال أو في خطوات '
+                'الجايد اللي تحت، وهتشوف الاتنين قبل أي حاجة تطلع من الموبايل.\n\n'
+                'لو وافقت مرة، التطبيق مش هيسأل تاني.',
+          ),
+          confirmLabel: t('AGREE', 'أوافق'),
+          cancelLabel: t('NOT NOW', 'مش دلوقتي'),
+          onConfirm: () => Navigator.of(ctx).pop(true),
+        ),
+      );
+      if (agreed != true) return;
+      await _online.setConsent(true);
+      if (!mounted) return;
+      setState(() => _consent = true);
+    }
+
+    final preview = payload.preview;
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => SheetDialog(
+        title: t('This is what will be sent', 'ده اللي هيتبعت'),
+        body: preview,
+        confirmLabel: t('SEND', 'ابعت'),
+        cancelLabel: t('CANCEL', 'إلغاء'),
+        onConfirm: () => Navigator.of(ctx).pop(true),
+      ),
+    );
+    if (send != true) return;
+
+    setState(() {
+      _onlineBusy = true;
+      _onlineError = null;
+      _onlineReply = null;
+    });
+    try {
+      final reply = await askOnline(config: config, payload: payload);
+      if (!mounted) return;
+      setState(() {
+        _onlineReply = reply;
+        _onlineBusy = false;
+      });
+    } on OnlineFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _onlineError = e.reason;
+        _onlineBusy = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _onlineError = '$e';
+        _onlineBusy = false;
+      });
+    }
   }
 
   Future<void> _run(String question) async {
@@ -159,6 +288,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
               ),
           ],
         ),
+        const SizedBox(height: 4),
+        // The optional door sits beside the question it acts on, not under a
+        // screenful of results: a door the reader has to scroll to find is a
+        // door that is not there.
+        _onlineAction(t, style, muted, scheme),
         const SizedBox(height: 8),
         if (answer == null) _whatItKnows(t, style, muted, scheme),
         if (answer != null && !answer.found) ...[
@@ -182,6 +316,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ),
           for (final hit in answer.hits) _card(hit, t, style, muted, scheme),
         ],
+        const SizedBox(height: 10),
+        _onlineResult(t, style, muted, scheme),
       ],
     );
   }
@@ -276,6 +412,114 @@ class _AssistantScreenState extends State<AssistantScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// The door itself: a button when the three fields are set, and a line that
+  /// names what is missing when they are not. Never a disabled button with no
+  /// reason.
+  Widget _onlineAction(
+    String Function(String, String) t,
+    TextStyle Function(double, Color, {FontWeight? weight}) style,
+    Color muted,
+    ColorScheme scheme,
+  ) {
+    final config = _config;
+    if (config == null) return const SizedBox.shrink();
+    if (!config.ready) {
+      return Text(
+        t(
+          'The online model is not set up. Settings → the online assistant '
+              'takes a base URL, a model and a key, and the answer above is '
+              'from the guides whether or not it is set up.',
+          'الموديل الأونلاين مش متظبط. الإعدادات ← المساعد الأونلاين بياخد رابط '
+              'أساس وموديل ومفتاح، والإجابة اللي فوق من الجايدات سواء اتظبط أو لا.',
+        ),
+        style: style(9.5, muted),
+      );
+    }
+    final question = _text.text.trim();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        onPressed: _onlineBusy || question.isEmpty
+            ? null
+            : () => _askOnline(question),
+        icon: const Icon(Icons.cloud_outlined, size: 16),
+        label: Text(
+          _onlineBusy
+              ? t('Asking the model…', 'بيبعت للموديل…')
+              : t('Ask the model too', 'اسأل الموديل كمان'),
+        ),
+      ),
+    );
+  }
+
+  /// What came back: the model's answer, its unverified citations, or the
+  /// reason it did not answer - with the guide answer above it untouched.
+  Widget _onlineResult(
+    String Function(String, String) t,
+    TextStyle Function(double, Color, {FontWeight? weight}) style,
+    Color muted,
+    ColorScheme scheme,
+  ) {
+    if (_onlineError == null && _onlineReply == null) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_onlineError != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              t(
+                'The model did not answer: $_onlineError. The answer above is '
+                    'from the guides and stands.',
+                'الموديل مجاوبش: $_onlineError. الإجابة اللي فوق من الجايدات '
+                    'وزي ما هي.',
+              ),
+              style: style(10, scheme.error),
+            ),
+          ),
+        if (_onlineReply != null)
+          Container(
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.onSurface.withValues(alpha: 0.03),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: scheme.onSurface.withValues(alpha: 0.10),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t('FROM THE MODEL', 'من الموديل'),
+                  style: style(9, muted, weight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                guideText(_onlineReply!.text, style(12, scheme.onSurface)),
+                if (!_onlineReply!.clean)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: guideText(
+                      t(
+                        'These references are not in the app guides, so the app '
+                            'does not vouch for them: '
+                            '${_onlineReply!.unverified.join(', ')}',
+                        'الأرقام دي مش موجودة في جايدات التطبيق، فالتطبيق مش '
+                            'ضامنها: ${_onlineReply!.unverified.join(', ')}',
+                      ),
+                      style(10, scheme.error),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
