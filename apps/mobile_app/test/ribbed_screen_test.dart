@@ -129,44 +129,49 @@ void main() {
     expect(find.text('support state'), findsNothing);
   });
 
-  testWidgets('a set panel designs, and the caveats sit above the numbers', (
-    t,
-  ) async {
-    _project(panel: true);
-    await _pump(t);
-    expect(find.textContaining('No panel is designed yet'), findsNothing);
-    // The caveats are the first thing on the page, above any number. Changed
-    // on 24 Dec 2026: five warnings printed one above the other pushed every
-    // number off the first screen, and a list of warnings is read as noise. The
-    // count is printed, the one that moves a design number is printed in full,
-    // and the rest open on a tap.
-    expect(find.textContaining('caveats'), findsOneWidget);
-    expect(find.textContaining('distribution-steel rule of 6-1'), findsNothing);
-    expect(
-      find.textContaining('the design span is the effective span'),
-      findsOneWidget,
-    );
-    expect(find.text('TWO WAY'), findsOneWidget);
-    // The golden is the screen as it opens: one caveat, and a count.
-    await expectLater(
-      find.byType(RibbedScreen),
-      matchesGoldenFile('goldens/x_ribbed_design.png'),
-    );
-    await t.tap(find.textContaining('caveats'));
-    await t.pumpAndSettle();
-    expect(
-      find.textContaining('distribution-steel rule of 6-1'),
-      findsOneWidget,
-    );
-    await expectLater(
-      find.byType(RibbedScreen),
-      matchesGoldenFile('goldens/x_ribbed_caveats_open.png'),
-    );
-    // The numbers are below the fold; scrolling to them proves they are there.
-    await t.scrollUntilVisible(find.text('alpha'), 200);
-    await t.pumpAndSettle();
-    expect(find.text('alpha'), findsOneWidget);
-  });
+  testWidgets(
+    'a set panel designs, and the caveats sit above the numbers',
+    tags: 'golden', // the two pixel comparisons: see dart_test.yaml
+    (t) async {
+      _project(panel: true);
+      await _pump(t);
+      expect(find.textContaining('No panel is designed yet'), findsNothing);
+      // The caveats are the first thing on the page, above any number. Changed
+      // on 24 Dec 2026: five warnings printed one above the other pushed every
+      // number off the first screen, and a list of warnings is read as noise. The
+      // count is printed, the one that moves a design number is printed in full,
+      // and the rest open on a tap.
+      expect(find.textContaining('caveats'), findsOneWidget);
+      expect(
+        find.textContaining('distribution-steel rule of 6-1'),
+        findsNothing,
+      );
+      expect(
+        find.textContaining('the design span is the effective span'),
+        findsOneWidget,
+      );
+      expect(find.text('TWO WAY'), findsOneWidget);
+      // The golden is the screen as it opens: one caveat, and a count.
+      await expectLater(
+        find.byType(RibbedScreen),
+        matchesGoldenFile('goldens/x_ribbed_design.png'),
+      );
+      await t.tap(find.textContaining('caveats'));
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining('distribution-steel rule of 6-1'),
+        findsOneWidget,
+      );
+      await expectLater(
+        find.byType(RibbedScreen),
+        matchesGoldenFile('goldens/x_ribbed_caveats_open.png'),
+      );
+      // The numbers are below the fold; scrolling to them proves they are there.
+      await t.scrollUntilVisible(find.text('alpha'), 200);
+      await t.pumpAndSettle();
+      expect(find.text('alpha'), findsOneWidget);
+    },
+  );
 
   testWidgets('the tab badge goes away on a tap and comes back on the next', (
     t,
