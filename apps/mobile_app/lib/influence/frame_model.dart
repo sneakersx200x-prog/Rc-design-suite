@@ -139,12 +139,12 @@ class FrameModel {
     }
     if (d == 0) {
       return pickText(
-        'محدد استاتيكيا: \u2066$expr\u2069.',
+        'محدد استاتيكياً: \u2066$expr\u2069.',
         'Statically determinate: \u2066$expr\u2069.',
       );
     }
     return pickText(
-      'غير محدد استاتيكيا بدرجة \u2066$d\u2069: \u2066$expr\u2069.',
+      'غير محدد استاتيكياًً بدرجة \u2066$d\u2069: \u2066$expr\u2069.',
       'Statically indeterminate to degree \u2066$d\u2069: \u2066$expr\u2069.',
     );
   }
