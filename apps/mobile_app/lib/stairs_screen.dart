@@ -285,22 +285,22 @@ class _StairsScreenState extends State<StairsScreen> {
         ),
       ],
       const SizedBox(height: 14),
-      const SectionLabel('WHAT IT IS', trailing: 'FROM THE SPACE'),
+      SectionLabel(tr('WHAT IT IS'), trailing: tr('FROM THE SPACE')),
       SheetValue(
-        label: 'Riser',
+        label: tr('Riser'),
         value: l.riserMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'from the storey height, under the code maximum',
+        source: tr('from the storey height, under the code maximum'),
         state: l.riserMm <= StairRules.riserMax.value ? 'OK' : 'OVER',
         stateColor: l.riserMm <= StairRules.riserMax.value
             ? MColors.pass
             : MColors.fail,
       ),
       SheetValue(
-        label: 'Going',
+        label: tr('Going'),
         value: l.treadMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'from the riser through 2R + T',
+        source: tr('from the riser through 2R + T'),
         state: l.treadMm >= StairRules.treadMin.value ? 'OK' : 'UNDER',
         stateColor: l.treadMm >= StairRules.treadMin.value
             ? MColors.pass
@@ -310,53 +310,53 @@ class _StairsScreenState extends State<StairsScreen> {
         label: '2R + T',
         value: l.comfortMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'practice, band 600 to 640',
+        source: tr('practice, band 600 to 640'),
         state: l.comfortMm >= 600 && l.comfortMm <= 640 ? 'IN BAND' : 'OUT',
         stateColor: l.comfortMm >= 600 && l.comfortMm <= 640
             ? MColors.pass
             : MColors.fail,
       ),
       SheetValue(
-        label: 'Risers',
+        label: tr('Risers'),
         value: '${l.totalRisers}',
         source: l.risersPerFlight.isEmpty
-            ? 'not arranged'
+            ? tr('not arranged')
             : 'flight by flight: ${l.risersPerFlight.join(' + ')}',
       ),
       SheetValue(
-        label: 'Slope',
+        label: tr('Slope'),
         value: l.slopeDeg.toStringAsFixed(1),
         unit: 'deg',
-        source: 'from the riser and the going',
+        source: tr('from the riser and the going'),
       ),
       SheetValue(
-        label: 'Half landing',
+        label: tr('Half landing'),
         value: l.midLandingMm == 0
             ? '—'
             : (l.midLandingMm / 1000).toStringAsFixed(2),
         unit: l.midLandingMm == 0 ? '' : 'm',
-        source: 'four goings, art. 100',
+        source: tr('four goings, art. 100'),
       ),
       SheetValue(
-        label: 'Clear height over the flight',
+        label: tr('Clear height over the flight'),
         value: l.headroomMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'the storey less what hangs over it',
+        source: tr('the storey less what hangs over it'),
         state: l.headroomMm >= StairRules.headroomMin.value ? 'OK' : 'LOW',
         stateColor: l.headroomMm >= StairRules.headroomMin.value
             ? MColors.pass
             : MColors.fail,
       ),
       SheetValue(
-        label: 'Stair width',
+        label: tr('Stair width'),
         value: l.widthMm.toStringAsFixed(0),
         unit: 'mm',
         source: 'art. 100 at ${space.unitsPerFloor} units on the floor',
       ),
       const SizedBox(height: 14),
-      const SectionLabel(
-        'THE LIMITS IT WAS JUDGED BY',
-        trailing: 'WITH SOURCES',
+      SectionLabel(
+        tr('THE LIMITS IT WAS JUDGED BY'),
+        trailing: tr('WITH SOURCES'),
       ),
       _ruleRow(context, 'Riser, maximum', StairRules.riserMax),
       _ruleRow(context, 'Going, minimum', StairRules.treadMin),
