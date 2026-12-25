@@ -282,7 +282,17 @@ class _ToolsHeader extends StatelessWidget {
             ),
             // This screen builds its own bar, so it carries the sheet's three
             // controls itself; the other sheets get them from their scaffold.
-            SheetBarActions(onMenu: onMenu, screenTitle: tr('Tools')),
+            // The controls are allowed to shrink rather than run the row off
+            // the edge: at 360 px the back arrow and the title leave them
+            // 4.9 px short, and a control that is 5 px too wide for the row is
+            // a control the reader never sees whole.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: SheetBarActions(onMenu: onMenu, screenTitle: tr('Tools')),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 4),
