@@ -6,6 +6,7 @@
 library;
 
 import 'dart:math' as math;
+
 import '../l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -205,11 +206,15 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   String _loadLabel(BeamLoad l) {
     switch (l.kind) {
       case LoadKind.point:
-        return 'P = ${fmt(l.p)} kN عند ${fmt(l.x1)} m';
+        return trf('P = {0} kN at {1} m', [fmt(l.p), fmt(l.x1)]);
       case LoadKind.distributed:
-        return 'w = ${fmt(l.w1)} kN/m من ${fmt(l.x1)} إلى ${fmt(l.x2)} m';
+        return trf('w = {0} kN/m from {1} to {2} m', [
+          fmt(l.w1),
+          fmt(l.x1),
+          fmt(l.x2),
+        ]);
       case LoadKind.moment:
-        return 'M = ${fmt(l.m)} kNm عند ${fmt(l.x1)} m';
+        return trf('M = {0} kNm at {1} m', [fmt(l.m), fmt(l.x1)]);
     }
   }
 
@@ -218,11 +223,13 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     if (_joints.length < 3) {
       return (
         model: null,
-        error: 'الجمالون محتاج ٣ عقد على الأقل — عندك ${_joints.length}.',
+        error: trf('The truss needs at least three joints - you have {0}.', [
+          '${_joints.length}',
+        ]),
       );
     }
     if (_pairs.isEmpty) {
-      return (model: null, error: 'مفيش أعضاء — ضيف عضو واحد على الأقل.');
+      return (model: null, error: tr('No members: add at least one member.'));
     }
     final members = <TrussMember>[];
     for (final (i, j) in _pairs) {
@@ -240,7 +247,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     if (members.isEmpty) {
       return (
         model: null,
-        error: 'مفيش أعضاء صالحة — كل عضو لازم يوصل عقدتين مختلفتين.',
+        error: tr(
+          'No valid members: every member has to join two different joints.',
+        ),
       );
     }
     return buildFreeTruss(
@@ -383,14 +392,21 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       _chips(
         p,
         tr('Support type'),
-        ['بسيطة', tr('cantilever'), 'بحرين', tr('three spans'), tr('four spans'), 'مثبتة الطرفين'],
+        [
+          tr('simply supported'),
+          tr('cantilever'),
+          tr('two spans'),
+          tr('three spans'),
+          tr('four spans'),
+          tr('fixed both ends'),
+        ],
         _pattern,
         _setPattern,
       ),
       _chips(
         p,
         tr('Load type'),
-        const ['مركّز', 'موزّع', 'عزم'],
+        [tr('point'), tr('distributed'), tr('moment')],
         _kind.index,
         (i) => setState(() {
           _kind = LoadKind.values[i];
@@ -418,7 +434,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             if (solution.ok)
               _small(
                 p,
-                'L = ${fmt(model.length)} m · ${model.supports.whereType<SupportKind>().length} ركيزة',
+                trf('L = {0} m · {1} supports', [
+                  fmt(model.length),
+                  '${model.supports.whereType<SupportKind>().length}',
+                ]),
               ),
           ],
         ),
@@ -430,7 +449,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 2, bottom: 2),
             child: Text(
-              'دوس على ركيزة تغيّر نوعها، وعلى حمل تحدده.',
+              tr('Tap a support to change its type, and a load to select it.'),
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
@@ -444,7 +463,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       if (!solution.ok)
         _card(p, [
           Text(
-            solution.error ?? 'الكمرة مش ثابتة.',
+            solution.error ?? tr('The beam is not stable.'),
             style: TextStyle(
               color: p.error,
               fontSize: 13,
@@ -508,7 +527,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
           const SizedBox(height: 2),
           Text(
-            'N = 0 في كل مقطع: الكمرة محمّلة عمودي بس، مفيش قوة محورية.',
+            tr(
+              'N = 0 at every section: the beam carries vertical load only, so '
+              'there is no axial force.',
+            ),
             style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
         ]),
@@ -529,14 +551,14 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _ilChart(
           p,
           colors,
-          'القص Q عند المقطع ${fmt(section)} m',
+          trf('Shear Q at the section {0} m', [fmt(section)]),
           il.shears,
           model.length,
         ),
         _ilChart(
           p,
           colors,
-          'العزم M عند المقطع ${fmt(section)} m',
+          trf('Moment M at the section {0} m', [fmt(section)]),
           il.moments,
           model.length,
         ),
@@ -563,7 +585,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     final mEngine = solution.momentAt(cf.x);
 
     return _card(p, [
-      _title(p, 'القص والعزم عند ${fmt(cf.x)} m'),
+      _title(p, trf('Shear and moment at {0} m', [fmt(cf.x)])),
       const SizedBox(height: 4),
       EqText(
         Eq(
@@ -573,7 +595,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               '${fmt(cf.reaction)}${cf.shearParts.isEmpty ? '' : ' ${cf.shearParts.join(' ')}'}',
           result: fmt(cf.v),
           unit: 'kN',
-          source: 'اتزان الجزء الشمال — المحرك يعطي نفس الرقم',
+          source: tr(
+            'Equilibrium of the left part - the engine gives the same number',
+          ),
         ),
         textColor: p.textPrimary,
         subtleColor: p.textSecondary,
@@ -587,7 +611,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               '${fmt(cf.reaction)}×${fmt(cf.x)}${cf.momentParts.isEmpty ? '' : ' ${cf.momentParts.join(' ')}'}',
           result: fmt(cf.m),
           unit: 'kNm',
-          source: 'اتزان الجزء الشمال — المحرك يعطي نفس الرقم',
+          source: tr(
+            'Equilibrium of the left part - the engine gives the same number',
+          ),
         ),
         textColor: p.textPrimary,
         subtleColor: p.textSecondary,
@@ -598,7 +624,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         style: TextStyle(color: p.textSecondary, fontSize: 9.5, height: 1.4),
       ),
       Text(
-        'الطريقة: اتزان الجزء الشمال من المقطع — رد الفعل ناقص كل حمل على شماله.',
+        tr(
+          'Method: equilibrium of the part left of the section - the reaction '
+          'less every load to its left.',
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
       ),
     ]);
@@ -663,7 +692,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     }
 
     return _card(p, [
-      _title(p, 'الكمرة البسيطة — خط التأثير بالمعادلة عند x* = ${fmt(x)} m'),
+      _title(
+        p,
+        trf('Simple beam - the influence line by equation at x* = {0} m', [
+          fmt(x),
+        ]),
+      ),
       const SizedBox(height: 4),
       row(
         'V_A',
@@ -672,7 +706,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         vaClosed,
         vaEngine,
         '',
-        'قص عند الركيزة A — المحرك عند نفس الموضع',
+        tr('Shear at support A - the engine at the same position'),
       ),
       row(
         'V_B',
@@ -681,7 +715,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         vbClosed,
         vbEngine,
         '',
-        'قص عند الركيزة B — المحرك عند نفس الموضع',
+        tr('Shear at support B - the engine at the same position'),
       ),
       row(
         'M',
@@ -690,7 +724,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         mClosed,
         mEngine,
         'kNm',
-        'عزم عند المقطع ${fmt(s)} m',
+        trf('Moment at the section {0} m', [fmt(s)]),
       ),
       Text(
         'engine: V_A = ${fmt(vaEngine)} · V_B = ${fmt(vbEngine)} · M = ${fmt(mEngine)}',
@@ -739,7 +773,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       _chips(
         p,
         tr('Shape'),
-        const ['Warren', 'Pratt', 'Howe', 'حر'],
+        ['Warren', 'Pratt', 'Howe', tr('free')],
         _freeTruss ? 3 : _style.index,
         (i) => setState(() {
           if (i == 3) {
@@ -754,7 +788,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _chips(
           p,
           tr('Number of panels'),
-          const ['٢', '٣', '٤'],
+          const ['2', '3', '4'],
           _panels - 2,
           (i) => setState(() => _panels = i + 2),
         )
@@ -776,7 +810,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                     border: Border.all(color: p.warning),
                   ),
                   child: Text(
-                    'EXAMPLE — مثال جاهز، مش بياناتك',
+                    tr('EXAMPLE - a ready example, not your data'),
                     style: TextStyle(
                       color: p.warning,
                       fontSize: 9.5,
@@ -790,8 +824,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ..._trussEditor(p),
           const SizedBox(height: 6),
           Text(
-            'الإسناد: مفصل عند عقدة $_pinJoint ورولر عند عقدة $_rollerJoint — '
-            'غيّرهما من السلايدرين تحت.',
+            trf(
+              'Supports: pin at joint {0} and roller at joint {1} - change them '
+              'with the two sliders below.',
+              ['$_pinJoint', '$_rollerJoint'],
+            ),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
@@ -861,11 +898,13 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               _pathFrom = null;
               _pathTo = null;
             }),
-            child: const Text('رجّع المسار للوتر السفلي'),
+            child: Text(tr('Return the path to the bottom chord')),
           ),
           const SizedBox(height: 4),
           Text(
-            free?.error != null ? 'مرفوض: ${free!.error}' : stability.message,
+            free?.error != null
+                ? trf('Rejected: {0}', [free!.error!])
+                : stability.message,
             style: TextStyle(
               color: (free?.error != null || stability.state != 'determinate')
                   ? p.error
@@ -883,7 +922,8 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 subst: '${stability.m} + ${stability.r} − ${stability.dof}',
                 result: '${stability.m + stability.r - stability.dof}',
                 source:
-                    'degree of indeterminacy — عدّ الأعضاء وردود الفعل والعقد',
+                    'degree of indeterminacy - counting the members, the '
+                    'reactions and the joints',
               ),
               textColor: p.textPrimary,
               subtleColor: p.textSecondary,
@@ -907,8 +947,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           const SizedBox(height: 4),
           Text(
             free.error ??
-                '${stability.message} الشكل لازم يكون محدد استاتيكياً (m + r = 2j) قبل ما تطلع قوى أو خطوط تأثير. '
-                    'عدّل الأعضاء أو الإسناد.',
+                trf(
+                  '{0} The shape has to be statically determinate '
+                  '(m + r = 2j) before forces or influence lines come out. '
+                  'Change the members or the supports.',
+                  [stability.message],
+                ),
             style: TextStyle(color: p.textPrimary, fontSize: 11, height: 1.5),
           ),
         ]),
@@ -924,13 +968,26 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             _small(
               p,
               _freeTruss
-                  ? 'جمالون حر · ${base.joints.length} عقدة · ${base.members.length} عضو'
-                  : 'جمالون ${_style.name} · ${base.members.length} عضو',
+                  ? trf('free truss · {0} joints · {1} members', [
+                      '${base.joints.length}',
+                      '${base.members.length}',
+                    ])
+                  : trf('{0} truss · {1} members', [
+                      _style.name,
+                      '${base.members.length}',
+                    ]),
             ),
             const Spacer(),
             _small(
               p,
-              'طول ${fmt(_freeTruss ? (base.joints.map((j) => j.x).reduce(math.max) - base.joints.map((j) => j.x).reduce(math.min)) : _panels * _panelLen)} m',
+              trf('length {0} m', [
+                fmt(
+                  _freeTruss
+                      ? (base.joints.map((j) => j.x).reduce(math.max) -
+                            base.joints.map((j) => j.x).reduce(math.min))
+                      : _panels * _panelLen,
+                ),
+              ]),
             ),
           ],
         ),
@@ -967,12 +1024,30 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           unit: 'kN',
         ),
         if (!_freeTruss)
-          _small(p, 'اسحب الحمل على الشريط السفلي وهو بينط على العقد.'),
+          _small(
+            p,
+            tr('Drag the load along the bottom chord; it snaps to the joints.'),
+          ),
         const SizedBox(height: 4),
         Text(
-          'إحداثيات العقد: ${base.joints.map((j) => '(${fmt(j.x, digits: 1)},${fmt(j.y, digits: 1)})').join(' ')} · '
-          'طول القطري ${fmt(math.sqrt(_panelLen * _panelLen / 4 + _trussHeight * _trussHeight))} m '
-          'وزاويته ${fmt(math.atan2(_trussHeight, _panelLen / 2) * 180 / math.pi, digits: 1)}°',
+          trf(
+            'Joint coordinates: {0} · diagonal length {1} m and its angle '
+            '{2}°',
+            [
+              base.joints
+                  .map((j) => '(${fmt(j.x, digits: 1)},${fmt(j.y, digits: 1)})')
+                  .join(' '),
+              fmt(
+                math.sqrt(
+                  _panelLen * _panelLen / 4 + _trussHeight * _trussHeight,
+                ),
+              ),
+              fmt(
+                math.atan2(_trussHeight, _panelLen / 2) * 180 / math.pi,
+                digits: 1,
+              ),
+            ],
+          ),
           textDirection: TextDirection.ltr,
           style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
         ),
@@ -980,7 +1055,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       if (!solution.ok)
         _card(p, [
           Text(
-            solution.error ?? 'الجمالون مش ثابت.',
+            solution.error ?? tr('The truss is not stable.'),
             style: TextStyle(
               color: p.error,
               fontSize: 13,
@@ -1056,18 +1131,36 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ),
           ),
           Text(
-            'حِمل وحدة بيمشي على عقد الشريط السفلي، والقيمة هي قوة العضو. '
-            'موجب = شد، سالب = ضغط. اتزان كل عقدة: ${solution.worstJointResidual.toStringAsExponential(1)} kN.',
+            trf(
+              'A unit load travels the joints of the bottom chord, and the '
+              'value is the member force. Positive = tension, negative = '
+              'compression. Equilibrium at every joint: {0} kN.',
+              [solution.worstJointResidual.toStringAsExponential(1)],
+            ),
             style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.5),
           ),
           const SizedBox(height: 4),
           Text(
             _freeTruss
-                ? 'شكل حر: متحقق بالاتزان على كل عقدة (الباقي ${solution.worstJointResidual.toStringAsExponential(1)} kN) '
-                      'وبعدد درجات عدم التحديد — مش بحل مغلق مكتوب. الشكل محدد استاتيكياً، والأرقام صحيحة بقدر ما المحرك صحيح.'
+                ? trf(
+                    'Free shape: checked by equilibrium at every joint (residual '
+                    '{0} kN) and by the degree of indeterminacy - not by a '
+                    'written closed solution. The shape is statically '
+                    'determinate, and the numbers are as right as the engine.',
+                    [solution.worstJointResidual.toStringAsExponential(1)],
+                  )
                 : _style == TrussStyle.warren
-                ? 'Warren متحقق بحل مغلق مكتوب (P/sinθ وP) وبالاتزان.'
-                : 'قالب ${_style.name} متحقق بالاتزان (كل عقدة) وعدد درجات عدم التحديد — مش بحل مغلق مكتوب. الأرقام صحيحة بقدر ما المحرك صحيح، والاتزان مش إثبات وحيد.',
+                ? tr(
+                    'Warren is checked by a written closed solution (P/sinθ and '
+                    'P) and by equilibrium.',
+                  )
+                : trf(
+                    'The {0} template is checked by equilibrium (every joint) '
+                    'and by the degree of indeterminacy - not by a written '
+                    'closed solution. The numbers are as right as the engine, '
+                    'and equilibrium alone is not proof.',
+                    [_style.name],
+                  ),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
@@ -1123,7 +1216,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
 
   Widget _footnote(Palette p) => _card(p, [
     Text(
-      'من محرك التطبيق، ومقارنته بالحلول المغلقة في الاختبار الآلي.',
+      tr(
+        'From the app engine, compared with the closed solutions in the '
+        'automated test.',
+      ),
       style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.6),
     ),
   ]);
@@ -1194,8 +1290,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             Expanded(
               child: Text(
                 sel == null
-                    ? 'السلايدرين بيحرّكوا: حمل جديد لسه ما اتضافش.'
-                    : 'السلايدرين بيحرّكوا: الحمل رقم ${sel + 1} المحدد.',
+                    ? tr('The sliders move: a new load not added yet.')
+                    : trf('The sliders move: load number {0}, selected.', [
+                        '${sel + 1}',
+                      ]),
                 style: TextStyle(
                   color: sel == null ? p.textSecondary : p.brand,
                   fontSize: 10.5,
@@ -1304,10 +1402,17 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             onPressed: () => setState(() {
               _addedLoads.add(_currentLoad());
               _selectedLoad = _addedLoads.length - 1;
-              _addNotice =
-                  'اتضاف حمل رقم ${_addedLoads.length} واتحدد — حرّكه بالسلايدر، أو اسحبه على الرسمة.';
+              _addNotice = trf(
+                'Load number {0} was added and selected - move it with the '
+                'slider, or drag it on the drawing.',
+                ['${_addedLoads.length}'],
+              );
             }),
-            child: Text(sel == null ? 'أضف الحمل ده للكمرة' : 'أضف حمل جديد'),
+            child: Text(
+              sel == null
+                  ? tr('Add this load to the beam')
+                  : tr('Add a new load'),
+            ),
           ),
           const SizedBox(width: 8),
           if (_addedLoads.isNotEmpty)
@@ -1569,7 +1674,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     return [
       Row(
         children: [
-          _title(p, 'العقد (${_joints.length})'),
+          _title(p, trf('Joints ({0})', ['${_joints.length}'])),
           const Spacer(),
           TextButton.icon(
             onPressed: _addNode,
@@ -1579,8 +1684,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ],
       ),
       Text(
-        'كل عقدة ليها x و y. دوس على «دوس على الرسمة» وتقدر تضيف عقدة مكان '
-        'دوسك بالظبط، وتسحب أي عقدة على الرسمة تغيّر مكانها.',
+        tr(
+          'Every joint has an x and a y. Tap "Tap the drawing to add a joint" '
+          'and the joint lands exactly where you tapped, and you can drag any '
+          'joint on the drawing to move it.',
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.45),
       ),
       const SizedBox(height: 6),
@@ -1588,7 +1696,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       const SizedBox(height: 4),
       Row(
         children: [
-          _title(p, 'الأعضاء (${_pairs.length})'),
+          _title(p, trf('Members ({0})', ['${_pairs.length}'])),
           const Spacer(),
           TextButton.icon(
             onPressed: _addMember,
@@ -1605,7 +1713,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         children: [
           _pick(
             p,
-            'دوس على الرسمة يضيف عقدة',
+            tr('Tap the drawing to add a joint'),
             _placingNode,
             () => setState(() => _placingNode = !_placingNode),
           ),
@@ -1700,7 +1808,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
             ),
           ),
-          Text(tr('from'), style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          Text(
+            tr('from'),
+            style: TextStyle(color: p.textSecondary, fontSize: 10),
+          ),
           _nodePicker(
             p,
             from,
@@ -1709,7 +1820,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               _freeEdited = true;
             }),
           ),
-          Text(tr('to'), style: TextStyle(color: p.textSecondary, fontSize: 10)),
+          Text(
+            tr('to'),
+            style: TextStyle(color: p.textSecondary, fontSize: 10),
+          ),
           _nodePicker(
             p,
             to,
@@ -1935,7 +2049,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       return [
         _card(p, [
           Text(
-            'المغلّف مش اتحسب: ${env.error ?? ''}',
+            trf('The envelope was not computed: {0}', [env.error ?? '']),
             style: TextStyle(color: p.error, fontSize: 12),
           ),
         ]),
@@ -1946,7 +2060,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       _card(p, [
         _title(p, tr('Load cases and the envelope')),
         Text(
-          'لكل بحر حمله الدائم والحيّ. عدد الحالات اللي اتحلت: ${env.caseCount}',
+          trf('Every span carries its dead and live load. Cases solved: {0}', [
+            '${env.caseCount}',
+          ]),
           style: TextStyle(color: p.textSecondary, fontSize: 11),
         ),
         const SizedBox(height: 4),
@@ -1956,7 +2072,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ),
         if (model.spans.length < 2)
           Text(
-            'التحميل بالتناوب محتاج بحرين على الأقل، فالحالات هنا: دائم، ودائم + حيّ كامل.',
+            tr(
+              'Alternating loading needs at least two spans, so the cases here '
+              'are: dead, and dead + full live.',
+            ),
             style: TextStyle(color: p.textSecondary, fontSize: 10),
           ),
         for (var i = 0; i < model.spans.length; i++)
@@ -1965,7 +2084,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             child: Row(
               children: [
                 Text(
-                  'البحر ${i + 1}',
+                  trf('Span {0}', ['${i + 1}']),
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 11,
@@ -2040,7 +2159,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          'دوس على القيمة الحرجة تشوف الحالة اللي أنتجتها بمنحناها.',
+          tr('Tap a critical value to see the case that produced it.'),
           style: TextStyle(color: p.textSecondary, fontSize: 10),
         ),
         const SizedBox(height: 4),
@@ -2128,7 +2247,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       children: [
         const SizedBox(height: 8),
         Text(
-          'الحالة المفتوحة: $name',
+          trf('Open case: {0}', [name]),
           style: TextStyle(
             color: p.accent,
             fontSize: 11.5,
@@ -2151,7 +2270,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
         ),
         Text(
-          'الحالة دي لوحدها: Mmin = ${fmt(d.minM)} kNm · Mmax = ${fmt(d.maxM)} kNm',
+          trf('This case alone: Mmin = {0} kNm · Mmax = {1} kNm', [
+            fmt(d.minM),
+            fmt(d.maxM),
+          ]),
           textDirection: TextDirection.ltr,
           style: TextStyle(color: p.textSecondary, fontSize: 10.5),
         ),
@@ -2237,20 +2359,30 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     );
 
     return _card(p, [
-      _title(p, 'كل الأعضاء مرة واحدة — أقصى شد وضغط وموضع الحمل'),
+      _title(
+        p,
+        tr(
+          'Every member at once - the largest tension, compression and load '
+          'position',
+        ),
+      ),
       const SizedBox(height: 4),
       Text(
-        'حمل الوحدة بيمشي على عقد الشريط السفلي، والقيم مضروبة في الحمل P = '
-        '${fmt(_trussP)} kN. الموضع = موضع الحمل اللي بيدي القيمة.',
+        trf(
+          'The unit load travels the joints of the bottom chord, and the values '
+          'are multiplied by the load P = {0} kN. The position is where the '
+          'load gives the value.',
+          [fmt(_trussP)],
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.45),
       ),
       const SizedBox(height: 6),
       _reportRow(p, [
         tr('Member'),
         tr('Largest tension'),
-        'عند',
+        tr('at'),
         tr('Largest compression'),
-        'عند',
+        tr('at'),
       ], header: true),
       for (final r in rows)
         _reportRow(p, [
@@ -2262,12 +2394,22 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ], eq: _memberEq(r.member, r.maxT, r.maxTAt, r.maxC, r.maxCAt)),
       const SizedBox(height: 6),
       Text(
-        'طريقة التحقق: ${_freeTruss
-            ? 'اتزان كل عقدة + درجة عدم التحديد'
-            : _style == TrussStyle.warren
-            ? 'حل مغلق مكتوب (P/sinθ وP) + اتزان كل عقدة'
-            : 'اتزان كل عقدة + درجة عدم التحديد'} — '
-        'كل رقم في الجدول مبني على خط تأثير محسوب بنفس المحرك، ومفيش رقم بلا طريقة.',
+        trf(
+          'Verification: {0} - every number in the table rests on an influence '
+          'line computed by the same engine, and no number is without a method.',
+          [
+            _freeTruss
+                ? tr('equilibrium at every joint + the degree of indeterminacy')
+                : _style == TrussStyle.warren
+                ? tr(
+                    'a written closed solution (P/sinθ and P) + equilibrium '
+                    'at every joint',
+                  )
+                : tr(
+                    'equilibrium at every joint + the degree of indeterminacy',
+                  ),
+          ],
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.45),
       ),
     ]);
@@ -2327,7 +2469,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             subst: '',
             result: fmt(solver),
             unit: 'kN',
-            source: 'حل المصفوفة لنفس الحمل — الرقمين لازم يتطابقوا',
+            source: tr(
+              'The matrix solve for the same load - the two numbers have to '
+              'match',
+            ),
           ),
           textColor: p.textSecondary,
           subtleColor: p.textSecondary,
@@ -2364,7 +2509,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       subst: parts.join('  /  '),
       result: fmt(dominant),
       unit: 'kN',
-      source: 'خط تأثير العضو — اتزان كل عقدة عند الحمل على ${fmt(at)} m',
+      source: trf(
+        'The member influence line - equilibrium at every joint with the load '
+        'at {0} m',
+        [fmt(at)],
+      ),
     );
   }
 
@@ -2427,11 +2576,17 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       axleKN: _axleKN,
     );
     return _card(p, [
-      _title(p, 'عربة أحمال — العزم عند المقطع ${fmt(_section)} m'),
+      _title(
+        p,
+        trf('Axle train - the moment at the section {0} m', [fmt(_section)]),
+      ),
       const SizedBox(height: 4),
       Text(
-        'العربة بتتحرك كوحدة واحدة: استجابة أي موضع = مجموع (حمل المحور × قيمة خط '
-        'التأثير عنده). الطريقة: ${sweep.method}.',
+        trf(
+          'The trolley moves as one piece: the response at any position is the '
+          'sum of (axle load x the influence value there). Method: {0}.',
+          [sweep.method],
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.45),
       ),
       const SizedBox(height: 6),
@@ -2442,7 +2597,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         1,
         4,
         (v) => setState(() => _axles = v.round()),
-        unit: 'محور',
+        unit: tr('axle'),
       ),
       _slider(
         p,
@@ -2476,8 +2631,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         (tr('Trolley length'), '${fmt(sweep.trainLengthM)} m'),
       ]),
       Text(
-        'الموضع المكتوب هو موضع العربية (المحور الأول) اللي بيدي القيمة، مش موضع المقطع — '
-        'المقطع ثابت عند ${fmt(_section)} m.',
+        trf(
+          'The position shown is where the trolley (its first axle) gives the '
+          'value, not where the section is - the section is fixed at {0} m.',
+          [fmt(_section)],
+        ),
         style: TextStyle(color: p.warning, fontSize: 10, height: 1.45),
       ),
       const SizedBox(height: 6),
@@ -2485,7 +2643,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         height: 132,
         child: CustomPaint(
           painter: InfluencePainter(
-            lines: [InfluenceLine(tr('Trolley'), sweep.positions, sweep.values)],
+            lines: [
+              InfluenceLine(tr('Trolley'), sweep.positions, sweep.values),
+            ],
             span: model.length,
             colors: colors,
             background: p.surface,
@@ -2493,8 +2653,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         ),
       ),
       Text(
-        'طريقة التحقق: تركيب خطي على خط تأثير العزم، وخط التأثير نفسه متحقق بحل '
-        'مغلق (كمرة بسيطة: M = PL/4) وبالاتزان — القيمة هنا بتورث تحققه.',
+        tr(
+          'Verification: linear superposition on the moment influence line, '
+          'and the influence line itself is checked by a closed solution '
+          '(simple beam: M = PL/4) and by equilibrium - the value here '
+          'inherits that.',
+        ),
         style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.45),
       ),
     ]);
@@ -2543,7 +2707,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   /// apart); they part company in a frame, and the fixed end adds a moment.
   Widget _supportChooser(Palette p, int index) {
     final name = String.fromCharCode(65 + index);
-    final labels = [tr('pinned'), tr('on rollers'), tr('fixed'), tr('free support')];
+    final labels = [
+      tr('pinned'),
+      tr('on rollers'),
+      tr('fixed'),
+      tr('free support'),
+    ];
     final current = _kinds[index];
     final values = <SupportKind?>[
       SupportKind.pin,
@@ -2562,7 +2731,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'الركيزة $name',
+            trf('Support {0}', [name]),
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 11,
@@ -2640,11 +2809,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           Text(
             joints
                 .map(
-                  (j) =>
-                      trf('Joint {0}: {1} kN in tension', [
-                        '${j + 1}',
-                        fmt(s.reactions[j]!.$2.abs()),
-                      ]),
+                  (j) => trf('Joint {0}: {1} kN in tension', [
+                    '${j + 1}',
+                    fmt(s.reactions[j]!.$2.abs()),
+                  ]),
                 )
                 .join(' · '),
             style: TextStyle(color: p.textPrimary, fontSize: 11.5),
@@ -2745,8 +2913,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Negative moment over an internal support - the top fibre is in '
-                'tension'),
+            tr(
+              'Negative moment over an internal support - the top fibre is in '
+              'tension',
+            ),
             style: TextStyle(
               color: p.info,
               fontSize: 12.5,
@@ -2757,11 +2927,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           Text(
             supports
                 .map(
-                  (e) =>
-                      trf('Support {0}: {1} kNm', [
-                        String.fromCharCode(65 + e.$1),
-                        fmt(e.$2),
-                      ]),
+                  (e) => trf('Support {0}: {1} kNm', [
+                    String.fromCharCode(65 + e.$1),
+                    fmt(e.$2),
+                  ]),
                 )
                 .join(' · '),
             style: TextStyle(color: p.textPrimary, fontSize: 11.5),

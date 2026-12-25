@@ -20,25 +20,34 @@ const Map<String, String> _ar = {
   'Joint {0}: {1} kN in tension': 'العقدة {0}: {1} kN شد',
   'Support {0}: {1} kNm': 'الركيزة {0}: {1} kNm',
   'Support {0} = {1} kN in tension': 'الركيزة {0} = {1} kN شد',
-  'Support {0} is fixed and takes {1} kN in tension': 'الركيزة {0} مثبتة وبتتحمل شد {1} kN',
+  'Support {0} is fixed and takes {1} kN in tension':
+      'الركيزة {0} مثبتة وبتتحمل شد {1} kN',
   'M - bending moment (kNm)': 'M — عزم الانحناء (kNm)',
   'Q - shear force (kN)': 'Q — قوة القص (kN)',
-  'Influence lines - a unit load travelling the span': 'خطوط التأثير — حِمل وحدة بيمشي على البحر',
+  'Influence lines - a unit load travelling the span':
+      'خطوط التأثير — حِمل وحدة بيمشي على البحر',
   'Reactions (R)': 'ردود الأفعال (R)',
   'Free truss - joints and members': 'جمالون حر — العقد والأعضاء',
   'Unit load path (the influence line)': 'مسار حمل الوحدة (خط التأثير)',
   'Pick a member - its influence line': 'اختر العضو — خط تأثير العضو',
-  'Supports - largest and smallest reaction, with the case': 'الركائز — أقصى وأقل رد فعل مع الحالة',
-  'Reactions - the closed solution beside the engine': 'ردود الأفعال — الحل المغلق جنب المحرك',
+  'Supports - largest and smallest reaction, with the case':
+      'الركائز — أقصى وأقل رد فعل مع الحالة',
+  'Reactions - the closed solution beside the engine':
+      'ردود الأفعال — الحل المغلق جنب المحرك',
   'Load cases and the envelope': 'حالات التحميل والمغلّف',
-  'Uplift at a support - the truss will lift': 'شد عند الركيزة — الجمالون هيرتفع',
-  'A pinned or roller support does not hold tension. The end needs a hold-down or a weight.': 'الركيزة المفصلية والبعجل مش بتمسك شد. لازم تثبيت أو وزن.',
+  'Uplift at a support - the truss will lift':
+      'شد عند الركيزة — الجمالون هيرتفع',
+  'A pinned or roller support does not hold tension. The end needs a hold-down or a weight.':
+      'الركيزة المفصلية والبعجل مش بتمسك شد. لازم تثبيت أو وزن.',
   'Uplift at a support - the beam will lift': 'شد عند الركيزة — الكمرة هترتفع',
   'Pinned and roller supports carry compression only, not tension. The end needs a hold-down or a weight, or make the support fixed.': 'المفصلية والبعجل بيشيلوا ضغط بس، مش شد. لازم تثبيت (hold-down) أو وزن يمسك الطرف، أو خلي الركيزة مثبتة.',
-  'Negative moment over an internal support - the top fibre is in tension': 'عزم سالب فوق ركيزة داخلية — القمة بتاخد شد',
+  'Negative moment over an internal support - the top fibre is in tension':
+      'عزم سالب فوق ركيزة داخلية — القمة بتاخد شد',
   'The beam is continuous over the support, so the moment is negative and the top surface is in tension. Top steel over the support, wide enough, is what carries it - and this number is for that design, not a positive moment.': 'الكمرة مستمرة فوق الركيزة، فالعزم سالب والسطح العلوي بيتشد. لازم سليح علوي فوق الركيزة بعرض كافٍ — والرقم ده للتصميم، مش عزم موجب.',
-  'Internal force actions and influence lines': 'أفعال القوى الداخلية وخطوط التأثير',
-  'Internal force actions / influence lines': 'أفعال القوى الداخلية / خطوط التأثير',
+  'Internal force actions and influence lines':
+      'أفعال القوى الداخلية وخطوط التأثير',
+  'Internal force actions / influence lines':
+      'أفعال القوى الداخلية / خطوط التأثير',
   'simple beam': 'كمرة بسيطة',
   'cantilever': 'كابولي',
   'two spans, one internal support': 'بحرين بركيزة داخلية',
@@ -2729,6 +2738,101 @@ const Map<String, String> _ar = {
       'مش مصمَّم: مفيش كاب خوازيق، فمفيش شدة خشبية متسعّرة له',
   'the lines above, added; a line marked — is a member this project has not designed and adds nothing': 'السطور اللي فوق مجموعها؛ والسطر المعلَّم بـ — عضو المشروع ما صمَّمهوش، وبيضيف صفر',
   'the lines above, added; laps and beam stirrups are in no page of this set, and a line marked — adds nothing': 'السطور اللي فوق مجموعها؛ الوصلات وكانات الكمرات مش في أي صفحة من المجموعة، والسطر المعلَّم بـ — بيضيف صفر',
+  'P = {0} kN at {1} m': 'P = {0} kN عند {1} m',
+  'w = {0} kN/m from {1} to {2} m': 'w = {0} kN/m من {1} إلى {2} m',
+  'M = {0} kNm at {1} m': 'M = {0} kNm عند {1} m',
+  'The truss needs at least three joints - you have {0}.':
+      'الجمالون محتاج ٣ عقد على الأقل — عندك {0}.',
+  'No members: add at least one member.':
+      'مفيش أعضاء — ضيف عضو واحد على الأقل.',
+  'No valid members: every member has to join two different joints.':
+      'مفيش أعضاء صالحة — كل عضو لازم يوصل عقدتين مختلفتين.',
+  'two spans': 'بحرين',
+  'fixed both ends': 'مثبتة الطرفين',
+  'point': 'مركّز',
+  'distributed': 'موزّع',
+  'L = {0} m · {1} supports': 'L = {0} m · {1} ركيزة',
+  'Tap a support to change its type, and a load to select it.':
+      'دوس على ركيزة تغيّر نوعها، وعلى حمل تحدده.',
+  'The beam is not stable.': 'الكمرة مش ثابتة.',
+  'N = 0 at every section: the beam carries vertical load only, so there is no axial force.':
+      'N = 0 في كل مقطع: الكمرة محمّلة عمودي بس، مفيش قوة محورية.',
+  'Shear Q at the section {0} m': 'القص Q عند المقطع {0} m',
+  'Moment M at the section {0} m': 'العزم M عند المقطع {0} m',
+  'Shear and moment at {0} m': 'القص والعزم عند {0} m',
+  'Equilibrium of the left part - the engine gives the same number':
+      'اتزان الجزء الشمال — المحرك يعطي نفس الرقم',
+  'Method: equilibrium of the part left of the section - the reaction less every load to its left.':
+      'الطريقة: اتزان الجزء الشمال من المقطع — رد الفعل ناقص كل حمل على شماله.',
+  'Simple beam - the influence line by equation at x* = {0} m':
+      'الكمرة البسيطة — خط التأثير بالمعادلة عند x* = {0} m',
+  'Shear at support A - the engine at the same position':
+      'قص عند الركيزة A — المحرك عند نفس الموضع',
+  'Shear at support B - the engine at the same position':
+      'قص عند الركيزة B — المحرك عند نفس الموضع',
+  'Moment at the section {0} m': 'عزم عند المقطع {0} m',
+  'free': 'حر',
+  'EXAMPLE - a ready example, not your data': 'مثال جاهز — مش بياناتك',
+  'Supports: pin at joint {0} and roller at joint {1} - change them with the two sliders below.': 'الإسناد: مفصل عند عقدة {0} ورولر عند عقدة {1} — غيّرهما من السلايدرين تحت.',
+  'Return the path to the bottom chord': 'رجّع المسار للوتر السفلي',
+  'Rejected: {0}': 'مرفوض: {0}',
+  '{0} The shape has to be statically determinate (m + r = 2j) before forces or influence lines come out. Change the members or the supports.': '{0} الشكل لازم يكون محدد استاتيكياً (m + r = 2j) قبل ما تطلع قوى أو خطوط تأثير. عدّل الأعضاء أو الإسناد.',
+  'free truss · {0} joints · {1} members': 'جمالون حر · {0} عقدة · {1} عضو',
+  '{0} truss · {1} members': 'جمالون {0} · {1} عضو',
+  'length {0} m': 'طول {0} m',
+  'Drag the load along the bottom chord; it snaps to the joints.':
+      'اسحب الحمل على الشريط السفلي وهو بينط على العقد.',
+  'Joint coordinates: {0} · diagonal length {1} m and its angle {2}°':
+      'إحداثيات العقد: {0} · طول القطري {1} m وزاويته {2}°',
+  'The truss is not stable.': 'الجمالون مش ثابت.',
+  'A unit load travels the joints of the bottom chord, and the value is the member force. Positive = tension, negative = compression. Equilibrium at every joint: {0} kN.': 'حِمل وحدة بيمشي على عقد الشريط السفلي، والقيمة هي قوة العضو. موجب = شد، سالب = ضغط. اتزان كل عقدة: {0} kN.',
+  'Free shape: checked by equilibrium at every joint (residual {0} kN) and by the degree of indeterminacy - not by a written closed solution. The shape is statically determinate, and the numbers are as right as the engine.': 'شكل حر: متحقق بالاتزان على كل عقدة (الباقي {0} kN) وبعدد درجات عدم التحديد — مش بحل مغلق مكتوب. الشكل محدد استاتيكياً، والأرقام صحيحة بقدر ما المحرك صحيح.',
+  'Warren is checked by a written closed solution (P/sinθ and P) and by equilibrium.':
+      'Warren متحقق بحل مغلق مكتوب (P/sinθ وP) وبالاتزان.',
+  'The {0} template is checked by equilibrium (every joint) and by the degree of indeterminacy - not by a written closed solution. The numbers are as right as the engine, and equilibrium alone is not proof.': 'قالب {0} متحقق بالاتزان (كل عقدة) وعدد درجات عدم التحديد — مش بحل مغلق مكتوب. الأرقام صحيحة بقدر ما المحرك صحيح، والاتزان مش إثبات وحيد.',
+  'From the app engine, compared with the closed solutions in the automated test.':
+      'من محرك التطبيق، ومقارنته بالحلول المغلقة في الاختبار الآلي.',
+  'The sliders move: a new load not added yet.':
+      'السلايدرين بيحرّكوا: حمل جديد لسه ما اتضافش.',
+  'The sliders move: load number {0}, selected.':
+      'السلايدرين بيحرّكوا: الحمل رقم {0} المحدد.',
+  'Load number {0} was added and selected - move it with the slider, or drag it on the drawing.':
+      'اتضاف حمل رقم {0} واتحدد — حرّكه بالسلايدر، أو اسحبه على الرسمة.',
+  'Add this load to the beam': 'أضف الحمل ده للكمرة',
+  'Add a new load': 'أضف حمل جديد',
+  'Joints ({0})': 'العقد ({0})',
+  'Every joint has an x and a y. Tap "Tap the drawing to add a joint" and the joint lands exactly where you tapped, and you can drag any joint on the drawing to move it.': 'كل عقدة ليها x و y. دوس على «دوس على الرسمة» وتقدر تضيف عقدة مكان دوسك بالظبط، وتسحب أي عقدة على الرسمة تغيّر مكانها.',
+  'Members ({0})': 'الأعضاء ({0})',
+  'Tap the drawing to add a joint': 'دوس على الرسمة يضيف عقدة',
+  'The envelope was not computed: {0}': 'المغلّف مش اتحسب: {0}',
+  'Every span carries its dead and live load. Cases solved: {0}':
+      'لكل بحر حمله الدائم والحيّ. عدد الحالات اللي اتحلت: {0}',
+  'Alternating loading needs at least two spans, so the cases here are: dead, and dead + full live.': 'التحميل بالتناوب محتاج بحرين على الأقل، فالحالات هنا: دائم، ودائم + حيّ كامل.',
+  'Span {0}': 'البحر {0}',
+  'Tap a critical value to see the case that produced it.':
+      'دوس على القيمة الحرجة تشوف الحالة اللي أنتجتها بمنحناها.',
+  'Open case: {0}': 'الحالة المفتوحة: {0}',
+  'This case alone: Mmin = {0} kNm · Mmax = {1} kNm':
+      'الحالة دي لوحدها: Mmin = {0} kNm · Mmax = {1} kNm',
+  'Every member at once - the largest tension, compression and load position':
+      'كل الأعضاء مرة واحدة — أقصى شد وضغط وموضع الحمل',
+  'The unit load travels the joints of the bottom chord, and the values are multiplied by the load P = {0} kN. The position is where the load gives the value.': 'حمل الوحدة بيمشي على عقد الشريط السفلي، والقيم مضروبة في الحمل P = {0} kN. الموضع = موضع الحمل اللي بيدي القيمة.',
+  'Verification: {0} - every number in the table rests on an influence line computed by the same engine, and no number is without a method.': 'طريقة التحقق: {0} — كل رقم في الجدول مبني على خط تأثير محسوب بنفس المحرك، ومفيش رقم بلا طريقة.',
+  'equilibrium at every joint + the degree of indeterminacy':
+      'اتزان كل عقدة + درجة عدم التحديد',
+  'The matrix solve for the same load - the two numbers have to match':
+      'حل المصفوفة لنفس الحمل — الرقمين لازم يتطابقوا',
+  'The member influence line - equilibrium at every joint with the load at {0} m':
+      'خط تأثير العضو — اتزان كل عقدة عند الحمل على {0} m',
+  'Axle train - the moment at the section {0} m':
+      'عربة أحمال — العزم عند المقطع {0} m',
+  'The trolley moves as one piece: the response at any position is the sum of (axle load x the influence value there). Method: {0}.': 'العربة بتتحرك كوحدة واحدة: استجابة أي موضع = مجموع (حمل المحور × قيمة خط التأثير عنده). الطريقة: {0}.',
+  'axle': 'محور',
+  'The position shown is where the trolley (its first axle) gives the value, not where the section is - the section is fixed at {0} m.': 'الموضع المكتوب هو موضع العربية (المحور الأول) اللي بيدي القيمة، مش موضع المقطع — المقطع ثابت عند {0} m.',
+  'Verification: linear superposition on the moment influence line, and the influence line itself is checked by a closed solution (simple beam: M = PL/4) and by equilibrium - the value here inherits that.': 'طريقة التحقق: تركيب خطي على خط تأثير العزم، وخط التأثير نفسه متحقق بحل مغلق (كمرة بسيطة: M = PL/4) وبالاتزان — القيمة هنا بتورث تحققه.',
+  'Support {0}': 'الركيزة {0}',
+  'a written closed solution (P/sinθ and P) + equilibrium at every joint':
+      'حل مغلق مكتوب (P/sinθ وP) + اتزان كل عقدة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
