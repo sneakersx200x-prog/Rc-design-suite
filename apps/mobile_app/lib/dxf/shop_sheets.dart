@@ -1227,6 +1227,7 @@ DxfDocument columnDetailsSheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
@@ -1382,6 +1383,7 @@ DxfDocument beamDetailsSheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
@@ -1591,6 +1593,7 @@ DxfDocument footingDetailsSheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
@@ -1798,6 +1801,7 @@ DxfDocument columnStoreySheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
