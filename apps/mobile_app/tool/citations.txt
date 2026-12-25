@@ -810,6 +810,12 @@
 6-5-3-3
 6-7-5-1-3
 
+# pending - cited by the proofread's own label, and not yet read against the code
+#   lib/combination_engine.dart prints «8-1-1-أ ص.108» in the combination label,
+#   which the Latin-digit pass made visible to the checker. The page the label
+#   names is p.108 and nobody has transcribed the sentence on it yet, so this is
+#   a number recorded as pending, not a reading.
+8-1-1
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
