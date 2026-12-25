@@ -29,9 +29,18 @@ The search (`assistant_search.dart`) is offline and runs on its own isolate:
   names the elements it does know, rather than answering with the nearest-looking
   step.
 
-Where the assistant is reachable: the `؟` in the top bar of every sheet (the
-chrome, not thirty screens), and Settings. `AssistantScreen(initialQuestion:)`
-is how a field's own "what is this?" opens it on its answer.
+Where the assistant is reachable, and how far each door reaches:
+
+- **the `؟` in the top bar of every sheet.** It is in the chrome
+  (`SheetScaffold`), not on thirty screens, so a sheet cannot be built without
+  it. `chrome_actions_test` holds that.
+- **Settings**, beside the reports.
+- **beside a field**, for the screens that build their fields with `SheetField`
+  (slabs, levels, layout). The mark opens the assistant on the field's own name,
+  which is the word the guide uses for it. The other screens' fields are built
+  row by row inside their own cards, so they have the bar's door and not a mark
+  of their own; that is the honest coverage today, not a claim that every field
+  has one.
 
 ## A report is a file, not a request
 
