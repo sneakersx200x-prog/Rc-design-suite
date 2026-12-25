@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ownership.dart';
 import '../design/eq_view.dart';
+import 'doc_l10n.dart';
 import 'report_doc.dart';
 import 'report_shell.dart';
 import '../app_identity.dart';
@@ -14,6 +15,7 @@ import '../app_identity.dart';
 /// signed, not a screenshot of the app.
 class ReportPage extends StatelessWidget {
   const ReportPage({
+    this.lang = DocLang.english,
     super.key,
     required this.doc,
     this.drawing,
@@ -21,6 +23,11 @@ class ReportPage extends StatelessWidget {
   });
 
   final ReportDoc doc;
+
+  /// The language the page is printed in. The title and the subtitle are
+  /// sentences like any other on the sheet, and they used to be drawn raw: an
+  /// Arabic report opened with an English title.
+  final String lang;
 
   /// The member's own drawing, drawn by the app's own painter.
   final Widget? drawing;
@@ -133,9 +140,15 @@ class ReportPage extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(doc.title, style: _t(11.5, weight: FontWeight.w700)),
+          Text(
+            docTrSentence(lang, doc.title),
+            style: _t(11.5, weight: FontWeight.w700),
+          ),
           const SizedBox(height: 1),
-          Text(doc.subtitle, style: _t(7.8, color: _muted)),
+          Text(
+            docTrSentence(lang, doc.subtitle),
+            style: _t(7.8, color: _muted),
+          ),
           const SizedBox(height: 1),
           Text(doc.projectName, style: _t(7.8, color: _muted)),
         ],
