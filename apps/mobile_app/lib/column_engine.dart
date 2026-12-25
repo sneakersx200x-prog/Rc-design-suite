@@ -1594,13 +1594,21 @@ ColumnsDesign modelColumnDesign(
     var yByStorey = momentsAt(yFrame, c.j);
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
-      // Every storey, or the column is refused: a storey the envelope did not
-      // reach is a storey designed on a zero, which is the number this whole
-      // chain exists to keep out.
+      // Every storey the envelope was solved for, or the column is refused: a
+      // storey the envelope did not reach is a storey designed on a zero,
+      // which is the number this whole chain exists to keep out.
+      //
+      // The count is the model's, not the config's. The envelope is solved over
+      // the storeys the model has, so asking it for the config's five while the
+      // model has two refused every column of a two-storey building by name and
+      // returned an empty design - a correct refusal over a question nobody
+      // asked. The model is what was analysed; a config that disagrees with it
+      // is the one that is wrong.
       final xs = <double>[];
       final ys = <double>[];
       var complete = true;
-      for (var storey = 1; storey <= config.nFloors; storey++) {
+      final storeys = model.floors;
+      for (var storey = 1; storey <= storeys; storey++) {
         final m = per[storey];
         if (m == null) {
           complete = false;

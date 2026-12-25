@@ -43,19 +43,14 @@ void main() {
       lateralCases: const [seismic],
     );
 
-    // nFloors is the number of storeys the design checks a column over: it has
-    // to be the model's, or the envelope's completeness check looks for a
-    // storey the building does not have and refuses every column by name.
-    final base = columnsConfigFromAppState();
-    final config = ColumnsConfig(
-      fcu: base.fcu,
-      fy: base.fy,
-      coverMm: base.coverMm,
-      nFloors: model.floors,
-      floorsPerGroup: 1,
-      hGroundM: model.storeyHeightM,
-      hTypicalM: model.storeyHeightM,
-    );
+    // Deliberately the demo project's config, whose nFloors is 5, against a
+    // two-storey model: the envelope's completeness check used to read
+    // config.nFloors and refuse every column of this building by name, which
+    // returned an empty design for a building that had been analysed fine. The
+    // check reads the model's storeys now, because the model is what was
+    // solved.
+    final config = columnsConfigFromAppState();
+    expect(config.nFloors, isNot(model.floors));
     final before = modelColumnDesign(model, config);
     final after = modelColumnDesign(
       model,
@@ -122,6 +117,8 @@ void main() {
     // ignore: avoid_print
     print('  groups before ${before.groups.length} after ${after.groups.length}'
         ' unanalysed ${after.unanalysed}');
+    expect(after.groups, isNotEmpty);
+    expect(after.unanalysed, isEmpty);
     expect(withSeismic.casesSolved, contains('seismic, along X'));
     // Wind along Y was not supplied: named missing, not counted as zero.
     expect(withSeismic.casesMissing.keys, ['wind, along Y']);
