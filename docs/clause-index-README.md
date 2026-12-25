@@ -103,3 +103,7 @@ rule cannot be applied at all; only the page can settle it.**
 
 This is the same principle as the rule above it, stated as a limit: the index, the contents list
 and the reversal tool all narrow the search. None of them decides. The page decides.
+
+## The page is the authority; the contents list is a lead
+
+**القاعدة: الصفحة هي الحكم، وقائمة المحتويات دليل بنتبعها مش مصدر ننسخ منه** — تلات مرات طلعت غلط (ch4 نسيت البند 4-1-5-2، ch9 حطت ٩-٨ على ٩-١٧ والفوتر ٩-١٨، وch9 رقّمت الشدات والفرم ٩-١..٩-٤ والجسم بيطبع ٩-٥..٩-٥-٤)، فكل صف هنا لازم يكون مقروء من عنوانه على صفحته، وأي صف متسجل من الفهرس وحده يتحول لـ`UNREAD` لحد ما يتقرا.
