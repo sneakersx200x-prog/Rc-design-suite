@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/app_bottom_bar.dart';
-import 'package:astruct/design/home_deck.dart';
+import 'package:astruct/design/results_screen.dart';
 import 'package:astruct/design/project_data_screen.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 import 'package:astruct/inputs_screen.dart';
@@ -52,13 +52,13 @@ void main() {
     }
   });
 
-  testWidgets('the bar opens the modules page from a sheet', (t) async {
+  testWidgets('the bar opens the results page from a sheet', (t) async {
     await _pumpSheet(t);
     await t.tap(find.byKey(const ValueKey('bar-modules')));
     await t.pumpAndSettle();
-    // The modules door opens the deck's module grid, which is the modules page
-    // now: the page it opened before was a second list of the same modules.
-    expect(find.byType(HomeDeck), findsOneWidget);
+    // The slot that used to open the modules page opens the results page now:
+    // the user put النتائج there himself.
+    expect(find.byType(ResultsScreen), findsOneWidget);
   });
 
   testWidgets('Project Data is one tap away and is selected on its sheet', (

@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
 import '../l10n.dart';
-import 'home_deck.dart';
+import 'results_screen.dart';
 import 'project_data_screen.dart';
 import '../projects_screen.dart';
 import '../settings_screen.dart';
@@ -59,15 +59,13 @@ class AppBottomBar extends StatelessWidget {
                       ),
                       AppBottomBarItem(
                         key: const ValueKey('bar-modules'),
-                        icon: Icons.apps,
-                        label: tr('Modules'),
-                        active: current == 'modules',
-                        onTap: current == 'modules'
+                        icon: Icons.assessment_outlined,
+                        label: tr('Results'),
+                        active: current == 'results',
+                        onTap: current == 'results'
                             ? null
                             : () => Navigator.of(context).push(
-                                appRoute<void>(
-                                  (_) => const HomeDeck(barCurrent: 'modules'),
-                                ),
+                                appRoute<void>((_) => const ResultsScreen()),
                               ),
                       ),
                       AppBottomBarItem(
