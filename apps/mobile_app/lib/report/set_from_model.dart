@@ -1,3 +1,4 @@
+import '../levels.dart';
 import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
@@ -62,6 +63,11 @@ SetPdfReport setForModel(
   CoverInputs covers = const CoverInputs(),
   List<String> movedOn = const [],
   SlabSettings slab = const SlabSettings(),
+
+  /// The project's survey, from the levels module. Every element sheet prints
+  /// the level its own drawing sits at, computed from that datum, and says the
+  /// level is not entered when the project holds none.
+  Levels? levels,
 }) {
   final panels = <({String id, TwoWayDesign design})>[];
   for (final p in model.panels) {
@@ -197,6 +203,7 @@ SetPdfReport setForModel(
         page: (f, doc, first, total) => [
           for (var i = 0; i < panels.length; i++)
             SlabPdfReport(
+              levels: levels,
               lang: lang,
               projectName: projectName,
               revision: revision,
@@ -225,6 +232,7 @@ SetPdfReport setForModel(
         page: (f, doc, first, total) => [
           for (var i = 0; i < columns.design.groups.length; i++)
             ColumnPdfReport(
+              levels: levels,
               lang: lang,
               projectName: projectName,
               revision: revision,
@@ -345,6 +353,7 @@ SetPdfReport setForModel(
           // made the set emit fewer pages than its own footers promised, which
           // the set caught and refused.
           FootingPdfReport(
+            levels: levels,
             lang: lang,
             projectName: projectName,
             revision: revision,
@@ -356,6 +365,7 @@ SetPdfReport setForModel(
             isDemo: isDemo,
           ).page(f, doc, sheetNumber: first, sheetCount: total),
           FootingPdfReport(
+            levels: levels,
             lang: lang,
             projectName: projectName,
             revision: revision,

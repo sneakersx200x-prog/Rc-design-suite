@@ -6,6 +6,7 @@
 // cannot design is left out rather than drawn empty.
 
 import '../app_state.dart';
+import '../levels.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
 import '../column_convergence.dart';
@@ -214,9 +215,10 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
   final coverNote = covers.durabilityCoverMm > 0
       ? '${covers.durabilityCoverMm.toStringAsFixed(0)} mm'
       : 'not set in the project';
-  final levelNote = footings.config.foundingDepth == null
-      ? 'founding depth not entered in the project'
-      : '-${footings.config.foundingDepth!.toStringAsFixed(2)} m (founding depth)';
+  // The note a sheet prints when the project holds no level for it. It used to
+  // be the founding depth - a depth, not a level - and it printed as
+  // `LEVEL: -1.500 m`, which reads as a survey level the project never had.
+  const levelNote = 'level not entered';
   final concreteNote = footings.config.fcu == null
       ? 'fcu not entered in the project'
       : 'fcu ${footings.config.fcu!.toStringAsFixed(0)} N/mm2';
@@ -231,7 +233,12 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
               detail: StairsProject.shared.detail,
               model: model,
               projectName: name,
-              levelNote: 'typical floor',
+              // The stair's own level, from the survey: the ground floor it
+              // starts at. 'typical floor' was a word where the sheet prints a
+              // level, and it came from nowhere in the project.
+              levelNote: AppState.instance.levels.groundFloorM == null
+                  ? 'level not entered'
+                  : 'FFL ${levelText(AppState.instance.levels.groundFloorM)} m',
               cover: StairsProject.shared.cover,
               date: stamp,
               isDemo: isDemo,

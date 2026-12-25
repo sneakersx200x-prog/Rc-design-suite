@@ -948,6 +948,8 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
           coverNote: coverFor('column'),
           storey: floor,
           storeyNote: 'floor to floor ${model.storeyHeightM} m',
+          lowLevelM: levels?.storeyLevelM(floor - 1),
+          highLevelM: levels?.storeyLevelM(floor),
           revision: revision,
           date: date,
           isDemo: isDemo,
@@ -972,7 +974,10 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       sheet: beamDetailsSheet(
         model: model,
         projectName: projectName,
-        levelNote: '3.100 m',
+        // The beams sit with their soffit at the slab soffit, and that level
+        // comes from the survey. The literal 3.100 m printed here was a number
+        // with no source: the sheet said a level the project never held.
+        levelNote: topSoffit,
         coverNote: coverFor('beam'),
         revision: revision,
         date: date,
@@ -1588,6 +1593,12 @@ DxfDocument columnStoreySheet({
   required String coverNote,
   required int storey,
   required String storeyNote,
+
+  /// The level of this storey's floor and of the one below it, from the
+  /// survey. Null when the project holds no level, and the title then says so
+  /// instead of printing the storey height as if it were a level.
+  double? lowLevelM,
+  double? highLevelM,
   double fcu = 30,
   double fy = 400,
 
@@ -1611,8 +1622,8 @@ DxfDocument columnStoreySheet({
   final groups = columns.groups
       .where((g) => g.code.endsWith('-$band'))
       .toList();
-  final lowLevel = (storey - 1) * model.storeyHeightM;
-  final highLevel = storey * model.storeyHeightM;
+  final lowLevel = lowLevelM;
+  final highLevel = highLevelM;
 
   final rows = <BarRow>[];
   for (final g in groups) {
@@ -1649,8 +1660,7 @@ DxfDocument columnStoreySheet({
     number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
     title:
         'COLUMNS - FLOOR $storey '
-        '(levels ${lowLevel.toStringAsFixed(2)} to '
-        '${highLevel.toStringAsFixed(2)})',
+        '${lowLevel == null || highLevel == null ? '(level not entered)' : '(levels ${levelText(lowLevel, places: 2)} to ${levelText(highLevel, places: 2)})'}',
     scale: 100,
     // A2 for this sheet and no other: it carries an elevation and a section for
     // every column group on the floor, and at A3 the sections came out with text

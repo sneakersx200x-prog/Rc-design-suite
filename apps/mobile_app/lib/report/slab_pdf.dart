@@ -1,3 +1,4 @@
+import '../levels.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -23,6 +24,7 @@ class SlabPdfReport {
     required this.design,
     this.member = 'Two-way solid slab',
     this.isDemo = true,
+    this.levels,
   });
 
   final String lang;
@@ -31,6 +33,15 @@ class SlabPdfReport {
   final DateTime date;
   final SlabInputs inputs;
   final TwoWayDesign design;
+
+  /// The project's survey, from the levels module: the soffit of this slab is
+  /// a level off that datum, and the sheet prints it or says it is not entered.
+  final Levels? levels;
+
+  /// The level the slab's soffit sits at, from the survey.
+  String get _soffitLevel => levels?.soffitOfM(1) == null
+      ? 'level not entered'
+      : 'soffit ${levelText(levels!.soffitOfM(1))} m';
   final String member;
 
   /// True when the numbers are the app's own default model and not a project he
@@ -356,6 +367,7 @@ class SlabPdfReport {
   );
 
   pw.Widget _metaStrip(ReportFonts f) => ReportShell.metaStrip(f, lang, [
+    ('Level', _soffitLevel),
     ('Panel', printed()['strip.panel']!),
     ('L/S', design.ratio.toStringAsFixed(3)),
     ('Case', '${design.caseNumber}'),

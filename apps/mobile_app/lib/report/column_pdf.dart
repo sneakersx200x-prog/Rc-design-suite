@@ -1,3 +1,4 @@
+import '../levels.dart';
 import 'dart:math' as math;
 
 import 'package:pdf/pdf.dart';
@@ -27,6 +28,8 @@ class ColumnPdfReport {
     required this.config,
     required this.group,
     this.isDemo = true,
+    this.levels,
+    this.storey = 1,
   });
 
   final String lang;
@@ -36,6 +39,15 @@ class ColumnPdfReport {
   final ColumnsConfig config;
   final ColumnGroupResult group;
   final bool isDemo;
+
+  /// The project's survey, and the storey this group is built at: the sheet
+  /// prints that floor's level from the datum, or says it is not entered.
+  final Levels? levels;
+  final int storey;
+
+  String get _storeyLevel => levels?.storeyLevelM(storey) == null
+      ? 'level not entered'
+      : 'FFL ${levelText(levels!.storeyLevelM(storey))} m';
 
   /// The strings that state a cover, a bar or the section, in one place.
   Map<String, String> printed() => {
@@ -127,6 +139,7 @@ class ColumnPdfReport {
       isDemo: isDemo,
       documentTitle: 'Column ${g.code}',
       meta: [
+        ('Level', _storeyLevel),
         ('Section', printed()['strip.section']!),
         ('Type', _typeEn(g.type)),
         ('Group', '${g.group}'),

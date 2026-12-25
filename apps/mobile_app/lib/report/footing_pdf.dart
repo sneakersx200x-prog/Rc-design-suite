@@ -10,6 +10,7 @@
 // English only, the rule every sheet in this set follows: the pdf writer neither
 // shapes nor reorders Arabic.
 
+import '../levels.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../seismic_note_text.dart';
@@ -29,6 +30,7 @@ class FootingPdfReport {
     required this.date,
     required this.design,
     required this.isDemo,
+    this.levels,
   });
 
   final String lang;
@@ -40,6 +42,17 @@ class FootingPdfReport {
   final FootingsDesign design;
 
   final bool isDemo;
+
+  /// The project's survey, from the levels module. The sheet prints the level
+  /// its footings sit at, from that datum, and says the level is not entered
+  /// when the project holds none: a level computed from a storey height is a
+  /// storey height, not a level.
+  final Levels? levels;
+
+  /// One level line, from the survey.
+  String get _bottomOfFootingLevel => levels?.bottomOfFootingM == null
+      ? 'level not entered'
+      : 'bottom of footing ${levelText(levels!.bottomOfFootingM)} m';
 
   static String _f(double v, int places) => v.toStringAsFixed(places);
 
@@ -129,6 +142,7 @@ class FootingPdfReport {
       documentTitle: 'Foundation sheet',
       meta: [
         ('Footings', '${results.length}'),
+        ('Level', _bottomOfFootingLevel),
         ('Load', 'each column ground group, named on its row'),
         (
           'Soil',

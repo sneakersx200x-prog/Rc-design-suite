@@ -43,6 +43,10 @@ SetPdfReport appSet({DateTime? date}) {
     // than a missing sheet.
     punching: projectPunching(),
     slab: slabSettingsFromAppState(),
+    // The survey the project holds: every element sheet prints its level from
+    // this datum, and a project with no survey prints "level not entered"
+    // rather than a number computed off a storey height.
+    levels: AppState.instance.levels,
   );
 }
 
