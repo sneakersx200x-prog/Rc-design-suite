@@ -394,24 +394,36 @@ class SheetTopBar extends StatelessWidget {
               // thumb target wants: this bar is one row of a sheet, and every
               // pixel an empty margin takes is a pixel the screen's name loses.
               if (actions != null)
-                IconButtonTheme(
-                  data: IconButtonThemeData(
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(34, 34),
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      iconSize: 18,
-                      // An action reads as an action. At the default onSurface
-                      // variant these two sat at a third of the title's contrast
-                      // and read as disabled buttons rather than exports.
-                      foregroundColor: context.palette.ink.withValues(
-                        alpha: 0.82,
+                // The actions scale down rather than run off the bar: the
+                // sheet's three controls plus a screen's own two put four icons
+                // and a chip on a 360 dp row, and the row overflowed. A bar that
+                // keeps every door and shrinks it a few percent is better than
+                // a bar that loses one.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(34, 34),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          iconSize: 18,
+                          // An action reads as an action. At the default
+                          // onSurface variant these two sat at a third of the
+                          // title's contrast and read as disabled buttons
+                          // rather than exports.
+                          foregroundColor: context.palette.ink.withValues(
+                            alpha: 0.82,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: actions!,
                       ),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions!,
                   ),
                 ),
               // The drawer's button sits beside the chip, not beside the name:
@@ -1455,127 +1467,150 @@ class _UnsetInputsState extends State<_UnsetInputs> {
 
 /// The three controls every sheet carries, in one place.
 ///
-/// They used to exist only on the dashboard, where they were added beside that
-/// screen's own actions. Putting them in the sheet header instead means a
-/// screen cannot be written without them, and the language, the theme and the
-/// bell behave the same wherever the reader is.
+/// Copied from the dashboard's own bar (the deck's phone bar): the language
+/// pill, the theme toggle and the bell that counts what needs attention. They
+/// were written for that one screen and passed in its own `actions`; they live
+/// in the chrome now, so every sheet draws the same three at the same sizes and
+/// no screen repeats them. The count is passed in - zero on a screen with
+/// nothing to count, and the bell then draws no number.
 class SheetBarActions extends StatelessWidget {
   const SheetBarActions({super.key, this.attention = 0});
 
-  /// How many things want the reader's attention. Zero draws no count, which
-  /// is what a screen with no checks to read passes.
+  /// How many things want the reader's attention: a failing check, a project
+  /// line with no value. Zero draws no badge and the sheet says so.
   final int attention;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    Widget action(Widget child) => Padding(
+      padding: const EdgeInsetsDirectional.only(start: 2),
+      child: child,
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _BarButton(
-          key: const ValueKey('bar-language'),
-          label: isArabic ? 'EN' : 'ع',
-          hint: tr('Language'),
-          onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
-        ),
-        _BarButton(
-          key: const ValueKey('bar-theme'),
-          icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-          hint: tr('Theme'),
-          onTap: () => AppState.instance.setThemeMode(dark ? 'light' : 'dark'),
-        ),
-        _BarButton(
-          key: const ValueKey('bar-bell'),
-          icon: Icons.notifications_none,
-          hint: tr('What needs attention'),
-          badge: attention,
-          onTap: () => showModalBottomSheet<void>(
-            context: context,
-            backgroundColor: p.card,
-            builder: (_) => SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                child: Text(
-                  attention == 0
-                      ? tr('Nothing needs attention.')
-                      : trf('{0} things need attention.', ['$attention']),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 13,
-                    height: 1.4,
-                    color: p.ink,
-                  ),
+        action(
+          GestureDetector(
+            onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Text(
+                isArabic ? 'EN' : 'عربي',
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ),
         ),
+        action(
+          IconButton(
+            onPressed: () => AppState.instance.setThemeMode(
+              AppState.instance.themeMode == 'dark' ? 'light' : 'dark',
+            ),
+            icon: Icon(
+              AppState.instance.themeMode == 'dark'
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+              size: 18,
+              color: p.ink,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            tooltip: tr('Theme'),
+          ),
+        ),
+        action(
+          IconButton(
+            onPressed: () => _attention(context),
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(Icons.notifications_none_rounded, size: 18, color: p.ink),
+                if (attention > 0)
+                  Positioned(
+                    right: -3,
+                    top: -3,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      constraints: const BoxConstraints(minWidth: 13),
+                      decoration: BoxDecoration(
+                        color: p.review,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$attention',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.4,
+                          color: p.ground,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            tooltip: tr('Needs attention'),
+          ),
+        ),
       ],
     );
   }
-}
 
-class _BarButton extends StatelessWidget {
-  const _BarButton({
-    required super.key,
-    this.label,
-    this.icon,
-    this.badge = 0,
-    required this.hint,
-    required this.onTap,
-  });
-
-  final String? label;
-  final IconData? icon;
-  final int badge;
-  final String hint;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Tooltip(
-      message: hint,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (label != null)
-                Text(
-                  label!,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                    color: p.muted,
-                  ),
-                ),
-              if (icon != null) Icon(icon, size: 18, color: p.muted),
-              if (badge > 0)
-                Padding(
-                  padding: const EdgeInsets.only(left: 2),
-                  child: Text(
-                    '$badge',
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: p.fail,
-                    ),
-                  ),
-                ),
-            ],
+  void _attention(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        final p = context.palette;
+        return AlertDialog(
+          backgroundColor: p.card,
+          title: Text(
+            tr('Needs attention'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: p.ink,
+            ),
           ),
-        ),
-      ),
+          content: Text(
+            attention == 0
+                ? tr('nothing on this screen needs attention')
+                : trf('{0} checks over their limit', ['$attention']),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12,
+              height: 1.4,
+              color: p.muted,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(tr('Close')),
+            ),
+          ],
+        );
+      },
     );
   }
 }
