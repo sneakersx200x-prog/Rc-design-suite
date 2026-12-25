@@ -103,6 +103,10 @@ void main() {
       );
     }
     // ignore: avoid_print
+    // The measurement is done: let go of the last screen and of anything it
+    // scheduled, so the run ends clean instead of failing on a pending timer.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 30));
     _say('end');
   }, timeout: const Timeout(Duration(minutes: 20)));
 }
