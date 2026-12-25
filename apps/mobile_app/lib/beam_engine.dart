@@ -250,7 +250,11 @@ class BeamResult {
   /// held, and [bearingLine] says so.
   final BearingAtSupport? bearing;
 
-  bool get shearOk => q <= qcu;
+  /// A section fails in shear only over q_umax, Eq [4-27]: that is where no
+  /// spacing exists to design. Concrete that cannot carry the shear alone is a
+  /// beam with stirrups, which is the false failure the verification tab was
+  /// printing, waiting here for the first caller to show it on a screen.
+  bool get shearOk => q <= qUmax;
   bool get sectionOk => q <= qUmax;
   bool get flexureOk => muLimTop > 0;
   bool get lateralOk => lateral?.ok ?? false;
@@ -1145,7 +1149,10 @@ BeamResult designBeam({
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
     q,
     qcu,
-    q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
+    q <= qcu
+        ? 'q_u ≤ q_cu (Eq 4-29): the concrete alone carries the shear'
+        : 'q_u > q_cu (Eq 4-29): the concrete is cracked, and the stirrups '
+              'carry the excess, q_su = q_u − q_cu (Eq 4-33)',
     torsionKnm > 0
         ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
               '${torsion.reason}'
