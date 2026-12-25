@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile_app/ribbed_cantilever.dart';
+import 'package:astruct/ribbed_cantilever.dart';
 
 RibbedCantileverDesign? design({
   double spanM = 2.0,

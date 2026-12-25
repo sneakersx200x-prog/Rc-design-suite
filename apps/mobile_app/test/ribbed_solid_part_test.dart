@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile_app/ribbed_solid_part.dart';
+import 'package:astruct/ribbed_solid_part.dart';
 
 void main() {
   group('table (4-4) p.4-6', () {
