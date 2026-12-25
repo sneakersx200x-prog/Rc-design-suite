@@ -4,6 +4,8 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'panelled_beams.dart';
 
 // ---- panelled beams (الكمرات المتقاطعة) -------------------------------------
@@ -183,10 +185,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
       stateColor: _unset.isNotEmpty || refused || invalid
           ? context.palette.review
           : context.palette.pass,
-      tabs: const ['DESIGN', 'INPUTS'],
+      tabs: const ['DESIGN', 'INPUTS', 'CHECKS AND TESTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: _tab == 0 ? _designTab(b1, b2, invalid) : _inputsTab(),
+      children: _tab == 0
+          ? _designTab(b1, b2, invalid)
+          : (_tab == 1
+                ? _inputsTab()
+                : [VerificationTab(sheet: panelledVerification(b1, b2))]),
     );
   }
 

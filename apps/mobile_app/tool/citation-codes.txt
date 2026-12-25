@@ -139,3 +139,12 @@ lib/waffle_guide.dart 203 ^[2346]-
 # Before adding a number one level below a printed clause, read
 # docs/citation-shape.md: chapter 6 prints rules as numbered items under a
 # clause, and <clause>-<item> is not a printed number.
+
+
+# The verification tab: every row it carries is ECP 203, design chapters and
+# chapter 8's quality control. The element rows cite design clauses; the site
+# rows cite chapter 8 only, and no row is carried from ECP 201.
+lib/verification/verification_check.dart 203 ^
+lib/verification/element_checks.dart 203 ^
+lib/verification/site_tests.dart 203 ^
+lib/verification/verification_tab.dart 203 ^

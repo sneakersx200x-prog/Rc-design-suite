@@ -19,6 +19,8 @@ import 'design/bar_layer.dart';
 import 'design/combined_footing_drawing.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'number_input.dart';
 import 'seismic_note.dart';
 import 'report/combined_footing_pdf.dart';
@@ -137,7 +139,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       subtitle: 'OWN DESIGN',
       stateWord: _word,
       stateColor: _tone,
-      tabs: const ['DESIGN', 'INPUTS'],
+      tabs: const ['DESIGN', 'INPUTS', 'CHECKS AND TESTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -172,7 +174,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       children: [
         UsageGuideRow(guide: combinedFootingGuide),
         const SizedBox(height: 8),
-        ...(_tab == 0 ? (_noInputs ? [_refusal()] : _design()) : _inputs()),
+        ...(_tab == 0
+            ? (_noInputs ? [_refusal()] : _design())
+            : (_tab == 1 || _noInputs
+                  ? _inputs()
+                  : [VerificationTab(sheet: combinedFootingVerification(d))])),
       ],
     );
   }

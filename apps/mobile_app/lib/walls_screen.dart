@@ -16,6 +16,8 @@ import 'family_verdict.dart';
 import 'design/element_status.dart';
 import 'design/wall_drawings.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'source_ref.dart';
 import 'wall_engine.dart';
 import 'wall_editor.dart';
@@ -224,7 +226,7 @@ class _WallsScreenState extends State<WallsScreen> {
       subtitle: 'WALLS / ECP 203-2025',
       stateWord: ElementStatus.fromFamily(family).label(),
       stateColor: ElementStatus.fromFamily(family).colour(context),
-      tabs: const ['WALLS', 'DETAIL'],
+      tabs: const ['WALLS', 'DETAIL', 'CHECKS AND TESTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -245,7 +247,11 @@ class _WallsScreenState extends State<WallsScreen> {
             ),
           ),
       ],
-      children: _tab == 0 ? _list() : _detail(),
+      children: _tab == 0
+          ? _list()
+          : (_tab == 1 || _rows.isEmpty
+                ? _detail()
+                : [VerificationTab(sheet: wallVerification(_rows[_selected]))]),
     );
   }
 

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 
 import 'app_route.dart';
 import 'guide_steps.dart';
@@ -110,7 +112,7 @@ class _FootingScreenState extends State<FootingScreen> {
       subtitle: 'FOOTINGS / ISOLATED',
       stateWord: ElementStatus.fromFamily(family).label(),
       stateColor: ElementStatus.fromFamily(family).colour(context),
-      tabs: const ['FOOTINGS', 'DETAIL', 'INPUTS'],
+      tabs: const ['FOOTINGS', 'DETAIL', 'INPUTS', 'CHECKS AND TESTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -166,7 +168,9 @@ class _FootingScreenState extends State<FootingScreen> {
       // the depth, the steel and the pressure all come from a thickness nobody
       // entered. The inputs tab stays reachable, so the field that clears it is
       // one tap away and the screen is not a dead end.
-      children: _tab == 2
+      children: _tab == 3 && design.refusal == null && design.results.isNotEmpty
+          ? [VerificationTab(sheet: footingVerification(_row))]
+          : _tab == 2
           ? _inputs()
           : (design.refusal != null ||
                     haunchFromAppState().singleFootingMm == null
