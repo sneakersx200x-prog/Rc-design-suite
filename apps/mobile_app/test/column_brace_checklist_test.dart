@@ -20,9 +20,9 @@ void main() {
     final text = none.braceChecklist.map((c) => c.clause).join(' | ');
     // The wall precondition and the four conditions, in the clause's own words.
     expect(text, contains('حوائط خرسانية مستمرة بكامل ارتفاع المبنى'));
-    expect(text, contains('توزيع متماثل تقريباً في المسقط'));
+    expect(text, contains('توزيع متماثل تقريبا في المسقط'));
     expect(text, contains('لا فتحات كبيرة تؤثر على تشكلات القص'));
-    expect(text, contains('لا تغيّر فجائي في الجساءة على الارتفاع'));
+    expect(text, contains('لا تغير فجائي في الجساءة على الارتفاع'));
     expect(text, contains('انتظام الأحمال على كامل الارتفاع'));
     expect(none.braceUnconfirmed, hasLength(5));
   });
