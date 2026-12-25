@@ -100,6 +100,19 @@ void main() {
     );
   });
 
+  testWidgets('panelled guide in Arabic', (t) async {
+    AppState.instance.setLanguage('ar');
+    t.view.physicalSize = const Size(360, 900);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_frame(guideForModule('panelled')!.screen()));
+    await t.pump(const Duration(milliseconds: 400));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/guide_panelled_ar.png'),
+    );
+  });
+
   testWidgets('loads usage guide', (t) async {
     t.view.physicalSize = const Size(360, 900);
     t.view.devicePixelRatio = 1.0;

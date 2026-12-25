@@ -849,6 +849,19 @@ class _FoldableNote extends StatefulWidget {
   State<_FoldableNote> createState() => _FoldableNoteState();
 }
 
+
+/// The text as far as the fold shows it, cut back to the last whole word.
+String _upToWholeWord(String text, TextPainter painter, double width) {
+  final at = painter
+      .getPositionForOffset(Offset(width, painter.height - 1))
+      .offset
+      .clamp(0, text.length);
+  if (at >= text.length) return text;
+  final space = text.lastIndexOf(' ', at);
+  final cut = space > 0 ? space : at;
+  return '${text.substring(0, cut).trimRight()}…';
+}
+
 class _FoldableNoteState extends State<_FoldableNote> {
   bool _open = false;
 
@@ -868,9 +881,14 @@ class _FoldableNoteState extends State<_FoldableNote> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             guideText(
-              widget.text,
+              _open || !overflows
+                  ? widget.text
+                  // The fold stops at a whole word. Clipping at the glyph cut
+                  // the sentence inside an identifier - "panelled_bea..." - and
+                  // a name with no end reads as a broken string rather than as
+                  // a paragraph with more behind it.
+                  : _upToWholeWord(widget.text, painter, constraints.maxWidth),
               widget.style,
-              maxLines: _open || !overflows ? null : 4,
             ),
             if (overflows)
               GestureDetector(
