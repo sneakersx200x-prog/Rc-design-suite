@@ -226,7 +226,9 @@ class ShopSheet {
   /// the foot. The notes are numbered downward from its top.
   double get notesW => 76.0 * scale;
   double get titleW => 180.0 * scale;
-  double get titleH => 40.0 * scale;
+  // 50 mm, not 40: five bands of two lines each, and a band that holds a label
+  // over its value needs 10 mm for two 2.5 mm capitals and the air between them.
+  double get titleH => 50.0 * scale;
 
   /// The strip at the foot that carries the notes, the level and the title
   /// block, mm. It grows with the notes it has to hold: a note that runs into
@@ -268,7 +270,7 @@ class ShopSheet {
     // multiple of the text size breaks the next time a row height changes.
     // +1 row: the total sits under the last mark, and a strip measured without
     // it leaves the total line below the sheet's bottom margin.
-    final needed = smallMm * 5.4 + (perBlock + 1) * rowH;
+    final needed = smallMm * 6.6 + (perBlock + 1) * rowH;
     final cap = h * (notToScale ? 0.78 : 0.30);
     return needed > cap ? cap : needed;
   }
@@ -433,7 +435,7 @@ class ShopSheet {
       final to = math.min(bars.length, from + perBlock);
       if (from >= to) break;
       final bx = x0 + b * blockW;
-      var y = top - smallMm * 3.9;
+      var y = top - smallMm * 4.6;
 
       // The numbers are right-aligned under their headings and the mark is
       // left, so a column of figures reads as a column and not as a ragged
@@ -461,7 +463,7 @@ class ShopSheet {
           doc.text(
             ar,
             x: bx + blockW * at,
-            y: y + smallMm * 1.15,
+            y: y + smallMm * 1.7,
             heightMm: smallMm,
             layer: DxfLayers.text,
             align: right ? DxfAlign.right : DxfAlign.left,
@@ -790,7 +792,7 @@ void drawTitleBlock(
     doc.text(
       value,
       x: cx + t * 0.6,
-      y: top - bandH + t * 0.45,
+      y: top - bandH + t * 1.1,
       heightMm: size ?? t,
       layer: DxfLayers.title,
     );

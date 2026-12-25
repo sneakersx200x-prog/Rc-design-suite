@@ -1820,9 +1820,12 @@ DxfDocument columnStoreySheet({
     ) {
       final smallest = d.smallestText;
       if (smallest <= 0 || fit <= 0) break;
+      // Capped at 2.5: the loop scales every word up to the floor, and a
+      // drawing whose smallest word is a 0.5 mm dimension number then prints
+      // its 2.5 mm notes at 12 mm.
       wordScale = (wordScale * sheet.smallMm * 1.004 / printed).clamp(
         0.05,
-        12.0,
+        2.5,
       );
       d = viewOf(g, part, wordScale);
       fit = fitOf(d);
@@ -1904,7 +1907,7 @@ DxfDocument columnStoreySheet({
       'phi ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
       '${g.stirrupMidMm.toStringAsFixed(0)} between (middle)',
       x: groupX,
-      y: groupY + sheet.smallMm * 1.3,
+      y: groupY + sheet.smallMm * 2.2,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );

@@ -643,6 +643,7 @@ class ColumnDxf {
       DxfPoint(coverAt.x + 6, coverAt.y + 22),
       layer: DxfLayers.dims,
     );
+    if (barCallouts)
     doc.text(
       'COVER ${drawing.coverPrinted}',
       x: shoulder.x + 160,
