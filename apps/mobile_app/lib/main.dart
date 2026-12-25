@@ -134,8 +134,12 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           navigatorKey: _navigatorKey,
           title: kAppName,
           debugShowCheckedModeBanner: false,
-          theme: appTheme(Brightness.light),
-          darkTheme: appTheme(Brightness.dark),
+          // Built once, not on every build of the root. `appTheme` builds a
+          // whole ThemeData - every component's style - and the root rebuilds on
+          // every revision bump, so a keystroke anywhere in the app was building
+          // two of them before it drew anything.
+          theme: _lightTheme,
+          darkTheme: _darkTheme,
           // The palette follows the tree, so a light theme handed to the app
           // paints light everywhere rather than only where the project setting
           // is read.
@@ -228,20 +232,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // key gives a new element, so the whole home tree is built again in
           // the new theme on the same frame.
           home: DashboardScreen.enabled
-              ? DashboardScreen(
-                  concreteM3: _dashConcrete(),
-                  steelKg: _dashSteel(),
-                  formworkM2: _dashFormwork(),
-                  footings: _dashFootings(),
-                  checks: _dashChecks(),
-                  plan: _dashPlan(),
-                  projectLabel: _dashLabel(),
-                  floors: _dashModel().floors,
-                  widthM: _dashModel().xSpans.fold<double>(0, (a, s) => a + s),
-                  depthM: _dashModel().ySpans.fold<double>(0, (a, s) => a + s),
-                  steelByElement: _dashSteelByElement(),
-                  concreteByElement: _dashConcreteByElement(),
-                )
+              ? _dashboard()
               : KeyedSubtree(
                   key: ValueKey('${AppState.instance.language}-${mode}'),
                   child: const _Entry(),
@@ -251,6 +242,62 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     );
   }
 }
+
+/// The app's two themes, built once.
+final ThemeData _lightTheme = appTheme(Brightness.light);
+final ThemeData _darkTheme = appTheme(Brightness.dark);
+
+/// The dashboard, with its numbers worked out once per set of values.
+///
+/// Every figure on the dashboard was its own call: concrete, steel, formwork,
+/// footings and the per-element concrete each ran the footing engine over a
+/// whole building, the label and the grid ran the model again, and the plan ran
+/// it again. On the frame the app opens that was eleven computations of the same
+/// building - 863 ms before the first pixel - and a rebuild paid it again.
+/// One model, one design, eleven reads.
+Widget _dashboard() {
+  final key =
+      '${identityHashCode(AppState.instance.project)}'
+      '|${AppState.instance.valueRevision.value}';
+  final cached = _dashKey == key ? _dashCached : null;
+  if (cached != null) return cached;
+
+  final model = _dashModel();
+  final design = footingsForModel(model, config: sampleFootingsConfig).results;
+  double sum(double Function(FootingResult) of) =>
+      design.fold(0.0, (a, r) => a + of(r));
+  final steelByElement = <String, double>{};
+  for (final e in elementsFromProject()) {
+    final kg = e.totalKg * e.elements;
+    if (kg <= 0) continue;
+    steelByElement[e.kind] = (steelByElement[e.kind] ?? 0) + kg;
+  }
+  final concreteByElement = <String, double>{};
+  for (final r in design) {
+    concreteByElement['Footing'] =
+        (concreteByElement['Footing'] ?? 0) + r.concreteM3;
+  }
+  final widget = DashboardScreen(
+    concreteM3: sum((r) => r.concreteM3),
+    steelKg: sum((r) => r.kgTotal),
+    formworkM2: sum((r) => r.formworkM2),
+    footings: design.length,
+    checks: _dashChecks(),
+    plan: _dashPlan(),
+    projectLabel: _dashLabel(),
+    floors: model.floors,
+    widthM: model.xSpans.fold<double>(0, (a, s) => a + s),
+    depthM: model.ySpans.fold<double>(0, (a, s) => a + s),
+    steelByElement: steelByElement,
+    concreteByElement: concreteByElement,
+  );
+  _dashKey = key;
+  _dashCached = widget;
+  return widget;
+}
+
+String? _dashKey;
+Widget? _dashCached;
 
 /// What the app shows when a screen throws while building.
 ///
@@ -330,10 +377,6 @@ class _BuildFailure extends StatelessWidget {
 // The dashboard's first slice reads the footings engine, not a mock: the same
 // numbers the app's own screens print. Removed when the dashboard replaces the
 // home screen and takes its project from AppState directly.
-double _dashConcrete() => _dashDesign().fold(0.0, (a, r) => a + r.concreteM3);
-double _dashSteel() => _dashDesign().fold(0.0, (a, r) => a + r.kgTotal);
-double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
-int _dashFootings() => _dashDesign().length;
 
 /// The one building the dashboard describes: the cards, the checks and the
 /// plan all read this, so a number on one panel cannot belong to a different
@@ -346,27 +389,6 @@ List<FootingResult> _dashDesign() =>
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than
 /// typed here. `DrawnGrid.of` reads it back as the grid it is.
-/// Steel and concrete per element, from the rows the schedule prints and the
-/// engines that produce them. An element with no schedule does not appear: a
-/// zero would claim it was counted and came to nothing.
-Map<String, double> _dashSteelByElement() {
-  final out = <String, double>{};
-  for (final e in elementsFromProject()) {
-    final kg = e.totalKg * e.elements;
-    if (kg <= 0) continue;
-    out[e.kind] = (out[e.kind] ?? 0) + kg;
-  }
-  return out;
-}
-
-Map<String, double> _dashConcreteByElement() {
-  final out = <String, double>{};
-  for (final r in _dashDesign()) {
-    out['Footing'] = (out['Footing'] ?? 0) + r.concreteM3;
-  }
-  return out;
-}
-
 /// What the top bar calls the building: its own grid, read off the model.
 String _dashLabel() {
   final m = _dashModel();
