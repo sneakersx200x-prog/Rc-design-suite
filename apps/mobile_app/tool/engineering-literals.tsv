@@ -603,3 +603,4 @@ wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
 design/results_screen.dart	10	1	code: the deck palette switches to its teal at the tenth ring segment, the deck's own legend break
 design/results_screen.dart	0.0	1	code: an empty bar draws no fill, which is a zero-length rect and not a number read off the building
+materials/quantity_board.dart	0.0	1	input:builtAreaM2
