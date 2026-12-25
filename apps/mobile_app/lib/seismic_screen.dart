@@ -424,7 +424,13 @@ class _SeismicScreenState extends State<SeismicScreen> {
               id: 'notes',
               name: tr('ASSUMPTIONS ON THE RECORD'),
               trailing: '${report.notes.length}',
-              children: [for (final n in report.notes) _Note(text: n)],
+              children: [
+                // The engine writes English and the dictionary beside it
+                // carries the Arabic: a note the dictionary knows is printed in
+                // the screen's language, and a note already in Arabic comes
+                // back unchanged.
+                for (final n in report.notes) _Note(text: tr(n)),
+              ],
             ),
           ],
         ],

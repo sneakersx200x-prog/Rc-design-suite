@@ -17,6 +17,14 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).':
+      'الجدول (8-2-ب) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
+  'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.':
+      'a_g المكتوبة هي اللي بتحكم، والجدول (8-2-أ) ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
+  'The a_g typed matches table (8-2-a) p.116 for this governorate.':
+      'a_g المكتوبة مطابقة لجدول (8-2-أ) ص.116 للمحافظة دي.',
+  'Table (8-2-b) p.119 prints more than one zone for this governorate, and the engine takes the governing (higher) of the named zones, which is what clause 8-4-1-4 p.117 asks: design on the maximum design ground acceleration. If the site is in the lower zone, type its a_g from the map and it governs.':
+      'الجدول (8-2-ب) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخد الحاكم — الأعلى — من المناطق المذكورة، وده اللي بيطلبه البند 8-4-1-4 ص.117 (التصميم على القيمة القصوى للعجلة الأرضية التصميمية). ولو الموقع في المنطقة الأقل، اكتب a_g بتاعته من الخريطة وهي اللي تحكم.',
   'Joint {0}: {1} kN in tension': 'العقدة {0}: {1} kN شد',
   'Support {0}: {1} kNm': 'الركيزة {0}: {1} kNm',
   'Restore the symmetric beam': 'رجّع الكمرة المتماثلة',

@@ -10,6 +10,8 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/report/doc_l10n.dart';
+
 import 'package:astruct/seismic_engine.dart';
 import 'package:astruct/seismic_zones.dart';
 
@@ -717,7 +719,15 @@ void main() {
       final r = SeismicActions.run(cairo(place: 'الجيزة', agG: 0.125));
       expect(r.status, SeismicStatus.computed);
       expect(r.values!.agG, closeTo(0.125, 1e-9));
-      expect(r.notes.join(' '), contains('الخريطة'));
+      // The engine writes the sentence in English and the Arabic sits beside it
+      // in the dictionary; the screen prints whichever the reader asked for, so
+      // the Arabic reader still reads «الخريطة».
+      final sentence = r.notes.firstWhere(
+        (n) => n.contains('typed from the map'),
+        orElse: () => '',
+      );
+      expect(sentence, isNotEmpty, reason: r.notes.join('\n'));
+      expect(docArabicOf(sentence), contains('الخريطة'));
     });
 
     test('a one-zone place uses the typed a_g and says the table disagrees', () {
@@ -728,7 +738,12 @@ void main() {
       final r = SeismicActions.run(cairo(place: 'القاهرة', agG: 0.30));
       expect(r.values!.agG, closeTo(0.30, 1e-9));
       expect(r.notes.join(' '), isNot(contains('3،2')));
-      expect(r.notes.join(' '), contains('a_g المكتوبة'));
+      final sentence = r.notes.firstWhere(
+        (n) => n.contains('prints a different value'),
+        orElse: () => '',
+      );
+      expect(sentence, isNotEmpty, reason: r.notes.join('\n'));
+      expect(docArabicOf(sentence), contains('a_g المكتوبة'));
     });
   });
 }
