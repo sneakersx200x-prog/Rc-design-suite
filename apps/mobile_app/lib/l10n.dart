@@ -2437,6 +2437,8 @@ const Map<String, String> _ar = {
   'Influence lines': 'خطوط التأثير',
   'Influence': 'خطوط التأثير',
   'Wind': 'الرياح',
+  'Search': 'بحث',
+  'wind': 'رياح',
   'Load chain': 'سلسلة الحمل',
   'Aggregate': 'الركام',
   'Levels': 'المناسيب',
