@@ -404,24 +404,35 @@ class SheetTopBar extends StatelessWidget {
               // thumb target wants: this bar is one row of a sheet, and every
               // pixel an empty margin takes is a pixel the screen's name loses.
               if (actions != null)
-                IconButtonTheme(
-                  data: IconButtonThemeData(
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(34, 34),
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      iconSize: 18,
-                      // An action reads as an action. At the default onSurface
-                      // variant these two sat at a third of the title's contrast
-                      // and read as disabled buttons rather than exports.
-                      foregroundColor: context.palette.ink.withValues(
-                        alpha: 0.82,
+                // The actions scale down rather than run off the bar: with the
+                // assistant and the flag in the chrome, a screen that passes two
+                // of its own put four icons and a chip on a 360 dp row and the
+                // row overflowed by 29 px. A bar that keeps every door and
+                // shrinks it a few percent is better than a bar that loses one.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(34, 34),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          iconSize: 18,
+                          // An action reads as an action. At the default onSurface
+                          // variant these two sat at a third of the title's contrast
+                          // and read as disabled buttons rather than exports.
+                          foregroundColor: context.palette.ink.withValues(
+                            alpha: 0.82,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: actions!,
                       ),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions!,
                   ),
                 ),
               // The drawer's button sits beside the chip, not beside the name:

@@ -951,9 +951,9 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           'وk_j هنا مقروء لوصلة محصورة، فالناتج مراجعة مش تمرير.';
     }
     if (!d.continuity.coverOk) {
-      return 'الغطا ${d.input.coverMm.toStringAsFixed(0)} مم أصغر من 2φ = '
+      return 'الغطاء ${d.input.coverMm.toStringAsFixed(0)} مم أصغر من 2φ = '
           '${(2 * d.input.topBarMm).toStringAsFixed(0)} مم (بند 4-2-5-4-1). '
-          'زوّد الغطا أو قلّل قطر السيخ.';
+          'زوّد الغطاء أو قلّل قطر السيخ.';
     }
     if (!d.continuity.supportEndOk) {
       return 'نهاية سيخ الكمرة على ${d.continuity.supportEndMm.toStringAsFixed(0)} مم '
