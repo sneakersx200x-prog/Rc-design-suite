@@ -75,7 +75,7 @@ void main() {
     // The module list is the app's own catalogue, and the drawer reaches it.
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    expect(find.text('DESIGN'), findsOneWidget);
+    expect(find.text('MODULES'), findsOneWidget);
     expect(find.text('Beams'), findsOneWidget);
     expect(find.text('Reports'), findsWidgets);
   });

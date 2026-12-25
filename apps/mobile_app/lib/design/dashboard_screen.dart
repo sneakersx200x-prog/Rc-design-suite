@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
+
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
@@ -7,6 +9,7 @@ import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
 import 'module_drawer.dart';
 import 'module_nav.dart';
+import 'modules_page.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
 
@@ -219,6 +222,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         setState(() => _panelOpen = false);
         Navigator.of(context).push(appRoute<void>(open));
       },
+      onOpenModules: () {
+        setState(() => _panelOpen = false);
+        Navigator.of(context).push(appRoute<void>((_) => const ModulesPage()));
+      },
     );
     return Scaffold(
       backgroundColor: p.ground,
@@ -304,7 +311,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       bottomNavigationBar: _BottomNav(
-        onModules: () => setState(() => _panelOpen = true),
+        onModules: () {
+          setState(() => _panelOpen = false);
+          Navigator.of(context).push(
+            appRoute<void>((_) => const ModulesPage()),
+          );
+        },
       ),
     );
   }
@@ -442,7 +454,11 @@ class _Chip extends StatelessWidget {
 }
 
 /// The five tabs the direction carries, 62 tall. Every tab opens a screen the
-/// app already has; the module panel stays one tap away behind its own button.
+/// app already has.
+///
+/// The first tab is the modules page, not the drawer: the drawer is the list
+/// for moving, the page is the one that says what each module is. The drawer
+/// keeps its own button in the top bar, so neither replaces the other.
 class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.onModules});
 
@@ -461,7 +477,7 @@ class _BottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final items = <(IconData, String, VoidCallback?)>[
-      (Icons.dashboard_outlined, 'Dashboard', null),
+      (Icons.apps, 'Modules', onModules),
       (Icons.assignment_outlined, 'Inputs', () => _open(context, 'load-chain')),
       (Icons.straighten, 'Design', () => _open(context, 'beams')),
       (Icons.grid_on, 'Quantities', () => _open(context, 'schedules')),
@@ -491,9 +507,10 @@ class _BottomNav extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        word,
+                        tr(word),
                         style: TextStyle(
                           fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
                           color: tap == null ? p.ink : p.muted,
