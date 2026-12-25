@@ -60,7 +60,7 @@ class AppBottomBar extends StatelessWidget {
                       AppBottomBarItem(
                         key: const ValueKey('bar-modules'),
                         icon: Icons.assessment_outlined,
-                        label: tr('Results'),
+                        label: isArabic ? 'النتائج' : 'Results',
                         active: current == 'results',
                         onTap: current == 'results'
                             ? null
