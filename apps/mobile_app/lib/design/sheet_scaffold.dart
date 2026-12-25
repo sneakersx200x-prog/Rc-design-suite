@@ -293,14 +293,6 @@ class _SheetChromeState extends State<_SheetChrome> {
 }
 
 class SheetTopBar extends StatelessWidget {
-  /// The widest the state chip is allowed to draw, padding included. Measured
-  /// on 'INVALID INPUT', the longest word the vocabulary has, with three
-  /// actions in the bar: 117.3 px at 1.5 text and 150.8 at 2.0, the two sizes
-  /// a phone offers. 172 clears the 2.0 word and its 18 px of padding, so both
-  /// of those draw exactly as they did; past 2.5 the word scales down inside
-  /// this box instead of the row running 20 px off the edge.
-  static const double _maxStateChipWidth = 172;
-
   const SheetTopBar({
     super.key,
     required this.title,
@@ -319,10 +311,6 @@ class SheetTopBar extends StatelessWidget {
 
   /// Opens the drawer. Null on a bar that has no drawer to open.
   final VoidCallback? onMenu;
-
-  /// The width the drawer's button takes out of the bar, and so out of the
-  /// state chip beside it - never out of the name.
-  static const double _menuWidth = 34;
 
   @override
   Widget build(BuildContext context) {

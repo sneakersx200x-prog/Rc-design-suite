@@ -12,7 +12,6 @@ library;
 //   - a line with a value carries the value and its unit, read from the project
 //     and not typed on the screen.
 
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
