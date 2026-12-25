@@ -95,12 +95,22 @@ void main() {
           .map((e) => e.momentXKNm)
           .reduce((a, b) => a > b ? a : b);
 
-      // 62.89 against 66.62: 5.9 per cent, which is the perpendicular beams in
+      // 63.84 against 66.88: 4.8 per cent, which is the perpendicular beams in
       // the space frame's joint and the plane frame's single line, not a defect
       // in either. The ratio that used to be reported was 2.26, and it was the
       // bottom storey's row against the space frame's maximum.
-      expect(f.columnTopMomentEnvelopeKNm, closeTo(62.89, 0.5));
-      expect(space, closeTo(66.62, 0.5));
+      //
+      // Both numbers were 62.89 and 66.62 until 182c75e9 sized the bottom steel
+      // on the envelope's span moment: the beam on this line went from 500 mm to
+      // 450 mm, and a shallower beam is a softer one, so the joint hands the
+      // columns more. The same probe reads 500 mm and 62.8902960439678 on
+      // 439732f1, one commit earlier, and 450 mm and 63.83875681976514 here.
+      // For 62.89 to be right the beam would still have to be designed at
+      // 500 mm, a 360 mm web under the 140 mm slab, which the redistribution
+      // replaced; the space frame moved with it, which is what says the two
+      // solvers still agree.
+      expect(f.columnTopMomentEnvelopeKNm, closeTo(63.84, 0.5));
+      expect(space, closeTo(66.88, 0.5));
       expect(space / f.columnTopMomentEnvelopeKNm, lessThan(1.1));
     },
   );
