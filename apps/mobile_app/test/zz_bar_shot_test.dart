@@ -8,6 +8,7 @@ import 'package:astruct/footing_screen.dart';
 import 'package:astruct/stairs_screen.dart';
 import 'package:astruct/reports_screen.dart';
 import 'package:astruct/slab_screen.dart';
+
 import 'app_frame.dart';
 import 'full_project_fixture.dart';
 
@@ -30,11 +31,7 @@ void main() {
       await t.pumpWidget(
         RepaintBoundary(
           key: key,
-          child: appFrame(
-            e.value.$1,
-            brightness: e.value.$2,
-            language: 'ar',
-          ),
+          child: appFrame(e.value.$1, brightness: e.value.$2, language: 'ar'),
         ),
       );
       await t.pump(const Duration(milliseconds: 700));
@@ -43,9 +40,8 @@ void main() {
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await r.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        await File(
-          '/downloads/shell/bar19-${e.key}.png',
-        ).writeAsBytes(bytes!.buffer.asUint8List());
+        await File('/downloads/shell/bar19-${e.key}.png')
+            .writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
     });

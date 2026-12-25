@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
+
 import 'app_frame.dart';
 import 'full_project_fixture.dart';
 
@@ -19,7 +20,13 @@ void main() {
     installFullProject(name: 'فيلا المعادي');
     addTearDown(clearFullProject);
 
-    await t.pumpWidget(appFrame(const FootingScreen(), brightness: Brightness.dark, language: 'ar'));
+    await t.pumpWidget(
+      appFrame(
+        const FootingScreen(),
+        brightness: Brightness.dark,
+        language: 'ar',
+      ),
+    );
     await t.pump(const Duration(milliseconds: 700));
 
     final icons = find.descendant(
