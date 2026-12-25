@@ -58,7 +58,7 @@ class BeamVerdictStrip extends StatelessWidget {
             border: Border.all(color: c.withValues(alpha: 0.45)),
           ),
           child: Text(
-            verdict.verdict.en,
+            isArabic ? verdict.verdict.ar : verdict.verdict.en,
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
