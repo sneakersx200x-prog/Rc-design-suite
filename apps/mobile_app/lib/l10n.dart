@@ -540,7 +540,7 @@ const Map<String, String> _ar = {
   'Units and the workbook': 'الوحدات وملف الإكسل',
   'The projects on this phone': 'المشاريع على الموبايل',
   'Every element in one place': 'كل العناصر في مكان',
-  'N, Q, M and influence lines': 'قوى وخطوط التأثير',
+  'N, Q, M and influence lines': 'قوى داخلية وخطوط تأثير',
   'Actions in the frame': 'الأفعال في الإطار',
   'Frame loads, per member': 'أحمال الإطار لكل عضو',
   'Benchmark and the survey': 'الروبير والمساحة',
@@ -709,7 +709,7 @@ const Map<String, String> _ar = {
   'one line per beam': 'خط لكل كمرة',
   'THE BALANCE': 'الموازنة',
   'Actions': 'المجاهدات',
-  'Straining actions': 'المجاهدات في الإطار',
+  'Straining actions': 'الأفعال الداخلية في الإطار',
   'FRAME ANALYSIS / ENVELOPE OVER THE LIVE PATTERNS':
       'تحليل إطار / مغلّف على حالات التحميل الحي',
   'DIAGRAMS': 'الرسومات',
@@ -1314,7 +1314,7 @@ const Map<String, String> _ar = {
   'Bars, counts, weights': 'أسياخ وأعداد وأوزان',
   'Critical perimeter, both methods': 'المحيط الحرج، الطريقتان',
   'Shear walls, both routes': 'حوائط القص، المساران',
-  'The frame, line by line': 'الإطار، خطاً بخط',
+  'The frame, line by line': 'الإطار، عضواً بعضو',
   'The set, as one PDF': 'المجموعة في ملف PDF واحد',
   'FOOTINGS': 'القواعد',
   'FOOTINGS / ISOLATED': 'القواعد / المنفصلة',
@@ -2134,7 +2134,7 @@ const Map<String, String> _ar = {
   'Everything that helps work a number out, and is not the design of a member.':
       'كل اللي بيساعد في الحساب، ومش تصميم عنصر.',
   'N, Q, M at a section, and the unit-load line':
-      'محوري وقص وعزم عند مقطع، وخط حمل الوحدة',
+      'قوة محورية وقص وعزم عند مقطع، وخط حمل الوحدة',
   'Slab to beam to column to soil': 'من البلاطة للكمرة للعمود للتربة',
   'Size, type, clear spacing': 'المقاس والنوع والتباعد الصافي',
   // The tools section's source references: labels in the reader's language,
@@ -2144,8 +2144,8 @@ const Map<String, String> _ar = {
   "the project's loads": 'أحمال المشروع',
   'the boreholes': 'الجسات',
   'One load moving over a span, and the line it draws.':
-      'حمل واحد ماشي على بحر، والخط اللي بيرسمه.',
-  'Two tools: the analysis and the influence lines. Every other screen in the app keeps the way in it already had from the home page.': 'أداتين: التحليل الإنشائي وخطوط التأثير. وأي شاشة تانية في التطبيق ليها طريقها اللي كان من الرئيسية.',
+      'حمل الوحدة بيتحرك على العضو، والخط بيرسم تغيّر القيمة مع موضعه.',
+  'Two tools: the analysis and the influence lines. Every other screen in the app keeps the way in it already had from the home page.': 'أداتان: التحليل الإنشائي وخطوط التأثير. وأي شاشة تانية في التطبيق ليها طريقها اللي كان من الرئيسية.',
   'COMPUTED': 'محسوب',
   'An input is missing, so nothing under it was computed':
       'فيه مُدخل ناقص، فمفيش حاجة تحته اتحسبت',
@@ -2645,7 +2645,7 @@ const Map<String, String> _ar = {
   'Peak ordinate {0} m at {1} m along the line':
       'أقصى ترتيبة {0} م عند {1} م على الخط',
   'DRAWN LINE': 'خط مرسوم',
-  'Draw a line': 'ارسم خط',
+  'Draw a line': 'ارسم خطاً',
   'Tap an empty space to place a node. Tap one node, then another, to join them with a member. Tap a node and press Support to change what holds it.': 'دوس في مكان فاضي تحط عقدة. دوس على عقدة وبعدين على تانية تربطهم بعضو. ودوس على عقدة واضغط «الركيزة» تغيّر اللي شايلها.',
   'Support': 'الركيزة',
   'Put the load on the last member': 'حط الحمل على آخر عضو',
