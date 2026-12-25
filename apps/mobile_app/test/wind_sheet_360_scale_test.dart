@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/wind_screen.dart';
 
+import 'package:astruct/design/sheet_body_scaffold.dart';
 import 'app_frame.dart';
 
 // A 360 dp phone with the system text at 1.5 is the narrowest screen the app is
@@ -91,21 +92,14 @@ void main() {
     _size(tester);
     await tester.pumpWidget(
       appFrame(
-        const Scaffold(
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: SheetTopBar(
-              title: 'Footings',
-              subtitle: 'Isolated · SLAB',
-              stateWord: 'INVALID INPUT',
-              stateColor: Color(0xFFC0392B),
-              actions: [
-                Icon(Icons.picture_as_pdf),
-                Icon(Icons.grid_on),
-                Icon(Icons.more_vert),
-              ],
-            ),
-          ),
+        // The chip left the bar for the first line of the body; the guard
+        // follows it there, because the clipping it watches for moved with it.
+        const SheetBodyScaffold(
+          title: 'Footings',
+          subtitle: 'Isolated · SLAB',
+          stateWord: 'INVALID INPUT',
+          stateColor: Color(0xFFC0392B),
+          body: SizedBox.shrink(),
         ),
       ),
     );
@@ -130,21 +124,14 @@ void main() {
     _size(tester, scale: 3.0);
     await tester.pumpWidget(
       appFrame(
-        const Scaffold(
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: SheetTopBar(
-              title: 'Footings',
-              subtitle: 'Isolated · SLAB',
-              stateWord: 'INVALID INPUT',
-              stateColor: Color(0xFFC0392B),
-              actions: [
-                Icon(Icons.picture_as_pdf),
-                Icon(Icons.grid_on),
-                Icon(Icons.more_vert),
-              ],
-            ),
-          ),
+        // The chip left the bar for the first line of the body; the guard
+        // follows it there, because the clipping it watches for moved with it.
+        const SheetBodyScaffold(
+          title: 'Footings',
+          subtitle: 'Isolated · SLAB',
+          stateWord: 'INVALID INPUT',
+          stateColor: Color(0xFFC0392B),
+          body: SizedBox.shrink(),
         ),
       ),
     );

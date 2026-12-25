@@ -76,6 +76,14 @@ class SheetBodyScaffold extends StatelessWidget {
                       ...?actions,
                     ],
                   ),
+                  if (stateWord != null && stateColor != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 0),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: StateChip(word: stateWord!, color: stateColor!),
+                      ),
+                    ),
                   Expanded(child: body),
                 ],
               ),
