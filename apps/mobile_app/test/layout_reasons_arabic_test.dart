@@ -114,7 +114,11 @@ void main() {
       }
     }
 
-    expect(seen, greaterThan(30), reason: 'the fixtures must reach the branches');
+    expect(
+      seen,
+      greaterThan(30),
+      reason: 'the fixtures must reach the branches',
+    );
     expect(missing, isEmpty, reason: missing.join('\n'));
   });
 }

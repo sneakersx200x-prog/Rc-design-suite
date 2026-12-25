@@ -466,7 +466,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             height: 1.45,
             color: context.palette.inkSoft,
           ),
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
       ),
       const SizedBox(height: 16),
@@ -609,7 +609,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
           ),
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
         const SizedBox(height: 6),
         Text(
@@ -631,7 +631,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             height: 1.45,
             color: context.palette.mutedDeep,
           ),
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
         const SizedBox(height: 8),
         Row(
@@ -667,7 +667,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   letterSpacing: 1.0,
                   fontWeight: FontWeight.w700,
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ),
             const SizedBox(width: 10),
@@ -688,7 +688,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                       ? context.palette.fail
                       : context.palette.mutedDeep,
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ),
           ],
@@ -725,7 +725,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               height: 1.45,
               color: context.palette.mutedDeep,
             ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           ),
           const SizedBox(height: 6),
           for (final p in s.combinedFootingPairs)
@@ -744,7 +744,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   color: MColors.review,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ),
           const SizedBox(height: 6),
@@ -794,7 +794,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ),
           ),
@@ -811,7 +811,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               height: 1.4,
               color: context.palette.mutedDeep,
             ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           ),
         ],
         if (s.warnings.isNotEmpty) ...[
@@ -990,7 +990,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
             ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           ),
           const SizedBox(height: 6),
           for (final p in problems)
@@ -1005,7 +1005,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   height: 1.4,
                   color: context.palette.inkSoft,
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ),
         ],
@@ -1171,7 +1171,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
             ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           ),
           const SizedBox(height: 5),
           Text(
@@ -1194,7 +1194,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               height: 1.45,
               color: context.palette.inkSoft,
             ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           ),
           const SizedBox(height: 6),
           Row(
@@ -1225,7 +1225,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 10,
                   ),
-                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                  textDirection: isArabic
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1237,7 +1239,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   fontSize: 8.5,
                   color: context.palette.mutedDeep,
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ],
           ),
@@ -1270,7 +1272,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                     ? context.palette.fail
                     : context.palette.inkSoft,
               ),
-            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             ),
           ),
         ],
@@ -1303,7 +1305,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             fontWeight: FontWeight.w700,
             letterSpacing: 0.4,
           ),
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
       ),
     );
@@ -1320,7 +1322,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
           ),
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
       ];
     }
@@ -1329,11 +1331,30 @@ class _LayoutScreenState extends State<LayoutScreen> {
       const SizedBox(height: 4),
       Row(
         children: [
-          SizedBox(width: 34, child: Text(tr('No.'), style: _head(), textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr)),
-          Expanded(flex: 3, child: Text(tr('kind'), style: _head(), textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr)),
+          SizedBox(
+            width: 34,
+            child: Text(
+              tr('No.'),
+              style: _head(),
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            ),
+          ),
           Expanded(
             flex: 3,
-            child: Text(tr('x, y'), style: _head(), textAlign: TextAlign.right, textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr),
+            child: Text(
+              tr('kind'),
+              style: _head(),
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              tr('x, y'),
+              style: _head(),
+              textAlign: TextAlign.right,
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            ),
           ),
           Expanded(
             flex: 3,
@@ -1341,12 +1362,17 @@ class _LayoutScreenState extends State<LayoutScreen> {
               tr('carries'),
               style: _head(),
               textAlign: TextAlign.right,
-            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             ),
           ),
           Expanded(
             flex: 3,
-            child: Text(tr('live'), style: _head(), textAlign: TextAlign.right, textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr),
+            child: Text(
+              tr('live'),
+              style: _head(),
+              textAlign: TextAlign.right,
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            ),
           ),
           if (s.levelDropM > 0)
             Expanded(
@@ -1355,7 +1381,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 tr('base'),
                 style: _head(),
                 textAlign: TextAlign.right,
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ),
         ],
@@ -1403,7 +1429,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
                       fontSize: 10,
                       color: context.palette.inkSoft,
                     ),
-                  textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                    textDirection: isArabic
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
                   ),
                 ),
                 Expanded(
@@ -1457,7 +1485,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
           height: 1.45,
           color: context.palette.mutedDeep,
         ),
-      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       ),
     ];
   }
@@ -1490,7 +1518,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
           ),
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
       ];
     }
@@ -1560,7 +1588,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               height: 1.45,
               color: MColors.review,
             ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           ),
         ),
       const SizedBox(height: 14),
@@ -1599,7 +1627,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
                         : context.palette.inkSoft,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                  textDirection: isArabic
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
                 ),
               ),
               Text(
@@ -1629,7 +1659,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
           height: 1.45,
           color: context.palette.mutedDeep,
         ),
-      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       ),
       const SizedBox(height: 16),
       SectionLabel(tr('WHY THIS GRID'), trailing: '${s.reasons.length}'),
@@ -1649,7 +1679,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   height: 1.5,
                   color: context.palette.ink,
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
               const SizedBox(height: 3),
               Text(
@@ -1664,7 +1694,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   letterSpacing: 0.5,
                   color: MColors.muted.withValues(alpha: 0.9),
                 ),
-              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ],
           ),
@@ -1687,7 +1717,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
           height: 1.5,
           color: context.palette.inkSoft,
         ),
-      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       ),
     ];
   }

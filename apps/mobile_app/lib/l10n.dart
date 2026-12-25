@@ -1712,80 +1712,47 @@ const Map<String, String> _ar = {
   // the key is the template with its slots still in it and trf() fills them
   // after the Arabic is chosen. A clause, an equation, a page and a symbol
   // stay Latin as he asked; only the words around them are Arabic.
-  'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity) for a two-way panel, cl. 6-2-1-2-1 item 2 (p. 6-4, L/30 to L/40) for a one-way one, and never below the 80 mm of cl. 6-2-1-2-1 item 3. The conditions are spans under 6 m, a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module reads the first two from your inputs, declares the third, and does not check the fourth. The span it is held to is the bay centre to centre, not the effective span: the project carries no beam widths yet, so the half beam at each end is not taken off, and the number is on the larger side.':
-      'أكبر بحر قصير {0} م لبلاطة مصمتة سمكها {1} مم عند L/S = {2} وbeta_p = {3}: وهو البحر اللي البلاطة عنده بتحقق الشرطين اللي الكود بيحطهم عليها، معادلة 4-82 (بند 4-3-1-3-2، ص. 4-66) وحد a/المقسوم عليه في بند 6-2-1-3-2 (ص. 6-7، من a/35 إلى a/45 حسب الاستمرارية) للبلاطة باتجاهين، وبند 6-2-1-2-1 فقرة 2 (ص. 6-4، من L/30 إلى L/40) للبلاطة باتجاه واحد، ومش أقل من 80 مم في بند 6-2-1-2-1 فقرة 3. والشروط هي بحور أقل من 6 م، وحمل حي لحد 5 kN/m2، وعناصر غير إنشائية بتتحمل الترخيم، وكمرات جاسئة؛ والموديول ده بيقرا أول شرطين من مدخلاتك، وبيعلن التالت، ومابيتحققش من الرابع. والبحر اللي بيتقاس عليه هو الباكية من المركز للمركز، مش البحر الفعلي: المشروع لسه مفيهوش عرض كمرات، فنص الكمرة عند كل طرف مش مطروح، والرقم على الجانب الأكبر.',
-  'Bays {0} m by {1} m. {2} bays across {3} m and {4} bays across {5} m: one bay fewer in either direction would give a span above {6} m.':
-      'بواكي {0} م × {1} م. و{2} بواكي على {3} م و{4} بواكي على {5} م: باكية أقل في أي اتجاه تخلي البحر أكبر من {6} م.',
-  'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. Every edge of this plot runs on the two axes, so there was no other direction to try. A grid parallel to the boundary puts the beams parallel to the walls.':
-      'الشبكة ماشية على محاور الأرض، وهي كمان موازية لأطول حافة فيها: {0} عمود. وكل حواف الأرض دي على المحورين، فمفيش اتجاه تاني يتجرب. والشبكة الموازية للحد بتخلي الكمرات موازية للحيطان.',
-  '{0} columns: {1} at the plot corners, {2} on the boundary, {3} inside. A boundary corner is a support, not a place to span across; the boundary columns stand where the grid lines cross the edge, and where the spacing rule removed one, the gap it left is listed below.':
-      '{0} عمود: {1} على زوايا قطعة الأرض، و{2} على الحدود، و{3} جوّه. وركن الحد ركيزة، مش مكان يتعدّاه بحر؛ وأعمدة الحد واقفة حيث خطوط الشبكة بتقطع الحافة، وحيث قاعدة المسافات شالت عمود، الفراغ اللي سابته مكتوب تحت.',
-  'No two columns are closer than {0} m. The closest pair is {1} at {2} m. The limit is {3} m = {4} m column + 2 x {5} m footing projection + {6} m clear between two footings: below that the pair is one column on a combined footing, so it is merged into one.':
-      'مفيش عمودين أقرب من {0} م. وأقرب عمودين {1} على {2} م. والحد {3} م = عمود {4} م + 2 × بروز القاعدة {5} م + {6} م صافي بين قاعدتين: وأقل من كده الزوج يبقى عمود واحد على قاعدة مشتركة، فبيتدمج في عمود واحد.',
-  'Each column carries the plot area nearest to it, its Voronoi cell clipped to the plot. They sum to {0} m2 against a plot of {1} m2.':
-      'كل عمود بيشيل مساحة الأرض الأقرب له، وهي خلية فورونوي مقصوصة على الأرض. ومجموعها {0} م² مقابل أرض {1} م².',
-  'The most elongated panel is {0}:1, at or under {1}:1, so every panel is designed two-way - the route the slab engine covers.':
-      'أطول بلاطة نسبة أبعادها {0}:1، وهي على {1}:1 أو أقل، فكل البلاطات متصممة باتجاهين، وهي الطريقة اللي محرك البلاطات بيغطيها.',
-  'No smallest bay was entered, so no lower limit is applied. A narrow bay is uneconomical, not unsafe, and this engine will not invent the limit.':
-      'مفيش أصغر باكية اتكتبت، فمفيش حد أدنى بيتطبق. والباكية الضيقة غير اقتصادية، مش غير آمنة، والمحرك ده مش هيخترع الحد.',
-  'cl 4-3-1-3-1(b) prints "divide by Eq (4-81)", and the table is divided by it here. The table is stated for fy = 420 and this project is at fy = {0} MPa, so the L/t ratios here are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner.':
-      'بند 4-3-1-3-1(ب) مطبوع فيه «يُقسم على المعادلة (4-81)»، والجدول هنا مقسوم عليها. والجدول مقرر عند fy = 420 والمشروع ده عند fy = {0} MPa، فنسب L/t هنا مقسومة على 0.40 + fy/700 = {1}: فوق 420 النسبة بتصغر والبلاطة بتتخن، وتحتها النسبة بتكبر والبلاطة بترق.',
-  'The ground falls {0} m across the plot at {1} percent. The plan does not change: the bases step to follow the ground, from 0 at the highest corner to {2} m at the lowest.':
-      'الأرض بتنزل {0} م على قطعة الأرض بميل {1} بالمائة. والمسقط مابيتغيرش: القواعد بتتدرج تتبع الأرض، من 0 عند أعلى ركن لـ {2} م عند أقل ركن.',
-  'Ground fall {0} m: foundation levels, retaining and steps are not part of this module.':
-      'فرق منسوب الأرض {0} م: مناسيب الأساسات والحوائط الساندة والدرج مش جزء من الموديول ده.',
-  'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. The next orientation tried ({1} deg) would need {2}. A grid parallel to the boundary puts the beams parallel to the walls.':
-      'الشبكة ماشية على محاور الأرض، وهي كمان موازية لأطول حافة فيها: {0} عمود. والاتجاه التالي اللي اتجرب ({1} درجة) كان هيتطلب {2}. والشبكة الموازية للحد بتخلي الكمرات موازية للحيطان.',
+  'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity) for a two-way panel, cl. 6-2-1-2-1 item 2 (p. 6-4, L/30 to L/40) for a one-way one, and never below the 80 mm of cl. 6-2-1-2-1 item 3. The conditions are spans under 6 m, a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module reads the first two from your inputs, declares the third, and does not check the fourth. The span it is held to is the bay centre to centre, not the effective span: the project carries no beam widths yet, so the half beam at each end is not taken off, and the number is on the larger side.': 'أكبر بحر قصير {0} م لبلاطة مصمتة سمكها {1} مم عند L/S = {2} وbeta_p = {3}: وهو البحر اللي البلاطة عنده بتحقق الشرطين اللي الكود بيحطهم عليها، معادلة 4-82 (بند 4-3-1-3-2، ص. 4-66) وحد a/المقسوم عليه في بند 6-2-1-3-2 (ص. 6-7، من a/35 إلى a/45 حسب الاستمرارية) للبلاطة باتجاهين، وبند 6-2-1-2-1 فقرة 2 (ص. 6-4، من L/30 إلى L/40) للبلاطة باتجاه واحد، ومش أقل من 80 مم في بند 6-2-1-2-1 فقرة 3. والشروط هي بحور أقل من 6 م، وحمل حي لحد 5 kN/m2، وعناصر غير إنشائية بتتحمل الترخيم، وكمرات جاسئة؛ والموديول ده بيقرا أول شرطين من مدخلاتك، وبيعلن التالت، ومابيتحققش من الرابع. والبحر اللي بيتقاس عليه هو الباكية من المركز للمركز، مش البحر الفعلي: المشروع لسه مفيهوش عرض كمرات، فنص الكمرة عند كل طرف مش مطروح، والرقم على الجانب الأكبر.',
+  'Bays {0} m by {1} m. {2} bays across {3} m and {4} bays across {5} m: one bay fewer in either direction would give a span above {6} m.': 'بواكي {0} م × {1} م. و{2} بواكي على {3} م و{4} بواكي على {5} م: باكية أقل في أي اتجاه تخلي البحر أكبر من {6} م.',
+  'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. Every edge of this plot runs on the two axes, so there was no other direction to try. A grid parallel to the boundary puts the beams parallel to the walls.': 'الشبكة ماشية على محاور الأرض، وهي كمان موازية لأطول حافة فيها: {0} عمود. وكل حواف الأرض دي على المحورين، فمفيش اتجاه تاني يتجرب. والشبكة الموازية للحد بتخلي الكمرات موازية للحيطان.',
+  '{0} columns: {1} at the plot corners, {2} on the boundary, {3} inside. A boundary corner is a support, not a place to span across; the boundary columns stand where the grid lines cross the edge, and where the spacing rule removed one, the gap it left is listed below.': '{0} عمود: {1} على زوايا قطعة الأرض، و{2} على الحدود، و{3} جوّه. وركن الحد ركيزة، مش مكان يتعدّاه بحر؛ وأعمدة الحد واقفة حيث خطوط الشبكة بتقطع الحافة، وحيث قاعدة المسافات شالت عمود، الفراغ اللي سابته مكتوب تحت.',
+  'No two columns are closer than {0} m. The closest pair is {1} at {2} m. The limit is {3} m = {4} m column + 2 x {5} m footing projection + {6} m clear between two footings: below that the pair is one column on a combined footing, so it is merged into one.': 'مفيش عمودين أقرب من {0} م. وأقرب عمودين {1} على {2} م. والحد {3} م = عمود {4} م + 2 × بروز القاعدة {5} م + {6} م صافي بين قاعدتين: وأقل من كده الزوج يبقى عمود واحد على قاعدة مشتركة، فبيتدمج في عمود واحد.',
+  'Each column carries the plot area nearest to it, its Voronoi cell clipped to the plot. They sum to {0} m2 against a plot of {1} m2.': 'كل عمود بيشيل مساحة الأرض الأقرب له، وهي خلية فورونوي مقصوصة على الأرض. ومجموعها {0} م² مقابل أرض {1} م².',
+  'The most elongated panel is {0}:1, at or under {1}:1, so every panel is designed two-way - the route the slab engine covers.': 'أطول بلاطة نسبة أبعادها {0}:1، وهي على {1}:1 أو أقل، فكل البلاطات متصممة باتجاهين، وهي الطريقة اللي محرك البلاطات بيغطيها.',
+  'No smallest bay was entered, so no lower limit is applied. A narrow bay is uneconomical, not unsafe, and this engine will not invent the limit.': 'مفيش أصغر باكية اتكتبت، فمفيش حد أدنى بيتطبق. والباكية الضيقة غير اقتصادية، مش غير آمنة، والمحرك ده مش هيخترع الحد.',
+  'cl 4-3-1-3-1(b) prints "divide by Eq (4-81)", and the table is divided by it here. The table is stated for fy = 420 and this project is at fy = {0} MPa, so the L/t ratios here are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner.': 'بند 4-3-1-3-1(ب) مطبوع فيه «يُقسم على المعادلة (4-81)»، والجدول هنا مقسوم عليها. والجدول مقرر عند fy = 420 والمشروع ده عند fy = {0} MPa، فنسب L/t هنا مقسومة على 0.40 + fy/700 = {1}: فوق 420 النسبة بتصغر والبلاطة بتتخن، وتحتها النسبة بتكبر والبلاطة بترق.',
+  'The ground falls {0} m across the plot at {1} percent. The plan does not change: the bases step to follow the ground, from 0 at the highest corner to {2} m at the lowest.': 'الأرض بتنزل {0} م على قطعة الأرض بميل {1} بالمائة. والمسقط مابيتغيرش: القواعد بتتدرج تتبع الأرض، من 0 عند أعلى ركن لـ {2} م عند أقل ركن.',
+  'Ground fall {0} m: foundation levels, retaining and steps are not part of this module.': 'فرق منسوب الأرض {0} م: مناسيب الأساسات والحوائط الساندة والدرج مش جزء من الموديول ده.',
+  'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. The next orientation tried ({1} deg) would need {2}. A grid parallel to the boundary puts the beams parallel to the walls.': 'الشبكة ماشية على محاور الأرض، وهي كمان موازية لأطول حافة فيها: {0} عمود. والاتجاه التالي اللي اتجرب ({1} درجة) كان هيتطلب {2}. والشبكة الموازية للحد بتخلي الكمرات موازية للحيطان.',
   'No bay is below {0} m, the smallest bay you set.':
       'مفيش باكية أقل من {0} م، وهي أصغر باكية حطيتها.',
-  'The opening takes {0} m² of floor out of the plot, and {1} grid positions inside it are not columns. The floor it removes is not carried by the columns whose cells touch it.':
-      'الفتحة بتشيل {0} م² من بلاط الأرض، و{1} موضع شبكة جوّاها مش أعمدة. والبلاط اللي بتشيله مش محمول على الأعمدة اللي خلاياها بتلمسها.',
-  '{0} candidate positions were within {1} m of a stronger one and became that column: two columns that close are one column.':
-      '{0} موضع مرشح كان في حدود {1} م من موضع أقوى واتحول ليه: عمودين بالقرب ده يبقوا عمود واحد.',
-  'Panel at bay {0}-{1} has a short span of {2} m, below the {3} m you set.':
-      'البلاطة عند الباكية {0}-{1} بحرها القصير {2} م، أقل من {3} م اللي حطيتها.',
-  'Columns {0} and {1} are {2} m apart. The two footings cannot stand apart at that spacing - each is at least {3} m wide before it carries any load - so the pair is a combined footing, or the two columns are one column. The pair is carried to the footings module as a combined-footing pair.':
-      'العمودين {0} و{1} بينهم {2} م. والقاعدتين مابيقفوش منفصلين على المسافة دي، وعرض كل واحدة {3} م على الأقل قبل ما تشيل أي حمل، فالزوج يبقى قاعدة مشتركة، أو العمودين يبقوا عمود واحد. والزوج بيتنقل لموديول القواعد كزوج قاعدة مشتركة.',
-  'No layout meets the {0} m smallest bay you set: the slab thickness does not carry a bay that wide. The limit was dropped, and the bays below are what the thickness allows.':
-      'مفيش توزيع يحقق أصغر باكية {0} م اللي حطيتها: سمك البلاطة مابيشيلش باكية بالعرض ده. والحد اتشال، والباكيات تحت هي اللي السمك بيسمح بيها.',
-  'Panel at bay {0}-{1} is {2}:1, over {3}:1. It would be designed one-way, where ECP 203-2025 Table 4-10 (p.4-65) governs and the thickness rule used here does not apply.':
-      'البلاطة عند الباكية {0}-{1} نسبة أبعادها {2}:1، أكبر من {3}:1. ودي هتتصمم باتجاه واحد، وهناك الكود المصري 203-2025 جدول 4-10 (ص.4-65) هو الحاكم، وقاعدة السمك المستخدمة هنا مش بتنطبق.',
-  'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)':
-      'بند 4-3-1-3-2، ص. 4-66 (معادلة 4-82) وبند 6-2-1-3-2 (ص.6-7)، ص. 6-7 (a/35..45)',
+  'The opening takes {0} m² of floor out of the plot, and {1} grid positions inside it are not columns. The floor it removes is not carried by the columns whose cells touch it.': 'الفتحة بتشيل {0} م² من بلاط الأرض، و{1} موضع شبكة جوّاها مش أعمدة. والبلاط اللي بتشيله مش محمول على الأعمدة اللي خلاياها بتلمسها.',
+  '{0} candidate positions were within {1} m of a stronger one and became that column: two columns that close are one column.': '{0} موضع مرشح كان في حدود {1} م من موضع أقوى واتحول ليه: عمودين بالقرب ده يبقوا عمود واحد.',
+  'Panel at bay {0}-{1} has a short span of {2} m, below the {3} m you set.': 'البلاطة عند الباكية {0}-{1} بحرها القصير {2} م، أقل من {3} م اللي حطيتها.',
+  'Columns {0} and {1} are {2} m apart. The two footings cannot stand apart at that spacing - each is at least {3} m wide before it carries any load - so the pair is a combined footing, or the two columns are one column. The pair is carried to the footings module as a combined-footing pair.': 'العمودين {0} و{1} بينهم {2} م. والقاعدتين مابيقفوش منفصلين على المسافة دي، وعرض كل واحدة {3} م على الأقل قبل ما تشيل أي حمل، فالزوج يبقى قاعدة مشتركة، أو العمودين يبقوا عمود واحد. والزوج بيتنقل لموديول القواعد كزوج قاعدة مشتركة.',
+  'No layout meets the {0} m smallest bay you set: the slab thickness does not carry a bay that wide. The limit was dropped, and the bays below are what the thickness allows.': 'مفيش توزيع يحقق أصغر باكية {0} م اللي حطيتها: سمك البلاطة مابيشيلش باكية بالعرض ده. والحد اتشال، والباكيات تحت هي اللي السمك بيسمح بيها.',
+  'Panel at bay {0}-{1} is {2}:1, over {3}:1. It would be designed one-way, where ECP 203-2025 Table 4-10 (p.4-65) governs and the thickness rule used here does not apply.': 'البلاطة عند الباكية {0}-{1} نسبة أبعادها {2}:1، أكبر من {3}:1. ودي هتتصمم باتجاه واحد، وهناك الكود المصري 203-2025 جدول 4-10 (ص.4-65) هو الحاكم، وقاعدة السمك المستخدمة هنا مش بتنطبق.',
+  'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)': 'بند 4-3-1-3-2، ص. 4-66 (معادلة 4-82) وبند 6-2-1-3-2 (ص.6-7)، ص. 6-7 (a/35..45)',
   'engineering origin (fewest supports among the edge directions of the plot)':
       'أصل هندسي (أقل عدد ركائز بين اتجاهات حواف الأرض)',
-  'engineering origin (geometry)':
-      'أصل هندسي (الهندسة)',
+  'engineering origin (geometry)': 'أصل هندسي (الهندسة)',
   'engineering origin (footing geometry), computed in minColumnSpacingM':
       'أصل هندسي (هندسة القواعد)، محسوب في minColumnSpacingM',
-  'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart':
-      'الكود المصري 203-2025 جدول 4-1 (اتجاه واحد من 2:1) وlib/slab_two_way.dart',
-  'engineering origin':
-      'أصل هندسي',
-  'computed from your slope':
-      'محسوب من الميل اللي دخلته',
-  'your input':
-      'مدخلك',
-  'computed from the opening you entered':
-      'محسوب من الفتحة اللي دخلتها',
-  'engineering origin (merge tolerance)':
-      'أصل هندسي (سماحية الدمج)',
-  'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. Every edge of this plot runs on the two axes, so there was no other direction to try.':
-      'الشبكة مدوّرة {0} درجة، موازية لحافة من حواف قطعة الأرض نفسها: {1} عمود. وكل حواف الأرض دي على المحورين، فمفيش اتجاه تاني يتجرب.',
-  'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. The next orientation tried ({2} deg) would need {3}.':
-      'الشبكة مدوّرة {0} درجة، موازية لحافة من حواف قطعة الأرض نفسها: {1} عمود. والاتجاه التالي اللي اتجرب ({2} درجة) كان هيتطلب {3}.',
-  'One bay fewer across the {0} m direction would put the span at {1} m, and the {2} mm slab would carry that grid: its short span still fits the equation. It is not used because the clause behind the slab thickness covers spans under {3} m, so a {1} m bay would need a deflection calculation, and this module does not size panels outside that clause. The span is allowed by the code; it is this engine that stops there. That is why this grid has {4} bays across that direction and not {5}.':
-      'باكية أقل في اتجاه {0} م كانت هتخلي البحر {1} م، والبلاطة {2} مم كانت هتشيل الشبكة دي: بحرها القصير لسه مطابق للمعادلة. ومش مستخدمة لأن البند اللي ورا سمك البلاطة بيغطي بحور أقل من {3} م، فباكية {1} م كانت هتحتاج حساب ترخيم، والموديول ده مابيحجّمش بلاطات بره البند ده. والكود بيسمح بالبحر ده؛ والمحرك ده هو اللي بيوقف عنده. وعشان كده الشبكة دي فيها {4} باكية في الاتجاه ده ومش {5}.',
-  '{0} column(s) were put back along the boundary after the merge, so no edge beam is left spanning more than a bay. Each one sits in the middle of a run that the spacing rule had emptied, and is clear of both ends by the {1} m limit.':
-      'اترجّع {0} عمود على الحدود بعد الدمج، فمفيش كمرة حافة سايبة بحر أطول من باكية. وكل واحد منهم قاعد في نص مسافة قاعدة المسافات كانت فضّتها، وبعيد عن الطرفين بحد {1} م.',
-  'Along the boundary between {0} m and {1} m from the corner, the two columns left are {2} m apart, more than the {3} m bay: the column that stood between them was merged out by the spacing rule. That edge beam is longer than a bay and needs its own check.':
-      'على الحد بين {0} م و{1} م من الركن، العمودين اللي فاضلين بينهم {2} م، أكتر من الباكية {3} م: والعمود اللي كان واقف بينهم اتشال بالدمج في قاعدة المسافات. وكمرة الحافة دي أطول من باكية ومحتاجة فحصها.',
-  'Column {0} carries {1} m2. It stands where the boundary needs a support, not to carry floor.':
-      'العمود {0} بيشيل {1} م². وهو واقف حيث الحد محتاج ركيزة، مش عشان يشيل بلاط.',
+  'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart': 'الكود المصري 203-2025 جدول 4-1 (اتجاه واحد من 2:1) وlib/slab_two_way.dart',
+  'engineering origin': 'أصل هندسي',
+  'computed from your slope': 'محسوب من الميل اللي دخلته',
+  'your input': 'مدخلك',
+  'computed from the opening you entered': 'محسوب من الفتحة اللي دخلتها',
+  'engineering origin (merge tolerance)': 'أصل هندسي (سماحية الدمج)',
+  'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. Every edge of this plot runs on the two axes, so there was no other direction to try.': 'الشبكة مدوّرة {0} درجة، موازية لحافة من حواف قطعة الأرض نفسها: {1} عمود. وكل حواف الأرض دي على المحورين، فمفيش اتجاه تاني يتجرب.',
+  'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. The next orientation tried ({2} deg) would need {3}.': 'الشبكة مدوّرة {0} درجة، موازية لحافة من حواف قطعة الأرض نفسها: {1} عمود. والاتجاه التالي اللي اتجرب ({2} درجة) كان هيتطلب {3}.',
+  'One bay fewer across the {0} m direction would put the span at {1} m, and the {2} mm slab would carry that grid: its short span still fits the equation. It is not used because the clause behind the slab thickness covers spans under {3} m, so a {1} m bay would need a deflection calculation, and this module does not size panels outside that clause. The span is allowed by the code; it is this engine that stops there. That is why this grid has {4} bays across that direction and not {5}.': 'باكية أقل في اتجاه {0} م كانت هتخلي البحر {1} م، والبلاطة {2} مم كانت هتشيل الشبكة دي: بحرها القصير لسه مطابق للمعادلة. ومش مستخدمة لأن البند اللي ورا سمك البلاطة بيغطي بحور أقل من {3} م، فباكية {1} م كانت هتحتاج حساب ترخيم، والموديول ده مابيحجّمش بلاطات بره البند ده. والكود بيسمح بالبحر ده؛ والمحرك ده هو اللي بيوقف عنده. وعشان كده الشبكة دي فيها {4} باكية في الاتجاه ده ومش {5}.',
+  '{0} column(s) were put back along the boundary after the merge, so no edge beam is left spanning more than a bay. Each one sits in the middle of a run that the spacing rule had emptied, and is clear of both ends by the {1} m limit.': 'اترجّع {0} عمود على الحدود بعد الدمج، فمفيش كمرة حافة سايبة بحر أطول من باكية. وكل واحد منهم قاعد في نص مسافة قاعدة المسافات كانت فضّتها، وبعيد عن الطرفين بحد {1} م.',
+  'Along the boundary between {0} m and {1} m from the corner, the two columns left are {2} m apart, more than the {3} m bay: the column that stood between them was merged out by the spacing rule. That edge beam is longer than a bay and needs its own check.': 'على الحد بين {0} م و{1} م من الركن، العمودين اللي فاضلين بينهم {2} م، أكتر من الباكية {3} م: والعمود اللي كان واقف بينهم اتشال بالدمج في قاعدة المسافات. وكمرة الحافة دي أطول من باكية ومحتاجة فحصها.',
+  'Column {0} carries {1} m2. It stands where the boundary needs a support, not to carry floor.': 'العمود {0} بيشيل {1} م². وهو واقف حيث الحد محتاج ركيزة، مش عشان يشيل بلاط.',
   'Two columns are {0} m apart, under the {1} m the footings need: {2}.':
       'فيه عمودين بينهم {0} م، أقل من {1} م اللي القواعد محتاجاها: {2}.',
-  'Panel at bay {0}-{1} needs {2} mm of slab against the {3} mm entered.':
-      'البلاطة عند الباكية {0}-{1} محتاجة {2} مم بلاطة مقابل {3} مم اللي اتكتبت.',
+  'Panel at bay {0}-{1} needs {2} mm of slab against the {3} mm entered.': 'البلاطة عند الباكية {0}-{1} محتاجة {2} مم بلاطة مقابل {3} مم اللي اتكتبت.',
   'engineering origin (edge beam within a bay)':
       'أصل هندسي (كمرة الحافة في حدود باكية)',
 
