@@ -277,6 +277,18 @@ const Map<String, String> _ar = {
   'Charts': 'الرسومات البيانية',
   'Interaction, live': 'تفاعل حي مع التصميم',
   'CHARTS / INTERACTION': 'الرسومات البيانية / التفاعل',
+  // The eyebrow of a sheet names the module and the tab under it. These are
+  // the ones the screens that moved to the shared bar needed: an eyebrow with
+  // no entry here reads as English inside an Arabic app.
+  'ANALYSIS / ONE FRAME PER GRID LINE': 'التحليل / إطار واحد لكل محور',
+  'BUILDING / THE MODEL IN THREE DIMENSIONS': 'المبنى / الموديل ثلاثي الأبعاد',
+  'GEOTECH / BOREHOLES AND FOUNDATION RECOMMENDATION':
+      'الجسات / الجسات وتوصية الأساس',
+  'INPUTS / THE PROJECT NUMBERS': 'المدخلات / أرقام المشروع',
+  'NEW PROJECT / A NAME AND A PLACE': 'مشروع جديد / اسم ومكان',
+  'PANEL TABLE / BY PANEL': 'جدول البلاطات / بلاطة بلاطة',
+  'ABOUT / OWNERSHIP AND LICENCE': 'عن التطبيق / الملكية والترخيص',
+  'BEAM LINE / NOT DESIGNED': 'كمرة / مش مصممة',
   'LIVE': 'حي',
   'COLUMN M–N': 'العمود M–N',
   'BIAXIAL': 'ثنائي الاتجاه',

@@ -5,6 +5,7 @@ import 'app_version.dart';
 import 'design/tokens.dart';
 
 import 'design/sheet_scaffold.dart';
+import 'l10n.dart';
 import 'design/system/tokens.dart';
 import 'app_identity.dart';
 
@@ -166,7 +167,7 @@ class AboutScreen extends StatelessWidget {
     final p = Palette.of(Theme.of(context).brightness);
     return SheetScaffold(
       title: 'About',
-      subtitle: 'ABOUT / OWNERSHIP AND LICENCE',
+      subtitle: tr('ABOUT / OWNERSHIP AND LICENCE'),
       // The page states who owns the work; it computes nothing to grade.
       tabs: const [],
       tabIndex: 0,

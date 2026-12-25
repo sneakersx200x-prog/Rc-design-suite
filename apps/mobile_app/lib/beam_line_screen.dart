@@ -363,7 +363,7 @@ class BeamLineScreen extends StatelessWidget {
     if (_lineDesign == null) {
       return SheetBodyScaffold(
         title: 'Beam ${line.name}',
-        subtitle: 'BEAM LINE / NOT DESIGNED',
+        subtitle: tr('BEAM LINE / NOT DESIGNED'),
         // The chip in the body is this screen's own refusal; the bar carries
         // the same word.
         stateWord: ElementStatus.invalid.label(),
