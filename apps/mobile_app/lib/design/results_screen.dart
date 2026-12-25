@@ -7,7 +7,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../app_route.dart';
 import '../app_state.dart';
 import '../building_model.dart';
 import '../family_verdict.dart';
@@ -22,7 +21,6 @@ import '../report/project_report_button.dart' show buildProjectReport;
 import '../materials/quantity_board.dart';
 import 'app_bottom_bar.dart';
 import 'dashboard_palette.dart';
-import 'home_deck.dart';
 import 'results_board.dart';
 import 'sheet_scaffold.dart';
 import 'tokens.dart';
@@ -37,6 +35,7 @@ class Kpi {
     this.countEn,
     this.countAr,
     this.share,
+    this.strip = const [],
     required this.colour,
     required this.icon,
   });
@@ -54,6 +53,10 @@ class Kpi {
 
   /// The composition bar's fill, 0..1. Null draws no bar.
   final double? share;
+
+  /// What the figure is made of, as fractions of the whole: one segment per
+  /// part, in the deck's own strip under the caption. Empty draws no strip.
+  final List<(double, Color)> strip;
   final Color colour;
   final IconData icon;
 
@@ -134,6 +137,12 @@ class ResultsData {
     // exactly the way the rest of the app does.
     final cost = projectCost();
     final board = cost.board;
+    // The steel bill: the quantity a reader orders, not the designed fold. It
+    // is the same object the report prints, built once in projectCost(), so the
+    // tile and the report cannot disagree. A bill with a part missing is no
+    // figure at all: both say «مش محسوب».
+    final bill = cost.steelBill;
+    final billKg = bill != null && bill.complete ? bill.computedKg : null;
     // The concrete under the ground, as the footings design gives it: the ring
     // splits the board's total against this.
     final concrete = design.fold<double>(0, (a, r) => a + r.concreteM3);
@@ -192,6 +201,55 @@ class ResultsData {
     };
     final countEn = _counts(scheduleSet, false);
     final countAr = _counts(scheduleSet, true);
+    // What each figure is made of, from the splits this page already holds: the
+    // concrete between the footings and the rest, the steel by diameter, the
+    // cement and the sand by use, the brick between the two walls.
+    List<(double, Color)> stripFor(String key) {
+      List<(double, Color)> parts(Map<String, double> m, List<Color> tones) {
+        final total =
+            m.values.fold<double>(0, (a, b) => a + (b > 0 ? b : 0));
+        if (total <= 0) return const [];
+        final out = <(double, Color)>[];
+        var i = 0;
+        for (final v in m.values) {
+          if (v <= 0) continue;
+          out.add((v / total, tones[i % tones.length]));
+          i++;
+        }
+        return out;
+      }
+
+      const tones = [
+        DeckDark.blue,
+        DeckDark.teal,
+        DeckDark.violet,
+        DeckDark.amber,
+      ];
+      switch (key) {
+        case 'concrete':
+          if (concM3 <= 0 || concrete <= 0) return const [];
+          return [
+            (concrete / concM3, DeckDark.blue),
+            (math.max(0, concM3 - concrete) / concM3, DeckDark.teal),
+          ];
+        case 'steel':
+          return parts({
+            for (final e in steelByDiameter.entries)
+              'Ø${e.key.toStringAsFixed(0)}': e.value,
+          }, tones);
+        case 'cement':
+          return parts(board?.cementByUse ?? const {}, tones);
+        case 'sand':
+          return parts(board?.sandByUse ?? const {}, tones);
+        case 'brick':
+          final sh = board?.brickExternalShare;
+          if (sh == null) return const [];
+          return [(sh, DeckDark.rose), (1 - sh, DeckDark.amber)];
+        default:
+          return const [];
+      }
+    }
+
     final kpis = <Kpi>[
       for (final t in board?.tiles ?? const <QuantityTile>[])
         if (look[t.key] != null)
@@ -206,14 +264,19 @@ class ResultsData {
                 ? countAr
                 : null,
             label: isArabic ? look[t.key]!.$4 : look[t.key]!.$3,
-            value: t.value == null ? null : _grouped(t.value!, t.key),
+            value: t.key == 'steel'
+                ? (billKg == null ? null : (billKg / 1000).toStringAsFixed(2))
+                : (t.value == null ? null : _grouped(t.value!, t.key)),
             unit: isArabic ? _unitAr(t.unit) : _unitEn(t.unit),
             rate: t.key == 'steel'
-                ? _steelRate(steelScheduleKg, concM3, area * m.floors)
-                : (isArabic
+                ? (billKg == null
+                      ? null
+                      : _steelRate(billKg, concM3, area * m.floors))
+                : (t.key == 'concrete'
                       ? _rateAr(t.key, t.value, area * m.floors)
-                      : t.rate),
+                      : _caption(t.key, board, isArabic)),
             share: t.value == null ? null : 0.6,
+            strip: stripFor(t.key),
             colour: look[t.key]!.$1,
             icon: look[t.key]!.$2,
           ),
@@ -385,6 +448,50 @@ class _ResultsScreenState extends State<ResultsScreen> {
   bool _columns = true;
   bool _dims = true;
 
+
+  /// What the bell opens: the checks over their limit, or that there are none.
+  void _attention(BuildContext context, int attention) {
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final ink = dark ? DeckDark.text : DeckLight.text;
+        final muted = dark ? DeckDark.muted : DeckLight.muted;
+        final card = dark ? DeckDark.surface : DeckLight.surface;
+        return AlertDialog(
+          backgroundColor: card,
+          title: Text(
+            tr('Needs attention'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: ink,
+            ),
+          ),
+          content: Text(
+            attention == 0
+                ? tr('nothing on this screen needs attention')
+                : trf('{0} checks over their limit', ['$attention']),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12,
+              height: 1.4,
+              color: muted,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(tr('Close')),
+            ),
+          ],
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final data = widget.data ?? ResultsData.fromEngine();
@@ -408,35 +515,136 @@ class _ResultsScreenState extends State<ResultsScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 22),
             children: [
+              // The bar the deck draws on a phone: the app's mark, the screen's
+              // own name, then the three controls that do something here -
+              // language, theme, and what needs attention. The report sits
+              // beside them. The bar the rest of the app uses carries six
+              // controls, which at 360 px left the title no room at all.
               Row(
                 children: [
-                  // The report, at the far end of the header: the deck's page 4
-                  // carries it beside the language and theme controls, and the
-                  // button is the app's own, not a second one built here.
+                  Container(
+                    width: 24,
+                    height: 24,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: dark ? DeckDark.blue : DeckLight.blue,
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Image.asset(
+                      'assets/brand/mark_small.png',
+                      filterQuality: FilterQuality.high,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isArabic ? 'النتائج' : 'Results',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                      ),
+                    ),
+                  ),
                   SizedBox(
-                    width: 34,
-                    height: 34,
+                    width: 30,
+                    height: 30,
                     child: ExportPdfButton(
                       member: 'Results',
                       project: AppState.instance.projectName,
                       build: (name, isDemo) => buildProjectReport(),
                     ),
                   ),
-                  const Spacer(),
-                  SheetBarActions(
-                    screenTitle: (isArabic ? 'النتائج' : 'Results'),
-                    // The menu opens the module grid, which is the page that
-                    // lists every door in the app. It lost its bar slot to this
-                    // page, so it keeps a door here rather than none.
-                    onMenu: () => Navigator.of(context).push(
-                      appRoute<void>(
-                        (_) => const HomeDeck(barCurrent: 'modules'),
+                  // Language.
+                  GestureDetector(
+                    onTap: () =>
+                        AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 28,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: border),
+                      ),
+                      child: Text(
+                        isArabic ? 'EN' : 'عربي',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: ink,
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 4),
+                  // Theme.
+                  IconButton(
+                    onPressed: () => AppState.instance.setThemeMode(
+                      AppState.instance.themeMode == 'dark' ? 'light' : 'dark',
+                    ),
+                    icon: Icon(
+                      AppState.instance.themeMode == 'dark'
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                      size: 15,
+                      color: ink,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints:
+                        const BoxConstraints(minWidth: 28, minHeight: 28),
+                    tooltip: tr('Theme'),
+                  ),
+                  // What needs attention.
+                  IconButton(
+                    onPressed: () => _attention(context, v.fail),
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Icon(Icons.notifications_none_rounded,
+                            size: 15, color: ink),
+                        if (v.fail > 0)
+                          Positioned(
+                            right: -3,
+                            top: -3,
+                            child: Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 3),
+                              constraints: const BoxConstraints(minWidth: 13),
+                              decoration: BoxDecoration(
+                                color: amber,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '${v.fail}',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.4,
+                                  color: ground,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints:
+                        const BoxConstraints(minWidth: 28, minHeight: 28),
+                    tooltip: tr('Needs attention'),
+                  ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               Text(
                 isArabic ? 'النتائج' : 'Results',
                 style: TextStyle(
@@ -459,6 +667,26 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
                   color: ink,
+                ),
+              ),
+              const SizedBox(height: 4),
+              // The deck's facts line: what the building is, under its name.
+              // The date is left out because the app holds no project date and
+              // today's date is not the building's.
+              Text(
+                [
+                  '${data.plan.floors} ${isArabic ? 'أدوار' : 'floors'}',
+                  isArabic
+                      ? '\u2066${_span(data.plan.xSpans).toStringAsFixed(0)} × '
+                            '${_span(data.plan.ySpans).toStringAsFixed(0)} m\u2069'
+                      : '${_span(data.plan.xSpans).toStringAsFixed(0)} × '
+                            '${_span(data.plan.ySpans).toStringAsFixed(0)} m',
+                ].join(' · '),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  color: muted,
                 ),
               ),
               const SizedBox(height: 8),
@@ -494,15 +722,24 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 ink: ink,
                 muted: muted,
                 faint: faint,
-                // The drawing and its key side by side, the way the deck sets
-                // every card on this page: a drawing never stands alone.
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // The drawing across the card, in its own inset panel, and the
+                // key under it: the deck drops the layer chips below the
+                // drawing on a phone, and a key beside it leaves the drawing
+                // too narrow to read at 360 px.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 208,
-                        child: CustomPaint(
+                    Container(
+                      height: 236,
+                      decoration: BoxDecoration(
+                        color: dark
+                            ? DeckDark.surfaceAlt
+                            : DeckLight.surfaceAlt,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: CustomPaint(
                           painter: _PlanPainter(
                             xSpans: data.plan.xSpans,
                             ySpans: data.plan.ySpans,
@@ -522,27 +759,15 @@ class _ResultsScreenState extends State<ResultsScreen> {
                             beamWidthM: data.plan.beamWidthM,
                             beamDepthM: data.plan.beamDepthM,
                           ),
-                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    SizedBox(
-                      width: 112,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isArabic ? 'الطبقات' : 'LAYERS',
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontFamilyFallback: const ['NotoSansArabic'],
-                              fontSize: 7.5,
-                              letterSpacing: 0.6,
-                              fontWeight: FontWeight.w700,
-                              color: faint,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
+                    const SizedBox(height: 10),
+                    // The chips wrap under the drawing, as the deck sets them
+                    // on a phone.
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
                           _Layer(label: (isArabic ? 'شبكة' : 'Grid'), on: _grid, onTap: () => setState(() => _grid = !_grid), border: border, ink: ink, faint: faint),
                           _Layer(label: (isArabic ? 'بلاطات' : 'Slabs'), on: _slabs, onTap: () => setState(() => _slabs = !_slabs), border: border, ink: ink, faint: faint),
                           _Layer(
@@ -558,9 +783,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
                             faint: faint,
                           ),
                           _Layer(label: (isArabic ? 'أبعاد' : 'Dimensions'), on: _dims, onTap: () => setState(() => _dims = !_dims), border: border, ink: ink, faint: faint),
-                          const SizedBox(height: 8),
-                          Container(height: 1, color: border),
-                          const SizedBox(height: 6),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Container(height: 1, color: border),
+                    const SizedBox(height: 6),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                           _FigureRow(
                             label: isArabic ? 'بحور X' : 'Bays X',
                             value: '${data.plan.xSpans.length} × '
@@ -606,7 +836,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
                           ),
                         ],
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -916,6 +1145,10 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The concrete tile's own colour is the page's ink, which is white in one
+    // theme and near-black in the other: it follows the palette rather than
+    // being fixed to the dark one.
+    final tint = kpi.colour == DeckDark.text ? ink : kpi.colour;
     return Container(
       decoration: BoxDecoration(
         color: surface,
@@ -933,10 +1166,10 @@ class _Tile extends StatelessWidget {
                 height: 26,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: kpi.colour.withValues(alpha: 0.16),
+                  color: tint.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: Icon(kpi.icon, size: 14, color: kpi.colour),
+                child: Icon(kpi.icon, size: 14, color: tint),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -991,9 +1224,7 @@ class _Tile extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            (isArabic ? kpi.countAr : kpi.countEn) ??
-                kpi.rate ??
-                (isArabic ? 'مفيش مصدر للنسبة' : 'no rate source'),
+            (isArabic ? kpi.countAr : kpi.countEn) ?? kpi.rate ?? '',
             textDirection: (isArabic ? kpi.countAr : kpi.countEn) != null
                 ? null
                 : (kpi.rate == null ? null : TextDirection.ltr),
@@ -1007,7 +1238,28 @@ class _Tile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          if (kpi.share != null)
+          if (kpi.strip.isNotEmpty)
+            // What the figure is made of, one segment per part: the deck's own
+            // strip under the caption.
+            SizedBox(
+              height: 3.5,
+              child: Row(
+                children: [
+                  for (final seg in kpi.strip)
+                    Expanded(
+                      flex: math.max(1, (seg.$1 * 100).round()),
+                      child: Container(
+                        margin: const EdgeInsetsDirectional.only(end: 2),
+                        decoration: BoxDecoration(
+                          color: seg.$2.withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            )
+          else if (kpi.share != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
               child: SizedBox(
@@ -1082,9 +1334,9 @@ class _PlanPainter extends CustomPainter {
 
     // The drawing sits inside its own margin: letters down the left, two
     // dimension lines under it and one beside it.
-    final padL = dims ? 26.0 : (grid ? 14.0 : 6.0);
+    final padL = dims ? 30.0 : (grid ? 22.0 : 6.0);
     final padB = dims ? 32.0 : (grid ? 14.0 : 6.0);
-    final padT = grid ? 14.0 : 8.0;
+    final padT = grid ? 22.0 : 8.0;
     final padR = dims ? 34.0 : (grid ? 10.0 : 6.0);
     final s = math.min(
       (size.width - padL - padR) / w,
@@ -1205,7 +1457,6 @@ class _PlanPainter extends CustomPainter {
     if (columns) {
       final side = math.max(4.0, columnSideM * s);
       var y = 0.0;
-      var n = 0;
       for (var i = 0; i <= ySpans.length; i++) {
         var x = 0.0;
         for (var j = 0; j <= xSpans.length; j++) {
@@ -1214,9 +1465,6 @@ class _PlanPainter extends CustomPainter {
             Rect.fromCenter(center: c, width: side, height: side),
             blueFill,
           );
-          n++;
-          text('C$n', c + Offset(side / 2 + 1, -side / 2 - 5), 6.5, muted,
-              centre: false);
           if (j < xSpans.length) x += xSpans[j];
         }
         if (i < ySpans.length) y += ySpans[i];
@@ -1228,25 +1476,49 @@ class _PlanPainter extends CustomPainter {
     // One beam, named on the member itself: the deck writes the size once, on a
     // representative beam, and leaves the drawing's other lines clean.
     if (beams) {
+      // Between the first two grid bubbles, not on the axis: at 360 px the
+      // figure and the bubble were drawn on top of each other.
       final beam = '${(beamWidthM * 1000).round()} × ${(beamDepthM * 1000).round()}';
-      text(beam, Offset(p(w * 0.30, 0).dx, p(0, 0).dy - 5), 6.5, accent);
+      final bay = xSpans.isEmpty ? w : xSpans.first;
+      text(beam, Offset(p(bay / 2, 0).dx, p(0, 0).dy - 7), 6.5, accent);
     }
-    // The ground level the floor sits on, under the drawing's left corner.
-    text('GL ±0.00', Offset(p(0, h).dx - 8, oy + h * s + 27), 6.5, faint);
+    // The ground level the floor sits on: under the total dimension line, so
+    // the figure and the line are not drawn through each other.
+    text(
+      'GL ±0.00',
+      Offset(p(0, h).dx - 20, oy + h * s + (dims ? 39 : 12)),
+      6.5,
+      faint,
+      centre: false,
+    );
 
     // The grid letters and numbers: A, B, C along the top edge of the drawing
     // and 1, 2, 3 down its left, so a bay can be named the way a drawing names
     // one.
     if (grid) {
+      // The deck's grid bubbles: a circled letter across the top and a circled
+      // number down the left, so a bay is named the way a drawing names one.
+      void bubble(String mark, Offset at) {
+        canvas.drawCircle(at, 7, Paint()..color = surfaceTone);
+        canvas.drawCircle(
+          at,
+          7,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9
+            ..color = faint,
+        );
+        text(mark, at, 7.5, muted, fw: FontWeight.w700);
+      }
+
       var x = 0.0;
       for (var j = 0; j <= xSpans.length; j++) {
-        final letter = String.fromCharCode(65 + j);
-        text(letter, Offset(p(x, 0).dx, oy - 5), 7.5, muted);
+        bubble(String.fromCharCode(65 + j), Offset(p(x, 0).dx, oy - 12));
         if (j < xSpans.length) x += xSpans[j];
       }
       var y = 0.0;
       for (var i = 0; i <= ySpans.length; i++) {
-        text('${i + 1}', Offset(ox - 6, p(0, y).dy), 7.5, muted);
+        bubble('${i + 1}', Offset(ox - 13, p(0, y).dy));
         if (i < ySpans.length) y += ySpans[i];
       }
     }
@@ -1556,6 +1828,103 @@ Color _diaColour(double mm) => switch (mm.round()) {
 
 /// The tile's small line under the figure, in Arabic, built from the same
 /// engine numbers the English line uses.
+/// What a tile's figure is made of, from the board's own split: the concrete
+/// between the footings and the rest, the steel by diameter, the cement and the
+/// sand by use, the brick between the two walls. A material with no split in
+/// the board draws no strip.
+List<(double, Color)> _strip(String key, QuantityBoard? board) {
+  if (board == null) return const [];
+  List<(double, Color)> share(Map<String, double> parts, List<Color> tones) {
+    final total = parts.values.fold<double>(0, (a, b) => a + (b > 0 ? b : 0));
+    if (total <= 0) return const [];
+    final out = <(double, Color)>[];
+    var i = 0;
+    for (final v in parts.values) {
+      if (v <= 0) continue;
+      out.add((v / total, tones[i % tones.length]));
+      i++;
+    }
+    return out;
+  }
+
+  const tones = [
+    DeckDark.blue,
+    DeckDark.teal,
+    DeckDark.violet,
+    DeckDark.amber,
+  ];
+  switch (key) {
+    case 'concrete':
+      final footing = board.tile('concrete')?.extra;
+      final total = board.concreteM3;
+      if (total == null || total <= 0 || footing == null) return const [];
+      final f = footing.isEmpty ? 0.0 : footing.first.$2;
+      if (f <= 0) return const [];
+      return [(f / total, DeckDark.blue), ((total - f) / total, DeckDark.teal)];
+    case 'steel':
+      final byDia = board.tile('steel')?.extra ?? const <(String, double)>[];
+      if (byDia.isEmpty) return const [];
+      return share({for (final e in byDia) e.$1: e.$2}, tones);
+    case 'cement':
+      return share(board.cementByUse, tones);
+    case 'sand':
+      return share(board.sandByUse, tones);
+    case 'brick':
+      final s = board.brickExternalShare;
+      if (s == null) return const [];
+      return [(s, DeckDark.rose), (1 - s, DeckDark.amber)];
+    default:
+      return const [];
+  }
+}
+
+/// The caption under a tile, from the board's own figures: the cement's
+/// tonnes, the sand that goes into the concrete, the sand-to-gravel ratio and
+/// the brick split between the two walls. A caption that cannot be computed is
+/// absent - a tile with no caption says nothing rather than that it has no
+/// source.
+String? _caption(String key, QuantityBoard? board, bool ar) {
+  if (board == null) return null;
+  final t = board.tile(key);
+  final takeoff = board;
+  switch (key) {
+    case 'cement':
+      final bags = t?.value;
+      if (bags == null || bags <= 0) return null;
+      final tonnes = bags * 50 / 1000;
+      final perM3 = board.mix?.cementKgM3;
+      return ar
+          ? '${tonnes.toStringAsFixed(1)} طن'
+                '${perM3 == null ? '' : ' · ${perM3.toStringAsFixed(0)} كجم/م³'}'
+          : '${tonnes.toStringAsFixed(1)} t'
+                '${perM3 == null ? '' : ' · ${perM3.toStringAsFixed(0)} kg/m³'}';
+    case 'sand':
+      final inConcrete = takeoff.sandByUse['concrete'];
+      if (inConcrete == null || inConcrete <= 0) return null;
+      return ar
+          ? '${inConcrete.toStringAsFixed(1)} م³ في الخرسانة'
+          : '${inConcrete.toStringAsFixed(1)} m³ in concrete';
+    case 'gravel':
+      final sand = takeoff.sandByUse['concrete'];
+      final gravel = t?.value;
+      if (sand == null || sand <= 0 || gravel == null || gravel <= 0) {
+        return null;
+      }
+      final ratio = gravel / sand;
+      return ar
+          ? 'رمل : زلط = 1 : ${ratio.toStringAsFixed(2)}'
+          : 'Sand : gravel = 1 : ${ratio.toStringAsFixed(2)}';
+    case 'brick':
+      final share = takeoff.brickExternalShare;
+      if (share == null) return null;
+      final ext = (share * 100).round();
+      final int_ = 100 - ext;
+      return ar ? '$ext% خارجي · $int_% داخلي' : '$ext% ext. · $int_% int.';
+    default:
+      return null;
+  }
+}
+
 String? _rateAr(String key, double? value, double builtArea) {
   if (value == null) return null;
   switch (key) {
