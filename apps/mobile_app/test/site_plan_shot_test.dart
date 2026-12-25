@@ -181,7 +181,7 @@ class _SitePainter extends CustomPainter {
 void main() {
   setUpAll(() async {
     for (final e in {
-      'Manrope': 'assets/fonts/Manrope.ttf',
+      'Manrope': 'assets/fonts/Manrope-w400.ttf',
       'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
     }.entries) {
       final f = File(e.value);
