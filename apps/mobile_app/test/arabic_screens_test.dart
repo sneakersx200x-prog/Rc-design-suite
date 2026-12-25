@@ -14,6 +14,13 @@
 // The list grows a screen at a time as each module is translated; a screen is
 // added here once it passes, so this file is a record of what is done and not a
 // wish list.
+//
+// Why the key test cannot replace this one, in one line: l10n_keys_test scans
+// the literals written at tr() call sites, and a label an engine builds -
+// 'NOT BUILT YET', a reason template, an element kind - reaches tr() as a
+// variable, so the key test is green while the screen prints English. It will
+// be green again the next time an engine builds a label. Only a render sees
+// what a reader sees, which is why this file reads the render.
 
 import 'dart:io';
 
