@@ -8,6 +8,8 @@
 // across the jump the moment makes. A test that only asked "is there a diagram"
 // would have passed. This one asks what the diagram is.
 
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/analysis/line_solver.dart';
@@ -96,5 +98,46 @@ void main() {
     expect(_drawnAt(q, 1), closeTo(-m0 / l, 1e-6));
     expect(_drawnAt(q, 5), closeTo(-m0 / l, 1e-6), reason: 'no step in Q');
     expect(q.maxValue.abs() - q.minValue.abs(), closeTo(0, 1e-6));
+  });
+
+  test('a triangular load: w at one end, zero at the other', () {
+    // L = 6, intensity 0 at the left and w = 12 kN/m at the right.
+    //   total W = w L / 2 = 36 kN, its centroid at 2L/3 from the left.
+    //   R_A = W / 3 = 12,  R_B = 2W / 3 = 24
+    //   M at midspan = R_A x 3 - (load left of 3, 3 kN/m at 3, total 4.5 kN at
+    //   1 m from the cut) = 36 - 4.5 = 31.5
+    const l = 6.0, w = 12.0;
+    final model = _span(l).withLoads(const [
+      TriangularLoad(
+        member: 0,
+        fromM: 0,
+        toM: l,
+        kNPerMStart: 0,
+        kNPerMEnd: w,
+      ),
+    ]);
+    final s = solveLineModel(model);
+    final total = w * l / 2;
+    expect(s.reactions[0][1], closeTo(total / 3, 1e-6), reason: 'R_A = W/3');
+    expect(s.reactions[1][1], closeTo(2 * total / 3, 1e-6), reason: 'R_B = 2W/3');
+    // The moment at midspan, worked from the left:
+    //   M = R_A x 3 - (mean intensity over 0..3 = 3) x 3 x 1 = 36 - 9 = 27
+    expect(s.at(0, 3).momentKNm, closeTo(27, 1e-6));
+    // The moment at midspan, worked from the left: the intensity at the cut is
+    // 6 kN/m and at the support 0, so the part left of the cut is a triangle of
+    // mean 3 kN/m over 3 m = 9 kN, its centroid 1 m from the cut.
+    //   M = 12 x 3 - 9 x 1 = 27
+    expect(s.at(0, 3).momentKNm, closeTo(27, 1e-6));
+  });
+
+  test('a uniform load on a simply supported span is wL^2/8 at midspan', () {
+    const l = 6.0, w = 10.0;
+    final s = solveLineModel(
+      _span(l).withLoads(const [
+        UniformLoad(member: 0, fromM: 0, toM: l, kNPerM: w),
+      ]),
+    );
+    expect(s.at(0, l / 2).momentKNm, closeTo(w * l * l / 8, 1e-9));
+    expect(s.reactions[0][1], closeTo(w * l / 2, 1e-9));
   });
 }

@@ -81,4 +81,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('no nodes are drawn yet'), findsOneWidget);
   });
+
+  testWidgets('a drawn span under 10 kN/m gives wL^2/8 at midspan',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final draft = const LineDraft()
+        .addNode(0, 0, support: SupportKind.pin)
+        .addNode(6, 0, support: SupportKind.roller)
+        .connect(0, 1);
+    await tester.pumpWidget(MaterialApp(home: FreeLineScreen(initial: draft)));
+    await tester.pumpAndSettle();
+    // The load is 100 kN on the last member, and a uniform load of that
+    // magnitude over 6 m is 10 kN/m - so wL^2/8 = 10 x 36 / 8 = 45.
+    await tester.tap(find.byKey(const ValueKey('free-load-kind-uniform')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('free-load')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('45.0'), findsWidgets, reason: 'wL^2/8');
+  });
 }

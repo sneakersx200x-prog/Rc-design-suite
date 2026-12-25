@@ -113,6 +113,24 @@ class UniformLoad extends MemberLoad {
   final double kNPerM;
 }
 
+/// A load that varies linearly along the member, kN/m, positive downward: the
+/// triangular load a slab or a soil pressure puts on a beam. [kNPerMStart] and
+/// [kNPerMEnd] are the intensities at [fromM] and [toM].
+class TriangularLoad extends MemberLoad {
+  const TriangularLoad({
+    required super.member,
+    required this.fromM,
+    required this.toM,
+    required this.kNPerMStart,
+    required this.kNPerMEnd,
+  });
+  @override
+  final double fromM;
+  @override
+  final double toM;
+  final double kNPerMStart, kNPerMEnd;
+}
+
 /// A concentrated moment at [atM] from the member's i end, kN.m, positive
 /// counter-clockwise.
 class PointMoment extends MemberLoad {
@@ -247,6 +265,20 @@ class LineSolution {
             final w = load.kNPerM, c = b - a;
             loadY -= w * c;
             loadM += w * c * (x - (a + b) / 2);
+          }
+        case TriangularLoad():
+          final a = math.max(0.0, load.fromM), b = math.min(x, load.toM);
+          if (b > a) {
+            final q0 = load.kNPerMStart, q1 = load.kNPerMEnd;
+            final width = load.toM - load.fromM;
+            final qa = q0 + (q1 - q0) * (width == 0 ? 0 : (a - load.fromM) / width);
+            final qb = q0 + (q1 - q0) * (width == 0 ? 0 : (b - load.fromM) / width);
+            final c = b - a;
+            final total = (qa + qb) / 2 * c;
+            // The centroid of a trapezoid, measured from its own left end.
+            final centroid = c * (qa + 2 * qb) / (3 * (qa + qb));
+            loadY -= total;
+            loadM += total * (x - (a + centroid));
           }
         case PointMoment():
           if (load.atM <= x) loadM -= load.kNm;
@@ -422,6 +454,52 @@ LineSolution solveLineModel(LineModel model) {
           v[2] -= w * iN2(a0, a1);
           v[4] -= w * iN3(a0, a1);
           v[5] -= w * iN4(a0, a1);
+        case TriangularLoad():
+          // A linearly varying load is exact in the element's own shape
+          // functions: the integrals of N2 and N4 against a linear intensity
+          // are the standard trapezoid result. Over the whole element they are
+          // the textbook ones; over part of it, the same integrals between the
+          // load's own ends.
+          final a = load.fromM.clamp(0.0, l);
+          final b = load.toM.clamp(0.0, l);
+          if (b > a) {
+            final q0 = load.kNPerMStart, q1 = load.kNPerMEnd;
+            // Integrate q(x) N_i(x) over [a, b] by Gauss-Legendre, two points
+            // per half: exact for a cubic integrand, which q(x) N(x) is.
+            double integ(double Function(double) f) {
+              final mid = (a + b) / 2, half = (b - a) / 2;
+              const g = 0.5773502691896257;
+              return half * (f(mid - half * g) + f(mid + half * g));
+            }
+
+            double q(double x) =>
+                q0 + (q1 - q0) * (b - a == 0 ? 0 : (x - a) / (b - a));
+            // Hermite shape functions for a two-node beam element.
+            double n2(double x) {
+              final u = x / l;
+              return 1 - 3 * u * u + 2 * u * u * u;
+            }
+
+            double n3(double x) {
+              final u = x / l;
+              return l * (u - 2 * u * u + u * u * u);
+            }
+
+            double n5(double x) {
+              final u = x / l;
+              return 3 * u * u - 2 * u * u * u;
+            }
+
+            double n6(double x) {
+              final u = x / l;
+              return l * (-u * u + u * u * u);
+            }
+
+            v[1] -= integ((x) => q(x) * n2(x));
+            v[2] -= integ((x) => q(x) * n3(x));
+            v[4] -= integ((x) => q(x) * n5(x));
+            v[5] -= integ((x) => q(x) * n6(x));
+          }
         case PointMoment():
           final a = load.atM.clamp(0.0, l), u = a / l;
           // dN/dx

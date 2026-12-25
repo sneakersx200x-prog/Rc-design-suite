@@ -198,3 +198,91 @@ LineEnvelope envelopeOf(LineShape shape, ShapeLoad load) {
     ],
   );
 }
+
+/// The envelope of a drawn line: the loads as they are drawn, plus the same
+/// total moved along the line.
+///
+/// A drawn line's loads are its own - a uniform load over one member, a
+/// triangle over another - so the patterns of a ready shape do not apply. What
+/// does apply is the question the envelope answers: how big can each section's
+/// force get when the live part of the load is somewhere else. The drawn case is
+/// the first; the rest place the same total as a single moving load.
+LineEnvelope envelopeOfModel(
+  LineModel model,
+  List<int> path,
+  List<MemberLoad> drawn, {
+  int movingSteps = 24,
+}) {
+  final cases = <List<MemberLoad>>[drawn];
+  final total = drawn.fold<double>(0, (a, l) => a + _resultant(l, model));
+  if (total > 0) {
+    final lengths = [for (final m in path) model.memberLength(m)];
+    final span = lengths.fold<double>(0, (a, b) => a + b);
+    for (var i = 0; i <= movingSteps; i++) {
+      var acc = 0.0;
+      final at = span * i / movingSteps;
+      for (var k = 0; k < path.length; k++) {
+        final l = lengths[k];
+        if (at <= acc + l + 1e-9) {
+          cases.add([
+            PointLoad(member: path[k], atM: (at - acc).clamp(0.0, l), kN: total),
+          ]);
+          break;
+        }
+        acc += l;
+      }
+    }
+  }
+
+  final grid = <int, Set<double>>{
+    for (final m in path)
+      m: {
+        0.0,
+        model.memberLength(m),
+        for (var i = 0; i <= 20; i++) model.memberLength(m) * i / 20,
+      },
+  };
+  for (final c in cases) {
+    for (final l in c) {
+      grid[l.member]?.addAll([l.fromM, l.toM]);
+    }
+  }
+  final points = <int, Map<double, EnvelopePoint>>{
+    for (final m in path) m: <double, EnvelopePoint>{},
+  };
+  for (final c in cases) {
+    final s = solveLineModel(model.withLoads(c));
+    for (final m in path) {
+      for (final x in grid[m]!) {
+        final f = s.at(m, x);
+        final existing = points[m]![x];
+        if (existing == null) {
+          points[m]![x] = EnvelopePoint(x, f);
+        } else {
+          existing.take(f);
+        }
+      }
+    }
+  }
+  return LineEnvelope(
+    caseCount: cases.length,
+    members: [
+      for (final m in path)
+        MemberEnvelope(
+          m,
+          (points[m]!.keys.toList()..sort())
+              .map((x) => points[m]![x]!)
+              .toList(),
+        ),
+    ],
+  );
+}
+
+/// The total a load puts on its member, downward positive.
+double _resultant(MemberLoad l, LineModel model) => switch (l) {
+  PointLoad() => l.kN,
+  UniformLoad() => l.kNPerM * (l.toM - l.fromM),
+  TriangularLoad() =>
+    (l.kNPerMStart + l.kNPerMEnd) / 2 * (l.toM - l.fromM),
+  PointMoment() => 0,
+};

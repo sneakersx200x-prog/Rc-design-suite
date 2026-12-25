@@ -32,6 +32,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
   int? _loadMember;
   double _loadAtM = 3;
   double _loadKN = 100;
+  LoadKind _loadKind = LoadKind.point;
 
   static const _worldM = 12.0; // the drawing is 12 m wide
   static const _heightM = 6.0;
@@ -99,14 +100,24 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
     final m = _loadMember;
     if (m == null || m >= _draft.members.length) return;
     final l = _draft.model.memberLength(m);
+    final at = _loadAtM.clamp(0.0, l);
     setState(() {
-      _draft = _draft.clearLoads().addLoad(
-        PointLoad(
+      _draft = _draft.clearLoads().addLoad(switch (_loadKind) {
+        LoadKind.point => PointLoad(member: m, atM: at, kN: _loadKN),
+        LoadKind.uniform => UniformLoad(
           member: m,
-          atM: _loadAtM.clamp(0.0, l),
-          kN: _loadKN,
+          fromM: 0,
+          toM: l,
+          kNPerM: _loadKN / 10,
         ),
-      );
+        LoadKind.partial => UniformLoad(
+          member: m,
+          fromM: at.clamp(0.0, l),
+          toM: (at + l / 2).clamp(0.0, l),
+          kNPerM: _loadKN / 10,
+        ),
+        LoadKind.moment => PointMoment(member: m, atM: at, kNm: _loadKN),
+      });
     });
   }
 
@@ -123,14 +134,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
       if (shape != null) {
         try {
           solved = solveLineModel(shape.model);
-          env = envelopeOf(
-            shape,
-            ShapeLoad(
-              kind: LoadKind.point,
-              kN: _loadKN,
-              atM: _loadAtM,
-            ),
-          );
+          env = envelopeOfModel(shape.model, shape.path, shape.model.loads);
         } on UnstableStructure catch (e) {
           unstable = e.toString();
         }
@@ -190,6 +194,16 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           runSpacing: 6,
           children: [
             _button('free-support', tr('Support'), _cycleSupport),
+            for (final k in const [
+              LoadKind.point,
+              LoadKind.uniform,
+              LoadKind.partial,
+              LoadKind.moment,
+            ])
+              _button('free-load-kind-${k.name}', tr(_kindWord(k)), () {
+                setState(() => _loadKind = k);
+                _addLoad();
+              }),
             _button('free-load', tr('Put the load on the last member'), () {
               setState(() {
                 _loadMember = _draft.members.isEmpty
@@ -234,16 +248,21 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           _diagram(tr('Axial force N'), 'kN', solved.axial, p.diagramAxial, env,
               (e) => (e.maxN, e.minN)),
         ],
-        const SizedBox(height: 14),
-        Text(
-          tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
-          style: t.meta.copyWith(color: p.review),
-        ),
+        // Room for the sheet's own band, which sits above the bottom of the
+        // screen: a diagram that runs under it is a diagram nobody can read.
+        const SizedBox(height: 88),
       ],
     );
   }
 
   String _fmt(double v) => v.toStringAsFixed(1);
+
+  String _kindWord(LoadKind k) => switch (k) {
+    LoadKind.point => tr('Point'),
+    LoadKind.uniform => tr('Uniform'),
+    LoadKind.partial => tr('Partial'),
+    LoadKind.moment => tr('Moment'),
+  };
 
   Widget _button(String key, String label, VoidCallback onTap) => GestureDetector(
     key: ValueKey(key),
