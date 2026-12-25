@@ -68,7 +68,7 @@ List<(String, List<BeamLoad>)> beamCases(
   final ends = model.spanEnds;
   final out = <(String, List<BeamLoad>)>[];
   out.add(('دائم فقط', [...dead]));
-  out.add(('دائم + حي كامل', [...dead, ...live]));
+  out.add(('دائم + حيّ كامل', [...dead, ...live]));
   // with one span the "live on this span" case is the full case again, so it is
   // not listed twice: alternating live needs at least two spans
   for (var s = 0; s < (ends.length > 2 ? ends.length - 1 : 0); s++) {
@@ -99,7 +99,7 @@ List<(String, List<BeamLoad>)> beamCases(
       (l) => l.kind == LoadKind.point || l.w1.abs() > 1e-9 || l.w2.abs() > 1e-9,
     );
     if (hasLive)
-      out.add(('دائم + حي على البحر ${s + 1}', [...dead, ...onSpan]));
+      out.add(('دائم + حيّ على البحر ${s + 1}', [...dead, ...onSpan]));
   }
   return out;
 }

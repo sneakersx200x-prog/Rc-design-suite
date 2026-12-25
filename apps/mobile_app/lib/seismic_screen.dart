@@ -9,7 +9,7 @@
 // is named where the number would have been.
 //
 // Three states by name: «لسه مدخلتش» an input the engine asked for is missing,
-// «الكود بيرفض» the chapter forbids the building or the method, «مش منفذ» the
+// «الكود بيرفض» the chapter forbids the building or the method, «مش منفّذ» the
 // app does not carry that part of the chapter. A refusal keeps its clause and
 // its page; it is never drawn as an unfinished form.
 

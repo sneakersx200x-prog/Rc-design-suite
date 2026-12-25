@@ -258,7 +258,7 @@ class AggregateResult {
     CheckState.pass => 'مطابق',
     CheckState.fail => 'مرفوض',
     CheckState.review =>
-      missingInputChecks.isNotEmpty ? 'مدخلات ناقصة' : 'مش منفذ',
+      missingInputChecks.isNotEmpty ? 'مدخلات ناقصة' : 'مش منفّذ',
   };
 }
 
