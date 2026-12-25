@@ -2,6 +2,8 @@
 // foot of the table. The note about anchorage and lap is printed on the page, not
 // left to the app, because the page is what goes to site.
 
+import 'dart:math' as math;
+
 import 'package:pdf/widgets.dart' as pw;
 
 import '../schedule_engine.dart';
@@ -26,11 +28,68 @@ class SchedulePdfReport {
   final BarSchedule schedule;
   final bool isDemo;
 
+  /// How many members one sheet carries.
+  ///
+  /// Fixed, not measured: the sheet paginates itself so that a set of eighty
+  /// bars takes the same number of pages in Arabic and in English. A flowing
+  /// page lets a sheet run onto a second page, and then sheet
+  /// N is page N in one language and page N+1 in the other - which is the one
+  /// thing the set's numbering cannot lose. 18 is the count that fits the
+  /// taller of the two languages with the note at the foot, measured on the
+  /// eighty-member sheet in both languages and looked at.
+  static const int rowsPerPage = 18;
+
+  /// The sheets this member takes: one per [rowsPerPage] members.
+  int get sheetCount =>
+      (schedule.rows.length / rowsPerPage).ceil().clamp(1, 999);
+
+  /// Every sheet of the table, numbered from [first] out of [total].
+  List<pw.Page> pages(
+    ReportFonts f,
+    pw.Document doc, {
+    required int first,
+    required int total,
+  }) {
+    final out = <pw.Page>[];
+    final rows = schedule.rows;
+    for (var start = 0; start < sheetCount; start++) {
+      final from = start * rowsPerPage;
+      final to = math.min(from + rowsPerPage, rows.length);
+      out.add(
+        _sheet(
+          f,
+          doc,
+          rows.sublist(from, to),
+          sheetNumber: first + start,
+          sheetCount: total,
+          withTotal: start == sheetCount - 1,
+        ),
+      );
+    }
+    return out;
+  }
+
   pw.Page page(
     ReportFonts f,
     pw.Document doc, {
     int sheetNumber = 1,
     int sheetCount = 1,
+  }) => _sheet(
+    f,
+    doc,
+    schedule.rows,
+    sheetNumber: sheetNumber,
+    sheetCount: sheetCount,
+    withTotal: true,
+  );
+
+  pw.Page _sheet(
+    ReportFonts f,
+    pw.Document doc,
+    List<ScheduleRow> rows, {
+    required int sheetNumber,
+    required int sheetCount,
+    required bool withTotal,
   }) {
     return ReportShell.page(
       sheetNumber: sheetNumber,
@@ -58,17 +117,17 @@ class SchedulePdfReport {
           // together or not at all. Left as two items the sheet split between
           // them, and a continuation page opened on an ld line with no mark
           // above it - a bar's numbers separated from the bar's name.
-          for (final r in schedule.rows)
-            pw.Inseparable(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [_row(f, r), _ldLine(f, r)],
-              ),
+          for (final r in rows)
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [_row(f, r), _ldLine(f, r)],
             ),
-          pw.SizedBox(height: 3),
-          pw.Container(height: 0.5, color: ReportShell.rule),
-          pw.SizedBox(height: 3),
-          _total(f),
+          if (withTotal) ...[
+            pw.SizedBox(height: 3),
+            pw.Container(height: 0.5, color: ReportShell.rule),
+            pw.SizedBox(height: 3),
+            _total(f),
+          ],
         ]),
         pw.SizedBox(height: 8),
         pw.Container(
@@ -83,9 +142,6 @@ class SchedulePdfReport {
       // All table, nothing to draw.
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
-      // The column names again on every page the table continues onto: the
-      // same widgets the flow opens with, so the two cannot drift apart.
-      tableHeader: [_header(f)],
       note:
           'The schedule is built from the designs this set carries, so a bar '
           'here is the bar the member was designed with and not a second opinion. '
@@ -193,9 +249,6 @@ class SchedulePdfReport {
       ],
       drawing: (height) => pw.SizedBox(height: height),
       showDrawing: false,
-      // The column names again on every page the table continues onto. Same
-      // widgets the flow opens with, so the two cannot drift apart.
-      tableHeader: [_header(f)],
       note:
           'Each mark is the mark its own slab sheet prints, with the same cut length and the same '
           'weight, so the two cannot disagree. The cut lengths carry the anchorage his own rules give '

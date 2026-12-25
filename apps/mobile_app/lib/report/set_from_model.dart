@@ -278,20 +278,32 @@ SetPdfReport setForModel(
       if (schedule != null && schedule.rows.isNotEmpty)
         ReportMember(
           title: 'Bar schedule',
-          count: (withSlabs ?? schedule).slabMarks.isEmpty ? 1 : 2,
+          // The table paginates itself by a fixed number of members per sheet,
+          // so the count comes from the rows and not from a constant: the same
+          // data takes the same number of pages in either language.
+          count:
+              SchedulePdfReport(
+                lang: lang,
+                projectName: projectName,
+                revision: revision,
+                date: date,
+                schedule: withSlabs ?? schedule,
+                isDemo: isDemo,
+              ).sheetCount +
+              ((withSlabs ?? schedule).slabMarks.isEmpty ? 0 : 1),
           verdicts: [
             'OPEN: bars chosen from the designs; anchorage checked, laps not carried',
             if ((withSlabs ?? schedule).slabMarks.isNotEmpty) 'OPEN: slab marks read from the slab sheets; anchorage checked, laps not carried',
           ],
           page: (f, doc, first, total) => [
-            SchedulePdfReport(
+            ...SchedulePdfReport(
               lang: lang,
               projectName: projectName,
               revision: revision,
               date: date,
               schedule: withSlabs ?? schedule,
               isDemo: isDemo,
-            ).page(f, doc, sheetNumber: first, sheetCount: total),
+            ).pages(f, doc, first: first, total: total),
             if ((withSlabs ?? schedule).slabMarks.isNotEmpty)
               SchedulePdfReport(
                 lang: lang,

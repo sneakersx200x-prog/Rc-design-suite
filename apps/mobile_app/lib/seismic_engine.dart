@@ -1852,7 +1852,11 @@ extension SeismicRun on SeismicActions {
         'ΣF_i = ${_n(sumForces, 2)} ك.ن وF_b = ${_n(baseShear, 2)} ك.ن — '
             '${(sumForces - baseShear).abs() < 0.01 ? "مطابق" : "غير مطابق"} '
             '(8-18 p.138)',
-        clause: '8-7-3-2-4',
+        // Eq (8-18) belongs to the distribution clause 8-7-3-2-3, not the
+        // torsional one: 8-7-3-2-4 begins on the same printed page with Eq
+        // (8-19), and its item 4 (1.2 instead of 0.6) is on 139. Read on
+        // printed 138 and 139.
+        clause: '8-7-3-2-3',
         page: 'p.138',
       ),
     );
