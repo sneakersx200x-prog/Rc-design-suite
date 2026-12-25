@@ -282,7 +282,7 @@ Widget _dashboard() {
     steelKg: sum((r) => r.kgTotal),
     formworkM2: sum((r) => r.formworkM2),
     footings: design.length,
-    checks: _dashChecks(),
+    checks: _dashChecks(design),
     plan: _dashPlan(),
     projectLabel: _dashLabel(),
     floors: model.floors,
@@ -432,8 +432,13 @@ PlanDoc _dashPlan() {
 
 /// The checks panel's rows: every footing's own utilisation against the
 /// allowable pressure, named by the code the engine gave it.
-List<CheckRow> _dashChecks() => [
-  for (final r in _dashDesign())
+/// The checks the dashboard lists, from the design it already has.
+///
+/// It used to run the footing engine again for its own rows, so the launch
+/// frame designed the whole building twice: once for the figures and once for
+/// this list.
+List<CheckRow> _dashChecks(List<FootingResult> design) => [
+  for (final r in design)
     CheckRow(
       name: r.code,
       detail:
