@@ -1013,7 +1013,7 @@ class StairDetailer {
           name: name,
           passes: passes,
           detail:
-              '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
+              '${value.toStringAsFixed(0)} ${rule.unit} ${tr(comparison)} '
               '${rule.value.round()} ${rule.unit}',
           source: '${rule.citation}$secondary',
         ),
@@ -1080,9 +1080,10 @@ class StairDetailer {
       StairCheck(
         name: 'Main steel provided against required',
         passes: asMain + 1e-6 >= d.asRequired,
-        detail:
-            '${asMain.toStringAsFixed(0)} mm2/m provided, '
-            '${d.asRequired.toStringAsFixed(0)} mm2/m required',
+        detail: trf('{0} mm2/m provided, {1} mm2/m required', [
+          asMain.toStringAsFixed(0),
+          d.asRequired.toStringAsFixed(0),
+        ]),
         source: '6-2-1-1-1 to 6-2-1-3',
       ),
     );
@@ -1090,7 +1091,9 @@ class StairDetailer {
       StairCheck(
         name: 'Main bar spacing',
         passes: spacingMain <= 200 + 1e-6,
-        detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
+        detail: trf('{0} mm c/c against 200 mm', [
+          spacingMain.toStringAsFixed(0),
+        ]),
         source: '6-2-1-3 item 4',
       ),
     );
@@ -1098,9 +1101,10 @@ class StairDetailer {
       StairCheck(
         name: 'Hogging steel provided against required',
         passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
-        detail:
-            '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
-            'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
+        detail: trf('{0} mm2/m provided, {1} mm2/m required at the top', [
+          _areaFor(base.barMm, spacingTop).toStringAsFixed(0),
+          asTop.toStringAsFixed(0),
+        ]),
         source: '6-2-1-3 item 5, placed at the top face',
       ),
     );
@@ -1108,9 +1112,10 @@ class StairDetailer {
       StairCheck(
         name: 'Distribution steel',
         passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
-        detail:
-            '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
-            'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
+        detail: trf('{0} mm2/m provided, {1} mm2/m required', [
+          _areaFor(distDia, spacingDist).toStringAsFixed(0),
+          asDist.toStringAsFixed(0),
+        ]),
         source: '6-2-1-3 item 7',
       ),
     );
@@ -1118,9 +1123,13 @@ class StairDetailer {
       StairCheck(
         name: 'Clear height between stacked flights',
         passes: clearance + 1e-6 >= StairRules.headroomMin.value,
-        detail:
-            '${clearance.toStringAsFixed(0)} mm of clear height against the '
-            '${StairRules.headroomMin.value.round()} mm the building code asks',
+        detail: trf(
+          '{0} mm of clear height against the {1} mm the building code asks',
+          [
+            clearance.toStringAsFixed(0),
+            '${StairRules.headroomMin.value.round()}',
+          ],
+        ),
         source: StairRules.buildingCode,
       ),
     );
@@ -1128,10 +1137,14 @@ class StairDetailer {
       StairCheck(
         name: 'Landing top steel over the flight edge',
         passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
-        detail:
-            '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m '
-            'provided, ${asLandingTop.toStringAsFixed(0)} mm2/m required at the '
-            'top of the landing edge',
+        detail: trf(
+          '{0} mm2/m provided, {1} mm2/m required at the top of the landing '
+          'edge',
+          [
+            _areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0),
+            asLandingTop.toStringAsFixed(0),
+          ],
+        ),
         source:
             'engineering judgement: the landing edge is a support, so the '
             'moment there is negative',
@@ -1185,18 +1198,30 @@ class StairDetailer {
                   'the beam or wall. Enter that width in the project and the '
                   'check judges it.'
             : availableIntoSupport + 1e-6 >= ldHooked
-            ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
-                  '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
-                  'support ${supportWidth!.toStringAsFixed(0)}), '
-                  '${ldHooked.toStringAsFixed(0)} mm needed with a '
-                  '${hookAngleDeg.toStringAsFixed(0)} deg hook '
-                  '(${ld.toStringAsFixed(0)} straight)'
-            : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
-                  '${ldHooked.toStringAsFixed(0)} mm with a '
-                  '${hookAngleDeg.toStringAsFixed(0)} deg hook '
-                  '(${ld.toStringAsFixed(0)} straight): short by '
-                  '${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm. '
-                  'The least that passes: $fix',
+            ? trf(
+                '{0} mm available (bearing {1} plus the support {2}), {3} mm '
+                'needed with a {4} deg hook ({5} straight)',
+                [
+                  availableIntoSupport.toStringAsFixed(0),
+                  base.bearingMm.toStringAsFixed(0),
+                  supportWidth!.toStringAsFixed(0),
+                  ldHooked.toStringAsFixed(0),
+                  hookAngleDeg.toStringAsFixed(0),
+                  ld.toStringAsFixed(0),
+                ],
+              )
+            : trf(
+                '{0} mm available against {1} mm with a {2} deg hook ({3} '
+                'straight): short by {4} mm. The least that passes: {5}',
+                [
+                  availableIntoSupport.toStringAsFixed(0),
+                  ldHooked.toStringAsFixed(0),
+                  hookAngleDeg.toStringAsFixed(0),
+                  ld.toStringAsFixed(0),
+                  (ldHooked - availableIntoSupport).toStringAsFixed(0),
+                  '$fix',
+                ],
+              ),
         source:
             'Eq 4-66 (4-50): L_d is developed from the support face. '
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
@@ -1281,9 +1306,10 @@ class StairDetailer {
       StairCheck(
         name: 'Crank fits inside the waist',
         passes: crank.fits,
-        detail:
-            '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
-            'bend, ${base.thicknessMm.toStringAsFixed(0)} mm waist',
+        detail: trf('{0} mm needed with cover, bar and bend, {1} mm waist', [
+          depthNeeded.toStringAsFixed(0),
+          base.thicknessMm.toStringAsFixed(0),
+        ]),
         source:
             'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
             '4 phi at a 240 grade, 8 phi from 25 mm',

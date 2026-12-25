@@ -1652,6 +1652,20 @@ const Map<String, String> _ar = {
   'Going, maximum': 'النائمة، الأقصى',
   'Practice, upper bound on a going': 'ممارسة، حد أعلى للنائمة',
 
+  // --- the stair's verdicts: a key with slots, and the comparison stays a
+  // comparison in Arabic, not a measurement ---------------------------------
+  'not more than': 'لا يزيد عن',
+  'not less than': 'لا يقل عن',
+  '{0} mm2/m provided, {1} mm2/m required': '{0} mm2/m منفذ، {1} mm2/m مطلوب',
+  '{0} mm c/c against 200 mm': '{0} mm تباعد مقابل 200 mm',
+  '{0} mm2/m provided, {1} mm2/m required at the top': '{0} mm2/m منفذ، {1} mm2/m مطلوب في الوجه العلوي',
+  '{0} mm of clear height against the {1} mm the building code asks': '{0} mm ارتفاع صافي مقابل {1} mm اللي بيطلبها كود المباني',
+  '{0} mm2/m provided, {1} mm2/m required at the top of the landing edge': '{0} mm2/m منفذ، {1} mm2/m مطلوب في ظاهر حد البسطة',
+  '{0} mm needed with cover, bar and bend, {1} mm waist': '{0} mm مطلوب بالغطاء والسيخ والعطفة، والسماكة {1} mm',
+  '{0} mm available (bearing {1} plus the support {2}), {3} mm needed with a {4} deg hook ({5} straight)': '{0} mm متاح (ارتكاز {1} زائد عرض الارتكاز {2})، و{3} mm مطلوب بخطاف {4} درجة ({5} مستقيم)',
+  '{0} mm available against {1} mm with a {2} deg hook ({3} straight): short by {4} mm. The least that passes: {5}': '{0} mm متاح مقابل {1} mm بخطاف {2} درجة ({3} مستقيم): ناقص {4} mm. وأقل حاجة تعدي: {5}',
+  '{0} mm inside {1} to {2} mm': '{0} mm داخل {1} إلى {2} mm',
+
   // --- the stair sheet: the inputs, the steel and the drawings -------------
   'Opening length': 'طول الفتحة',
   'Floor to floor': 'من أرضية لأرضية',
