@@ -1036,22 +1036,11 @@ class _HomeTileFace extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // The halo is the element's own hue held back to a wash, so
-                    // the drawing sits in its own light without a second colour
-                    // entering the card.
-                    Container(
-                      width: 52,
-                      height: 52,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: ink.withValues(alpha: dim ? 0.07 : 0.14),
-                        border: Border.all(
-                          color: ink.withValues(alpha: dim ? 0.18 : 0.40),
-                        ),
-                      ),
-                      child: art,
-                    ),
+                    // The mark sits on the card itself. A wash of its own hue
+                    // behind it was tried and dropped: the drawing carries the
+                    // colour on its own, and the square around it read as a
+                    // second object on the card.
+                    SizedBox(width: 52, height: 52, child: Center(child: art)),
                     const Spacer(),
                     if (mark != null) mark!,
                   ],
