@@ -19,6 +19,7 @@ import 'column_guide.dart';
 import 'footing_guide.dart';
 import 'slab_guide.dart';
 import 'stair_guide.dart';
+import 'wall_guide.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
@@ -207,6 +208,23 @@ List<GuideStepData> footingGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
+      eq: s.eq,
+      numbers: s.numbers,
+    ),
+];
+
+GuideStatus _wallStatus(WallStepStatus s) => _statusOf(s);
+
+List<GuideStepData> wallGuideStepData() => [
+  for (final s in wallGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _wallStatus(s.status),
       eq: s.eq,
       numbers: s.numbers,
     ),

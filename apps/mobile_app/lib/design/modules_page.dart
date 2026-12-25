@@ -18,7 +18,6 @@ import '../new_project_screen.dart';
 import '../project_store.dart';
 import '../l10n.dart';
 import 'module_drawer.dart';
-import '../guide_steps.dart';
 import 'guide_registry.dart';
 import 'module_done_mark.dart';
 import 'module_glyphs.dart';
@@ -323,13 +322,7 @@ class _GuideButton extends StatelessWidget {
       key: ValueKey('module-guide-${entry.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.of(context).push(
-        appRoute<void>(
-          (_) => GuideStepsScreen(
-            title: guide.title,
-            subtitle: guide.subtitle,
-            steps: guide.steps(),
-          ),
-        ),
+        appRoute<void>((_) => guide.screen()),
       ),
       child: Padding(
         padding: const EdgeInsets.all(2),
