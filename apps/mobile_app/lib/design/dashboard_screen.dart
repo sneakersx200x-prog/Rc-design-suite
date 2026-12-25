@@ -375,7 +375,12 @@ class _Header extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           '${checks.length} checks computed · ${pass} pass',
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 10, color: p.muted),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            color: p.muted,
+          ),
         ),
         const SizedBox(height: 6),
         // Two chips, the way his page carries them: what still asks a question
@@ -1122,6 +1127,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
               '${rows.map((r) => r.key).join(' · ')}',
               style: TextStyle(
                 fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
                 color: p.mutedDeep,
               ),

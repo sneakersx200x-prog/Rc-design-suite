@@ -46,6 +46,7 @@ class ModuleDrawerPanel extends StatelessWidget {
                 'ASTRUCT',
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
@@ -179,6 +180,7 @@ class _DrawerRow extends StatelessWidget {
                 tr('planned'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 8,
                   letterSpacing: 0.6,
                   fontWeight: FontWeight.w700,
