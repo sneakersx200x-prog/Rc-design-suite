@@ -615,6 +615,15 @@ class ShopSheet {
     // column whose lines run past the bottom of its own panel is text drawn over
     // the title block, and the only thing that can give is the leading between
     // the lines - the words themselves stay at the sheet's size.
+    // One Arabic note per English note, in the same order. A list one entry
+    // short shifts every note after the gap, so note 4 explains note 5 down the
+    // whole column and the sheet reads as if the design changed. Refuse it here
+    // rather than print it.
+    if (notesAr.isNotEmpty && notesAr.length != notes.length) {
+      throw ArgumentError(
+        'Sheet $number: ${notes.length} notes but ${notesAr.length} in Arabic',
+      );
+    }
     final body = <({String text, double indent, bool arabic, double lead})>[];
     for (var i = 0; i < notes.length; i++) {
       final lines = wrap(notes[i]);

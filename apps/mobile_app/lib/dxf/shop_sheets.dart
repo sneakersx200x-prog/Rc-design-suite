@@ -1059,7 +1059,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
             ),
             coverNote: coverFor('column'),
             storey: floor,
-            storeyNote: 'floor to floor ${model.storeyHeightM} m',
+            storeyNote: 'floor to floor ${model.storeyHeightM.toStringAsFixed(2)} m',
             revision: revision,
             date: date,
             isDemo: isDemo,
@@ -1835,9 +1835,15 @@ DxfDocument columnStoreySheet({
       'الحديد ده مصمم كمجموعة $band، بتغطي الأدوار $firstFloor لـ $lastFloor: الدور ده مش تصميم لوحده، والأدوار في المجموعة بتشترك في نفس الحديد.',
       'اللوحة دي للدور $storey بس ($storeyNote).',
       'الحديد بيتلاقى فوق منسوب الدور في منطقة التراكب عند رأس العمود.',
+      _lapNoteAr(
+        fcu,
+        fy,
+        groups.isEmpty ? 16 : groups.first.barDiaMm,
+        bentHooks: bentHooks,
+      ),
       'الكانات بمسافة ضيقة على Lc في طرفي الدور وبالمسافة الواسعة بينهم.',
       'l_conf هي منطقة التحنيط: الأكبر من b العمود، أو h، أو سُدس الارتفاع الصافي، أو 450 مم، ومحسوبة لكل مجموعة.',
-      'الـ 450 مم دي قيمة افتراضية في التطبيق - الكود ماعندهوش طول رقمي لها (شكل 6-35 سايبها l) - وبتتحرك مع المحرك لما يتلاقى بند.',
+      'الـ 450 مم دي قيمة افتراضية في التطبيق - الكود ماعندهوش طول رقمي لها (شكل \u200E6-35\u200E سايبها l) - وبتتحرك مع المحرك لما يتلاقى بند.',
       'اللي الكود بيحكمه جوه المنطقة دي هو مسافة الكانة: s0 متثبتة على 150 مم أو أقل هناك.',
       'l_conf مش هي L_c، البحر الصافي للكمرة في معادلة 6-x، ومش طول التراكب: التراكب هو Ld، فوق.',
     ],
@@ -2083,6 +2089,28 @@ String _lapNote(double fcu, double fy, double diaMm, {bool? bentHooks}) {
       '${fcu.toStringAsFixed(0)}, fy ${fy.toStringAsFixed(0)}), Table 4-9.';
 }
 
+/// The lap note in Arabic, from the same call the English one makes: the
+/// factor, the diameter and the two lengths are the engine's, so a sheet cannot
+/// print one lap length in English and another in Arabic.
+String _lapNoteAr(double fcu, double fy, double diaMm, {bool? bentHooks}) {
+  final factor = lapFactor(fcu, fy);
+  if (factor == null) {
+    return 'Ld: الجدول لا يسمح بـ fcu ${fcu.toStringAsFixed(0)} مع fy '
+        '${fy.toStringAsFixed(0)}؛ فلا يُطبع طول تراكب.';
+  }
+  final straight = factor * diaMm;
+  final hooked = straight * bentHookFactor;
+  final both = bentHooks == null
+      ? '${straight.toStringAsFixed(0)} مم للسيخ المستقيم أو '
+            '${hooked.toStringAsFixed(0)} مم بخطاف مكسوح (x0.75)'
+      : bentHooks
+      ? '${hooked.toStringAsFixed(0)} مم بخطاف مكسوح (x0.75)'
+      : '${straight.toStringAsFixed(0)} مم للسيخ المستقيم';
+  return 'Ld = $both لقطر ${diaMm.toStringAsFixed(0)} '
+      '(${factor.toStringAsFixed(0)} phi، شد، fcu '
+      '${fcu.toStringAsFixed(0)}، fy ${fy.toStringAsFixed(0)})، جدول 4-9.';
+}
+
 /// S-08: the slab plan. Every panel at its place on the grid, with its mark, its
 /// thickness and the direction its bars run, and each panel's bars in the
 /// sheet's schedule. A panel the project has not set the numbers for is drawn
@@ -2182,9 +2210,18 @@ DxfDocument slabPlanSheet({
       'Thickness is shown on each panel; bars are called as diameter @ spacing c/c.',
       'The long direction is marked on the panel it belongs to.',
     ],
+    // The Arabic list is the English list: the same conditional first note and
+    // the same second note only when the project is missing a number, so the
+    // two columns stay in step note for note.
     notesAr: [
-      'كل بلاطة مصممة بطريقتين بأرقام المشروع نفسه: fcu ${slab.fcu!.toStringAsFixed(0)}، fy ${slab.fy!.toStringAsFixed(0)}، الغطاء ${slab.cover!.toStringAsFixed(0)} مم. المشروع ماحددش ${slab.missing.join()}، فمفيش بلاطة مصممة والجدول فاضي.',
-      'لوحة مابتقدرش تطبع تصميم مبني على أرقام محدش اختارها.',
+      slab.complete
+          ? 'كل بلاطة مصممة بطريقتين بأرقام المشروع نفسه: '
+                'fcu ${slab.fcu!.toStringAsFixed(0)}، fy ${slab.fy!.toStringAsFixed(0)}، '
+                'الغطاء ${slab.cover!.toStringAsFixed(0)} مم.'
+          : 'المشروع ماحددش ${slab.missing.join('، ')}، فمفيش بلاطة '
+                'مصممة والجدول فاضي.',
+      if (!slab.complete)
+        'لوحة مابتقدرش تطبع تصميم مبني على أرقام محدش اختارها.',
       'السُمك مرسوم على كل بلاطة؛ والحديد مكتوب قطر @ مسافة c/c.',
       'الاتجاه الطويل معلّم على البلاطة اللي بتخصه.',
     ],
