@@ -139,7 +139,7 @@ DxfDocument generalNotesSheet({
     scale: 100,
     // The notes are printed in Arabic and English; the column has to be wide
     // enough to hold both at the sheet's own text size without packing them.
-    notesWmm: 370.0,
+    notesWmm: 385.0,
     revision: revision,
     date: date,
     isDemo: isDemo,

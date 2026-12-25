@@ -377,26 +377,9 @@ class ShopSheet {
   }) {
     // No rows, no table: a schedule header over nothing and a total of 0 kg is
     // a sheet telling a man there is no steel in the stair.
-    if (bars.isEmpty) {
-      // A schedule with nothing in it reads as a sheet with no steel in it. The
-      // cell says where the numbers come from instead.
-      final top = margin + notesStripH(_noteCount) + tableStripH(1);
-      doc.text(
-        'BAR SCHEDULE',
-        x: margin,
-        y: top - smallMm * 1.6,
-        heightMm: smallMm,
-        layer: DxfLayers.title,
-      );
-      doc.text(
-        'per project inputs',
-        x: margin,
-        y: top - smallMm * 3.4,
-        heightMm: smallMm,
-        layer: DxfLayers.text,
-      );
-      return;
-    }
+    // A sheet with no bars carries no schedule and no placeholder for one: a
+    // heading over an empty panel is a sheet saying the steel is missing.
+    if (bars.isEmpty) return;
     final panelH = tableStripH(bars.length);
     final top = margin + panelH;
     final bottom = margin;
@@ -639,7 +622,7 @@ class ShopSheet {
         text: '${i + 1}. ${lines.first}',
         indent: 0,
         arabic: false,
-        lead: i == 0 ? 0 : 2.1,
+        lead: i == 0 ? 0 : 3.2,
       ));
       for (final extra in lines.skip(1)) {
         body.add((text: extra, indent: 1.6, arabic: false, lead: 1.8));
@@ -665,12 +648,15 @@ class ShopSheet {
           }
         }
         if (aline.isNotEmpty) arLines.add(aline);
+        // Under its English, not beside it: the two lines are one note, and a
+        // reader who has to look across the sheet to pair them has to read the
+        // column twice. Same number, same left margin, never separated.
         for (var k = 0; k < arLines.length; k++) {
           body.add((
             text: k == 0 ? '${i + 1}. ${arLines[k]}' : arLines[k],
-            indent: -2.4,
+            indent: k == 0 ? 0 : 1.6,
             arabic: true,
-            lead: 2.7,
+            lead: 2.2,
           ));
         }
       }
@@ -697,29 +683,30 @@ class ShopSheet {
     }
     final room = y - y0 - smallMm * 2;
     // Never below 1.35: a leading tighter than that prints one line on another.
-    final k = needed <= room || needed <= 0
+    // On a sheet that is notes and nothing else, the notes are the sheet: the
+    // leading opens up until they use the panel instead of huddling at its top
+    // over a hand's width of blank paper. Never below 1: the leading the sheet
+    // was designed with is the floor, not a target.
+    final k = needed <= 0
         ? 1.0
-        : (room / needed).clamp(0.6, 1.0);
+        : (_builtBars == 0 && notesW > w * 0.6
+            ? (room / needed).clamp(1.0, 2.6)
+            : (needed <= room ? 1.0 : (room / needed).clamp(0.6, 1.0)));
     for (final b in body) {
       y -= smallMm * b.lead * k;
       doc.text(
         b.text,
-        x: b.arabic ? x + notesW + smallMm * b.indent : x + smallMm * b.indent,
+        x: x + smallMm * b.indent,
         y: y,
         heightMm: smallMm,
         layer: DxfLayers.text,
-        align: b.arabic ? DxfAlign.right : DxfAlign.left,
+        align: DxfAlign.left,
       );
     }
-    y -= smallMm * 1.4;
-    doc.rect(x0, y0, notesW, yTop - y0, layer: 'SHEET');
-    doc.line(
-      x0,
-      y + smallMm * 2.6,
-      x0 + notesW,
-      y + smallMm * 2.6,
-      layer: DxfLayers.concrete,
-    );
+    // The box is the notes and a margin round them: paper under a box that
+    // holds nothing reads as notes that went missing.
+    final boxBottom = y - smallMm * 1.6;
+    doc.rect(x0, boxBottom, notesW, yTop - boxBottom, layer: 'SHEET');
   }
 }
 
