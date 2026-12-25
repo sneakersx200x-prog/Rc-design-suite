@@ -22,6 +22,7 @@ import '../guide_numbers.dart' show GuideNumber;
 import '../guide_steps.dart' show guideText, plain;
 import 'assistant_kb.dart';
 import 'assistant_search.dart';
+import 'citation_standing.dart';
 import 'online/online_client.dart';
 import 'online/online_config.dart';
 import 'online/online_store.dart';
@@ -133,7 +134,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         for (final hit in (answer?.hits ?? const <KbHit>[]).take(3))
           '${hit.entry.moduleAr} ${hit.entry.n} — ${hit.entry.title}: '
               '${hit.entry.check}'
-              '${hit.entry.firstClause == null ? '' : ' (بند ${hit.entry.firstClause!.ref} ص ${hit.entry.firstClause!.page})'}',
+              '${hit.entry.firstClause == null ? '' : ' (بند ${hit.entry.firstClause!.ref} ص ${hit.entry.firstClause!.page} — ${standingForPrompt(standingOf(hit.entry.firstClause!.ref))})'}',
       ],
     );
 
@@ -532,6 +533,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   ) {
     final e = hit.entry;
     final clause = e.firstClause;
+    final ar = AppState.instance.language == 'ar';
     // The step's own numbers first - the guide labels those explicitly - then
     // the names the guide writes beside a symbol in its sentences. A symbol the
     // numbers already named is not named twice.
@@ -604,7 +606,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 ],
               ),
             ),
-          if (clause != null)
+          if (clause != null) ...[
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: guideText(
@@ -614,8 +616,25 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 ),
                 style(10, scheme.primary, weight: FontWeight.w700),
               ),
-            )
-          else
+            ),
+            // Whether that clause was read on the page or is only an index
+            // entry, said beside the citation and in the register's own words.
+            // An answer that prints both with the same confidence teaches the
+            // engineer to trust the wrong one.
+            if (standingNote(standingOf(clause.ref), arabic: ar) != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: guideText(
+                  standingNote(standingOf(clause.ref), arabic: ar)!,
+                  style(
+                    9.5,
+                    standingOf(clause.ref) == CitationStanding.verified
+                        ? scheme.primary
+                        : scheme.error,
+                  ),
+                ),
+              ),
+          ] else
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: guideText(

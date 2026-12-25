@@ -42,6 +42,35 @@ Where the assistant is reachable, and how far each door reaches:
   of their own; that is the honest coverage today, not a claim that every field
   has one.
 
+## Every clause says whether it was read
+
+A citation can be formatted perfectly and be wrong: today's own work found a
+citation pointing at a table while calling it a clause, a column guide citing
+the deep-beam clause for stiffness, and guide citations pointing at a clause
+that does not exist. An answer that prints one of those with the same confidence
+as a read clause teaches the engineer to trust the wrong thing.
+
+So the assistant carries the register's verdict into the answer. The register is
+`tool/citations.txt` - the clause reader's own file, not a second list - and
+`tool/gen_citation_status.py` copies it into `lib/citation_status.dart`, checked
+by `tool/preflight.sh` so the copy cannot drift. Each of the register's words is
+shown beside the citation, in the reader's language:
+
+| register word | what the answer says |
+| --- | --- |
+| verified | «مقروء من صفحة الكود» |
+| pending | «من الفهرس — لسه ما اتقراش من الصفحة» |
+| printed | «رقم مطبوع — مش مقروء كبند» |
+| workbook | «من الشيت — مش بند من الكود» |
+| absent | «مش مطبوع في نسخة ٢٠٢٥» |
+| old edition | «من طبعة أقدم» |
+| not in the register | «مش في سجل البنود المقروءة» |
+
+A table, a figure or an equation is not a clause, and the app makes no claim
+about reading it as one: the reference speaks for itself. The online model is
+given the same word in its grounding, so it says the same thing rather than
+guessing.
+
 ## A report is a file, not a request
 
 The app is offline, so `بلغ عن مشكلة` in every sheet's top bar saves a report and
