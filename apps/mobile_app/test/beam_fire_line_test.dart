@@ -32,7 +32,7 @@ void main() {
     final line = const CoverInputs().verdictLine(const CoverInputs().beam);
     expect(line, contains('25 mm'));
     expect(line, contains('30 mm'));
-    expect(line, contains('٢-٢٦'));
+    expect(line, contains('2-26'));
   });
 
   test('the beam card carries that same line', () {

@@ -99,8 +99,8 @@ void main() {
     }
     // The Arabic dictionary row carries it too, key and value: a key corrected
     // without its value leaves the screen printing the dead number.
-    expect(_read('l10n.dart'), contains('٧-٣-٣-١'));
-    expect(_read('l10n.dart').contains('٧-٣-٧-١'), isFalse);
+    expect(_read('l10n.dart'), contains('7-3-3-1'));
+    expect(_read('l10n.dart').contains('7-3-7-1'), isFalse);
   });
 
   test('the footing minimum steel states the rule without a clause number', () {

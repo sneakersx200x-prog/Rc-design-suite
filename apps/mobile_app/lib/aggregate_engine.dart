@@ -2,7 +2,7 @@
 // 2025 print puts on the size.
 //
 // What the code does not have: a list of nominal sizes. The aggregate clause
-// (heading «اشتراطات استخدام الركام», ص.٢-٣) hands grading to the Egyptian
+// (heading «اشتراطات استخدام الركام», p.2-3) hands grading to the Egyptian
 // standard م.ق.م ١١٠٩ and to tables ٢-١ to ٢-٤-ب, and none of those tables
 // prints a size grade. The chapter was swept page by page (aggregate ٢-٣ to
 // ٢-٧, mix design ٢-٤٢ to ٢-٤٦) and the annexes hold no size table either. So
@@ -17,22 +17,22 @@
 // The print reads "3/4 (two-thirds)"; 3/4 is used, and the parenthetical
 // word is a misprint in the print, not a different requirement.
 //
-// Separately, clause 7-3-3-1 (printed ص.٧-٦; PDF 206-207 as reported - the
+// Separately, clause 7-3-3-1 (printed p.7-6; PDF 206-207 as reported - the
 // printed page is the reference, and our chapter-7 offset would put it at
 // 311, so the PDF range is written as reported and not as settled) asks the
 // clear spacing between single bars
 // to be at least «مرة ونصف» the largest aggregate size - the print says it in
 // words, not as 1.5 - and at least the largest bar diameter. Figures 7-2-أ/ب
-// (ص.٧-٧) put that dimension at b for single bars; a is the gap between bundles
+// (p.7-7) put that dimension at b for single bars; a is the gap between bundles
 // only, so a bundle is left REVIEW here rather than given a's rule.
 //
 // The fire tables are the only place the aggregate type changes a requirement,
 // and they do not change it the same way for every member:
-//   جدول ٢-٢٥ (slabs, ص.٢-٣٩) prints two rows, siliceous against carbonate or
+//   جدول 2-25 (slabs, p.2-39) prints two rows, siliceous against carbonate or
 //     medium weight. Only the carbonate row is transcribed in this app, so a
 //     siliceous slab is REVIEW, not a borrowed number.
-//   جدول ٢-٢٦ (beams, ص.٢-٣٩) does not separate the aggregate at all.
-//   جدول ٢-٢٨ (columns, ص.٢-٤١) prints three rows, and siliceous raises the
+//   جدول 2-26 (beams, p.2-39) does not separate the aggregate at all.
+//   جدول 2-28 (columns, p.2-41) prints three rows, and siliceous raises the
 //     least dimension to 300 mm at two hours against 250 for the other two.
 
 import 'dart:math' as math;
@@ -267,7 +267,7 @@ class AggregateResult {
 double _floorLimit(double mm) => (mm * 10).floorToDouble() / 10;
 
 const String kAggregateClause = 'بند الركام — اشتراطات استخدام الركام';
-const String kAggregatePage = 'ص.٢-٣';
+const String kAggregatePage = 'p.2-3';
 
 /// The spacing clause and its page, in one place: the page is still being
 /// confirmed against the copy's own footer, and when it changes it changes here.
@@ -476,8 +476,8 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
   switch (member) {
     case AggregateMember.slab:
       return AggregateFireEffect(
-        table: 'جدول ٢-٢٥',
-        page: 'ص.٢-٣٩',
+        table: 'جدول 2-25',
+        page: 'p.2-39',
         variesWithAggregate: true,
         state: siliceous ? CheckState.review : CheckState.pass,
         text: siliceous
@@ -487,15 +487,15 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
       );
     case AggregateMember.beam:
       return const AggregateFireEffect(
-        table: 'جدول ٢-٢٦',
-        page: 'ص.٢-٣٩',
+        table: 'جدول 2-26',
+        page: 'p.2-39',
         variesWithAggregate: false,
         text: 'الجدول مش بيفرّق بين أنواع الركام خالص؛ الكمرة بتتأثر بالعرض والاستمرارية مش بالنوع',
       );
     case AggregateMember.column:
       return AggregateFireEffect(
-        table: 'جدول ٢-٢٨',
-        page: 'ص.٢-٤١',
+        table: 'جدول 2-28',
+        page: 'p.2-41',
         variesWithAggregate: true,
         // 0 is «no number»: the medium-weight row is not transcribed, and the
         // field is a double. The state below says review, so nothing reads it.
@@ -514,23 +514,23 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
       );
     case AggregateMember.wall:
       return const AggregateFireEffect(
-        table: 'جدول ٢-٢٩',
+        table: 'جدول 2-29',
         page: '—',
         variesWithAggregate: false,
         state: CheckState.review,
         text:
-            'للحوائط جدولها الخاص (٢-٢٩)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
+            'للحوائط جدولها الخاص (2-29)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
             'بدل ما نستعير صف عنصر تاني',
       );
     case AggregateMember.footing:
     case AggregateMember.pileCap:
       return AggregateFireEffect(
         table: 'لا جدول حريق',
-        page: 'بند ٢-٣-٤-٤',
+        page: 'بند 2-3-4-4',
         variesWithAggregate: false,
         applies: false,
         text:
-            'البند ٢-٣-٤-٤ له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
+            'البند 2-3-4-4 له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
             'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
       );
   }
@@ -558,20 +558,20 @@ const AggregateType kDefaultKind = AggregateType.carbonate;
 // ---------------------------------------------------------------------------
 // The exposure condition and the cover it asks for.
 //
-// The condition is a row of جدول ٢-٢١: what the element is exposed to, in words.
+// The condition is a row of جدول 2-21: what the element is exposed to, in words.
 // The cover each row prints lives here once, so that a correction is one number
 // in one place and not a hunt through screens.
 // ---------------------------------------------------------------------------
 
-/// Cover for a dry interior, جدول ٢-٢١.
+/// Cover for a dry interior, جدول 2-21.
 const double kDryCoverMm = 25;
 
-/// Cover for moderate humidity, ٥٠–٧٠٪, جدول ٢-٢١: 35 mm, read off ص.٢-٣٢
+/// Cover for moderate humidity, ٥٠–٧٠٪, جدول 2-21: 35 mm, read off p.2-32
 /// at 600 dpi. This is the row a residential building lands on. The (٤٠) in
 /// the table is for prestressed work only, not an alternative.
 const double kModerateHumidityCoverMm = 35;
 
-/// One row of جدول ٢-٢١: the condition in words, and the cover it asks for.
+/// One row of جدول 2-21: the condition in words, and the cover it asks for.
 class ExposureCondition {
   const ExposureCondition({
     required this.id,
@@ -606,11 +606,11 @@ class ExposureCondition {
   /// is not claimed: no condition is invented to fill it.
   static const all = <ExposureCondition>[dry, moderateHumidity];
 
-  static const String table = 'جدول ٢-٢١';
+  static const String table = 'جدول 2-21';
 
   /// The page is not transcribed yet, so the app says so rather than print a
   /// number it does not have.
-  static const String page = 'ص.٢-٣٢';
+  static const String page = 'p.2-32';
 
   static ExposureCondition? byId(String id) {
     for (final c in all) {
@@ -626,7 +626,7 @@ class ExposureCondition {
 const ExposureCondition kDefaultExposureCondition =
     ExposureCondition.moderateHumidity;
 
-/// True: the ٣٥ and the ٢٥ are read off جدول ٢-٢١ ص.٢-٣٢ at 600 dpi.
+/// True: the ٣٥ and the ٢٥ are read off جدول 2-21 p.2-32 at 600 dpi.
 const bool kExposureCoverConfirmed = true;
 
 /// One contributor to the cover: how much it asks for, and what it is.
@@ -677,7 +677,7 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: fireMm,
         what: 'الحريق',
-        source: 'جدول ٢-٢٥ / ٢-٢٦ / ٢-٢٨',
+        source: 'جدول 2-25 / 2-26 / 2-28',
       ),
     if (durabilityMm > 0)
       CoverContributor(
@@ -689,13 +689,13 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: absoluteMinMm,
         what: 'التماسك',
-        source: 'جدول ٤-١٣ — حسب fcu',
+        source: 'جدول 4-13 — حسب fcu',
       ),
     if (largestBarMm > 0)
       CoverContributor(
         mm: largestBarMm,
         what: 'قطر أكبر سيخ',
-        source: 'جدول ٤-١٣',
+        source: 'جدول 4-13',
       ),
   ];
   if (list.isEmpty) {
@@ -755,7 +755,7 @@ class SpacingRequirement {
   static const String clause = '7-3-3-1';
 
   /// The printed page is the reference; the PDF page goes beside it.
-  static const String page = 'ص.٧-٦';
+  static const String page = 'p.7-6';
 }
 
 SpacingRequirement spacingRequirement({
@@ -1017,7 +1017,7 @@ SpacingAudit spacingAudit({
 }
 
 /// The cover the code asks for, table ٤-١٣, and in every case not less than the
-/// largest bar diameter. The exposure class is the user's, read off جدول ٤-١١.
+/// largest bar diameter. The exposure class is the user's, read off جدول 4-11.
 class CoverRequirement {
   const CoverRequirement({
     required this.tableMm,
@@ -1033,8 +1033,8 @@ class CoverRequirement {
   final int exposure;
   final String note;
 
-  static const String clause = 'جدول ٤-١٣';
-  static const String page = 'ص.٤-٧٢';
+  static const String clause = 'جدول 4-13';
+  static const String page = 'p.4-72';
 
   /// True where the bar diameter, not the table, sets the cover.
   bool get barGoverns => barMm > tableMm;
@@ -1069,7 +1069,7 @@ CoverRequirement codeCover({
   );
 }
 
-/// The column's least dimension, from جدول ٢-٢٨: 250 mm with carbonate or
+/// The column's least dimension, from جدول 2-28: 250 mm with carbonate or
 /// medium-weight aggregate at two hours, 300 with siliceous. This is a check on
 /// the section, not on the cover, and it is asked separately because a section
 /// that is too small is not fixed by more cover.
@@ -1086,8 +1086,8 @@ class ColumnDimensionCheck {
   final bool pass;
   final String line;
 
-  static const String table = 'جدول ٢-٢٨';
-  static const String page = 'ص.٢-٤١';
+  static const String table = 'جدول 2-28';
+  static const String page = 'p.2-41';
 }
 
 ColumnDimensionCheck columnDimensionCheck({

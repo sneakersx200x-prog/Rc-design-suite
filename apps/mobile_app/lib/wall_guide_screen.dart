@@ -257,7 +257,7 @@ class WallGuideScreen extends StatelessWidget {
                 border: g.line,
                 cite: s.eq!.ref.isEmpty && s.eq!.page.isEmpty
                     ? null
-                    : '${s.eq!.ref} — ص. ${s.eq!.page}',
+                    : '${s.eq!.ref} — p. ${s.eq!.page}',
               ),
             ),
           if (r != null && r.computed) ...[

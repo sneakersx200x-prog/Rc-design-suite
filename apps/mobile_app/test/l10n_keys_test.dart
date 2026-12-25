@@ -94,6 +94,7 @@ int _skipTrivia(String src, int i) {
     } else {
       break;
     }
+
   }
   return i;
 }
