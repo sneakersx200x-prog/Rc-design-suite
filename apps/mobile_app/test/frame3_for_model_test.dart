@@ -58,14 +58,17 @@ void main() {
     expect(sumY, closeTo(mf.totalLoadKN, 0.5), reason: 'gravity must balance');
     expect(sumX, closeTo(0, 0.5), reason: 'nothing pushes sideways yet');
     expect(sumZ, closeTo(0, 0.5));
-    // His Q, not the tributary: 18,623.33 kN over six levels, against the
+    // His Q, not the tributary: 18,557.70 kN over six levels, against the
     // 21,368.3 the full-tributary line loads put on it. Both balance here,
     // which is why the balance alone could never find the double count.
     //
-    // 18,623.33 is computed on 24 Dec 2026 at the sections the design gives
-    // this building (the seven lines at their designed depths); the 18,675.8
-    // this number was before was at the provisional 700 mm on every line.
-    expect(mf.totalLoadKN, closeTo(18623.33, 1.0));
+    // This number moves with the sections, so it is dated: 18,557.70 on
+    // 25 Dec 2026, at the depths the design gives this building now that the
+    // beam card's redistribution has lowered the moments and the beams are
+    // lighter for it. It was 18,623.33 at the depths of 24 Dec, and 18,675.8
+    // before that at the provisional 700 mm on every line. Recompute it when a
+    // section changes, and say so here.
+    expect(mf.totalLoadKN, closeTo(18557.70, 1.0));
   });
 
   test('a push at one corner of the roof reaches every column', () {
