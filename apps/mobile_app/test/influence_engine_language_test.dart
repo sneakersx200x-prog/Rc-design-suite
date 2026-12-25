@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _engines = [
   'lib/influence/truss_custom.dart',
   'lib/influence/frame_model.dart',
+  'lib/influence/frame_system.dart',
 ];
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
