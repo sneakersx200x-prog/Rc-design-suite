@@ -33,7 +33,7 @@ void main() {
     // h/6 = 4000, lw = 2000 -> greater is 4000, cap is 4000.
     expect(r.lengthMm, 4000);
     expect(r.capped, isFalse);
-    expect(r.governedBy, contains('سُدس'));
+    expect(r.governedBy, contains('سدس'));
   });
 
   test('a wall exactly at the cap is not reported as capped', () {

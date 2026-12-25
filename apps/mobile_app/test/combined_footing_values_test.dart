@@ -67,13 +67,13 @@ void main() {
       final row = noCombinedFootingValuesSchedule(const CombinedFootingInput());
       expect(row.rows, hasLength(1));
       expect(row.rows.single.cannotCount, contains('مش مدخلة'));
-      expect(row.rows.single.cannotCount, contains('قدرة التحمّل'));
+      expect(row.rows.single.cannotCount, contains('قدرة التحمل'));
       AppState.instance.setLanguage('en');
       final english = noCombinedFootingValuesSchedule(
         const CombinedFootingInput(),
       );
       expect(english.rows.single.cannotCount, contains('Not entered:'));
-      expect(english.rows.single.cannotCount, contains('قدرة التحمّل'));
+      expect(english.rows.single.cannotCount, contains('قدرة التحمل'));
       AppState.instance.setLanguage('en');
     });
   });

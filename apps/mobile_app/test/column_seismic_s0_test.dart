@@ -27,7 +27,7 @@ void main() {
       fy: 420,
     );
     expect(r.s0Mm, 125);
-    expect(r.governedBy, 'نصف أصغر بُعد');
+    expect(r.governedBy, 'نصف أصغر بعد');
     // The rest of the storey: 2 s0 = 250, capped at 200.
     expect(confinementSpacingElsewhere(r.s0Mm), 200);
     // The first stirrup: s0/2 from the beam face.
