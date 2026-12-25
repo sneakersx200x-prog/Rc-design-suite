@@ -149,7 +149,6 @@ cover_inputs.dart	40	1	code:Note (أ) on p 2-41: where the cover outside the lin
 design/bar_schedule_table.dart	0.05	1	bare
 design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
 design/home_premium.dart	0.6	1	bare
-design/module_done_mark.dart	0.2	2	unresolved:the ground is dark below this relative luminance, so the mark takes the ink measured on the dark stock (#09090B) rather than the light one (#F6F6F4)
 design/pile_cap_section_drawing.dart	1.5	1	unresolved: a clear-spacing multiple of the largest aggregate in the pile cap section; no clause for it has been read here, so it is counted and printed, not claimed
 design/pile_cap_section_drawing.dart	25.0	1	unresolved: the floor under that clear-spacing limit, 25 mm; a construction tolerance rather than a code figure, and no clause for it has been read here
 design/start_screen.dart	0.0	1	code:specification's - 0-420 ms the turn, 420-840 ms the return - the horizontal

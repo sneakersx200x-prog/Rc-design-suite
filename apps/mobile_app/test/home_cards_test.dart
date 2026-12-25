@@ -88,8 +88,6 @@ void main() {
     const columns = 2;
     const margin = 14.0;
     const gap = 12.0;
-    const content = 360 - 2 * margin;
-    final width = (content - (columns - 1) * gap) / columns;
     final boxes = <Rect>[];
     final rows = <double, List<Rect>>{};
     for (final id in _ids) {

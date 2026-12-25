@@ -1233,12 +1233,7 @@ class _DesignPage extends StatelessWidget {
       title: title,
       detail: subtitle,
       ink: deckInkOf(id),
-      art: ModuleGlyph(
-        glyphOf(id),
-        size: 40,
-        weight: 2,
-        accent: deckInkOf(id),
-      ),
+      art: ModuleGlyph(glyphOf(id), size: 40, weight: 2, accent: deckInkOf(id)),
       onTap: onTap,
     );
   }
