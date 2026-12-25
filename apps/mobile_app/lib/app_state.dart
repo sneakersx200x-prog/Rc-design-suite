@@ -950,16 +950,15 @@ class AppState {
     // The session field first, so the frame after the tap paints in the
     // language he picked whether or not a project is open to write it into.
     _languageOverride = value;
-    // The app's own setting is what the next launch opens on. The language
-    // used to be written into the open project and nowhere else, which made it
-    // a property of the building he happened to have open: creating a project
-    // or opening another one put it back to whatever that file carried, and the
-    // app changed language on him without being asked.
+    // The language is a setting of the app, not a number of his building, and
+    // it is written where the theme is written: the small settings file. It
+    // used to go through touch(), which encoded the whole project and queued a
+    // write of it for every tap - the same defect the theme had, and the reason
+    // a language switch was slow. Nothing of his building changes when the
+    // words do.
     AppSettings.instance.set('language', value);
-    // The project still carries it too, so a project that travels to another
-    // phone is read in the language it was written in. It is read back only
-    // when this phone has never been told a language.
-    touch('app', 'language', value);
+    // One bump, not two: touch() bumped the revision as well, so the whole
+    // tree was rebuilt twice for one tap.
     _bump();
   }
 
