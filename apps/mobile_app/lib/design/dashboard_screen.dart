@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
+import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
 import 'home_premium.dart' show kModuleCatalogue, ModuleGroup;
 import 'material_tokens.dart';
+import 'tokens.dart' show MColors;
 import 'tokens.dart';
 
 /// One line of the checks panel: the check's own name, the number that decides
@@ -54,6 +56,11 @@ class DashboardScreen extends StatefulWidget {
     required this.checks,
     required this.plan,
     required this.projectLabel,
+    required this.floors,
+    required this.widthM,
+    required this.depthM,
+    required this.steelByElement,
+    required this.concreteByElement,
   });
 
   final double concreteM3;
@@ -65,9 +72,17 @@ class DashboardScreen extends StatefulWidget {
   /// The project's own plan, drawn by the editor's painter.
   final PlanDoc plan;
 
-  /// What the top bar calls the open project. A build with no project shows
-  /// this and says so, rather than borrowing a name it does not have.
+  /// What the top bar calls the open project, and what the header line says
+  /// about the building - all read from the model.
   final String projectLabel;
+  final int floors;
+  final double widthM;
+  final double depthM;
+
+  /// Quantities per element, in each material's own unit. Empty when nothing
+  /// has been scheduled yet: the donut then says so instead of drawing a ring.
+  final Map<String, double> steelByElement;
+  final Map<String, double> concreteByElement;
 
   /// The dashboard is the app's home screen. The flag stays as an escape
   /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
@@ -77,9 +92,8 @@ class DashboardScreen extends StatefulWidget {
     defaultValue: true,
   );
 
-  /// Opens the drawer on the first frame, so the module list can be
-  /// photographed from a real build. A drawer nobody has seen is a drawer
-  /// nobody has checked.
+  /// Opens the module panel on the first frame, so the panel can be
+  /// photographed from a real build.
   static const bool openDrawerOnStart = bool.fromEnvironment('DRAWER_OPEN');
 
   @override
@@ -118,6 +132,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final checks = widget.checks;
     final plan = widget.plan;
     final projectLabel = widget.projectLabel;
+    final floors = widget.floors;
+    final widthM = widget.widthM;
+    final depthM = widget.depthM;
+    final steelByElement = widget.steelByElement;
+    final concreteByElement = widget.concreteByElement;
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
       MaterialCard(
@@ -125,6 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
+        parts: [for (final e in concreteByElement.values) e],
         // The steel per cubic metre belongs to the steel card. Repeating it
         // here would give two cards one number and say nothing new, so this
         // card carries what is true of the concrete itself.
@@ -139,6 +159,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
+        parts: [for (final e in steelByElement.values) e],
         secondary: concreteM3 > 0
             ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
             : null,
@@ -155,30 +176,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : null,
         unit: 'm²',
         note: note,
-      ),
-      MaterialCard(
-        name: 'Excavation',
-        colour: MaterialTokens.excavation,
-        icon: Icons.terrain_outlined,
-        value: null,
-        unit: 'm³',
-        note: 'not computed',
-      ),
-      MaterialCard(
-        name: 'Aggregate',
-        colour: MaterialTokens.aggregate,
-        icon: Icons.grain_outlined,
-        value: null,
-        unit: 'm³',
-        note: 'not computed',
-      ),
-      MaterialCard(
-        name: 'Cement',
-        colour: MaterialTokens.cement,
-        icon: Icons.inventory_2_outlined,
-        value: null,
-        unit: 'kg',
-        note: 'not computed',
       ),
     ];
     final sorted = [...checks]
@@ -322,9 +319,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
+                      _Header(
+                        label: projectLabel,
+                        floors: floors,
+                        widthM: widthM,
+                        depthM: depthM,
+                        checks: checks,
+                      ),
+                      const SizedBox(height: 12),
                       _CardGrid(cards: cards),
                       const SizedBox(height: 12),
                       _LivePlanPanel(plan: plan),
+                      const SizedBox(height: 12),
+                      _QuantitiesCard(
+                        steel: steelByElement,
+                        concrete: concreteByElement,
+                      ),
                       const SizedBox(height: 12),
                       _ChecksPanel(rows: sorted),
                     ],
@@ -343,6 +353,183 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Positioned(top: 0, bottom: 0, left: 0, child: panel),
           ],
         ],
+      ),
+      bottomNavigationBar: _BottomNav(
+        onModules: () => setState(() => _panelOpen = true),
+      ),
+    );
+  }
+}
+
+/// The header the direction puts under the top bar: what the building is, then
+/// the three counts as chips. The counts come from the checks themselves, so a
+/// chip cannot disagree with the list below it.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.label,
+    required this.floors,
+    required this.widthM,
+    required this.depthM,
+    required this.checks,
+  });
+
+  final String label;
+  final int floors;
+  final double widthM;
+  final double depthM;
+  final List<CheckRow> checks;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final pass = checks.where((c) => c.status == 'PASS').length;
+    final fail = checks.where((c) => c.status == 'FAIL').length;
+    final review = checks.length - pass - fail;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+            color: p.ink,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          '$floors floors · ${widthM.toStringAsFixed(1)} × '
+          '${depthM.toStringAsFixed(1)} m · ECP 203/2025',
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 11.5,
+            color: p.muted,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Chip(word: 'PASS', count: pass, colour: MColors.pass),
+            _Chip(word: 'REVIEW', count: review, colour: MColors.review),
+            _Chip(word: 'FAIL', count: fail, colour: MColors.fail),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One status chip: a dot in the state's colour, the count, and the word.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.word, required this.count, required this.colour});
+
+  final String word;
+  final int count;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 24,
+      padding: const EdgeInsetsDirectional.only(start: 7, end: 10),
+      decoration: BoxDecoration(
+        color: colour.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colour.withValues(alpha: 0.30)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: colour, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            '$count $word',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+              color: colour,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The five tabs the direction carries, 62 tall. Every tab opens a screen the
+/// app already has; the module panel stays one tap away behind its own button.
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({required this.onModules});
+
+  final VoidCallback onModules;
+
+  void _open(BuildContext context, String moduleId) {
+    for (final m in kModuleCatalogue) {
+      if (m.id == moduleId && m.builder != null) {
+        Navigator.of(context).push(appRoute<void>(m.builder!));
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final items = <(IconData, String, VoidCallback?)>[
+      (Icons.dashboard_outlined, 'Dashboard', null),
+      (Icons.assignment_outlined, 'Inputs', () => _open(context, 'load-chain')),
+      (Icons.straighten, 'Design', () => _open(context, 'beams')),
+      (Icons.grid_on, 'Quantities', () => _open(context, 'schedules')),
+      (Icons.description_outlined, 'Reports', () => _open(context, 'reports')),
+    ];
+    return Container(
+      height: 62,
+      decoration: BoxDecoration(
+        color: p.card,
+        border: Border(top: BorderSide(color: p.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            for (final (icon, word, tap) in items)
+              Expanded(
+                child: InkWell(
+                  onTap: tap ?? onModules,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 17,
+                        color: tap == null ? p.ink : p.muted,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        word,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                          color: tap == null ? p.ink : p.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -394,6 +581,29 @@ class _LivePlanPanel extends StatelessWidget {
 
   final PlanDoc plan;
 
+  /// The same numbers the painter is given, so the axes sit on the grid they
+  /// name and not near it.
+  static const double _pxPerM = 10;
+  static const Offset _origin = Offset(42, 168);
+
+  List<(double, double, String)> get _axes {
+    final g = DrawnGrid.of(plan);
+    if (g == null) return const [];
+    return [
+      for (var i = 0; i < g.xs.length; i++)
+        (_origin.dx + g.xs[i] * _pxPerM, 0, String.fromCharCode(65 + i)),
+    ];
+  }
+
+  List<(double, double, String)> get _rows {
+    final g = DrawnGrid.of(plan);
+    if (g == null) return const [];
+    return [
+      for (var i = 0; i < g.ys.length; i++)
+        (0, _origin.dy - g.ys[i] * _pxPerM, '${i + 1}'),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -421,7 +631,7 @@ class _LivePlanPanel extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '${plan.columns.length} columns, ${plan.runs.length} walls',
+                  'N.T.S.',
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 9,
@@ -437,28 +647,105 @@ class _LivePlanPanel extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: PlanPainter(
-                    doc: plan,
-                    viewport: const PlanViewport(
-                      pxPerM: 10,
-                      origin: Offset(42, 168),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        size: Size.infinite,
+                        painter: PlanPainter(
+                          doc: plan,
+                          viewport: const PlanViewport(
+                            pxPerM: 10,
+                            origin: Offset(42, 168),
+                          ),
+                          settings: const SnapSettings(),
+                          tool: PlanTool.select,
+                          palette: SheetPalette.cad,
+                          wallThicknessM: 0.25,
+                          columnSizeM: 0.4,
+                        ),
+                      ),
                     ),
-                    settings: const SnapSettings(),
-                    tool: PlanTool.select,
-                    palette: SheetPalette.cad,
-                    wallThicknessM: 0.25,
-                    columnSizeM: 0.4,
-                  ),
+                    // The axes the direction draws: letters across the top,
+                    // numbers down the side, read from the drawing's own
+                    // column grid rather than typed here.
+                    for (final axis in _axes)
+                      Positioned(
+                        left: axis.$1 - 4,
+                        top: 30,
+                        child: Text(
+                          axis.$3,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: p.muted,
+                          ),
+                        ),
+                      ),
+                    for (final row in _rows)
+                      Positioned(
+                        left: 4,
+                        top: row.$2 - 6,
+                        child: Text(
+                          row.$3,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: p.muted,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final layer in const [
+                  'Grid',
+                  'Columns',
+                  'Walls',
+                  'Dimensions',
+                ])
+                  Container(
+                    height: 20,
+                    padding: const EdgeInsetsDirectional.only(start: 7, end: 9),
+                    decoration: BoxDecoration(
+                      color: p.card,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: p.hairline),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check, size: 10, color: p.muted),
+                        const SizedBox(width: 4),
+                        Text(
+                          layer,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: p.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
             child: Text(
-              'the project\'s own grid, drawn by the plan editor',
+              '${plan.columns.length} columns, ${plan.runs.length} walls',
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 9.5,
@@ -602,4 +889,268 @@ class _CheckCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The quantities card: two tabs, one material each, and a ring split by the
+/// element the quantity came from.
+///
+/// Steel and concrete are never in the same ring: kilograms and cubic metres do
+/// not add up, and a ring that mixed them would be a picture of nothing. Each
+/// ring is one material, one unit, and the elements that carry it.
+class _QuantitiesCard extends StatefulWidget {
+  const _QuantitiesCard({required this.steel, required this.concrete});
+
+  final Map<String, double> steel;
+  final Map<String, double> concrete;
+
+  @override
+  State<_QuantitiesCard> createState() => _QuantitiesCardState();
+}
+
+class _QuantitiesCardState extends State<_QuantitiesCard> {
+  late bool _steel = widget.steel.isNotEmpty || widget.concrete.isEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final parts = _steel ? widget.steel : widget.concrete;
+    final unit = _steel ? 'kg' : 'm³';
+    final colour = _steel ? MaterialTokens.steel : MaterialTokens.concrete;
+    final total = parts.values.fold<double>(0, (a, b) => a + b);
+    final rows = parts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'QUANTITIES',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: p.muted,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'by element',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9,
+                  color: p.mutedDeep,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 30,
+            decoration: BoxDecoration(
+              color: p.ground,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: p.hairline),
+            ),
+            child: Row(
+              children: [
+                for (final isSteel in const [true, false])
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(() => _steel = isSteel),
+                      child: Container(
+                        margin: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: _steel == isSteel ? p.card : null,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          isSteel ? 'Steel' : 'Concrete',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: _steel == isSteel ? p.ink : p.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (total <= 0)
+            Text(
+              'nothing scheduled yet',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 11,
+                color: p.mutedDeep,
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 104,
+                  height: 104,
+                  child: CustomPaint(
+                    painter: _DonutPainter(
+                      values: [for (final r in rows) r.value],
+                      colour: colour,
+                      track: p.hairline,
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            total >= 100
+                                ? total.toStringAsFixed(0)
+                                : total.toStringAsFixed(1),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              height: 1,
+                              color: p.ink,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            unit,
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 9,
+                              color: p.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < rows.length; i++) ...[
+                        Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: colour.withValues(
+                                  alpha: 1.0 - (i / (rows.length * 1.8)),
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                rows[i].key,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 10.5,
+                                  color: p.muted,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${rows[i].value.toStringAsFixed(0)} '
+                              '${(rows[i].value / total * 100).toStringAsFixed(0)}%',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: p.ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The ring: one arc per element, in the material's colour, on the hairline
+/// track. Nothing is drawn for a quantity of zero.
+class _DonutPainter extends CustomPainter {
+  _DonutPainter({
+    required this.values,
+    required this.colour,
+    required this.track,
+  });
+
+  final List<double> values;
+  final Color colour;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide / 2 - 5;
+    final rect = Rect.fromCircle(center: centre, radius: radius);
+    final stroke = 12.0;
+    canvas.drawCircle(
+      centre,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = track,
+    );
+    final total = values.fold<double>(0, (a, b) => a + b);
+    if (total <= 0) return;
+    var start = -1.5707963267948966;
+    for (var i = 0; i < values.length; i++) {
+      final sweep = values[i] / total * 6.283185307179586;
+      if (sweep <= 0) continue;
+      canvas.drawArc(
+        rect,
+        start,
+        sweep - 0.02,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..strokeCap = StrokeCap.butt
+          ..color = colour.withValues(alpha: 1.0 - (i / (values.length * 1.8))),
+      );
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter old) =>
+      old.values != values || old.colour != colour || old.track != track;
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
+import 'bar_schedules_screen.dart' show elementsFromProject;
 import 'design/dashboard_screen.dart';
 import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
@@ -225,6 +226,11 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                   checks: _dashChecks(),
                   plan: _dashPlan(),
                   projectLabel: _dashLabel(),
+                  floors: _dashModel().floors,
+                  widthM: _dashModel().xSpans.fold<double>(0, (a, s) => a + s),
+                  depthM: _dashModel().ySpans.fold<double>(0, (a, s) => a + s),
+                  steelByElement: _dashSteelByElement(),
+                  concreteByElement: _dashConcreteByElement(),
                 )
               : KeyedSubtree(
                   key: ValueKey('${AppState.instance.language}-${mode}'),
@@ -327,6 +333,27 @@ List<FootingResult> _dashDesign() =>
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than
 /// typed here. `DrawnGrid.of` reads it back as the grid it is.
+/// Steel and concrete per element, from the rows the schedule prints and the
+/// engines that produce them. An element with no schedule does not appear: a
+/// zero would claim it was counted and came to nothing.
+Map<String, double> _dashSteelByElement() {
+  final out = <String, double>{};
+  for (final e in elementsFromProject()) {
+    final kg = e.totalKg * e.elements;
+    if (kg <= 0) continue;
+    out[e.kind] = (out[e.kind] ?? 0) + kg;
+  }
+  return out;
+}
+
+Map<String, double> _dashConcreteByElement() {
+  final out = <String, double>{};
+  for (final r in _dashDesign()) {
+    out['Footing'] = (out['Footing'] ?? 0) + r.concreteM3;
+  }
+  return out;
+}
+
 /// What the top bar calls the building: its own grid, read off the model.
 String _dashLabel() {
   final m = _dashModel();
