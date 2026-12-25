@@ -1026,6 +1026,7 @@ const Map<String, String> _ar = {
   'WHAT THE TABLES ALSO REQUIRE': 'ما تشترطه الجداول أيضا',
   'Beam continuity': 'استمرارية الكمرة',
   'Beam width': 'عرض الكمرة',
+  'Beam section': 'مقطع الكمرة',
   'Column aggregate': 'ركام العمود',
   'Column least dimension': 'أصغر بعد للعمود',
   'Slab thickness': 'سمك البلاطة',

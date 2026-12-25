@@ -245,17 +245,36 @@ List<ReportRow> _withBoardFigures(
 /// label/value rows. The screen and the page read the same function, so a
 /// number the sheet shows cannot be missing from the report.
 List<(String, List<ReportRow>)> projectDataSectionsForReport() {
+  // The sheet prints the beam width on its own, with no depth beside it, and a
+  // section named by half of itself is a section a reader has to complete from
+  // somewhere else. The page names it the way the screen's key does: the width
+  // he entered by the depth the beam engine designed for the deepest line.
+  final depthMm = AppState.instance.model.beamDepthM * 1000;
+  final widthLabel = tr('Beam width');
   return [
     for (final section in projectDataSections())
       (
         section.title,
         [
           for (final line in section.lines)
-            ReportRow(line.label, line.value, unit: line.unit),
+            line.label == widthLabel && line.unit == 'mm'
+                ? ReportRow(
+                    tr('Beam section'),
+                    beamSectionValue(line.value, depthMm),
+                    unit: line.unit,
+                  )
+                : ReportRow(line.label, line.value, unit: line.unit),
         ],
       ),
   ];
 }
+
+/// The width he entered, then the depth the beam engine designed. The width is
+/// the row's own value, so a project that has not entered one keeps its
+/// "missing" row instead of borrowing the model's default: the only number the
+/// page adds is the depth, and that one is the engine's.
+String beamSectionValue(String width, double depthMm) =>
+    '$width × ${depthMm.round()}';
 
 /// The button itself: a dark primary button at the design's radius.
 class ProjectReportButton extends StatefulWidget {
