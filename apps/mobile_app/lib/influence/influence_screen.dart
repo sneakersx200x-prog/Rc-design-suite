@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../design/sheet_scaffold.dart';
 import '../design/system/tokens.dart';
 import '../design/usage_guide.dart';
 import '../design/value_row.dart';
@@ -339,33 +340,30 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       palette: p,
     );
 
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        title: const Text(
-          'أفعال القوى الداخلية وخطوط التأثير',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
-        children: [
-          _tabs(p),
-          UsageGuideRow(guide: influenceGuideForTab(_tab)),
-          const SizedBox(height: 10),
-          if (_tab == 0)
-            ..._beamBody(p, colors)
-          else if (_tab == 1)
-            ..._trussBody(p, colors)
-          else if (_tab == 2)
-            FrameView(initialMember: widget.initialFrameMember)
-          else if (_tab == 3)
-            const BuildingFrameView()
-          else
-            const HallFrameView(),
-        ],
-      ),
+    return SheetScaffold(
+      // Arabic screen: the bar keeps its words, and tr() leaves an Arabic key
+      // alone.
+      title: 'أفعال القوى الداخلية وخطوط التأثير',
+      subtitle: 'أفعال القوى الداخلية / خطوط التأثير',
+      // This page draws what the solver produced; it grades nothing.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        _tabs(p),
+        UsageGuideRow(guide: influenceGuideForTab(_tab)),
+        const SizedBox(height: 10),
+        if (_tab == 0)
+          ..._beamBody(p, colors)
+        else if (_tab == 1)
+          ..._trussBody(p, colors)
+        else if (_tab == 2)
+          FrameView(initialMember: widget.initialFrameMember)
+        else if (_tab == 3)
+          const BuildingFrameView()
+        else
+          const HallFrameView(),
+      ],
     );
   }
 
