@@ -241,7 +241,8 @@ BeamLineDesign? designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
-  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
+  var usedInputs =
+      BeamDesignInputs(fcu: gradeFcu, fy: gradeFy, elementLabel: line.name);
   late BeamDesign d;
   late ContinuousBeamResult r;
   ContinuousBeamResult? serviceResult;
@@ -320,6 +321,7 @@ BeamLineDesign? designBeamLineWithLoads(
       columnWidthM: columnWidthM,
     );
     usedInputs = BeamDesignInputs(
+      elementLabel: line.name,
       // The grades the project holds, passed in rather than taken from the
       // engine's own defaults: a beam designed on a grade the project does not
       // carry is a beam for another building.

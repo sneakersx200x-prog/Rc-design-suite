@@ -9,6 +9,7 @@ import 'stirrup_detail.dart';
 import 'torsion_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
+import 'crack_width.dart';
 
 // The beam design pass: the section is chosen by the app from the moments the
 // continuous solve produces, using his workbook's own flexure and shear
@@ -52,7 +53,22 @@ class BeamDesignInputs {
     this.seismicBeam,
     this.ductility,
     this.mildSteel,
+    this.exposure,
+    this.concreteModulusMpa,
+    this.elementLabel = '',
   });
+
+  /// The exposure class of this element (Table 4-11, cl. 4-3-3). Null is "not
+  /// set", and the crack check refuses rather than taking the mildest class.
+  final ExposureClass? exposure;
+
+  /// Ec in N/mm2. The app has no source for it yet, so it is null and the crack
+  /// check refuses by name instead of using 4400 sqrt(fcu).
+  final double? concreteModulusMpa;
+
+  /// Which element this is, so a refusal names the beam to go and set rather
+  /// than saying "exposure missing" somewhere on a building.
+  final String elementLabel;
 
   /// The frame's ductility grade, from the seismic module. Null is not stated,
   /// and a beam stated as seismic with no grade gets no critical-region spacing
@@ -844,15 +860,20 @@ String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
 /// Why the crack check did not run, or an empty string when the pieces it needs
 /// are set. It never assumes: an unset exposure class is a refusal, not the
 /// mildest class, and Ec has no source in the app yet so it is not defaulted.
+/// The refusal names the element and the field, so it says which beam to set.
 String _crackRefusal(BeamDesignInputs inp) {
+  final who = inp.elementLabel.isEmpty
+      ? 'this element'
+      : 'beam line ${inp.elementLabel}';
   if (inp.exposure == null) {
-    return 'REVIEW | crack width not checked: the exposure class of this '
-        'element is not set (Table 4-11, cl. 4-3-3). Set it; the mildest class '
-        'is not assumed';
+    return 'REVIEW | $who: crack width not checked. Exposure class is not set '
+        '(BeamDesignInputs.exposure, Table 4-11 of cl. 4-3-3). Set it for $who; '
+        'the mildest class is not assumed';
   }
   if (inp.concreteModulusMpa == null) {
-    return 'REVIEW | crack width not checked: Ec (N/mm2) has no source in the '
-        'app yet, and it is not defaulted';
+    return 'REVIEW | $who: crack width not checked. Ec is not set '
+        '(BeamDesignInputs.concreteModulusMpa, N/mm2). It has no source in the '
+        'app yet and is not defaulted';
   }
   return '';
 }

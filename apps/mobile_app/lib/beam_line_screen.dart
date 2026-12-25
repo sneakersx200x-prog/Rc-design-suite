@@ -8,6 +8,7 @@ import 'beam_loads.dart';
 import 'flange_width.dart';
 import 'beam_notes.dart';
 import 'beam_design.dart';
+import 'crack_width.dart';
 import 'beam_engine.dart';
 import 'beam_verdict.dart';
 import 'pending_clauses_mark.dart';
@@ -673,6 +674,24 @@ class BeamLineScreen extends StatelessWidget {
             context.palette,
             'Design moment',
             '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
+          ),
+          // The unfactored moment beside the factored one, and the crack check
+          // that runs on it. Both numbers come from the same beam: the second
+          // solve in beam_loads.dart carries the same spans with the loads
+          // before the factors, so the two rows are the same structure twice,
+          // not one scaled into the other.
+          _line(
+            context.palette,
+            'Service moment',
+            'M+ ${d.serviceMomentKNm.toStringAsFixed(1)} kN.m  ·  '
+                'M- ${d.serviceHoggingKNm.toStringAsFixed(1)} kN.m, from the same '
+                'spans with the loads before the factors. The section above is '
+                'designed on the factored moments; the crack check runs on these',
+          ),
+          _line(
+            context.palette,
+            'Crack width',
+            beamCrackRow(d, lineDesign.inputs),
           ),
           if (lineDesign.redistributionApplied) ...[
             _line(
@@ -1387,4 +1406,40 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
       ),
     );
   }
+}
+
+/// The crack-width row of a beam card: the check when its pieces are set, and
+/// otherwise the refusal designBeamLine already wrote, which names the element
+/// and the field. It never fills a gap with a plausible number: an unset
+/// exposure class stays unset and Ec is not defaulted.
+String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
+  if (d.crackLine.isNotEmpty) return d.crackLine;
+  if (d.depthMm <= 0 || d.serviceMomentKNm <= 0) {
+    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
+        'There is no service moment on this line yet';
+  }
+  // The steel the section was sized with, as bars of the project's diameter:
+  // As is the number the design produced, so the count is read back from it
+  // rather than taken from a schedule this card does not hold.
+  final area = 3.141592653589793 * inp.bottomBarMm * inp.bottomBarMm / 4;
+  final count = (d.asPosMm2 / area).round();
+  if (count <= 0) {
+    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
+        'The sagging steel is zero, so there is no section to check';
+  }
+  final r = crackCheckForRectangularSection(
+    exposure: inp.exposure!,
+    bMm: d.widthMm,
+    hMm: d.depthMm,
+    coverMm: inp.coverMm,
+    barDiaMm: inp.bottomBarMm,
+    barCount: count,
+    fcu: inp.fcu,
+    fy: inp.fy,
+    serviceMomentKnm: d.serviceMomentKNm,
+    ecMpa: inp.concreteModulusMpa!,
+  );
+  return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
+      'read back from As ${d.asPosMm2.toStringAsFixed(0)} mm2, at the service '
+      'moment above';
 }
