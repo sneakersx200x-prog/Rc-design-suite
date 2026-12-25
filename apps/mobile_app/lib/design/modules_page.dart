@@ -103,9 +103,7 @@ class _ModulesPageState extends State<ModulesPage> {
                           if (project == null)
                             _NoProject(
                               onAdd: () => Navigator.of(context).push(
-                                appRoute<void>(
-                                  (_) => const NewProjectScreen(),
-                                ),
+                                appRoute<void>((_) => const NewProjectScreen()),
                               ),
                             )
                           else

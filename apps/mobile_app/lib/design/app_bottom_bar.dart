@@ -59,36 +59,36 @@ class AppBottomBar extends StatelessWidget {
                 icon: Icons.apps,
                 label: tr('Modules'),
                 active: current == 'modules',
-                onTap: () => Navigator.of(context).push(
-                  appRoute<void>((_) => const ModulesPage()),
-                ),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const ModulesPage())),
               ),
               AppBottomBarItem(
                 key: const ValueKey('bar-projects'),
                 icon: Icons.folder_outlined,
                 label: tr('Projects'),
                 active: current == 'projects',
-                onTap: () => Navigator.of(context).push(
-                  appRoute<void>((_) => const ProjectsScreen()),
-                ),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const ProjectsScreen())),
               ),
               AppBottomBarItem(
                 key: const ValueKey('bar-tools'),
                 icon: Icons.build_outlined,
                 label: tr('Tools'),
                 active: current == 'tools',
-                onTap: () => Navigator.of(context).push(
-                  appRoute<void>((_) => const ToolsScreen()),
-                ),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const ToolsScreen())),
               ),
               AppBottomBarItem(
                 key: const ValueKey('bar-settings'),
                 icon: Icons.settings_outlined,
                 label: tr('Settings'),
                 active: current == 'settings',
-                onTap: () => Navigator.of(context).push(
-                  appRoute<void>((_) => const SettingsScreen()),
-                ),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const SettingsScreen())),
               ),
             ],
           ),

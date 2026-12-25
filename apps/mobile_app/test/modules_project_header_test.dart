@@ -42,7 +42,10 @@ Future<void> _pump(WidgetTester t, {required bool project}) async {
 void main() {
   testWidgets('an open project is named at the head of the page', (t) async {
     await _pump(t, project: true);
-    expect(find.byKey(const ValueKey('modules-project-header')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('modules-project-header')),
+      findsOneWidget,
+    );
     expect(find.text('Riverside Tower'), findsOneWidget);
     // The date and the count come from the project, not from the page.
     expect(find.textContaining('Last edited'), findsOneWidget);

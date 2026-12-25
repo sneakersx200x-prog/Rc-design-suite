@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'sheet_scaffold.dart';
 import '../app_route.dart';
 import '../app_state.dart';
@@ -38,10 +39,6 @@ import 'module_nav.dart';
 // Honesty rules that survive the styling: a module that is not built is dimmed
 // and says NOT AVAILABLE, and the only verdict words on the screen are the
 // sheet's own.
-
-
-
-
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -298,9 +295,9 @@ class _HomePremiumState extends State<HomePremium> {
                     projectName: projectName ?? AppState.instance.projectName,
                     verdict: verdict,
                     modified: AppState.instance.project?.modified,
-                    onOpen: () => Navigator.of(context).push(
-                      appRoute<void>((_) => const ModulesPage()),
-                    ),
+                    onOpen: () =>
+                        Navigator.of(context)
+                            .push(appRoute<void>((_) => const ModulesPage())),
                     onCreate: () async {
                       final p = await Navigator.of(context).push<Project>(
                         appRoute<Project>((_) => const NewProjectScreen()),
@@ -1267,4 +1264,3 @@ class _DesignPage extends StatelessWidget {
     );
   }
 }
-
