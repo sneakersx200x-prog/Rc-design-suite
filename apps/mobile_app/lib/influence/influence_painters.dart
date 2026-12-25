@@ -653,11 +653,20 @@ class InfluencePainter extends CustomPainter {
     required this.span,
     required this.colors,
     required this.background,
+    this.markerAt,
+    this.markerText,
   });
 
   final List<InfluenceLine> lines;
   final double span;
   final InfluenceColors colors;
+
+  /// Where the travelling load stands now, in metres from the left end, and
+  /// what to write over it. A position set by a slider, by a number box or by
+  /// a finger reads the same on the picture, so the three controls cannot
+  /// disagree about where the load is.
+  final double? markerAt;
+  final String? markerText;
 
   /// The panel colour, so a label box hides the line behind it.
   final Color background;
@@ -700,6 +709,32 @@ class InfluencePainter extends CustomPainter {
         align: TextAlign.center,
         bounds: size,
       );
+    }
+
+    final marker = markerAt;
+    if (marker != null && lines.isNotEmpty) {
+      final x = xPix(marker.clamp(0.0, span));
+      final v = lines.first.at(marker);
+      final ink = colors.palette.warning;
+      canvas.drawLine(
+        Offset(x, top),
+        Offset(x, bottom),
+        Paint()
+          ..color = ink.withValues(alpha: 0.65)
+          ..strokeWidth = 1.2,
+      );
+      canvas.drawCircle(Offset(x, yPix(v)), 4, Paint()..color = ink);
+      if (markerText != null) {
+        drawLabel(
+          canvas,
+          markerText!,
+          Offset(x, top - 10),
+          color: ink,
+          size: 9,
+          align: TextAlign.center,
+          bounds: size,
+        );
+      }
     }
 
     // The four series colours are the app's element colours, not hex written

@@ -140,6 +140,11 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
   int _axles = 2;
   double _axleSpacing = 2.0;
   double _axleKN = 50;
+
+  /// Where the trolley's first axle stands, in metres from the left end. It is
+  /// moved by the slider, by the number box beside it and by a finger on the
+  /// chart, and all three write this one value.
+  double _trainAt = 0;
   double _trussP = 10.0;
   final List<BeamLoad> _addedLoads = [];
   String _member = 'D1';
@@ -2574,6 +2579,15 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       spacingM: _axleSpacing,
       axleKN: _axleKN,
     );
+    // The position the reader set, kept inside the distance the trolley can
+    // actually travel, and the response read at that position: the same sum
+    // the sweep makes, taken where the load is now.
+    final reach = math.max(0.0, model.length - sweep.trainLengthM);
+    final at = _trainAt.clamp(0.0, reach);
+    var atValue = 0.0;
+    for (var i = 0; i < (_axles < 1 ? 1 : _axles); i++) {
+      atValue += _axleKN * momentIl.at(at + i * _axleSpacing);
+    }
     return _card(p, [
       _title(
         p,
@@ -2616,6 +2630,21 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         (v) => setState(() => _axleKN = v),
         unit: 'kN',
       ),
+      _slider(
+        p,
+        tr('Trolley position'),
+        at,
+        0,
+        reach <= 1e-9 ? 0.01 : reach,
+        (v) => setState(() => _trainAt = v),
+        unit: 'm',
+      ),
+      Text(
+        trf('Value at this position: {0} kNm', [fmt(atValue)]),
+        textDirection: TextDirection.ltr,
+        style: TextStyle(color: p.textPrimary, fontSize: 11, height: 1.45),
+      ),
+      const SizedBox(height: 4),
       _summary(p, [
         (
           tr('Largest positive moment'),
@@ -2640,14 +2669,30 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       const SizedBox(height: 6),
       SizedBox(
         height: 132,
-        child: CustomPaint(
-          painter: InfluencePainter(
-            lines: [
-              InfluenceLine(tr('Trolley'), sweep.positions, sweep.values),
-            ],
-            span: model.length,
-            colors: colors,
-            background: p.surface,
+        child: LayoutBuilder(
+          builder: (context, box) => GestureDetector(
+            key: const ValueKey('trolley-chart'),
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (d) => setState(() {
+              _trainAt =
+                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+            }),
+            onHorizontalDragUpdate: (d) => setState(() {
+              _trainAt =
+                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+            }),
+            child: CustomPaint(
+              painter: InfluencePainter(
+                lines: [
+                  InfluenceLine(tr('Trolley'), sweep.positions, sweep.values),
+                ],
+                span: model.length,
+                colors: colors,
+                background: p.surface,
+                markerAt: at,
+                markerText: 'x = ${fmt(at)} m',
+              ),
+            ),
           ),
         ),
       ),
@@ -2663,27 +2708,52 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     ]);
   }
 
+  /// The metre a finger is over, from its x on the chart.
+  double _metresAt(double dx, double width, double span, double edge) {
+    final usable = width - 2 * edge;
+    if (usable <= 0) return 0;
+    return ((dx - edge) / usable * span).clamp(0.0, span);
+  }
+
   Widget _ilChart(
     Palette p,
     InfluenceColors colors,
     String title,
     List<InfluenceLine> lines,
-    double span,
-  ) {
+    double span, {
+    double? markerAt,
+    String? markerText,
+    ValueChanged<double>? onSeek,
+  }) {
     if (lines.isEmpty) return const SizedBox.shrink();
+    // The same 26 px the painter keeps clear at each end, so a finger on the
+    // picture lands on the metre it points at.
+    const edge = 26.0;
+    Widget chart = CustomPaint(
+      painter: InfluencePainter(
+        lines: lines,
+        span: span,
+        colors: colors,
+        background: p.surface,
+        markerAt: markerAt,
+        markerText: markerText,
+      ),
+    );
+    if (onSeek != null) {
+      chart = LayoutBuilder(
+        builder: (context, box) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (d) =>
+              onSeek(_metresAt(d.localPosition.dx, box.maxWidth, span, edge)),
+          onHorizontalDragUpdate: (d) =>
+              onSeek(_metresAt(d.localPosition.dx, box.maxWidth, span, edge)),
+          child: chart,
+        ),
+      );
+    }
     return _card(p, [
       _title(p, title),
-      SizedBox(
-        height: 150,
-        child: CustomPaint(
-          painter: InfluencePainter(
-            lines: lines,
-            span: span,
-            colors: colors,
-            background: p.surface,
-          ),
-        ),
-      ),
+      SizedBox(height: 150, child: chart),
       Wrap(
         textDirection: TextDirection.ltr,
         spacing: 12,
