@@ -65,6 +65,15 @@ void main() {
       } catch (_) {}
       second.stop();
 
+      // A screen that does its work after the first frame leaves a timer
+      // behind - the bar schedules count the bars in a Future - and moving to
+      // the next screen with it pending fails the run on teardown. The clock
+      // is run here, after the measurement, so what is timed is still the
+      // first frame and the screen is left settled.
+      try {
+        await tester.pump(const Duration(milliseconds: 20));
+      } catch (_) {}
+
       // ignore: avoid_print
       _say(
         'DONE ${entry.id}'
