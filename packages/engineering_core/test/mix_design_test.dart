@@ -39,69 +39,75 @@ void main() {
     MixInputs base() => MixInputs.fromWorkbookB501t1d4c;
 
     test('the durability ceiling caps w/c when it is lower', () {
-      final mix = MixDesign.compute(MixInputs(
-        fcuMpa: base().fcuMpa,
-        slump: base().slump,
-        maxAggregateMm: base().maxAggregateMm,
-        stdDeviationMpa: base().stdDeviationMpa,
-        sandPercent: base().sandPercent,
-        minCementKgM3: base().minCementKgM3,
-        sgCement: base().sgCement,
-        sgSand: base().sgSand,
-        sgGravel: base().sgGravel,
-        sandBulkKgM3: base().sandBulkKgM3,
-        gravelBulkKgM3: base().gravelBulkKgM3,
-        airPercent: base().airPercent,
-        k: base().k,
-        maxWaterCement: 0.40,
-        admixturePercent: base().admixturePercent,
-      ));
+      final mix = MixDesign.compute(
+        MixInputs(
+          fcuMpa: base().fcuMpa,
+          slump: base().slump,
+          maxAggregateMm: base().maxAggregateMm,
+          stdDeviationMpa: base().stdDeviationMpa,
+          sandPercent: base().sandPercent,
+          minCementKgM3: base().minCementKgM3,
+          sgCement: base().sgCement,
+          sgSand: base().sgSand,
+          sgGravel: base().sgGravel,
+          sandBulkKgM3: base().sandBulkKgM3,
+          gravelBulkKgM3: base().gravelBulkKgM3,
+          airPercent: base().airPercent,
+          k: base().k,
+          maxWaterCement: 0.40,
+          admixturePercent: base().admixturePercent,
+        ),
+      );
       expect(mix.waterCementRatio, closeTo(0.40, 1e-12));
       expect(mix.cementKgM3, closeTo(487.5, 1e-9));
       expect(mix.notes, contains('w/c held to the durability ceiling'));
     });
 
     test('the minimum cement governs when w/c would give less', () {
-      final mix = MixDesign.compute(MixInputs(
-        fcuMpa: base().fcuMpa,
-        slump: base().slump,
-        maxAggregateMm: base().maxAggregateMm,
-        stdDeviationMpa: base().stdDeviationMpa,
-        sandPercent: base().sandPercent,
-        minCementKgM3: 450,
-        sgCement: base().sgCement,
-        sgSand: base().sgSand,
-        sgGravel: base().sgGravel,
-        sandBulkKgM3: base().sandBulkKgM3,
-        gravelBulkKgM3: base().gravelBulkKgM3,
-        airPercent: base().airPercent,
-        k: base().k,
-        maxWaterCement: base().maxWaterCement,
-        admixturePercent: base().admixturePercent,
-      ));
+      final mix = MixDesign.compute(
+        MixInputs(
+          fcuMpa: base().fcuMpa,
+          slump: base().slump,
+          maxAggregateMm: base().maxAggregateMm,
+          stdDeviationMpa: base().stdDeviationMpa,
+          sandPercent: base().sandPercent,
+          minCementKgM3: 450,
+          sgCement: base().sgCement,
+          sgSand: base().sgSand,
+          sgGravel: base().sgGravel,
+          sandBulkKgM3: base().sandBulkKgM3,
+          gravelBulkKgM3: base().gravelBulkKgM3,
+          airPercent: base().airPercent,
+          k: base().k,
+          maxWaterCement: base().maxWaterCement,
+          admixturePercent: base().admixturePercent,
+        ),
+      );
       expect(mix.cementKgM3, closeTo(450, 1e-9));
       expect(mix.notes, contains('cement held to the minimum'));
     });
 
     test('an aggregate size the water table does not carry is refused', () {
       expect(
-        () => MixDesign.compute(MixInputs(
-          fcuMpa: 30,
-          slump: SlumpClass.s50to100,
-          maxAggregateMm: 25,
-          stdDeviationMpa: 4,
-          sandPercent: 38,
-          minCementKgM3: 300,
-          sgCement: 3.15,
-          sgSand: 2.65,
-          sgGravel: 2.65,
-          sandBulkKgM3: 1600,
-          gravelBulkKgM3: 1500,
-          airPercent: 1.5,
-          k: 1.64,
-          maxWaterCement: 0.55,
-          admixturePercent: 0,
-        )),
+        () => MixDesign.compute(
+          MixInputs(
+            fcuMpa: 30,
+            slump: SlumpClass.s50to100,
+            maxAggregateMm: 25,
+            stdDeviationMpa: 4,
+            sandPercent: 38,
+            minCementKgM3: 300,
+            sgCement: 3.15,
+            sgSand: 2.65,
+            sgGravel: 2.65,
+            sandBulkKgM3: 1600,
+            gravelBulkKgM3: 1500,
+            airPercent: 1.5,
+            k: 1.64,
+            maxWaterCement: 0.55,
+            admixturePercent: 0,
+          ),
+        ),
         throwsArgumentError,
       );
     });

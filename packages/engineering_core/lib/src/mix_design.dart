@@ -261,11 +261,13 @@ class MixDesign {
     final wc0 = waterCementFor(fcm);
     final wc = wc0 < inputs.maxWaterCement ? wc0 : inputs.maxWaterCement;
     final cementByWc = water / wc;
-    final cement =
-        cementByWc > inputs.minCementKgM3 ? cementByWc : inputs.minCementKgM3;
+    final cement = cementByWc > inputs.minCementKgM3
+        ? cementByWc
+        : inputs.minCementKgM3;
     final wcUsed = water / cement;
     final admix = cement * inputs.admixturePercent / 100;
-    final volAgg = 1 -
+    final volAgg =
+        1 -
         cement / (inputs.sgCement * 1000) -
         water / 1000 -
         inputs.airPercent / 100 -

@@ -9,19 +9,19 @@ import 'package:test/test.dart';
 /// that reproduces all four of its concrete-derived lines at once, 362.75; the
 /// test asserts at one printed decimal, which is the precision the sheet shows.
 MaterialTakeoffInputs hisFile() => MaterialTakeoffInputs(
-      mix: MixDesign.compute(MixInputs.fromWorkbookB501t1d4c),
-      concreteVolumeM3: 362.75, // D17, printed as 362.8
-      mortarVolumeM3: 53.09, // D64
-      plasterVolumeM3: 80.22, // D66, printed as 80.4 wet
-      floorMortarVolumeM3: 28.37, // D68, printed as 28.4
-      sandFillVolumeM3: 54.0, // D69
-      externalWallVolumeM3: 153.9, // D56
-      internalWallVolumeM3: 75.816, // D58
-      masonryMortar: MortarMix.oneToFour, // Inputs C122
-      plasterMortar: MortarMix.oneToThree, // Inputs C123
-      externalBrick: BrickType.red25x12x6, // Inputs C81
-      internalBrick: BrickType.hollowRed25x12x12, // Inputs C85
-    );
+  mix: MixDesign.compute(MixInputs.fromWorkbookB501t1d4c),
+  concreteVolumeM3: 362.75, // D17, printed as 362.8
+  mortarVolumeM3: 53.09, // D64
+  plasterVolumeM3: 80.22, // D66, printed as 80.4 wet
+  floorMortarVolumeM3: 28.37, // D68, printed as 28.4
+  sandFillVolumeM3: 54.0, // D69
+  externalWallVolumeM3: 153.9, // D56
+  internalWallVolumeM3: 75.816, // D58
+  masonryMortar: MortarMix.oneToFour, // Inputs C122
+  plasterMortar: MortarMix.oneToThree, // Inputs C123
+  externalBrick: BrickType.red25x12x6, // Inputs C81
+  internalBrick: BrickType.hollowRed25x12x12, // Inputs C85
+);
 
 void main() {
   final t = MaterialTakeoff.compute(hisFile());
@@ -72,24 +72,97 @@ void main() {
     expect(BrickType.aac60x20x25.moduleMm3, 603 * 253 * 203);
   });
 
+  wallTests();
+
   test('the older snapshot of the same bill still reproduces', () {
     // build280: V_conc_w 292.1400227, walls 153.9 and 75.816.
-    final old = MaterialTakeoff.compute(MaterialTakeoffInputs(
-      mix: MixDesign.compute(MixInputs.fromWorkbookB501t1d4c),
-      concreteVolumeM3: 292.1400227,
-      mortarVolumeM3: 53.0421550295858,
-      plasterVolumeM3: 80.2431,
-      floorMortarVolumeM3: 28.35,
-      sandFillVolumeM3: 54,
-      externalWallVolumeM3: 153.9,
-      internalWallVolumeM3: 75.816,
-      masonryMortar: MortarMix.oneToFour,
-      plasterMortar: MortarMix.oneToThree,
-      externalBrick: BrickType.red25x12x6,
-      internalBrick: BrickType.hollowRed25x12x12,
-    ));
+    final old = MaterialTakeoff.compute(
+      MaterialTakeoffInputs(
+        mix: MixDesign.compute(MixInputs.fromWorkbookB501t1d4c),
+        concreteVolumeM3: 292.1400227,
+        mortarVolumeM3: 53.0421550295858,
+        plasterVolumeM3: 80.2431,
+        floorMortarVolumeM3: 28.35,
+        sandFillVolumeM3: 54,
+        externalWallVolumeM3: 153.9,
+        internalWallVolumeM3: 75.816,
+        masonryMortar: MortarMix.oneToFour,
+        plasterMortar: MortarMix.oneToThree,
+        externalBrick: BrickType.red25x12x6,
+        internalBrick: BrickType.hollowRed25x12x12,
+      ),
+    );
     expect(old.cementConcreteT, closeTo(121.85, 0.01)); // 121.849983800693
     expect(old.gravelM3, closeTo(210.422, 0.01)); // 210.42238734324
     expect(old.bricksTotal, closeTo(86415.976, 0.01)); // 86415.976331361
+  });
+}
+
+void wallTests() {
+  final w = WallInputs(
+    perimeterM: 54, // D52, 2*(15+12)
+    wallHeightM: 2.6, // Inputs C82
+    floors: 5, // Inputs C22
+    openingsPercent: 20, // Inputs C83
+    externalThicknessMm: 250, // Inputs C80
+    internalWallLengthPerM2: 0.3, // Inputs C87
+    planAreaM2: 180, // Layout E25, per floor; A_plan*n_floors = 900
+    internalThicknessMm: 120, // Inputs C86
+    plasterThicknessMm: 20, // Inputs C84
+    floorMortarThicknessMm: 30, // Inputs C71
+    sandFillThicknessMm: 60, // Inputs C73
+    beamSoffitAreaM2: 432.2, // the sheet's own beam soffit term, D64
+  ).compute();
+
+  test('the wall rows of section 3 come out of the geometry', () {
+    expect(w.externalAreaM2, closeTo(561.6, 0.1)); // D53
+    expect(w.parapetAreaM2, closeTo(54.0, 0.1)); // D54
+    expect(w.externalVolumeM3, closeTo(153.9, 0.1)); // D55
+    expect(w.internalAreaM2, closeTo(631.8, 0.1)); // D56
+    expect(w.internalVolumeM3, closeTo(75.816, 0.01)); // D57
+    expect(w.tileAreaM2, closeTo(900, 0.1)); // D66
+    expect(w.floorMortarM3, closeTo(28.35, 0.1)); // D67
+    expect(w.sandFillM3, closeTo(54.0, 0.1)); // D68
+    expect(w.plasterAreaM2, closeTo(3827, 1)); // D64
+    expect(w.plasterVolumeM3, closeTo(80.4, 0.1)); // D65, wet
+  });
+
+  test('the mortar inside the brickwork is the wall less the bricks', () {
+    final v = mortarVolumeM3(
+      externalWallVolumeM3: w.externalVolumeM3,
+      internalWallVolumeM3: w.internalVolumeM3,
+      externalBrick: BrickType.red25x12x6,
+      internalBrick: BrickType.hollowRed25x12x12,
+    );
+    expect(v, closeTo(53.0, 0.1)); // D63
+  });
+
+  test('the geometry route feeds the bill to the same numbers', () {
+    final t2 = MaterialTakeoff.compute(
+      MaterialTakeoffInputs(
+        mix: MixDesign.compute(MixInputs.fromWorkbookB501t1d4c),
+        concreteVolumeM3: 362.75,
+        mortarVolumeM3: mortarVolumeM3(
+          externalWallVolumeM3: w.externalVolumeM3,
+          internalWallVolumeM3: w.internalVolumeM3,
+          externalBrick: BrickType.red25x12x6,
+          internalBrick: BrickType.hollowRed25x12x12,
+        ),
+        plasterVolumeM3: w.plasterVolumeM3,
+        floorMortarVolumeM3: w.floorMortarM3,
+        sandFillVolumeM3: w.sandFillM3,
+        externalWallVolumeM3: w.externalVolumeM3,
+        internalWallVolumeM3: w.internalVolumeM3,
+        masonryMortar: MortarMix.oneToFour,
+        plasterMortar: MortarMix.oneToThree,
+        externalBrick: BrickType.red25x12x6,
+        internalBrick: BrickType.hollowRed25x12x12,
+      ),
+    );
+    expect(t2.cementTotalT, closeTo(216.0, 0.1));
+    expect(t2.cementBags, closeTo(4320, 1));
+    expect(t2.sandTotalM3, closeTo(363.4, 0.1));
+    expect(t2.gravelM3, closeTo(261.3, 0.1));
+    expect(t2.bricksTotal, closeTo(86416, 1));
   });
 }
