@@ -595,28 +595,38 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     ),
   ];
 
-  Widget _button(String label, VoidCallback onTap) => SizedBox(
-    width: double.infinity,
-    child: TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        backgroundColor: MColors.blue600,
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 11.5,
-          letterSpacing: 1.4,
-          fontWeight: FontWeight.w700,
-          color: Colors.white,
+  Widget _button(String label, VoidCallback onTap) {
+    final p = context.palette;
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton(
+        onPressed: onTap,
+        // The page's own ink on its own ground, the deck's primary button: white
+        // on black in the dark theme, black on white in the light one. A blue
+        // fill here was the last coloured control in the app, and the colour on
+        // these screens belongs to the numbers.
+        style: TextButton.styleFrom(
+          backgroundColor: p.ink,
+          foregroundColor: p.ground,
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11.5,
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w700,
+            color: p.ground,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   /// An action on a project row.
   ///
