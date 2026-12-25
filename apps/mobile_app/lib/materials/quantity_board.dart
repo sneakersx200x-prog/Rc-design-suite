@@ -58,6 +58,8 @@ class QuantityBoard {
     required this.steelKg,
     required this.builtAreaM2,
     required this.mix,
+    this.brickExternalShare,
+    this.mortarShare,
   });
 
   final List<QuantityTile> tiles;
@@ -76,6 +78,15 @@ class QuantityBoard {
   /// The mix the cement, sand and gravel are per cubic metre of. Null when the
   /// project's mix inputs cannot make a cubic metre.
   final MixDesign? mix;
+
+  /// The share of the brick count that goes into the external walls, 0 to 1.
+  /// A number, not a formatted string: the sentence that prints it is written
+  /// in the reader's own language, and an English "79 % external" inside an
+  /// Arabic line breaks the line.
+  final double? brickExternalShare;
+
+  /// The mortar's share of the wall volume, 0 to 1, from `mortarVolumeM3`.
+  final double? mortarShare;
 
   QuantityTile? tile(String key) =>
       tiles.where((t) => t.key == key).firstOrNull;
@@ -198,8 +209,14 @@ class QuantityBoard {
       ),
     ];
 
+    final brickShare = takeoff == null || takeoff.bricksTotal <= 0
+        ? null
+        : takeoff.bricksExternal / takeoff.bricksTotal;
+
     return QuantityBoard(
       tiles: tiles,
+      brickExternalShare: brickShare,
+      mortarShare: mortarShare,
       concreteM3: concrete,
       steelKg: steel,
       builtAreaM2: area,

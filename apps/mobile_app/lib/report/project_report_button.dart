@@ -79,14 +79,28 @@ ProjectReportData projectReportData() {
 /// The brick line's own sentence: the count, the wall split and what the mortar
 /// share is. The share is the takeoff's arithmetic - mortar volume over wall
 /// volume - and not a percentage anybody chose, so the page says which it is.
+///
+/// The sentence is written in the reader's language with the numbers as slots:
+/// an English "79 % external" pasted into an Arabic line puts the Latin run in
+/// the wrong place and reverses it, which is the defect the sheets were fixed
+/// for once already.
 String? brickNote(QuantityBoard? board) {
   final brick = board?.tile('brick');
-  if (brick == null || !brick.computed) return null;
-  final rate = brick.rate;
+  final share = board?.brickExternalShare;
+  if (board == null || brick == null || !brick.computed || share == null) {
+    return null;
+  }
+  final mortar = board.mortarShare;
   return trf(
-    'Bricks {0}{1}. The mortar share is the takeoff\'s own: mortar volume over '
-    'wall volume, not a chosen percentage.',
-    [brick.value!.toStringAsFixed(0), rate == null ? '' : ' - $rate'],
+    'Bricks {0} - {1} % external walls{2}. The mortar share is the takeoff\'s '
+    'own: mortar volume over wall volume, not a chosen percentage.',
+    [
+      brick.value!.toStringAsFixed(0),
+      (100 * share).toStringAsFixed(0),
+      mortar == null
+          ? ''
+          : ' · ${(100 * mortar).toStringAsFixed(0)} % mortar joints',
+    ],
   );
 }
 
