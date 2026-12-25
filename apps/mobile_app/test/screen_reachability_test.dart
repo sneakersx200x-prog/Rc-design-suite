@@ -68,7 +68,13 @@ const Map<String, List<String>> kOpenedFrom = {
   // زرار الدليل في هيدر الشاشة
   'GuideStepsScreen': ['beams', 'columns', 'footings', 'pile-cap'],
   // صف/زرار الدليل في الشاشة
-  'UsageGuideScreen': ['combined-footing', 'influence', 'loads', 'rigid-frame', 'stairs'],
+  'UsageGuideScreen': [
+    'combined-footing',
+    'influence',
+    'loads',
+    'rigid-frame',
+    'stairs',
+  ],
   // من شاشة المسقط: محرر المسقط
   'PlanEditorScreen': ['plan'],
   // من المشاريع: مشروع جديد
@@ -96,10 +102,11 @@ final _screenClass = RegExp(r'class\s+([A-Za-z0-9]+(?:Screen|Page))\b');
 /// Every class in lib that is named like a screen.
 Set<String> _screensInLib() {
   final found = <String>{};
-  for (final f in Directory('lib')
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.dart'))) {
+  for (final f
+      in Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))) {
     for (final m in _screenClass.allMatches(f.readAsStringSync())) {
       found.add(m.group(1)!);
     }

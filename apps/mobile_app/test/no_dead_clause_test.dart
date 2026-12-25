@@ -57,9 +57,13 @@ void main() {
         offenders.add('${e.path}: $number');
       }
     }
-    expect(offenders, isEmpty,
-        reason: 'clauses of 4-4 that no page in the register carries: '
-            '$offenders');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'clauses of 4-4 that no page in the register carries: '
+          '$offenders',
+    );
   });
 
   test('the waiver table cites the clause the page carries', () {
