@@ -374,8 +374,11 @@ int _dashFootings() => _dashDesign().length;
 /// building from the drawing beside it.
 BuildingModel _dashModel() => BuildingModel();
 
-List<FootingResult> _dashDesign() =>
-    footingsForModel(_dashModel(), config: sampleFootingsConfig).results;
+List<FootingResult> _dashDesign() => footingsForModel(
+  _dashModel(),
+  config: sampleFootingsConfig,
+  lateralCases: AppState.instance.lateralCasesForFrame,
+).results;
 
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than

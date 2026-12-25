@@ -129,6 +129,12 @@ class _ChartsScreenState extends State<ChartsScreen> {
   late final ColumnsDesign _base = modelColumnDesign(
     widget.model ?? AppState.instance.model,
     columnsConfigFromAppState(),
+    const {},
+    null,
+    null,
+    const {},
+    null,
+    AppState.instance.lateralCasesForFrame,
   );
 
   /// What he typed on this screen and on the columns screen: one set of

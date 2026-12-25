@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'beam_loads.dart';
 import 'continuous_beam.dart';
 import 'building_model.dart';
+import 'frame3_for_model.dart';
 import 'line_frame.dart';
 import 'stirrup_detail.dart';
 
@@ -150,6 +151,7 @@ class ColumnsConfig {
     // cl 6-8-2-2-3 needs to know whether the column is in a seismic frame, and
     // null is nobody having said - which is not the same as false.
     this.seismic,
+    this.seismicCaseComputed,
     this.minBars = 4,
     this.momentInterior = 1.10,
     this.momentEdge = 1.25,
@@ -169,6 +171,22 @@ class ColumnsConfig {
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
   ];
+
+  /// The sentence a seismic project with no seismic case is refused with, or
+  /// null when the question does not arise.
+  ///
+  /// It is not in [missing] on purpose: the workbook sheet carries a seismic
+  /// flag for its tie spacing and has no frame behind it at all, so demanding a
+  /// case there would refuse a sheet for a building that was never analysed.
+  /// The rule belongs to the design that takes a frame, and [modelColumnDesign]
+  /// applies it there.
+  String? get seismicCaseRefusal {
+    if (seismic != true || seismicCaseComputed == true) return null;
+    return 'المشروع زلزالي وحالة الزلازل مش محسوبة للإطار، فالعمود مش هيتصمم '
+        'على الجاذبية وحدها: عزم الزلازل هو اللي بيتصمم عليه العمود في مبنى '
+        'بيتحرك أفقياً.';
+  }
+
   final double coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
@@ -275,6 +293,13 @@ class ColumnsConfig {
   /// answer. Null is nobody having said: the ordinary stirrup rules apply and
   /// the card says the seismic spacing was not applied.
   final bool? seismic;
+
+  /// Whether a seismic case has actually been computed for this building's
+  /// frame. Three states, like [seismic]: null is "nobody said", and a seismic
+  /// project with null here is refused rather than designed on gravity - a
+  /// case that was never run and a case that was run and gave zero are not the
+  /// same fact, and only one of them is a design.
+  final bool? seismicCaseComputed;
   final int minBars;
   final double momentInterior;
   final double momentEdge;
@@ -1446,7 +1471,26 @@ ColumnsDesign modelColumnDesign(
   Map<String, LineFrameResult>? frameCache,
   Map<String, int> heldMm = const {},
   Map<String, LineFrameResult>? analysis,
+  // The lateral cases the space frame is to be solved with: wind in each
+  // direction, and seismic where the project is seismic. Passed in, the
+  // column's design moment is the space frame's envelope over gravity, the
+  // live patterns and these cases, storey by storey, instead of the plane
+  // frame's gravity moment. Empty leaves the design exactly as it was.
+  List<LateralCase> lateralCases = const [],
 ]) {
+  // A seismic project with no seismic case has no column design at all. Not a
+  // warning beside a design, and not a design on gravity: the numbers a caller
+  // could read off an empty result do not exist, which is the only form of the
+  // refusal that cannot be skipped.
+  if (config.seismicCaseRefusal != null) {
+    return ColumnsDesign(
+      config,
+      const [],
+      overrides: overrides,
+      heldMm: heldMm,
+    );
+  }
+
   // The joint moment comes from the plane frame: one beam line with the columns
   // under it, solved for its own load. What the column receives at a joint is
   // the moment the frame shares with it, not the full hogging of the beam line,
@@ -1481,6 +1525,25 @@ ColumnsDesign modelColumnDesign(
     }
   }
 
+  // The space frame's envelope, when the caller has lateral cases to give it.
+  // Empty here means the design keeps the plane frame's moment, which is what
+  // every screen gets today.
+  final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
+  if (lateralCases.isNotEmpty) {
+    final e = frame3Envelope(
+      model,
+      fcuMpa: config.fcu ?? 30,
+      columnSideMmByCode: columnSideMmByCode,
+      floorsPerGroup: config.floorsPerGroup,
+      fcuForBeams: config.fcu,
+      fyForBeams: config.fy,
+      lateralCases: lateralCases,
+    );
+    for (final m in e.moments) {
+      (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
+    }
+  }
+
   final locations = <ColumnLocation>[];
   final unanalysed = <String>[];
   for (var k = 0; k < model.columns.length; k++) {
@@ -1504,8 +1567,32 @@ ColumnsDesign modelColumnDesign(
       ];
     }
 
-    final xByStorey = momentsAt(xFrame, c.i);
-    final yByStorey = momentsAt(yFrame, c.j);
+    var xByStorey = momentsAt(xFrame, c.i);
+    var yByStorey = momentsAt(yFrame, c.j);
+    if (envelope.isNotEmpty) {
+      final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
+      // Every storey, or the column is refused: a storey the envelope did not
+      // reach is a storey designed on a zero, which is the number this whole
+      // chain exists to keep out.
+      final xs = <double>[];
+      final ys = <double>[];
+      var complete = true;
+      for (var storey = 1; storey <= config.nFloors; storey++) {
+        final m = per[storey];
+        if (m == null) {
+          complete = false;
+          break;
+        }
+        xs.add(m.momentXKNm.abs());
+        ys.add(m.momentYKNm.abs());
+      }
+      if (!complete) {
+        unanalysed.add('C${c.id}');
+        continue;
+      }
+      xByStorey = xs;
+      yByStorey = ys;
+    }
     // A column whose line has no frame has no joint moment, and a joint moment
     // of zero is not the same thing: it is a column designed as if it carried
     // no bending, which is the one number the analysis must never be replaced

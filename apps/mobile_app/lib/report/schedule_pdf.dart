@@ -40,7 +40,8 @@ class SchedulePdfReport {
   static const int rowsPerPage = 18;
 
   /// The sheets this member takes: one per [rowsPerPage] members.
-  int get sheetCount => (schedule.rows.length / rowsPerPage).ceil().clamp(1, 999);
+  int get sheetCount =>
+      (schedule.rows.length / rowsPerPage).ceil().clamp(1, 999);
 
   /// Every sheet of the table, numbered from [first] out of [total].
   List<pw.Page> pages(

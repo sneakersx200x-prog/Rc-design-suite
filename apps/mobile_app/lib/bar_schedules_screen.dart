@@ -851,6 +851,7 @@ _ScheduleSet _buildScheduleSet(
   final footingDesign = footingsForModel(
     model,
     config: footingsConfigFromAppState(),
+    lateralCases: AppState.instance.lateralCasesForFrame,
   );
   if (footingDesign.refusal != null) {
     footings.add(

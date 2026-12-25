@@ -9,6 +9,8 @@ import 'load_chain.dart';
 import 'levels.dart';
 import 'loads_engine.dart';
 import 'building_model.dart';
+import 'frame3_for_model.dart';
+import 'lateral_cases_for_project.dart';
 import 'column_engine.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
@@ -895,6 +897,26 @@ class AppState {
   /// follows, and cl 6-8-2-2-2 (limited) and cl 6-8-2-3-1 (adequate) ask for
   /// different numbers. Null is the seismic page never having stated one, and
   /// it is not 'limited'.
+  /// The lateral cases this project can produce for the space frame.
+  ///
+  /// Seismic only, today: the seismic page saves its input and the module
+  /// produces storey forces from it, so the case can be built without a
+  /// widget. Wind is not here because the wind screen keeps its inputs in
+  /// widget state and saves none of them - nothing below that screen can read
+  /// them, so a wind case built here would be a wind nobody entered.
+  List<LateralCase> get lateralCasesForFrame => seismicLateralCases(
+    decodeSeismicInput(
+      project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+    ),
+  ).cases;
+
+  /// The sentence the seismic case is missing with, or null when it is there.
+  String? get lateralCaseMissing => seismicLateralCases(
+    decodeSeismicInput(
+      project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+    ),
+  ).missing;
+
   DuctilityLevel? get frameDuctility => decodeSeismicInput(
     project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
   )?.ductility;
@@ -1438,6 +1460,14 @@ ColumnsConfig columnsConfigFromAppState({
     // carry this flag draws the ordinary tie spacing on a column the screen
     // detailed as seismic, and the two documents disagree about one column.
     seismic: AppState.instance.columnSeismic,
+    // The seismic case is the project's own: the seismic page saves its input,
+    // the module turns it into storey forces, and lateral_cases_for_project
+    // makes the two cases the frame is solved with. A project that is seismic
+    // and has no case still refuses - and now it refuses only when the case is
+    // genuinely absent, not because nothing could build one.
+    seismicCaseComputed: AppState.instance.lateralCasesForFrame.any(
+      (c) => c.isSeismic,
+    ),
     // The geometry, from the project's own model. A config that carries its own
     // five storeys at 3.0 m and designs this building's columns is the same
     // defect one level down: the heights decide the slenderness and the axial

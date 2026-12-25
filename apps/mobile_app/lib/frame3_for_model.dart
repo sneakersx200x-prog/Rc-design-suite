@@ -388,6 +388,35 @@ class Frame3Envelope {
   bool get complete => casesMissing.isEmpty;
 }
 
+/// One lateral case: a storey force at every level, in one horizontal axis.
+///
+/// The wind and seismic engines both produce exactly this shape - a force per
+/// storey - and the space frame takes it as a nodal load at each column on the
+/// level above. The force is shared equally between the columns of a level,
+/// which is the rigid diaphragm a floor slab gives: a building whose plan
+/// nobody has entered has no other defensible distribution, and an equal share
+/// is stated rather than hidden.
+class LateralCase {
+  const LateralCase({
+    required this.name,
+    required this.axis,
+    required this.storeyForcesKN,
+  }) : assert(axis == 'x' || axis == 'y', "axis is 'x' or 'y'");
+
+  /// The name the envelope prints beside the moment it governs.
+  final String name;
+
+  /// 'x' or 'y': which horizontal direction the force pushes in.
+  final String axis;
+
+  /// The force at each storey, index 0 being the first storey above the base,
+  /// in kN. A storey that carries nothing is 0.0 and stays in the list: the
+  /// list is the building's height, not the loads.
+  final List<double> storeyForcesKN;
+
+  bool get isSeismic => name.toLowerCase().contains('seismic');
+}
+
 /// The column moments over the cases that break the symmetry.
 ///
 /// Under full gravity every interior joint balances: the two hogging moments
@@ -410,33 +439,113 @@ Frame3Envelope frame3Envelope(
   Map<String, String> extraMissingCases = const {},
   double? fcuForBeams,
   double? fyForBeams,
+
+  /// The lateral cases: wind in each direction, and seismic where the project
+  /// is seismic. Empty is not "no lateral load" - it is "nobody has applied
+  /// them", and the envelope then names them missing rather than designing a
+  /// column on gravity alone.
+  List<LateralCase> lateralCases = const [],
 }) {
   final spans = <(String, int)>[
     for (final l in model.beamLines)
       for (var s = 0; s < l.beams.length; s++) (l.name, s),
   ];
-  final cases = <String, double Function(String, int)>{
-    'gravity, all spans loaded': (_, _) => 1.0,
-    for (final (lineName, spanIndex) in spans)
-      'live on $lineName span ${spanIndex + 1}': (l, s) =>
-          (l == lineName && s == spanIndex) ? 1.0 : 0.0,
-  };
+  // The frame's nodes, once, so a lateral case can be put on the level it
+  // belongs to. The node numbering comes off the model and the sections, both
+  // of which every case here shares, so the same index is the same column and
+  // the same storey in every solve below.
+  final probe = frame3ForModel(
+    model,
+    fcuMpa: fcuMpa,
+    gRatio: gRatio,
+    columnSideMmByCode: columnSideMmByCode,
+    floorsPerGroup: floorsPerGroup,
+    fcuForBeams: fcuForBeams,
+    fyForBeams: fyForBeams,
+  );
+
+  for (final c in lateralCases) {
+    if (c.storeyForcesKN.length > model.floors) {
+      throw ArgumentError.value(
+        c.name,
+        'lateralCases',
+        'a case carries ${c.storeyForcesKN.length} storeys and the building has '
+            '${model.floors}: a force above the roof is not this building',
+      );
+    }
+  }
+
+  // One storey's force, on the columns of the level above it. Equal shares:
+  // the floor slab is the diaphragm, and a plan nobody has entered has no
+  // better distribution to claim.
+  List<Frame3Load> loadsForLateral(LateralCase c) {
+    final out = <Frame3Load>[];
+    for (var s = 0; s < c.storeyForcesKN.length; s++) {
+      final level = s + 1;
+      if (level >= probe.nodeOf.length) break;
+      final nodes = probe.nodeOf[level];
+      if (nodes.isEmpty) continue;
+      final share = c.storeyForcesKN[s] / nodes.length;
+      for (final n in nodes) {
+        out.add(
+          Frame3Load(
+            n,
+            fx: c.axis == 'x' ? share : 0,
+            fz: c.axis == 'y' ? share : 0,
+          ),
+        );
+      }
+    }
+    return out;
+  }
+
+  final cases =
+      <
+        ({
+          String name,
+          double Function(String, int) live,
+          List<Frame3Load> loads,
+        })
+      >[
+        (
+          name: 'gravity, all spans loaded',
+          live: (_, _) => 1.0,
+          loads: const [],
+        ),
+        for (final (lineName, spanIndex) in spans)
+          (
+            name: 'live on $lineName span ${spanIndex + 1}',
+            live: (String l, int s) =>
+                (l == lineName && s == spanIndex) ? 1.0 : 0.0,
+            loads: const <Frame3Load>[],
+          ),
+        // Gravity in full under each lateral case: a lateral case is a combination,
+        // not a load by itself, and a column sized on the wind alone would be sized
+        // on a building with no floors.
+        for (final c in lateralCases)
+          (
+            name: c.name,
+            live: (String _, int _) => 1.0,
+            loads: loadsForLateral(c),
+          ),
+      ];
 
   final best = <String, ColumnEnvelopeMoment>{};
   final solved = <String>[];
-  for (final entry in cases.entries) {
+  for (final entry in cases) {
     final mf = frame3ForModel(
       model,
       fcuMpa: fcuMpa,
       gRatio: gRatio,
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: floorsPerGroup,
-      spanLiveFactor: entry.value,
+      spanLiveFactor: entry.live,
+      loads: entry.loads,
       fcuForBeams: fcuForBeams,
       fyForBeams: fyForBeams,
     );
     final r = mf.frame.solve();
-    solved.add(entry.key);
+    solved.add(entry.name);
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';
       final prev = best[key];
@@ -447,8 +556,8 @@ Frame3Envelope frame3Envelope(
         storey: m.storey,
         momentXKNm: xWins ? m.momentXKNm : prev.momentXKNm,
         momentYKNm: yWins ? m.momentYKNm : prev.momentYKNm,
-        governingCaseX: xWins ? entry.key : prev.governingCaseX,
-        governingCaseY: yWins ? entry.key : prev.governingCaseY,
+        governingCaseX: xWins ? entry.name : prev.governingCaseX,
+        governingCaseY: yWins ? entry.name : prev.governingCaseY,
       );
     }
   }
@@ -464,12 +573,23 @@ Frame3Envelope frame3Envelope(
     moments: moments,
     casesSolved: solved,
     casesMissing: {
-      // The lateral cases are not wired to this frame yet. Named here so the
-      // design cannot take the gravity envelope and call it complete.
-      'wind, both directions':
-          'the wind cases are not applied to the space '
-          'frame yet',
-      'seismic': 'the seismic case is not applied to the space frame yet',
+      // A lateral family that nobody supplied is named here, so the design
+      // cannot take the gravity envelope and call it complete. A family that is
+      // supplied is not named: the envelope over its cases is the answer, and
+      // the case that governed is printed beside the moment.
+      if (!lateralCases.any((c) => c.axis == 'x'))
+        'wind, along X':
+            'no lateral case pushes along X: the wind case for '
+            'this direction has not been applied to the space frame',
+      if (!lateralCases.any((c) => c.axis == 'y'))
+        'wind, along Y':
+            'no lateral case pushes along Y: the wind case for '
+            'this direction has not been applied to the space frame',
+      if (!lateralCases.any((c) => c.isSeismic))
+        'seismic':
+            'no seismic case has been applied to the space frame: a '
+            'project that is seismic needs one, and a project that is not says '
+            'so instead of leaving this empty',
       ...extraMissingCases,
     },
   );

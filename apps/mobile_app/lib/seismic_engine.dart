@@ -1286,9 +1286,7 @@ extension SeismicRun on SeismicActions {
         notes.add(
           'The a_g typed matches table (8-2-a) p.116 for this governorate.',
         );
-        notes.add(
-          'a_g = ${_g(ag!)} g · \u2066${entry.governorate}\u2069',
-        );
+        notes.add('a_g = ${_g(ag!)} g · \u2066${entry.governorate}\u2069');
       }
     } else {
       ag = entry.agG;
