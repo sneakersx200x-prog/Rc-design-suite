@@ -5,8 +5,15 @@ void main() {
   group('table (4-4) p.4-6', () {
     test('prints seven grades and no 360', () {
       expect(kTable44.length, 7);
-      expect(kTable44.map((r) => r.grade).toList(),
-          [240.0, 350.0, 400.0, 420.0, 500.0, 600.0, 700.0]);
+      expect(kTable44.map((r) => r.grade).toList(), [
+        240.0,
+        350.0,
+        400.0,
+        420.0,
+        500.0,
+        600.0,
+        700.0,
+      ]);
       expect(table44RowFor(360), isNull);
       expect(table44RowFor(400)!.rMax, 0.150);
     });

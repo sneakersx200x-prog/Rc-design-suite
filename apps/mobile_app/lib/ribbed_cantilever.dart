@@ -107,19 +107,23 @@ RibbedCantileverDesign? ribbedCantileverDesign({
 
   String? refusal;
   if (bearingMm != null && bearingMm < kRibbedCantileverBearingMm) {
-    refusal = 'The bearing is ${bearingMm.toStringAsFixed(0)} mm. 6-2-2-4 '
+    refusal =
+        'The bearing is ${bearingMm.toStringAsFixed(0)} mm. 6-2-2-4 '
         'p.6-15 asks for at least '
         '${kRibbedCantileverBearingMm.toStringAsFixed(0)} mm, so the '
         'cantilever is not designed on this one.';
   } else if (solidPartWidthMm == null) {
-    refusal = 'The solid part at the support is not entered. 6-2-2-4 p.6-15 '
+    refusal =
+        'The solid part at the support is not entered. 6-2-2-4 p.6-15 '
         'requires it at every support, and a cantilever has no other support '
         'to fall back on.';
   } else if (solidPartWidthMm <= 0) {
-    refusal = 'The solid part at the support is '
+    refusal =
+        'The solid part at the support is '
         '${solidPartWidthMm.toStringAsFixed(0)} mm, which is not a width.';
   } else if (steel == null || steel.overStressed) {
-    refusal = 'The rib cannot carry the cantilever moment at this depth: the '
+    refusal =
+        'The rib cannot carry the cantilever moment at this depth: the '
         'concrete is exhausted before the steel yields.';
   }
 

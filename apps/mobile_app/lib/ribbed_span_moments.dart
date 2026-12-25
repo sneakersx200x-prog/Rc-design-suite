@@ -130,11 +130,12 @@ SpanMomentFactor ribbedSpanMomentFactor(RibbedSpanMomentCase c) => switch (c) {
     isHogging: false,
     clause: 'Eq 6-4-d and Fig 6-2 p.6-6, K = 12',
   ),
-  RibbedSpanMomentCase.multiSpanInteriorSupportHogging => const SpanMomentFactor(
-    factor: -1 / 12,
-    isHogging: true,
-    clause: 'Eq 6-4-d and Fig 6-2 p.6-6, K = 12',
-  ),
+  RibbedSpanMomentCase.multiSpanInteriorSupportHogging =>
+    const SpanMomentFactor(
+      factor: -1 / 12,
+      isHogging: true,
+      clause: 'Eq 6-4-d and Fig 6-2 p.6-6, K = 12',
+    ),
 };
 
 /// The coefficient M = w·l²·factor, in kN.m per metre for w in kN/m² and l in
@@ -143,8 +144,7 @@ double ribbedSpanMoment({
   required RibbedSpanMomentCase momentCase,
   required double wKnm2,
   required double spanM,
-}) =>
-    wKnm2 * spanM * spanM * ribbedSpanMomentFactor(momentCase).factor;
+}) => wKnm2 * spanM * spanM * ribbedSpanMomentFactor(momentCase).factor;
 
 /// The four cases both files carry, paired by value of the case they mean.
 const Map<RibbedSpanMomentCase, SlabMomentCase> kSharedSpanMomentCases = {
@@ -169,8 +169,10 @@ List<String> spanMomentCrossCheck() {
     final theirs = slabMomentFactorFor(entry.value);
     if ((mine.factor - theirs.factor).abs() > 1e-12 ||
         mine.isHogging != theirs.isHogging) {
-      out.add('${entry.key.name}: ${mine.factor} from ${mine.clause} vs '
-          '${theirs.factor} from ${theirs.clause}');
+      out.add(
+        '${entry.key.name}: ${mine.factor} from ${mine.clause} vs '
+        '${theirs.factor} from ${theirs.clause}',
+      );
     }
   }
   return out;

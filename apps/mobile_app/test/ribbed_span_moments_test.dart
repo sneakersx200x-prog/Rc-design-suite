@@ -32,8 +32,10 @@ void main() {
       spanM: 4,
     );
     expect(m, closeTo(-20.0, 1e-9));
-    expect(ribbedSpanMomentFactor(RibbedSpanMomentCase.twoSpanSupportHogging)
-        .clause, contains('6-4-c'));
+    expect(
+      ribbedSpanMomentFactor(RibbedSpanMomentCase.twoSpanSupportHogging).clause,
+      contains('6-4-c'),
+    );
   });
 
   test('every case names a page', () {

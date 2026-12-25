@@ -6,20 +6,19 @@ RibbedCantileverDesign? design({
   double wuKnm2 = 8.0,
   double? bearingMm = 250,
   double? solidPartWidthMm = 300,
-}) =>
-    ribbedCantileverDesign(
-      spanM: spanM,
-      wuKnm2: wuKnm2,
-      ribSpacingM: 0.5,
-      ribWidthMm: 100,
-      depthMm: 300,
-      coverMm: 30,
-      barMm: 16,
-      fcu: 25,
-      fy: 400,
-      bearingMm: bearingMm,
-      solidPartWidthMm: solidPartWidthMm,
-    );
+}) => ribbedCantileverDesign(
+  spanM: spanM,
+  wuKnm2: wuKnm2,
+  ribSpacingM: 0.5,
+  ribWidthMm: 100,
+  depthMm: 300,
+  coverMm: 30,
+  barMm: 16,
+  fcu: 25,
+  fy: 400,
+  bearingMm: bearingMm,
+  solidPartWidthMm: solidPartWidthMm,
+);
 
 void main() {
   test('the moment is w L^2 / 2 and the shear is w L', () {
@@ -37,10 +36,7 @@ void main() {
 
   test('the sheet is told the depth is an input with no code limit', () {
     final d = design()!;
-    expect(
-      d.notes.any((n) => n.contains('The depth is an input')),
-      isTrue,
-    );
+    expect(d.notes.any((n) => n.contains('The depth is an input')), isTrue);
   });
 
   test('the transverse rib count names the span it was taken on', () {
