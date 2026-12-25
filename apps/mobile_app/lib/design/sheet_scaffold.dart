@@ -474,6 +474,23 @@ class SheetTopBar extends StatelessWidget {
   }
 }
 
+/// The mark that goes with a state word: a tick, a question, a note, a cross.
+IconData _stateIcon(String word) {
+  final w = word.toUpperCase();
+  if (w.startsWith('OK') || w.startsWith('PASS') || w.contains('WORKING')) {
+    return Icons.check_circle_outline;
+  }
+  if (w.startsWith('FAIL') || w.contains('راسب') || w.contains('INVALID')) {
+    return Icons.error_outline;
+  }
+  if (w.startsWith('REVIEW') ||
+      w.startsWith('PARTIAL') ||
+      w.contains('مراجعة')) {
+    return Icons.help_outline;
+  }
+  return Icons.info_outline;
+}
+
 class StateChip extends StatelessWidget {
   const StateChip({super.key, required this.word, required this.color});
   final String word;
@@ -503,12 +520,10 @@ class StateChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
+          // The deck's rule: a status is an icon and a word as well as a colour,
+          // because colour alone is not a message to every reader.
+          Icon(_stateIcon(displayed), size: 12, color: color),
+          const SizedBox(width: 5),
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,

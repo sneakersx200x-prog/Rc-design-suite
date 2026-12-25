@@ -967,7 +967,7 @@ class _HomeGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      const gap = 18.0;
+      const gap = 12.0;
       // 77 logical pixels per card at 360, or two columns when the reader
       // enlarges the text enough to need room for the same full words.
       final scale = MediaQuery.textScalerOf(context).scale(11.5) / 11.5;
@@ -1003,7 +1003,6 @@ class _HomeTileFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final scale = MediaQuery.textScalerOf(context).scale(11.5) / 11.5;
     return Tooltip(
       message: detail,
       child: Material(
@@ -1012,43 +1011,37 @@ class _HomeTileFace extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: SizedBox(
-            height: 96 + 34 * scale,
-            child: Stack(
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.hairline),
+            ),
+            padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: p.hairline),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(height: 56, child: Center(child: art)),
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontFamilyFallback: const ['NotoSansArabic'],
-                              fontSize: 13.5,
-                              height: 1.22,
-                              fontWeight: FontWeight.w800,
-                              color: dim ? p.muted : p.ink,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                Row(
+                  children: [
+                    SizedBox(width: 34, height: 34, child: Center(child: art)),
+                    const Spacer(),
+                    if (mark != null) mark!,
+                  ],
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 13,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
+                    color: dim ? p.muted : p.ink,
                   ),
                 ),
-                if (mark != null)
-                  PositionedDirectional(top: 7, end: 7, child: mark!),
               ],
             ),
           ),
@@ -1070,7 +1063,7 @@ class _Tile extends StatelessWidget {
       detail: '${tr(module.subtitle)} · ${tr(module.status)}',
       art: HomeLineIcon(
         icon,
-        size: 88,
+        size: 32,
         ink: module.built ? ink : ink.withValues(alpha: 0.60),
       ),
       mark: ModuleDoneMark(
@@ -1196,7 +1189,7 @@ class _DesignPage extends StatelessWidget {
     return _HomeTileFace(
       title: title,
       detail: subtitle,
-      art: HomeLineIcon(kind, ink: ink, size: 36),
+      art: HomeLineIcon(kind, ink: ink, size: 30),
       onTap: onTap,
     );
   }
