@@ -28,6 +28,7 @@ class SheetScaffold extends StatelessWidget {
     required this.onTab,
     required this.children,
     this.actions,
+    this.currentDestination,
     this.stateHint,
     this.notice = true,
     this.footer,
@@ -108,6 +109,7 @@ class SheetScaffold extends StatelessWidget {
   final ValueChanged<int> onTab;
   final List<Widget> children;
   final List<Widget>? actions;
+  final String? currentDestination;
 
   /// What the state word means on this screen, in a sentence. A reader who
   /// learns PARTIAL once on the slabs has no way to know it means "checked for
@@ -123,7 +125,7 @@ class SheetScaffold extends StatelessWidget {
         // The bar is on every screen: the drawer moves sideways, the bar moves
         // between the four places the app is made of, and neither is the other's
         // substitute.
-        bottomNavigationBar: AppBottomBar(),
+        bottomNavigationBar: AppBottomBar(current: currentDestination),
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(

@@ -16,7 +16,7 @@ import 'package:astruct/design/module_nav.dart';
 // is not in the catalogue, not declared here, and not one of the documents that
 // is not a screen fails this test on the commit that adds it.
 
-/// The 34 modules, in the drawer's order, with the screen each one builds.
+/// The 35 modules, in the drawer's order, with the screen each one builds.
 ///
 /// Read against [kNavCatalogue] by position: the catalogue is the list the
 /// drawer, the modules page and this table all draw from.
@@ -40,6 +40,7 @@ const Map<String, String> kCatalogueScreens = {
   'ribbed': 'RibbedScreen',
   'panelled': 'PanelledScreen',
   'rigid-frame': 'PortalFrameScreen',
+  'project-data': 'ProjectDataScreen',
   'inputs': 'InputsScreen',
   'loads': 'LoadsScreen',
   'place': 'ClimateScreen',
@@ -176,7 +177,7 @@ void main() {
     }
   });
 
-  test('the drawer and the modules page show the same 36 rows', () {
+  test('the drawer and the modules page show the same 37 rows', () {
     expect(
       kNavCatalogue.where((e) => e.built).length,
       kCatalogueScreens.length,

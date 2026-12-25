@@ -4,12 +4,13 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/app_bottom_bar.dart';
 import 'package:astruct/design/modules_page.dart';
+import 'package:astruct/design/project_data_screen.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 import 'package:astruct/inputs_screen.dart';
 
 // The bar is on every screen, the drawer is on every screen, and neither is the
 // other's substitute: the drawer moves sideways from where the reader is, the
-// bar moves between the four places the app is made of.
+// bar moves between the main places the app is made of.
 
 Future<void> _pumpSheet(WidgetTester t) async {
   AppState.instance.project = null;
@@ -43,6 +44,7 @@ void main() {
     for (final key in [
       'bar-modules',
       'bar-projects',
+      'bar-project-data',
       'bar-tools',
       'bar-settings',
     ]) {
@@ -55,5 +57,21 @@ void main() {
     await t.tap(find.byKey(const ValueKey('bar-modules')));
     await t.pumpAndSettle();
     expect(find.byType(ModulesPage), findsOneWidget);
+  });
+
+  testWidgets('Project Data is one tap away and is selected on its sheet', (
+    t,
+  ) async {
+    await _pumpSheet(t);
+    final destination = find.byKey(const ValueKey('bar-project-data'));
+    await t.tap(destination);
+    await t.pumpAndSettle();
+    expect(find.byType(ProjectDataScreen), findsOneWidget);
+    expect(t.widget<AppBottomBarItem>(destination).active, isTrue);
+    await t.tap(destination);
+    await t.pumpAndSettle();
+    Navigator.of(t.element(find.byType(ProjectDataScreen))).pop();
+    await t.pumpAndSettle();
+    expect(find.byType(InputsScreen), findsOneWidget);
   });
 }
