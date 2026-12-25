@@ -47,11 +47,13 @@ class MaterialTokens {
   ];
 }
 
-/// One material card: an icon in the material's colour, the number and its unit
-/// on one line, a thin bar for the material's share of the six, and a caption.
+/// One material card, copied from the direction's own KPI tile: a coloured
+/// icon in a tinted box, the figure with its unit, one line under it and a
+/// composition bar at the foot. The measurements are the design's, not mine -
+/// 16/14 padding, radius 16, a 26 box, the figure at 27.
 ///
-/// A value nobody entered prints a thin dash and an empty bar - "not computed"
-/// must not look like "zero" and must not look like a bar still loading.
+/// A value nobody computed prints a thin dash and no bar: "not computed" must
+/// not look like zero and must not look like a bar still loading.
 class MaterialCard extends StatelessWidget {
   const MaterialCard({
     super.key,
@@ -62,7 +64,7 @@ class MaterialCard extends StatelessWidget {
     required this.unit,
     this.secondary,
     this.note,
-    this.width = 200,
+    this.parts = const <double>[],
   });
 
   final String name;
@@ -73,111 +75,173 @@ class MaterialCard extends StatelessWidget {
   final double? value;
   final String unit;
 
-  /// A second real number about this material, in its own unit: kilograms of
-  /// steel per cubic metre of concrete, square metres of formwork per cubic
-  /// metre. Never a share of the six - cubic metres, kilograms and square
-  /// metres do not add up, and a bar across them would answer a question
-  /// nobody asked.
+  /// A second real number about this material, in its own unit.
   final String? secondary;
   final String? note;
 
-  /// One width for all six: four and two of the same width read as a layout
-  /// that lost two cards.
-  final double width;
+  /// How this quantity splits, as the design's composition bar draws it. Empty
+  /// when nothing is known about the split: an empty bar says so.
+  final List<double> parts;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final printed = value == null
-        ? '–'
+        ? '\u2013'
         : (value! >= 100
               ? value!.toStringAsFixed(0)
               : value!.toStringAsFixed(1));
     return Container(
-      width: width,
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: p.card,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: p.hairline),
-        borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
           Row(
-            children: [
-              Icon(icon, size: 13, color: colour),
-              const SizedBox(width: 7),
-              Text(
-                name,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 10,
-                  letterSpacing: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: p.muted,
+            children: <Widget>[
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: colour.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: colour.withValues(alpha: 0.32)),
+                ),
+                child: Icon(icon, size: 15, color: colour),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: p.muted,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: printed,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 27,
+                          height: 1.1,
+                          letterSpacing: -0.6,
+                          fontWeight: value == null
+                              ? FontWeight.w400
+                              : FontWeight.w700,
+                          color: value == null ? p.mutedDeep : p.ink,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' $unit',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: p.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                ),
+              ),
+              const SizedBox(height: 3),
               Text(
-                printed,
+                secondary ?? note ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: value == null ? 22 : 30,
-                  height: 1,
-                  fontWeight: value == null ? FontWeight.w400 : FontWeight.w700,
-                  color: value == null ? p.mutedDeep : p.ink,
+                  fontSize: 11.5,
+                  color: p.mutedDeep,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              const SizedBox(width: 4),
-              Text(
-                unit,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11,
-                  color: p.muted,
-                ),
-              ),
             ],
           ),
-          if (secondary != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              secondary!,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
-                color: p.muted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-          if (note != null) ...[
-            const SizedBox(height: 9),
-            Text(
-              note!,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 8.5,
-                color: p.mutedDeep,
-              ),
-            ),
-          ],
+          // A bar of one segment is a line, and a line says nothing: it reads
+          // as a divider, not as a split. The bar appears only when there is a
+          // split to show.
+          SizedBox(
+            height: 6,
+            width: double.infinity,
+            child: parts.length < 2
+                ? null
+                : CustomPaint(
+                    painter: _PartsBar(
+                      parts: parts,
+                      colour: colour,
+                      track: p.hairline,
+                    ),
+                  ),
+          ),
         ],
       ),
     );
   }
+}
+
+/// The composition bar: one segment per part, in the material's own colour at
+/// falling opacity, on the card's hairline track. No parts, no bar.
+class _PartsBar extends CustomPainter {
+  _PartsBar({required this.parts, required this.colour, required this.track});
+
+  final List<double> parts;
+  final Color colour;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(r, Paint()..color = track);
+    final total = parts.fold<double>(0, (a, b) => a + b);
+    if (total <= 0) return;
+    canvas.save();
+    canvas.clipRRect(r);
+    var x = 0.0;
+    for (var i = 0; i < parts.length; i++) {
+      final w = size.width * parts[i] / total;
+      final shade = parts.length == 1 ? 1.0 : 1.0 - (i / (parts.length * 1.6));
+      canvas.drawRect(
+        Rect.fromLTWH(x, 0, w, size.height),
+        Paint()..color = colour.withValues(alpha: shade),
+      );
+      x += w;
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PartsBar old) =>
+      old.parts != parts || old.colour != colour || old.track != track;
 }

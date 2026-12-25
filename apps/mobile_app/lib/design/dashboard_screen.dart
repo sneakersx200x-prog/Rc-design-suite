@@ -122,7 +122,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : null,
         unit: 'm³',
         note: note,
-        width: 358,
       ),
       MaterialCard(
         name: 'Steel',
@@ -134,7 +133,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : null,
         unit: 'kg',
         note: note,
-        width: 358,
       ),
       MaterialCard(
         name: 'Formwork',
@@ -146,7 +144,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : null,
         unit: 'm²',
         note: note,
-        width: 358,
       ),
       MaterialCard(
         name: 'Excavation',
@@ -155,7 +152,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: null,
         unit: 'm³',
         note: 'not computed',
-        width: 358,
       ),
       MaterialCard(
         name: 'Aggregate',
@@ -164,7 +160,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: null,
         unit: 'm³',
         note: 'not computed',
-        width: 358,
       ),
       MaterialCard(
         name: 'Cement',
@@ -173,7 +168,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: null,
         unit: 'kg',
         note: 'not computed',
-        width: 358,
       ),
     ];
     final sorted = [...checks]
@@ -297,7 +291,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  for (final c in cards) ...[c, const SizedBox(height: 12)],
+                  _CardGrid(cards: cards),
+                  const SizedBox(height: 12),
                   _LivePlanPanel(plan: plan),
                   const SizedBox(height: 12),
                   _ChecksPanel(rows: sorted),
@@ -307,6 +302,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The material cards in two columns, each 124 tall, the way the direction
+/// lays them out on a phone: an odd last card keeps its half width rather than
+/// stretching across the screen.
+class _CardGrid extends StatelessWidget {
+  const _CardGrid({required this.cards});
+
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < cards.length; i += 2) {
+      final left = cards[i];
+      final right = i + 1 < cards.length ? cards[i + 1] : null;
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
+      rows.add(
+        SizedBox(
+          height: 124,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: left),
+              const SizedBox(width: 12),
+              Expanded(child: right ?? const SizedBox.shrink()),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
     );
   }
 }
