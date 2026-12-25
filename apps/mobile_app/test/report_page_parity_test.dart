@@ -73,7 +73,7 @@ void main() {
         // dash a sheet prints when nobody told it the number. No assertion
         // changes; the fixture only stops contradicting itself.
         wallConfig: demoWallConfig,
-        schedule: scheduleForModel(model),
+        schedule: scheduleForModel(model, fcu: 30, fy: 400),
         punching: punch.design(const PunchConfig(fcu: 30))!,
         slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
       );

@@ -183,6 +183,12 @@ BarSchedule scheduleWithPanels(
 BarSchedule scheduleForModel(
   BuildingModel model, {
   List<({String id, TwoWayDesign design})> panels = const [],
+  // The grades the caller designs on. Without them the line design falls back
+  // to the project's materials, and a caller whose grades live in the slab
+  // settings - the report set is one - got no beam row at all: seven beams were
+  // drawn with their steel on the sheets and the bill said 0.0 kg of beam steel.
+  double? fcu,
+  double? fy,
 }) {
   final rows = <ScheduleRow>[];
   final slabMarks = <SlabMark>[
@@ -194,6 +200,8 @@ BarSchedule scheduleForModel(
       model,
       line,
       columnWidthM: model.columnSideM,
+      fcu: fcu,
+      fy: fy,
     );
     if (d == null) continue;
     final r = d.design;

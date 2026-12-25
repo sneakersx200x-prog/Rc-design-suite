@@ -27,7 +27,15 @@ SetPdfReport appSet({DateTime? date}) {
     // building nobody designed.
     walls: designWalls(walls ?? const <WallInput>[], wallConfigFromAppState()),
     wallConfig: wallConfigFromAppState(),
-    schedule: scheduleForModel(model),
+    // The grades the set designs on, handed to the schedule too: the set's beam
+    // sheets are designed on the slab grades, and a schedule built without them
+    // had no beam row, so the bill printed 0.0 kg of beam steel beside seven
+    // drawn beams.
+    schedule: scheduleForModel(
+      model,
+      fcu: slabSettingsFromAppState().fcu,
+      fy: slabSettingsFromAppState().fy,
+    ),
     // The punching sheet was never in the app's own set: appSet() did not pass
     // a design, and setForModel dropped the member when it was null. So the
     // block the punch screen shows had no page in the file he exports. It is

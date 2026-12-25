@@ -524,15 +524,25 @@ class WallPdfReport {
     // keeps too. No arrangement means no bars and a callout that says so.
     final dBar = w.barDiaMm, sBar = w.barSpacingMm;
     if (dBar != null && sBar != null && sBar > 0) {
-      final n = ((l - 2 * coverPt / scale) / sBar).floor();
+      // The count the callout names, placed so the first bar sits a cover off
+      // one face and the last a cover off the other. Drawing only at the
+      // engine's spacing left the last bar a whole spacing short of the far
+      // face - on a 2000 wall at 125 the gap was 100 mm of steel the elevation
+      // said was not there - so the closing bar is placed on the cover and the
+      // bars between it keep the engine's spacing.
+      final coverMmDrawn = coverPt / scale;
+      final n = ((l - 2 * coverMmDrawn) / sBar).floor();
+      final xs = <double>[
+        for (var i = 0; i < n && i < 400; i++) coverMmDrawn + i * sBar,
+        l - coverMmDrawn,
+      ];
       // A hairline for a bar: at 1:73 a 130 mm spacing is 1.7 mm of paper, and
       // the main-steel width would close the gaps into a red slab over the wall.
       canvas
         ..setColor(DrawingPalette.mainSteel)
         ..setLineWidth(0.4);
-      for (var i = 0; i <= n && i < 400; i++) {
-        final x = ox + coverPt + i * sBar * scale;
-        if (x > ox + wPix - coverPt + 0.5) break;
+      for (final xMm in xs) {
+        final x = ox + xMm * scale;
         canvas
           ..moveTo(x, oy + 1)
           ..lineTo(x, oy + hPix - 1);
