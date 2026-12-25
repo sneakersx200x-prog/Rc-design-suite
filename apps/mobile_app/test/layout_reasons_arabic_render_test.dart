@@ -51,11 +51,31 @@ String outsideIsolation(String s) => s
     .replaceAll(RegExp(r'\u2068[^\u2069]*\u2069'), '')
     .replaceAll(RegExp(r'[\u200E\u200F\u2066-\u2069]'), '');
 
-List<String> latinWords(String s) =>
-    RegExp(r'[A-Za-z]{2,}')
-        .allMatches(outsideIsolation(s))
-        .map((m) => m.group(0)!)
-        .toList();
+/// The engineering symbols the app prints inside Arabic prose. A symbol is the
+/// code's own name for a quantity or a unit - fy, fcu, kN/m², K_lim, L/t - and
+/// it is not a word: translating it would be wrong and leaving it is correct.
+/// Everything else in Latin letters is a word, and a word on the Arabic page
+/// has to be Arabic, or isolated as a reference.
+const _symbols = <String>{
+  'fy', 'fcu', 'fcu2', 'wu', 'W', 'kN', 'MPa', 'kPa', 'kg', 'mm', 'cm', 'L',
+  't', 'd', 'b', 'h', 'c', 's', 'r', 'e', 'p', 'Q', 'N', 'M', 'V', 'T', 'R',
+  'E', 'I', 'K', 'A', 'S', 'Mx', 'My', 'Md', 'Nd', 'Pu', 'Pd', 'Mu', 'Vu',
+  'Tu', 'Mc', 'As', 'Ag', 'Ac', 'Ic', 'Es', 'Ec', 'Ld', 'ld', 'Lt', 'lt',
+  'bp', 'bj', 'c2', 'sc', 'cap', 'min', 'max', 'lim', 'deg',
+};
+
+List<String> latinWords(String s) => RegExp(r'[A-Za-z]{2,}')
+    .allMatches(
+      // An identifier written with an underscore (f_y, K_lim, W_av) is one
+      // symbol, not a word with a tail.
+      outsideIsolation(s).replaceAll(
+        RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'),
+        ' ',
+      ),
+    )
+    .map((m) => m.group(0)!)
+    .where((w) => !_symbols.contains(w))
+    .toList();
 
 final _arabicLetter = RegExp(r'[\u0600-\u06FF]');
 
@@ -412,8 +432,10 @@ void main() {
     // A blind extractor would pass this test by finding nothing.
     expect(
       tpls.length,
-      25,
-      reason: 'the extractor found ${tpls.length} templates, not 25',
+      27,
+      reason: 'the extractor found ${tpls.length} templates, not 27: 23 in the '
+          'engine before the grid reason was split into four whole sentences, '
+          'plus the three the split added',
     );
     final problems = <String>[];
     for (final t in tpls) {

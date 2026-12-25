@@ -1748,46 +1748,58 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   // Four sentences, not one sentence with a fragment dropped into it: a
   // fragment built here stays English inside the Arabic sentence it lands in,
   // and the dictionary can only translate a whole sentence. Every branch below
-  // is the same sentence the engine printed before, split at the slot.
-  final axisAligned = frame.angle.abs() < 1e-9;
-  final runnerUpDeg = runnerUp?.angleDeg.toStringAsFixed(1);
-  final String gridTemplate;
-  final List<String> gridArgs;
-  if (axisAligned && runnerUp == null) {
-    gridTemplate =
+  // is the same sentence the engine printed before, split at the slot. Each one
+  // is a literal at its LayoutReason() call, so a reader that walks those calls
+  // (test/layout_reasons_arabic_render_test.dart, tool/layout_reason_keys.py)
+  // sees all four and not a variable holding one of them.
+  if (frame.angle.abs() < 1e-9 && runnerUp == null) {
+    reasons.add(
+      LayoutReason(
         'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. '
-        'Every edge of this plot runs on the two axes, so there was no other direction to try. '
-        'A grid parallel to the boundary puts the beams parallel to the walls.';
-    gridArgs = ['${columns.length}'];
-  } else if (axisAligned) {
-    gridTemplate =
+            'Every edge of this plot runs on the two axes, so there was no other direction to try. '
+            'A grid parallel to the boundary puts the beams parallel to the walls.',
+        ['${columns.length}'],
+        'engineering origin (fewest supports among the edge directions of the plot)',
+      ),
+    );
+  } else if (frame.angle.abs() < 1e-9) {
+    reasons.add(
+      LayoutReason(
         'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. '
-        'The next orientation tried ({1} deg) would need {2}. '
-        'A grid parallel to the boundary puts the beams parallel to the walls.';
-    gridArgs = ['${columns.length}', runnerUpDeg!, '${runnerUp!.columns}'];
+            'The next orientation tried ({1} deg) would need {2}. '
+            'A grid parallel to the boundary puts the beams parallel to the walls.',
+        [
+          '${columns.length}',
+          runnerUp!.angleDeg.toStringAsFixed(1),
+          '${runnerUp.columns}',
+        ],
+        'engineering origin (fewest supports among the edge directions of the plot)',
+      ),
+    );
   } else if (runnerUp == null) {
-    gridTemplate =
+    reasons.add(
+      LayoutReason(
         'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. '
-        'Every edge of this plot runs on the two axes, so there was no other direction to try.';
-    gridArgs = [chosenDeg.toStringAsFixed(1), '${columns.length}'];
+            'Every edge of this plot runs on the two axes, so there was no other direction to try.',
+        [chosenDeg.toStringAsFixed(1), '${columns.length}'],
+        'engineering origin (fewest supports among the edge directions of the plot)',
+      ),
+    );
   } else {
-    gridTemplate =
+    reasons.add(
+      LayoutReason(
         'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. '
-        'The next orientation tried ({2} deg) would need {3}.';
-    gridArgs = [
-      chosenDeg.toStringAsFixed(1),
-      '${columns.length}',
-      runnerUpDeg!,
-      '${runnerUp.columns}',
-    ];
+            'The next orientation tried ({2} deg) would need {3}.',
+        [
+          chosenDeg.toStringAsFixed(1),
+          '${columns.length}',
+          runnerUp.angleDeg.toStringAsFixed(1),
+          '${runnerUp.columns}',
+        ],
+        'engineering origin (fewest supports among the edge directions of the plot)',
+      ),
+    );
   }
-  reasons.add(
-    LayoutReason(
-      gridTemplate,
-      gridArgs,
-      'engineering origin (fewest supports among the edge directions of the plot)',
-    ),
-  );
   final cornerCount = columns.where((c) => c.kind == 'corner').length;
   final edgeCount = columns.where((c) => c.kind == 'edge').length;
   reasons.add(
