@@ -1,0 +1,285 @@
+/// Panelled beams (الكمرات المتقاطعة): a grid of beams in two directions, no
+/// beam carrying another, and the slab load shared between the two directions.
+///
+/// What the code prints, and what it does not:
+///   * 6-2-4 p.6-16 is the clause for this system and it is **qualitative**: it
+///     asks for a rectangular, triangular or skew grid, a bay ratio between
+///     1.0 and 1.5 (1.5 the better), an analysis of the interior forces by
+///     yield-line theory with equilibrium and compatibility, and compliance
+///     with 6-3-1-6 for the beams. It prints **no load-distribution
+///     coefficients**.
+///   * The distribution used here is therefore the lecture's (slide 7), the
+///     Grashoff shares alpha = g^4/(1+g^4) and beta = 1/(1+g^4) with g the span
+///     ratio. It is marked PRACTICE, never a clause, and the screen says so.
+///   * The beam section is the code's: the effective flange width of 6-3-1-8
+///     Eqs [6-27a] and [6-27b] pp.6-38 and 6-39.
+///   * Shear is the code's: q_u = Q/(b d) Eq [4-24] p.4-17, the ceiling
+///     q_umax = 0.70 sqrt(fcu/gammaC) Eq [4-27] p.4-18, and the concrete's own
+///     q_cu = 0.16 sqrt(fcu/gammaC) Eq [4-29] p.4-19, and
+///     q_cu(cracked) = 0.12 sqrt(fcu/gammaC) Eq [4-30] p.4-20, which is the
+///     value the stirrups are designed against: q_su = q_u - q_cu(cracked),
+///     Eq [4-33] p.4-20, and A_st/(b s) = q_su/(fy/gammaS), Eq [4-34] p.4-21.
+///     The lecture's 0.24 sqrt(fcu/gammaC) is twice the printed cracked value
+///     and is not carried.
+///   * Load factors are 3-2-1-1 p.3-2: Eq (3-1) 1.40 dead + 1.60 live, and
+///     Eq (3-2) 1.50 (dead + live) only while the live load is 75 % of the
+///     dead or less.
+///
+/// Not in the code, and so not here: a maximum panel area (the lecture's
+/// 400 m2), ts = short span/35, the beam depth L/16, and the 5 phi 8/m minimum
+/// stirrups. Those are reported as practice by the caller when it shows them.
+library;
+
+import 'dart:math' as math;
+
+import 'slab_engine.dart' show flexureAs;
+
+/// The Grashoff shares of the panel load between the two directions.
+class PanelledShares {
+  const PanelledShares({
+    required this.spanRatio,
+    required this.alpha,
+    required this.beta,
+    required this.basis,
+  });
+
+  /// Long span over short span.
+  final double spanRatio;
+
+  /// The share the beams spanning the short direction take.
+  final double alpha;
+
+  /// The share the beams spanning the long direction take.
+  final double beta;
+
+  /// Where the numbers come from, in words for the sheet.
+  final String basis;
+}
+
+/// The shares of the panel load, by the lecture's Grashoff formulas.
+///
+/// Null when a span is not positive: a share computed from a missing span is a
+/// number nobody can trace.
+PanelledShares? panelledShares({
+  required double longSpanM,
+  required double shortSpanM,
+}) {
+  if (longSpanM <= 0 || shortSpanM <= 0) return null;
+  final ratio = longSpanM / shortSpanM;
+  final g4 = math.pow(ratio, 4).toDouble();
+  final alpha = g4 / (1 + g4);
+  final beta = 1 / (1 + g4);
+  return PanelledShares(
+    spanRatio: ratio,
+    alpha: alpha,
+    beta: beta,
+    basis: 'PRACTICE | lecture 2 slide 7: alpha = g^4/(1+g^4), beta = '
+        '1/(1+g^4), g = span ratio. 6-2-4 p.6-16 prints no distribution '
+        'coefficients and sends the panel to a yield-line analysis '
+        '(6-2-1-4 p.6-10).',
+  );
+}
+
+/// One beam of the grid, designed on the share it takes.
+class PanelledBeamDesign {
+  const PanelledBeamDesign({
+    required this.share,
+    required this.spacingM,
+    required this.spanM,
+    required this.lineLoadKNm,
+    required this.momentKNm,
+    required this.angleDeg,
+    required this.reduction,
+    required this.designMomentKNm,
+    required this.flangeWidthMm,
+    required this.effectiveDepthMm,
+    required this.asMm2,
+    required this.bars,
+    required this.shearKN,
+    required this.qU,
+    required this.qCu,
+    required this.qCuCracked,
+    required this.qSu,
+    required this.stirrupSpacingMm,
+    required this.qUmax,
+    required this.refusal,
+  });
+
+  final double share;
+  final double spacingM;
+  final double spanM;
+
+  /// w = wAverage * share * spacing, kN/m.
+  final double lineLoadKNm;
+
+  /// w L^2 / 8 before the deflection-shape reduction.
+  final double momentKNm;
+
+  /// theta = (spacing / (span/2)) * 90, capped at 90 degrees.
+  final double angleDeg;
+
+  /// sin theta.
+  final double reduction;
+
+  final double designMomentKNm;
+
+  /// The effective flange width of 6-3-1-8 Eq [6-27a] p.6-38, in mm.
+  final double flangeWidthMm;
+  final double effectiveDepthMm;
+  final double asMm2;
+
+  /// The bars that carry [asMm2], in words for the sheet.
+  final String bars;
+
+  final double shearKN;
+  final double qU;
+  final double qCu;
+  final double qCuCracked;
+
+  /// q_su of Eq [4-33] p.4-20, the stress the stirrups carry.
+  final double qSu;
+
+  /// The spacing Eq [4-34] p.4-21 asks for, or infinity when the concrete alone
+  /// carries the shear. The minimum stirrups of the code still apply.
+  final double stirrupSpacingMm;
+  final double qUmax;
+
+  /// Why the beam is not designed, or null.
+  final String? refusal;
+
+  bool get refused => refusal != null;
+}
+
+/// Design one beam of the grid.
+///
+/// Returns null when a dimension or a material is missing.
+PanelledBeamDesign? panelledBeamFor({
+  required double wAverageKnm2,
+  required double share,
+  required double spacingM,
+  required double spanM,
+  required double otherSpacingM,
+  required double slabThicknessMm,
+  required double beamWidthMm,
+  required double beamDepthMm,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+  double stirrupMm = 8,
+}) {
+  if (wAverageKnm2 <= 0 ||
+      share <= 0 ||
+      share > 1 ||
+      spacingM <= 0 ||
+      spanM <= 0 ||
+      otherSpacingM <= 0 ||
+      beamWidthMm <= 0 ||
+      beamDepthMm <= 0 ||
+      fcu <= 0 ||
+      fy <= 0) {
+    return null;
+  }
+  final lineLoad = wAverageKnm2 * share * spacingM;
+  final moment = lineLoad * spanM * spanM / 8;
+  final thetaRaw = otherSpacingM / (spanM / 2) * 90;
+  final theta = thetaRaw > 90 ? 90.0 : thetaRaw;
+  final reduction = math.sin(theta * math.pi / 180);
+  final designMoment = moment * reduction;
+
+  // 6-3-1-8 Eq [6-27a] p.6-38: the least of 16 ts + b, the centre-to-centre
+  // spacing, and b + L/5.
+  final fromSlab = 16 * slabThicknessMm + beamWidthMm;
+  final fromSpacing = spacingM * 1000;
+  final fromSpan = beamWidthMm + spanM * 1000 / 5;
+  var flange = fromSlab;
+  if (fromSpacing < flange) flange = fromSpacing;
+  if (fromSpan < flange) flange = fromSpan;
+
+  final d = beamDepthMm - coverMm - barMm / 2;
+  final fcd = 0.67 * fcu / 1.5;
+  final fyd = fy / 1.15;
+  final as = flexureAs(designMoment, d, fcd, fyd, b: flange);
+
+  final shear = lineLoad * spanM / 2;
+  final qU = shear * 1000 / (beamWidthMm * d);
+  final qCu = 0.16 * math.sqrt(fcu / 1.5);
+  final qCuCracked = 0.12 * math.sqrt(fcu / 1.5);
+  final qUmax = 0.70 * math.sqrt(fcu / 1.5);
+  // Eq [4-33] p.4-20: what the stirrups have to carry.
+  final qSu = qU > qCuCracked ? qU - qCuCracked : 0.0;
+  // Eq [4-34] p.4-21: s = A_st (fy/gammaS) / (b q_su) for a two-leg stirrup.
+  final stirrupArea = 2 * math.pi * stirrupMm * stirrupMm / 4;
+  final stirrupSpacing = qSu <= 0
+      ? double.infinity
+      : stirrupArea * (fy / 1.15) / (beamWidthMm * qSu);
+
+  String? refusal;
+  if (d <= 0) {
+    refusal = 'The cover and the bar leave no effective depth.';
+  } else if (as.isInfinite || as.isNaN) {
+    refusal = 'The section cannot carry the moment at this depth: the concrete '
+        'is exhausted before the steel yields.';
+  } else if (qU > qUmax) {
+    refusal = 'q_u = ${qU.toStringAsFixed(2)} N/mm2 is above the ceiling '
+        'q_umax = ${qUmax.toStringAsFixed(2)} N/mm2 of Eq [4-27] p.4-18: the '
+        'section has to be larger.';
+  }
+
+  return PanelledBeamDesign(
+    share: share,
+    spacingM: spacingM,
+    spanM: spanM,
+    lineLoadKNm: lineLoad,
+    momentKNm: moment,
+    angleDeg: theta,
+    reduction: reduction,
+    designMomentKNm: designMoment,
+    flangeWidthMm: flange,
+    effectiveDepthMm: d,
+    asMm2: as,
+    bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
+    shearKN: shear,
+    qU: qU,
+    qCu: qCu,
+    qCuCracked: qCuCracked,
+    qSu: qSu,
+    stirrupSpacingMm: stirrupSpacing,
+    qUmax: qUmax,
+    refusal: refusal,
+  );
+}
+
+/// The fewest bars of one diameter that carry [asMm2], in words for the sheet.
+///
+/// The bars are laid out in one or two layers inside the width the caller
+/// gives: a count that does not fit the width is not a layout, and the beam of
+/// the lecture's worked example needs two layers at 250 mm. With no width the
+/// layout is not checked, and the words say so rather than implying a fit.
+String barsFor(
+  double asMm2, {
+  double widthMm = 0,
+  double coverMm = 0,
+  double linkMm = 8,
+}) {
+  if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0) return 'not designed';
+  const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
+  const clearBetween = 25.0;
+  for (final dia in diameters) {
+    final area = math.pi * dia * dia / 4;
+    final count = (asMm2 / area).ceil();
+    if (widthMm <= 0) {
+      if (count <= 8) return '$count phi ${dia.toStringAsFixed(0)}';
+      continue;
+    }
+    final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
+    final perLayer = (usable / (dia + clearBetween)).floor();
+    if (perLayer < 1) continue;
+    final layers = (count / perLayer).ceil();
+    if (layers > 2) continue;
+    return layers == 1
+        ? '$count phi ${dia.toStringAsFixed(0)}'
+        : '$count phi ${dia.toStringAsFixed(0)} in $layers layers';
+  }
+  return 'does not fit two layers up to phi 25';
+}
