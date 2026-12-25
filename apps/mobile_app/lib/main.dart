@@ -339,7 +339,9 @@ List<FootingResult> _dashDesign() =>
 Map<String, double> _dashSteelByElement() {
   final out = <String, double>{};
   for (final e in elementsFromProject()) {
-    out[e.kind] = (out[e.kind] ?? 0) + e.totalKg * e.elements;
+    final kg = e.totalKg * e.elements;
+    if (kg <= 0) continue;
+    out[e.kind] = (out[e.kind] ?? 0) + kg;
   }
   return out;
 }
