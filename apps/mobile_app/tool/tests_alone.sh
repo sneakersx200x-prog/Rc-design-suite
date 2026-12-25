@@ -47,10 +47,10 @@ elif [ ${#files[@]} -eq 0 ]; then
   fi
   while IFS= read -r f; do
     [ -f "$f" ] && files+=("$f")
-  done < <(git diff --name-only "$range" -- 'test/*_test.dart' 2>/dev/null)
+  done < <(git diff --name-only --relative "$range" -- 'test/*_test.dart' 2>/dev/null)
   while IFS= read -r f; do
     [ -f "$f" ] && files+=("$f")
-  done < <(git diff --name-only -- 'test/*_test.dart' 2>/dev/null)
+  done < <(git diff --name-only --relative -- 'test/*_test.dart' 2>/dev/null)
 fi
 
 # One file named twice is one run.
