@@ -244,7 +244,7 @@ class WallGuideScreen extends StatelessWidget {
           const SizedBox(height: 7),
           if (s.cell != null) _row(g, 'الخانة', s.cell!),
           for (final c in s.clauses)
-            _row(g, 'الكود', '${c.ref} — ص. ${c.page}'),
+            _row(g, 'الكود', '${c.ref} — p. ${c.page}'),
           _row(g, 'الفحص', isolateRuns(s.check)),
           if (s.eq != null)
             Padding(
@@ -257,7 +257,7 @@ class WallGuideScreen extends StatelessWidget {
                 border: g.line,
                 cite: s.eq!.ref.isEmpty && s.eq!.page.isEmpty
                     ? null
-                    : '${s.eq!.ref} — ص. ${s.eq!.page}',
+                    : '${s.eq!.ref} — p. ${s.eq!.page}',
               ),
             ),
           if (r != null && r.computed) ...[

@@ -380,7 +380,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             style: MTypeSheet.of(context).item.copyWith(color: p.ink),
           ),
           subtitle: Text(
-            'حد الحزمة (a في شكل ٧-٢-ب) مش مقروء — الحكم يبقى مراجعة',
+            'حد الحزمة (a في شكل 7-2-ب) مش مقروء — الحكم يبقى مراجعة',
             style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
           ),
           onChanged: (v) {
@@ -449,10 +449,10 @@ class _AggregateScreenState extends State<AggregateScreen> {
               .copyWith(color: p.inkSoft, height: 1.5),
         ),
         const SizedBox(height: MSpace.lg),
-        const SectionLabel('الحد الأدنى للتماسك — جدول ٤-١٣'),
+        const SectionLabel('الحد الأدنى للتماسك — جدول 4-13'),
         Text(
-          'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول ٤-١١ والغطاء من '
-          'جدول ٤-١٣ (ص.٤-٧٢) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu. '
+          'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول 4-11 والغطاء من '
+          'جدول 4-13 (p.4-72) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu. '
           'الغطاء = الأكبر بين الحريق والبيئي والتماسك وأكبر قطر سيخ.',
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
@@ -618,6 +618,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               );
             },
           ),
+
         ],
         const SizedBox(height: MSpace.lg),
         Container(

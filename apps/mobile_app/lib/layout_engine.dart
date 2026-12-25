@@ -24,6 +24,7 @@
 import 'dart:math' as math;
 
 import 'design/site_geometry.dart';
+import 'l10n.dart';
 import 'slab_thickness_verdict.dart';
 import 'slab_thickness_path.dart'
     show kOneWaySpanDepthDivisor, kSpanDepthDivisor;
@@ -816,13 +817,12 @@ class LayoutReason {
   /// 'engineering origin'.
   final String source;
 
-  String get text {
-    var s = template;
-    for (var i = 0; i < args.length; i++) {
-      s = s.replaceAll('{$i}', args[i]);
-    }
-    return s;
-  }
+  /// The sentence as the app prints it. It goes through the dictionary first
+  /// and the slots are filled after, so the numbers land where the Arabic
+  /// sentence wants them, not where the English one had them. A missing key
+  /// returns the English, which is why this is routed here and not at the one
+  /// screen that shows it: the project record is built from this same string.
+  String get text => trf(template, args);
 }
 
 class LayoutWarning {
@@ -833,13 +833,9 @@ class LayoutWarning {
   /// True when the suggestion cannot stand as it is.
   final bool severe;
 
-  String get text {
-    var s = template;
-    for (var i = 0; i < args.length; i++) {
-      s = s.replaceAll('{$i}', args[i]);
-    }
-    return s;
-  }
+  /// The sentence as the app prints it, translated the same way as
+  /// [LayoutReason.text].
+  String get text => trf(template, args);
 }
 
 /// Two columns close enough that their footings are one footing.
@@ -1745,9 +1741,17 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     if ((t.angleDeg - chosenDeg).abs() < 0.05) continue;
     if (runnerUp == null || t.columns < runnerUp.columns) runnerUp = t;
   }
+  // This sentence is filled into the reason's own {1}/{2} slot, so it is
+  // translated here: the template it lands in is Arabic, and an English
+  // fragment inside it would be the same defect one level down.
   final against = runnerUp == null
-      ? 'Every edge of this plot runs on the two axes, so there was no other direction to try'
-      : 'The next orientation tried (${runnerUp.angleDeg.toStringAsFixed(1)} deg) would need ${runnerUp.columns}';
+      ? tr(
+          'Every edge of this plot runs on the two axes, so there was no other direction to try',
+        )
+      : trf('The next orientation tried ({0} deg) would need {1}', [
+          runnerUp.angleDeg.toStringAsFixed(1),
+          '${runnerUp.columns}',
+        ]);
   reasons.add(
     LayoutReason(
       frame.angle.abs() < 1e-9

@@ -1245,7 +1245,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              trf(w.template, w.args),
+              w.text,
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
@@ -1615,7 +1615,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                trf(r.template, r.args),
+                r.text,
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
@@ -1626,7 +1626,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               ),
               const SizedBox(height: 3),
               Text(
-                r.source,
+                tr(r.source),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
