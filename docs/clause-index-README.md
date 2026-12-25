@@ -103,3 +103,11 @@ rule cannot be applied at all; only the page can settle it.**
 
 This is the same principle as the rule above it, stated as a limit: the index, the contents list
 and the reversal tool all narrow the search. None of them decides. The page decides.
+
+## A note about behaviour is history unless it carries a date
+
+**قاعدة: أي ملاحظة بتوصف سلوك التطبيق هي تأريخ، إلا لو معاها التاريخ أو الـcommit اللي كانت صح فيه.** الملاحظة اللي بتوصف الكود المطبوع (بند، صفحة، رقم) مش محتاجة تاريخ، لأن الورق ما بيتغيرش.
+
+الحالة اللي ولّدت القاعدة (٢٥/١٢/٢٠٢٦): `beam_guide.dart:367` كان بيقول إن القواعد بتحسب طول السيخ `٢ × ١٢φ` بدل `L_d`. الكود كان اتحوّل خلاص لـ`development_length.dart` (Eq 4-66، ص.٤-٥٠)، والملاحظة القديمة فضلت. اتقرت كأنها الحال، واتقالت للمستخدم على إنها خطر إنشائي، واتسحبت. الملاحظة اللي بتغلط في اتجاه «التطبيق غلط» أخطر من اللي بتغلط في اتجاه «التطبيق صح»، لأن حد بيبني عليها قرار.
+
+الفحص: `python3 tools/check_note_dates.py` — بيطلّع كل ملاحظة سلوك من غير تاريخ. مش مربوط بالـgate، لأن أول تشغيل لقى **١٢٢ ملاحظة** في الـguides، وتأريخهم شغل يتعمل لما كل واحدة تتراجع، مش sed جماعي.

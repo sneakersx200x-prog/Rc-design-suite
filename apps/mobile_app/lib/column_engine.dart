@@ -10,6 +10,7 @@
 import 'dart:math' as math;
 
 import 'beam_loads.dart';
+import 'development_length.dart';
 import 'continuous_beam.dart';
 import 'building_model.dart';
 import 'line_frame.dart';
@@ -1215,7 +1216,21 @@ class ColumnsDesign {
       );
       final stirrupCount = tie.count;
       final cutLength = tie.cutLengthM;
-      const lapMm = 1040.0;
+      // cl 4-2-5-4-1 item د, printed 4-58: a compression lap is the compression
+      // development length, so it is a function of the bar, the steel and the
+      // concrete. It was a constant 1040 mm, which is 65 phi on a 16 mm bar and
+      // 42 phi on a 25 mm bar: over on the small bars (about 50-70 % of the
+      // allowance) and short on the 25. This is the bar WEIGHT allowance, not a
+      // drawn length - the anchorage itself is not in this file.
+      final lapMm = compressionLapMm(
+        ldCompressionMm: developmentLengthMm(
+          phiMm: c.barDiaMm,
+          fy: c.fy!,
+          fcu: c.fcu!,
+          surface: BarSurface.deformed,
+          tension: false,
+        ),
+      );
       final mainKg =
           bx *
           (height[i] + math.max(0.6, lapMm / 1000)) *
