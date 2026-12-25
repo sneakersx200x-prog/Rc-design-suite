@@ -33,12 +33,21 @@ void main() {
         reason: '${entry.key} has no English construction',
       );
       expect(info.useEn, isNotNull, reason: '${entry.key} has no English use');
-      expect(_hasArabic(info.constructionIn(arabic: false)), isFalse,
-          reason: '${entry.key} construction is still Arabic');
-      expect(_hasArabic(info.useIn(arabic: false)), isFalse,
-          reason: '${entry.key} use is still Arabic');
-      expect(_hasArabic(info.constructionIn(arabic: true)), isTrue,
-          reason: '${entry.key} construction lost its Arabic');
+      expect(
+        _hasArabic(info.constructionIn(arabic: false)),
+        isFalse,
+        reason: '${entry.key} construction is still Arabic',
+      );
+      expect(
+        _hasArabic(info.useIn(arabic: false)),
+        isFalse,
+        reason: '${entry.key} use is still Arabic',
+      );
+      expect(
+        _hasArabic(info.constructionIn(arabic: true)),
+        isTrue,
+        reason: '${entry.key} construction lost its Arabic',
+      );
     }
   });
 
@@ -58,8 +67,7 @@ void main() {
     );
   });
 
-  test('the English pile path carries no Arabic, for every note it can add',
-      () {
+  test('the English pile path carries no Arabic, for every note it can add', () {
     // Inputs chosen to reach each note branch: no unit weight, fill at the tip,
     // sand with SPT and no phi, rock at the tip, a diameter outside the type's
     // range, and a bulb type.
@@ -130,8 +138,11 @@ void main() {
       boreholeBottomM: 20,
       groundLevelM: 12,
     );
-    expect(_hasArabic(g.bearingLayerEn), isFalse,
-        reason: 'the tip layer name is still Arabic: ${g.bearingLayerEn}');
+    expect(
+      _hasArabic(g.bearingLayerEn),
+      isFalse,
+      reason: 'the tip layer name is still Arabic: ${g.bearingLayerEn}',
+    );
     for (final w in g.warningsEn) {
       expect(_hasArabic(w), isFalse, reason: 'Arabic in: $w');
       expect(w.trim(), isNotEmpty);
@@ -145,12 +156,21 @@ void main() {
     );
     expect(gap.failed, isTrue);
     expect(_hasArabic(gap.error), isTrue);
-    expect(_hasArabic(gap.errorIn(arabic: false)), isFalse,
-        reason: 'the layer gap message is still Arabic in English');
+    expect(
+      _hasArabic(gap.errorIn(arabic: false)),
+      isFalse,
+      reason: 'the layer gap message is still Arabic in English',
+    );
     expect(gap.errorIn(arabic: true), gap.error);
 
     final note = qAllSanityNote(
-      const SoilLayer(fromM: 0, toM: 3, kind: SoilKind.clay, cuKpa: 50, qAllKpa: 900),
+      const SoilLayer(
+        fromM: 0,
+        toM: 3,
+        kind: SoilKind.clay,
+        cuKpa: 50,
+        qAllKpa: 900,
+      ),
     );
     expect(note, isNotNull);
     expect(_hasArabic(note!.explanationEn), isFalse);

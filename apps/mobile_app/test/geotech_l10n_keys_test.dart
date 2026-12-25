@@ -16,7 +16,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 bool _ident(String c) {
   final u = c.codeUnitAt(0);
-  return (u >= 65 && u <= 90) || (u >= 97 && u <= 122) || u == 95 || (u >= 48 && u <= 57);
+  return (u >= 65 && u <= 90) ||
+      (u >= 97 && u <= 122) ||
+      u == 95 ||
+      (u >= 48 && u <= 57);
 }
 
 /// The keys `tr(...)` and `trf(...)` are called with in [source].
@@ -78,14 +81,17 @@ Set<String> keysInArabicMap(String l10n) {
         k++;
       }
     }
-    if (k + 1 < trimmed.length && trimmed[k + 1] == ':') keys.add(buf.toString());
+    if (k + 1 < trimmed.length && trimmed[k + 1] == ':')
+      keys.add(buf.toString());
   }
   return keys;
 }
 
 void main() {
   test('every string the geotech screen asks for is in the Arabic map', () {
-    final asked = keysAskedBy(File('lib/geotech_screen.dart').readAsStringSync());
+    final asked = keysAskedBy(
+      File('lib/geotech_screen.dart').readAsStringSync(),
+    );
     final have = keysInArabicMap(File('lib/l10n.dart').readAsStringSync());
     expect(asked, isNotEmpty, reason: 'the scan found no tr() calls at all');
     expect(have.length, greaterThan(100), reason: 'the Arabic map looks empty');
@@ -100,11 +106,19 @@ void main() {
   });
 
   test('the scan picks up a plain key, a placeholder key, and a split key', () {
-    final asked = keysAskedBy(File('lib/geotech_screen.dart').readAsStringSync());
+    final asked = keysAskedBy(
+      File('lib/geotech_screen.dart').readAsStringSync(),
+    );
     expect(asked, contains('No layer at the founding level'));
-    expect(asked.any((k) => k.contains('{0}')), isTrue,
-        reason: 'the trf() keys with placeholders were not picked up');
-    expect(asked.any((k) => k.startsWith('The layers the capacity')), isTrue,
-        reason: 'a key split over three literals was not joined');
+    expect(
+      asked.any((k) => k.contains('{0}')),
+      isTrue,
+      reason: 'the trf() keys with placeholders were not picked up',
+    );
+    expect(
+      asked.any((k) => k.startsWith('The layers the capacity')),
+      isTrue,
+      reason: 'a key split over three literals was not joined',
+    );
   });
 }

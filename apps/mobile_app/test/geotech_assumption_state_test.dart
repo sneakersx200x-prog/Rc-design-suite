@@ -18,7 +18,13 @@ Borehole _hole({bool sample = false, double lastToM = 15}) => Borehole(
   groundLevelM: 12,
   isSample: sample,
   layers: [
-    const SoilLayer(fromM: 0, toM: 6, kind: SoilKind.clay, cuKpa: 80, gammaKnm3: 18),
+    const SoilLayer(
+      fromM: 0,
+      toM: 6,
+      kind: SoilKind.clay,
+      cuKpa: 80,
+      gammaKnm3: 18,
+    ),
     SoilLayer(
       fromM: 6,
       toM: lastToM,
@@ -60,7 +66,10 @@ void main() {
       ),
     );
     expect(r, isNull);
-    expect(kNoSoilRefusalEn, contains('No boreholes are entered on the project'));
+    expect(
+      kNoSoilRefusalEn,
+      contains('No boreholes are entered on the project'),
+    );
     expect(kNoSoilRefusalAr, contains('مفيش جسات على المشروع'));
   });
 

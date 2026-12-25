@@ -31,10 +31,16 @@ void main() {
     for (final c in rows) {
       expect(c.textEn, isNotNull, reason: 'no English for ${c.key}');
       expect(c.noteEn, isNotNull, reason: 'no English note for ${c.key}');
-      expect(_arabic.hasMatch(c.textIn(arabic: false)), isFalse,
-          reason: 'Arabic in the English sentence: ${c.textEn}');
-      expect(_arabic.hasMatch(c.noteIn(arabic: false)), isFalse,
-          reason: 'Arabic in the English note: ${c.noteEn}');
+      expect(
+        _arabic.hasMatch(c.textIn(arabic: false)),
+        isFalse,
+        reason: 'Arabic in the English sentence: ${c.textEn}',
+      );
+      expect(
+        _arabic.hasMatch(c.noteIn(arabic: false)),
+        isFalse,
+        reason: 'Arabic in the English note: ${c.noteEn}',
+      );
       expect(c.textIn(arabic: true), c.text);
     }
   });
@@ -53,7 +59,9 @@ void main() {
       grossAreaMm2: 350000,
       fcu: 30,
     );
-    final notAsked = rows.where((r) => r.state == FrameJointCheckState.notAsked);
+    final notAsked = rows.where(
+      (r) => r.state == FrameJointCheckState.notAsked,
+    );
     expect(notAsked, isNotEmpty);
     for (final c in notAsked) {
       expect(c.noteEn, isNotNull, reason: 'no English note for ${c.key}');

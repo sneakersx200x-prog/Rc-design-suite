@@ -7,6 +7,7 @@ import 'package:astruct/influence/influence_painters.dart';
 import 'package:astruct/influence/influence_screen.dart';
 
 import 'app_frame.dart';
+
 import 'package:astruct/l10n.dart';
 
 // The drawing against the engine, not against the picture.
