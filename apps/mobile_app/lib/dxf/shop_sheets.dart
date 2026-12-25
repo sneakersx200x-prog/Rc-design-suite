@@ -137,6 +137,9 @@ DxfDocument generalNotesSheet({
     number: 'S-01',
     title: 'GENERAL NOTES',
     scale: 100,
+    // The notes are printed in Arabic and English; the column has to be wide
+    // enough to hold both at the sheet's own text size without packing them.
+    notesWmm: 370.0,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -158,6 +161,23 @@ DxfDocument generalNotesSheet({
           'nothing is filled in from a default the project did not set.',
       'Where a design clause does not exist - stairs in the 2025 print - the '
           'sheet names the clauses the design was carried out under instead.',
+    ],
+    notesAr: [
+      'الخرسانة: $concreteNote. التصميم على الكود المصري ECP 203-2025 إلا إذا '
+          'ذكرت اللوحة غير ذلك.',
+      'التغطية للسيخ الخارجي كما هو مكتوب على كل لوحة؛ وإذا سكتت اللوحة يحكمها '
+          'غطاء فئة التعرض للدوام.',
+      'علامات الأسياخ موحَّدة على الطقم كله؛ والعلامة التي تظهر على لوحتين هي نفس '
+          'السيخ وتُحسب مرة واحدة في جدول حديد التسليح.',
+      'الأطوال والتماسك على الكود المصري ECP 203-2025؛ ولا يُرسم أي تراكب على هذه '
+          'اللوحات.',
+      'كل الأبعاد بالمليمتر إلا إذا ذكرت اللوحة المتر.',
+      'كل نداء سيخ يُكتب قطر @ مسافة c/c، ومعه المساحة التي يوفّرها والمساحة '
+          'المصمَّم عليها.',
+      'اللوحة التي لا تستطيع ذكر رقم يحتاجه التصميم تقول ذلك على اللوحة؛ ولا '
+          'يُملأ شيء من قيمة افتراضية لم يحددها المشروع.',
+      'حيث لا يوجد بند في الكود — السلالم في طبعة 2025 — تذكر اللوحة البنود التي '
+          'صُمِّم عليها بدلًا منه.',
     ],
   );
   return doc;

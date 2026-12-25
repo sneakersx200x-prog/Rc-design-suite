@@ -158,6 +158,7 @@ class ShopSheet {
     required this.title,
     required this.scale,
     int? drawingScale,
+    this.notesWmm = 88.0,
     this.paper = SheetPaper.a3,
     this.notToScale = false,
     this.revision = 'A',
@@ -212,6 +213,11 @@ class ShopSheet {
   /// The dimension numbers, 3.0 mm of capital height.
   double get dimTextMm => 3.0 * scale;
 
+  /// The width of the notes column. A sheet whose notes are printed in two
+  /// languages needs the wider column, or the lines are packed until they
+  /// touch.
+  final double notesWmm;
+
   /// The sheet's small text, 1.8 mm on the printed A3. The schedule's columns
   /// are now pitched as fractions of the block, so raising this no longer
   /// breaks the table; what still has to change with it is every sheet's
@@ -224,7 +230,7 @@ class ShopSheet {
 
   /// The notes column down the right-hand edge: a defined zone, not a strip at
   /// the foot. The notes are numbered downward from its top.
-  double get notesW => 76.0 * scale;
+  double get notesW => notesWmm * scale;
   double get titleW => 180.0 * scale;
   // 50 mm, not 40: five bands of two lines each, and a band that holds a label
   // over its value needs 10 mm for two 2.5 mm capitals and the air between them.
@@ -315,6 +321,11 @@ class ShopSheet {
     List<BarRow> bars = const [],
     List<String>? sheetNumbers,
     List<String> notes = const [],
+    // The Arabic of each note, in the same order. A note is printed in both
+    // languages: the sheet is read on site in Arabic, and a note with a number
+    // in it cannot be found in a dictionary after the number is filled in, so
+    // the two strings travel together.
+    List<String> notesAr = const [],
     String? levelLine,
     String? coverLine,
   }) {
@@ -337,7 +348,7 @@ class ShopSheet {
     sheetBarRows[number] = bars;
     _titleBlock(doc);
     _schedule(doc, bars, sheetNumbers: sheetNumbers);
-    _notes(doc, notes, levelLine: levelLine, coverLine: coverLine);
+    _notes(doc, notes, notesAr: notesAr, levelLine: levelLine, coverLine: coverLine);
     return doc;
   }
 
@@ -568,13 +579,16 @@ class ShopSheet {
   void _notes(
     DxfDocument doc,
     List<String> notes, {
+    List<String> notesAr = const [],
     String? levelLine,
     String? coverLine,
   }) {
     final x0 = w - margin - notesW;
     final yTop = h - margin;
     final y0 = margin + titleH + smallMm * 2;
-    doc.rect(x0, y0, notesW, yTop - y0, layer: 'SHEET');
+    // The panel is drawn last, round the lines it actually holds: a box that
+    // runs to the title block over a hand's width of empty paper is a box that
+    // says the notes are missing.
     var y = yTop - smallMm * 2.2;
     final x = x0 + smallMm * 1.2;
     doc.text('NOTES', x: x, y: y, heightMm: textMm, layer: DxfLayers.title);
@@ -625,17 +639,19 @@ class ShopSheet {
         text: '${i + 1}. ${lines.first}',
         indent: 0,
         arabic: false,
-        lead: i == 0 ? 0 : 1.9,
+        lead: i == 0 ? 0 : 2.1,
       ));
       for (final extra in lines.skip(1)) {
-        body.add((text: extra, indent: 1.6, arabic: false, lead: 1.6));
+        body.add((text: extra, indent: 1.6, arabic: false, lead: 1.8));
       }
-      final ar = translations[notes[i]];
+      final ar = i < notesAr.length && notesAr[i].isNotEmpty
+          ? notesAr[i]
+          : translations[notes[i]];
       if (ar != null) {
         // The Arabic is wrapped to the column as well, and conservatively: a
         // right-aligned string wider than the column runs out of the notes box,
         // and the DXF stores a text's insert point, not its width.
-        final arChars = (charsPerLine * 0.85).floor();
+        final arChars = (charsPerLine * 1.05).floor();
         final arWords = ar.split(' ');
         final arLines = <String>[];
         var aline = '';
@@ -654,7 +670,7 @@ class ShopSheet {
             text: k == 0 ? '${i + 1}. ${arLines[k]}' : arLines[k],
             indent: -2.4,
             arabic: true,
-            lead: 1.8,
+            lead: 2.7,
           ));
         }
       }
@@ -668,7 +684,7 @@ class ShopSheet {
           text: parts[k],
           indent: k == 0 ? 0 : 1.6,
           arabic: false,
-          lead: k == 0 ? lead : 1.6,
+          lead: k == 0 ? lead : 1.8,
         ));
       }
     }
@@ -683,7 +699,7 @@ class ShopSheet {
     // Never below 1.35: a leading tighter than that prints one line on another.
     final k = needed <= room || needed <= 0
         ? 1.0
-        : (room / needed).clamp(0.7, 1.0);
+        : (room / needed).clamp(0.6, 1.0);
     for (final b in body) {
       y -= smallMm * b.lead * k;
       doc.text(
@@ -696,11 +712,12 @@ class ShopSheet {
       );
     }
     y -= smallMm * 1.4;
+    doc.rect(x0, y0, notesW, yTop - y0, layer: 'SHEET');
     doc.line(
       x0,
-      y + smallMm * 1.1,
+      y + smallMm * 2.6,
       x0 + notesW,
-      y + smallMm * 1.1,
+      y + smallMm * 2.6,
       layer: DxfLayers.concrete,
     );
   }
