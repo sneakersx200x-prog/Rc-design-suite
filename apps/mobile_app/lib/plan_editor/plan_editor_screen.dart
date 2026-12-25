@@ -29,6 +29,7 @@ import '../walls_store.dart';
 import 'plan_canvas.dart';
 import 'plan_doc.dart';
 import 'plan_geometry.dart';
+import 'plan_outline.dart';
 import 'plan_layers.dart';
 import 'plan_to_model.dart';
 import 'plan_legend.dart';
@@ -661,12 +662,29 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final g = DrawnGrid.of(_doc);
     final grid = g != null && g.isComplete ? g : null;
     final storeyH = app.storeyHeightM;
+    // The floor is the shape he closed, not the project's rectangle: the walls
+    // he drew enclose a plan, and the 3D stands on that plan. Without it the
+    // drawing was in the picture as lines and the slab under it was the
+    // project's, so an L stood on a rectangle.
+    final outline = drawnOutline(_doc);
+    final spans = outline == null ? null : drawnSpans(_doc, outline);
     final held = <String, double>{
       for (final w in app.walls ?? const <WallNode>[]) w.id: w.heightM,
     };
     return BuildingModel(
-      xSpans: grid?.xSpans ?? app.xSpans,
-      ySpans: grid?.ySpans ?? app.ySpans,
+      xSpans: spans != null
+          ? [for (var i = 1; i < spans.xs.length; i++) spans.xs[i] - spans.xs[i - 1]]
+          : grid?.xSpans ?? app.xSpans,
+      ySpans: spans != null
+          ? [for (var i = 1; i < spans.ys.length; i++) spans.ys[i] - spans.ys[i - 1]]
+          : grid?.ySpans ?? app.ySpans,
+      site: outline != null
+          ? SiteModel(
+              outline: [
+                for (final p in outline) SitePoint(p.dx, p.dy),
+              ],
+            )
+          : app.site,
       loads: AppState.instance.loads,
       floors: app.floors,
       storeyHeightM: storeyH,
@@ -706,6 +724,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final p = SheetPalette.cad;
     final g = DrawnGrid.of(_doc);
     final isGrid = g != null && g.isComplete;
+    final outlined = drawnOutline(_doc) != null;
     return Container(
       margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
       decoration: BoxDecoration(
@@ -720,22 +739,31 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             // can look at the building alone without the sheet around it.
             child: RepaintBoundary(
               key: const ValueKey('plan-preview-3d'),
-              child: Building3D(
+              // The picture is drawn inside its own box: a plan that fills the
+              // frame made the building reach past it and run under the caption
+              // below, so the words sat on the roof.
+              child: ClipRect(
+                child: Building3D(
                 model: _previewModel(),
                 ground: p.ground,
                 soft: p.muted,
                 ink: p.ink,
                 labelStyle: const TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: ['NotoSansArabic'],
+                  ),
                 ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+            padding: const EdgeInsets.fromLTRB(8, 5, 8, 6),
             child: Text(
-              isGrid
+              outlined
+                  ? tr(
+                      'The drawing, as it stands: the floor is the shape your walls close, and every column, beam and hole on this sheet is in it',
+                    )
+                  : isGrid
                   ? tr(
                       'The drawing, as it stands: every wall, column, beam and hole on this sheet',
                     )
