@@ -25,6 +25,15 @@ His rule, and it holds on every screen:
   Arabic-Indic digits, and an English word is never left standing inside an
   Arabic sentence.
 
+## Digits
+
+Numbers in this app are Latin, everywhere: `203`, `6-8-1-3`, `2.5`, `420`.
+A clause number, a page, a table number and a quantity are read against a
+printed document, and Arabic-Indic digits would make the reader translate before
+he can match the page in his hand. That is the one thing a reference exists for.
+So a clause is «بند 6-8-1-3», a code is «الكود المصري 203/2025», and a cover is
+«40 مم» - the digits Latin, the words around them Arabic.
+
 ## Geometry and the model
 
 | English | Arabic | Note |
