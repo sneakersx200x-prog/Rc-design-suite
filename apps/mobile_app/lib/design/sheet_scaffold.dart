@@ -5,9 +5,13 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import 'element_status.dart';
+import 'module_drawer.dart';
+import 'module_nav.dart';
+import 'modules_page.dart';
 import 'tokens.dart';
 
 class SheetScaffold extends StatelessWidget {
@@ -112,7 +116,8 @@ class SheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return _SheetChrome(
+      builder: (context, openMenu) => Scaffold(
       backgroundColor: context.palette.ground,
       body: Container(
         decoration: BoxDecoration(
@@ -132,6 +137,7 @@ class SheetScaffold extends StatelessWidget {
               child: Column(
                 children: [
                   SheetTopBar(
+                    onMenu: openMenu,
                     title: title,
                     subtitle: subtitle,
                     stateWord: nothingOfThisKind
@@ -208,6 +214,64 @@ class SheetScaffold extends StatelessWidget {
           ],
         ),
       ),
+      ),
+    );
+  }
+}
+
+/// The sheet's chrome, with the drawer over it.
+///
+/// The drawer is on every screen the way the direction asks: one panel, opened
+/// from the bar, closed by a tap beside it. It is laid over the sheet rather
+/// than built into it, so a screen keeps its fields and its scroll while the
+/// reader moves, and nothing of it is in the tree while it is closed - an
+/// invisible layer over a sheet is a tap that never reaches the field under it.
+class _SheetChrome extends StatefulWidget {
+  const _SheetChrome({required this.builder});
+
+  /// The sheet, given the callback that opens the panel.
+  final Widget Function(BuildContext, VoidCallback) builder;
+
+  @override
+  State<_SheetChrome> createState() => _SheetChromeState();
+}
+
+class _SheetChromeState extends State<_SheetChrome> {
+  bool _open = false;
+
+  void _pick(NavEntry entry) {
+    setState(() => _open = false);
+    Navigator.of(context).push(appRoute<void>(entry.builder!));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        widget.builder(context, () => setState(() => _open = true)),
+        if (_open) ...[
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => setState(() => _open = false),
+              child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            child: ModuleDrawerPanel(
+              onPick: _pick,
+              onOpenModules: () {
+                setState(() => _open = false);
+                Navigator.of(context).push(
+                  appRoute<void>((_) => const ModulesPage()),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -229,12 +293,20 @@ class SheetTopBar extends StatelessWidget {
     required this.stateColor,
     this.stateHint,
     this.actions,
+    this.onMenu,
   });
   final String title, subtitle;
   final String? stateWord;
   final Color? stateColor;
   final String? stateHint;
   final List<Widget>? actions;
+
+  /// Opens the drawer. Null on a bar that has no drawer to open.
+  final VoidCallback? onMenu;
+
+  /// The width the drawer's button takes out of the bar, and so out of the
+  /// state chip beside it - never out of the name.
+  static const double _menuWidth = 34;
 
   @override
   Widget build(BuildContext context) {
@@ -336,6 +408,29 @@ class SheetTopBar extends StatelessWidget {
                     children: actions!,
                   ),
                 ),
+              // The drawer's button sits beside the chip, not beside the name:
+              // the room it needs is taken from the chip's ceiling, which is
+              // the only part of this bar that has any to spare. The name is
+              // the first thing read on the sheet and it keeps its whole word.
+              if (onMenu != null)
+                IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(_menuWidth, 34),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      iconSize: 18,
+                      foregroundColor: context.palette.ink.withValues(
+                        alpha: 0.82,
+                      ),
+                    ),
+                  ),
+                  child: IconButton(
+                    key: const ValueKey('sheet-drawer-button'),
+                    onPressed: onMenu,
+                    icon: const Icon(Icons.menu),
+                  ),
+                ),
               // The chip keeps its own slot in the bar, and the name keeps
               // its whole word: the name is bounded and the chip takes the
               // width it needs, so neither paints over the other.
@@ -360,7 +455,11 @@ class SheetTopBar extends StatelessWidget {
   Widget _chip(BuildContext context) {
     if (stateWord == null || stateColor == null) return const SizedBox.shrink();
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
+      constraints: BoxConstraints(
+        maxWidth: onMenu == null
+            ? _maxStateChipWidth
+            : _maxStateChipWidth - _menuWidth,
+      ),
       child: Tooltip(
         message: stateHint == null ? '' : tr(stateHint!),
         child: StateChip(word: stateWord!, color: stateColor!),

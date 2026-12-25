@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
+
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
 import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
-import 'home_premium.dart' show kModuleCatalogue, ModuleGroup;
+import 'module_drawer.dart';
+import 'module_nav.dart';
+import 'modules_page.dart';
 import 'material_tokens.dart';
-import 'tokens.dart' show MColors;
 import 'tokens.dart';
 
 /// One line of the checks panel: the check's own name, the number that decides
@@ -213,92 +216,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (r != 0) return r;
         return b.utilisation.compareTo(a.utilisation);
       });
-    final panel = Container(
-      width: 280,
-      color: p.ground,
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-          children: [
-            Text(
-              'ASTRUCT',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: p.ink,
-              ),
-            ),
-            const SizedBox(height: 22),
-            for (final group in ModuleGroup.values) ...[
-              Text(
-                group.label,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontSize: 9,
-                  letterSpacing: 1.6,
-                  fontWeight: FontWeight.w700,
-                  color: p.mutedDeep,
-                ),
-              ),
-              const SizedBox(height: 8),
-              for (final m in kModuleCatalogue.where(
-                (e) => e.group == group,
-              )) ...[
-                InkWell(
-                  key: ValueKey('drawer-${m.id}'),
-                  onTap: m.builder == null
-                      ? null
-                      : () {
-                          final open = m.builder!;
-                          Navigator.of(context).pop();
-                          Navigator.of(context).push(appRoute<void>(open));
-                        },
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 7),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 3,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: m.built ? p.hairline : p.ground,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            m.title,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: m.built ? p.ink : p.mutedDeep,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          m.engineWord,
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontSize: 8,
-                            letterSpacing: 0.6,
-                            fontWeight: FontWeight.w700,
-                            color: m.built ? p.mutedDeep : p.hairline,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-            ],
-          ],
-        ),
-      ),
+    final panel = ModuleDrawerPanel(
+      onPick: (entry) {
+        final open = entry.builder!;
+        setState(() => _panelOpen = false);
+        Navigator.of(context).push(appRoute<void>(open));
+      },
+      onOpenModules: () {
+        setState(() => _panelOpen = false);
+        Navigator.of(context).push(appRoute<void>((_) => const ModulesPage()));
+      },
     );
     return Scaffold(
       backgroundColor: p.ground,
@@ -384,7 +311,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       bottomNavigationBar: _BottomNav(
-        onModules: () => setState(() => _panelOpen = true),
+        onModules: () {
+          setState(() => _panelOpen = false);
+          Navigator.of(context).push(
+            appRoute<void>((_) => const ModulesPage()),
+          );
+        },
       ),
     );
   }
@@ -522,14 +454,18 @@ class _Chip extends StatelessWidget {
 }
 
 /// The five tabs the direction carries, 62 tall. Every tab opens a screen the
-/// app already has; the module panel stays one tap away behind its own button.
+/// app already has.
+///
+/// The first tab is the modules page, not the drawer: the drawer is the list
+/// for moving, the page is the one that says what each module is. The drawer
+/// keeps its own button in the top bar, so neither replaces the other.
 class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.onModules});
 
   final VoidCallback onModules;
 
   void _open(BuildContext context, String moduleId) {
-    for (final m in kModuleCatalogue) {
+    for (final m in kNavCatalogue) {
       if (m.id == moduleId && m.builder != null) {
         Navigator.of(context).push(appRoute<void>(m.builder!));
         return;
@@ -541,7 +477,7 @@ class _BottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final items = <(IconData, String, VoidCallback?)>[
-      (Icons.dashboard_outlined, 'Dashboard', null),
+      (Icons.apps, 'Modules', onModules),
       (Icons.assignment_outlined, 'Inputs', () => _open(context, 'load-chain')),
       (Icons.straighten, 'Design', () => _open(context, 'beams')),
       (Icons.grid_on, 'Quantities', () => _open(context, 'schedules')),
@@ -571,9 +507,10 @@ class _BottomNav extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        word,
+                        tr(word),
                         style: TextStyle(
                           fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
                           color: tap == null ? p.ink : p.muted,

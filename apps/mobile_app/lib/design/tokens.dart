@@ -592,3 +592,87 @@ class MTypeSheet {
     letterSpacing: 1.4,
   );
 }
+
+/// One named ink per module.
+///
+/// The drawer, the tab, the card and the drawing all read a module's colour
+/// from here, so a module cannot be blue in the drawer and green on its card.
+/// The hexes are the sheet's own: the moment blue, the shear pink, the axial
+/// amber, the rebar cyan, and the status three where a family needs a second
+/// member. Nothing here is a new colour invented for navigation.
+///
+/// The ink is a way in, never the message. Every row that carries one also
+/// carries its name, and a module that is not built loses the ink and keeps the
+/// word - colour alone would leave a reader with no word at all.
+abstract final class ModuleInk {
+  /// The ink a module draws in, in this theme.
+  ///
+  /// The hexes below are the sheet's own, and the sheet is a dark page: on paper
+  /// the same hue is a tint, and a tint that reads on black disappears on white.
+  /// Measured, every one of them sat between 1.35:1 and 3.4:1 against the light
+  /// page - below the 3:1 a mark needs to be a mark.
+  ///
+  /// So the light theme darkens the same hue until it clears 4.5:1 against the
+  /// page, keeping hue and saturation: the module is still its own colour, only
+  /// its lightness moves. The dark palette is handed back untouched, because on
+  /// black these are already 5.6:1 to 14.4:1.
+  static Color on(Color ink, SheetPalette p) {
+    if (p.ground.computeLuminance() < 0.2) return ink;
+    var hsl = HSLColor.fromColor(ink);
+    var out = ink;
+    while (hsl.lightness > 0.05) {
+      final ratio = _contrast(out, p.ground);
+      if (ratio >= 4.5) return out;
+      hsl = hsl.withLightness(hsl.lightness - 0.02);
+      out = hsl.toColor();
+    }
+    return out;
+  }
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  // The elements, in the order the drawer lists them.
+  static const beams = Color(0xFF7CB0FF); // diagramMoment
+  static const slabs = Color(0xFF9FE0F0); // rebar
+  static const punching = Color(0xFFD96FAD); // diagramShear
+  static const columns = Color(0xFFEFCB55); // diagramAxial
+  static const walls = Color(0xFFB79BD8); // the walls guide's violet
+  static const footings = Color(0xFF8C93A8); // open
+  static const pileCap = Color(0xFF8FB3E8);
+  static const combinedFooting = Color(0xFF6E86A8);
+  static const stairs = Color(0xFF9AD1B0);
+  static const ribbed = Color(0xFFB9C6A0);
+  static const rigidFrame = Color(0xFF7F9FB8);
+
+  // The inputs.
+  static const inputs = Color(0xFF9C9C98); // label
+  static const loads = Color(0xFFE0A65C);
+  static const wind = Color(0xFF8FC7C9);
+  static const seismic = Color(0xFFD98F7A);
+  static const building = Color(0xFF8A93A0);
+  static const plan = Color(0xFFA0B4C4);
+  static const layout = Color(0xFFB4A48C);
+  static const levels = Color(0xFFA8B0A0);
+  static const loadChain = Color(0xFF8F9E86);
+
+  // The tools.
+  static const dashboard = Color(0xFF9C9C9C); // muted
+  static const analysis = Color(0xFF7CB0FF);
+  static const frameLoads = Color(0xFFC9A0C4);
+  static const straining = Color(0xFFD96FAD);
+  static const influence = Color(0xFF8FB3E8);
+  static const charts = Color(0xFF6FA8C8);
+  static const geotech = Color(0xFFB08F6A);
+  static const aggregate = Color(0xFFA8A090);
+  static const schedules = Color(0xFF9AA3AC); // linkInk
+  static const barSchedules = Color(0xFF8C93A8);
+  static const reports = Color(0xFF7FA08F);
+  static const tools = Color(0xFF8C93A8);
+  static const projects = Color(0xFF9C9C98);
+  static const settings = Color(0xFF9C9C98);
+  static const about = Color(0xFF9C9C98);
+}

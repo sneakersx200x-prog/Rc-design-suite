@@ -75,7 +75,11 @@ void main() {
     // Every built tile is the app's own engine now: the Beams tile opens the
     // model's own lines, and the workbook is a comparison inside a line.
     expect(find.textContaining('EVALUATOR'), findsNothing);
-    expect(find.textContaining('OWN ENGINE'), findsWidgets);
+    // The engine word the old tiles carried is not on a drawer row any more: a
+    // row is a name, its colour and a tap. What the drawer carries instead is
+    // the way to the modules page, which is the list with what each module
+    // draws on it.
+    expect(find.byKey(const ValueKey('drawer-modules-page')), findsOneWidget);
     // Every module in the list is built now: the steel tile that said NOT
     // AVAILABLE is gone rather than shipped without a code behind it, and the
     // Analysis and Reports tiles carry their own engines.
