@@ -2,8 +2,8 @@
 // defect report can name the build it came from instead of "the latest one".
 // Generated from pubspec.yaml by tool/gen_app_version.py, and checked by
 // app_version_test.dart and by CI: one version is set, in the pubspec.
-const String kAppVersion = '1.18.2';
-const int kAppBuild = 28;
+const String kAppVersion = '1.18.3';
+const int kAppBuild = 29;
 
 /// The commit this binary was built from, passed in by the build script. He
 /// could not tell which file was on his phone and there was no way to ask him
