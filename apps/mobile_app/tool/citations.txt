@@ -6,6 +6,16 @@
 #   the other condition - either one makes the footing rigid. The engine
 #   carried 0.050 and required both, and this reading is what corrected it.
 6-7-3
+# verified - read on printed p.6-16: 6-2-4 covers a slab or beam grid whose span
+#   ratio lies between 1.0 and 1.5, analysed by yield-line theory, and it says
+#   in the clause itself that it prints no distribution coefficients.
+6-2-4
+# verified - read on printed p.6-10: 6-2-1-4 is «تصميم البلاطات بطريقة خطوط الكسر»,
+#   the yield-line design of slabs.
+6-2-1-4
+# verified - read on printed p.4-1: 4-2-1-1 is «الفروض الأساسية والاعتبارات العامة»,
+#   the general assumptions of chapter four.
+4-2-1-1
 # verified - read on printed p.4-62: 4-3-1-3-1-2 is the creep-factor clause, and
 #   Eq [4-73], alpha = xi / (1 + 50 rho'), is printed with it. The register had
 #   put [4-73] on 4-3-1-3-2, whose equation is [4-82] on p.4-66 - two clauses

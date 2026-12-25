@@ -3175,6 +3175,7 @@ class _NumFieldState extends State<_NumField> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11,
           color: scheme.onSurface,
         ),

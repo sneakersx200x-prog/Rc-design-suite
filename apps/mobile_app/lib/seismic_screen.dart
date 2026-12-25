@@ -2026,6 +2026,7 @@ class _RWarning extends StatelessWidget {
                 sym('R = ${(r ?? 0).toStringAsFixed(2)}'),
                 style: style.value.copyWith(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 20,
                   color: tone,
                 ),

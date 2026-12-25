@@ -569,3 +569,9 @@ report/stair_pdf.dart	5	1	unresolved:the stair detail is drawn at 1:5 - a presen
 report/stair_pdf.dart	20	1	unresolved:20 pt of clearance so a detail label does not touch the cell edge - layout, not code
 report/stair_pdf.dart	0.3528	1	unit	points to millimetres: 25.4 / 72 = 0.3528 mm in a point
 report/stair_pdf.dart	0.3	1	unresolved:a third of a row is the overlap test for a label against the row below - layout, not code
+panelled_beams.dart	90	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
+panelled_beams.dart	90.0	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
+panelled_beams.dart	0.0	1	unresolved:'qU > qCuCracked ? qU - qCuCracked : 0.0' - no shear left over is zero
+panelled_screen.dart	0.0	1	unresolved:'d.qU > lectureQ ? d.qU - lectureQ : 0.0' - no shear left over is zero
+panelled_screen.dart	1.0	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
+panelled_screen.dart	1.5	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'

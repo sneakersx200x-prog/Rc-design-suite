@@ -962,8 +962,10 @@ class SheetValue extends StatelessWidget {
                       unit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: MTypeSheet.of(context).unit
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).unit.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                      ),
                     ),
                   ),
                 ),
@@ -991,8 +993,13 @@ class SheetValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [?source, ?note].join('   '),
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(fontFamily: 'Manrope'),
+                      // The note carries Arabic like the label above it, so it
+                      // needs the same fallback: without it every Arabic note
+                      // on every sheet renders as empty boxes.
+                      style: MTypeSheet.of(context).meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                      ),
                     ),
                   ),
                 ],

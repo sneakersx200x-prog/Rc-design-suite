@@ -84,5 +84,6 @@ check.screens-open-empty	check	every designing screen opens on a project that ho
 tool.tests-alone	tool	a changed test file passes on its own	tool/tests_alone.sh	tool/tests_alone.sh	proven
 screen.start_screen	screen	StartScreen	lib/design/start_screen.dart	test/start_screen_test.dart::the button works from the first frame, mid opening; test/start_screen_test.dart::with animations off there is no turn	proven
 page.plan_editor	module	Plan editor	lib/plan_editor/plan_editor_screen.dart	test/plan_editor_writes_store_test.dart::the drawing is there when the screen is opened again; test/plan_editor_members_test.dart::a beam drawn on the screen is a member row, not a wall	proven
+page.panelled	module	Panelled beams	lib/panelled_screen.dart	test/panelled_screen_test.dart::the sheet renders and carries its sources	proven
 screen.dashboard	screen	Dashboard	lib/design/dashboard_screen.dart	test/dashboard_screen_test.dart::the dashboard reads one building, and the module list opens	proven
 tool.test-state	tool	a test file resets the shared state it touches	tool/test_state.py	tool/test_state.py	proven

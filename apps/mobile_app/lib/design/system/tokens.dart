@@ -245,6 +245,7 @@ ThemeData buildAstructTheme(Brightness brightness) {
     canvasColor: p.surface,
     dividerColor: p.border,
     fontFamily: Type.ui,
+    fontFamilyFallback: const ['NotoSansArabic'],
     textTheme: TextTheme(
       displaySmall: Type.display(p),
       titleMedium: Type.title(p),

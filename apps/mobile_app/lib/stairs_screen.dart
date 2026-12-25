@@ -493,6 +493,7 @@ class _StairsScreenState extends State<StairsScreen> {
             '${rule.value.toStringAsFixed(0)} ${rule.unit}',
             style: TextStyle(
               fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -911,6 +912,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 m.mark,
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: context.palette.ink,
@@ -1006,6 +1008,7 @@ class _StairsScreenState extends State<StairsScreen> {
         v,
         style: TextStyle(
           fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: context.palette.ink,
@@ -1486,6 +1489,7 @@ class _StairsScreenState extends State<StairsScreen> {
                   '${(widthMm / 1000).toStringAsFixed(2)} m',
                   style: TextStyle(
                     fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: context.palette.ink,

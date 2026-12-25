@@ -282,6 +282,7 @@ class _SectionTitle extends StatelessWidget {
           '$count',
           style: TextStyle(
             fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: color,

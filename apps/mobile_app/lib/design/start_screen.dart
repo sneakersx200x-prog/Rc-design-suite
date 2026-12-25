@@ -302,6 +302,7 @@ class _Content extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 34,
                     height: 1,
                     letterSpacing: 1.2,

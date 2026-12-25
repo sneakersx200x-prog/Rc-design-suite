@@ -282,6 +282,7 @@ class _ValueRowState extends State<ValueRow> {
                   cursorColor: scheme.primary,
                   style: TextStyle(
                     fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurface,
