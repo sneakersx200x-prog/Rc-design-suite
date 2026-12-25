@@ -64,13 +64,23 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// switch or any revision bump paid it again. The model this screen designs
   /// is the one it was opened with, so the answer only changes when the fire
   /// period does; the list is kept and handed back.
-  List<BeamVerdictResult>? _verdictCache;
-  double? _verdictFirePeriod;
+  ///
+  /// The cache is held for the project, not for this State. A language switch
+  /// rebuilds a route from its own constructor - `appRoute` keys the page on the
+  /// language - so a cache on the State died with it and every switch ran the
+  /// analysis for every line again. The key is the project and the revision of
+  /// its values: the same inputs give the same key back, a changed input does
+  /// not.
+  static String? _cacheKey;
+  static List<BeamVerdictResult>? _cacheValue;
 
   List<BeamVerdictResult> _verdicts() {
     final fire = AppState.instance.beamFirePeriodHours;
-    final cached = _verdictCache;
-    if (cached != null && _verdictFirePeriod == fire) return cached;
+    final key =
+        '${identityHashCode(AppState.instance.project)}'
+        '|${AppState.instance.valueRevision.value}|$fire';
+    final cached = _cacheKey == key ? _cacheValue : null;
+    if (cached != null) return cached;
     final list = [
       for (final line in model.beamLines)
         if (designBeamLineWithLoads(
@@ -82,8 +92,8 @@ class _BeamsScreenState extends State<BeamsScreen> {
             case final d?)
           beamVerdictOf(d),
     ];
-    _verdictFirePeriod = fire;
-    _verdictCache = list;
+    _cacheKey = key;
+    _cacheValue = list;
     return list;
   }
 
