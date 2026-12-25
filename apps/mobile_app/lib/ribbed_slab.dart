@@ -814,6 +814,32 @@ class RibSteel {
 /// 6-2-1-2-3 read on the gross rib section b·t, not on d), so a rib and a solid
 /// strip of the same depth cannot end up with two different minimums.
 ///
+/// The width the minimum is taken on has been raised twice as a defect and is
+/// settled here so it is not raised a third time. The note under 4-2-1-2-ح
+/// item 1, p.4-10, read at 600 dpi - «فى حالة القطاعات بشكل T و L يتم حساب
+/// الحد الأدنى لصلب التسليح باستخدام عرض الجذع» - puts a T or L section's
+/// minimum on the WEB width, not the flange; that word was first read as
+/// «الجناح» at 120 dpi and corrected on a 600 dpi crop, which is recorded in
+/// docs/references/ecp203-readings.md. And that note belongs to the beam
+/// clause: the floor here is 6-2-1-2-3, a slab clause, and no reading of it
+/// carries a T or L note at all. The rib IS the web and the topping is the
+/// flange, so the web reading is the one both clauses give.
+///
+/// Reading it as the flange instead was measured on a 500 mm clear / 120 mm rib
+/// / 250 mm deep / f_cu 30 / f_y 400 section: the floor goes from 45.0 mm2 to
+/// 232.5 mm2, a normally loaded rib is built at 232.5 instead of its moment's
+/// 168.1, and a lightly loaded one at 232.5 instead of 45.0. That is +38 per
+/// cent of steel on every normal rib and 5.2 times on a light one, and it moves
+/// the row from "the moment governs" to "the minimum governs" on every panel.
+/// Safe to be wrong about, and still the user's money on every rib.
+///
+/// WHERE THIS STRING BELONGS ON SCREEN: not under the rib row. He wants the
+/// design screen uncluttered and a source line under every row is the opposite
+/// of that, and he still will not accept a number he cannot trace. So this
+/// basis is what the per-element verification tab shows for the ribbed slab's
+/// minimum - the tab is where he goes to trace a number - and it is written
+/// here in full so that tab can take it rather than rewrite it.
+///
 /// Null when a dimension is not positive: a section that is not described
 /// cannot be designed, and a zero here would print a number that looks like a
 /// design.
@@ -858,8 +884,13 @@ RibSteel? ribSteelFor({
     governedByMinimum: !over && asFlex <= asMin,
     overStressed: over,
     basis:
-        'flexure: the app\'s flexureAs at b = rib width; minimum: 6-2-1-2-3 '
-        'on b·t',
+        'flexure: the app\'s flexureAs at b = the rib; minimum: the four-term '
+        'floor of 6-2-1-2-3 on b·t, b = the rib width. The rib is the web and '
+        'the topping is the flange. The note under 4-2-1-2-ح item 1 p.4-10, a '
+        'T or L section\'s minimum taken on the web width, says the same and '
+        'belongs to the beam clause; 6-2-1-2-3 carries no such note, so reading '
+        'it as the flange here would take a beam\'s word to a slab and move a '
+        'number that word does not govern.',
   );
 }
 
