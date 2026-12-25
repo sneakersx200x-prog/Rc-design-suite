@@ -265,7 +265,6 @@ class _CostLineTile extends StatelessWidget {
                     style: _cell(p),
                   ),
                 ),
-                ),
                 const SizedBox(width: Space.xs),
                 Text(costUnitName(line.item), style: Type.unit(p)),
               ],

@@ -1351,7 +1351,9 @@ class _RangesPanel extends StatelessWidget {
       child: Column(
         children: [
           _RangeRow(
-            label: isArabic ? 'خرسانة لكل م² مبني' : 'Concrete per m² built',
+            label: isArabic
+                ? 'خرسانة لكل متر مربع مبني'
+                : 'Concrete per square metre built',
             value: concreteRate,
             unit: 'm³/m²',
             lo: 0.20,
@@ -1364,7 +1366,9 @@ class _RangesPanel extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _RangeRow(
-            label: isArabic ? 'حديد لكل م³ خرسانة' : 'Steel per m³ concrete',
+            label: isArabic
+                ? 'حديد لكل متر مكعب خرسانة'
+                : 'Steel per cubic metre of concrete',
             value: steelRate,
             unit: 'kg/m³',
             lo: 80,
