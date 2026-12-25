@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/beam_guide.dart';
 import 'package:astruct/guide_steps.dart';
@@ -77,6 +78,13 @@ const _wallInput = WallInput(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadFonts);
+
+  // The app's language, for the same reason `appFrame` sets it: this harness
+  // builds its own MaterialApp and set nothing, so the guide's chrome came out
+  // English under an Arabic card - the bottom bar read Home / Modules /
+  // Projects / Tools / Settings while every step beside it was Arabic. The
+  // guide's own title stays English because the app authors it in English.
+  setUp(() => AppState.instance.setLanguage('ar'));
 
   testWidgets('beams guide, the qcu step: a two-level fraction', (t) async {
     t.view.physicalSize = const Size(360, 1600);
