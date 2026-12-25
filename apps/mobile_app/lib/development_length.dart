@@ -219,7 +219,23 @@ double tensionLapMm({
 
 /// Item د on 4-58: compression laps may all be made at one section, and the lap
 /// is the compression development length.
-double compressionLapMm({required double ldCompressionMm}) => ldCompressionMm;
+///
+/// Item ذ on the same page adds a condition: for steel with f_y greater than
+/// 420 N/mm2 the compression lap is the greater of the TENSION lap and
+/// l_d = max(24 phi, 0.13 f_y). Read at 300 dpi on printed 4-58 on 25/12/2026;
+/// an earlier note of ours dropped the f_y > 420 condition and would have had
+/// this function changed to match a wrong reading. Below 420 the condition does
+/// not apply and item د stands alone.
+double compressionLapMm({
+  required double ldCompressionMm,
+  required double fy,
+  required double phiMm,
+  double tensionLapMm = 0,
+}) {
+  if (fy <= 420) return ldCompressionMm;
+  final ld = math.max(24 * phiMm, 0.13 * fy * phiMm);
+  return math.max(tensionLapMm, math.max(ldCompressionMm, ld));
+}
 
 /// Item هـ on 4-58: no lap splices at all in a member in axial tension.
 bool lapsPermitted({required bool axialTension}) => !axialTension;

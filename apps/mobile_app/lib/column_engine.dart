@@ -1222,6 +1222,19 @@ class ColumnsDesign {
       // 42 phi on a 25 mm bar: over on the small bars (about 50-70 % of the
       // allowance) and short on the 25. This is the bar WEIGHT allowance, not a
       // drawn length - the anchorage itself is not in this file.
+      // Every bar in a column laps at the same level, so item ج of 4-2-5-4-1
+      // (printed 4-58) is in its 1.3 L_d case: more than half the section is
+      // spliced at one place.
+      final tensionLapMmValue = tensionLapMm(
+        ldMm: developmentLengthMm(
+          phiMm: c.barDiaMm,
+          fy: c.fy!,
+          fcu: c.fcu!,
+          surface: BarSurface.deformed,
+        ),
+        lessThanTwiceRequired: true,
+        moreThanHalfSpliced: true,
+      );
       final lapMm = compressionLapMm(
         ldCompressionMm: developmentLengthMm(
           phiMm: c.barDiaMm,
@@ -1230,6 +1243,9 @@ class ColumnsDesign {
           surface: BarSurface.deformed,
           tension: false,
         ),
+        fy: c.fy!,
+        phiMm: c.barDiaMm,
+        tensionLapMm: tensionLapMmValue,
       );
       final mainKg =
           bx *
