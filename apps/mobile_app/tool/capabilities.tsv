@@ -16,7 +16,7 @@ module.stairs	module	Stairs	lib/stairs_screen.dart	test/screens_from_home_test.d
 module.levels	module	Levels	lib/levels_screen.dart	test/screens_from_home_test.dart::walk:LevelsScreen; test/levels_test.dart::instrument height is the benchmark plus the backsight	proven
 module.load-chain	module	Load chain	lib/load_chain_screen.dart	test/screens_from_home_test.dart::walk:LoadChainScreen; test/load_chain_add_footings_test.dart::every column without a footing gets one, on the chain load	proven
 module.schedules	module	Schedules	lib/schedule_screen.dart	test/screens_from_home_test.dart::walk:ScheduleScreen; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all	proven
-module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_test.dart::walk:AnalysisScreen; test/tools_screen_test.dart::the analysis card carries the straining actions inside it	proven
+module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_test.dart::walk:AnalysisScreen; test/tools_screen_test.dart::straining actions is a card, not a row inside another card	proven
 module.influence	module	Influence	lib/influence/influence_screen.dart	test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x	proven
 module.reports	module	Reports	lib/reports_screen.dart	test/screens_from_home_test.dart::walk:ReportsScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
 module.autocad	module	AutoCAD drawings	lib/cad_screen.dart	test/cad_screen_test.dart::the page lists the sheets of the open project	proven

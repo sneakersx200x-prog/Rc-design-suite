@@ -105,7 +105,6 @@ class _Group {
   final List<ToolEntry> entries;
 }
 
-
 /// Where each tool's numbers come from, tool by tool.
 ///
 /// The shelf used to print one line for everything that was not the analysis:
@@ -160,7 +159,6 @@ List<_Group> _toolGroups() => [
     ],
   ),
 ];
-
 
 /// A tool card, read from the one catalogue the drawer and the modules page
 /// read: the id, the name and the line under it come from there, and this page

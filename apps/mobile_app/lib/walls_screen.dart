@@ -357,9 +357,7 @@ class _WallsScreenState extends State<WallsScreen> {
           padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: context.palette.hairline,
-            ),
+            border: Border.all(color: context.palette.hairline),
           ),
           child: Row(
             children: [

@@ -920,7 +920,7 @@ class _FrameViewState extends State<FrameView> {
     ),
   );
 
-    Widget _pick(Palette p, String label, bool on, VoidCallback tap) => PickChip(
+  Widget _pick(Palette p, String label, bool on, VoidCallback tap) => PickChip(
     label: label,
     on: on,
     onTap: tap,

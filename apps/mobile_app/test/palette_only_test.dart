@@ -15,15 +15,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// name it. Everything else asks the palette.
 void main() {
   test('nothing outside the theme reads colorScheme', () {
-    const allowed = {
-      'lib/app_theme.dart',
-      'lib/design/system/tokens.dart',
-    };
+    const allowed = {'lib/app_theme.dart', 'lib/design/system/tokens.dart'};
     final offenders = <String>[];
-    for (final f in Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final f
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       final path = f.path.replaceAll('\\', '/');
       if (allowed.contains(path)) continue;
       if (f.readAsStringSync().contains('colorScheme')) offenders.add(path);

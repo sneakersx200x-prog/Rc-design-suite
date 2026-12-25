@@ -1508,12 +1508,8 @@ class _HallFrameViewState extends State<HallFrameView> {
     ),
   );
 
-    Widget _pick(Palette p, String label, bool on, VoidCallback tap) => PickChip(
-    label: label,
-    on: on,
-    onTap: tap,
-    palette: p,
-  );
+  Widget _pick(Palette p, String label, bool on, VoidCallback tap) =>
+      PickChip(label: label, on: on, onTap: tap, palette: p);
 
   Widget _card(Palette p, List<Widget> children) => Container(
     margin: const EdgeInsets.only(bottom: 12),

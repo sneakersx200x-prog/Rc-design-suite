@@ -79,9 +79,7 @@ class UsageGuideScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: p.fill.withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: p.hairline,
-              ),
+              border: Border.all(color: p.hairline),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,12 +94,7 @@ class UsageGuideScreen extends StatelessWidget {
                   ),
                   child: Text(
                     s.n,
-                    style: style(
-                      11,
-                      p.ink,
-                      weight: FontWeight.w700,
-                      h: 1.1,
-                    ),
+                    style: style(11, p.ink, weight: FontWeight.w700, h: 1.1),
                   ),
                 ),
                 const SizedBox(width: 8),

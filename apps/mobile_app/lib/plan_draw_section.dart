@@ -74,7 +74,8 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     _fromProjectColumns = placed.isEmpty
         ? widget.gridColumns
         : [
-            for (final c in placed) PlanColumnMark(at: Offset(c.x, c.y), id: c.id),
+            for (final c in placed)
+              PlanColumnMark(at: Offset(c.x, c.y), id: c.id),
           ];
     final walls = projectWalls() ?? const <WallInput>[];
     _fromProject = [

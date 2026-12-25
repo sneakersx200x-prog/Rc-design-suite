@@ -14,7 +14,9 @@ import 'package:astruct/design/system/tokens.dart';
 double _contrast(int a, int b) {
   double lum(int v) {
     final c = v / 255.0;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) * ((c + 0.055) / 1.055);
+    return c <= 0.03928
+        ? c / 12.92
+        : ((c + 0.055) / 1.055) * ((c + 0.055) / 1.055);
   }
 
   double channel(int argb) => lum(argb & 0xFF);
@@ -46,10 +48,9 @@ void main() {
   test('no view hardcodes white on the brand', () {
     // The fix is the palette's own getter; a view that paints its own white is
     // the mistake this test exists to stop coming back.
-    for (final f in Directory('lib/influence')
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final f in Directory(
+      'lib/influence',
+    ).listSync().whereType<File>().where((f) => f.path.endsWith('.dart'))) {
       final body = f.readAsStringSync();
       expect(
         body.contains('on ? Colors.white'),

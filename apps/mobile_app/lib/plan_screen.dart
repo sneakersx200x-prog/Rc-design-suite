@@ -719,11 +719,7 @@ class PlanScreenState extends State<PlanScreen> {
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.architecture,
-                size: 18,
-                color: context.palette.brand,
-              ),
+              Icon(Icons.architecture, size: 18, color: context.palette.brand),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -751,11 +747,7 @@ class PlanScreenState extends State<PlanScreen> {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: context.palette.brand,
-              ),
+              Icon(Icons.chevron_right, size: 18, color: context.palette.brand),
             ],
           ),
         ),
@@ -939,7 +931,8 @@ class PlanScreenState extends State<PlanScreen> {
         // columns from the grid drew an empty plan under a line that counted
         // them.
         gridColumns: [
-          for (final c in cols) PlanColumnMark(at: Offset(c.xM, c.yM), id: c.id),
+          for (final c in cols)
+            PlanColumnMark(at: Offset(c.xM, c.yM), id: c.id),
         ],
       ),
       const SizedBox(height: 18),

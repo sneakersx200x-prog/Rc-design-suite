@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/frame_actions_screen.dart';
 import 'package:astruct/influence/influence_screen.dart';
@@ -189,6 +190,18 @@ void main() {
       find.byKey(const ValueKey('tools-link-straining-actions')),
       findsNothing,
     );
+
+    // And the analysis card is a door to the analysis screen, not to a namesake:
+    // the register proves this capability from this file, so the file has to
+    // reach the screen itself.
+    final card = find.byKey(const ValueKey('tools-analysis'));
+    expect(card, findsOneWidget);
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AnalysisScreen), findsOneWidget);
   });
 
   testWidgets('every entry says where its numbers come from, or says nothing', (
