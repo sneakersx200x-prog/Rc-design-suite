@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'analysis/closed_form.dart';
 import 'analysis/line_shapes.dart';
+import 'analysis/line_envelope.dart';
 import 'analysis/line_solver.dart';
 import 'design/force_line_painters.dart';
 import 'design/sheet_scaffold.dart';
@@ -382,6 +383,35 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     LineSolution solved,
     ShapeLoad load,
   ) {
+    // The envelope of every case, drawn behind the case on the screen. A line
+    // is designed on the range, not on the one position the reader happens to
+    // be looking at.
+    LineEnvelope? env;
+    try {
+      env = envelopeOf(shape, load);
+    } on UnstableStructure {
+      env = null;
+    }
+    List<(double, double, double)>? bandOf(
+      double Function(EnvelopePoint) hi,
+      double Function(EnvelopePoint) lo,
+    ) {
+      final e = env;
+      if (e == null) return null;
+      final out = <(double, double, double)>[];
+      var acc = 0.0;
+      for (final m in shape.path) {
+        final me = e.of(m);
+        if (me != null) {
+          for (final p in me.points) {
+            out.add((acc + p.atM, hi(p), lo(p)));
+          }
+        }
+        acc += shape.model.memberLength(m);
+      }
+      return out;
+    }
+
     final n = _alongPath(shape, solved, (s, m) => s.axial[m]);
     final q = _alongPath(shape, solved, (s, m) => s.shear[m]);
     final mm = _alongPath(shape, solved, (s, m) => s.moment[m]);
@@ -395,6 +425,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         points: n,
         color: context.palette.diagramAxial,
         stroke: DiagramStroke.dotted,
+        band: bandOf((p) => p.maxN, (p) => p.minN),
         whenZero: tr(
           'N is zero everywhere: this line carries no axial load, so there is '
           'no axial diagram to draw.',
@@ -408,6 +439,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         points: q,
         color: context.palette.diagramShear,
         stroke: DiagramStroke.dashed,
+        band: bandOf((p) => p.maxQ, (p) => p.minQ),
         whenZero: tr(
           'Q is zero everywhere: this line carries no transverse load, so there '
           'is no shear diagram to draw.',
@@ -420,11 +452,13 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         unit: 'kN·m',
         points: mm,
         color: context.palette.diagramMoment,
+        band: bandOf((p) => p.maxM, (p) => p.minM),
         whenZero: tr(
           'M is zero everywhere: this line carries no load, so there is no '
           'bending diagram to draw.',
         ),
       ),
+      if (env != null) ...[const SizedBox(height: 16), _envelopeTable(env)],
       const SizedBox(height: 14),
       Text(
         tr(
@@ -503,6 +537,48 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     return out;
   }
 
+  /// The envelope's extremes as numbers, one row per member, under the
+  /// drawings: the band shows the range, this says what the range is.
+  Widget _envelopeTable(LineEnvelope env) {
+    final t = MTypeSheet.of(context);
+    final p = context.palette;
+    String f(double v) => v.toStringAsFixed(1);
+    return Container(
+      key: const ValueKey('envelope-table'),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: p.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.hairline),
+      ),
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            trf('Envelope over {0} load cases', ['${env.caseCount}']),
+            style: t.item.copyWith(fontWeight: FontWeight.w700, fontSize: 12),
+          ),
+          const SizedBox(height: 6),
+          for (final m in env.members)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                'M${m.member + 1}   '
+                'M ${f(m.minM)} … ${f(m.maxM)} kN·m   '
+                'Q ${f(m.minQ)} … ${f(m.maxQ)} kN   '
+                'N ${f(m.minN)} … ${f(m.maxN)} kN',
+                style: t.unit.copyWith(
+                  height: 1.5,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _panel({
     required String key,
     required String title,
@@ -512,6 +588,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
     bool labelEveryPoint = true,
     DiagramStroke stroke = DiagramStroke.solid,
     String? whenZero,
+    List<(double, double, double)>? band,
   }) {
     var maxV = 0.0, minV = 0.0;
     for (final p in points) {

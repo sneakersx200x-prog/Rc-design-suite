@@ -13,6 +13,9 @@ import 'package:astruct/analysis/line_shapes.dart';
 import 'package:astruct/analysis/line_solver.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/force_line_screen.dart';
+import 'package:astruct/tools_screen.dart';
+
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
@@ -62,7 +65,22 @@ Future<void> _pump(
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  testWidgets('the screen opens from the Tools page', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      appFrame(const ToolsScreen(), brightness: Brightness.dark),
+    );
+    await tester.pumpAndSettle();
+    final link = find.byKey(const ValueKey('tools-link-internal-forces'));
+    expect(link, findsOneWidget, reason: 'no internal forces link on Tools');
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(ForceLineScreen), findsOneWidget);
+  });
 
   testWidgets('the screen draws the reference case and states its numbers', (
     tester,
@@ -89,8 +107,10 @@ void main() {
     final after = tester.widget<Text>(find.textContaining('kN ·').first).data!;
     expect(after, isNot(before), reason: 'the load did not move with the drag');
 
-    // The moment under the moved load is no longer PL/4 = 150.
-    expect(find.textContaining('150.0'), findsNothing);
+    // The case under the load is no longer PL/4 = 150 at midspan. The
+    // envelope still reaches 150, because a moving load passes through
+    // midspan whatever the finger does - that is what an envelope is.
+    expect(find.textContaining('150.0 / 0.0'), findsNothing);
   });
 
   testWidgets('a continuous three-span beam, drawn after a real solve', (
@@ -135,3 +155,7 @@ void main() {
     expect(line.maxAtM, closeTo(3, 1e-9));
   });
 }
+
+// The screen has to be reachable from where a reader looks for it: the Tools
+// page, under the influence-line entry, where the internal forces link sits.
+// A screen that only exists in a test is not a screen the engineer can open.
