@@ -608,6 +608,55 @@ class RibbedMove {
 
 HEADERS['ribbed'] = RIBBED_HEADER
 
+PANELLED_HEADER = """// GENERATED from panelled-guide.json - do not hand-edit.
+// Source: ECP 203/2025 where a clause was read, and lecture 2 (panelled beams)
+// where the rule is the lecture's - each card names its slide, and a rule that
+// disagrees with the code carries both numbers in its note.
+// Regenerate with: python3 tools/gen_guides.py --panelled <file.json>
+
+enum PanelledStepStatus { missing, sheetOnly, partial, inApp, assumption, notRead }
+
+class PanelledClause {
+  final String ref;
+  final String page;
+  const PanelledClause(this.ref, this.page);
+}
+
+class PanelledGuideStep {
+  final String id;
+  final String key;
+  final String n, title, check;
+  final String? cell, note;
+  final List<PanelledClause> clauses;
+  final PanelledStepStatus status;
+  final EqRef? eq;
+  const PanelledGuideStep({
+    this.id = '',
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.eq,
+  });
+}
+
+class PanelledGap {
+  final String title, clause, app, why;
+  const PanelledGap(this.title, this.clause, this.app, this.why);
+}
+
+class PanelledMove {
+  final String ref, was, now;
+  const PanelledMove(this.ref, this.was, this.now);
+}
+"""
+
+HEADERS['panelled'] = PANELLED_HEADER
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -619,6 +668,7 @@ def main():
     ap.add_argument('--stairs')
     ap.add_argument('--waffle')
     ap.add_argument('--ribbed')
+    ap.add_argument('--panelled')
     ap.add_argument('--out', default='apps/mobile_app/lib')
     a = ap.parse_args()
 
@@ -716,6 +766,19 @@ def main():
         parts += emit_moves(d.get('moves', []), 'RibbedMove', 'ribbedGuideMoves')
         parts += emit_strings('ribbedGuideNotRead', d.get('not_read', []))
         write(a.out + '/ribbed_guide.dart', parts)
+
+    if a.panelled:
+        d = json.load(open(a.panelled, encoding='utf8'))
+        hdr = header_with_enum(
+            'panelled', 'PanelledStepStatus', statuses_used(d['steps']))
+        parts = ["import 'guide_numbers.dart';\nimport 'eq/eq_node.dart';\n", hdr]
+        parts += emit_strings('panelledGuideIntro', d.get('intro', []))
+        parts += emit_steps(
+            d['steps'], 'PanelledGuideStep', 'PanelledStepStatus', 'panelledGuideSteps')
+        parts += emit_gaps(d.get('gaps', []), 'PanelledGap', 'panelledGuideGaps')
+        parts += emit_moves(d.get('moves', []), 'PanelledMove', 'panelledGuideMoves')
+        parts += emit_strings('panelledGuideNotRead', d.get('not_read', []))
+        write(a.out + '/panelled_guide.dart', parts)
 
     if a.walls:
         d = json.load(open(a.walls, encoding='utf8'))
