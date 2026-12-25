@@ -50,6 +50,7 @@ beam_engine.dart	0.16	2	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamm
 beam_engine.dart	0.18	1	code:cl. 6-2-1-3-2, printed p.6-6: 0.18 per cent of the effective section at f_cu 40 and above
 beam_engine.dart	0.4	1	bare
 beam_engine.dart	1.0	1	code:'(cl 4-2-4-1, p.4-49)';
+beam_engine.dart	1.30	1	code:p.4-10 item 1: the calculated ratio increased by 30 per cent of itself, capped at mu_min (read at 600 dpi, PDF 90)
 beam_engine.dart	20	1	code:cl. 6-3-1-7, printed p.6-38: MIN(20 b, 80 b^2/d) for a cantilever held against side sway at its support — half the span limit on both terms
 beam_engine.dart	200	1	code:cl. 6-3-1-7, printed p.6-38: the 200 in MIN(40 b, 200 b^2/d) for a simply supported or continuous beam
 beam_engine.dart	200.0	2	code:cl. 6-8-2-3-1 item و, printed p.6-86: the rest of the span takes the lesser of h/2 and 200 mm
