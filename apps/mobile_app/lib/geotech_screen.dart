@@ -559,46 +559,41 @@ class _GeotechScreenState extends State<GeotechScreen> {
             // Where the hole is on the plan. The model has carried x and y since
             // the first version and there was no field for them, so every hole
             // sat at the origin: a plan with one borehole on it, all of them.
-            Row(
-              children: [
-                Expanded(
-                  child: _NumField(
-                    key: ValueKey('x-${_current.id}'),
-                    label: 'إحداثي x (م)',
-                    value: _current.xM,
-                    source: 'من تقرير الجسات — موقع الجسة على المسقط',
-                    onChanged: (v) => _replaceHole(
-                      Borehole(
-                        id: _current.id,
-                        xM: v,
-                        yM: _current.yM,
-                        gwtDepthM: _current.gwtDepthM,
-                        groundLevelM: _current.groundLevelM,
-                        layers: _current.layers,
-                      ),
-                    ),
-                  ),
+            // One under the other. Side by side at 360 each label had about
+            // seventy pixels beside a ninety-six pixel field, so «إحداثي x (م)»
+            // broke to a word a line and «من تقرير الجسات — موقع الجسة على
+            // المسقط» ran five lines down the side of the box.
+            _NumField(
+              key: ValueKey('x-${_current.id}'),
+              label: 'إحداثي x (م)',
+              value: _current.xM,
+              source: 'من تقرير الجسات — موقع الجسة على المسقط',
+              onChanged: (v) => _replaceHole(
+                Borehole(
+                  id: _current.id,
+                  xM: v,
+                  yM: _current.yM,
+                  gwtDepthM: _current.gwtDepthM,
+                  groundLevelM: _current.groundLevelM,
+                  layers: _current.layers,
                 ),
-                const SizedBox(width: MSpace.sm),
-                Expanded(
-                  child: _NumField(
-                    key: ValueKey('y-${_current.id}'),
-                    label: 'إحداثي y (م)',
-                    value: _current.yM,
-                    source: 'من تقرير الجسات — موقع الجسة على المسقط',
-                    onChanged: (v) => _replaceHole(
-                      Borehole(
-                        id: _current.id,
-                        xM: _current.xM,
-                        yM: v,
-                        gwtDepthM: _current.gwtDepthM,
-                        groundLevelM: _current.groundLevelM,
-                        layers: _current.layers,
-                      ),
-                    ),
-                  ),
+              ),
+            ),
+            _NumField(
+              key: ValueKey('y-${_current.id}'),
+              label: 'إحداثي y (م)',
+              value: _current.yM,
+              source: 'من تقرير الجسات — موقع الجسة على المسقط',
+              onChanged: (v) => _replaceHole(
+                Borehole(
+                  id: _current.id,
+                  xM: _current.xM,
+                  yM: v,
+                  gwtDepthM: _current.gwtDepthM,
+                  groundLevelM: _current.groundLevelM,
+                  layers: _current.layers,
                 ),
-              ],
+              ),
             ),
             for (var i = 0; i < _current.layers.length; i++) ...[
               _LayerRow(
@@ -1470,7 +1465,12 @@ class _LayerRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
+          // Three to a line, not four. At 360 a fourth column leaves each label
+          // about seventy pixels, and «q_all (kPa)» broke into two lines that
+          // then sat on the box's top border: the label is above the field or it
+          // is not, and there is no width for it to be both.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _MiniNum(
@@ -1493,13 +1493,18 @@ class _LayerRow extends StatelessWidget {
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('strength-$index'),
-                  label: layer.kind.cohesive ? 'cu (kPa)' : 'φ°',
+                  label: layer.kind.cohesive ? 'cu (kPa)' : '\u2066φ°\u2069',
                   emptyIsMissing: true,
                   value: layer.kind.cohesive ? layer.cuKpa : layer.phiDeg,
                   onChanged: onStrength,
                 ),
               ),
-              const SizedBox(width: MSpace.sm),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('qall-$index'),
@@ -1509,11 +1514,7 @@ class _LayerRow extends StatelessWidget {
                   onChanged: onQAll,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
+              const SizedBox(width: MSpace.sm),
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('spt-$index'),
