@@ -144,6 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
+        parts: [for (final e in concreteByElement.values) e],
         // The steel per cubic metre belongs to the steel card. Repeating it
         // here would give two cards one number and say nothing new, so this
         // card carries what is true of the concrete itself.
@@ -158,6 +159,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
+        parts: [for (final e in steelByElement.values) e],
         secondary: concreteM3 > 0
             ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
             : null,
