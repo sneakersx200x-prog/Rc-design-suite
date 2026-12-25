@@ -27,7 +27,6 @@ import 'force_line_screen.dart';
 
 import 'analysis_screen.dart';
 import 'app_route.dart';
-import 'design/iso_frame.dart';
 import 'design/module_glyphs.dart';
 import 'design/tokens.dart';
 import 'frame_actions_screen.dart';
@@ -197,9 +196,6 @@ class ToolsScreen extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: CustomPaint(painter: SheetGrid(color: p.grid)),
-            ),
             SafeArea(
               bottom: false,
               // A column, not a lazy list: the section is a list of doors and a

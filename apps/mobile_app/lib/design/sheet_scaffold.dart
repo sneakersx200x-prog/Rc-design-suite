@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
-import 'iso_frame.dart';
 import 'element_status.dart';
 import 'tokens.dart';
 
@@ -129,11 +128,6 @@ class SheetScaffold extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: SheetGrid(color: context.palette.grid),
-              ),
-            ),
             SafeArea(
               child: Column(
                 children: [

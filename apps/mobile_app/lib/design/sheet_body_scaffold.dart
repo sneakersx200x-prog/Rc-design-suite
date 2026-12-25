@@ -14,7 +14,6 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import 'iso_frame.dart';
 import 'sheet_scaffold.dart';
 import 'tokens.dart';
 
@@ -55,11 +54,6 @@ class SheetBodyScaffold extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: SheetGrid(color: context.palette.grid),
-              ),
-            ),
             SafeArea(
               child: Column(
                 children: [

@@ -40,7 +40,6 @@ import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
 import '../punching_screen.dart';
 import '../portal_frame_screen.dart';
-import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
 import '../seismic_screen.dart';
@@ -413,7 +412,6 @@ class _HomePremiumState extends State<HomePremium> {
         ),
         child: Stack(
           children: [
-            const Positioned.fill(child: CustomPaint(painter: SheetGrid())),
             SafeArea(
               bottom: false,
               child: ListView(
