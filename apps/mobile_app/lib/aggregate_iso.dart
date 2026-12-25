@@ -180,6 +180,13 @@ class AggregateIsoPainter extends CustomPainter {
         style: TextStyle(
           color: soft,
           fontSize: 10,
+          // The app's own face, as `app_theme` sets for every other label.
+          // Without it the label has no family at all: in the app it lands on
+          // the platform default, and in a golden it lands on the test face,
+          // which draws one solid box per glyph - so `حبيبة 20 مم` was cut as
+          // `حبيبة ▮ مم`, a size rendered as a box on a drawing that prints
+          // sizes.
+          fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
         ),
       ),
